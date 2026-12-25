@@ -50,3 +50,17 @@ the native window or fullscreen resolution (F11).
 The Python suite validates physics, scoring, camera, persistence and traces.
 Actual GPU frame timing and listening tests are separate from headless
 assertions. A screenshot from a software renderer is not a GPU benchmark.
+
+## RenderDoc and native frame profiling
+
+The existing F7 PNG/JSON captures record whole-frame latency and renderer settings. For rendering-stage detail use the integrated development launcher:
+
+```sh
+python godot/tools/profile_native.py --dry-run
+python godot/tools/profile_native.py
+python godot/tools/profile_native.py --renderdoc
+```
+
+The first command verifies the invocation without starting the game. The second runs Godot Forward+ Vulkan with its built-in `--gpu-profile` output. The third additionally launches under the separately installed RenderDoc command-line tool with Vulkan SPIR-V debug symbols, allowing frame and shader inspection. This is a developer-only path, not a game dependency; do not use profiling captures as unbiased timing results. Requires compatible desktop Vulkan hardware and a locally installed Godot and optionally RenderDoc. On macOS use native Godot Visual Profiler instead of forcing Vulkan when unavailable. No data uploads automatically.
+
+Use [Godot Visual Profiler](https://docs.godotengine.org/en/stable/tutorials/scripting/debug/debugger_panel.html) for CPU rendering and GPU pass times; use the standard Profiler for scripts/physics and the [RenderDoc capture CLI](https://github.com/baldurk/renderdoc/blob/v1.x/renderdoccmd/renderdoccmd.cpp) for frame inspection. Keep resolution, render scale, device, game mode, tire, launch angle, power, camera and trajectory fixed across a before/after pair. Record 60 seconds of uninterrupted normal motion and separately sample impact, vegetation and snowy distance. Use F7 after ten seconds and label both reports. Compare median and p95/p99 frame times, draw calls, primitives, VRAM and GPU pass times; record geometry and visual differences separately. Software Vulkan or GL is a functionality check, not GPU acceptance. Keep browser testing on its own Compatibility profile.
