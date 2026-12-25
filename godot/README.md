@@ -1,10 +1,18 @@
-# Tire Chaos: Reforged — Six-stage descent campaign
+# Tire Chaos: Reforged — Engineering notes
+
+[Game showcase](../README.md) · [Player guide](../docs/PLAYING.md) · [Roadmap](../ROADMAP.md)
+
+**Current v0.2 preview:** `project.godot` opens `scenes/descent_next_gen.tscn`, the 15-class earned career with score and unique-hit gates, automatic three-second return and geographic Everest. See [current career architecture](NEXT-GEN-CAREER.md), [Everest integration evidence](benchmarks/descent/everest-nextgen-stage/README.md), [visual quality](DESKTOP-VISUAL-QUALITY.md) and [the v0.2 implementation delta](DESIGN-TRACEABILITY.md#v02-preview-implementation-delta-supersedes-older-status-rows-above). All modes share the Main Menu/F8 and universal Escape pause.
+
+The remainder of this engineering document preserves the earlier miniature six-stage **legacy** regression reference and physics/visual development history. Its ten-tire catalogue, scaled Everest and progression details are historical, not instructions for the current player-facing career. For the actual controls and release entry point, use the player guide above.
+
+## Historical miniature campaign reference
 
 The actual game direction is a tire launched from a mountain, gaining speed under gravity, hitting objects on the descent, and creating cinematic destruction. The original source documents in the repository establish that emphasis (README.md, AGENTS.md, ROADMAP.md, LevelGenerator.ts, ScoringSystem.ts and CameraDirector.ts); the complete GAME_DESIGN.md referenced by the roadmap is not present in the checkout. The six-stage progression follows the owner's clarified vision: Ireland through Everest, with an optional industrial tutorial. The repository README and AGENTS identify all five original tire classes, and ROADMAP explicitly calls for unlock progression; the separately referenced full GAME_DESIGN.md is not present in the checkout. The latest design emphasizes free-choice launch headings, mountain-sized Plinko-style physical interactions, and cinematic impact HUD. This is Godot 4.8, desktop-first; it supersedes the older Babylon.js game, preserved in Git history. Browser export uses a separately staged Compatibility profile.
 
-## Run
+### Legacy reference scene
 
-Import `godot/project.godot` in Godot 4.8 Standard. F5 from the editor opens the main campaign; F10 opens the industrial tutorial / physics lab, and Esc returns to the campaign. The game is offline. See [desktop GPU playtest](GPU-PLAYTEST.md) and [browser/desktop export](WEB-DEPLOYMENT.md).
+Import `godot/project.godot` in Godot 4.8 Standard. F5 opens the current career; explicitly open `scenes/descent.tscn` and press F6 to run the historical miniature campaign. The game is offline. See [desktop GPU playtest](GPU-PLAYTEST.md) and [browser/desktop export](WEB-DEPLOYMENT.md).
 
 | Stage | Theme | Modeled descent | Route length |
 |---|---|---:|---:|
