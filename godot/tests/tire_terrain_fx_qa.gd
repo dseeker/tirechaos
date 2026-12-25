@@ -35,7 +35,7 @@ func run()->void:
 	var stronger:=TireTerrainFX.profile("DIRT",16,7,3,false)
 	var reduced:=TireTerrainFX.profile("DIRT",16,7,3,true)
 	check(minimum.visual_strength>.5 and stronger.visual_strength>minimum.visual_strength,"strong grass minimum and mud response scales with speed/slip/load")
-	check(stronger.clumps==62 and stronger.dust==42 and reduced.clumps==31 and reduced.dust==22,"bounded native and reduced compatibility particle pool")
+	check(stronger.clumps==0 and stronger.dust==42 and reduced.clumps==0 and reduced.dust==22 and stronger.backend=="dust_billboard_only","no opaque rolling clumps; original bounded fine dust budgets preserved")
 	check(TireTerrainFX.profile("LAVA",20,8,2,false).is_empty() and TireTerrainFX.profile("POWDER",20,8,2,false).is_empty() and TireTerrainFX.profile("WATER",20,8,2,false).is_empty(),"snow/lava/water remain separate effect systems")
 	check(TireTerrainFX.profile("DIRT",.2,0,1,true).is_empty() and TireTerrainFX.profile("GRASS",20,8,0,true).is_empty(),"no spray at rest or unloaded contact")
 	g=load("res://scenes/descent_next_gen.tscn").instantiate()

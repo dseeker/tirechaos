@@ -1021,6 +1021,7 @@ func _load_record() -> void:
 		best_score=int(cfg.get_value(_record_section(),"score",0))
 		best_time=float(cfg.get_value(_record_section(),"time",0.0))
 func _save_record() -> void:
+	if DeveloperSandboxSession.enabled:return
 	var cfg:=ConfigFile.new();cfg.load(RECORD_PATH)
 	best_score=maxi(best_score,score);cfg.set_value(_record_section(),"score",best_score)
 	if mode==Mode.SPEED and state==State.RESULT and last_result.get("finished",false):

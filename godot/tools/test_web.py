@@ -52,12 +52,24 @@ def validate_terminal(complete, countdown):
     assert countdown["data"]["shots_left"] == 4 and countdown["data"]["duration_real_s"] == 3, countdown
 
 
+def validate_shadow_projection(data, require_hero=False):
+    shadows=data["shadow_projection"]
+    assert shadows["backend"]=="world_ground_projected_mesh" and shadows["shadow_map_enabled"] is False,shadows
+    assert shadows["capacity"]==14 and 0<shadows["active"]<=shadows["capacity"] and 0<shadows["peak_active"]<=shadows["capacity"],shadows
+    assert 0<shadows["peak_queries_per_tick"]<=shadows["query_budget_per_tick"]==60 and shadows["total_projected"]>0,shadows
+    if require_hero:
+        assert shadows["hero_visible"] and shadows["visible"]>0,shadows
+        assert all(map(math.isfinite,shadows["hero_shadow_center"]+shadows["hero_body_position"])),shadows
+    return shadows
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dist', type=pathlib.Path, required=True)
     p.add_argument('--out', type=pathlib.Path, required=True)
     p.add_argument('--chromium', default=shutil.which('google-chrome') or shutil.which('chromium'))
     p.add_argument('--timeout', type=int, default=240)
+    p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
+    p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
     events=[]; failures=[]; samples={}
     with tempfile.TemporaryDirectory() as tmp:
@@ -88,16 +100,42 @@ def main():
                 assert data['physics_hz']==120,data
                 assert data['terrain_shader'].endswith('irish_turf_web.gdshader'),data
                 assert data['career_active'] is True and data['career_unique_hits']==0 and data['career_hit_goal']>=3,data
+                if args.legacy_shadowmaps:
+                    assert data['shadow_projection']=={'backend':'directional_shadow_map','shadow_map_enabled':True},data
+                else:
+                    data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shadow_projection?.hero_visible === true','shadow_ready')
+                    ready_shadow=validate_shadow_projection(data,require_hero=True)
                 page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
                 page.locator('#canvas').focus(); page.keyboard.press('F8')
                 wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards >= 11','mode_hub')
                 page.screenshot(path=str(args.out/'02b-mode-hub.png'), timeout=120000)
-                page.keyboard.press('Escape')
-                wait('()=>window.__tireChaosStatus?.mode_hub_visible === false','mode_hub_closed')
+                # The actual keyboard path is public gameplay only, never a JS
+                # mutation of profile/UI/scene. Verify both transitions before
+                # the ordinary untouched clean career attempt below.
+                page.keyboard.type('chaosdev', delay=80)
+                dev=wait('()=>window.__tireChaosStatus?.developer_mode === true && window.__tireChaosStatus?.career_garage_visible === true','developer_on')
+                assert dev['career_mode']==2 and dev['career_available_tires']==15 and dev['career_available_stages']==6 and dev['stage_score']==0,dev
+                page.locator('#canvas').focus(); page.keyboard.type('chaosdev', delay=80)
+                restored=wait('()=>window.__tireChaosStatus?.developer_mode === false && window.__tireChaosStatus?.career_garage_visible === true','developer_off')
+                assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored
+                page.locator('#canvas').focus(); page.keyboard.press('Escape')
+                wait('()=>window.__tireChaosStatus?.mode_hub_visible === false && window.__tireChaosStatus?.career_garage_visible === false','mode_hub_closed')
                 page.locator('#canvas').focus(); page.keyboard.press('Space')
-                wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
+                moving=wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
+                if args.legacy_shadowmaps:
+                    assert moving['shadow_projection']['shadow_map_enabled'] is True,moving
+                else:
+                    shadows=validate_shadow_projection(moving)
+                    assert shadows['total_projected']>ready_shadow['total_projected'],shadows
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
-                wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
+                if args.shadow_smoke_only:
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('WEB SHADOW FOCUSED SMOKE PASSED',flush=True)
+                    return
+                impact=wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
+                dust=impact['rolling_ground_dust']
+                assert dust['backend']=='dust_billboard_only' and dust['solid_clumps']==0 and dust['capacity']==22 and dust['contact_frames']>0 and dust['cast_shadow'] is False,dust
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
                 # The event ledger is emitted by the actual game state machine.
                 # A three-second result may pass while a slow screenshot paints;

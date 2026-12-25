@@ -76,9 +76,27 @@ func _process(delta:float) -> void:
 		status["career_unique_hits"]=scene.career_hits.hits.size()
 		status["career_hit_goal"]=CareerHitLedger.HIT_GOALS[scene.biome]
 		status["career_active"]=true
+		status["developer_mode"]=DeveloperSandboxSession.enabled
+		status["career_mode"]=scene.career.mode
+		status["career_selected_tire"]=scene.career.selected_id
+		status["career_available_tires"]=scene.career.progress.available_tires_for_mode(scene.career.mode).size()
+		var available_stages:=0
+		for i in CareerProgress.STAGE_IDS.size():
+			available_stages+=int(scene.career.progress.stage_available(i,scene.career.mode))
+		status["career_available_stages"]=available_stages
+		status["career_garage_visible"]=is_instance_valid(scene.career_panel) and scene.career_panel.visible
 	if "tire" in scene and is_instance_valid(scene.tire) and scene.tire is RigidBody3D:
 		status["tire_position"]=[scene.tire.position.x,scene.tire.position.y,scene.tire.position.z]
 		status["tire_speed"]=scene.tire.linear_velocity.length()
+	# Read-only actual backend and budget witness, only in explicit browser QA.
+	for projector in get_tree().get_nodes_in_group("web_projected_ground_shadows"):
+		if scene.is_ancestor_of(projector) and projector is WebStableGroundShadows:
+			status["shadow_projection"]=projector.snapshot();break
+	if not status.has("shadow_projection"):
+		var mapped:=false
+		for light in scene.find_children("*","DirectionalLight3D",true,false):
+			if light.shadow_enabled:mapped=true;break
+		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
@@ -89,6 +107,8 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
+		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))

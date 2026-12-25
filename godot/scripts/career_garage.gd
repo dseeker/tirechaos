@@ -247,7 +247,7 @@ func _refresh_cards()->void:
 		var equipped:=id==selected
 		var b:=rows[i]
 		var tint:=COPPER if equipped else (ICE if earned else MUTED)
-		statuses[i].text="%02d   /   %s"%[i+1,"EQUIPPED" if equipped else ("EARNED" if earned else "LOCKED")]
+		statuses[i].text="%02d   /   %s"%[i+1,"EQUIPPED" if equipped else ("TEST UNLOCKED" if p.developer_sandbox and earned else ("EARNED" if earned else "LOCKED"))]
 		statuses[i].add_theme_color_override("font_color",tint)
 		b.add_theme_stylebox_override("normal",style(Color("#303644") if inspected==i else Color("#202b35"),tint if inspected==i or equipped else Color("#354550"),2 if inspected==i or equipped else 1,9))
 		thumbnails[i].modulate=Color.WHITE if earned else Color(.76,.80,.85,.96)
@@ -274,7 +274,7 @@ func _refresh_cards()->void:
 	var equipped:=id==selected
 	var earned:=p.can_select_tire(id)
 	hero_gate.text=p.tire_gate_text(id)
-	if earned and not _can_equip(id) and not equipped:hero_gate.text="Earned • available between runs in eligible modes"
+	if earned and not _can_equip(id) and not equipped:hero_gate.text="Available between runs in eligible modes" if p.developer_sandbox else "Earned • available between runs in eligible modes"
 	hero_action.text="✓  EQUIPPED" if equipped else ("EQUIP TIRE" if _can_equip(id) else ("UNAVAILABLE IN THIS MODE" if earned else "LOCKED  /  EARN TO EQUIP"))
 	hero_action.disabled=equipped or not _can_equip(id)
 func _refresh_stages()->void:
@@ -309,7 +309,12 @@ func refresh()->void:
 	mode_note.text="CLEAN TOUR • Complete all six at 2+ clean stars to earn mastery."
 	if p.mastery_unlocked():
 		mode_note.text="MASTERY • %d / %d equips earned • car+ only • select one in launch controls."%[p.earned_abilities().size(),Progress.ABILITY_IDS.size()]
-	mode_picker.set_item_disabled(Progress.Mode.MASTERY,not p.mastery_unlocked())
+	if p.developer_sandbox:
+		overview.text="DEV MODE  ·  ALL 15 TIRES  /  6 MOUNTAINS"
+		mode_note.text="TEST SANDBOX • No career awards or local records. Type CHAOSDEV again here to restore your real career."
+	mode_picker.set_item_disabled(Progress.Mode.CAREER,p.developer_sandbox)
+	mode_picker.set_item_disabled(Progress.Mode.MASTERY,p.developer_sandbox or not p.mastery_unlocked())
+	mode_picker.set_item_text(Progress.Mode.PRACTICE,"DEV SANDBOX (no records)" if p.developer_sandbox else Runtime.MODES[Progress.Mode.PRACTICE])
 	mode_picker.select(mode)
 	stage_picker.select(game.biome)
 	_refresh_stages()

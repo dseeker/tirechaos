@@ -4,6 +4,7 @@ extends CanvasLayer
 const CAMPAIGN="res://scenes/descent.tscn"
 const NEXT_CAMPAIGN="res://scenes/descent_next_gen.tscn"
 const TRUE_SCALE_EVEREST="res://scenes/everest_nextgen_stage.tscn"
+const DevSession=preload("res://scripts/developer_sandbox_session.gd")
 var campaign_scene:=CAMPAIGN
 var main_menu_button:Button
 var pause_panel:ColorRect
@@ -14,6 +15,8 @@ var pending_scene_change:=false
 var resume_button:Button
 var restart_button:Button
 var choose_button:Button
+var developer_code:=DevSession.new()
+var dev_badge:PanelContainer
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -35,10 +38,12 @@ func _ready()->void:
 	hub.external_close=resume
 	add_child(hub)
 	hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_developer_badge()
 	get_tree().scene_changed.connect(_refresh_button)
 
 func _process(_delta:float)->void:
 	_refresh_button()
+	if not _developer_code_surface():developer_code.reset()
 
 func _refresh_button()->void:
 	var scene:=get_tree().current_scene
@@ -58,6 +63,10 @@ func _refresh_button()->void:
 	main_menu_button.offset_top=menu_y
 	main_menu_button.offset_bottom=menu_y+42.0
 	main_menu_button.visible=is_instance_valid(scene) and not menu_open and not _other_modal_visible()
+	if is_instance_valid(dev_badge):
+		dev_badge.visible=DevSession.enabled
+		var top:=4.0 if menu_open or _developer_code_surface() else 70.0
+		dev_badge.offset_top=top;dev_badge.offset_bottom=top+44.
 
 func _other_modal_visible()->bool:
 	var settings:=get_node_or_null("/root/PlayerSettings")
@@ -70,8 +79,89 @@ func _other_modal_visible()->bool:
 			if is_instance_valid(panel) and panel is Control and panel.visible:return true
 	return false
 
+func _developer_code_surface()->bool:
+	# Never intercept text entry, gameplay keys, settings or unrelated modals.
+	if pending_scene_change:return false
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:return false
+	var scene:=get_tree().current_scene
+	if not is_instance_valid(scene):return false
+	var focus:=get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:return false
+	if focus is OptionButton and focus.get_popup().visible:return false
+	if menu_open and is_instance_valid(hub) and hub.visible:return true
+	for key in ["mode_hub","career_panel","garage_panel"]:
+		if key in scene:
+			var panel:Variant=scene.get(key)
+			if is_instance_valid(panel) and panel is Control and panel.visible:return true
+	return false
+
+func _developer_key(event:InputEventKey)->bool:
+	if not _developer_code_surface() or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		developer_code.reset();return false
+	var key:=event.unicode
+	if key==0 and event.keycode>=KEY_A and event.keycode<=KEY_Z:key=event.keycode
+	# Shift can be used to type uppercase without interrupting the code.
+	if event.keycode==KEY_SHIFT:return false
+	var letter:=String.chr(key) if key>0 else ""
+	if developer_code.feed(letter,Time.get_ticks_msec()):
+		pending_scene_change=true
+		DevSession.enabled=not DevSession.enabled
+		_switch_developer_mode.call_deferred()
+		return true
+	# Matching prefixes are consumed only on the approved menu/garage surface.
+	return not developer_code.prefix.is_empty()
+
+func _switch_developer_mode()->void:
+	# A fresh scene receives a fresh in-memory practice profile. Never carry
+	# the sandbox into the real career or serialize artificial entitlements.
+	var scene:=get_tree().current_scene
+	if DevSession.enabled:DevSession.return_context.clear()
+	if is_instance_valid(scene) and "career" in scene:
+		var runtime:Variant=scene.get("career")
+		if runtime!=null and runtime.has_method("cancel"):
+			if DevSession.enabled and not runtime.progress.developer_sandbox:
+				var previous_stage:int=int(scene.get("biome")) if "biome" in scene else (5 if scene.scene_file_path==TRUE_SCALE_EVEREST else (4 if scene.scene_file_path.ends_with("swiss_nextgen_stage.tscn") else -1))
+				if previous_stage>=0:DevSession.return_context={"stage":previous_stage,"mode":runtime.mode,"tire_id":runtime.selected_id,"equip_choice":runtime.selected_choice}
+			runtime.cancel()
+	resume()
+	if not DevSession.enabled:
+		get_tree().set_meta("developer_return_context",DevSession.return_context.duplicate())
+		DevSession.return_context.clear()
+	for key in ["everest_stage_runtime","everest_return_runtime","everest_return_stage","legacy_return","swiss_stage_runtime","swiss_return_runtime","swiss_return_stage","free_explore_runtime"]:
+		if get_tree().has_meta(key):get_tree().remove_meta(key)
+	get_tree().paused=false;Engine.time_scale=1.0;campaign_scene=NEXT_CAMPAIGN
+	var err:=get_tree().change_scene_to_file(NEXT_CAMPAIGN)
+	if err==OK:
+		await get_tree().scene_changed
+		pending_scene_change=false
+		var loaded:=get_tree().current_scene
+		if is_instance_valid(loaded) and loaded.has_method("_toggle_garage"):loaded.call_deferred("_toggle_garage")
+	else:
+		DevSession.enabled=not DevSession.enabled
+		pending_scene_change=false
+		open_modes()
+
+func _build_developer_badge()->void:
+	dev_badge=PanelContainer.new()
+	dev_badge.name="DeveloperSandboxIndicator"
+	dev_badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(dev_badge)
+	dev_badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	dev_badge.offset_left=-180.;dev_badge.offset_right=180.;dev_badge.offset_top=70.;dev_badge.offset_bottom=114.
+	var box:=StyleBoxFlat.new();box.bg_color=Color("#202126");box.border_color=Color("#ffb35d");box.set_border_width_all(2);box.set_corner_radius_all(4)
+	dev_badge.add_theme_stylebox_override("panel",box)
+	var caption:=Label.new();caption.text="DEV MODE  /  TEST SANDBOX\nNO CAREER OR MODE RECORDS"
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_font_override("font",heading_font);caption.add_theme_font_size_override("font_size",19);caption.add_theme_color_override("font_color",Color("#ffcf83"))
+	dev_badge.add_child(caption);dev_badge.hide()
+
 func _input(event:InputEvent)->void:
 	if not event is InputEventKey or not event.pressed or event.echo:return
+	if _developer_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.keycode not in [KEY_ESCAPE,KEY_F8]:return
 	if not is_instance_valid(get_tree().current_scene) or pending_scene_change or _other_modal_visible():return
 	get_viewport().set_input_as_handled()

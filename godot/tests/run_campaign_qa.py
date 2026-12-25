@@ -19,6 +19,8 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
+ ("web_stable_ground_shadows","web_stable_ground_shadows_qa",["--web-stable-shadows"],None),
+ ("web_stable_ground_shadows_fallback","web_stable_ground_shadows_qa",["--web-stable-shadows","--web-shadowmaps"],None),
  ("irish_open_geology","irish_open_geology_qa",[],None),
  ("career_garage_visual","career_garage_visual_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
@@ -70,6 +72,9 @@ SUITES=[
  ("career_progress","career_progress_qa",[],None),
  ("career_catalog_physics","career_catalog_physics_qa",[],None),
  ("career_runtime","career_runtime_qa",[],None),
+ ("developer_sandbox_state","developer_sandbox_state_qa",[],None),
+ ("developer_sandbox_runtime","developer_sandbox_runtime_qa",[],None),
+ ("developer_sandbox_flow","developer_sandbox_flow_qa",[],None),
  ("career_default_launch","career_default_launch_qa",[],None),
  ("career_wildlife_visibility","career_wildlife_visibility_qa",[],"career_wildlife"),
  ("career_light_carton","career_light_carton_qa",[],None),

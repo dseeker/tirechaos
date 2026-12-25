@@ -601,6 +601,7 @@ func _record_path(index:int,count:int)->String:
 	return "user://tire-storm-result-%d-%d.json"%[index,count]
 
 func _write_save(path:String,data:Dictionary)->bool:
+	if DeveloperSandboxSession.enabled:return false
 	var tmp:=path+".tmp"
 	var file:=FileAccess.open(tmp,FileAccess.WRITE)
 	if file==null:return false

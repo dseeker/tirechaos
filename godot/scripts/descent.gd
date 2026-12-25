@@ -154,6 +154,7 @@ var hud_art: DescentHUDArt
 var launch_controls: PanelContainer
 
 func _ready() -> void:
+	if DeveloperSandboxSession.enabled:next_gen_career=true
 	var capture_stage:=-1
 	for arg in OS.get_cmdline_user_args():
 		if arg=="--next-gen-career" and not get_tree().has_meta("legacy_return"): next_gen_career=true
@@ -171,6 +172,7 @@ func _ready() -> void:
 	var data:=ConfigFile.new()
 	var everest_returning:=false
 	var everest_return_stage:=0
+	var dev_return_stage:=-1
 	if next_gen_career:
 		if get_tree().has_meta(EVEREST_OUT_RUNTIME):
 			career=get_tree().get_meta(EVEREST_OUT_RUNTIME)
@@ -181,8 +183,22 @@ func _ready() -> void:
 		else:
 			career=CareerRuntimeProfile.new()
 			career.setup(capture_mode)
+		# Restore prior eligible normal selection in memory only. Do not
+		# rewrite the player's actual profile on leaving testing mode.
+		if get_tree().has_meta("developer_return_context"):
+			var previous:Dictionary=get_tree().get_meta("developer_return_context",{})
+			get_tree().remove_meta("developer_return_context")
+			if not career.progress.developer_sandbox and not previous.is_empty():
+				var pm:=int(previous.get("mode",CareerRuntimeProfile.Progress.Mode.CAREER))
+				var ps:=int(previous.get("stage",-1))
+				var id:=str(previous.get("tire_id",career.selected_id))
+				if career.set_mode(pm):
+					if career.progress.select_tire(id,career.mode):career.selected_id=id
+					if career.progress.stage_available(ps,career.mode):dev_return_stage=ps
+					career.choose_equip(int(previous.get("equip_choice",0)))
+		practice_mode=career.mode==CareerRuntimeProfile.Progress.Mode.PRACTICE
 		speed=12.0
-		stage_stars=career.progress.clean_stars.duplicate()
+		stage_stars=(career.progress.mastery_stars if career.mode==CareerRuntimeProfile.Progress.Mode.MASTERY else career.progress.clean_stars).duplicate()
 	elif data.load("user://descent_scores.cfg")==OK:
 		best_score=int(data.get_value("scores","best",0))
 		if not capture_mode:
@@ -209,6 +225,7 @@ func _ready() -> void:
 	if next_gen_career: initial_stage=career.progress.recommended_stage(career.mode)
 	if capture_mode and capture_stage>=0: initial_stage=clampi(capture_stage,0,MountainWorld.BIOMES.size()-1)
 	if everest_returning:initial_stage=everest_return_stage
+	if dev_return_stage>=0:initial_stage=dev_return_stage
 	load_stage(initial_stage,true)
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
@@ -1673,6 +1690,7 @@ func _award_stage_unlock() -> void:
 			event("tire_unlocked",{"tire":earned,"index":index,"cleared_stage":biome})
 
 func _save_progress() -> void:
+	if DeveloperSandboxSession.enabled:return
 	var data:=ConfigFile.new()
 	data.set_value("scores","best",best_score)
 	data.set_value("progress","furthest_stage",furthest_stage)
@@ -2081,7 +2099,7 @@ func _update_hud() -> void:
 		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]
 		var available:=career.progress.available_tires_for_mode(career.mode)
 		var next:=career.progress.next_tire()
-		unlock_label.text="GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)]
+		unlock_label.text="DEV SANDBOX  ·  ALL 15 TIRES" if career.progress.developer_sandbox else "GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)]
 		var signature:=str(available)+career.selected_id+str(career.mode)
 		if signature!=garage_signature:
 			garage_signature=signature

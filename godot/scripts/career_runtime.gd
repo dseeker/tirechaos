@@ -3,6 +3,7 @@ extends RefCounted
 ## Opt-in realistic career adapter; legacy tire indices are not career IDs.
 const Art=preload("res://scripts/career_tire_art.gd")
 const Progress=preload("res://scripts/career_progress.gd")
+const DevSession=preload("res://scripts/developer_sandbox_session.gd")
 const MODES=["Clean career","Mastery replay","Practice (no records)"]
 # Two mutually exclusive size choices share the same earned ability ID.
 const CHOICE_IDS=["","time_slow","ghost_tire","size_mutator","size_mutator","tire_cluster","magnetize","ice_studs","flaming","sticky","spring","rocket"]
@@ -25,6 +26,9 @@ var stage_choice:=-1
 var stage_tire_id:=""
 var last_result:Dictionary={}
 func setup(capture:bool)->void:
+	if DevSession.enabled:
+		progress=Progress.new();progress.developer_sandbox=true;mode=Progress.Mode.PRACTICE
+		read_only=true;selected_id="child_bike";attempt_serial=-1;selected_choice=0;attempt_choice=0;stage_choice=-1;stage_tire_id="";last_result={};return
 	read_only=capture
 	if not capture:
 		var err:=progress.load_profile()
@@ -64,6 +68,7 @@ func select(index:int)->bool:
 	return true
 func set_mode(next_mode:int)->bool:
 	if next_mode<0 or next_mode>=MODES.size():return false
+	if progress.developer_sandbox and next_mode!=Progress.Mode.PRACTICE:return false
 	if next_mode==Progress.Mode.MASTERY and not progress.mastery_unlocked():return false
 	cancel()
 	if mode!=next_mode: selected_choice=0
@@ -144,4 +149,4 @@ func cancel()->void:
 	attempt_serial=-1
 	attempt_choice=0
 func save()->void:
-	if not read_only:progress.save_profile()
+	if not read_only and not progress.developer_sandbox:progress.save_profile()
