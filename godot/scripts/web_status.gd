@@ -5,6 +5,16 @@ extends CanvasLayer
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
+# Retain a tiny read-only event snapshot so asynchronous browser screenshots
+# and slow software renderers cannot miss the game's genuine result transition.
+var descent_events:Dictionary={}
+const QA_DESCENT_EVENTS: Array[String]=[
+	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel"
+]
+func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
+	if not qa or kind not in QA_DESCENT_EVENTS:return
+	descent_events[kind]={"run_id":run,"frame":Engine.get_process_frames(),"data":data.duplicate(true)}
+
 func _ready() -> void:
 	if not OS.has_feature("web"):
 		set_process(false)
@@ -44,9 +54,12 @@ func _process(delta:float) -> void:
 		"physical_units":ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units"),
 		"physics_hz":Engine.physics_ticks_per_second,
 		"frame":Engine.get_process_frames(), "fps":Engine.get_frames_per_second(),
-		"paused":get_tree().paused
+		"paused":get_tree().paused,
+		"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		"qa_descent_events":descent_events
 	}
-	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused"]:
+	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused","time","tick","rest_time","auto_return_remaining"]:
 		if key in scene: status[key]=scene.get(key)
 	if "next_gen_career" in scene and scene.next_gen_career and "career_hits" in scene:
 		status["career_unique_hits"]=scene.career_hits.hits.size()

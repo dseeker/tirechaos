@@ -214,6 +214,9 @@ func event(kind: String,data: Dictionary={}) -> void:
 		data=data.duplicate()
 		data.merge(career.trace_context(),true)
 	trace.write(kind,run_id,data)
+	# Browser QA observes real emitted events only; never drives gameplay.
+	if OS.has_feature("web"):
+		WebStatus.capture_descent_event(kind,run_id,data)
 
 func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if next_gen_career:

@@ -58,17 +58,34 @@ def main():
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
                 wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
-                result=wait('()=>window.__tireChaosStatus?.state === "RESULTS"','results')
-                assert result['stage_score'] > 0 and result['distance'] > 4 and result['shots'] == 4 and result['career_unique_hits'] > 0, result
-                page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
-                ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4','auto_ready')
-                assert ready['stage_score']==result['stage_score'] and ready['career_unique_hits']==result['career_unique_hits'],ready
+                # The event ledger is emitted by the actual game state machine.
+                # A three-second result may pass while a slow screenshot paints;
+                # require the terminal event plus actual countdown and READY,
+                # rather than granting success from a score-only snapshot.
+                result=wait('()=>window.__tireChaosStatus?.qa_descent_events?.career_auto_countdown?.run_id === 1','result_event')
+                complete=result['qa_descent_events']['run_complete']
+                countdown=result['qa_descent_events']['career_auto_countdown']
+                assert complete['run_id']==1 and complete['data']['reason']=='RUN COMPLETE',complete
+                assert complete['data']['stage_score']>0 and complete['data']['distance']>4,complete
+                assert countdown['data']['score']==complete['data']['stage_score'] and countdown['data']['hits']>0,countdown
+                assert countdown['data']['shots_left']==4 and countdown['data']['duration_real_s']==3,countdown
+                if result['state']=='RESULTS':
+                    page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
+                ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id === 1','auto_ready')
+                auto_return=ready['qa_descent_events']['career_auto_return']
+                assert 'career_auto_cancel' not in ready['qa_descent_events'],ready
+                assert auto_return['frame']>=countdown['frame'] and abs(auto_return['data']['delay_real_s']-3)<0.02,auto_return
+                assert ready['stage_score']==countdown['data']['score'] and ready['career_unique_hits']==countdown['data']['hits'],ready
+                assert ready['run_id']==1 and ready['tire_speed']==0,ready
                 page.screenshot(path=str(args.out/'06-auto-ready.png'), timeout=120000)
                 invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                 assert not failures and not invalid,(failures,invalid)
                 print('WEB SMOKE PASSED',flush=True)
             except BaseException:
-                try: page.screenshot(path=str(args.out/'failure.png'),timeout=20000)
+                try:
+                    samples['last_observed']=page.evaluate('window.__tireChaosStatus')
+                    print('last_observed',json.dumps(samples['last_observed']),flush=True)
+                    page.screenshot(path=str(args.out/'failure.png'),timeout=20000)
                 except Exception: pass
                 raise
             finally:
