@@ -1,63 +1,128 @@
-# Tire Chaos: Reforged
+# TIRE CHAOS: REFORGED
 
-**Physics. Mayhem. Tires.**
+**One tire. Six mountains. A thousand ways down.**
 
-Tire Chaos is an open-terrain physics game: choose a heading and launch force,
-send a hollow tire down a mountain, collect scores and combos from actual
-collisions, and watch cinematic impact replays. The Godot edition replaces the
-original Babylon.js implementation; the older source remains recoverable from
-its archived Git branches and history.
+Aim for the perfect collision, release your tire into the wild and watch gravity turn the landscape into one enormous physics playground. Start with a child's bicycle tire. Earn your way to monster trucks and monstrous mining tires. The route is yours to choose; what happens next is up to physics.
 
-## Play
+**[▶ Play in your browser](https://dseeker.github.io/tirechaos/)** · **[↓ Download for Windows or Linux](https://github.com/dseeker/tirechaos/releases)** · [Roadmap](ROADMAP.md)
 
-- **[Browser edition on GitHub Pages](https://dseeker.github.io/tirechaos/)**:
-  desktop Chromium/Firefox with WebGL 2 recommended. The Compatibility renderer
-  trades some lighting, optics, texture resolution and rendering quality for
-  browser accessibility. The initial download is substantial; let it finish.
-- **Desktop edition (recommended):** download the Windows x64 or Linux x64 build
-  from the latest [GitHub Releases](https://github.com/dseeker/tirechaos/releases)
-  or open `godot/project.godot` in Godot 4.8 Standard and press F5. Keep the
-  executable next to its PCK. Desktop uses Forward+ and Jolt, with higher
-  resolution textures and physical camera optics.
+*Desktop-first · Godot 4.8 · Single-player & local play · In development (v0.2 preview)*
 
-Irish Meadows is the first visual-review level. The six campaign regions,
-optional industrial tutorial, 15 earned physical tire classes, 5 post-campaign
-mastery powers, 7 Trial modes, Chaos Creator and 5 Avalanche arenas are playable.
-Everest uses geographic elevation and contact-triggered snow slabs; see the scope and limitations
-in [the detailed roadmap](godot/DESIGN-TRACEABILITY.md). Later regions, broader
-campaign content and production-quality art remain in development. Real GPU and
-audio acceptance are separate from automated physics tests.
+![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 
-## Controls
+*Irish Meadows, ready to launch — actual v0.2 development preview, Compatibility renderer. [Screenshot details](docs/screenshots/README.md).*
 
-Aim and change power with the sliders, or drag and release in the scene. Space
-launches; the campaign automatically returns to ready after a three-second result.
-G opens the complete earned-tire garage;
-C cycles cameras including an orbiting drone; Esc pauses or opens mode navigation,
-P pauses, R restarts, V replays a run, Q uses an earned power,
-B activates the Rocket boost, T opts into timing challenge. F8 opens mode selection everywhere, F9 campaign, F10 tutorial, F11 fullscreen,
-F12 settings. A persistent Main Menu button returns from every mode. Avalanche
-keeps its selected camera rather than automatically cutting to every impact.
-Career advancement requires distinct physical hits and score; distance and speed
-contribute bonuses, not an automatic clear. Everest valley arrival is optional.
+## Set it rolling. Let the mountain decide.
 
-On desktop, **F7** saves the actual gameplay image and a local performance report
-for feedback. Read the [GPU playtest instructions](godot/GPU-PLAYTEST.md).
-No gameplay data is automatically uploaded.
+There is no racing line, invisible guardrail or steering assist after release. Choose a heading across the full 360°, adjust the launch speed and send the tire into an open landscape of slopes, ridges and obstacles. Dodge a boulder or catch its edge; a ricochet can turn a modest shot into a spectacular chain reaction. Leave the map and your run fails.
 
-## Development
+- **Make every hit count.** Actual collisions, destruction and distinct targets drive career progression. Chase combos, speed, distance, airtime and optional ten-hit challenges without getting stuck in a distance-only grind.
+- **Try another line.** The stage keeps your earned score and cleared targets while you take fresh shots. After a run, a three-second countdown returns you to the launch point; aim again when ready.
+- **See the impact.** Follow the roll, catch an airborne tire, orbit a dramatic impact in slow motion or switch to a manual drone view. Watch recorded in-game highlights after the run.
 
-- [Godot game documentation](godot/README.md)
-- [Feature traceability and production roadmap](godot/DESIGN-TRACEABILITY.md)
-- [Asset sources and licensing](godot/assets/ASSET-SOURCES.md)
-- [Field-audio sources](godot/assets/audio/field/SOURCES.md)
-- [Copernicus terrain attribution and notices](godot/assets/elevation/NOTICES.txt)
-- [GitHub Pages and export instructions](DEPLOY.md)
+![Ireland physics impact: small tire knocks into a produce tray, scoring 315 points with a visible speed and combo HUD](docs/screenshots/irish-meadows-impact.webp)
 
-Run offline regression tests:
-```sh
-python3 godot/tests/run_campaign_qa.py --out /tmp/tire-chaos-qa --jobs 2
-```
-Tests use isolated saves and validate actual game mechanics/JSONL traces, not
-discrete-GPU frame rates or human listening. Re-run the browser smoke against the
-exported Web build before deploying.
+*First actual starter-tire hit at 315 points, using the default launch — v0.2 development preview.*
+
+## The World Tour
+
+Six increasingly extreme environments, plus an optional industrial tire lab/tutorial. Each mountain changes the way a launch plays, rather than simply changing the background.
+
+| Mountain | What awaits |
+| --- | --- |
+| **01 · Irish Meadows** | Rolling green farmland, dry-stone walls, grazing wildlife and small destructible targets. |
+| **02 · Highland Run** | Rough moorland, woodland encounters and steeper, branching slopes. |
+| **03 · Dolomite Descent** | Rocky alpine ridges, jumps and precarious outposts. |
+| **04 · Caldera Run** | Volcanic terrain, basalt rock and a lava heat hazard. |
+| **05 · Swiss Alps** | Ice, snow, grass and four shallow glacial ponds where tires can splash, skip or lose momentum. |
+| **06 · Everest** | A true-scale 7.68 × 7.68 km terrain sourced from Copernicus elevation data, dramatic multi-kilometer relief, tumbling and contact-triggered snow releases. |
+
+Everest's macro-relief comes from real 30 m elevation samples; the other mountains are authored, scaled game environments. The elevation data is not a climbing map, and Everest's local snow cascades are a stylized physics effect, not a scientific avalanche simulator.
+
+## Your garage: 15 physical tire classes
+
+Begin small, collect scores and earn medals. Tires have distinct dimensions, mass, tread and handling, including hollow visual carcasses and contact-responsive deformation. The nominal bare-carcass mass range spans **less than 1 kg to roughly 4,700 kg**; it is based on real tire categories, with selected game-tuned parameters.
+
+| Early career | Heavy career | Mastery & legendary |
+| --- | --- | --- |
+| Child's bicycle, adult bicycle, wheelbarrow, motorcycle, mini car, performance car | SUV, forklift, skid steer, heavy truck, tractor | Monster truck, quarry loader, mining truck, ultra mining truck |
+
+Earn at least two clean stars in all six mountains to unlock Mastery and the monster truck. The legendary heavyweights require further mastery achievements. Unlock optional earned arcade powers for eligible car-size tires and above, such as slow time, ghost, size mutation, tire clusters and magnetism. Clean career runs remain unpowered. The geographic Everest controller does not yet support all mastery powers in this preview.
+
+![Career garage displays the unlocked child bicycle tire and later tire classes with unlock requirements and nominal masses](docs/screenshots/career-garage.webp)
+
+*The actual earned-tire garage on a fresh profile (one of 15 classes earned). Later tires remain locked.*
+
+## More ways to play
+
+### Tire Storm Avalanche
+
+Build a chain-reaction arena with a limited placement budget. Choose a wave, dump, V formation or spiral, then release **100, 300 or 500 physical tires** into dominoes, crates and barrels. Five arenas (Factory, Urban, Mountain, Beach and Cosmic) offer different terrain and physical hazards. Keep the camera you choose while the carnage unfolds. Compete against your own saved scores.
+
+![A hundred black tire bodies roll toward arranged targets in the Factory Meltdown arena](docs/screenshots/avalanche-100-release.webp)
+
+*Factory Meltdown, 100-tire dump release — v0.2 development preview, actual Compatibility-rendered game.*
+
+### Tire Trials & Chaos Creator
+
+Switch modes from the main menu at any time:
+
+![Main menu with Descent, Avalanche, Trials, Creator, tutorial and other mode cards](docs/screenshots/mode-menu.webp)
+
+*Mode menu opened from Avalanche — v0.2 development preview.*
+
+| Trials | Your objective |
+| --- | --- |
+| Bowling | Knock down pins; master strikes and spares. |
+| Curling | Two-player local tactical shots and blocking. |
+| Dizzy Derby | Spin a transparent tire with an articulated foam passenger. |
+| Ring Toss | Loft a hollow tire over a moving target. |
+| Tire Golf | Clear an 18-hole tour in as few shots as possible. |
+| Avalanche Artist | Trigger a cascade from one tire. |
+| Speed Demon | Race through ordered downhill checkpoints. |
+
+In **Chaos Creator**, shape the hill's slope and roughness, place props and hazards, experiment with unrestricted launches and save or copy portable layout codes. The separate lab lets you explore tire physics without needing a career clear.
+
+## A living, cinematic world
+
+Photographic PBR terrain textures, changing materials, wind-swayed vegetation, birds, grazing wildlife, spatial recorded sound effects and responsive particles bring the mountains to life. Impacts transfer momentum into articulated animal ragdolls with non-graphic recovery. Surface changes affect grip; deeper contacts produce more prominent visual tire marks. Water responds with spray, resistance and skips.
+
+The desktop renderer uses physically calibrated lighting and camera optics, dynamic shadows, atmospheric effects and contact-driven visual tire deformation. The browser build uses a lighter rendering profile; the desktop version is the intended visual showcase.
+
+## Play now
+
+| Edition | How to start |
+| --- | --- |
+| **Desktop (recommended)** | [Windows / Linux releases](https://github.com/dseeker/tirechaos/releases). Download the archive for your system, extract it, then run the executable with its `.pck` beside it. |
+| **Browser** | [Open the game](https://dseeker.github.io/tirechaos/) in a current desktop Chromium or Firefox browser with WebGL 2. Click Play and allow the substantial first download. |
+| **Source** | Open [`godot/project.godot`](godot/project.godot) in Godot 4.8 Standard and press F5. |
+
+The links lead to the latest *published* build; its version may be older than the development branch shown here. Use a keyboard and mouse for the best experience. Mobile, controller and device-specific performance are still being developed/tested.
+
+### Essentials
+
+| Input | Action |
+| --- | --- |
+| Mouse drag / aim and power sliders | Choose a heading and release speed in Descent. |
+| `Space` | Launch / continue. |
+| `G` | Earned-tire garage while ready. |
+| `C` | Cycle cameras. |
+| `V` | Watch a recorded highlight in Descent. |
+| `R` | Explicitly restart. |
+| `Esc` / Main Menu (`F8`) | Pause / choose another game mode. |
+| `F10` | Open tutorial / tire lab from Descent. |
+| `F11` / `F12` | Fullscreen / settings on desktop. |
+
+Everest also uses `A`/`D` for heading and `W`/`S` for launch speed. See the [complete player guide](docs/PLAYING.md) for mode-specific details and what the preview includes.
+
+## Where we're going
+
+Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, richer regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation and complete geographic Everest mastery. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
+
+[**See the roadmap and verified feature coverage →**](ROADMAP.md)
+
+---
+
+**Built with** Godot 4.8 · Jolt Physics at 120 Hz · GDScript · Forward+ (native) / WebGL 2 Compatibility (web).
+
+[Player guide](docs/PLAYING.md) · [Engineering & testing](godot/README.md) · [Build/deployment](DEPLOY.md) · [Assets & attribution](godot/assets/ASSET-SOURCES.md) · [License](LICENSE)
