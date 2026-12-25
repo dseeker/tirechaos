@@ -12,9 +12,9 @@ The version numbers below are **feature milestones, not dates**. We increment th
 | --- | --- | --- | --- |
 | v0.1 | Godot foundation | First playable native/web preview and base physics | Released, historical |
 | v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | **Public** |
-| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Staging**, 66/80 first integrated suites passed; fixing remaining 14 |
-| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Independent prototypes in progress |
-| v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
+| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Staging**, corrected full native regression and Web export passed; actual slow-browser natural finish retry pending |
+| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated development candidate, combined acceptance still pending |
+| v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | In progress; [visual audit](docs/LANDSCAPE-VISUAL-AUDIT.md) |
 | v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
 | v0.7 | Every mode and cinematic experience | All seven Trials, five Avalanche arenas, Creator, stable camera/replay/export and complete polished UX | Planned |
 | v0.8 | Feature complete alpha | Integrated content balance, complete onboarding, controller/accessibility, saves, audio, all original-scope must-haves | Planned |
