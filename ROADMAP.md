@@ -78,6 +78,22 @@ The version numbers below are **feature milestones, not dates**. We increment th
 - [ ] Exact candidate CI green and all v0.9 evidence reviewed; version bumped once, permanent release with checksums, verified playable Web version, player-facing changelog and supported hardware notes.
 - [ ] Only after verification: announce release and start post-1.0 roadmap.
 
+## Rendering technology integration track
+
+Owner approved the technology work on 25 December. The detailed [research, sources and controlled pilot criteria](docs/RENDERING-TECHNOLOGY.md) are the implementation reference. The aim is to integrate the capabilities that demonstrably improve quality, while preserving a playable browser fallback and stable physics. Each item starts as an opt-in pilot; use the existing system if a dependency fails the comparison, and record why.
+
+| Target milestone | Integration | Acceptance |
+| --- | --- | --- |
+| v0.4 | Terrain3D 1.1 + native adaptive-terrain comparison | Official compatible release; surveyed/physical mesh agreement, actual natural tire trajectories, close/far LOD, displacement visual only where necessary, actual A/B and no regression; portable Web fallback. |
+| v0.4–0.5 | ProtonScatter / native MultiMesh-HLOD vegetation; Spatial Gardener alternative | Deterministic varied habitat placement with existing CC0 scanned art, actual sparse physical scenery, measurable draw count and LOD; no unlicensed demo assets. |
+| v0.5 | Physically motivated atmospheric sky and volumetric cloud implementation | Controlled Forward+ sky/exposure/haze and actual moving-camera comparative footage; credible mountains and balanced lighting; safe Compatibility fallback. |
+| v0.5 | Poly Haven / ambientCG art pipeline | Real-scale PBR normal, roughness, height, albedo and verified licensed scans/HDRIs, source register, before/after materials and model QA. |
+| v0.5 | RenderDoc + Godot Visual Profiler | Native GPU frame debugging on supported hardware, frame-cost and shadow/material/LOD diagnostics, repeatable 60-second routes and separate Web metrics. Software probe cannot pass hardware acceptance. |
+| v0.6 | Voxel Tools localized terrain R&D | One bounded true overhang/deformation experiment with streamed colliders, actual stable contact/score and memory comparison. No full-map replacement unless clearly beneficial, with separate web fallback. |
+| v0.5–0.7 | Godot Forward+ built-ins and camera/FX | Physical lights/cameras, TAA/FSR2 comparison, controlled SSAO/SSIL/SDFGI/SSR and fog, stable sky-to-ground lighting; validated lenses, particles, replay and comfort. |
+
+No paid plugins or commercial asset subscriptions are assumed. Pin and audit add-on versions/licenses before redistribution, preserve exact source and asset provenance, and gate all runtime changes on native and browser tests.
+
 ## Release discipline
 
 - Keep the existing public release playable while staging, and preserve old release tags/artifacts. Work in independent feature branches; integrate and test a frozen source before promotion to main.
