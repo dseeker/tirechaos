@@ -1,0 +1,3773 @@
+{
+  "schema": 1,
+  "name": "Schlern geographical far Alpine extension",
+  "source": "INGV TINITALY1.1 national bare-ground DTM, actual native10m data sampled via WCS at 80m and 20m output. Copernicus GLO30 DSM only genuine worldwide data fallback near national NoData edges.",
+  "source_access": "https://registry.opendata.aws/copernicus-dem/",
+  "official_metadata": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+  "license": "Copernicus WorldDEM-30 free worldwide license, source acknowledgement required; derived resampling",
+  "license_url": "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf",
+  "notice": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "source_vertical_datum": "TINITALY public metadata supplies orthometric ground elevations in meters; no formal national geoid transformation specified therein. GLO30 EGM2008 orthometric (EPSG:3855). Provincial inside source uses South Tyrol regional orthometric geoid (exact transformation unavailable). No worldwide/global arbitrary vertical shift, no claim identical datum. Rendered edge residual only including resolution/DSM differences.",
+  "source_horizontal": "TINITALY EPSG32632 WGS84/UTM32N numeric WCS source; GLO30 WGS84 geographic EPSG4326 actual 1arcsec posts; horizontal-only reprojected to EPSG25832 ETRS89/UTM32N with GDAL -novshift for GLO30. Local UTM planar approximation, no curvature simulation; preserve published numeric elevations.",
+  "world_axes": "world +x East +z South in metres; origin at E697539.5000008999,N5154144.999878633 (Petz located x=-12,z=0). world y=orthometric height -900m, matching existing survey constant; EGM2008 vs regional geoid difference explicitly documented.",
+  "source_tiles": [
+    {
+      "filename": "Copernicus_DSM_COG_10_N46_00_E011_00_DEM.tif",
+      "sha256": "eaf59e0a1c97c8be53ff38c7ebca4ed1cfd3ba491c4c6dea3302ffe2a5ccb5bb",
+      "bytes": 42921831,
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E011_00_DEM/Copernicus_DSM_COG_10_N46_00_E011_00_DEM.tif"
+    },
+    {
+      "filename": "Copernicus_DSM_COG_10_N46_00_E012_00_DEM.tif",
+      "sha256": "46b61212f5850f75b5878ea1e14daaa53d3f734820adcb73f2f4f345c1130f33",
+      "bytes": 43246901,
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E012_00_DEM/Copernicus_DSM_COG_10_N46_00_E012_00_DEM.tif"
+    }
+  ],
+  "source_derived_warp_sha256": "b31f7ad8672c5bec2b8ca7b9a7ec76ed528d09fc37acecaeff4a68bd0a559262",
+  "reprojection": "Official TINITALY WCS server numeric resampling from native 10m to 80m/20m; register output on exact world posts with bilinear horizontal-only transform. GLO30 actual 1arcsec source resampled 80m/20m for fallback. 1001\u00b2 far and 641\u00b2 near posts, no NoData, not original native data precision.",
+  "gdal_version": "3100300",
+  "grid_geometry": {
+    "origin_world_xz": [
+      -40000,
+      -40000
+    ],
+    "world_outer_max_xz": [
+      40000,
+      40000
+    ],
+    "sample_spacing_m": 80,
+    "width": 1001,
+    "height": 1001,
+    "crs": "EPSG:25832",
+    "pixel_edges_geotransform": [
+      657499.5000008999,
+      80.0,
+      0.0,
+      5194184.999878633,
+      0.0,
+      -80.0
+    ],
+    "world_axis_origin_e_n": [
+      697539.5000008999,
+      5154144.999878633
+    ]
+  },
+  "encoding": "zlib deflate row-major little-endian uint16 absolute decimetres; scale .1m",
+  "far_grid": {
+    "encoded_file": "schlern_far_80m_u16.bin",
+    "encoded_sha256": "2252927fd0ae4ef6974ede454ea18b4a8039bd889183d0992128590a53ea50b2",
+    "encoded_bytes": 1892579,
+    "uncompressed_sha256": "3bcf939e5cd8f7d71c1e533f27e8aafa9780c50afdc88b10fdb0d03cbfa2bdf8",
+    "max_quantization_error_m": 0.050048828125,
+    "actual_height_range_m": [
+      199.94528198242188,
+      3350.2177734375
+    ]
+  },
+  "near_grid": {
+    "encoded_file": "schlern_near_20m_u16.bin",
+    "encoded_sha256": "526972dc6e0aba4053a0a2969cf11f55a3e257aaa4e1b5dafd2a621355721388",
+    "encoded_bytes": 737952,
+    "uncompressed_sha256": "4859edd05352cc9a577a08532d8b54e4644d330fb1d1cc80f52c5a67198fb413",
+    "max_quantization_error_m": 0.050048828125,
+    "actual_height_range_m": [
+      361.84869384765625,
+      2990.34130859375
+    ],
+    "origin_world_xz": [
+      -6400,
+      -6400
+    ],
+    "world_outer_max_xz": [
+      6400,
+      6400
+    ],
+    "sample_spacing_m": 20,
+    "width": 641,
+    "height": 641
+  },
+  "tinitaly_license": "CC BY 4.0",
+  "tinitaly_license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "tinitaly_attribution": "Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1. Modified via WCS sampling, horizontal reprojection, fusion at NoData boundary and quantization.",
+  "tinitaly_source_metadata": "https://tinitaly.pi.ingv.it/",
+  "tinitaly_wcs_metadata": "https://data.ingv.it/en/dataset/807",
+  "tinitaly_sources": [
+    {
+      "filename": "tinitaly_far_80m_wcs.tif",
+      "url": "https://tinitaly.pi.ingv.it/TINItaly_1_1/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=TINItaly_1_1__tinitaly_dem&subset=E%28657499.5000008999%2C737579.5000008999%29&subset=N%285114104.999878633%2C5194184.999878633%29&scaleSize=i%281001%29%2Cj%281001%29&format=image%2Ftiff",
+      "sha256": "aa1c2ea72db573e1f7997b414a5299f1c5c6ebe9762cef6842518aef78e62490",
+      "bytes": 4194740,
+      "registered_sha256": "976d02a23cbf85310484848d7812d4751165c32f18f1a23f5e77df192ec0f8be"
+    },
+    {
+      "filename": "tinitaly_near_20m_wcs.tif",
+      "url": "https://tinitaly.pi.ingv.it/TINItaly_1_1/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=TINItaly_1_1__tinitaly_dem&subset=E%28691129.5000008999%2C703949.5000008999%29&subset=N%285147734.999878633%2C5160554.999878633%29&scaleSize=i%28641%29%2Cj%28641%29&format=image%2Ftiff",
+      "sha256": "4f6be6c670767f25b671480cf16f0dd89c2eb311e6ef606e511d619835cb005a",
+      "bytes": 4194740,
+      "registered_sha256": "60c7019cddad57433343f11bdf5ef4281d0951b1fbb32dfb5bd7db68e502da3b"
+    }
+  ],
+  "tinitaly_far_valid_fraction": 0.998797406389814,
+  "tinitaly_near_valid_fraction": 1.0,
+  "far_blended_fraction": 0.001955087869173783,
+  "source_conflict_audit": {
+    "world_xz": [
+      3520,
+      4160
+    ],
+    "regional_2p5m_elevation_m": 2722.62,
+    "glo30_resampled_20m_elevation_m": 2323.7825,
+    "independent_native_tinitaly10m_cell_elevation_m": 2706.592,
+    "native_tinitaly_small_crop_sha256": "5588c6c04d4a9ec819f2bbebfc8753f865c305c1ebff3661c233e033763325b2",
+    "interpretation": "Large source disagreement in a steep crest is not a datum shift; prefer independently crosschecked national DTM."
+  },
+  "original_regional_float32_sha256": "f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28",
+  "overlap_80m_regional_minus_fused": {
+    "n": 11025,
+    "mean": -4.3688127347293,
+    "median": -3.621972656249909,
+    "min": -318.7881347656253,
+    "max": 175.8980468750001,
+    "rmse": 24.9288150187218,
+    "p95_abs": 46.126357421875205
+  },
+  "inner_edge_80m_regional_minus_fused": {
+    "n": 416,
+    "mean": -5.100130110520545,
+    "median": -3.014007568359375,
+    "min": -149.53398437499982,
+    "max": 175.8980468750001,
+    "rmse": 25.686021340991573,
+    "p95_abs": 46.2891174316411
+  },
+  "inner_edge_20m_regional_minus_tinitaly": {
+    "n": 416,
+    "mean": -1.257820745614821,
+    "median": -0.6039672851562727,
+    "min": -74.53398437499982,
+    "max": 33.49619140625009,
+    "rmse": 9.09255901502097,
+    "p95_abs": 17.836978149413994
+  },
+  "overlap_80m_regional_minus_near20m": {
+    "n": 11025,
+    "mean": -1.4189811806884125,
+    "median": -0.3899169921876364,
+    "min": -241.88798828125027,
+    "max": 127.50200195312436,
+    "rmse": 12.676482526320555,
+    "p95_abs": 21.80440429687489
+  },
+  "horizon_audit_360_bearings": [
+    {
+      "bearing_deg": 0,
+      "far_horizon_angle_deg": 0.08982500685313917,
+      "far_peak_distance_m": 39540.0,
+      "far_peak_elevation_m": 2630.35869140625,
+      "near_max_angle_deg": -6.399266330878897,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 530.0,
+      "max_far_elevation_m": 2630.35869140625
+    },
+    {
+      "bearing_deg": 1,
+      "far_horizon_angle_deg": -0.23084232265432558,
+      "far_peak_distance_m": 39140.63368466266,
+      "far_peak_elevation_m": 2410.673271876435,
+      "near_max_angle_deg": -6.834201084237373,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 532.2324504635769,
+      "max_far_elevation_m": 2410.673271876435
+    },
+    {
+      "bearing_deg": 2,
+      "far_horizon_angle_deg": -0.5100641077073109,
+      "far_peak_distance_m": 39862.5357042831,
+      "far_peak_elevation_m": 2213.492567453923,
+      "near_max_angle_deg": -7.260959604421954,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 540.0434807692545,
+      "max_far_elevation_m": 2213.492567453923
+    },
+    {
+      "bearing_deg": 3,
+      "far_horizon_angle_deg": -1.0643722618515443,
+      "far_peak_distance_m": 34265.70895935135,
+      "far_peak_elevation_m": 1931.7496463121718,
+      "near_max_angle_deg": -7.566390645705655,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 534.2309584262623,
+      "max_far_elevation_m": 1935.8179468390742
+    },
+    {
+      "bearing_deg": 4,
+      "far_horizon_angle_deg": -1.2334851537971376,
+      "far_peak_distance_m": 39710.158296017675,
+      "far_peak_elevation_m": 1713.3427528410316,
+      "near_max_angle_deg": -7.94748974113389,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 538.0154649574821,
+      "max_far_elevation_m": 1815.5928898279099
+    },
+    {
+      "bearing_deg": 5,
+      "far_horizon_angle_deg": -0.5046441418053903,
+      "far_peak_distance_m": 39635.89052418032,
+      "far_peak_elevation_m": 2219.2599843420885,
+      "near_max_angle_deg": -8.027995374629123,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 540.6304708016414,
+      "max_far_elevation_m": 2219.2599843420885
+    },
+    {
+      "bearing_deg": 6,
+      "far_horizon_angle_deg": 0.055428939882213285,
+      "far_peak_distance_m": 39402.91444298423,
+      "far_peak_elevation_m": 2606.4891981347755,
+      "near_max_angle_deg": -8.133598791711934,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 545.5928016535472,
+      "max_far_elevation_m": 2606.4891981347755
+    },
+    {
+      "bearing_deg": 7,
+      "far_horizon_angle_deg": -0.3653271104871923,
+      "far_peak_distance_m": 39811.24087390881,
+      "far_peak_elevation_m": 2314.523798673293,
+      "near_max_angle_deg": -8.639121081345964,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 541.2444419758383,
+      "max_far_elevation_m": 2314.523798673293
+    },
+    {
+      "bearing_deg": 8,
+      "far_horizon_angle_deg": -0.9749775358019699,
+      "far_peak_distance_m": 40300.88270167745,
+      "far_peak_elevation_m": 1882.5212006490917,
+      "near_max_angle_deg": -9.968570763856402,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 544.8463168829492,
+      "max_far_elevation_m": 1882.5212006490917
+    },
+    {
+      "bearing_deg": 9,
+      "far_horizon_angle_deg": -0.29776025562113206,
+      "far_peak_distance_m": 40391.85492327809,
+      "far_peak_elevation_m": 2358.4559241148854,
+      "near_max_angle_deg": -9.85218324314403,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 545.4463055186815,
+      "max_far_elevation_m": 2358.4559241148854
+    },
+    {
+      "bearing_deg": 10,
+      "far_horizon_angle_deg": -0.39069242802494647,
+      "far_peak_distance_m": 39924.1747054447,
+      "far_peak_elevation_m": 2296.128171200705,
+      "near_max_angle_deg": -9.555911347706209,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 549.3518896740165,
+      "max_far_elevation_m": 2296.128171200705
+    },
+    {
+      "bearing_deg": 11,
+      "far_horizon_angle_deg": -0.22114562794391565,
+      "far_peak_distance_m": 39457.86145101369,
+      "far_peak_elevation_m": 2416.073090187247,
+      "near_max_angle_deg": -9.448797480510965,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 549.2716905171669,
+      "max_far_elevation_m": 2416.073090187247
+    },
+    {
+      "bearing_deg": 12,
+      "far_horizon_angle_deg": -0.7140791183916064,
+      "far_peak_distance_m": 39312.93687463852,
+      "far_peak_elevation_m": 2078.386367772285,
+      "near_max_angle_deg": -9.410093157193351,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 550.4192820697934,
+      "max_far_elevation_m": 2078.386367772285
+    },
+    {
+      "bearing_deg": 13,
+      "far_horizon_angle_deg": -1.1191392930286672,
+      "far_peak_distance_m": 39569.42508842051,
+      "far_peak_elevation_m": 1795.3754667154112,
+      "near_max_angle_deg": -9.633065714085083,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 544.7676802433828,
+      "max_far_elevation_m": 1808.8495504590624
+    },
+    {
+      "bearing_deg": 14,
+      "far_horizon_angle_deg": -1.3037411244751127,
+      "far_peak_distance_m": 37187.35269809558,
+      "far_peak_elevation_m": 1722.0416300728907,
+      "near_max_angle_deg": -9.946522696002463,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 554.393778816688,
+      "max_far_elevation_m": 1858.5664191983965
+    },
+    {
+      "bearing_deg": 15,
+      "far_horizon_angle_deg": -1.5997540671890802,
+      "far_peak_distance_m": 41286.74891050594,
+      "far_peak_elevation_m": 1415.3041527123255,
+      "near_max_angle_deg": -10.264275395699162,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 560.1922520928356,
+      "max_far_elevation_m": 1869.777105694145
+    },
+    {
+      "bearing_deg": 16,
+      "far_horizon_angle_deg": -0.8489424936529185,
+      "far_peak_distance_m": 41467.64565318426,
+      "far_peak_elevation_m": 1953.9056100124512,
+      "near_max_angle_deg": -10.588516608816658,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 584.6072641871305,
+      "max_far_elevation_m": 1953.9056100124512
+    },
+    {
+      "bearing_deg": 17,
+      "far_horizon_angle_deg": -0.25680146898207296,
+      "far_peak_distance_m": 41730.077706986536,
+      "far_peak_elevation_m": 2381.3333562543003,
+      "near_max_angle_deg": -10.778736786751386,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 617.2497005307163,
+      "max_far_elevation_m": 2381.3333562543003
+    },
+    {
+      "bearing_deg": 18,
+      "far_horizon_angle_deg": -0.2206190907189452,
+      "far_peak_distance_m": 41594.08285283119,
+      "far_peak_elevation_m": 2408.2100815215167,
+      "near_max_angle_deg": -11.006356401549668,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 653.494326981414,
+      "max_far_elevation_m": 2408.2100815215167
+    },
+    {
+      "bearing_deg": 19,
+      "far_horizon_angle_deg": -0.4027223249352136,
+      "far_peak_distance_m": 42179.70203373655,
+      "far_peak_elevation_m": 2271.8912568300775,
+      "near_max_angle_deg": -10.978250385208996,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 699.0771045641834,
+      "max_far_elevation_m": 2271.8912568300775
+    },
+    {
+      "bearing_deg": 20,
+      "far_horizon_angle_deg": -0.23911415396077548,
+      "far_peak_distance_m": 42286.97953349979,
+      "far_peak_elevation_m": 2391.891603002546,
+      "near_max_angle_deg": -9.645339347499878,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 720.974192757425,
+      "max_far_elevation_m": 2391.891603002546
+    },
+    {
+      "bearing_deg": 21,
+      "far_horizon_angle_deg": -0.5572013816886562,
+      "far_peak_distance_m": 41595.96317353004,
+      "far_peak_elevation_m": 2163.8366760251192,
+      "near_max_angle_deg": -8.702634883480247,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 749.0511722728118,
+      "max_far_elevation_m": 2163.8366760251192
+    },
+    {
+      "bearing_deg": 22,
+      "far_horizon_angle_deg": -0.742941852732703,
+      "far_peak_distance_m": 42986.70452953875,
+      "far_peak_elevation_m": 2010.939670972817,
+      "near_max_angle_deg": -8.329734336447334,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 751.7561323204916,
+      "max_far_elevation_m": 2099.9420176895837
+    },
+    {
+      "bearing_deg": 23,
+      "far_horizon_angle_deg": -0.4401708665816357,
+      "far_peak_distance_m": 42539.25917000603,
+      "far_peak_elevation_m": 2241.558768899691,
+      "near_max_angle_deg": -7.54845756978082,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 751.1416046616487,
+      "max_far_elevation_m": 2241.558768899691
+    },
+    {
+      "bearing_deg": 24,
+      "far_horizon_angle_deg": -0.3046915556029209,
+      "far_peak_distance_m": 43693.686918585154,
+      "far_peak_elevation_m": 2336.0105429076084,
+      "near_max_angle_deg": -7.4242110809180275,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 757.5342382182635,
+      "max_far_elevation_m": 2338.581687175724
+    },
+    {
+      "bearing_deg": 25,
+      "far_horizon_angle_deg": -0.4081160647781437,
+      "far_peak_distance_m": 44050.052142883964,
+      "far_peak_elevation_m": 2254.5976520433674,
+      "near_max_angle_deg": -7.341966957496044,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 758.3620966839377,
+      "max_far_elevation_m": 2254.5976520433674
+    },
+    {
+      "bearing_deg": 26,
+      "far_horizon_angle_deg": -0.34032817624994394,
+      "far_peak_distance_m": 44408.42407237679,
+      "far_peak_elevation_m": 2304.5877609885356,
+      "near_max_angle_deg": -7.256589146542753,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 759.5882663556209,
+      "max_far_elevation_m": 2304.5877609885356
+    },
+    {
+      "bearing_deg": 27,
+      "far_horizon_angle_deg": -0.3154561398733278,
+      "far_peak_distance_m": 44768.87714855894,
+      "far_peak_elevation_m": 2321.881457911498,
+      "near_max_angle_deg": -7.178416546798955,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 764.2197956047665,
+      "max_far_elevation_m": 2390.2080977913074
+    },
+    {
+      "bearing_deg": 28,
+      "far_horizon_angle_deg": -0.19228925811796785,
+      "far_peak_distance_m": 24331.4914108664,
+      "far_peak_elevation_m": 2486.71136260011,
+      "near_max_angle_deg": -7.029830597824209,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 764.245602905598,
+      "max_far_elevation_m": 2486.71136260011
+    },
+    {
+      "bearing_deg": 29,
+      "far_horizon_angle_deg": -0.28681727054090234,
+      "far_peak_distance_m": 45576.35292235301,
+      "far_peak_elevation_m": 2340.2172855110157,
+      "near_max_angle_deg": -6.933225648240924,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 773.4156421137553,
+      "max_far_elevation_m": 2441.0139343751807
+    },
+    {
+      "bearing_deg": 30,
+      "far_horizon_angle_deg": -0.2446926299792437,
+      "far_peak_distance_m": 46103.554239657686,
+      "far_peak_elevation_m": 2371.474837641823,
+      "near_max_angle_deg": -6.6820764966309305,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 785.8264904872913,
+      "max_far_elevation_m": 2376.7247182616047
+    },
+    {
+      "bearing_deg": 31,
+      "far_horizon_angle_deg": -0.29001488776744405,
+      "far_peak_distance_m": 46393.194932415776,
+      "far_peak_elevation_m": 2333.538996211596,
+      "near_max_angle_deg": -6.505357658972367,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 779.7469678200098,
+      "max_far_elevation_m": 2443.9005639020643
+    },
+    {
+      "bearing_deg": 32,
+      "far_horizon_angle_deg": -0.16041025476800863,
+      "far_peak_distance_m": 24525.38215798632,
+      "far_peak_elevation_m": 2499.706541744638,
+      "near_max_angle_deg": -6.325519801665844,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 781.0811454981457,
+      "max_far_elevation_m": 2499.706541744638
+    },
+    {
+      "bearing_deg": 33,
+      "far_horizon_angle_deg": -0.08123345235157028,
+      "far_peak_distance_m": 24660.23129819754,
+      "far_peak_elevation_m": 2533.407034680864,
+      "near_max_angle_deg": -6.178409163193515,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 781.3802852788966,
+      "max_far_elevation_m": 2533.407034680864
+    },
+    {
+      "bearing_deg": 34,
+      "far_horizon_angle_deg": -0.09292466214071171,
+      "far_peak_distance_m": 24557.866665776248,
+      "far_peak_elevation_m": 2528.541119605632,
+      "near_max_angle_deg": -6.2470140253567745,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 787.1938993230644,
+      "max_far_elevation_m": 2528.541119605632
+    },
+    {
+      "bearing_deg": 35,
+      "far_horizon_angle_deg": -0.1781442677282606,
+      "far_peak_distance_m": 24538.422289247657,
+      "far_peak_elevation_m": 2492.0749102213335,
+      "near_max_angle_deg": -6.383282916697125,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 795.166962343547,
+      "max_far_elevation_m": 2492.0749102213335
+    },
+    {
+      "bearing_deg": 36,
+      "far_horizon_angle_deg": -0.30577389896402063,
+      "far_peak_distance_m": 24522.042786399124,
+      "far_peak_elevation_m": 2437.5005857252545,
+      "near_max_angle_deg": -6.364799362461333,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 804.6138923272308,
+      "max_far_elevation_m": 2437.5005857252545
+    },
+    {
+      "bearing_deg": 37,
+      "far_horizon_angle_deg": -0.4648790660609702,
+      "far_peak_distance_m": 24668.8843379299,
+      "far_peak_elevation_m": 2368.2105300527783,
+      "near_max_angle_deg": -6.4950130409259605,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 802.3472011242704,
+      "max_far_elevation_m": 2368.2105300527783
+    },
+    {
+      "bearing_deg": 38,
+      "far_horizon_angle_deg": -0.5090335287973414,
+      "far_peak_distance_m": 50659.11577470193,
+      "far_peak_elevation_m": 2118.286931680538,
+      "near_max_angle_deg": -6.745821183593076,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 802.1564833363241,
+      "max_far_elevation_m": 2296.0149804525204
+    },
+    {
+      "bearing_deg": 39,
+      "far_horizon_angle_deg": -0.6801523857123493,
+      "far_peak_distance_m": 28572.919794115576,
+      "far_peak_elevation_m": 2229.167951743073,
+      "near_max_angle_deg": -6.862605928851877,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 810.2524360288521,
+      "max_far_elevation_m": 2289.769811038112
+    },
+    {
+      "bearing_deg": 40,
+      "far_horizon_angle_deg": -0.3796935252921187,
+      "far_peak_distance_m": 50890.494323622275,
+      "far_peak_elevation_m": 2231.1188532794704,
+      "near_max_angle_deg": -6.99717689979769,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 836.2794266304143,
+      "max_far_elevation_m": 2335.2643935900264
+    },
+    {
+      "bearing_deg": 41,
+      "far_horizon_angle_deg": -0.14505502691766012,
+      "far_peak_distance_m": 51532.054052331056,
+      "far_peak_elevation_m": 2437.9067650626184,
+      "near_max_angle_deg": -7.149095060515852,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 853.7372150186311,
+      "max_far_elevation_m": 2495.2274770216604
+    },
+    {
+      "bearing_deg": 42,
+      "far_horizon_angle_deg": -0.05227876468885494,
+      "far_peak_distance_m": 21937.832155162527,
+      "far_peak_elevation_m": 2548.35323124851,
+      "near_max_angle_deg": -7.455072984717679,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 869.2378323277843,
+      "max_far_elevation_m": 2548.35323124851
+    },
+    {
+      "bearing_deg": 43,
+      "far_horizon_angle_deg": 0.032261143439237826,
+      "far_peak_distance_m": 22028.08223817016,
+      "far_peak_elevation_m": 2580.7733203888165,
+      "near_max_angle_deg": -7.6423157837132925,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 907.8769643762129,
+      "max_far_elevation_m": 2580.7733203888165
+    },
+    {
+      "bearing_deg": 44,
+      "far_horizon_angle_deg": 0.012770998458508726,
+      "far_peak_distance_m": 22203.080538629383,
+      "far_peak_elevation_m": 2573.319094484583,
+      "near_max_angle_deg": -7.807533384561337,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 922.3194790797218,
+      "max_far_elevation_m": 2573.319094484583
+    },
+    {
+      "bearing_deg": 45,
+      "far_horizon_angle_deg": -0.08264403601647802,
+      "far_peak_distance_m": 22223.128419472076,
+      "far_peak_elevation_m": 2536.3152203901327,
+      "near_max_angle_deg": -7.599827062387081,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 952.9126302006587,
+      "max_far_elevation_m": 2536.3152203901327
+    },
+    {
+      "bearing_deg": 46,
+      "far_horizon_angle_deg": 0.06291630391042771,
+      "far_peak_distance_m": 22683.080538629383,
+      "far_peak_elevation_m": 2593.2783420959095,
+      "near_max_angle_deg": -7.559415153890303,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 962.8725519737942,
+      "max_far_elevation_m": 2593.2783420959095
+    },
+    {
+      "bearing_deg": 47,
+      "far_horizon_angle_deg": 0.5954657400155995,
+      "far_peak_distance_m": 24988.08223817016,
+      "far_peak_elevation_m": 2828.0765519327783,
+      "near_max_angle_deg": -7.4499516756411435,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 970.7717665475159,
+      "max_far_elevation_m": 2828.0765519327783
+    },
+    {
+      "bearing_deg": 48,
+      "far_horizon_angle_deg": 0.1712339001116112,
+      "far_peak_distance_m": 24737.832155162527,
+      "far_peak_elevation_m": 2642.3017073972755,
+      "near_max_angle_deg": -7.545277301724329,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 985.8572026981365,
+      "max_far_elevation_m": 2642.3017073972755
+    },
+    {
+      "bearing_deg": 49,
+      "far_horizon_angle_deg": -0.3532574078031078,
+      "far_peak_distance_m": 23132.054052331056,
+      "far_peak_elevation_m": 2425.7475180032156,
+      "near_max_angle_deg": -7.567192429109842,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 992.7222198887307,
+      "max_far_elevation_m": 2453.736325341532
+    },
+    {
+      "bearing_deg": 50,
+      "far_horizon_angle_deg": -0.2676822161501655,
+      "far_peak_distance_m": 16250.494323622279,
+      "far_peak_elevation_m": 2492.448295017936,
+      "near_max_angle_deg": -7.583742255174295,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1020.546138868989,
+      "max_far_elevation_m": 2492.448295017936
+    },
+    {
+      "bearing_deg": 51,
+      "far_horizon_angle_deg": 0.533217070142591,
+      "far_peak_distance_m": 18012.919794115576,
+      "far_peak_elevation_m": 2736.0102766495993,
+      "near_max_angle_deg": -7.598630058865818,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1046.2070086974775,
+      "max_far_elevation_m": 2736.0102766495993
+    },
+    {
+      "bearing_deg": 52,
+      "far_horizon_angle_deg": 1.227079548166677,
+      "far_peak_distance_m": 18339.115774701928,
+      "far_peak_elevation_m": 2961.1912863603584,
+      "near_max_angle_deg": -7.5872818985759425,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1055.7588413649996,
+      "max_far_elevation_m": 2961.1912863603584
+    },
+    {
+      "bearing_deg": 53,
+      "far_horizon_angle_deg": 0.9344588008330529,
+      "far_peak_distance_m": 18908.8843379299,
+      "far_peak_elevation_m": 2876.7896967589622,
+      "near_max_angle_deg": -7.508102664820352,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1065.0512713938826,
+      "max_far_elevation_m": 2876.7896967589622
+    },
+    {
+      "bearing_deg": 54,
+      "far_horizon_angle_deg": 0.7624419703796426,
+      "far_peak_distance_m": 18602.042786399124,
+      "far_peak_elevation_m": 2815.9243961697125,
+      "near_max_angle_deg": -7.391830920518149,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1081.9861928831763,
+      "max_far_elevation_m": 2815.9243961697125
+    },
+    {
+      "bearing_deg": 55,
+      "far_horizon_angle_deg": 0.33890285981796064,
+      "far_peak_distance_m": 19258.422289247657,
+      "far_peak_elevation_m": 2682.2844501912364,
+      "near_max_angle_deg": -7.3198482247386565,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1101.7617787879892,
+      "max_far_elevation_m": 2682.2844501912364
+    },
+    {
+      "bearing_deg": 56,
+      "far_horizon_angle_deg": 0.5559772642233082,
+      "far_peak_distance_m": 19037.866665776244,
+      "far_peak_elevation_m": 2753.1124026703615,
+      "near_max_angle_deg": -7.230236161417813,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1159.7168826440438,
+      "max_far_elevation_m": 2753.1124026703615
+    },
+    {
+      "bearing_deg": 57,
+      "far_horizon_angle_deg": 0.37690914382994506,
+      "far_peak_distance_m": 19220.23129819754,
+      "far_peak_elevation_m": 2694.808495071163,
+      "near_max_angle_deg": -7.082364883690523,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1177.4221886888201,
+      "max_far_elevation_m": 2694.808495071163
+    },
+    {
+      "bearing_deg": 58,
+      "far_horizon_angle_deg": 0.8416665375453689,
+      "far_peak_distance_m": 19725.38215798632,
+      "far_peak_elevation_m": 2858.153911952555,
+      "near_max_angle_deg": -7.021495698616578,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1197.3945682599476,
+      "max_far_elevation_m": 2858.153911952555
+    },
+    {
+      "bearing_deg": 59,
+      "far_horizon_angle_deg": 0.6282927250246291,
+      "far_peak_distance_m": 19913.194932415776,
+      "far_peak_elevation_m": 2786.742519595762,
+      "near_max_angle_deg": -6.9659185100178,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1207.6355424783283,
+      "max_far_elevation_m": 2786.742519595762
+    },
+    {
+      "bearing_deg": 60,
+      "far_horizon_angle_deg": 0.8182158938857426,
+      "far_peak_distance_m": 20503.554239657686,
+      "far_peak_elevation_m": 2861.19228698255,
+      "near_max_angle_deg": -7.008434255523789,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1222.9832291705907,
+      "max_far_elevation_m": 2861.19228698255
+    },
+    {
+      "bearing_deg": 61,
+      "far_horizon_angle_deg": 0.6482109432543465,
+      "far_peak_distance_m": 20776.352922353013,
+      "far_peak_elevation_m": 2803.4316531481613,
+      "near_max_angle_deg": -7.063882512097055,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1249.6982885874243,
+      "max_far_elevation_m": 2803.4316531481613
+    },
+    {
+      "bearing_deg": 62,
+      "far_horizon_angle_deg": 0.41345735652826465,
+      "far_peak_distance_m": 18411.4914108664,
+      "far_peak_elevation_m": 2701.233283897809,
+      "near_max_angle_deg": -7.145888899044513,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1277.6446889636118,
+      "max_far_elevation_m": 2701.233283897809
+    },
+    {
+      "bearing_deg": 63,
+      "far_horizon_angle_deg": 0.24899425879110215,
+      "far_peak_distance_m": 21248.877148558942,
+      "far_peak_elevation_m": 2660.713423590054,
+      "near_max_angle_deg": -7.181551259377731,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1315.8628471725397,
+      "max_far_elevation_m": 2730.970047248956
+    },
+    {
+      "bearing_deg": 64,
+      "far_horizon_angle_deg": 0.20291264990761324,
+      "far_peak_distance_m": 22968.424072376787,
+      "far_peak_elevation_m": 2649.712989508246,
+      "near_max_angle_deg": -7.293072665025187,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1325.4943259855174,
+      "max_far_elevation_m": 2649.712989508246
+    },
+    {
+      "bearing_deg": 65,
+      "far_horizon_angle_deg": 0.6036473830034379,
+      "far_peak_distance_m": 33730.052142883964,
+      "far_peak_elevation_m": 2923.7507624544605,
+      "near_max_angle_deg": -7.383679234237728,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1327.9739519203372,
+      "max_far_elevation_m": 2923.7507624544605
+    },
+    {
+      "bearing_deg": 66,
+      "far_horizon_angle_deg": 0.5383379773990047,
+      "far_peak_distance_m": 31293.686918585154,
+      "far_peak_elevation_m": 2862.4070606286855,
+      "near_max_angle_deg": -7.296374280084797,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1340.0583145166438,
+      "max_far_elevation_m": 2862.4070606286855
+    },
+    {
+      "bearing_deg": 67,
+      "far_horizon_angle_deg": 0.3915854427763103,
+      "far_peak_distance_m": 30859.259170006033,
+      "far_peak_elevation_m": 2779.279627793818,
+      "near_max_angle_deg": -7.184623055250369,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1355.3552488821158,
+      "max_far_elevation_m": 2779.279627793818
+    },
+    {
+      "bearing_deg": 68,
+      "far_horizon_angle_deg": 0.2021729809246947,
+      "far_peak_distance_m": 30746.704529538747,
+      "far_peak_elevation_m": 2676.862902523796,
+      "near_max_angle_deg": -7.1192426210534885,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1363.3384669437146,
+      "max_far_elevation_m": 2676.862902523796
+    },
+    {
+      "bearing_deg": 69,
+      "far_horizon_angle_deg": 0.05487416960029503,
+      "far_peak_distance_m": 30715.963173530043,
+      "far_peak_elevation_m": 2597.78787713935,
+      "near_max_angle_deg": -7.159676269451926,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1377.0675453381,
+      "max_far_elevation_m": 2597.78787713935
+    },
+    {
+      "bearing_deg": 70,
+      "far_horizon_angle_deg": 0.11122419630657918,
+      "far_peak_distance_m": 30766.979533499794,
+      "far_peak_elevation_m": 2628.0959276917815,
+      "near_max_angle_deg": -7.116711849779796,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1383.2610060493525,
+      "max_far_elevation_m": 2628.0959276917815
+    },
+    {
+      "bearing_deg": 71,
+      "far_horizon_angle_deg": 0.12020538247197919,
+      "far_peak_distance_m": 32339.70203373655,
+      "far_peak_elevation_m": 2636.2182551924093,
+      "near_max_angle_deg": -7.081986458442945,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1402.0570707187621,
+      "max_far_elevation_m": 2636.2182551924093
+    },
+    {
+      "bearing_deg": 72,
+      "far_horizon_angle_deg": 0.4106306979528886,
+      "far_peak_distance_m": 31674.08285283119,
+      "far_peak_elevation_m": 2795.37764809811,
+      "near_max_angle_deg": -7.112901198400995,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1423.1692470808875,
+      "max_far_elevation_m": 2795.37764809811
+    },
+    {
+      "bearing_deg": 73,
+      "far_horizon_angle_deg": 0.8279550669002863,
+      "far_peak_distance_m": 31410.077706986536,
+      "far_peak_elevation_m": 3022.294359876522,
+      "near_max_angle_deg": -7.096876503686009,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1444.7364466227286,
+      "max_far_elevation_m": 3022.294359876522
+    },
+    {
+      "bearing_deg": 74,
+      "far_horizon_angle_deg": 0.615376388029162,
+      "far_peak_distance_m": 31307.645653184263,
+      "far_peak_elevation_m": 2904.6379349375347,
+      "near_max_angle_deg": -7.102373185525989,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1361.4920854710967,
+      "max_far_elevation_m": 2904.6379349375347
+    },
+    {
+      "bearing_deg": 75,
+      "far_horizon_angle_deg": 0.7907356155827283,
+      "far_peak_distance_m": 31766.748910505947,
+      "far_peak_elevation_m": 3006.808949288138,
+      "near_max_angle_deg": -7.163486705626115,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1429.9254559866679,
+      "max_far_elevation_m": 3006.808949288138
+    },
+    {
+      "bearing_deg": 76,
+      "far_horizon_angle_deg": 0.3622634282597279,
+      "far_peak_distance_m": 32067.352698095576,
+      "far_peak_elevation_m": 2771.1247358436935,
+      "near_max_angle_deg": -7.225240650737288,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1512.08553147798,
+      "max_far_elevation_m": 2774.8391438249582
+    },
+    {
+      "bearing_deg": 77,
+      "far_horizon_angle_deg": 0.48225490189130454,
+      "far_peak_distance_m": 34689.42508842051,
+      "far_peak_elevation_m": 2860.355678842372,
+      "near_max_angle_deg": -7.358170111232305,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1522.1629906176922,
+      "max_far_elevation_m": 2860.355678842372
+    },
+    {
+      "bearing_deg": 78,
+      "far_horizon_angle_deg": 0.3060889368887072,
+      "far_peak_distance_m": 35232.93687463852,
+      "far_peak_elevation_m": 2756.5954084570694,
+      "near_max_angle_deg": -7.322828155215047,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1540.9445021055894,
+      "max_far_elevation_m": 2756.5954084570694
+    },
+    {
+      "bearing_deg": 79,
+      "far_horizon_angle_deg": 0.4292814890658564,
+      "far_peak_distance_m": 34737.86145101369,
+      "far_peak_elevation_m": 2828.6440860811203,
+      "near_max_angle_deg": -7.273891027745081,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1579.6299860025397,
+      "max_far_elevation_m": 2843.2985123294848
+    },
+    {
+      "bearing_deg": 80,
+      "far_horizon_angle_deg": 1.2099162540099304,
+      "far_peak_distance_m": 12484.1747054447,
+      "far_peak_elevation_m": 2832.0379064166964,
+      "near_max_angle_deg": -7.168745647306677,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1631.8094229195592,
+      "max_far_elevation_m": 3086.190791771396
+    },
+    {
+      "bearing_deg": 81,
+      "far_horizon_angle_deg": 2.6043370311364273,
+      "far_peak_distance_m": 12391.854923278093,
+      "far_peak_elevation_m": 3132.0209012746113,
+      "near_max_angle_deg": -7.299153635837417,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1692.5873118649017,
+      "max_far_elevation_m": 3132.0209012746113
+    },
+    {
+      "bearing_deg": 82,
+      "far_horizon_angle_deg": 2.4069378485385986,
+      "far_peak_distance_m": 12540.882701677452,
+      "far_peak_elevation_m": 3095.5100650447944,
+      "near_max_angle_deg": -7.264022475591904,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1720.9472691132269,
+      "max_far_elevation_m": 3095.5100650447944
+    },
+    {
+      "bearing_deg": 83,
+      "far_horizon_angle_deg": 2.1740102248002575,
+      "far_peak_distance_m": 12611.24087390881,
+      "far_peak_elevation_m": 3047.1162308278444,
+      "near_max_angle_deg": -7.159963643047836,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1698.0832061094193,
+      "max_far_elevation_m": 3047.1162308278444
+    },
+    {
+      "bearing_deg": 84,
+      "far_horizon_angle_deg": 2.0423509896963057,
+      "far_peak_distance_m": 12682.914442984227,
+      "far_peak_elevation_m": 3020.6536815261707,
+      "near_max_angle_deg": -7.189729006003979,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1698.700407907331,
+      "max_far_elevation_m": 3020.6536815261707
+    },
+    {
+      "bearing_deg": 85,
+      "far_horizon_angle_deg": 2.1541709968646043,
+      "far_peak_distance_m": 12835.890524180326,
+      "far_peak_elevation_m": 3051.1934483278364,
+      "near_max_angle_deg": -7.194494728243855,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1669.1384627827526,
+      "max_far_elevation_m": 3051.1934483278364
+    },
+    {
+      "bearing_deg": 86,
+      "far_horizon_angle_deg": 1.8529842736349913,
+      "far_peak_distance_m": 10750.158296017677,
+      "far_peak_elevation_m": 2916.1587710535387,
+      "near_max_angle_deg": -7.079877274967968,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1677.2402504310385,
+      "max_far_elevation_m": 2949.987697405015
+    },
+    {
+      "bearing_deg": 87,
+      "far_horizon_angle_deg": 1.9148483441569226,
+      "far_peak_distance_m": 10905.708959351352,
+      "far_peak_elevation_m": 2932.9791201325515,
+      "near_max_angle_deg": -6.836017682140037,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1530.8115700084177,
+      "max_far_elevation_m": 2940.443121393207
+    },
+    {
+      "bearing_deg": 88,
+      "far_horizon_angle_deg": 2.0533098714065714,
+      "far_peak_distance_m": 11942.535704283098,
+      "far_peak_elevation_m": 2996.538295363957,
+      "near_max_angle_deg": -6.747528357289112,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1548.9267587467339,
+      "max_far_elevation_m": 3075.946455178633
+    },
+    {
+      "bearing_deg": 89,
+      "far_horizon_angle_deg": 2.0614196594682426,
+      "far_peak_distance_m": 12260.633684662655,
+      "far_peak_elevation_m": 3009.6805013210483,
+      "near_max_angle_deg": -6.740516599371061,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1661.9676268684777,
+      "max_far_elevation_m": 3120.0624598071686
+    },
+    {
+      "bearing_deg": 90,
+      "far_horizon_angle_deg": 1.3737109085518957,
+      "far_peak_distance_m": 11220.0,
+      "far_peak_elevation_m": 2837.429907226561,
+      "near_max_angle_deg": -6.781397598923318,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1548.130004882813,
+      "max_far_elevation_m": 2970.239916992187
+    },
+    {
+      "bearing_deg": 91,
+      "far_horizon_angle_deg": 1.0261397464372277,
+      "far_peak_distance_m": 18100.633684662655,
+      "far_peak_elevation_m": 2892.578390882461,
+      "near_max_angle_deg": -6.820907507107386,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1472.8020313645875,
+      "max_far_elevation_m": 2903.015019066997
+    },
+    {
+      "bearing_deg": 92,
+      "far_horizon_angle_deg": 1.1490436442278262,
+      "far_peak_distance_m": 17942.5357042831,
+      "far_peak_elevation_m": 2928.248648577297,
+      "near_max_angle_deg": -6.601630140230807,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1341.6597072667905,
+      "max_far_elevation_m": 2928.248648577297
+    },
+    {
+      "bearing_deg": 93,
+      "far_horizon_angle_deg": 0.28662147770685253,
+      "far_peak_distance_m": 17945.708959351352,
+      "far_peak_elevation_m": 2658.144068616246,
+      "near_max_angle_deg": -6.473228252465185,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1306.785069429553,
+      "max_far_elevation_m": 2658.144068616246
+    },
+    {
+      "bearing_deg": 94,
+      "far_horizon_angle_deg": 0.13464693111559597,
+      "far_peak_distance_m": 17790.158296017675,
+      "far_peak_elevation_m": 2610.1776403353006,
+      "near_max_angle_deg": -6.215036409577995,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1255.2381403841082,
+      "max_far_elevation_m": 2627.725893502383
+    },
+    {
+      "bearing_deg": 95,
+      "far_horizon_angle_deg": 0.007522115344029927,
+      "far_peak_distance_m": 37635.89052418032,
+      "far_peak_elevation_m": 2573.3111706757422,
+      "near_max_angle_deg": -5.879365343813688,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1220.2968351694285,
+      "max_far_elevation_m": 2573.3111706757422
+    },
+    {
+      "bearing_deg": 96,
+      "far_horizon_angle_deg": -0.19243634759350497,
+      "far_peak_distance_m": 36842.91444298423,
+      "far_peak_elevation_m": 2444.6272759209573,
+      "near_max_angle_deg": -5.593862058259103,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1189.030732681014,
+      "max_far_elevation_m": 2444.6272759209573
+    },
+    {
+      "bearing_deg": 97,
+      "far_horizon_angle_deg": -0.3496182014624047,
+      "far_peak_distance_m": 38851.240873908806,
+      "far_peak_elevation_m": 2331.2973404059426,
+      "near_max_angle_deg": -5.526328046026347,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1135.121730905802,
+      "max_far_elevation_m": 2449.4803551740383
+    },
+    {
+      "bearing_deg": 98,
+      "far_horizon_angle_deg": -0.18114796583547696,
+      "far_peak_distance_m": 23660.882701677452,
+      "far_peak_elevation_m": 2493.562948335514,
+      "near_max_angle_deg": -5.531689713020017,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1110.5468205840082,
+      "max_far_elevation_m": 2493.562948335514
+    },
+    {
+      "bearing_deg": 99,
+      "far_horizon_angle_deg": 0.24970362074707253,
+      "far_peak_distance_m": 23671.854923278093,
+      "far_peak_elevation_m": 2671.5362728416403,
+      "near_max_angle_deg": -5.248506298917271,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1092.1063972861798,
+      "max_far_elevation_m": 2671.5362728416403
+    },
+    {
+      "bearing_deg": 100,
+      "far_horizon_angle_deg": -0.048917360484675224,
+      "far_peak_distance_m": 24164.1747054447,
+      "far_peak_elevation_m": 2547.7394888561803,
+      "near_max_angle_deg": -4.8830503856578416,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1069.5126952098099,
+      "max_far_elevation_m": 2547.7394888561803
+    },
+    {
+      "bearing_deg": 101,
+      "far_horizon_angle_deg": -0.2820857659981337,
+      "far_peak_distance_m": 24737.86145101369,
+      "far_peak_elevation_m": 2446.576591761322,
+      "near_max_angle_deg": -4.479903077798764,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1058.3130261297415,
+      "max_far_elevation_m": 2508.077563739982
+    },
+    {
+      "bearing_deg": 102,
+      "far_horizon_angle_deg": -0.6136241172901178,
+      "far_peak_distance_m": 28832.936874638523,
+      "far_peak_elevation_m": 2259.5644414376734,
+      "near_max_angle_deg": -3.9277518094814745,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1011.2353136355358,
+      "max_far_elevation_m": 2482.712623643056
+    },
+    {
+      "bearing_deg": 103,
+      "far_horizon_angle_deg": -0.29961834634497003,
+      "far_peak_distance_m": 4849.4250884205085,
+      "far_peak_elevation_m": 2543.0106582097674,
+      "near_max_angle_deg": -3.1480978684914227,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 998.5144233077397,
+      "max_far_elevation_m": 2543.0106582097674
+    },
+    {
+      "bearing_deg": 104,
+      "far_horizon_angle_deg": 0.4704155270426261,
+      "far_peak_distance_m": 4787.352698095576,
+      "far_peak_elevation_m": 2607.676601292186,
+      "near_max_angle_deg": -2.5379262601527914,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 983.3393230364718,
+      "max_far_elevation_m": 2607.676601292186
+    },
+    {
+      "bearing_deg": 105,
+      "far_horizon_angle_deg": 0.442308095072095,
+      "far_peak_distance_m": 4726.748910505946,
+      "far_peak_elevation_m": 2604.860079556176,
+      "near_max_angle_deg": -1.649996843136567,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 977.9858600253397,
+      "max_far_elevation_m": 2604.860079556176
+    },
+    {
+      "bearing_deg": 106,
+      "far_horizon_angle_deg": 0.7328530782577586,
+      "far_peak_distance_m": 25387.645653184263,
+      "far_peak_elevation_m": 2893.1135645887903,
+      "near_max_angle_deg": -0.6391225628276016,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 969.4818164024541,
+      "max_far_elevation_m": 2893.1135645887903
+    },
+    {
+      "bearing_deg": 107,
+      "far_horizon_angle_deg": 0.7297760872918172,
+      "far_peak_distance_m": 25010.077706986536,
+      "far_peak_elevation_m": 2886.940592563152,
+      "near_max_angle_deg": -0.10233414984127989,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 967.0,
+      "max_far_elevation_m": 2886.940592563152
+    },
+    {
+      "bearing_deg": 108,
+      "far_horizon_angle_deg": 0.9120885883098978,
+      "far_peak_distance_m": 24714.08285283119,
+      "far_peak_elevation_m": 2961.8255762477866,
+      "near_max_angle_deg": -0.2731525267973125,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 967.6369774654263,
+      "max_far_elevation_m": 2961.8255762477866
+    },
+    {
+      "bearing_deg": 109,
+      "far_horizon_angle_deg": 1.3739002817993455,
+      "far_peak_distance_m": 23699.70203373655,
+      "far_peak_elevation_m": 3136.7761994537,
+      "near_max_angle_deg": -0.4528397086697277,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 951.4560354509957,
+      "max_far_elevation_m": 3137.881945286646
+    },
+    {
+      "bearing_deg": 110,
+      "far_horizon_angle_deg": 1.82549186703284,
+      "far_peak_distance_m": 22846.979533499794,
+      "far_peak_elevation_m": 3296.5405661753402,
+      "near_max_angle_deg": -0.2322000984907657,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 861.8366144192164,
+      "max_far_elevation_m": 3296.5405661753402
+    },
+    {
+      "bearing_deg": 111,
+      "far_horizon_angle_deg": 1.0580737570335843,
+      "far_peak_distance_m": 5595.963173530041,
+      "far_peak_elevation_m": 2671.721794834083,
+      "near_max_angle_deg": 0.6106546665567606,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 839.1581030600394,
+      "max_far_elevation_m": 3079.295196812557
+    },
+    {
+      "bearing_deg": 112,
+      "far_horizon_angle_deg": 1.005831317239053,
+      "far_peak_distance_m": 5626.704529538747,
+      "far_peak_elevation_m": 2667.157447291163,
+      "near_max_angle_deg": 0.9585294206732173,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 824.6270040002612,
+      "max_far_elevation_m": 2778.131057653687
+    },
+    {
+      "bearing_deg": 113,
+      "far_horizon_angle_deg": 1.3633570314936287,
+      "far_peak_distance_m": 5659.259170006033,
+      "far_peak_elevation_m": 2703.0580013696162,
+      "near_max_angle_deg": 1.0777383165213124,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 813.1946925634512,
+      "max_far_elevation_m": 2956.150567040043
+    },
+    {
+      "bearing_deg": 114,
+      "far_horizon_angle_deg": 1.680951627777214,
+      "far_peak_distance_m": 5773.686918585155,
+      "far_peak_elevation_m": 2737.8079710491857,
+      "near_max_angle_deg": 0.4876226871415806,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 808.5778993516292,
+      "max_far_elevation_m": 2937.128025903371
+    },
+    {
+      "bearing_deg": 115,
+      "far_horizon_angle_deg": 1.9486686119240415,
+      "far_peak_distance_m": 5890.052142883966,
+      "far_peak_elevation_m": 2768.7720913447674,
+      "near_max_angle_deg": 0.170075936479268,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 796.3121247876676,
+      "max_far_elevation_m": 3019.371901514464
+    },
+    {
+      "bearing_deg": 116,
+      "far_horizon_angle_deg": 2.181222221404741,
+      "far_peak_distance_m": 6488.424072376786,
+      "far_peak_elevation_m": 2815.500638194767,
+      "near_max_angle_deg": 0.0519963864470444,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 787.3673395535061,
+      "max_far_elevation_m": 2836.904766615572
+    },
+    {
+      "bearing_deg": 117,
+      "far_horizon_angle_deg": 2.3769545970723227,
+      "far_peak_distance_m": 6608.8771485589405,
+      "far_peak_elevation_m": 2842.701303820356,
+      "near_max_angle_deg": -0.4345807792944803,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 778.5990805562287,
+      "max_far_elevation_m": 2913.4319024979377
+    },
+    {
+      "bearing_deg": 118,
+      "far_horizon_angle_deg": 2.0867413910068415,
+      "far_peak_distance_m": 6571.491410866403,
+      "far_peak_elevation_m": 2807.813051429911,
+      "near_max_angle_deg": -0.8795105559281717,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 765.103601175407,
+      "max_far_elevation_m": 2808.066247870096
+    },
+    {
+      "bearing_deg": 119,
+      "far_horizon_angle_deg": 2.7875663437444342,
+      "far_peak_distance_m": 6536.352922353011,
+      "far_peak_elevation_m": 2886.629287645356,
+      "near_max_angle_deg": -1.2103341357702075,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 756.5923368012677,
+      "max_far_elevation_m": 2886.629287645356
+    },
+    {
+      "bearing_deg": 120,
+      "far_horizon_angle_deg": 2.3786062835344186,
+      "far_peak_distance_m": 6503.554239657686,
+      "far_peak_elevation_m": 2838.5172061285566,
+      "near_max_angle_deg": -1.6099858791555863,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 727.8804331531383,
+      "max_far_elevation_m": 2838.5172061285566
+    },
+    {
+      "bearing_deg": 121,
+      "far_horizon_angle_deg": 1.8122650867643426,
+      "far_peak_distance_m": 6473.194932415775,
+      "far_peak_elevation_m": 2773.185533058425,
+      "near_max_angle_deg": -0.33584831006368276,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 691.042627570413,
+      "max_far_elevation_m": 2936.979855879427
+    },
+    {
+      "bearing_deg": 122,
+      "far_horizon_angle_deg": 1.4643404901107215,
+      "far_peak_distance_m": 6365.382157986321,
+      "far_peak_elevation_m": 2731.089202533575,
+      "near_max_angle_deg": -0.401818795140683,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 648.8792404844571,
+      "max_far_elevation_m": 2876.772180510675
+    },
+    {
+      "bearing_deg": 123,
+      "far_horizon_angle_deg": 2.0820771439551677,
+      "far_peak_distance_m": 6340.231298197542,
+      "far_peak_elevation_m": 2798.869895081563,
+      "near_max_angle_deg": -1.9612683028493083,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 608.5763095765665,
+      "max_far_elevation_m": 2798.869895081563
+    },
+    {
+      "bearing_deg": 124,
+      "far_horizon_angle_deg": 1.6110459225651308,
+      "far_peak_distance_m": 6477.866665776246,
+      "far_peak_elevation_m": 2750.563151224657,
+      "near_max_angle_deg": -2.7616295326416824,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 581.6297853374701,
+      "max_far_elevation_m": 2750.563151224657
+    },
+    {
+      "bearing_deg": 125,
+      "far_horizon_angle_deg": 1.8477043876630284,
+      "far_peak_distance_m": 6778.422289247658,
+      "far_peak_elevation_m": 2787.0400474373023,
+      "near_max_angle_deg": -3.023442015874077,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 562.9087224946101,
+      "max_far_elevation_m": 2801.500436137647
+    },
+    {
+      "bearing_deg": 126,
+      "far_horizon_angle_deg": 3.399800395749673,
+      "far_peak_distance_m": 6682.042786399125,
+      "far_peak_elevation_m": 2965.3332467267282,
+      "near_max_angle_deg": -3.1653272387006752,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 534.8205784060556,
+      "max_far_elevation_m": 2965.3332467267282
+    },
+    {
+      "bearing_deg": 127,
+      "far_horizon_angle_deg": 3.4511704946871933,
+      "far_peak_distance_m": 6828.8843379299,
+      "far_peak_elevation_m": 2980.2012892873454,
+      "near_max_angle_deg": -0.44819870335517986,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 609.2005184125896,
+      "max_far_elevation_m": 2980.2012892873454
+    },
+    {
+      "bearing_deg": 128,
+      "far_horizon_angle_deg": 2.946377121433377,
+      "far_peak_distance_m": 6899.115774701928,
+      "far_peak_elevation_m": 2923.4631820068525,
+      "near_max_angle_deg": -1.4914153165209154,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 715.7657835035815,
+      "max_far_elevation_m": 2923.4631820068525
+    },
+    {
+      "bearing_deg": 129,
+      "far_horizon_angle_deg": 2.385629212264647,
+      "far_peak_distance_m": 7452.919794115575,
+      "far_peak_elevation_m": 2878.8674199477946,
+      "near_max_angle_deg": -2.920318419643611,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 828.9600336852255,
+      "max_far_elevation_m": 2878.8674199477946
+    },
+    {
+      "bearing_deg": 130,
+      "far_horizon_angle_deg": 1.7151900736920465,
+      "far_peak_distance_m": 7290.494323622279,
+      "far_peak_elevation_m": 2786.6814877077995,
+      "near_max_angle_deg": -2.8285487874599746,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 869.4931123001238,
+      "max_far_elevation_m": 2793.2549205538116
+    },
+    {
+      "bearing_deg": 131,
+      "far_horizon_angle_deg": 1.7561103315681401,
+      "far_peak_distance_m": 7292.054052331055,
+      "far_peak_elevation_m": 2791.9409111274344,
+      "near_max_angle_deg": -1.8698735727108962,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 884.2952596620039,
+      "max_far_elevation_m": 2791.9409111274344
+    },
+    {
+      "bearing_deg": 132,
+      "far_horizon_angle_deg": 1.938683352178546,
+      "far_peak_distance_m": 7377.832155162525,
+      "far_peak_elevation_m": 2818.104768105576,
+      "near_max_angle_deg": 0.18979969100411792,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 654.1849400519136,
+      "max_far_elevation_m": 2818.104768105576
+    },
+    {
+      "bearing_deg": 133,
+      "far_horizon_angle_deg": 2.2539872910765695,
+      "far_peak_distance_m": 7548.0822381701555,
+      "far_peak_elevation_m": 2865.4611696401535,
+      "near_max_angle_deg": -1.3940163813688027,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 418.8846670192485,
+      "max_far_elevation_m": 2865.4611696401535
+    },
+    {
+      "bearing_deg": 134,
+      "far_horizon_angle_deg": 1.9583004445265424,
+      "far_peak_distance_m": 7723.080538629384,
+      "far_peak_elevation_m": 2832.4385042679964,
+      "near_max_angle_deg": -1.7836909885183383,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 427.88970704863107,
+      "max_far_elevation_m": 2832.4385042679964
+    },
+    {
+      "bearing_deg": 135,
+      "far_horizon_angle_deg": 1.2097117687327708,
+      "far_peak_distance_m": 7503.128419472075,
+      "far_peak_elevation_m": 2726.810612950834,
+      "near_max_angle_deg": -1.0511505060479782,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 429.95080464192324,
+      "max_far_elevation_m": 2817.044293319261
+    },
+    {
+      "bearing_deg": 136,
+      "far_horizon_angle_deg": 1.0497052504475048,
+      "far_peak_distance_m": 7563.080538629383,
+      "far_peak_elevation_m": 2706.9474048317297,
+      "near_max_angle_deg": -1.3386207166395716,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 622.4881767379873,
+      "max_far_elevation_m": 2993.49389687885
+    },
+    {
+      "bearing_deg": 137,
+      "far_horizon_angle_deg": 1.2826864899589467,
+      "far_peak_distance_m": 7628.082238170156,
+      "far_peak_elevation_m": 2739.16931109031,
+      "near_max_angle_deg": 0.09236727221584178,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 713.8128253046051,
+      "max_far_elevation_m": 2842.101700815389
+    },
+    {
+      "bearing_deg": 138,
+      "far_horizon_angle_deg": 1.2563147279801814,
+      "far_peak_distance_m": 5777.832155162526,
+      "far_peak_elevation_m": 2695.079959050537,
+      "near_max_angle_deg": 0.13402463257269565,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 792.5668341201081,
+      "max_far_elevation_m": 2975.6142111458503
+    },
+    {
+      "bearing_deg": 139,
+      "far_horizon_angle_deg": 1.5047949192578463,
+      "far_peak_distance_m": 5692.054052331055,
+      "far_peak_elevation_m": 2717.898477509083,
+      "near_max_angle_deg": 1.3209525001500693,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 873.8045515666803,
+      "max_far_elevation_m": 3007.2615080039495
+    },
+    {
+      "bearing_deg": 140,
+      "far_horizon_angle_deg": 0.9933550281408425,
+      "far_peak_distance_m": 5450.49432362228,
+      "far_peak_elevation_m": 2662.8765281723545,
+      "near_max_angle_deg": 1.2162465303353032,
+      "far_exceeds_near": false,
+      "min_far_elevation_m": 1080.9521114647416,
+      "max_far_elevation_m": 3024.543538104417
+    },
+    {
+      "bearing_deg": 141,
+      "far_horizon_angle_deg": 0.9913568962555253,
+      "far_peak_distance_m": 31612.919794115576,
+      "far_peak_elevation_m": 3115.4054158398894,
+      "near_max_angle_deg": 0.3838923955172418,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1261.7931458978305,
+      "max_far_elevation_m": 3115.4054158398894
+    },
+    {
+      "bearing_deg": 142,
+      "far_horizon_angle_deg": 1.5753770328051937,
+      "far_peak_distance_m": 6819.115774701928,
+      "far_peak_elevation_m": 2755.912488595767,
+      "near_max_angle_deg": -1.1125011784571683,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 953.8245467822437,
+      "max_far_elevation_m": 2755.912488595767
+    },
+    {
+      "bearing_deg": 143,
+      "far_horizon_angle_deg": 0.49043781284512283,
+      "far_peak_distance_m": 6748.884337929898,
+      "far_peak_elevation_m": 2626.140321950621,
+      "near_max_angle_deg": -1.4004941675093445,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 802.6180869483997,
+      "max_far_elevation_m": 2685.885880709565
+    },
+    {
+      "bearing_deg": 144,
+      "far_horizon_angle_deg": 1.2906586664109385,
+      "far_peak_distance_m": 6842.042786399125,
+      "far_peak_elevation_m": 2722.521711989675,
+      "near_max_angle_deg": -2.2683523607594505,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1080.5547739843441,
+      "max_far_elevation_m": 2722.521711989675
+    },
+    {
+      "bearing_deg": 145,
+      "far_horizon_angle_deg": 1.2418688507462454,
+      "far_peak_distance_m": 7178.422289247656,
+      "far_peak_elevation_m": 2723.984638717579,
+      "near_max_angle_deg": -3.1801086456736782,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1037.506725165262,
+      "max_far_elevation_m": 2725.4761900523145
+    },
+    {
+      "bearing_deg": 146,
+      "far_horizon_angle_deg": 2.255560164910814,
+      "far_peak_distance_m": 7117.866665776247,
+      "far_peak_elevation_m": 2848.723669545917,
+      "near_max_angle_deg": -4.105009575049932,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 968.8820825919098,
+      "max_far_elevation_m": 2848.723669545917
+    },
+    {
+      "bearing_deg": 147,
+      "far_horizon_angle_deg": 2.4353001984770133,
+      "far_peak_distance_m": 7140.231298197542,
+      "far_peak_elevation_m": 2872.041448347733,
+      "near_max_angle_deg": -4.777408813779621,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 834.5153797945113,
+      "max_far_elevation_m": 2872.041448347733
+    },
+    {
+      "bearing_deg": 148,
+      "far_horizon_angle_deg": 2.424665466767942,
+      "far_peak_distance_m": 7405.3821579863215,
+      "far_peak_elevation_m": 2881.9412175880084,
+      "near_max_angle_deg": -5.235969634995274,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 776.6678339837854,
+      "max_far_elevation_m": 2881.9412175880084
+    },
+    {
+      "bearing_deg": 149,
+      "far_horizon_angle_deg": 3.047611414681821,
+      "far_peak_distance_m": 7353.194932415775,
+      "far_peak_elevation_m": 2959.8621130903066,
+      "near_max_angle_deg": -5.4617276711552565,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 743.5840855684581,
+      "max_far_elevation_m": 2959.8621130903066
+    },
+    {
+      "bearing_deg": 150,
+      "far_horizon_angle_deg": 2.1427282048972645,
+      "far_peak_distance_m": 7383.554239657686,
+      "far_peak_elevation_m": 2844.626585520783,
+      "near_max_angle_deg": -5.261948923035227,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 714.0223857553513,
+      "max_far_elevation_m": 2844.626585520783
+    },
+    {
+      "bearing_deg": 151,
+      "far_horizon_angle_deg": 0.34844430814031824,
+      "far_peak_distance_m": 7816.352922353011,
+      "far_peak_elevation_m": 2615.905856931921,
+      "near_max_angle_deg": -5.857765075866887,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 697.1665200107313,
+      "max_far_elevation_m": 2615.905856931921
+    },
+    {
+      "bearing_deg": 152,
+      "far_horizon_angle_deg": 0.7259759533172063,
+      "far_peak_distance_m": 9611.491410866402,
+      "far_peak_elevation_m": 2690.160677284743,
+      "near_max_angle_deg": -6.412392578883379,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 669.8515125210756,
+      "max_far_elevation_m": 2690.160677284743
+    },
+    {
+      "bearing_deg": 153,
+      "far_horizon_angle_deg": 0.9891152510870715,
+      "far_peak_distance_m": 9568.877148558942,
+      "far_peak_elevation_m": 2733.577096623527,
+      "near_max_angle_deg": -6.867627144200979,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 648.2266647654508,
+      "max_far_elevation_m": 2733.577096623527
+    },
+    {
+      "bearing_deg": 154,
+      "far_horizon_angle_deg": 1.0160320725991103,
+      "far_peak_distance_m": 8968.424072376787,
+      "far_peak_elevation_m": 2727.4247953233785,
+      "near_max_angle_deg": -5.565257054976731,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 628.9551892384434,
+      "max_far_elevation_m": 2727.4247953233785
+    },
+    {
+      "bearing_deg": 155,
+      "far_horizon_angle_deg": 1.2494536470817128,
+      "far_peak_distance_m": 8930.052142883966,
+      "far_peak_elevation_m": 2763.1393536727464,
+      "near_max_angle_deg": -6.567589958014348,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 619.5871536181563,
+      "max_far_elevation_m": 2763.1393536727464
+    },
+    {
+      "bearing_deg": 156,
+      "far_horizon_angle_deg": 1.0501310581327858,
+      "far_peak_distance_m": 8973.686918585156,
+      "far_peak_elevation_m": 2732.860464667877,
+      "near_max_angle_deg": -7.914037746253537,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 644.0159833690744,
+      "max_far_elevation_m": 2732.860464667877
+    },
+    {
+      "bearing_deg": 157,
+      "far_horizon_angle_deg": 0.7136791126186312,
+      "far_peak_distance_m": 9099.259170006033,
+      "far_peak_elevation_m": 2681.7168093590067,
+      "near_max_angle_deg": -8.462499611539327,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 844.7155155998762,
+      "max_far_elevation_m": 2681.7168093590067
+    },
+    {
+      "bearing_deg": 158,
+      "far_horizon_angle_deg": 0.9287967632151845,
+      "far_peak_distance_m": 10266.704529538747,
+      "far_peak_elevation_m": 2734.813743127737,
+      "near_max_angle_deg": -8.908435585918381,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 948.3233030631757,
+      "max_far_elevation_m": 2734.813743127737
+    },
+    {
+      "bearing_deg": 159,
+      "far_horizon_angle_deg": -0.19123905126097715,
+      "far_peak_distance_m": 29435.963173530043,
+      "far_peak_elevation_m": 2470.1198337848973,
+      "near_max_angle_deg": -9.696067808861056,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 900.6154426327726,
+      "max_far_elevation_m": 2519.0542208014476
+    },
+    {
+      "bearing_deg": 160,
+      "far_horizon_angle_deg": -0.18193709525953153,
+      "far_peak_distance_m": 29246.979533499794,
+      "far_peak_elevation_m": 2475.4989069292023,
+      "near_max_angle_deg": -9.500990057522255,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 794.7540229778053,
+      "max_far_elevation_m": 2475.4989069292023
+    },
+    {
+      "bearing_deg": 161,
+      "far_horizon_angle_deg": 0.09017407012935885,
+      "far_peak_distance_m": 29219.70203373655,
+      "far_peak_elevation_m": 2614.3571280671686,
+      "near_max_angle_deg": -9.575792218168923,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 685.4479885376134,
+      "max_far_elevation_m": 2614.3571280671686
+    },
+    {
+      "bearing_deg": 162,
+      "far_horizon_angle_deg": 0.09772193576393375,
+      "far_peak_distance_m": 28794.08285283119,
+      "far_peak_elevation_m": 2617.480475180222,
+      "near_max_angle_deg": -10.12695436724478,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 669.4512199223108,
+      "max_far_elevation_m": 2617.480475180222
+    },
+    {
+      "bearing_deg": 163,
+      "far_horizon_angle_deg": -0.30304709434527344,
+      "far_peak_distance_m": 29010.077706986536,
+      "far_peak_elevation_m": 2414.9294656704906,
+      "near_max_angle_deg": -10.425631895607461,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 745.4542777757775,
+      "max_far_elevation_m": 2418.3039917409474
+    },
+    {
+      "bearing_deg": 164,
+      "far_horizon_angle_deg": -0.6623116990888898,
+      "far_peak_distance_m": 29147.645653184263,
+      "far_peak_elevation_m": 2231.4223213797113,
+      "near_max_angle_deg": -10.859898509135018,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 757.3982511076265,
+      "max_far_elevation_m": 2231.4223213797113
+    },
+    {
+      "bearing_deg": 165,
+      "far_horizon_angle_deg": -0.3633213995083902,
+      "far_peak_distance_m": 29126.748910505947,
+      "far_peak_elevation_m": 2383.6704218624145,
+      "near_max_angle_deg": -11.499589481688718,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 807.6095431418494,
+      "max_far_elevation_m": 2383.6704218624145
+    },
+    {
+      "bearing_deg": 166,
+      "far_horizon_angle_deg": -0.47687926200255637,
+      "far_peak_distance_m": 29027.352698095576,
+      "far_peak_elevation_m": 2326.766594156541,
+      "near_max_angle_deg": -11.552333045642573,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 854.2284909488727,
+      "max_far_elevation_m": 2326.766594156541
+    },
+    {
+      "bearing_deg": 167,
+      "far_horizon_angle_deg": -0.5034820570154108,
+      "far_peak_distance_m": 29009.42508842051,
+      "far_peak_elevation_m": 2313.4455643262427,
+      "near_max_angle_deg": -11.410110765161136,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 913.7942767604904,
+      "max_far_elevation_m": 2313.4455643262427
+    },
+    {
+      "bearing_deg": 168,
+      "far_horizon_angle_deg": -0.2694680588865066,
+      "far_peak_distance_m": 28512.936874638523,
+      "far_peak_elevation_m": 2434.269796566674,
+      "near_max_angle_deg": -12.076030298213473,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 967.2785140146,
+      "max_far_elevation_m": 2434.269796566674
+    },
+    {
+      "bearing_deg": 169,
+      "far_horizon_angle_deg": -0.4209783869821584,
+      "far_peak_distance_m": 28737.86145101369,
+      "far_peak_elevation_m": 2357.2160606245143,
+      "near_max_angle_deg": -12.443981067703515,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1004.3392578975258,
+      "max_far_elevation_m": 2433.2097784041866
+    },
+    {
+      "bearing_deg": 170,
+      "far_horizon_angle_deg": -0.4499385137541969,
+      "far_peak_distance_m": 14724.1747054447,
+      "far_peak_elevation_m": 2452.740143632434,
+      "near_max_angle_deg": -12.596820634780196,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1036.5728655883481,
+      "max_far_elevation_m": 2452.740143632434
+    },
+    {
+      "bearing_deg": 171,
+      "far_horizon_angle_deg": -0.13647824354890883,
+      "far_peak_distance_m": 14631.854923278093,
+      "far_peak_elevation_m": 2533.5170502851342,
+      "near_max_angle_deg": -12.286730561486808,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1029.482989834426,
+      "max_far_elevation_m": 2533.5170502851342
+    },
+    {
+      "bearing_deg": 172,
+      "far_horizon_angle_deg": 0.43407084823562453,
+      "far_peak_distance_m": 14460.882701677452,
+      "far_peak_elevation_m": 2677.9273615005673,
+      "near_max_angle_deg": -11.87193096975637,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 1019.4691545930243,
+      "max_far_elevation_m": 2677.9273615005673
+    },
+    {
+      "bearing_deg": 173,
+      "far_horizon_angle_deg": 0.532282545145841,
+      "far_peak_distance_m": 14371.24087390881,
+      "far_peak_elevation_m": 2701.883978219197,
+      "near_max_angle_deg": -12.017920938641865,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 997.5160388553873,
+      "max_far_elevation_m": 2701.883978219197
+    },
+    {
+      "bearing_deg": 174,
+      "far_horizon_angle_deg": 0.581368016348541,
+      "far_peak_distance_m": 14362.914442984227,
+      "far_peak_elevation_m": 2714.112538891769,
+      "near_max_angle_deg": -11.647983290328614,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 986.0394404787769,
+      "max_far_elevation_m": 2750.8206617267792
+    },
+    {
+      "bearing_deg": 175,
+      "far_horizon_angle_deg": 0.7166242464190604,
+      "far_peak_distance_m": 14435.890524180326,
+      "far_peak_elevation_m": 2748.935749427799,
+      "near_max_angle_deg": -10.756668847659899,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 980.4740194257317,
+      "max_far_elevation_m": 2748.935749427799
+    },
+    {
+      "bearing_deg": 176,
+      "far_horizon_angle_deg": 0.3341363328712147,
+      "far_peak_distance_m": 14590.158296017677,
+      "far_peak_elevation_m": 2653.457662868156,
+      "near_max_angle_deg": -10.120145797454143,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 975.0607222756665,
+      "max_far_elevation_m": 2653.457662868156
+    },
+    {
+      "bearing_deg": 177,
+      "far_horizon_angle_deg": 0.5722557663210132,
+      "far_peak_distance_m": 14505.708959351352,
+      "far_peak_elevation_m": 2713.254290152121,
+      "near_max_angle_deg": -10.00499620873955,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 966.3074592360762,
+      "max_far_elevation_m": 2713.254290152121
+    },
+    {
+      "bearing_deg": 178,
+      "far_horizon_angle_deg": 0.8557028156695023,
+      "far_peak_distance_m": 14662.535704283098,
+      "far_peak_elevation_m": 2787.368900799243,
+      "near_max_angle_deg": -9.503958800348729,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 957.9290345742986,
+      "max_far_elevation_m": 2787.368900799243
+    },
+    {
+      "bearing_deg": 179,
+      "far_horizon_angle_deg": 0.7993090140337068,
+      "far_peak_distance_m": 14580.633684662655,
+      "far_peak_elevation_m": 2771.791523588946,
+      "near_max_angle_deg": -9.42149939799341,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 950.3872373890397,
+      "max_far_elevation_m": 2771.791523588946
+    },
+    {
+      "bearing_deg": 180,
+      "far_horizon_angle_deg": 0.41884031050623394,
+      "far_peak_distance_m": 14660.0,
+      "far_peak_elevation_m": 2675.538714599611,
+      "near_max_angle_deg": -9.424043893431561,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 942.9500038146973,
+      "max_far_elevation_m": 2675.538714599611
+    },
+    {
+      "bearing_deg": 181,
+      "far_horizon_angle_deg": 0.18608447573897474,
+      "far_peak_distance_m": 14580.633684662655,
+      "far_peak_elevation_m": 2615.725073138419,
+      "near_max_angle_deg": -9.226924832767605,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 934.600409652625,
+      "max_far_elevation_m": 2615.725073138419
+    },
+    {
+      "bearing_deg": 182,
+      "far_horizon_angle_deg": 0.42940458432767603,
+      "far_peak_distance_m": 15062.535704283098,
+      "far_peak_elevation_m": 2681.25876338813,
+      "near_max_angle_deg": -9.169958354230968,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 926.1566266697744,
+      "max_far_elevation_m": 2681.25876338813
+    },
+    {
+      "bearing_deg": 183,
+      "far_horizon_angle_deg": 0.5854593530718407,
+      "far_peak_distance_m": 15705.708959351352,
+      "far_peak_elevation_m": 2728.859673686185,
+      "near_max_angle_deg": -9.396261676381648,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 917.4816059222139,
+      "max_far_elevation_m": 2728.859673686185
+    },
+    {
+      "bearing_deg": 184,
+      "far_horizon_angle_deg": 0.5676372097685494,
+      "far_peak_distance_m": 15470.158296017677,
+      "far_peak_elevation_m": 2721.6401290307326,
+      "near_max_angle_deg": -9.804672780983783,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 914.6113620237343,
+      "max_far_elevation_m": 2721.6401290307326
+    },
+    {
+      "bearing_deg": 185,
+      "far_horizon_angle_deg": -0.04703719679888431,
+      "far_peak_distance_m": 34515.89052418032,
+      "far_peak_elevation_m": 2540.0341539838137,
+      "near_max_angle_deg": -10.217238389140613,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 906.2974338266516,
+      "max_far_elevation_m": 2540.0341539838137
+    },
+    {
+      "bearing_deg": 186,
+      "far_horizon_angle_deg": -0.11387365838557813,
+      "far_peak_distance_m": 33802.91444298423,
+      "far_peak_elevation_m": 2501.187741231002,
+      "near_max_angle_deg": -10.404510507240628,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 901.355814873348,
+      "max_far_elevation_m": 2501.187741231002
+    },
+    {
+      "bearing_deg": 187,
+      "far_horizon_angle_deg": -0.17740842483955685,
+      "far_peak_distance_m": 36291.240873908806,
+      "far_peak_elevation_m": 2455.998970314754,
+      "near_max_angle_deg": -10.467163560652839,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 900.5178410065514,
+      "max_far_elevation_m": 2455.998970314754
+    },
+    {
+      "bearing_deg": 188,
+      "far_horizon_angle_deg": -0.2998483390836013,
+      "far_peak_distance_m": 37020.88270167745,
+      "far_peak_elevation_m": 2374.62545351495,
+      "near_max_angle_deg": -10.829902605380925,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 891.0850375129612,
+      "max_far_elevation_m": 2374.62545351495
+    },
+    {
+      "bearing_deg": 189,
+      "far_horizon_angle_deg": -0.2625057140699151,
+      "far_peak_distance_m": 34551.85492327809,
+      "far_peak_elevation_m": 2410.0666105458786,
+      "near_max_angle_deg": -11.29064267553046,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 880.9285693193374,
+      "max_far_elevation_m": 2410.0666105458786
+    },
+    {
+      "bearing_deg": 190,
+      "far_horizon_angle_deg": -0.19713378724608374,
+      "far_peak_distance_m": 34484.1747054447,
+      "far_peak_elevation_m": 2449.722236969446,
+      "near_max_angle_deg": -11.22730042147933,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 879.9603544763983,
+      "max_far_elevation_m": 2449.722236969446
+    },
+    {
+      "bearing_deg": 191,
+      "far_horizon_angle_deg": -0.20564988320783012,
+      "far_peak_distance_m": 33217.86145101369,
+      "far_peak_elevation_m": 2449.1418123922504,
+      "near_max_angle_deg": -11.149318396618307,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 873.5055690386316,
+      "max_far_elevation_m": 2449.1418123922504
+    },
+    {
+      "bearing_deg": 192,
+      "far_horizon_angle_deg": -0.24317959252858373,
+      "far_peak_distance_m": 38912.93687463852,
+      "far_peak_elevation_m": 2403.211548177833,
+      "near_max_angle_deg": -10.963172641056538,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 872.055899639513,
+      "max_far_elevation_m": 2459.5983737915185
+    },
+    {
+      "bearing_deg": 193,
+      "far_horizon_angle_deg": -0.36768608238001776,
+      "far_peak_distance_m": 19169.42508842051,
+      "far_peak_elevation_m": 2445.351849020215,
+      "near_max_angle_deg": -10.883892167004559,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 866.9599488409,
+      "max_far_elevation_m": 2445.351849020215
+    },
+    {
+      "bearing_deg": 194,
+      "far_horizon_angle_deg": -0.4372435926821617,
+      "far_peak_distance_m": 34227.35269809558,
+      "far_peak_elevation_m": 2307.164469643899,
+      "near_max_angle_deg": -10.815969413070833,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 859.5325952267385,
+      "max_far_elevation_m": 2307.164469643899
+    },
+    {
+      "bearing_deg": 195,
+      "far_horizon_angle_deg": -0.719274049318809,
+      "far_peak_distance_m": 34086.74891050594,
+      "far_peak_elevation_m": 2140.4328037216787,
+      "near_max_angle_deg": -10.676829028387294,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 853.5860133643653,
+      "max_far_elevation_m": 2140.4328037216787
+    },
+    {
+      "bearing_deg": 196,
+      "far_horizon_angle_deg": -0.645731203206668,
+      "far_peak_distance_m": 40667.64565318426,
+      "far_peak_elevation_m": 2110.020830949421,
+      "near_max_angle_deg": -10.721350705559427,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 849.9568699340273,
+      "max_far_elevation_m": 2110.020830949421
+    },
+    {
+      "bearing_deg": 197,
+      "far_horizon_angle_deg": -0.49424109904321306,
+      "far_peak_distance_m": 40930.077706986536,
+      "far_peak_elevation_m": 2215.2930051780004,
+      "near_max_angle_deg": -10.62173152065123,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 840.4990258070709,
+      "max_far_elevation_m": 2215.2930051780004
+    },
+    {
+      "bearing_deg": 198,
+      "far_horizon_angle_deg": -0.43350577209720864,
+      "far_peak_distance_m": 40794.08285283119,
+      "far_peak_elevation_m": 2259.711992685182,
+      "near_max_angle_deg": -10.30879212938278,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 838.68565678609,
+      "max_far_elevation_m": 2259.711992685182
+    },
+    {
+      "bearing_deg": 199,
+      "far_horizon_angle_deg": -0.3973177092853995,
+      "far_peak_distance_m": 40899.702033736554,
+      "far_peak_elevation_m": 2284.746497063664,
+      "near_max_angle_deg": -9.878558035753827,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 831.8620092456886,
+      "max_far_elevation_m": 2284.746497063664
+    },
+    {
+      "bearing_deg": 200,
+      "far_horizon_angle_deg": -0.3997729194098985,
+      "far_peak_distance_m": 42366.97953349979,
+      "far_peak_elevation_m": 2272.755918421565,
+      "near_max_angle_deg": -9.148476839028797,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 822.6733913252976,
+      "max_far_elevation_m": 2280.0808278053946
+    },
+    {
+      "bearing_deg": 201,
+      "far_horizon_angle_deg": -0.33536833771943597,
+      "far_peak_distance_m": 38555.96317353004,
+      "far_peak_elevation_m": 2342.6886261557133,
+      "near_max_angle_deg": -8.811249427192816,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 810.5420194349896,
+      "max_far_elevation_m": 2342.6886261557133
+    },
+    {
+      "bearing_deg": 202,
+      "far_horizon_angle_deg": -0.7639902403501911,
+      "far_peak_distance_m": 38586.70452953875,
+      "far_peak_elevation_m": 2053.8189022394763,
+      "near_max_angle_deg": -8.581010741370186,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 801.2266224790731,
+      "max_far_elevation_m": 2171.178973144005
+    },
+    {
+      "bearing_deg": 203,
+      "far_horizon_angle_deg": -0.4803274302063166,
+      "far_peak_distance_m": 21819.259170006033,
+      "far_peak_elevation_m": 2385.448542484958,
+      "near_max_angle_deg": -8.353662318236623,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 797.645532973539,
+      "max_far_elevation_m": 2385.448542484958
+    },
+    {
+      "bearing_deg": 204,
+      "far_horizon_angle_deg": -0.5959080017718732,
+      "far_peak_distance_m": 22173.686918585154,
+      "far_peak_elevation_m": 2337.7431139878104,
+      "near_max_angle_deg": -8.325519788985018,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 788.856404529394,
+      "max_far_elevation_m": 2337.7431139878104
+    },
+    {
+      "bearing_deg": 205,
+      "far_horizon_angle_deg": -0.9423104836022949,
+      "far_peak_distance_m": 22290.052142883964,
+      "far_peak_elevation_m": 2201.745490293478,
+      "near_max_angle_deg": -8.336165806099395,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 787.0434750792864,
+      "max_far_elevation_m": 2201.745490293478
+    },
+    {
+      "bearing_deg": 206,
+      "far_horizon_angle_deg": -1.2084753048771766,
+      "far_peak_distance_m": 38328.42407237679,
+      "far_peak_elevation_m": 1759.8319634963539,
+      "near_max_angle_deg": -8.468792938193781,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 787.2483703523786,
+      "max_far_elevation_m": 2066.1092197734247
+    },
+    {
+      "bearing_deg": 207,
+      "far_horizon_angle_deg": -1.1709597985785605,
+      "far_peak_distance_m": 20288.87714855894,
+      "far_peak_elevation_m": 2153.6664882658893,
+      "near_max_angle_deg": -8.46940986356407,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 787.0,
+      "max_far_elevation_m": 2153.6664882658893
+    },
+    {
+      "bearing_deg": 208,
+      "far_horizon_angle_deg": -0.7940129079284337,
+      "far_peak_distance_m": 20251.4914108664,
+      "far_peak_elevation_m": 2287.704155842018,
+      "near_max_angle_deg": -8.564520830675892,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 735.347483653462,
+      "max_far_elevation_m": 2287.704155842018
+    },
+    {
+      "bearing_deg": 209,
+      "far_horizon_angle_deg": -1.1748660492736884,
+      "far_peak_distance_m": 19896.352922353013,
+      "far_peak_elevation_m": 2160.3326227194734,
+      "near_max_angle_deg": -8.80363704672309,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 727.3937607303595,
+      "max_far_elevation_m": 2160.3326227194734
+    },
+    {
+      "bearing_deg": 210,
+      "far_horizon_angle_deg": -1.3886892283293977,
+      "far_peak_distance_m": 19863.554239657686,
+      "far_peak_elevation_m": 2086.838899631335,
+      "near_max_angle_deg": -8.641725266518883,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 670.8001767167444,
+      "max_far_elevation_m": 2086.838899631335
+    },
+    {
+      "bearing_deg": 211,
+      "far_horizon_angle_deg": -1.758928005374755,
+      "far_peak_distance_m": 19913.194932415776,
+      "far_peak_elevation_m": 1956.8611390310857,
+      "near_max_angle_deg": -8.342659874302855,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 600.4273272015178,
+      "max_far_elevation_m": 1956.8611390310857
+    },
+    {
+      "bearing_deg": 212,
+      "far_horizon_angle_deg": -2.0023835928709217,
+      "far_peak_distance_m": 20045.38215798632,
+      "far_peak_elevation_m": 1867.5350104899185,
+      "near_max_angle_deg": -8.45589805457895,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 553.481092440197,
+      "max_far_elevation_m": 1867.5350104899185
+    },
+    {
+      "bearing_deg": 213,
+      "far_horizon_angle_deg": -1.830617926000645,
+      "far_peak_distance_m": 29460.23129819754,
+      "far_peak_elevation_m": 1626.7861715373808,
+      "near_max_angle_deg": -8.465772942667972,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 404.7075337017554,
+      "max_far_elevation_m": 1847.7129945537322
+    },
+    {
+      "bearing_deg": 214,
+      "far_horizon_angle_deg": -1.6710044544876863,
+      "far_peak_distance_m": 35117.866665776244,
+      "far_peak_elevation_m": 1543.8835749727612,
+      "near_max_angle_deg": -8.606476174929199,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 461.2896762162997,
+      "max_far_elevation_m": 1818.9511471204592
+    },
+    {
+      "bearing_deg": 215,
+      "far_horizon_angle_deg": -1.5105263478331028,
+      "far_peak_distance_m": 38778.422289247654,
+      "far_peak_elevation_m": 1545.7921234243254,
+      "near_max_angle_deg": -8.348285927257404,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 640.5580432896379,
+      "max_far_elevation_m": 1767.296283217396
+    },
+    {
+      "bearing_deg": 216,
+      "far_horizon_angle_deg": -1.379338569251577,
+      "far_peak_distance_m": 33482.04278639912,
+      "far_peak_elevation_m": 1762.1676818827927,
+      "near_max_angle_deg": -7.817679080160085,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 479.45608454236356,
+      "max_far_elevation_m": 1767.1935123626745
+    },
+    {
+      "bearing_deg": 217,
+      "far_horizon_angle_deg": -1.466540101693094,
+      "far_peak_distance_m": 32508.8843379299,
+      "far_peak_elevation_m": 1736.0924647158654,
+      "near_max_angle_deg": -7.455596437829369,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 592.6352672035334,
+      "max_far_elevation_m": 1739.3689197230335
+    },
+    {
+      "bearing_deg": 218,
+      "far_horizon_angle_deg": -1.7073702770597239,
+      "far_peak_distance_m": 33299.11577470193,
+      "far_peak_elevation_m": 1575.788191587829,
+      "near_max_angle_deg": -7.240851056616753,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 502.5822000641561,
+      "max_far_elevation_m": 1741.7922479426597
+    },
+    {
+      "bearing_deg": 219,
+      "far_horizon_angle_deg": -1.8578237997774636,
+      "far_peak_distance_m": 49452.91979411558,
+      "far_peak_elevation_m": 964.2899486621972,
+      "near_max_angle_deg": -7.290934081089208,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 545.5492818992134,
+      "max_far_elevation_m": 1779.7805023655158
+    },
+    {
+      "bearing_deg": 220,
+      "far_horizon_angle_deg": -1.7334524110776304,
+      "far_peak_distance_m": 33530.494323622275,
+      "far_peak_elevation_m": 1553.6137542993629,
+      "near_max_angle_deg": -7.386982045832194,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 282.7125268542147,
+      "max_far_elevation_m": 1723.661206747639
+    },
+    {
+      "bearing_deg": 221,
+      "far_horizon_angle_deg": -1.8823055601069067,
+      "far_peak_distance_m": 35452.054052331056,
+      "far_peak_elevation_m": 1403.2648196726514,
+      "near_max_angle_deg": -7.6416309575752415,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 205.0993883307617,
+      "max_far_elevation_m": 1668.2903281904023
+    },
+    {
+      "bearing_deg": 222,
+      "far_horizon_angle_deg": -2.1650845682488757,
+      "far_peak_distance_m": 43217.83215516253,
+      "far_peak_elevation_m": 934.4832108521155,
+      "near_max_angle_deg": -7.614105945697516,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 200.41018567724788,
+      "max_far_elevation_m": 1608.556357148525
+    },
+    {
+      "bearing_deg": 223,
+      "far_horizon_angle_deg": -2.474728049450002,
+      "far_peak_distance_m": 54588.08223817016,
+      "far_peak_elevation_m": 209.12605361787178,
+      "near_max_angle_deg": -7.960898197973474,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 201.59139682609313,
+      "max_far_elevation_m": 1572.0749115239166
+    },
+    {
+      "bearing_deg": 224,
+      "far_horizon_angle_deg": -1.6548392265042315,
+      "far_peak_distance_m": 54363.08053862939,
+      "far_peak_elevation_m": 997.7975109681819,
+      "near_max_angle_deg": -8.403431543712843,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 203.88696548084127,
+      "max_far_elevation_m": 1509.369327592411
+    },
+    {
+      "bearing_deg": 225,
+      "far_horizon_angle_deg": -1.064546757412402,
+      "far_peak_distance_m": 56463.12841947207,
+      "far_peak_elevation_m": 1519.173154721927,
+      "near_max_angle_deg": -8.538013276935017,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 204.6223801287469,
+      "max_far_elevation_m": 1519.173154721927
+    },
+    {
+      "bearing_deg": 226,
+      "far_horizon_angle_deg": -1.1202582630408888,
+      "far_peak_distance_m": 53163.08053862938,
+      "far_peak_elevation_m": 1528.7827136215114,
+      "near_max_angle_deg": -8.526022663199592,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 210.121625053809,
+      "max_far_elevation_m": 1528.7827136215114
+    },
+    {
+      "bearing_deg": 227,
+      "far_horizon_angle_deg": -1.3315078728284213,
+      "far_peak_distance_m": 52108.08223817016,
+      "far_peak_elevation_m": 1357.2021177649885,
+      "near_max_angle_deg": -8.351019290443302,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 210.27610465279952,
+      "max_far_elevation_m": 1447.9213061404423
+    },
+    {
+      "bearing_deg": 228,
+      "far_horizon_angle_deg": -0.9980255529065771,
+      "far_peak_distance_m": 46017.83215516253,
+      "far_peak_elevation_m": 1766.7121535012786,
+      "near_max_angle_deg": -8.57044568009836,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 210.37355484811954,
+      "max_far_elevation_m": 1766.7121535012786
+    },
+    {
+      "bearing_deg": 229,
+      "far_horizon_angle_deg": -1.0929619484978328,
+      "far_peak_distance_m": 44012.054052331056,
+      "far_peak_elevation_m": 1728.7038043160396,
+      "near_max_angle_deg": -8.515617482379744,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 210.95830426403467,
+      "max_far_elevation_m": 1728.7038043160396
+    },
+    {
+      "bearing_deg": 230,
+      "far_horizon_angle_deg": -1.2830729175988254,
+      "far_peak_distance_m": 42970.49432362228,
+      "far_peak_elevation_m": 1605.934556199117,
+      "near_max_angle_deg": -8.287668848998349,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 207.76864904806314,
+      "max_far_elevation_m": 1605.934556199117
+    },
+    {
+      "bearing_deg": 231,
+      "far_horizon_angle_deg": -1.134100048118499,
+      "far_peak_distance_m": 39612.91979411558,
+      "far_peak_elevation_m": 1784.1782856262066,
+      "near_max_angle_deg": -8.514493231361838,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 213.83785770515325,
+      "max_far_elevation_m": 1784.1782856262066
+    },
+    {
+      "bearing_deg": 232,
+      "far_horizon_angle_deg": -1.451284176990752,
+      "far_peak_distance_m": 37699.115774701924,
+      "far_peak_elevation_m": 1613.2590312853663,
+      "near_max_angle_deg": -8.408259543387615,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 213.1185657295872,
+      "max_far_elevation_m": 1614.5360102275295
+    },
+    {
+      "bearing_deg": 233,
+      "far_horizon_angle_deg": -1.4404010701942305,
+      "far_peak_distance_m": 36268.8843379299,
+      "far_peak_elevation_m": 1656.3876160316718,
+      "near_max_angle_deg": -8.520523963192966,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 214.98739927022288,
+      "max_far_elevation_m": 1656.3876160316718
+    },
+    {
+      "bearing_deg": 234,
+      "far_horizon_angle_deg": -1.2735568640893569,
+      "far_peak_distance_m": 34842.04278639913,
+      "far_peak_elevation_m": 1793.7819631718023,
+      "near_max_angle_deg": -8.656736880579459,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 213.35264228877242,
+      "max_far_elevation_m": 1793.7819631718023
+    },
+    {
+      "bearing_deg": 235,
+      "far_horizon_angle_deg": -1.212123279924128,
+      "far_peak_distance_m": 34138.42228924766,
+      "far_peak_elevation_m": 1846.0455209845957,
+      "near_max_angle_deg": -8.53404319172808,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 217.71503431845713,
+      "max_far_elevation_m": 1846.0455209845957
+    },
+    {
+      "bearing_deg": 236,
+      "far_horizon_angle_deg": -0.9746447344671664,
+      "far_peak_distance_m": 34237.866665776244,
+      "far_peak_elevation_m": 1985.9018130339064,
+      "near_max_angle_deg": -8.671180057089444,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 219.0,
+      "max_far_elevation_m": 1985.9018130339064
+    },
+    {
+      "bearing_deg": 237,
+      "far_horizon_angle_deg": -0.889611875158588,
+      "far_peak_distance_m": 34180.23129819754,
+      "far_peak_elevation_m": 2037.6227630102417,
+      "near_max_angle_deg": -8.736752148519965,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 219.0,
+      "max_far_elevation_m": 2037.6227630102417
+    },
+    {
+      "bearing_deg": 238,
+      "far_horizon_angle_deg": -0.8296249828830553,
+      "far_peak_distance_m": 34045.38215798632,
+      "far_peak_elevation_m": 2075.369167549111,
+      "near_max_angle_deg": -8.546512863083606,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 218.84281508363506,
+      "max_far_elevation_m": 2075.369167549111
+    },
+    {
+      "bearing_deg": 239,
+      "far_horizon_angle_deg": -0.8494155378077604,
+      "far_peak_distance_m": 34233.194932415776,
+      "far_peak_elevation_m": 2060.8224684339016,
+      "near_max_angle_deg": -8.681389628951994,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 223.07815895345627,
+      "max_far_elevation_m": 2060.8224684339016
+    },
+    {
+      "bearing_deg": 240,
+      "far_horizon_angle_deg": -1.078302030819814,
+      "far_peak_distance_m": 34103.554239657686,
+      "far_peak_elevation_m": 1926.4681417126162,
+      "near_max_angle_deg": -8.477497470984694,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 229.0987413596095,
+      "max_far_elevation_m": 1927.9687573678764
+    },
+    {
+      "bearing_deg": 241,
+      "far_horizon_angle_deg": -1.2980647586096117,
+      "far_peak_distance_m": 32616.35292235301,
+      "far_peak_elevation_m": 1829.3037533374518,
+      "near_max_angle_deg": -8.40702245005179,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 228.63059330861807,
+      "max_far_elevation_m": 1829.3037533374518
+    },
+    {
+      "bearing_deg": 242,
+      "far_horizon_angle_deg": -1.5011455004237437,
+      "far_peak_distance_m": 32331.4914108664,
+      "far_peak_elevation_m": 1721.0933797604498,
+      "near_max_angle_deg": -8.48894123006603,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 229.36859685361574,
+      "max_far_elevation_m": 1721.0933797604498
+    },
+    {
+      "bearing_deg": 243,
+      "far_horizon_angle_deg": -1.7125669757680388,
+      "far_peak_distance_m": 32288.877148558942,
+      "far_peak_elevation_m": 1602.9702465306075,
+      "near_max_angle_deg": -8.316312417191439,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 229.72906741815396,
+      "max_far_elevation_m": 1603.3042974334794
+    },
+    {
+      "bearing_deg": 244,
+      "far_horizon_angle_deg": -1.8044355976233553,
+      "far_peak_distance_m": 31528.424072376787,
+      "far_peak_elevation_m": 1575.1062602251297,
+      "near_max_angle_deg": -8.130602213902115,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 230.41691459822198,
+      "max_far_elevation_m": 1575.1062602251297
+    },
+    {
+      "bearing_deg": 245,
+      "far_horizon_angle_deg": -1.8665293343440472,
+      "far_peak_distance_m": 31650.052142883964,
+      "far_peak_elevation_m": 1536.9388581385404,
+      "near_max_angle_deg": -7.945146624332479,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 230.24062522056235,
+      "max_far_elevation_m": 1536.9388581385404
+    },
+    {
+      "bearing_deg": 246,
+      "far_horizon_angle_deg": -2.067049677065411,
+      "far_peak_distance_m": 32173.686918585154,
+      "far_peak_elevation_m": 1407.1418820708789,
+      "near_max_angle_deg": -7.871091277329063,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 231.13549981031315,
+      "max_far_elevation_m": 1545.2523118419083
+    },
+    {
+      "bearing_deg": 247,
+      "far_horizon_angle_deg": -2.2269663987878032,
+      "far_peak_distance_m": 30299.259170006033,
+      "far_peak_elevation_m": 1390.10826479123,
+      "near_max_angle_deg": -7.84997255331377,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 232.2533413680017,
+      "max_far_elevation_m": 1562.5198147612527
+    },
+    {
+      "bearing_deg": 248,
+      "far_horizon_angle_deg": -2.217548436163678,
+      "far_peak_distance_m": 29706.704529538747,
+      "far_peak_elevation_m": 1418.04159834552,
+      "near_max_angle_deg": -7.695802490795291,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 233.18031963377337,
+      "max_far_elevation_m": 1606.5886045998332
+    },
+    {
+      "bearing_deg": 249,
+      "far_horizon_angle_deg": -1.9915262036673957,
+      "far_peak_distance_m": 29835.963173530043,
+      "far_peak_elevation_m": 1530.8932919082686,
+      "near_max_angle_deg": -7.660948990522432,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 234.00881217664235,
+      "max_far_elevation_m": 1586.7601720229584
+    },
+    {
+      "bearing_deg": 250,
+      "far_horizon_angle_deg": -1.7222283692491542,
+      "far_peak_distance_m": 30206.979533499794,
+      "far_peak_elevation_m": 1660.1183892525419,
+      "near_max_angle_deg": -7.5387631075097,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 234.597586639748,
+      "max_far_elevation_m": 1660.1183892525419
+    },
+    {
+      "bearing_deg": 251,
+      "far_horizon_angle_deg": -1.731872001666256,
+      "far_peak_distance_m": 28899.70203373655,
+      "far_peak_elevation_m": 1694.5564796140552,
+      "near_max_angle_deg": -7.413080317727051,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 235.24885459734668,
+      "max_far_elevation_m": 1694.5564796140552
+    },
+    {
+      "bearing_deg": 252,
+      "far_horizon_angle_deg": -1.7022218389922275,
+      "far_peak_distance_m": 28634.08285283119,
+      "far_peak_elevation_m": 1717.4190143002916,
+      "near_max_angle_deg": -7.730239712902439,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 236.36175907039944,
+      "max_far_elevation_m": 1717.4190143002916
+    },
+    {
+      "bearing_deg": 253,
+      "far_horizon_angle_deg": -1.493660844270429,
+      "far_peak_distance_m": 41410.077706986536,
+      "far_peak_elevation_m": 1488.5937738669186,
+      "near_max_angle_deg": -7.98943947824319,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 237.25594386134196,
+      "max_far_elevation_m": 1686.4134976981256
+    },
+    {
+      "bearing_deg": 254,
+      "far_horizon_angle_deg": -1.4454545377970727,
+      "far_peak_distance_m": 41227.64565318426,
+      "far_peak_elevation_m": 1528.0607996985016,
+      "near_max_angle_deg": -7.918636331212532,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 238.91511815918517,
+      "max_far_elevation_m": 1622.3810235819283
+    },
+    {
+      "bearing_deg": 255,
+      "far_horizon_angle_deg": -1.5354371665457687,
+      "far_peak_distance_m": 40406.74891050594,
+      "far_peak_elevation_m": 1485.2732328538423,
+      "near_max_angle_deg": -7.857057949033815,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 239.39744701449263,
+      "max_far_elevation_m": 1605.2603057167335
+    },
+    {
+      "bearing_deg": 256,
+      "far_horizon_angle_deg": -1.6799988696865853,
+      "far_peak_distance_m": 39507.35269809558,
+      "far_peak_elevation_m": 1409.6227154514281,
+      "near_max_angle_deg": -7.77742568400503,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.51154050863053,
+      "max_far_elevation_m": 1567.7958429576888
+    },
+    {
+      "bearing_deg": 257,
+      "far_horizon_angle_deg": -1.6175940210937592,
+      "far_peak_distance_m": 38849.42508842051,
+      "far_peak_elevation_m": 1471.2683733485756,
+      "near_max_angle_deg": -7.733934377884524,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.80449887109086,
+      "max_far_elevation_m": 1588.0866322594702
+    },
+    {
+      "bearing_deg": 258,
+      "far_horizon_angle_deg": -1.740865393780739,
+      "far_peak_distance_m": 38672.93687463852,
+      "far_peak_elevation_m": 1392.976342074486,
+      "near_max_angle_deg": -7.682267984504375,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.21972206436453,
+      "max_far_elevation_m": 1617.463328428341
+    },
+    {
+      "bearing_deg": 259,
+      "far_horizon_angle_deg": -1.713658882786467,
+      "far_peak_distance_m": 38257.86145101369,
+      "far_peak_elevation_m": 1423.7748120745116,
+      "near_max_angle_deg": -7.6544060494671715,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.4299069017818,
+      "max_far_elevation_m": 1654.3248072110985
+    },
+    {
+      "bearing_deg": 260,
+      "far_horizon_angle_deg": -1.6041463001238563,
+      "far_peak_distance_m": 38324.1747054447,
+      "far_peak_elevation_m": 1495.1034290086243,
+      "near_max_angle_deg": -7.594188813184804,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.35291105850996,
+      "max_far_elevation_m": 1692.2791982088045
+    },
+    {
+      "bearing_deg": 261,
+      "far_horizon_angle_deg": -1.4479537127726718,
+      "far_peak_distance_m": 39431.85492327809,
+      "far_peak_elevation_m": 1571.6534472637188,
+      "near_max_angle_deg": -7.611532864535176,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 237.89279014120038,
+      "max_far_elevation_m": 1794.636434654098
+    },
+    {
+      "bearing_deg": 262,
+      "far_horizon_angle_deg": -1.2264604481656822,
+      "far_peak_distance_m": 39420.88270167745,
+      "far_peak_elevation_m": 1724.4067446781537,
+      "near_max_angle_deg": -7.549353595847865,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.1435565532919,
+      "max_far_elevation_m": 1836.931763693089
+    },
+    {
+      "bearing_deg": 263,
+      "far_horizon_angle_deg": -1.061269638600642,
+      "far_peak_distance_m": 39491.240873908806,
+      "far_peak_elevation_m": 1836.8040404374522,
+      "near_max_angle_deg": -7.431538742062701,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 239.95313700413237,
+      "max_far_elevation_m": 1836.8040404374522
+    },
+    {
+      "bearing_deg": 264,
+      "far_horizon_angle_deg": -1.0003674898760195,
+      "far_peak_distance_m": 39402.91444298423,
+      "far_peak_elevation_m": 1880.3368835151568,
+      "near_max_angle_deg": -7.361327795017458,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.02108036301811,
+      "max_far_elevation_m": 1880.3368835151568
+    },
+    {
+      "bearing_deg": 265,
+      "far_horizon_angle_deg": -0.9450759767157118,
+      "far_peak_distance_m": 38835.89052418032,
+      "far_peak_elevation_m": 1927.726138107233,
+      "near_max_angle_deg": -7.314246994345996,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.0,
+      "max_far_elevation_m": 1927.726138107233
+    },
+    {
+      "bearing_deg": 266,
+      "far_horizon_angle_deg": -1.0492660034742036,
+      "far_peak_distance_m": 39710.158296017675,
+      "far_peak_elevation_m": 1841.070864251853,
+      "near_max_angle_deg": -7.320927939010867,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 239.9739379671204,
+      "max_far_elevation_m": 1841.070864251853
+    },
+    {
+      "bearing_deg": 267,
+      "far_horizon_angle_deg": -1.0161044107584933,
+      "far_peak_distance_m": 39785.70895935135,
+      "far_peak_elevation_m": 1862.7217539321368,
+      "near_max_angle_deg": -7.300311505300703,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.21332809722372,
+      "max_far_elevation_m": 1862.7217539321368
+    },
+    {
+      "bearing_deg": 268,
+      "far_horizon_angle_deg": -0.9103377828661341,
+      "far_peak_distance_m": 38502.5357042831,
+      "far_peak_elevation_m": 1956.575270131546,
+      "near_max_angle_deg": -7.290192173191202,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.84333182250177,
+      "max_far_elevation_m": 1957.0260595867935
+    },
+    {
+      "bearing_deg": 269,
+      "far_horizon_angle_deg": -0.8097414214677763,
+      "far_peak_distance_m": 39060.63368466266,
+      "far_peak_elevation_m": 2016.3029447942413,
+      "near_max_angle_deg": -7.242254910906448,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 240.30130272385165,
+      "max_far_elevation_m": 2016.4893015319435
+    },
+    {
+      "bearing_deg": 270,
+      "far_horizon_angle_deg": -0.6817757395521103,
+      "far_peak_distance_m": 37620.0,
+      "far_peak_elevation_m": 2120.699902343746,
+      "near_max_angle_deg": -7.155701555442006,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 241.52000122070308,
+      "max_far_elevation_m": 2120.699902343746
+    },
+    {
+      "bearing_deg": 271,
+      "far_horizon_angle_deg": -0.4686807962654219,
+      "far_peak_distance_m": 37700.63368466266,
+      "far_peak_elevation_m": 2259.9711865461636,
+      "near_max_angle_deg": -7.037852434340248,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 245.69974202764047,
+      "max_far_elevation_m": 2259.9711865461636
+    },
+    {
+      "bearing_deg": 272,
+      "far_horizon_angle_deg": -0.26403524770297737,
+      "far_peak_distance_m": 37702.5357042831,
+      "far_peak_elevation_m": 2394.624879640254,
+      "near_max_angle_deg": -6.938064494598582,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 246.73286501901396,
+      "max_far_elevation_m": 2394.624879640254
+    },
+    {
+      "bearing_deg": 273,
+      "far_horizon_angle_deg": -0.4472653680061753,
+      "far_peak_distance_m": 37385.70895935135,
+      "far_peak_elevation_m": 2276.5218749811725,
+      "near_max_angle_deg": -6.856226171648118,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 250.02199069126692,
+      "max_far_elevation_m": 2276.5218749811725
+    },
+    {
+      "bearing_deg": 274,
+      "far_horizon_angle_deg": -0.9150981452403575,
+      "far_peak_distance_m": 37310.158296017675,
+      "far_peak_elevation_m": 1972.4211598219754,
+      "near_max_angle_deg": -6.797417709116762,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 250.08894264443137,
+      "max_far_elevation_m": 1972.4211598219754
+    },
+    {
+      "bearing_deg": 275,
+      "far_horizon_angle_deg": -1.2204684261542167,
+      "far_peak_distance_m": 37635.89052418032,
+      "far_peak_elevation_m": 1766.5594949247252,
+      "near_max_angle_deg": -6.72051539333315,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 250.3702499458907,
+      "max_far_elevation_m": 1766.5594949247252
+    },
+    {
+      "bearing_deg": 276,
+      "far_horizon_angle_deg": -1.408695569381905,
+      "far_peak_distance_m": 36282.91444298423,
+      "far_peak_elevation_m": 1676.1249543424362,
+      "near_max_angle_deg": -6.685544563736102,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 249.80314486497886,
+      "max_far_elevation_m": 1676.1249543424362
+    },
+    {
+      "bearing_deg": 277,
+      "far_horizon_angle_deg": -1.6027649292364168,
+      "far_peak_distance_m": 36051.24087390881,
+      "far_peak_elevation_m": 1559.6266901611568,
+      "near_max_angle_deg": -6.651358096049886,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 251.12740413307483,
+      "max_far_elevation_m": 1562.1838496936011
+    },
+    {
+      "bearing_deg": 278,
+      "far_horizon_angle_deg": -1.4198795952595313,
+      "far_peak_distance_m": 36220.88270167745,
+      "far_peak_elevation_m": 1670.575841182902,
+      "near_max_angle_deg": -6.607757691658336,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 253.30005972077356,
+      "max_far_elevation_m": 1670.575841182902
+    },
+    {
+      "bearing_deg": 279,
+      "far_horizon_angle_deg": -1.4091030372456497,
+      "far_peak_distance_m": 36231.85492327809,
+      "far_peak_elevation_m": 1677.122751550296,
+      "near_max_angle_deg": -6.590042533425449,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 253.70350459472942,
+      "max_far_elevation_m": 1677.122751550296
+    },
+    {
+      "bearing_deg": 280,
+      "far_horizon_angle_deg": -1.5513356651335737,
+      "far_peak_distance_m": 36244.1747054447,
+      "far_peak_elevation_m": 1586.7860379625245,
+      "near_max_angle_deg": -6.591164267955981,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 253.10298227340428,
+      "max_far_elevation_m": 1586.7860379625245
+    },
+    {
+      "bearing_deg": 281,
+      "far_horizon_angle_deg": -1.5138561695117885,
+      "far_peak_distance_m": 36017.86145101369,
+      "far_peak_elevation_m": 1616.4927864178496,
+      "near_max_angle_deg": -6.569734835909872,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 252.36203847543982,
+      "max_far_elevation_m": 1616.4927864178496
+    },
+    {
+      "bearing_deg": 282,
+      "far_horizon_angle_deg": -1.4631878201345871,
+      "far_peak_distance_m": 40752.93687463852,
+      "far_peak_elevation_m": 1527.417932332386,
+      "near_max_angle_deg": -6.542868956994853,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 254.0417030529523,
+      "max_far_elevation_m": 1527.417932332386
+    },
+    {
+      "bearing_deg": 283,
+      "far_horizon_angle_deg": -0.8740983772669116,
+      "far_peak_distance_m": 40929.42508842051,
+      "far_peak_elevation_m": 1943.90667204018,
+      "near_max_angle_deg": -6.5214855769530775,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 255.86056621487438,
+      "max_far_elevation_m": 1943.90667204018
+    },
+    {
+      "bearing_deg": 284,
+      "far_horizon_angle_deg": -0.7361900615638346,
+      "far_peak_distance_m": 41107.35269809558,
+      "far_peak_elevation_m": 2040.1551195535385,
+      "near_max_angle_deg": -6.520427943739296,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 257.50094942043074,
+      "max_far_elevation_m": 2040.1551195535385
+    },
+    {
+      "bearing_deg": 285,
+      "far_horizon_angle_deg": -0.7989746771288567,
+      "far_peak_distance_m": 40966.74891050594,
+      "far_peak_elevation_m": 1997.0624741195572,
+      "near_max_angle_deg": -6.5015020301881306,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 259.1290275994372,
+      "max_far_elevation_m": 1997.5744050896478
+    },
+    {
+      "bearing_deg": 286,
+      "far_horizon_angle_deg": -0.8563880928594703,
+      "far_peak_distance_m": 40507.64565318426,
+      "far_peak_elevation_m": 1962.8656755432135,
+      "near_max_angle_deg": -6.484031381808692,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 259.40311161425336,
+      "max_far_elevation_m": 1962.8656755432135
+    },
+    {
+      "bearing_deg": 287,
+      "far_horizon_angle_deg": -0.9662955924852482,
+      "far_peak_distance_m": 40050.077706986536,
+      "far_peak_elevation_m": 1892.8599229818683,
+      "near_max_angle_deg": -6.462014762722691,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 261.6479210304387,
+      "max_far_elevation_m": 1892.8599229818683
+    },
+    {
+      "bearing_deg": 288,
+      "far_horizon_angle_deg": -1.1015135879417732,
+      "far_peak_distance_m": 39914.08285283119,
+      "far_peak_elevation_m": 1800.9257710639854,
+      "near_max_angle_deg": -6.465425090236111,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 261.24237906343717,
+      "max_far_elevation_m": 1800.9257710639854
+    },
+    {
+      "bearing_deg": 289,
+      "far_horizon_angle_deg": -1.0987367285996024,
+      "far_peak_distance_m": 39059.70203373655,
+      "far_peak_elevation_m": 1819.2470392073342,
+      "near_max_angle_deg": -6.453641629375163,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 264.564627346937,
+      "max_far_elevation_m": 1819.2470392073342
+    },
+    {
+      "bearing_deg": 290,
+      "far_horizon_angle_deg": -1.1402424405122806,
+      "far_peak_distance_m": 39166.9795334998,
+      "far_peak_elevation_m": 1788.8057325604664,
+      "near_max_angle_deg": -6.445411153889574,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 267.38115747271604,
+      "max_far_elevation_m": 1788.8057325604664
+    },
+    {
+      "bearing_deg": 291,
+      "far_horizon_angle_deg": -1.1735104072443587,
+      "far_peak_distance_m": 39275.96317353004,
+      "far_peak_elevation_m": 1763.8222432263447,
+      "near_max_angle_deg": -6.439527873375128,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 269.4261110085079,
+      "max_far_elevation_m": 1766.0991417249677
+    },
+    {
+      "bearing_deg": 292,
+      "far_horizon_angle_deg": -1.3993320417696107,
+      "far_peak_distance_m": 39386.70452953875,
+      "far_peak_elevation_m": 1606.2392393286084,
+      "near_max_angle_deg": -6.549193428010415,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 272.85056741589574,
+      "max_far_elevation_m": 1640.0178368527138
+    },
+    {
+      "bearing_deg": 293,
+      "far_horizon_angle_deg": -1.6569840623587886,
+      "far_peak_distance_m": 39659.25917000603,
+      "far_peak_elevation_m": 1421.1113246557575,
+      "near_max_angle_deg": -6.5654674519295435,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 276.51295096525996,
+      "max_far_elevation_m": 1689.6339519210055
+    },
+    {
+      "bearing_deg": 294,
+      "far_horizon_angle_deg": -1.9576333495379719,
+      "far_peak_distance_m": 24493.686918585154,
+      "far_peak_elevation_m": 1731.1648953798426,
+      "near_max_angle_deg": -6.579749643432054,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 279.23234466619647,
+      "max_far_elevation_m": 1731.1648953798426
+    },
+    {
+      "bearing_deg": 295,
+      "far_horizon_angle_deg": -1.9466278927517016,
+      "far_peak_distance_m": 24610.052142883964,
+      "far_peak_elevation_m": 1731.9201061156698,
+      "near_max_angle_deg": -6.675380658380607,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 285.67707351367085,
+      "max_far_elevation_m": 1733.8735652948321
+    },
+    {
+      "bearing_deg": 296,
+      "far_horizon_angle_deg": -1.6547429576644666,
+      "far_peak_distance_m": 44408.42407237679,
+      "far_peak_elevation_m": 1285.466463935347,
+      "near_max_angle_deg": -6.826146847499438,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 297.24952300404834,
+      "max_far_elevation_m": 1747.2225239221339
+    },
+    {
+      "bearing_deg": 297,
+      "far_horizon_angle_deg": -0.9877076402873363,
+      "far_peak_distance_m": 44768.87714855894,
+      "far_peak_elevation_m": 1796.5341614998238,
+      "near_max_angle_deg": -6.9665627091642905,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 302.32662673382197,
+      "max_far_elevation_m": 1796.5341614998238
+    },
+    {
+      "bearing_deg": 298,
+      "far_horizon_angle_deg": -0.4565836305976875,
+      "far_peak_distance_m": 45211.4914108664,
+      "far_peak_elevation_m": 2208.0771943702366,
+      "near_max_angle_deg": -7.786380222828124,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 301.24014371131017,
+      "max_far_elevation_m": 2208.0771943702366
+    },
+    {
+      "bearing_deg": 299,
+      "far_horizon_angle_deg": 0.3903309925547244,
+      "far_peak_distance_m": 45576.35292235301,
+      "far_peak_elevation_m": 2878.8666047916176,
+      "near_max_angle_deg": -8.665494787850292,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 348.2887545281362,
+      "max_far_elevation_m": 2878.8666047916176
+    },
+    {
+      "bearing_deg": 300,
+      "far_horizon_angle_deg": 0.1569872527913518,
+      "far_peak_distance_m": 45463.554239657686,
+      "far_peak_elevation_m": 2692.938041793383,
+      "near_max_angle_deg": -9.091852240531173,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 353.63007475884854,
+      "max_far_elevation_m": 2692.938041793383
+    },
+    {
+      "bearing_deg": 301,
+      "far_horizon_angle_deg": 0.17777593395793856,
+      "far_peak_distance_m": 45353.194932415776,
+      "far_peak_elevation_m": 2709.0913453391954,
+      "near_max_angle_deg": -9.124360552017963,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 366.3433287826625,
+      "max_far_elevation_m": 2709.0913453391954
+    },
+    {
+      "bearing_deg": 302,
+      "far_horizon_angle_deg": 0.10911163722004825,
+      "far_peak_distance_m": 45245.38215798632,
+      "far_peak_elevation_m": 2654.5335961341148,
+      "near_max_angle_deg": -9.480244975636541,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 377.25016891315613,
+      "max_far_elevation_m": 2654.5335961341148
+    },
+    {
+      "bearing_deg": 303,
+      "far_horizon_angle_deg": 0.16035817547969963,
+      "far_peak_distance_m": 45060.23129819754,
+      "far_peak_elevation_m": 2694.4840370263437,
+      "near_max_angle_deg": -10.730345125338971,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 388.3549339439191,
+      "max_far_elevation_m": 2694.4840370263437
+    },
+    {
+      "bearing_deg": 304,
+      "far_horizon_angle_deg": 0.2204014042728277,
+      "far_peak_distance_m": 44477.866665776244,
+      "far_peak_elevation_m": 2739.465313176919,
+      "near_max_angle_deg": -13.086269390402547,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 386.99688203846495,
+      "max_far_elevation_m": 2739.465313176919
+    },
+    {
+      "bearing_deg": 305,
+      "far_horizon_angle_deg": 0.3118144553165195,
+      "far_peak_distance_m": 44778.422289247654,
+      "far_peak_elevation_m": 2812.0651558333197,
+      "near_max_angle_deg": -14.934865562677844,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 392.21718520896104,
+      "max_far_elevation_m": 2812.0651558333197
+    },
+    {
+      "bearing_deg": 306,
+      "far_horizon_angle_deg": 0.10129449212666865,
+      "far_peak_distance_m": 44522.04278639912,
+      "far_peak_elevation_m": 2647.081716006748,
+      "near_max_angle_deg": -16.72950992119024,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 400.8799569730369,
+      "max_far_elevation_m": 2647.081716006748
+    },
+    {
+      "bearing_deg": 307,
+      "far_horizon_angle_deg": 0.17924384806982194,
+      "far_peak_distance_m": 46028.8843379299,
+      "far_peak_elevation_m": 2712.3671329617027,
+      "near_max_angle_deg": -17.705509798423826,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 391.75677397532786,
+      "max_far_elevation_m": 2712.3671329617027
+    },
+    {
+      "bearing_deg": 308,
+      "far_horizon_angle_deg": -0.012629624439458371,
+      "far_peak_distance_m": 50659.11577470193,
+      "far_peak_elevation_m": 2557.203402597538,
+      "near_max_angle_deg": -16.521012205585876,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 404.0118227495443,
+      "max_far_elevation_m": 2557.203402597538
+    },
+    {
+      "bearing_deg": 309,
+      "far_horizon_angle_deg": 0.3953763660851511,
+      "far_peak_distance_m": 51372.91979411558,
+      "far_peak_elevation_m": 2922.880709864887,
+      "near_max_angle_deg": -17.44014966605868,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 408.1327233163103,
+      "max_far_elevation_m": 2922.880709864887
+    },
+    {
+      "bearing_deg": 310,
+      "far_horizon_angle_deg": 0.8238604182406429,
+      "far_peak_distance_m": 51450.494323622275,
+      "far_peak_elevation_m": 3308.2317217665372,
+      "near_max_angle_deg": -18.620473467260563,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 408.4145787314395,
+      "max_far_elevation_m": 3308.2317217665372
+    },
+    {
+      "bearing_deg": 311,
+      "far_horizon_angle_deg": 0.818320111442268,
+      "far_peak_distance_m": 51532.054052331056,
+      "far_peak_elevation_m": 3304.4205585406125,
+      "near_max_angle_deg": -17.320034875420415,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 402.3920462196704,
+      "max_far_elevation_m": 3304.4205585406125
+    },
+    {
+      "bearing_deg": 312,
+      "far_horizon_angle_deg": 0.48835918302229386,
+      "far_peak_distance_m": 52417.83215516252,
+      "far_peak_elevation_m": 3015.1630543893843,
+      "near_max_angle_deg": -17.093320126884574,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 399.46805208986933,
+      "max_far_elevation_m": 3015.1630543893843
+    },
+    {
+      "bearing_deg": 313,
+      "far_horizon_angle_deg": 0.37013647802506533,
+      "far_peak_distance_m": 49868.08223817016,
+      "far_peak_elevation_m": 2890.527407919754,
+      "near_max_angle_deg": -17.027412136261106,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 400.09809016372583,
+      "max_far_elevation_m": 2908.044313220189
+    },
+    {
+      "bearing_deg": 314,
+      "far_horizon_angle_deg": 0.26082631665957284,
+      "far_peak_distance_m": 54283.08053862938,
+      "far_peak_elevation_m": 2815.483497578928,
+      "near_max_angle_deg": -18.17488206431635,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 408.6367499850569,
+      "max_far_elevation_m": 2815.483497578928
+    },
+    {
+      "bearing_deg": 315,
+      "far_horizon_angle_deg": 0.2589790399657726,
+      "far_peak_distance_m": 54783.12841947207,
+      "far_peak_elevation_m": 2815.993567768744,
+      "near_max_angle_deg": -17.27267508622664,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 412.3405314168637,
+      "max_far_elevation_m": 2815.993567768744
+    },
+    {
+      "bearing_deg": 316,
+      "far_horizon_angle_deg": 0.43076948145559335,
+      "far_peak_distance_m": 55483.08053862939,
+      "far_peak_elevation_m": 2985.518960860753,
+      "near_max_angle_deg": -17.14564156790495,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 417.64614732930863,
+      "max_far_elevation_m": 2985.518960860753
+    },
+    {
+      "bearing_deg": 317,
+      "far_horizon_angle_deg": -0.16015587101838194,
+      "far_peak_distance_m": 51948.08223817016,
+      "far_peak_elevation_m": 2423.1620041642086,
+      "near_max_angle_deg": -16.57140475491425,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 419.1335843999916,
+      "max_far_elevation_m": 2423.1620041642086
+    },
+    {
+      "bearing_deg": 318,
+      "far_horizon_angle_deg": -0.14472664460207268,
+      "far_peak_distance_m": 34577.83215516253,
+      "far_peak_elevation_m": 2481.0278327941946,
+      "near_max_angle_deg": -16.546675157241843,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 426.2993203920811,
+      "max_far_elevation_m": 2481.0278327941946
+    },
+    {
+      "bearing_deg": 319,
+      "far_horizon_angle_deg": -0.24650067635478354,
+      "far_peak_distance_m": 34332.054052331056,
+      "far_peak_elevation_m": 2420.664180887587,
+      "near_max_angle_deg": -16.227559627405682,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 431.73279720014654,
+      "max_far_elevation_m": 2436.571863846778
+    },
+    {
+      "bearing_deg": 320,
+      "far_horizon_angle_deg": -0.09619973507275269,
+      "far_peak_distance_m": 34250.49432362228,
+      "far_peak_elevation_m": 2510.8634106866457,
+      "near_max_angle_deg": -16.05159681881635,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 427.2970770745865,
+      "max_far_elevation_m": 2510.8634106866457
+    },
+    {
+      "bearing_deg": 321,
+      "far_horizon_angle_deg": 0.209088949412214,
+      "far_peak_distance_m": 34812.91979411558,
+      "far_peak_elevation_m": 2695.4131419967052,
+      "near_max_angle_deg": -15.403661031751188,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 441.60812734872934,
+      "max_far_elevation_m": 2695.4131419967052
+    },
+    {
+      "bearing_deg": 322,
+      "far_horizon_angle_deg": 0.10387270563494237,
+      "far_peak_distance_m": 47299.11577470193,
+      "far_peak_elevation_m": 2654.119757981342,
+      "near_max_angle_deg": -15.120507767688716,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 433.33368754793463,
+      "max_far_elevation_m": 2654.119757981342
+    },
+    {
+      "bearing_deg": 323,
+      "far_horizon_angle_deg": 0.16128779484573297,
+      "far_peak_distance_m": 48668.8843379299,
+      "far_peak_elevation_m": 2705.373537571028,
+      "near_max_angle_deg": -14.37633296145863,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 433.68286888050204,
+      "max_far_elevation_m": 2705.373537571028
+    },
+    {
+      "bearing_deg": 324,
+      "far_horizon_angle_deg": 0.2219661066964872,
+      "far_peak_distance_m": 49242.04278639913,
+      "far_peak_elevation_m": 2759.136684924676,
+      "near_max_angle_deg": -13.544017189469336,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 434.2496726567928,
+      "max_far_elevation_m": 2759.136684924676
+    },
+    {
+      "bearing_deg": 325,
+      "far_horizon_angle_deg": 0.12109371657497331,
+      "far_peak_distance_m": 36218.42228924766,
+      "far_peak_elevation_m": 2644.917289265287,
+      "near_max_angle_deg": -13.135492850882272,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 438.0364808532561,
+      "max_far_elevation_m": 2644.917289265287
+    },
+    {
+      "bearing_deg": 326,
+      "far_horizon_angle_deg": 0.14959290317873528,
+      "far_peak_distance_m": 36637.866665776244,
+      "far_peak_elevation_m": 2664.027726544934,
+      "near_max_angle_deg": -12.510608923375948,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 431.34617821033385,
+      "max_far_elevation_m": 2664.027726544934
+    },
+    {
+      "bearing_deg": 327,
+      "far_horizon_angle_deg": -0.2682320661827699,
+      "far_peak_distance_m": 47540.23129819754,
+      "far_peak_elevation_m": 2345.8073431656458,
+      "near_max_angle_deg": -12.088395941372395,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 439.85221514714226,
+      "max_far_elevation_m": 2382.4386943321297
+    },
+    {
+      "bearing_deg": 328,
+      "far_horizon_angle_deg": -0.42647326627670656,
+      "far_peak_distance_m": 47085.38215798632,
+      "far_peak_elevation_m": 2217.89006876355,
+      "near_max_angle_deg": -10.897390313016896,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 441.8087372200493,
+      "max_far_elevation_m": 2318.3180256713094
+    },
+    {
+      "bearing_deg": 329,
+      "far_horizon_angle_deg": -0.372607192493011,
+      "far_peak_distance_m": 35913.194932415776,
+      "far_peak_elevation_m": 2334.8153336176565,
+      "near_max_angle_deg": -9.380121611167374,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 441.7627744239374,
+      "max_far_elevation_m": 2378.237385402832
+    },
+    {
+      "bearing_deg": 330,
+      "far_horizon_angle_deg": -0.26911225967856645,
+      "far_peak_distance_m": 36023.554239657686,
+      "far_peak_elevation_m": 2399.1700215649344,
+      "near_max_angle_deg": -8.298768784998918,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 445.1413467458464,
+      "max_far_elevation_m": 2399.1700215649344
+    },
+    {
+      "bearing_deg": 331,
+      "far_horizon_angle_deg": -0.21042790019973215,
+      "far_peak_distance_m": 40216.35292235301,
+      "far_peak_elevation_m": 2420.6684745792945,
+      "near_max_angle_deg": -7.678962784166992,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 447.44147918181716,
+      "max_far_elevation_m": 2420.6684745792945
+    },
+    {
+      "bearing_deg": 332,
+      "far_horizon_angle_deg": -0.09945124358678128,
+      "far_peak_distance_m": 39131.4914108664,
+      "far_peak_elevation_m": 2500.447498355584,
+      "near_max_angle_deg": -7.333572831026406,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 452.664389160355,
+      "max_far_elevation_m": 2500.447498355584
+    },
+    {
+      "bearing_deg": 333,
+      "far_horizon_angle_deg": -0.12132013879996459,
+      "far_peak_distance_m": 35808.87714855894,
+      "far_peak_elevation_m": 2492.547002893069,
+      "near_max_angle_deg": -6.849004999416298,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 454.6925076847951,
+      "max_far_elevation_m": 2492.547002893069
+    },
+    {
+      "bearing_deg": 334,
+      "far_horizon_angle_deg": -0.10251043811456975,
+      "far_peak_distance_m": 34328.42407237679,
+      "far_peak_elevation_m": 2506.9515349429744,
+      "near_max_angle_deg": -6.378909543450154,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 455.0730421886085,
+      "max_far_elevation_m": 2506.9515349429744
+    },
+    {
+      "bearing_deg": 335,
+      "far_horizon_angle_deg": 0.12033170527299406,
+      "far_peak_distance_m": 35010.052142883964,
+      "far_peak_elevation_m": 2641.897792450753,
+      "near_max_angle_deg": -6.071757231765249,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 462.90268123750286,
+      "max_far_elevation_m": 2641.897792450753
+    },
+    {
+      "bearing_deg": 336,
+      "far_horizon_angle_deg": -0.031089177449233237,
+      "far_peak_distance_m": 35373.686918585154,
+      "far_peak_elevation_m": 2549.1760518144256,
+      "near_max_angle_deg": -6.042929070448412,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 461.1760951686463,
+      "max_far_elevation_m": 2549.1760518144256
+    },
+    {
+      "bearing_deg": 337,
+      "far_horizon_angle_deg": -0.29280705173155697,
+      "far_peak_distance_m": 23099.259170006033,
+      "far_peak_elevation_m": 2450.3215468743556,
+      "near_max_angle_deg": -6.316890574327596,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 463.779824305663,
+      "max_far_elevation_m": 2450.3215468743556
+    },
+    {
+      "bearing_deg": 338,
+      "far_horizon_angle_deg": -0.1469015502710628,
+      "far_peak_distance_m": 23066.704529538747,
+      "far_peak_elevation_m": 2509.2289010476816,
+      "near_max_angle_deg": -6.299821694213125,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 468.4219514341944,
+      "max_far_elevation_m": 2509.2289010476816
+    },
+    {
+      "bearing_deg": 339,
+      "far_horizon_angle_deg": -0.10757031223667812,
+      "far_peak_distance_m": 23435.963173530043,
+      "far_peak_elevation_m": 2524.3700728625845,
+      "near_max_angle_deg": -6.149989696268361,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 471.1431216330636,
+      "max_far_elevation_m": 2524.3700728625845
+    },
+    {
+      "bearing_deg": 340,
+      "far_horizon_angle_deg": -0.05865083742292362,
+      "far_peak_distance_m": 23486.979533499794,
+      "far_peak_elevation_m": 2544.3276569742898,
+      "near_max_angle_deg": -6.222100018840375,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 472.7807795786001,
+      "max_far_elevation_m": 2544.3276569742898
+    },
+    {
+      "bearing_deg": 341,
+      "far_horizon_angle_deg": -0.23908571149855956,
+      "far_peak_distance_m": 23459.70203373655,
+      "far_peak_elevation_m": 2470.476133457658,
+      "near_max_angle_deg": -6.1833126174146695,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 472.7717075278293,
+      "max_far_elevation_m": 2470.476133457658
+    },
+    {
+      "bearing_deg": 342,
+      "far_horizon_angle_deg": -0.09246179459815772,
+      "far_peak_distance_m": 22554.08285283119,
+      "far_peak_elevation_m": 2531.973146868012,
+      "near_max_angle_deg": -6.274507575551312,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 480.5943802367504,
+      "max_far_elevation_m": 2531.973146868012
+    },
+    {
+      "bearing_deg": 343,
+      "far_horizon_angle_deg": -0.05935559420370354,
+      "far_peak_distance_m": 30690.077706986536,
+      "far_peak_elevation_m": 2536.5767029850904,
+      "near_max_angle_deg": -6.112177409552375,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 487.4384160529672,
+      "max_far_elevation_m": 2537.301249088423
+    },
+    {
+      "bearing_deg": 344,
+      "far_horizon_angle_deg": 0.06492940660744727,
+      "far_peak_distance_m": 30667.645653184263,
+      "far_peak_elevation_m": 2603.123687234387,
+      "near_max_angle_deg": -5.872218893791818,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 495.40136906424516,
+      "max_far_elevation_m": 2603.123687234387
+    },
+    {
+      "bearing_deg": 345,
+      "far_horizon_angle_deg": 0.2727898412532218,
+      "far_peak_distance_m": 28566.748910505947,
+      "far_peak_elevation_m": 2704.379747367569,
+      "near_max_angle_deg": -5.6462124465841965,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 493.927311466311,
+      "max_far_elevation_m": 2704.379747367569
+    },
+    {
+      "bearing_deg": 346,
+      "far_horizon_angle_deg": 0.07065517798172757,
+      "far_peak_distance_m": 28547.352698095576,
+      "far_peak_elevation_m": 2603.5737451921736,
+      "near_max_angle_deg": -5.47144789828669,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 503.6909137963048,
+      "max_far_elevation_m": 2603.5737451921736
+    },
+    {
+      "bearing_deg": 347,
+      "far_horizon_angle_deg": 0.11141471526315021,
+      "far_peak_distance_m": 30369.42508842051,
+      "far_peak_elevation_m": 2627.4251670093886,
+      "near_max_angle_deg": -5.315467083439844,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 508.7674085381626,
+      "max_far_elevation_m": 2627.4251670093886
+    },
+    {
+      "bearing_deg": 348,
+      "far_horizon_angle_deg": -0.14894774459547588,
+      "far_peak_distance_m": 26832.936874638523,
+      "far_peak_elevation_m": 2498.614291092168,
+      "near_max_angle_deg": -5.24269736656169,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 514.2876420636208,
+      "max_far_elevation_m": 2498.614291092168
+    },
+    {
+      "bearing_deg": 349,
+      "far_horizon_angle_deg": -0.12294993793207636,
+      "far_peak_distance_m": 26977.86145101369,
+      "far_peak_elevation_m": 2510.4787417597145,
+      "near_max_angle_deg": -5.1648105995173115,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 516.9578747417495,
+      "max_far_elevation_m": 2510.4787417597145
+    },
+    {
+      "bearing_deg": 350,
+      "far_horizon_angle_deg": -0.3207511541376201,
+      "far_peak_distance_m": 29124.1747054447,
+      "far_peak_elevation_m": 2405.3265157625838,
+      "near_max_angle_deg": -5.004029790212431,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 524.5603177803075,
+      "max_far_elevation_m": 2414.1071971324436
+    },
+    {
+      "bearing_deg": 351,
+      "far_horizon_angle_deg": -0.2254049177145081,
+      "far_peak_distance_m": 29511.854923278093,
+      "far_peak_elevation_m": 2452.2681703218736,
+      "near_max_angle_deg": -4.6339125595220265,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 513.2923359550934,
+      "max_far_elevation_m": 2452.2681703218736
+    },
+    {
+      "bearing_deg": 352,
+      "far_horizon_angle_deg": -0.207556490115507,
+      "far_peak_distance_m": 27260.882701677452,
+      "far_peak_elevation_m": 2469.6159344251223,
+      "near_max_angle_deg": -4.179287195458433,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 513.3595904349702,
+      "max_far_elevation_m": 2469.6159344251223
+    },
+    {
+      "bearing_deg": 353,
+      "far_horizon_angle_deg": -0.05109729295673253,
+      "far_peak_distance_m": 27251.24087390881,
+      "far_peak_elevation_m": 2544.067018087334,
+      "near_max_angle_deg": -3.823544202757888,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 521.4055363792545,
+      "max_far_elevation_m": 2544.067018087334
+    },
+    {
+      "bearing_deg": 354,
+      "far_horizon_angle_deg": -0.27102475336944626,
+      "far_peak_distance_m": 27402.914442984227,
+      "far_peak_elevation_m": 2438.7458484296712,
+      "near_max_angle_deg": -3.8275817419655676,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 527.0847846148035,
+      "max_far_elevation_m": 2438.7458484296712
+    },
+    {
+      "bearing_deg": 355,
+      "far_horizon_angle_deg": -0.1736294515579355,
+      "far_peak_distance_m": 27475.890524180326,
+      "far_peak_elevation_m": 2485.106769575785,
+      "near_max_angle_deg": -3.9379096300008958,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 525.7249487064853,
+      "max_far_elevation_m": 2485.106769575785
+    },
+    {
+      "bearing_deg": 356,
+      "far_horizon_angle_deg": -0.2427547886329669,
+      "far_peak_distance_m": 27630.158296017675,
+      "far_peak_elevation_m": 2451.3040186186704,
+      "near_max_angle_deg": -4.513341664769589,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 523.2672187667366,
+      "max_far_elevation_m": 2451.3040186186704
+    },
+    {
+      "bearing_deg": 357,
+      "far_horizon_angle_deg": -0.4115408841368556,
+      "far_peak_distance_m": 21625.708959351352,
+      "far_peak_elevation_m": 2413.0355267980317,
+      "near_max_angle_deg": -5.370590519498496,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 521.7813878804914,
+      "max_far_elevation_m": 2413.0355267980317
+    },
+    {
+      "bearing_deg": 358,
+      "far_horizon_angle_deg": -0.5463404382875655,
+      "far_peak_distance_m": 39142.5357042831,
+      "far_peak_elevation_m": 2195.1175240099146,
+      "near_max_angle_deg": -5.789249561448664,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 522.5891603199499,
+      "max_far_elevation_m": 2354.1604272495533
+    },
+    {
+      "bearing_deg": 359,
+      "far_horizon_angle_deg": -0.18852021482864378,
+      "far_peak_distance_m": 38660.63368466266,
+      "far_peak_elevation_m": 2441.1646348476706,
+      "near_max_angle_deg": -6.098091210360533,
+      "far_exceeds_near": true,
+      "min_far_elevation_m": 530.0,
+      "max_far_elevation_m": 2441.1646348476706
+    }
+  ],
+  "horizon_summary": {
+    "far_exceeds_near_count": 359,
+    "all_360_coverage": true,
+    "far_peak_angle_range_deg": [
+      -2.474728049450002,
+      3.4511704946871933
+    ]
+  },
+  "limits": "Far scenery only, geographic shape measured by GLO30 DSM (includes vegetation/buildings); no gameplay changes; no new authentic landcover, exact visual palette inferred; terrain lowland/plains only where actual source heights represent those. 80km square does not extend to entire Po plain. Near exact source remains unchanged."
+}

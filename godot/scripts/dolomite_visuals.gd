@@ -56,6 +56,7 @@ static func horizon_material(panorama:Texture2D)->ShaderMaterial:
 	m.set_shader_parameter("panorama",panorama)
 	return m
 static func far_plane(profile:RegionalTerrainScale)->float:
+	if DolomiteGeographicHorizon.active(profile):return DolomiteGeographicHorizon.FAR_PLANE
 	return (profile.dimensions()+Vector2.ONE*ScenicTerrainApron.EXTRA_M).length()+180.0
 
 static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttributesPhysical,region:bool,detailed:bool,surveyed:=false)->void:
@@ -95,6 +96,8 @@ static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttribu
 		env.ambient_light_energy=.70 if desktop else .36
 		env.fog_aerial_perspective=.23 if desktop else 0.0
 	if surveyed and DolomiteSurveyCliffDetail.allowed():DolomiteSurveyCliffDetail.apply_sky_and_light(env,sun,desktop)
+	# Optional true distant geography needs clear-day visibility at 20–40km.
+	if surveyed and DolomiteGeographicHorizon.allowed() and DolomiteGeographicHorizon.ensure():env.fog_density=minf(env.fog_density,.000055)
 
 # Mathematical CPU mirror for full-map sample coverage, not pixel-exact GPU
 # readback (shader float precision and actual LOD interpolated normals differ).
