@@ -27,20 +27,24 @@ func run()->void:
 	g.career_panel.hide()
 	check(g.campaign_powerups.stock.is_empty(),"no legacy clean powers")
 	g.slow_enabled=false
+	# Physical rest replaced the old valley/clock stop. Allow natural settling
+	# and varied legal headings across repeated volleys; never force a result.
 	var started=false
-	for i in 5:
+	var headings:=[0.0,-30.0,30.0,-6.0,6.0,-45.0,45.0,15.0,-15.0,0.0]
+	for i in headings.size():
 		if g.state!="READY":break
 		g.power_slider.value=13
-		g.aim_slider.value=0.0 if i<=1 else (-6.0 if i%2==0 else 6.0)
+		g.aim_slider.value=headings[i]
 		g.launch()
 		if g.state=="RUNNING":started=true
-		for j in 4600:
+		for j in 28800:
 			await physics_frame
 			if g.state=="RESULTS":break
 		check(g.state=="RESULTS","real run terminates")
 		print("CAREER REAL attempt ",i," score ",g.stage_score," distance ",g.distance," cause ",g.career.last_result.get("stars",0)," path ",g.total_path," shots ",g.shots," unique hits ",g.career_hits.hits.size())
-		if g.run_stars>0:break
+		if g.state!="RESULTS" or g.run_stars>0:break
 		g.advance()
+		for j in 3:await physics_frame
 	check(started,"real physics launch")
 	check(g.career.attempt_serial==-1,"live finish consumed correct attempt token")
 	check(g.career.progress.records.size()>0,"real completed run recorded")

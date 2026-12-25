@@ -61,7 +61,7 @@ func run()->void:
 	var web_shader_code:String=web_turf.shader.code
 	for name in ["leaf_color","sparse_color","gravel_color","short_color","short_normal"]:
 		var map:Texture2D=web_turf.get_shader_parameter(name)
-		web_maps=web_maps and is_instance_valid(map) and map.get_image().has_mipmaps() and ("texture("+name+",") in web_shader_code
+		web_maps=web_maps and is_instance_valid(map) and map.get_image().has_mipmaps() and (("texture("+name+",") in web_shader_code or ("textureGrad("+name+",") in web_shader_code or ("textureLod("+name+",") in web_shader_code)
 	check(web_turf.shader.resource_path.ends_with("irish_turf_web.gdshader") and web_maps,"all five actual sampled WebGL photographic maps are populated and mipmapped")
 	check(web_shader_code.count("uniform sampler2D ")==5,"WebGL turf uses exactly five live texture samplers, no unbound legacy maps")
 	check(world.irish_meadow.cells.size()>20,"dense meadow still populated")

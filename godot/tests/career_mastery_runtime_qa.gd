@@ -128,7 +128,10 @@ func run()->void:
 	var coupled:Dictionary=game.last_wildlife_momentum
 	check(not coupled.is_empty() and coupled.get("source_actor","")==str(companion.name) and is_equal_approx(coupled.tire_mass,companion.mass) and coupled.momentum_error<.01 and coupled.ragdoll_momentum_error<.01,"secondary tire/cow equal-opposite physical momentum budget")
 	check(not game.wildlife_orbit.active,"secondary collision does not hijack primary chase camera")
-	# True unscaled timed effect.
+	# Isolate earned Time Slow from independent automatic cinematic slow;
+	# those effects are tested separately and intentionally compose by minimum.
+	var was_slow:bool=game.slow_enabled
+	game.slow_enabled=false
 	await staged(1)
 	check(game._activate_selected_ability(),"Q activates earned Time Slow")
 	await ticks(30)
@@ -138,6 +141,7 @@ func run()->void:
 		if game.campaign_powerups.slow_remaining<=0:break
 	check(is_equal_approx(game.campaign_powerups.slow_elapsed,5.0) and is_equal_approx(Engine.time_scale,1.0),"exact five unscaled seconds, normal time restored")
 	check(not game._activate_selected_ability(),"one timed charge per stage")
+	game.slow_enabled=was_slow
 	# Real moving magnet forces.
 	await staged(6)
 	var loose:RigidBody3D=game.campaign_powerups.magnetic_props[0]
@@ -172,6 +176,8 @@ func run()->void:
 	var expected_friction:float=game.base_tire_spec().friction*.16
 	check(game.surface_name=="ICE" and is_equal_approx(game.tire.physics_material_override.friction,expected_friction) and expected_friction<game.base_tire_spec().friction*game.world.traction(game.tire.position.x,game.tire.position.z),"ice variant changes real contact friction on ice")
 	check(is_equal_approx(game.tire.linear_damp,.018) and game.career.selected_id=="mini_car","ice low drag with same real base car")
+	# Combustion follows simulation time, independent of automatic slow motion.
+	game.slow_enabled=false
 	await staged(8)
 	t=target(0)
 	approach(game.tire,t)
@@ -179,8 +185,11 @@ func run()->void:
 		await ticks(1)
 		if t.broken:break
 	check(t.broken and game.powers.ignition_count>0,"flaming physically strikes wood and starts burning fragments")
-	await ticks(380)
-	check(game.powers.burning.is_empty() and game.world.debris.get_children().any(func(b):return not b.visible),"burned fragments extinguish and lose collision")
+	for i in 900:
+		if game.powers.burning.is_empty() or game.state!="RUNNING":break
+		await ticks(1)
+	check(game.powers.burning.is_empty() and game.world.debris.get_children().any(func(b):return not b.visible and b.collision_layer==0 and b.collision_mask==0),"burned fragments extinguish and lose collision")
+	game.slow_enabled=was_slow
 	await staged(9)
 	t=target(1)
 	var before_mass:float=game.tire.mass

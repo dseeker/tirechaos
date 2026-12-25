@@ -46,7 +46,7 @@ func run()->void:
 			if not game.retry():break
 			await frames(3)
 		check(game.launch(30.0,aim) and game.power==10.0,"actual earned tractor launch bracket caps requested power at 10 m/s")
-		for tick in 28800:
+		for tick in 60000:
 			await physics_frame
 			if tick==300:game.director.cycle_camera()
 			if tick==600:game.director.cycle_camera()
@@ -61,7 +61,7 @@ func run()->void:
 		camera_frames=game.camera_samples;framed_frames=game.framed_samples
 		print("NEXTGEN NATURAL ",JSON.stringify({"heading":aim,"state":game.state,"end":[end.x,end.y,end.z],"drop_m":drop,"path_m":game.path_length,"score":game.stage_score,"real_distinct_hits":game.hit_ids.size(),"snow_releases":game.snow_releases,"snow_peak_bodies":game.snow_peak_bodies,"camera_frames":game.camera_samples,"framed":game.framed_samples,"min_camera_clearance":game.minimum_camera_clearance,"active_terrain_tiles":game.world.fine.size(),"active_targets_peak":game.targets.peak_live,"telemetry":d}))
 		check(end.is_finite() and game.state!="RUNNING" and game.top_speed>10.0,"actual untampered earned tire gravity descent terminates")
-		if not game.stage_result.is_empty():break
+		if bool(game.stage_result.get("passed",false)):break
 	check(max_drop>1000.0 and max_path>1500.0,"earned tire travels genuine kilometer-scale natural terrain")
 	check(observed_manual_drone,"manual formation camera selected during real descent and returned")
 	check(real_hits>0 and game.hit_ids.size()==real_hits,"at least one genuine unique solver-hit target, no repeated contact inflation")

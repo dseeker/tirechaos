@@ -1,23 +1,86 @@
-# Tire Chaos roadmap
+# Tire Chaos: release roadmap to v1.0
 
-**[AAA quality gap review and production priorities](godot/AAA-QUALITY-ROADMAP.md)** — current evidence, P0/P1/P2 acceptance gates and carefully selected Godot plugin pilots.
+**Updated:** 25 December 2026 · Desktop-first Godot 4.8 · Product owner: Dan Seeker
 
-The current design requirements and implementation status are maintained in
-[Godot's design traceability checklist](godot/DESIGN-TRACEABILITY.md).
-It covers the original specification, user-directed changes, QA evidence and
-remaining production gates.
+**Current public release:** [v0.2.0-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.2.0-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
 
-The v0.2 preview integrates Windows playtest feedback, all-mode navigation and
-drone cameras, hit-gated progression, a 15-class garage, and geographic Everest.
-Desktop GPU visual acceptance, remaining Stage 6 mastery powers, broader regional
-polish and stable collision-coupled tire deformation remain production gates. Historical Babylon.js implementation plans remain in archived Git
-branches.
+The version numbers below are **feature milestones, not dates**. We increment the version when the promised scope and its measurable gates pass on the same integrated commit. A prototype on an independent branch does not count as shipped. The desktop edition is the visual reference; the lighter Web edition remains playable. No artificial timers end a moving career tire or storm; distance is a challenge/milestone, not the win condition.
 
-## Latest playtest-driven priorities
+## Release train
 
-The v0.2 Windows feedback is driving the next iteration. Independent verified feature previews are not a release until combined QA passes.
+| Version | Milestone | What must be ready | Status |
+| --- | --- | --- | --- |
+| v0.1 | Godot foundation | First playable native/web preview and base physics | Released, historical |
+| v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | **Public** |
+| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Staging**, 66/80 first integrated suites passed; fixing remaining 14 |
+| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Independent prototypes in progress |
+| v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
+| v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
+| v0.7 | Every mode and cinematic experience | All seven Trials, five Avalanche arenas, Creator, stable camera/replay/export and complete polished UX | Planned |
+| v0.8 | Feature complete alpha | Integrated content balance, complete onboarding, controller/accessibility, saves, audio, all original-scope must-haves | Planned |
+| v0.9 | Release candidate beta | Real device performance, usability/player testing, game balance, crash and regression closure, packaging and documentation | Planned |
+| v1.0 | Production release | All release-candidate gates passed, owner accepts actual desktop experience, no critical known issues, public versioned artifacts and Web launch | Planned |
 
-- **v0.3 candidate:** collection and hub redesign, shared Everest release UI, physical rest instead of valley-end cutoff, varied partially buried Irish stones, finite-mass cartons, impact camera, dirt/rubber/snow, animated lava and the five consumable Everest powers.
-- **Long-run expansion:** audit every mode and terrain; genuine kilometers in the larger mountains, different downhill catchments, no artificial timer extension. Irish stays gentle; Highland and Dolomite get progressively larger. Swiss real topography, snow-to-town transitions, shallow meltwater ponds and distinct routes. Longer Speed Demon and Dizzy Derby; richer precision arenas, Avalanche maps and Creator.
-- **Regional interactions:** at least 100 recognizable target archetypes across stages, varied sizes and sparse placements; habitat-specific animals, genuine impulses, destructible props and non-graphic recovery.
-- **Outstanding quality gates:** real GPU and temporal shadow acceptance, full natural career, physical carcass compliance, all five geographic special variants, input/accessibility and complete mode/scene/replay polish.
+## Version acceptance checklists
+
+### v0.3 — Core playtest fix
+- [ ] Exact native regression passes every suite and trace validator; actual exported WebGL game boots, accepts inputs, plays, scores, returns; no skipped failure-dependent steps.
+- [ ] Fixed natural-rest termination (including movement through valley and heat), 3-second automatic READY, no auto-launch, off-map failure, carry score/hits and volley.
+- [ ] Measured physical contact with varied buried rocks, lightweight cartons and wildlife; no invisible central walls; dramatic material-specific particles and cinematic camera with manual/comfort override.
+- [ ] Unified Everest launch and results controls, five earned consumables, actual multi-throw clearance; premium garage/hub and correct navigation throughout.
+- [ ] Seven extended Trials work through real objectives, restart and results; compile verified Windows/Linux/macOS Apple Silicon artifacts. Release notes and matching hashes. (Mac launch testing is not a requirement for this preview.)
+
+### v0.4 — Open-world geography and visible scale
+- [ ] Industrial optional tutorial, gentle broad Irish hill and larger Highland, Dolomite and Caldera, surveyed Swiss landscape and existing geographic Everest. Use real geographic data where available and clearly distinguish authored terrain.
+- [ ] Dolomite onward: actual 360° launch choices from mountain summits, outward/downhill physical routes across all bearings. From Swiss highlands, different descents into valleys, meltwater ponds, ski settlements, villages and open lowlands; adjacent mountains are scenery or separate route terrain, not arbitrary blocking ridges. Preserve honest geography.
+- [ ] Multiple legitimate naturally completed runs per region (including cardinal and diagonal headings on radial stages), distinct destinations, kilometers where geography merits, no movement timeout. No one route or score injection used to fake completion.
+- [ ] True physical target density and sparse placement. 100+ distinct, recognizable, material-appropriate objects; wildlife appropriate to habitat. Distant targets remain parked until collision tiles load and near tire; then fully physical.
+- [ ] Ground PBR multi-scale normals, roughness and height/parallax detail; physical macro relief matches colliders. Snow compaction, mud trails, splashes, live lava and physical/visual distinction documented.
+- [ ] Fifteen tires in true nominal scale from 360g/0.415m child bicycle to 4700kg/~4.03m mining carcass; fixed comparison framing, convincing giant-vs-cow size and finite momentum; do not inflate meshes to fake differences.
+- [ ] Long Avalanche Mountain and other extended arenas: 100/300/500 true physical releases, actual hit/score ledger, natural settlement, no cinematic camera hijack. Renderer and CPU/memory profiling; 500 tires are not a GPU performance claim until measured.
+- [ ] All new worlds integrate into one user entrypoint, save/score gates tested on actual natural attempts. Evidence includes source SHA, trajectory, render and limitations.
+
+### v0.5 — Photorealism and visual acceptance
+- [ ] One accepted Irish visual slice: credible sun/exposure/sky, scanned PBR vegetation/rocks/ground, varied geometry, scale, silhouettes, rich textures and no cartoon-neon palette. Before/after same-pose native renders and moving footage.
+- [ ] Apply distinct, reference-grounded visual language to all mountains; smooth LOD/streaming, atmospheric horizon, no obvious repeated patterns, credible tree/wildlife anatomy and animation, snow/lava/ponds live and detailed.
+- [ ] GPU shadow aliasing/grass flicker, anti-aliasing, texture crawl, post-processing, DOF/bokeh, exposure and motion checked in actual desktop gameplay; low quality fallback remains functional.
+- [ ] Real-device benchmarks on specified GPU/CPU at 1080p High: target 60 FPS average, p95 ≤20ms, p99 ≤33.3ms over ≥60s; report 1% lows, VRAM and scene settings. Separate Web target 720p/30 FPS on agreed device, p95 ≤40ms. No hardware claim from software rendering.
+- [ ] Complete representative screenshot board plus clips with owner approval of visual direction; art provenance and licenses reviewed. Test performance before adding plugins. See [AAA review](godot/AAA-QUALITY-ROADMAP.md).
+
+### v0.6 — Physics and career
+- [ ] Fifteen class meshes, SI dimensions, inertia, contact behavior and progression; verify different handling and physical impact. Rigid contact envelope remains until true hollow/compliant collider prototype passes actual stability, CCD, energy and performance gates.
+- [ ] Representative 120Hz tests across all classes, no unexplained bounce/stops or artificial acceleration. Surface contact, drag, material-dependent friction, tractable snow/water and destructible props; actual physical indentation only if stable/bounded, otherwise clearly visual.
+- [ ] Real finite-mass and articulated wildlife responses with dramatic non-graphic recovery; replay and impacts retain momentum and score invariants.
+- [ ] Earned clean career from fresh save across all six mountains; real hit-and-score quotas (3/4/5/6/7/8), unlock 15 tires, mastery and legendary progression; no seeded history counted as end-to-end.
+- [ ] Five consumables and five special variants actually tested on geographic Everest and other eligible content, single charge/lock behavior, clean mode cannot use powers. Balance challenges, records and medal goals; no paid power.
+
+### v0.7 — Modes, camera and complete UX
+- [ ] All seven Trials and all five Avalanche maps have sufficient content and visual identity, distinct objectives, reliable scores, local records, results and replay/retry. Creator terrain editing/layout import/export works and handles invalid inputs.
+- [ ] Cinematic director predicted contact, clear subject framing, 4s orbit and smooth return, manual drone and C controls, stable camera/no clipping or repeated hijacks, comfort mode. Target ≥95% framing samples and meaningful camera clearance.
+- [ ] Replay scrub/speed/free cam and genuine 5–15s UI-free clips with authorized audio; no simulated substitution for recorded gameplay.
+- [ ] AAA-style main menu, visual garage with 3D tire display, HUD gauges and impact/combo icons, contextual hints, mode-specific clarity, no UI blocking world; map every screen, validate the entire click flow from launch to results and back.
+- [ ] Audio mix across all materials, speed, impact, wind, weather, UI, slow motion and 500-tire effects; actual hardware listening, bounded voices and no clipping.
+
+### v0.8 — Feature complete
+- [ ] Original brief cross-checked against later decisions, all must-have requirements implemented or explicitly superseded in [design traceability](godot/DESIGN-TRACEABILITY.md).
+- [ ] First-ten-minute tutorial test, consistent navigation, controller/keyboard/pointer, remap, focus, scalable HUD, color-independent indicators, captions, independent audio, comfort and reduced motion.
+- [ ] Profile saves, reload, recovery and local achievements; no corruption or progress loss; no forced sign-in. Test all screen layouts and input devices.
+- [ ] Optional offline daily challenges, cosmetics and extra challenge concepts only once core features are complete. Online accounts, multiplayer, public leaderboards, UGC moderation, monetization and other platforms are separate post-1.0 product decisions unless explicitly promoted.
+
+### v0.9 — Release candidate
+- [ ] Repeat all native, actual browser and full clean-career gates on one exact frozen source. Repeated launch/reload and long-run stress, no P0/P1 crash, gameplay blocker, severe visual defect or progress loss.
+- [ ] Actual GPU, supported browser, supported native install/launch and audio/input user tests against agreed target devices; Windows, Linux, and macOS ARM64 compile/package/architecture verified, install/launch when hardware available. Transparent limitations and supported specs.
+- [ ] Balance route challenge across all classes, novice usability (target 4/5 users can launch/understand gate in 60 sec), accessibility and controller checks; final content/art/license audit.
+- [ ] Reproducible packaging, SHA256 sums, immutable tagged release, verify Pages deployment and all download links, complete showcase README with genuine screenshots and version-matched documentation.
+
+### v1.0 — Ship
+- [ ] No unresolved critical/high-impact release issues; owner signs off on real hardware visual and gameplay experience.
+- [ ] Exact candidate CI green and all v0.9 evidence reviewed; version bumped once, permanent release with checksums, verified playable Web version, player-facing changelog and supported hardware notes.
+- [ ] Only after verification: announce release and start post-1.0 roadmap.
+
+## Release discipline
+
+- Keep the existing public release playable while staging, and preserve old release tags/artifacts. Work in independent feature branches; integrate and test a frozen source before promotion to main.
+- Version updates are feature milestones, not arbitrary elapsed time. Patch releases (e.g. 0.3.1) fix regressions without silently changing the promised scope. Larger features wait for the next milestone; they do not hold bug fixes hostage.
+- Each item closes with an actual pass/fail, exact commit and trace or screenshot/clip. Separate fixture/seeded eligibility from a natural run. Distinguish software renderer screenshots from real GPU visual/performance evaluation. No skipped test counts as a pass.
+- Source of truth: this version plan; detailed [design traceability](godot/DESIGN-TRACEABILITY.md), [AAA quality gates](godot/AAA-QUALITY-ROADMAP.md), [build/deploy guide](DEPLOY.md), [player-facing README](README.md). Historical Babylon.js plans remain in archived Git branches.

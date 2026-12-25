@@ -79,7 +79,7 @@ static func _find(world:MountainWorld,seed:Vector2,kind:int,ignore:DescentTarget
 	return Vector2.INF
 
 static func _safe(world:MountainWorld,p:Vector2,kind:int,ignore:DescentTarget,chosen:Array[Vector2])->bool:
-	if p.x<world.START+4.0 or world.outside_map(Vector3(p.x,0,p.y)) or absf(p.y)<4.0 or world.in_lake(p.x,p.y):return false
+	if p.x<world.START+4.0 or world.outside_map(Vector3(p.x,world.height(p.x,p.y),p.y)) or absf(p.y)<4.0 or world.in_lake(p.x,p.y):return false
 	var surface:=world.surface_kind(p.x,p.y)
 	if surface in ["LAVA","WATER","ICE","BASALT"]:return false
 	if kind!=4 and surface=="POWDER":return false

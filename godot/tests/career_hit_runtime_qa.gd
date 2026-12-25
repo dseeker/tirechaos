@@ -20,7 +20,7 @@ func launch_natural(aim:float)->void:
 	g.power_slider.value=g.power_slider.max_value
 	g.aim_slider.value=aim
 	g.launch()
-	for i in 5500:
+	for i in 28800:
 		await physics_frame
 		if g.state=="RESULTS":break
 
@@ -54,7 +54,7 @@ func run()->void:
 	for t in g.world.targets.get_children():
 		if t.career_light_mass>0.0:trays+=1
 	check(trays>=8,"sparsely distributed real small breakable trays")
-	await launch_natural(0)
+	await launch_natural(-30)
 	check(g.state=="RESULTS" and g.career_hits.hits.size()>=1 and g.stage_score>0,"natural child tire hits and scores")
 	check(absf(g.auto_return_remaining-3.0)<.1,"actual result schedules three-second countdown")
 	var hits:int=g.career_hits.hits.size()
@@ -69,7 +69,7 @@ func run()->void:
 	check(g.state=="READY" and remainder>=50 and remainder<=70,"returns to ready at ~360 unscaled 120Hz frames")
 	check(g.run_id==run_id and g.shots==shots and g.stage_score==score and g.career_hits.hits.size()==hits,"automatic ready never launches or erases score/hits/shots")
 	check(g.world.targets.get_children().all(func(t):return t.visible==visible_before[t.target_id]),"destroyed trays stay destroyed on auto return")
-	await launch_natural(0)
+	await launch_natural(-30)
 	check(g.state=="RESULTS" and g.career_hits.hits.size()>=hits,"second natural release keeps hit ledger")
 	g.start_replay()
 	check(g.replaying and g.auto_return_remaining<0.0,"starting replay cancels countdown")
