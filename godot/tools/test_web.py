@@ -7,6 +7,8 @@ import json
 import math
 import pathlib
 import shutil
+import struct
+import zlib
 import tempfile
 import threading
 import time
@@ -93,6 +95,57 @@ def validate_terminal(complete, countdown, active_map=None):
         assert countdown["data"]["stage"] == active_map["biome"], (countdown, active_map)
 
 
+
+def preview_rolling_visual_metrics(path):
+    """Fixture-specific obstruction check on the actual original PNG.
+
+    No game readback, image generator, skipped frame or additional browser
+    dependency. In the first Irish chase view an abnormal bright lime wall
+    formerly filled 89–91% of the central ROI, or became a thin tall edge.
+    Inspect both occupied area and maximum vertical-column coverage.
+    """
+    raw = pathlib.Path(path).read_bytes()
+    assert raw[:8] == b"\x89PNG\r\n\x1a\n"
+    pos=8; chunks=[]; width=height=channels=0
+    while pos < len(raw):
+        size, tag=struct.unpack_from(">I4s",raw,pos); pos+=8
+        data=raw[pos:pos+size]; pos+=size+4
+        if tag==b'IHDR':
+            width,height,depth,kind,compression,filt,interlace=struct.unpack(">IIBBBBB",data)
+            assert depth==8 and kind in (2,6) and compression==filt==interlace==0
+            channels=3 if kind==2 else 4
+        elif tag==b'IDAT':chunks.append(data)
+        elif tag==b'IEND':break
+    decoded=zlib.decompress(b''.join(chunks)); stride=width*channels
+    assert len(decoded)==height*(stride+1)
+    x0,x1=round(width*100/960),round(width*860/960)
+    y0,y1=round(height*95/540),round(height*385/540)
+    counts=[0]*(x1-x0); prev=bytearray(stride); pos=0
+    for y in range(height):
+        filt=decoded[pos]; row=bytearray(decoded[pos+1:pos+1+stride]); pos+=stride+1
+        for i in range(stride):
+            a=row[i-channels] if i>=channels else 0
+            b=prev[i]; c=prev[i-channels] if i>=channels else 0
+            if filt==1: row[i]=(row[i]+a)&255
+            elif filt==2: row[i]=(row[i]+b)&255
+            elif filt==3: row[i]=(row[i]+((a+b)//2))&255
+            elif filt==4:
+                p=a+b-c; pa,pb,pc=abs(p-a),abs(p-b),abs(p-c)
+                row[i]=(row[i]+(a if pa<=pb and pa<=pc else b if pb<=pc else c))&255
+            else: assert filt==0
+        if y0<=y<y1:
+            for x in range(x0,x1):
+                r,g,b=row[x*channels:x*channels+3]
+                counts[x-x0]+=int(g>140 and r>100 and g>r*1.03 and b<g*.85)
+        prev=row
+    roi_height=y1-y0
+    full_fraction=sum(counts)/(len(counts)*roi_height)
+    vertical=max(counts)/roi_height
+    long_columns=sum(c>roi_height*.24 for c in counts)
+    return {"lime_fraction":full_fraction,"max_vertical_fraction":vertical,
+            "long_columns":long_columns,
+            "obstructed":full_fraction>.60 or (vertical>.25 and long_columns>=2)}
+
 def main():
     # Pure physical-event validator can also run on native trace fixtures.
     from playwright.sync_api import sync_playwright
@@ -173,6 +226,9 @@ def main():
                 page.locator('#canvas').focus(); page.keyboard.press('Space')
                 wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
+                if args.world_preview:
+                    samples['rolling_visual']=preview_rolling_visual_metrics(args.out/'03-rolling.png')
+                    print('rolling_visual',json.dumps(samples['rolling_visual']),flush=True)
                 wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
                 if args.world_preview:
@@ -183,12 +239,15 @@ def main():
                     assert impact['distance']>4 and impact['run_id']==1 and impact['shots']==4,impact
                     assert impact['tire_position']!=samples['ready']['tire_position'],impact
                     assert impact['stage_score']>0 and impact['career_unique_hits']>0,impact
+                    flecks=impact['web_grass_flecks']
+                    assert flecks['backend']=='bounded_web_mesh_flecks' and 0<flecks['peak_live']<=flecks['capacity']==24 and 0<flecks['peak_scale']<=2.4 and flecks['cast_shadow'] is False,flecks
                     page.locator('#canvas').focus(); page.keyboard.press('r')
                     reset=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.stage_score===0 && window.__tireChaosStatus?.career_unique_hits===0 && window.__tireChaosStatus?.shots===5','preview_reset')
                     assert reset['world_instance_id']!=impact['world_instance_id'] and reset['regional_map'] is True,reset
                     page.screenshot(path=str(args.out/'05-preview-reset.png'), timeout=120000)
                     invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                     assert not failures and not invalid,(failures,invalid)
+                    assert not samples['rolling_visual']['obstructed'],samples['rolling_visual']
                     print('WEB WORLD PREVIEW LAUNCH/NAVIGATION SMOKE PASSED (not terminal gate)',flush=True)
                     return
                 # The event ledger is emitted by the actual game state machine.

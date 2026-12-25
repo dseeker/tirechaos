@@ -16,6 +16,12 @@ static func material(region:bool,surveyed:=false)->ShaderMaterial:
 	m.set_shader_parameter("survey_art",actual_art)
 	var cliffs:=surveyed and DolomiteSurveyCliffDetail.allowed()
 	m.set_shader_parameter("survey_cliffs",cliffs)
+	m.set_shader_parameter("survey_fractures",cliffs and "--dolomite-survey-fractures" in OS.get_cmdline_user_args())
+	var native_ortho:=surveyed and "--dolomite-survey-native-ortho" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://assets/elevation/dolomite_survey_native_ortho/schlern_ortho_petz_20cm_detail_luma.png") and ResourceLoader.exists("res://assets/elevation/dolomite_survey_native_ortho/schlern_ortho_santner_20cm_detail_luma.png")
+	m.set_shader_parameter("survey_native_ortho",native_ortho)
+	if native_ortho:
+		m.set_shader_parameter("survey_petz_detail",load("res://assets/elevation/dolomite_survey_native_ortho/schlern_ortho_petz_20cm_detail_luma.png"))
+		m.set_shader_parameter("survey_santner_detail",load("res://assets/elevation/dolomite_survey_native_ortho/schlern_ortho_santner_20cm_detail_luma.png"))
 	if cliffs:m.set_shader_parameter("survey_source_normals",load(DolomiteSurveyCliffDetail.PATH+"schlern_source_normals.png"))
 	if actual_art:
 		m.set_shader_parameter("survey_macro",load(DolomiteSurveyArt.PATH+"schlern_macro.jpg"))

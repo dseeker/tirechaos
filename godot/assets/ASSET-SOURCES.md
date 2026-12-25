@@ -188,3 +188,5 @@ Official [Tevy Norway Spruce](https://tevy.dev/models/norway-spruce), CC0 1.0, p
 
 ### Schlern/Petz optional survey art
 - Provincia Autonoma di Bolzano, 2023 RGB/CIR orthophotos, CC BY 4.0; modified into survey-aligned gameplay macro-color/habitat probabilities. Official WFS Geologic Unit and ForestTypes classifications are CC0. See `assets/elevation/dolomite_survey_art/NOTICE.md` and `art_manifest.json` for attribution, URLs, source hashes and derivation limits.
+
+- Official Provincia Autonoma di Bolzano 2023 native20cm RGB orthophoto Petz and Santner landmark patches, CC BY4.0; exact WMTS tile mosaics and local luminance highpass derivatives used as bounded geographic material detail (not actual vertical-face geometry). `assets/elevation/dolomite_survey_native_ortho/NOTICE.md` and `schlern_ortho_20cm.json`.

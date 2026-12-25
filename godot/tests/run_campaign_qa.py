@@ -20,6 +20,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
  ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
+ ("web_ground_flecks","web_ground_flecks_qa",[],None),
  ("irish_open_geology","irish_open_geology_qa",[],None),
  ("career_garage_visual","career_garage_visual_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
@@ -65,6 +66,8 @@ SUITES=[
  ("caldera_lava_ropy_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy"],None),
  ("caldera_lava_radiance_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy","--caldera-lava-ropy-radiance"],None),
  ("caldera_lava_radiance_motion","caldera_lava_art_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy","--caldera-lava-ropy-radiance"],"caldera_lava_radiance_motion"),
+ ("caldera_lava_geometry_map","caldera_lava_geometry_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy","--caldera-lava-ropy-radiance","--caldera-lava-geometry"],None),
+ ("caldera_lava_geometry_motion","caldera_lava_art_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy","--caldera-lava-ropy-radiance","--caldera-lava-geometry"],"caldera_lava_geometry_motion"),
  ("caldera_lithofacies_motion","caldera_lithofacies_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies"],"caldera_lithofacies_motion"),
  ("caldera_expedition_layout","caldera_expedition_layout_qa",["--caldera-eroded","--caldera-expedition-targets"],None),
  ("caldera_expedition_baseline","caldera_expedition_layout_qa",["--caldera-eroded"],None),
@@ -84,7 +87,10 @@ SUITES=[
  ("dolomite_survey_habitat","dolomite_survey_habitat_qa",["--dolomite-survey","--dolomite-survey-art"],None),
  ("dolomite_survey_impact","dolomite_survey_impact_qa",["--dolomite-survey","--dolomite-survey-art"],None),
  ("dolomite_survey_cliff","dolomite_survey_cliff_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs"],None),
+ ("dolomite_survey_native_ortho","dolomite_survey_native_ortho_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs","--dolomite-survey-fractures","--dolomite-survey-native-ortho"],None),
  ("dolomite_survey_natural_career","dolomite_survey_natural_career_qa",["--dolomite-survey","--dolomite-survey-art"],None),
+ ("dolomite_survey_dense_forest","dolomite_survey_dense_forest_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs","--dolomite-survey-forest-density"],None),
+ ("dolomite_survey_dense_natural_career","dolomite_survey_natural_career_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs","--dolomite-survey-fractures","--dolomite-survey-native-ortho","--dolomite-survey-forest-density"],None),
  ("dolomite_strata_geometry","dolomite_strata_geometry_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
  ("dolomite_strata_landscape","dolomite_alpine_landscape_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
  ("dolomite_strata_visuals","dolomite_visuals_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
@@ -239,6 +245,19 @@ def run_suite(suite,args,out):
                 return json.loads(lines[0])
             assert witness(logtext)==witness(oldtext), "Physical terminal outcome changed with visual-only option"
             trace.with_suffix(".validation").write_text("PASS exact independent baseline and candidate physical terminal witnesses\n")
+            count+=1
+        elif policy=="caldera_lava_geometry_motion":
+            oldenv=env.copy();oldenv["XDG_DATA_HOME"]=str(out/"isolated-saves"/(name+"-radiance-only"))
+            oldtrace=out/f"{name}-radiance-only.jsonl";oldlog=out/f"{name}-radiance-only.log"
+            oldcmd=[f"--trace={oldtrace}" if arg==f"--trace={trace}" else arg for arg in cmd if arg!="--caldera-lava-geometry"]
+            oldtext=run_logged(oldcmd,oldlog,args.timeout,oldenv)
+            def witness(body,prefix):
+                lines=[line.removeprefix(prefix) for line in body.splitlines() if line.startswith(prefix)]
+                assert len(lines)==1, "Missing genuine lava witness: "+prefix
+                return json.loads(lines[0])
+            assert witness(logtext,"LAVA_ART_PHYSICAL ")==witness(oldtext,"LAVA_ART_PHYSICAL "), "Shallow visual geometry changed real physical/thermal terminal"
+            assert witness(logtext,"LAVA_ART_VFX ")==witness(oldtext,"LAVA_ART_VFX "), "Unexpected original VFX cadence change"
+            trace.with_suffix(".validation").write_text("PASS exact visual geometry and prior radiance physical/thermal and original VFX witnesses\n")
             count+=1
         elif policy in ("caldera_lava_motion","caldera_lava_radiance_motion"):
             witnesses=[];cosmetics=[]

@@ -33,6 +33,13 @@ jobs:
           python3 godot/tools/build_web.py --world-preview \
             --output "$RUNNER_TEMP/tc-world-preview-dist" \
             --stage-dir "$RUNNER_TEMP/tc-world-preview-stage"
+      - name: Verify actual bounded grass-fleck meshes
+        run: |
+          mkdir -p "$RUNNER_TEMP/tc-world-preview-evidence"
+          set -o pipefail
+          godot --headless --path "$RUNNER_TEMP/tc-world-preview-stage" \
+            --script "$GITHUB_WORKSPACE/godot/tests/web_ground_flecks_qa.gd" \
+            | tee "$RUNNER_TEMP/tc-world-preview-evidence/web-ground-flecks-unit.log"
       - name: Install browser test dependencies in user space
         run: |
           python3 -m venv "$RUNNER_TEMP/tc-world-preview-venv"

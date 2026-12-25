@@ -7,9 +7,14 @@ var source_talus_plans:=0
 var surveyed_targets:=0
 var rock_classes:Dictionary={}
 var forest_groups:Dictionary={}
+var dense_forest:DolomiteSurveyDenseForest
 func configure(land:MountainWorld,detailed:bool)->bool:
 	if not DolomiteSurveyArt.initialize():return false
-	return super.configure(land,detailed)
+	if not super.configure(land,detailed):return false
+	if DolomiteSurveyDenseForest.allowed():
+		dense_forest=DolomiteSurveyDenseForest.new();dense_forest.name="SchlernSurveyDenseForest";add_child(dense_forest)
+		if not dense_forest.configure(self,detailed):remove_child(dense_forest);dense_forest.queue_free();dense_forest=null
+	return true
 
 static func add_survey_sites(w:MountainWorld)->int:
 	# Gameplay prop sites are original fictional alpine installations on
@@ -129,5 +134,15 @@ func _batch(mesh:Mesh,poses:Array,mat:Material,label:String,cell:Vector2i,size:f
 	if macro and DolomiteSurveyCliffDetail.allowed():node.visibility_range_end=4600.0
 	return node
 
+func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
+	super.sync(position,velocity,force)
+	if is_instance_valid(dense_forest):dense_forest.sync_physics(position,velocity,force)
+
+func step(delta:float,tire:Vector3,motion:float)->void:
+	super.step(delta,tire,motion)
+	if is_instance_valid(dense_forest):dense_forest.step(delta,tire)
+
 func snapshot()->Dictionary:
-	var d:=super.snapshot();d["survey_canopy_plans"]=source_canopy_plans;d["survey_talus_plans"]=source_talus_plans;d["source_geology_classes"]=rock_classes;d["source_forest_groups"]=forest_groups;d["surveyed_game_sites"]=surveyed_targets;return d
+	var d:=super.snapshot();
+	if is_instance_valid(dense_forest):d["dense_forest"]=dense_forest.snapshot()
+	d["survey_canopy_plans"]=source_canopy_plans;d["survey_talus_plans"]=source_talus_plans;d["source_geology_classes"]=rock_classes;d["source_forest_groups"]=forest_groups;d["surveyed_game_sites"]=surveyed_targets;return d

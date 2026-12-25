@@ -50,6 +50,7 @@ var regional_art_origins: Dictionary={}
 var ground_material: ShaderMaterial
 var finish_x:=116.0
 var caldera_vfx:CalderaVFX
+var caldera_lava_geometry:CalderaLavaGeometry
 var caldera_atmosphere:CalderaAtmosphere
 var caldera_biome_scatter:CalderaBiomeScatter
 var regional_profile:RegionalTerrainScale
@@ -302,6 +303,8 @@ func build(index: int, detailed: bool = true) -> void:
 		caldera_vfx=CalderaVFX.new()
 		add_child(caldera_vfx)
 		caldera_vfx.setup(self,WebProfile.compatibility(),detailed)
+		if CalderaLavaGeometry.active(regional_profile):
+			caldera_lava_geometry=CalderaLavaGeometry.new();add_child(caldera_lava_geometry);caldera_lava_geometry.setup(self)
 	scenery=SceneryPhysics.new()
 	add_child(scenery)
 	scenery.setup(self)
@@ -624,6 +627,7 @@ func _terrain() -> void:
 		surface.add_child(shape)
 
 func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
+	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.sync_focus(p)
 	if is_instance_valid(regional_stream):regional_stream.sync(p,v)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.sync(p,v)
 	if is_instance_valid(caldera_rock_landscape) and is_instance_valid(caldera_rock_landscape.distributed):caldera_rock_landscape.distributed.sync(p,v)
@@ -1651,6 +1655,7 @@ func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	life_clock+=delta
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.step(delta,tire_position,tire_motion)
 	if is_instance_valid(caldera_vfx):caldera_vfx.step(delta,tire_position)
+	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.step(delta)
 	if is_instance_valid(caldera_biome_scatter):caldera_biome_scatter.step(delta,tire_position)
 	_update_lake_material()
 	if is_instance_valid(regional_drift):

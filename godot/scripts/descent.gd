@@ -1307,6 +1307,8 @@ func _scenery_impacts(after:Vector3)->void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
+	if is_instance_valid(world.caldera_lava_geometry):
+		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
 	world.step_life(delta,tire.position,motion)
 	var wildlife_cue:=foley.wildlife_ambient(world,camera.global_position)
 	if not wildlife_cue.is_empty(): event("wildlife_audio",{"target":wildlife_cue.id,"cue":wildlife_cue.cue,"position":LabTrace.vec(wildlife_cue.position),"distance":wildlife_cue.distance})
@@ -1670,6 +1672,8 @@ func start_replay() -> void:
 
 func _apply_frame(frame: Dictionary) -> void:
 	tire.transform=frame.tire
+	if is_instance_valid(world.caldera_lava_geometry):
+		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
 	world.sync_region(tire.position)
 	if frame.has("deformation"): tire.deformation.apply(rubber,frame.deformation)
 	if frame.has("surface_transfer"): tire_finish.apply_snapshot(frame.surface_transfer)

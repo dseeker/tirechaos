@@ -113,6 +113,8 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx) and is_instance_valid(scene.terrain_fx.web_grass):
+		status["web_grass_flecks"]=scene.terrain_fx.web_grass.snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))

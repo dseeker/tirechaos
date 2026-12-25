@@ -11,6 +11,7 @@ const ROCK_CAP:=3
 const ROCK_GROUP="tire_rock_flecks"
 var soil:CPUParticles3D
 var grass:CPUParticles3D
+var web_grass:WebGroundFlecks
 var dust:CPUParticles3D
 var soil_material:StandardMaterial3D
 var grass_material:StandardMaterial3D
@@ -38,7 +39,12 @@ func initialize(low:bool)->void:
 	low_cost=low
 	if DisplayServer.get_name()=="headless":return
 	soil=make_clumps(Color("#51402c"),false)
-	grass=make_clumps(Color("#697842"),true)
+	# Preview WebGL low-risk bounded mesh emitter; retain the normal
+	# CPU particle implementation for desktop and the stable browser.
+	if OS.has_feature("web") and WorldPreviewProfile.FLAG in OS.get_cmdline_user_args():
+		grass_material=LabArena.material(Color("#697842"),0,.91)
+		web_grass=WebGroundFlecks.new();add_child(web_grass);web_grass.configure(grass_material)
+	else:grass=make_clumps(Color("#697842"),true)
 	dust=CPUParticles3D.new()
 	dust.amount=LOW_DUST if low else NATIVE_DUST
 	dust.lifetime=.82
@@ -90,14 +96,17 @@ func reset_run()->void:
 	for item in get_tree().get_nodes_in_group(ROCK_GROUP):
 		if item.get_parent()==self:item.queue_free()
 	if is_instance_valid(soil):
-		for emitter in [soil,grass,dust]:emitter.restart();emitter.emitting=false
+		for emitter in [soil,grass,dust]:
+			if is_instance_valid(emitter):emitter.restart();emitter.emitting=false
+	if is_instance_valid(web_grass):web_grass.reset()
 
 func stop()->void:
 	active_surface=""
 	contact_hold=0.0
 	live=false
 	metrics.clear()
-	if is_instance_valid(soil):soil.emitting=false;grass.emitting=false;dust.emitting=false
+	if is_instance_valid(soil):soil.emitting=false;dust.emitting=false
+	if is_instance_valid(grass):grass.emitting=false
 
 func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)->Dictionary:
 	var p:=tire.global_position
@@ -154,14 +163,21 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 		var strength:float=metrics.visual_strength
 		var clump:CPUParticles3D=soil if kind=="DIRT" else grass
 		soil.emitting=kind=="DIRT"
-		grass.emitting=kind=="GRASS"
-		clump.global_position=point+normal*.035-forward.normalized()*float(spec.radius)*.10
-		clump.direction=direction
-		clump.initial_velocity_min=1.4+strength*.50
-		clump.initial_velocity_max=2.8+strength*2.35
-		clump.scale_amount_max=.9+strength*.65
-		clump.emission_box_extents=Vector3.ONE*clampf(float(spec.width)*.25,.025,.17)
-		dust.global_position=clump.global_position
+		if is_instance_valid(grass):grass.emitting=kind=="GRASS"
+		var origin:=point+normal*.035-forward.normalized()*float(spec.radius)*.10
+		var extent:=clampf(float(spec.width)*.25,.025,.17)
+		if is_instance_valid(clump):
+			clump.global_position=origin
+			clump.direction=direction
+			clump.initial_velocity_min=1.4+strength*.50
+			clump.initial_velocity_max=2.8+strength*2.35
+			clump.scale_amount_max=.9+strength*.65
+			clump.emission_box_extents=Vector3.ONE*extent
+		elif is_instance_valid(web_grass) and kind=="GRASS":
+			web_grass.emit_contact(origin,direction,strength,extent,dt)
+			metrics["clumps"]=WebGroundFlecks.CAPACITY
+			metrics["web_grass_flecks"]=web_grass.snapshot()
+		dust.global_position=origin
 		dust.direction=(-forward.normalized()*.88+normal*.4).normalized()
 		dust.initial_velocity_max=1.9+strength*1.35
 		dust.scale_amount_max=.7+strength*.64

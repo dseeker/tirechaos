@@ -1,0 +1,619 @@
+{
+  "source": "Autonomous Province of Bolzano \u2013 South Tyrol; Ufficio Pianificazione territoriale e cartografia, Ortofoto 2023 RGB",
+  "license": "CC BY 4.0 (official dataset description explicitly requires BY4.0 despite CC0 heading; stricter attribution adopted)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_metadata": "https://data.civis.bz.it/it/dataset/ortofoto-2023",
+  "official_native_archive_info": "https://natura-territorio.provincia.bz.it/it/ortofoto-e-fotografie-aeree-storiche",
+  "wmts_capabilities": "https://geoservices.buergernetz.bz.it/mapproxy/service?REQUEST=GetCapabilities&SERVICE=WMTS",
+  "crs": "EPSG:25832 ETRS89 / UTM zone 32N",
+  "resolution_m": 0.2,
+  "grid_top_left": [
+    449092.4,
+    5424522.8
+  ],
+  "tile_matrix": 13,
+  "tile_matrix_set": "EPSG_25832",
+  "tile_dimensions": [
+    256,
+    256
+  ],
+  "tile_source_count": 32,
+  "original_asset_type": "Actual official native-resolution WMTS rendered JPEG, not original uncompressed orthophoto archive. All source JPEG bytes archived separately. No inferred elevation.",
+  "modifications": "Lossless PNG mosaicking of decoded JPEG pixels; no grade, no inpainting, no sharpening. Top-left north-west; Y/rows increase south. Projection onto a 2.5D terrain is an aerial color reference; steep or vertical surfaces may be compressed/occluded. Coarse existing macro imagery fallback outside patch; do not extend to unmapped data.",
+  "mosaics": {
+    "santner": {
+      "image": "schlern_ortho_santner_20cm.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bbox_epsg25832_outer": [
+        697105.2,
+        5155518.0,
+        697310.0,
+        5155722.8
+      ],
+      "geotransform": [
+        697105.2,
+        0.2,
+        0,
+        5155722.8,
+        0,
+        -0.2
+      ],
+      "pixel_center_top_left": [
+        697105.3,
+        5155722.7
+      ],
+      "game_anchor_epsg25832": [
+        697527.5000009,
+        5154144.9998786
+      ],
+      "game_x_range_m": [
+        -434.3000009000534,
+        -229.50000090000685
+      ],
+      "game_z_range_m": [
+        -1577.800121399574,
+        -1373.0001213997602
+      ],
+      "tile_count": 16,
+      "source_tiles": [
+        {
+          "row": 5250,
+          "col": 4844,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5250&tilecol=4844",
+          "file": "r5250_c4844.jpg",
+          "bytes": 19985,
+          "sha256": "2c00ec7c7255db166421c4d675b45325805cbe0a00961a968c70d3020f379dbc",
+          "format": "JPEG",
+          "bbox": [
+            697105.2,
+            5155671.6,
+            697156.4,
+            5155722.8
+          ]
+        },
+        {
+          "row": 5250,
+          "col": 4845,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5250&tilecol=4845",
+          "file": "r5250_c4845.jpg",
+          "bytes": 13285,
+          "sha256": "5d4a3d990afa850810e7571837036b6bff65cca07c728c88daae891fd3fa7900",
+          "format": "JPEG",
+          "bbox": [
+            697156.4,
+            5155671.6,
+            697207.6,
+            5155722.8
+          ]
+        },
+        {
+          "row": 5250,
+          "col": 4846,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5250&tilecol=4846",
+          "file": "r5250_c4846.jpg",
+          "bytes": 13980,
+          "sha256": "7362bd3f73c5b954927d6ad84b47fa5b948a8c30c7d479b32608ed0a6d331a59",
+          "format": "JPEG",
+          "bbox": [
+            697207.6,
+            5155671.6,
+            697258.8,
+            5155722.8
+          ]
+        },
+        {
+          "row": 5250,
+          "col": 4847,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5250&tilecol=4847",
+          "file": "r5250_c4847.jpg",
+          "bytes": 11168,
+          "sha256": "638271cda756762162fe4e42d40b3092f2fdb77a0ea75d095dbe0b01dd6b4cf5",
+          "format": "JPEG",
+          "bbox": [
+            697258.8,
+            5155671.6,
+            697310.0,
+            5155722.8
+          ]
+        },
+        {
+          "row": 5251,
+          "col": 4844,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5251&tilecol=4844",
+          "file": "r5251_c4844.jpg",
+          "bytes": 20285,
+          "sha256": "fe926e530017d68f7abeea42f8c27d31e6e216154eff4b8935d93b4845fa8bb3",
+          "format": "JPEG",
+          "bbox": [
+            697105.2,
+            5155620.4,
+            697156.4,
+            5155671.6
+          ]
+        },
+        {
+          "row": 5251,
+          "col": 4845,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5251&tilecol=4845",
+          "file": "r5251_c4845.jpg",
+          "bytes": 15151,
+          "sha256": "4d263b437ae0e386e59b970c6a80836eea4e91217260edb124cfb93389c3fcd6",
+          "format": "JPEG",
+          "bbox": [
+            697156.4,
+            5155620.4,
+            697207.6,
+            5155671.6
+          ]
+        },
+        {
+          "row": 5251,
+          "col": 4846,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5251&tilecol=4846",
+          "file": "r5251_c4846.jpg",
+          "bytes": 13892,
+          "sha256": "04d164862b49c12df11a384106185757b7ff8fb8db094a37a594d417a933cc64",
+          "format": "JPEG",
+          "bbox": [
+            697207.6,
+            5155620.4,
+            697258.8,
+            5155671.6
+          ]
+        },
+        {
+          "row": 5251,
+          "col": 4847,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5251&tilecol=4847",
+          "file": "r5251_c4847.jpg",
+          "bytes": 13327,
+          "sha256": "cb299f11b5772ce86b2cf3ef8c252fc5650e001e337c6a193c3c6584d08a215b",
+          "format": "JPEG",
+          "bbox": [
+            697258.8,
+            5155620.4,
+            697310.0,
+            5155671.6
+          ]
+        },
+        {
+          "row": 5252,
+          "col": 4844,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5252&tilecol=4844",
+          "file": "r5252_c4844.jpg",
+          "bytes": 19345,
+          "sha256": "4d8fa372f1fa68bc240d25c3ed3a60c979699ac02ad61968bc5406124f40314d",
+          "format": "JPEG",
+          "bbox": [
+            697105.2,
+            5155569.2,
+            697156.4,
+            5155620.4
+          ]
+        },
+        {
+          "row": 5252,
+          "col": 4845,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5252&tilecol=4845",
+          "file": "r5252_c4845.jpg",
+          "bytes": 14564,
+          "sha256": "7d8c6b4ef0e2b6723918a979ef9e8435e8f5b2cb02ba1a5faa76fbd94e12b9f8",
+          "format": "JPEG",
+          "bbox": [
+            697156.4,
+            5155569.2,
+            697207.6,
+            5155620.4
+          ]
+        },
+        {
+          "row": 5252,
+          "col": 4846,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5252&tilecol=4846",
+          "file": "r5252_c4846.jpg",
+          "bytes": 18614,
+          "sha256": "00d18a22e1d735b1c6bc3c5446dff8e9de96d268b09eed8a6c2f9090eb1d6c56",
+          "format": "JPEG",
+          "bbox": [
+            697207.6,
+            5155569.2,
+            697258.8,
+            5155620.4
+          ]
+        },
+        {
+          "row": 5252,
+          "col": 4847,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5252&tilecol=4847",
+          "file": "r5252_c4847.jpg",
+          "bytes": 17579,
+          "sha256": "b7157d38860c07053ac4be5e15f7c7f047213ccece1216c2681b39fb23fce393",
+          "format": "JPEG",
+          "bbox": [
+            697258.8,
+            5155569.2,
+            697310.0,
+            5155620.4
+          ]
+        },
+        {
+          "row": 5253,
+          "col": 4844,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5253&tilecol=4844",
+          "file": "r5253_c4844.jpg",
+          "bytes": 18181,
+          "sha256": "7f12538afc4ddb921015bc5fbeaa6bd8fa36a8fcf2af17fdfd8b8fcde8323e38",
+          "format": "JPEG",
+          "bbox": [
+            697105.2,
+            5155518.0,
+            697156.4,
+            5155569.2
+          ]
+        },
+        {
+          "row": 5253,
+          "col": 4845,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5253&tilecol=4845",
+          "file": "r5253_c4845.jpg",
+          "bytes": 16708,
+          "sha256": "c07be8f1f00488265bc5b5eba8c48bc76ead58430402cb90730fdef738093d2f",
+          "format": "JPEG",
+          "bbox": [
+            697156.4,
+            5155518.0,
+            697207.6,
+            5155569.2
+          ]
+        },
+        {
+          "row": 5253,
+          "col": 4846,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5253&tilecol=4846",
+          "file": "r5253_c4846.jpg",
+          "bytes": 14238,
+          "sha256": "399aa987e371c8aaa16219f65e78253b62cc9209c5808519882f72a230edbc10",
+          "format": "JPEG",
+          "bbox": [
+            697207.6,
+            5155518.0,
+            697258.8,
+            5155569.2
+          ]
+        },
+        {
+          "row": 5253,
+          "col": 4847,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5253&tilecol=4847",
+          "file": "r5253_c4847.jpg",
+          "bytes": 12043,
+          "sha256": "bbc3d0d651ff8fc32937599de17007762d8e1ca03c1a9c1acbccbf90895a8987",
+          "format": "JPEG",
+          "bbox": [
+            697258.8,
+            5155518.0,
+            697310.0,
+            5155569.2
+          ]
+        }
+      ],
+      "bytes": 2026619,
+      "sha256": "c2ba8b88ac6d634e52b455a55587f1c25816ce54515db0ebe2fee968da3a43b5",
+      "decoded_pixels_verified_exact": true,
+      "game_anchor_xz": [
+        -12.0,
+        0.0
+      ],
+      "uv_equation": "u=(world_x-world_x_min)/(world_x_max-world_x_min), v=(world_z-world_z_min)/(world_z_max-world_z_min); (0,0) north-west outer pixel edge; first center 0.5/1024; require [0,1] and edge fade.",
+      "detail_luma": {
+        "image": "schlern_ortho_santner_20cm_detail_luma.png",
+        "interpretation": "Linear scalar 128/255 neutral; do not mark as source_color when decoded on GPU. Derived high-pass *contrast only*, cannot remove cast shadows at all scales, not albedo or elevation. 24px / 4.8m Gaussian low pass; BT709-weighted sRGB intensity; clip residual *0.8 to \u00b142 and add 128. Use gentle strength with slope fade; real lighting/PBR unchanged.",
+        "bytes": 628137,
+        "sha256": "de2c30695e4a925fa01eb4b89da4f5647827c656c6d2d84577438890c62abdda",
+        "min_value": 86,
+        "max_value": 170,
+        "mean_value": 127.5711030960083
+      }
+    },
+    "petz": {
+      "image": "schlern_ortho_petz_20cm.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bbox_epsg25832_outer": [
+        697412.4,
+        5154033.2,
+        697617.2,
+        5154238.0
+      ],
+      "geotransform": [
+        697412.4,
+        0.2,
+        0,
+        5154238.0,
+        0,
+        -0.2
+      ],
+      "pixel_center_top_left": [
+        697412.5,
+        5154237.9
+      ],
+      "game_anchor_epsg25832": [
+        697527.5000009,
+        5154144.9998786
+      ],
+      "game_x_range_m": [
+        -127.10000089998357,
+        77.69999909994658
+      ],
+      "game_z_range_m": [
+        -93.00012139976025,
+        111.79987860005349
+      ],
+      "tile_count": 16,
+      "source_tiles": [
+        {
+          "row": 5279,
+          "col": 4850,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5279&tilecol=4850",
+          "file": "r5279_c4850.jpg",
+          "bytes": 20011,
+          "sha256": "ffd0186a32fda3b89239f5b58522dd111ad20e3d16dbe665ae4eea64cc6a3325",
+          "format": "JPEG",
+          "bbox": [
+            697412.4,
+            5154186.8,
+            697463.6,
+            5154238.0
+          ]
+        },
+        {
+          "row": 5279,
+          "col": 4851,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5279&tilecol=4851",
+          "file": "r5279_c4851.jpg",
+          "bytes": 18593,
+          "sha256": "5ccef2ec0662f0f489fe75a16f5437ab95a21195b03b3c292b4252f893f2a17f",
+          "format": "JPEG",
+          "bbox": [
+            697463.6,
+            5154186.8,
+            697514.8,
+            5154238.0
+          ]
+        },
+        {
+          "row": 5279,
+          "col": 4852,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5279&tilecol=4852",
+          "file": "r5279_c4852.jpg",
+          "bytes": 17469,
+          "sha256": "edd81cfbeeea90166caeda62439269f4428b81e063b5ac7f3a8e30f22e7d1dc0",
+          "format": "JPEG",
+          "bbox": [
+            697514.8,
+            5154186.8,
+            697566.0,
+            5154238.0
+          ]
+        },
+        {
+          "row": 5279,
+          "col": 4853,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5279&tilecol=4853",
+          "file": "r5279_c4853.jpg",
+          "bytes": 16643,
+          "sha256": "9e9412adc9b3759eec59b238007476c3755b8a2b7e21159bb633ef03422f8f64",
+          "format": "JPEG",
+          "bbox": [
+            697566.0,
+            5154186.8,
+            697617.2,
+            5154238.0
+          ]
+        },
+        {
+          "row": 5280,
+          "col": 4850,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5280&tilecol=4850",
+          "file": "r5280_c4850.jpg",
+          "bytes": 21070,
+          "sha256": "781c4d65007e56bcbcf649b47247f2ef28e34ec8e2dea9a5c636c36ff001ad6f",
+          "format": "JPEG",
+          "bbox": [
+            697412.4,
+            5154135.6,
+            697463.6,
+            5154186.8
+          ]
+        },
+        {
+          "row": 5280,
+          "col": 4851,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5280&tilecol=4851",
+          "file": "r5280_c4851.jpg",
+          "bytes": 21231,
+          "sha256": "a45de05d5166faf2b913093a7f01c87df7a3d26ff651b847154ac10745ffdb0d",
+          "format": "JPEG",
+          "bbox": [
+            697463.6,
+            5154135.6,
+            697514.8,
+            5154186.8
+          ]
+        },
+        {
+          "row": 5280,
+          "col": 4852,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5280&tilecol=4852",
+          "file": "r5280_c4852.jpg",
+          "bytes": 17246,
+          "sha256": "098afcea5fc56d349396246dff60c7c2138c610488b23e67b746cd6d6d471e69",
+          "format": "JPEG",
+          "bbox": [
+            697514.8,
+            5154135.6,
+            697566.0,
+            5154186.8
+          ]
+        },
+        {
+          "row": 5280,
+          "col": 4853,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5280&tilecol=4853",
+          "file": "r5280_c4853.jpg",
+          "bytes": 15932,
+          "sha256": "9bb652b00c987b067d5367059a9759bf9397873b8fe1dc5c37bd2231ff6e9c0f",
+          "format": "JPEG",
+          "bbox": [
+            697566.0,
+            5154135.6,
+            697617.2,
+            5154186.8
+          ]
+        },
+        {
+          "row": 5281,
+          "col": 4850,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5281&tilecol=4850",
+          "file": "r5281_c4850.jpg",
+          "bytes": 19411,
+          "sha256": "c572b0f2da51019d536b02dd50f27b4acde83d19e42d41fd3ff818b9e08e29f5",
+          "format": "JPEG",
+          "bbox": [
+            697412.4,
+            5154084.4,
+            697463.6,
+            5154135.6
+          ]
+        },
+        {
+          "row": 5281,
+          "col": 4851,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5281&tilecol=4851",
+          "file": "r5281_c4851.jpg",
+          "bytes": 18284,
+          "sha256": "fee844ef8e3b429e2904020a44e0bdb00be422b0f75c9da01f255b6fdf30cc09",
+          "format": "JPEG",
+          "bbox": [
+            697463.6,
+            5154084.4,
+            697514.8,
+            5154135.6
+          ]
+        },
+        {
+          "row": 5281,
+          "col": 4852,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5281&tilecol=4852",
+          "file": "r5281_c4852.jpg",
+          "bytes": 15882,
+          "sha256": "9b1506ac83ad5d9bfe99aed4282042bc9d01240625872f028cd60df824c40e50",
+          "format": "JPEG",
+          "bbox": [
+            697514.8,
+            5154084.4,
+            697566.0,
+            5154135.6
+          ]
+        },
+        {
+          "row": 5281,
+          "col": 4853,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5281&tilecol=4853",
+          "file": "r5281_c4853.jpg",
+          "bytes": 15710,
+          "sha256": "d00a0fc70e72929356e355710a8055d88b87a9f1bcb751ed2107ac3b260bfe37",
+          "format": "JPEG",
+          "bbox": [
+            697566.0,
+            5154084.4,
+            697617.2,
+            5154135.6
+          ]
+        },
+        {
+          "row": 5282,
+          "col": 4850,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5282&tilecol=4850",
+          "file": "r5282_c4850.jpg",
+          "bytes": 16941,
+          "sha256": "5e81f860faff7187dce7036aeb4ea0eb72fc261d711d86a57e28c92331b407b4",
+          "format": "JPEG",
+          "bbox": [
+            697412.4,
+            5154033.2,
+            697463.6,
+            5154084.4
+          ]
+        },
+        {
+          "row": 5282,
+          "col": 4851,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5282&tilecol=4851",
+          "file": "r5282_c4851.jpg",
+          "bytes": 14678,
+          "sha256": "2fba741aed932ea4268f20b5b138beb44e9730abd36575d1c297c667397cfe22",
+          "format": "JPEG",
+          "bbox": [
+            697463.6,
+            5154033.2,
+            697514.8,
+            5154084.4
+          ]
+        },
+        {
+          "row": 5282,
+          "col": 4852,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5282&tilecol=4852",
+          "file": "r5282_c4852.jpg",
+          "bytes": 13700,
+          "sha256": "451ed8a610e11ca68e40eea46c1d41355d2941c10162def44bb11f4a3b0142da",
+          "format": "JPEG",
+          "bbox": [
+            697514.8,
+            5154033.2,
+            697566.0,
+            5154084.4
+          ]
+        },
+        {
+          "row": 5282,
+          "col": 4853,
+          "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMTS&version=1.0.0&request=GetTile&layer=p_bz-Orthoimagery%3AAerial-2023-RGB&style=default&format=image%2Fpng&tilematrixset=EPSG_25832&tilematrix=13&tilerow=5282&tilecol=4853",
+          "file": "r5282_c4853.jpg",
+          "bytes": 10819,
+          "sha256": "ea15b4f3ec28f71dd333dc9d7ce13cdfc2824b0681d83683c029848942e8bd66",
+          "format": "JPEG",
+          "bbox": [
+            697566.0,
+            5154033.2,
+            697617.2,
+            5154084.4
+          ]
+        }
+      ],
+      "bytes": 1996745,
+      "sha256": "92d7f55e3daab0387d8c2a6a260123966be531d9ad53d60b88e55f1e328d5fde",
+      "decoded_pixels_verified_exact": true,
+      "game_anchor_xz": [
+        -12.0,
+        0.0
+      ],
+      "uv_equation": "u=(world_x-world_x_min)/(world_x_max-world_x_min), v=(world_z-world_z_min)/(world_z_max-world_z_min); (0,0) north-west outer pixel edge; first center 0.5/1024; require [0,1] and edge fade.",
+      "detail_luma": {
+        "image": "schlern_ortho_petz_20cm_detail_luma.png",
+        "interpretation": "Linear scalar 128/255 neutral; do not mark as source_color when decoded on GPU. Derived high-pass *contrast only*, cannot remove cast shadows at all scales, not albedo or elevation. 24px / 4.8m Gaussian low pass; BT709-weighted sRGB intensity; clip residual *0.8 to \u00b142 and add 128. Use gentle strength with slope fade; real lighting/PBR unchanged.",
+        "bytes": 676791,
+        "sha256": "a3b727da08205e96ffb813e97d55c1398a8db11dfd7ffac2e8f41f5546a8b2e3",
+        "min_value": 86,
+        "max_value": 170,
+        "mean_value": 129.7585859298706
+      }
+    }
+  }
+}

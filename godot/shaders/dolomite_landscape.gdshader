@@ -19,6 +19,10 @@ uniform bool strata_art=false;
 uniform bool survey_terrain=false;
 uniform bool survey_art=false;
 uniform bool survey_cliffs=false;
+uniform bool survey_fractures=false;
+uniform bool survey_native_ortho=false;
+uniform sampler2D survey_petz_detail : filter_linear_mipmap, repeat_disable;
+uniform sampler2D survey_santner_detail : filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_source_normals : filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_macro : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_habitat : filter_linear_mipmap, repeat_disable;
@@ -151,8 +155,46 @@ void fragment(){
   // No geometric displacement or fake sun-direction color.
  }
  float detail=1.0-smoothstep(14.0,95.0,length(VERTEX));
+ float strength=mix(.09,.49,detail)*(distant_backdrop?.42:1.0);
+ if(survey_fractures){
+  // Measured macro DTM slopes remain untouched. Existing real CC0 rock
+  // face scan has photographed fractures. Two independently warped
+  // scales retain that actual material contrast at landscape distances,
+  // where conventional close-scale mip averages otherwise erase it.
+  // Artistic material analogue, NOT geographic fracture reconstruction.
+  float far_surface=smoothstep(42.0,240.0,length(VERTEX))*cliff;
+  vec3 wp=world_p+vec3(noise(world_p.xz*.011)*7.0,noise(world_p.xy*.016+vec2(4,8))*4.0,noise(world_p.zy*.013)*7.0);
+  vec2 fx=wp.zy/13.7,fy=wp.xz/13.7,fz=wp.xy/13.7;
+  vec2 fx2=wp.zy/23.1+vec2(.31,.17),fy2=wp.xz/23.1+vec2(.73,.51),fz2=wp.xy/23.1+vec2(.12,.83);
+  float fb=smoothstep(.15,.83,noise(p*.019+vec2(17,2)));
+  vec3 fa=mix(texture(cliff_albedo,fx).rgb,texture(cliff_albedo,fx2).rgb,fb)*w.x+mix(texture(cliff_albedo,fy).rgb,texture(cliff_albedo,fy2).rgb,fb)*w.y+mix(texture(cliff_albedo,fz).rgb,texture(cliff_albedo,fz2).rgb,fb)*w.z;
+  vec3 avg=textureLod(cliff_albedo,vec2(.5),16.0).rgb;
+  float ratio=dot(fa,vec3(.2126,.7152,.0722))/max(.02,dot(avg,vec3(.2126,.7152,.0722)));
+  col*=mix(1.0,clamp(ratio,.46,1.42),far_surface*.74);
+  vec2 mnx=mix(texture(cliff_normal,fx).xy,texture(cliff_normal,fx2).xy,fb)*2.0-1.0;
+  vec2 mny=mix(texture(cliff_normal,fy).xy,texture(cliff_normal,fy2).xy,fb)*2.0-1.0;
+  vec2 mnz=mix(texture(cliff_normal,fz).xy,texture(cliff_normal,fz2).xy,fb)*2.0-1.0;
+  vec3 macro_cn=vec3(0,mnx.y,mnx.x)*w.x+vec3(mny.x,0,mny.y)*w.y+vec3(mnz.x,mnz.y,0)*w.z;
+  perturb=mix(perturb,macro_cn,far_surface*.72);
+  strength=mix(strength,.38,far_surface);
+ }
+ if(survey_native_ortho){
+  // 20cm source pixel edges are exact geographic registration. Use only
+  // the measured photo's lighting-suppressed local luminance detail on
+  // horizontal/oblique measured ground. No vertical projection, geometric
+  // displacement, edge clamp stretching, or false geographic rock faces.
+  vec2 petz_uv=(p-vec2(-127.1000009,-93.0001214))/204.8;
+  vec2 santner_uv=(p-vec2(-434.3000009,-1577.8001214))/204.8;
+  float petz_edge=min(min(petz_uv.x,petz_uv.y),min(1.0-petz_uv.x,1.0-petz_uv.y));
+  float santner_edge=min(min(santner_uv.x,santner_uv.y),min(1.0-santner_uv.x,1.0-santner_uv.y));
+  float seat=smoothstep(.42,.82,abs(n.y));
+  float patch_lum=1.0;
+  if(petz_edge>0.0){float pixel=texture(survey_petz_detail,petz_uv).r;patch_lum=mix(1.0,clamp(1.0+(pixel-128.0/255.0)*1.8,.72,1.28),smoothstep(0.0,.04,petz_edge)*seat);}
+  if(santner_edge>0.0){float pixel=texture(survey_santner_detail,santner_uv).r;patch_lum=mix(1.0,clamp(1.0+(pixel-128.0/255.0)*1.8,.72,1.28),smoothstep(0.0,.04,santner_edge)*seat);}
+  col*=patch_lum;
+ }
  perturb-=n*dot(perturb,n);
- NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*mix(.09,.49,detail)*(distant_backdrop?.42:1.0)),0.0)).xyz);
+ NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*strength),0.0)).xyz);
  ALBEDO=col;ROUGHNESS=clamp(rough,.64,.98);SPECULAR=.23;METALLIC=0.0;
  // A small bounded material occlusion is not baked lighting/shadow stripes.
  AO=mix(.88,1.0,grain);
