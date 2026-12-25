@@ -51,12 +51,20 @@ static func normal(p:Vector2,profile:RegionalTerrainScale)->Vector3:
 	const STEP:=2.0
 	var derived:=Vector3(height(p-Vector2(STEP,0),profile)-height(p+Vector2(STEP,0),profile),STEP*2.0,height(p-Vector2(0,STEP),profile)-height(p+Vector2(0,STEP),profile)).normalized()
 	return edge_normal.lerp(derived,smoothstep(0.0,65.0,d)).normalized()
-static func axis(lo:float,hi:float,inner_step:float,outer_step:float=OUTER_STEP_M)->Dictionary:
+# Keep ordinary profiles' exact old ring; an opt-in surveyed profile may
+# define its measured rectangular extent rather than invent outside data.
+static func bounds(profile:RegionalTerrainScale)->Rect2:
+	if profile.has_method("surveyed_apron_bounds"):return profile.call("surveyed_apron_bounds")
+	return Rect2(profile.minimum-Vector2.ONE*EXTRA_M,profile.dimensions()+Vector2.ONE*EXTRA_M*2.0)
+static func axis(lo:float,hi:float,inner_step:float,outer_step:float=OUTER_STEP_M,outer_lo:float=NAN,outer_hi:float=NAN)->Dictionary:
 	var outside_low:=PackedFloat32Array();var inside:=PackedFloat32Array();var outside_high:=PackedFloat32Array()
-	var outside_count:=ceili(EXTRA_M/outer_step)
+	if not is_finite(outer_lo):outer_lo=lo-EXTRA_M
+	if not is_finite(outer_hi):outer_hi=hi+EXTRA_M
+	var low_count:=maxi(1,ceili((lo-outer_lo)/outer_step))
+	var high_count:=maxi(1,ceili((outer_hi-hi)/outer_step))
 	var inner_count:=ceili((hi-lo)/inner_step)
-	for i in outside_count+1:
-		outside_low.append(lerpf(lo-EXTRA_M,lo,float(i)/outside_count));outside_high.append(lerpf(hi,hi+EXTRA_M,float(i)/outside_count))
+	for i in low_count+1:outside_low.append(lerpf(outer_lo,lo,float(i)/low_count))
+	for i in high_count+1:outside_high.append(lerpf(hi,outer_hi,float(i)/high_count))
 	for i in inner_count+1:inside.append(lerpf(lo,hi,float(i)/inner_count))
 	var full:PackedFloat32Array=outside_low.slice(0,outside_low.size()-1)
 	full.append_array(inside);full.append_array(outside_high.slice(1))

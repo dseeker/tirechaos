@@ -85,5 +85,101 @@
         "bytes": 1006043
       }
     }
+  },
+  {
+    "source": "https://polyhaven.com/a/galvanized_sheet_metal",
+    "license": "CC0",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "dimensions_mm": [
+      870.457112789154,
+      870.4575896263123
+    ],
+    "resolution": "1k",
+    "maps": {
+      "reference_galvanized_albedo.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/galvanized_sheet_metal/galvanized_sheet_metal_diff_1k.jpg",
+        "md5": "950a70596ad2bce5d95fb5e63a68b873",
+        "bytes": 556196,
+        "sha256": "6cd00be69976c69d483b618331f1b86a8d11a18bf77c6b06e78fa83761e28c0e"
+      },
+      "reference_galvanized_normal.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/galvanized_sheet_metal/galvanized_sheet_metal_nor_gl_1k.jpg",
+        "md5": "900cbd296f0b2b7f326f518746fd76d8",
+        "bytes": 66827,
+        "sha256": "3c5471f6dd8fed8555188da761654407658028e01d1e2ab9bf7f0b533739af8c"
+      },
+      "reference_galvanized_arm.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/galvanized_sheet_metal/galvanized_sheet_metal_arm_1k.jpg",
+        "md5": "ed7f29a6b2add22f555fba11b2874267",
+        "bytes": 696235,
+        "sha256": "3b5ac3f44097fff7728610be6f2a66affe149c20b62c956f75a9d9cdb78326ce"
+      }
+    }
+  },
+  {
+    "source": "https://polyhaven.com/a/rusty_metal_sheet",
+    "license": "CC0",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "dimensions_mm": [
+      1999.9996423721313,
+      1999.9996423721313
+    ],
+    "resolution": "1k",
+    "maps": {
+      "reference_weathered_sheet_albedo.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_diff_1k.jpg",
+        "md5": "ccbfebdd62b6d021d1b3f890ab0e5a6d",
+        "bytes": 793031,
+        "sha256": "ecfacdea466b43162b63867b419576b7d35d34ea37c96969cf05e5a07faeb705"
+      },
+      "reference_weathered_sheet_normal.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_nor_gl_1k.jpg",
+        "md5": "ace5dbc3f612ed8f46e70a0bef3c162e",
+        "bytes": 409291,
+        "sha256": "473e8ec4079a8be8c9bef59df8d95f61fd43f9961f4ec42421f21dee07713a5d"
+      },
+      "reference_weathered_sheet_arm.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_arm_1k.jpg",
+        "md5": "a91f97aaae115b5c3e86a17f9ffbd45b",
+        "bytes": 732574,
+        "sha256": "c69fdd31b70e24e394d80b580c0b62ebea54576d839ee3644badfacb558ea6e6"
+      }
+    }
+  },
+  {
+    "source": "https://polyhaven.com/a/raw_plank_wall",
+    "license": "CC0",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "dimensions_mm": [
+      1870.0001239776611,
+      1870.0001239776611
+    ],
+    "resolution": "1k",
+    "maps": {
+      "reference_raw_pine_albedo.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/raw_plank_wall/raw_plank_wall_diff_1k.jpg",
+        "md5": "2eef61339d80b5f7ba8ce389861d2b10",
+        "bytes": 640551,
+        "sha256": "c1cb9c95325897e40c3173ed86ad862feaa394cf6c091952b0b1ca0403ac8b43"
+      },
+      "reference_raw_pine_normal.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/raw_plank_wall/raw_plank_wall_nor_gl_1k.jpg",
+        "md5": "bf50f16e4682cb30d565e895026f1404",
+        "bytes": 741259,
+        "sha256": "30cf91ffb06844f8b11107a20a3bbd3155d8e965460e0a8547e11a1989fa12e4"
+      },
+      "reference_raw_pine_roughness.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/raw_plank_wall/raw_plank_wall_rough_1k.jpg",
+        "md5": "7624a287ee50147337777bd8a0d5a5b7",
+        "bytes": 380216,
+        "sha256": "536a32201b3f9e942c19dbd221ccec23b65460582521306856ef08943aa5b338"
+      }
+    }
   }
 ]

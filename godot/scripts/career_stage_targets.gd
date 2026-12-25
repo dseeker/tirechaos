@@ -9,6 +9,7 @@ const SITES: Array[Vector2]=[
 	Vector2(64.0,-7.2),Vector2(78.0,8.0),Vector2(91.0,-8.5)]
 static func build(world:MountainWorld)->int:
 	if world.biome>1:return 0
+	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):return world.regional_cartons.size()
 	if world.regional_profile and world.biome==1:return _build_highland(world)
 	if world.regional_profile is IrishRegionalTerrain:
 		return _build_regional_irish(world)

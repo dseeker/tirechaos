@@ -26,6 +26,8 @@ var crate_mesh:Mesh
 var barrel_mesh:Mesh
 var art:=IndustrialArt.new()
 var art_clutter_count:=0
+var reference_art:IndustrialReferenceArt
+var reference_art_enabled:=IndustrialReferenceArt.allowed()
 
 static func section_at(x:float)->int:
 	for i in range(SECTION_STARTS.size()-1,-1,-1):
@@ -73,6 +75,10 @@ func build()->void:
 	wood=material(Color("#997a54"),0,.87)
 	paint=IndustrialArt.scan("painted_steel",Color("#cecfab"),1.35,false)
 	art.setup(self,steel)
+	if reference_art_enabled:
+		reference_art=IndustrialReferenceArt.new();reference_art.configure(self)
+		# Reference palette: retain safety-yellow identity but soften freshly painted shine.
+		yellow.albedo_color=Color("#b8ab88")
 	ground_shader=ShaderMaterial.new();ground_shader.shader=preload("res://shaders/industrial_course_ground.gdshader")
 	ground_shader.set_shader_parameter("gravel_color",preload("res://assets/terrain/rock_ground_albedo.jpg"))
 	ground_shader.set_shader_parameter("gravel_normal",preload("res://assets/terrain/rock_ground_normal.jpg"))
@@ -82,11 +88,13 @@ func build()->void:
 	ground_shader.set_shader_parameter("concrete_arm",preload("res://assets/industrial/concrete_arm.jpg"))
 	ground_shader.set_shader_parameter("concrete_scale_m",4.5)
 	ground_shader.set_shader_parameter("gravel_scale_m",1.5)
+	ground_shader.set_shader_parameter("reference_weathering",reference_art_enabled)
 	_build_ground()
 	crate_mesh=_asset_mesh("res://assets/models/crate.glb")
 	barrel_mesh=_asset_mesh("res://assets/models/barrel.glb")
 	_build_landmarks()
 	_build_exterior()
+	if reference_art:reference_art.flush()
 	art.add_details()
 	_setup_light()
 	_industrial_daylight()
@@ -181,10 +189,13 @@ func _ground_box(s:Vector3,x:float,z:float,m:Material)->StaticBody3D:
 func _container(x:float,z:float,colors:int)->void:
 	var size:=Vector3(12.0,2.65,2.45)
 	var base:=_ground_box(size,x,z,rust if colors%3==0 else steel if colors%3==1 else wall)
-	for side in [-1,1]:
-		for j in 17:
-			var band:=decoration(Vector3(.085,2.46,.075),Vector3(-5.65+float(j)*.70,0,side*(size.z*.5+.02)),dark)
-			base.add_child(band)
+	if reference_art:
+		reference_art.container(base,size,rust if colors%3==0 else steel if colors%3==1 else wall)
+	else:
+		for side in [-1,1]:
+			for j in 17:
+				var band:=decoration(Vector3(.085,2.46,.075),Vector3(-5.65+float(j)*.70,0,side*(size.z*.5+.02)),dark)
+				base.add_child(band)
 	for end in [-1,1]:
 		base.add_child(decoration(Vector3(.07,.12,2.5),Vector3(end*6.01,1.20,0),dark))
 		base.add_child(decoration(Vector3(.07,.12,2.5),Vector3(end*6.01,-1.20,0),dark))
@@ -232,6 +243,7 @@ func _gantry(x:float,width:float)->void:
 	for i in [-1,1]:
 		var z:float=float(i)*(width*.5-.48)
 		for py in [roof-.18,roof+.17]:art.bolt(Vector3(x-.36,py,z),Vector3.LEFT,.045,.03)
+	if reference_art:reference_art.gantry(x,width,roof)
 	art_clutter_count+=1
 
 func _warehouse(x:float,z:float,length:float,width:float)->void:
@@ -239,11 +251,14 @@ func _warehouse(x:float,z:float,length:float,width:float)->void:
 	var body:=_ground_box(Vector3(length,5.3,width),x,z,wall)
 	var roof:=decoration(Vector3(length+.45,.20,width+.7),Vector3(0,2.76,0),dark);body.add_child(roof)
 	for sign_value in [-1,1]:
-		for i in range(0,int(length),3):body.add_child(decoration(Vector3(.12,4.95,.11),Vector3(-length*.5+float(i),0,sign_value*(width*.5+.035)),steel))
+		if not reference_art:
+			for i in range(0,int(length),3):body.add_child(decoration(Vector3(.12,4.95,.11),Vector3(-length*.5+float(i),0,sign_value*(width*.5+.035)),steel))
 		for i in 3:
 			var dx:float=(float(i)-1.0)*length*.24
 			body.add_child(decoration(Vector3(length*.16,3.8,.11),Vector3(dx,-.58,sign_value*(width*.5+.07)),dark))
-			for k in 6:body.add_child(decoration(Vector3(length*.155,.04,.08),Vector3(dx,-2.16+float(k)*.49,sign_value*(width*.5+.13)),steel))
+			if not reference_art:
+				for k in 6:body.add_child(decoration(Vector3(length*.155,.04,.08),Vector3(dx,-2.16+float(k)*.49,sign_value*(width*.5+.13)),steel))
+	if reference_art:reference_art.warehouse(body,length,width)
 
 func _sign(x:float,z:float,label:String)->void:
 	var base:=surface_height(x,z)
@@ -324,7 +339,8 @@ func _build_exterior()->void:
 	for entry in [[-8.0,-54.0,22.0,10.0,7.8],[45.0,56.0,38.0,12.0,9.0],[110.0,-55.0,32.0,10.0,8.0],[180.0,54.0,28.0,12.0,11.0],[244.0,-54.0,44.0,11.0,7.0],[298.0,54.0,28.0,12.0,8.5]]:
 		var x:float=entry[0];var z:float=entry[1];var l:float=entry[2];var w:float=entry[3];var h:float=entry[4]
 		var y:=_exterior_height(x,z)
-		art.external_box("ExteriorServiceShed",Vector3(l,h,w),Vector3(x,y+h*.5,z),wall)
+		var facade:=art.external_box("ExteriorServiceShed",Vector3(l,h,w),Vector3(x,y+h*.5,z),wall)
+		if reference_art:reference_art.exterior_shed(facade,l,w,h)
 		art.external_box("ExteriorRoof",Vector3(l+.6,.35,w+.6),Vector3(x,y+h+.12,z),steel)
 		var face_z:=z-signf(z)*(w*.5+.02)
 		for i in 4:
@@ -417,6 +433,7 @@ func _add_target(kind:int,x:float,z:float,light:bool,lift:float)->void:
 	placements.append({"id":str(target.name),"kind":target.target_kind,"section":section_at(x),"position":LabTrace.vec(center),"mass":target.mass})
 
 func _target_visual(target:IndustrialTarget,kind:int,s:Vector3)->void:
+	if reference_art and reference_art.target(target,kind,s):return
 	var src:Mesh=crate_mesh if kind==0 or kind==6 else (barrel_mesh if kind==1 else null)
 	if src!=null:
 		var m:=MeshInstance3D.new();m.mesh=src

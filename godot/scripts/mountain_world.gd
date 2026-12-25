@@ -5,6 +5,8 @@ const FINISH := 116.0
 const MAP_MIN_X := -58.0
 const MAP_MAX_X := 302.0
 const MAP_HALF_WIDTH := 120.0
+const HighlandSurveyProfile=preload("res://scripts/highland_survey_terrain.gd")
+const HighlandSurveyTargets=preload("res://scripts/highland_survey_target_layout.gd")
 const WICKLOW_ELEVATION = preload("res://assets/elevation/wicklow_reference.tres")
 const ALPINE_ELEVATION = preload("res://assets/elevation/alpine_reference.tres")
 const HIMALAYA_ELEVATION = preload("res://assets/elevation/himalaya_reference.tres")
@@ -263,9 +265,13 @@ func build(index: int, detailed: bool = true) -> void:
 		regional_profile=IrishRegionalTerrain.new()
 		regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
-	if biome==1 and (WorldPreviewProfile.enabled("--highland-scale") or OS.get_cmdline_user_args().has("--regional-scale")):
-		regional_profile=RegionalTerrainScale.new()
-		regional_profile.configure(1)
+	if biome==1 and (WorldPreviewProfile.enabled("--highland-scale") or OS.get_cmdline_user_args().has("--regional-scale") or "--highland-survey" in OS.get_cmdline_user_args()):
+		if "--highland-survey" in OS.get_cmdline_user_args():
+			var survey:=HighlandSurveyProfile.new();survey.configure(1)
+			if survey.loaded:regional_profile=survey
+			else:push_warning("Highland survey unavailable, retain original authored Highland: "+survey.field.status)
+		if regional_profile==null:
+			regional_profile=RegionalTerrainScale.new();regional_profile.configure(1)
 		finish_x=regional_profile.finish_x
 	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata") or WorldPreviewProfile.enabled("--dolomite-survey")):
 		if WorldPreviewProfile.enabled("--dolomite-survey"):
@@ -310,7 +316,7 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery.setup(self)
 	if regional_profile and biome==0:_irish_regional_scatter(detailed)
 	elif regional_profile is CalderaRegion:_landmarks()
-	elif regional_profile and biome==1:
+	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
 		_landmarks()
 		_field_walls()
 	elif not regional_profile:_scatter(detailed)
@@ -526,7 +532,7 @@ func _terrain() -> void:
 	if regional_profile and biome in [0,1]:
 		regional_landcover_art=RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
-	if regional_landcover_art and WorldPreviewProfile.enabled("--regional-landcover-art") and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+	if regional_landcover_art and (WorldPreviewProfile.enabled("--regional-landcover-art") or regional_profile.has_method("highland_survey_snapshot")) and not "--regional-legacy-material" in OS.get_cmdline_user_args():
 		mat=regional_landcover_art.material(WebProfile.compatibility())
 		ground_material=mat
 	elif biome==0:
@@ -1065,12 +1071,17 @@ func _fixed_obstacles() -> void:
 	local_rng.seed=8720+biome*167
 	var source: Mesh=_import_mesh("boulder")
 	var shape: Shape3D
+	var measured_highland:=regional_profile!=null and regional_profile.has_method("highland_survey_snapshot")
+	var actual_highland_fixed:Dictionary=HighlandSurveyTargets.fixed_sites(regional_profile) if measured_highland else {}
 	hazard_count=80 if regional_profile is CalderaRadialRegion else (54 if regional_profile is CalderaRegion else (64 if regional_profile is DolomiteRadialTerrain else (48 if regional_profile and biome==1 else 3+biome*7)))
 	for i in hazard_count:
 		var x: float=12.0+float(i)/hazard_count*(finish_x-25.0)+local_rng.randf_range(-4.0,4.0)
 		var sign_z:=1.0 if i%2==0 else -1.0
 		var z: float=sign_z*local_rng.randf_range(3.5,15.0+biome*6.0)
-		if regional_profile is DolomiteRadialTerrain:
+		if measured_highland:
+			if not actual_highland_fixed.has(i):continue
+			var q:Vector2=actual_highland_fixed[i].p;x=q.x;z=q.y
+		elif regional_profile is DolomiteRadialTerrain:
 			var radial:=regional_profile as DolomiteRadialTerrain
 			var a:=TAU*float(i%8)/8.0+local_rng.randf_range(.15,.32)
 			var q:=radial.radial_site(a,75.0+float(i/8)*230.0+local_rng.randf_range(-25.0,25.0))
@@ -1085,8 +1096,8 @@ func _fixed_obstacles() -> void:
 			if surface_kind(x,z)=="LAVA":z+=12.0
 		# Keep the lake clear; natural shore stones sit outside the water.
 		if biome==4 and lake_distance(x,z)<1.07: z=sign_z*19.0
-		var radius: float=local_rng.randf_range(0.65,1.05+biome*0.34)
-		var pos:=Vector3(x,height(x,z)+radius*0.36,z)
+		var radius: float=float(actual_highland_fixed[i].radius) if measured_highland else local_rng.randf_range(0.65,1.05+biome*0.34)
+		var pos:=Vector3(x,(surface_fx_height(x,z) if measured_highland else height(x,z))+radius*0.36,z)
 		# Replace one existing dry, traversable rock site with a recognizable
 		# eroded lava-tube arch. No ground regrading, new invisible barrier or
 		# extra target ID. Radial chooses a measured dry site on the
@@ -1122,6 +1133,7 @@ func _fixed_obstacles() -> void:
 			outcrop.free()
 		var body:=StaticBody3D.new()
 		body.name="FixedBoulder_%02d"%i
+		if measured_highland:body.set_meta("highland_survey_radius",radius)
 		body.add_to_group("terrain_obstacle")
 		body.collision_layer=1
 		body.collision_mask=4|8
@@ -1464,17 +1476,23 @@ func spawn_targets() -> void:
 		return
 	if regional_profile:
 		var layout:Array[Dictionary]=[]
-		if regional_profile is DolomiteRadialTerrain:layout=DolomiteRadialTargetLayout.generate(regional_profile as DolomiteRadialTerrain)
+		if regional_profile.has_method("highland_survey_snapshot"):
+			var fixed:Array[Vector3]=[]
+			for body in find_children("*","StaticBody3D",true,false):
+				if body.has_meta("highland_survey_radius"):fixed.append(Vector3(body.position.x,body.position.z,float(body.get_meta("highland_survey_radius"))))
+			layout=HighlandSurveyTargets.generate(regional_profile,fixed)
+		elif regional_profile is DolomiteRadialTerrain:layout=DolomiteRadialTargetLayout.generate(regional_profile as DolomiteRadialTerrain)
 		elif biome==1:layout=RegionalTargetLayout.generate(regional_profile)
 		else:layout=IrishRegionalTargetLayout.generate(regional_profile)
 		for spec in layout:
 			var site:Vector2=spec.get("site",spec.get("position"))
 			_add_site(site.x,site.y,spec.kind,spec.light_mass)
 			var target:=targets.get_child(targets.get_child_count()-1)
+			if regional_profile.has_method("highland_survey_snapshot"):target.set_meta("source_sector",spec.get("source_sector",-1))
 			for visual in target.find_children("*","MeshInstance3D",true,false):
 				visual.visibility_range_end=(260.0 if WebProfile.compatibility() else 420.0) if biome==1 else (240.0 if WebProfile.compatibility() else 380.0)
 				visual.visibility_range_end_margin=30.0
-		_ensure_regional_catalog_coverage()
+		if not regional_profile.has_method("highland_survey_snapshot"):_ensure_regional_catalog_coverage()
 		return
 	# One deliberately accessible launch target; everything else occupies
 	# individual sites, never the repeated crate/barrel/animal triplets.
@@ -1622,7 +1640,7 @@ func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
 			regional_prop_cursor+=1
 	target.position=Vector3(px,(surface_fx_height(px,pz) if regional_profile else height(px,pz))+(DescentTarget.LIGHT_SIZE.y*.5+.015 if light_mass>0.0 else .53),pz)
 	target.rotation.z=atan2(-normal_at(px,pz).x,normal_at(px,pz).y)
-	if not target.prop_catalog_id.is_empty():
+	if not target.prop_catalog_id.is_empty() or (regional_profile!=null and regional_profile.has_method("highland_survey_snapshot") and kind<3):
 		var n:=normal_at(px,pz)
 		var axis:=Vector3.RIGHT.slide(n).normalized()
 		target.basis=Basis(axis,n,axis.cross(n))
@@ -1643,6 +1661,11 @@ func _spawn_birds() -> void:
 		if biome==0 and flock==0: z=-3.5
 		if regional_profile is CalderaRadialRegion:
 			var site:Vector2=regional_profile.route_point(570.0+flock*550.0,flock*4,62.0)
+			x=site.x;z=site.y
+		elif regional_profile!=null and regional_profile.has_method("highland_survey_snapshot"):
+			var theta:=TAU*float(flock)/3.
+			var site:Vector2=regional_profile.call("safe_radial_site",theta,130.+float(flock)*200.,.50,15.,20.)
+			if not site.is_finite():continue
 			x=site.x;z=site.y
 		var y: float=height(x,z)
 		for i in 4:

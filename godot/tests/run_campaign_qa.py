@@ -20,6 +20,20 @@ ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
  ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
+ ("free_exploration_foundation","free_exploration_foundation_qa",[],None),
+ ("free_exploration_irish","free_exploration_live_qa",["--explore-stage=0","--explore-seeded-save"],None),
+ ("free_exploration_preview_irish","free_exploration_live_qa",["--v04-world-preview","--explore-stage=0","--explore-seeded-save"],None),
+ ("free_exploration_highland","free_exploration_live_qa",["--explore-stage=1","--explore-seeded-save","--explore-stage-picker"],None),
+ ("free_exploration_preview_highland","free_exploration_live_qa",["--v04-world-preview","--explore-stage=1","--explore-seeded-save"],None),
+ ("free_exploration_dolomite","free_exploration_live_qa",["--explore-stage=2","--explore-seeded-save"],None),
+ ("free_exploration_preview_dolomite","free_exploration_live_qa",["--v04-world-preview","--explore-stage=2","--explore-seeded-save"],None),
+ ("free_exploration_caldera","free_exploration_live_qa",["--explore-stage=3","--explore-seeded-save"],None),
+ ("free_exploration_preview_caldera","free_exploration_live_qa",["--v04-world-preview","--explore-stage=3","--explore-seeded-save"],None),
+ ("free_exploration_swiss","free_exploration_live_qa",["--explore-stage=4","--explore-seeded-save"],None),
+ ("free_exploration_preview_swiss","free_exploration_live_qa",["--v04-world-preview","--explore-stage=4","--explore-seeded-save"],None),
+ ("free_exploration_everest","free_exploration_live_qa",["--explore-stage=5","--explore-seeded-save"],None),
+ ("free_exploration_preview_everest","free_exploration_live_qa",["--v04-world-preview","--explore-stage=5","--explore-seeded-save"],None),
+ ("free_exploration_measured_highland","free_exploration_live_qa",["--highland-survey","--explore-stage=1","--explore-seeded-save"],None),
  ("web_ground_flecks","web_ground_flecks_qa",[],None),
  ("irish_open_geology","irish_open_geology_qa",[],None),
  ("career_garage_visual","career_garage_visual_qa",[],None),
@@ -74,6 +88,9 @@ SUITES=[
  ("caldera_expedition_career","caldera_expedition_career_qa",["--caldera-eroded","--caldera-expedition-targets"],"caldera_expedition"),
  ("caldera_eroded_geometry","caldera_eroded_geometry_qa",["--caldera-eroded"],None),
  ("highland_light_normal_field","highland_light_normal_field_qa",["--highland-light-normal-field"],None),
+ ("highland_survey_source","highland_survey_source_qa",["--highland-survey"],None),
+ ("highland_survey_stage","highland_survey_stage_qa",["--highland-survey"],None),
+ ("highland_survey_natural","highland_survey_natural_qa",["--highland-survey"],None),
  ("regional_landcover_art","regional_landcover_art_qa",["--regional-landcover-art"],None),
  ("regional_upland_landscape","regional_upland_landscape_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
  ("regional_upland_material","regional_upland_material_qa",["--irish-scale","--regional-landcover-art"],None),
@@ -174,6 +191,9 @@ SUITES=[
  ("creator","chaos_creator",[],"creator"),
  ("industrial_course","industrial_course_qa",["--trace-stride=60"],"industrial_course"),
  ("industrial_art","industrial_art_qa",[],"industrial_art"),
+ ("industrial_reference_kit","industrial_reference_kit_unit",[],None),
+ ("industrial_reference_art","industrial_reference_art_qa",["--industrial-reference-art"],None),
+ ("industrial_reference_natural","industrial_course_qa",["--trace-stride=60","--industrial-reference-art"],"industrial_course"),
  ("lab_smoke","smoke",[],None),
 ]
 def run_logged(command,path,timeout,env=None):
@@ -213,6 +233,18 @@ def run_suite(suite,args,out):
         traces=[x for x in traces if x.name==trace.name or x.name.startswith(name+".session")]
         if policy is not None and not traces: raise RuntimeError(f"missing trace: {trace}")
         count=0
+        if name=="industrial_reference_art":
+            oldenv=env.copy();oldenv["XDG_DATA_HOME"]=str(out/"isolated-saves"/(name+"-baseline"))
+            oldtrace=out/f"{name}-baseline.jsonl";oldlog=out/f"{name}-baseline.log"
+            oldcmd=[f"--trace={oldtrace}" if arg==f"--trace={trace}" else arg for arg in cmd if arg!="--industrial-reference-art"]
+            oldtext=run_logged(oldcmd,oldlog,args.timeout,oldenv)
+            def physical_witness(body):
+                matches=[line.removeprefix("INDUSTRIAL REFERENCE PHYSICS ") for line in body.splitlines() if line.startswith("INDUSTRIAL REFERENCE PHYSICS ")]
+                assert len(matches)==1,"Missing genuine authored physical witness"
+                return json.loads(matches[0])
+            assert physical_witness(logtext)==physical_witness(oldtext),"Industrial reference visual pilot changed authored physical geometry or target placements"
+            trace.with_suffix(".validation").write_text("PASS exact independent actual baseline and candidate physical geometry/target hashes\n")
+            count+=1
         if isinstance(policy,list):
             for i,t in enumerate(traces):
                 flags=policy if i==0 else ["--allow-empty-session"]

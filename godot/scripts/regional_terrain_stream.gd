@@ -117,8 +117,10 @@ func _scenic_normal(x:float,z:float)->Vector3:
 func _build_far_landscape()->void:
 	var lo:=profile.minimum;var hi:=profile.maximum
 	var outer_step:=20.0 if not survey_cliff_spacings.is_empty() else (40.0 if profile.has_method("surveyed_apron_height") else ScenicTerrainApron.OUTER_STEP_M)
-	var axes_x:=ScenicTerrainApron.axis(lo.x,hi.x,float(profile.coarse_spacing_m),outer_step)
-	var axes_z:=ScenicTerrainApron.axis(lo.y,hi.y,float(profile.coarse_spacing_m),outer_step)
+	if profile.has_method("surveyed_apron_spacing"):outer_step=float(profile.call("surveyed_apron_spacing"))
+	var footprint:=ScenicTerrainApron.bounds(profile)
+	var axes_x:=ScenicTerrainApron.axis(lo.x,hi.x,float(profile.coarse_spacing_m),outer_step,footprint.position.x,footprint.end.x)
+	var axes_z:=ScenicTerrainApron.axis(lo.y,hi.y,float(profile.coarse_spacing_m),outer_step,footprint.position.y,footprint.end.y)
 	var far_mat:=material.duplicate() as ShaderMaterial
 	far_mat.set_shader_parameter("distant_backdrop",true)
 	# Shared mixed-resolution axes across four strips eliminate corner

@@ -18,6 +18,7 @@ const MIN_FOREGROUND_SPACING:=5.6
 static func build(world:MountainWorld)->Dictionary:
 	var result:Dictionary={"stage":world.biome,"sites":[],"reused":0,"added":0,"bird_crossings":0}
 	if world.biome>=FIELDS.size():return result
+	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):return result
 	var chosen:Array[Vector2]=[]
 	for index in FIELDS[world.biome].size():
 		var entry:Array=FIELDS[world.biome][index]

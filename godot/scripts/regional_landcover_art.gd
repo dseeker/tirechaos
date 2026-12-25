@@ -12,8 +12,8 @@ var weather:=FastNoiseLite.new()
 var patch:=FastNoiseLite.new()
 func configure(p:RegionalTerrainScale)->void:
 	profile=p
-	lower=p.minimum-Vector2.ONE*ScenicTerrainApron.EXTRA_M
-	span=p.maximum-p.minimum+Vector2.ONE*ScenicTerrainApron.EXTRA_M*2.0
+	var footprint:=ScenicTerrainApron.bounds(p)
+	lower=footprint.position;span=footprint.size
 	weather.seed=101389+p.stage*101;weather.frequency=.0048;weather.fractal_octaves=3
 	patch.seed=73411+p.stage*71;patch.frequency=.023;patch.fractal_octaves=2
 	var size:=Vector2i(ceili(span.x/GRID_M)+1,ceili(span.y/GRID_M)+1)

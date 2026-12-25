@@ -298,10 +298,15 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			body.edited.connect(func(info:Dictionary):event("voxel_outcrop_edit",info))
 			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
+	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
 	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteStrataTerrain or world.regional_profile is DolomiteSurveyTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteSurveyTerrain:event("dolomite_survey_source",world.regional_profile.survey_snapshot())
+	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):
+		var bounds:Rect2=world.regional_profile.call("surveyed_apron_bounds")
+		camera.far=bounds.size.length()+200.
+		event("highland_survey_source",world.regional_profile.call("highland_survey_snapshot"))
 	if is_instance_valid(aim_slider):
 		aim=wrapf(aim,-PI,PI)
 		aim_slider.set_block_signals(true)
@@ -317,7 +322,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
 		event("career_wildlife_sites",CareerWildlifeSites.build(world))
 		for animal in world.wildlife:animal.set_career_physical_scale()
-	if world.regional_profile and biome in [0,1] and not "--no-upland-ecology" in OS.get_cmdline_user_args():
+	if world.regional_profile and biome in [0,1] and not world.regional_profile.has_method("highland_survey_snapshot") and not "--no-upland-ecology" in OS.get_cmdline_user_args():
 		var landscape:=RegionalUplandLandscape.new()
 		world.add_child(landscape)
 		if landscape.configure(world,quality):

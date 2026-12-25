@@ -8,6 +8,7 @@ uniform sampler2D concrete_normal : hint_normal, filter_linear_mipmap_anisotropi
 uniform sampler2D concrete_arm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float concrete_scale_m=4.5;
 uniform float gravel_scale_m=1.5;
+uniform bool reference_weathering=false;
 varying vec3 world_pos;
 float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise2(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash2(i),hash2(i+vec2(1,0)),f.x),mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),f.x),f.y);}
@@ -33,6 +34,17 @@ void fragment(){
  float gr=texture(gravel_rough,gv).r;
  // Concrete control joints, narrow millimetre-scale gaps with dirt buildup.
  float joint_distance=min(abs(fract(p.x/6.+.5)-.5)*6.,abs(fract(p.y/4.+.5)-.5)*4.);
+ // Photo-led pilot: offset alternate slab rows, never a repeated laser-line
+ // grid. Wider weathered seams at loaded yard edges and aggregate exposed
+ // beside repairs. This is purely material shading, no collision changes.
+ if(reference_weathering){
+  float row=floor(p.y/4.+.5);
+  float stagger=mod(row,2.0)*3.0;
+  float drift=(noise2(vec2(p.y*.38,row*.71))-.5)*.045;
+  float jx=abs(fract((p.x+stagger+drift)/6.+.5)-.5)*6.;
+  float jy=abs(fract((p.y+.025*noise2(p*.7))/4.+.5)-.5)*4.;
+  joint_distance=min(jx,jy);
+ }
  float aa=max(.008,length(fwidth(p))*.70);
  float seam=(1.0-smoothstep(.006,.026+aa,joint_distance))*min(1.0,.026/max(aa,.026))*(1.0-asphalt)*(1.0-crushed);
  float grime=(1.0-smoothstep(.022,.11+aa,joint_distance))*min(1.0,.08/max(aa,.08))*(1.0-asphalt)*(1.0-crushed);
@@ -46,9 +58,37 @@ void fragment(){
  col=mix(col,col*vec3(.62,.54,.42),shoulder*.28);
  col*=1.0-seam*.35-grime*.09;
  col=mix(col,col*.62,wet*.44);
- ROUGHNESS=clamp(mix(mix(arm.g,.84,asphalt*.55),gr,crushed*.94)-wet*.19,.43,.98);
- AO=clamp(mix(arm.r,1.0,crushed*.82)-seam*.11,.48,1.0);
+ float ref_roughness=0.;float ref_ao=0.;float ref_normal_scale=1.;
+ if(reference_weathering){
+  // Irregular oil/water stains concentrate around actual working pads,
+  // not a constant centerline. Broken soft-edged tyre rub strips vary
+  // slowly along the yard and disappear across gravel/depot transitions.
+  float workshop=smoothstep(3.,17.,p.x)*(1.-smoothstep(100.,128.,p.x));
+  workshop=max(workshop,smoothstep(226.,251.,p.x)*(1.-smoothstep(306.,318.,p.x)));
+  float puddle=smoothstep(.70,.86,noise2(p*.071+vec2(4.,8.))+.18*noise2(p*.27));
+  float oil=puddle*workshop*(.30+.55*smoothstep(4.,24.,abs(p.y)))*(1.-crushed);
+  float repair=smoothstep(.78,.89,noise2(p*.064+vec2(17.,3.))+.12*noise2(p*.7))*(1.-crushed);
+  float chipped=(1.-smoothstep(.025,.16+aa,joint_distance))*smoothstep(.53,.78,noise2(p*.94)+.16*noise2(p*3.1))*(1.-crushed)*(1.-asphalt);
+  chipped*=min(1.,.11/max(aa,.11));
+  float rub_width=.55+.65*noise2(vec2(p.x*.081,9.));
+  float offset=2.3+.7*noise2(vec2(p.x*.061,8.));
+  float rub=(1.-smoothstep(.10,rub_width,abs(abs(p.y)-offset)))*smoothstep(.36,.72,noise2(p*.093+vec2(9.,6.)))*(1.-crushed);
+  col=mix(col,gravel*.72,chipped*.46);
+  col=mix(col,col*vec3(.62,.67,.67),oil*.64);
+  col=mix(col,col*vec3(.72,.74,.72),rub*.40);
+  col=mix(col,col*vec3(.80,.83,.80),repair*.34);
+  // Concrete slab-age variation in low contrast. Preserve photographed
+  // macro texture, weathering tint and correct linear PBR channels.
+  float slab_id=hash2(vec2(floor((p.x+mod(floor(p.y/4.+.5),2.)*3.)/6.+.5),floor(p.y/4.+.5)));
+  col*=mix(.91,1.05,slab_id*(1.-crushed)+.5*crushed);
+  ref_roughness=-oil*.22+repair*.04+chipped*.14;
+  ref_ao=chipped*.08+oil*.025;
+  cn=mix(cn,gn,chipped*.38);
+  ref_normal_scale=1.+chipped*.12;
+ }
+ ROUGHNESS=clamp(mix(mix(arm.g,.84,asphalt*.55),gr,crushed*.94)-wet*.19+ref_roughness,reference_weathering ? .40:.43,.98);
+ AO=clamp(mix(arm.r,1.0,crushed*.82)-seam*.11-ref_ao,.48,1.0);
  NORMAL_MAP=mix(cn,gn,crushed*.90);
- NORMAL_MAP_DEPTH=mix(.82,.72,asphalt);
+ NORMAL_MAP_DEPTH=mix(.82,.72,asphalt)*ref_normal_scale;
  ALBEDO=max(col,vec3(.012));METALLIC=0.0;
 }
