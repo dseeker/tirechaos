@@ -28,7 +28,7 @@ SUITES=[
  ("everest_mastery_powers","everest_mastery_powers_qa",[],None),
  ("everest_cluster","everest_cluster_qa",[],None),
  ("everest_ghost_magnet","everest_ghost_magnet_qa",[],None),
- ("snow_contact_fx","snow_contact_fx_qa",[],None),
+ ("snow_contact_fx","snow_contact_fx_qa",["--capture-stage=4"],None),
  ("everest_snow_contact_fx","everest_snow_contact_fx_qa",[],None),
  ("living_world","descent_living_world",[],["--require-hero-return","--require-aerial"]),
  ("extreme","descent_extreme",[],[]),

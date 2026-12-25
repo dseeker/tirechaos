@@ -362,9 +362,9 @@ func _build_arena() -> void:
 	env.ambient_light_color=Color("#c1dcf0")
 	env.ambient_light_energy=0.40
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled=DisplayServer.get_name()!="headless"
-	env.ssil_enabled=DisplayServer.get_name()!="headless"
-	env.glow_enabled=DisplayServer.get_name()!="headless"
+	env.ssao_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
+	env.ssil_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
+	env.glow_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
 	env.glow_intensity=0.16
 	var exposure:=CameraAttributesPhysical.new()
 	exposure.exposure_aperture=5.6
@@ -379,8 +379,8 @@ func _build_arena() -> void:
 	key.shadow_enabled=true
 	key.directional_shadow_max_distance=45.0
 	add_child(key)
-	WebProfile.apply_environment(env_node,Color("#c1dcf0"),.55)
-	WebProfile.apply_sun(key,Color("#fff1da"),1.3)
+	WebProfile.apply_environment(env_node,Color("#c1dcf0"),.34)
+	WebProfile.apply_sun(key,Color("#fff1da"),.65)
 	var lane:=ShaderMaterial.new()
 	lane.shader=preload("res://shaders/trials_lane.gdshader")
 	lane.set_shader_parameter("ice",mode==Mode.CURLING)
@@ -408,7 +408,7 @@ func _build_arena() -> void:
 			lamp.light_color=Color("#c4e7ff") if s==-1 else Color("#ffb67c")
 			lamp.light_intensity_lumens=6500
 			lamp.omni_range=12
-			WebProfile.apply_lamp(lamp)
+			WebProfile.apply_lamp(lamp,.38)
 			add_child(lamp)
 			lamp.position=Vector3(-14+j*6,5.4,s*5.5)
 	# Opposite dark wall, banners and overhead light strips frame the sport venue.

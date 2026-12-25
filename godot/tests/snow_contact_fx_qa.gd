@@ -22,7 +22,7 @@ func snap(name:String)->void:
 	check(im.save_png(path.path_join(name+".png"))==OK,"actual native "+name)
 	RenderingServer.render_loop_enabled=false
 func local_release(x:float,z:float,height:float,vel:Vector3,spin:float)->SnowContactFX:
-	if g.state=="RUNNING":g._finish("RUN COMPLETE")
+	if g.state=="RUNNING":g._finish("QA RESET")
 	g.prepare()
 	await ticks(3)
 	g.launch()
@@ -45,6 +45,7 @@ func run()->void:
 	g.practice_mode=true
 	await ticks(4)
 	check(g.biome==4,"actual Swiss authored stage")
+	if g.biome!=4:quit(1);return
 	g.slow_enabled=false
 	g._select_tire(1)
 	g.power_slider.value=14
@@ -53,6 +54,7 @@ func run()->void:
 	await ticks(5)
 	var fx:SnowContactFX=g.world.trail.snow_fx
 	check(is_instance_valid(fx),"shared snow effect automatically wired")
+	if not is_instance_valid(fx):quit(1);return
 	for i in 600:
 		await physics_frame
 		if g.state!="RUNNING":break

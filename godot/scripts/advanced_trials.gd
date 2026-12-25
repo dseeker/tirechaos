@@ -109,6 +109,9 @@ var metal_mat:Material
 var rubber_mat:ShaderMaterial
 var camera_pos:=Vector3.ZERO
 var camera_focus:=Vector3.ZERO
+var trial_controls:PanelContainer
+var trial_status:PanelContainer
+var trial_progress:ProgressBar
 
 func _ready() -> void:
 	trace.start()
@@ -120,7 +123,8 @@ func _ready() -> void:
 	camera=Camera3D.new();camera.current=true;camera.fov=60;add_child(camera)
 	foley=DescentAudio.new();add_child(foley)
 	ground_mat=_ground_material()
-	track_mat=_mat(Color("#314854"),0.23,0.68)
+	track_mat=ShaderMaterial.new()
+	track_mat.shader=preload("res://shaders/wet_concrete.gdshader")
 	warning_mat=_mat(ORANGE,0.10,0.43)
 	metal_mat=_mat(Color("#405c6a"),0.62,0.4)
 	rubber_mat=ShaderMaterial.new()
@@ -502,12 +506,10 @@ func _build_golf() -> void:
 			ramp.rotation.z=0.21
 	_golf_surroundings()
 func _golf_surroundings()->void:
-	var turf:=_mat(Color("#749c65"),0,.94)
-	turf.albedo_texture=load("res://assets/terrain/leafy_grass_albedo.jpg")
-	turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var turf:=_outdoor_material("leafy_grass",Color("#65875b"),Color("#4b6742"),3.3)
 	for side in [-1,1]:
 		_box(world_node,Vector3(course_len+15,.26,16.0),Vector3(course_len*.5,-.35,float(side)*(course_width+8.0)),turf,false)
-		var tree:=_scenic_mesh("pine")
+		var tree:=_scenic_mesh("alpine_fir")
 		if tree==null:continue
 		tree=WebProfile.visual_mesh(tree,500)
 		for i in 6:
@@ -547,7 +549,22 @@ func _artist_prop(size:Vector3,pos:Vector3,mass:float,kind:int,color:Color) -> v
 	else:
 		var s:=BoxShape3D.new();s.size=size;c.shape=s
 		var bm:=BoxMesh.new();bm.size=size;m.mesh=bm
-	m.material_override=_mat(color,0.15,0.58)
+	var surf:=_mat(color,0.10,.59)
+	if kind==0:
+		surf.albedo_texture=load("res://assets/terrain/farm_wood_albedo.jpg")
+		surf.normal_enabled=true;surf.normal_texture=load("res://assets/terrain/farm_wood_normal.jpg")
+		surf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.material_override=surf
+	# Visible scanned props are fit to the existing, unchanged collision boxes.
+	if kind==1 or size.x>.4:
+		var art:=_scenic_mesh("barrel" if kind==1 else "crate")
+		if art!=null:
+			art=WebProfile.visual_mesh(art,600)
+			var box:=art.get_aabb()
+			m.mesh=art;m.material_override=null;m.rotation=Vector3.ZERO
+			m.scale=Vector3(size.x/maxf(box.size.x,.001),size.y/maxf(box.size.y,.001),size.z/maxf(box.size.z,.001))
+			if kind==1:m.rotation.x=PI/2
+			m.position=-(m.transform.basis*(box.position+box.size*.5))
 	b.add_child(c);b.add_child(m);props.add_child(b);b.position=pos
 	chain_bodies.append(b);chain_origins[b.get_instance_id()]=pos
 	b.body_entered.connect(_chain_contact.bind(b))
@@ -628,31 +645,35 @@ func _precision_hall(x0:float,x1:float,half_width:float,title:String)->void:
 	_box(world_node,Vector3(.36,5.5,half_width*2+5.0),Vector3(x1+2.0,2.75,0),dark,false)
 	var sign:=Label3D.new();sign.text=title;sign.font=font;sign.font_size=92;sign.pixel_size=.027;sign.modulate=Color("#eaf3f8")
 	world_node.add_child(sign);sign.position=Vector3(x1+1.79,4.0,0);sign.rotation.y=-PI/2
+func _shoulder_y(x:float,side:float,far:float)->float:
+	var base:=_height(x,_course_center(x)+side*course_width*.5)
+	var near:=base-far*.18+sin(x*.041+side)*sin(far*.10)*far*.24
+	if far<=60.0:return near
+	var boundary:=base-60.0*.18+sin(x*.041+side)*sin(6.0)*60.0*.24
+	var f:=smoothstep(60.0,230.0,far)
+	var ridge:=sin(x*.016+side*1.9)*.49+cos(x*.007+far*.012)*.36+sin(x*.061+far*.047)*.09+sin(x*.143+side*far*.083)*.06
+	return lerpf(boundary,base-25.0+ridge*(90.0 if mode==Mode.SPEED else 27.0),f)
 func _build_course_dressing()->void:
 	# Bounded roadside visual markers and genuine track-side geometric features.
 	# Offline scanned materials used exclusively from the existing repository.
 	# The physical course has open edges and a real out-of-route failure.
 	# Surrounding slopes are continuous visual geometry, not floating strips.
 	var rocky:=mode==Mode.SPEED
-	var terrain_mat:=_mat(Color.WHITE,0,.91)
-	var set_name:="rock_ground_02" if rocky else "grass_path_2"
-	terrain_mat.albedo_texture=load("res://assets/terrain/"+set_name+"_albedo.jpg")
-	terrain_mat.normal_enabled=true
-	terrain_mat.normal_texture=load("res://assets/terrain/"+set_name+"_normal.jpg")
-	terrain_mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var terrain_mat:=_outdoor_material("rock_ground_02" if rocky else "grass_path_2",Color("#7f8a96") if rocky else Color("#718c61"),Color("#45515b") if rocky else Color("#526f45"),4.2)
 	for side in [-1,1]:
 		var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var count_x:=ceili((course_len+18.0)/5.0)
-		var count_z:=12
+		var count_z:=32
 		for i in count_x:
 			for j in count_z:
 				var corners:=[Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(1,0),Vector2(1,1),Vector2(0,1)]
 				if side<0:corners.reverse()
 				for corner in corners:
 					var x:float=-9.0+(i+corner.x)*(course_len+18.0)/count_x
-					var far:float=(j+corner.y)*5.0
+					var fi:float=j+corner.y
+					var far:float=fi*5.0 if fi<=12.0 else 60.0+(fi-12.0)*12.0
 					var z:float=_course_center(x)+float(side)*(course_width*.5+far)
-					var y:float=_height(x,_course_center(x)+float(side)*course_width*.5)-far*.18+sin(x*.041+side)*sin(far*.10)*far*.24
+					var y:float=_shoulder_y(x,float(side),far)
 					st.set_uv(Vector2(x,z)/4.5)
 					st.add_vertex(Vector3(x,y-.04,z))
 		st.generate_normals()
@@ -675,13 +696,17 @@ func _build_course_dressing()->void:
 	for i in count:
 		var x:=float(i/2)*course_len/float(maxi(1,count/2))
 		var sign_z:=-1.0 if i%2==0 else 1.0
-		var z:=_course_center(x)+sign_z*(course_width*.52+random.randf_range(.8,4.0))
-		var size:=random.randf_range(1.0,4.0 if rocky else 2.2)
-		var basis:=Basis(Vector3.UP,random.randf_range(0,TAU)).scaled(Vector3(size,size*.64,size*.8))
-		boulders.multimesh.set_instance_transform(i,Transform3D(basis,Vector3(x,_height(x,z)+size*.20,z)))
+		var far:=random.randf_range(1.4,6.0)
+		var z:=_course_center(x)+sign_z*(course_width*.5+far)
+		var size:=random.randf_range(1.0,3.8 if rocky else 2.2)
+		var bounds:=rock.get_aabb()
+		var sc:=size/maxf(bounds.size.x,maxf(bounds.size.y,bounds.size.z))
+		var basis:=Basis(Vector3.UP,random.randf_range(0,TAU)).scaled(Vector3(sc,sc*.77,sc))
+		var origin:=Vector3(x,_shoulder_y(x,sign_z,far)-bounds.position.y*sc*.77-.16,z)
+		boulders.multimesh.set_instance_transform(i,Transform3D(basis,origin))
 	world_node.add_child(boulders)
 	if not rocky:
-		var tree:=_scenic_mesh("pine")
+		var tree:=_scenic_mesh("alpine_fir")
 		if tree!=null:
 			tree=WebProfile.visual_mesh(tree,500)
 			var grove:=MultiMeshInstance3D.new();grove.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -694,7 +719,7 @@ func _build_course_dressing()->void:
 				var side:=1.0 if i%2==0 else -1.0
 				var far:=random.randf_range(7.5,17.0)
 				var z:=_course_center(x)+side*(course_width*.5+far)
-				var y:=_height(x,_course_center(x)+side*course_width*.5)-far*.18+sin(x*.041+side)*sin(far*.10)*far*.24
+				var y:=_shoulder_y(x,side,far)
 				var scale:=random.randf_range(3.0,6.0)/size_y
 				grove.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3.UP,random.randf_range(0,TAU)).scaled(Vector3.ONE*scale),Vector3(x,y-tree.get_aabb().position.y*scale,z)))
 			world_node.add_child(grove)
@@ -804,7 +829,19 @@ func _mat(c:Color,metal:float=0.0,rough:float=0.66) -> StandardMaterial3D:
 	var m:=StandardMaterial3D.new();m.albedo_color=c;m.metallic=metal;m.roughness=rough
 	return m
 
-func _ground_material() -> StandardMaterial3D:
+func _outdoor_material(scan:String,tint:Color,far_color:Color,tile:float)->ShaderMaterial:
+	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/trials_outdoor.gdshader")
+	mat.set_shader_parameter("scan_color",load("res://assets/terrain/"+scan+"_albedo.jpg"))
+	mat.set_shader_parameter("scan_normal",load("res://assets/terrain/"+scan+"_normal.jpg"))
+	mat.set_shader_parameter("scan_rough",load("res://assets/terrain/"+scan+"_roughness.jpg"))
+	mat.set_shader_parameter("tint",tint)
+	mat.set_shader_parameter("far_color",far_color)
+	mat.set_shader_parameter("tile_m",tile)
+	return mat
+func _ground_material() -> Material:
+	if mode==Mode.SPEED:return _outdoor_material("rock_ground_02",Color("#929aa4"),Color("#38424b"),3.2)
+	if mode==Mode.DERBY:return _outdoor_material("leafy_grass",Color("#78936a"),Color("#516744"),2.8)
+	if mode==Mode.GOLF:return _outdoor_material("leafy_grass",Color("#78966b"),Color("#4b6742"),2.8)
 	var m:=_mat(Color.WHITE,0,0.86)
 	var name:="rock_ground_02" if mode==Mode.SPEED else "leafy_grass"
 	m.albedo_texture=load("res://assets/terrain/"+name+"_albedo.jpg")
@@ -812,7 +849,7 @@ func _ground_material() -> StandardMaterial3D:
 	m.normal_texture=load("res://assets/terrain/"+name+"_normal.jpg")
 	m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if mode in [Mode.SPEED,Mode.DERBY]:
-		m.albedo_color=Color(.73,.82,.68) if mode==Mode.DERBY else Color(.77,.80,.85)
+		m.albedo_color=Color(.40,.56,.35) if mode==Mode.DERBY else Color(.50,.54,.60)
 		m.roughness_texture=load("res://assets/terrain/"+name+"_roughness.jpg")
 	return m
 
@@ -894,13 +931,31 @@ func _setup_lights() -> void:
 	panorama.panorama=load("res://assets/skies/table_mountain_1_puresky.hdr")
 	sky.sky_material=panorama;e.sky=sky;e.background_mode=Environment.BG_SKY;e.background_energy_multiplier=0.58
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;e.ambient_light_sky_contribution=0.80;e.ambient_light_energy=0.57;e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	e.ssao_enabled=DisplayServer.get_name()!="headless";e.ssil_enabled=DisplayServer.get_name()!="headless"
+	e.ssao_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility();e.ssil_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
 	var attr:=CameraAttributesPhysical.new();attr.exposure_aperture=8.0;attr.exposure_shutter_speed=400;attr.exposure_sensitivity=100.0;w.camera_attributes=attr
 	add_child(w)
 	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-42,-130,0);sun.light_intensity_lux=70000;sun.light_temperature=5500;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110
 	add_child(sun)
-	WebProfile.apply_environment(w)
-	WebProfile.apply_sun(sun)
+	if mode in [Mode.SPEED,Mode.DERBY,Mode.GOLF]:
+		sun.light_intensity_lux=45000.0
+		WebProfile.apply_environment(w,Color("#dce4ef"),.34)
+		WebProfile.apply_sun(sun,Color("#fff6e2"),.82)
+		if WebProfile.compatibility():e.tonemap_exposure=.92
+		if mode in [Mode.SPEED,Mode.DERBY,Mode.GOLF]:
+			var outdoor:=ShaderMaterial.new();outdoor.shader=preload("res://shaders/trials_sky.gdshader")
+			outdoor.set_shader_parameter("panorama",load("res://assets/skies/table_mountain_1_puresky.hdr"))
+			outdoor.set_shader_parameter("horizon",Color("#9daeb4"))
+			sky.sky_material=outdoor
+			e.fog_enabled=true
+			e.fog_light_color=Color("#8297a4")
+			e.fog_density=.0010
+			e.fog_sky_affect=.07
+			e.fog_aerial_perspective=0.0
+		# Do not request unsupported screen-space lighting on Compatibility.
+		if WebProfile.compatibility():e.ssil_enabled=false
+	else:
+		WebProfile.apply_environment(w,Color("#dce4ef"),.34)
+		WebProfile.apply_sun(sun,Color("#fff6e2"),.82)
 
 func _process(delta:float) -> void:
 	if drone_enabled:
@@ -1022,9 +1077,9 @@ func _build_ui() -> void:
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.add_child(spacer)
 	var right:=PanelContainer.new();right.custom_minimum_size.x=430;right.add_theme_stylebox_override("panel",_style(Color("#102030d9"),CYAN));bar.add_child(right)
 	var b:=VBoxContainer.new();right.add_child(b);score_label=_label("",43);b.add_child(score_label);record_label=_label("",20,CYAN);b.add_child(record_label)
-	var info:=PanelContainer.new();root.add_child(info);info.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP);info.offset_left=-325;info.offset_right=325;info.offset_top=153;info.add_theme_stylebox_override("panel",_style(Color("#102030c9"),ORANGE))
+	var info:=PanelContainer.new();trial_status=info;root.add_child(info);info.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP);info.offset_left=-325;info.offset_right=325;info.offset_top=153;info.add_theme_stylebox_override("panel",_style(Color("#102030c9"),ORANGE))
 	var c:=VBoxContainer.new();info.add_child(c);status_label=_label("",34);status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;c.add_child(status_label);info_label=_label("",20,CYAN);info_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;c.add_child(info_label)
-	var bottom:=PanelContainer.new();root.add_child(bottom);bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE);bottom.offset_left=22;bottom.offset_right=-22;bottom.offset_top=-128;bottom.offset_bottom=-18;bottom.add_theme_stylebox_override("panel",_style(Color("#102030e8"),ORANGE))
+	var bottom:=PanelContainer.new();trial_controls=bottom;root.add_child(bottom);bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE);bottom.offset_left=22;bottom.offset_right=-22;bottom.offset_top=-128;bottom.offset_bottom=-18;bottom.add_theme_stylebox_override("panel",_style(Color("#102030e8"),ORANGE))
 	var column:=VBoxContainer.new();bottom.add_child(column)
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",18);column.add_child(row)
 	power_slider=_slider(row,"LAUNCH POWER [W/S]",2,14,9,0.25,func(v:float):power=v)
@@ -1034,11 +1089,28 @@ func _build_ui() -> void:
 	extra_slider.get_parent().visible=mode==Mode.RING
 	offset_slider.get_parent().visible=mode!=Mode.GOLF
 	launch_button=Button.new();launch_button.custom_minimum_size=Vector2(190,55);launch_button.add_theme_font_override("font",font);launch_button.add_theme_font_size_override("font_size",28);launch_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE));launch_button.add_theme_color_override("font_color",Color("#152333"));launch_button.pressed.connect(advance);row.add_child(launch_button)
-	column.add_child(_label("SPACE launch / next  ·  R restart  ·  C drone  ·  M mute  ·  ESC campaign",16,WHITE,false))
+	column.add_child(_label("SPACE launch / next  ·  R restart  ·  C drone  ·  M mute  ·  ESC campaign  ·  F12 settings",16,WHITE,false))
+	trial_progress=ProgressBar.new();root.add_child(trial_progress)
+	trial_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	trial_progress.offset_left=24;trial_progress.offset_right=-24;trial_progress.offset_top=-19;trial_progress.offset_bottom=-10
+	trial_progress.show_percentage=false;trial_progress.max_value=1.0
+	trial_progress.add_theme_stylebox_override("background",_style(Color("#172333"),Color("#425662")))
+	trial_progress.add_theme_stylebox_override("fill",_style(ORANGE,ORANGE))
+	trial_progress.hide()
 
 func _update_ui() -> void:
 	if not is_instance_valid(launch_button): return
 	var playable:=state==State.AIM
+	trial_controls.visible=state!=State.RUNNING
+	trial_progress.visible=state==State.RUNNING and mode in [Mode.DERBY,Mode.SPEED]
+	if trial_progress.visible:
+		trial_progress.value=clampf((tire.position.x-lie.x)/maxf(goal.x-lie.x,1.0),0.0,1.0)
+	# Slim status when rolling: the camera framing and map remain visible.
+	trial_status.offset_top=19.0 if state==State.RUNNING else 153.0
+	trial_status.offset_left=-225.0 if state==State.RUNNING else -325.0
+	trial_status.offset_right=225.0 if state==State.RUNNING else 325.0
+	status_label.add_theme_font_size_override("font_size",28 if state==State.RUNNING else 34)
+	info_label.add_theme_font_size_override("font_size",16 if state==State.RUNNING else 20)
 	for s in [power_slider,angle_slider,extra_slider,offset_slider]: s.editable=playable
 	launch_button.disabled=state==State.RUNNING
 	top_label.text="STAGE %02d / %02d"%[mini(stage+1,STAGES[mode]),STAGES[mode]]
@@ -1058,7 +1130,7 @@ func _update_ui() -> void:
 		State.RUNNING:
 			status_label.text=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]
 			info_label.text="%.1f km/h  ·  %.1f s"%[tire.linear_velocity.length()*3.6,elapsed]
-			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.0f / %.0f M  ·  %s"%[course_distance,goal.x-lie.x,course_sections[course_section]]
+			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.0f M  ·  %s"%[course_distance,course_sections[course_section]]
 			launch_button.text="IN PLAY"
 		State.RESULT:
 			status_label.text=last_result.reason

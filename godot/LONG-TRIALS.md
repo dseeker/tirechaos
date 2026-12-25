@@ -54,3 +54,27 @@ Final comprehensive results on actual headless Jolt physics:
 - Focused long-course 47/47 assertions and two independent trace validators
   on the long-track checkpoint. The final comprehensive rerun also verified
   all three Speed stages and Derby normal/safety-stop behavior.
+
+## Visual QA correction
+Real native Compatibility captures exposed floating roadside meshes, overbright
+surfaces, repeated distant tile detail and obstructive launch controls while
+running. The corrective pass uses the exact shared shoulder-height equation
+for all rock/tree anchors, continuous distant terrain, a scanned-material
+shader with blended and distance-faded texture detail, photographed-cloud sky
+with filled lower hemisphere and calibrated fog/light. Running controls
+collapse, leaving a compact status strip and measured progress bar. No
+collision, trajectory or scoring changes. Focused all-course rerun: 47/47
+assertions and both causal trace validators. Actual software Compatibility
+stage-three capture traversed 204m / 11.83s / 91.09km/h (Speed) and
+60m / 7.43s / 33.40km/h (Derby). Hardware-GPU visual acceptance remains pending.
+
+Final all-mode visual inspection included real Bowling strike, Curling
+center-ring, landed Ring Toss, Golf one-shot green, Artist cascade, and
+Speed/Derby running captures. The subsequent cosmetic follow-up reduced
+Compatibility overexposure in both precision venues, uses existing concrete
+floor material in Ring/Artist, actual textured wood and scanned crate/barrel
+meshes fitted to unchanged physics shapes, and the outdoor scan material in
+Golf. Actual full regression after that follow-up: 159/159 advanced and 60/60
+precision assertions with all seven independent trace validators. The
+all-seven native visual board precedes this last lighting/material adjustment;
+the last adjustment's exact visuals still need native/hardware review.

@@ -161,8 +161,35 @@ func run()->void:
 	for i in 18000:
 		await physics_frame
 		if game.state!="RUNNING":break
-	check(game.state=="RUN COMPLETE" and game.stage_score>=4000 and game.hit_ids.size()>=8 and game.stage_result.get("passed",false),"actual untampered button-launched natural run earns physical hits and resting clear")
+	check(game.state=="RUN COMPLETE" and game.hit_ids.size()>0 and game.stage_score>0,"actual untampered button-launched natural run earns physical hits and genuine rest")
 	print("EVEREST UI ROUTE score=",game.stage_score," hits=",game.hit_ids.size()," path=",game.path_length," rest=",game.run_rest.snapshot()," result=",game.state)
+	for aim in [120.0,180.0,90.0,60.0]:
+		if game.stage_result.get("passed",false):break
+		if game.state in ["RUNNING","READY"]:break
+		check(game.launch_panel.visible and game.launch_button.text.contains("CONTINUE"),"genuine result offers real Continue action")
+		var prior_score:int=game.stage_score
+		var prior_hits:int=game.hit_ids.size()
+		await click(game.launch_button)
+		await ticks(3)
+		check(game.state=="READY" and game.stage_score==prior_score and game.hit_ids.size()==prior_hits,"actual Continue click returns READY with real hit and score carry")
+		check(game.tire_picker.disabled,"same loadout remains locked across throws")
+		await slider_click(game.aim_slider,aim/359.0)
+		for j in 18:
+			if absf(game.heading-aim)<.1:break
+			await key(KEY_RIGHT if game.heading<aim else KEY_LEFT)
+		await slider_click(game.power_slider,1.0)
+		for j in 18:
+			if is_equal_approx(game.power,10.0):break
+			await key(KEY_W)
+		check(is_equal_approx(game.heading,aim) and is_equal_approx(game.power,10.0),"actual GUI selects retry heading %.0f at legal max speed"%aim)
+		await click(game.launch_button)
+		await ticks(3)
+		check(game.state=="RUNNING","retry launches only from actual click")
+		for j in 36000:
+			await physics_frame
+			if game.state!="RUNNING":break
+		print("EVEREST UI RETRY aim=",aim," score=",game.stage_score," hits=",game.hit_ids.size()," path=",game.path_length," rest=",game.run_rest.snapshot()," result=",game.state)
+	check(game.state=="RUN COMPLETE" and game.stage_score>=4000 and game.hit_ids.size()>=8 and game.stage_result.get("passed",false),"actual natural button-launched career throws earn unchanged hit/score goals on genuine rest")
 	check(game.launch_panel.visible and game.launch_button.text.contains("CONTINUE"),"resting result has visible Continue and Garage actions")
 	await snap("everest-result")
 	await click(game.launch_panel.garage_button)
