@@ -16,6 +16,13 @@ uniform bool distant_backdrop=false;
 uniform bool regional_scale=false;
 uniform bool alpine_art=false;
 uniform bool strata_art=false;
+uniform bool survey_terrain=false;
+uniform bool survey_art=false;
+uniform bool survey_cliffs=false;
+uniform sampler2D survey_source_normals : filter_linear_mipmap, repeat_disable;
+uniform sampler2D survey_macro : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D survey_habitat : filter_linear_mipmap, repeat_disable;
+uniform float survey_datum_m=0.0;
 uniform float wind_clock=0.0;
 varying vec3 world_p;
 varying vec3 world_n;
@@ -25,16 +32,30 @@ vec3 limestone(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));return mix(c,l*vec
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
  vec2 p=world_p.xz;vec3 n=normalize(world_n);
+ if(survey_cliffs){
+  // Original measured 2.5m post directional slopes, not a displacement
+  // or invented fracture normal. Preserve actual coarse geometry too.
+  vec2 source_uv=((p-vec2(-4212.0,-4200.0))/2.5+vec2(.5))/3361.0;
+  vec3 source_n=normalize(texture(survey_source_normals,source_uv).rgb*2.0-1.0);
+  n=normalize(mix(n,source_n,mix(.32,.84,smoothstep(12.0,65.0,length(VERTEX)))));
+ }
  float slope=1.0-abs(n.y);
  // No tightly regular sinusoidal stripes. Coherent talus and vegetation mosaics over metres and hundreds of metres.
  float field=noise(p*.009)*.60+noise(p*.026+vec2(8.7,12.4))*.40;
  float grain=noise(p*.12)*.64+noise(p*.32+vec2(1.9,6.1))*.36;
  float macro=noise(p*.0018+vec2(10.1,4.7))*.55+noise(p*.0065)*.45;
- float lowland=regional_scale?1.0-smoothstep(220.0,720.0,world_p.y):1.0-smoothstep(15.0,60.0,world_p.y);
+ float lowland=survey_terrain?1.0-smoothstep(1700.0,2350.0,world_p.y+survey_datum_m):(regional_scale?1.0-smoothstep(220.0,720.0,world_p.y):1.0-smoothstep(15.0,60.0,world_p.y));
  float cliff=smoothstep(.075,.29,slope+.15*(field-.5));
  cliff=max(cliff,smoothstep(.68,.89,field+macro*.18)*(.42+.40*(1.0-lowland)));
  float meadow=smoothstep(.38,.73,field*.75+grain*.25)*(1.0-smoothstep(.035,.22,slope));
  meadow*=mix(.12,.93,lowland)*(1.0-cliff);
+ vec2 geo_uv=(p-vec2(-4213.25,-4201.25))/8402.5;
+ vec4 habitat=vec4(0.0);vec3 geo_color=vec3(.25);
+ if(survey_art){
+  habitat=texture(survey_habitat,geo_uv);geo_color=texture(survey_macro,geo_uv).rgb;
+  cliff=max(smoothstep(.08,.38,slope),(1.0-smoothstep(.03,.20,habitat.g))*smoothstep(.035,.18,slope));
+  meadow=habitat.g*(1.0-smoothstep(.16,.42,slope))*(1.0-cliff);
+ }
  // Rotated secondary sample, minor coordinate warp, continuous blend.
  mat2 rot=mat2(vec2(.629,.777),vec2(-.777,.629));
  vec2 warp=vec2(noise(p*.038),noise(p*.042+vec2(21.3,9.4)))-.5;
@@ -86,7 +107,7 @@ void fragment(){
   // irregular thickness and continuous erosion, not hard periodic stripes.
   float bedding_y=world_p.y+.039*p.x-.029*p.y+noise(p*.0038)*16.0;
   float bedding=noise(vec2(bedding_y/14.0,dot(p,vec2(.71,.42))/190.0));
-  float bedding_mask=cliff*(1.0-lowland*.65);
+  float bedding_mask=survey_terrain?0.0:cliff*(1.0-lowland*.65);
   col*=mix(1.0,mix(.79,1.17,bedding),bedding_mask*.82);
   col*=mix(1.0,.90,meadow);
   if(strata_art){
@@ -106,6 +127,28 @@ void fragment(){
    distant*=mix(1.0,mix(.82,1.14,bedding),bedding_mask*.70);
    col=mix(col,distant,deep_far);
   }
+ }
+ if(survey_art){
+  // Geographic atlas governs macro material variation, not baked lighting.
+  // The actual near slope PBR remains physical and preserves real scale.
+  float far_mix=smoothstep(30.0,260.0,length(VERTEX));
+  float geo_l=max(.045,dot(geo_color,vec3(.2126,.7152,.0722)));
+  vec3 chroma=clamp(geo_color/geo_l,vec3(.63),vec3(1.5));
+  col*=mix(vec3(1.0),chroma,.32);
+  col=mix(col,geo_color,far_mix*(survey_cliffs?.72:.89));
+  if(survey_cliffs){
+   // On actual steep limestone faces, retain the photographed mineral
+   // scan and high-contrast ground-source tint rather than replacing it
+   // with flat far atlas average. Deep dark vegetation remains geometric.
+   vec3 cliff_macro=limestone(texture(cliff_albedo,world_p.zy/27.0).rgb*w.x+texture(cliff_albedo,world_p.xz/27.0).rgb*w.y+texture(cliff_albedo,world_p.xy/27.0).rgb*w.z);
+   col=mix(col,mix(geo_color,cliff_macro,.55),cliff*far_mix*.58);
+   // Calibrated against actual reference appearance, retain neutral grey
+   // carbonate and darker mapped woodland instead of washed chalk.
+   col*=mix(1.0,.65,cliff*far_mix*.9);
+   col*=mix(vec3(1.0),vec3(.94,.97,1.04),cliff*.35);
+   col*=mix(1.0,.52,smoothstep(.15,.55,habitat.r));
+  }
+  // No geometric displacement or fake sun-direction color.
  }
  float detail=1.0-smoothstep(14.0,95.0,length(VERTEX));
  perturb-=n*dot(perturb,n);

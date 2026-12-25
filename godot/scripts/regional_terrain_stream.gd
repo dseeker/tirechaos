@@ -50,6 +50,9 @@ var peak_seams:=0
 var seam_builds:=0
 var peak_seam_build_ms:=0.0
 var bridges_enabled:=true
+var survey_cliff_spacings:Dictionary={}
+var survey_static_edges:Dictionary={}
+var survey_grid_indices:Dictionary={}
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
 	world=land
 	profile=info
@@ -57,6 +60,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	material=mat
 	dense_visuals=DisplayServer.get_name()!="headless"
 	bridges_enabled=RegionalLodSeam.allowed()
+	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
 	set_process(profile.dense_geometry and dense_visuals)
 	if profile.dense_geometry:
 		dense_indices=_indices(TILE/profile.fine_spacing_m)
@@ -68,13 +72,16 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				coarse[k]=null
 			else:
 				var m:=MeshInstance3D.new()
-				m.mesh=_mesh(k,profile.coarse_spacing_m,profile.dense_geometry and not bridges_enabled)
+				m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
 				m.material_override=material
-				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
 				add_child(m)
 				coarse[k]=m
 				if profile.dense_geometry:base_meshes[k]=m.mesh
+	if not survey_cliff_spacings.is_empty():
+		for k in survey_cliff_spacings:
+			if int(survey_cliff_spacings[k])!=profile.coarse_spacing_m:_add_edges(k,survey_static_edges)
 	if DisplayServer.get_name()!="headless":
 		if profile.stage!=0:rocks_mesh=world._import_mesh("boulder")
 		_build_far_landscape()
@@ -88,8 +95,9 @@ func _scenic_normal(x:float,z:float)->Vector3:
 	return ScenicTerrainApron.normal(Vector2(x,z),profile)
 func _build_far_landscape()->void:
 	var lo:=profile.minimum;var hi:=profile.maximum
-	var axes_x:=ScenicTerrainApron.axis(lo.x,hi.x,float(profile.coarse_spacing_m))
-	var axes_z:=ScenicTerrainApron.axis(lo.y,hi.y,float(profile.coarse_spacing_m))
+	var outer_step:=20.0 if not survey_cliff_spacings.is_empty() else (40.0 if profile.has_method("surveyed_apron_height") else ScenicTerrainApron.OUTER_STEP_M)
+	var axes_x:=ScenicTerrainApron.axis(lo.x,hi.x,float(profile.coarse_spacing_m),outer_step)
+	var axes_z:=ScenicTerrainApron.axis(lo.y,hi.y,float(profile.coarse_spacing_m),outer_step)
 	var far_mat:=material.duplicate() as ShaderMaterial
 	far_mat.set_shader_parameter("distant_backdrop",true)
 	# Shared mixed-resolution axes across four strips eliminate corner
@@ -129,7 +137,7 @@ func _build_far_landscape()->void:
 		st.generate_tangents()
 		var m:=MeshInstance3D.new();m.name="ScenicApron_%d"%ai
 		m.mesh=st.commit();m.material_override=far_mat
-		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 
 func _origin(k:Vector2i)->Vector3:
@@ -138,7 +146,27 @@ func _origin(k:Vector2i)->Vector3:
 func _key(p:Vector3)->Vector2i:
 	var q:=(Vector2(p.x,p.z)-profile.minimum)/TILE
 	return Vector2i(floori(q.x),floori(q.y))
+# Static measured adaptive survey visual mesh. Packed arrays avoid millions
+# of SurfaceTool calls; exact original field positions, no collision changes.
+func _survey_visual_mesh(k:Vector2i,spacing:int)->ArrayMesh:
+	var ori:=_origin(k);var cells:=TILE/spacing;var count:=(cells+1)*(cells+1)
+	var v:=PackedVector3Array();var n:=PackedVector3Array();var uv:=PackedVector2Array();var tan:=PackedFloat32Array()
+	v.resize(count);n.resize(count);uv.resize(count);tan.resize(count*4)
+	for ix in cells+1:
+		for iz in cells+1:
+			var i:=ix*(cells+1)+iz;var x:=float(ix*spacing);var z:=float(iz*spacing)
+			var wx:=ori.x+x;var wz:=ori.z+z
+			v[i]=Vector3(x,profile.height(wx,wz),z)
+			var normal:=Vector3(profile.height(wx-1.25,wz)-profile.height(wx+1.25,wz),2.5,profile.height(wx,wz-1.25)-profile.height(wx,wz+1.25)).normalized()
+			n[i]=normal;uv[i]=Vector2(wx,wz)/3.2
+			var t:=(Vector3.RIGHT-normal*normal.x).normalized()
+			if t.length_squared()<.5:t=Vector3.FORWARD
+			tan[i*4]=t.x;tan[i*4+1]=t.y;tan[i*4+2]=t.z;tan[i*4+3]=-1.0
+	if not survey_grid_indices.has(spacing):survey_grid_indices[spacing]=_indices(cells)
+	var ar:=[];ar.resize(Mesh.ARRAY_MAX);ar[Mesh.ARRAY_VERTEX]=v;ar[Mesh.ARRAY_NORMAL]=n;ar[Mesh.ARRAY_TEX_UV]=uv;ar[Mesh.ARRAY_TANGENT]=tan;ar[Mesh.ARRAY_INDEX]=survey_grid_indices[spacing]
+	var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar);return mesh
 func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
+	if not survey_cliff_spacings.is_empty() and not skirt:return _survey_visual_mesh(k,spacing)
 	var ori:=_origin(k)
 	var cells:=TILE/spacing
 	var s:=SurfaceTool.new()
@@ -335,6 +363,7 @@ func _update_medium_lod(k:Vector2i)->void:
 		for dz in range(-2,3):
 			var q:=k+Vector2i(dx,dz)
 			if not coarse.has(q) or fine.has(q):continue
+			if int(survey_cliff_spacings.get(q,profile.coarse_spacing_m))<=maxi(4,profile.coarse_spacing_m/4):continue
 			var o:=_origin(q)+Vector3(TILE*.5,0,TILE*.5)
 			o.y=profile.height(o.x,o.z)
 			if camera!=null:
@@ -405,7 +434,7 @@ func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 func _visual_spacing(k:Vector2i)->int:
 	if fine.has(k):return profile.fine_spacing_m
 	if medium_tiles.has(k):return maxi(4,profile.coarse_spacing_m/4)
-	return profile.coarse_spacing_m
+	return int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))
 func _add_edges(k:Vector2i,wanted:Dictionary)->void:
 	for edge in [Vector3i(k.x,k.y,0),Vector3i(k.x-1,k.y,0),Vector3i(k.x,k.y,1),Vector3i(k.x,k.y-1,1)]:wanted[edge]=true
 func _drop_seam(edge:Vector3i)->void:
@@ -415,7 +444,7 @@ func _drop_seam(edge:Vector3i)->void:
 	seam_signatures.erase(edge)
 func _reconcile_lod_seams()->void:
 	if not dense_visuals or not bridges_enabled:return
-	var candidates:Dictionary={}
+	var candidates:Dictionary=survey_static_edges.duplicate()
 	for k in fine:_add_edges(k,candidates)
 	for k in medium_tiles:_add_edges(k,candidates)
 	var wanted:Dictionary={}
@@ -514,4 +543,4 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(inst)
 func snapshot()->Dictionary:
-	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}

@@ -6,13 +6,17 @@ var g:Node3D
 var output:=""
 var mats:Array[ShaderMaterial]=[]
 var refinement_ab:=false
+var ropy_ab:=false
+var radiance_ab:=false
 func _initialize()->void:call_deferred("run")
 func ticks(n:int)->void:
 	for i in n:await physics_frame
 func set_art(enable:bool,t:float)->void:
 	for m in mats:
-		m.set_shader_parameter("caldera_lava_art",true if refinement_ab else enable)
-		m.set_shader_parameter("caldera_lava_refined",enable if refinement_ab else false)
+		m.set_shader_parameter("caldera_lava_art",true if refinement_ab or ropy_ab or radiance_ab else enable)
+		m.set_shader_parameter("caldera_lava_refined",true if ropy_ab or radiance_ab else (enable if refinement_ab else false))
+		m.set_shader_parameter("caldera_lava_ropy",true if radiance_ab else (enable if ropy_ab else false))
+		m.set_shader_parameter("caldera_lava_radiance",enable if radiance_ab else false)
 		m.set_shader_parameter("wind_clock",t)
 func snap(name:String,at:Vector3,target:Vector3,candidate:bool,t:=8.0)->void:
 	set_art(candidate,t)
@@ -37,6 +41,8 @@ func ring_site(profile:CalderaErodedRegion,sector:int)->Vector2:
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg=="--refinement-ab":refinement_ab=true
+		if arg=="--ropy-ab":ropy_ab=true
+		if arg=="--radiance-ab":radiance_ab=true
 		if arg.begins_with("--capture-dir="):output=arg.trim_prefix("--capture-dir=")
 	if output.is_empty() or DisplayServer.get_name()=="headless":quit(2);return
 	DirAccess.make_dir_recursive_absolute(output);RenderingServer.render_loop_enabled=false
@@ -60,7 +66,7 @@ func run()->void:
 		if not p.is_finite():quit(4);return
 		sites.append(p)
 	for i in sites.size():
-		if refinement_ab and i not in [0,1,4,8]:continue
+		if (refinement_ab or ((ropy_ab or radiance_ab) and "--ropy-compact" in OS.get_cmdline_user_args())) and i not in [0,1,4,8]:continue
 		var p:=sites[i];var target:=Vector3(p.x,profile.collision_height(p.x,p.y),p.y)
 		world.sync_region(target);await ticks(2)
 		var dir:=CalderaLavaArt.direction(p);var side:=dir.orthogonal()
@@ -72,4 +78,10 @@ func run()->void:
 		await snap("%02d-before"%i,eye,look,false)
 		await snap("%02d-after"%i,eye,look,true)
 		if i==0:await snap("%02d-after-motion"%i,eye,look,true,14.0)
+		if radiance_ab and i in [0,4]:
+			var far_eye:=target+Vector3(side.x*32.,28.,side.y*32.)
+			far_eye.y=maxf(far_eye.y,profile.collision_height(far_eye.x,far_eye.z)+8.)
+			await snap("%02d-far-before"%i,far_eye,look,false)
+			await snap("%02d-far-after"%i,far_eye,look,true)
+
 	set_art(true,8.0);quit()

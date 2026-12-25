@@ -282,9 +282,10 @@ void fragment(){
    vec3 ln_a=texture(rock_normal,uv_lava).xyz*2.0-1.0,ln_b=texture(rock_normal,rot_lava).xyz*2.0-1.0;
    if(caldera_lava_refined){ln_b.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*ln_b.xy;}
    vec3 lava_n=normalize(mix(ln_a,ln_b,.45));
+            if(caldera_lava_ropy){lava_n=lava_ropy_normal(p,field.z,lava_n,field.x,footprint);}
    col=mix(col,lava_crust_color(scan,field),lava);
-   EMISSION=lava_emission_color(field.y)*lava*field.x*(.38+1.24*field.y);
-   rough=mix(rough,mix(clamp(texture(rock_rough,uv_lava).r*.20+.73,.80,.96),.48,field.x),lava);
+   EMISSION=lava*(caldera_lava_radiance?lava_surface_emission(p,wind_clock,footprint,field,false):lava_emission_color(field.y)*field.x*(caldera_lava_ropy?(.26+1.10*field.y):(.38+1.24*field.y)));
+   rough=mix(rough,mix(clamp(texture(rock_rough,uv_lava).r*.20+.73,.80,.96),caldera_lava_ropy?.30:.48,field.x),lava);
    nm=mix(nm,lava_n*.5+.5,lava*(1.0-field.x*.88)*(1.0-smoothstep(.07,.34,footprint)));
   }else if(lava>.005 && caldera_radial){
    vec2 melt=radial_molten(p,wind_clock);

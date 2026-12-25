@@ -266,9 +266,16 @@ func build(index: int, detailed: bool = true) -> void:
 		regional_profile=RegionalTerrainScale.new()
 		regional_profile.configure(1)
 		finish_x=regional_profile.finish_x
-	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
-		regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
-		regional_profile.configure(2)
+	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata") or WorldPreviewProfile.enabled("--dolomite-survey")):
+		if WorldPreviewProfile.enabled("--dolomite-survey"):
+			var survey:=DolomiteSurveyTerrain.new();survey.configure(2)
+			if survey.loaded:regional_profile=survey
+			else:
+				push_warning("Dolomite survey fallback: "+survey.field.status)
+				regional_profile=DolomiteRadialTerrain.new();regional_profile.configure(2)
+		else:
+			regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
+			regional_profile.configure(2)
 		finish_x=regional_profile.finish_x
 	if biome==3 and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--caldera-eroded")):
 		regional_profile=CalderaErodedRegion.new() if WorldPreviewProfile.enabled("--caldera-eroded") else (CalderaRadialRegion.new() if "--caldera-radial" in OS.get_cmdline_user_args() else CalderaRegion.new())
@@ -342,7 +349,7 @@ func _lighting(detailed: bool) -> void:
 	atm.sun_curve=0.16
 	sky.sky_material=atm
 	var sky_path: String="res://assets/skies/"+str(profile.sky_id)+".hdr"
-	if ResourceLoader.exists(sky_path) and regional_profile is DolomiteStrataTerrain:
+	if ResourceLoader.exists(sky_path) and (regional_profile is DolomiteStrataTerrain or regional_profile is DolomiteSurveyTerrain):
 		sky.sky_material=DolomiteVisuals.horizon_material(load(sky_path))
 	elif ResourceLoader.exists(sky_path) and IrishRegionalHorizon.active(regional_profile):
 		sky.sky_material=IrishRegionalHorizon.material(load(sky_path))
@@ -457,7 +464,8 @@ func _lighting(detailed: bool) -> void:
 				env.ambient_light_color=Color("#c0cbcc") if biome==0 else Color("#c0cbd2")
 	# Dolomite-specific physical exposure and restrained photographed daylight.
 	if biome==2 and DolomiteVisuals.allowed():
-		DolomiteVisuals.daylight(env,sun,exposure,regional_profile!=null,detailed)
+		DolomiteVisuals.daylight(env,sun,exposure,regional_profile!=null,detailed,regional_profile is DolomiteSurveyTerrain)
+		if regional_profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():sky_sun_direction=sun.basis.z
 	# Actual Caldera daylight, haze and plume composition on both renderer
 	# profiles. Explicit baseline flag used only by matched visual/physics QA.
 	if biome==3 and CalderaAtmosphere.allowed():
@@ -522,7 +530,7 @@ func _terrain() -> void:
 		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
 		ground_material=mat
 	elif biome==2 and DolomiteVisuals.allowed():
-		mat=DolomiteVisuals.material(regional_profile!=null)
+		mat=DolomiteVisuals.material(regional_profile!=null,regional_profile is DolomiteSurveyTerrain)
 		ground_material=mat
 	else:
 		mat=ShaderMaterial.new()
@@ -535,6 +543,8 @@ func _terrain() -> void:
 			mat.set_shader_parameter("caldera_lithofacies",CalderaLithofacies.active(regional_profile))
 			mat.set_shader_parameter("caldera_lava_art",CalderaLavaArt.active(regional_profile))
 			mat.set_shader_parameter("caldera_lava_refined",CalderaLavaArt.refined(regional_profile))
+			mat.set_shader_parameter("caldera_lava_ropy",CalderaLavaArt.ropy(regional_profile))
+			mat.set_shader_parameter("caldera_lava_radiance",CalderaLavaArt.radiance(regional_profile))
 		ground_material=mat
 		mat.set_shader_parameter("snow_line",104.0)
 		if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):

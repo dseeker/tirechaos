@@ -15,7 +15,7 @@ func run()->void:
 	await ticks(4);g._select_tire(5);g.slow_enabled=false
 	var w:MountainWorld=g.world;var fx:CalderaVFX=w.caldera_vfx
 	var enabled:=CalderaLavaArt.active(w.regional_profile)
-	check(w.ground_material.get_shader_parameter("caldera_lava_art")==enabled and w.ground_material.get_shader_parameter("caldera_lava_refined")==CalderaLavaArt.refined(w.regional_profile) and fx.coherent_lava==enabled,"exact opted-in actual shader and cosmetic VFX binding")
+	check(w.ground_material.get_shader_parameter("caldera_lava_art")==enabled and w.ground_material.get_shader_parameter("caldera_lava_refined")==CalderaLavaArt.refined(w.regional_profile) and w.ground_material.get_shader_parameter("caldera_lava_ropy")==CalderaLavaArt.ropy(w.regional_profile) and w.ground_material.get_shader_parameter("caldera_lava_radiance")==CalderaLavaArt.radiance(w.regional_profile) and fx.coherent_lava==enabled,"exact opted-in actual shader and cosmetic VFX binding")
 	check(fx.get_child_count()==(2 if fx.low_budget else 3),"VFX remains cosmetic pool only")
 	var site:=w.targets.get_node_or_null("B3-EXP-00-02") as DescentTarget
 	if site==null:quit(4);return

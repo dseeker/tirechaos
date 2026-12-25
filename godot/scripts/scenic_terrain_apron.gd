@@ -20,6 +20,9 @@ static func distal_height(p:Vector2,profile:RegionalTerrainScale)->float:
 		3:return clampf(profile.valley_y+45.0+180.0*hills+17.0*wave,30.0,230.0)
 		_:return clampf(profile.valley_y+25.0+80.0*hills+12.0*wave,12.0,180.0)
 static func height(p:Vector2,profile:RegionalTerrainScale)->float:
+	# A geographic pilot already covers the complete real apron. Unlike
+	# fictional profiles, do not synthesize or blend terrain outside play.
+	if profile.has_method("surveyed_apron_height"):return float(profile.call("surveyed_apron_height",p))
 	var q:=clamped_point(p,profile)
 	var d:=p.distance_to(q)
 	var edge:=profile.height(q.x,q.y)
@@ -41,15 +44,16 @@ static func _boundary_normal(q:Vector2,profile:RegionalTerrainScale)->Vector3:
 	var sz:float=(profile.height(d.x,d.y)-profile.height(c.x,c.y))/maxf(.001,d.y-c.y)
 	return Vector3(-sx,1.0,-sz).normalized()
 static func normal(p:Vector2,profile:RegionalTerrainScale)->Vector3:
+	if profile.has_method("surveyed_apron_normal"):return profile.call("surveyed_apron_normal",p)
 	var q:=clamped_point(p,profile);var d:=p.distance_to(q)
 	var edge_normal:=_boundary_normal(q,profile)
 	if d<.00001:return edge_normal
 	const STEP:=2.0
 	var derived:=Vector3(height(p-Vector2(STEP,0),profile)-height(p+Vector2(STEP,0),profile),STEP*2.0,height(p-Vector2(0,STEP),profile)-height(p+Vector2(0,STEP),profile)).normalized()
 	return edge_normal.lerp(derived,smoothstep(0.0,65.0,d)).normalized()
-static func axis(lo:float,hi:float,inner_step:float)->Dictionary:
+static func axis(lo:float,hi:float,inner_step:float,outer_step:float=OUTER_STEP_M)->Dictionary:
 	var outside_low:=PackedFloat32Array();var inside:=PackedFloat32Array();var outside_high:=PackedFloat32Array()
-	var outside_count:=ceili(EXTRA_M/OUTER_STEP_M)
+	var outside_count:=ceili(EXTRA_M/outer_step)
 	var inner_count:=ceili((hi-lo)/inner_step)
 	for i in outside_count+1:
 		outside_low.append(lerpf(lo-EXTRA_M,lo,float(i)/outside_count));outside_high.append(lerpf(hi,hi+EXTRA_M,float(i)/outside_count))

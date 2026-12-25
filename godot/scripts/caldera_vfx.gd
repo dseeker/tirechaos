@@ -24,11 +24,13 @@ var terminal_smoke_timer:=0.0
 var particle_cap:=96
 var radial_fx:=false
 var coherent_lava:=false
+var ropy_lava:=false
 func setup(world:Node3D,web:bool,detailed:bool)->void:
 	terrain=world
 	low_budget=web or not detailed
 	radial_fx=terrain.regional_profile is CalderaRadialRegion
 	coherent_lava=CalderaLavaArt.active(terrain.regional_profile)
+	ropy_lava=CalderaLavaArt.ropy(terrain.regional_profile)
 	particle_cap=32 if low_budget else 96
 	rng.seed=4517
 	var quad:=QuadMesh.new()
@@ -131,7 +133,12 @@ func step(delta:float,subject:Vector3)->void:
 		if vent_anchor.is_finite():
 			var p:=vent_anchor+Vector3.UP*.11
 			bubble_bursts+=1
-			if coherent_lava:
+			if ropy_lava:
+				# Warm low vapor on an actual local vent every third burst.
+				# Keep spray calls and contact smoke counters identical to refinement.
+				if bubble_bursts%3==0:_emit(p,Vector3(.32,.44,.12),2.3,.46,2)
+				if bubble_bursts%2==0:_spray(p,.38,1 if low_budget else 2)
+			elif coherent_lava:
 				# Quiet intermittent degassing, not a constant fountain. The
 				# existing local vent anchor is queried from the real lava SDF.
 				if bubble_bursts%3==0:_emit(p,Vector3(.19,.62,.08),1.7,.32,2)
@@ -159,7 +166,8 @@ func step(delta:float,subject:Vector3)->void:
 		haze.visible=vent_anchor.is_finite() and vent_anchor.distance_to(subject)<24.0
 		if haze.visible:
 			haze.position=vent_anchor+Vector3.UP*.85
-			haze.scale=Vector3(3.9,1.7,1.0)
+			haze.scale=Vector3(2.8,1.25,1.0) if ropy_lava else Vector3(3.9,1.7,1.0)
+			if ropy_lava:haze.material_override.set_shader_parameter("strength",.31)
 func _upload()->void:
 	var counts:=[0,0]
 	for a in particles:

@@ -62,6 +62,9 @@ SUITES=[
  ("caldera_lava_art_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art"],None),
  ("caldera_lava_refined_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined"],None),
  ("caldera_lava_motion","caldera_lava_art_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies","--caldera-lava-art","--caldera-lava-art-refined"],"caldera_lava_motion"),
+ ("caldera_lava_ropy_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy"],None),
+ ("caldera_lava_radiance_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy","--caldera-lava-ropy-radiance"],None),
+ ("caldera_lava_radiance_motion","caldera_lava_art_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies","--caldera-lava-art","--caldera-lava-art-refined","--caldera-lava-ropy","--caldera-lava-ropy-radiance"],"caldera_lava_radiance_motion"),
  ("caldera_lithofacies_motion","caldera_lithofacies_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies"],"caldera_lithofacies_motion"),
  ("caldera_expedition_layout","caldera_expedition_layout_qa",["--caldera-eroded","--caldera-expedition-targets"],None),
  ("caldera_expedition_baseline","caldera_expedition_layout_qa",["--caldera-eroded"],None),
@@ -77,6 +80,11 @@ SUITES=[
  ("regional_upland_grove","regional_upland_grove_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--regional-woodland-groves"],None),
  ("regional_upland_grove_baseline","regional_upland_grove_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art"],None),
  ("regional_upland_canopy","regional_upland_canopy_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
+ ("dolomite_survey_source","dolomite_survey_source_qa",["--dolomite-survey"],None),
+ ("dolomite_survey_habitat","dolomite_survey_habitat_qa",["--dolomite-survey","--dolomite-survey-art"],None),
+ ("dolomite_survey_impact","dolomite_survey_impact_qa",["--dolomite-survey","--dolomite-survey-art"],None),
+ ("dolomite_survey_cliff","dolomite_survey_cliff_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs"],None),
+ ("dolomite_survey_natural_career","dolomite_survey_natural_career_qa",["--dolomite-survey","--dolomite-survey-art"],None),
  ("dolomite_strata_geometry","dolomite_strata_geometry_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
  ("dolomite_strata_landscape","dolomite_alpine_landscape_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
  ("dolomite_strata_visuals","dolomite_visuals_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
@@ -232,23 +240,27 @@ def run_suite(suite,args,out):
             assert witness(logtext)==witness(oldtext), "Physical terminal outcome changed with visual-only option"
             trace.with_suffix(".validation").write_text("PASS exact independent baseline and candidate physical terminal witnesses\n")
             count+=1
-        elif policy=="caldera_lava_motion":
+        elif policy in ("caldera_lava_motion","caldera_lava_radiance_motion"):
             witnesses=[];cosmetics=[]
             def one_witness(body,prefix):
                 lines=[line.removeprefix(prefix) for line in body.splitlines() if line.startswith(prefix)]
                 assert len(lines)==1, "Missing genuine lava witness: "+prefix
                 return json.loads(lines[0])
-            for label,remove in (("baseline",{"--caldera-lava-art","--caldera-lava-art-refined"}),("first",{"--caldera-lava-art-refined"})):
+            extra={"--caldera-lava-ropy","--caldera-lava-ropy-radiance"} if policy=="caldera_lava_radiance_motion" else set()
+            variants=[("baseline",{"--caldera-lava-art","--caldera-lava-art-refined"}|extra),("first",{"--caldera-lava-art-refined"}|extra)]
+            if extra:
+                variants.extend([("refined",extra),("ropy",{"--caldera-lava-ropy-radiance"})])
+            for label,remove in variants:
                 variant_env=env.copy();variant_env["XDG_DATA_HOME"]=str(out/"isolated-saves"/(name+"-"+label))
                 variant_trace=out/f"{name}-{label}.jsonl";variant_log=out/f"{name}-{label}.log"
                 variant_cmd=[f"--trace={variant_trace}" if arg==f"--trace={trace}" else arg for arg in cmd if arg not in remove]
                 variant_text=run_logged(variant_cmd,variant_log,args.timeout,variant_env)
                 witnesses.append(one_witness(variant_text,"LAVA_ART_PHYSICAL "));cosmetics.append(one_witness(variant_text,"LAVA_ART_VFX "))
             witnesses.append(one_witness(logtext,"LAVA_ART_PHYSICAL "));cosmetics.append(one_witness(logtext,"LAVA_ART_VFX "))
-            assert witnesses[0]==witnesses[1]==witnesses[2], "Visual lava modes changed physical/thermal terminal witnesses"
-            assert not cosmetics[0]["mode"] and cosmetics[1]["mode"] and cosmetics[2]["mode"], "Lava visual modes were not independently exercised"
-            assert cosmetics[0]["ambient_bursts"]>cosmetics[1]["ambient_bursts"]==cosmetics[2]["ambient_bursts"], "Unexpected cosmetic ambient cadence"
-            trace.with_suffix(".validation").write_text("PASS exact three-mode physical and thermal terminal witnesses; only cosmetic ambient cadence reduced\n")
+            assert all(v==witnesses[0] for v in witnesses[1:]), "Visual lava modes changed physical/thermal terminal witnesses"
+            assert not cosmetics[0]["mode"] and all(c["mode"] for c in cosmetics[1:]), "Lava visual modes were not independently exercised"
+            assert cosmetics[0]["ambient_bursts"]>cosmetics[1]["ambient_bursts"] and all(c["ambient_bursts"]==cosmetics[1]["ambient_bursts"] for c in cosmetics[2:]), "Unexpected cosmetic ambient cadence"
+            trace.with_suffix(".validation").write_text(f"PASS exact {len(witnesses)}-mode physical and thermal terminal witnesses; only cosmetic ambient cadence reduced\n")
             count+=1
         elif policy=="caldera_expedition":
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1

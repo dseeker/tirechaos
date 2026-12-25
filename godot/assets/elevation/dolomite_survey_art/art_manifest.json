@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "source_bbox_epsg25832": [
+    693326.25,
+    5149943.75,
+    701728.75,
+    5158346.25
+  ],
+  "width": 2048,
+  "height": 2048,
+  "pixel_width_m": 4.102783203125,
+  "source_world_min_xz": [
+    -4213.25,
+    -4201.25
+  ],
+  "map_width_m": 8402.5,
+  "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service",
+  "source_layers": [
+    "p_bz-Orthoimagery:Aerial-2023-RGB",
+    "p_bz-Orthoimagery:Aerial-2023-CIR"
+  ],
+  "source_metadata": [
+    "https://data.civis.bz.it/it/dataset/ortofoto-2023",
+    "https://data.civis.bz.it/it/dataset/ortofoto-2023-cir"
+  ],
+  "license": "CC BY 4.0 (orthophotos, stricter explicit dataset license); CC0 1.0 (WFS classifications)",
+  "attribution": "Provincia Autonoma di Bolzano \u2014 Ufficio Pianificazione territoriale e cartografia, Orthophoto 2023 / CIR; Ufficio Geologia e Prove Materiali, Geologic Unit; Ufficio Pianificazione forestale, ForestTypes. Modified survey-aligned gameplay material/habitat classification.",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "classification_metadata": [
+    "https://data.civis.bz.it/dataset/inspire-unita-geologiche-geologic-unit",
+    "https://data.civis.bz.it/dataset/foreste-tipi-forestali-tipologie-forestali"
+  ],
+  "wfs_sources": [
+    "https://geoservices8.civis.bz.it/geoserver/p_bz-Inspire/ows",
+    "https://geoservices6.civis.bz.it/geoserver/p_bz-Forestry/ows"
+  ],
+  "source_sha256": {
+    "schlern-ortho-RGB-0-0.jpg": "c0cedac756b9289ef9c2482f25db7ff26b760b671fd0d22d3ea3da56c2f2a53c",
+    "schlern-ortho-RGB-1-0.jpg": "af4676e6b09599fb1f1ed9a64f17aa49e62601dc7b54b8e8d50b23e9db3e7e70",
+    "schlern-ortho-RGB-0-1.jpg": "221e838161ecc74a222c0be096a39293f341083ac9ac6a5e7b74a60935bb4c5e",
+    "schlern-ortho-RGB-1-1.jpg": "7af7d6e6b0e36b02a107bd72f7da9a37592353e978c2dd3581d206841942bb02",
+    "schlern-ortho-CIR-0-0.jpg": "b60f2e2253e37db6ecac40505c1f53077d6a324807e687af465edc157aec87b5",
+    "schlern-ortho-CIR-1-0.jpg": "29cceaf7e2f9837512d3ee74cc6dbc01ff46511f0a5e4d25177b3bae01c7a714",
+    "schlern-ortho-CIR-0-1.jpg": "a76d3eacdc3bfbd06cd943e5777a4e54cd2b8ef7ea40f9c5e3c4f4cc3df73e19",
+    "schlern-ortho-CIR-1-1.jpg": "6b89287d86b81677bafdf7f61979dac18907c4c8f04caf52c7a585b5f51de1bb",
+    "schlern-GE.GeologicUnit.geojson": "9eb312bfe66dc7171987767eb1dce1196f981fed754746036e70095ebb177ba4",
+    "schlern-ForestTypes.geojson": "2ab809388867fb502ea8505aab99f7519737e1e739d0cfc0efaa1e8c670fd766"
+  },
+  "mask_channels": "R=canopy likelihood, G=vegetation indicator, B=official lithology class/4, A=potential forest group/8 + small shrub signal; use nearest B/A class",
+  "limits": "RGB/CIR WMS JPEG 4.103m pixels, not original 20cm; canopy is a bounded visual classification from imagery, not mapped trunk positions or scientific NDVI; WFS ForestTypes is potential not actual forest; real DTM geometry unchanged; baked shadow is deliberately suppressed, not calibrated reflectance.",
+  "rock_classes": {
+    "1": "carbonate sedimentary",
+    "2": "porphyry",
+    "3": "andesite"
+  },
+  "forest_groups": {
+    "1": "spruce/fir",
+    "2": "subalpine spruce",
+    "3": "larch/stone pine",
+    "4": "dwarf pine/green alder",
+    "5": "pine",
+    "6": "broadleaf/mixed"
+  },
+  "playable_stats": {
+    "canopy_gt_0p3_fraction": 0.29454498993261014,
+    "vegetation_gt_0p4_fraction": 0.6844438280736358,
+    "lithology_counts": {
+      "0": 0,
+      "1": 1279823,
+      "2": 15442,
+      "3": 262239
+    },
+    "forest_type_counts": {
+      "0": 772033,
+      "1": 286403,
+      "2": 132211,
+      "3": 181126,
+      "4": 145659,
+      "5": 37167,
+      "6": 2905
+    }
+  }
+}

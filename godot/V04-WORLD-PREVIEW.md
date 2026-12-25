@@ -42,7 +42,9 @@ explicit both variants, historical priority is retained. For a profile flag
 `--NAME`, `--no-NAME` disables the profile feature (including a conflicting
 positive flag); existing baseline material/visual options are retained.
 The profile intentionally does not include unfinished opt-in work, including
-Schlern/Petz photo-led cliff detail while its visual gate remains open. See
+Schlern/Petz photo-led cliff detail (now integrated as an explicit desktop-only
+pilot, with the original fictional fallback retained in Web exports), and the
+ropy/radiance lava flags while their visual gates remain open. See
 [reference photographs and acceptance criteria](docs/DOLOMITE-PHOTO-ACCEPTANCE.md).
 
 Actual scene test (the fixture supplies read-only prior eligibility solely
@@ -106,3 +108,5 @@ ordinary next-generation geographic scene handoffs remain normal behavior.
 - Eight integrated ecology/lava/profile suites: **178 assertions**, 8/8 suites, exit 0. The independent physical/thermal terminal signatures for baseline, first and refined lava matched exactly.
 - Native true exterior SwissALTI3D candidate independently passed 14 terrain/skyline geometry checks, 11 natural route checks and 6 prior skyline checks. Subsequent integrated QA is pending.
 - Explicit preview WebAssembly build independently passed actual Chromium WebGL2 READY/launch/impact/garage/reset smoke after removing an unsupported static RenderingDevice reference. Stable default full terminal gate passed in actual Chromium: three genuine hits, 612 points, supported natural zero-speed rest, 3-second countdown and READY. The newest combined export remains a separate gate.
+
+- Subsequent exact root integration of the real Swiss exterior plus unified profile passed **142 checks across four suites**, including all 11 natural route checks.

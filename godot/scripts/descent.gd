@@ -283,7 +283,8 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
 	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
-	if world.regional_profile is DolomiteStrataTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
+	if world.regional_profile is DolomiteStrataTerrain or world.regional_profile is DolomiteSurveyTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
+	if world.regional_profile is DolomiteSurveyTerrain:event("dolomite_survey_source",world.regional_profile.survey_snapshot())
 	if is_instance_valid(aim_slider):
 		aim=wrapf(aim,-PI,PI)
 		aim_slider.set_block_signals(true)
@@ -306,7 +307,15 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			world.regional_upland_landscape=landscape
 			event("regional_upland_layout",landscape.snapshot())
 		else:landscape.queue_free()
-	if world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
+	if world.regional_profile is DolomiteSurveyTerrain and DolomiteSurveyArt.allowed():
+		var sites:=DolomiteSurveyHabitat.add_survey_sites(world)
+		var habitat:=DolomiteSurveyHabitat.new();habitat.surveyed_targets=sites
+		world.add_child(habitat)
+		if habitat.configure(world,quality):
+			world.regional_upland_landscape=habitat
+			event("dolomite_survey_habitat",habitat.snapshot())
+		else:habitat.queue_free()
+	elif world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
 		var alpine:=DolomiteAlpineLandscape.new()
 		world.add_child(alpine)
 		if alpine.configure(world,quality):

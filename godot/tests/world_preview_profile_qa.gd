@@ -28,7 +28,7 @@ func flags()->void:
 	check(not WorldPreviewProfile.enabled("--swiss-surveyed-skyline",PackedStringArray([F,"--no-swiss-surveyed-skyline"])),"distant skyline opt-out without changing gameplay")
 	check(WorldPreviewProfile.enabled("--swiss-exterior-dtm",PackedStringArray([F])),"preview opts into real exterior SwissALTI3D survey")
 	check(not WorldPreviewProfile.enabled("--swiss-exterior-dtm",PackedStringArray([F,"--no-swiss-exterior-dtm"])),"explicit lower-resolution exterior fallback remains available")
-	for f in ["--regional-dense-terrain","--swiss-terrain3d","--caldera-terrain3d","--outdoor-atmosphere-pilot","--capture-mode"]:
+	for f in ["--regional-dense-terrain","--swiss-terrain3d","--caldera-terrain3d","--outdoor-atmosphere-pilot","--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs","--caldera-lava-ropy","--caldera-lava-ropy-radiance","--capture-mode"]:
 		check(not WorldPreviewProfile.enabled(f,PackedStringArray([F])),"no implicit "+f)
 func ray_match(g:Node,p:Vector3,geo:bool)->bool:
 	var w=g.world

@@ -6,11 +6,21 @@ const SCANS={"scree":"rock_ground_02","cliff":"marble_cliff_03","meadow":"leafy_
 static func allowed()->bool:return "--baseline-dolomite-visuals" not in OS.get_cmdline_user_args()
 static func physical()->bool:
 	return not WebProfile.compatibility() and bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
-static func material(region:bool)->ShaderMaterial:
+static func material(region:bool,surveyed:=false)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=SHADER
 	m.set_shader_parameter("regional_scale",region)
-	m.set_shader_parameter("alpine_art",region and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")))
-	m.set_shader_parameter("strata_art",region and WorldPreviewProfile.enabled("--dolomite-strata"))
+	m.set_shader_parameter("alpine_art",region and (surveyed or "--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")))
+	m.set_shader_parameter("survey_terrain",surveyed)
+	m.set_shader_parameter("survey_datum_m",900.0 if surveyed else 0.0)
+	var actual_art:=surveyed and DolomiteSurveyArt.allowed()
+	m.set_shader_parameter("survey_art",actual_art)
+	var cliffs:=surveyed and DolomiteSurveyCliffDetail.allowed()
+	m.set_shader_parameter("survey_cliffs",cliffs)
+	if cliffs:m.set_shader_parameter("survey_source_normals",load(DolomiteSurveyCliffDetail.PATH+"schlern_source_normals.png"))
+	if actual_art:
+		m.set_shader_parameter("survey_macro",load(DolomiteSurveyArt.PATH+"schlern_macro.jpg"))
+		m.set_shader_parameter("survey_habitat",load(DolomiteSurveyArt.PATH+"schlern_habitat.png"))
+	m.set_shader_parameter("strata_art",region and (surveyed or WorldPreviewProfile.enabled("--dolomite-strata")))
 	for role in SCANS:
 		for channel in ["albedo","normal","roughness"]:
 			m.set_shader_parameter(role+"_"+("rough" if channel=="roughness" else channel),load("res://assets/terrain/%s_%s.jpg"%[SCANS[role],channel]))
@@ -26,7 +36,7 @@ static func horizon_material(panorama:Texture2D)->ShaderMaterial:
 static func far_plane(profile:RegionalTerrainScale)->float:
 	return (profile.dimensions()+Vector2.ONE*ScenicTerrainApron.EXTRA_M).length()+180.0
 
-static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttributesPhysical,region:bool,detailed:bool)->void:
+static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttributesPhysical,region:bool,detailed:bool,surveyed:=false)->void:
 	# Existing 2K CC0 Kloppenheim HDRI has measured solar peak 216deg /58.7deg.
 	# Unity of light and photo; avoid artificial yellow or snow-white exposure.
 	var desktop:=physical()
@@ -50,12 +60,19 @@ static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttribu
 	env.volumetric_fog_enabled=desktop and detailed
 	env.volumetric_fog_density=.00012;env.volumetric_fog_length=260.0;env.volumetric_fog_albedo=Color("#aebac4")
 	env.glow_enabled=desktop and detailed;env.glow_intensity=.12;env.glow_bloom=.012
-	if region and WorldPreviewProfile.enabled("--dolomite-strata"):
+	if region and (surveyed or WorldPreviewProfile.enabled("--dolomite-strata")):
 		# Actual extended apron now covers the tangent horizon; use mild
 		# altitude-consistent aerial perspective rather than a dark wall.
 		env.fog_density=.00039
 		env.fog_light_color=Color("#a1b1bf") if desktop else Color("#8b9da7")
 		env.fog_light_energy=.62 if desktop else .53
+	if surveyed and DolomiteSurveyArt.allowed():
+		env.fog_density=.00018
+		env.fog_light_color=Color("#a4b5c3") if desktop else Color("#778d9e")
+		env.fog_light_energy=.55 if desktop else .40
+		env.ambient_light_energy=.70 if desktop else .36
+		env.fog_aerial_perspective=.23 if desktop else 0.0
+	if surveyed and DolomiteSurveyCliffDetail.allowed():DolomiteSurveyCliffDetail.apply_sky_and_light(env,sun,desktop)
 
 # Mathematical CPU mirror for full-map sample coverage, not pixel-exact GPU
 # readback (shader float precision and actual LOD interpolated normals differ).
