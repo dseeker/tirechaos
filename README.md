@@ -119,7 +119,7 @@ Everest also uses `A`/`D` for heading and `W`/`S` for launch speed. See the [com
 
 Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, richer regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation and complete geographic Everest mastery. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
 
-[**See the roadmap and verified feature coverage →**](ROADMAP.md)
+[**See the roadmap and verified feature coverage →**](ROADMAP.md) · [AAA quality gaps and Godot plugin evaluation](godot/AAA-QUALITY-ROADMAP.md)
 
 ---
 
