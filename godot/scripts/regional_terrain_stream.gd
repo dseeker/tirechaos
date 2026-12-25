@@ -574,7 +574,7 @@ func _activate(k:Vector2i)->void:
 		visual.add_child(skirt)
 	var shape:=CollisionShape3D.new()
 	shape.position=origin
-	if profile.dense_geometry:
+	if profile.dense_geometry and not profile is KilaueaSurveyRegion:
 		# Godot's regular-grid HeightMapShape uses matching triangle diagonal
 		# and takes native float32 posts. No redundant concave mesh BVH.
 		var terrain_shape:=HeightMapShape3D.new()
@@ -583,7 +583,11 @@ func _activate(k:Vector2i)->void:
 		terrain_shape.map_data=last_dense_heightmap
 		shape.position+=Vector3(TILE*.5,0,TILE*.5)
 		shape.shape=terrain_shape
-	else:shape.shape=mesh.create_trimesh_shape()
+	else:
+		# Measured 2m native grid must retain real horizontal spacing.
+		# HeightMapShape has unit post spacing; use the exact sampled
+		# triangle mesh rather than silently compressing x/z.
+		shape.shape=mesh.create_trimesh_shape()
 	collider.add_child(shape)
 	if is_instance_valid(coarse[k]):coarse[k].hide()
 	fine[k]={"visual":visual,"shape":shape}

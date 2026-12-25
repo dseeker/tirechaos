@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
-// WebGL2 material: fourteen samplers, well below a 16-unit fragment budget.
+// WebGL2 material: fifteen samplers (one optional native-only survey basin), still below the 16-unit fragment budget.
 // Same height mesh, physical surface map and scanned PBR materials. Texture
 // cost is deliberately lower than desktop's triplanar/29-map material.
 uniform sampler2D cover_albedo : source_color, filter_linear_mipmap, repeat_enable;
@@ -57,6 +57,34 @@ float caldera_signed_distance(vec2 p){
  return d;
 }
 uniform bool caldera_radial=false;
+uniform bool kilauea_survey=false;
+uniform bool kilauea_basalt=false;
+uniform vec4 kilauea_authored_hazards[6];
+uniform bool kilauea_basin_heat=false;
+uniform sampler2D kilauea_basin_sdf : filter_nearest, repeat_disable;
+uniform vec4 kilauea_basin_grid=vec4(0.0);
+float kilauea_basin_distance(vec2 p){
+    if(!kilauea_basin_heat){return 1000000.0;}
+    vec2 uv=(p-kilauea_basin_grid.xy)/2.0;
+    ivec2 size=ivec2(kilauea_basin_grid.zw);
+    if(any(lessThan(uv,vec2(0.0)))||any(greaterThan(uv,vec2(size-ivec2(1))))){return 1000000.0;}
+    ivec2 q=min(ivec2(floor(uv)),size-ivec2(2));
+    vec2 f=uv-vec2(q);
+    float a=texelFetch(kilauea_basin_sdf,q,0).r;
+    float b=texelFetch(kilauea_basin_sdf,q+ivec2(1,0),0).r;
+    float c=texelFetch(kilauea_basin_sdf,q+ivec2(0,1),0).r;
+    float d=texelFetch(kilauea_basin_sdf,q+ivec2(1,1),0).r;
+    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
+float kilauea_lava_distance(vec2 p){
+    float d=1000000.0;
+    for(int i=0;i<6;i++){
+        vec4 pool=kilauea_authored_hazards[i];
+        vec2 q=(p-pool.xy)/max(pool.zw,vec2(.001));
+        d=min(d,(length(q)-1.0)*min(pool.z,pool.w));
+    }
+    return min(d,kilauea_basin_distance(p));
+}
 float radial_delta(float a,float b){return atan(sin(a-b),cos(a-b));}
 float radial_caldera_distance(vec2 p){
  vec2 v=p-vec2(50.0,0.0);float r=length(v),a=atan(v.y,v.x),d=1000000.0;
@@ -133,6 +161,7 @@ uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
 #include "res://shaders/caldera_lithofacies.gdshaderinc"
 #include "res://shaders/caldera_lava_art.gdshaderinc"
+#include "res://shaders/kilauea_basalt_material.gdshaderinc"
 void fragment(){
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -154,6 +183,8 @@ void fragment(){
  if(stage_index==0){dirt*=.52;}
  if(biome!=0){dirt*=.50;}
  vec4 lith=vec4(0.0);
+ vec3 survey_grade=vec3(1.0,0.0,0.0);
+ if(kilauea_basalt){survey_grade=kilauea_basalt_weights(world_p,n);rock=survey_grade.y;dirt=survey_grade.z;}
  if(caldera_radial&&caldera_lithofacies){lith=lith_weights(world_p,n,radial_caldera_distance(p));rock=lith.y;dirt=lith.z;}
  else if(stage_index==3&&caldera_radial){
   // Scoria/loose angular talus forms irregular patches, not a sine corridor.
@@ -161,13 +192,13 @@ void fragment(){
   rock=geology.x;
   dirt=geology.y*.8;
  }
- float tile=(stage_index==3&&caldera_radial?1.5:(biome==0?1.7:2.4))*(distant_backdrop&&!(caldera_radial&&caldera_lithofacies)?2.8:1.0);
+ float tile=(kilauea_basalt?2.421:(stage_index==3&&caldera_radial?1.5:(biome==0?1.7:2.4)))*(distant_backdrop&&!(caldera_radial&&caldera_lithofacies)?2.8:1.0);
  vec2 uv=p/tile; vec2 uv2=vec2(uv.x*.81-uv.y*.57,uv.x*.57+uv.y*.81)*.64+vec2(.31,.77);
- if(stage_index==3&&caldera_radial){uv2=caldera_rotated(caldera_warp(uv));}
- vec3 a=mix(texture(cover_albedo,uv).rgb,texture(cover_albedo,uv2).rgb,stage_index==3&&caldera_radial?.24+.55*patch:.36);
+ if(stage_index==3&&(caldera_radial||kilauea_basalt)){uv2=caldera_rotated(caldera_warp(uv));}
+ vec3 a=mix(texture(cover_albedo,uv).rgb,texture(cover_albedo,uv2).rgb,stage_index==3&&(caldera_radial||kilauea_basalt)?.24+.55*patch:.36);
  vec3 an=texture(cover_normal,uv).rgb;
  float ar=texture(cover_rough,uv).r;
- if(stage_index==3&&caldera_radial){
+ if(stage_index==3&&(caldera_radial||kilauea_basalt)){
   float cover_blend=.24+.55*patch;
   vec3 second=texture(cover_normal,uv2).rgb*2.0-1.0;
   second.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*second.xy;
@@ -184,7 +215,7 @@ void fragment(){
  // former universal XY cliff projection smeared texture coordinates into
  // contour-shaped periodic bands. Use true world triplanar weights and
  // transform the combined world normal back to the actual mesh basis.
- if(stage_index==3&&caldera_radial&&slope>.055){
+ if(stage_index==3&&(caldera_radial||kilauea_basalt)&&slope>.055){
   vec3 w=pow(abs(n),vec3(4.0));w/=max(w.x+w.y+w.z,.001);
   float cliff_scale=2.421;
   vec2 rx=world_p.zy/cliff_scale,ry=world_p.xz/cliff_scale,rz=world_p.xy/cliff_scale;
@@ -199,10 +230,18 @@ void fragment(){
   b=mix(b,tri_b,blend_tri);br=mix(br,tri_r,blend_tri);bn=mix(bn,tri_n,blend_tri);
  }
 
- vec2 path_uv=p/(stage_index==3&&caldera_radial?2.0:1.6);
+ vec2 path_uv=p/(kilauea_basalt?1.5:(stage_index==3&&caldera_radial?2.0:1.6));
  vec3 c=texture(path_albedo,path_uv).rgb;
  vec3 cn=texture(path_normal,path_uv).rgb;
  float cr=texture(path_rough,path_uv).r;
+ if(kilauea_basalt){
+  vec2 pv=caldera_rotated(caldera_warp(path_uv));
+  c=mix(c,texture(path_albedo,pv).rgb,.45)*vec3(.43,.39,.36);
+  vec3 ln=texture(path_normal,pv).rgb*2.0-1.0;
+  ln.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*ln.xy;
+  cn=normalize(mix(cn*2.0-1.0,ln,.45))*.5+.5;
+  cr=mix(cr,texture(path_rough,pv).r,.45);
+ }
  vec3 col=mix(mix(a,b,rock),c,dirt);
  vec3 nm=mix(mix(an,bn,rock),cn,dirt);
  float rough=mix(mix(ar,br,rock),cr,dirt);
@@ -267,13 +306,24 @@ void fragment(){
   if(!caldera_lithofacies){col=caldera_geology_grade(col,geology);rough=mix(rough,mix(.78,.97,geology.z),.38);}
   else{rough=mix(rough,.92,lith.w*.20);}
  }
+ if(kilauea_basalt){col=kilauea_basalt_grade(col,survey_grade);rough=clamp(rough,.67,.98);}
  if(stage_index==3&&!distant_backdrop){
-  float lava=caldera_regional?(1.0-smoothstep(-.40,.38,caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p))):(1.0-smoothstep(1.13,1.68,abs(p.y-8.0-2.0*sin(p.x*.14))));
+  float lava=caldera_regional?(1.0-smoothstep(-.40,.38,kilauea_survey?kilauea_lava_distance(p):(caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p)))):(1.0-smoothstep(1.13,1.68,abs(p.y-8.0-2.0*sin(p.x*.14))));
   if(caldera_radial&&caldera_lava_art&&caldera_lava_refined){
    float bank=lava_bank_weight(p,radial_caldera_distance(p));
    if(bank>.001){vec2 ub=p/2.421;vec3 dry=texture(rock_albedo,ub).rgb;col=mix(col,lava_crust_color(dry,vec4(0.,0.,.55,0.)),bank*.88);rough=mix(rough,.91,bank*.72);nm=mix(nm,texture(rock_normal,ub).rgb,bank*.60);}
   }
-  if(lava>.005&&caldera_radial&&caldera_lava_art){
+  if(lava>.005&&kilauea_survey&&kilauea_basin_heat&&kilauea_basin_distance(p)<.38){
+   float bed=1.0-smoothstep(-.40,.38,kilauea_basin_distance(p));
+   vec2 dir=normalize(n.xz+vec2(.0001,.0002));
+   vec2 q=p-dir*wind_clock*.18;
+   float broad_heat=noise(q*.027+vec2(11.9,37.1));
+   float fissure=noise(q*vec2(.23,.41)+vec2(noise(q*.07)*1.8,broad_heat*2.7));
+   float liquid=smoothstep(.57,.84,broad_heat)*smoothstep(.42,.76,fissure);
+   col=mix(col,mix(vec3(.018,.014,.011),vec3(.29,.048,.009),liquid),bed*.87);
+   EMISSION=vec3(1.25,.18,.012)*bed*liquid;
+   rough=mix(rough,mix(.92,.44,liquid),bed);
+  }else if(lava>.005&&caldera_radial&&caldera_lava_art){
    lava=1.0-smoothstep(-.025,caldera_lava_refined?0.0:.035,radial_caldera_distance(p));
    float footprint=caldera_lava_refined?lava_pixel_footprint:max(length(dFdx(p)),length(dFdy(p)));
    vec4 field=lava_field(p,radial_caldera_distance(p),wind_clock,footprint);
@@ -313,8 +363,8 @@ void fragment(){
  if(stage_index==4){col*=.74;}
  ALBEDO=col*mix(.87,1.11,macro);
  NORMAL_MAP=nm; NORMAL_MAP_DEPTH=distant_backdrop?.32:.83;
- if(stage_index==3&&caldera_radial){
+ if(stage_index==3&&(caldera_radial||kilauea_basalt)){
   NORMAL_MAP_DEPTH*=mix(.22,1.0,1.0-smoothstep(16.0,58.0,length(VERTEX)));
  }
- ROUGHNESS=clamp(rough,.28,1.0); SPECULAR=.34;
+ ROUGHNESS=clamp(rough,.28,1.0); SPECULAR=kilauea_basalt?.21:.34;
 }

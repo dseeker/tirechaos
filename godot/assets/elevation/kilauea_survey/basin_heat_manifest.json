@@ -1,0 +1,26 @@
+{
+  "authored_not_observed_lava": true,
+  "selection": "independent lower-quarter measured rim-to-basin relief, connected component containing minimum, 4-neighbour topology; no recorded tire path inputs",
+  "source_float32_sha256": "4cd264223751892b03795f6be01f58cdd142bb8d6b626ef7d7fa71e96b6a9749",
+  "measured_minimum_m": 562.16650390625,
+  "measured_launch_rim_m": 1160.326904296875,
+  "authored_threshold_m": 711.7066040039062,
+  "grid_step_m": 2,
+  "origin_world_xz": [
+    464,
+    174
+  ],
+  "width": 396,
+  "height": 283,
+  "component_posts": 61965,
+  "component_area_estimate_m2": 247860,
+  "map_fraction": 0.01549125,
+  "source_component_touches_map_edge": false,
+  "dry_border_posts": 24,
+  "raw_float32_sha256": "e0c6c4ddab392c942dbaa9e29260bbfecefc7ab12d443ecf16bf93d59ab84220",
+  "compressed_sha256": "be63a7a470b807145bf6e3deec6473f77751cf4c79ac0edc8db3e437339a8b40",
+  "sdf_range_m": [
+    -230.482177734375,
+    226.70155334472656
+  ]
+}

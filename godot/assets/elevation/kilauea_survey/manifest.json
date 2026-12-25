@@ -1,0 +1,111 @@
+{
+  "source_doi": "10.5069/G9M32SV1",
+  "source_url": "https://opentopography.s3.sdsc.edu/raster/HI18_KilaueaJL/HI18_KilaueaJL_be/20180711_kilauea_summit_dtm_filled.tif",
+  "survey_epoch": "2018-07-08 to 2018-07-12, v2",
+  "source_crs": "EPSG:6635 NAD83(PA11) UTM5N; vertical NAVD88 EPSG:5703",
+  "license": "CC BY 4.0 (federal catalog), with OpenTopography mandatory citation",
+  "source_resolution_m": 0.5,
+  "embedded_overview_resolution_m": 2,
+  "width": 2002,
+  "height": 2002,
+  "geotransform": [
+    258797.82,
+    2.0,
+    0.0,
+    2150002.33,
+    0.0,
+    -2.0
+  ],
+  "world_origin_easting_northing": [
+    259412.82,
+    2147899.33
+  ],
+  "first_post_world_xz": [
+    -614,
+    -2102
+  ],
+  "playable_minimum": [
+    -612,
+    -2100
+  ],
+  "playable_maximum": [
+    3388,
+    1900
+  ],
+  "datum_offset_m": 500.0,
+  "original_tiff_sha256": "834810a124e8a683e1a131b8ca7a8a601f87cd162de45fd255d1457ec46cd64e",
+  "buffered_tiff_sha256": "38227407c0fe77ced466ead014ed6e47c831586452b590e297c158fe1af12efd",
+  "original_float32_le_sha256": "4cd264223751892b03795f6be01f58cdd142bb8d6b626ef7d7fa71e96b6a9749",
+  "compressed_sha256": "dd02774a78ca609d01e51835ec4c22e680c8be5e793bf74b9451d899510bce68",
+  "raw_range_m": [
+    274.1363830566406,
+    1246.96923828125
+  ],
+  "correction_method": "One source anomaly confirmed with native 0.5m: local least-squares plane from stable outer ring; mask only posts >10m below local plane, max radius6m. No other changes. Raw float32 remains intact. Authored physical approximation, not survey replacement.",
+  "exceptional_repairs": [
+    {
+      "index": 2705388,
+      "row": 1351,
+      "column": 686,
+      "raw_m": 652.7091064453125,
+      "replacement_m": 664.9616088867188
+    },
+    {
+      "index": 2707389,
+      "row": 1352,
+      "column": 685,
+      "raw_m": 630.7876586914062,
+      "replacement_m": 666.6778564453125
+    },
+    {
+      "index": 2707390,
+      "row": 1352,
+      "column": 686,
+      "raw_m": 400.666259765625,
+      "replacement_m": 666.2464599609375
+    },
+    {
+      "index": 2707391,
+      "row": 1352,
+      "column": 687,
+      "raw_m": 560.51123046875,
+      "replacement_m": 665.8150634765625
+    },
+    {
+      "index": 2709391,
+      "row": 1353,
+      "column": 685,
+      "raw_m": 538.346923828125,
+      "replacement_m": 667.9627075195312
+    },
+    {
+      "index": 2709392,
+      "row": 1353,
+      "column": 686,
+      "raw_m": 274.1363830566406,
+      "replacement_m": 667.5313110351562
+    },
+    {
+      "index": 2709393,
+      "row": 1353,
+      "column": 687,
+      "raw_m": 585.4906616210938,
+      "replacement_m": 667.0999145507812
+    },
+    {
+      "index": 2711393,
+      "row": 1354,
+      "column": 685,
+      "raw_m": 656.2783813476562,
+      "replacement_m": 669.2476196289062
+    },
+    {
+      "index": 2711394,
+      "row": 1354,
+      "column": 686,
+      "raw_m": 636.3392944335938,
+      "replacement_m": 668.816162109375
+    }
+  ],
+  "authored_hazards_not_survey": true
+}

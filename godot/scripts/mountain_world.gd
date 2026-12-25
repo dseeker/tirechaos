@@ -296,7 +296,12 @@ func build(index: int, detailed: bool = true) -> void:
 			regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
 			regional_profile.configure(2)
 		finish_x=regional_profile.finish_x
-	if biome==3 and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--caldera-eroded")):
+	if biome==3 and not OS.has_feature("web") and WorldPreviewProfile.enabled(KilaueaSurveyRegion.FLAG):
+		var surveyed:=KilaueaSurveyRegion.new();surveyed.configure(3)
+		if surveyed.loaded:regional_profile=surveyed
+		else:push_warning("Kilauea survey unavailable: "+surveyed.field.status)
+		if surveyed.loaded:finish_x=surveyed.finish_x
+	if biome==3 and not regional_profile and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--caldera-eroded")):
 		regional_profile=CalderaErodedRegion.new() if WorldPreviewProfile.enabled("--caldera-eroded") else (CalderaRadialRegion.new() if "--caldera-radial" in OS.get_cmdline_user_args() else CalderaRegion.new())
 		regional_profile.configure(biome)
 		finish_x=regional_profile.finish_x
@@ -328,12 +333,12 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery.setup(self)
 	if regional_profile is IrishMappedTerrain:pass
 	elif regional_profile and biome==0:_irish_regional_scatter(detailed)
-	elif regional_profile is CalderaRegion:_landmarks()
+	elif regional_profile is CalderaRegion and not regional_profile is KilaueaSurveyRegion:_landmarks()
 	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
 		_landmarks()
 		_field_walls()
 	elif not regional_profile:_scatter(detailed)
-	if biome!=0:_fixed_obstacles()
+	if biome!=0 and not regional_profile is KilaueaSurveyRegion:_fixed_obstacles()
 	spawn_targets()
 	if highland_survey_art!=null:
 		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
@@ -576,6 +581,12 @@ func _terrain() -> void:
 		if biome==3:
 			mat.set_shader_parameter("caldera_regional",regional_profile is CalderaRegion)
 			mat.set_shader_parameter("caldera_radial",regional_profile is CalderaRadialRegion)
+			mat.set_shader_parameter("kilauea_survey",regional_profile is KilaueaSurveyRegion)
+			mat.set_shader_parameter("kilauea_basalt",regional_profile is KilaueaSurveyRegion and WorldPreviewProfile.enabled("--kilauea-basalt"))
+			if regional_profile is KilaueaSurveyRegion:
+				mat.set_shader_parameter("kilauea_authored_hazards",PackedVector4Array(KilaueaSurveyRegion.AUTHORED_HAZARDS))
+				var survey:=regional_profile as KilaueaSurveyRegion
+				if survey.basin_heat!=null:survey.basin_heat.bind(mat)
 			mat.set_shader_parameter("caldera_lithofacies",CalderaLithofacies.active(regional_profile))
 			mat.set_shader_parameter("caldera_lava_art",CalderaLavaArt.active(regional_profile))
 			mat.set_shader_parameter("caldera_lava_refined",CalderaLavaArt.refined(regional_profile))
@@ -596,7 +607,7 @@ func _terrain() -> void:
 				for map in ["albedo","normal","roughness"]:
 					mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),load("res://assets/terrain/%s_%s.jpg"%[id,map]))
 			mat.set_shader_parameter("basalt_ao",load("res://assets/terrain/volcanic_smooth_ao.jpg"))
-			mat.set_shader_parameter("cliff_ao",load("res://assets/terrain/caldera_dark_rock_ao.jpg" if regional_profile is CalderaRadialRegion else "res://assets/terrain/volcanic_cliff_ao.jpg"))
+			mat.set_shader_parameter("cliff_ao",load("res://assets/terrain/caldera_dark_rock_ao.jpg" if regional_profile is CalderaRadialRegion or (regional_profile is KilaueaSurveyRegion and WorldPreviewProfile.enabled("--kilauea-basalt")) else "res://assets/terrain/volcanic_cliff_ao.jpg"))
 		else:
 			mat.set_shader_parameter("ice_albedo",load("res://assets/terrain/glacial_ice_albedo.jpg"))
 		var tarn_params:=PackedVector4Array()
@@ -607,6 +618,13 @@ func _terrain() -> void:
 		mat.set_shader_parameter("tarn_sites",tarn_params)
 		mat.set_shader_parameter("tarn_levels",Vector4(tarn_levels[0],tarn_levels[1],tarn_levels[2],tarn_levels[3]))
 		var p: Dictionary=BIOMES[biome]
+		if regional_profile is KilaueaSurveyRegion and WorldPreviewProfile.enabled("--kilauea-basalt"):
+			# Actual licensed PBR scans, source world-scale texture mapping.
+			# No modification of the historical height field or collision.
+			p=p.duplicate()
+			p["cover"]="caldera_dark_rock"
+			p["rock"]="caldera_dark_rock"
+			p["path"]="rock_ground"
 		if regional_profile is CalderaRadialRegion:
 			# Individually licensed, measured natural scans. Keep legacy axial
 			# materials unchanged; no runtime network dependency.
@@ -1498,6 +1516,9 @@ func spawn_targets() -> void:
 	regional_prop_cursor=0
 	regional_cartons.clear()
 	wildlife.clear()
+	if regional_profile is KilaueaSurveyRegion:
+		caldera_expedition_sites=CalderaExpeditionTargets.build_survey(self,regional_profile)
+		return
 	if regional_profile is CalderaRadialRegion:
 		_spawn_caldera_radial_targets()
 		_ensure_regional_catalog_coverage()

@@ -79,6 +79,34 @@ float caldera_signed_distance(vec2 p){
  return d;
 }
 uniform bool caldera_radial=false;
+uniform bool kilauea_survey=false;
+uniform bool kilauea_basalt=false;
+uniform vec4 kilauea_authored_hazards[6];
+uniform bool kilauea_basin_heat=false;
+uniform sampler2D kilauea_basin_sdf : filter_nearest, repeat_disable;
+uniform vec4 kilauea_basin_grid=vec4(0.0);
+float kilauea_basin_distance(vec2 p){
+    if(!kilauea_basin_heat){return 1000000.0;}
+    vec2 uv=(p-kilauea_basin_grid.xy)/2.0;
+    ivec2 size=ivec2(kilauea_basin_grid.zw);
+    if(any(lessThan(uv,vec2(0.0)))||any(greaterThan(uv,vec2(size-ivec2(1))))){return 1000000.0;}
+    ivec2 q=min(ivec2(floor(uv)),size-ivec2(2));
+    vec2 f=uv-vec2(q);
+    float a=texelFetch(kilauea_basin_sdf,q,0).r;
+    float b=texelFetch(kilauea_basin_sdf,q+ivec2(1,0),0).r;
+    float c=texelFetch(kilauea_basin_sdf,q+ivec2(0,1),0).r;
+    float d=texelFetch(kilauea_basin_sdf,q+ivec2(1,1),0).r;
+    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
+float kilauea_lava_distance(vec2 p){
+    float d=1000000.0;
+    for(int i=0;i<6;i++){
+        vec4 pool=kilauea_authored_hazards[i];
+        vec2 q=(p-pool.xy)/max(pool.zw,vec2(.001));
+        d=min(d,(length(q)-1.0)*min(pool.z,pool.w));
+    }
+    return min(d,kilauea_basin_distance(p));
+}
 float radial_delta(float a,float b){return atan(sin(a-b),cos(a-b));}
 float radial_caldera_distance(vec2 p){
  vec2 v=p-vec2(50.0,0.0);float r=length(v),a=atan(v.y,v.x),d=1000000.0;
@@ -155,6 +183,7 @@ uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
 #include "res://shaders/caldera_lithofacies.gdshaderinc"
 #include "res://shaders/caldera_lava_art.gdshaderinc"
+#include "res://shaders/kilauea_basalt_material.gdshaderinc"
 void fragment() {
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -176,6 +205,8 @@ void fragment() {
     path*=1.0-smoothstep(0.35,0.60,slope);
     if(biome!=0){path*=0.30;}
     vec4 lith=vec4(0.0);
+    vec3 survey_grade=vec3(1.0,0.0,0.0);
+    if(kilauea_basalt){survey_grade=kilauea_basalt_weights(world_p,n);rock=survey_grade.y;path=survey_grade.z/max(1.0-rock,.001)/.80;}
     if(caldera_radial&&caldera_lithofacies){
         lith=lith_weights(world_p,n,radial_caldera_distance(p));
         rock=lith.y;path=lith.z/max(1.0-rock,.001);
@@ -194,12 +225,12 @@ void fragment() {
     }
     // Texture scale in metres, not arbitrary repeats. A rotated and rescaled
     // second sample breaks photogrammetry's obvious repeating square.
-    float tile=caldera_radial?1.5:(biome==0 ? 1.65 : (stage_index>=4 ? 1.85 : 2.45));
+    float tile=kilauea_basalt?2.421:(caldera_radial?1.5:(biome==0 ? 1.65 : (stage_index>=4 ? 1.85 : 2.45)));
     if(distant_backdrop && !(caldera_radial&&caldera_lithofacies)){tile*=2.6;}
     vec2 uv=p/tile;
     mat2 rot=mat2(vec2(0.819152,0.573576),vec2(-0.573576,0.819152));
     vec2 uv2=(rot*uv)*0.69+vec2(0.37,0.71);
-    if(caldera_radial){
+    if(caldera_radial||kilauea_basalt){
         rot=mat2(vec2(.509,.861),vec2(-.861,.509));
         uv2=caldera_rotated(caldera_warp(uv));
     }
@@ -241,7 +272,7 @@ void fragment() {
     } else if(stage_index==1){
         cover_ao=mix(texture(damp_ao,uv).r,texture(damp_ao,uv2).r,blend);
     } else if(stage_index==3){
-        cover_ao=caldera_radial?1.0:mix(texture(basalt_ao,uv).r,texture(basalt_ao,uv2).r,blend);
+        cover_ao=kilauea_basalt?mix(texture(cliff_ao,uv).r,texture(cliff_ao,uv2).r,blend):(caldera_radial?1.0:mix(texture(basalt_ao,uv).r,texture(basalt_ao,uv2).r,blend));
     }
     // Triplanar rock projects along all three axes and does not smear the
     // photogrammetry on alpine cliff faces. Normals perturb the world slope.
@@ -252,17 +283,17 @@ void fragment() {
     // Avoid nine cliff texture lookups on every flat, grassy pixel.
     if(rock>0.012){
         vec3 w=pow(abs(n),vec3(5.0)); w/=max(w.x+w.y+w.z,0.001);
-        float cliff_scale=caldera_radial?2.421:((stage_index==2 || stage_index>=4) ? 4.1 : 2.45);
+        float cliff_scale=(caldera_radial||kilauea_basalt)?2.421:((stage_index==2 || stage_index>=4) ? 4.1 : 2.45);
         if(distant_backdrop){cliff_scale*=2.8;}
         vec2 rx=world_p.zy/cliff_scale;
         vec2 ry=world_p.xz/cliff_scale;
         vec2 rz=world_p.xy/cliff_scale;
         b=texture(rock_albedo,rx).rgb*w.x+texture(rock_albedo,ry).rgb*w.y+texture(rock_albedo,rz).rgb*w.z;
-        if(caldera_radial){b=caldera_cliff_color(world_p,w,length(VERTEX));}
+        if(caldera_radial||kilauea_basalt){b=caldera_cliff_color(world_p,w,length(VERTEX));}
         rock_r=texture(rock_rough,rx).r*w.x+texture(rock_rough,ry).r*w.y+texture(rock_rough,rz).r*w.z;
         if(stage_index==3){
             rock_ao=texture(cliff_ao,rx).r*w.x+texture(cliff_ao,ry).r*w.y+texture(cliff_ao,rz).r*w.z;
-            if(caldera_radial){rock_ao=mix(rock_ao,1.0,smoothstep(21.0,66.0,length(VERTEX)));}
+            if(caldera_radial||kilauea_basalt){rock_ao=mix(rock_ao,1.0,smoothstep(21.0,66.0,length(VERTEX)));}
         }
         if(stage_index>=4){float luma=dot(b,vec3(0.2126,0.7152,0.0722)); b=mix(b,luma*vec3(0.95,1.0,1.10),0.32);}
         vec2 bx=texture(rock_normal,rx).xy*2.0-1.0;
@@ -279,10 +310,24 @@ void fragment() {
     vec3 nm=normalize(mix(cover_n,rock_n,rock));
     float mixed_rough=mix(cover_r,rock_r,rock);
     if(soil>0.018){
-        vec2 puv=p/(caldera_radial?2.0:1.45);
-        col=mix(col,texture(path_albedo,puv).rgb,soil);
-        nm=normalize(mix(nm,texture(path_normal,puv).xyz*2.0-1.0,soil));
-        mixed_rough=mix(mixed_rough,texture(path_rough,puv).r,soil);
+        vec2 puv=p/(kilauea_basalt?1.5:(caldera_radial?2.0:1.45));
+        vec3 loose_color=texture(path_albedo,puv).rgb;
+        if(kilauea_basalt){
+            vec2 pv=caldera_rotated(caldera_warp(puv));
+            loose_color=mix(loose_color,texture(path_albedo,pv).rgb,.45)*vec3(.43,.39,.36);
+        }
+        col=mix(col,loose_color,soil);
+        vec3 loose_n=texture(path_normal,puv).xyz*2.0-1.0;
+        float loose_r=texture(path_rough,puv).r;
+        if(kilauea_basalt){
+            vec2 pv=caldera_rotated(caldera_warp(puv));
+            vec3 ln=texture(path_normal,pv).xyz*2.0-1.0;
+            ln.xy=transpose(rot)*ln.xy;
+            loose_n=normalize(mix(loose_n,ln,.45));
+            loose_r=mix(loose_r,texture(path_rough,pv).r,.45);
+        }
+        nm=normalize(mix(nm,loose_n,soil));
+        mixed_rough=mix(mixed_rough,loose_r,soil);
     }
     if(caldera_radial&&caldera_lithofacies){
         vec2 su=caldera_rotated(caldera_warp(p/2.0)),au=caldera_rotated(caldera_warp(p/3.0));
@@ -414,9 +459,13 @@ void fragment() {
             vec3 geology=caldera_geology_weights(world_p,n,radial_caldera_distance(p));
             if(!caldera_lithofacies){col=caldera_geology_grade(col,geology);ROUGHNESS=mix(ROUGHNESS,mix(.78,.97,geology.z),.38);}
             else {ROUGHNESS=mix(ROUGHNESS,.92,lith.w*.20);SPECULAR=mix(.25,.15,lith.w);}
+        }else if(kilauea_basalt){
+            col=kilauea_basalt_grade(col,survey_grade);
+            NORMAL_MAP_DEPTH*=mix(.35,1.0,1.0-smoothstep(15.0,80.0,length(VERTEX)));
+            ROUGHNESS=clamp(ROUGHNESS,.67,.98);SPECULAR=.21;
         }else{col*=vec3(0.74,0.66,0.59);}
         float river=abs(p.y-8.0-2.0*sin(p.x*0.14));
-        float flow=caldera_regional?(1.0-smoothstep(-.40,.38,caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p))):(1.0-smoothstep(1.04,1.65,river))*smoothstep(-25.0,-8.0,p.x)*(1.0-smoothstep(145.0,158.0,p.x));
+        float flow=caldera_regional?(1.0-smoothstep(-.40,.38,kilauea_survey?kilauea_lava_distance(p):(caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p)))):(1.0-smoothstep(1.04,1.65,river))*smoothstep(-25.0,-8.0,p.x)*(1.0-smoothstep(145.0,158.0,p.x));
         if(distant_backdrop&&caldera_regional){flow=0.0;}
         if(caldera_radial&&caldera_lava_art&&caldera_lava_refined&&!distant_backdrop){
             float bank=lava_bank_weight(p,radial_caldera_distance(p));
@@ -429,7 +478,18 @@ void fragment() {
                 NORMAL_MAP=mix(NORMAL_MAP,texture(rock_normal,ub).rgb,bank*.60);
             }
         }
-        if(flow>0.008&&caldera_radial&&caldera_lava_art){
+        if(flow>0.008&&kilauea_survey&&kilauea_basin_heat&&kilauea_basin_distance(p)<.38){
+            float bed=(1.0-smoothstep(-.40,.38,kilauea_basin_distance(p)));
+            vec2 dir=normalize(n.xz+vec2(.0001,.0002));
+            vec2 q=p-dir*wind_clock*.18;
+            float broad_heat=noise(q*.027+vec2(11.9,37.1));
+            float fissure=noise(q*vec2(.23,.41)+vec2(noise(q*.07)*1.8,broad_heat*2.7));
+            float liquid=smoothstep(.57,.84,broad_heat)*smoothstep(.42,.76,fissure);
+            float glow=bed*liquid;
+            col=mix(col,mix(vec3(.018,.014,.011),vec3(.29,.048,.009),liquid),bed*.87);
+            EMISSION=vec3(1750.0,240.0,14.0)*glow;
+            ROUGHNESS=mix(ROUGHNESS,mix(.92,.44,liquid),bed);
+        }else if(flow>0.008&&caldera_radial&&caldera_lava_art){
             flow=1.0-smoothstep(-.025,caldera_lava_refined?0.0:.035,radial_caldera_distance(p));
             float footprint=caldera_lava_refined?lava_pixel_footprint:max(length(dFdx(p)),length(dFdy(p)));
             vec4 field=lava_field(p,radial_caldera_distance(p),wind_clock,footprint);

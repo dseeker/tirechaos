@@ -111,7 +111,9 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 
 func _select_vents()->void:
 	var candidates:Array[Vector3]=[]
-	if terrain.regional_profile is CalderaRadialRegion:
+	if terrain.regional_profile is KilaueaSurveyRegion:
+		for pool in KilaueaSurveyRegion.AUTHORED_HAZARDS:candidates.append(Vector3(pool.x,pool.y,28.0))
+	elif terrain.regional_profile is CalderaRadialRegion:
 		# Main actual lava pool at crater centre, two smaller distant pools.
 		candidates=[Vector3(50,0,145),Vector3(-680,350,68),Vector3(500,-700,82),Vector3(920,520,65)]
 	elif terrain.regional_profile is CalderaRegion:

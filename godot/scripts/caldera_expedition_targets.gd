@@ -40,7 +40,7 @@ static func build(world:MountainWorld)->Array[Dictionary]:
 			_author(world,profile,out,occupied,band+NEAR_BANDS.size(),sector,OUTER_BANDS[band],false)
 	return out
 
-static func _author(world:MountainWorld,profile:CalderaErodedRegion,out:Array[Dictionary],occupied:Array[Vector3],band:int,sector:int,interval:Vector2,near:bool)->void:
+static func _author(world:MountainWorld,profile:CalderaRegion,out:Array[Dictionary],occupied:Array[Vector3],band:int,sector:int,interval:Vector2,near:bool)->void:
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=451023+band*89563+sector*61937
 	var id:=EQUIPMENT[(band*3+sector*7)%EQUIPMENT.size()]
@@ -58,7 +58,7 @@ static func _author(world:MountainWorld,profile:CalderaErodedRegion,out:Array[Di
 	for attempt in 30:
 		var radius:=rng.randf_range(interval.x,interval.y)
 		var theta:=TAU*sector/8.0+rng.randf_range(-.30,.30)
-		var p:=CalderaRadialRegion.START_RIM+Vector2.from_angle(theta)*radius if near else profile.route_point(radius,(sector+2)%8,rng.randf_range(-42.0,42.0))
+		var p:=CalderaRadialRegion.START_RIM+Vector2.from_angle(theta)*radius if near else (profile.call("route_point",radius,(sector+2)%8,rng.randf_range(-42.0,42.0)) as Vector2)
 		var y:=world.surface_fx_height(p.x,p.y)
 		if world.outside_map(Vector3(p.x,y,p.y)) or profile.lava_signed_distance(p.x,p.y)<4.0:continue
 		var n:=Vector3(world.surface_fx_height(p.x-.4,p.y)-world.surface_fx_height(p.x+.4,p.y),.8,world.surface_fx_height(p.x,p.y-.4)-world.surface_fx_height(p.x,p.y+.4)).normalized()
@@ -81,7 +81,7 @@ static func _author(world:MountainWorld,profile:CalderaErodedRegion,out:Array[Di
 		var target:=DescentTarget.new()
 		target.kind=0 # same ordinary equipment classification / score rules as crate sites
 		target.prop_catalog_id=id
-		target.target_id="B3-EXP-%02d-%02d"%[band,sector]
+		target.target_id=("B3-SURVEY-%02d-%02d" if profile is KilaueaSurveyRegion else "B3-EXP-%02d-%02d")%[band,sector]
 		target.name=target.target_id
 		target.transform=Transform3D(basis,Vector3(p.x,seat-.018,p.y))
 		world.targets.add_child(target)
@@ -92,3 +92,14 @@ static func _author(world:MountainWorld,profile:CalderaErodedRegion,out:Array[Di
 		occupied.append(Vector3(p.x,p.y,footprint+1.5))
 		out.append({"id":target.target_id,"catalog":id,"position":p,"band":band,"sector":sector,"near":near,"radius_m":footprint,"normal_y":n.y,"lava_clearance_m":profile.lava_signed_distance(p.x,p.y),"seat_spread_m":seat-base_seat_min})
 		return
+
+# Same ordinary finite-mass equipment and seating process, independently
+# stratified about the measured rim; invalid steep/off-map sites rejected.
+static func build_survey(world:MountainWorld,profile:KilaueaSurveyRegion)->Array[Dictionary]:
+	var occupied:Array[Vector3]=[]
+	var out:Array[Dictionary]=[]
+	for band in NEAR_BANDS.size():
+		for sector in 8:_author(world,profile,out,occupied,band,sector,NEAR_BANDS[band],true)
+	for band in OUTER_BANDS.size():
+		for sector in 8:_author(world,profile,out,occupied,band+NEAR_BANDS.size(),sector,OUTER_BANDS[band],false)
+	return out
