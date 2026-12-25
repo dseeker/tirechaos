@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS three material impact PCM sounds
+SUMMIT 4 distance=158.680763244629 max speed=18.4028739929199 jumps=2 skips=2 end=(145.7374, 8.181777, -1.096313)
+PASS summit run terminates 4
+PASS Swiss normal summit run reaches lake and skips
+SUMMIT 5 distance=127.421119689941 max speed=24.796724319458 jumps=4 skips=0 end=(113.6119, 65.08054, -10.78526)
+PASS summit run terminates 5
+PASS Everest normal summit run has long drop, speed and airtime
+PASS local Swiss lake approach creates real water skip
+PASS lake style points awarded
+PASS local lava contact overheats tire
+PASS local wildlife impact reacts
+PASS wildlife clears course safely
+EXTREME QA 10 assertions, 0 failures

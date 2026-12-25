@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS tire 0 selection and mass
+PASS tire 1 selection and mass
+PASS tire 2 selection and mass
+PASS tire 3 selection and mass
+PASS tire 4 selection and mass
+PASS aim preview visible
+PASS power and aim controls
+PASS player launch by UI pointer
+PASS pause freezes physical state
+PASS resume preserves momentum
+PASS cycles all seven camera modes
+PASS restart clears targets and score
+PASS snow practice
+PASS volcano practice
+PASS tire 0 moves on caldera
+PASS tire 1 moves on caldera
+PASS tire 2 moves on caldera
+PASS tire 3 moves on caldera
+PASS tire 4 moves on caldera
+DESCENT CONTROLS 19 assertions, 0 failures

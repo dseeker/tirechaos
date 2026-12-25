@@ -1,0 +1,67 @@
+Running import.log
+import.log: 4.0s (exit 0)
+Running smoke.log
+smoke.log: 1.3s (exit 0)
+smoke.jsonl: 793 records, 9 launches, 9 score events; all sequence, score and sample invariants passed
+{
+  "camera_impact": 9,
+  "contact_enter": 9,
+  "contact_exit": 7,
+  "key_action": 1,
+  "launch": 9,
+  "sample": 71,
+  "session_end": 1,
+  "session_start": 1,
+  "setting_changed": 14,
+  "soft_abort": 1,
+  "soft_impulse": 3,
+  "target_contact_enter": 364,
+  "target_contact_exit": 271,
+  "target_scored": 9,
+  "trial_ready": 12,
+  "trial_reset": 11
+}
+Running playtest.log
+playtest.log: 4.5s (exit 0)
+playtest.jsonl: 1431 records, 10 launches, 15 score events; all sequence, score and sample invariants passed
+{
+  "button": 2,
+  "camera_changed": 3,
+  "camera_impact": 15,
+  "contact_enter": 37,
+  "contact_exit": 33,
+  "key_action": 27,
+  "launch": 10,
+  "playtest_check": 42,
+  "playtest_result": 1,
+  "sample": 315,
+  "session_end": 1,
+  "session_start": 1,
+  "setting_changed": 14,
+  "slider_changed": 10,
+  "soft_impulse": 1,
+  "target_contact_enter": 490,
+  "target_contact_exit": 388,
+  "target_scored": 15,
+  "trial_complete": 1,
+  "trial_ready": 13,
+  "trial_reset": 12
+}
+Running ui_controls.log
+ui_controls.log: 0.5s (exit 0)
+ui_controls.jsonl: 106 records, 0 launches, 0 score events; all sequence, score and sample invariants passed
+{
+  "session_end": 1,
+  "session_start": 1,
+  "setting_changed": 3,
+  "slider_changed": 2,
+  "target_contact_enter": 54,
+  "target_contact_exit": 27,
+  "trial_ready": 4,
+  "trial_reset": 3,
+  "ui_check": 10,
+  "ui_result": 1
+}
+Running matrix.log
+matrix.log: 11.3s (exit 0)
+QA evidence: /workspace/scratch/5c3a1e887abc/tirechaos-revamp/godot/qa-output

@@ -1,0 +1,124 @@
+# Third-party art (CC0)
+
+All the following artwork is from Poly Haven, whose asset license is [CC0](https://polyhaven.com/license). Downloaded from the provider's public asset API on December 25, 2026; source download bytes were verified against the provider's MD5 metadata. Artwork is redistributed under CC0, not relicensed under the project's MIT license.
+
+| Local asset | Source | Use / changes |
+|---|---|---|
+| terrain/leafy_grass_* | [Leafy Grass](https://polyhaven.com/a/leafy_grass) — Charlotte Baglioni | 1K color, GL normal, roughness |
+| terrain/grass_path_2_* | [Grass Path 2](https://polyhaven.com/a/grass_path_2) — Rob Tuytel | 1K maps |
+| terrain/rock_ground_* | [Rock Ground](https://polyhaven.com/a/rock_ground) — Rob Tuytel | 1K maps |
+| terrain/snow_02_* | [Snow 02](https://polyhaven.com/a/snow_02) — Rob Tuytel | 1K maps |
+| terrain/rocks_ground_01_* | [Rocks Ground 01](https://polyhaven.com/a/rocks_ground_01) | 1K maps |
+| models/pine.glb | [Pine Sapling Small](https://polyhaven.com/a/pine_sapling_small) — Rico Cilliers / Rob Tuytel | A variant, decimated to 10,000 faces; scaled in scene |
+| models/boulder.glb | [Boulder 01](https://polyhaven.com/a/boulder_01) — Rico Cilliers | Rebuilt full 66,122-face geometry to eliminate holes from manual decimation; Godot generates mesh LODs |
+| models/crate.glb | [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02) — James Ray Cock | Joined chest and lid, scaled to collision shape |
+| models/barrel.glb | [Barrel 03](https://polyhaven.com/a/barrel_03) — Serhii Khromov | Optimized Blender GLB; Godot LODs |
+| skies/kloppenheim_03_puresky.hdr | [Kloppenheim 03 (Pure Sky)](https://polyhaven.com/a/kloppenheim_03_puresky) | 1K HDRI |
+| skies/snow_field_puresky.hdr | [Snow Field (Pure Sky)](https://polyhaven.com/a/snow_field_puresky) | 1K HDRI |
+| skies/table_mountain_1_puresky.hdr | [Table Mountain 1 (Pure Sky)](https://polyhaven.com/a/table_mountain_1_puresky) — Greg Zaal / Jarod Guest | 1K HDRI |
+
+The material and GLB optimizations were performed locally with Blender 4.3.2 and Godot 4.8. The runtime has no download dependency. Source GLTFs are obtainable from the linked asset pages. Godot extracts embedded textures on import; the retained extracted textures are generated derivatives of the same CC0 data. Terrain, tire shader, grass blades, outpost geometry, HUD and scene logic are original code.
+
+## Living environment pass
+
+Leafy Grass, Rock Ground and Grass Path 2 color, tangent-space normal and roughness maps were upgraded from 1024² to the provider's 2048² JPEG originals (all nine downloads checked against Poly Haven API MD5). [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) contributes its CC0 2048² diffuse, GL normal and alpha atlas; procedural curved blade cards reuse these photographed maps in the wind shader. The bird meshes, wing joints and plumage shader are authored locally, not scanned animal models. The Bébas Neue display font is distributed under the SIL Open Font License, included next to the file in fonts/OFL.txt ([source](https://github.com/google/fonts/tree/main/ofl/bebasneue)).
+
+- [Dairy Cow v2](https://tevy.dev/models/dairy-cow) — Tevy, CC0-1.0, LOD0, 24480 triangles, animated GLB. Original source SHA-256 `d2788dd56c326be88149bc1b08f15365e94c6a91f2f719c4c1bd981c4601f4bf`.
+
+- [Mountain Hare v1](https://tevy.dev/models/mountain-hare) — Tevy, CC0-1.0, LOD0, 7000 triangles, animated GLB. Original source SHA-256 `acf4fda3777b4b7a7eb95c36e74f2d6e3e8ca5b38d30e549a6fc1fd06fff87bb`.
+
+- [Pig v1](https://tevy.dev/models/pig) — Tevy, CC0-1.0, LOD0, 16000 triangles, animated GLB. Original source SHA-256 `38030debd73aab864eb458ac70b4add4de776b76db84a44e539f63a2f80985ae`.
+
+- [Sheep v1](https://tevy.dev/models/sheep) — Tevy, CC0-1.0, LOD0, 20000 triangles, animated GLB. Original source SHA-256 `876dae14723dffdbd28e35479604d90724f54f730d8e9872823b52a98851228c`.
+
+- [Roe Deer v1](https://tevy.dev/models/roe-deer) — Tevy, CC0-1.0, LOD0, 12400 triangles, animated GLB. Original source SHA-256 `f4feff979223fe7f24e666a9d8541600a3f65d15fb145eb68250d5f65b701136`.
+
+Godot-compatible wildlife derivatives: meshoptimizer compression removed and positions dequantized via glTF Transform 4.5.1; Basis Universal 1.16.4 transcoded KTX2 maps to PNG (up to 1024 px), retaining original rig, material assignments, animations and proportions. No new license restriction.
+
+## Real field audio
+CC0 real-world wind, birds, alpine ambience, gravel, grass, snow, stream, wood, metal, stone, landings and splashes from [BigSoundBank](https://bigsoundbank.com/), processed at 44.1kHz for the game. See [field recording manifest](audio/field/SOURCES.md) for all source URLs and original hashes; hybrid synthesized rubber resonance remains original.
+
+### Wildlife detail + articulated impact pass
+
+- [Red Fox v1](https://tevy.dev/models/red-fox) — Tevy, CC0-1.0, LOD0, 11000 triangles, rig + idle/graze/trot/walk. Source SHA-256 `1eb74228b1669ef8a95dfc9d16fce22fb1bcad6c5df738583b33dfd6cfd2e304`.
+- Retained original full 2048² color maps for dairy cow, pig, sheep, roe deer and red fox rather than the earlier 1024² downsample. Embedded PBR maps transcoded from the original BasisU KTX2 to PNG; meshes/skeletons/animations unchanged. Hare's original color map is 1024².
+- Evaluated the [Vinish dairy cow](https://vinish.dev/free-3d-models/farm-animals) (CC BY 4.0, 60,435 tris, five clips). Its preview and actual GLB are a different stylized stocky silhouette and not a clear photoreal improvement; not redistributed or used. The existing Tevy cow has anatomically convincing landmarks and a consistent 29-bone rig. [Grab3D's Holstein cow](https://grab3d.com/models/animals/cow/) has a high-detail PBR static model but requires retopology/rigging and authored animation before use. For professional-level fidelity, a licensed photogrammetry-trained/artist-authored quadruped pack with anatomy/animation QA remains worthwhile. No paid assets acquired.
+
+## Outdoor photorealism pass
+
+- [Sunflowers (Pure Sky)](https://polyhaven.com/a/sunflowers_puresky) and [Kloppenheim 05 (Pure Sky)](https://polyhaven.com/a/kloppenheim_05_puresky), Poly Haven CC0, original 2048×1024 unclipped RGBE `.hdr` maps. The original source bytes were checked against the public API MD5. Measured direct solar peak at azimuth 216°, elevation 43.1° / 74.5° respectively; their directional light matches that source. The existing Table Mountain HDR has peak 229.2°/13°. The runtime clamps the direct solar disk in the diffuse radiance cubemap so it is not counted twice with the photometric direct sun.
+- [Island Tree 02](https://polyhaven.com/a/island_tree_02), Poly Haven CC0: genuine textured windswept broadleaf tree; original glTF geometry and 1K PBR textures checked against the source MD5. Blender 4.3.2 optimization retained 16,404 complete leaf islands after deterministic sampling, then simplified foliage/trunk/branch surfaces to approximately 67k triangles. Combined three surfaces into a single model for instancing. Data remain CC0. No commercial subscription or AI-generated tree used.
+- [Grass005](https://ambientcg.com/view?id=Grass005) and [Ground037](https://ambientcg.com/view?id=Ground037), ambientCG CC0: short-grass procedural PBR and damp ground material (color, GL normal, roughness, AO), original 1K JPEG maps. Official ZIPs verified by CRC; local SHA-256 for original ZIPs respectively `58a7fb7f32c44a86879483325b62781d04e0ab8f70b0f70ede36c8f1726f8a22` and `4e69db2b7251b1736fa70fe6fe4ab80d64bd220117dd5dd4c7caaead51c2574e`. They remain CC0. The terrain is multiscale physically shaded with these and existing 2K Poly Haven photoscan maps, not a single baked screenshot. Mipmaps are enabled for all new terrain maps; normal maps are imported as non-color normal data.
+
+Daylight visual correction: the same CC0 Island Tree 02 source has been re-optimized with 24,690 complete disconnected leaf islands retained (up from 16,404), each enlarged by a modest factor of 1.28 to preserve natural canopy coverage at game distance; total optimized trunk/branch/leaf geometry is approximately 87k faces and runtime LOD remains enabled. All source PBR maps are unchanged; no new model license.
+
+Mip-safe leaf atlas derivatives (`assets/models/windswept_leaf_padded_{color,normal,orm}.png`): 264,542 valid source leaf texels are copied unchanged in each map; 784,034 black-background/padding texels are filled with the nearest corresponding valid source texel via Euclidean distance transform. This prevents black atlas bleed and mismatched normal-map padding in distant mipmaps. Leaf silhouette remains defined by actual geometry; only padding is altered. Original Island Tree 02 CC0 PBR maps remain available, and these derivatives are CC0.
+
+## Regional Alps / Caldera art pass
+
+- Poly Haven CC0 [Marble Cliff 03](https://polyhaven.com/a/marble_cliff_03), [Rock Ground 02](https://polyhaven.com/a/rock_ground_02), [Snow 02](https://polyhaven.com/a/snow_02) (upgrade existing set to 2K), [Snow 03](https://polyhaven.com/a/snow_03): original 2048² JPEG albedo, GL normal and roughness maps. Each download verified against the provider's MD5. These photographic materials provide regional limestone-like strata, scree, fresh powder and muddy snow; not claims of geographically identical rock formations. All maps use correct mipmaps and linear normal/data sampling.
+- ambientCG CC0 [Rock041](https://ambientcg.com/view?id=Rock041) (surface photogrammetry), [Rock037](https://ambientcg.com/view?id=Rock037) (procedural dark cliff PBR), [Ice002](https://ambientcg.com/view?id=Ice002) (procedural cracked lake-ice PBR). Authentic licensed provider assets, not AI mockups; the latter two are not claimed as photoscans. Original 1K JPG packages were CRC verified and SHA-256 respectively `e47df5417abdd72456b86c95d948222e4b5c8116ef6698f2735503e9b61932e3`, `abdd6ae6fb5071ead5f230774a40ab77540635e33120ea10b83f92cd01bc26e4`, `acd7a8716588600efac0eff1380a9302975adc112fd25b464974a5880fdfce85`. Albedo/normal/roughness (+AO for the rock sets) used only where appropriate. Rock colors and ice tint are artistic regional adjustments, with source texture detail retained.
+- Poly Haven CC0 skies [Snow Field 2 (Pure Sky)](https://polyhaven.com/a/snow_field_2_puresky) (Highland diffuse overcast), [Kloppenheim 03 (Pure Sky)](https://polyhaven.com/a/kloppenheim_03_puresky) (Dolomite updated 2K), [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) (Swiss), [Kloofendal 43d Clear (Pure Sky)](https://polyhaven.com/a/kloofendal_43d_clear_puresky) (Everest): original 2048×1024 HDR, source MD5 verified. Measured luminance maxima respectively azimuth/elevation 221.8°/7.6° (broad opening; no bright direct sun disk), 216°/58.7°, 214.1°/48.0°, and 216°/43.1°. No photograph depicts the named game mountain; these are actual pure sky lighting references.
+- [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium), Poly Haven CC0: selected source variant B (~7.7m real-scale conifer), actual three source surfaces, MD5-verified original GLTF and textures. Blender optimization retained 35,941 complete disconnected twig/needle islands out of 43,852 (silhouette enlargement factor 1.17); output ~49k faces, with runtime LOD. Nearest-value atlas padding preserves all 262,371 valid photographed texels in each color/normal/ORM map and fills only black padding (786,205 texels); original map interior is unchanged. The full model uses opaque needle geometry rather than alpha blending black padding.
+- [Mountainside](https://polyhaven.com/a/mountainside), Poly Haven CC0: 1K textures and genuine scanned outcrop source, MD5 checked. Blender decimation to ~33.8k faces; rock palette is region adjusted and strictly render-only beyond physical map boundaries. All four alpine/volcanic landscapes use 12 outcrops outside traversable geometry. Source art remains CC0.
+
+## Irish Meadows wildlife polish
+- [Hooded Crow](https://tevy.dev/models/hooded-crow) — Tevy, CC0 1.0, LOD0, skinned model and original fly clip. Source GLB SHA-256 `e675818525947cde35bbabaa5bfaeb037d84d5c8b11f8db2134cbd798a5f0cab`. Meshoptimizer compression removed and positions dequantized via glTF Transform 4.5.1. BasisU decoded embedded KTX2 to level-zero BC7 PNG maps (1024² color, 512² normal, 256² roughness); source mesh and skeletal clip unchanged. Model used in Irish/Highland corvid flocks, actual source scale and body-center offset; existing raptor shape remains a procedural fallback in alpine regions. No new license restriction.
+- Four additional CC0 real-world wildlife recordings are documented in [field audio sources](audio/field/SOURCES.md).
+
+### Copernicus topographic reference fields
+
+The Wicklow / Alpine / Himalayan `elevation/*_reference.tres` fields are adapted from public Copernicus GLO-30 COG tiles (accessed 2026-12-25 from https://registry.opendata.aws/copernicus-dem/). These are a digital *surface* model, not lidar bare-earth survey. Raw satellite tiles are not bundled. The deterministic converter `tools/prepare_elevation_reference.py` records exact source URLs and SHA-256, field dimensions, center coordinates, azimuth and horizontal scale in `elevation/reference-manifest.json`. The source permits adaptation and redistribution free of charge under its attribution and liability notice terms (https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf).
+
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+## Irish farm structure pass
+- Poly Haven CC0 [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01)
+  (Kless Gyzen): six real photogrammetric moss/weathered stone shapes.
+  Official 2K GLTF MD5 `c45cebb55c848a11233126f691557ca0`, original BIN
+  `207a51c9f56d34732e9814bbf9cc07b1`. Source 2K albedo, GL normal and
+  roughness MD5 respectively `d3e1292c9e34bd6b4a236698a1b41290`,
+  `88be6d9cf2927a09182e2bfccc9b8b56`, `f7b3045b503fbde038598f8586ac25ef`.
+  Blender 4.3.2 decimated the six scan meshes to 11,397 total triangles
+  (about 1.9k each) and normalized each independent mesh to centered
+  unit bounds; preserved its scanned UVs and PBR textures. Runtime piles
+  and wall caps use genuine scan variants, varied dimensions and
+  individually derived convex hulls. Output `farm_wall_stones.glb`
+  and imported maps remain CC0.
+- Poly Haven CC0 [Weathered Planks](https://polyhaven.com/a/weathered_planks)
+  real aged timber PBR 2048² JPEG albedo, GL normal and roughness maps,
+  official MD5 `dd5f91445812117d216ed962c2607b7d`,
+  `db8ad9ad21c8de018e009f9c27c2a63d`,
+  `8aa6ccbfa605d3d91fae804a7a441db5`. Applied to original real chamfered
+  board and rafter geometry with length-aligned UVs, not an image plane.
+  Corrugated pitched steel roof is original modeled geometry plus original
+  patina shader. Existing barrel scan's licensed PBR texture maps are
+  reused on curved fragments. No paid asset or AI-generated prop used.
+## Hero tire PBR (Irish Meadows polish)
+
+tires/tire_scan_color.jpg, tires/tire_scan_normal.png,
+tires/tire_scan_arm.jpg and tires/tire_tread_height.png are reprojected
+derivatives of [Old Tyre](https://polyhaven.com/a/old_tyre) — MP, Poly Haven
+CC0. The source 2K GLTF, mesh buffer and JPG maps were obtained via the provider
+API and verified against published MD5:
+
+| Source file | MD5 |
+|---|---|
+| old_tyre_2k.gltf | a32316312ea33bb85d668ea2e6872ef3 |
+| old_tyre.bin | e29bd9703ad64da8883d8389b0cfb797 |
+| old_tyre_diff_2k.jpg | d8ce2ae13fba7a55f9a7773ff3fc2b16 |
+| old_tyre_nor_gl_2k.jpg | 7136939bf732cdbb192d7dd0f5470703 |
+| old_tyre_arm_2k.jpg | a0a5c2bc4d35ff510c1a9f460651693c |
+
+The original scan UVs are rasterized onto continuous angle × across/radial
+material coordinates, including tangent-space normal orientation correction.
+Color/normal/AO-roughness tiles have duplicated edge padding for mipmaps.
+The crown normal gradients are integrated into a bounded tread relief map.
+Additional unpainted fictional 'TIRE CHAOS / RADIAL TUBELESS' raised markings
+are locally generated from the existing OFL Bebas Neue font; scan's natural
+wear, molded patterns and size markings remain. The hero mesh itself is
+original watertight code, not the imported scan mesh; it preserves the hollow
+carcass and separate rigid Jolt collider. No download is needed at runtime.
+Source rebake scripts: tools/reproject_tire_scan.py (local source folder) and
+tools/pack_tire_scan.py (local projected maps to output atlas destination).

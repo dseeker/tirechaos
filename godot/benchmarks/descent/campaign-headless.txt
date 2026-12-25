@@ -1,0 +1,45 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS stage 0 has 27 targets
+PASS stage 0 genuine descent
+PASS stage 0 preview frozen
+PASS stage 0 spends exactly one tire
+PASS stage 0 travels downhill (86.8)
+PASS stage 0 real collision scored (12)
+PASS stage 0 monotonic score (6212)
+PASS stage 0 automatic slow motion
+PASS stage 0 reaches bounded result
+PASS stage 0 finite physics state
+STAGE 0 score 6212 distance 106.1 impacts 12 shots 4 result RESULTS
+PASS stage 0 starts highlight replay
+PASS stage 0 replay restores score
+PASS stage 0 progression / retry
+PASS stage 1 has 27 targets
+PASS stage 1 genuine descent
+PASS stage 1 preview frozen
+PASS stage 1 spends exactly one tire
+PASS stage 1 travels downhill (74.7)
+PASS stage 1 real collision scored (16)
+PASS stage 1 monotonic score (7864)
+PASS stage 1 automatic slow motion
+PASS stage 1 reaches bounded result
+PASS stage 1 finite physics state
+STAGE 1 score 7864 distance 94.9 impacts 16 shots 4 result RESULTS
+PASS stage 1 starts highlight replay
+PASS stage 1 replay restores score
+PASS stage 1 progression / retry
+PASS stage 2 has 27 targets
+PASS stage 2 genuine descent
+PASS stage 2 preview frozen
+PASS stage 2 spends exactly one tire
+PASS stage 2 travels downhill (26.3)
+PASS stage 2 real collision scored (5)
+PASS stage 2 monotonic score (2283)
+PASS stage 2 automatic slow motion
+PASS stage 2 reaches bounded result
+PASS stage 2 finite physics state
+STAGE 2 score 2283 distance 41.7 impacts 5 shots 4 result RESULTS
+PASS stage 2 starts highlight replay
+PASS stage 2 replay restores score
+PASS stage 2 progression / retry
+DESCENT QA 39 assertions, 0 failures

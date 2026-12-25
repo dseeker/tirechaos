@@ -1,0 +1,87 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS stage 0 has 27 targets
+PASS stage 0 genuine descent
+PASS stage 0 preview frozen
+PASS stage 0 spends exactly one tire
+PASS stage 0 travels downhill (1.2)
+PASS stage 0 real collision (targets 2, fixed 0)
+PASS stage 0 monotonic score (640)
+PASS stage 0 automatic slow motion
+PASS stage 0 reaches bounded result
+PASS stage 0 finite physics state
+STAGE 0 score 640 distance 14.1 impacts 2 shots 4 result RESULTS
+PASS stage 0 starts highlight replay
+PASS stage 0 replay restores score
+PASS stage 0 progression / retry
+PASS stage 1 has 27 targets
+PASS stage 1 genuine descent
+PASS stage 1 preview frozen
+PASS stage 1 spends exactly one tire
+PASS stage 1 travels downhill (116.0)
+PASS stage 1 real collision (targets 2, fixed 0)
+PASS stage 1 monotonic score (1157)
+PASS stage 1 automatic slow motion
+PASS stage 1 reaches bounded result
+PASS stage 1 finite physics state
+STAGE 1 score 1157 distance 131.1 impacts 2 shots 4 result RESULTS
+PASS stage 1 starts highlight replay
+PASS stage 1 replay restores score
+PASS stage 1 progression / retry
+PASS stage 2 has 27 targets
+PASS stage 2 genuine descent
+PASS stage 2 preview frozen
+PASS stage 2 spends exactly one tire
+PASS stage 2 travels downhill (4.8)
+PASS stage 2 real collision (targets 2, fixed 0)
+PASS stage 2 monotonic score (615)
+PASS stage 2 automatic slow motion
+PASS stage 2 reaches bounded result
+PASS stage 2 finite physics state
+STAGE 2 score 615 distance 19.3 impacts 2 shots 4 result RESULTS
+PASS stage 2 starts highlight replay
+PASS stage 2 replay restores score
+PASS stage 2 progression / retry
+PASS stage 3 has 27 targets
+PASS stage 3 genuine descent
+PASS stage 3 preview frozen
+PASS stage 3 spends exactly one tire
+PASS stage 3 travels downhill (16.7)
+PASS stage 3 real collision (targets 2, fixed 0)
+PASS stage 3 monotonic score (974)
+PASS stage 3 automatic slow motion
+PASS stage 3 reaches bounded result
+PASS stage 3 finite physics state
+STAGE 3 score 974 distance 30.4 impacts 2 shots 4 result RESULTS
+PASS stage 3 starts highlight replay
+PASS stage 3 replay restores score
+PASS stage 3 progression / retry
+PASS stage 4 has 27 targets
+PASS stage 4 genuine descent
+PASS stage 4 preview frozen
+PASS stage 4 spends exactly one tire
+PASS stage 4 travels downhill (166.2)
+PASS stage 4 real collision (targets 2, fixed 0)
+PASS stage 4 monotonic score (1981)
+PASS stage 4 automatic slow motion
+PASS stage 4 reaches bounded result
+PASS stage 4 finite physics state
+STAGE 4 score 1981 distance 180.5 impacts 2 shots 4 result RESULTS
+PASS stage 4 starts highlight replay
+PASS stage 4 replay restores score
+PASS stage 4 progression / retry
+PASS stage 5 has 27 targets
+PASS stage 5 genuine descent
+PASS stage 5 preview frozen
+PASS stage 5 spends exactly one tire
+PASS stage 5 travels downhill (55.9)
+PASS stage 5 real collision (targets 2, fixed 0)
+PASS stage 5 monotonic score (1375)
+PASS stage 5 automatic slow motion
+PASS stage 5 reaches bounded result
+PASS stage 5 finite physics state
+STAGE 5 score 1375 distance 71.4 impacts 2 shots 4 result RESULTS
+PASS stage 5 starts highlight replay
+PASS stage 5 replay restores score
+PASS stage 5 progression / retry
+DESCENT QA 78 assertions, 0 failures

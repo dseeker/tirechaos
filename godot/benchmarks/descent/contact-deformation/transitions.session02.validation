@@ -1,0 +1,15 @@
+{
+  "records": 22,
+  "launches": 0,
+  "hero_to_chase": 0,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "trial_ready": 1,
+    "target_contact_enter": 9,
+    "key_action": 1,
+    "target_contact_exit": 9,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.

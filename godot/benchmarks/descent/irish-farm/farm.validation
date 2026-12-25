@@ -1,0 +1,21 @@
+[
+  {
+    "section": "Wall_32_01",
+    "material": "dry_stone",
+    "pieces": 3,
+    "mass_kg": 227.735595703125,
+    "momentum": 173.47141745270028,
+    "measured_impulse": 265.1636284938936,
+    "kinetic_energy": 74.43968175400911
+  },
+  {
+    "section": "Fence_00_01",
+    "material": "timber",
+    "pieces": 2,
+    "mass_kg": 22.5977993011474,
+    "momentum": 154.95275594964326,
+    "measured_impulse": 298.1250010989457,
+    "kinetic_energy": 531.2543105728572
+  }
+]
+Both actual farm contact, unique release, finite massed fragments and bounded momentum/energy invariants passed.

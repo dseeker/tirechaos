@@ -1,76 +1,146 @@
-name: Deploy to GitHub Pages
+name: Godot QA and GitHub Pages
 
 on:
   push:
+    branches: [main, godot/tire-lab]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
-# Grant the GITHUB_TOKEN the minimum scopes needed for Pages deployment
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow only one concurrent deployment; do not cancel in-progress runs
 concurrency:
-  group: "pages"
+  group: godot-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # ── 1. Build ────────────────────────────────────────────────────────────────
-  # Runs on every push. No environment declaration here — only the deploy job
-  # gets the "github-pages" environment so branch-protection rules only apply
-  # to the actual deployment step, not the build.
   build:
-    runs-on: ubuntu-latest
+    # Never execute arbitrary fork code on the owner's persistent runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pages: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
         with:
-          node-version: '20'
-
-      - name: Cache node_modules
-        uses: actions/cache@v4
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Import desktop resources
+        run: godot --headless --path godot --editor --import --quit
+      - name: Full native gameplay regression
+        run: python3 godot/tests/run_campaign_qa.py --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --jobs 3
+      - name: Export browser edition
+        run: python3 godot/tools/build_web.py --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Install browser test dependencies in user space
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m playwright install chromium
+          fi
+      - name: Play actual exported WebGL game at the Pages subpath
+        run: |
+          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Upload native and browser QA evidence
+        if: always()
+        uses: actions/upload-artifact@v6
         with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
-
-      - name: Install dependencies
-        run: npm install --no-save
-
-      - name: Run tests
-        run: npm test
-
-      - name: Build for GitHub Pages
-        run: npm run build
-        env:
-          GITHUB_PAGES: 'true'
-
-      - name: Configure Pages
+          name: godot-qa-evidence
+          path: |
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.log
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.jsonl
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.validation
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Configure existing GitHub Pages site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v4
-
-      - name: Upload Pages artifact
+      - name: Upload only tested release web files
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: ${{ runner.temp }}/tc-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Clean transient build files
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
-  # ── 2. Deploy ───────────────────────────────────────────────────────────────
-  # Separate job that references the "github-pages" environment.
-  # GitHub's branch-protection rules for that environment are evaluated here,
-  # not in the build job. This is the canonical pattern required by
-  # actions/deploy-pages.
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, linux, x64]
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy QA-approved browser edition
         id: deployment
         uses: actions/deploy-pages@v4
+
+  desktop:
+    needs: build
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab') && github.event_name != 'pull_request'
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Import original desktop assets (Forward+)
+        run: godot --headless --path godot --editor --import --quit
+      - name: Package native editions
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$package/windows" "$package/linux"
+          godot --headless --path godot --export-release 'Windows Desktop' "$package/windows/TireChaos.exe"
+          godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64"
+          test -s "$package/windows/TireChaos.pck"
+          test -s "$package/linux/TireChaos.pck"
+          chmod +x "$package/linux/TireChaos.x86_64"
+          "$package/linux/TireChaos.x86_64" --headless --quit-after 3
+          for os in windows linux; do
+            cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
+            cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
+            cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
+            cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
+            cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"
+          done
+          (cd "$package"; zip -q -r TireChaos-Windows-x64.zip windows; tar -czf TireChaos-Linux-x64.tar.gz linux)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TireChaos-Windows-x64
+          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Windows-x64.zip
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TireChaos-Linux-x64
+          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Linux-x64.tar.gz
+          compression-level: 0
+          retention-days: 30
+      - name: Clean native packaging temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"

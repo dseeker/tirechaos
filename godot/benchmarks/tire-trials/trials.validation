@@ -1,0 +1,4 @@
+{"file": "final3.jsonl", "records": 124, "launches": 4, "physical_contacts": 43, "results": 4, "strikes": 2, "spares": 1, "hundred_point_stones": 0}
+All sequence, physical state, unique pins and score invariants passed.
+{"file": "final3.session02.jsonl", "records": 107, "launches": 7, "physical_contacts": 7, "results": 7, "strikes": 0, "spares": 0, "hundred_point_stones": 1}
+All sequence, physical state, unique pins and score invariants passed.

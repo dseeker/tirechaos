@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ROUTE heading=-45 end=(30.21791, 26.55509, -27.94701) sideways=28.9m score=364 impact=0 fixed=1
+PASS heading -45 bounded result
+ROUTE heading=-12 end=(61.39761, 19.11912, -9.949104) sideways=11.2m score=313 impact=0 fixed=1
+PASS heading -12 bounded result
+ROUTE heading=0 end=(-6.313183, 36.11307, 1.296176) sideways=1.3m score=566 impact=1 fixed=0
+PASS heading 0 bounded result
+ROUTE heading=12 end=(116.0165, 8.81771, -5.464643) sideways=18.4m score=953 impact=1 fixed=0
+PASS heading 12 bounded result
+ROUTE heading=45 end=(60.08863, 18.47709, 23.84185) sideways=32.8m score=283 impact=0 fixed=1
+PASS heading 45 bounded result
+PASS launch choices produce genuinely divergent endpoints
+PASS natural launch travels outside former side limit
+PASS different paths have different scores
+ROUTE QA 8 assertions, 0 failures

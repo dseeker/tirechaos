@@ -1,0 +1,136 @@
+PASS Derby launch ready
+PASS Derby starts with live articulated mannequin
+PASS seven independent bodies and real pin-joint harness
+PASS dummy limb physically articulates relative to torso
+PASS axle rotation produces real spin score
+PASS Derby score matches measured rotations
+PASS dummy remains finite and harnessed
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS high-power actual Derby triggers safety stop before simulated injury
+PASS three Derby runs finish
+PASS physical ring pole available
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS actual airborne hollow ring encircles pole
+PASS first successful ring scored
+PASS next ring target moves and acceptance shrinks
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS moving pole consecutive natural ring earns 2x combo
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS deliberate off-angle toss misses instead of fake capture
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS deliberate off-angle toss misses instead of fake capture
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS deliberate off-angle toss misses instead of fake capture
+PASS five progressive ring attempts finish
+PASS Golf ready with physical green
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS natural one-shot green earns under-par bonus
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS off-course physical launch costs penalty stroke and restores lie
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS all 18 real golf holes complete
+PASS stroke/par totals conserved
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS real domino cascade grows beyond tire contact
+PASS indirect chain reactions count separately
+PASS one launch drives chain
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS advanced actual cascade chain
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS advanced actual cascade chain
+PASS three Artist levels complete
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS off-line physical speed trial fails
+PASS failed course offers genuine retry
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS all ordered physical checkpoint gates cleared
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS all ordered physical checkpoint gates cleared
+PASS real launch accepted
+PASS real run terminates
+PASS finite Jolt state
+PASS all ordered physical checkpoint gates cleared
+PASS three timed descents finish
+PASS local measured course best persists
+ADVANCED TRIALS QA 135 assertions, 0 failures

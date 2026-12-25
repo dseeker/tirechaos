@@ -1,0 +1,58 @@
+{
+  "records": 195,
+  "events": {
+    "session_start": 1,
+    "plan_clear": 7,
+    "plan_place": 89,
+    "example_loaded": 3,
+    "mode_ready": 1,
+    "region_selected": 3,
+    "layout_saved": 1,
+    "layout_loaded": 2,
+    "pool_ready": 1,
+    "plan_confirm": 1,
+    "release_start": 1,
+    "tire_release": 3,
+    "storm_sample": 20,
+    "region_hazard": 5,
+    "region_drag": 31,
+    "target_hit": 23,
+    "barrel_burst": 1,
+    "storm_results": 1,
+    "session_end": 1
+  },
+  "results": [
+    {
+      "pattern": "SPIRAL",
+      "achievements": [],
+      "barrels_burst": 1,
+      "base": 1380,
+      "best_score": 2174,
+      "budget": 90,
+      "chains": 7,
+      "coverage": 0.851851851851852,
+      "coverage_multiplier": 1.5,
+      "drag_contacts": 31,
+      "efficiency": 1.05,
+      "fragments": 3,
+      "gravity": 1.0,
+      "hits": 23,
+      "map": 3,
+      "max_chain": 3,
+      "objects": 27,
+      "peak_active": 100,
+      "reached_field": 93,
+      "record_saved": true,
+      "recycled": 1,
+      "region_contacts": 5,
+      "released": 100,
+      "score": 2174,
+      "script_avg_usec": 277.207578253707,
+      "script_max_usec": 17928,
+      "seconds": 20.2333333333328,
+      "style": 0,
+      "wall_seconds": 8.652967
+    }
+  ]
+}
+All Avalanche release, finite-state, one-hit, causal chain and scoring invariants passed.

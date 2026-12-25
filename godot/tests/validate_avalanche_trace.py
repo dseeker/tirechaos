@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Check causal Storm scoring, unique hits, release count, physical states and results."""
+import collections
+import json
+import math
+import sys
+from pathlib import Path
+
+def validate(path: Path) -> dict:
+    records = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    assert records[0]["event"] == "session_start" and records[-1]["event"] == "session_end", "trace not closed"
+    seq, clock, ticks = 0, 0, 0
+    expected, released = 0, 0
+    hits, subtotal, chain = {}, 0, 0
+    fractures = set()
+    bursts = set()
+    burst_targets = set()
+    active_map = 0
+    regional_hazards = set()
+    regional_drag = set()
+    objects, budget, pattern = 0, 0, ""
+    results = []
+    preview = False
+    counts = collections.Counter()
+    for r in records:
+        assert r["seq"] == seq + 1 and r["physics_tick"] >= ticks and r["monotonic_usec"] >= clock
+        seq, ticks, clock = r["seq"], r["physics_tick"], r["monotonic_usec"]
+        e, d = r["event"], r["data"]
+        counts[e] += 1
+        if e == "invalid_body":
+            raise AssertionError(d)
+        if e == "plan_confirm":
+            preview, expected, objects, budget, pattern = d["preview"], d["tires"], d["objects"], d["budget"], d["pattern"]
+            assert 0 < objects <= 50 and 0 < budget <= 100
+            assert expected in ([5] if preview else [100, 300, 500])
+            released, hits, subtotal, chain = 0, {}, 0, 0
+            fractures = set()
+            bursts = set()
+            burst_targets = set()
+            active_map = d.get("map", 0)
+            regional_hazards = set()
+            regional_drag = set()
+        elif e == "tire_release":
+            assert released < d["released"] <= expected == d["planned"]
+            released = d["released"]
+            assert 0 < d["active"] <= released
+            assert all(math.isfinite(x) for x in d["position"] + d["velocity"])
+        elif e == "target_hit":
+            target = d["target"]
+            assert target not in hits and 0 <= target < objects
+            depth = d["depth"]
+            if d["direct"]:
+                assert depth == 0 and d["source"] == -1
+            else:
+                assert d["source"] in hits and depth == hits[d["source"]] + 1
+                chain += 1
+            if d.get("method") == "burst":
+                assert not d["direct"] and d["source"] in bursts
+                burst_targets.add(target)
+            hits[target] = depth
+            multiplier = 1 if depth == 0 else (2 if depth <= 2 else (5 if depth <= 5 else 10))
+            assert multiplier == d["multiplier"]
+            assert d["points"] == [20, 60, 100][d["kind"]] * multiplier
+            assert d["speed"] >= 0.8
+            assert all(math.isfinite(x) for x in d["position"])
+            subtotal += d["points"]
+            assert subtotal == d["subtotal"]
+        elif e == "crate_fractured":
+            assert d["target"] in hits and d["target"] not in fractures and d["fragments"] == 2 and d["speed"] >= 4
+            fractures.add(d["target"])
+        elif e == "barrel_burst":
+            assert d["target"] in hits and d["target"] not in bursts and d["fragments"] == 3
+            assert d["prop_impulses"] >= 0 and d["tire_impulses"] >= 0
+            assert all(math.isfinite(x) for x in d["position"])
+            bursts.add(d["target"])
+        elif e == "region_hazard":
+            assert d["map"] == active_map and d["tire"] not in regional_hazards
+            regional_hazards.add(d["tire"])
+        elif e == "region_drag":
+            assert d["map"] == active_map and d["tire"] not in regional_drag and d["drag"] > 0
+            regional_drag.add(d["tire"])
+        elif e == "storm_sample":
+            assert 0 <= d["recycled"] <= d["released"] <= expected
+            assert 0 <= d["active"] <= d["released"] <= expected
+            assert 0 <= d["reached_field"] <= d["released"]
+            assert 0 <= d["moving"] <= d["active"]
+            assert d["hits"] == len(hits) and d["score"] == subtotal and d["chains"] == chain
+        elif e == "preview_results":
+            assert preview and d["released"] == expected == 5
+            assert d["points"] == subtotal and d["hits"] == len(hits)
+        elif e == "storm_results":
+            assert not preview and d["released"] == expected == released
+            assert d["objects"] == objects and d["budget"] == budget and d["hits"] == len(hits)
+            assert d["base"] == subtotal and d["chains"] == chain
+            assert d["max_chain"] == max(hits.values(), default=0)
+            coverage = len(hits) / objects
+            cm = 3.0 if coverage >= 0.9 else (1.5 if coverage >= 0.75 else 1.0)
+            efficiency = 1.0 + 0.5 * (1.0 - budget / 100)
+            assert math.isclose(d["coverage"], coverage)
+            assert d["coverage_multiplier"] == cm and math.isclose(d["efficiency"], efficiency)
+            assert d["score"] == math.floor(subtotal * cm * efficiency + 0.5) + d["style"]
+            assert d["peak_active"] <= expected and d["fragments"] == len(fractures) * 2 + len(bursts) * 3
+            if "map" in d:
+                assert d["map"] == active_map and d["barrels_burst"] == len(bursts)
+                assert d["region_contacts"] == len(regional_hazards) and d["drag_contacts"] == len(regional_drag)
+                assert d["record_saved"] and d["best_score"] >= d["score"]
+            results.append({"pattern": pattern, **d})
+    assert results, "no completed storm"
+    return {"records": seq, "events": counts, "results": results}
+
+if __name__ == "__main__":
+    print(json.dumps(validate(Path(sys.argv[1])), indent=2))
+    print("All Avalanche release, finite-state, one-hit, causal chain and scoring invariants passed.")

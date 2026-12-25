@@ -1,0 +1,42 @@
+; Tire Chaos: Reforged. Godot 4.8 desktop Forward+ with separate Web export.
+config_version=5
+
+[application]
+config/name="Tire Chaos: Reforged"
+run/main_scene="res://scenes/descent.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+PlayerSettings="*res://scripts/player_settings.gd"
+GPUCapture="*res://scripts/gpu_capture.gd"
+WebStatus="*res://scripts/web_status.gd"
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+
+[physics]
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=8
+3d/default_gravity=9.82
+
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.web="gl_compatibility"
+lights_and_shadows/use_physical_light_units=true
+lights_and_shadows/contact_shadow/enabled=true
+lights_and_shadows/use_physical_light_units.web=false
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d.web=0
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc.web=true
+
+[audio]
+
+general/default_playback_type.web=1
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch.web=true

@@ -1,0 +1,47 @@
+{
+  "records": 114,
+  "events": {
+    "session_start": 1,
+    "plan_clear": 2,
+    "plan_place": 32,
+    "example_loaded": 1,
+    "mode_ready": 1,
+    "plan_remove": 1,
+    "pool_ready": 1,
+    "plan_confirm": 1,
+    "release_start": 1,
+    "tire_release": 11,
+    "storm_sample": 26,
+    "target_hit": 29,
+    "crate_fractured": 5,
+    "storm_results": 1,
+    "session_end": 1
+  },
+  "results": [
+    {
+      "pattern": "DUMP",
+      "achievements": [],
+      "base": 1300,
+      "budget": 98,
+      "chains": 14,
+      "coverage": 0.935483870967742,
+      "coverage_multiplier": 3.0,
+      "efficiency": 1.01,
+      "fragments": 10,
+      "hits": 29,
+      "max_chain": 3,
+      "objects": 31,
+      "peak_active": 500,
+      "reached_field": 406,
+      "recycled": 10,
+      "released": 500,
+      "score": 3939,
+      "script_avg_usec": 524.114376996805,
+      "script_max_usec": 16955,
+      "seconds": 26.0833333333325,
+      "style": 0,
+      "wall_seconds": 11.889308
+    }
+  ]
+}
+All Avalanche release, finite-state, one-hit, causal chain and scoring invariants passed.

@@ -1,0 +1,225 @@
+extends CanvasLayer
+## Persistent desktop settings, separate from earned-tire and campaign saves.
+## F12 works across scenes and pauses the game without changing Engine.time_scale.
+const SAVE_PATH="user://tirechaos-settings.cfg"
+const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"lens_strength":1.0,"reduce_motion":false}
+const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
+const QUALITY_SCALES=[0.6,0.8,1.0]
+const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
+var values:Dictionary=DEFAULTS.duplicate()
+var panel:ColorRect
+var was_paused:=false
+var controls:Dictionary={}
+var status:Label
+var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
+signal settings_changed(key:String,value:Variant)
+
+func _ready() -> void:
+	layer=100
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	_ensure_audio_buses()
+	load_settings()
+	_build_menu()
+
+func _ensure_audio_buses() -> void:
+	for key in BUS_NAMES:
+		var name:String=BUS_NAMES[key]
+		if AudioServer.get_bus_index(name)<0:
+			AudioServer.add_bus()
+			var idx:=AudioServer.bus_count-1
+			AudioServer.set_bus_name(idx,name)
+			AudioServer.set_bus_send(idx,"Master")
+
+func load_settings() -> void:
+	values=DEFAULTS.duplicate()
+	var config:=ConfigFile.new()
+	if config.load(SAVE_PATH)==OK and config.get_value("format","version",0)==1:
+		for key in DEFAULTS:
+			values[key]=_validated(key,config.get_value("settings",key,DEFAULTS[key]))
+	apply_all()
+
+func save_settings() -> Error:
+	var config:=ConfigFile.new()
+	config.set_value("format","version",1)
+	for key in DEFAULTS:
+		config.set_value("settings",key,values[key])
+	# Write a complete config before replacing the old version.
+	var err:=config.save(SAVE_PATH+".tmp")
+	if err!=OK: return err
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH+".tmp"),ProjectSettings.globalize_path(SAVE_PATH))
+
+func _validated(key:String,v:Variant) -> Variant:
+	if key=="reduce_motion": return v if v is bool else DEFAULTS[key]
+	if key=="quality":
+		return clampi(int(v),0,2) if v is int else DEFAULTS[key]
+	if v is float or v is int:
+		var n:=float(v)
+		if is_finite(n): return clampf(n,0.0,1.0)
+	return DEFAULTS[key]
+
+func set_value(key:String,value:Variant,save:=true) -> bool:
+	if not DEFAULTS.has(key): return false
+	values[key]=_validated(key,value)
+	_apply(key)
+	settings_changed.emit(key,values[key])
+	if save:
+		var err:=save_settings()
+		if is_instance_valid(status): status.text="SAVED  •  Applies immediately" if err==OK else "Could not save settings. Changes still apply."
+		return err==OK
+	return true
+
+func apply_all() -> void:
+	for key in values: _apply(key)
+
+func _apply(key:String) -> void:
+	if BUS_NAMES.has(key):
+		var idx:=AudioServer.get_bus_index(BUS_NAMES[key])
+		var linear:=float(values[key])
+		AudioServer.set_bus_mute(idx,linear<=0.001)
+		AudioServer.set_bus_volume_db(idx,linear_to_db(maxf(linear,0.0001)))
+	elif key=="quality" and DisplayServer.get_name()!="headless":
+		var viewport:=get_tree().root
+		var quality:int=values[key]
+		viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]
+		viewport.msaa_3d=Viewport.MSAA_DISABLED if OS.has_feature("web") else QUALITY_MSAA[quality]
+
+func restore_defaults() -> void:
+	values=DEFAULTS.duplicate()
+	apply_all()
+	for key in values: settings_changed.emit(key,values[key])
+	_sync_controls()
+	var err:=save_settings()
+	if is_instance_valid(status): status.text="DEFAULTS RESTORED" if err==OK else "Could not save restored defaults."
+
+func _input(event:InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.keycode==KEY_F12 or (is_instance_valid(panel) and panel.visible and event.keycode==KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		toggle_menu()
+
+func toggle_menu() -> void:
+	if not is_instance_valid(panel): return
+	if panel.visible:
+		panel.hide()
+		get_tree().paused=was_paused
+	else:
+		was_paused=get_tree().paused
+		get_tree().paused=true
+		_sync_controls()
+		panel.show()
+		controls["master"].grab_focus()
+
+func _build_menu() -> void:
+	panel=ColorRect.new()
+	panel.color=Color(0.021,0.038,0.049,0.97)
+	panel.mouse_filter=Control.MOUSE_FILTER_STOP
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center:=CenterContainer.new()
+	panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card:=PanelContainer.new()
+	card.custom_minimum_size=Vector2(760,0)
+	var box:=StyleBoxFlat.new()
+	box.bg_color=Color("#14282e")
+	box.border_color=Color("#667d7c")
+	box.set_border_width_all(1)
+	box.border_width_top=4
+	box.set_corner_radius_all(14)
+	box.content_margin_left=32
+	box.content_margin_right=32
+	box.content_margin_top=20
+	box.content_margin_bottom=24
+	card.add_theme_stylebox_override("panel",box)
+	center.add_child(card)
+	var col:=VBoxContainer.new()
+	col.add_theme_constant_override("separation",10)
+	card.add_child(col)
+	var title:=_label("TIRE CHAOS  /  SETTINGS",46,Color("#f5f8ee"),true)
+	col.add_child(title)
+	col.add_child(_label(("WEB EDITION    •    RETURN TO GAME" if OS.has_feature("web") else "DESKTOP EDITION    •    F12 / ESC TO RETURN"),17,Color("#7fd0bb"),true))
+	col.add_child(_label("AUDIO MIX",25,Color("#ffac75"),true))
+	for item in [["master","Master volume"],["impact","Impacts & effects"],["rolling","Tire rolling"],["ambience","World ambience"]]:
+		_slider_row(col,item[0],item[1])
+	col.add_child(_label("DISPLAY & CINEMATIC COMFORT",25,Color("#ffac75"),true))
+	var q:=_row(col,"3D render quality")
+	var options:=OptionButton.new()
+	options.add_theme_font_size_override("font_size",19)
+	for text in (["Performance • 60%","Balanced • up to 80%","Web high • 80% (WebGL)"] if OS.has_feature("web") else ["Performance • 60% / no MSAA","Balanced • 80% / 2× MSAA","Cinematic • full / 4× MSAA"]): options.add_item(text)
+	options.custom_minimum_size=Vector2(330,42)
+	options.item_selected.connect(func(index:int):set_value("quality",index))
+	q.add_child(options)
+	controls["quality"]=options
+	_slider_row(col,"lens_strength","Lens effects intensity")
+	var row:=_row(col,"Reduce cinematic motion")
+	var toggle:=CheckButton.new()
+	toggle.text="Gentler camera effects"
+	toggle.add_theme_font_size_override("font_size",18)
+	toggle.toggled.connect(func(on:bool):set_value("reduce_motion",on))
+	row.add_child(toggle)
+	controls["reduce_motion"]=toggle
+	status=_label("Changes apply immediately and are saved locally.",16,Color("#b1cac6"))
+	col.add_child(status)
+	var actions:=HBoxContainer.new()
+	actions.add_theme_constant_override("separation",18)
+	col.add_child(actions)
+	var reset:=Button.new()
+	reset.text="RESTORE DEFAULTS"
+	var back:=Button.new()
+	back.text="RETURN TO GAME"
+	for b in [reset,back]:
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size=Vector2(0,48)
+		b.add_theme_font_override("font",heading_font)
+		b.add_theme_font_size_override("font_size",25)
+		var skin:=StyleBoxFlat.new()
+		skin.bg_color=Color("#29454a") if b==reset else Color("#dc6d36")
+		skin.set_corner_radius_all(7)
+		b.add_theme_stylebox_override("normal",skin)
+		actions.add_child(b)
+	reset.pressed.connect(restore_defaults)
+	back.pressed.connect(toggle_menu)
+	panel.hide()
+	_sync_controls()
+
+func _row(col:VBoxContainer,text:String) -> HBoxContainer:
+	var row:=HBoxContainer.new()
+	row.custom_minimum_size=Vector2(0,39)
+	col.add_child(row)
+	var title:=_label(text,19,Color("#eef4f1"))
+	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	return row
+
+func _slider_row(col:VBoxContainer,key:String,text:String) -> void:
+	var row:=_row(col,text)
+	var slider:=HSlider.new()
+	slider.min_value=0.0
+	slider.max_value=1.0
+	slider.step=0.05
+	slider.custom_minimum_size=Vector2(255,32)
+	row.add_child(slider)
+	var readout:=_label("100%",18,Color("#7fd0bb"))
+	readout.custom_minimum_size.x=58
+	row.add_child(readout)
+	slider.value_changed.connect(func(value:float):
+		readout.text="%d%%"%roundi(value*100)
+		set_value(key,value))
+	controls[key]=slider
+	controls[key+"_label"]=readout
+
+func _sync_controls() -> void:
+	if controls.is_empty(): return
+	for key in ["master","impact","rolling","ambience","lens_strength"]:
+		controls[key].set_value_no_signal(values[key])
+		controls[key+"_label"].text="%d%%"%roundi(float(values[key])*100)
+	controls["quality"].select(values["quality"])
+	controls["reduce_motion"].set_pressed_no_signal(values["reduce_motion"])
+
+func _label(text:String,pts:int,col:Color,heading:=false) -> Label:
+	var label:=Label.new()
+	label.text=text
+	label.add_theme_font_size_override("font_size",pts)
+	label.add_theme_color_override("font_color",col)
+	if heading: label.add_theme_font_override("font",heading_font)
+	return label

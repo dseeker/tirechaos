@@ -1,43 +1,20 @@
-# Dependencies
-node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
-# Build output
-dist/
+# Godot editor and release output
+.godot/
 build/
-*.local
+dist/
+release/
+qa-output/
+__pycache__/
+*.pyc
+*.tmp
+*.log
 
-# Testing
-coverage/
-.nyc_output/
-playwright-report/
-test-results/
-
-# IDE
+# Local editor/system state
 .vscode/
 .idea/
 *.swp
-*.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Environment
 .env
 .env.local
-.env.*.local
-
-# Temporary files
-*.tmp
-.cache/

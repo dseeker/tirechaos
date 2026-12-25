@@ -1,0 +1,247 @@
+{
+  "fixture": "Native reduced optical test scene; real game terrain, light, animal, tire and PBR props; no full gameplay capture.",
+  "renderer": "Godot 4.8 Vulkan Forward+ software llvmpipe 1152x648, medium hexagonal DOF",
+  "captures": [
+    {
+      "file": "01-fixture-24mm-f9-wide.png",
+      "lens": {
+        "aperture_f": 9.0,
+        "deep": true,
+        "estimated_dof_far_m": -1.0,
+        "estimated_dof_near_m": 1.07866668701172,
+        "ev100": 13.6438562214195,
+        "focal_mm": 24.0,
+        "focus_m": 2.15733333333333,
+        "fov": 53.1301002502441,
+        "hyperfocal_m": 2.15733333333333,
+        "iso": 125.0,
+        "profile": "FIXTURE_WIDE",
+        "real_clock": 0.12,
+        "shutter_inverse_s": 197.530868530273,
+        "stage_ev100": 13.6438561897747,
+        "subject_depth_m": 5.739990234375,
+        "target_aperture_f": 9.0,
+        "target_focal_mm": 24.0,
+        "target_focus_m": 2.15733333333333
+      }
+    },
+    {
+      "file": "02-fixture-72mm-f16-stopped.png",
+      "lens": {
+        "aperture_f": 16.0,
+        "deep": false,
+        "estimated_dof_far_m": 12.07945728302,
+        "estimated_dof_near_m": 3.76438736915588,
+        "ev100": 13.6438561897747,
+        "focal_mm": 72.0,
+        "focus_m": 5.739990234375,
+        "fov": 18.9246425628662,
+        "hyperfocal_m": 10.872,
+        "iso": 125.0,
+        "profile": "FIXTURE_STOPPED",
+        "real_clock": 0.24,
+        "shutter_inverse_s": 62.5,
+        "stage_ev100": 13.6438561897747,
+        "subject_depth_m": 5.739990234375,
+        "target_aperture_f": 16.0,
+        "target_focal_mm": 72.0,
+        "target_focus_m": 5.739990234375
+      }
+    },
+    {
+      "file": "03-fixture-72mm-f24-bokeh.png",
+      "lens": {
+        "aperture_f": 2.4,
+        "deep": false,
+        "estimated_dof_far_m": 6.23046541213989,
+        "estimated_dof_near_m": 5.32110214233398,
+        "ev100": 13.6438562179524,
+        "focal_mm": 72.0,
+        "focus_m": 5.739990234375,
+        "fov": 18.9246425628662,
+        "hyperfocal_m": 72.072,
+        "iso": 125.0,
+        "profile": "FIXTURE_DETAIL",
+        "real_clock": 0.36,
+        "shutter_inverse_s": 2777.77783203125,
+        "stage_ev100": 13.6438561897747,
+        "subject_depth_m": 5.739990234375,
+        "target_aperture_f": 2.4,
+        "target_focal_mm": 72.0,
+        "target_focus_m": 5.739990234375
+      }
+    },
+    {
+      "file": "04-fixture-close-72mm-f16-stopped.png",
+      "lens": {
+        "aperture_f": 16.0,
+        "deep": false,
+        "estimated_dof_far_m": 3.57722783088684,
+        "estimated_dof_near_m": 2.17484784126282,
+        "ev100": 13.6438561897747,
+        "focal_mm": 72.0,
+        "focus_m": 2.70508480072021,
+        "fov": 18.9246425628662,
+        "hyperfocal_m": 10.872,
+        "iso": 125.0,
+        "profile": "FIXTURE_CLOSE_STOPPED",
+        "real_clock": 0.12,
+        "shutter_inverse_s": 62.5,
+        "stage_ev100": 13.6438561897747,
+        "subject_depth_m": 2.70508480072021,
+        "target_aperture_f": 16.0,
+        "target_focal_mm": 72.0,
+        "target_focus_m": 2.70508480072021
+      }
+    },
+    {
+      "file": "05-fixture-close-72mm-f24-bokeh.png",
+      "lens": {
+        "aperture_f": 2.4,
+        "deep": false,
+        "estimated_dof_far_m": 2.8077666759491,
+        "estimated_dof_near_m": 2.60964822769165,
+        "ev100": 13.6438562179524,
+        "focal_mm": 72.0,
+        "focus_m": 2.70508480072021,
+        "fov": 18.9246425628662,
+        "hyperfocal_m": 72.072,
+        "iso": 125.0,
+        "profile": "FIXTURE_CLOSE_DETAIL",
+        "real_clock": 0.24,
+        "shutter_inverse_s": 2777.77783203125,
+        "stage_ev100": 13.6438561897747,
+        "subject_depth_m": 2.70508480072021,
+        "target_aperture_f": 2.4,
+        "target_focal_mm": 72.0,
+        "target_focus_m": 2.70508480072021
+      }
+    }
+  ],
+  "method": "Same pose, 72 mm f/16 vs f/2.4. Convert native PNG to grayscale luminance and compute variance of 4-neighbor discrete Laplacian within specified ROI; no image modification. Lower variance indicates reduced high-frequency edge energy (not a GPU performance benchmark).",
+  "medium_subject_comparison": {
+    "background_tree": {
+      "roi_xyxy": [
+        795,
+        0,
+        970,
+        175
+      ],
+      "f16_laplacian_variance": 4371.20468195369,
+      "f24_laplacian_variance": 2847.938920668834,
+      "relative_edge_energy": 0.6515226643186978
+    },
+    "distant_hill": {
+      "roi_xyxy": [
+        995,
+        235,
+        1145,
+        420
+      ],
+      "f16_laplacian_variance": 21.76646717653612,
+      "f24_laplacian_variance": 16.013180907270424,
+      "relative_edge_energy": 0.7356812098810578
+    },
+    "foreground_grass": {
+      "roi_xyxy": [
+        10,
+        570,
+        1140,
+        640
+      ],
+      "f16_laplacian_variance": 50.790688758029994,
+      "f24_laplacian_variance": 21.83388974040192,
+      "relative_edge_energy": 0.42987977273590305
+    },
+    "cow_torso": {
+      "roi_xyxy": [
+        320,
+        130,
+        690,
+        375
+      ],
+      "f16_laplacian_variance": 125.67330638444946,
+      "f24_laplacian_variance": 125.67777995776517,
+      "relative_edge_energy": 1.000035596845857
+    },
+    "background_rock": {
+      "roi_xyxy": [
+        405,
+        390,
+        720,
+        493
+      ],
+      "f16_laplacian_variance": 707.5354743898675,
+      "f24_laplacian_variance": 537.9168063130837,
+      "relative_edge_energy": 0.7602683197997219
+    }
+  },
+  "close_tire_comparison": {
+    "rear_rock": {
+      "roi_xyxy": [
+        5,
+        5,
+        280,
+        185
+      ],
+      "f16_laplacian_variance": 738.5749788442491,
+      "f24_laplacian_variance": 280.6247421091413,
+      "relative_edge_energy": 0.3799543040955352
+    },
+    "cow_rear": {
+      "roi_xyxy": [
+        845,
+        5,
+        1130,
+        160
+      ],
+      "f16_laplacian_variance": 103.15204511302248,
+      "f24_laplacian_variance": 72.54207839150384,
+      "relative_edge_energy": 0.7032539036140324
+    },
+    "tire_tread": {
+      "roi_xyxy": [
+        665,
+        160,
+        745,
+        310
+      ],
+      "f16_laplacian_variance": 146.28962763789298,
+      "f24_laplacian_variance": 146.28962763789298,
+      "relative_edge_energy": 1.0
+    },
+    "tire_sidewall": {
+      "roi_xyxy": [
+        446,
+        74,
+        548,
+        139
+      ],
+      "f16_laplacian_variance": 5.368636407155455,
+      "f24_laplacian_variance": 5.368636407155455,
+      "relative_edge_energy": 1.0
+    },
+    "foreground_ground": {
+      "roi_xyxy": [
+        10,
+        555,
+        300,
+        638
+      ],
+      "f16_laplacian_variance": 299.6169863443802,
+      "f24_laplacian_variance": 299.6169863443802,
+      "relative_edge_energy": 1.0
+    },
+    "rear_ground": {
+      "roi_xyxy": [
+        833,
+        222,
+        1014,
+        345
+      ],
+      "f16_laplacian_variance": 37.04913296865916,
+      "f24_laplacian_variance": 20.215543259247994,
+      "relative_edge_energy": 0.5456414668691129
+    }
+  }
+}

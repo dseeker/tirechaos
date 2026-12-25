@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS practice stage 1
+PASS practice stage 2
+PASS practice stage 3
+PASS practice stage 4
+PASS practice stage 5
+PASS practice stage 6
+PASS M mutes rolling and impact Foley
+PASS M unmutes Foley
+PASS F10 opens industrial tutorial
+PASS Escape returns from tutorial to campaign
+TRANSITION QA 10 assertions, 0 failures

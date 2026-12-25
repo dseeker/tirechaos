@@ -1,0 +1,1514 @@
+extends Node3D
+# Native campaign. The previous Tire Lab remains available as a separate scene.
+const MAX_SHOTS:=5
+const MAX_RUN_SECONDS:=28.0
+const MULTIPLIERS:=[1.0,1.5,2.0,3.0,5.0]
+var world: MountainWorld
+var camera: DescentCamera
+var lens_fx: CinematicLensFX
+var lens_effects_enabled:=false
+var tire: TireDeformableBody
+var tire_visual: MeshInstance3D
+var rubber: ShaderMaterial
+var tire_finish:=TireFinish.new()
+var tire_index:=0
+var biome:=0
+var speed:=8.0
+var aim:=0.0
+var state:="READY"
+var shots:=MAX_SHOTS
+var stage_score:=0
+var campaign_score:=0
+var best_score:=0
+var impact_count:=0
+var combo:=0
+var last_hit:=-99.0
+var time:=0.0
+var distance:=0.0
+var last_x:=0.0
+var slow_time:=0.0
+var slow_enabled:=true
+var wildlife_orbit:=WildlifeImpactOrbit.new()
+var last_wildlife_momentum: Dictionary={}
+var paused:=false
+var rest_time:=0.0
+var tick:=0
+var run_id:=0
+var trace:=LabTrace.new()
+var debris_id:=0
+var event_label: Label
+var heading: Label
+var subheading: Label
+var score_label: Label
+var metrics: Label
+var controls: Label
+var launch_button: Button
+var next_button: Button
+var replay_button: Button
+var tire_menu: OptionButton
+var power_slider: HSlider
+var power_readout: Label
+var aim_readout: Label
+var aim_slider: HSlider
+var drag_start:=Vector2.ZERO
+var dragging:=false
+var drag_start_aim:=0.0
+var drag_start_speed:=0.0
+var replay_samples: Array[Dictionary]=[]
+var replay_index:=0
+var replay_accum:=0.0
+var replay_end: Dictionary={}
+var replaying:=false
+var capture_mode:=false
+var aim_preview: MeshInstance3D
+var saved_velocity:=Vector3.ZERO
+var saved_spin:=Vector3.ZERO
+var paused_fragments: Dictionary={}
+var previous_shot:=-1
+var quality:=true
+var foley: DescentAudio
+var surface_name:=""
+var heat:=0.0
+var airborne:=0.0
+var jumps:=0
+var dust_cooldown:=0.0
+var airborne_armed:=true
+var in_water:=false
+var active_water_site:=-1
+var visited_water_sites: Dictionary={}
+var water_skips:=0
+var splash_awarded:=false
+var water_entries:=0
+var top_speed:=0.0
+var unlocked: Array[int]=[0]
+var practice_mode:=false
+var unlock_label: Label
+var speed_label: Label
+var combo_label: Label
+var force_label: Label
+var camera_badge: Label
+var heading_label: Label
+var progress_meter: ProgressBar
+var speed_meter: ProgressBar
+var impact_card: PanelContainer
+var impact_title: Label
+var impact_detail: Label
+var impact_clock:=0.0
+var last_impulse:=0.0
+var last_force_kn:=0.0
+var last_impact_speed:=0.0
+var last_impact_kind:="—"
+var fixed_hit_count:=0
+var aerial_hits:=0
+var fixed_hit_clock:=-10.0
+var total_path:=0.0
+var last_position:=Vector3.ZERO
+var furthest_stage:=0
+var run_failed:=false
+var newly_unlocked:=""
+var garage_signature:=""
+var mode_hub:TireModeHub
+var powers:=TirePowers.new()
+var stage_stars: Array[int]=[0,0,0,0,0,0]
+var run_stars:=0
+var campaign_powerups:=CampaignPowerups.new()
+var challenges:=CampaignChallenges.new()
+var powerup_menu:OptionButton
+var powerup_button:Button
+var timing_button:Button
+var timing_meter:ProgressBar
+var mission_status:Label
+var powerup_status:Label
+var power_signature:=""
+var garage_button: Button
+var garage_panel: TireGarage
+var hud_art: DescentHUDArt
+var launch_controls: PanelContainer
+
+func _ready() -> void:
+	var capture_stage:=-1
+	for arg in OS.get_cmdline_user_args():
+		if arg=="--low-quality": quality=false
+		if arg=="--no-lens-effects": lens_effects_enabled=false
+		elif arg=="--lens-effects": lens_effects_enabled=true
+		if arg=="--capture-mode": capture_mode=true
+		if arg.begins_with("--capture-stage="): capture_stage=arg.trim_prefix("--capture-stage=").to_int()
+	if WebProfile.compatibility():
+		quality=false
+	if DisplayServer.get_name()!="headless" and not WebProfile.compatibility():
+		RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_HEXAGON)
+		RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_HIGH if quality else RenderingServer.DOF_BLUR_QUALITY_MEDIUM,false)
+	trace.start()
+	var data:=ConfigFile.new()
+	if data.load("user://descent_scores.cfg")==OK:
+		best_score=int(data.get_value("scores","best",0))
+		if not capture_mode:
+			furthest_stage=clampi(int(data.get_value("progress","furthest_stage",0)),0,MountainWorld.BIOMES.size())
+			var stored: Array=data.get_value("progress","stage_stars",[])
+			for j in mini(stored.size(),stage_stars.size()): stage_stars[j]=clampi(int(stored[j]),0,3)
+			for i in TireSpec.SPECS.size():
+				if TireSpec.UNLOCK_STAGE[i]<=furthest_stage and not unlocked.has(i): unlocked.append(i)
+	camera=DescentCamera.new()
+	camera.far=650.0
+	camera.near=0.08
+	add_child(camera)
+	camera.current=true
+	lens_fx=CinematicLensFX.new()
+	lens_fx.allowed=quality and lens_effects_enabled
+	add_child(lens_fx)
+	foley=DescentAudio.new()
+	add_child(foley)
+	aim_preview=MeshInstance3D.new()
+	aim_preview.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(aim_preview)
+	_hud()
+	var initial_stage:=0 if furthest_stage>=MountainWorld.BIOMES.size() else furthest_stage
+	if capture_mode and capture_stage>=0: initial_stage=clampi(capture_stage,0,MountainWorld.BIOMES.size()-1)
+	load_stage(initial_stage,true)
+
+func _exit_tree() -> void:
+	Engine.time_scale=1.0
+	trace.close()
+
+func event(kind: String,data: Dictionary={}) -> void:
+	trace.write(kind,run_id,data)
+
+func load_stage(index: int,reset_campaign: bool=false) -> void:
+	if reset_campaign: campaign_score=0
+	if is_instance_valid(world):
+		remove_child(world)
+		world.queue_free()
+	_remove_tire()
+	biome=clampi(index,0,MountainWorld.BIOMES.size()-1)
+	world=MountainWorld.new()
+	add_child(world)
+	world.build(biome,quality)
+	foley.reset_wildlife_calls()
+	campaign_powerups.start_stage(self)
+	challenges.build(self)
+	shots=MAX_SHOTS
+	stage_score=0
+	impact_count=0
+	if not _tire_available(tire_index): tire_index=0
+	prepare()
+	event("stage_loaded",{"biome":biome,"name":MountainWorld.BIOMES[biome].name,"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
+
+func _remove_tire() -> void:
+	if is_instance_valid(tire):
+		remove_child(tire)
+		tire.queue_free()
+		tire=null
+
+func prepare() -> void:
+	campaign_powerups.prepare(self)
+	challenges.prepare()
+	_remove_tire()
+	state="READY"
+	run_failed=false
+	newly_unlocked=""
+	run_stars=0
+	powers.reset(self)
+	paused=false
+	wildlife_orbit.reset()
+	last_wildlife_momentum.clear()
+	slow_time=0.0
+	Engine.time_scale=1.0
+	time=0.0
+	distance=0.0
+	combo=0
+	last_hit=-99.0
+	rest_time=0.0
+	heat=0.0
+	in_water=false
+	active_water_site=-1
+	visited_water_sites.clear()
+	water_skips=0
+	splash_awarded=false
+	water_entries=0
+	top_speed=0.0
+	last_impulse=0.0
+	last_force_kn=0.0
+	last_impact_speed=0.0
+	last_impact_kind="—"
+	fixed_hit_count=0
+	aerial_hits=0
+	fixed_hit_clock=-10.0
+	impact_clock=0.0
+	total_path=0.0
+	airborne=0.0
+	jumps=0
+	airborne_armed=true
+	surface_name=""
+	dust_cooldown=0.0
+	tick=0
+	world.trail.reset_run()
+	replay_samples.clear()
+	replay_end={}
+	replaying=false
+	var spec: Dictionary=TireSpec.SPECS[tire_index]
+	tire=TireDeformableBody.new()
+	tire.deformation.configure(spec,tire_index)
+	tire.name="RollingTire"
+	tire.freeze=true
+	tire.mass=spec.mass
+	tire.linear_damp=0.035
+	tire.angular_damp=0.035
+	if tire_index>=TireSpec.Type.ICE:
+		tire.linear_damp=spec.linear_damp
+		tire.angular_damp=spec.angular_damp
+	tire.continuous_cd=true
+	tire.contact_monitor=true
+	tire.max_contacts_reported=24
+	tire.collision_layer=4
+	tire.collision_mask=1|2|8
+	var pm:=PhysicsMaterial.new()
+	pm.friction=spec.friction
+	pm.bounce=spec.bounce
+	tire.physics_material_override=pm
+	var shape:=CollisionShape3D.new()
+	var cylinder:=CylinderShape3D.new()
+	cylinder.radius=spec.radius
+	cylinder.height=spec.width
+	shape.shape=cylinder
+	shape.rotation.x=PI/2
+	tire.add_child(shape)
+	tire_visual=MeshInstance3D.new()
+	tire_visual.mesh=TireMesh.build_hero_carcass(spec.radius,spec.width,spec.tread)
+	rubber=ShaderMaterial.new()
+	rubber.shader=preload("res://shaders/rubber.gdshader")
+	for key in ["radius","width","tread"]: rubber.set_shader_parameter(key,spec[key])
+	rubber.set_shader_parameter("carcass",true)
+	rubber.set_shader_parameter("contact_deformation",true)
+	tire_visual.extra_cull_margin=spec.radius*0.4
+	rubber.set_shader_parameter("tire_style",maxi(0,tire_index-4))
+	rubber.set_shader_parameter("style_color",Color(TireSpec.ACCENTS[tire_index]))
+	tire_finish.configure(rubber,spec)
+	tire_visual.material_override=rubber
+	tire.add_child(tire_visual)
+	tire.position=Vector3(MountainWorld.START,world.height(MountainWorld.START,0)+spec.radius+0.12,0)
+	tire.rotation.y=-aim
+	add_child(tire)
+	tire.body_entered.connect(_tire_contact)
+	if tire_index==TireSpec.Type.FLAMING:
+		var light:=OmniLight3D.new()
+		light.light_color=Color("#ff7d39")
+		light.light_energy=0.5
+		light.omni_range=2.2
+		light.shadow_enabled=false
+		tire.add_child(light)
+	last_x=tire.position.x
+	last_position=tire.position
+	camera.initialized=false
+	camera.shot=DescentCamera.Shot.LAUNCH
+	camera.reset_transient()
+	camera.last_forward=Vector3(cos(aim),0,sin(aim))
+	camera.update_camera(0.016,tire.position,Vector3.ZERO,false,world)
+	event_label.text="LINE UP YOUR SHOT"
+	_draw_aim()
+	_update_hud()
+
+func _draw_aim() -> void:
+	if not is_instance_valid(tire) or not is_instance_valid(aim_preview): return
+	aim_preview.visible=state=="READY"
+	if not aim_preview.visible: return
+	var mesh:=ImmediateMesh.new()
+	var mat:=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color=Color("#ffd36a")
+	mesh.surface_begin(Mesh.PRIMITIVE_LINES,mat)
+	var p:=tire.position
+	var length:=clampf(speed*0.65,3.0,11.0)
+	for i in 8:
+		for d in [float(i)*length/8.0,(float(i)+0.48)*length/8.0]:
+			var x: float=p.x+cos(aim)*d
+			var z: float=p.z+sin(aim)*d
+			mesh.surface_add_vertex(Vector3(x,world.height(x,z)+0.07,z))
+	mesh.surface_end()
+	aim_preview.mesh=mesh
+
+func effective_spec() -> Dictionary:
+	return campaign_powerups.effective_spec(TireSpec.SPECS[tire_index])
+
+func launch() -> void:
+	if state!="READY" or shots<=0: return
+	run_id+=1
+	shots-=1
+	state="RUNNING"
+	aim_preview.hide()
+	campaign_powerups.before_launch(self)
+	tire.freeze=false
+	var spec: Dictionary=effective_spec()
+	var direction:=Vector3(cos(aim),0,sin(aim))
+	direction=direction.slide(world.normal_at(tire.position.x,tire.position.z)).normalized()
+	tire.linear_velocity=direction*speed
+	tire.angular_velocity=tire.global_basis.z*(-speed/spec.radius)
+	event("launch",{"stage":biome,"tire":spec.name,"shots_left":shots,"speed":speed,"aim":aim})
+	event_label.text="DESCENT IN PROGRESS"
+	campaign_powerups.on_launch(self,direction,spec)
+	challenges.on_launch(self)
+	_update_hud()
+
+func _tire_contact(body: Node) -> void:
+	if state!="RUNNING" or paused: return
+	if is_instance_valid(campaign_powerups.ghost_passed) and body==campaign_powerups.ghost_passed:return
+	event("contact",{"body":str(body.name),"speed":tire.linear_velocity.length(),"position":LabTrace.vec(tire.global_position)})
+	if body==world.surface and tire_index==TireSpec.Type.SPRING: powers.ground_contact.call_deferred(self)
+	challenges.ramp_contact(self,body)
+	if is_instance_valid(world.farm_props) and body.is_in_group("farm_breakable"):
+		var farm_incoming:=pre_contact_dir*pre_contact_speed
+		var farm_impulse:Vector3=tire.mass*(farm_incoming-tire.linear_velocity)
+		_farm_environment_impact.call_deferred(body,farm_incoming,farm_impulse,tire.global_position)
+	if (body.is_in_group("terrain_obstacle") or body.is_in_group("field_wall") or body.is_in_group("farm_structure")) and time-fixed_hit_clock>0.35:
+		fixed_hit_clock=time
+		fixed_hit_count+=1
+		var incoming: Vector3=pre_contact_dir*pre_contact_speed
+		var impulse: float=tire.mass*(incoming-tire.linear_velocity).length()
+		var impact_name:="TIMBER STRUCTURE DEFLECTION" if body.is_in_group("farm_structure") else ("STONE WALL DEFLECTION" if body.is_in_group("field_wall") else "BOULDER DEFLECTION")
+		_record_impact(impact_name,incoming.length(),impulse,body.global_position)
+		event("terrain_deflection",{"body":str(body.name),"speed":pre_contact_speed,"delta_v":LabTrace.vec(tire.linear_velocity-incoming),"position":LabTrace.vec(tire.global_position)})
+		challenges.ricochet(self,body,incoming,tire.linear_velocity)
+		if pre_contact_speed>7.5:
+			_highlight(body.global_position,pre_contact_speed)
+			_dust_cloud.call_deferred(tire.position,true)
+			foley.impact.call_deferred(tire.position,2,pre_contact_speed)
+	if body is DescentTarget:
+		var v:=tire.linear_velocity
+		# Use speed immediately before contact; the static collider may already have slowed the tire.
+		var power:=maxf(v.length(),pre_contact_speed)
+		var heading_dir:=pre_contact_dir if v.length()<2.0 else v.normalized()
+		# A scored wildlife proxy is temporarily static until its joint bodies
+		# are spawned. Use the actual incoming—not already rebounded—velocity
+		# for the coupled impulse; retain the ordinary prop behavior.
+		if body.kind>=3 and pre_contact_speed>=1.2:
+			_break_target.call_deferred(body,pre_contact_dir*pre_contact_speed,true,tire.global_position)
+		else:
+			_break_target.call_deferred(body,heading_dir*power,true)
+
+func _farm_environment_impact(body:Node,incoming:Vector3,impulse:Vector3,contact:Vector3)->void:
+	if state!="RUNNING" or not is_instance_valid(body) or not is_instance_valid(world.farm_props):return
+	var released:=world.farm_props.release(body,incoming,impulse,tire.mass,contact)
+	if released.is_empty():return
+	for chunk in released.chunks:
+		chunk.body_entered.connect(_fragment_contact.bind(chunk))
+	event_label.text="DRY-STONE COLLAPSE" if released.material=="dry_stone" else "TIMBER RAIL BREAK"
+	var data:=released.duplicate()
+	data.erase("chunks")
+	event("farm_debris_release",data)
+	foley.impact(contact,2 if released.material=="dry_stone" else 0,incoming.length())
+	_dust_cloud(contact,true)
+	_highlight(contact,incoming.length())
+
+
+var pre_contact_speed:=0.0
+var pre_contact_dir:=Vector3.RIGHT
+
+func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_point: Vector3=Vector3.INF) -> void:
+	if state!="RUNNING" or not is_instance_valid(target) or target.broken: return
+	if velocity.length()<1.2: return
+	target.broken=true
+	target.hide()
+	target.collision_layer=0
+	target.collision_mask=0
+	var hit:=target.global_position
+	combo=combo+1 if time-last_hit<=2.0 else 1
+	last_hit=time
+	var multiplier: float=MULTIPLIERS[mini(combo-1,4)]
+	var points:=int(DescentTarget.POINTS[target.kind]*multiplier)
+	if not direct: points+=100
+	stage_score+=points
+	campaign_score+=points
+	impact_count+=1
+	event_label.text="%s  +%d     ×%.1f%s" % [DescentTarget.KINDS[target.kind],points,multiplier,"  CHAIN!" if not direct else ""]
+	event("score",{"target":target.target_id,"base":DescentTarget.POINTS[target.kind],"points":points,"combo":combo,"multiplier":multiplier,"direct":direct,"score":stage_score,"position":LabTrace.vec(hit)})
+	challenges.target_hit(self,target,direct)
+	if target.kind<3 and direct and is_instance_valid(tire):
+		# Destructible targets yield rather than behaving like an unbreakable wall.
+		var before: Vector3=pre_contact_dir*pre_contact_speed
+		tire.linear_velocity=velocity*0.76
+		var impulse: float=tire.mass*(before-tire.linear_velocity).length()
+		_record_impact(DescentTarget.KINDS[target.kind],maxf(pre_contact_speed,velocity.length()),impulse,hit)
+		var chaos: float=MountainWorld.BIOMES[biome].chaos
+		var spin: Vector3=tire.global_basis.z*(-tire.linear_velocity.length()/effective_spec().radius)
+		tire.angular_velocity=tire.angular_velocity.lerp(spin,1.0-chaos)+Vector3(0.3,1.0,0.0)*chaos*velocity.length()*0.32
+		_highlight(hit,velocity.length())
+	if target.kind>=3:
+		# Replace the infinite-mass proxy collision with the finite-mass coupled
+		# result and pass its equal/opposite impulse into the actual Jolt bones.
+		target.show()
+		var physical:=false
+		if direct and is_instance_valid(tire):
+			var before:=velocity
+			var animal_before: Vector3=target.gait_velocity
+			var contact:=WildlifeMomentum.contact(contact_point if contact_point.is_finite() else tire.global_position,target,before-animal_before)
+			var solution:=WildlifeMomentum.solve(tire.mass,DescentTarget.ANIMAL_MASSES[target.kind-3],before,animal_before,contact.normal,0.38)
+			var transferred: Vector3=solution.impulse
+			tire.linear_velocity=solution.tire_after
+			physical=target.begin_impact(solution.animal_after,transferred.length(),contact.point,animal_before,transferred)
+			last_wildlife_momentum=solution.duplicate()
+			last_wildlife_momentum.target=target.target_id
+			last_wildlife_momentum.ragdoll_momentum_error=target.ragdoll.aggregate_momentum().distance_to(solution.animal_after*solution.animal_mass) if physical else -1.0
+			var data:=last_wildlife_momentum.duplicate()
+			for k in ["tire_before","animal_before","tire_after","animal_after","normal","impulse"]: data[k]=LabTrace.vec(data[k])
+			data.contact=LabTrace.vec(contact.point)
+			event("wildlife_momentum",data)
+			_record_impact(DescentTarget.KINDS[target.kind],before.length(),transferred.length(),contact.point)
+			# The original rolling spin and actual contact torque continue; no
+			# forced re-launch velocity or scripted follow-on motion.
+			if physical: _start_wildlife_orbit(target,contact.point,before)
+			else: _highlight(hit,before.length())
+		else:
+			physical=target.begin_impact(velocity,velocity.length()*7.0,hit)
+		target.wildlife_recovered.connect(func(): event("wildlife_recovered",{"target":target.target_id}),CONNECT_ONE_SHOT)
+		var animal_cue:=foley.wildlife_impact(hit,target.kind,velocity.length())
+		event("audio_cue",{"cue":animal_cue,"speed":velocity.length(),"position":LabTrace.vec(hit)})
+		event("wildlife_reaction",{"target":target.target_id,"kind":DescentTarget.KINDS[target.kind],"reaction":"articulated_ragdoll" if physical else "startle","physical_bodies":target.ragdoll.bodies.size() if physical else 0,"constraints":target.ragdoll.joints.size() if physical else 0,"impulse_ns":target.ragdoll.initial_impulse.length() if physical else 0.0})
+		_update_hud()
+		return
+	foley.impact(hit,target.kind,velocity.length())
+	event("audio_cue",{"cue":["wood","metal","stone"][target.kind],"speed":velocity.length(),"position":LabTrace.vec(hit)})
+	var harvested:=direct and powers.attach_scrap(self,target,velocity)
+	for i in (7 if harvested else 8):
+		var chunk:=RigidBody3D.new()
+		debris_id+=1
+		chunk.name="Fragment_%d"%debris_id
+		chunk.mass=0.75+0.45*target.kind
+		chunk.collision_layer=8
+		chunk.collision_mask=1|2|4|8
+		chunk.contact_monitor=true
+		chunk.max_contacts_reported=8
+		var shape:=CollisionShape3D.new()
+		var box:=BoxShape3D.new()
+		match target.kind:
+			0: box.size=Vector3(0.12+0.035*(i%3),0.48,0.16)
+			1: box.size=Vector3(0.28,0.40,0.07)
+			_: box.size=Vector3(0.26+0.04*(i%3),0.28,0.32)
+		shape.shape=box
+		chunk.add_child(shape)
+		var m:=MeshInstance3D.new()
+		if target.kind==2:
+			var fragment_mesh:=SphereMesh.new()
+			fragment_mesh.radial_segments=5
+			fragment_mesh.rings=3
+			fragment_mesh.radius=0.5
+			fragment_mesh.height=0.8
+			m.mesh=fragment_mesh
+			m.scale=box.size
+		elif target.kind==1:
+			m.mesh=_curved_barrel_shard(box.size)
+		else:
+			var cube:=BoxMesh.new()
+			cube.size=box.size
+			m.mesh=cube
+		var fm:=target.mat.duplicate() as StandardMaterial3D
+		if target.kind==0:
+			fm.albedo_color=Color.WHITE
+			fm.albedo_texture=preload("res://assets/models/crate_wooden_crate_02_diff_1k.jpg")
+		elif target.kind==2:
+			fm.albedo_color=Color.WHITE
+			fm.albedo_texture=preload("res://assets/models/boulder_boulder_01_diff_1k.jpg")
+		m.material_override=fm
+		if biome==0 and is_instance_valid(world.farm_props):
+			# Actual scan/board geometry and PBR maps for farm destruction.
+			# Scale mass by the modeled part rather than a toy placeholder.
+			if target.kind==0:
+				var timber_size:=Vector3(0.48+0.035*(i%3),0.065,0.12+0.025*(i%2))
+				box.size=timber_size
+				m.mesh=world.farm_props.timber_mesh(timber_size)
+				m.scale=Vector3.ONE
+				m.material_override=world.farm_props.wood
+				chunk.mass=timber_size.x*timber_size.y*timber_size.z*550.0
+			elif target.kind==1:
+				m.material_override=world.farm_props.barrel_metal
+				chunk.mass=1.1+0.12*(i%3)
+			elif target.kind==2:
+				var stone_size:=Vector3(0.24+0.035*(i%3),0.22,0.26)
+				var variant:=world.farm_props.stone_fragment(i,stone_size)
+				if not variant.is_empty():
+					m.mesh=variant.mesh
+					m.scale=variant.scale
+					m.material_override=null
+					shape.shape=variant.shape
+					chunk.mass=stone_size.x*stone_size.y*stone_size.z*850.0
+		chunk.add_child(m)
+		chunk.position=hit+Vector3(0.28*(i%2-0.5),0.25*(i/2-1.5),0.26*(i%3-1))
+		world.debris.add_child(chunk)
+		chunk.linear_velocity=velocity*0.65+Vector3(0,2.0+i*0.32,(i-2.5)*1.25)
+		chunk.angular_velocity=Vector3(1+i,3,-2)
+		chunk.rotation=Vector3(i*0.4,i*0.7,i*0.31)
+		chunk.body_entered.connect(_fragment_contact.bind(chunk))
+		if target.kind==0: powers.ignite(self,chunk,hit)
+		if world.debris.get_child_count()>144:
+			var oldest:=world.debris.get_child(0)
+			world.debris.remove_child(oldest)
+			oldest.queue_free()
+	_particles(hit,target.mat.albedo_color)
+	_dust_cloud(hit, true)
+	_update_hud()
+
+func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
+	# Two curved surfaces with dark cut edges, matching the painted cylinder
+	# silhouette instead of disconnected orange boxes. The physics box is unchanged.
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for band in 5:
+		var s0:=float(band)/5.0-0.5
+		var s1:=float(band+1)/5.0-0.5
+		var x0:=s0*size.x
+		var x1:=s1*size.x
+		var z0: float=-0.08*s0*s0*4.0
+		var z1: float=-0.08*s1*s1*4.0
+		for side in [-1.0,1.0]:
+			var thick: float=side*0.026
+			var a:=Vector3(x0,-size.y*0.5,z0+thick)
+			var b:=Vector3(x1,-size.y*0.5,z1+thick)
+			var c:=Vector3(x1,size.y*0.5,z1+thick)
+			var d:=Vector3(x0,size.y*0.5,z0+thick)
+			var vs: Array=[a,b,c,a,c,d] if side>0.0 else [a,c,b,a,d,c]
+			for v in vs:
+				st.set_uv(Vector2(v.x/size.x+0.5,v.y/size.y+0.5))
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+func _fragment_contact(body: Node,fragment: RigidBody3D) -> void:
+	if body is DescentTarget and state=="RUNNING":
+		_break_target.call_deferred(body,fragment.linear_velocity,false)
+
+func _particles(p: Vector3,c: Color) -> void:
+	# Bounded short-lived dust/debris particles (no effect on scoring).
+	if DisplayServer.get_name()=="headless": return
+	var fx:=CPUParticles3D.new()
+	fx.amount=44
+	fx.lifetime=0.7
+	fx.one_shot=true
+	fx.explosiveness=1.0
+	fx.direction=Vector3(1,0.8,0)
+	fx.spread=75.0
+	fx.gravity=Vector3(0,-5,0)
+	fx.initial_velocity_min=1.0
+	fx.initial_velocity_max=5.0
+	fx.scale_amount_min=0.4
+	fx.scale_amount_max=1.4
+	var mesh:=SphereMesh.new()
+	mesh.radius=0.062
+	mesh.height=0.124
+	mesh.radial_segments=5
+	mesh.rings=3
+	mesh.material=LabArena.material(c.lightened(0.25),0,1)
+	fx.mesh=mesh
+	world.add_child(fx)
+	fx.position=p
+	fx.emitting=true
+	get_tree().create_timer(1.6).timeout.connect(fx.queue_free)
+
+func _dust_cloud(p: Vector3,impact: bool) -> void:
+	if DisplayServer.get_name()=="headless": return
+	var fx:=CPUParticles3D.new()
+	fx.amount=22 if impact else 5
+	fx.one_shot=true
+	fx.lifetime=0.92 if impact else 0.48
+	fx.explosiveness=1.0
+	fx.direction=Vector3(0,1,0)
+	fx.spread=78.0
+	fx.gravity=Vector3(0,0.55,0)
+	fx.initial_velocity_min=0.6
+	fx.initial_velocity_max=3.0 if impact else 1.0
+	fx.scale_amount_min=0.35
+	fx.scale_amount_max=1.3 if impact else 0.75
+	var ramp:=Gradient.new()
+	ramp.set_color(0,Color(1,1,1,0.9))
+	ramp.set_color(1,Color(1,1,1,0))
+	fx.color_ramp=ramp
+	var quad:=QuadMesh.new()
+	quad.size=Vector2(0.65,0.65)
+	var mat:=ShaderMaterial.new()
+	mat.shader=preload("res://shaders/impact_dust.gdshader")
+	mat.set_shader_parameter("tint",[Color(0.65,0.52,0.34,0.38),Color(0.85,0.92,1,0.48),Color(0.42,0.25,0.17,0.50)][1 if world.theme==3 else world.theme])
+	quad.material=mat
+	fx.mesh=quad
+	world.add_child(fx)
+	fx.position=p
+	fx.emitting=true
+	get_tree().create_timer(1.8).timeout.connect(fx.queue_free)
+
+func _splash(p: Vector3,skip: bool) -> void:
+	var v:=tire.linear_velocity
+	foley.effect(p,"water",v.length())
+	event("audio_cue",{"cue":"water","speed":v.length(),"position":LabTrace.vec(p)})
+	world.add_lake_impulse(p,v,effective_spec().radius,skip)
+	if not wildlife_orbit.active: camera.water_contact(p,v.length(),skip)
+	# Capture the first meaningful water hit in the existing real-time slow
+	# motion director, without repeating a slow-mo on every subsequent skip.
+	if water_entries==1 and v.length()>6.5 and slow_enabled and slow_time<=0.0:
+		slow_time=0.53
+		event("slow_motion_enter",{"factor":0.30,"impact_speed":v.length(),"kind":"WATER"})
+	event("water_spray",{"speed":v.length(),"vertical_speed":absf(v.y),"skip":skip,"pond":active_water_site,"position":LabTrace.vec(p)})
+
+func _record_impact(kind: String,impact_speed: float,impulse: float,where: Vector3) -> void:
+	last_impact_kind=kind
+	last_impact_speed=impact_speed*3.6
+	last_impulse=impulse
+	# Average load estimate over one physics timestep, not the solver's peak force.
+	last_force_kn=impulse*Engine.physics_ticks_per_second/1000.0
+	impact_clock=2.2
+	event("impact_metrics",{"kind":kind,"speed_kmh":last_impact_speed,"impulse_ns":impulse,"estimated_force_kn":last_force_kn,"position":LabTrace.vec(where)})
+
+func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector3) -> void:
+	if camera.manual!=0 or not slow_enabled or wildlife_orbit.active:
+		_highlight(point,incoming.length())
+		return
+	wildlife_orbit.start(target,point,camera,incoming)
+	if slow_time<=0.0: event("slow_motion_enter",{"factor":WildlifeImpactOrbit.SLOW_FACTOR,"impact_speed":incoming.length()})
+	slow_time=WildlifeImpactOrbit.DURATION
+	Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
+	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
+
+func _highlight(hit: Vector3,impact_speed: float) -> void:
+	if wildlife_orbit.active: return
+	camera.impact(hit)
+	if slow_enabled and slow_time<=0.0:
+		slow_time=clampf(0.52+impact_speed*0.012,0.55,0.82)
+		event("slow_motion_enter",{"factor":0.30,"impact_speed":impact_speed})
+
+func _bonus(points: int, kind: String) -> void:
+	stage_score+=points
+	campaign_score+=points
+	event("style_bonus",{"kind":kind,"points":points,"score":stage_score,"stage":biome})
+	event_label.text="%s  +%d"%[kind,points]
+
+func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
+	var surface:=world.surface_kind(p.x,p.z)
+	if surface!=surface_name:
+		surface_name=surface
+		event("surface_changed",{"surface":surface,"position":LabTrace.vec(p),"traction":world.traction(p.x,p.z)})
+		tire.physics_material_override.friction=TireSpec.SPECS[tire_index].friction*TireSpec.traction_multiplier(tire_index,surface,world.traction(p.x,p.z))
+	var radius: float=effective_spec().radius
+	var clearance:=p.y-world.height(p.x,p.z)-radius
+	if clearance>0.45:
+		airborne+=delta
+	elif airborne>0.0:
+		if airborne>=0.50 and airborne_armed:
+			jumps+=1
+			_bonus(100+mini(200,int(airborne*70)),"AIRTIME")
+			foley.effect(p,"landing",v.length())
+			event("audio_cue",{"cue":"landing","speed":v.length()})
+			airborne_armed=false
+		airborne=0.0
+	elif clearance<0.10:
+		airborne_armed=true
+	var water_site:=world.water_site_at(p.x,p.z)
+	var water_level:=world.water_surface_at(p.x,p.z) if water_site>=0 else -999.0
+	var above:=p.y-radius-water_level
+	var wet:=water_site>=0 and above<0.0
+	if in_water and (water_site!=active_water_site or above>0.15):
+		in_water=false
+		event("water_exit",{"pond":active_water_site,"position":LabTrace.vec(p)})
+		active_water_site=-1
+	if wet:
+		var penetration:=clampf(water_level-(p.y-radius),0.0,radius*2.0)
+		if not in_water:
+			in_water=true
+			active_water_site=water_site
+			visited_water_sites[water_site]=true
+			var horizontal:=Vector2(v.x,v.z).length()
+			var skip:=horizontal>5.5 and v.y<1.0 and absf(v.y)<horizontal*0.75
+			water_entries+=1
+			event("water_entry",{"speed":v.length(),"skip":skip,"pond":water_site,"water_level":water_level,"position":LabTrace.vec(p)})
+			_splash(Vector3(p.x,water_level,p.z),skip)
+			if skip:
+				water_skips+=1
+				_bonus(200,"LAKE SKIP")
+				tire.linear_velocity.y=maxf(2.0,horizontal*0.30)
+			else:
+				# Steeper contact loses normal velocity to water rather than
+				# tunneling through the shallow basin. This is a resisted
+				# splashdown, not an extra scored skip or tire teleport.
+				if v.y < -4.0: tire.linear_velocity.y=v.y*.32
+				if not splash_awarded: _bonus(75,"SPLASHDOWN")
+			splash_awarded=true
+			var response_impulse:=tire.mass*(tire.linear_velocity-v).length()
+			_record_impact("LAKE SKIP" if skip else "SPLASHDOWN",v.length(),response_impulse,Vector3(p.x,water_level,p.z))
+		else:
+			tire.apply_central_force(Vector3.UP*tire.mass*clampf(penetration*45.0-v.y*8.0,0.0,35.0))
+		var drag:=lerpf(0.25,0.65,penetration/(radius*2.0))
+		tire.linear_velocity.x*=maxf(0.0,1.0-delta*drag)
+		tire.linear_velocity.z*=maxf(0.0,1.0-delta*drag)
+
+	if surface=="LAVA" and clearance<0.28:
+		heat+=delta
+		tire.linear_velocity*=maxf(0.0,1.0-delta*1.35)
+		if heat>0.9:
+			event("lava_failure",{"seconds":heat,"position":LabTrace.vec(p)})
+			_finish("TIRE OVERHEATED")
+			return
+		event_label.text="LAVA  •  OVERHEATING"
+	else: heat=maxf(0.0,heat-delta*0.35)
+	dust_cooldown=maxf(0.0,dust_cooldown-delta)
+	if v.length()>4.0 and clearance<0.16 and dust_cooldown<=0:
+		dust_cooldown=0.25
+		_dust_cloud(Vector3(p.x,world.height(p.x,p.z)+0.18,p.z),false)
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
+	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
+	world.step_life(delta,tire.position,motion)
+	var wildlife_cue:=foley.wildlife_ambient(world,camera.global_position)
+	if not wildlife_cue.is_empty(): event("wildlife_audio",{"target":wildlife_cue.id,"cue":wildlife_cue.cue,"position":LabTrace.vec(wildlife_cue.position),"distance":wildlife_cue.distance})
+	if state!="RUNNING": return
+	tick+=1
+	time+=delta
+	var p:=tire.global_position
+	var v:=tire.linear_velocity
+	top_speed=maxf(top_speed,v.length())
+	pre_contact_speed=v.length()
+	if v.length()>0.4: pre_contact_dir=v.normalized()
+	distance+=maxf(0.0,p.x-last_x)
+	total_path+=p.distance_to(last_position)
+	# Swept relative movement closes the tunneling gap at high airborne speeds.
+	# Treat body and feather envelope as a simple sphere, then transfer a
+	# bounded impulse using the mass of the bird and tire (not a fake wall).
+	if last_position.distance_to(p)<10.0:
+		_airborne_contacts(last_position,p,v)
+	campaign_powerups.step(self,last_position,p,v,delta)
+	challenges.step(self,last_position,p,v)
+	last_position=p
+	last_x=p.x
+	tire.deformation.apply(rubber)
+	tire_finish.step_contact(tire,tire.get_colliding_bodies().has(world.surface),world.surface_kind(p.x,p.z),world.normal_at(p.x,p.z),delta)
+	var wear_event:=tire_finish.trace_sample()
+	if not wear_event.is_empty(): event("tire_surface_transfer",wear_event)
+	var deform_event:=tire.deformation.trace_sample(time)
+	if not deform_event.is_empty(): event("tire_deformation",deform_event)
+	var mark: Dictionary=world.trail.step_contact(world,tire,effective_spec())
+	if not mark.is_empty() and (mark.count==1 or mark.impact_impulse>30.0):
+		event("tire_track",mark)
+	powers.step(self,p,v,delta)
+	_terrain_gameplay(p,v,delta)
+	if state!="RUNNING": return
+	if tick%8==0:
+		_record_sample()
+	if trace.file!=null and tick%trace.stride==0:
+		event("sample",{"position":LabTrace.vec(p),"velocity":LabTrace.vec(v),"distance":distance,"time":time,"score":stage_score,"combo":combo,"shot":camera.shot,"lens":camera.lens_snapshot(),"director":camera.director_snapshot()})
+	if not p.is_finite() or not v.is_finite():
+		_finish("UNSTABLE")
+		return
+	if v.length()<0.65 or (in_water and Vector2(v.x,v.z).length()<0.65): rest_time+=delta
+	else: rest_time=0.0
+	if world.outside_map(p): _finish("OUT OF MAP")
+	elif world.reached_valley(p): _finish("VALLEY REACHED")
+	elif time>=MAX_RUN_SECONDS+biome*5.0 or rest_time>2.2: _finish("RUN COMPLETE")
+
+func _airborne_contacts(previous: Vector3,current: Vector3,v: Vector3) -> void:
+	var r: float=effective_spec().radius
+	if current.y-world.height(current.x,current.z)<r+0.22 or v.length()<2.8: return
+	for bird in world.birds:
+		if bird.struck or not bird.visible: continue
+		var rel0:=previous-bird.previous_position
+		var rel1:=current-bird.position
+		var direction:=rel1-rel0
+		var t:=clampf(-rel0.dot(direction)/maxf(direction.length_squared(),0.000001),0.0,1.0)
+		var separation:=rel0+direction*t
+		var envelope:=r+bird.wing_span*0.58
+		if separation.length_squared()>envelope*envelope: continue
+		var relative_velocity:=tire.linear_velocity-bird.velocity
+		var normal:=separation.normalized()
+		if normal.length_squared()<0.5: normal=-relative_velocity.normalized()
+		var approaching:=maxf(0.0,-relative_velocity.dot(normal))
+		if approaching<0.7: continue
+		var impulse_magnitude:=minf((1.0+0.28)*approaching/(1.0/tire.mass+1.0/bird.bird_mass),tire.mass*2.6)
+		var impulse:=normal*impulse_magnitude
+		tire.linear_velocity+=impulse/tire.mass
+		# Off-centre hit gives a small physically scaled wobble.
+		tire.angular_velocity+=normal.cross(relative_velocity).limit_length(10.0)*bird.bird_mass/tire.mass
+		var hit:=bird.previous_position.lerp(bird.position,t)
+		bird.recover(-normal,-impulse)
+		aerial_hits+=1
+		impact_count+=1
+		combo=combo+1 if time-last_hit<=2.0 else 1
+		last_hit=time
+		var multiplier: float=MULTIPLIERS[mini(combo-1,4)]
+		var points:=int(LivingBird.POINTS*multiplier)
+		stage_score+=points
+		campaign_score+=points
+		event_label.text="AERIAL ENCOUNTER  +%d   ×%.1f"%[points,multiplier]
+		event("score",{"target":bird.bird_id,"base":LivingBird.POINTS,"points":points,"combo":combo,"multiplier":multiplier,"direct":true,"score":stage_score,"position":LabTrace.vec(hit)})
+		event("wildlife_aerial_contact",{"target":bird.bird_id,"separation":separation.length(),"envelope":envelope,"relative_speed":relative_velocity.length(),"impulse_ns":impulse_magnitude,"bird_velocity":LabTrace.vec(bird.velocity),"position":LabTrace.vec(hit)})
+		_record_impact("AERIAL ENCOUNTER",relative_velocity.length(),impulse_magnitude,hit)
+		_highlight(hit,relative_velocity.length())
+		_feathers(hit,bird.palette,relative_velocity)
+		foley.effect(hit,"wing",relative_velocity.length())
+		event("audio_cue",{"cue":"wing","speed":relative_velocity.length()})
+		_update_hud()
+
+func _feathers(p: Vector3,palette: int,v: Vector3) -> void:
+	if DisplayServer.get_name()=="headless": return
+	var fx:=CPUParticles3D.new()
+	fx.amount=22
+	fx.lifetime=1.5
+	fx.one_shot=true
+	fx.explosiveness=1.0
+	fx.direction=v.normalized()+Vector3.UP*0.5
+	fx.spread=75.0
+	fx.gravity=Vector3(0,-0.9,0)
+	fx.initial_velocity_min=0.7
+	fx.initial_velocity_max=3.0
+	fx.angular_velocity_min=-165
+	fx.angular_velocity_max=165
+	fx.scale_amount_min=0.65
+	fx.scale_amount_max=1.4
+	var mesh:=BoxMesh.new()
+	mesh.size=Vector3(0.014,0.11,0.042)
+	mesh.material=LabArena.material([Color("#78818a"),Color("#3c3e42"),Color("#8b7256")][palette],0.0,0.95)
+	fx.mesh=mesh
+	world.add_child(fx)
+	fx.position=p
+	fx.emitting=true
+	get_tree().create_timer(2.2).timeout.connect(fx.queue_free)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(tire): return
+	var unscaled:=delta/maxf(Engine.time_scale,0.01)
+	impact_clock=maxf(0.0,impact_clock-unscaled)
+	if replaying:
+		foley.update_roll(0.0,false,biome)
+		_play_replay(unscaled)
+		_update_lens_fx(unscaled)
+		return
+	foley.update_roll(tire.linear_velocity.length(),state=="RUNNING" and not paused,biome,surface_name,tire.position,airborne>0.0,slow_time>0.0)
+	if is_instance_valid(hud_art): hud_art.refresh(unscaled)
+	if paused: return
+	if state=="RUNNING": campaign_powerups.step_real(self,unscaled)
+	if slow_time>0.0:
+		slow_time=maxf(0.0,slow_time-unscaled)
+		if slow_time==0.0: event("slow_motion_exit")
+	Engine.time_scale=minf(0.30 if slow_time>0.0 else 1.0,campaign_powerups.time_factor())
+	if state=="READY":
+		camera.last_forward=Vector3(cos(aim),0,sin(aim))
+		challenges.update_ready(unscaled)
+	if wildlife_orbit.active:
+		if not wildlife_orbit.update(unscaled,camera,tire.global_position,world):
+			event("wildlife_orbit_exit",{"duration_real_s":wildlife_orbit.elapsed,"tire_position":LabTrace.vec(tire.global_position)})
+			camera.update_camera(unscaled,tire.position,tire.linear_velocity,state=="RUNNING",world)
+	else: camera.update_camera(unscaled,tire.position,tire.linear_velocity,state=="RUNNING",world)
+	if int(camera.shot)!=previous_shot:
+		previous_shot=int(camera.shot)
+		event("camera_cut",{"shot":camera.shot,"position":LabTrace.vec(camera.position),"fov":camera.fov,"lens":camera.lens_snapshot(),"director":camera.director_snapshot()})
+	_update_lens_fx(unscaled)
+	_update_hud()
+
+func _update_lens_fx(dt: float) -> void:
+	if not is_instance_valid(lens_fx): return
+	var enabled:=lens_effects_enabled and quality
+	var intensity:=1.0
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings):
+		var values: Variant=settings.get("values")
+		if values is Dictionary:
+			intensity=clampf(float(values.get("lens_strength",1.0)),0.0,1.0)
+			camera.lens_effect_strength=intensity
+			camera.reduce_motion=bool(values.get("reduce_motion",false))
+			enabled=enabled and not camera.reduce_motion
+	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity)
+
+func _finish(reason: String) -> void:
+	if state!="RUNNING": return
+	tire.freeze=true
+	campaign_powerups.finish(self)
+	if wildlife_orbit.active:
+		event("wildlife_orbit_exit",{"duration_real_s":wildlife_orbit.elapsed,"reason":"run_ended"})
+		wildlife_orbit.finish(camera)
+	Engine.time_scale=1.0
+	slow_time=0.0
+	var bonus:=0 if reason=="OUT OF MAP" else int(distance*2.0)+ (250 if reason=="VALLEY REACHED" else 0)
+	stage_score+=bonus
+	campaign_score+=bonus
+	event("run_complete",{"reason":reason,"distance":distance,"bonus":bonus,"stage_score":stage_score,"campaign_score":campaign_score,"top_speed":top_speed,"jumps":jumps,"water_skips":water_skips,"water_entries":water_entries,"ponds_visited":visited_water_sites.size(),"path_length":total_path,"fixed_hits":fixed_hit_count,"aerial_hits":aerial_hits,"track_count":world.trail.run_count,"track_peak":world.trail.run_peak,"deformation_peak_squash":tire.deformation.peak_squash,"deformation_peak_stretch":tire.deformation.peak_stretch})
+	_record_sample()
+	state="RESULTS"
+	for body in world.debris.get_children(): body.freeze=true
+	var passed:=stage_score>=int(MountainWorld.BIOMES[biome].target) and reason!="OUT OF MAP"
+	run_failed=reason=="OUT OF MAP"
+	var objective_met:=challenges.finish_attempt(self)
+	if passed:
+		run_stars=mini(2,rating_for(stage_score,int(MountainWorld.BIOMES[biome].target),shots))
+		if run_stars==2 and objective_met: run_stars=3
+		if not practice_mode:
+			stage_stars[biome]=maxi(stage_stars[biome],run_stars)
+			_award_stage_unlock()
+		event("stage_rating",{"stage":biome,"stars":run_stars,"shots_left":shots,"stage_score":stage_score,"target":int(MountainWorld.BIOMES[biome].target),"practice":practice_mode,"mission_complete":objective_met})
+	event_label.text="%s  •  +%d DISTANCE%s%s" % [reason,bonus,"  •  STAGE CLEARED" if passed else "", "  •  UNLOCKED "+newly_unlocked.to_upper() if not newly_unlocked.is_empty() else ""]
+	if not capture_mode and not practice_mode:
+		best_score=maxi(best_score,campaign_score)
+		_save_progress()
+	_update_hud()
+
+func advance() -> void:
+	if replaying: return
+	if state=="READY":
+		launch()
+	elif state=="RESULTS":
+		if stage_score>=int(MountainWorld.BIOMES[biome].target) and not run_failed:
+			load_stage(biome+1 if biome<MountainWorld.BIOMES.size()-1 else 0,biome==MountainWorld.BIOMES.size()-1)
+		elif shots>0:
+			# Preserve destroyed targets and score across the limited attempts.
+			prepare()
+			for frag in world.debris.get_children():
+				if frag.visible: frag.freeze=false
+		else: load_stage(biome,true)
+
+func _record_sample() -> void:
+	var sample: Dictionary={"tire":tire.transform,"camera":camera.transform,"fov":camera.fov,"lens":camera.lens_snapshot(),"shot":camera.shot,"targets":{},"fragments":{},"birds":{},"animals":{},"payload_count":powers.scraps.size(),"deformation":tire.deformation.snapshot(),"surface_transfer":tire_finish.snapshot()}
+	if biome==4: sample["lake"]=world.lake_snapshot()
+	if is_instance_valid(world.farm_props): sample["farm_sections"]=world.farm_props.snapshot()
+	for target in world.targets.get_children():
+		sample.targets[str(target.name)]=target.visible
+		if target.kind>=3: sample.animals[str(target.name)]=target.animal_pose()
+	for bird in world.birds: sample.birds[bird.bird_id]=bird.snapshot()
+	for chunk in world.debris.get_children():
+		if chunk.visible: sample.fragments[str(chunk.name)]=chunk.transform
+	replay_samples.append(sample)
+
+func start_replay() -> void:
+	if state!="RESULTS" or replaying or replay_samples.size()<2: return
+	_record_sample()
+	replay_end=replay_samples.back()
+	replay_index=0
+	replay_accum=0
+	world.freeze_wildlife_impacts(true)
+	replaying=true
+	event("replay_start",{"frames":replay_samples.size()})
+	event_label.text="HIGHLIGHT REPLAY"
+	_update_hud()
+
+func _apply_frame(frame: Dictionary) -> void:
+	tire.transform=frame.tire
+	if frame.has("deformation"): tire.deformation.apply(rubber,frame.deformation)
+	if frame.has("surface_transfer"): tire_finish.apply_snapshot(frame.surface_transfer)
+	camera.transform=frame.camera
+	camera.fov=frame.fov
+	if frame.has("shot"): camera.shot=int(frame.shot) as DescentCamera.Shot
+	if frame.has("lens"): camera.restore_lens(frame.lens,world)
+	for i in powers.scraps.size():
+		if is_instance_valid(powers.scraps[i]): powers.scraps[i].visible=i<int(frame.get("payload_count",0))
+	if frame.has("lake"): world.apply_lake_snapshot(frame.lake)
+	if frame.has("farm_sections") and is_instance_valid(world.farm_props): world.farm_props.apply_snapshot(frame.farm_sections)
+	for target in world.targets.get_children():
+		target.visible=frame.targets.get(str(target.name),false)
+		if frame.animals.has(str(target.name)): target.apply_animal_pose(frame.animals[str(target.name)])
+	for bird in world.birds:
+		if frame.birds.has(bird.bird_id): bird.apply_snapshot(frame.birds[bird.bird_id])
+	for chunk in world.debris.get_children():
+		chunk.visible=frame.fragments.has(str(chunk.name))
+		if chunk.visible: chunk.transform=frame.fragments[str(chunk.name)]
+
+func _play_replay(delta: float) -> void:
+	replay_accum+=delta*12.0
+	while replay_accum>=1.0:
+		replay_accum-=1.0
+		replay_index+=1
+	if replay_index>=replay_samples.size():
+		_apply_frame(replay_end)
+		world.freeze_wildlife_impacts(false)
+		replaying=false
+		camera.initialized=false
+		event_label.text="REPLAY COMPLETE"
+		event("replay_end")
+		_update_hud()
+	else:
+		var old_shot:=camera.shot
+		_apply_frame(replay_samples[replay_index])
+		if camera.shot!=old_shot: _update_hud()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if is_instance_valid(mode_hub) and mode_hub.visible:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_F8,KEY_ESCAPE]: mode_hub.hide()
+		get_viewport().set_input_as_handled()
+		return
+	if is_instance_valid(garage_panel) and garage_panel.visible:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G,KEY_ESCAPE]: garage_panel.hide()
+		get_viewport().set_input_as_handled()
+		return
+	if e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_SPACE: advance()
+			KEY_R: load_stage(biome,true)
+			KEY_C:
+				camera.cycle()
+				event("camera_manual",{"mode":camera.manual})
+			KEY_P:
+				if state=="RUNNING":
+					_toggle_pause()
+			KEY_F11:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9: _select_tire(e.keycode-KEY_1)
+			KEY_0: _select_tire(9)
+			KEY_B: powers.boost(self)
+			KEY_Q: campaign_powerups.activate(self)
+			KEY_T:
+				if state=="READY":challenges.start_timing()
+			KEY_G:
+				if state=="READY": garage_panel.toggle()
+			KEY_F1,KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6:
+				# Explicit stage practice shortcuts, reset campaign.
+				practice_mode=true
+				load_stage(e.keycode-KEY_F1,true)
+			KEY_V: start_replay()
+			KEY_F8:
+				if state=="RUNNING" and not paused: _toggle_pause()
+				mode_hub.toggle()
+			KEY_F9:
+				practice_mode=false
+				load_stage(0,true)
+			KEY_F10:
+				get_viewport().set_input_as_handled()
+				get_tree().change_scene_to_file("res://scenes/tire_lab.tscn")
+				return
+			KEY_L:
+				lens_effects_enabled=not lens_effects_enabled
+				if is_instance_valid(lens_fx): lens_fx.allowed=quality and lens_effects_enabled
+				event("lens_effects",{"enabled":lens_effects_enabled})
+			KEY_M:
+				foley.muted=not foley.muted
+				event("mute",{"muted":foley.muted})
+		get_viewport().set_input_as_handled()
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and state=="READY":
+		if e.pressed:
+			dragging=true
+			drag_start=e.position
+			drag_start_aim=aim
+			drag_start_speed=speed
+		elif dragging:
+			dragging=false
+			launch()
+	if e is InputEventMouseMotion and dragging:
+		aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*0.20,-180,180)
+		power_slider.value=clampf(drag_start_speed+(drag_start.y-e.position.y)*0.045,2,14)
+
+func _toggle_pause() -> void:
+	paused=not paused
+	world.freeze_wildlife_impacts(paused)
+	foley.pause_wildlife(paused)
+	if paused:
+		saved_velocity=tire.linear_velocity
+		saved_spin=tire.angular_velocity
+		tire.freeze=true
+		paused_fragments.clear()
+		for b in world.debris.get_children():
+			paused_fragments[b.name]=[b.linear_velocity,b.angular_velocity]
+			b.freeze=true
+		event_label.text="PAUSED  •  PRESS P TO RESUME"
+	else:
+		tire.freeze=false
+		tire.linear_velocity=saved_velocity
+		tire.angular_velocity=saved_spin
+		for b in world.debris.get_children():
+			if b.visible: b.freeze=false
+			if paused_fragments.has(b.name):
+				b.linear_velocity=paused_fragments[b.name][0]
+				b.angular_velocity=paused_fragments[b.name][1]
+		event_label.text="DESCENT IN PROGRESS"
+	event("pause",{"paused":paused})
+
+func _tire_available(index: int) -> bool:
+	return index>=0 and index<TireSpec.SPECS.size() and (practice_mode or unlocked.has(index))
+
+func _award_stage_unlock() -> void:
+	furthest_stage=maxi(furthest_stage,biome+1)
+	for index in TireSpec.UNLOCK_ORDER:
+		if TireSpec.UNLOCK_STAGE[index]<=furthest_stage and not unlocked.has(index):
+			unlocked.append(index)
+			var earned: String=TireSpec.SPECS[index].name
+			newly_unlocked+=(" + " if not newly_unlocked.is_empty() else "")+earned
+			event("tire_unlocked",{"tire":earned,"index":index,"cleared_stage":biome})
+
+func _save_progress() -> void:
+	var data:=ConfigFile.new()
+	data.set_value("scores","best",best_score)
+	data.set_value("progress","furthest_stage",furthest_stage)
+	data.set_value("progress","stage_stars",stage_stars)
+	data.save("user://descent_scores.cfg")
+
+static func rating_for(score: int,goal: int,remaining: int) -> int:
+	if score<goal: return 0
+	if score>=ceili(goal*1.15):
+		return 3 if remaining>=3 else 2
+	return 1
+
+func _select_tire(index: int) -> void:
+	if state!="READY" or index<0 or index>=TireSpec.SPECS.size(): return
+	if not _tire_available(index):
+		event_label.text="LOCKED  •  CLEAR STAGE %d TO EARN %s"%[TireSpec.UNLOCK_STAGE[index],TireSpec.SPECS[index].name.to_upper()]
+		tire_menu.select(tire_index)
+		event("tire_locked",{"index":index,"requires":TireSpec.UNLOCK_STAGE[index]})
+		return
+	tire_index=index
+	tire_menu.select(index)
+	prepare()
+	if is_instance_valid(garage_panel): garage_panel.refresh()
+
+func _hud() -> void:
+	var layer:=CanvasLayer.new()
+	add_child(layer)
+	var root:=Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	# Left identity card, right score card; the middle remains an unobstructed view.
+	var identity:=PanelContainer.new()
+	identity.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	identity.offset_left=24
+	identity.offset_top=19
+	identity.offset_right=680
+	identity.add_theme_stylebox_override("panel",_card_style(Color("#15202b"),0.88,Color("#d79b45")))
+	identity.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(identity)
+	var left:=VBoxContainer.new()
+	left.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	identity.add_child(left)
+	var brand:=_label("TIRE CHAOS    /    REFORGED",18,Color("#ffbc57"))
+	left.add_child(brand)
+	heading=_label("",31,Color("#ffffff"))
+	left.add_child(heading)
+	subheading=_label("",16,Color("#c1d5e0"))
+	left.add_child(subheading)
+	camera_badge=_label("",15,Color("#a3e4ff"))
+	left.add_child(camera_badge)
+	unlock_label=_label("",16,Color("#f8ce81"))
+	left.add_child(unlock_label)
+	var score_card:=PanelContainer.new()
+	score_card.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	score_card.offset_left=-390
+	score_card.offset_right=-24
+	score_card.offset_top=19
+	score_card.add_theme_stylebox_override("panel",_card_style(Color("#15202b"),0.91,Color("#d79b45")))
+	score_card.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(score_card)
+	var right:=VBoxContainer.new()
+	right.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	score_card.add_child(right)
+	right.add_child(_label("STAGE SCORE",16,Color("#a7c8d6")))
+	score_label=_label("",35,Color("#fff4d5"))
+	right.add_child(score_label)
+	progress_meter=_meter(100.0)
+	right.add_child(progress_meter)
+	metrics=_label("",16,Color("#eaf3f8"))
+	right.add_child(metrics)
+	var mid:=CenterContainer.new()
+	mid.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	mid.offset_top=190
+	mid.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(mid)
+	event_label=_label("",23,Color("#ffd77c"))
+	mid.add_child(event_label)
+
+	var motion:=PanelContainer.new()
+	motion.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	motion.offset_left=24
+	motion.offset_right=322
+	motion.offset_top=-320
+	motion.offset_bottom=-145
+	motion.add_theme_stylebox_override("panel",_card_style(Color("#14202a"),0.88,Color("#429fcc")))
+	motion.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(motion)
+	var motion_col:=VBoxContainer.new()
+	motion_col.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	motion.add_child(motion_col)
+	motion_col.add_child(_label("LIVE TELEMETRY",15,Color("#8ed8f7")))
+	speed_label=_label("000 km/h",42,Color("#ffffff"))
+	motion_col.add_child(speed_label)
+	speed_meter=_meter(200.0)
+	motion_col.add_child(speed_meter)
+	heading_label=_label("",16,Color("#c5dbe6"))
+	motion_col.add_child(heading_label)
+
+	impact_card=PanelContainer.new()
+	impact_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	impact_card.offset_left=-418
+	impact_card.offset_right=-24
+	impact_card.offset_top=-347
+	impact_card.offset_bottom=-145
+	impact_card.add_theme_stylebox_override("panel",_card_style(Color("#251e1a"),0.90,Color("#d79b45")))
+	impact_card.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(impact_card)
+	var hits:=VBoxContainer.new()
+	hits.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	impact_card.add_child(hits)
+	impact_title=_label("IMPACT ANALYTICS",15,Color("#f6cc82"))
+	hits.add_child(impact_title)
+	combo_label=_label("×1.0   COMBO 0",32,Color("#fff5d8"))
+	hits.add_child(combo_label)
+	force_label=_label("— kN   EST. LOAD",26,Color("#ffcf83"))
+	hits.add_child(force_label)
+	impact_detail=_label("Awaiting first impact",16,Color("#c6d9e3"))
+	hits.add_child(impact_detail)
+	# The new vector HUD takes over the visual presentation. The labels above
+	# retain the game state/accessibility data without creating debug panels.
+	identity.hide()
+	score_card.hide()
+	mid.hide()
+	motion.hide()
+	impact_card.hide()
+	hud_art=DescentHUDArt.new()
+	hud_art.game=self
+	root.add_child(hud_art)
+	hud_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bottom:=PanelContainer.new()
+	launch_controls=bottom
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_top=-126
+	bottom.offset_left=24
+	bottom.offset_right=-24
+	bottom.offset_bottom=-18
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color(0.026,0.039,0.055,0.91)
+	style.corner_radius_top_left=12
+	style.corner_radius_top_right=12
+	style.corner_radius_bottom_left=12
+	style.corner_radius_bottom_right=12
+	style.content_margin_left=18
+	style.content_margin_right=18
+	style.content_margin_top=12
+	style.content_margin_bottom=10
+	bottom.add_theme_stylebox_override("panel",style)
+	root.add_child(bottom)
+	var col:=VBoxContainer.new()
+	bottom.add_child(col)
+	var line:=HBoxContainer.new()
+	line.add_theme_constant_override("separation",16)
+	col.add_child(line)
+	tire_menu=OptionButton.new()
+	for spec in TireSpec.SPECS: tire_menu.add_item(spec.name)
+	tire_menu.item_selected.connect(_select_tire)
+	line.add_child(tire_menu)
+	garage_button=Button.new()
+	garage_button.text="GARAGE  ▦"
+	garage_button.custom_minimum_size=Vector2(105,42)
+	garage_button.pressed.connect(func(): garage_panel.toggle())
+	line.add_child(garage_button)
+	var modes_button:=Button.new()
+	modes_button.text="MODES"
+	modes_button.custom_minimum_size=Vector2(72,42)
+	modes_button.pressed.connect(func(): mode_hub.toggle())
+	line.add_child(modes_button)
+	power_slider=_slider(line,"LAUNCH POWER",2,14,speed)
+	power_readout=power_slider.get_parent().get_child(0)
+	power_slider.value_changed.connect(func(v: float):
+		speed=v
+		_draw_aim())
+	aim_slider=_slider(line,"DIRECTION °",-180,180,0)
+	aim_readout=aim_slider.get_parent().get_child(0)
+	aim_slider.value_changed.connect(func(v: float):
+		aim=deg_to_rad(v)
+		if state=="READY":
+			tire.rotation.y=-aim
+			_draw_aim())
+	launch_button=Button.new()
+	launch_button.text="LAUNCH  ▶"
+	launch_button.custom_minimum_size=Vector2(125,52)
+	launch_button.add_theme_font_size_override("font_size",19)
+	for state_name in ["normal","hover","pressed"]:
+		var bs:=StyleBoxFlat.new()
+		bs.bg_color=Color("#ff793e") if state_name=="normal" else Color("#ffb061") if state_name=="hover" else Color("#da5a25")
+		bs.corner_radius_top_left=6
+		bs.corner_radius_top_right=6
+		bs.corner_radius_bottom_left=6
+		bs.corner_radius_bottom_right=6
+		launch_button.add_theme_stylebox_override(state_name,bs)
+	launch_button.add_theme_color_override("font_color",Color("#111c26"))
+	launch_button.add_theme_color_override("font_hover_color",Color("#111c26"))
+	launch_button.pressed.connect(launch)
+	line.add_child(launch_button)
+	next_button=Button.new()
+	next_button.pressed.connect(advance)
+	line.add_child(next_button)
+	replay_button=Button.new()
+	replay_button.text="REPLAY"
+	replay_button.pressed.connect(start_replay)
+	line.add_child(replay_button)
+	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
+	col.add_child(controls)
+	var special_row:=HBoxContainer.new()
+	special_row.add_theme_constant_override("separation",10)
+	col.add_child(special_row)
+	powerup_menu=OptionButton.new()
+	powerup_menu.custom_minimum_size.x=204
+	for label in CampaignPowerups.LABELS:powerup_menu.add_item(label)
+	powerup_menu.item_selected.connect(func(index:int):
+		campaign_powerups.choose(self,index)
+		_update_hud())
+	special_row.add_child(powerup_menu)
+	timing_button=Button.new()
+	timing_button.text="T  •  TIME RELEASE"
+	timing_button.pressed.connect(func():challenges.start_timing())
+	special_row.add_child(timing_button)
+	timing_meter=_meter(1.0)
+	timing_meter.custom_minimum_size=Vector2(95,18)
+	special_row.add_child(timing_meter)
+	var special_hint:=_label("PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
+	special_row.add_child(special_hint)
+	if OS.has_feature("web"):
+		special_hint.hide()
+		for item in [["POWER UP",func():campaign_powerups.activate(self)],["CAMERA",func():camera.cycle()],["PAUSE",func():
+			if state=="RUNNING": _toggle_pause()],["RESTART",func():load_stage(biome,true)]]:
+			var action:=Button.new()
+			action.text=item[0]
+			action.pressed.connect(item[1])
+			special_row.add_child(action)
+	bottom.offset_top=-174
+	mission_status=_label("",16,Color("#ffe09b"))
+	mission_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	mission_status.add_theme_color_override("font_shadow_color",Color(0,0,0,0.87))
+	mission_status.add_theme_constant_override("shadow_offset_x",2)
+	mission_status.add_theme_constant_override("shadow_offset_y",2)
+	mission_status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	mission_status.offset_left=-290
+	mission_status.offset_right=290
+	mission_status.offset_top=23
+	mission_status.offset_bottom=53
+	mission_status.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(mission_status)
+	powerup_status=_label("",16,Color("#eac64f"))
+	powerup_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	powerup_status.add_theme_color_override("font_shadow_color",Color(0,0,0,0.92))
+	powerup_status.add_theme_constant_override("shadow_offset_x",2)
+	powerup_status.add_theme_constant_override("shadow_offset_y",2)
+	powerup_status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	powerup_status.offset_left=-290
+	powerup_status.offset_right=290
+	powerup_status.offset_top=50
+	powerup_status.offset_bottom=78
+	powerup_status.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(powerup_status)
+	garage_panel=TireGarage.new()
+	garage_panel.game=self
+	root.add_child(garage_panel)
+	garage_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mode_hub=TireModeHub.new()
+	mode_hub.game=self
+	root.add_child(mode_hub)
+	mode_hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _card_style(base: Color,opacity: float,accent: Color) -> StyleBoxFlat:
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color(base.r,base.g,base.b,opacity)
+	style.border_color=accent
+	style.border_width_left=3
+	style.border_width_bottom=1
+	style.border_width_top=1
+	style.border_width_right=1
+	style.corner_radius_top_left=10
+	style.corner_radius_top_right=10
+	style.corner_radius_bottom_left=10
+	style.corner_radius_bottom_right=10
+	style.content_margin_left=15
+	style.content_margin_right=15
+	style.content_margin_top=10
+	style.content_margin_bottom=10
+	return style
+
+func _meter(maximum: float) -> ProgressBar:
+	var bar:=ProgressBar.new()
+	bar.max_value=maximum
+	bar.show_percentage=false
+	bar.custom_minimum_size.y=8.0
+	bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var bg:=StyleBoxFlat.new()
+	bg.bg_color=Color("#354754")
+	bg.corner_radius_top_left=4
+	bg.corner_radius_bottom_left=4
+	bg.corner_radius_top_right=4
+	bg.corner_radius_bottom_right=4
+	var fill:=bg.duplicate() as StyleBoxFlat
+	fill.bg_color=Color("#f0ba60")
+	bar.add_theme_stylebox_override("background",bg)
+	bar.add_theme_stylebox_override("fill",fill)
+	return bar
+
+func _slider(parent: Node,label: String,lo: float,hi: float,val: float) -> HSlider:
+	var col:=VBoxContainer.new()
+	col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	parent.add_child(col)
+	col.add_child(_label(label,13,Color("#cddbe7")))
+	var s:=HSlider.new()
+	s.min_value=lo
+	s.max_value=hi
+	s.step=0.1
+	s.value=val
+	s.custom_minimum_size=Vector2(95,18)
+	col.add_child(s)
+	return s
+
+func _label(s: String,size: int,color: Color) -> Label:
+	var l:=Label.new()
+	l.text=s
+	l.add_theme_font_size_override("font_size",size)
+	l.add_theme_color_override("font_color",color)
+	l.add_theme_color_override("font_outline_color",Color(0.015,0.02,0.025,0.95))
+	l.add_theme_constant_override("outline_size",6)
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _update_hud() -> void:
+	if not is_instance_valid(heading) or not is_instance_valid(tire): return
+	var profile: Dictionary=MountainWorld.BIOMES[biome]
+	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),profile.name]
+	subheading.text=profile.subtitle
+	camera_badge.text=("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  ")+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION 0.3×" if slow_time>0 else "")
+	var next_tire: String="ALL TIRES EARNED"
+	for index in TireSpec.UNLOCK_ORDER:
+		if not unlocked.has(index):
+			next_tire="NEXT  "+TireSpec.SPECS[index].name.to_upper()+"  /  CLEAR "+str(TireSpec.UNLOCK_STAGE[index])
+			break
+	unlock_label.text="GARAGE  %d/10  ·  %s"%[unlocked.size(),next_tire] if not practice_mode else "PRACTICE GARAGE  ·  ALL 10 TIRES AVAILABLE"
+	var signature: String=str(unlocked)+":"+str(practice_mode)+":"+str(tire_index)
+	if signature!=garage_signature:
+		garage_signature=signature
+		for index in TireSpec.SPECS.size():
+			var available:=_tire_available(index)
+			var title: String=TireSpec.SPECS[index].name if available else "LOCKED  "+TireSpec.SPECS[index].name+"  /  "+str(TireSpec.UNLOCK_STAGE[index])
+			tire_menu.set_item_text(index,title)
+			tire_menu.set_item_disabled(index,not available)
+		tire_menu.select(tire_index)
+	var v: Vector3=tire.linear_velocity
+	var kmh:=v.length()*3.6
+	power_readout.text="LAUNCH POWER  /  %.1f m/s"%speed
+	aim_readout.text="DIRECTION  /  %+.1f°"%rad_to_deg(aim)
+	speed_label.text="%03d km/h"%roundi(kmh)
+	speed_meter.value=clampf(kmh,0.0,200.0)
+	var direction_deg:=rad_to_deg(aim) if state=="READY" else rad_to_deg(atan2(v.z,v.x))
+	heading_label.text="HEADING  %+.0f°  ·  %d RPM
+PATH  %dm   /   TOP  %d km/h"%[direction_deg,roundi(tire.angular_velocity.length()*60.0/TAU),roundi(total_path),roundi(top_speed*3.6)]
+	var active_combo:=combo if time-last_hit<=2.0 else 0
+	combo_label.text="×%.1f   COMBO %02d"%[MULTIPLIERS[clampi(active_combo-1,0,4)],active_combo]
+	force_label.text="%.1f kN   EST. LOAD"%last_force_kn if last_impulse>0.0 else "— kN   EST. LOAD"
+	impact_detail.text=("LAST: "+last_impact_kind+"
+%0.0f km/h  ·  %0.0f N·s"%[last_impact_speed,last_impulse]) if last_impact_kind!="—" else "Awaiting first impact"
+	impact_title.text="CINEMATIC IMPACT  /  0.3×" if slow_time>0 else ("CONTACT  /  LIVE" if impact_clock>0 else "IMPACT ANALYTICS")
+	progress_meter.value=100.0*float(stage_score)/float(profile.target)
+	score_label.text="%06d / %d" % [stage_score,profile.target]
+	metrics.text="TIRES %d  ·  %d TARGETS  ·  BEST %d"%[shots,impact_count,best_score]
+	if is_instance_valid(launch_controls): launch_controls.visible=state!="RUNNING" or paused
+	if is_instance_valid(hud_art): hud_art.queue_redraw()
+	launch_button.disabled=state!="READY"
+	tire_menu.disabled=state!="READY"
+	garage_button.disabled=state!="READY"
+	if is_instance_valid(powerup_menu):
+		var sign_key:=str(campaign_powerups.stock)+":"+str(campaign_powerups.selected)+":"+state
+		if sign_key!=power_signature:
+			power_signature=sign_key
+			for i in CampaignPowerups.LABELS.size():
+				var available:=campaign_powerups.available(i)
+				powerup_menu.set_item_disabled(i,not available)
+				powerup_menu.set_item_text(i,CampaignPowerups.LABELS[i] if i==0 else CampaignPowerups.LABELS[i]+"  ×"+str(int(campaign_powerups.stock.get(campaign_powerups.stock_key(i),0))))
+			powerup_menu.select(campaign_powerups.selected)
+		powerup_menu.disabled=state!="READY"
+		timing_button.disabled=state!="READY"
+		timing_meter.value=challenges.release_phase() if challenges.timing_armed else 0.0
+		mission_status.text=challenges.status(self)
+		powerup_status.text=campaign_powerups.status() if campaign_powerups.selected!=CampaignPowerups.Power.NONE or campaign_powerups.active!=CampaignPowerups.Power.NONE else ""
+	if state!="READY" and is_instance_valid(garage_panel): garage_panel.hide()
+	power_slider.editable=state=="READY"
+	aim_slider.editable=state=="READY"
+	next_button.visible=state=="RESULTS" and not replaying
+	next_button.text=("NEW CAMPAIGN" if biome==MountainWorld.BIOMES.size()-1 else "NEXT STAGE") if stage_score>=int(profile.target) and not run_failed else ("NEXT TIRE" if shots>0 else "RETRY")
+	replay_button.visible=state=="RESULTS" and not replaying

@@ -1,0 +1,59 @@
+{
+  "records": 121,
+  "events": {
+    "session_start": 1,
+    "plan_clear": 2,
+    "plan_place": 32,
+    "example_loaded": 1,
+    "mode_ready": 1,
+    "plan_remove": 1,
+    "layout_saved": 1,
+    "layout_loaded": 1,
+    "pool_ready": 1,
+    "plan_confirm": 1,
+    "release_start": 1,
+    "tire_release": 7,
+    "storm_sample": 33,
+    "target_hit": 31,
+    "barrel_burst": 2,
+    "crate_fractured": 3,
+    "storm_results": 1,
+    "session_end": 1
+  },
+  "results": [
+    {
+      "pattern": 2,
+      "achievements": [
+        "PERFECT STORM"
+      ],
+      "barrels_burst": 2,
+      "base": 1440,
+      "best_score": 4713,
+      "budget": 98,
+      "chains": 14,
+      "coverage": 1.0,
+      "coverage_multiplier": 3.0,
+      "drag_contacts": 0,
+      "efficiency": 1.01,
+      "fragments": 12,
+      "gravity": 1.0,
+      "hits": 31,
+      "map": 0,
+      "max_chain": 3,
+      "objects": 31,
+      "peak_active": 300,
+      "reached_field": 300,
+      "record_saved": true,
+      "recycled": 8,
+      "region_contacts": 0,
+      "released": 300,
+      "score": 4713,
+      "script_avg_usec": 489.260019792182,
+      "script_max_usec": 72245,
+      "seconds": 33.6833333333321,
+      "style": 350,
+      "wall_seconds": 17.209084
+    }
+  ]
+}
+All Avalanche release, finite-state, one-hit, causal chain and scoring invariants passed.

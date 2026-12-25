@@ -1,0 +1,22 @@
+{
+  "suites": 2,
+  "passed": 2,
+  "assertions": 51,
+  "trace_validations": 1,
+  "results": [
+    {
+      "suite": "audio_mix",
+      "status": "pass",
+      "assertions": 30,
+      "trace_validations": 1,
+      "seconds": 5.19
+    },
+    {
+      "suite": "player_settings",
+      "status": "pass",
+      "assertions": 21,
+      "trace_validations": 0,
+      "seconds": 0.52
+    }
+  ]
+}

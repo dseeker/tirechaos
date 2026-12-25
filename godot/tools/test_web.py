@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Host the actual exported game at its Pages subpath and play it with Chrome."""
+import argparse
+import functools
+import http.server
+import json
+import pathlib
+import shutil
+import tempfile
+import threading
+from playwright.sync_api import sync_playwright
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--dist', type=pathlib.Path, required=True)
+    p.add_argument('--out', type=pathlib.Path, required=True)
+    p.add_argument('--chromium', default=shutil.which('google-chrome') or shutil.which('chromium'))
+    p.add_argument('--timeout', type=int, default=240)
+    args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
+    events=[]; failures=[]; samples={}
+    with tempfile.TemporaryDirectory() as tmp:
+        pathlib.Path(tmp,'tirechaos').symlink_to(args.dist.resolve(),target_is_directory=True)
+        handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp)
+        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler)
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        base=f'http://127.0.0.1:{server.server_port}/tirechaos/'
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+            page=browser.new_page(viewport={'width':960,'height':540},device_scale_factor=1)
+            page.on('console',lambda msg: events.append(f'{msg.type}: {msg.text}'))
+            page.on('pageerror',lambda error: failures.append(str(error)))
+            page.on('requestfailed',lambda request: failures.append(f'{request.url}: {request.failure}'))
+            page.on('response',lambda response: failures.append(f'{response.status} {response.url}') if response.status>=400 else None)
+            def wait(predicate, label):
+                page.wait_for_function(predicate,timeout=args.timeout*1000)
+                data=page.evaluate('window.__tireChaosStatus'); samples[label]=data; print(label,json.dumps(data),flush=True); return data
+            try:
+                page.goto(base+'?qa=1',wait_until='domcontentloaded',timeout=60000)
+                assert page.request.head(base+'index.wasm').headers['content-type'].startswith('application/wasm')
+                page.screenshot(path=str(args.out/'01-launch.png'))
+                page.locator('#play').click(timeout=15000)
+                data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.world_targets > 0','ready')
+                assert data['renderer']=='gl_compatibility',data
+                assert data['physics_engine']=='Jolt Physics',data
+                assert data['physical_units'] is False,data
+                assert data['physics_hz']==120,data
+                assert data['terrain_shader'].endswith('mountain_web.gdshader'),data
+                page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
+                page.locator('#canvas').focus(); page.keyboard.press('F8')
+                wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards >= 11','mode_hub')
+                page.screenshot(path=str(args.out/'02b-mode-hub.png'), timeout=120000)
+                page.keyboard.press('Escape')
+                wait('()=>window.__tireChaosStatus?.mode_hub_visible === false','mode_hub_closed')
+                page.locator('#canvas').focus(); page.keyboard.press('Space')
+                wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
+                page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
+                wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0','impact')
+                page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
+                result=wait('()=>window.__tireChaosStatus?.state === "RESULTS"','results')
+                assert result['stage_score'] > 0 and result['distance'] > 4 and result['shots'] == 4, result
+                page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
+                invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                assert not failures and not invalid,(failures,invalid)
+                print('WEB SMOKE PASSED',flush=True)
+            except BaseException:
+                try: page.screenshot(path=str(args.out/'failure.png'),timeout=20000)
+                except Exception: pass
+                raise
+            finally:
+                (args.out/'runtime.log').write_text('\n'.join(events+failures))
+                (args.out/'status.json').write_text(json.dumps(samples,indent=2))
+                browser.close(); server.shutdown()
+
+if __name__=='__main__': main()

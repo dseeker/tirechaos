@@ -1,0 +1,233 @@
+== playtest ==
+{
+  "records": 1201,
+  "launches": 6,
+  "hero_to_chase": 9,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 6,
+    "camera_cut": 37,
+    "launch": 6,
+    "surface_changed": 17,
+    "sample": 941,
+    "contact": 113,
+    "score": 12,
+    "impact_metrics": 9,
+    "slow_motion_enter": 9,
+    "wildlife_reaction": 1,
+    "slow_motion_exit": 9,
+    "wildlife_recovered": 1,
+    "run_complete": 6,
+    "replay_start": 6,
+    "replay_end": 6,
+    "style_bonus": 13,
+    "water_entry": 4,
+    "water_exit": 3,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== extreme ==
+{
+  "records": 474,
+  "launches": 5,
+  "hero_to_chase": 3,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 6,
+    "camera_cut": 22,
+    "launch": 5,
+    "surface_changed": 12,
+    "contact": 33,
+    "sample": 360,
+    "water_entry": 4,
+    "style_bonus": 9,
+    "water_exit": 3,
+    "run_complete": 3,
+    "score": 3,
+    "impact_metrics": 3,
+    "slow_motion_enter": 3,
+    "slow_motion_exit": 3,
+    "lava_failure": 1,
+    "wildlife_reaction": 1,
+    "wildlife_recovered": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== route-sweep ==
+{
+  "records": 725,
+  "launches": 5,
+  "hero_to_chase": 5,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 6,
+    "camera_cut": 21,
+    "launch": 5,
+    "surface_changed": 11,
+    "sample": 579,
+    "contact": 68,
+    "style_bonus": 6,
+    "impact_metrics": 5,
+    "terrain_deflection": 3,
+    "slow_motion_enter": 5,
+    "slow_motion_exit": 5,
+    "run_complete": 5,
+    "score": 2,
+    "wildlife_reaction": 1,
+    "wildlife_recovered": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== open-world ==
+{
+  "records": 126,
+  "launches": 3,
+  "hero_to_chase": 1,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 3,
+    "camera_cut": 6,
+    "tire_locked": 1,
+    "launch": 3,
+    "surface_changed": 5,
+    "run_complete": 2,
+    "sample": 76,
+    "contact": 17,
+    "score": 2,
+    "impact_metrics": 2,
+    "slow_motion_enter": 2,
+    "wildlife_reaction": 1,
+    "slow_motion_exit": 2,
+    "wildlife_recovered": 1,
+    "terrain_deflection": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== persistence ==
+{
+  "records": 395,
+  "launches": 2,
+  "hero_to_chase": 3,
+  "unlock_order": [
+    4
+  ],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 1,
+    "camera_cut": 11,
+    "launch": 2,
+    "surface_changed": 4,
+    "sample": 329,
+    "contact": 24,
+    "score": 5,
+    "impact_metrics": 3,
+    "slow_motion_enter": 3,
+    "wildlife_reaction": 2,
+    "slow_motion_exit": 3,
+    "wildlife_recovered": 2,
+    "run_complete": 2,
+    "style_bonus": 1,
+    "tire_unlocked": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== full campaign ==
+{
+  "records": 3374,
+  "launches": 18,
+  "hero_to_chase": 23,
+  "unlock_order": [
+    4,
+    1,
+    2,
+    3
+  ],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 7,
+    "camera_cut": 107,
+    "launch": 18,
+    "surface_changed": 33,
+    "sample": 2698,
+    "contact": 339,
+    "score": 26,
+    "impact_metrics": 25,
+    "slow_motion_enter": 23,
+    "wildlife_reaction": 3,
+    "slow_motion_exit": 23,
+    "wildlife_recovered": 3,
+    "run_complete": 18,
+    "style_bonus": 33,
+    "tire_unlocked": 4,
+    "terrain_deflection": 5,
+    "lava_failure": 1,
+    "water_entry": 3,
+    "water_exit": 3,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== controls ==
+{
+  "records": 124,
+  "launches": 6,
+  "hero_to_chase": 0,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 9,
+    "camera_cut": 18,
+    "launch": 6,
+    "surface_changed": 6,
+    "pause": 2,
+    "sample": 67,
+    "camera_manual": 7,
+    "contact": 7,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== persisted scene resume ==
+{
+  "records": 4,
+  "launches": 0,
+  "hero_to_chase": 0,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 1,
+    "camera_cut": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+== native local contact ==
+{
+  "records": 12,
+  "launches": 1,
+  "hero_to_chase": 0,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 1,
+    "camera_cut": 2,
+    "launch": 1,
+    "surface_changed": 1,
+    "contact": 1,
+    "score": 1,
+    "impact_metrics": 1,
+    "slow_motion_enter": 1,
+    "sample": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.

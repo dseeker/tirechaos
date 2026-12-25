@@ -1,0 +1,124 @@
+class_name TireTrail
+extends Node3D
+# Ground contact stamps and continuous tread strips: visual ruts only;
+# the terrain collision mesh remains unchanged.
+const LIMIT:=1800
+const BATCH:=48
+var count:=0
+var peak:=0.0
+var run_count:=0
+var run_peak:=0.0
+var previous:=Vector3.INF
+var previous_velocity:=Vector3.ZERO
+var previous_grounded:=false
+var distance:=0.0
+var batch_vertices:=PackedVector3Array()
+var batch_uv:=PackedVector2Array()
+var batch_normals:=PackedVector3Array()
+var batch_colors:=PackedColorArray()
+var batch_indices:=PackedInt32Array()
+var batches: Array[MeshInstance3D]=[]
+var material: ShaderMaterial
+func _ready() -> void:
+	material=ShaderMaterial.new()
+	material.shader=preload("res://shaders/tire_track.gdshader")
+func reset_run() -> void:
+	run_count=0
+	run_peak=0.0
+	previous=Vector3.INF
+	previous_velocity=Vector3.ZERO
+	previous_grounded=false
+func grid_height(world: MountainWorld,x:float,z:float) -> float:
+	# Barycentric interpolation of the exact 2 m terrain collision triangles.
+	var gx:=floorf((x+58.0)/2.0)*2.0-58.0
+	var gz:=floorf((z+120.0)/2.0)*2.0-120.0
+	var u:=(x-gx)/2.0
+	var v:=(z-gz)/2.0
+	var h00:=world.height(gx,gz)
+	var h10:=world.height(gx+2.0,gz)
+	var h01:=world.height(gx,gz+2.0)
+	if u+v<=1.0: return h00+(h10-h00)*u+(h01-h00)*v
+	var h11:=world.height(gx+2.0,gz+2.0)
+	return h11+(h01-h11)*(1.0-u)+(h10-h11)*(1.0-v)
+func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Dictionary:
+	var p:=tire.position
+	var v:=tire.linear_velocity
+	var kind:=world.surface_kind(p.x,p.z)
+	var soft:float={"GRASS":0.74,"DIRT":1.0,"POWDER":1.0,"ICE":0.12,"BASALT":0.08}.get(kind,0.0)
+	var contact:=tire.get_colliding_bodies().has(world.surface)
+	var result: Dictionary={}
+	if contact and soft>0.0 and not world.outside_map(p):
+		var normal:=world.normal_at(p.x,p.z)
+		var incoming:=maxf(0.0,-previous_velocity.dot(normal))
+		var impulse:=incoming*tire.mass if not previous_grounded else 0.0
+		var slip:=absf(tire.angular_velocity.dot(tire.global_basis.z)*spec.radius+v.slide(normal).length())
+		var hard:=clampf(impulse/160.0,0.0,1.0)
+		var strength:=clampf((0.16+v.length()*0.008+slip*0.025+hard*0.7)*soft,0.04,0.95)
+		var width:float=spec.width*(0.72+0.75*hard)
+		var heading:=Vector3(v.x,0,v.z).normalized()
+		if heading.length_squared()<0.1: heading=Vector3.RIGHT
+		if not previous_grounded or previous==Vector3.INF or p.distance_to(previous)>2.0:
+			previous=p-heading*(0.18+hard*0.42)
+		var span:=Vector2(p.x-previous.x,p.z-previous.z).length()
+		if (span>=0.26 or hard>0.18) and v.length()>0.6:
+			_stamp(world,previous,p,width,strength,kind)
+			previous=p
+			result={"strength":strength,"impact_impulse":impulse,"surface":kind,"count":run_count,"width":width}
+	else:
+		previous=Vector3.INF
+	previous_grounded=contact
+	previous_velocity=v
+	return result
+func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:float,kind:String) -> void:
+	count+=1
+	run_count+=1
+	peak=maxf(peak,strength)
+	run_peak=maxf(run_peak,strength)
+	if DisplayServer.get_name()=="headless": return
+	var dir:=Vector3(b.x-a.x,0,b.z-a.z).normalized()
+	if dir.length_squared()<0.01: return
+	var side:=Vector3(-dir.z,0,dir.x)
+	var col:=Color("#423526") if kind=="DIRT" else Color("#4b5030")
+	if kind=="POWDER": col=Color("#778fa2")
+	elif kind in ["ICE","BASALT"]: col=Color("#666c72")
+	col.a=strength
+	var start:=batch_vertices.size()
+	var len:=Vector2(b.x-a.x,b.z-a.z).length()
+	# Multiple cross-section samples keep the strip aligned with uneven ground.
+	for row in 2:
+		var center:=a if row==0 else b
+		for j in 5:
+			var u:=float(j)/4.0
+			var q:=center+side*(u-0.5)*width
+			q.y=grid_height(world,q.x,q.z)+0.018+0.008*strength*absf(u*2.0-1.0)
+			batch_vertices.append(q)
+			batch_normals.append(world.normal_at(q.x,q.z))
+			batch_uv.append(Vector2(u,distance+float(row)*len))
+			batch_colors.append(col)
+	for j in 4:
+		batch_indices.append_array(PackedInt32Array([start+j,start+j+5,start+j+1,start+j+1,start+j+5,start+j+6]))
+	distance+=len
+	if count%BATCH==1 or batches.is_empty():
+		var mi:=MeshInstance3D.new()
+		mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.material_override=material
+		add_child(mi)
+		batches.append(mi)
+		if batches.size()>LIMIT/BATCH:
+			batches.pop_front().queue_free()
+	var arrays: Array=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=batch_vertices
+	arrays[Mesh.ARRAY_NORMAL]=batch_normals
+	arrays[Mesh.ARRAY_TEX_UV]=batch_uv
+	arrays[Mesh.ARRAY_COLOR]=batch_colors
+	arrays[Mesh.ARRAY_INDEX]=batch_indices
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	batches.back().mesh=mesh
+	if count%BATCH==0:
+		batch_vertices.clear()
+		batch_normals.clear()
+		batch_uv.clear()
+		batch_colors.clear()
+		batch_indices.clear()

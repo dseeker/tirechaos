@@ -1,0 +1,18 @@
+{
+  "records": 21,
+  "launches": 1,
+  "hero_to_chase": 0,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 1,
+    "camera_cut": 1,
+    "launch": 1,
+    "surface_changed": 1,
+    "sample": 13,
+    "contact": 1,
+    "tire_track": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.

@@ -1,0 +1,176 @@
+{
+  "suites": 24,
+  "passed": 24,
+  "assertions": 777,
+  "trace_validations": 38,
+  "results": [
+    {
+      "suite": "living_world",
+      "status": "pass",
+      "assertions": 29,
+      "trace_validations": 1,
+      "seconds": 30.98
+    },
+    {
+      "suite": "extreme",
+      "status": "pass",
+      "assertions": 13,
+      "trace_validations": 1,
+      "seconds": 21.24
+    },
+    {
+      "suite": "campaign",
+      "status": "pass",
+      "assertions": 58,
+      "trace_validations": 1,
+      "seconds": 79.21
+    },
+    {
+      "suite": "playtest",
+      "status": "pass",
+      "assertions": 78,
+      "trace_validations": 1,
+      "seconds": 26.91
+    },
+    {
+      "suite": "open_world",
+      "status": "pass",
+      "assertions": 16,
+      "trace_validations": 1,
+      "seconds": 7.71
+    },
+    {
+      "suite": "route_sweep",
+      "status": "pass",
+      "assertions": 8,
+      "trace_validations": 1,
+      "seconds": 22.25
+    },
+    {
+      "suite": "transitions",
+      "status": "pass",
+      "assertions": 10,
+      "trace_validations": 3,
+      "seconds": 11.65
+    },
+    {
+      "suite": "controls",
+      "status": "pass",
+      "assertions": 19,
+      "trace_validations": 1,
+      "seconds": 10.93
+    },
+    {
+      "suite": "audio_mix",
+      "status": "pass",
+      "assertions": 30,
+      "trace_validations": 1,
+      "seconds": 4.37
+    },
+    {
+      "suite": "carcass",
+      "status": "pass",
+      "assertions": 58,
+      "trace_validations": 1,
+      "seconds": 5.18
+    },
+    {
+      "suite": "garage",
+      "status": "pass",
+      "assertions": 23,
+      "trace_validations": 1,
+      "seconds": 11.69
+    },
+    {
+      "suite": "wildlife_ragdoll",
+      "status": "pass",
+      "assertions": 34,
+      "trace_validations": 1,
+      "seconds": 7.24
+    },
+    {
+      "suite": "wildlife_momentum",
+      "status": "pass",
+      "assertions": 98,
+      "trace_validations": 2,
+      "seconds": 17.43
+    },
+    {
+      "suite": "alpine_water",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 2,
+      "seconds": 35.77
+    },
+    {
+      "suite": "persistence",
+      "status": "pass",
+      "assertions": 7,
+      "trace_validations": 2,
+      "seconds": 22.96
+    },
+    {
+      "suite": "outdoor_art",
+      "status": "pass",
+      "assertions": 34,
+      "trace_validations": 0,
+      "seconds": 5.75
+    },
+    {
+      "suite": "mode_hub",
+      "status": "pass",
+      "assertions": 19,
+      "trace_validations": 11,
+      "seconds": 21.02
+    },
+    {
+      "suite": "storm100",
+      "status": "pass",
+      "assertions": 32,
+      "trace_validations": 1,
+      "seconds": 5.33
+    },
+    {
+      "suite": "stormwave",
+      "status": "pass",
+      "assertions": 32,
+      "trace_validations": 1,
+      "seconds": 8.39
+    },
+    {
+      "suite": "storm300",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 1,
+      "seconds": 8.87
+    },
+    {
+      "suite": "storm500",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 1,
+      "seconds": 7.97
+    },
+    {
+      "suite": "trials",
+      "status": "pass",
+      "assertions": 44,
+      "trace_validations": 2,
+      "seconds": 6.58
+    },
+    {
+      "suite": "creator",
+      "status": "pass",
+      "assertions": 22,
+      "trace_validations": 1,
+      "seconds": 2.68
+    },
+    {
+      "suite": "lab_smoke",
+      "status": "pass",
+      "assertions": 29,
+      "trace_validations": 0,
+      "seconds": 1.99
+    }
+  ]
+}

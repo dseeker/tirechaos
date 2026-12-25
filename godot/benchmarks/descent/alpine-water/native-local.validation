@@ -1,0 +1,33 @@
+{
+  "records": 18,
+  "launches": 1,
+  "hero_to_chase": 0,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 1,
+    "camera_cut": 2,
+    "launch": 1,
+    "surface_changed": 2,
+    "sample": 3,
+    "water_entry": 1,
+    "audio_cue": 1,
+    "slow_motion_enter": 1,
+    "water_spray": 1,
+    "style_bonus": 1,
+    "impact_metrics": 1,
+    "water_exit": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+{
+  "water_entries": 1,
+  "water_exits": 1,
+  "sprays": 1,
+  "pond_levels_m": {
+    "3": 7.6
+  },
+  "all_central_finish": false
+}
+Water-entry, exit, spray, level, visited-site and score invariants passed.

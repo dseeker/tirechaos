@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS campaign reached intended stage 0
+PASS stage 0 attempt 1 terminated
+CAMPAIGN stage 0 attempt 1: score 4537 / 1800; remaining 4
+PASS cumulative score conserved
+PASS stage 0 cleared
+PASS campaign reached intended stage 1
+PASS stage 1 attempt 1 terminated
+CAMPAIGN stage 1 attempt 1: score 5703 / 2300; remaining 4
+PASS cumulative score conserved
+PASS stage 1 cleared
+PASS campaign reached intended stage 2
+PASS stage 2 attempt 1 terminated
+CAMPAIGN stage 2 attempt 1: score 3114 / 2800; remaining 4
+PASS cumulative score conserved
+PASS stage 2 cleared
+CAMPAIGN QA 12 assertions, 0 failures

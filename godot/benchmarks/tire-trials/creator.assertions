@@ -1,0 +1,23 @@
+PASS editable hill contains mesh and real static collider
+PASS physical hill descends toward valley
+PASS editable drop changes physical terrain
+PASS place rigid crate on natural launch line
+PASS place barrel on side slope
+PASS place fixed boulder
+PASS place physical ramp
+PASS four physically instantiated editor props
+PASS out of bounds placement refused
+PASS malformed code cannot mutate current layout
+PASS invalid hill parameters rejected atomically
+PASS editable map can clear props
+PASS portable layout roundtrip restores original shape and props
+PASS import rebuilds actual physical terrain and objects
+PASS unlimited launch accepts a real rigid body
+PASS physics run settles or exits terrain
+SANDBOX FIRST RUN CONTACTS 1 END (55.02108, 0.200335, 1.188282) CRATE (29.5542, 5.445602, -0.155856)
+PASS real launched tire collides with and moves placed crate
+PASS unlimited launch accepts a real rigid body
+PASS physics run settles or exits terrain
+PASS repeat unrestricted launch with last available garage tire
+PASS launches never modify saved editor layout
+CHAOS CREATOR QA 21 assertions, 0 failures

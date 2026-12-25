@@ -1,0 +1,78 @@
+=== playtest ===
+{
+  "records": 1578,
+  "launches": 6,
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 8,
+    "camera_cut": 63,
+    "launch": 6,
+    "surface_changed": 17,
+    "sample": 1201,
+    "contact": 197,
+    "score": 23,
+    "slow_motion_enter": 12,
+    "wildlife_reaction": 2,
+    "slow_motion_exit": 12,
+    "wildlife_recovered": 2,
+    "run_complete": 6,
+    "replay_start": 6,
+    "replay_end": 6,
+    "style_bonus": 14,
+    "lava_failure": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+=== campaign ===
+{
+  "records": 2343,
+  "launches": 14,
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 7,
+    "camera_cut": 104,
+    "launch": 14,
+    "surface_changed": 33,
+    "sample": 1824,
+    "contact": 223,
+    "score": 39,
+    "slow_motion_enter": 15,
+    "wildlife_reaction": 2,
+    "slow_motion_exit": 15,
+    "wildlife_recovered": 2,
+    "run_complete": 14,
+    "style_bonus": 30,
+    "lava_failure": 3,
+    "water_entry": 8,
+    "water_exit": 8,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+=== extreme ===
+{
+  "records": 657,
+  "launches": 5,
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 6,
+    "camera_cut": 26,
+    "launch": 5,
+    "surface_changed": 11,
+    "contact": 80,
+    "sample": 480,
+    "score": 17,
+    "slow_motion_enter": 4,
+    "slow_motion_exit": 4,
+    "style_bonus": 10,
+    "water_entry": 4,
+    "water_exit": 2,
+    "run_complete": 3,
+    "lava_failure": 1,
+    "wildlife_reaction": 1,
+    "wildlife_recovered": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.

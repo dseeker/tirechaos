@@ -1,0 +1,45 @@
+PASS 10 physical pins in opening rack
+PASS bowling ready state
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS straight actual launch produces a ten-pin strike
+PASS first roll score is derived from count and strike
+PASS progresses to moving rack
+PASS moving pins change actual positions before launch
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS real spare bonus is awarded exactly once
+PASS second real launch at remaining pin demonstrates a spare
+PASS bowling three-rack match finishes
+PASS final bowling score conserved
+PASS curling ready state
+PASS scoring ring edges match visual geometry
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS stone slides naturally across low-friction ice
+PASS opening stone remains in bounds
+PASS A scores from its physical position
+PASS hot-seat player B inherits live opposing stone
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS two physical stones remain available for blocking
+PASS second physical stone displaced the first
+PASS curling scores recalculate after displacement
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS six-shot hot-seat game completes
+PASS final score still matches actual ring positions
+PASS real launch accepted
+PASS run settled within physics time budget
+PASS precision physical 7.25 m/s release reaches central 100-point ring
+TIRE TRIALS QA 44 assertions, 0 failures

@@ -1,0 +1,54 @@
+{
+  "records": 264,
+  "launches": 2,
+  "hero_to_chase": 1,
+  "unlock_order": [],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 3,
+    "camera_cut": 8,
+    "launch": 2,
+    "surface_changed": 9,
+    "sample": 204,
+    "water_entry": 1,
+    "audio_cue": 1,
+    "slow_motion_enter": 2,
+    "water_spray": 1,
+    "style_bonus": 1,
+    "impact_metrics": 3,
+    "water_exit": 1,
+    "contact": 12,
+    "score": 1,
+    "wildlife_momentum": 1,
+    "wildlife_orbit_enter": 1,
+    "wildlife_reaction": 1,
+    "tire_track": 3,
+    "slow_motion_exit": 1,
+    "wildlife_orbit_exit": 1,
+    "wildlife_recovered": 1,
+    "terrain_deflection": 1,
+    "run_complete": 1,
+    "replay_start": 1,
+    "replay_end": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.
+{
+  "profiles": {
+    "LAUNCH_WIDE": 6,
+    "DRONE_WIDE": 1,
+    "WATER_DETAIL": 5,
+    "WILDLIFE_ORBIT_DETAIL": 41,
+    "CHASE_WIDE": 159
+  },
+  "focal_range_mm": [
+    24.0,
+    71.4820745439146
+  ],
+  "max_ev_error_stops": 6.204095370776486e-08,
+  "max_fov_error_deg": 7.050659974083828e-06,
+  "orbit_focus_samples": 39,
+  "max_orbit_focus_error": 0.4770180624689654
+}
+Physical lens, focus, exposure, field-of-view and real-time clock invariants passed.

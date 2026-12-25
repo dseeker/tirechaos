@@ -1,0 +1,29 @@
+{
+  "suites": 3,
+  "passed": 3,
+  "assertions": 92,
+  "trace_validations": 3,
+  "results": [
+    {
+      "suite": "living_world",
+      "status": "pass",
+      "assertions": 29,
+      "trace_validations": 1,
+      "seconds": 30.21
+    },
+    {
+      "suite": "alpine_water",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 2,
+      "seconds": 33.5
+    },
+    {
+      "suite": "outdoor_art",
+      "status": "pass",
+      "assertions": 35,
+      "trace_validations": 0,
+      "seconds": 4.89
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "suites": 34,
+  "passed": 34,
+  "assertions": 1187,
+  "trace_validations": 65,
+  "results": [
+    {
+      "suite": "living_world",
+      "status": "pass",
+      "assertions": 29,
+      "trace_validations": 1,
+      "seconds": 45.06
+    },
+    {
+      "suite": "extreme",
+      "status": "pass",
+      "assertions": 13,
+      "trace_validations": 1,
+      "seconds": 29.86
+    },
+    {
+      "suite": "campaign",
+      "status": "pass",
+      "assertions": 60,
+      "trace_validations": 2,
+      "seconds": 98.81
+    },
+    {
+      "suite": "campaign_content",
+      "status": "pass",
+      "assertions": 45,
+      "trace_validations": 2,
+      "seconds": 19.37
+    },
+    {
+      "suite": "playtest",
+      "status": "pass",
+      "assertions": 78,
+      "trace_validations": 1,
+      "seconds": 39.02
+    },
+    {
+      "suite": "open_world",
+      "status": "pass",
+      "assertions": 16,
+      "trace_validations": 1,
+      "seconds": 14.05
+    },
+    {
+      "suite": "route_sweep",
+      "status": "pass",
+      "assertions": 8,
+      "trace_validations": 1,
+      "seconds": 33.63
+    },
+    {
+      "suite": "transitions",
+      "status": "pass",
+      "assertions": 10,
+      "trace_validations": 3,
+      "seconds": 14.65
+    },
+    {
+      "suite": "controls",
+      "status": "pass",
+      "assertions": 19,
+      "trace_validations": 1,
+      "seconds": 12.09
+    },
+    {
+      "suite": "audio_mix",
+      "status": "pass",
+      "assertions": 30,
+      "trace_validations": 1,
+      "seconds": 4.69
+    },
+    {
+      "suite": "carcass",
+      "status": "pass",
+      "assertions": 58,
+      "trace_validations": 1,
+      "seconds": 5.32
+    },
+    {
+      "suite": "deformation",
+      "status": "pass",
+      "assertions": 54,
+      "trace_validations": 1,
+      "seconds": 5.4
+    },
+    {
+      "suite": "garage",
+      "status": "pass",
+      "assertions": 23,
+      "trace_validations": 1,
+      "seconds": 11.93
+    },
+    {
+      "suite": "wildlife_ragdoll",
+      "status": "pass",
+      "assertions": 34,
+      "trace_validations": 1,
+      "seconds": 8.25
+    },
+    {
+      "suite": "wildlife_momentum",
+      "status": "pass",
+      "assertions": 98,
+      "trace_validations": 2,
+      "seconds": 19.01
+    },
+    {
+      "suite": "alpine_water",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 2,
+      "seconds": 30.04
+    },
+    {
+      "suite": "cinematic_lenses",
+      "status": "pass",
+      "assertions": 44,
+      "trace_validations": 2,
+      "seconds": 15.75
+    },
+    {
+      "suite": "persistence",
+      "status": "pass",
+      "assertions": 7,
+      "trace_validations": 2,
+      "seconds": 22.98
+    },
+    {
+      "suite": "outdoor_art",
+      "status": "pass",
+      "assertions": 35,
+      "trace_validations": 0,
+      "seconds": 4.94
+    },
+    {
+      "suite": "player_settings",
+      "status": "pass",
+      "assertions": 21,
+      "trace_validations": 0,
+      "seconds": 0.37
+    },
+    {
+      "suite": "mode_hub",
+      "status": "pass",
+      "assertions": 34,
+      "trace_validations": 21,
+      "seconds": 44.17
+    },
+    {
+      "suite": "storm100",
+      "status": "pass",
+      "assertions": 32,
+      "trace_validations": 1,
+      "seconds": 8.35
+    },
+    {
+      "suite": "stormwave",
+      "status": "pass",
+      "assertions": 32,
+      "trace_validations": 1,
+      "seconds": 9.35
+    },
+    {
+      "suite": "storm300",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 1,
+      "seconds": 12.66
+    },
+    {
+      "suite": "storm500",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 1,
+      "seconds": 12.4
+    },
+    {
+      "suite": "storm_urban",
+      "status": "pass",
+      "assertions": 19,
+      "trace_validations": 1,
+      "seconds": 6.37
+    },
+    {
+      "suite": "storm_mountain",
+      "status": "pass",
+      "assertions": 20,
+      "trace_validations": 1,
+      "seconds": 6.2
+    },
+    {
+      "suite": "storm_beach",
+      "status": "pass",
+      "assertions": 21,
+      "trace_validations": 1,
+      "seconds": 6.14
+    },
+    {
+      "suite": "storm_cosmic",
+      "status": "pass",
+      "assertions": 21,
+      "trace_validations": 1,
+      "seconds": 8.77
+    },
+    {
+      "suite": "storm_records",
+      "status": "pass",
+      "assertions": 12,
+      "trace_validations": 2,
+      "seconds": 14.28
+    },
+    {
+      "suite": "trials",
+      "status": "pass",
+      "assertions": 44,
+      "trace_validations": 2,
+      "seconds": 8.58
+    },
+    {
+      "suite": "advanced_trials",
+      "status": "pass",
+      "assertions": 135,
+      "trace_validations": 5,
+      "seconds": 16.53
+    },
+    {
+      "suite": "creator",
+      "status": "pass",
+      "assertions": 22,
+      "trace_validations": 1,
+      "seconds": 3.7
+    },
+    {
+      "suite": "lab_smoke",
+      "status": "pass",
+      "assertions": 29,
+      "trace_validations": 0,
+      "seconds": 2.28
+    }
+  ]
+}

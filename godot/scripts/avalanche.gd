@@ -1,0 +1,1254 @@
+class_name AvalancheGame
+extends Node3D
+## Standalone Tire Storm planning/release/results loop. Collisions and scores
+## are never culled by the active camera. All objects are real Jolt bodies.
+const BUDGET:=100
+const FIELD_X:=24.0
+const FIELD_Z:=19.0
+const GRID:=1.5
+const RAMP_START:=-69.0
+const RAMP_END:=-2.0
+const ANGLE:=0.22
+const TIRE_LAYER:=4
+const OBJ_LAYER:=2
+const WORLD_LAYER:=1
+const COUNTS:=[100,300,500]
+const PATTERNS:=["WAVE", "DUMP", "V-FORMATION", "SPIRAL"]
+const OPTIONS:=[
+	{"name":"DOMINO","cost":2,"points":20,"size":Vector3(0.25,1.72,0.82),"mass":3.0,"color":Color("#d79c48")},
+	{"name":"CRATE","cost":6,"points":60,"size":Vector3(0.95,0.95,0.95),"mass":6.0,"color":Color("#926040")},
+	{"name":"BARREL","cost":10,"points":100,"size":Vector3(0.8,1.15,0.8),"mass":8.0,"color":Color("#c86839")}
+]
+var phase:="PLANNING"
+var map_id:=0
+var arena_root:Node3D
+var region_node:StormRegion
+var map_menu:OptionButton
+var region_contacts:Dictionary={}
+var drag_contacts:Dictionary={}
+var barrels_burst:=0
+var burst_queue:Array[RigidBody3D]=[]
+var burst_ids:Dictionary={}
+var local_best:=0
+var last_record_saved:=false
+var tire_count:=100
+var pattern:=0
+var brush:=0
+var brush_yaw:=0.0
+var budget_used:=0
+var layout: Array[Dictionary]=[]
+var targets: Array[RigidBody3D]=[]
+var target_meta: Dictionary={}
+var fragment_sources: Dictionary={}
+var fragments: Array[RigidBody3D]=[]
+var ghost: MeshInstance3D
+var ghost_material: StandardMaterial3D
+var pool: Array[RigidBody3D]=[]
+var active: Array[RigidBody3D]=[]
+var released:=0
+var peak_active:=0
+var recycled:=0
+var reached_field:=0
+var landed:={}
+var hits:=0
+var chains:=0
+var max_chain:=0
+var score_base:=0
+var score_final:=0
+var preview_score:=0
+var preview_mode:=false
+var countdown:=0.0
+var elapsed:=0.0
+var idle_time:=0.0
+var tick:=0
+var finish_time:=45.0
+var attempts:=0
+var result: Dictionary={}
+var recent: Array[Dictionary]=[]
+var best_clip: Array[Dictionary]=[]
+var best_clip_score:=0
+var clip_tail:=0
+var replay_time:=0.0
+var replay_end: Dictionary={}
+var replay_index:=0
+var replaying:=false
+var camera: Camera3D
+var foley:DescentAudio
+var orbit_yaw:=0.65
+var orbit_zoom:=0.83
+var hero_time:=0.0
+var hero_pos:=Vector3.ZERO
+var camera_mode:="OVERVIEW"
+var trace:=LabTrace.new()
+var rng:=RandomNumberGenerator.new()
+var tire_meshes: Array[ArrayMesh]=[]
+var tire_materials: Array[ShaderMaterial]=[]
+var tire_shapes: Array[CylinderShape3D]=[]
+var grid_node: Node3D
+var status_label: Label
+var score_label: Label
+var count_label: Label
+var budget_ui: ProgressBar
+var help_label: Label
+var results_label: Label
+var count_menu: OptionButton
+var pattern_menu: OptionButton
+var brush_menu: OptionButton
+var action_bar: HBoxContainer
+var planning_bar: HBoxContainer
+var replay_button: Button
+var controls: VBoxContainer
+var headless:=false
+var replay_record:=true
+var return_scene:="res://scenes/descent.tscn"
+var step_usec_total:=0
+var step_usec_max:=0
+var measured_ticks:=0
+var last_wall_usec:=0
+var wall_run_usec:=0
+var contact_events: Array[Array]=[]
+var pending_seen: Dictionary={}
+var camera_clock:=0.0
+var style_points:=0
+var achievements: Array[String]=[]
+
+func _ready() -> void:
+	headless=DisplayServer.get_name()=="headless"
+	trace.start()
+	_build_arena()
+	_build_camera()
+	foley=DescentAudio.new()
+	add_child(foley)
+	_build_hud()
+	_build_tire_assets()
+	load_example()
+	_refresh_best()
+	event("mode_ready",{"mode":"tire_storm","budget":BUDGET,"counts":COUNTS,"maps":StormRegion.NAMES})
+	_update_hud()
+
+func _exit_tree() -> void:
+	trace.close()
+
+func event(kind: String,data: Dictionary={}) -> void:
+	trace.write(kind,attempts,data)
+
+func ground_height(x:float,z:=0.0)->float:
+	return StormRegion.height_for(map_id,x,z)
+
+func _profile()->Dictionary:
+	return StormRegion.PROFILES[map_id]
+
+func select_map(index:int,example:=true)->bool:
+	if phase!="PLANNING" or index<0 or index>=StormRegion.NAMES.size():return false
+	if index!=map_id:
+		clear_plan()
+		map_id=index
+		preview_score=0
+		_build_arena()
+	if map_menu!=null:map_menu.select(map_id)
+	_refresh_best()
+	if example:load_example()
+	event("region_selected",{"map":map_id,"name":StormRegion.NAMES[map_id],"gravity":_profile().gravity,"hazards":0 if region_node==null else region_node.hazards.size()})
+	_update_hud()
+	return true
+
+func _build_arena() -> void:
+	if is_instance_valid(arena_root):
+		remove_child(arena_root)
+		arena_root.queue_free()
+	arena_root=Node3D.new()
+	arena_root.name="StormArena"
+	add_child(arena_root)
+	region_node=null
+	if map_id!=0:
+		region_node=StormRegion.new()
+		arena_root.add_child(region_node)
+		region_node.build(map_id,headless)
+	else:
+		# Geometry uses a continuous downhill launch slab followed by a flat
+		# target field; the collision plane is the visible physical mesh.
+		var concrete:=ShaderMaterial.new()
+		concrete.shader=preload("res://shaders/avalanche_yard.gdshader")
+		concrete.set_shader_parameter("aggregate_albedo",load("res://assets/terrain/rocks_ground_01_albedo.jpg"))
+		concrete.set_shader_parameter("aggregate_normal",load("res://assets/terrain/rocks_ground_01_normal.jpg"))
+		concrete.set_shader_parameter("aggregate_rough",load("res://assets/terrain/rocks_ground_01_roughness.jpg"))
+		# An apron and embankment visually ground the platform in the landscape,
+		# while keeping the tested collision surface unchanged.
+		var apron:=LabArena.material(Color("#647065"),0.0,0.92)
+		apron.albedo_texture=load("res://assets/terrain/rock_ground_albedo.jpg")
+		apron.normal_enabled=true
+		apron.normal_texture=load("res://assets/terrain/rock_ground_normal.jpg")
+		apron.uv1_scale=Vector3(32,32,1)
+		_box(Vector3(185,0.6,135),Vector3(-19,-0.83,0),apron,false)
+		var foundation:=LabArena.material(Color("#555d62"),0.08,0.89)
+		for i in 12:
+			var x:float=-65.0+i*5.5
+			var h:=ground_height(x)-0.5
+			if h>0.0:
+				_box(Vector3(5.5,h,46.8),Vector3(x,h*0.5-0.65,0),foundation,false)
+		_box(Vector3(48,0.6,48),Vector3(22,-0.3,0),concrete)
+		var dx:=RAMP_END-RAMP_START
+		var length:=dx/cos(ANGLE)
+		var ramp:=_box(Vector3(length,0.5,48),Vector3((RAMP_START+RAMP_END)*0.5,ground_height((RAMP_START+RAMP_END)*0.5)-0.25/cos(ANGLE),0),concrete)
+		ramp.rotation.z=-ANGLE
+		var yellow:=LabArena.material(Color("#e79c35"),0.12,0.66)
+		var dark:=LabArena.material(Color("#334957"),0.74,0.58)
+		var rust:=LabArena.material(Color("#995e43"),0.25,0.79)
+		for sign in [-1,1]:
+			# Delineate the physical yard edge and skyline structures, not an
+			# artificial invisible boundary. Off-platform tires recycle.
+			for i in 12:
+				var x: float=-64.0+float(i)*9.0
+				var y:=ground_height(x)
+				_box(Vector3(0.3,3.8,0.3),Vector3(x,y+1.9,sign*25.8),dark,false)
+				_box(Vector3(4.0,0.12,0.16),Vector3(x,y+3.8,sign*25.8),yellow,false)
+			for j in 5:
+				var x:float=1.5+j*8.2
+				var p:=Vector3(x,1.45,sign*28.0)
+				_box(Vector3(7.5,2.9,3.5),p,rust if j%2==0 else dark,false)
+				for k in 9:
+					_box(Vector3(0.09,2.65,0.10),p+Vector3(-3.3+k*0.82,0,-1.80*sign),dark,false)
+		for i in 2:
+			var x:float=-57.0+i*22.0
+			for side in [-1,1]:
+				_box(Vector3(0.35,7.0,0.35),Vector3(x,ground_height(x)+3.5,side*25),dark,false)
+			_box(Vector3(0.38,0.42,50.4),Vector3(x,ground_height(x)+7.0,0),yellow,false)
+		var sky:=Sky.new()
+		var sm:=ProceduralSkyMaterial.new()
+		sm.sky_top_color=Color("#354a66")
+		sm.sky_horizon_color=Color("#cbd3dd")
+		sm.ground_horizon_color=Color("#9cabc0")
+		sm.ground_bottom_color=Color("#53595c")
+		sky.sky_material=sm
+		var panorama:=PanoramaSkyMaterial.new()
+		panorama.panorama=load("res://assets/skies/table_mountain_1_puresky.hdr")
+		sky.sky_material=panorama
+		sky.radiance_size=Sky.RADIANCE_SIZE_128
+		var env:=Environment.new()
+		env.background_mode=Environment.BG_SKY
+		env.sky=sky
+		env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
+		env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+		env.background_energy_multiplier=0.70
+		env.ambient_light_sky_contribution=0.72
+		env.ambient_light_energy=0.45
+		env.fog_enabled=true
+		env.fog_density=0.0007
+		env.fog_sky_affect=0.25
+		env.fog_light_color=Color("#a9bacc")
+		env.ssao_enabled=not headless
+		env.ssao_radius=1.5
+		var world:=WorldEnvironment.new()
+		world.environment=env
+		var exposure:=CameraAttributesPhysical.new()
+		exposure.exposure_aperture=8.0
+		exposure.exposure_shutter_speed=500.0
+		exposure.exposure_sensitivity=100.0
+		world.camera_attributes=exposure
+		arena_root.add_child(world)
+		var sun:=DirectionalLight3D.new()
+		sun.rotation_degrees=Vector3(-34,-125,0)
+		sun.light_intensity_lux=62000.0
+		sun.light_temperature=5400.0
+		sun.light_angular_distance=0.6
+		sun.shadow_enabled=not headless
+		sun.directional_shadow_max_distance=110.0
+		arena_root.add_child(sun)
+		WebProfile.apply_environment(world)
+		WebProfile.apply_sun(sun)
+	grid_node=Node3D.new()
+	arena_root.add_child(grid_node)
+	var gridmat:=StandardMaterial3D.new()
+	gridmat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	gridmat.albedo_color=Color("#78b9c9")
+	gridmat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	gridmat.albedo_color.a=0.44
+	var mesh:=ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_LINES,gridmat)
+	for x in range(0,17):
+		mesh.surface_add_vertex(Vector3(x*GRID,0.015,-FIELD_Z))
+		mesh.surface_add_vertex(Vector3(x*GRID,0.015,FIELD_Z))
+	for z in range(-12,13):
+		mesh.surface_add_vertex(Vector3(0,0.015,z*GRID))
+		mesh.surface_add_vertex(Vector3(FIELD_X,0.015,z*GRID))
+	mesh.surface_end()
+	var mi:=MeshInstance3D.new()
+	mi.mesh=mesh
+	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	grid_node.add_child(mi)
+	ghost=MeshInstance3D.new()
+	ghost.mesh=BoxMesh.new()
+	ghost_material=StandardMaterial3D.new()
+	ghost_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost_material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	ghost_material.albedo_color=Color(0.25,0.8,0.8,0.45)
+	ghost.material_override=ghost_material
+	ghost.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	grid_node.add_child(ghost)
+	ghost.hide()
+
+func _box(size:Vector3,pos:Vector3,mat:Material,solid:=true) -> Node3D:
+	var n:Node3D
+	if solid:
+		var body:=StaticBody3D.new()
+		body.collision_layer=WORLD_LAYER
+		body.collision_mask=0
+		var shape:=CollisionShape3D.new()
+		var boxshape:=BoxShape3D.new()
+		boxshape.size=size
+		shape.shape=boxshape
+		body.add_child(shape)
+		n=body
+	else:
+		n=Node3D.new()
+	n.position=pos
+	n.add_child(LabArena.decoration(size,Vector3.ZERO,mat))
+	arena_root.add_child(n)
+	return n
+
+func _build_tire_assets() -> void:
+	for radius in [0.32,0.4,0.48]:
+		var width:float=radius*0.65
+		tire_meshes.append(TireMesh.build_carcass(radius,width,1.0,32))
+		var mat:=ShaderMaterial.new()
+		mat.shader=preload("res://shaders/rubber.gdshader")
+		mat.set_shader_parameter("radius",radius)
+		mat.set_shader_parameter("width",width)
+		mat.set_shader_parameter("carcass",true)
+		mat.set_shader_parameter("hybrid",false)
+		tire_materials.append(mat)
+		var shape:=CylinderShape3D.new()
+		shape.radius=radius
+		shape.height=width
+		tire_shapes.append(shape)
+
+func _ensure_pool(count:int) -> void:
+	while pool.size()<count:
+		var id:=pool.size()
+		var variant:=id%3
+		var tire:=RigidBody3D.new()
+		tire.name="StormTire_%03d"%id
+		tire.mass=20.0*pow(tire_shapes[variant].radius/0.4,2.0)
+		tire.continuous_cd=id<100
+		tire.can_sleep=true
+		tire.freeze=true
+		tire.collision_layer=0
+		tire.collision_mask=0
+		var pm:=PhysicsMaterial.new()
+		pm.friction=0.72
+		pm.bounce=0.32
+		tire.physics_material_override=pm
+		tire.linear_damp=0.05
+		tire.angular_damp=0.10
+		var shape:=CollisionShape3D.new()
+		shape.shape=tire_shapes[variant]
+		shape.rotation.x=PI/2
+		tire.add_child(shape)
+		if not headless:
+			var visual:=MeshInstance3D.new()
+			visual.mesh=tire_meshes[variant]
+			visual.material_override=tire_materials[variant]
+			tire.add_child(visual)
+		add_child(tire)
+		tire.hide()
+		pool.append(tire)
+	event("pool_ready",{"capacity":pool.size()})
+
+func _return_tire(tire:RigidBody3D) -> void:
+	tire.freeze=true
+	tire.collision_layer=0
+	tire.collision_mask=0
+	tire.linear_velocity=Vector3.ZERO
+	tire.angular_velocity=Vector3.ZERO
+	tire.hide()
+	tire.position=Vector3(0,-100,0)
+
+func _release_tire(id:int, total:int) -> void:
+	var tire:=pool[id]
+	var lane:=id%24
+	var row:=float(id/24)
+	var radius:=tire_shapes[id%3].radius
+	var x:float=-22.0-row*1.65
+	var z:float=(float(lane)-11.5)*1.62
+	if preview_mode:
+		z=(float(id)-2.0)*7.0
+		x=-22.0
+	elif pattern==0: x=-22.0
+	elif pattern==2:
+		x-=absf(z)*0.34
+	elif pattern==3:
+		# A rotating stagger through the full lane array, never overlapping
+		# at the launch: tires are still spawned by the same real pool.
+		z=(float((id*5)%24)-11.5)*1.62
+		x=-22.0-float(id%3)*1.25
+	z+=rng.randf_range(-0.15,0.15)
+	var angle:float=_profile().angle
+	tire.transform=Transform3D(Basis(Vector3.UP,rng.randf_range(-0.055,0.055)),Vector3(x,ground_height(x,z)+radius/cos(angle)+(0.12 if map_id==0 else 0.19),z))
+	tire.gravity_scale=_profile().gravity
+	tire.linear_damp=_profile().drag
+	tire.physics_material_override.friction=0.72 if map_id==0 else _profile().friction
+	tire.contact_monitor=map_id!=0 and id<100
+	tire.max_contacts_reported=6 if tire.contact_monitor else 0
+	tire.collision_layer=TIRE_LAYER
+	tire.collision_mask=WORLD_LAYER|OBJ_LAYER|TIRE_LAYER
+	tire.freeze=false
+	tire.sleeping=false
+	tire.show()
+	var speed:=rng.randf_range(3.0,5.6)
+	var forward:=Vector3(cos(angle),-sin(angle),rng.randf_range(-0.08,0.08)).normalized()
+	tire.linear_velocity=forward*speed
+	tire.angular_velocity=Vector3(0,0,-speed/radius*rng.randf_range(0.87,1.15))
+	active.append(tire)
+	released+=1
+	peak_active=maxi(peak_active,active.size())
+	if id==0 or id+1==total or id%50==49:
+		event("tire_release",{"released":released,"planned":total,"active":active.size(),"position":LabTrace.vec(tire.position),"velocity":LabTrace.vec(tire.linear_velocity)})
+
+func _make_target(entry:Dictionary,id:int) -> RigidBody3D:
+	var kind:int=entry.kind
+	var spec:Dictionary=OPTIONS[kind]
+	var body:=RigidBody3D.new()
+	body.name="StormTarget_%03d"%id
+	body.mass=spec.mass
+	body.gravity_scale=_profile().gravity
+	body.freeze=true
+	body.collision_layer=OBJ_LAYER
+	body.collision_mask=WORLD_LAYER|OBJ_LAYER|TIRE_LAYER
+	body.contact_monitor=true
+	body.max_contacts_reported=12
+	var pm:=PhysicsMaterial.new()
+	pm.friction=0.52
+	pm.bounce=0.09
+	body.physics_material_override=pm
+	body.linear_damp=0.18
+	var s:=CollisionShape3D.new()
+	if kind==2:
+		var cylinder:=CylinderShape3D.new()
+		cylinder.radius=spec.size.x*0.5
+		cylinder.height=spec.size.y
+		s.shape=cylinder
+	else:
+		var box:=BoxShape3D.new()
+		box.size=spec.size
+		s.shape=box
+	body.add_child(s)
+	var mat:=LabArena.material(spec.color,0.4 if kind==2 else 0.02,0.74)
+	if kind==1:
+		var prop:Node3D=load("res://assets/models/crate.glb").instantiate()
+		body.add_child(prop)
+		prop.scale=Vector3(1.81,2.13,0.82)
+		prop.position.y=-0.48
+	elif kind==2:
+		var prop:Node3D=load("res://assets/models/barrel.glb").instantiate()
+		body.add_child(prop)
+		prop.scale=Vector3(1.10,1.25,1.10)
+		prop.position.y=-0.575
+		var hazard_mat:=LabArena.material(Color("#f1a239"),0.35,0.38)
+		var band:=MeshInstance3D.new()
+		var band_mesh:=CylinderMesh.new()
+		band_mesh.top_radius=0.43
+		band_mesh.bottom_radius=0.43
+		band_mesh.height=0.13
+		band.mesh=band_mesh
+		band.material_override=hazard_mat
+		body.add_child(band)
+		band.position.y=0.20
+	else:
+		body.add_child(LabArena.decoration(spec.size,Vector3.ZERO,mat))
+		var stripe:=LabArena.material(Color("#202c34"),0.1,0.58)
+		for side in [-1,1]:
+			body.add_child(LabArena.decoration(Vector3(0.015,0.11,0.74),Vector3(side*0.132,0.36,0),stripe))
+	body.position=Vector3(entry.x,ground_height(entry.x,entry.z)+spec.size.y*0.5+0.02,entry.z)
+	body.rotation.y=entry.yaw
+	add_child(body)
+	body.body_entered.connect(_contact.bind(body))
+	target_meta[body]={"id":id,"kind":kind,"hit":false,"depth":0,"entry":entry.duplicate(),"source":-1}
+	return body
+
+func _rebuild_targets() -> void:
+	for fragment in fragments:
+		remove_child(fragment)
+		fragment.queue_free()
+	fragments.clear()
+	fragment_sources.clear()
+	for target in targets:
+		remove_child(target)
+		target.queue_free()
+	targets.clear()
+	target_meta.clear()
+	contact_events.clear()
+	pending_seen.clear()
+	burst_queue.clear()
+	burst_ids.clear()
+	for i in layout.size(): targets.append(_make_target(layout[i],i))
+
+func _valid_site(p:Vector2,kind:int) -> bool:
+	if kind<0 or kind>=OPTIONS.size() or absf(p.y)>FIELD_Z-0.8 or p.x<0.6 or p.x>FIELD_X-0.6: return false
+	for entry in layout:
+		if p.distance_to(Vector2(entry.x,entry.z))<GRID*0.77: return false
+	return budget_used+int(OPTIONS[kind].cost)<=BUDGET
+
+func place(kind:int,x:float,z:float,yaw:=0.0) -> bool:
+	if phase!="PLANNING" or not _valid_site(Vector2(x,z),kind): return false
+	layout.append({"kind":kind,"x":x,"z":z,"yaw":fposmod(yaw,TAU)})
+	budget_used+=int(OPTIONS[kind].cost)
+	targets.append(_make_target(layout.back(),layout.size()-1))
+	event("plan_place",{"kind":kind,"x":x,"z":z,"yaw":yaw,"spent":budget_used})
+	_update_hud()
+	return true
+
+func remove_near(p:Vector2) -> bool:
+	if phase!="PLANNING": return false
+	for i in layout.size():
+		if p.distance_to(Vector2(layout[i].x,layout[i].z))<GRID*0.75:
+			budget_used-=int(OPTIONS[layout[i].kind].cost)
+			layout.remove_at(i)
+			_rebuild_targets()
+			event("plan_remove",{"spent":budget_used})
+			_update_hud()
+			return true
+	return false
+
+func clear_plan() -> void:
+	if phase!="PLANNING": return
+	layout.clear()
+	budget_used=0
+	_rebuild_targets()
+	event("plan_clear")
+	_update_hud()
+
+func load_example() -> void:
+	if phase!="PLANNING": return
+	clear_plan()
+	# Deliberately different strategic layouts for each map. Each costs
+	# <=100 and consists of real, separately placed objects.
+	match map_id:
+		0:
+			for z in [-15.0,-9.0,-3.0,3.0,9.0,15.0]:
+				for x in [3.0,4.5,6.0,7.5]:place(0,x,z)
+			for z in [-12.0,-6.0,0.0,6.0,12.0]:place(1,10.5,z)
+			for z in [-6.0,6.0]:place(2,3.0,z)
+		1:
+			for z in [-12.0,0.0,12.0]:
+				place(2,1.5,z)
+				for x in [3.0,4.5,6.0,7.5,9.0,10.5]:place(0,x,z)
+				place(1,12.0,z)
+			for z in [-6.0,6.0]:place(1,3.0,z)
+		2:
+			for z in [-15.0,-7.5,0.0,7.5,15.0]:
+				for x in [1.5,3.0,4.5]:place(0,x,z,0.3 if z>0 else -0.3)
+				place(1,6.0,z)
+			for z in [-1.5,1.5,7.5]:place(2,9.0,z)
+		3:
+			for z in [-16.5,-13.5,-7.5,0.0,7.5,13.5,16.5]:
+				for x in [1.5,3.0,4.5]:place(0,x,z)
+			for z in [-7.5,0.0,7.5]:place(2,6.0,z)
+			for z in [-7.5,0.0,7.5]:place(1,9.0,z)
+		4:
+			for i in 12:
+				var z:float=-16.5+float(i)*3.0
+				place(0,3.0+absf(z)*0.3,z,-0.3 if z>0 else 0.3)
+				place(0,4.5+absf(z)*0.3,z)
+			for z in [-7.5,0.0,7.5]:place(2,1.5,z)
+			for z in [-3.0,3.0,9.0]:place(1,12.5,z)
+	event("example_loaded",{"map":map_id,"objects":layout.size(),"budget":budget_used})
+
+func _layout_path(index:int)->String:
+	return "user://tire-storm-layout-%d.json"%index
+
+func _record_path(index:int,count:int)->String:
+	return "user://tire-storm-result-%d-%d.json"%[index,count]
+
+func _write_save(path:String,data:Dictionary)->bool:
+	var tmp:=path+".tmp"
+	var file:=FileAccess.open(tmp,FileAccess.WRITE)
+	if file==null:return false
+	file.store_string(JSON.stringify(data,"",true,true))
+	file.flush()
+	var ok:=file.get_error()==OK
+	file.close()
+	if not ok:return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(path))==OK
+
+func _read_save(path:String)->Dictionary:
+	if not FileAccess.file_exists(path):return {}
+	var data:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	return data if data is Dictionary else {}
+
+func _refresh_best()->void:
+	var record:=_read_save(_record_path(map_id,tire_count))
+	local_best=maxi(0,int(record.get("best_score",0))) if record.get("version")==2 else 0
+
+func save_layout()->bool:
+	if layout.is_empty():return false
+	var ok:=_write_save(_layout_path(map_id),{"version":2,"map":map_id,"layout":layout,"count":tire_count,"pattern":pattern})
+	event("layout_saved",{"map":map_id,"ok":ok,"objects":layout.size()})
+	return ok
+
+func load_layout()->bool:
+	if phase!="PLANNING":return false
+	var parsed:=_read_save(_layout_path(map_id))
+	# Migrate the original factory-only v1 save on read; never overwrite it.
+	if parsed.is_empty() and map_id==0:parsed=_read_save("user://tire-storm-layout.json")
+	if int(parsed.get("version",0)) not in [1,2] or int(parsed.get("map",0))!=map_id or not parsed.get("layout") is Array:return false
+	var incoming:Array=parsed.layout
+	if incoming.size()>50:return false
+	var spent:=0
+	var validated:Array[Dictionary]=[]
+	for e in incoming:
+		if not e is Dictionary:return false
+		for key in ["kind","x","z","yaw"]:
+			if not e.has(key) or not (e[key] is int or e[key] is float) or not is_finite(float(e[key])):return false
+		var kind:=int(e.kind)
+		if kind<0 or kind>=OPTIONS.size() or kind!=float(e.kind) or absf(e.z)>FIELD_Z-0.8 or e.x<0.6 or e.x>FIELD_X-0.6:return false
+		var p:=Vector2(e.x,e.z)
+		for o in validated:
+			if p.distance_to(Vector2(o.x,o.z))<GRID*0.77:return false
+		spent+=int(OPTIONS[kind].cost)
+		if spent>BUDGET:return false
+		validated.append({"kind":kind,"x":float(e.x),"z":float(e.z),"yaw":fposmod(float(e.yaw),TAU)})
+	layout=validated
+	budget_used=spent
+	if int(parsed.get("count",100)) in COUNTS:tire_count=int(parsed.count)
+	pattern=clampi(int(parsed.get("pattern",0)),0,PATTERNS.size()-1)
+	_rebuild_targets()
+	count_menu.select(COUNTS.find(tire_count))
+	pattern_menu.select(pattern)
+	_refresh_best()
+	_update_hud()
+	event("layout_loaded",{"map":map_id,"objects":layout.size(),"budget":budget_used})
+	return true
+
+func _save_result()->bool:
+	var path:=_record_path(map_id,tire_count)
+	var previous:=_read_save(path)
+	var old_best:=maxi(0,int(previous.get("best_score",0))) if previous.get("version")==2 else 0
+	local_best=maxi(score_final,old_best)
+	var best_layout:Variant=layout if score_final>=old_best else previous.get("best_layout",[])
+	var best_result:Variant=result if score_final>=old_best else previous.get("best_result",{})
+	var wins:Array=previous.get("achievements",[]) if previous.get("achievements",[]) is Array else []
+	for achievement in achievements:
+		if achievement not in wins:wins.append(achievement)
+	var runs:=maxi(0,int(previous.get("runs",0)))+1
+	return _write_save(path,{"version":2,"map":map_id,"count":tire_count,"best_score":local_best,"runs":runs,"best_layout":best_layout,"best_result":best_result,"last_layout":layout,"last_result":result,"achievements":wins})
+
+func local_record()->Dictionary:
+	var record:=_read_save(_record_path(map_id,tire_count))
+	return record if record.get("version")==2 else {}
+
+func begin(preview:=false) -> bool:
+	if phase!="PLANNING" or layout.is_empty() or tire_count not in COUNTS: return false
+	preview_mode=preview
+	if not preview: attempts+=1
+	for tire in active: _return_tire(tire)
+	active.clear()
+	_rebuild_targets()
+	released=0
+	peak_active=0
+	recycled=0
+	landed.clear()
+	reached_field=0
+	hits=0
+	chains=0
+	max_chain=0
+	score_base=0
+	score_final=0
+	barrels_burst=0
+	region_contacts.clear()
+	drag_contacts.clear()
+	burst_queue.clear()
+	burst_ids.clear()
+	last_record_saved=false
+	style_points=0
+	achievements.clear()
+	result.clear()
+	elapsed=0.0
+	tick=0
+	idle_time=0.0
+	hero_time=0.0
+	recent.clear()
+	best_clip.clear()
+	best_clip_score=0
+	clip_tail=0
+	contact_events.clear()
+	pending_seen.clear()
+	step_usec_total=0
+	step_usec_max=0
+	measured_ticks=0
+	rng.seed=37419
+	_ensure_pool(5 if preview else tire_count)
+	phase="COUNTDOWN"
+	countdown=1.0 if preview else 3.0
+	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity})
+	_update_hud()
+	return true
+
+func _launch_run() -> void:
+	phase="PREVIEW" if preview_mode else "RELEASE"
+	grid_node.hide()
+	for body in targets:
+		body.freeze=false
+		body.sleeping=true
+	last_wall_usec=Time.get_ticks_usec()
+	event("release_start",{"preview":preview_mode,"tires":5 if preview_mode else tire_count,"pattern":PATTERNS[pattern]})
+
+func _contact(other:Node,body:RigidBody3D) -> void:
+	if phase not in ["RELEASE","PREVIEW"] or not target_meta.has(body) or target_meta[body].hit: return
+	if other is not RigidBody3D:return
+	var is_tire:bool=other.name.begins_with("StormTire_") and other in active
+	var is_obj:bool=target_meta.has(other) or fragment_sources.has(other)
+	if not is_tire and not is_obj:return
+	# Signal delivered after Jolt solved the contact, so velocity of either
+	# dynamic body may contain the transferred impulse.
+	var speed:float=maxf(other.linear_velocity.length(),body.linear_velocity.length())
+	if speed<0.8:return
+	contact_events.append([body,fragment_sources.get(other,other),is_tire,speed])
+
+func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:="contact") -> bool:
+	if not target_meta.has(body) or target_meta[body].hit or not is_instance_valid(source): return false
+	if not direct and (not target_meta.has(source) or not target_meta[source].hit):return false
+	var depth:int=0 if direct else int(target_meta[source].depth)+1
+	var mult:=1 if depth==0 else (2 if depth<=2 else (5 if depth<=5 else 10))
+	var m:Dictionary=target_meta[body]
+	m.hit=true
+	m.depth=depth
+	m.source=-1 if direct else int(target_meta[source].id)
+	hits+=1
+	if depth>0: chains+=1
+	max_chain=maxi(max_chain,depth)
+	var points:int=int(OPTIONS[m.kind].points)*mult
+	score_base+=points
+	hero_time=1.8 if depth>0 else 0.8
+	hero_pos=body.position
+	# Only actual first target contacts trigger foley, not every tire/tire pair.
+	foley.impact(body.position,2 if m.kind==0 else (0 if m.kind==1 else 1),speed)
+	event("target_hit",{"target":m.id,"kind":m.kind,"source":m.source,"direct":direct,"method":method,"depth":depth,"speed":speed,"multiplier":mult,"points":points,"subtotal":score_base,"position":LabTrace.vec(body.position)})
+	# Material distinguishes a scored/fallen domino; rigid body continues
+	# reacting to real collisions and cannot score twice.
+	if m.kind==1 and speed>=4.0:
+		_fracture_crate(body,speed)
+	if m.kind==2 and speed>=3.0 and not burst_ids.has(body):
+		burst_ids[body]=true
+		burst_queue.append(body)
+	if not headless and m.kind==0:
+		var visual:=body.get_child(1) as MeshInstance3D
+		if visual!=null: visual.material_override=LabArena.material(Color("#677c87"),0.2,0.78)
+	return true
+
+func _fracture_crate(body:RigidBody3D,speed:float) -> void:
+	# Two actual colliding halves replace the intact scored crate. Fragments
+	# inherit the parent's causal ID so secondary contacts count as chains.
+	var parent_velocity:=body.linear_velocity
+	var parent_angular:=body.angular_velocity
+	var base_transform:=body.transform
+	body.freeze=true
+	body.collision_layer=0
+	body.collision_mask=0
+	body.hide()
+	for sign in [-1,1]:
+		var f:=RigidBody3D.new()
+		f.name="CrateFragment_%02d"%fragments.size()
+		f.mass=body.mass*0.5
+		f.gravity_scale=_profile().gravity
+		f.collision_layer=OBJ_LAYER
+		f.collision_mask=WORLD_LAYER|OBJ_LAYER|TIRE_LAYER
+		var sz:=Vector3(0.45,0.92,0.92)
+		var shape:=CollisionShape3D.new()
+		var boxshape:=BoxShape3D.new()
+		boxshape.size=sz
+		shape.shape=boxshape
+		f.add_child(shape)
+		if not headless:
+			var wood:=LabArena.material(Color("#8c6847"),0.02,0.8)
+			f.add_child(LabArena.decoration(sz,Vector3.ZERO,wood))
+			var band:=LabArena.material(Color("#674327"),0.0,0.8)
+			for z in [-0.46,0.46]:
+				f.add_child(LabArena.decoration(Vector3(0.45,0.12,0.025),Vector3(0,0.29,z),band))
+		add_child(f)
+		f.transform=base_transform
+		f.position+=base_transform.basis.x*sign*0.24
+		f.linear_velocity=parent_velocity+base_transform.basis.x*sign*minf(1.7,speed*0.10)
+		f.angular_velocity=parent_angular
+		fragments.append(f)
+		fragment_sources[f]=body
+	event("crate_fractured",{"target":target_meta[body].id,"fragments":2,"speed":speed})
+
+func _burst_barrel(body:RigidBody3D)->void:
+	# Stylized arcade energy pulse, not a physical explosive model. Nearby
+	# rigid bodies receive bounded game impulses and causal chain credit.
+	var hit_pos:=body.position
+	var src_id:int=target_meta[body].id
+	var parent_velocity:=body.linear_velocity
+	body.freeze=true
+	body.collision_layer=0
+	body.collision_mask=0
+	body.hide()
+	barrels_burst+=1
+	var affected:Array[Array]=[]
+	for prop in targets:
+		if prop==body or not prop.visible:continue
+		var offset:=prop.position-hit_pos
+		var distance:=offset.length()
+		if distance>4.5:continue
+		var push:=clampf(1.0-distance/4.5,0.0,1.0)*9.0
+		if push<0.8:continue
+		var direction:Vector3=(offset.normalized()+Vector3.UP*0.36).normalized() if distance>0.01 else Vector3.UP
+		prop.sleeping=false
+		prop.apply_central_impulse(direction*prop.mass*push)
+		if not target_meta[prop].hit:affected.append([prop,push])
+	var tire_pushes:=0
+	for tire in active:
+		var offset:=tire.position-hit_pos
+		var distance:=offset.length()
+		if distance<3.8:
+			tire.sleeping=false
+			tire.apply_central_impulse((offset.normalized()+Vector3.UP*0.4).normalized()*tire.mass*clampf(1.0-distance/3.8,0.0,1.0)*3.5)
+			tire_pushes+=1
+	for i in 3:
+		var fragment:=RigidBody3D.new()
+		fragment.name="BarrelFragment_%03d"%fragments.size()
+		fragment.mass=body.mass/3.0
+		fragment.gravity_scale=_profile().gravity
+		fragment.collision_layer=OBJ_LAYER
+		fragment.collision_mask=WORLD_LAYER|OBJ_LAYER|TIRE_LAYER
+		var size:=Vector3(0.35,0.50,0.27)
+		var shape:=CollisionShape3D.new()
+		var boxshape:=BoxShape3D.new()
+		boxshape.size=size
+		shape.shape=boxshape
+		fragment.add_child(shape)
+		if not headless:
+			fragment.add_child(LabArena.decoration(size,Vector3.ZERO,LabArena.material(Color("#755841"),0.65,0.54)))
+		var angle:=float(i)*TAU/3.0
+		var outward:=Vector3(cos(angle),0,sin(angle))
+		fragment.position=hit_pos+outward*0.30+Vector3.UP*0.22
+		add_child(fragment)
+		fragment.linear_velocity=parent_velocity*0.5+(outward+Vector3.UP*0.6)*3.0
+		fragment.angular_velocity=Vector3(1.8,2.4,-1.1)*(i+1)
+		fragments.append(fragment)
+		fragment_sources[fragment]=body
+	event("barrel_burst",{"target":src_id,"fragments":3,"prop_impulses":affected.size(),"tire_impulses":tire_pushes,"position":LabTrace.vec(hit_pos)})
+	# Credit only actual applied game impulses; another already-hit prop
+	# never gets credited again. A burst can start another barrel's pulse.
+	for row in affected:
+		_score_contact(row[0],body,false,row[1],"burst")
+	if not headless:_burst_visual(hit_pos)
+	hero_time=2.0
+	hero_pos=hit_pos
+	foley.impact(hit_pos,1,16.0)
+
+func _burst_visual(p:Vector3)->void:
+	var ring:=MeshInstance3D.new()
+	var torus:=TorusMesh.new()
+	torus.inner_radius=0.8
+	torus.outer_radius=1.0
+	torus.rings=32
+	torus.ring_segments=12
+	ring.mesh=torus
+	var mat:=StandardMaterial3D.new()
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color=Color(1.0,0.46,0.12,0.8)
+	mat.emission_enabled=true
+	mat.emission=Color("#ffb13a")
+	mat.emission_energy_multiplier=1.4
+	ring.material_override=mat
+	ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arena_root.add_child(ring)
+	ring.global_position=p
+	var tw:=ring.create_tween()
+	tw.tween_property(ring,"scale",Vector3(4.5,0.18,4.5),0.50)
+	tw.parallel().tween_property(mat,"albedo_color",Color(1.0,0.46,0.12,0.0),0.50)
+	tw.tween_callback(ring.queue_free)
+
+
+func _resolve_contacts() -> void:
+	if contact_events.is_empty() and burst_queue.is_empty():return
+	# Direct tire contacts first, then propagate eligible causal object links.
+	for row in contact_events:
+		if row[2]:_score_contact(row[0],row[1],true,row[3])
+	for pass_no in 4:
+		var progress:=false
+		for row in contact_events:
+			if not row[2] and _score_contact(row[0],row[1],false,row[3]):progress=true
+		if not progress:break
+	contact_events.clear()
+	# The queue is bounded by the layout (at most ten barrels in budget).
+	while not burst_queue.is_empty():
+		var barrel:RigidBody3D=burst_queue.pop_front()
+		if is_instance_valid(barrel):_burst_barrel(barrel)
+
+func _physics_process(delta:float) -> void:
+	if phase=="COUNTDOWN":
+		countdown-=delta
+		if countdown<=0:_launch_run()
+		return
+	if phase not in ["RELEASE","PREVIEW"]:return
+	var begin_usec:=Time.get_ticks_usec()
+	tick+=1
+	elapsed+=delta
+	hero_time=maxf(0.0,hero_time-delta)
+	var total:=5 if preview_mode else tire_count
+	var desired:=total if preview_mode or pattern==1 else mini(total,1+int(elapsed*10.0))
+	# V-formation uses a deliberate 48/s stagger, wave is 10/s,
+	# dump activates all in one tick at nonoverlapping positions.
+	if pattern==2 and not preview_mode:desired=mini(total,1+int(elapsed*48.0))
+	if pattern==3 and not preview_mode:desired=mini(total,1+int(elapsed*22.0))
+	while released<desired:_release_tire(released,total)
+	_resolve_contacts()
+	var moving:=0
+	for i in range(active.size()-1,-1,-1):
+		var tire:=active[i]
+		var p:=tire.position
+		if not p.is_finite() or not tire.linear_velocity.is_finite():
+			event("invalid_body",{"tire":str(tire.name)})
+			_return_tire(tire)
+			active.remove_at(i)
+			recycled+=1
+			continue
+		if is_instance_valid(region_node) and tick%6==0:
+			var drag:=region_node.surface_drag(p)
+			if not is_equal_approx(tire.linear_damp,drag):tire.linear_damp=drag
+			if drag>float(_profile().drag)+0.01 and not drag_contacts.has(tire):
+				drag_contacts[tire]=true
+				event("region_drag",{"map":map_id,"tire":str(tire.name),"drag":drag,"position":LabTrace.vec(p)})
+			if tire.contact_monitor and not region_contacts.has(tire):
+				for collision in tire.get_colliding_bodies():
+					if collision is StaticBody3D and collision in region_node.hazards:
+						region_contacts[tire]=true
+						event("region_hazard",{"map":map_id,"tire":str(tire.name),"position":LabTrace.vec(p)})
+						break
+		if p.x>=0 and not landed.has(tire):
+			landed[tire]=true
+			reached_field+=1
+		if p.y<-9 or p.x>54 or absf(p.z)>31 or p.x<-73:
+			_return_tire(tire)
+			active.remove_at(i)
+			recycled+=1
+		elif not tire.sleeping and tire.linear_velocity.length()>0.45:moving+=1
+	if released==total and moving==0:idle_time+=delta
+	else:idle_time=0.0
+	if not headless and replay_record and not preview_mode and tick%12==0:_record_clip()
+	if tick%120==0:
+		event("storm_sample",{"released":released,"active":active.size(),"moving":moving,"hits":hits,"chains":chains,"seconds":elapsed,"recycled":recycled,"reached_field":reached_field,"score":score_base})
+	var cost:=Time.get_ticks_usec()-begin_usec
+	step_usec_total+=cost
+	step_usec_max=maxi(step_usec_max,cost)
+	measured_ticks+=1
+	# Wave release of 500 needs 50 seconds; cap starts at the end of release.
+	var duration:=15.0 if preview_mode else maxf(finish_time,float(total)/10.0+22.0) if pattern==0 else finish_time
+	if elapsed>=duration or (released==total and idle_time>2.5):
+		_finish()
+
+func _finish() -> void:
+	wall_run_usec=Time.get_ticks_usec()-last_wall_usec
+	_resolve_contacts()
+	for tire in active:tire.freeze=true
+	for body in targets:body.freeze=true
+	for f in fragments:f.freeze=true
+	if preview_mode:
+		preview_score=score_base
+		event("preview_results",{"hits":hits,"points":score_base,"released":released,"objects":layout.size()})
+		phase="PREVIEW_COMPLETE"
+		reset_planning()
+		return
+	var coverage:=float(hits)/maxi(1,layout.size())
+	var coverage_mult:=3.0 if coverage>=0.9 else (1.5 if coverage>=0.75 else 1.0)
+	var efficiency:=1.0+0.5*(1.0-float(budget_used)/BUDGET)
+	if max_chain>=10:achievements.append("DOMINO MASTER");style_points+=500
+	if hits==layout.size():achievements.append("PERFECT STORM");style_points+=350
+	if layout.size()==3 and hits==3:achievements.append("SURGICAL STRIKE");style_points+=300
+	if layout.size()>=50 and elapsed>=30.0 and hits>0:achievements.append("CHAOS ARCHITECT");style_points+=500
+	score_final=roundi(score_base*coverage_mult*efficiency)+style_points
+	if tire_count==500 and score_final>=10000:achievements.append("TIRE TSUNAMI")
+	if attempts==1 and score_final>=5000:achievements.append("ONE-TAKE WONDER")
+	phase="RESULTS"
+	result={"score":score_final,"base":score_base,"hits":hits,"objects":layout.size(),"coverage":coverage,"coverage_multiplier":coverage_mult,"efficiency":efficiency,"style":style_points,"chains":chains,"max_chain":max_chain,"released":released,"peak_active":peak_active,"recycled":recycled,"reached_field":reached_field,"budget":budget_used,"seconds":elapsed,"map":map_id,"pattern":pattern,"gravity":_profile().gravity,"region_contacts":region_contacts.size(),"drag_contacts":drag_contacts.size(),"barrels_burst":barrels_burst,"fragments":fragments.size(),"achievements":achievements.duplicate(),"script_avg_usec":float(step_usec_total)/maxi(1,measured_ticks),"script_max_usec":step_usec_max,"wall_seconds":wall_run_usec/1e6}
+	last_record_saved=_save_result()
+	result["best_score"]=local_best
+	result["record_saved"]=last_record_saved
+	event("storm_results",result)
+	_update_hud()
+
+func reset_planning() -> void:
+	if phase=="RELEASE" or phase=="PREVIEW" or phase=="COUNTDOWN":
+		event("run_cancelled",{"released":released,"phase":phase})
+	for tire in active:_return_tire(tire)
+	active.clear()
+	phase="PLANNING"
+	replaying=false
+	grid_node.show()
+	_rebuild_targets()
+	_update_hud()
+
+func _record_clip() -> void:
+	var frame:Dictionary={"tires":{},"targets":[],"fragments":[],"hero":hero_pos}
+	for tire in active:frame.tires[int(str(tire.name).get_slice("_",1))]=tire.transform
+	for t in targets:frame.targets.append({"transform":t.transform,"visible":t.visible})
+	for f in fragments:frame.fragments.append(f.transform)
+	recent.append(frame)
+	if recent.size()>25:recent.pop_front()
+	if score_base>best_clip_score:
+		best_clip_score=score_base
+		best_clip=recent.duplicate()
+		clip_tail=25
+	elif clip_tail>0:
+		best_clip.append(frame)
+		clip_tail-=1
+
+func play_highlight() -> void:
+	if phase!="RESULTS" or best_clip.is_empty() or replaying:return
+	replay_end={"tires":{},"targets":[],"fragments":[]}
+	for i in pool.size():replay_end.tires[i]={"transform":pool[i].transform,"visible":pool[i].visible}
+	for body in targets:replay_end.targets.append({"transform":body.transform,"visible":body.visible})
+	for f in fragments:replay_end.fragments.append(f.transform)
+	replay_time=0
+	replay_index=0
+	replaying=true
+	event("highlight_play",{"frames":best_clip.size()})
+
+func _play_frame(frame:Dictionary) -> void:
+	for i in pool.size():
+		pool[i].visible=frame.tires.has(i)
+		if frame.tires.has(i):pool[i].transform=frame.tires[i]
+	for i in targets.size():
+		targets[i].transform=frame.targets[i].transform
+		targets[i].visible=frame.targets[i].visible
+	for i in fragments.size():
+		fragments[i].visible=i<frame.fragments.size()
+		if fragments[i].visible:fragments[i].transform=frame.fragments[i]
+	hero_pos=frame.hero
+
+func _end_highlight() -> void:
+	for i in pool.size():
+		pool[i].transform=replay_end.tires[i].transform
+		pool[i].visible=replay_end.tires[i].visible
+	for i in targets.size():
+		targets[i].transform=replay_end.targets[i].transform
+		targets[i].visible=replay_end.targets[i].visible
+	for i in fragments.size():
+		fragments[i].transform=replay_end.fragments[i]
+		fragments[i].show()
+	replaying=false
+	event("highlight_end")
+
+func _build_camera() -> void:
+	camera=Camera3D.new()
+	camera.current=true
+	camera.fov=65
+	camera.near=0.15
+	camera.far=220
+	add_child(camera)
+	camera.position=Vector3(29,37,44)
+	camera.look_at(Vector3(8,0,0))
+
+func _process(delta:float) -> void:
+	camera_clock+=delta
+	if replaying:
+		replay_time+=delta*0.45
+		replay_index=int(replay_time*10.0)
+		if replay_index>=best_clip.size():_end_highlight()
+		else:_play_frame(best_clip[replay_index])
+	var desired:=Vector3.ZERO
+	var focus:=Vector3.ZERO
+	if phase in ["PLANNING","COUNTDOWN"] or (phase=="RESULTS" and not replaying):
+		focus=Vector3(9,0,0)
+		desired=focus+Vector3(cos(orbit_yaw)*38,34,sin(orbit_yaw)*44)*orbit_zoom
+		camera_mode="PLANNING ORBIT" if phase!="RESULTS" else "RESULTS OVERVIEW"
+	elif hero_time>0 or replaying:
+		focus=hero_pos
+		desired=focus+Vector3(-7,4.8,9)
+		camera_mode="HIGHLIGHT" if replaying else "IMPACT CAM"
+	else:
+		var lead:=-35.0
+		var z:=0.0
+		for tire in active:
+			if tire.position.x>lead and tire.position.x<30:
+				lead=tire.position.x
+				z=tire.position.z
+		focus=Vector3(lead+4,ground_height(lead),z*0.22)
+		desired=focus+Vector3(-24,17,27)
+		camera_mode="STORM TRACK"
+	camera.position=camera.position.lerp(desired,1.0-exp(-delta*3.0))
+	_update_ghost()
+	# One rolling source represents the moving storm rather than 500 audio voices.
+	var moving:bool=phase in ["RELEASE","PREVIEW"] and not active.is_empty()
+	var rolling_speed:=0.0
+	if moving:
+		for i in mini(active.size(),12): rolling_speed+=active[i].linear_velocity.length()
+		rolling_speed/=mini(active.size(),12)
+	foley.update_roll(rolling_speed,moving,3,"BASALT",focus,false,replaying)
+	if camera.position.distance_to(focus)>0.1:camera.look_at(focus)
+	if int(camera_clock*8.0)!=int((camera_clock-delta)*8.0):_update_hud()
+
+func _pointer_site(screen:Vector2) -> Vector2:
+	var p:=camera.project_ray_origin(screen)
+	var dir:=camera.project_ray_normal(screen)
+	if absf(dir.y)<0.001:return Vector2.INF
+	var distance:=(-p.y)/dir.y
+	if distance<0:return Vector2.INF
+	p+=dir*distance
+	return Vector2(snappedf(p.x,GRID),snappedf(p.z,GRID))
+
+func _update_ghost() -> void:
+	if headless or phase!="PLANNING":
+		ghost.hide()
+		return
+	var pointer:=get_viewport().get_mouse_position()
+	var site:=_pointer_site(pointer)
+	if not site.is_finite() or site.x<0 or site.x>FIELD_X or absf(site.y)>FIELD_Z:
+		ghost.hide()
+		return
+	var size:Vector3=OPTIONS[brush].size
+	(ghost.mesh as BoxMesh).size=size
+	ghost.position=Vector3(site.x,size.y*0.5,site.y)
+	ghost.rotation.y=brush_yaw
+	ghost_material.albedo_color=Color(0.25,0.85,0.8,0.40) if _valid_site(site,brush) else Color(0.9,0.2,0.15,0.48)
+	ghost.show()
+
+func _label(parent:Node,text:String,size:int,color:Color=Color.WHITE) -> Label:
+	var label:=Label.new()
+	label.text=text
+	label.add_theme_font_size_override("font_size",size)
+	if size>=30:label.add_theme_font_override("font",load("res://assets/fonts/BebasNeue-Regular.ttf"))
+	label.add_theme_color_override("font_color",color)
+	parent.add_child(label)
+	return label
+
+func _button(parent:Node,text:String,call:Callable) -> Button:
+	var btn:=Button.new()
+	btn.text=text
+	btn.add_theme_font_size_override("font_size",17)
+	btn.custom_minimum_size=Vector2(100,38)
+	parent.add_child(btn)
+	btn.pressed.connect(call)
+	return btn
+
+func _menu(parent:Node,items:Array) -> OptionButton:
+	var option:=OptionButton.new()
+	for item in items:option.add_item(str(item))
+	option.add_theme_font_size_override("font_size",17)
+	option.custom_minimum_size=Vector2(140,38)
+	parent.add_child(option)
+	return option
+
+func _build_hud() -> void:
+	var canvas:=CanvasLayer.new()
+	add_child(canvas)
+	var top:=PanelContainer.new()
+	canvas.add_child(top)
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.offset_left=26
+	top.offset_top=23
+	top.offset_right=-26
+	top.offset_bottom=180
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color("#152329d9")
+	style.border_color=Color("#f3a347")
+	style.set_border_width_all(1)
+	style.corner_radius_top_left=6
+	style.corner_radius_top_right=6
+	style.corner_radius_bottom_left=6
+	style.corner_radius_bottom_right=6
+	style.content_margin_left=18
+	style.content_margin_right=18
+	style.content_margin_top=10
+	style.content_margin_bottom=10
+	top.add_theme_stylebox_override("panel",style)
+	var v:=VBoxContainer.new()
+	top.add_child(v)
+	var row:=HBoxContainer.new()
+	v.add_child(row)
+	_label(row,"TIRE STORM  /  AVALANCHE",34,Color("#ffb85b"))
+	var gap:=Control.new()
+	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(gap)
+	score_label=_label(row,"000000",32)
+	status_label=_label(v,"PLAN YOUR CHAOS",22,Color("#a8e7e8"))
+	count_label=_label(v,"",18)
+	budget_ui=ProgressBar.new()
+	budget_ui.max_value=BUDGET
+	budget_ui.custom_minimum_size=Vector2(0,12)
+	budget_ui.show_percentage=false
+	v.add_child(budget_ui)
+	var bottom:=PanelContainer.new()
+	canvas.add_child(bottom)
+	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_left=26
+	bottom.offset_right=-26
+	bottom.offset_top=-185
+	bottom.offset_bottom=-23
+	bottom.add_theme_stylebox_override("panel",style)
+	controls=VBoxContainer.new()
+	bottom.add_child(controls)
+	planning_bar=HBoxContainer.new()
+	controls.add_child(planning_bar)
+	map_menu=_menu(planning_bar,StormRegion.NAMES)
+	map_menu.custom_minimum_size=Vector2(205,38)
+	map_menu.item_selected.connect(func(i):select_map(i))
+	count_menu=_menu(planning_bar,["100 TIRES","300 TIRES","500 TIRES"])
+	count_menu.item_selected.connect(func(i):tire_count=COUNTS[i];_refresh_best())
+	pattern_menu=_menu(planning_bar,PATTERNS)
+	pattern_menu.item_selected.connect(func(i):pattern=i)
+	brush_menu=_menu(planning_bar,["DOMINO / $2","CRATE / $6","BURST BARREL / $10"])
+	brush_menu.item_selected.connect(func(i):brush=i)
+	_button(planning_bar,"CLEAR",clear_plan)
+	_button(planning_bar,"EXAMPLE",load_example)
+	_button(planning_bar,"SAVE",func():save_layout())
+	_button(planning_bar,"LOAD",func():load_layout())
+	_button(planning_bar,"PREVIEW 5",func():begin(true))
+	_button(planning_bar,"RELEASE",func():begin(false))
+	action_bar=HBoxContainer.new()
+	controls.add_child(action_bar)
+	_button(action_bar,"NEW PLAN",reset_planning)
+	replay_button=_button(action_bar,"HIGHLIGHT",play_highlight)
+	_button(action_bar,"CAMPAIGN",func():get_tree().change_scene_to_file(return_scene))
+	help_label=_label(controls,"",18,Color("#a8e7e8"))
+	results_label=_label(controls,"",18)
+	_update_hud()
+
+func _update_hud() -> void:
+	if status_label==null:return
+	budget_ui.value=budget_used
+	planning_bar.visible=phase=="PLANNING"
+	action_bar.visible=phase!="PLANNING"
+	replay_button.disabled=phase!="RESULTS" or best_clip.is_empty() or replaying
+	score_label.text="%06d"%(score_final if phase=="RESULTS" else score_base)
+	count_label.text="%d / %d BUDGET   |   %02d OBJECTS   |   %d/%d RELEASED   |   %d HITS   |   %d CHAIN   |   %s"%[budget_used,BUDGET,layout.size(),released,5 if preview_mode else tire_count,hits,chains,camera_mode]
+	results_label.text=""
+	if phase=="PLANNING":
+		status_label.text="01 / "+StormRegion.NAMES[map_id]+" / PLAN THE PERFECT STORM"
+		help_label.text="CLICK place   •   RIGHT CLICK remove   •   Q/E rotate object   •   LEFT/RIGHT orbit   •   wheel zoom   •   F9 campaign"
+		if preview_score>0:results_label.text="Preview earned %d points. Adjust your layout, then release the full storm."%preview_score
+		else:results_label.text="%s  •  PERSONAL BEST %d"%[_profile().description,local_best]
+	elif phase=="COUNTDOWN":
+		status_label.text="RELEASE IN   %d"%ceili(countdown)
+		help_label.text="The storm is ready."
+	elif phase=="RESULTS":
+		status_label.text="03  /  "+StormRegion.NAMES[map_id]+" COMPLETE"
+		help_label.text="%d%% COVERAGE  •  ×%.2f COVERAGE  •  ×%.2f EFFICIENCY  •  +%d STYLE"%[roundi(result.coverage*100),result.coverage_multiplier,result.efficiency,result.style]
+		results_label.text="BEST %d  •  %d BURSTS  •  %d HAZARD HITS  •  %s"%[local_best,barrels_burst,region_contacts.size(),"   |   ".join(achievements)]
+	else:
+		status_label.text="02  /  "+StormRegion.NAMES[map_id]+" / "+("FIVE-TIRE PREVIEW" if preview_mode else PATTERNS[pattern]+" RELEASE")
+		help_label.text="%.1f s   •   %d ACTIVE   •   %d REACHED FIELD   •   CHAIN DEPTH %d"%[elapsed,active.size(),reached_field,max_chain]
+
+func _unhandled_input(e:InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode==KEY_F9:get_tree().change_scene_to_file(return_scene);return
+		if e.keycode==KEY_M:foley.muted=not foley.muted;return
+		if phase=="PLANNING":
+			match e.keycode:
+				KEY_Q:brush_yaw-=PI/12
+				KEY_E:brush_yaw+=PI/12
+				KEY_LEFT:orbit_yaw-=0.20
+				KEY_RIGHT:orbit_yaw+=0.20
+				KEY_SPACE:begin(false)
+		elif e.keycode==KEY_ESCAPE:reset_planning()
+	if e is InputEventMouseButton and e.pressed and phase=="PLANNING":
+		if e.button_index==MOUSE_BUTTON_WHEEL_UP:orbit_zoom=maxf(0.65,orbit_zoom-0.08)
+		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN:orbit_zoom=minf(1.8,orbit_zoom+0.08)
+		elif e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+			var site:=_pointer_site(e.position)
+			if not site.is_finite():return
+			if e.button_index==MOUSE_BUTTON_LEFT:place(brush,site.x,site.y,brush_yaw)
+			else:remove_near(site)

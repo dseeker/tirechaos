@@ -1,0 +1,45 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS arena ready
+PASS initial ready HUD
+PASS ready targets stable
+PASS speed slider callback
+PASS aim slider callback
+PASS compression slider callback
+PASS stiffness slider callback
+PASS pressure slider callback
+PASS launch button through pointer hit test
+PASS running launch button
+PASS C chase mode
+PASS C overhead mode
+PASS C cycles to director
+PASS score and target count at impact
+PASS HUD matches actual score
+PASS P slow motion enabled
+PASS P restores normal speed
+PASS D shows collision overlay
+PASS D hides overlay
+PASS Q low quality
+PASS Q high quality
+PASS reset button clears trial
+PASS key selects tire 0
+PASS launch correct tire 0
+PASS key selects tire 1
+PASS launch correct tire 1
+PASS key selects tire 2
+PASS launch correct tire 2
+PASS key selects tire 3
+PASS launch correct tire 3
+PASS key selects tire 4
+PASS launch correct tire 4
+PASS R resets
+PASS T switches to soft model
+PASS soft model launches
+PASS soft geometry finite
+PASS T returns to hybrid
+PASS Space relaunch starts fresh trial
+PASS trial ends by bounds or time limit
+PASS launch after completion
+PASS launch button fits viewport
+PASS metrics fit viewport
+PLAYTEST RESULT: 42 passed, 0 failed

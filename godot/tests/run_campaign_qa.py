@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Offline full Godot campaign and independent-mode playtest with preserved traces.
+
+Run from anywhere: python godot/tests/run_campaign_qa.py --out /tmp/qa --jobs 3
+The default uses a fresh save directory per suite. This protects real player saves
+and keeps earned progression tests honest. Headless checks do NOT prove GPU FPS
+or audible playback. Use the individual native capture scripts for visual review.
+"""
+from pathlib import Path
+import argparse
+import concurrent.futures
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[1]
+# A suite name, actual script, command-line args, trace policy.
+SUITES=[
+ ("living_world","descent_living_world",[],["--require-hero-return","--require-aerial"]),
+ ("extreme","descent_extreme",[],[]),
+ ("campaign","descent_campaign",[],["--require-hero-return","--require-unlocks"]),
+ ("campaign_content","descent_campaign_content",[],["--allow-no-impacts"]),
+ ("playtest","descent_playtest",[],["--require-hero-return"]),
+ ("open_world","descent_open_world",[],["--allow-no-impacts"]),
+ ("route_sweep","descent_route_sweep",[],["--allow-no-impacts"]),
+ ("transitions","descent_transitions",[],["--allow-empty-session"]),
+ ("controls","descent_controls",[],["--allow-no-impacts"]),
+ ("audio_mix","descent_audio_mix",[],["--allow-empty-session"]),
+ ("carcass","descent_carcass",[],["--allow-no-impacts"]),
+ ("deformation","descent_deformation",[],["--allow-no-impacts"]),
+ ("hero_tire","descent_hero_tire",[],["--allow-no-impacts"]),
+ ("garage","descent_garage",[],["--allow-no-impacts"]),
+ ("wildlife_ragdoll","descent_wildlife_ragdoll",[],["--allow-no-impacts"]),
+ ("wildlife_momentum","descent_wildlife_momentum",[],["--allow-no-impacts"]),
+ ("irish_wildlife","descent_irish_wildlife",[],None),
+ ("irish_farm","descent_farm_props",[],"farm"),
+ ("alpine_water","descent_alpine_water",[],[]),
+ ("cinematic_lenses","descent_cinematic_lenses",[],["--allow-no-impacts"]),
+ ("irish_director","descent_irish_director",[],None),
+ ("persistence","descent_persistence",[],["--allow-no-impacts"]),
+ ("outdoor_art","descent_outdoor_art",[],None),
+ ("regional_art","descent_regional_art",[],None),
+ ("elevation_reference","descent_elevation_reference",[],None),
+ ("player_settings","player_settings_qa",[],None),
+ ("gpu_capture","gpu_capture_qa",[],None),
+ ("mode_hub","mode_hub_qa",[],["--allow-empty-session"]),
+ ("storm100","avalanche_qa",["--storm-count=100","--storm-pattern=1"],"avalanche"),
+ ("stormwave","avalanche_qa",["--storm-count=100","--storm-pattern=0"],"avalanche"),
+ ("storm300","avalanche_qa",["--storm-count=300","--storm-pattern=2"],"avalanche"),
+ ("storm500","avalanche_qa",["--storm-count=500","--storm-pattern=1"],"avalanche"),
+ ("storm_urban","avalanche_regions_qa",["--storm-map=1","--storm-count=100","--storm-pattern=1"],"avalanche"),
+ ("storm_mountain","avalanche_regions_qa",["--storm-map=2","--storm-count=100","--storm-pattern=1"],"avalanche"),
+ ("storm_beach","avalanche_regions_qa",["--storm-map=3","--storm-count=100","--storm-pattern=3"],"avalanche"),
+ ("storm_cosmic","avalanche_regions_qa",["--storm-map=4","--storm-count=100","--storm-pattern=2"],"avalanche"),
+ ("storm_records","avalanche_records_qa",[],"avalanche"),
+ ("trials","tire_trials",[],"trials"),
+ ("advanced_trials","advanced_trials",[],"advanced_trials"),
+ ("creator","chaos_creator",[],"creator"),
+ ("lab_smoke","smoke",[],None),
+]
+def run_logged(command,path,timeout,env=None):
+    with path.open("w",encoding="utf-8") as file:
+        result=subprocess.run(command,cwd=ROOT,env=env,stdout=file,stderr=subprocess.STDOUT,timeout=timeout)
+    if result.returncode:
+        raise RuntimeError(f"exit {result.returncode}: {path}")
+    body=path.read_text(encoding="utf-8",errors="replace")
+    if any(error in body for error in ("SCRIPT ERROR:","SHADER ERROR:","Shader compilation failed","Parse Error:")):
+        raise RuntimeError(f"engine error: {path}")
+    return body
+def validate_creator(trace):
+    rows=[json.loads(line) for line in trace.read_text().splitlines() if line.strip()]
+    assert rows[0]["event"]=="session_start" and rows[-1]["event"]=="session_end"
+    assert all(r["seq"]==i for i,r in enumerate(rows,1))
+    by_kind={}
+    for row in rows:
+        kind=row["event"]
+        by_kind[kind]=by_kind.get(kind,0)+1
+    assert by_kind.get("sandbox_launch",0)==by_kind.get("sandbox_result",0)>0
+    assert by_kind.get("sandbox_contact",0)>0
+    return json.dumps(by_kind,indent=2)
+def run_suite(suite,args,out):
+    name,script,extra,policy=suite
+    env=os.environ.copy()
+    env["XDG_DATA_HOME"]=str(out/"isolated-saves"/name)
+    trace=out/f"{name}.jsonl"
+    log=out/f"{name}.log"
+    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
+    if name!="persistence": cmd.append("--capture-mode")
+    start=time.monotonic()
+    try:
+        logtext=run_logged(cmd,log,args.timeout,env)
+        traces=sorted(out.glob(f"{name}*.jsonl"))
+        # Prefix match should not include e.g. storm100 artifacts from other scripts.
+        traces=[x for x in traces if x.name==trace.name or x.name.startswith(name+".session")]
+        if policy is not None and not traces: raise RuntimeError(f"missing trace: {trace}")
+        count=0
+        if isinstance(policy,list):
+            for i,t in enumerate(traces):
+                flags=policy if i==0 else ["--allow-empty-session"]
+                run_logged([sys.executable,"tests/validate_descent_trace.py",str(t),*flags],t.with_suffix(".validation"),60)
+                count+=1
+            if name=="alpine_water":
+                run_logged([sys.executable,"tests/validate_alpine_water.py",str(trace),"--require-natural-finish"],out/"alpine-water-specific.validation",60)
+                count+=1
+            elif name=="wildlife_momentum":
+                run_logged([sys.executable,"tests/validate_wildlife_momentum.py",str(trace),"--minimum","5"],out/"wildlife-momentum-specific.validation",60)
+                count+=1
+            elif name=="cinematic_lenses":
+                run_logged([sys.executable,"tests/validate_cinematic_lenses.py",str(trace),"--require-profiles"],out/"cinematic-lenses-specific.validation",60)
+                count+=1
+            elif name in {"campaign","campaign_content"}:
+                flags=["--feature-probe"] if name=="campaign_content" else []
+                run_logged([sys.executable,"tests/validate_campaign_content.py",str(trace),*flags],out/f"{name}-mission-specific.validation",60)
+                count+=1
+        elif policy=="farm":
+            for t in traces:
+                run_logged([sys.executable,"tests/validate_farm_trace.py",str(t)],t.with_suffix(".validation"),60);count+=1
+        elif policy=="avalanche":
+            for t in traces:
+                run_logged([sys.executable,"tests/validate_avalanche_trace.py",str(t)],t.with_suffix(".validation"),60)
+                count+=1
+        elif policy=="trials":
+            run_logged([sys.executable,"tests/validate_tire_trials_trace.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
+        elif policy=="advanced_trials":
+            run_logged([sys.executable,"tests/validate_advanced_trials.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
+        elif policy=="creator":
+            trace.with_suffix(".validation").write_text(validate_creator(trace));count+=1
+        tally=re.findall(r"(\d+) assertions?, (\d+) failures?",logtext,re.I)
+        assertions=int(tally[-1][0]) if tally else len(re.findall(r"^PASS ",logtext,re.M))
+        if not assertions: raise RuntimeError(f"no test assertions: {log}")
+        if tally and int(tally[-1][1])!=0: raise RuntimeError(f"test failure: {log}")
+        result={"suite":name,"status":"pass","assertions":assertions,"trace_validations":count,"seconds":round(time.monotonic()-start,2)}
+    except (RuntimeError,AssertionError,subprocess.TimeoutExpired,ValueError) as error:
+        result={"suite":name,"status":"fail","error":str(error),"seconds":round(time.monotonic()-start,2)}
+    print(json.dumps(result),flush=True)
+    return result
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--godot",default=os.environ.get("GODOT","godot"))
+    parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--jobs",type=int,default=1,choices=[1,2,3,4])
+    parser.add_argument("--timeout",type=int,default=360)
+    parser.add_argument("--only",nargs="+",help="Run just named suites")
+    args=parser.parse_args()
+    out=args.out.resolve()
+    out.mkdir(parents=True,exist_ok=True)
+    if (out/"isolated-saves").exists() or any(out.glob("*.jsonl")):
+        raise RuntimeError("Choose a fresh output directory to avoid mixing old saves/traces.")
+    for key,subdir in [("XDG_CONFIG_HOME","editor-config"),("XDG_CACHE_HOME","editor-cache"),("XDG_DATA_HOME","editor-data")]:
+        folder=out/subdir
+        folder.mkdir(exist_ok=True)
+        os.environ[key]=str(folder)
+    run_logged([args.godot,"--headless","--path",str(ROOT),"--editor","--import","--quit"],out/"import.log",args.timeout)
+    chosen=[s for s in SUITES if args.only is None or s[0] in args.only]
+    if not chosen or (args.only and len(chosen)!=len(set(args.only))): raise RuntimeError("Unknown QA suite.")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        results=list(pool.map(lambda s:run_suite(s,args,out),chosen))
+    summary={"suites":len(results),"passed":sum(r["status"]=="pass" for r in results),
+             "assertions":sum(r.get("assertions",0) for r in results),
+             "trace_validations":sum(r.get("trace_validations",0) for r in results),
+             "results":results}
+    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+    print(json.dumps(summary,indent=2))
+    return int(summary["passed"]!=summary["suites"])
+if __name__=="__main__":
+    sys.exit(main())

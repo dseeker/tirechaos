@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>$GODOT_PROJECT_NAME</title>
+  <meta name="description" content="Tire Chaos Reforged: real 3D tire physics, cinematic mountain runs and eleven playable modes.">
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
+    html,body,#canvas{margin:0;padding:0;border:0;width:100%;height:100%;overflow:hidden}
+    body{background:#09161e;color:#eef6f1;touch-action:none}
+    #canvas{display:block;outline:none}
+    #launch{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:radial-gradient(ellipse at 42% 28%,#29494b 0%,#0d2028 48%,#071019 100%);padding:24px;box-sizing:border-box}
+    .card{max-width:680px;width:min(100%,680px);border:1px solid #536e6c;border-top:4px solid #ff8b45;border-radius:20px;padding:clamp(24px,5vw,56px);box-sizing:border-box;background:#10252be8;box-shadow:0 24px 80px #02090a99;text-align:left}
+    .eyebrow{font-size:.77rem;letter-spacing:.18em;color:#81d6b7;font-weight:700}
+    h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1;margin:16px 0 8px;letter-spacing:-.05em}
+    p{line-height:1.55;color:#c5d6d3;font-size:clamp(.85rem,2.1vw,1.05rem)}
+    button,a.link{border:0;border-radius:9px;background:#ff8b45;color:#15232b;font-size:1.06rem;font-weight:800;padding:15px 28px;cursor:pointer;text-decoration:none}
+    button:focus-visible{outline:3px solid #91e8d8;outline-offset:3px}
+    button:disabled{opacity:.55;cursor:wait}
+    progress{width:100%;height:12px;accent-color:#ff8b45;margin:22px 0 5px}
+    #notice{color:#ffa995;white-space:pre-wrap}
+    #hint{font-size:.84rem;color:#83b5bc;margin-top:18px}
+    #status{min-height:1.2em;margin-top:8px;color:#91d8cc;font-variant-numeric:tabular-nums}
+    [hidden]{display:none!important}
+  </style>
+  $GODOT_HEAD_INCLUDE
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="Tire Chaos game">
+    Your browser does not support canvas.
+  </canvas>
+  <main id="launch">
+    <section class="card" aria-live="polite">
+      <div class="eyebrow">TIRE CHAOS &nbsp; / &nbsp; REFORGED &nbsp; / &nbsp; WEB EDITION</div>
+      <h1>ROLL. CRASH. REPEAT.</h1>
+      <p>Pick a tire, choose your line and send it down six open mountains. Eleven game modes, cinematic physics, and earned progression.</p>
+      <p id="controls">Keyboard, mouse or touch. Landscape orientation is recommended on a phone. Desktop edition has the full Forward+ visual effects.</p>
+      <button id="play" type="button">PLAY &nbsp; ▶</button>
+      <progress id="progress" hidden></progress>
+      <div id="status"></div>
+      <p id="notice" hidden></p>
+      <p id="hint">WebGL 2 and a stable internet connection are required for the first load. The game uses local browser storage for your progress.</p>
+      <noscript>JavaScript needs to be enabled to run the game.</noscript>
+    </section>
+  </main>
+  <script src="$GODOT_URL"></script>
+  <script>
+    const GODOT_CONFIG = $GODOT_CONFIG;
+    const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+    const engine = new Engine(GODOT_CONFIG);
+    const overlay = document.getElementById("launch");
+    const play = document.getElementById("play");
+    const progress = document.getElementById("progress");
+    const status = document.getElementById("status");
+    const notice = document.getElementById("notice");
+    function fail(error) {
+      console.error(error);
+      notice.hidden = false;
+      notice.textContent = error instanceof Error ? error.message : String(error);
+      status.textContent = "Could not load the game. Try a current browser with WebGL 2.";
+      progress.hidden = true;
+      play.disabled = false;
+      play.textContent = "RELOAD";
+      play.onclick = () => window.location.reload();
+    }
+    const missing = Engine.getMissingFeatures({threads: GODOT_THREADS_ENABLED});
+    if (missing.length) {
+      fail("Missing browser features:\n" + missing.join("\n"));
+      play.disabled = true;
+    } else {
+      play.onclick = async () => {
+        play.disabled = true;
+        play.textContent = "LOADING GAME";
+        progress.hidden = false;
+        status.textContent = "Preparing 3D engine…";
+        try {
+          await engine.startGame({onProgress(current,total) {
+            if (total > 0) {
+              progress.max = total;
+              progress.value = current;
+              status.textContent = "Downloading assets… " + Math.floor(current / total * 100) + "%";
+            } else {
+              progress.removeAttribute("value");
+              status.textContent = "Preparing 3D engine…";
+            }
+          }});
+          overlay.remove();
+          document.getElementById("canvas").focus({preventScroll:true});
+        } catch (error) {
+          fail(error);
+        }
+      };
+    }
+  </script>
+</body>
+</html>

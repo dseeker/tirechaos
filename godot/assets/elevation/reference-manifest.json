@@ -1,0 +1,47 @@
+{
+  "wicklow": {
+    "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N53_00_W007_00_DEM/Copernicus_DSM_COG_10_N53_00_W007_00_DEM.tif",
+    "source_sha256": "01e5d24fc82315198ffda3a0317633616038c7e4c253cfbb96504313a1d00d5f",
+    "derived_sha256": "0fbfd09ea5538ae6824b8b7badb8d5aef0f7dd81685b8d3b94f076913d7883a7",
+    "center_lat_lon": [
+      53.13,
+      -6.2365
+    ],
+    "downhill_azimuth_deg": 135.0,
+    "horizontal_source_m_per_game_m": 8.0,
+    "source_elevation_min_max_m": [
+      59.88115692138672,
+      719.8275146484375
+    ]
+  },
+  "alpine": {
+    "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif",
+    "source_sha256": "638c155dd9a5f0b7ee818146def740093da33cee4606071b2bbf7ce3fa00ab95",
+    "derived_sha256": "e3e336a215bc25029bb06b638024e724f42b97db85723b3a79f040cbe7f9a67b",
+    "center_lat_lon": [
+      45.93,
+      7.7
+    ],
+    "downhill_azimuth_deg": 270.0,
+    "horizontal_source_m_per_game_m": 7.0,
+    "source_elevation_min_max_m": [
+      1551.178955078125,
+      4134.27587890625
+    ]
+  },
+  "himalaya": {
+    "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+    "source_sha256": "4dfc87a0dec44a8a037164ddade45dd24bb53187176b5a14175c265bd6d20e76",
+    "derived_sha256": "839e932be1b3f21d372ab207d27369f11731bf5aa010022f0b935e5d046d68b3",
+    "center_lat_lon": [
+      27.9,
+      86.84
+    ],
+    "downhill_azimuth_deg": 135.0,
+    "horizontal_source_m_per_game_m": 7.0,
+    "source_elevation_min_max_m": [
+      4011.553955078125,
+      6653.75439453125
+    ]
+  }
+}

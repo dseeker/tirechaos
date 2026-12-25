@@ -1,0 +1,56 @@
+{
+  "records": 266,
+  "events": {
+    "session_start": 1,
+    "plan_clear": 11,
+    "plan_place": 163,
+    "example_loaded": 6,
+    "mode_ready": 1,
+    "region_selected": 5,
+    "pool_ready": 1,
+    "plan_confirm": 1,
+    "release_start": 1,
+    "tire_release": 3,
+    "storm_sample": 22,
+    "region_hazard": 22,
+    "target_hit": 23,
+    "crate_fractured": 2,
+    "barrel_burst": 2,
+    "storm_results": 1,
+    "session_end": 1
+  },
+  "results": [
+    {
+      "pattern": "DUMP",
+      "achievements": [],
+      "barrels_burst": 2,
+      "base": 2640,
+      "best_score": 4039,
+      "budget": 96,
+      "chains": 15,
+      "coverage": 0.884615384615385,
+      "coverage_multiplier": 1.5,
+      "drag_contacts": 0,
+      "efficiency": 1.02,
+      "fragments": 10,
+      "gravity": 1.0,
+      "hits": 23,
+      "map": 1,
+      "max_chain": 6,
+      "objects": 26,
+      "peak_active": 100,
+      "reached_field": 89,
+      "record_saved": true,
+      "recycled": 1,
+      "region_contacts": 22,
+      "released": 100,
+      "score": 4039,
+      "script_avg_usec": 173.041282712864,
+      "script_max_usec": 17777,
+      "seconds": 22.6083333333327,
+      "style": 0,
+      "wall_seconds": 58.341385
+    }
+  ]
+}
+All Avalanche release, finite-state, one-hit, causal chain and scoring invariants passed.

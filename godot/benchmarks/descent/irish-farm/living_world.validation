@@ -1,0 +1,35 @@
+{
+  "records": 1085,
+  "launches": 4,
+  "hero_to_chase": 3,
+  "unlock_order": [
+    4
+  ],
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 5,
+    "camera_cut": 13,
+    "launch": 4,
+    "surface_changed": 29,
+    "sample": 680,
+    "contact": 57,
+    "tire_deformation": 252,
+    "tire_track": 9,
+    "run_complete": 4,
+    "mission_result": 4,
+    "score": 3,
+    "impact_metrics": 3,
+    "slow_motion_enter": 3,
+    "audio_cue": 5,
+    "slow_motion_exit": 3,
+    "style_bonus": 2,
+    "wildlife_aerial_contact": 1,
+    "pause": 2,
+    "tire_unlocked": 1,
+    "stage_rating": 1,
+    "replay_start": 1,
+    "replay_end": 1,
+    "session_end": 1
+  }
+}
+All sequence, monotonicity, uniqueness, finite state and score-conservation invariants passed.

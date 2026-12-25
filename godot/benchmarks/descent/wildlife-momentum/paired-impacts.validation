@@ -1,0 +1,40 @@
+{
+  "events": {
+    "session_start": 1,
+    "stage_loaded": 6,
+    "camera_cut": 19,
+    "launch": 5,
+    "surface_changed": 13,
+    "sample": 259,
+    "contact": 25,
+    "score": 5,
+    "wildlife_momentum": 5,
+    "impact_metrics": 5,
+    "slow_motion_enter": 5,
+    "wildlife_orbit_enter": 5,
+    "wildlife_reaction": 5,
+    "tire_track": 12,
+    "pause": 2,
+    "slow_motion_exit": 5,
+    "wildlife_orbit_exit": 5,
+    "wildlife_recovered": 5,
+    "session_end": 1
+  },
+  "verified_coupled_hits": 5,
+  "verified_orbits": 5,
+  "momentum_errors_ns": [
+    1.9073486328125e-06,
+    6.12731091678143e-05,
+    9.83024960987677e-07,
+    0.0,
+    0.0
+  ],
+  "bone_aggregate_errors_ns": [
+    3.07587688439526e-05,
+    0.000183423078851774,
+    1.33514404296875e-05,
+    8.99694532563444e-06,
+    3.25927867379505e-05
+  ]
+}
+All coupled momentum, restitution, energy, bone aggregate and 4s orbit invariants passed.

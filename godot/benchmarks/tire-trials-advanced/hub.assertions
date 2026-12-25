@@ -1,0 +1,35 @@
+PASS Mode hub integrated into campaign and closed by default
+PASS Eleven modes presented in scrollable actual menu
+PASS Mode is installed and selectable: res://scenes/descent.tscn
+PASS Mode is installed and selectable: res://scenes/avalanche.tscn
+PASS Mode is installed and selectable: res://scenes/tire_bowling.tscn
+PASS Mode is installed and selectable: res://scenes/tire_curling.tscn
+PASS Mode is installed and selectable: res://scenes/chaos_creator.tscn
+PASS Mode is installed and selectable: res://scenes/tire_lab.tscn
+PASS Mode is installed and selectable: res://scenes/dizzy_derby.tscn
+PASS Mode is installed and selectable: res://scenes/ring_toss.tscn
+PASS Mode is installed and selectable: res://scenes/tire_golf.tscn
+PASS Mode is installed and selectable: res://scenes/avalanche_artist.tscn
+PASS Mode is installed and selectable: res://scenes/speed_demon.tscn
+PASS Descent returns to current campaign rather than resetting
+PASS Mode hub opened res://scenes/avalanche.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/tire_bowling.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/tire_curling.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/chaos_creator.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/tire_lab.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/dizzy_derby.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/ring_toss.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/tire_golf.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/avalanche_artist.tscn
+PASS Campaign reload from standalone mode succeeds
+PASS Mode hub opened res://scenes/speed_demon.tscn
+PASS Campaign reload from standalone mode succeeds
+MODE HUB QA 34 assertions, 0 failures

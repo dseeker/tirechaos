@@ -1,0 +1,50 @@
+{
+  "suites": 6,
+  "passed": 6,
+  "assertions": 218,
+  "trace_validations": 6,
+  "results": [
+    {
+      "suite": "living_world",
+      "status": "pass",
+      "assertions": 29,
+      "trace_validations": 1,
+      "seconds": 33.54
+    },
+    {
+      "suite": "extreme",
+      "status": "pass",
+      "assertions": 13,
+      "trace_validations": 1,
+      "seconds": 23.09
+    },
+    {
+      "suite": "alpine_water",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 2,
+      "seconds": 33.24
+    },
+    {
+      "suite": "cinematic_lenses",
+      "status": "pass",
+      "assertions": 44,
+      "trace_validations": 2,
+      "seconds": 19.43
+    },
+    {
+      "suite": "outdoor_art",
+      "status": "pass",
+      "assertions": 35,
+      "trace_validations": 0,
+      "seconds": 5.62
+    },
+    {
+      "suite": "regional_art",
+      "status": "pass",
+      "assertions": 69,
+      "trace_validations": 0,
+      "seconds": 20.38
+    }
+  ]
+}
