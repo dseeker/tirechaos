@@ -49,3 +49,22 @@ static func mesh_for(species:String,lod:int)->ArrayMesh:
 			result.surface_set_material(result.get_surface_count()-1,mat)
 	root.free()
 	return result
+
+## Actual source-Lod2 CPU raster, four azimuths. Only remote visual
+## representation; exact shared near geometry remains the physical solid.
+static func distant_mesh(species:String)->ArrayMesh:
+	var prefix:="res://assets/models/upland_mature/"+species+"/"
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(prefix+"IMPOSTOR.json"))
+	if not meta is Dictionary:return null
+	var size:Array=meta.viewport_side_orthographic_m
+	var width:float=size[0];var low:float=size[1];var high:float=size[2]
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var positions:=[Vector3(-width*.5,low,0),Vector3(-width*.5,high,0),Vector3(width*.5,high,0),Vector3(width*.5,low,0)]
+	var uv:=[Vector2(0,1),Vector2(0,0),Vector2(1,0),Vector2(1,1)]
+	for i in [0,1,2,0,2,3]:
+		st.set_uv(uv[i])
+		st.set_normal(Vector3.FORWARD);st.add_vertex(positions[i])
+	var mesh:=st.commit();var mat:=ShaderMaterial.new()
+	mat.shader=preload("res://shaders/regional_tree_impostor.gdshader");mat.set_shader_parameter("source_atlas",load(prefix+"actual_impostor.png"));mesh.surface_set_material(0,mat)
+	mesh.custom_aabb=AABB(Vector3(-width*.5,low,-width*.5),Vector3(width,high-low,width))
+	return mesh

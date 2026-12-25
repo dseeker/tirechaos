@@ -1,0 +1,665 @@
+{
+  "source": "Federal Office of Topography swisstopo, swissALTI3D 2m DTM",
+  "source_product": "https://www.swisstopo.admin.ch/en/height-model-swissalti3d",
+  "terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "credit": "\u00a9 swisstopo",
+  "source_vertical_datum": "LN02 (EPSG:5728) from original source asset filename, no vertical transform",
+  "source_horizontal_crs": "CH1903+ LV95 EPSG:2056",
+  "anchor_lv95": [
+    2780960,
+    1190720
+  ],
+  "world_post_origin": [
+    -3840,
+    5280
+  ],
+  "world_post_end": [
+    1440,
+    9280
+  ],
+  "spacing_m": 10,
+  "dimensions": [
+    529,
+    401
+  ],
+  "relative_altitude_datum_m": 1000,
+  "minimum_absolute_height_m": 1490.9897766113281,
+  "maximum_absolute_height_m": 2650.8023071289062,
+  "source_sampling": "bilinear interpolation native official 2m COG center posts at exact projected 10m world grid, no smoothing/vertical adjustment. Full source tiles verified by official STAC SHA256 multihash. Later rendering apron only transitions to existing ring at same boundary.",
+  "binary_header": "SWEX, uint32 version, int32 x0,z0, uint32 spacing,width,height then little-endian float32 height_minus_1000 rows from north to south",
+  "derivative_bytes": 848544,
+  "derivative_sha256": "c4c3ba8a91bc2bb67a8e8e2777ef8183ba871e87b7ca2406d69be714c5a075d2",
+  "tile_count": 30,
+  "source_tiles": [
+    {
+      "year": 2023,
+      "tile": [
+        2777,
+        1181
+      ],
+      "item_id": "swissalti3d_2023_2777-1181",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1181/swissalti3d_2023_2777-1181_2_2056_5728.tif",
+      "stac_multihash": "12200274cc5c47801b020528cfe724bfadc24ec8221903925d686183f02c96bcc964",
+      "sha256": "0274cc5c47801b020528cfe724bfadc24ec8221903925d686183f02c96bcc964",
+      "bytes": 1126240,
+      "geotransform": [
+        2777000.0,
+        2.0,
+        0.0,
+        1182000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2777,
+        1182
+      ],
+      "item_id": "swissalti3d_2023_2777-1182",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1182/swissalti3d_2023_2777-1182_2_2056_5728.tif",
+      "stac_multihash": "122020e69c592bb700264bfad875e0d9ef6f67ced3f1bbbc71ad778b17e4412cebb2",
+      "sha256": "20e69c592bb700264bfad875e0d9ef6f67ced3f1bbbc71ad778b17e4412cebb2",
+      "bytes": 1115791,
+      "geotransform": [
+        2777000.0,
+        2.0,
+        0.0,
+        1183000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2777,
+        1183
+      ],
+      "item_id": "swissalti3d_2023_2777-1183",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1183/swissalti3d_2023_2777-1183_2_2056_5728.tif",
+      "stac_multihash": "12204fc9b46e5e8aa045865bae545777544e021fea319ee98bf642eb44b27bb9b5b4",
+      "sha256": "4fc9b46e5e8aa045865bae545777544e021fea319ee98bf642eb44b27bb9b5b4",
+      "bytes": 1086238,
+      "geotransform": [
+        2777000.0,
+        2.0,
+        0.0,
+        1184000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2777,
+        1184
+      ],
+      "item_id": "swissalti3d_2023_2777-1184",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1184/swissalti3d_2023_2777-1184_2_2056_5728.tif",
+      "stac_multihash": "12208dbd15514fcfd27d4b68b2c60bf8ce1cc75d49b76a4acbab6f05a4a546126875",
+      "sha256": "8dbd15514fcfd27d4b68b2c60bf8ce1cc75d49b76a4acbab6f05a4a546126875",
+      "bytes": 1094076,
+      "geotransform": [
+        2777000.0,
+        2.0,
+        0.0,
+        1185000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2777,
+        1185
+      ],
+      "item_id": "swissalti3d_2023_2777-1185",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1185/swissalti3d_2023_2777-1185_2_2056_5728.tif",
+      "stac_multihash": "1220e3a180a2b33adcf50e45a02e2aac552ef459b4fe119e0507c70d72f24302e22e",
+      "sha256": "e3a180a2b33adcf50e45a02e2aac552ef459b4fe119e0507c70d72f24302e22e",
+      "bytes": 1108045,
+      "geotransform": [
+        2777000.0,
+        2.0,
+        0.0,
+        1186000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2778,
+        1181
+      ],
+      "item_id": "swissalti3d_2023_2778-1181",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1181/swissalti3d_2023_2778-1181_2_2056_5728.tif",
+      "stac_multihash": "1220a1e386939ac3a14a2d5b2bf61aa3441163a9f1551cd0465bea1f664cb966eafe",
+      "sha256": "a1e386939ac3a14a2d5b2bf61aa3441163a9f1551cd0465bea1f664cb966eafe",
+      "bytes": 1196533,
+      "geotransform": [
+        2778000.0,
+        2.0,
+        0.0,
+        1182000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2778,
+        1182
+      ],
+      "item_id": "swissalti3d_2023_2778-1182",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1182/swissalti3d_2023_2778-1182_2_2056_5728.tif",
+      "stac_multihash": "1220fed1e2aa07b504d30cf6f9c12191c67e8661f8319bb0a544bff4daab78806eb5",
+      "sha256": "fed1e2aa07b504d30cf6f9c12191c67e8661f8319bb0a544bff4daab78806eb5",
+      "bytes": 1173954,
+      "geotransform": [
+        2778000.0,
+        2.0,
+        0.0,
+        1183000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2778,
+        1183
+      ],
+      "item_id": "swissalti3d_2023_2778-1183",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1183/swissalti3d_2023_2778-1183_2_2056_5728.tif",
+      "stac_multihash": "1220be7a770361bbb3d2bed0f58eafbf4dfd1d8a13abfa70f4b418a3852a569c4fa8",
+      "sha256": "be7a770361bbb3d2bed0f58eafbf4dfd1d8a13abfa70f4b418a3852a569c4fa8",
+      "bytes": 1152402,
+      "geotransform": [
+        2778000.0,
+        2.0,
+        0.0,
+        1184000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2778,
+        1184
+      ],
+      "item_id": "swissalti3d_2023_2778-1184",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1184/swissalti3d_2023_2778-1184_2_2056_5728.tif",
+      "stac_multihash": "1220c52438de51aede63bbc78bac83378df3f5154a9f6ebeb34febf8f2b53a09c23c",
+      "sha256": "c52438de51aede63bbc78bac83378df3f5154a9f6ebeb34febf8f2b53a09c23c",
+      "bytes": 1085860,
+      "geotransform": [
+        2778000.0,
+        2.0,
+        0.0,
+        1185000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2778,
+        1185
+      ],
+      "item_id": "swissalti3d_2023_2778-1185",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1185/swissalti3d_2023_2778-1185_2_2056_5728.tif",
+      "stac_multihash": "1220fd2f3efecbffaa962312f54c8937d1e372ce39e53c996edf1b4a9e9f217391e0",
+      "sha256": "fd2f3efecbffaa962312f54c8937d1e372ce39e53c996edf1b4a9e9f217391e0",
+      "bytes": 1107224,
+      "geotransform": [
+        2778000.0,
+        2.0,
+        0.0,
+        1186000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2779,
+        1181
+      ],
+      "item_id": "swissalti3d_2023_2779-1181",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1181/swissalti3d_2023_2779-1181_2_2056_5728.tif",
+      "stac_multihash": "1220c58c80745755c9f4a3828e74739d2f0ff166e2627d6f0024fc82190bbf3f0445",
+      "sha256": "c58c80745755c9f4a3828e74739d2f0ff166e2627d6f0024fc82190bbf3f0445",
+      "bytes": 1141612,
+      "geotransform": [
+        2779000.0,
+        2.0,
+        0.0,
+        1182000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2779,
+        1182
+      ],
+      "item_id": "swissalti3d_2023_2779-1182",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1182/swissalti3d_2023_2779-1182_2_2056_5728.tif",
+      "stac_multihash": "12206d7dc024dbcf3bd43a3a271f67839214c4c8cb90a30f85fdff0ce200292a80e4",
+      "sha256": "6d7dc024dbcf3bd43a3a271f67839214c4c8cb90a30f85fdff0ce200292a80e4",
+      "bytes": 1205112,
+      "geotransform": [
+        2779000.0,
+        2.0,
+        0.0,
+        1183000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2779,
+        1183
+      ],
+      "item_id": "swissalti3d_2023_2779-1183",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1183/swissalti3d_2023_2779-1183_2_2056_5728.tif",
+      "stac_multihash": "122094a7d6630f2a35e47d16966c3ad86ea65306b59e8ec61cca385ff84d2cf6d512",
+      "sha256": "94a7d6630f2a35e47d16966c3ad86ea65306b59e8ec61cca385ff84d2cf6d512",
+      "bytes": 1148073,
+      "geotransform": [
+        2779000.0,
+        2.0,
+        0.0,
+        1184000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2779,
+        1184
+      ],
+      "item_id": "swissalti3d_2023_2779-1184",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1184/swissalti3d_2023_2779-1184_2_2056_5728.tif",
+      "stac_multihash": "12203141aa262dbebd761755737a949098f85887455f775dd37b7b7599ed94a7745a",
+      "sha256": "3141aa262dbebd761755737a949098f85887455f775dd37b7b7599ed94a7745a",
+      "bytes": 1123178,
+      "geotransform": [
+        2779000.0,
+        2.0,
+        0.0,
+        1185000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2779,
+        1185
+      ],
+      "item_id": "swissalti3d_2023_2779-1185",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1185/swissalti3d_2023_2779-1185_2_2056_5728.tif",
+      "stac_multihash": "12207a8ed280e3ab5501d9d93b8f7ce9bceda95773a3d2659053bf5d09a0a10fd209",
+      "sha256": "7a8ed280e3ab5501d9d93b8f7ce9bceda95773a3d2659053bf5d09a0a10fd209",
+      "bytes": 1137686,
+      "geotransform": [
+        2779000.0,
+        2.0,
+        0.0,
+        1186000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2780,
+        1181
+      ],
+      "item_id": "swissalti3d_2023_2780-1181",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1181/swissalti3d_2023_2780-1181_2_2056_5728.tif",
+      "stac_multihash": "1220fbc6d38198a31c281f13468bbcd1eff9b502bd39e58148bba27f942a8306f11b",
+      "sha256": "fbc6d38198a31c281f13468bbcd1eff9b502bd39e58148bba27f942a8306f11b",
+      "bytes": 1186194,
+      "geotransform": [
+        2780000.0,
+        2.0,
+        0.0,
+        1182000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2780,
+        1182
+      ],
+      "item_id": "swissalti3d_2023_2780-1182",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1182/swissalti3d_2023_2780-1182_2_2056_5728.tif",
+      "stac_multihash": "12203779dbb35543cade2628f18c59ef5db5b65d0352f460be4caaf79872c6a1561f",
+      "sha256": "3779dbb35543cade2628f18c59ef5db5b65d0352f460be4caaf79872c6a1561f",
+      "bytes": 1080077,
+      "geotransform": [
+        2780000.0,
+        2.0,
+        0.0,
+        1183000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2780,
+        1183
+      ],
+      "item_id": "swissalti3d_2023_2780-1183",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1183/swissalti3d_2023_2780-1183_2_2056_5728.tif",
+      "stac_multihash": "12208785a786f1167b3f322ccfa692833236bbe22612ec71817a6c6f6e6492922e58",
+      "sha256": "8785a786f1167b3f322ccfa692833236bbe22612ec71817a6c6f6e6492922e58",
+      "bytes": 1199096,
+      "geotransform": [
+        2780000.0,
+        2.0,
+        0.0,
+        1184000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2780,
+        1184
+      ],
+      "item_id": "swissalti3d_2023_2780-1184",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1184/swissalti3d_2023_2780-1184_2_2056_5728.tif",
+      "stac_multihash": "1220c60c13cf1fe7a41cc58659971648cc148b19f757e1685bf1a82c70ec8dee72b9",
+      "sha256": "c60c13cf1fe7a41cc58659971648cc148b19f757e1685bf1a82c70ec8dee72b9",
+      "bytes": 1244856,
+      "geotransform": [
+        2780000.0,
+        2.0,
+        0.0,
+        1185000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2780,
+        1185
+      ],
+      "item_id": "swissalti3d_2023_2780-1185",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1185/swissalti3d_2023_2780-1185_2_2056_5728.tif",
+      "stac_multihash": "1220ef5beb2ce66a84b8e72d063a6d46edeab54575abb18492851caad10379f5ebfa",
+      "sha256": "ef5beb2ce66a84b8e72d063a6d46edeab54575abb18492851caad10379f5ebfa",
+      "bytes": 1191854,
+      "geotransform": [
+        2780000.0,
+        2.0,
+        0.0,
+        1186000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2781,
+        1181
+      ],
+      "item_id": "swissalti3d_2023_2781-1181",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1181/swissalti3d_2023_2781-1181_2_2056_5728.tif",
+      "stac_multihash": "12209d0e1bc15e5ccd41bca54890f92db8fa558d2ce8fb2a5ccb7699103094b90ecf",
+      "sha256": "9d0e1bc15e5ccd41bca54890f92db8fa558d2ce8fb2a5ccb7699103094b90ecf",
+      "bytes": 1190765,
+      "geotransform": [
+        2781000.0,
+        2.0,
+        0.0,
+        1182000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2781,
+        1182
+      ],
+      "item_id": "swissalti3d_2023_2781-1182",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1182/swissalti3d_2023_2781-1182_2_2056_5728.tif",
+      "stac_multihash": "1220e134940c2c6508baf8e2a80b771ed530bdfcf96a5ddaf063d2de556d580ada0e",
+      "sha256": "e134940c2c6508baf8e2a80b771ed530bdfcf96a5ddaf063d2de556d580ada0e",
+      "bytes": 1182130,
+      "geotransform": [
+        2781000.0,
+        2.0,
+        0.0,
+        1183000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2781,
+        1183
+      ],
+      "item_id": "swissalti3d_2023_2781-1183",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1183/swissalti3d_2023_2781-1183_2_2056_5728.tif",
+      "stac_multihash": "122063eebaab247e45ac2d070dce985f5176e52776e32d6b11ceb9e8f982bb88ffc1",
+      "sha256": "63eebaab247e45ac2d070dce985f5176e52776e32d6b11ceb9e8f982bb88ffc1",
+      "bytes": 1140305,
+      "geotransform": [
+        2781000.0,
+        2.0,
+        0.0,
+        1184000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2781,
+        1184
+      ],
+      "item_id": "swissalti3d_2023_2781-1184",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1184/swissalti3d_2023_2781-1184_2_2056_5728.tif",
+      "stac_multihash": "12202590a580718a0aa7f672c1169b8c7632fe2b29fde8cc139c885b857366be6194",
+      "sha256": "2590a580718a0aa7f672c1169b8c7632fe2b29fde8cc139c885b857366be6194",
+      "bytes": 1100182,
+      "geotransform": [
+        2781000.0,
+        2.0,
+        0.0,
+        1185000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2781,
+        1185
+      ],
+      "item_id": "swissalti3d_2023_2781-1185",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1185/swissalti3d_2023_2781-1185_2_2056_5728.tif",
+      "stac_multihash": "12203361870e5e20b4c7e542ce9b63ef1b5b6e9c70d53927061b56602362e5fc3aba",
+      "sha256": "3361870e5e20b4c7e542ce9b63ef1b5b6e9c70d53927061b56602362e5fc3aba",
+      "bytes": 1162465,
+      "geotransform": [
+        2781000.0,
+        2.0,
+        0.0,
+        1186000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2782,
+        1181
+      ],
+      "item_id": "swissalti3d_2023_2782-1181",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1181/swissalti3d_2023_2782-1181_2_2056_5728.tif",
+      "stac_multihash": "122093da8e32cadd5fc31d092ea9ab6784bef7a89077e041ce9d750586e424b89e38",
+      "sha256": "93da8e32cadd5fc31d092ea9ab6784bef7a89077e041ce9d750586e424b89e38",
+      "bytes": 1206273,
+      "geotransform": [
+        2782000.0,
+        2.0,
+        0.0,
+        1182000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2782,
+        1182
+      ],
+      "item_id": "swissalti3d_2023_2782-1182",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1182/swissalti3d_2023_2782-1182_2_2056_5728.tif",
+      "stac_multihash": "1220ac41818c378ede25691b06bf06acdd9da861f4c90c304353d62858e8bed42981",
+      "sha256": "ac41818c378ede25691b06bf06acdd9da861f4c90c304353d62858e8bed42981",
+      "bytes": 1189574,
+      "geotransform": [
+        2782000.0,
+        2.0,
+        0.0,
+        1183000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2782,
+        1183
+      ],
+      "item_id": "swissalti3d_2023_2782-1183",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1183/swissalti3d_2023_2782-1183_2_2056_5728.tif",
+      "stac_multihash": "1220d8310faf0f5b850d2edde405312dfed74ea0469f76f7d708ffc6ea04740e116f",
+      "sha256": "d8310faf0f5b850d2edde405312dfed74ea0469f76f7d708ffc6ea04740e116f",
+      "bytes": 1191676,
+      "geotransform": [
+        2782000.0,
+        2.0,
+        0.0,
+        1184000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2782,
+        1184
+      ],
+      "item_id": "swissalti3d_2023_2782-1184",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1184/swissalti3d_2023_2782-1184_2_2056_5728.tif",
+      "stac_multihash": "12204a7356d6d9bca36dfce189ca5fe011699631381851ef316e16f6fddd70ed2703",
+      "sha256": "4a7356d6d9bca36dfce189ca5fe011699631381851ef316e16f6fddd70ed2703",
+      "bytes": 1226060,
+      "geotransform": [
+        2782000.0,
+        2.0,
+        0.0,
+        1185000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    },
+    {
+      "year": 2023,
+      "tile": [
+        2782,
+        1185
+      ],
+      "item_id": "swissalti3d_2023_2782-1185",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1185/swissalti3d_2023_2782-1185_2_2056_5728.tif",
+      "stac_multihash": "12205820554ce3540cb6f786054a7d7430bb1f8dba04327600260aa8b233dec365f9",
+      "sha256": "5820554ce3540cb6f786054a7d7430bb1f8dba04327600260aa8b233dec365f9",
+      "bytes": 1036993,
+      "geotransform": [
+        2782000.0,
+        2.0,
+        0.0,
+        1186000.0,
+        0.0,
+        -2.0
+      ],
+      "proj_wkt": "PROJCS[\"CH1903+ / LV95\",GEOGCS[\"CH1903+\",DATUM[\"CH1903+\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],AUTHORITY[\"EPSG\",\"6150\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4150\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.9524055555556],PARAMETER[\"longitude_of_center\",7.43958333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",2600000],PARAMETER[\"false_northing\",1200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"2056\"]]"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ func run()->void:
 			await physics_frame
 		var geo:RegionalUplandLandscape=g.world.regional_upland_landscape
 		if geo==null:quit(1);return
-		var tree:Dictionary=geo.models.back()
+		var tree:Dictionary=geo.models[7]
 		var species:="silver-birch" if stage==0 else "scots-pine"
 		check(tree.role==species and tree.bounds.size.y>=16.0 and tree.bounds.size.y<=22.0,"actual mature source physical dimensions "+species)
 		var count:=0;var safe:=true;var rays:=0
@@ -33,6 +33,7 @@ func run()->void:
 		check(material_ok,"source real alpha cards, not fake opaque leaves "+species)
 		for i in range(geo.base_macro_count,geo.plans.size()):
 			var d:Dictionary=geo.plans[i]
+			if d.kind=="grove woodland":continue
 			if d.kind!="mature woodland":safe=false;continue
 			count+=1
 			var h:float=g.world.surface_fx_height(d.p.x,d.p.y)

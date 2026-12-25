@@ -104,7 +104,9 @@ func configure(env:Environment,directional:DirectionalLight3D,panorama:Texture2D
 	# The upstream cloud hemisphere is calibrated from a lowland observer.
 	# Keep geographic altitude-dependent sky in our original bounded pass.
 	# Do not initialize compute resources at all in Web/Compatibility/headless.
-	if analytic and cloud_cover>.001 and (not geographic or environment_profile=="volcanic") and DisplayServer.get_name()!="headless" and RenderingServer.get_current_rendering_method()=="forward_plus" and RenderingServer.get_rendering_device()!=null and "--atmosphere-pilot-analytic-only" not in OS.get_cmdline_user_args():
+	# The non-threaded WebGL template omits RenderingDevice API entirely;
+	# even a dead static reference would fail GDScript compilation there.
+	if analytic and cloud_cover>.001 and (not geographic or environment_profile=="volcanic") and DisplayServer.get_name()!="headless" and RenderingServer.get_current_rendering_method()=="forward_plus" and RenderingServer.has_method("get_rendering_device") and RenderingServer.call("get_rendering_device")!=null and "--atmosphere-pilot-analytic-only" not in OS.get_cmdline_user_args():
 		compute_backend=load("res://addons/clayjohn_clouds/compute_cloud_backend.gd").new()
 		compute_material=ShaderMaterial.new()
 		compute_material.shader=load("res://addons/clayjohn_clouds/compute_cloud_display.gdshader")

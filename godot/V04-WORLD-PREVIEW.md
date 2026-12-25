@@ -14,15 +14,18 @@ release controls continue to work through the existing career runtime.
 The profile currently selects:
 
 - Ireland: authored regional terrain, habitat-matched landcover, corrected
-  directional horizon and the existing regional landscape.
+  directional horizon, source botanical ground and the additional mature woodland groves.
 - Highland: authored regional terrain, habitat-matched landcover including
-  the continuous terrain-light normal field, and existing landscape.
+  the continuous terrain-light normal field, source heather/bracken/grass and mature woodland groves.
 - Dolomite: fictional Strata regional massif with alpine surface/landscape.
 - Caldera: fictional eroded radial massif with its existing geometry,
-  lithofacies material and vetted expedition target layout.
+  lithofacies material, refined fictional lava art and vetted expedition target layout.
 - Swiss: actual geographic stage with 2 m surveyed detail in the supported
   local pilot, existing valley and mature vegetation, realistic village
-  treatment and the independently verified surveyed exterior town skyline. Original 10 m survey fallback remains outside the detail pilot. Skyline is scenery only, not a gameplay obstacle.
+  treatment and the independently verified real SwissALTI3D exterior terrain with
+  zero-offset surveyed 3D town skyline. Original 10 m survey fallback remains
+  outside the playable detail pilot. Exterior terrain and skyline are scenery
+  only, not gameplay obstacles.
 - Everest: existing full-scale geographic DEM scene.
 
 The shared `WorldPreviewProfile` keeps default selection centralized and
@@ -38,7 +41,9 @@ or `--caldera-radial` override the profile's alternate selection; with
 explicit both variants, historical priority is retained. For a profile flag
 `--NAME`, `--no-NAME` disables the profile feature (including a conflicting
 positive flag); existing baseline material/visual options are retained.
-The profile intentionally does not include unfinished opt-in work.
+The profile intentionally does not include unfinished opt-in work, including
+Schlern/Petz photo-led cliff detail while its visual gate remains open. See
+[reference photographs and acceptance criteria](docs/DOLOMITE-PHOTO-ACCEPTANCE.md).
 
 Actual scene test (the fixture supplies read-only prior eligibility solely
 to visit all stages; it awards no synthetic stage clears):
@@ -95,3 +100,9 @@ and web texture maps/mipmaps; no physical height changes.
 Note: explicit `--no-true-scale-swiss` and `--no-true-scale-everest` only
 remove the preview's capture-mode bridge flags. The already-existing
 ordinary next-generation geographic scene handoffs remain normal behavior.
+
+## Subsequent integration checkpoints
+
+- Eight integrated ecology/lava/profile suites: **178 assertions**, 8/8 suites, exit 0. The independent physical/thermal terminal signatures for baseline, first and refined lava matched exactly.
+- Native true exterior SwissALTI3D candidate independently passed 14 terrain/skyline geometry checks, 11 natural route checks and 6 prior skyline checks. Subsequent integrated QA is pending.
+- Explicit preview WebAssembly build independently passed actual Chromium WebGL2 READY/launch/impact/garage/reset smoke after removing an unsupported static RenderingDevice reference. Stable default full terminal gate passed in actual Chromium: three genuine hits, 612 points, supported natural zero-speed rest, 3-second countdown and READY. The newest combined export remains a separate gate.

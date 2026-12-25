@@ -26,6 +26,8 @@ func flags()->void:
 	check(not WorldPreviewProfile.enabled("--swiss-survey-detail",PackedStringArray([F,"--no-swiss-survey-detail"])),"Swiss source survey detail opt-out")
 	check(WorldPreviewProfile.enabled("--swiss-surveyed-skyline",PackedStringArray([F])),"preview opts into independently vetted distant surveyed skyline")
 	check(not WorldPreviewProfile.enabled("--swiss-surveyed-skyline",PackedStringArray([F,"--no-swiss-surveyed-skyline"])),"distant skyline opt-out without changing gameplay")
+	check(WorldPreviewProfile.enabled("--swiss-exterior-dtm",PackedStringArray([F])),"preview opts into real exterior SwissALTI3D survey")
+	check(not WorldPreviewProfile.enabled("--swiss-exterior-dtm",PackedStringArray([F,"--no-swiss-exterior-dtm"])),"explicit lower-resolution exterior fallback remains available")
 	for f in ["--regional-dense-terrain","--swiss-terrain3d","--caldera-terrain3d","--outdoor-atmosphere-pilot","--capture-mode"]:
 		check(not WorldPreviewProfile.enabled(f,PackedStringArray([F])),"no implicit "+f)
 func ray_match(g:Node,p:Vector3,geo:bool)->bool:
@@ -46,11 +48,17 @@ func inspect_regional(g:Node,i:int)->void:
 	check(g.camera.current and g.camera.far>1000.0,"stage %d real camera far %.1fm"%[i,g.camera.far])
 	if i<2:
 		check(w.ground_material.shader.resource_path.contains("regional_landcover") and w.regional_landcover_art.image!=null and w.regional_upland_landscape!=null,"stage %d real habitat and PBR landcover binding"%i)
+		check(w.regional_upland_landscape.ground_ecology!=null and w.regional_upland_landscape.ground_ecology.models.size()==10,"stage %d actual botanical ground scene enabled"%i)
+		var count:=0
+		for plan in w.regional_upland_landscape.plans:
+			if plan.kind=="grove woodland":count+=1
+		check(count==(100 if i==0 else 156),"stage %d actual deterministic additional physical grove plans"%i)
 		if i==1:check(w.regional_landcover_art.light_normal_image!=null,"Highland continuous normal image")
 	elif i==2:
 		check(w.regional_upland_landscape!=null and w.ground_material.shader.resource_path.contains("dolomite"),"Dolomite actual strata material and alpine field")
 	else:
 		check(CalderaLithofacies.active(p) and CalderaExpeditionTargets.enabled(w) and w.caldera_expedition_sites.size()>0,"eroded Caldera actual lithofacies and expedition layout")
+		check(CalderaLavaArt.active(p) and CalderaLavaArt.refined(p) and w.ground_material.get_shader_parameter("caldera_lava_refined")==true and w.caldera_vfx.coherent_lava,"Caldera actual opted-in refined lava material and cosmetic VFX")
 	check(p.radial_launch==(i>=2),"stage %d existing radial rules selected"%i)
 	check(g.tire.freeze and g.state=="READY","stage %d frozen ready tire"%i)
 	# Exact physical samples in already-resident launch tile.

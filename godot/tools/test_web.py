@@ -101,7 +101,10 @@ def main():
     p.add_argument('--out', type=pathlib.Path, required=True)
     p.add_argument('--chromium', default=shutil.which('google-chrome') or shutil.which('chromium'))
     p.add_argument('--timeout', type=int, default=240)
+    p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
+    expected=f'const WORLD_PREVIEW_EXPORT = {str(args.world_preview).lower()};'
+    assert (args.dist/'index.html').read_text().count(expected)==1, 'Wrong explicit export profile'
     events=[]; failures=[]; samples={}
     with tempfile.TemporaryDirectory() as tmp:
         pathlib.Path(tmp,'tirechaos').symlink_to(args.dist.resolve(),target_is_directory=True)
@@ -129,6 +132,16 @@ def main():
                 assert data['physics_engine']=='Jolt Physics',data
                 assert data['physical_units'] is False,data
                 assert data['physics_hz']==120,data
+                assert data['world_preview_active'] is args.world_preview,data
+                if args.world_preview:
+                    assert data['regional_map'] is True,data
+                    assert data['terrain_variant']=='res://scripts/irish_regional_terrain.gd',data
+                    assert data['terrain_shader']=='res://shaders/regional_landcover_web.gdshader',data
+                    assert data['camera_far_m']>4000 and data['physical_bounds']==[-160,1280,-480,480],data
+                    assert set(('--irish-scale','--regional-landcover-art','--regional-horizon-art','--highland-scale','--dolomite-strata','--caldera-eroded','--swiss-survey-detail')).issubset(data['world_preview_flags']),data
+                    assert '--swiss-terrain3d' not in data['world_preview_flags'],data
+                else:
+                    assert not data['world_preview_flags'],data
                 assert data['terrain_shader'] in ('res://shaders/irish_turf_web.gdshader','res://shaders/regional_landcover_web.gdshader'),data
                 assert type(data['regional_map']) is bool,data
                 _bounds(data['physical_bounds'])
@@ -142,11 +155,42 @@ def main():
                 page.screenshot(path=str(args.out/'02b-mode-hub.png'), timeout=120000)
                 page.keyboard.press('Escape')
                 wait('()=>window.__tireChaosStatus?.mode_hub_visible === false','mode_hub_closed')
+                if args.world_preview:
+                    # Real G opens the current career garage; don't unlock a
+                    # later mountain via injected profile or fake DOM control.
+                    old_instance=data['world_instance_id']
+                    page.locator('#canvas').focus(); page.keyboard.press('g')
+                    garage=wait('()=>window.__tireChaosStatus?.garage_visible===true && !!window.__tireChaosStatus?.garage_load_center_normalized','garage_visible')
+                    assert garage['garage_selected_stage']==0,garage
+                    assert garage['garage_available_stages']==[True,False,False,False,False,False],garage
+                    page.screenshot(path=str(args.out/'02c-garage.png'),timeout=120000)
+                    rect=page.locator('#canvas').bounding_box()
+                    u,v=garage['garage_load_center_normalized']
+                    assert 0<u<1 and 0<v<1,garage
+                    page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                    reloaded=wait(f'()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.garage_visible===false && window.__tireChaosStatus?.world_instance_id!=={old_instance}','garage_loaded_irish')
+                    assert reloaded['terrain_variant']==data['terrain_variant'] and reloaded['stage_score']==0,reloaded
                 page.locator('#canvas').focus(); page.keyboard.press('Space')
                 wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
                 wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
+                if args.world_preview:
+                    # A regional kilometre-scale natural run is a separate
+                    # full-career gate. This deliberately does not pretend a
+                    # first hit is a terminal result or weaken stable QA.
+                    impact=samples['impact']
+                    assert impact['distance']>4 and impact['run_id']==1 and impact['shots']==4,impact
+                    assert impact['tire_position']!=samples['ready']['tire_position'],impact
+                    assert impact['stage_score']>0 and impact['career_unique_hits']>0,impact
+                    page.locator('#canvas').focus(); page.keyboard.press('r')
+                    reset=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.stage_score===0 && window.__tireChaosStatus?.career_unique_hits===0 && window.__tireChaosStatus?.shots===5','preview_reset')
+                    assert reset['world_instance_id']!=impact['world_instance_id'] and reset['regional_map'] is True,reset
+                    page.screenshot(path=str(args.out/'05-preview-reset.png'), timeout=120000)
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('WEB WORLD PREVIEW LAUNCH/NAVIGATION SMOKE PASSED (not terminal gate)',flush=True)
+                    return
                 # The event ledger is emitted by the actual game state machine.
                 # A three-second result may pass while a slow screenshot paints;
                 # require the terminal event plus actual countdown and READY,

@@ -1,0 +1,66 @@
+{
+  "provider": "Tevy",
+  "source": "https://tevy.dev/models/heather-clump",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal transcoder RGBA32; decoded source alpha maintained, transparent RGB edge padding only for foliage color, no geometry decimation or resculpture",
+  "lods": [
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/heather-clump/v1/lod1.glb",
+      "source_sha256": "5f95e4e9370303c555bcc2457c22ffb05ab9f017c4fe61b4e1a621cb62a1bcb8",
+      "source_bytes": 212388,
+      "textures": [
+        {
+          "name": "heather_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "5743a4449e97a50f85a25200e7a243c1730a207ac2b350a8997633bf7956707a",
+          "external": "heather-clump_lod1_heather_normal.png"
+        },
+        {
+          "name": "heather_color_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.17193984985351562,
+          "decoded_png_sha256": "4ad90733a2a48f599ef7b17c4c1094b04892c4e39d55a8d9bfd730170769dba0",
+          "external": "heather-clump_lod1_heather_color_512.png"
+        }
+      ],
+      "converted_sha256": "c61a6e4983b3b036a5fba9e176d4ebea74392b257067394a24640876876046a9",
+      "converted_bytes": 443892
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/heather-clump/v1/lod2.glb",
+      "source_sha256": "c574ff9f0ef72b06bc4ec29719d5265f04abf5963c3b732dbd2dc59f12428ea6",
+      "source_bytes": 150104,
+      "textures": [
+        {
+          "name": "heather_impostor_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "e3ed9a8a553ef196a8bbd0b190ae3026cdec1aebd8e9486c730c19033ecc6026",
+          "external": "heather-clump_lod2_heather_impostor_normal.png"
+        },
+        {
+          "name": "heather_impostor_color",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.24243545532226562,
+          "decoded_png_sha256": "9800b5d8badf26e5c9384541c9f85d5eddcc646d0b71c30c910fef35aa3b05f6",
+          "external": "heather-clump_lod2_heather_impostor_color.png"
+        }
+      ],
+      "converted_sha256": "548d6d2b642a6f20f275adb5b6ab6bcd00455fc0fcdd677546e55d09e2f97875",
+      "converted_bytes": 251476
+    }
+  ]
+}

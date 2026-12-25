@@ -83,8 +83,10 @@ func build()->void:
 			coarse[key]=m
 	request_chunks(summit_position())
 	if DisplayServer.get_name()!="headless":
-		scenic_ring=SwissScenic.new();add_child(scenic_ring);scenic_ring.configure(self,true)
-		if WorldPreviewProfile.enabled("--swiss-surveyed-skyline"):
+		scenic_ring=SwissScenic.new();add_child(scenic_ring)
+		var exterior:bool=WorldPreviewProfile.enabled("--swiss-exterior-dtm")
+		scenic_ring.configure(self,true,exterior)
+		if WorldPreviewProfile.enabled("--swiss-surveyed-skyline") or (exterior and "--no-swiss-surveyed-skyline" not in OS.get_cmdline_user_args()):
 			surveyed_skyline=SwissSurveyedSkyline.new();add_child(surveyed_skyline);surveyed_skyline.configure(scenic_ring,true)
 
 func is_true_scale_swiss()->bool:return true

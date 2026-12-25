@@ -33,7 +33,7 @@ def adjust_import(path: Path):
     s = re.sub(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
     path.write_text(s)
 
-def configure_stage(stage: Path, reuse: bool):
+def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
     marker = stage / ".tire-chaos-web-staging"
     if stage.exists() and any(stage.iterdir()) and not (reuse and marker.is_file()):
         raise RuntimeError(f"Staging path is not a blank/marked web workspace: {stage}")
@@ -47,6 +47,13 @@ def configure_stage(stage: Path, reuse: bool):
     if (stage / "addons/zylann.voxel").exists():
         raise RuntimeError("Native Voxel Tools addon is not supported by Web exports")
     marker.write_text("Browser build only; source is preserved.\n")
+    shell = stage / "web/shell.html"
+    shell_text = shell.read_text()
+    default_marker = "const WORLD_PREVIEW_EXPORT = false;"
+    if shell_text.count(default_marker) != 1:
+        raise RuntimeError("The fixed world preview export marker is missing or ambiguous")
+    if world_preview:
+        shell.write_text(shell_text.replace(default_marker, "const WORLD_PREVIEW_EXPORT = true;"))
     project = stage / "project.godot"
     s = project.read_text()
     s = s.replace('config/features=PackedStringArray("4.8", "Forward Plus")',
@@ -60,10 +67,10 @@ def configure_stage(stage: Path, reuse: bool):
     for path in (stage/"assets").rglob("*.import"):
         adjust_import(path)
 
-def build(stage: Path, output: Path, godot: str, reuse: bool):
+def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
         raise RuntimeError("Stage must be outside the original Godot source")
-    configure_stage(stage, reuse)
+    configure_stage(stage, reuse, world_preview)
     if output.exists() and any(output.iterdir()) and not reuse:
         raise RuntimeError(f"Choose an empty export directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
@@ -73,6 +80,10 @@ def build(stage: Path, output: Path, godot: str, reuse: bool):
         artifact = output / filename
         if not artifact.is_file() or artifact.stat().st_size == 0:
             raise RuntimeError(f"Missing exported game file: {artifact}")
+    html = (output / "index.html").read_text()
+    expected = f"const WORLD_PREVIEW_EXPORT = {str(world_preview).lower()};"
+    if html.count(expected) != 1:
+        raise RuntimeError("Exported game shell does not match explicit build profile")
     pack = output / "index.pck"
     if pack.stat().st_size > MAX_PACK_BYTES:
         raise RuntimeError(f"Web PCK exceeds {MAX_PACK_BYTES//(1024*1024)} MiB budget: {pack.stat().st_size}")
@@ -96,9 +107,10 @@ if __name__=="__main__":
     p.add_argument("--stage-dir",type=Path)
     p.add_argument("--godot",default="godot")
     p.add_argument("--reuse-staging",action="store_true",help="local iteration only (never used in release CI)")
+    p.add_argument("--world-preview",action="store_true",help="separate experimental v0.4 build; never a stable release default")
     args=p.parse_args()
     if args.stage_dir:
-        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging)
+        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)
     else:
         with tempfile.TemporaryDirectory(prefix="tire-chaos-web-") as temp:
-            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging)
+            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)

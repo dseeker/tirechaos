@@ -1,0 +1,66 @@
+{
+  "provider": "Tevy",
+  "source": "https://tevy.dev/models/bracken-fern",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal transcoder RGBA32; decoded source alpha maintained, transparent RGB edge padding only for foliage color, no geometry decimation or resculpture",
+  "lods": [
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/bracken-fern/v1/lod1.glb",
+      "source_sha256": "497f322c0f6f2eb661646a94a6043aa9af17723b73a0b783faadcc85b5266a8e",
+      "source_bytes": 350768,
+      "textures": [
+        {
+          "name": "bracken_normal_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "23cde7015070dc42852cbb2eb4744952ff0ff1fc525dc6cd48ace77b13e7241c",
+          "external": "bracken-fern_lod1_bracken_normal_256.png"
+        },
+        {
+          "name": "bracken_color_1024_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.2807273864746094,
+          "decoded_png_sha256": "8316b0159baa7b418110d264fc8fca0203a8a3d81af38ed083125b8ea1949605",
+          "external": "bracken-fern_lod1_bracken_color_1024_512.png"
+        }
+      ],
+      "converted_sha256": "981259027825baf73182320eafdb60ce82d7adfc2f797d8c401771eefa535810",
+      "converted_bytes": 715816
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/bracken-fern/v1/lod2.glb",
+      "source_sha256": "8651e319cf6cb009497d9696ba53b49addf828d998f65a23f5ecc93d6e35eadf",
+      "source_bytes": 165088,
+      "textures": [
+        {
+          "name": "bracken_impostor_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "81bcd92da53388c31f2bb5c5086e4570677549cb001209da52da4f5f09995ee7",
+          "external": "bracken-fern_lod2_bracken_impostor_normal.png"
+        },
+        {
+          "name": "bracken_impostor_color",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.17882156372070312,
+          "decoded_png_sha256": "6b82d2dcc865f951960d9c8d5a901b044ad3bd9aecfaad7f34b8fdc70c2486bf",
+          "external": "bracken-fern_lod2_bracken_impostor_color.png"
+        }
+      ],
+      "converted_sha256": "9d942bdb01f98247d4dfa31b05741ad062c3e282ce29228cc00b6d41112766cd",
+      "converted_bytes": 174988
+    }
+  ]
+}

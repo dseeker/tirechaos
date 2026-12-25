@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+ACTUAL SWISS SURVEYED DISTANT SKYLINE { "source": 621, "exact_national_seating": false, "source_apron_rejected": 0, "rejected_foundation": 0, "rejected_roof": 0, "min_foundation_embed_m": inf, "max_foundation_embed_m": 0.0, "min_original_roof_clearance_m": inf, "seated": 162, "rejected": 459, "triangles": 17193, "batches": 12, "rendered_triangles": 17192, "build_ms": 100.303, "floor_samples": 11345, "max_floor_residual_m": 0.99679931998253, "max_seat_offset_m": 7.97976732254028, "min_boundary_distance_m": 771.3818359375, "scope": "real surveyed 2022 structures outside playable map; authored neutral palette, no collision" }
+TARGET FIELD authored placements=8977
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+REAL SKYLINE MATCHED CAPTURE 01-talwiese-gameplay-wide save=0 eye=(2096.0, 567.8099, 4496.0) target=(177.3714, 578.3878, 6800.478) fov=55.0 survey_render=true exterior_source=false
+REAL SKYLINE MATCHED CAPTURE 02-talwiese-real-town-detail save=0 eye=(2096.0, 567.8099, 4496.0) target=(177.3714, 578.3878, 6800.478) fov=27.0 survey_render=true exterior_source=false
+REAL SKYLINE MATCHED CAPTURE 03-bergwinkel-real-town-detail save=0 eye=(3920.0, 691.1643, 1080.0) target=(177.3714, 578.3878, 6800.478) fov=25.0 survey_render=true exterior_source=false

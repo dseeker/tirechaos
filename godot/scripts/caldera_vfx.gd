@@ -23,10 +23,12 @@ var smoke_emitted:=0
 var terminal_smoke_timer:=0.0
 var particle_cap:=96
 var radial_fx:=false
+var coherent_lava:=false
 func setup(world:Node3D,web:bool,detailed:bool)->void:
 	terrain=world
 	low_budget=web or not detailed
 	radial_fx=terrain.regional_profile is CalderaRadialRegion
+	coherent_lava=CalderaLavaArt.active(terrain.regional_profile)
 	particle_cap=32 if low_budget else 96
 	rng.seed=4517
 	var quad:=QuadMesh.new()
@@ -119,7 +121,7 @@ func step(delta:float,subject:Vector3)->void:
 			_plume(subject,.42,1.0,1 if low_budget else 2)
 	vent_timer-=delta
 	if vent_timer<=0.0:
-		vent_timer=.65 if low_budget else .26
+		vent_timer=(1.22 if low_budget else .78) if coherent_lava else (.65 if low_budget else .26)
 		if terrain.regional_profile is CalderaRegion:
 			vent_anchor=terrain.caldera_near_lava(subject,24.0)
 		else:
@@ -128,11 +130,17 @@ func step(delta:float,subject:Vector3)->void:
 			vent_anchor=Vector3(x,terrain.height(x,z),z) if Vector2(x-subject.x,z-subject.z).length()<20.0 else Vector3.INF
 		if vent_anchor.is_finite():
 			var p:=vent_anchor+Vector3.UP*.11
-			_spray(p,.65,2 if low_budget else 4)
 			bubble_bursts+=1
-			if not low_budget and bubble_bursts%3==0:_emit(p,Vector3(.24,.57,.10),2.4 if radial_fx else 1.8,.65 if radial_fx else .46,2)
-			if radial_fx and bubble_bursts%4==0:
-				_emit(p,Vector3(.28,.92,.16),1.35,.38,2)
+			if coherent_lava:
+				# Quiet intermittent degassing, not a constant fountain. The
+				# existing local vent anchor is queried from the real lava SDF.
+				if bubble_bursts%3==0:_emit(p,Vector3(.19,.62,.08),1.7,.32,2)
+				if bubble_bursts%2==0:_spray(p,.38,1 if low_budget else 2)
+			else:
+				_spray(p,.65,2 if low_budget else 4)
+				if not low_budget and bubble_bursts%3==0:_emit(p,Vector3(.24,.57,.10),2.4 if radial_fx else 1.8,.65 if radial_fx else .46,2)
+				if radial_fx and bubble_bursts%4==0:
+					_emit(p,Vector3(.28,.92,.16),1.35,.38,2)
 	for i in range(particles.size()-1,-1,-1):
 		var a:Dictionary=particles[i]
 		a.age+=delta

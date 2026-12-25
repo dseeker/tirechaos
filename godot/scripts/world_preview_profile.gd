@@ -6,13 +6,16 @@ const FLAG:="--v04-world-preview"
 const DEFAULTS:PackedStringArray=[
 	"--irish-scale","--highland-scale","--regional-landcover-art",
 	"--regional-horizon-art","--highland-light-normal-field",
+	"--regional-ground-ecology","--regional-woodland-groves",
 	"--dolomite-strata","--caldera-eroded","--caldera-lithofacies","--caldera-expedition-targets",
-	"--true-scale-swiss","--swiss-survey-detail","--swiss-village-realist","--swiss-surveyed-skyline",
+	"--caldera-lava-art","--caldera-lava-art-refined",
+	"--true-scale-swiss","--swiss-survey-detail","--swiss-village-realist","--swiss-surveyed-skyline","--swiss-exterior-dtm",
 	"--true-scale-everest"
 ]
 const EXCLUSIVE_DEFAULTS={
 	"--dolomite-strata":["--dolomite-radial"],
-	"--caldera-eroded":["--caldera-radial","--regional-caldera"]
+	"--caldera-eroded":["--caldera-radial","--regional-caldera"],
+	"--caldera-lava-art-refined":["--caldera-lava-art"]
 }
 const BASELINE_OVERRIDES={
 	"--regional-landcover-art":["--regional-legacy-material"],

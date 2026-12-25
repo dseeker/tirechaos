@@ -36,7 +36,7 @@ func run()->void:
 		var p:RegionalTerrainScale=w.regional_profile
 		check(geo!=null and p!=null,"actual regional ecology automatically selected stage"+str(stage))
 		if geo==null:quit(1);return
-		check(geo.models.size()==(7 if "--no-mature-upland-woodland" in OS.get_cmdline_user_args() else 8) and geo.scrub_sources.size()==2,"actual licensed source trunk/rock/scrub meshes loaded")
+		check(geo.models.size()==(7 if "--no-mature-upland-woodland" in OS.get_cmdline_user_args() else (9 if "--regional-woodland-groves" in OS.get_cmdline_user_args() else 8)) and geo.scrub_sources.size()==2,"actual licensed source trunk/rock/scrub meshes loaded")
 		check(geo.plans.size()>=45 and geo.scrub_instance_count>=100 and geo.type_counts.has("woodland") and geo.type_counts.has("weathered rock"),"full-map mixed habitat actual placements stage"+str(stage))
 		check(Array(geo.band_counts).all(func(x):return x>=4) and Array(geo.side_counts).all(func(x):return x>=8),"all longitudinal bands and lateral sectors have macro detail stage"+str(stage))
 		check(geo.active.is_empty(),"no new eager summit physics bodies")

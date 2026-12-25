@@ -1,0 +1,51 @@
+extends SceneTree
+## Actual clean career legal launch aimed towards visible field equipment;
+## natural lava contact, unchanged heat/drag and physical rest, no staging.
+var tests:=0
+var failures:=0
+func _initialize()->void:call_deferred("run")
+func ticks(n:int)->void:
+	for i in n:await physics_frame
+func check(ok:bool,msg:String)->void:
+	tests+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+msg)
+func run()->void:
+	var g:Node3D=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);await ticks(4)
+	for i in 3:g.career.progress.clean_stars[i]=2
+	check(g._career_set_stage(3,CareerProgress.Mode.CAREER),"actual earned clean Caldera stage")
+	await ticks(4);g._select_tire(5);g.slow_enabled=false
+	var w:MountainWorld=g.world;var fx:CalderaVFX=w.caldera_vfx
+	var enabled:=CalderaLavaArt.active(w.regional_profile)
+	check(w.ground_material.get_shader_parameter("caldera_lava_art")==enabled and w.ground_material.get_shader_parameter("caldera_lava_refined")==CalderaLavaArt.refined(w.regional_profile) and fx.coherent_lava==enabled,"exact opted-in actual shader and cosmetic VFX binding")
+	check(fx.get_child_count()==(2 if fx.low_budget else 3),"VFX remains cosmetic pool only")
+	var site:=w.targets.get_node_or_null("B3-EXP-00-02") as DescentTarget
+	if site==null:quit(4);return
+	var aim:=Vector2(site.position.x,site.position.z)-CalderaRadialRegion.START_RIM
+	g.aim_slider.value=fposmod(rad_to_deg(aim.angle())+90.,360.)
+	g.power_slider.value=g.power_slider.max_value;g.launch()
+	var peak_heat:=0.;var ray_ok:=false;var ray_error:=INF;var heat_ticks:=0;var overheat_rolling:=false;var lava_positions:=0
+	for i in 24000:
+		await physics_frame
+		peak_heat=maxf(peak_heat,g.heat)
+		if g.heat>0.:heat_ticks+=1
+		if g.heat>.9 and g.state=="RUNNING" and not g.tire.freeze and g.tire.linear_velocity.length()>.05:overheat_rolling=true
+		var p:Vector3=g.tire.position
+		if w.surface_kind(p.x,p.z)=="LAVA":
+			lava_positions+=1
+			if not ray_ok:
+				var y:=w.surface_fx_height(p.x,p.z)
+				var query:=PhysicsRayQueryParameters3D.create(Vector3(p.x,y+3,p.z),Vector3(p.x,y-3,p.z),1);query.exclude=[g.tire.get_rid()]
+				var hit:=w.get_world_3d().direct_space_state.intersect_ray(query)
+				if not hit.is_empty() and hit.collider==w.surface:
+					ray_error=absf(hit.position.y-y);ray_ok=ray_error<.035
+		if g.state!="RUNNING":break
+	check(g.career_hits.hits.has(site.target_id),"actual legal normal target contact retained")
+	check(ray_ok and lava_positions>0,"actual physical lava Jolt ray and authoritative height agree")
+	check(peak_heat>.9 and overheat_rolling and heat_ticks>0,"genuine overheat while moving, no scripted thermal termination")
+	check(fx.char_damage==1.0 and fx.heat_level==1.0 and fx.contact_splashes>0 and fx.smoke_emitted>0,"actual heat/charring/contact visual response retained")
+	check(g.state=="RESULTS" and g.run_rest.snapshot().rest_seconds>=1.99,"actual natural sustained physical rest terminal reached")
+	check(fx.particles.size()<=fx.particle_cap,"bounded visual effects")
+	var result:Dictionary={"state":g.state,"path":g.total_path,"distance":g.distance,"duration":g.time,"score":g.stage_score,"hits":g.career_hits.hits.keys(),"position":LabTrace.vec(g.tire.position),"rest":g.run_rest.snapshot(),"heat":g.heat,"peak_heat":peak_heat,"heat_ticks":heat_ticks,"lava_positions":lava_positions,"ray_error":ray_error,"char_damage":fx.char_damage,"contact_splashes":fx.contact_splashes,"smoke_emitted":fx.smoke_emitted}
+	print("LAVA_ART_PHYSICAL ",JSON.stringify(result))
+	print("LAVA_ART_VFX ",JSON.stringify({"mode":enabled,"ambient_bursts":fx.bubble_bursts,"pool":fx.particle_cap,"alive":fx.particles.size()}))
+	print("CALDERA LAVA ART MOTION QA ",tests," checks, ",failures," failures")
+	quit(int(failures>0))

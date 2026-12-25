@@ -1,0 +1,26 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual regional ecology automatically selected stage0
+PASS actual licensed source trunk/rock/scrub meshes loaded
+PASS full-map mixed habitat actual placements stage0
+PASS all longitudinal bands and lateral sectors have macro detail stage0
+PASS no new eager summit physics bodies
+PASS actual target clearance, lower woodland/rock habitat and original material maps stage0
+PASS actual full terrain grid source/collider and submitted native pose agreement stage0
+PASS bounded physical and scrub streaming with zero unprotected nearby solids stage0
+PASS actual Jolt hits reachable scanned wood and rock surfaces across bearings stage0
+PASS stream returned to summit; actual scored IDs and parked bodies unchanged
+UPLAND REGION QA metrics {"activation_max_ms":49.854,"activations":756,"active":0,"active_triangles":0,"bands":[20,93,159,54],"base_layout_digest":"cbdcaaedff5c8183783de22d5c8207dcc3ed81899bad62f06860f314d3b5b359","base_macro":179,"far_visual_triangles":193207,"kinds":{"grove woodland":100,"mature woodland":47,"weathered rock":81,"woodland":98},"macro":326,"macro_batches":152,"peak_active":32,"peak_guard_misses":0,"peak_scrub_cells":9,"peak_scrub_instances":54,"peak_triangles":44621,"peak_visual_triangles":887683,"scrub":934,"setup_ms":1730.536,"shared_landcover":true,"sides":[111,88,127],"stage":0} grid=70 rays=6
+PASS legal actual Highland stage
+PASS actual regional ecology automatically selected stage1
+PASS actual licensed source trunk/rock/scrub meshes loaded
+PASS full-map mixed habitat actual placements stage1
+PASS all longitudinal bands and lateral sectors have macro detail stage1
+PASS no new eager summit physics bodies
+PASS actual target clearance, lower woodland/rock habitat and original material maps stage1
+PASS actual full terrain grid source/collider and submitted native pose agreement stage1
+PASS bounded physical and scrub streaming with zero unprotected nearby solids stage1
+PASS actual Jolt hits reachable scanned wood and rock surfaces across bearings stage1
+PASS stream returned to summit; actual scored IDs and parked bodies unchanged
+UPLAND REGION QA metrics {"activation_max_ms":66.991,"activations":1261,"active":0,"active_triangles":0,"bands":[54,228,199,131],"base_layout_digest":"346c208000614ef94971a79599b82f1a3007b1ba671bcf3902d2182a019f33dc","base_macro":380,"far_visual_triangles":307920,"kinds":{"dwarf pine":5,"grove woodland":156,"mature woodland":76,"weathered rock":226,"woodland":149},"macro":612,"macro_batches":384,"peak_active":32,"peak_guard_misses":0,"peak_scrub_cells":7,"peak_scrub_instances":38,"peak_triangles":41817,"peak_visual_triangles":867475,"scrub":1591,"setup_ms":1390.797,"shared_landcover":true,"sides":[190,241,181],"stage":1} grid=154 rays=6
+REGIONAL UPLAND QA 21 checks, 0 failures

@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+ACTUAL SWISS EXTERIOR 10m SOURCE PATCH { "origin": (-3840.0, 5280.0), "end": (1440.0, 9280.0), "source_posts": 212129, "exact_core_posts": 156705, "apron_posts": 55424, "triangles": 422400, "build_ms": 442.33, "max_apron_source_to_display_delta_m": 64.1397094726562, "minimum_playable_gap_m": 320.0, "status": "real source core10m; exterior visual only; old-ring320m apron" }
+ACTUAL SWISS SURVEYED DISTANT SKYLINE { "source": 621, "exact_national_seating": true, "source_apron_rejected": 0, "rejected_foundation": 70, "rejected_roof": 50, "min_foundation_embed_m": 2.00505018234253, "max_foundation_embed_m": 13.7625780105591, "min_original_roof_clearance_m": 0.25975341908634, "seated": 501, "rejected": 120, "triangles": 54645, "batches": 12, "rendered_triangles": 54642, "build_ms": 546.488, "floor_samples": 11345, "max_floor_residual_m": 0.99494981765747, "max_seat_offset_m": 0.0, "min_boundary_distance_m": 752.0068359375, "scope": "real surveyed 2022 structures outside playable map; authored neutral palette, no collision" }
+TARGET FIELD authored placements=8977
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+REAL SKYLINE MATCHED CAPTURE 01-talwiese-gameplay-wide save=0 eye=(2096.0, 567.8099, 4496.0) target=(177.3714, 578.3878, 6800.478) fov=55.0 survey_render=true exterior_source=true
+REAL SKYLINE MATCHED CAPTURE 02-talwiese-real-town-detail save=0 eye=(2096.0, 567.8099, 4496.0) target=(177.3714, 578.3878, 6800.478) fov=27.0 survey_render=true exterior_source=true
+REAL SKYLINE MATCHED CAPTURE 03-bergwinkel-real-town-detail save=0 eye=(3920.0, 691.1643, 1080.0) target=(177.3714, 578.3878, 6800.478) fov=25.0 survey_render=true exterior_source=true

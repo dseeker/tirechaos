@@ -132,6 +132,7 @@ uniform vec4 caldera_contact_bounds=vec4(0.0);
 uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
 #include "res://shaders/caldera_lithofacies.gdshaderinc"
+#include "res://shaders/caldera_lava_art.gdshaderinc"
 void fragment(){
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -140,7 +141,8 @@ void fragment(){
         if(inside&&!contact&&radial_caldera_distance(q)>=24.0){discard;}
     }
 
- vec2 p=world_p.xz; vec3 n=normalize(world_n);
+ vec2 p=world_p.xz;
+ float lava_pixel_footprint=caldera_lava_refined?max(length(dFdx(p)),length(dFdy(p))):0.0; vec3 n=normalize(world_n);
  float macro=noise(p*.045)*.68+noise(p*.13)*.32;
  float patch=noise(p*.31);
  float slope=1.0-abs(n.y);
@@ -267,7 +269,24 @@ void fragment(){
  }
  if(stage_index==3&&!distant_backdrop){
   float lava=caldera_regional?(1.0-smoothstep(-.40,.38,caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p))):(1.0-smoothstep(1.13,1.68,abs(p.y-8.0-2.0*sin(p.x*.14))));
-  if(lava>.005 && caldera_radial){
+  if(caldera_radial&&caldera_lava_art&&caldera_lava_refined){
+   float bank=lava_bank_weight(p,radial_caldera_distance(p));
+   if(bank>.001){vec2 ub=p/2.421;vec3 dry=texture(rock_albedo,ub).rgb;col=mix(col,lava_crust_color(dry,vec4(0.,0.,.55,0.)),bank*.88);rough=mix(rough,.91,bank*.72);nm=mix(nm,texture(rock_normal,ub).rgb,bank*.60);}
+  }
+  if(lava>.005&&caldera_radial&&caldera_lava_art){
+   lava=1.0-smoothstep(-.025,caldera_lava_refined?0.0:.035,radial_caldera_distance(p));
+   float footprint=caldera_lava_refined?lava_pixel_footprint:max(length(dFdx(p)),length(dFdy(p)));
+   vec4 field=lava_field(p,radial_caldera_distance(p),wind_clock,footprint);
+   vec2 uv_lava=lava_advected(p,wind_clock)/2.421,rot_lava=caldera_rotated(caldera_warp(uv_lava));
+   vec3 scan=mix(texture(rock_albedo,uv_lava).rgb,texture(rock_albedo,rot_lava).rgb,.45);
+   vec3 ln_a=texture(rock_normal,uv_lava).xyz*2.0-1.0,ln_b=texture(rock_normal,rot_lava).xyz*2.0-1.0;
+   if(caldera_lava_refined){ln_b.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*ln_b.xy;}
+   vec3 lava_n=normalize(mix(ln_a,ln_b,.45));
+   col=mix(col,lava_crust_color(scan,field),lava);
+   EMISSION=lava_emission_color(field.y)*lava*field.x*(.38+1.24*field.y);
+   rough=mix(rough,mix(clamp(texture(rock_rough,uv_lava).r*.20+.73,.80,.96),.48,field.x),lava);
+   nm=mix(nm,lava_n*.5+.5,lava*(1.0-field.x*.88)*(1.0-smoothstep(.07,.34,footprint)));
+  }else if(lava>.005 && caldera_radial){
    vec2 melt=radial_molten(p,wind_clock);
    vec3 crust=mix(vec3(.026,.023,.021),vec3(.081,.051,.035),melt.y);
    col=mix(col,mix(crust,vec3(.42,.077,.009),melt.x),lava);

@@ -53,11 +53,15 @@ SUITES=[
  ("swiss_radial_career_routes","swiss_radial_career_routes",[],None),
  ("swiss_village_realist","swiss_village_realist_qa",["--swiss-survey-detail","--swiss-village-realist"],None),
  ("swiss_surveyed_skyline","swiss_surveyed_skyline_qa",["--swiss-survey-detail","--swiss-surveyed-skyline"],None),
+ ("swiss_exterior_survey","swiss_exterior_survey_qa",["--swiss-survey-detail","--swiss-exterior-dtm"],None),
  ("swiss_valley_art","swiss_valley_art_qa",["--swiss-survey-detail"],None),
  ("swiss_fir_foliage","swiss_fir_foliage_lod_qa",[],None),
  ("regional_lod_seams","regional_lod_seam_qa",["--dolomite-radial","--regional-dense-terrain"],None),
  ("camera_subject_visibility","camera_subject_visibility_qa",["--caldera-radial","--caldera-rugged"],None),
  ("caldera_lithofacies_map","caldera_lithofacies_qa",["--caldera-eroded","--caldera-lithofacies"],None),
+ ("caldera_lava_art_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art"],None),
+ ("caldera_lava_refined_map","caldera_lava_art_qa",["--caldera-eroded","--caldera-lava-art","--caldera-lava-art-refined"],None),
+ ("caldera_lava_motion","caldera_lava_art_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies","--caldera-lava-art","--caldera-lava-art-refined"],"caldera_lava_motion"),
  ("caldera_lithofacies_motion","caldera_lithofacies_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies"],"caldera_lithofacies_motion"),
  ("caldera_expedition_layout","caldera_expedition_layout_qa",["--caldera-eroded","--caldera-expedition-targets"],None),
  ("caldera_expedition_baseline","caldera_expedition_layout_qa",["--caldera-eroded"],None),
@@ -68,6 +72,10 @@ SUITES=[
  ("regional_upland_landscape","regional_upland_landscape_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
  ("regional_upland_material","regional_upland_material_qa",["--irish-scale","--regional-landcover-art"],None),
  ("regional_upland_mature","regional_upland_mature_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--highland-light-normal-field"],None),
+ ("regional_ground_ecology_web","regional_ground_ecology_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--regional-ground-ecology","--regional-woodland-groves"],None),
+ ("regional_ground_ecology_desktop","regional_ground_ecology_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--regional-ground-ecology","--regional-woodland-groves"],None),
+ ("regional_upland_grove","regional_upland_grove_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--regional-woodland-groves"],None),
+ ("regional_upland_grove_baseline","regional_upland_grove_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art"],None),
  ("regional_upland_canopy","regional_upland_canopy_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
  ("dolomite_strata_geometry","dolomite_strata_geometry_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
  ("dolomite_strata_landscape","dolomite_alpine_landscape_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
@@ -182,6 +190,7 @@ def run_suite(suite,args,out):
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     if name not in ("persistence","world_preview_profile"): cmd.append("--capture-mode")
+    if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:
         logtext=run_logged(cmd,log,args.timeout,env)
@@ -222,6 +231,24 @@ def run_suite(suite,args,out):
                 return json.loads(lines[0])
             assert witness(logtext)==witness(oldtext), "Physical terminal outcome changed with visual-only option"
             trace.with_suffix(".validation").write_text("PASS exact independent baseline and candidate physical terminal witnesses\n")
+            count+=1
+        elif policy=="caldera_lava_motion":
+            witnesses=[];cosmetics=[]
+            def one_witness(body,prefix):
+                lines=[line.removeprefix(prefix) for line in body.splitlines() if line.startswith(prefix)]
+                assert len(lines)==1, "Missing genuine lava witness: "+prefix
+                return json.loads(lines[0])
+            for label,remove in (("baseline",{"--caldera-lava-art","--caldera-lava-art-refined"}),("first",{"--caldera-lava-art-refined"})):
+                variant_env=env.copy();variant_env["XDG_DATA_HOME"]=str(out/"isolated-saves"/(name+"-"+label))
+                variant_trace=out/f"{name}-{label}.jsonl";variant_log=out/f"{name}-{label}.log"
+                variant_cmd=[f"--trace={variant_trace}" if arg==f"--trace={trace}" else arg for arg in cmd if arg not in remove]
+                variant_text=run_logged(variant_cmd,variant_log,args.timeout,variant_env)
+                witnesses.append(one_witness(variant_text,"LAVA_ART_PHYSICAL "));cosmetics.append(one_witness(variant_text,"LAVA_ART_VFX "))
+            witnesses.append(one_witness(logtext,"LAVA_ART_PHYSICAL "));cosmetics.append(one_witness(logtext,"LAVA_ART_VFX "))
+            assert witnesses[0]==witnesses[1]==witnesses[2], "Visual lava modes changed physical/thermal terminal witnesses"
+            assert not cosmetics[0]["mode"] and cosmetics[1]["mode"] and cosmetics[2]["mode"], "Lava visual modes were not independently exercised"
+            assert cosmetics[0]["ambient_bursts"]>cosmetics[1]["ambient_bursts"]==cosmetics[2]["ambient_bursts"], "Unexpected cosmetic ambient cadence"
+            trace.with_suffix(".validation").write_text("PASS exact three-mode physical and thermal terminal witnesses; only cosmetic ambient cadence reduced\n")
             count+=1
         elif policy=="caldera_expedition":
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1

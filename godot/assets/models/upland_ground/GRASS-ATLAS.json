@@ -1,0 +1,20 @@
+[
+  {
+    "source": "assets/irish_surface/grass_medium_01_color.png",
+    "source_sha256": "0b15017104fee94babe56cc29e7f6d3f19f41aa7517303fb12fb8a2fe870d8d5",
+    "derivative": "grass_medium_01_padded_color.png",
+    "sha256": "f74e78b671c51762f1672e586f848ccae35c9bcd86d3eb5f3e2f8c18094c2f17",
+    "alpha_bytes_unchanged": true,
+    "valid_rgb_unchanged": true,
+    "replaced_rgb_fraction": 0.8006162643432617
+  },
+  {
+    "source": "assets/irish_surface/grass_medium_02_color.png",
+    "source_sha256": "8e3cac3d23ea6103a698c1b51bb6dec2886494aa9f9030ef15392a44d68d63e2",
+    "derivative": "grass_medium_02_padded_color.png",
+    "sha256": "740534084c5c20ae1601c790703d18c4362972989e9d75c471817f26078aaafd",
+    "alpha_bytes_unchanged": true,
+    "valid_rgb_unchanged": true,
+    "replaced_rgb_fraction": 0.8915233612060547
+  }
+]

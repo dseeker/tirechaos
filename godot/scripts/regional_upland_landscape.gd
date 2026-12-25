@@ -51,6 +51,7 @@ var setup_ms:=0.0
 var activation_ms:=0.0
 var activations:=0
 var scrub_instance_count:=0
+var ground_ecology:RegionalGroundEcology
 var base_macro_count:=0
 var base_layout_digest:=""
 
@@ -72,7 +73,14 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	base_macro_count=plans.size();base_layout_digest=layout_digest()
 	_author_scrub()
 	if not "--no-mature-upland-woodland" in OS.get_cmdline_user_args():_author_mature()
+	if WorldPreviewProfile.enabled("--regional-woodland-groves"):_author_grove_extension()
 	_build_macro_batches()
+	if WorldPreviewProfile.enabled("--regional-ground-ecology"):
+		ground_ecology=RegionalGroundEcology.new()
+		ground_ecology.name="RegionalGroundEcology"
+		add_child(ground_ecology)
+		if not ground_ecology.configure(self):
+			remove_child(ground_ecology);ground_ecology.queue_free();ground_ecology=null
 	setup_ms=float(Time.get_ticks_usec()-start)/1000.0
 	return not plans.is_empty()
 
@@ -274,6 +282,46 @@ func _author_mature()->void:
 					var d:=_plan(sku,q,r.randf_range(.62,.95),r.randf()*TAU,"mature woodland",x,z,20+i)
 					if not d.is_empty():_append(d);added+=1;break
 					if added>=(45 if stage==0 else 68):return
+
+func _author_grove_extension()->void:
+	if models.size()<8:return
+	var original_sku:=models.size()-1
+	var original:Dictionary=models[original_sku]
+	if original.role not in ["silver-birch","scots-pine"]:return
+	var ultra:=RegionalMatureTreeArt.distant_mesh(original.role)
+	if ultra==null:return
+	# Existing mature trees share the same true-silhouette far tier, but
+	# all their exact geometry, placement IDs and colliders stay intact.
+	original.ultra_far=ultra;original.ultra_triangles=2
+	var model:=original.duplicate()
+	model.role=original.role+"-grove"
+	var sku:=models.size();models.append(model)
+	var anchors:Array[Dictionary]=[]
+	for d in plans:
+		if d.kind=="mature woodland":anchors.append(d)
+	var added:=0
+	var cap:=100 if stage==0 else 156
+	for anchor in anchors:
+		var r:=RandomNumberGenerator.new();r.seed=671297+hash(anchor.id)
+		var home:Vector2=anchor.p
+		for i in r.randi_range(2,5):
+			for attempt in 8:
+				var q:=home+Vector2.from_angle(r.randf()*TAU)*r.randf_range(11.,42.)
+				var h:=world.surface_fx_height(q.x,q.y);var normal:=profile.normal_at(q.x,q.y)
+				var env:=_habitat(q,h,normal);var cover:Color=env.cover
+				var wet:float=(cover.g+.45*cover.b if stage==0 else cover.r+.40*cover.b)
+				if env.altitude>(.52 if stage==0 else .40) or normal.y<.88 or cover.a>.54 or wet<.18 or env.channel<26.0:continue
+				# Reserve local real physical collider capacity independently
+				# of any tire trajectory. Keep mature forest as discrete groups.
+				var local:=0
+				for d in plans:
+					if q.distance_squared_to(d.p)<pow(76.0+d.radius,2):local+=1
+				if local>=22:continue
+				var d:=_plan(sku,q,r.randf_range(.60,.96),r.randf()*TAU,"grove woodland",0,0,0)
+				if d.is_empty():continue
+				d.id="Grove_"+str(anchor.id)+"_"+str(i)
+				_append(d);added+=1;break
+			if added>=cap:return
 
 func _collect_clearance()->void:
 	for t in world.targets.get_children():
@@ -607,6 +655,7 @@ func _sync_scrub(at:Vector2)->void:
 	peak_scrub_cells=maxi(peak_scrub_cells,live_scrub.size());peak_scrub_instances=maxi(peak_scrub_instances,count)
 
 func step(delta:float,tire:Vector3,motion:float)->void:
+	if is_instance_valid(ground_ecology):ground_ecology.step(delta,tire,motion)
 	clock+=delta;visual_clock+=delta
 	if visual_clock>.25:
 		visual_clock=0.

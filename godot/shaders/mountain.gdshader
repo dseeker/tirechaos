@@ -154,6 +154,7 @@ uniform vec4 caldera_contact_bounds=vec4(0.0);
 uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
 #include "res://shaders/caldera_lithofacies.gdshaderinc"
+#include "res://shaders/caldera_lava_art.gdshaderinc"
 void fragment() {
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -163,6 +164,7 @@ void fragment() {
     }
 
     vec2 p=world_p.xz;
+    float lava_pixel_footprint=caldera_lava_refined?max(length(dFdx(p)),length(dFdy(p))):0.0;
     vec3 n=normalize(world_n);
     float broad=noise(p*0.036)*0.68+noise(p*0.104)*0.32;
     float patch=noise(p*0.19)*0.62+noise(p*0.59)*0.38;
@@ -416,7 +418,34 @@ void fragment() {
         float river=abs(p.y-8.0-2.0*sin(p.x*0.14));
         float flow=caldera_regional?(1.0-smoothstep(-.40,.38,caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p))):(1.0-smoothstep(1.04,1.65,river))*smoothstep(-25.0,-8.0,p.x)*(1.0-smoothstep(145.0,158.0,p.x));
         if(distant_backdrop&&caldera_regional){flow=0.0;}
-        if(flow>0.008&&caldera_radial){
+        if(caldera_radial&&caldera_lava_art&&caldera_lava_refined&&!distant_backdrop){
+            float bank=lava_bank_weight(p,radial_caldera_distance(p));
+            if(bank>.001){
+                // Solidified nonhot bank: exact SDF remains unchanged and
+                // this outer dry band never writes the emission channel.
+                vec2 ub=p/2.421;vec3 dry=texture(rock_albedo,ub).rgb;
+                col=mix(col,lava_crust_color(dry,vec4(0.,0.,.55,0.)),bank*.88);
+                ROUGHNESS=mix(ROUGHNESS,.91,bank*.72);
+                NORMAL_MAP=mix(NORMAL_MAP,texture(rock_normal,ub).rgb,bank*.60);
+            }
+        }
+        if(flow>0.008&&caldera_radial&&caldera_lava_art){
+            flow=1.0-smoothstep(-.025,caldera_lava_refined?0.0:.035,radial_caldera_distance(p));
+            float footprint=caldera_lava_refined?lava_pixel_footprint:max(length(dFdx(p)),length(dFdy(p)));
+            vec4 field=lava_field(p,radial_caldera_distance(p),wind_clock,footprint);
+            vec2 uv_lava=lava_advected(p,wind_clock)/2.421;
+            vec2 rot_lava=caldera_rotated(caldera_warp(uv_lava));
+            vec3 scan=mix(texture(rock_albedo,uv_lava).rgb,texture(rock_albedo,rot_lava).rgb,.45);
+            vec3 ln_a=texture(rock_normal,uv_lava).xyz*2.0-1.0,ln_b=texture(rock_normal,rot_lava).xyz*2.0-1.0;
+            if(caldera_lava_refined){ln_b.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*ln_b.xy;}
+            vec3 lava_n=normalize(mix(ln_a,ln_b,.45));
+            col=mix(col,lava_crust_color(scan,field),flow);
+            EMISSION=lava_emission_color(field.y)*flow*field.x*(720.0+2250.0*field.y);
+            ROUGHNESS=mix(ROUGHNESS,mix(clamp(texture(rock_rough,uv_lava).r*.20+.73,.80,.96),.48,field.x),flow);
+            NORMAL_MAP=mix(NORMAL_MAP,lava_n*.5+.5,flow*(1.0-field.x*.88));
+            NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.68*(1.0-smoothstep(.07,.34,footprint)),flow);
+            SPECULAR=mix(SPECULAR,.24,flow);
+        }else if(flow>0.008&&caldera_radial){
             vec2 melt=radial_molten(p,wind_clock);
             vec3 crust=mix(vec3(.024,.022,.020),vec3(.081,.051,.035),melt.y);
             col=mix(col,mix(crust,vec3(.42,.077,.009),melt.x),flow);

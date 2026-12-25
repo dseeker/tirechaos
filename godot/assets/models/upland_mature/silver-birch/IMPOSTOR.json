@@ -1,0 +1,36 @@
+{
+  "source": "silver-birch_lod2.glb",
+  "source_sha256": "e5d92b119b8a5a09796ff6a41283dcfb109181cecd93871cca9e599a1bc4a1a5",
+  "atlas_sha256": "201065ab3e00f6abbc07a8499a8e4b9d508ff569a65469ca08df480f07c811c4",
+  "azimuths_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "viewport_side_orthographic_m": [
+    10.696141669236312,
+    -0.28000000298023225,
+    17.14152442932129
+  ],
+  "rendered_source_triangles": 5446,
+  "alpha_coverage": [
+    0.4229736328125,
+    0.426513671875,
+    0.4229736328125,
+    0.426513671875
+  ],
+  "actual_bounds": [
+    [
+      -4.702539845406619,
+      -0.20000000298023224,
+      -4.7760311508017566
+    ],
+    [
+      4.510811253487674,
+      17.02152442932129,
+      4.524961605055907
+    ]
+  ],
+  "purpose": "Actual source triangle rasterized alpha-cutout distant visual impostor, no collision or generated image."
+}

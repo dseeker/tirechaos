@@ -533,6 +533,8 @@ func _terrain() -> void:
 			mat.set_shader_parameter("caldera_regional",regional_profile is CalderaRegion)
 			mat.set_shader_parameter("caldera_radial",regional_profile is CalderaRadialRegion)
 			mat.set_shader_parameter("caldera_lithofacies",CalderaLithofacies.active(regional_profile))
+			mat.set_shader_parameter("caldera_lava_art",CalderaLavaArt.active(regional_profile))
+			mat.set_shader_parameter("caldera_lava_refined",CalderaLavaArt.refined(regional_profile))
 		ground_material=mat
 		mat.set_shader_parameter("snow_line",104.0)
 		if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):

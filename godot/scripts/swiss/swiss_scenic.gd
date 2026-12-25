@@ -10,10 +10,20 @@ const STEP:=160.0
 const MIN_WORLD:=Vector2(-4960,-5280)
 const MAX_WORLD:=Vector2(5280,4960)
 var source:Node3D
+var exterior_patch:SwissExteriorSurveyPatch
+var exterior_replaced_cells:=0
+var exterior_transition_cells:=0
+var exterior_seam_vertices:Array[Vector3]=[]
+var legacy_height_cache:Dictionary={}
+var legacy_normal_cache:Dictionary={}
 var triangle_count:=0
 var visual_meshes:Array[MeshInstance3D]=[]
-func configure(w:Node3D,render:=true)->void:
+func configure(w:Node3D,render:=true,exterior:=false)->void:
 	source=w
+	if exterior:
+		exterior_patch=SwissExteriorSurveyPatch.new();add_child(exterior_patch)
+		if not exterior_patch.configure(self,render):
+			exterior_patch.queue_free();exterior_patch=null
 	if not render:return
 	for rect in [Rect2i(0,0,GRID,INNER_LO),Rect2i(0,INNER_HI,GRID,GRID-INNER_HI),Rect2i(0,INNER_LO,INNER_LO,INNER_HI-INNER_LO),Rect2i(INNER_HI,INNER_LO,GRID-INNER_HI,INNER_HI-INNER_LO)]:
 		var mesh:=_section(rect)
@@ -30,6 +40,58 @@ func height(x:float,z:float)->float:
 func _normal(p:Vector2)->Vector3:
 	if p.x>=MIN_WORLD.x and p.x<=MAX_WORLD.x and p.y>=MIN_WORLD.y and p.y<=MAX_WORLD.y:return source.normal_at(p.x,p.y)
 	return Vector3(height(p.x-40,p.y)-height(p.x+40,p.y),80.0,height(p.x,p.y-40)-height(p.x,p.y+40)).normalized()
+func _legacy_post_height(k:Vector2i)->float:
+	if not legacy_height_cache.has(k):
+		var p:Vector2=DEM.origin_m+Vector2(k)*STEP
+		legacy_height_cache[k]=height(p.x,p.y)
+	return legacy_height_cache[k]
+func _legacy_post_normal(k:Vector2i)->Vector3:
+	if not legacy_normal_cache.has(k):
+		legacy_normal_cache[k]=_normal(DEM.origin_m+Vector2(k)*STEP)
+	return legacy_normal_cache[k]
+# Exact original regular coarse triangle interpolation. The optional exterior
+# patch and its immediately adjacent cells are wholly beyond the existing
+# inner-perimeter fan cells, so no altered physical or inner ring topology.
+func legacy_rendered_ground(p:Vector2)->float:
+	var uv:Vector2=(p-DEM.origin_m)/STEP;var k:=Vector2i(floori(uv.x),floori(uv.y))
+	var u:=uv.x-float(k.x);var v:=uv.y-float(k.y)
+	var a:=_legacy_post_height(k);var b:=_legacy_post_height(k+Vector2i(1,0));var c:=_legacy_post_height(k+Vector2i(0,1));var d:=_legacy_post_height(k+Vector2i.ONE)
+	return a+(b-a)*u+(c-a)*v if u+v<=1. else d+(c-d)*(1.-u)+(b-d)*(1.-v)
+func legacy_rendered_normal(p:Vector2)->Vector3:
+	var uv:Vector2=(p-DEM.origin_m)/STEP;var k:=Vector2i(floori(uv.x),floori(uv.y))
+	var u:=uv.x-float(k.x);var v:=uv.y-float(k.y)
+	var a:=_legacy_post_normal(k);var b:=_legacy_post_normal(k+Vector2i(1,0));var c:=_legacy_post_normal(k+Vector2i(0,1));var d:=_legacy_post_normal(k+Vector2i.ONE)
+	return (a+(b-a)*u+(c-a)*v if u+v<=1. else d+(c-d)*(1.-u)+(b-d)*(1.-v)).normalized()
+func exterior_rendered_ground(p:Vector2)->float:
+	if is_instance_valid(exterior_patch) and exterior_patch.data_ready and exterior_patch.contains(p):return exterior_patch.height_at(p)
+	return legacy_rendered_ground(p)
+func _legacy_triangle(v:Array[Vector3],n:Array[Vector3],idx:PackedInt32Array,a:Vector2,b:Vector2,c:Vector2)->void:
+	for p in [a,b,c]:
+		idx.append(v.size());v.append(Vector3(p.x,legacy_rendered_ground(p),p.y));n.append(legacy_rendered_normal(p))
+func _edge_subdivide(v:Array[Vector3],n:Array[Vector3],idx:PackedInt32Array,a:Vector2,b:Vector2,opposite:Vector2)->void:
+	# Subdivide ONLY the original triangle edge; all inserted triangles remain
+	# in that original exact plane, no modified exterior terrain beyond patch.
+	for i in 16:
+		var p:=a.lerp(b,float(i)/16.);var q:=a.lerp(b,float(i+1)/16.)
+		exterior_seam_vertices.append(Vector3(p.x,legacy_rendered_ground(p),p.y))
+		_legacy_triangle(v,n,idx,p,q,opposite)
+	exterior_seam_vertices.append(Vector3(b.x,legacy_rendered_ground(b),b.y))
+func _exterior_transition_side(p:Vector2)->int:
+	if not is_instance_valid(exterior_patch) or not exterior_patch.data_ready:return -1
+	var lo:=SwissExteriorSurveyPatch.ORIGIN;var hi:=SwissExteriorSurveyPatch.END
+	if is_equal_approx(p.y,hi.y) and p.x>=lo.x and p.x<hi.x:return 0 # top edge
+	if is_equal_approx(p.x+STEP,lo.x) and p.y>=lo.y and p.y<hi.y:return 1 # right edge
+	if is_equal_approx(p.y+STEP,lo.y) and p.x>=lo.x and p.x<hi.x:return 2 # bottom edge
+	if is_equal_approx(p.x,hi.x) and p.y>=lo.y and p.y<hi.y:return 3 # left edge
+	return -1
+func _exterior_transition(v:Array[Vector3],n:Array[Vector3],idx:PackedInt32Array,p:Vector2,side:int)->void:
+	var a:=p;var b:=p+Vector2(STEP,0);var c:=p+Vector2(0,STEP);var d:=p+Vector2.ONE*STEP
+	match side:
+		0:_edge_subdivide(v,n,idx,a,b,c);_legacy_triangle(v,n,idx,b,d,c)
+		1:_legacy_triangle(v,n,idx,a,b,c);_edge_subdivide(v,n,idx,b,d,c)
+		2:_legacy_triangle(v,n,idx,a,b,c);_edge_subdivide(v,n,idx,d,c,b)
+		3:_edge_subdivide(v,n,idx,c,a,b);_legacy_triangle(v,n,idx,b,d,c)
+	exterior_transition_cells+=1
 func _add(v:Array[Vector3],n:Array[Vector3],p:Vector2)->void:
 	v.append(Vector3(p.x,height(p.x,p.y),p.y));n.append(_normal(p))
 func _section(rect:Rect2i)->ArrayMesh:
@@ -37,6 +99,11 @@ func _section(rect:Rect2i)->ArrayMesh:
 	for z in range(rect.position.y,rect.end.y):
 		for x in range(rect.position.x,rect.end.x):
 			var p:Vector2=DEM.origin_m+Vector2(x,z)*STEP
+			if is_instance_valid(exterior_patch) and exterior_patch.data_ready and exterior_patch.contains_cell(p):
+				exterior_replaced_cells+=1;continue
+			var transition:=_exterior_transition_side(p)
+			if transition>=0:
+				_exterior_transition(v,n,idx,p,transition);continue
 			var top:=10 if z==INNER_HI and x>=INNER_LO and x<INNER_HI else 160
 			var right:=10 if x==INNER_LO-1 and z>=INNER_LO and z<INNER_HI else 160
 			var bottom:=10 if z==INNER_LO-1 and x>=INNER_LO and x<INNER_HI else 160

@@ -22,3 +22,9 @@ https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
 Actual separated wall/roof triangles and original floor samples remain source
 geometry; only exterior buildings with conservative rendered terrain fit are
 shown. No new playable structures, collision or scores.
+
+Optional exterior national terrain: © swisstopo, swissALTI3D 2023,
+30 original 2m national survey COG tiles, exact 10m sampled derivative in
+assets/elevation/swiss/exterior/davos_exterior_10m.json. LV95/LN02, unchanged
+source altitude datum; exterior only. 320m visual-only apron transitions
+to existing coarse geographic ring. No physical map or collision changes.

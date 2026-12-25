@@ -1,0 +1,36 @@
+{
+  "source": "scots-pine_lod2.glb",
+  "source_sha256": "9c53b0493b529f873f232e40e70e9a1668acb50be82ab1b8ff689fb0c24c40ab",
+  "atlas_sha256": "b98ba6acf63a5824dd811d19986e0618146a77d1023031665b4c64d9f5ae6e44",
+  "azimuths_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "viewport_side_orthographic_m": [
+    12.409102606773375,
+    -0.2300000059604645,
+    20.92031929174612
+  ],
+  "rendered_source_triangles": 1942,
+  "alpha_coverage": [
+    0.087066650390625,
+    0.09124755859375,
+    0.087066650390625,
+    0.09124755859375
+  ],
+  "actual_bounds": [
+    [
+      -4.46623420715332,
+      -0.15000000596046448,
+      -5.837009039708079
+    ],
+    [
+      6.324289798736572,
+      20.80031929174612,
+      4.8283768566331275
+    ]
+  ],
+  "purpose": "Actual source triangle rasterized alpha-cutout distant visual impostor, no collision or generated image."
+}
