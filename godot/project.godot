@@ -50,3 +50,6 @@ general/default_playback_type.web=1
 [input_devices]
 
 pointing/emulate_mouse_from_touch.web=true
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/proton_scatter/plugin.cfg", "res://addons/tire_chaos_scatter_bake/plugin.cfg")

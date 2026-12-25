@@ -7,6 +7,8 @@ var manual:=0
 var formation:=preload("res://scripts/formation_drone.gd").new()
 const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRONE,Shot.OVERHEAD,Shot.HERO,Shot.LAUNCH]
 var subject_radius:=.40
+# Shared world-scale presentation for the real-SI career.
+var career_scale_framing:=false
 var shot:=Shot.LAUNCH
 var hit_time:=0.0
 var shot_age:=0.0
@@ -30,6 +32,21 @@ var interest_clock:=0.0
 var gopro_anchor:=Vector3.ZERO
 var gopro_anchored:=false
 var gopro_cooldown:=0.0
+var visibility_corrections:=0
+var visibility_unresolved:=0
+var visibility_last:Dictionary={}
+
+# Final eye repair after smoothing, not just the pre-smoothing destination.
+# Camera/intended lens only; visibility details included in actual traces.
+func ensure_subject_visible(world:MountainWorld,subject:Vector3,radius:float=-1.0)->bool:
+	if not CameraSubjectVisibility.allowed():return false
+	var r:=subject_radius if radius<0.0 else radius
+	var result:=CameraSubjectVisibility.resolve(self,world,subject,r,global_position)
+	global_position=result.position
+	visibility_last={"clear":result.clear,"strategy":result.strategy,"queries":result.queries,"terrain_samples":result.samples,"correction_m":result.delta_m}
+	if result.corrected:visibility_corrections+=1
+	if not result.clear:visibility_unresolved+=1
+	return result.corrected
 
 # Predict a nearby approach, not the outcome of the physical collision.
 # Targets are scored in relative-motion space; no steering/physics writes.
@@ -58,7 +75,7 @@ func predict_interest(p:Vector3,v:Vector3,world:MountainWorld) -> void:
 			interest_point=target.global_position+target.gait_velocity*eta
 
 func director_snapshot() -> Dictionary:
-	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot()}
+	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved}
 
 func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorld) -> bool:
 	var point:=interest_point
@@ -86,6 +103,7 @@ func reset_transient() -> void:
 	interest_clock=0.0
 	gopro_anchored=false
 	gopro_cooldown=0.0
+	visibility_corrections=0;visibility_unresolved=0;visibility_last.clear()
 
 func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	if manual==Shot.FORMATION:return
@@ -119,6 +137,12 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		water_shot=false
 		formation.step(self,p,v,subject_radius,real_dt,world.height)
 		focal=p
+		if ensure_subject_visible(world,p):
+			var direction:=p-global_position
+			if direction.length()>.1:look_at(p,Vector3.UP if absf(direction.normalized().dot(Vector3.UP))<.995 else Vector3.FORWARD)
+			formation.last_offset=global_position-p;formation.measured_distance=formation.last_offset.length()
+			formation.elevation_deg=rad_to_deg(atan2(formation.last_offset.y,Vector2(formation.last_offset.x,formation.last_offset.z).length()))
+			formation.in_front=formation.last_offset.dot(Vector3(cos(formation.yaw),0,sin(formation.yaw)))
 		apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
 		initialized=true
 		return
@@ -249,15 +273,29 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			offset=-forward*5.0+Vector3.UP*3.0
 	if shot==Shot.HERO and hit_time>0.0 and not reduce_motion:
 		offset+=side*sin(hit_time*41.0)*0.07*hit_time+Vector3.UP*sin(hit_time*33.0)*0.045*hit_time
-	# Career subject ranges from 0.4 m OD to a 4 m mining tire.
-	# Preserve a readable close-up instead of using one passenger-tire camera.
+	# Do not normalize the 0.415–4.029 m catalog to similar screen size.
 	var scale_factor:=clampf(sqrt(subject_radius/.4),.52,2.4)
-	if shot in [Shot.LAUNCH,Shot.CHASE,Shot.HERO]:
-		focus=p+(focus-p)*scale_factor
+	var fixed_scale_launch:=career_scale_framing and shot==Shot.LAUNCH and not running
+	var ray_from:=p+Vector3.UP*.35
+	if career_scale_framing and shot==Shot.CHASE:
+		# Modest clearance growth instead of a proportional zoom-out.
+		scale_factor=maxf(.5+.5*scale_factor,subject_radius/1.53)
+	if fixed_scale_launch:
+		var ground:=Vector3(p.x,world.height(p.x,p.z),p.z)
+		# Same ground-relative eye, aim, FOV and terrain avoidance for
+		# all fifteen physical tire classes, including the 4m giant.
+		focus=ground+forward*1.35+Vector3.UP*1.35
+		offset=-forward*8.4+Vector3.UP*3.1+side*2.7
+		ray_from=ground+Vector3.UP*1.35
+		focus_subject=focus
+		lens_profile="LAUNCH_SCALE"
+	else:
+		if shot in [Shot.LAUNCH,Shot.CHASE,Shot.HERO]:
+			focus=p+(focus-p)*scale_factor
 		offset*=scale_factor
 	var dest:=focus+offset
 	dest.y=maxf(dest.y,world.height(dest.x,dest.z)+0.85)
-	var ray:=PhysicsRayQueryParameters3D.create(p+Vector3.UP*0.35,dest,1)
+	var ray:=PhysicsRayQueryParameters3D.create(ray_from,dest,1)
 	var obstruction:=get_world_3d().direct_space_state.intersect_ray(ray)
 	if not obstruction.is_empty():
 		# A stationary action camera must never travel through terrain;
@@ -290,6 +328,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		# the tire afterwards (only pans). A new manual mode resets it.
 		position=dest if shot==Shot.GOPRO and gopro_anchored else position.lerp(dest,smooth)
 	position.y=maxf(position.y,world.height(position.x,position.z)+0.65)
+	ensure_subject_visible(world,p)
 	if position.distance_to(focal)>0.1:
 		look_at(focal,Vector3.UP)
 	apply_cinematic_lens(real_dt,world,focal_mm,aperture,focus_subject,deep_focus,lens_profile,reset_lens)
@@ -310,6 +349,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	var chase:=chase_focus+(-forward*(4.8+minf(4.0,v.length()*.13))+Vector3.UP*(2.25+minf(.65,v.length()*.028))+side*2.15)*scale_factor
 	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,clampf(29.0-v.length()*.20,24.0,29.0))
 	global_position=data.position
+	ensure_subject_visible(world,p)
 	focal=data.focus
 	var aim:=focal-global_position
 	if aim.length()>.1:look_at(focal,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)

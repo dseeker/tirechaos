@@ -132,8 +132,8 @@ func _draw() -> void:
 		txt(Vector2(w-35,153),("2★ %d  ·  3★ WITH OBJECTIVE" if game.next_gen_career else "2★ %d  ·  3★ IN ≤2 TIRES")%ceili(float(profile.target)*1.15),12,muted,false,2)
 	var tire_style:Color=Color(TireSpec.ACCENTS[game.tire_index])
 	if game.next_gen_career:
-		var sp:Dictionary=game.base_tire_spec()
-		txt(Vector2(28,154),sp.name.to_upper()+"  ·  %.2f KG"%float(sp.mass),13,Color("#d6e0d9"))
+		var sp:Dictionary=game.effective_spec()
+		txt(Vector2(28,154),"%s  ·  Ø %.2f M  ·  %.2f KG"%[sp.name.to_upper(),float(sp.radius)*2.0,game.tire.mass],13,Color("#d6e0d9"))
 	else:
 		txt(Vector2(28,154),TireSpec.SPECS[game.tire_index].name.to_upper()+"  ·  "+game.powers.status(game.tire_index),13,tire_style)
 	if game.tire_index==TireSpec.Type.ROCKET and running:

@@ -15,6 +15,8 @@ var auto_return_remaining:=-1.0
 var auto_return_elapsed:=0.0
 const AUTO_RETURN_SECONDS:=3.0
 const TRUE_SCALE_STAGE="res://scenes/everest_nextgen_stage.tscn"
+const SWISS_SCALE_STAGE="res://scenes/swiss_nextgen_stage.tscn"
+const SWISS_IN_RUNTIME="swiss_stage_runtime"
 const EVEREST_IN_RUNTIME="everest_stage_runtime"
 const EVEREST_OUT_RUNTIME="everest_return_runtime"
 const EVEREST_OUT_STAGE="everest_return_stage"
@@ -233,6 +235,9 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		# Legacy and existing capture-mode tests retain their old scene.
 		# Actual next-generation Stage 6 uses full-scale terrain. Capture
 		# bridge QA can explicitly opt in without rewriting unrelated tests.
+		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (not capture_mode or "--true-scale-swiss" in OS.get_cmdline_user_args()):
+			_enter_true_scale_swiss()
+			return
 		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (not capture_mode or "--true-scale-everest" in OS.get_cmdline_user_args()):
 			_enter_true_scale_everest()
 			return
@@ -248,8 +253,36 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	_remove_tire()
 	biome=clampi(index,0,MountainWorld.BIOMES.size()-1)
 	world=MountainWorld.new()
+	var meadow_profile:="web" if WebProfile.compatibility() else ("high" if quality else "low")
+	var radial_meadow:=biome==0 and OS.get_cmdline_user_args().has("--irish-scale")
+	var meadow_path:="res://assets/irish_surface/meadow_bake_"+("regional_" if radial_meadow else "")+meadow_profile+".res"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--scatter-baked="):meadow_path=arg.trim_prefix("--scatter-baked=")
+	var meadow_resource:MeadowScatterBake
+	if next_gen_career and biome==0 and not OS.get_cmdline_user_args().has("--scatter-live") and ResourceLoader.exists(meadow_path):
+		meadow_resource=load(meadow_path) as MeadowScatterBake
+		world.defer_meadow_art=is_instance_valid(meadow_resource)
+	world.enable_regional_caldera=next_gen_career and (not capture_mode or "--regional-caldera" in OS.get_cmdline_user_args() or "--regional-scale" in OS.get_cmdline_user_args())
 	add_child(world)
 	world.build(biome,quality)
+	if not world.voxel_outcrops.is_empty():
+		var voxel_faces:=0
+		for body in world.voxel_outcrops:
+			if is_instance_valid(body):voxel_faces+=body.initial_faces
+		event("voxel_family_ready",{"count":world.voxel_outcrops.size(),"static_triangles":voxel_faces,"additional_family_setup_ms":float(world.voxel_family_setup_usec)/1000.0})
+	for body in world.voxel_outcrops:
+		if is_instance_valid(body):
+			body.edited.connect(func(info:Dictionary):event("voxel_outcrop_edit",info))
+			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
+	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
+	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
+	if is_instance_valid(aim_slider):
+		aim=wrapf(aim,-PI,PI)
+		aim_slider.set_block_signals(true)
+		aim_slider.min_value=0.0 if _radial_launch() else -180.0
+		aim_slider.max_value=360.0 if _radial_launch() else 180.0
+		aim_slider.set_value_no_signal(fposmod(rad_to_deg(aim)+90.0,360.0) if _radial_launch() else clampf(rad_to_deg(aim),-180.0,180.0))
+		aim_slider.set_block_signals(false)
 	terrain_fx=TireTerrainFX.new()
 	world.add_child(terrain_fx)
 	terrain_fx.initialize(WebProfile.compatibility() or not quality)
@@ -257,6 +290,33 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		var light_count:=CareerTargets.build(world)
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
 		event("career_wildlife_sites",CareerWildlifeSites.build(world))
+		for animal in world.wildlife:animal.set_career_physical_scale()
+	if world.regional_profile and biome in [0,1] and not "--no-upland-ecology" in OS.get_cmdline_user_args():
+		var landscape:=RegionalUplandLandscape.new()
+		world.add_child(landscape)
+		if landscape.configure(world,quality):
+			world.regional_upland_landscape=landscape
+			event("regional_upland_layout",landscape.snapshot())
+		else:landscape.queue_free()
+	if world.defer_meadow_art:
+		var prototype:=IrishMeadowArt.new()
+		world.add_child(prototype)
+		var ref:=Vector3(world.START,world.height(world.START,0),0)
+		if prototype.build_baked(world,meadow_resource,meadow_profile,ref):
+			world.irish_meadow=prototype
+			event("meadow_bake_loaded",{"profile":meadow_profile,"backend":meadow_resource.layout_backend,"count":meadow_resource.count,"cells":meadow_resource.regional_cell_count if meadow_resource.regional_mode() else meadow_resource.cells.size(),"regional_template":meadow_resource.regional_mode(),"digest":meadow_resource.placement_digest()})
+		else:
+			world.remove_child(prototype);prototype.queue_free()
+			world.irish_meadow=IrishMeadowArt.new()
+			world.add_child(world.irish_meadow)
+			if radial_meadow:world.irish_meadow.build(world,quality,WebProfile.compatibility(),Rect2(Vector2(-26,-52),Vector2(185,104)))
+			else:world.irish_meadow.build(world,quality,WebProfile.compatibility())
+			event("meadow_bake_fallback",{"profile":meadow_profile,"reason":"incompatible resource"})
+	if world.regional_profile is CalderaRadialRegion and not OS.get_cmdline_user_args().has("--no-caldera-biome"):
+		var scatter:=CalderaBiomeScatter.new()
+		world.add_child(scatter)
+		if scatter.configure(world,quality):world.caldera_biome_scatter=scatter
+		else:scatter.queue_free()
 	foley.reset_wildlife_calls()
 	campaign_powerups.start_stage(self)
 	challenges.build(self)
@@ -266,6 +326,16 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if not _tire_available(tire_index): tire_index=0
 	prepare()
 	event("stage_loaded",{"biome":biome,"name":MountainWorld.BIOMES[biome].name,"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
+	if is_instance_valid(world.caldera_rock_landscape) and is_instance_valid(world.caldera_rock_landscape.distributed):event("caldera_geology_layout",world.caldera_rock_landscape.distributed.snapshot())
+
+func _enter_true_scale_swiss()->void:
+	if everest_handoff_pending:return
+	everest_handoff_pending=true
+	_cancel_auto_return("Swiss Alps handoff")
+	career.start_stage()
+	get_tree().set_meta(SWISS_IN_RUNTIME,career)
+	Engine.time_scale=1.0
+	get_tree().call_deferred("change_scene_to_file",SWISS_SCALE_STAGE)
 
 func _enter_true_scale_everest()->void:
 	if everest_handoff_pending:return
@@ -395,6 +465,7 @@ func prepare() -> void:
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
+	world.sync_region(Vector3(MountainWorld.START,world.height(MountainWorld.START,0),0))
 	var spawn_y:float=CareerLaunch.seated_y(world,MountainWorld.START,0,spec,aim) if next_gen_career else world.height(MountainWorld.START,0)+spec.radius+0.12
 	tire.position=Vector3(MountainWorld.START,spawn_y,0)
 	tire.rotation.y=-aim
@@ -410,6 +481,7 @@ func prepare() -> void:
 	last_x=tire.position.x
 	last_position=tire.position
 	camera.initialized=false
+	camera.career_scale_framing=next_gen_career
 	if next_gen_career:
 		camera.subject_radius=spec.radius
 		camera.near=clampf(float(spec.radius)*.13,.027,.12)
@@ -420,6 +492,9 @@ func prepare() -> void:
 	event_label.text="LINE UP YOUR SHOT"
 	_draw_aim()
 	_update_hud()
+
+func _radial_launch()->bool:
+	return is_instance_valid(world) and world.regional_profile!=null and world.regional_profile.radial_launch
 
 func _draw_aim() -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(aim_preview): return
@@ -584,6 +659,9 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		# Light impacts do not launch huge debris or award destruction points.
 		var minimum_j:float=[6.0,12.0,24.0,15.0,7.0,4.0,4.0][mini(target.kind,6)]
 		var minimum_e:float=[14.0,30.0,60.0,35.0,16.0,8.0,8.0][mini(target.kind,6)]
+		if target.prop_mass>0.0:
+			minimum_j=clampf(sqrt(target.prop_mass)*2.1,2.0,70.0)
+			minimum_e=clampf(target.prop_mass*.80,5.0,230.0)
 		if target.kind>=3:
 			# Weak taps visibly startle large stock; real lighter mammals
 			# yield to smaller tires without inventing their mass.
@@ -621,8 +699,8 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 	stage_score+=points
 	campaign_score+=points
 	impact_count+=1
-	event_label.text="%s  +%d     ×%.1f%s" % ["LIGHT PRODUCE CARTON" if target.career_light_mass>0.0 else DescentTarget.KINDS[target.kind],points,multiplier,"  CHAIN!" if not direct else ""]
-	event("score",{"target":target.target_id,"base":DescentTarget.POINTS[target.kind],"points":points,"combo":combo,"multiplier":multiplier,"direct":direct,"score":stage_score,"position":LabTrace.vec(hit)})
+	event_label.text="%s  +%d     ×%.1f%s" % [target.display_name(),points,multiplier,"  CHAIN!" if not direct else ""]
+	event("score",{"target":target.target_id,"target_type":target.display_name(),"base":DescentTarget.POINTS[target.kind],"points":points,"combo":combo,"multiplier":multiplier,"direct":direct,"score":stage_score,"position":LabTrace.vec(hit)})
 	challenges.target_hit(self,target,direct)
 	if not light_hit.is_empty():
 		_release_light_carton(target,light_hit,direct)
@@ -652,7 +730,7 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			var before:=velocity
 			var animal_before: Vector3=target.gait_velocity
 			var contact:=WildlifeMomentum.contact(contact_point if contact_point.is_finite() else career_body.global_position,target,before-animal_before)
-			var solution:=WildlifeMomentum.solve(career_body.mass,DescentTarget.ANIMAL_MASSES[target.kind-3],before,animal_before,contact.normal,0.38)
+			var solution:=WildlifeMomentum.solve(career_body.mass,target.physical_animal_mass(),before,animal_before,contact.normal,0.38)
 			var transferred: Vector3=solution.impulse
 			career_body.linear_velocity=solution.tire_after
 			physical=target.begin_impact(solution.animal_after,transferred.length(),contact.point,animal_before,transferred)
@@ -678,12 +756,18 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		event("wildlife_reaction",{"target":target.target_id,"kind":DescentTarget.KINDS[target.kind],"reaction":"articulated_ragdoll" if physical else "startle","physical_bodies":target.ragdoll.bodies.size() if physical else 0,"constraints":target.ragdoll.joints.size() if physical else 0,"impulse_ns":target.ragdoll.initial_impulse.length() if physical else 0.0})
 		_update_hud()
 		return
-	foley.impact(hit,target.kind,velocity.length())
-	event("audio_cue",{"cue":["wood","metal","stone"][target.kind],"speed":velocity.length(),"position":LabTrace.vec(hit)})
+	var material_kind:=target.impact_material_kind()
+	foley.impact(hit,material_kind,velocity.length())
+	event("audio_cue",{"cue":["wood","metal","stone"][material_kind],"speed":velocity.length(),"position":LabTrace.vec(hit)})
+	var mass_before_capture:float=tire.mass if direct and is_instance_valid(tire) else 0.0
 	var harvested:=direct and powers.attach_scrap(self,target,velocity)
+	var catalog_capture:float=maxf(0.0,tire.mass-mass_before_capture) if harvested else 0.0
+	var catalog_prop:=not target.prop_pieces.is_empty()
 	var released_fragments:Array[RigidBody3D]=[]
 	var cinematic_fragments:Array[RigidBody3D]=[]
 	var fragment_count:=4 if target.career_light_mass>0.0 else (7 if harvested else 8)
+	if catalog_prop:fragment_count=target.prop_pieces.size()
+	var released_prop_mass:=0.0
 	var tray_payload:float=maxf(0.0,career_body.mass-initial_mass) if finite_prop and harvested and target.career_light_mass>0.0 else 0.0
 	for i in fragment_count:
 		var chunk:=RigidBody3D.new()
@@ -750,9 +834,17 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 					m.material_override=null
 					shape.shape=variant.shape
 					chunk.mass=stone_size.x*stone_size.y*stone_size.z*850.0
+		if catalog_prop:
+			var part:Dictionary=target.prop_pieces[i]
+			chunk.set_meta("regional_source",target.target_id)
+			shape.shape=part.shape
+			m.mesh=part.mesh;m.material_override=part.material;m.scale=part.scale
+			chunk.mass=part.mass*(1.0-catalog_capture/target.prop_mass)
+			released_prop_mass+=chunk.mass
 		chunk.add_child(m)
 		chunk.position=hit+Vector3(.09*(i%2-.5),.03*(i/2-.5),.13*(i%3-1)) if target.career_light_mass>0.0 else hit+Vector3(0.28*(i%2-0.5),0.25*(i/2-1.5),0.26*(i%3-1))
 		world.debris.add_child(chunk)
+		if catalog_prop:chunk.global_transform=target.global_transform*target.prop_pieces[i].transform
 		cinematic_fragments.append(chunk)
 		if finite_prop:
 			released_fragments.append(chunk)
@@ -761,7 +853,7 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		else:
 			chunk.linear_velocity=velocity*0.65+Vector3(0,2.0+i*0.32,(i-2.5)*1.25)
 			chunk.angular_velocity=Vector3(1+i,3,-2)
-		chunk.rotation=Vector3(i*0.4,i*0.7,i*0.31)
+		if not catalog_prop:chunk.rotation=Vector3(i*0.4,i*0.7,i*0.31)
 		chunk.body_entered.connect(_fragment_contact.bind(chunk))
 		if target.kind==0: powers.ignite(self,chunk,hit)
 		if world.debris.get_child_count()>144:
@@ -798,6 +890,8 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			if direct:
 				_record_impact(DescentTarget.KINDS[target.kind],incoming.length(),solution.impulse.length(),hit)
 				_highlight(hit,incoming.length(),target)
+	if catalog_prop:
+		event("regional_prop_release",{"target":target.target_id,"target_type":target.prop_catalog_id,"pieces":fragment_count,"authored_kg":target.prop_mass,"released_kg":released_prop_mass,"captured_kg":catalog_capture})
 	if direct:impact_cinematic.attach_fragments(hit,cinematic_fragments)
 	if finite_prop:
 		var burst_energy:float=.5*initial_mass*velocity.length_squared()
@@ -805,7 +899,7 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		if not last_career_prop_impact.is_empty() and last_career_prop_impact.has("tire_after") and last_career_prop_impact.tire_after is Vector3:
 			burst_energy=maxf(0.0,float(last_career_prop_impact.original_translation_j)-.5*career_body.mass*last_career_prop_impact.tire_after.length_squared())
 			burst_impulse=last_career_prop_impact.impulse.length()
-		_emit_impact_spectacle(hit,velocity,target.kind,burst_energy,burst_impulse)
+		_emit_impact_spectacle(hit,velocity,material_kind,burst_energy,burst_impulse)
 	else:
 		_particles(hit,target.mat.albedo_color)
 		_dust_cloud(hit,true)
@@ -813,8 +907,33 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 
 func _park_light_cartons(enable:bool)->void:
 	if not is_instance_valid(world):return
+	if world.regional_profile and not enable:
+		# Shared streamed-world rule: distant actual movable cartons remain
+		# seated/frozen until the real tire approaches live terrain.
+		if is_instance_valid(tire):_activate_regional_cartons(tire.position,tire.linear_velocity)
+		return
 	for prop in world.targets.get_children():
-		if is_instance_valid(prop.light_body) and not prop.broken:prop.light_body.park(enable)
+		if is_instance_valid(prop.light_body) and not prop.broken:
+			# Large streamed worlds must not release far movable props over
+			# missing collision tiles. Park them at their actual authored
+			# positions until the approaching tire is within active physics.
+			prop.light_body.park(enable)
+
+func _activate_regional_cartons(p:Vector3,v:Vector3)->void:
+	if not is_instance_valid(world.regional_stream):return
+	var radius:=clampf(4.5+v.length()*.35,5.0,12.0)
+	for prop in world.regional_cartons:
+		if not is_instance_valid(prop) or prop.broken or not is_instance_valid(prop.light_body):continue
+		var body:=prop.light_body
+		var distance_m:=body.global_position.distance_to(p)
+		var loaded:bool=world.regional_stream.fine.has(world.regional_stream._key(body.global_position))
+		if loaded and body.parked and distance_m<=radius:
+			body.park(false)
+			event("regional_carton_active",{"target":prop.target_id,"position":LabTrace.vec(body.global_position),"distance":distance_m})
+		elif not body.parked and not loaded:
+			# Preserve a missed body's actual latest pose/velocity as its
+			# local collision tile retires. Never teleport or respawn.
+			body.park(true)
 
 func _light_carton_contact(target:DescentTarget,data:Dictionary)->void:
 	if state!="RUNNING" or paused or not is_instance_valid(target) or target.broken:return
@@ -1178,12 +1297,18 @@ func _physics_process(delta: float) -> void:
 	if world.outside_map(p):
 		_finish("OUT OF MAP")
 		return
+	world.sync_region(p,v)
+	if world.regional_profile and tick%6==0:_activate_regional_cartons(p,v)
 	_scenery_impacts(v)
+	for body in world.voxel_outcrops:
+		if is_instance_valid(body) and p.distance_squared_to(body.global_position)<pow(body.radius_m*2.0+2.0,2.0):body.observe_manifolds(tire)
 	top_speed=maxf(top_speed,v.length())
 	pre_contact_speed=v.length()
 	pre_contact_spin=tire.angular_velocity
 	if v.length()>0.4: pre_contact_dir=v.normalized()
-	distance+=maxf(0.0,p.x-last_x)
+	if world.regional_profile and world.regional_profile.radial_launch:
+		distance=maxf(distance,world.regional_profile.progress_distance(p))
+	else:distance+=maxf(0.0,p.x-last_x)
 	total_path+=p.distance_to(last_position)
 	if next_gen_career:career_hits.observe(top_speed,distance)
 	# Swept relative movement closes the tunneling gap at high airborne speeds.
@@ -1396,10 +1521,13 @@ func _finish(reason: String) -> void:
 	if next_gen_career and reason=="RUN COMPLETE":
 		career_hits.observe(top_speed,distance)
 		_career_claim_rewards()
-	var bonus:=int(distance*2.0) if reason=="RUN COMPLETE" else 0
+	var score_distance:float=minf(distance,float(MountainWorld.BIOMES[biome].finish)-MountainWorld.START) if world.regional_profile else distance
+	var bonus:=int(score_distance*2.0) if reason=="RUN COMPLETE" else 0
 	stage_score+=bonus
 	campaign_score+=bonus
 	event("run_complete",{"reason":reason,"valley_seen":valley_seen,"final_motion":final_motion,"distance":distance,"bonus":bonus,"stage_score":stage_score,"campaign_score":campaign_score,"top_speed":top_speed,"jumps":jumps,"water_skips":water_skips,"water_entries":water_entries,"ponds_visited":visited_water_sites.size(),"path_length":total_path,"fixed_hits":fixed_hit_count,"aerial_hits":aerial_hits,"track_count":world.trail.run_count,"track_peak":world.trail.run_peak,"deformation_peak_squash":tire.deformation.peak_squash,"deformation_peak_stretch":tire.deformation.peak_stretch})
+	if is_instance_valid(world.caldera_rock_landscape) and is_instance_valid(world.caldera_rock_landscape.distributed):event("caldera_geology_stream",world.caldera_rock_landscape.distributed.snapshot())
+	if is_instance_valid(world.regional_upland_landscape):event("regional_upland_stream",world.regional_upland_landscape.snapshot())
 	if reason!="UNSTABLE":_record_sample()
 	state="RESULTS"
 	if is_instance_valid(terrain_fx):terrain_fx.stop()
@@ -1505,6 +1633,7 @@ func start_replay() -> void:
 
 func _apply_frame(frame: Dictionary) -> void:
 	tire.transform=frame.tire
+	world.sync_region(tire.position)
 	if frame.has("deformation"): tire.deformation.apply(rubber,frame.deformation)
 	if frame.has("surface_transfer"): tire_finish.apply_snapshot(frame.surface_transfer)
 	if frame.has("thermal"):
@@ -1623,7 +1752,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			dragging=false
 			launch()
 	if e is InputEventMouseMotion and dragging:
-		aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*0.20,-180,180)
+		if _radial_launch():
+			aim_slider.value=fposmod(rad_to_deg(drag_start_aim)+90.0+(e.position.x-drag_start.x)*.20,360.0)
+		else:aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*0.20,-180,180)
 		power_slider.value=clampf(drag_start_speed+(drag_start.y-e.position.y)*0.045,power_slider.min_value,power_slider.max_value)
 
 func _toggle_pause() -> void:
@@ -1854,7 +1985,7 @@ func _hud() -> void:
 	aim_slider=_slider(line,"DIRECTION °",-180,180,0)
 	aim_readout=aim_slider.get_parent().get_child(0)
 	aim_slider.value_changed.connect(func(v: float):
-		aim=deg_to_rad(v)
+		aim=deg_to_rad(v-90.0 if _radial_launch() else v)
 		if state=="READY":
 			tire.rotation.y=-aim
 			if next_gen_career:
@@ -2104,12 +2235,14 @@ func _update_hud() -> void:
 	var v: Vector3=tire.linear_velocity
 	var kmh:=v.length()*3.6
 	power_readout.text="LAUNCH / %.1f m/s"%speed+" · "+CareerLaunch.displayed_energy(base_tire_spec(),tire.inertia,speed) if next_gen_career else "LAUNCH POWER  /  %.1f m/s"%speed
-	aim_readout.text="DIRECTION  /  %+.1f°"%rad_to_deg(aim)
+	aim_readout.text="COMPASS  /  %03.0f°"%fposmod(rad_to_deg(aim)+90.0,360.0) if _radial_launch() else "DIRECTION  /  %+.1f°"%rad_to_deg(aim)
 	speed_label.text="%03d km/h"%roundi(kmh)
 	speed_meter.value=clampf(kmh,0.0,200.0)
 	var direction_deg:=rad_to_deg(aim) if state=="READY" else rad_to_deg(atan2(v.z,v.x))
-	heading_label.text="HEADING  %+.0f°  ·  %d RPM
-PATH  %dm   /   TOP  %d km/h"%[direction_deg,roundi(tire.angular_velocity.length()*60.0/TAU),roundi(total_path),roundi(top_speed*3.6)]
+	if _radial_launch():direction_deg=fposmod(direction_deg+90.0,360.0)
+	var heading_text:=("%03.0f°"%direction_deg) if _radial_launch() else ("%+.0f°"%direction_deg)
+	heading_label.text="HEADING  %s  ·  %d RPM
+PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length()*60.0/TAU),roundi(total_path),roundi(top_speed*3.6)]
 	var active_combo:=combo if time-last_hit<=2.0 else 0
 	combo_label.text="×%.1f   COMBO %02d"%[MULTIPLIERS[clampi(active_combo-1,0,4)],active_combo]
 	force_label.text="%.1f kN   EST. LOAD"%last_force_kn if last_impulse>0.0 else "— kN   EST. LOAD"

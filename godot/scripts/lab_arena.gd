@@ -86,6 +86,11 @@ func surface_y(x: float) -> float:
 func surface_normal(x: float) -> Vector3:
 	return Vector3.UP.rotated(Vector3.BACK,RAMP_ANGLE) if x < -1.05 and x > -13.1 else Vector3.UP
 
+# Common terrain query API for the compact lesson and expanded course.
+func surface_height(x:float,_z:float)->float:return surface_y(x)
+func surface_gradient(x:float,_z:float)->Vector3:return surface_normal(x)
+func outside(p:Vector3)->bool:return p.x< -18.0 or p.x>20.0 or absf(p.z)>11.5 or p.y< -3.0
+
 func spawn_targets() -> void:
 	clear_targets()
 	var wood := material(Color("#9b7046"),0.02,0.83)

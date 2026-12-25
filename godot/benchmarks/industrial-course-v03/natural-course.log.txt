@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS ordinary Tire Lab entry defaults to expanded industrial course
+PASS many genuine physical targets in eight types
+PASS 340m × 76m open five-section terrain
+PASS long camera and wider heading selection
+PASS real physical terrain mesh agrees with exact height query
+PASS settling alone never scores
+INDUSTRIAL NATURAL {"contacts":6,"elapsed":56.8416666666641,"end":[275.221801757812,7.62145185470581,9.00682830810547],"heading":0.0,"hits":4,"lateral":{"125":7.79145812988281,"175":19.5725383758545,"225":20.6216049194336,"25":0.329823970794678,"275":9.29681777954102,"75":4.14371538162231},"path_m":405.391681650912,"peak_mps":15.1108207702637,"reason":"physical_rest","rest_seconds":1.15833333333333,"score":410,"sections":[0,1,2,3,4],"speed":9.0,"still_rolling_after_25":true}
+PASS default real release sustained through multiple connected yards
+PASS default real collision variety yields hits, score and speed
+PASS default full course comes to actual rest in the graded dockyard runout, not an artificial end
+PASS genuine continuous physical rest duration
+PASS finished run cannot accrue new score
+INDUSTRIAL NATURAL {"contacts":3,"elapsed":36.2083333333319,"end":[289.934204101562,8.23264217376709,38.0050582885742],"heading":6.0,"hits":3,"lateral":{"125":18.7338542938232,"175":23.7160301208496,"225":21.978910446167,"25":1.46626710891724,"275":12.517219543457,"75":6.19497108459473},"path_m":340.062056021765,"peak_mps":16.7525024414062,"reason":"out_of_bounds","rest_seconds":0.0,"score":280,"sections":[0,1,2,3,4],"speed":10.0,"still_rolling_after_25":true}
+PASS alternate player heading traverses broad connected terrain
+PASS chosen headings create meaningfully different actual lateral routes, even if terrain naturally converges at runout
+PASS actual physical map-boundary crossing is failure, not success
+PASS compact 27-target beginner experiment remains accessible
+PASS compact original physics target scoring preserved
+PASS returns to extended course with clean trial
+INDUSTRIAL COURSE QA 17 assertions, 0 failures

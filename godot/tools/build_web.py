@@ -44,6 +44,8 @@ def configure_stage(stage: Path, reuse: bool):
         shutil.copytree(ROOT / name, stage / name, dirs_exist_ok=True)
     for name in ("project.godot", "export_presets.cfg", "LICENSE"):
         shutil.copy2(ROOT / name, stage / name)
+    if (stage / "addons/zylann.voxel").exists():
+        raise RuntimeError("Native Voxel Tools addon is not supported by Web exports")
     marker.write_text("Browser build only; source is preserved.\n")
     project = stage / "project.godot"
     s = project.read_text()
@@ -75,7 +77,7 @@ def build(stage: Path, output: Path, godot: str, reuse: bool):
     if pack.stat().st_size > MAX_PACK_BYTES:
         raise RuntimeError(f"Web PCK exceeds {MAX_PACK_BYTES//(1024*1024)} MiB budget: {pack.stat().st_size}")
     (output / ".nojekyll").touch()
-    for source, name in [(ROOT / "LICENSE","LICENSE"),(ROOT / "assets/ASSET-SOURCES.md","ASSET-SOURCES.md"),(ROOT / "assets/fonts/OFL.txt","FONT-OFL.txt")]:
+    for source, name in [(ROOT / "LICENSE","LICENSE"),(ROOT / "assets/ASSET-SOURCES.md","ASSET-SOURCES.md"),(ROOT / "assets/fonts/OFL.txt","FONT-OFL.txt"),(ROOT / "assets/voxel/VOXEL-TOOLS-LICENSE.md","VOXEL-TOOLS-LICENSE.md")]:
         shutil.copy2(source, output / name)
     manifest = {}
     for artifact in sorted(output.iterdir()):

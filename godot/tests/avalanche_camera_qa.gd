@@ -30,7 +30,7 @@ func run()->void:
 	var time_errors:=0
 	var max_contact_jump:=0.0
 	var previous_hits:=0
-	var previous_progress:=-22.0
+	var previous_progress:=game.storm_progress
 	var previous_camera:=game.camera.position
 	var cycles:=0
 	var manual_frames:=0
@@ -46,7 +46,7 @@ func run()->void:
 	var manual_hits:=0
 	var expected_view:=0
 	var hit_start:=0
-	for i in 12000:
+	for i in 72000:
 		await physics_frame
 		if game.phase=="RESULTS":break
 		if game.phase!="RELEASE":continue
@@ -90,6 +90,7 @@ func run()->void:
 		previous_camera=game.camera.position
 	check(game.phase=="RESULTS" and game.released==100,"all 100 real tires reach natural results")
 	check(default_frames>200 and hit_frames>0,"default chase sampled during genuine first contacts")
+	print("CAMERA MODE ERRORS ",mode_errors," PROGRESS ERRORS ",progress_errors)
 	check(mode_errors==0 and progress_errors==0,"no per-hit camera changes or backwards progress jumps")
 	check(time_errors==0,"storm remains normal simulation time")
 	check(cycles==5 and game.camera_view==0,"C cycles five manual choices and returns to chase")

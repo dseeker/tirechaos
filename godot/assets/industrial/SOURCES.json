@@ -1,0 +1,89 @@
+[
+  {
+    "source": "https://polyhaven.com/a/damaged_concrete_floor",
+    "license": "CC0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "dimensions_mm": [
+      4500,
+      4500
+    ],
+    "resolution": "2k",
+    "maps": {
+      "concrete_albedo.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_concrete_floor/damaged_concrete_floor_diff_2k.jpg",
+        "md5": "b0b557fcfea17c2893f0db12298cd813",
+        "bytes": 2655011
+      },
+      "concrete_normal.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_concrete_floor/damaged_concrete_floor_nor_gl_2k.jpg",
+        "md5": "0b6aa136fe3696c4578bf2096e83f4d5",
+        "bytes": 2572000
+      },
+      "concrete_arm.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_concrete_floor/damaged_concrete_floor_arm_2k.jpg",
+        "md5": "b48d90a4cada6431e546c4b7d93206cd",
+        "bytes": 2835027
+      }
+    }
+  },
+  {
+    "source": "https://polyhaven.com/a/rusty_metal_03",
+    "license": "CC0",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "dimensions_mm": [
+      1350.0001430511475,
+      1350.0001430511475
+    ],
+    "resolution": "1k",
+    "maps": {
+      "painted_steel_albedo.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_03/rusty_metal_03_diff_1k.jpg",
+        "md5": "32165054d3f6a81d81e3d7aec59181da",
+        "bytes": 781056
+      },
+      "painted_steel_normal.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_03/rusty_metal_03_nor_gl_1k.jpg",
+        "md5": "a9de126b02dc45d674664cf85764519f",
+        "bytes": 582177
+      },
+      "painted_steel_arm.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_03/rusty_metal_03_arm_1k.jpg",
+        "md5": "85131770f95545fa745601ecf6fe637a",
+        "bytes": 554579
+      }
+    }
+  },
+  {
+    "source": "https://polyhaven.com/a/rusty_iron",
+    "license": "CC0",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "dimensions_mm": [
+      1495.5366849899292,
+      1495.5413341522217
+    ],
+    "resolution": "1k",
+    "maps": {
+      "oxidized_iron_albedo.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_iron/rusty_iron_diff_1k.jpg",
+        "md5": "5cbf0d56528b5f0558bfa39e08311680",
+        "bytes": 733167
+      },
+      "oxidized_iron_normal.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_iron/rusty_iron_nor_gl_1k.jpg",
+        "md5": "a6608698b04be002a52bf0dc75b97aaa",
+        "bytes": 489576
+      },
+      "oxidized_iron_arm.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_iron/rusty_iron_arm_1k.jpg",
+        "md5": "3028d7416ead0fa147ba5439480fb94d",
+        "bytes": 1006043
+      }
+    }
+  }
+]

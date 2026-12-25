@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const SAVE_PATH="user://tirechaos-settings.cfg"
-const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"lens_strength":1.0,"reduce_motion":false}
+const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
@@ -54,6 +54,7 @@ func save_settings() -> Error:
 
 func _validated(key:String,v:Variant) -> Variant:
 	if key in ["reduce_motion","contact_shadows"]: return v if v is bool else DEFAULTS[key]
+	if key=="outdoor_atmosphere":return clampi(int(v),0,2) if v is int else DEFAULTS[key]
 	if key=="quality":
 		return clampi(int(v),0,max_quality_index()) if v is int else DEFAULTS[key]
 	if v is float or v is int:
@@ -71,7 +72,7 @@ func set_value(key:String,value:Variant,save:=true) -> bool:
 	settings_changed.emit(key,values[key])
 	if save:
 		var err:=save_settings()
-		if is_instance_valid(status): status.text="SAVED  •  Applies immediately" if err==OK else "Could not save settings. Changes still apply."
+		if is_instance_valid(status): status.text=("SAVED  •  Applies when next Irish/Caldera/Everest map loads" if key=="outdoor_atmosphere" else "SAVED  •  Applies immediately") if err==OK else "Could not save settings."
 		return err==OK
 	return true
 
@@ -172,6 +173,13 @@ func _build_menu() -> void:
 		contact_toggle.toggled.connect(func(on:bool):set_value("contact_shadows",on))
 		shadow_row.add_child(contact_toggle)
 		controls["contact_shadows"]=contact_toggle
+		var sky_row:=_row(col,"Outdoor sky • next outdoor map")
+		var skies:=OptionButton.new()
+		skies.add_theme_font_size_override("font_size",17)
+		for text in ["Original HDRI","Atmospheric HDRI","Volumetric clouds (experimental)"]:skies.add_item(text)
+		skies.item_selected.connect(func(index:int):set_value("outdoor_atmosphere",index))
+		sky_row.add_child(skies)
+		controls["outdoor_atmosphere"]=skies
 	_slider_row(col,"lens_strength","Lens effects intensity")
 	var row:=_row(col,"Reduce cinematic motion")
 	var toggle:=CheckButton.new()
@@ -237,6 +245,7 @@ func _sync_controls() -> void:
 		controls[key+"_label"].text="%d%%"%roundi(float(values[key])*100)
 	controls["quality"].select(values["quality"])
 	if controls.has("contact_shadows"): controls["contact_shadows"].set_pressed_no_signal(values["contact_shadows"])
+	if controls.has("outdoor_atmosphere"):controls["outdoor_atmosphere"].select(values["outdoor_atmosphere"])
 	controls["reduce_motion"].set_pressed_no_signal(values["reduce_motion"])
 
 func _label(text:String,pts:int,col:Color,heading:=false) -> Label:

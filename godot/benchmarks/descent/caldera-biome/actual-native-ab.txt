@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+BIOME CAPTURE file=/tmp/caldera-biome-draft/native/01-actual-ash-pocket-before.png renderer=gl_compatibility result=0 draws=431 primitives=228530 cells=17 instances=90
+BIOME CAPTURE file=/tmp/caldera-biome-draft/native/01-actual-ash-pocket-after.png renderer=gl_compatibility result=0 draws=445 primitives=348498 cells=17 instances=90
+BIOME CAPTURE file=/tmp/caldera-biome-draft/native/02-actual-charred-margin-before.png renderer=gl_compatibility result=0 draws=110 primitives=174270 cells=18 instances=94
+BIOME CAPTURE file=/tmp/caldera-biome-draft/native/02-actual-charred-margin-after.png renderer=gl_compatibility result=0 draws=120 primitives=229374 cells=18 instances=94
+ERROR: Texture with GL ID of 60: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 61: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)

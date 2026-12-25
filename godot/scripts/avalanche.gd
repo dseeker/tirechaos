@@ -3,10 +3,10 @@ extends Node3D
 ## Standalone Tire Storm planning/release/results loop. Collisions and scores
 ## are never culled by the active camera. All objects are real Jolt bodies.
 const BUDGET:=100
-const FIELD_X:=24.0
-const FIELD_Z:=19.0
+const FIELD_X:=87.0
+const FIELD_Z:=33.0
 const GRID:=1.5
-const RAMP_START:=-69.0
+const RAMP_START:=-122.0
 const RAMP_END:=-2.0
 const ANGLE:=0.22
 const TIRE_LAYER:=4
@@ -29,6 +29,13 @@ var drag_contacts:Dictionary={}
 var barrels_burst:=0
 var burst_queue:Array[RigidBody3D]=[]
 var burst_ids:Dictionary={}
+const BARREL_BURST_SPEED:=3.0
+# A body_entered callback is delivered after Jolt resolves the contact.
+# Keep the last actual pre-solve body position/velocity so a transferred
+# impulse is not mistaken for an insufficient incoming strike.
+var contact_positions:Dictionary={}
+var contact_velocities:Dictionary={}
+var unburst_barrels:=0
 var local_best:=0
 var last_record_saved:=false
 var tire_count:=100
@@ -49,6 +56,10 @@ var released:=0
 var peak_active:=0
 var recycled:=0
 var reached_field:=0
+var section_reached:Array[Dictionary]=[{}, {}, {}]
+var furthest_x:=-54.0
+var first_hit_time:=-1.0
+var last_score_time:=-1.0
 var landed:={}
 var hits:=0
 var chains:=0
@@ -61,7 +72,11 @@ var countdown:=0.0
 var elapsed:=0.0
 var idle_time:=0.0
 var tick:=0
-var finish_time:=45.0
+var old_cap_logged:=false
+var stopped_by_player:=false
+var stopped_at_motion:=0
+var non_tire_motion:=0
+var finish_reason:="SETTLED"
 var attempts:=0
 var result: Dictionary={}
 var recent: Array[Dictionary]=[]
@@ -76,12 +91,16 @@ var camera: Camera3D
 var foley:DescentAudio
 var orbit_yaw:=0.65
 var orbit_zoom:=0.83
+var planning_center:=Vector2(42,0)
 const STORM_VIEWS:=["STORM CHASE","FORMATION DRONE","FIELD OVERVIEW","TOP DOWN","FIELD SIDE"]
 var camera_view:=0
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_subject:RigidBody3D
-var storm_progress:=-22.0
-var replay_progress:=-22.0
+var storm_progress:=-54.0
+var replay_progress:=-54.0
+var storm_lateral:=0.0
+var tracked_front_x:=-54.0
+var replay_lateral:=0.0
 var camera_focus:=Vector3(8,0,0)
 var camera_mode:="PLANNING ORBIT"
 var trace:=LabTrace.new()
@@ -100,6 +119,7 @@ var count_menu: OptionButton
 var pattern_menu: OptionButton
 var brush_menu: OptionButton
 var action_bar: HBoxContainer
+var stop_button:Button
 var planning_bar: HBoxContainer
 var replay_button: Button
 var controls: VBoxContainer
@@ -156,6 +176,15 @@ func event(kind: String,data: Dictionary={}) -> void:
 func ground_height(x:float,z:=0.0)->float:
 	return StormRegion.height_for(map_id,x,z)
 
+func field_x()->float:return 450.0 if map_id==2 else FIELD_X
+func field_z()->float:return 125.0 if map_id==2 else FIELD_Z
+func launch_x()->float:return -425.0 if map_id==2 else -54.0
+func zone_step()->float:return 145.0 if map_id==2 else 27.0
+func _field_middle()->Vector2:return Vector2(field_x()*.48,0)
+func _out_of_region(p:Vector3)->bool:
+	var b:=StormRegion.bounds(map_id)
+	return p.x<b.position.x-8 or p.x>b.end.x+8 or p.z<b.position.y-8 or p.z>b.end.y+8 or p.y<ground_height(p.x,p.z)-18.0
+
 func _profile()->Dictionary:
 	return StormRegion.PROFILES[map_id]
 
@@ -164,8 +193,11 @@ func select_map(index:int,example:=true)->bool:
 	if index!=map_id:
 		clear_plan()
 		map_id=index
+		planning_center=_field_middle()
+		orbit_zoom=.83
 		preview_score=0
 		_build_arena()
+		_snap_planning_camera()
 	if map_menu!=null:map_menu.select(map_id)
 	_refresh_best()
 	if example:load_example()
@@ -181,102 +213,9 @@ func _build_arena() -> void:
 	arena_root.name="StormArena"
 	add_child(arena_root)
 	region_node=null
-	if map_id!=0:
-		region_node=StormRegion.new()
-		arena_root.add_child(region_node)
-		region_node.build(map_id,headless)
-	else:
-		# Geometry uses a continuous downhill launch slab followed by a flat
-		# target field; the collision plane is the visible physical mesh.
-		var concrete:=ShaderMaterial.new()
-		concrete.shader=preload("res://shaders/avalanche_yard.gdshader")
-		concrete.set_shader_parameter("aggregate_albedo",load("res://assets/terrain/rocks_ground_01_albedo.jpg"))
-		concrete.set_shader_parameter("aggregate_normal",load("res://assets/terrain/rocks_ground_01_normal.jpg"))
-		concrete.set_shader_parameter("aggregate_rough",load("res://assets/terrain/rocks_ground_01_roughness.jpg"))
-		# An apron and embankment visually ground the platform in the landscape,
-		# while keeping the tested collision surface unchanged.
-		var apron:=LabArena.material(Color("#647065"),0.0,0.92)
-		apron.albedo_texture=load("res://assets/terrain/rock_ground_albedo.jpg")
-		apron.normal_enabled=true
-		apron.normal_texture=load("res://assets/terrain/rock_ground_normal.jpg")
-		apron.uv1_scale=Vector3(32,32,1)
-		_box(Vector3(185,0.6,135),Vector3(-19,-0.83,0),apron,false)
-		var foundation:=LabArena.material(Color("#555d62"),0.08,0.89)
-		for i in 12:
-			var x:float=-65.0+i*5.5
-			var h:=ground_height(x)-0.5
-			if h>0.0:
-				_box(Vector3(5.5,h,46.8),Vector3(x,h*0.5-0.65,0),foundation,false)
-		_box(Vector3(48,0.6,48),Vector3(22,-0.3,0),concrete)
-		var dx:=RAMP_END-RAMP_START
-		var length:=dx/cos(ANGLE)
-		var ramp:=_box(Vector3(length,0.5,48),Vector3((RAMP_START+RAMP_END)*0.5,ground_height((RAMP_START+RAMP_END)*0.5)-0.25/cos(ANGLE),0),concrete)
-		ramp.rotation.z=-ANGLE
-		var yellow:=LabArena.material(Color("#e79c35"),0.12,0.66)
-		var dark:=LabArena.material(Color("#334957"),0.74,0.58)
-		var rust:=LabArena.material(Color("#995e43"),0.25,0.79)
-		for sign in [-1,1]:
-			# Delineate the physical yard edge and skyline structures, not an
-			# artificial invisible boundary. Off-platform tires recycle.
-			for i in 12:
-				var x: float=-64.0+float(i)*9.0
-				var y:=ground_height(x)
-				_box(Vector3(0.3,3.8,0.3),Vector3(x,y+1.9,sign*25.8),dark,false)
-				_box(Vector3(4.0,0.12,0.16),Vector3(x,y+3.8,sign*25.8),yellow,false)
-			for j in 5:
-				var x:float=1.5+j*8.2
-				var p:=Vector3(x,1.45,sign*28.0)
-				_box(Vector3(7.5,2.9,3.5),p,rust if j%2==0 else dark,false)
-				for k in 9:
-					_box(Vector3(0.09,2.65,0.10),p+Vector3(-3.3+k*0.82,0,-1.80*sign),dark,false)
-		for i in 2:
-			var x:float=-57.0+i*22.0
-			for side in [-1,1]:
-				_box(Vector3(0.35,7.0,0.35),Vector3(x,ground_height(x)+3.5,side*25),dark,false)
-			_box(Vector3(0.38,0.42,50.4),Vector3(x,ground_height(x)+7.0,0),yellow,false)
-		var sky:=Sky.new()
-		var sm:=ProceduralSkyMaterial.new()
-		sm.sky_top_color=Color("#354a66")
-		sm.sky_horizon_color=Color("#cbd3dd")
-		sm.ground_horizon_color=Color("#9cabc0")
-		sm.ground_bottom_color=Color("#53595c")
-		sky.sky_material=sm
-		var panorama:=PanoramaSkyMaterial.new()
-		panorama.panorama=load("res://assets/skies/table_mountain_1_puresky.hdr")
-		sky.sky_material=panorama
-		sky.radiance_size=Sky.RADIANCE_SIZE_128
-		var env:=Environment.new()
-		env.background_mode=Environment.BG_SKY
-		env.sky=sky
-		env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
-		env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-		env.background_energy_multiplier=0.70
-		env.ambient_light_sky_contribution=0.72
-		env.ambient_light_energy=0.45
-		env.fog_enabled=true
-		env.fog_density=0.0007
-		env.fog_sky_affect=0.25
-		env.fog_light_color=Color("#a9bacc")
-		env.ssao_enabled=not headless
-		env.ssao_radius=1.5
-		var world:=WorldEnvironment.new()
-		world.environment=env
-		var exposure:=CameraAttributesPhysical.new()
-		exposure.exposure_aperture=8.0
-		exposure.exposure_shutter_speed=500.0
-		exposure.exposure_sensitivity=100.0
-		world.camera_attributes=exposure
-		arena_root.add_child(world)
-		var sun:=DirectionalLight3D.new()
-		sun.rotation_degrees=Vector3(-34,-125,0)
-		sun.light_intensity_lux=62000.0
-		sun.light_temperature=5400.0
-		sun.light_angular_distance=0.6
-		sun.shadow_enabled=not headless
-		sun.directional_shadow_max_distance=110.0
-		arena_root.add_child(sun)
-		WebProfile.apply_environment(world)
-		WebProfile.apply_sun(sun)
+	region_node=StormRegion.new()
+	arena_root.add_child(region_node)
+	region_node.build(map_id,headless)
 	grid_node=Node3D.new()
 	arena_root.add_child(grid_node)
 	var gridmat:=StandardMaterial3D.new()
@@ -286,12 +225,21 @@ func _build_arena() -> void:
 	gridmat.albedo_color.a=0.44
 	var mesh:=ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_LINES,gridmat)
-	for x in range(0,17):
-		mesh.surface_add_vertex(Vector3(x*GRID,0.015,-FIELD_Z))
-		mesh.surface_add_vertex(Vector3(x*GRID,0.015,FIELD_Z))
-	for z in range(-12,13):
-		mesh.surface_add_vertex(Vector3(0,0.015,z*GRID))
-		mesh.surface_add_vertex(Vector3(FIELD_X,0.015,z*GRID))
+	var gridsize:=6.0 if map_id==2 else GRID
+	var nx:=floori(field_x()/gridsize)
+	var nz:=floori(field_z()/gridsize)
+	for xi in range(nx+1):
+		var x:=float(xi)*gridsize
+		for zi in range(-nz,nz):
+			var z:=float(zi)*gridsize
+			mesh.surface_add_vertex(Vector3(x,ground_height(x,z)+.04,z))
+			mesh.surface_add_vertex(Vector3(x,ground_height(x,z+gridsize)+.04,z+gridsize))
+	for zi in range(-nz,nz+1):
+		var z:=float(zi)*gridsize
+		for xi in range(nx):
+			var x:=float(xi)*gridsize
+			mesh.surface_add_vertex(Vector3(x,ground_height(x,z)+.04,z))
+			mesh.surface_add_vertex(Vector3(x+gridsize,ground_height(x+gridsize,z)+.04,z))
 	mesh.surface_end()
 	var mi:=MeshInstance3D.new()
 	mi.mesh=mesh
@@ -376,6 +324,8 @@ func _ensure_pool(count:int) -> void:
 	event("pool_ready",{"capacity":pool.size()})
 
 func _return_tire(tire:RigidBody3D) -> void:
+	contact_positions.erase(tire)
+	contact_velocities.erase(tire)
 	tire.freeze=true
 	tire.collision_layer=0
 	tire.collision_mask=0
@@ -389,26 +339,27 @@ func _release_tire(id:int, total:int) -> void:
 	var lane:=id%24
 	var row:=float(id/24)
 	var radius:=tire_shapes[id%3].radius
-	var x:float=-22.0-row*1.65
-	var z:float=(float(lane)-11.5)*1.62
+	var x:float=launch_x()-row*1.65
+	var z:float=(float(lane)-11.5)*(4.2 if map_id==2 else 1.62)
 	if preview_mode:
-		z=(float(id)-2.0)*7.0
-		x=-22.0
-	elif pattern==0: x=-22.0
+		z=(float(id)-2.0)*(22.0 if map_id==2 else 7.0)
+		x=launch_x()
+	elif pattern==0: x=launch_x()
 	elif pattern==2:
 		x-=absf(z)*0.34
 	elif pattern==3:
 		# A rotating stagger through the full lane array, never overlapping
 		# at the launch: tires are still spawned by the same real pool.
-		z=(float((id*5)%24)-11.5)*1.62
-		x=-22.0-float(id%3)*1.25
+		z=(float((id*5)%24)-11.5)*(4.2 if map_id==2 else 1.62)
+		x=launch_x()-float(id%3)*1.25
 	z+=rng.randf_range(-0.15,0.15)
 	var angle:float=_profile().angle
+	if map_id==2:angle=atan2(ground_height(x-1,z)-ground_height(x+1,z),2.0)
 	tire.transform=Transform3D(Basis(Vector3.UP,rng.randf_range(-0.055,0.055)),Vector3(x,ground_height(x,z)+radius/cos(angle)+(0.12 if map_id==0 else 0.19),z))
 	tire.gravity_scale=_profile().gravity
 	tire.linear_damp=_profile().drag
 	tire.physics_material_override.friction=0.72 if map_id==0 else _profile().friction
-	tire.contact_monitor=map_id!=0 and id<100
+	tire.contact_monitor=id<100
 	tire.max_contacts_reported=6 if tire.contact_monitor else 0
 	tire.collision_layer=TIRE_LAYER
 	tire.collision_mask=WORLD_LAYER|OBJ_LAYER|TIRE_LAYER
@@ -420,6 +371,7 @@ func _release_tire(id:int, total:int) -> void:
 	tire.linear_velocity=forward*speed
 	tire.angular_velocity=Vector3(0,0,-speed/radius*rng.randf_range(0.87,1.15))
 	active.append(tire)
+	if unburst_barrels>0:_remember_contact_body(tire)
 	released+=1
 	peak_active=maxi(peak_active,active.size())
 	if id==0 or id+1==total or id%50==49:
@@ -481,9 +433,17 @@ func _make_target(entry:Dictionary,id:int) -> RigidBody3D:
 			body.add_child(LabArena.decoration(Vector3(0.015,0.11,0.74),Vector3(side*0.132,0.36,0),stripe))
 	body.position=Vector3(entry.x,ground_height(entry.x,entry.z)+spec.size.y*0.5+0.02,entry.z)
 	body.rotation.y=entry.yaw
+	if map_id==2:
+		# Seat the authored base on the actual local terrain plane.
+		var x:float=entry.x;var z:float=entry.z
+		var n:=Vector3((ground_height(x-1,z)-ground_height(x+1,z))*.5,1.0,(ground_height(x,z-1)-ground_height(x,z+1))*.5).normalized()
+		var zaxis:=Vector3(sin(entry.yaw),0,cos(entry.yaw)).slide(n).normalized()
+		body.basis=Basis(n.cross(zaxis).normalized(),n,zaxis)
+		body.position=Vector3(x,ground_height(x,z),z)+n*(spec.size.y*.5+.03)
 	add_child(body)
 	body.body_entered.connect(_contact.bind(body))
 	target_meta[body]={"id":id,"kind":kind,"hit":false,"depth":0,"entry":entry.duplicate(),"source":-1}
+	if kind==2:unburst_barrels+=1
 	return body
 
 func _rebuild_targets() -> void:
@@ -501,10 +461,13 @@ func _rebuild_targets() -> void:
 	pending_seen.clear()
 	burst_queue.clear()
 	burst_ids.clear()
+	contact_positions.clear()
+	contact_velocities.clear()
+	unburst_barrels=0
 	for i in layout.size(): targets.append(_make_target(layout[i],i))
 
 func _valid_site(p:Vector2,kind:int) -> bool:
-	if kind<0 or kind>=OPTIONS.size() or absf(p.y)>FIELD_Z-0.8 or p.x<0.6 or p.x>FIELD_X-0.6: return false
+	if kind<0 or kind>=OPTIONS.size() or absf(p.y)>field_z()-0.8 or p.x<0.6 or p.x>field_x()-0.6: return false
 	for entry in layout:
 		if p.distance_to(Vector2(entry.x,entry.z))<GRID*0.77: return false
 	return budget_used+int(OPTIONS[kind].cost)<=BUDGET
@@ -550,16 +513,29 @@ func load_example() -> void:
 			for z in [-12.0,-6.0,0.0,6.0,12.0]:place(1,10.5,z)
 			for z in [-6.0,6.0]:place(2,3.0,z)
 		1:
+			# Urban medians lie exactly in the -12/0/+12 lanes. Putting
+			# all demonstration barrels behind those raised curbs robbed
+			# the incoming tires of impact speed and made the intended
+			# example burst chain dependent on crowd contact order. Place
+			# the same three barrels in adjacent open lanes instead.
+			# Same objects, cost, physical threshold and domino rows.
 			for z in [-12.0,0.0,12.0]:
-				place(2,1.5,z)
+				place(2,1.5,z+3.0 if z<0.0 else z-3.0)
 				for x in [3.0,4.5,6.0,7.5,9.0,10.5]:place(0,x,z)
 				place(1,12.0,z)
 			for z in [-6.0,6.0]:place(1,3.0,z)
 		2:
-			for z in [-15.0,-7.5,0.0,7.5,15.0]:
-				for x in [1.5,3.0,4.5]:place(0,x,z,0.3 if z>0 else -0.3)
-				place(1,6.0,z)
-			for z in [-1.5,1.5,7.5]:place(2,9.0,z)
+			# Three broad natural catchments, each has three staggered
+			# physical demolition opportunities. Same 100-point budget.
+			for section in 3:
+				var x:float=15.0+float(section)*145.0
+				var neg:float=[-69.0,-57.0,-63.0][section]
+				var pos:float=[69.0,42.0,60.0][section]
+				for z in [neg-1.5,neg+1.5,pos-1.5,pos+1.5]:
+					place(0,x,z)
+					place(0,x+1.5,z)
+				place(2,x+4.5,neg)
+				place(1,x+6.0,pos)
 		3:
 			for z in [-16.5,-13.5,-7.5,0.0,7.5,13.5,16.5]:
 				for x in [1.5,3.0,4.5]:place(0,x,z)
@@ -572,13 +548,21 @@ func load_example() -> void:
 				place(0,4.5+absf(z)*0.3,z)
 			for z in [-7.5,0.0,7.5]:place(2,1.5,z)
 			for z in [-3.0,3.0,9.0]:place(1,12.5,z)
+	# Keep launch-proximate domino clusters, but relocate a subset of
+	# original purchased targets into two physically reachable terraces.
+	# Same objects/cost, no free points, no respawning.
+	if map_id!=2:
+		for i in layout.size():
+			if i%4==2:layout[i].x+=27.0
+			elif i%4==3:layout[i].x+=54.0
+	_rebuild_targets()
 	event("example_loaded",{"map":map_id,"objects":layout.size(),"budget":budget_used})
 
 func _layout_path(index:int)->String:
-	return "user://tire-storm-layout-%d.json"%index
+	return "user://tire-storm-layout-2-kilometer.json" if index==2 else "user://tire-storm-layout-%d.json"%index
 
 func _record_path(index:int,count:int)->String:
-	return "user://tire-storm-result-%d-%d.json"%[index,count]
+	return "user://tire-storm-result-2-kilometer-%d.json"%count if index==2 else "user://tire-storm-result-%d-%d.json"%[index,count]
 
 func _write_save(path:String,data:Dictionary)->bool:
 	var tmp:=path+".tmp"
@@ -611,6 +595,7 @@ func load_layout()->bool:
 	var parsed:=_read_save(_layout_path(map_id))
 	# Migrate the original factory-only v1 save on read; never overwrite it.
 	if parsed.is_empty() and map_id==0:parsed=_read_save("user://tire-storm-layout.json")
+	if parsed.is_empty() and map_id==2:parsed=_read_save("user://tire-storm-layout-2.json")
 	if int(parsed.get("version",0)) not in [1,2] or int(parsed.get("map",0))!=map_id or not parsed.get("layout") is Array:return false
 	var incoming:Array=parsed.layout
 	if incoming.size()>50:return false
@@ -621,7 +606,7 @@ func load_layout()->bool:
 		for key in ["kind","x","z","yaw"]:
 			if not e.has(key) or not (e[key] is int or e[key] is float) or not is_finite(float(e[key])):return false
 		var kind:=int(e.kind)
-		if kind<0 or kind>=OPTIONS.size() or kind!=float(e.kind) or absf(e.z)>FIELD_Z-0.8 or e.x<0.6 or e.x>FIELD_X-0.6:return false
+		if kind<0 or kind>=OPTIONS.size() or kind!=float(e.kind) or absf(e.z)>field_z()-0.8 or e.x<0.6 or e.x>field_x()-0.6:return false
 		var p:=Vector2(e.x,e.z)
 		for o in validated:
 			if p.distance_to(Vector2(o.x,o.z))<GRID*0.77:return false
@@ -669,6 +654,10 @@ func begin(preview:=false) -> bool:
 	recycled=0
 	landed.clear()
 	reached_field=0
+	for section in section_reached:section.clear()
+	furthest_x=launch_x()
+	first_hit_time=-1.0
+	last_score_time=-1.0
 	hits=0
 	chains=0
 	max_chain=0
@@ -686,10 +675,18 @@ func begin(preview:=false) -> bool:
 	elapsed=0.0
 	tick=0
 	idle_time=0.0
+	old_cap_logged=false
+	stopped_by_player=false
+	stopped_at_motion=0
+	non_tire_motion=0
+	finish_reason="SETTLED"
 	formation.stop()
 	formation_subject=null
-	storm_progress=-22.0
-	replay_progress=-22.0
+	storm_progress=launch_x()
+	replay_progress=launch_x()
+	storm_lateral=0.0
+	tracked_front_x=launch_x()
+	replay_lateral=0.0
 	recent.clear()
 	best_clip.clear()
 	best_clip_score=0
@@ -703,32 +700,77 @@ func begin(preview:=false) -> bool:
 	_ensure_pool(5 if preview else tire_count)
 	phase="COUNTDOWN"
 	countdown=1.0 if preview else 3.0
-	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity})
+	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity,"barrel_contact_model":2})
 	_update_hud()
 	return true
 
 func _launch_run() -> void:
 	phase="PREVIEW" if preview_mode else "RELEASE"
+	camera_mode=STORM_VIEWS[camera_view]
 	grid_node.hide()
 	for body in targets:
 		body.freeze=false
 		body.sleeping=true
+	_remember_contact_state()
 	last_wall_usec=Time.get_ticks_usec()
 	event("release_start",{"preview":preview_mode,"tires":5 if preview_mode else tire_count,"pattern":PATTERNS[pattern]})
+	_update_hud()
+
+func _remember_contact_body(body:RigidBody3D)->void:
+	contact_positions[body]=body.position
+	contact_velocities[body]=body.linear_velocity
+
+func _remember_contact_state()->void:
+	if unburst_barrels<=0:return
+	for body in active:_remember_contact_body(body)
+	for body in targets:_remember_contact_body(body)
+	for body in fragments:_remember_contact_body(body)
+
+func _barrel_contact_measurement(other:RigidBody3D,body:RigidBody3D,post_speed:float)->Dictionary:
+	# Positive closing component of actual relative velocity along the
+	# pre-contact centre axis. It is an incoming approach estimate, not
+	# an invented impulse, and is only evaluated on actual solver contacts.
+	var axis:=Vector3.ZERO
+	var relative:=Vector3.ZERO
+	if contact_positions.has(body) and contact_positions.has(other):
+		var separation:Vector3=contact_positions[body]-contact_positions[other]
+		if separation.length_squared()>.000001:
+			axis=separation.normalized()
+			relative=contact_velocities[other]-contact_velocities[body]
+	var approach:=maxf(0.0,relative.dot(axis))
+	return {"post":post_speed,"approach":approach,"axis":LabTrace.vec(axis),"relative":LabTrace.vec(relative)}
 
 func _contact(other:Node,body:RigidBody3D) -> void:
-	if phase not in ["RELEASE","PREVIEW"] or not target_meta.has(body) or target_meta[body].hit: return
+	if phase not in ["RELEASE","PREVIEW"] or not target_meta.has(body):return
+	var m:Dictionary=target_meta[body]
+	# One hit scores once; an intact already-scored barrel may still burst
+	# if a later real collision meets the original physical speed threshold.
+	if m.hit and (m.kind!=2 or burst_ids.has(body)):return
 	if other is not RigidBody3D:return
 	var is_tire:bool=other.name.begins_with("StormTire_") and other in active
 	var is_obj:bool=target_meta.has(other) or fragment_sources.has(other)
 	if not is_tire and not is_obj:return
-	# Signal delivered after Jolt solved the contact, so velocity of either
-	# dynamic body may contain the transferred impulse.
 	var speed:float=maxf(other.linear_velocity.length(),body.linear_velocity.length())
+	var proof:Dictionary={}
+	if m.kind==2:
+		proof=_barrel_contact_measurement(other,body,speed)
+		speed=maxf(speed,float(proof.approach))
 	if speed<0.8:return
-	contact_events.append([body,fragment_sources.get(other,other),is_tire,speed])
+	contact_events.append([body,fragment_sources.get(other,other),is_tire,speed,proof])
 
-func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:="contact") -> bool:
+func _queue_barrel_impact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:String,proof:Dictionary)->void:
+	if speed<BARREL_BURST_SPEED or burst_ids.has(body) or not target_meta.has(body):return
+	var m:Dictionary=target_meta[body]
+	if m.kind!=2 or not m.hit:return
+	if not direct and (not target_meta.has(source) or not target_meta[source].hit):return
+	burst_ids[body]=true
+	burst_queue.append(body)
+	unburst_barrels=maxi(0,unburst_barrels-1)
+	# Keep the measured incoming/post-solve data so CI can prove the fixed
+	# threshold and the existing actual contact/burst causality.
+	event("barrel_impact_verified",{"target":m.id,"source":-1 if direct else int(target_meta[source].id),"direct":direct,"method":method,"speed":speed,"threshold":BARREL_BURST_SPEED,"post_speed":float(proof.get("post",speed)),"approach_speed":float(proof.get("approach",0.0)),"pre_axis":proof.get("axis",[0.0,0.0,0.0]),"pre_relative_velocity":proof.get("relative",[0.0,0.0,0.0])})
+
+func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:="contact",proof:Dictionary={}) -> bool:
 	if not target_meta.has(body) or target_meta[body].hit or not is_instance_valid(source): return false
 	if not direct and (not target_meta.has(source) or not target_meta[source].hit):return false
 	var depth:int=0 if direct else int(target_meta[source].depth)+1
@@ -738,6 +780,8 @@ func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,
 	m.depth=depth
 	m.source=-1 if direct else int(target_meta[source].id)
 	hits+=1
+	if first_hit_time<0.0:first_hit_time=elapsed
+	last_score_time=elapsed
 	if depth>0: chains+=1
 	max_chain=maxi(max_chain,depth)
 	var points:int=int(OPTIONS[m.kind].points)*mult
@@ -749,9 +793,7 @@ func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,
 	# reacting to real collisions and cannot score twice.
 	if m.kind==1 and speed>=4.0:
 		_fracture_crate(body,speed)
-	if m.kind==2 and speed>=3.0 and not burst_ids.has(body):
-		burst_ids[body]=true
-		burst_queue.append(body)
+	if m.kind==2:_queue_barrel_impact(body,source,direct,speed,method,proof)
 	if not headless and m.kind==0:
 		var visual:=body.get_child(1) as MeshInstance3D
 		if visual!=null: visual.material_override=LabArena.material(Color("#677c87"),0.2,0.78)
@@ -882,15 +924,21 @@ func _burst_visual(p:Vector3)->void:
 	tw.tween_callback(ring.queue_free)
 
 
+func _resolve_contact_row(row:Array)->bool:
+	var scored:=_score_contact(row[0],row[1],row[2],row[3],"contact",row[4])
+	if not scored and is_instance_valid(row[0]) and is_instance_valid(row[1]):
+		_queue_barrel_impact(row[0],row[1],row[2],row[3],"contact",row[4])
+	return scored
+
 func _resolve_contacts() -> void:
 	if contact_events.is_empty() and burst_queue.is_empty():return
 	# Direct tire contacts first, then propagate eligible causal object links.
 	for row in contact_events:
-		if row[2]:_score_contact(row[0],row[1],true,row[3])
+		if row[2]:_resolve_contact_row(row)
 	for pass_no in 4:
 		var progress:=false
 		for row in contact_events:
-			if not row[2] and _score_contact(row[0],row[1],false,row[3]):progress=true
+			if not row[2] and _resolve_contact_row(row):progress=true
 		if not progress:break
 	contact_events.clear()
 	# The queue is bounded by the layout (at most ten barrels in budget).
@@ -937,31 +985,70 @@ func _physics_process(delta:float) -> void:
 						region_contacts[tire]=true
 						event("region_hazard",{"map":map_id,"tire":str(tire.name),"position":LabTrace.vec(p)})
 						break
+		furthest_x=maxf(furthest_x,p.x)
+		for section_index in 3:
+			if p.x>=float(section_index)*zone_step() and not section_reached[section_index].has(tire):
+				section_reached[section_index][tire]=true
+				if section_reached[section_index].size()==1:
+					event("storm_section_first_arrival",{"section":section_index+1,"seconds":elapsed,"tire":str(tire.name),"position":LabTrace.vec(p)})
 		if p.x>=0 and not landed.has(tire):
 			landed[tire]=true
 			reached_field+=1
-		if p.y<-9 or p.x>54 or absf(p.z)>31 or p.x<-73:
+		if _out_of_region(p):
 			_return_tire(tire)
 			active.remove_at(i)
 			recycled+=1
-		elif not tire.sleeping and tire.linear_velocity.length()>0.45:moving+=1
-	if released==total and moving==0:idle_time+=delta
+		elif not tire.sleeping and (tire.linear_velocity.length()>.25 or tire.angular_velocity.length()>1.0):moving+=1
+	# End only after the actual released storm, including potential chain
+	# debris, is physically quiet or has left the reachable arena.
+	non_tire_motion=0
+	for b in targets+fragments:
+		if not b.visible or b.freeze:continue
+		if not b.position.is_finite() or not b.linear_velocity.is_finite():
+			event("invalid_prop_body",{"body":str(b.name)})
+			b.freeze=true;b.collision_layer=0;b.collision_mask=0;b.hide()
+			continue
+		if _out_of_region(b.position):
+			b.freeze=true;b.collision_layer=0;b.collision_mask=0;b.hide()
+			continue
+		if not b.sleeping and (b.linear_velocity.length()>.25 or b.angular_velocity.length()>1.0):non_tire_motion+=1
+	if released==total and moving==0 and non_tire_motion==0:idle_time+=delta
 	else:idle_time=0.0
+	stopped_at_motion=moving+non_tire_motion
+	if elapsed>=95.0 and not old_cap_logged:
+		old_cap_logged=true
+		event("storm_continues_past_old_cap",{"seconds":elapsed,"moving_tires":moving,"moving_props":non_tire_motion,"hits":hits,"score":score_base})
 	# Only actual advancing tires move the view. Never use impact positions
 	# or jump backward when the front tire recycles.
+	var leading:RigidBody3D
 	for tire in active:
-		storm_progress=maxf(storm_progress,minf(tire.position.x,FIELD_X-4.0))
+		if not is_instance_valid(leading) or tire.position.x>leading.position.x:leading=tire
+	if is_instance_valid(leading):
+		var cap:=StormRegion.bounds(map_id).end.x-2.0 if map_id==2 else field_x()-4.0
+		storm_progress=maxf(storm_progress,minf(leading.position.x,cap))
+		if map_id==2:
+			var focus_ease:=1.0-exp(-delta*1.6)
+			tracked_front_x=lerpf(tracked_front_x,leading.position.x,focus_ease)
+			storm_lateral=lerpf(storm_lateral,leading.position.z,focus_ease)
 	if not headless and replay_record and not preview_mode and tick%12==0:_record_clip()
 	if tick%120==0:
-		event("storm_sample",{"released":released,"active":active.size(),"moving":moving,"hits":hits,"chains":chains,"seconds":elapsed,"recycled":recycled,"reached_field":reached_field,"score":score_base})
+		event("storm_sample",{"released":released,"active":active.size(),"moving":moving,"hits":hits,"chains":chains,"seconds":elapsed,"recycled":recycled,"reached_field":reached_field,"section_arrivals":[section_reached[0].size(),section_reached[1].size(),section_reached[2].size()],"score":score_base})
+	_remember_contact_state()
 	var cost:=Time.get_ticks_usec()-begin_usec
 	step_usec_total+=cost
 	step_usec_max=maxi(step_usec_max,cost)
 	measured_ticks+=1
-	# Wave release of 500 needs 50 seconds; cap starts at the end of release.
-	var duration:=15.0 if preview_mode else maxf(finish_time,float(total)/10.0+22.0) if pattern==0 else finish_time
-	if elapsed>=duration or (released==total and idle_time>2.5):
+	# No elapsed-time cutoff. Counts and fragments are bounded by the
+	# existing pool and placement budget. The player can explicitly stop.
+	if released==total and idle_time>5.0:
+		finish_reason="OUT OF MAP" if active.is_empty() else "SETTLED"
 		_finish()
+
+func stop_storm()->void:
+	if phase not in ["RELEASE","PREVIEW"]:return
+	stopped_by_player=true
+	finish_reason="PLAYER STOP"
+	_finish()
 
 func _finish() -> void:
 	wall_run_usec=Time.get_ticks_usec()-last_wall_usec
@@ -986,8 +1073,8 @@ func _finish() -> void:
 	if tire_count==500 and score_final>=10000:achievements.append("TIRE TSUNAMI")
 	if attempts==1 and score_final>=5000:achievements.append("ONE-TAKE WONDER")
 	phase="RESULTS"
-	result={"score":score_final,"base":score_base,"hits":hits,"objects":layout.size(),"coverage":coverage,"coverage_multiplier":coverage_mult,"efficiency":efficiency,"style":style_points,"chains":chains,"max_chain":max_chain,"released":released,"peak_active":peak_active,"recycled":recycled,"reached_field":reached_field,"budget":budget_used,"seconds":elapsed,"map":map_id,"pattern":pattern,"gravity":_profile().gravity,"region_contacts":region_contacts.size(),"drag_contacts":drag_contacts.size(),"barrels_burst":barrels_burst,"fragments":fragments.size(),"achievements":achievements.duplicate(),"script_avg_usec":float(step_usec_total)/maxi(1,measured_ticks),"script_max_usec":step_usec_max,"wall_seconds":wall_run_usec/1e6}
-	last_record_saved=_save_result()
+	result={"score":score_final,"base":score_base,"hits":hits,"objects":layout.size(),"coverage":coverage,"coverage_multiplier":coverage_mult,"efficiency":efficiency,"style":style_points,"chains":chains,"max_chain":max_chain,"released":released,"peak_active":peak_active,"recycled":recycled,"reached_field":reached_field,"budget":budget_used,"seconds":elapsed,"finish_reason":finish_reason,"motion_at_finish":stopped_at_motion,"continued_past_old_cap":old_cap_logged,"first_hit_s":first_hit_time,"last_hit_s":last_score_time,"furthest_x":furthest_x,"section_arrivals":[section_reached[0].size(),section_reached[1].size(),section_reached[2].size()],"map":map_id,"pattern":pattern,"gravity":_profile().gravity,"region_contacts":region_contacts.size(),"drag_contacts":drag_contacts.size(),"barrels_burst":barrels_burst,"fragments":fragments.size(),"achievements":achievements.duplicate(),"script_avg_usec":float(step_usec_total)/maxi(1,measured_ticks),"script_max_usec":step_usec_max,"wall_seconds":wall_run_usec/1e6}
+	last_record_saved=false if stopped_by_player else _save_result()
 	result["best_score"]=local_best
 	result["record_saved"]=last_record_saved
 	event("storm_results",result)
@@ -1005,7 +1092,7 @@ func reset_planning() -> void:
 	_update_hud()
 
 func _record_clip() -> void:
-	var frame:Dictionary={"tires":{},"targets":[],"fragments":[],"front":storm_progress}
+	var frame:Dictionary={"tires":{},"targets":[],"fragments":[],"front":storm_progress,"tracked_front":tracked_front_x,"lateral":storm_lateral}
 	for tire in active:frame.tires[int(str(tire.name).get_slice("_",1))]=tire.transform
 	for t in targets:frame.targets.append({"transform":t.transform,"visible":t.visible})
 	for f in fragments:frame.fragments.append(f.transform)
@@ -1026,7 +1113,8 @@ func play_highlight() -> void:
 	for body in targets:replay_end.targets.append({"transform":body.transform,"visible":body.visible})
 	for f in fragments:replay_end.fragments.append(f.transform)
 	replay_time=0
-	replay_progress=float(best_clip[0].get("front",storm_progress))
+	replay_progress=float(best_clip[0].get("tracked_front",storm_progress) if map_id==2 else best_clip[0].get("front",storm_progress))
+	replay_lateral=float(best_clip[0].get("lateral",storm_lateral))
 	replay_index=0
 	replaying=true
 	event("highlight_play",{"frames":best_clip.size()})
@@ -1041,7 +1129,8 @@ func _play_frame(frame:Dictionary) -> void:
 	for i in fragments.size():
 		fragments[i].visible=i<frame.fragments.size()
 		if fragments[i].visible:fragments[i].transform=frame.fragments[i]
-	replay_progress=float(frame.get("front",storm_progress))
+	replay_progress=float(frame.get("tracked_front",storm_progress) if map_id==2 else frame.get("front",storm_progress))
+	replay_lateral=float(frame.get("lateral",storm_lateral))
 
 func _end_highlight() -> void:
 	for i in pool.size():
@@ -1061,21 +1150,31 @@ func _build_camera() -> void:
 	camera.current=true
 	camera.fov=65
 	camera.near=0.15
-	camera.far=220
+	camera.far=2500
 	add_child(camera)
-	camera.position=Vector3(29,37,44)
+	_snap_planning_camera()
+
+func _snap_planning_camera()->void:
+	# A map selection is a deliberate navigation change, not a live cut.
+	# Settle immediately before accepting pointer input on the new terrain.
+	if not is_instance_valid(camera):return
+	camera_focus=Vector3(planning_center.x,ground_height(planning_center.x,planning_center.y),planning_center.y)
+	camera.position=camera_focus+Vector3(cos(orbit_yaw)*83,78,sin(orbit_yaw)*90)*orbit_zoom*(4.8 if map_id==2 else 1.0)
+	camera.position.y=maxf(camera.position.y,ground_height(camera.position.x,camera.position.z)+2.0)
 	camera.look_at(camera_focus)
 
 func cycle_camera() -> void:
 	formation.stop()
 	formation_subject=null
 	camera_view=(camera_view+1)%STORM_VIEWS.size()
+	if phase!="PLANNING":camera_mode=STORM_VIEWS[camera_view]
 	event("camera_manual",{"view":camera_view,"name":STORM_VIEWS[camera_view],"phase":phase})
 	_update_hud()
 
 func _storm_camera_target() -> Vector3:
-	var progress:=replay_progress if replaying else storm_progress
-	return Vector3(progress+4.0,ground_height(progress,0.0)+.5,0.0)
+	var progress:=replay_progress if replaying else (tracked_front_x if map_id==2 else storm_progress)
+	var z:=replay_lateral if replaying else storm_lateral
+	return Vector3(progress+4.0,ground_height(progress,z)+.5,z)
 
 func _formation_target(storm_target:Vector3) -> RigidBody3D:
 	var candidates:=pool if replaying else active
@@ -1107,8 +1206,8 @@ func _process(delta:float) -> void:
 	var storm_target:=_storm_camera_target()
 	var flying:=false
 	if phase in ["PLANNING","COUNTDOWN"]:
-		focus=Vector3(9,0,0)
-		desired=focus+Vector3(cos(orbit_yaw)*38,34,sin(orbit_yaw)*44)*orbit_zoom
+		focus=Vector3(planning_center.x,ground_height(planning_center.x,planning_center.y),planning_center.y)
+		desired=focus+Vector3(cos(orbit_yaw)*83,78,sin(orbit_yaw)*90)*orbit_zoom*(4.8 if map_id==2 else 1.0)
 		camera_mode="PLANNING ORBIT"
 	else:
 		# Live preview, full storm, results and explicit replay all retain
@@ -1130,17 +1229,18 @@ func _process(delta:float) -> void:
 				camera_focus=p
 				flying=true
 			2:
-				focus=Vector3(6,ground_height(6,0),0)
-				desired=focus+Vector3(-28,36,44)
+				focus=Vector3(field_x()*.34,ground_height(field_x()*.34,0),0)
+				desired=focus+Vector3(-65,76,80)*(4.0 if map_id==2 else 1.0)
 			3:
-				focus=Vector3(8,ground_height(8,0),0)
-				desired=focus+Vector3(-.2,56,0)
+				focus=Vector3(field_x()*.32,ground_height(field_x()*.32,0),0)
+				desired=focus+Vector3(-.2,125,0)*(4.0 if map_id==2 else 1.0)
 				up=Vector3.FORWARD
 			4:
-				focus=Vector3(9,ground_height(9,0)+.5,0)
-				desired=focus+Vector3(-8,12,43)
+				focus=Vector3(field_x()*.34,ground_height(field_x()*.34,0)+.5,0)
+				desired=focus+Vector3(-12,29,100)*(4.0 if map_id==2 else 1.0)
 	var ease:=1.0-exp(-maxf(delta,0.0)*2.8)
 	if not flying:
+		desired.y=maxf(desired.y,ground_height(desired.x,desired.z)+2.0)
 		formation.stop()
 		camera.position=camera.position.lerp(desired,ease)
 		camera_focus=camera_focus.lerp(focus,ease)
@@ -1162,11 +1262,24 @@ func _process(delta:float) -> void:
 func _pointer_site(screen:Vector2) -> Vector2:
 	var p:=camera.project_ray_origin(screen)
 	var dir:=camera.project_ray_normal(screen)
-	if absf(dir.y)<0.001:return Vector2.INF
-	var distance:=(-p.y)/dir.y
-	if distance<0:return Vector2.INF
-	p+=dir*distance
-	return Vector2(snappedf(p.x,GRID),snappedf(p.z,GRID))
+	var query:=PhysicsRayQueryParameters3D.create(p,p+dir*2500.0,WORLD_LAYER)
+	var result:=get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty():return Vector2.INF
+	var hit:Vector3=result.position
+	return Vector2(snappedf(hit.x,GRID),snappedf(hit.z,GRID))
+
+func _remove_pointer(screen:Vector2)->bool:
+	# Prefer the visible authored object, accounting for height and slope;
+	# ground ray remains the fallback when selecting around its base.
+	var p:=camera.project_ray_origin(screen)
+	var dir:=camera.project_ray_normal(screen)
+	var query:=PhysicsRayQueryParameters3D.create(p,p+dir*2500.0,WORLD_LAYER|OBJ_LAYER)
+	var result:=get_world_3d().direct_space_state.intersect_ray(query)
+	if not result.is_empty() and target_meta.has(result.collider):
+		var entry:Dictionary=target_meta[result.collider].entry
+		return remove_near(Vector2(entry.x,entry.z))
+	var site:=_pointer_site(screen)
+	return site.is_finite() and remove_near(site)
 
 func _update_ghost() -> void:
 	if headless or phase!="PLANNING":
@@ -1177,13 +1290,20 @@ func _update_ghost() -> void:
 		ghost.hide()
 		return
 	var site:=_pointer_site(pointer)
-	if not site.is_finite() or site.x<0 or site.x>FIELD_X or absf(site.y)>FIELD_Z:
+	if not site.is_finite() or site.x<0 or site.x>field_x() or absf(site.y)>field_z():
 		ghost.hide()
 		return
 	var size:Vector3=OPTIONS[brush].size
 	(ghost.mesh as BoxMesh).size=size
-	ghost.position=Vector3(site.x,size.y*0.5,site.y)
+	ghost.basis=Basis.IDENTITY
+	ghost.position=Vector3(site.x,ground_height(site.x,site.y)+size.y*0.5,site.y)
 	ghost.rotation.y=brush_yaw
+	if map_id==2:
+		var x:=site.x;var z:=site.y
+		var n:=Vector3((ground_height(x-1,z)-ground_height(x+1,z))*.5,1.0,(ground_height(x,z-1)-ground_height(x,z+1))*.5).normalized()
+		var zaxis:=Vector3(sin(brush_yaw),0,cos(brush_yaw)).slide(n).normalized()
+		ghost.basis=Basis(n.cross(zaxis).normalized(),n,zaxis)
+		ghost.position=Vector3(x,ground_height(x,z),z)+n*(size.y*.5+.03)
 	ghost_material.albedo_color=Color(0.25,0.85,0.8,0.40) if _valid_site(site,brush) else Color(0.9,0.2,0.15,0.48)
 	ghost.show()
 
@@ -1328,6 +1448,7 @@ func _build_hud() -> void:
 	action_bar.add_theme_constant_override("separation",7)
 	controls.add_child(action_bar)
 	new_plan_button=_button(action_bar,"NEW PLAN",reset_planning)
+	stop_button=_button(action_bar,"STOP RUN",stop_storm)
 	camera_button=_button(action_bar,"CAMERA  [C]",cycle_camera)
 	camera_button.custom_minimum_size.x=132
 	replay_button=_button(action_bar,"HIGHLIGHT",play_highlight)
@@ -1378,6 +1499,7 @@ func _update_hud() -> void:
 	planning_group.visible=planning
 	planning_bar.visible=planning
 	action_bar.visible=not planning
+	stop_button.visible=phase in ["RELEASE","PREVIEW"]
 	replay_button.visible=results
 	replay_button.disabled=not results or best_clip.is_empty() or replaying
 	score_label.text="%06d"%(score_final if results else score_base)
@@ -1386,7 +1508,7 @@ func _update_hud() -> void:
 	if planning:
 		status_label.text="PLAN  /  "+StormRegion.NAMES[map_id]
 		count_label.text="BEST %d  ·  %d TIRES"%[local_best,tire_count]
-		help_label.text="Click place  ·  Right-click remove  ·  Q/E rotate  ·  ←/→ orbit  ·  Wheel zoom  ·  F8 menu"
+		help_label.text="Click place  ·  Right remove  ·  1/2/3 sections  ·  WASD pan  ·  Q/E rotate  ·  ←/→ orbit  ·  Wheel zoom"
 		map_menu.tooltip_text=_profile().description
 		if preview_score>0:
 			results_label.text="Preview: %d points. Adjust your plan, then release the full storm."%preview_score
@@ -1396,7 +1518,7 @@ func _update_hud() -> void:
 		count_label.text="%d TIRES READY"%(5 if preview_mode else tire_count)
 		help_label.text="Storm ready  ·  C camera  ·  F8 menu"
 	elif results:
-		status_label.text="COMPLETE  /  "+StormRegion.NAMES[map_id]
+		status_label.text=finish_reason+"  /  "+StormRegion.NAMES[map_id]
 		count_label.text="%d HITS  ·  %d CHAIN"%[hits,chains]
 		help_label.text="%d%% COVERAGE  ·  ×%.2f COVERAGE  ·  ×%.2f EFFICIENCY  ·  +%d STYLE"%[roundi(result.coverage*100),result.coverage_multiplier,result.efficiency,result.style]
 		results_label.text="BEST %d  ·  %d BURSTS  ·  %d HAZARD HITS  ·  %s"%[local_best,barrels_burst,region_contacts.size(),"  |  ".join(achievements)]
@@ -1404,7 +1526,7 @@ func _update_hud() -> void:
 	else:
 		status_label.text=("PREVIEW  /  " if preview_mode else "STORM  /  ")+StormRegion.NAMES[map_id]
 		count_label.text="%d/%d TIRES  ·  %d HITS  ·  %d CHAIN"%[released,5 if preview_mode else tire_count,hits,chains]
-		help_label.text="%.1fs  ·  %d ACTIVE  ·  %d REACHED  ·  %s"%[elapsed,active.size(),reached_field,camera_mode]
+		help_label.text="%.1fs  ·  %d ACTIVE  ·  ZONES %d/%d/%d  ·  %s"%[elapsed,active.size(),section_reached[0].size(),section_reached[1].size(),section_reached[2].size(),camera_mode]
 	status_label.tooltip_text=status_label.text
 	count_label.tooltip_text=count_label.text
 	results_label.tooltip_text=results_label.text
@@ -1426,14 +1548,20 @@ func _unhandled_input(e:InputEvent) -> void:
 				KEY_E:brush_yaw+=PI/12
 				KEY_LEFT:orbit_yaw-=0.20
 				KEY_RIGHT:orbit_yaw+=0.20
+				KEY_1:planning_center=Vector2(20 if map_id==2 else 10,0);orbit_zoom=.23 if map_id==2 else .38
+				KEY_2:planning_center=Vector2(zone_step()+20 if map_id==2 else 38,0);orbit_zoom=.23 if map_id==2 else .38
+				KEY_3:planning_center=Vector2(zone_step()*2+20 if map_id==2 else 64,0);orbit_zoom=.23 if map_id==2 else .38
+				KEY_W:planning_center.x=clampf(planning_center.x+8,0,field_x())
+				KEY_S:planning_center.x=clampf(planning_center.x-8,0,field_x())
+				KEY_A:planning_center.y=clampf(planning_center.y-6,-field_z(),field_z())
+				KEY_D:planning_center.y=clampf(planning_center.y+6,-field_z(),field_z())
 				KEY_SPACE:begin(false)
 		elif e.keycode==KEY_ESCAPE:reset_planning()
 	if e is InputEventMouseButton and e.pressed and phase=="PLANNING":
 		if _hud_covers(e.position):return
-		if e.button_index==MOUSE_BUTTON_WHEEL_UP:orbit_zoom=maxf(0.65,orbit_zoom-0.08)
+		if e.button_index==MOUSE_BUTTON_WHEEL_UP:orbit_zoom=maxf(0.065 if map_id==2 else .26,orbit_zoom-(.035 if map_id==2 else .08))
 		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN:orbit_zoom=minf(1.8,orbit_zoom+0.08)
-		elif e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		elif e.button_index==MOUSE_BUTTON_RIGHT:_remove_pointer(e.position)
+		elif e.button_index==MOUSE_BUTTON_LEFT:
 			var site:=_pointer_site(e.position)
-			if not site.is_finite():return
-			if e.button_index==MOUSE_BUTTON_LEFT:place(brush,site.x,site.y,brush_yaw)
-			else:remove_near(site)
+			if site.is_finite():place(brush,site.x,site.y,brush_yaw)

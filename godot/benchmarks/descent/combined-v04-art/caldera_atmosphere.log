@@ -1,0 +1,24 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS altitude-aerosol haze preserves actual near-track visibility
+PASS distance layering visible without blanket opaque near fog
+PASS actual earned Caldera stage
+PASS actual regional volcanic radial geometry
+PASS actual selected visual atmosphere mode; no fallback side effects
+PASS actual neutral daylight sun direction aligned with photographed HDRI
+PASS actual photographic sky and transparent near atmosphere
+PASS actual renderer-specific haze color and energy preserve distant contrast
+PASS multiple real grounded lava-active volcanic plume sources
+PASS actual lava-source plume anchored to exact physical terrain
+PASS plume rises, spreads and advects in world metres
+PASS actual lava-source plume anchored to exact physical terrain
+PASS plume rises, spreads and advects in world metres
+PASS actual lava-source plume anchored to exact physical terrain
+PASS plume rises, spreads and advects in world metres
+PASS actual lava-source plume anchored to exact physical terrain
+PASS plume rises, spreads and advects in world metres
+PASS atmosphere no scenery colliders
+CALDERA ATMOSPHERE STATE {"altitude_proxy_m":1175.0,"fog_density_per_m":0.000521772029331051,"physical":true,"sky_source":"res://assets/skies/kloofendal_48d_partly_cloudy_puresky.hdr","sun_lux":58000.0,"transmission_1000m":0.593467972993576,"transmission_20m":0.989618819716088,"visibility_proxy_m":7497.5272342894,"volumetric":true} vents=[{ "anchor": (50.0, 751.18, 0.0), "height": 145.0, "wind": (0.742774, 0.669543), "spread": 52.2, "seed": 0.0 }, { "anchor": (-680.0, 542.49, 350.0), "height": 68.0, "wind": (0.742774, 0.669543), "spread": 24.48, "seed": 0.173 }, { "anchor": (500.0, 516.9399, -700.0), "height": 82.0, "wind": (0.742774, 0.669543), "spread": 29.52, "seed": 0.346 }, { "anchor": (920.0, 425.9607, 520.0), "height": 65.0, "wind": (0.742774, 0.669543), "spread": 23.4, "seed": 0.519 }]
+PASS actual natural inward tire launch remains finite
+CALDERA ATMOSPHERE PHYSICS {"heat":0.0,"hit_ids":[],"mass":9.97999954223633,"path":78.1833860948682,"position":[30.6001014709473,764.49755859375,-0.783930122852325],"score":0,"state":"RUNNING","velocity":[8.03530693054199,-28.9735565185547,-0.147866263985634]}
+CALDERA ATMOSPHERE QA checks=19 failures=0

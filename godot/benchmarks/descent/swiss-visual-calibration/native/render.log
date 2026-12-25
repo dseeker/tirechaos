@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+TARGET FIELD authored placements=8977
+SWISS VISUAL CAPTURE before-01-summit-east-valley save=0 subject sample (-1280.0, 1840.792, 900.0) altitude 2840.79150390625 camera (-1280.0, 1862.792, 900.0) target (3920.0, 695.1643, 1080.0)
+SWISS VISUAL CAPTURE before-02-southwest-rock-snowline save=0 subject sample (-2960.0, 1205.962, 3680.0) altitude 2205.96215820312 camera (-3020.0, 1278.453, 3755.0) target (-2960.0, 1212.962, 3680.0)
+SWISS VISUAL CAPTURE before-03-bergwinkel-valley save=0 subject sample (3920.0, 673.1643, 1080.0) altitude 1673.16430664062 camera (3850.0, 713.1643, 1160.0) target (3920.0, 682.1643, 1080.0)
+SWISS VISUAL actual Compatibility=true physical_units=false plugin=true
+SWISS VISUAL CAPTURE after-01-summit-east-valley save=0 subject sample (-1280.0, 1840.792, 900.0) altitude 2840.79150390625 camera (-1280.0, 1862.792, 900.0) target (3920.0, 695.1643, 1080.0)
+SWISS VISUAL CAPTURE after-02-southwest-rock-snowline save=0 subject sample (-2960.0, 1205.962, 3680.0) altitude 2205.96215820312 camera (-3020.0, 1278.453, 3755.0) target (-2960.0, 1212.962, 3680.0)
+SWISS VISUAL CAPTURE after-03-bergwinkel-valley save=0 subject sample (3920.0, 673.1643, 1080.0) altitude 1673.16430664062 camera (3850.0, 713.1643, 1160.0) target (3920.0, 682.1643, 1080.0)

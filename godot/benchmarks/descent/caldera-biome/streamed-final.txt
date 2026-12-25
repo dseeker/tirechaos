@@ -1,0 +1,30 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual unlocked radial Caldera via campaign
+PASS actual 4.48km radial terrain
+PASS actual native runtime consumes pinned official authored templates
+PASS sparse lower deadwood authored without eager summit physics bodies
+PASS lower approach activates real scanned wood physics and actual Jolt ray
+PASS actual lower colliders unload before upper route
+PASS no trunks in hotter upper/crater routes or active lava
+PASS bounded activation on far branch 0
+PASS visible irregular scattered microclasts on branch 0
+BIOME branch=0 residents=385 cells=38 pending=0
+PASS bounded activation on far branch 2
+PASS visible irregular scattered microclasts on branch 2
+BIOME branch=2 residents=433 cells=39 pending=0
+PASS bounded activation on far branch 4
+PASS visible irregular scattered microclasts on branch 4
+BIOME branch=4 residents=456 cells=40 pending=0
+PASS bounded activation on far branch 6
+PASS visible irregular scattered microclasts on branch 6
+BIOME branch=6 residents=428 cells=39 pending=0
+PASS same official template deterministic after regeneration
+PASS actual Jolt triangle contact supports scattered roots
+PASS every clast outside lava/crater and actual equipment clearance
+PASS bounded cell/cache residency over 20km2
+PASS streaming does not inject target, rigid body, score or collider changes
+CALDERA BIOME profile=low trees=23 max_cells=40 max_instances=456 max_cell_ms=4.75 targets=208 parked=98 rays=4 sampled_residents=1702
+PASS normal actual Caldera starter tire still runs hundreds of metres on real terrain
+BIOME NORMAL RELEASE path=551.090281235054 m time=57.6234992509974s hits=1 score=292 p=(-512.4652, 619.5481, 17.5496)
+CALDERA BIOME QA 21 checks, 0 failures; score=292

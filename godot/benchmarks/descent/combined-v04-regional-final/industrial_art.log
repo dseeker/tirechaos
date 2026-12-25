@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS ordinary tutorial uses actual expanded yard and 89 physical targets
+PASS same actual ground visual and triangle collider
+PASS render-only tangents preserve exact original ground triangles
+PASS ground normal maps have real tangent basis
+PASS actual 2K photographic concrete/normal/ARM bound at measured 4.5m scale
+PASS all nine photographic PBR texture maps actually have mipmaps
+PASS actual yellow painted metal uses correct linear ARM channels
+PASS physical steel scan scales and world triplanar mapping
+PASS bounded one-MultiMesh authored hex fastener geometry
+PASS industrial exterior shoulder and varied skyline are render-only beyond physical boundary
+PASS outside scenery has no invisible collision; legal map failure unchanged
+PASS matched measured HDR sky and native photometric direction
+INDUSTRIAL ART static_bodies=112 fasteners=230 exterior_meshes=74 road_faces=12920 art_qa=12/12

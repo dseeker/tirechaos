@@ -1,0 +1,27 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS profile 0 exact mixed-edge coverage, apron coarse posts and no same-tier skirts
+LOD SEAM PROFILE 0 mixed_strips=30 max_actual_gap_m=0.34053741355082
+PASS profile 1 exact mixed-edge coverage, apron coarse posts and no same-tier skirts
+LOD SEAM PROFILE 1 mixed_strips=30 max_actual_gap_m=0.5812490535356
+PASS profile 2 exact mixed-edge coverage, apron coarse posts and no same-tier skirts
+LOD SEAM PROFILE 2 mixed_strips=30 max_actual_gap_m=3.61403348171461
+PASS profile 3 exact mixed-edge coverage, apron coarse posts and no same-tier skirts
+LOD SEAM PROFILE 3 mixed_strips=30 max_actual_gap_m=0.53512321275275
+PASS profile 4 exact mixed-edge coverage, apron coarse posts and no same-tier skirts
+LOD SEAM PROFILE 4 mixed_strips=30 max_actual_gap_m=8.23194099094871
+PASS actual 1m mixed LOD samples, split crossing strips and no arbitrary depth
+LOD SEAM SUMMARY strips=150 vertices=90816 crossings=1482 max_edge_error_m=0.00006018605529 max_area_error_m2=0.00114065527139 maximum_existing_gap_m=8.23194099094871
+PASS actual unlocked radial Dolomite
+PASS actual 1m dense playable terrain
+PASS actual unmodified 161x161 Jolt shape
+PASS actual collider posts exactly equal authored 1m geometry
+PASS actual unchanged coarse top vertices/triangles; only redundant skirt removed
+PASS same authoritative physics collider/identity
+PASS actual selected regional visual seam policy
+PASS actual 1m stream creates one-owner visual meshes with shared material and zero extra collision
+PASS actual unchanged edge signatures avoid rebuild or duplicate nodes
+PASS actual visual edge retirement leaves physical collider unchanged
+PASS actual natural legal tire launch remains finite
+LOD SEAM ACTUAL PHYSICS {"hit_ids":[],"mass":4.5,"path_m":59.6280533000827,"position":[29.9743347167969,819.416320800781,-40.2288284301758],"score":0,"shape_error_m":0.0000295091222142219,"state":"RUNNING","velocity":[8.25996875762939,-3.27580595016479,-7.33130502700806]}
+LOD SEAM QA checks=17 failures=0

@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS selected surveyed highest summit is true-scale2840.79m
+PASS 0° actual descent and radial compass progress, 8.9m lower at 50m
+PASS 45° actual descent and radial compass progress, 22.0m lower at 50m
+PASS 90° actual descent and radial compass progress, 18.4m lower at 50m
+PASS 135° actual descent and radial compass progress, 11.1m lower at 50m
+PASS 180° actual descent and radial compass progress, 28.4m lower at 50m
+PASS 225° actual descent and radial compass progress, 81.9m lower at 50m
+PASS 270° actual descent and radial compass progress, 76.1m lower at 50m
+PASS 315° actual descent and radial compass progress, 47.0m lower at 50m
+TRUE SUMMIT VIEW Bergwinkel distance=5330.337890625 clearance=12.7311311505973
+PASS measured unobstructed view to planned Bergwinkel valley church
+TRUE SUMMIT VIEW Alpenwiese distance=3546.94604492188 clearance=9.40608077869001
+PASS measured unobstructed view to planned Alpenwiese valley church
+PASS actual map failure boundary remains, no forced destination at launch
+SWISS RADIAL GEOMETRY QA 12 assertions, 0 failures

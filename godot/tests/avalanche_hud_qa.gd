@@ -127,7 +127,7 @@ func run()->void:
 	check(game.phase=="RELEASE","real countdown reaches physical release")
 	await frames(3)
 	check(not game.planning_group.visible and game.control_dock.size.y<100,"running tools collapsed to slim dock")
-	check(game.camera_button.visible and not game.replay_button.visible,"live camera clickable, highlight hidden until results")
+	check(game.camera_button.visible and game.stop_button.visible and not game.replay_button.visible,"live camera and Stop clickable, highlight hidden until results")
 	await capture("02-running")
 	var old_view:=game.camera_view
 	await key(KEY_C)
@@ -140,7 +140,7 @@ func run()->void:
 	check(nav.menu_open and nav.hub.visible and paused and current_scene==game,"real main menu click pauses storm without replacing it")
 	await key(KEY_ESCAPE)
 	check(not nav.menu_open and not paused and current_scene==game,"actual Escape back resumes same storm")
-	for i in 9500:
+	for i in 72000:
 		await physics_frame
 		if game.phase=="RESULTS":break
 	check(game.phase=="RESULTS","100-tire run genuinely reaches results")
@@ -150,5 +150,12 @@ func run()->void:
 		await capture("03-results")
 		await click(game.new_plan_button)
 		check(game.phase=="PLANNING","real New Plan button returns to setup")
+		var prior_runs:int=game.local_record().get("runs",0)
+		await click(game.release_button)
+		for i in 1200:
+			await physics_frame
+			if game.phase=="RELEASE" and game.released>0:break
+		await click(game.stop_button)
+		check(game.phase=="RESULTS" and game.result.finish_reason=="PLAYER STOP" and game.local_record().get("runs",0)==prior_runs,"real Stop button ends only this run without fabricated record")
 	print("AVALANCHE HUD QA %d assertions, %d failures"%[checks,failures])
 	quit(failures)

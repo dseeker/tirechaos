@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual pinned upstream modifier stack produces layout
+PASS actual bounded multi-cell recipe
+PASS same terrain/profile/seed exact deterministic transform digest
+PASS independent cell bake identical within a larger authored region
+PASS actual production terrain triangles, collision/target clearance and source metre scale
+PASS editor-compatible compressed native resource saved
+PASS saved resource round trips exact cell transforms
+PASS actual resource instantiates native MultiMesh per cell/variant
+PASS bounded live per-cell mesh/instance count
+PASS live spatial cell residency and actual mesh HLOD changes
+PASS foliage pilot preserves all actual scored targets and physical scenery
+PASS explicit real scanned rock opt-in creates extra physical hull only when requested
+PASS actual Jolt ray hits selected visible rock's matched collision hull
+SCATTER QA 13 checks, 0 failures; digest=90c0037637ee82eb53819349c7ea6f6923b462e51a1f6d19f4fc87570af353d1 placements=664 cells=24 active=322 active triangles=23894 batches=49 switches=93

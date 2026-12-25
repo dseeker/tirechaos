@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+FULLMAP NATIVE 00-band-sector-before save=0 camera=(-28.6, 834.9847, 11.2) target=(-87.0, 804.783, 0.0) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=421
+FULLMAP NATIVE 00-band-sector-after save=0 camera=(-28.6, 834.9847, 11.2) target=(-87.0, 804.783, 0.0) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=421
+FULLMAP NATIVE 01-band-sector-before save=0 camera=(8.755585, 788.7304, -248.9636) target=(22.32849, 732.6566, -325.3886) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=306
+FULLMAP NATIVE 01-band-sector-after save=0 camera=(8.755585, 788.7304, -248.9636) target=(22.32849, 732.6566, -325.3886) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=306
+FULLMAP NATIVE 02-band-sector-before save=0 camera=(377.9899, 661.6144, -378.9546) target=(443.8843, 617.8306, -419.9781) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=231
+FULLMAP NATIVE 02-band-sector-after save=0 camera=(377.9899, 661.6144, -378.9546) target=(443.8843, 617.8306, -419.9781) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=231
+FULLMAP NATIVE 03-band-sector-before save=0 camera=(762.331, 558.774, -110.3113) target=(839.2487, 509.9995, -99.88634) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=173
+FULLMAP NATIVE 03-band-sector-after save=0 camera=(762.331, 558.774, -110.3113) target=(839.2487, 509.9995, -99.88634) actual READY tire=(-12.0, 823.4222, 0.0) size=(960, 540) draw_calls=173

@@ -1,0 +1,849 @@
+{
+  "source": "Federal Office of Topography swisstopo / \u00a9 swisstopo, SwissALTI3D 2023 native2m COG",
+  "source_manifest_sha256": "047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8",
+  "base_10m_raw_sha256": "25db3d3b378398beb2842ce84d2d422135db7d5030c640b4943791522449e96b",
+  "source_spacing_m": 2,
+  "derived_post_spacing_m": 2,
+  "tile_extent_m": 640,
+  "tile_posts": [
+    321,
+    321
+  ],
+  "packing": "signed little-endian cm residual to exact 10m triangle, zlib DEFLATE",
+  "source_tile_ids": [
+    "swissalti3d_2023_2778-1188",
+    "swissalti3d_2023_2778-1189",
+    "swissalti3d_2023_2778-1190",
+    "swissalti3d_2023_2778-1191",
+    "swissalti3d_2023_2778-1192",
+    "swissalti3d_2023_2779-1188",
+    "swissalti3d_2023_2779-1189",
+    "swissalti3d_2023_2779-1190",
+    "swissalti3d_2023_2779-1191",
+    "swissalti3d_2023_2779-1192",
+    "swissalti3d_2023_2780-1188",
+    "swissalti3d_2023_2780-1189",
+    "swissalti3d_2023_2780-1190",
+    "swissalti3d_2023_2780-1191",
+    "swissalti3d_2023_2780-1192",
+    "swissalti3d_2023_2781-1188",
+    "swissalti3d_2023_2781-1189",
+    "swissalti3d_2023_2781-1190",
+    "swissalti3d_2023_2781-1191",
+    "swissalti3d_2023_2781-1192",
+    "swissalti3d_2023_2782-1188",
+    "swissalti3d_2023_2782-1189",
+    "swissalti3d_2023_2782-1190",
+    "swissalti3d_2023_2782-1191",
+    "swissalti3d_2023_2782-1192",
+    "swissalti3d_2023_2783-1188",
+    "swissalti3d_2023_2783-1189",
+    "swissalti3d_2023_2783-1190",
+    "swissalti3d_2023_2783-1191",
+    "swissalti3d_2023_2783-1192"
+  ],
+  "coverage": "42 pilot terrain tiles x4..10,z6..11 (true summit, original ridge and primary upper route); fallback 10m elsewhere",
+  "chunk_count": 42,
+  "packed_bytes": 5153681,
+  "maximum_actual_residual_m": 37.05,
+  "chunks": [
+    {
+      "key": [
+        4,
+        6
+      ],
+      "file": "detail_04_06.bin",
+      "packed_sha256": "7f52eacf9d6c31c35d170d0afc545ed855ed1226313fb6b54eec24da47b4902a",
+      "raw_sha256": "752b243701d6def8077c04e3713d0ecef9128f509c0c8842541a85a510d7e9af",
+      "packed_bytes": 121042,
+      "source_min_max_m": [
+        2018.004638671875,
+        2217.5673828125
+      ],
+      "residual_min_max_cm": [
+        -319,
+        762
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        5,
+        6
+      ],
+      "file": "detail_05_06.bin",
+      "packed_sha256": "51ece05bdbceed2a3e3f33252010e7ffbb13c2417b232c5ed353329cf2a48726",
+      "raw_sha256": "bce4c40182c1a36eabba57fd2432f7cabe4647a1c04078cc7e8c4226d9c532f4",
+      "packed_bytes": 122023,
+      "source_min_max_m": [
+        2115.152587890625,
+        2304.8994140625
+      ],
+      "residual_min_max_cm": [
+        -793,
+        602
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        6,
+        6
+      ],
+      "file": "detail_06_06.bin",
+      "packed_sha256": "e1bf2dd06a04d13d0c0130dcfd735692a4188587b4c4457a274cdf1b22ac1a09",
+      "raw_sha256": "c1d584a954b121596b625fa7a0e7d7e3871833c217dc1f5e7b841b7108fae4a4",
+      "packed_bytes": 117647,
+      "source_min_max_m": [
+        2161.905517578125,
+        2336.57373046875
+      ],
+      "residual_min_max_cm": [
+        -349,
+        559
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        7,
+        6
+      ],
+      "file": "detail_07_06.bin",
+      "packed_sha256": "6b57c12ce7b123d4493b190efa94ae63a2552470810e88d74a68b62f6aa252b4",
+      "raw_sha256": "00088db2070b8ae0f9e38ca11333ae17164f100b99ea6db69b423e8c8282c514",
+      "packed_bytes": 124543,
+      "source_min_max_m": [
+        2211.799072265625,
+        2522.767578125
+      ],
+      "residual_min_max_cm": [
+        -397,
+        968
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        8,
+        6
+      ],
+      "file": "detail_08_06.bin",
+      "packed_sha256": "529c34c30c41d7f407fcbeac64c7bb27e610357a4984142494d4337fa99afcd2",
+      "raw_sha256": "e90b8b2a54df75994cc6c45f0cd99add30de17c6256817020246382e33ac9964",
+      "packed_bytes": 125209,
+      "source_min_max_m": [
+        2238.2587890625,
+        2515.202880859375
+      ],
+      "residual_min_max_cm": [
+        -1267,
+        1122
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        9,
+        6
+      ],
+      "file": "detail_09_06.bin",
+      "packed_sha256": "af7e93c774ede98008fa9a15abb4abb996c1bd65cfceb6a0f76134a78c91fa91",
+      "raw_sha256": "efca89a0e05271c45702ac2501465c0734dcfe00efe1d1d141f362ffa203d6c9",
+      "packed_bytes": 115603,
+      "source_min_max_m": [
+        2083.53515625,
+        2369.7216796875
+      ],
+      "residual_min_max_cm": [
+        -436,
+        416
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        10,
+        6
+      ],
+      "file": "detail_10_06.bin",
+      "packed_sha256": "c799003dca56ba039a76f5e619918b2b32018cbe3f31403cd3d82360745dc87c",
+      "raw_sha256": "dcde5f8e7b6fdf031ad8b3a721855380a0c098fc8bc572fb5376b923f345490e",
+      "packed_bytes": 115643,
+      "source_min_max_m": [
+        2063.287841796875,
+        2347.859619140625
+      ],
+      "residual_min_max_cm": [
+        -321,
+        207
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        4,
+        7
+      ],
+      "file": "detail_04_07.bin",
+      "packed_sha256": "4597c95ae54555be4949f1f0c78c1c52e0365649299672068f7660b07b855ce4",
+      "raw_sha256": "19ce2df4af7fa1a2395d506135748d13d788f830f1ef6fd1cfdc7c5f92d09603",
+      "packed_bytes": 124752,
+      "source_min_max_m": [
+        2095.94482421875,
+        2315.722412109375
+      ],
+      "residual_min_max_cm": [
+        -512,
+        1333
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        5,
+        7
+      ],
+      "file": "detail_05_07.bin",
+      "packed_sha256": "bc31433ea4e1825ac9098037ddf36649a1f172cb506872829b8a0ed939be2c8c",
+      "raw_sha256": "bd980f15364f5077225aeb3415977848a24b036b557c075146f791ac1e1b9368",
+      "packed_bytes": 123693,
+      "source_min_max_m": [
+        2122.081787109375,
+        2410.41650390625
+      ],
+      "residual_min_max_cm": [
+        -1236,
+        1232
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        6,
+        7
+      ],
+      "file": "detail_06_07.bin",
+      "packed_sha256": "f587d440cd21695d8df2e2d0df2906801c421686b2c9c74e43826b0215fa0e44",
+      "raw_sha256": "f73aa9e32523b8d148bdd39fc05965bd2dc7d9d348fb2f2f3d0db789a6b4a598",
+      "packed_bytes": 124921,
+      "source_min_max_m": [
+        2185.53125,
+        2485.2607421875
+      ],
+      "residual_min_max_cm": [
+        -1054,
+        2226
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        7,
+        7
+      ],
+      "file": "detail_07_07.bin",
+      "packed_sha256": "537255edad0445a10e43682ce336a4a3f0135579c312758dcaecf48e744bbb84",
+      "raw_sha256": "dbe0d37a16e926af92f9135c5fc05a1e95fdc035949837561b866a9ee084e324",
+      "packed_bytes": 125394,
+      "source_min_max_m": [
+        2315.18115234375,
+        2620.327880859375
+      ],
+      "residual_min_max_cm": [
+        -566,
+        1099
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        8,
+        7
+      ],
+      "file": "detail_08_07.bin",
+      "packed_sha256": "182ffb712094577cf2fd2aa3cfd1de46f793a49e489613a02f223994007056c1",
+      "raw_sha256": "572c0e17e57fb4d353fae6ca32265fc3e35dffdea7280ba00a82594fa7b37d13",
+      "packed_bytes": 118310,
+      "source_min_max_m": [
+        2223.98388671875,
+        2509.41064453125
+      ],
+      "residual_min_max_cm": [
+        -567,
+        493
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        9,
+        7
+      ],
+      "file": "detail_09_07.bin",
+      "packed_sha256": "37eeaad72a174c768718ed8e36f52e20a010cfdb1810064f03b4b0ddc1d0f9dd",
+      "raw_sha256": "b7fabe050aa7d7c1cc614e332a69384d46c2839d580ac196bacd197bdb1a91ac",
+      "packed_bytes": 122899,
+      "source_min_max_m": [
+        2040.1048583984375,
+        2312.97021484375
+      ],
+      "residual_min_max_cm": [
+        -661,
+        436
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        10,
+        7
+      ],
+      "file": "detail_10_07.bin",
+      "packed_sha256": "2c243e972861836e368bc0e5cfe38cc7bbc04844a526c1491aeebd98ddab9870",
+      "raw_sha256": "c2ede48c5d59b8beb4b0a55bd8fca93309061d176a76329ab7e98bb316d74317",
+      "packed_bytes": 122342,
+      "source_min_max_m": [
+        1922.2742919921875,
+        2171.54736328125
+      ],
+      "residual_min_max_cm": [
+        -457,
+        386
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        4,
+        8
+      ],
+      "file": "detail_04_08.bin",
+      "packed_sha256": "fbd4f5f55d74a4450d2b590688cd5435e68af35a21c79becd86effcf99473bcf",
+      "raw_sha256": "ee4f8af42570d995ecb344aad2f8b500026a29b649a5fdd5dea910b60d9aa730",
+      "packed_bytes": 121096,
+      "source_min_max_m": [
+        2245.029052734375,
+        2568.4345703125
+      ],
+      "residual_min_max_cm": [
+        -276,
+        457
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        5,
+        8
+      ],
+      "file": "detail_05_08.bin",
+      "packed_sha256": "b7efcec5dc4937396bf820d722a1695382461bb430717c73b58109e66daad819",
+      "raw_sha256": "452f50d5dcc442297781132234afbbfb5c5c592ce8c8de40cfb6ba8e537297fa",
+      "packed_bytes": 123880,
+      "source_min_max_m": [
+        2315.722412109375,
+        2754.16650390625
+      ],
+      "residual_min_max_cm": [
+        -407,
+        1833
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        6,
+        8
+      ],
+      "file": "detail_06_08.bin",
+      "packed_sha256": "3202cc194f54799a947cac3343a7a2421e814a22a4e16b4eb80e41afca97246f",
+      "raw_sha256": "bf7d10da6cbb97657a2b5db9a93b51d476b03d4480db8616c23592a0b9ffebf1",
+      "packed_bytes": 132709,
+      "source_min_max_m": [
+        2377.1279296875,
+        2741.622314453125
+      ],
+      "residual_min_max_cm": [
+        -2446,
+        3705
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        7,
+        8
+      ],
+      "file": "detail_07_08.bin",
+      "packed_sha256": "a79699f54f7ebf6c7ea8702b178af60fec96bdddf21ce7289f25aeee4d7806f7",
+      "raw_sha256": "b4795552108006b0f4119fd17c614600a1513720625ef77372fac8eae36116c5",
+      "packed_bytes": 123982,
+      "source_min_max_m": [
+        2440.21728515625,
+        2669.286376953125
+      ],
+      "residual_min_max_cm": [
+        -914,
+        1160
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        8,
+        8
+      ],
+      "file": "detail_08_08.bin",
+      "packed_sha256": "9a5cc243dee862a078a306a2754bad16cba59daa9458355888bdd62918f5de94",
+      "raw_sha256": "f6635e9540fc9142cba54c973466194bcaada4c2b640623851397cedc151c70e",
+      "packed_bytes": 115219,
+      "source_min_max_m": [
+        2304.98046875,
+        2597.5849609375
+      ],
+      "residual_min_max_cm": [
+        -951,
+        813
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        9,
+        8
+      ],
+      "file": "detail_09_08.bin",
+      "packed_sha256": "42c4b45af1fd6c600cd1365a9a9d9e314367a2dab9556aa1d03d69438ce618ff",
+      "raw_sha256": "0960e6f38c26c7f7100e0d724d37e0b1ba26e50bf53eb0a1d8a6e7b21757b590",
+      "packed_bytes": 116982,
+      "source_min_max_m": [
+        2171.54736328125,
+        2490.790771484375
+      ],
+      "residual_min_max_cm": [
+        -258,
+        521
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        10,
+        8
+      ],
+      "file": "detail_10_08.bin",
+      "packed_sha256": "dfd1d3e32eab272c11812d83a57124899eed0b0e0c39f61efad6ad929a97e2b5",
+      "raw_sha256": "c0c15abf1e4586a85f736df8b3fff316e8817d27d4cedb95dff96777774a2ebf",
+      "packed_bytes": 119462,
+      "source_min_max_m": [
+        1939.5885009765625,
+        2266.21337890625
+      ],
+      "residual_min_max_cm": [
+        -447,
+        339
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        4,
+        9
+      ],
+      "file": "detail_04_09.bin",
+      "packed_sha256": "89dcf458895b76e74feaf2b174a3e9d742e57eb5298669ed5517b3af0e5c375b",
+      "raw_sha256": "6e3ef989ef1d4b4ab5a2585a039856023ad531a8e2a5511bda291f0d5421cf9d",
+      "packed_bytes": 125745,
+      "source_min_max_m": [
+        2417.411865234375,
+        2685.7685546875
+      ],
+      "residual_min_max_cm": [
+        -846,
+        2323
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        5,
+        9
+      ],
+      "file": "detail_05_09.bin",
+      "packed_sha256": "b0542fd917f06ea2df213653960b71318e4382c4bd3efb79ebfd68aa5d0147a5",
+      "raw_sha256": "0e55ba9deef51dc47e06effa394b92a714b8a44b2d8e8eea709c1aeb0f6a3359",
+      "packed_bytes": 135220,
+      "source_min_max_m": [
+        2460.6533203125,
+        2842.625
+      ],
+      "residual_min_max_cm": [
+        -1040,
+        1877
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        6,
+        9
+      ],
+      "file": "detail_06_09.bin",
+      "packed_sha256": "8939f1bd584f6b53b68c5a9dc62f19c8294349e1f50e913ef691eb27e82b5d2f",
+      "raw_sha256": "151f276ee38eb075353afd4f6bb3f7f608a6f59dc432ef5b9e08911a7921f786",
+      "packed_bytes": 125922,
+      "source_min_max_m": [
+        2550.473388671875,
+        2812.819091796875
+      ],
+      "residual_min_max_cm": [
+        -566,
+        450
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        7,
+        9
+      ],
+      "file": "detail_07_09.bin",
+      "packed_sha256": "f56f6416ebc2803849448b30fc7c4bf680aca8c18661eebb5d452d3d80a9a439",
+      "raw_sha256": "baec63708b98cae10b051d8e41b198673d27ebaed0e87974ad4edd2c3c24f684",
+      "packed_bytes": 112694,
+      "source_min_max_m": [
+        2434.3095703125,
+        2691.93310546875
+      ],
+      "residual_min_max_cm": [
+        -314,
+        1089
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        8,
+        9
+      ],
+      "file": "detail_08_09.bin",
+      "packed_sha256": "c804f6b1250ef209c049503b554cb58bbb8fc34547244e0bc8c5a806c35434fd",
+      "raw_sha256": "71bf7d3ff06a6263c2ae14acb75830b9aadf66b46818b7b9d3c17d9843d35ff3",
+      "packed_bytes": 112176,
+      "source_min_max_m": [
+        2304.53759765625,
+        2531.940185546875
+      ],
+      "residual_min_max_cm": [
+        -336,
+        648
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        9,
+        9
+      ],
+      "file": "detail_09_09.bin",
+      "packed_sha256": "af029690d48de9afa1eac72dca15ac5224df08a3989589c5c01d3acaff50775c",
+      "raw_sha256": "dc69a95566169de82e35824804820047897061ce45a32fb4f5028fbde0ca06ea",
+      "packed_bytes": 111600,
+      "source_min_max_m": [
+        2154.64111328125,
+        2512.728515625
+      ],
+      "residual_min_max_cm": [
+        -353,
+        276
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        10,
+        9
+      ],
+      "file": "detail_10_09.bin",
+      "packed_sha256": "2aec8c7ab4aa5f874edc3f751b9ec0e5e3f2114eb646be7fb7f805bb4a12b528",
+      "raw_sha256": "451d00b3340e6f8b400124387e39f45665d8f2196a6288053163f8690b21270e",
+      "packed_bytes": 128715,
+      "source_min_max_m": [
+        1892.6875,
+        2268.965087890625
+      ],
+      "residual_min_max_cm": [
+        -540,
+        413
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        4,
+        10
+      ],
+      "file": "detail_04_10.bin",
+      "packed_sha256": "432a94197129948d3b141846b03836728ab95500f76e3355f473ecf245b4eca6",
+      "raw_sha256": "efdf9e1840e482ededa897120cfc3b4aa27d6aa910f1ba24d948c0a296d7560c",
+      "packed_bytes": 119907,
+      "source_min_max_m": [
+        2255.039306640625,
+        2482.765869140625
+      ],
+      "residual_min_max_cm": [
+        -344,
+        510
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        5,
+        10
+      ],
+      "file": "detail_05_10.bin",
+      "packed_sha256": "1352f0ff56d552e9f0cf675add64675fa96739e5d309f7d847ec22ad3ee28e72",
+      "raw_sha256": "c329968f67af290131e1083c40bddb1839e40decfa4caaa04c6b24bbe997fc5f",
+      "packed_bytes": 129402,
+      "source_min_max_m": [
+        2362.03466796875,
+        2772.933349609375
+      ],
+      "residual_min_max_cm": [
+        -872,
+        1128
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        6,
+        10
+      ],
+      "file": "detail_06_10.bin",
+      "packed_sha256": "5f43f690e9271f755bd174fe0a9a5ef2b22aee7454be5d9eb0fe744fd42e027f",
+      "raw_sha256": "7e6a4f5e03300862021b24c711df431c959e372ba8c42ed77f6505bbd2622a1c",
+      "packed_bytes": 131182,
+      "source_min_max_m": [
+        2461.660888671875,
+        2783.684814453125
+      ],
+      "residual_min_max_cm": [
+        -950,
+        963
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        7,
+        10
+      ],
+      "file": "detail_07_10.bin",
+      "packed_sha256": "9d520f51d415f843b65030f4bd96f164acecc0c8bae20bfb64e22b8d81b265e1",
+      "raw_sha256": "66fe1710e51847e400fcf3f7029906e9f141584944e631a66cf987ec62cdc305",
+      "packed_bytes": 120797,
+      "source_min_max_m": [
+        2448.446044921875,
+        2685.405029296875
+      ],
+      "residual_min_max_cm": [
+        -611,
+        1235
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        8,
+        10
+      ],
+      "file": "detail_08_10.bin",
+      "packed_sha256": "fdcadb5ba99c5adc8a34497ca13d5959be68e3f92f672c67796a1f1fa648b54e",
+      "raw_sha256": "e19a823a3dd2418048690bb37bfca8296756a19e15cab5868bd9e20fb7d7a3e2",
+      "packed_bytes": 126080,
+      "source_min_max_m": [
+        2303.90478515625,
+        2593.818115234375
+      ],
+      "residual_min_max_cm": [
+        -736,
+        1044
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        9,
+        10
+      ],
+      "file": "detail_09_10.bin",
+      "packed_sha256": "ecf06e957d7270f97caad48d354e071c6a9a26a1d21135970bf7e9e825d6e2ff",
+      "raw_sha256": "d286fa4f9760933154f751977f929c56556a8950986bb8021c717862075ddc46",
+      "packed_bytes": 124807,
+      "source_min_max_m": [
+        2154.5439453125,
+        2525.78515625
+      ],
+      "residual_min_max_cm": [
+        -401,
+        691
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        10,
+        10
+      ],
+      "file": "detail_10_10.bin",
+      "packed_sha256": "0014183845cbe14bcac3503e714ca0703b980c3c2f7a03f8ea836d5f9d8eec57",
+      "raw_sha256": "ff2a6d2d01c9d86ef0c0c1a56630a2e6d2ad4cde9368bd137c54b2c177ead41b",
+      "packed_bytes": 123858,
+      "source_min_max_m": [
+        1924.1129150390625,
+        2299.294677734375
+      ],
+      "residual_min_max_cm": [
+        -429,
+        855
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        4,
+        11
+      ],
+      "file": "detail_04_11.bin",
+      "packed_sha256": "902c11a4c8ee51b3445b37e7840c2e6406cc0b58ce341546acd1017f14ff56b5",
+      "raw_sha256": "262781c1444bf31d04a6d66f15e91107df41e4a306c4413bf9ba267674c5e04c",
+      "packed_bytes": 119495,
+      "source_min_max_m": [
+        2153.61279296875,
+        2472.406005859375
+      ],
+      "residual_min_max_cm": [
+        -310,
+        1021
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        5,
+        11
+      ],
+      "file": "detail_05_11.bin",
+      "packed_sha256": "8900fa34a3a28fe89cdba8c29169052f07cabbe5e2e669ec2cb67f87f6dd4bfc",
+      "raw_sha256": "a02bbdb46c04f5620ebc1949333a3c7b6aea3ad208e85c73dfb13399d6b61ad2",
+      "packed_bytes": 133840,
+      "source_min_max_m": [
+        2232.138671875,
+        2585.708984375
+      ],
+      "residual_min_max_cm": [
+        -1396,
+        1588
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        6,
+        11
+      ],
+      "file": "detail_06_11.bin",
+      "packed_sha256": "b5c1e9935eef05d9d265a6370f89bc5ac4e0b9d7c2fd9789c39d23c97cd5b768",
+      "raw_sha256": "e91665f0b8557471f39435be1d5cfdf3de4a0aa839e71e321536af169d0e5418",
+      "packed_bytes": 124758,
+      "source_min_max_m": [
+        2234.993896484375,
+        2598.096923828125
+      ],
+      "residual_min_max_cm": [
+        -567,
+        1031
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        7,
+        11
+      ],
+      "file": "detail_07_11.bin",
+      "packed_sha256": "cd09f7b72fd275f7be3fc7684e1545c8a4e470da370630f8b619d92570c18838",
+      "raw_sha256": "5624ca255dbe88e6ed96cc897c05db213dd589dcee3c1c6457584afc9a41cb8f",
+      "packed_bytes": 133970,
+      "source_min_max_m": [
+        2409.8125,
+        2680.97265625
+      ],
+      "residual_min_max_cm": [
+        -572,
+        1006
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        8,
+        11
+      ],
+      "file": "detail_08_11.bin",
+      "packed_sha256": "5d3fc874d2f41d191b3f8125fb7fafdfd3f30f516f633d1a8fe6a96c00c0a4e4",
+      "raw_sha256": "1f793fed2abfbfb42adc3174bbe0713523de3fbfe2553c3edac9bacb9017f4f6",
+      "packed_bytes": 112793,
+      "source_min_max_m": [
+        2264.541015625,
+        2451.82666015625
+      ],
+      "residual_min_max_cm": [
+        -335,
+        549
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        9,
+        11
+      ],
+      "file": "detail_09_11.bin",
+      "packed_sha256": "a2127568c15d8e4b55a0f2c2c946537b260f1aa0064d4d18ee102a6360475751",
+      "raw_sha256": "0c6418dac8937ba61c5d993161de1f0916fba259f5f0cbfa9c9da7ca31138666",
+      "packed_bytes": 121987,
+      "source_min_max_m": [
+        2157.19384765625,
+        2537.27783203125
+      ],
+      "residual_min_max_cm": [
+        -682,
+        924
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    },
+    {
+      "key": [
+        10,
+        11
+      ],
+      "file": "detail_10_11.bin",
+      "packed_sha256": "2e49722df696d2b3350d22ada22a6f4b1097f355f369f6f03e2ec3790b716ab3",
+      "raw_sha256": "e83baf69335879dd548e5877c29962d1368cbc34725e82d2d91a91259cb917f0",
+      "packed_bytes": 121382,
+      "source_min_max_m": [
+        1838.74267578125,
+        2301.012939453125
+      ],
+      "residual_min_max_cm": [
+        -647,
+        299
+      ],
+      "quantization_max_error_m": 0.005000000000109139
+    }
+  ]
+}

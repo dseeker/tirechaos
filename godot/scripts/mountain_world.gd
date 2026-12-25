@@ -9,6 +9,9 @@ const WICKLOW_ELEVATION = preload("res://assets/elevation/wicklow_reference.tres
 const ALPINE_ELEVATION = preload("res://assets/elevation/alpine_reference.tres")
 const HIMALAYA_ELEVATION = preload("res://assets/elevation/himalaya_reference.tres")
 var hazard_count:=0
+var voxel_outcrop:VoxelSnowOutcrop
+var voxel_outcrops:Array[VoxelSnowOutcrop]=[]
+var voxel_family_setup_usec:=0
 var farm_props: IrishFarmProps
 const BIOMES := [
 	{"name":"IRISH MEADOWS","subtitle":"Rolling green hills • farmyard and playful wildlife","sky":"#315b84","horizon":"#e6d3ac","fog":"#a4bbc8","sun":48000.0,"temperature":5300.0,"angle":-32.0,"sky_id":"sunflowers_puresky","cover":"short_grass","rock":"rock_ground","path":"grass_path_2","target":1100,"theme":0,"drop":17.0,"finish":110.0,"side":0.16,"chaos":0.10},
@@ -32,6 +35,8 @@ var birds: Array[LivingBird]=[]
 var wildlife: Array[DescentTarget]=[]
 var life_clock:=0.0
 var irish_meadow: IrishMeadowArt
+var regional_upland_landscape:RegionalUplandLandscape
+var defer_meadow_art:=false
 var irish_rock_field: Node3D
 var scenery: SceneryPhysics
 var meadow_material: ShaderMaterial
@@ -45,6 +50,16 @@ var regional_art_origins: Dictionary={}
 var ground_material: ShaderMaterial
 var finish_x:=116.0
 var caldera_vfx:CalderaVFX
+var caldera_atmosphere:CalderaAtmosphere
+var caldera_biome_scatter:CalderaBiomeScatter
+var regional_profile:RegionalTerrainScale
+var regional_landcover_art:RegionalLandcoverArt
+var caldera_rock_landscape:CalderaRockLandscape
+var regional_stream:RegionalTerrainStream
+var caldera_clipmap:CalderaTerrain3DBridge
+var enable_regional_caldera:=false
+var regional_cartons:Array[DescentTarget]=[]
+var regional_prop_cursor:=0
 var theme:=0
 # Alpine meltwater tarns on separate shelves, no terminal lake wall.
 # Surface heights in metres; each small shallow pond is traversable.
@@ -111,6 +126,7 @@ func _reference_cross_relief(x:float,z:float) -> float:
 	return limit*tanh(delta*scale/limit)
 
 func height(x: float,z: float) -> float:
+	if regional_profile:return regional_profile.height(x,z)
 	var profile: Dictionary=BIOMES[biome]
 	var drop: float=profile.drop
 	var length: float=float(profile.finish)-START
@@ -209,6 +225,7 @@ func height(x: float,z: float) -> float:
 	return value
 
 func surface_kind(x: float,z: float) -> String:
+	if regional_profile is CalderaRegion:return "LAVA" if regional_profile.is_lava(x,z) else "BASALT"
 	if biome==3 and absf(z-8.0-2.0*sin(x*0.14))<1.6:
 		return "LAVA"
 	if biome>=4:
@@ -233,12 +250,31 @@ func traction(x: float,z: float) -> float:
 		_: return 0.92
 
 func normal_at(x: float,z: float) -> Vector3:
+	if regional_profile:return regional_profile.normal_at(x,z)
 	var h := 0.15
 	return Vector3(height(x-h,z)-height(x+h,z),2*h,height(x,z-h)-height(x,z+h)).normalized()
 
 func build(index: int, detailed: bool = true) -> void:
 	biome=index
 	finish_x=float(BIOMES[biome].finish)
+	if biome==0 and OS.get_cmdline_user_args().has("--irish-scale"):
+		regional_profile=IrishRegionalTerrain.new()
+		regional_profile.configure(0)
+		finish_x=regional_profile.finish_x
+	if biome==1 and (OS.get_cmdline_user_args().has("--highland-scale") or OS.get_cmdline_user_args().has("--regional-scale")):
+		regional_profile=RegionalTerrainScale.new()
+		regional_profile.configure(1)
+		finish_x=regional_profile.finish_x
+	if biome==2 and OS.get_cmdline_user_args().has("--dolomite-radial"):
+		regional_profile=DolomiteRadialTerrain.new()
+		regional_profile.configure(2)
+		finish_x=regional_profile.finish_x
+	if biome==3 and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or "--caldera-eroded" in OS.get_cmdline_user_args()):
+		regional_profile=CalderaErodedRegion.new() if "--caldera-eroded" in OS.get_cmdline_user_args() else (CalderaRadialRegion.new() if "--caldera-radial" in OS.get_cmdline_user_args() else CalderaRegion.new())
+		regional_profile.configure(biome)
+		finish_x=regional_profile.finish_x
+	if regional_profile and OS.get_cmdline_user_args().has("--regional-dense-terrain"):
+		regional_profile.enable_dense_geometry()
 	theme=int(BIOMES[biome].theme)
 	lake_y=7.6 if biome==4 else -999.0
 	rng.seed=1234+index*71
@@ -246,7 +282,7 @@ func build(index: int, detailed: bool = true) -> void:
 	add_child(debris)
 	_lighting(detailed)
 	_terrain()
-	if detailed or WebProfile.compatibility():
+	if not regional_profile and (detailed or WebProfile.compatibility()):
 		_distant_landscape()
 		if detailed and not WebProfile.compatibility():
 			_regional_cliff_outcrops()
@@ -261,13 +297,28 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery=SceneryPhysics.new()
 	add_child(scenery)
 	scenery.setup(self)
-	_scatter(detailed)
+	if regional_profile and biome==0:_irish_regional_scatter(detailed)
+	elif regional_profile is CalderaRegion:_landmarks()
+	elif regional_profile and biome==1:
+		_landmarks()
+		_field_walls()
+	elif not regional_profile:_scatter(detailed)
 	if biome!=0:_fixed_obstacles()
 	spawn_targets()
+	if is_instance_valid(voxel_outcrop):voxel_outcrops.append(voxel_outcrop)
+	if regional_profile is CalderaRadialRegion and not "--caldera-single-arch" in OS.get_cmdline_user_args():
+		var family_start:=Time.get_ticks_usec()
+		_add_caldera_arch_family()
+		voxel_family_setup_usec=Time.get_ticks_usec()-family_start
+	if regional_profile is CalderaRadialRegion and not "--caldera-no-geology" in OS.get_cmdline_user_args():
+		caldera_rock_landscape=CalderaRockLandscape.new()
+		add_child(caldera_rock_landscape)
+		caldera_rock_landscape.setup(self,detailed)
+
 	# Irish-only geology is seated once actual target sites exist, avoiding
 	# overlap with props. Other regions retain their original placements.
 	if biome==0:
-		irish_rock_field=load("res://scripts/irish_rock_field.gd").new()
+		irish_rock_field=IrishRegionalRockField.new() if regional_profile else load("res://scripts/irish_rock_field.gd").new()
 		add_child(irish_rock_field)
 		irish_rock_field.configure(self)
 		irish_rock_field.build()
@@ -312,7 +363,9 @@ func _lighting(detailed: bool) -> void:
 	# Air perspective makes the scale legible without washing the near field.
 	env.fog_enabled=true
 	env.fog_light_color=Color(profile.fog)
-	env.fog_density=[0.0008,0.0019,0.00125,0.0025,0.00075,0.0007][biome]
+	env.fog_density=.00022 if regional_profile and regional_profile.radial_launch else [0.0008,0.0019,0.00125,0.0025,0.00075,0.0007][biome]
+	if regional_profile is CalderaRegion:env.fog_density=.00020
+	if regional_profile and biome==1:env.fog_density=.00018
 	env.fog_sky_affect=[0.08,0.15,0.07,0.17,0.035,0.025][biome]
 	env.fog_sun_scatter=0.12
 	env.ssao_enabled=detailed
@@ -329,6 +382,9 @@ func _lighting(detailed: bool) -> void:
 	env.volumetric_fog_density=[0.00015,0.00090,0.00040,0.00210,0.00048,0.00025][biome]
 	env.volumetric_fog_albedo=Color(profile.fog)
 	env.volumetric_fog_length=110.0
+	if regional_profile and biome==1:
+		env.volumetric_fog_density*=.22
+		env.volumetric_fog_length=280.0
 	world.environment=env
 	exposure = CameraAttributesPhysical.new()
 	exposure.exposure_aperture=8.0 if theme!=2 else 5.6
@@ -369,42 +425,100 @@ func _lighting(detailed: bool) -> void:
 		DesktopVisualQuality.apply_sun(sun,visual_profile,contact)
 	WebProfile.apply_environment(world,Color("#b5c5d5") if biome<=1 else Color(profile.horizon).lerp(Color.WHITE,0.45),0.43 if biome<=1 else 0.53)
 	WebProfile.apply_sun(sun,Color("#f4f4ef") if biome<=2 else (Color("#ffd2ad") if biome==3 else Color("#dce8f8")),1.02 if biome<=1 else 1.45)
+	# Renderer-specific outdoor color calibration. Compatibility uses
+	# dimensionless light rather than lux/physical exposure. Keep neutral
+	# sky fill and reduce artificial low-angle scatter/bright pale horizon.
+	if regional_profile and biome in [0,1,2]:
+		env.fog_density=[.00062,.00045,.00038][biome]
+		env.fog_light_color=[Color("#99a9b0"),Color("#a1aeb5"),Color("#a6afb8")][biome]
+		env.fog_sky_affect=.035
+		env.fog_sun_scatter=.07 if not WebProfile.compatibility() else 0.0
+		env.fog_light_energy=.81 if not WebProfile.compatibility() else .58
+		env.fog_aerial_perspective=.32 if not WebProfile.compatibility() else 0.0
+		if WebProfile.compatibility():
+			env.ambient_light_color=[Color("#b7c5c7"),Color("#b5c3cc"),Color("#b8c2ce")][biome]
+			env.ambient_light_energy=[.38,.36,.33][biome]
+			sun.light_color=[Color("#f4f4ef"),Color("#f1f1ee"),Color("#f0efea")][biome]
+			sun.light_energy=[.88,.84,.83][biome]
+			env.tonemap_exposure=1.0
+			# The new mostly matte scans do not use the legacy specular uplift.
+			# Retain a physically plausible, neutral sky fill in shadowed valleys,
+			# scoped to the explicit candidate until the combined visual gate.
+			if biome in [0,1] and "--regional-landcover-art" in OS.get_cmdline_user_args() and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+				env.ambient_light_energy=.48 if biome==0 else .52
+				env.ambient_light_color=Color("#c0cbcc") if biome==0 else Color("#c0cbd2")
+	# Dolomite-specific physical exposure and restrained photographed daylight.
+	if biome==2 and DolomiteVisuals.allowed():
+		DolomiteVisuals.daylight(env,sun,exposure,regional_profile!=null,detailed)
+	# Actual Caldera daylight, haze and plume composition on both renderer
+	# profiles. Explicit baseline flag used only by matched visual/physics QA.
+	if biome==3 and CalderaAtmosphere.allowed():
+		caldera_atmosphere=CalderaAtmosphere.new()
+		caldera_atmosphere.name="CalderaAtmosphere"
+		add_child(caldera_atmosphere)
+		caldera_atmosphere.configure(self,env,sun,exposure,detailed)
+		# Native GL can still have physical light units enabled. The Web
+		# fallback clears camera attributes, which exposes a 58,000-lux sun
+		# without a physical camera and clips the complete landscape white.
+		if WebProfile.compatibility() and bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):
+			world.camera_attributes=exposure
+	# v0.5 opt-in flagship experiment only. Existing water material still
+	# samples the authored panorama and sun, so other biomes retain baseline.
+	if biome==0 and OutdoorAtmospherePilot.active(self) and ResourceLoader.exists(sky_path):
+		var atmosphere:=OutdoorAtmospherePilot.new()
+		atmosphere.name="OutdoorAtmospherePilot"
+		add_child(atmosphere)
+		atmosphere.configure(env,sun,load(sky_path),300.0,0.0,false)
 	if biome==0 and WebProfile.compatibility():
 		# Keep the real sky panorama; lower pale direct-sun fog overscatter so
 		# the distant adapted Wicklow relief retains its land-cover colour.
-		env.fog_density=.00054
+		env.fog_density=.00062 if regional_profile else .00054
 		env.fog_sun_scatter=0.0
-		env.fog_light_color=Color("#92a5b0")
+		env.fog_light_color=Color("#99a9b0") if regional_profile else Color("#92a5b0")
 
 func _terrain() -> void:
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const NX:=180
-	const NZ:=120
-	for i in NX+1:
-		for j in NZ+1:
-			var x: float = -58.0+i*2.0
-			var z: float = -120.0+j*2.0
-			st.set_uv(Vector2(x,z)/3.2)
-			st.set_normal(Vector3(height(x-1,z)-height(x+1,z),2.0,height(x,z-1)-height(x,z+1)).normalized() if biome==0 else normal_at(x,z))
-			st.add_vertex(Vector3(x,height(x,z),z))
-	for i in NX:
-		for j in NZ:
-			var a:=i*(NZ+1)+j
-			var b:=a+NZ+1
-			for k in [a,b,a+1,b,b+1,a+1]:
-				st.add_index(k)
-	st.generate_tangents()
-	var mesh:=st.commit()
+	var mesh:ArrayMesh
+	if not regional_profile:
+		var st:=SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		const NX:=180
+		const NZ:=120
+		for i in NX+1:
+			for j in NZ+1:
+				var x: float = -58.0+i*2.0
+				var z: float = -120.0+j*2.0
+				st.set_uv(Vector2(x,z)/3.2)
+				st.set_normal(Vector3(height(x-1,z)-height(x+1,z),2.0,height(x,z-1)-height(x,z+1)).normalized() if biome==0 else normal_at(x,z))
+				st.add_vertex(Vector3(x,height(x,z),z))
+		for i in NX:
+			for j in NZ:
+				var a:=i*(NZ+1)+j
+				var b:=a+NZ+1
+				for k in [a,b,a+1,b,b+1,a+1]:
+					st.add_index(k)
+		st.generate_tangents()
+		mesh=st.commit()
 	var mat:ShaderMaterial
-	if biome==0:
+	if regional_profile and biome in [0,1]:
+		regional_landcover_art=RegionalLandcoverArt.new()
+		regional_landcover_art.configure(regional_profile)
+	if regional_landcover_art and "--regional-landcover-art" in OS.get_cmdline_user_args() and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+		mat=regional_landcover_art.material(WebProfile.compatibility())
+		ground_material=mat
+	elif biome==0:
 		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
+		ground_material=mat
+	elif biome==2 and DolomiteVisuals.allowed():
+		mat=DolomiteVisuals.material(regional_profile!=null)
 		ground_material=mat
 	else:
 		mat=ShaderMaterial.new()
 		mat.shader=preload("res://shaders/mountain_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/mountain.gdshader")
 		mat.set_shader_parameter("biome",theme)
 		mat.set_shader_parameter("stage_index",biome)
+		if biome==3:
+			mat.set_shader_parameter("caldera_regional",regional_profile is CalderaRegion)
+			mat.set_shader_parameter("caldera_radial",regional_profile is CalderaRadialRegion)
 		ground_material=mat
 		mat.set_shader_parameter("snow_line",104.0)
 		if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):
@@ -420,7 +534,7 @@ func _terrain() -> void:
 				for map in ["albedo","normal","roughness"]:
 					mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),load("res://assets/terrain/%s_%s.jpg"%[id,map]))
 			mat.set_shader_parameter("basalt_ao",load("res://assets/terrain/volcanic_smooth_ao.jpg"))
-			mat.set_shader_parameter("cliff_ao",load("res://assets/terrain/volcanic_cliff_ao.jpg"))
+			mat.set_shader_parameter("cliff_ao",load("res://assets/terrain/caldera_dark_rock_ao.jpg" if regional_profile is CalderaRadialRegion else "res://assets/terrain/volcanic_cliff_ao.jpg"))
 		else:
 			mat.set_shader_parameter("ice_albedo",load("res://assets/terrain/glacial_ice_albedo.jpg"))
 		var tarn_params:=PackedVector4Array()
@@ -431,6 +545,16 @@ func _terrain() -> void:
 		mat.set_shader_parameter("tarn_sites",tarn_params)
 		mat.set_shader_parameter("tarn_levels",Vector4(tarn_levels[0],tarn_levels[1],tarn_levels[2],tarn_levels[3]))
 		var p: Dictionary=BIOMES[biome]
+		if regional_profile is CalderaRadialRegion:
+			# Individually licensed, measured natural scans. Keep legacy axial
+			# materials unchanged; no runtime network dependency.
+			p=p.duplicate()
+			p["cover"]="rock_ground"
+			p["rock"]="caldera_dark_rock"
+			p["path"]="rocks_ground_01"
+			if WebProfile.compatibility():
+				for channel in ["albedo","normal","roughness"]:
+					mat.set_shader_parameter("caldera_ash_"+("rough" if channel=="roughness" else channel),load("res://assets/terrain/rock_ground_02_%s.jpg"%channel))
 		for role in ["cover","rock","path"]:
 			for map in ["albedo","normal","roughness"]:
 				var texture_path: String="res://assets/terrain/%s_%s.jpg" % [p[role],map]
@@ -442,15 +566,16 @@ func _terrain() -> void:
 					img.fill(Color("#8080ff") if map=="normal" else Color("#76804c") if role=="cover" else Color("#66625b"))
 					tex=ImageTexture.create_from_image(img)
 				mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),tex)
-	var mi:=MeshInstance3D.new()
-	mi.mesh=mesh
-	mi.material_override=mat
-	# On the shallow Irish heightfield the single-map Compatibility shadow
-	# projection creates contour-shaped self-shadow acne. Let it receive
-	# actual tree, wall, tire and prop shadows, but skip this terrain caster.
-	# Native Forward+ and steeper biomes retain terrain self-shadowing.
-	if biome==0 and WebProfile.compatibility():mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	if not regional_profile:
+		var mi:=MeshInstance3D.new()
+		mi.mesh=mesh
+		mi.material_override=mat
+		# On the shallow Irish heightfield the single-map Compatibility shadow
+		# projection creates contour-shaped self-shadow acne. Let it receive
+		# actual tree, wall, tire and prop shadows, but skip this terrain caster.
+		# Native Forward+ and steeper biomes retain terrain self-shadowing.
+		if biome==0 and WebProfile.compatibility():mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 	surface=StaticBody3D.new()
 	surface.collision_layer=1
 	surface.collision_mask=6
@@ -459,9 +584,40 @@ func _terrain() -> void:
 	pm.bounce=0.07
 	surface.physics_material_override=pm
 	add_child(surface)
-	var shape:=CollisionShape3D.new()
-	shape.shape=mesh.create_trimesh_shape()
-	surface.add_child(shape)
+	if regional_profile:
+		regional_stream=RegionalTerrainStream.new()
+		add_child(regional_stream)
+		regional_stream.configure(self,regional_profile,surface,mat)
+		if regional_profile is CalderaRadialRegion and "--caldera-terrain3d" in OS.get_cmdline_user_args():
+			caldera_clipmap=CalderaTerrain3DBridge.new()
+			add_child(caldera_clipmap)
+			caldera_clipmap.configure(regional_profile,mat)
+	else:
+		var shape:=CollisionShape3D.new()
+		shape.shape=mesh.create_trimesh_shape()
+		surface.add_child(shape)
+
+func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
+	if is_instance_valid(regional_stream):regional_stream.sync(p,v)
+	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.sync(p,v)
+	if is_instance_valid(caldera_rock_landscape) and is_instance_valid(caldera_rock_landscape.distributed):caldera_rock_landscape.distributed.sync(p,v)
+	if is_instance_valid(caldera_clipmap):
+		caldera_clipmap.set_camera(get_viewport().get_camera_3d())
+		caldera_clipmap.sync(p)
+
+func surface_fx_height(x:float,z:float)->float:
+	return regional_profile.collision_height(x,z) if regional_profile else _lake_ground_height(x,z)
+
+func physical_bounds()->Array:
+	if regional_profile:return [regional_profile.minimum.x,regional_profile.maximum.x,regional_profile.minimum.y,regional_profile.maximum.y]
+	return [MAP_MIN_X,MAP_MAX_X,-MAP_HALF_WIDTH,MAP_HALF_WIDTH]
+
+func caldera_near_lava(p:Vector3,radius:float=24.0)->Vector3:
+	if regional_profile is CalderaRegion:return regional_profile.nearest_lava(p,radius)
+	var x:=clampf(p.x,-6.0,finish_x)
+	var z:=8.0+2.0*sin(x*.14)
+	return Vector3(x,height(x,z),z) if absf(p.z-z)<radius else Vector3.INF
+
 
 # Match the visible terrain's 2 m triangulation, rather than inventing a
 # circular foam mask unrelated to the actual solid ground.
@@ -724,6 +880,28 @@ func _update_lake_material_at(clock: float) -> void:
 		mat.set_shader_parameter("impact_count",lake_impacts.size())
 		mat.set_shader_parameter("impacts",ripples)
 
+func _irish_regional_scatter(detailed:bool)->void:
+	_landmarks()
+	# Keep existing farm shelters, but no transverse stone wall across the
+	# launch fan. Buried scanned geology is installed after targets.
+	if not defer_meadow_art:
+		irish_meadow=IrishMeadowArt.new()
+		add_child(irish_meadow)
+		irish_meadow.build(self,detailed,WebProfile.compatibility(),Rect2(Vector2(-26,-52),Vector2(185,104)))
+	var pine:=_import_mesh("windswept_tree")
+	if pine==null:return
+	var r:=RandomNumberGenerator.new()
+	r.seed=55401
+	var trees:Array[Transform3D]=[]
+	for i in 18:
+		var x:=34.0+float(i)*49.0+r.randf_range(-12.0,12.0)
+		var z:=regional_profile.catchment(x,i%3)+(-1.0 if i%2==0 else 1.0)*r.randf_range(42.0,88.0)
+		if normal_at(x,z).y<.82:continue
+		var sz:=r.randf_range(1.0,1.8)
+		trees.append(Transform3D(Basis(Vector3.UP,r.randf()*TAU).scaled(Vector3.ONE*sz),Vector3(x,surface_fx_height(x,z)-.05,z)))
+	_instances(pine,trees,"TreeCopses")
+	scenery.trees(pine,trees,"windswept_tree")
+
 func _scatter(detailed: bool) -> void:
 	# Several forms of angular rocks, trees, and tufts, instanced in batches.
 	var rock: Mesh=_import_mesh("boulder")
@@ -801,11 +979,11 @@ func _scatter(detailed: bool) -> void:
 				trees.append(Transform3D(Basis(Vector3.UP,vegetation_rng.randf()*TAU).scaled(Vector3.ONE*scale),Vector3(pos.x,height(pos.x,pos.y)-0.05,pos.y)))
 			_instances(pine,trees,"TreeCopses")
 			scenery.trees(pine,trees,tree_id)
-	if biome==0:
+	if biome==0 and not defer_meadow_art:
 		irish_meadow=IrishMeadowArt.new()
 		add_child(irish_meadow)
 		irish_meadow.build(self,detailed,WebProfile.compatibility())
-	elif biome<=2 or biome==4:
+	elif (biome>0 and biome<=2) or biome==4:
 		var tuft:=_grass_mesh()
 		var ts: Array[Transform3D]=[]
 		var vr:=RandomNumberGenerator.new()
@@ -835,11 +1013,13 @@ func _scatter(detailed: bool) -> void:
 	if biome<=1: _field_walls()
 
 func outside_map(p: Vector3) -> bool:
+	if regional_profile:return regional_profile.outside(p)
 	# World Y is not an absolute failure plane: legitimate lower terrain can
 	# be below -35 m. Fail only past the physical extent or well below its floor.
 	return p.x<MAP_MIN_X-1.0 or p.x>MAP_MAX_X+1.0 or absf(p.z)>MAP_HALF_WIDTH+1.0 or p.y<height(p.x,p.z)-10.0
 
 func reached_valley(p: Vector3) -> bool:
+	if regional_profile:return regional_profile.destination(p)>=0
 	# Optional broad valley milestone, not a finish, guard rail or one lane.
 	return p.x>=finish_x and absf(p.z)<(48.0+biome*3.0) and p.y<height(p.x,p.z)+3.0
 
@@ -848,15 +1028,61 @@ func _fixed_obstacles() -> void:
 	local_rng.seed=8720+biome*167
 	var source: Mesh=_import_mesh("boulder")
 	var shape: Shape3D
-	hazard_count=3+biome*7
+	hazard_count=80 if regional_profile is CalderaRadialRegion else (54 if regional_profile is CalderaRegion else (64 if regional_profile is DolomiteRadialTerrain else (48 if regional_profile and biome==1 else 3+biome*7)))
 	for i in hazard_count:
 		var x: float=12.0+float(i)/hazard_count*(finish_x-25.0)+local_rng.randf_range(-4.0,4.0)
 		var sign_z:=1.0 if i%2==0 else -1.0
 		var z: float=sign_z*local_rng.randf_range(3.5,15.0+biome*6.0)
+		if regional_profile is DolomiteRadialTerrain:
+			var radial:=regional_profile as DolomiteRadialTerrain
+			var a:=TAU*float(i%8)/8.0+local_rng.randf_range(.15,.32)
+			var q:=radial.radial_site(a,75.0+float(i/8)*230.0+local_rng.randf_range(-25.0,25.0))
+			x=q.x;z=q.y
+		elif regional_profile is CalderaRadialRegion:
+			var site:Vector2=regional_profile.route_point(lerpf(220.0,finish_x+120.0,float(i)/float(hazard_count)),i%8,sign_z*local_rng.randf_range(24.0,70.0))
+			x=site.x;z=site.y
+			if surface_kind(x,z)=="LAVA":continue
+		elif regional_profile is CalderaRegion:
+			x=lerpf(75.0,finish_x+60.0,float(i)/float(hazard_count))+local_rng.randf_range(-10,10)
+			z=regional_profile.catchment(x,i%3)+sign_z*local_rng.randf_range(18.0,65.0)
+			if surface_kind(x,z)=="LAVA":z+=12.0
 		# Keep the lake clear; natural shore stones sit outside the water.
 		if biome==4 and lake_distance(x,z)<1.07: z=sign_z*19.0
 		var radius: float=local_rng.randf_range(0.65,1.05+biome*0.34)
 		var pos:=Vector3(x,height(x,z)+radius*0.36,z)
+		# Replace one existing dry, traversable rock site with a recognizable
+		# eroded lava-tube arch. No ground regrading, new invisible barrier or
+		# extra target ID. Radial chooses a measured dry site on the
+		# default west natural descent; compact/linear retain early sites.
+		var arch_candidate:=i in [22,30,38] if regional_profile is CalderaRadialRegion else i>=7 and i<=15
+		if biome==3 and arch_candidate and not is_instance_valid(voxel_outcrop):
+			# For compact legacy terrain use conservative distance to the
+			# actual sinusoidal lava strip (gradient bound .28).
+			var clear:float=regional_profile.lava_signed_distance(x,z) if regional_profile is CalderaRegion else (absf(z-8.0-2.0*sin(x*.14))-1.6)/sqrt(1.0+.28*.28)
+			var n:=Vector3((surface_fx_height(x-2,z)-surface_fx_height(x+2,z))*.25,1.0,(surface_fx_height(x,z-2)-surface_fx_height(x,z+2))*.25).normalized()
+			if clear>=18.0 and n.y>=.80:
+				var arch:=VoxelSnowOutcrop.new();arch.name="FixedBoulder_%02d"%i
+				var arch_radius:=5.2
+				if arch.configure(arch_radius,"--voxel-fallback" in OS.get_cmdline_user_args(),true):
+					add_child(arch)
+					var outward:=Vector3(x-50.0,0,z).normalized() if regional_profile is CalderaRadialRegion else Vector3.RIGHT
+					var forward:=outward.slide(n).normalized()
+					arch.basis=Basis(n.cross(forward).normalized(),n,forward)
+					arch.position=Vector3(x,surface_fx_height(x,z),z)+n*arch_radius*.74
+					arch.set_meta("lava_clearance_m",clear)
+					arch.set_meta("seat_normal_y",n.y)
+					voxel_outcrop=arch
+					continue
+				arch.free()
+		# One snow-covered boulder slot becomes a localized true volume.
+		# Keep the existing position, stable ID, count and score eligibility.
+		if biome==4 and i==16:
+			var outcrop:=VoxelSnowOutcrop.new()
+			outcrop.name="FixedBoulder_%02d"%i
+			if outcrop.configure(radius,"--voxel-fallback" in OS.get_cmdline_user_args()):
+				add_child(outcrop);outcrop.position=pos;voxel_outcrop=outcrop
+				continue
+			outcrop.free()
 		var body:=StaticBody3D.new()
 		body.name="FixedBoulder_%02d"%i
 		body.add_to_group("terrain_obstacle")
@@ -889,6 +1115,64 @@ func _fixed_obstacles() -> void:
 		body.add_child(visual)
 		collider.shape=shape
 		body.add_child(collider)
+
+func _add_caldera_arch_family()->void:
+	# One independently seated member per geomorphic radial catchment, at
+	# pre-authored elevation bands across the mountain. Do not select by
+	# a test drive, live tire path or score. Replace existing physical slots.
+	# The original featured west arch retains exact identity and geometry.
+	var start_band:=[2,3,5,7,2,4,2,7] if regional_profile is CalderaErodedRegion else [1,3,5,7,2,4,2,6]
+	var radii:=[3.1,3.8,4.2,2.7,3.6,4.4,5.2,3.2]
+	var variants:=[1,2,1,2,2,1,0,2]
+	if is_instance_valid(voxel_outcrop) and voxel_outcrop.volcanic:
+		voxel_outcrop.set_meta("radial_catchment",6)
+		voxel_outcrop.set_meta("elevation_band",floori(float(str(voxel_outcrop.name).get_slice("_",1).to_int())/8.0))
+	for branch in 8:
+		if branch==6 and is_instance_valid(voxel_outcrop):continue
+		for band in range(start_band[branch],10):
+			var id:=branch+band*8
+			if id>=hazard_count:break
+			var old:=get_node_or_null("FixedBoulder_%02d"%id) as StaticBody3D
+			if not is_instance_valid(old) or old is VoxelSnowOutcrop:continue
+			var x:=old.position.x;var z:=old.position.z
+			var p:=Vector2(x,z);var radius:float=radii[branch]
+			var clear:float=regional_profile.lava_signed_distance(x,z)
+			var n:=Vector3((surface_fx_height(x-2,z)-surface_fx_height(x+2,z))*.25,1.0,(surface_fx_height(x,z-2)-surface_fx_height(x,z+2))*.25).normalized()
+			if clear<radius+19.0 or n.y<.82:continue
+			# The actual target layout is already built. Do not cover a target
+			# site or intersect a neighboring existing rigid prop.
+			var blocked:=false
+			for t in targets.get_children():
+				if t is Node3D and p.distance_to(Vector2(t.position.x,t.position.z))<radius+1.5:blocked=true;break
+			if blocked:continue
+			for other in get_children():
+				if other==old or not other is StaticBody3D or not other.is_in_group("terrain_obstacle"):continue
+				var other_r:float=other.radius_m if other is VoxelSnowOutcrop else 2.5
+				if p.distance_to(Vector2(other.position.x,other.position.z))<radius+other_r+1.0:blocked=true;break
+			if blocked:continue
+			var outward:=Vector3(x-50.0,0,z).normalized();var forward:=outward.slide(n).normalized()
+			var basis:=Basis(n.cross(forward).normalized(),n,forward)
+			var seat:=Vector3(x,surface_fx_height(x,z),z)+n*radius*.74
+			# Two independently supported arch feet sampled on actual regional
+			# collision height; no floating or materially buried footings.
+			var min_gap:=INF;var max_gap:=-INF
+			for side in [-.72,.72]:
+				for depth in [-.23,.23]:
+					var q:=seat+basis*Vector3(side*radius,-.77*radius,depth*radius)
+					var gap:=q.y-surface_fx_height(q.x,q.z)
+					min_gap=minf(min_gap,gap);max_gap=maxf(max_gap,gap)
+			if max_gap>maxf(.40,radius*.18) or min_gap<-maxf(.88,radius*.30):continue
+			var arch:=VoxelSnowOutcrop.new();arch.name=old.name
+			if not arch.configure(radius,"--voxel-fallback" in OS.get_cmdline_user_args(),true,variants[branch]):arch.free();continue
+			remove_child(old);old.queue_free()
+			add_child(arch);arch.basis=basis;arch.position=seat
+			arch.set_meta("lava_clearance_m",clear);arch.set_meta("seat_normal_y",n.y)
+			arch.set_meta("radial_catchment",branch);arch.set_meta("elevation_band",band)
+			arch.set_meta("foot_gap_min_m",min_gap);arch.set_meta("foot_gap_max_m",max_gap)
+			voxel_outcrops.append(arch)
+			if not is_instance_valid(voxel_outcrop) and branch==6:voxel_outcrop=arch
+			break
+	if not is_instance_valid(voxel_outcrop) and not voxel_outcrops.is_empty():voxel_outcrop=voxel_outcrops[0]
 
 func _import_mesh(id: String) -> Mesh:
 	var path:="res://assets/models/"+id+".glb"
@@ -1012,26 +1296,52 @@ func _landmarks() -> void:
 		for i in 8:
 			var x: float=5.0+i*26.0
 			var z: float=5.2*(-1.0 if i%2==0 else 1.0)
-			var y:=height(x,z)
-			_prop(Vector3(0.065,1.6,0.065),Vector3(x,y+0.8,z),pole)
+			var foot:=TerrainSupport.range_at(Vector2(x,z),Vector2(.065,.065),0.0,Callable(self,"height"))
+			var y:float=foot.high
+			var post:=TerrainSupport.post(Vector2(x,z),.065,.065,y+1.6,Callable(self,"height"))
+			_prop(post.size,post.position,pole,Basis.IDENTITY,"flag_post")
 			_prop(Vector3(0.60,0.31,0.05),Vector3(x+0.28,y+1.43,z),flag)
 		return
 	var wood:=_mat(Color("#584633"),0.92)
 	var roof:=_mat(Color("#485358") if biome!=3 else Color("#743a28"),0.67,0.35)
-	for station in 3:
+	for station in (8 if regional_profile is CalderaRadialRegion else 3):
 		var x:=5.0+station*(finish_x-18.0)/3.0
-		var z: float=[-14.0,19.0,-29.0][station]
-		var y:=height(x,z)
+		var z:float=[-14.0,19.0,-29.0][station%3]
+		if regional_profile is CalderaRadialRegion:
+			var site:Vector2=regional_profile.route_point(360.0+station*180.0,station,36.0 if station%2 else -36.0)
+			x=site.x;z=site.y
+		elif regional_profile is CalderaRegion:
+			x=[285.0,980.0,1695.0][station]
+			z=regional_profile.catchment(x,station)+[-42.0,32.0,48.0][station]
+		elif regional_profile and biome==1:
+			x=finish_x+float(station-1)*35.0
+			z=regional_profile.catchment(x,station)+[18.0,-25.0,23.0][station]
+		# Preserve original XZ sites/roof dimensions and body creation order.
+		# One common roof datum, each real support extended down its own soil;
+		# no terrain flattening and no posts suspended over the downhill side.
+		var span:=TerrainSupport.range_at(Vector2(x,z),Vector2(4.2,3.2),0.0,Callable(self,"height"))
+		var y:float=span.high
+		var roof_top:=y+2.7
 		for sx in [-1,1]:
 			for sz in [-1,1]:
-				_prop(Vector3(0.16,2.7,0.16),Vector3(x+sx*1.8,y+1.35,z+sz*1.2),wood)
-		_prop(Vector3(4.2,0.15,3.2),Vector3(x,y+2.7,z),roof)
-		_prop(Vector3(3.6,1.6,0.13),Vector3(x,y+1.1,z-1.2),wood)
+				var post:=TerrainSupport.post(Vector2(x+sx*1.8,z+sz*1.2),.16,.16,roof_top,Callable(self,"height"))
+				_prop(post.size,post.position,wood,Basis.IDENTITY,"shelter_post")
+		_prop(Vector3(4.2,0.15,3.2),Vector3(x,roof_top,z),roof,Basis.IDENTITY,"shelter_roof")
+		_prop(Vector3(3.6,1.6,0.13),Vector3(x,y+1.1,z-1.2),wood,Basis.IDENTITY,"shelter_cladding")
+		var fence_bases:Array[float]=[]
 		for j in 4:
-			_prop(Vector3(0.11,1.1,0.11),Vector3(x+j*1.3,height(x+j*1.3,z+4.0)+0.55,z+4.0),wood)
-			if j<3: _prop(Vector3(1.3,0.11,0.11),Vector3(x+j*1.3+0.65,height(x+j*1.3,z+4.0)+0.82,z+4.0),wood)
+			var foot:=TerrainSupport.range_at(Vector2(x+j*1.3,z+4.0),Vector2(.11,.11),0.0,Callable(self,"height"))
+			fence_bases.append(float(foot.high))
+		for j in 4:
+			var post:=TerrainSupport.post(Vector2(x+j*1.3,z+4.0),.11,.11,fence_bases[j]+1.1,Callable(self,"height"))
+			_prop(post.size,post.position,wood,Basis.IDENTITY,"fence_post")
+			if j<3:
+				var a:=Vector3(x+j*1.3,fence_bases[j]+.82,z+4.0)
+				var b:=Vector3(x+(j+1)*1.3,fence_bases[j+1]+.82,z+4.0)
+				var rail:=b-a
+				_prop(Vector3(rail.length(),.11,.11),(a+b)*.5,wood,Basis(Vector3.BACK,atan2(rail.y,rail.x)),"fence_rail")
 		var signpost:=Label3D.new()
-		signpost.text="SECTOR %02d"%[station+1]
+		signpost.text=["NORTH ASH","NE VENT","EAST RIFT","SE CRATER FAN","SOUTH BASALT","SW SHELF","WEST RIDGE","NW REFUGE"][station] if regional_profile is CalderaRadialRegion else (["ASH BASIN","CALDERA RIDGE","BASALT REFUGE"][station] if regional_profile is CalderaRegion else (["WEST MOOR","GLEN LODGE","EAST LOCH"][station] if regional_profile and biome==1 else "SECTOR %02d"%[station+1]))
 		signpost.font_size=42
 		signpost.pixel_size=0.008
 		signpost.modulate=Color("#f8c56d")
@@ -1040,15 +1350,20 @@ func _landmarks() -> void:
 		add_child(signpost)
 		signpost.position=Vector3(x,y+3.0,z)
 
-func _prop(size: Vector3,pos: Vector3,mat: Material) -> void:
+func _prop(size: Vector3,pos: Vector3,mat: Material,basis:=Basis.IDENTITY,role:="") -> void:
 	var mi:=MeshInstance3D.new()
 	var box:=BoxMesh.new()
 	box.size=size
 	mi.mesh=box
 	mi.material_override=mat
 	add_child(mi)
-	mi.position=pos
-	if is_instance_valid(scenery):scenery.box(size,pos)
+	mi.transform=Transform3D(basis,pos)
+	if not role.is_empty():mi.set_meta("structure_role",role)
+	if is_instance_valid(scenery):
+		var body:=scenery.box(size,pos,"timber",basis)
+		if body!=null and not role.is_empty():
+			body.set_meta("structure_role",role)
+			mi.set_meta("structure_body",str(body.name))
 
 func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> void:
 	if biome>=2 and label in ["TreeCopses","Meadow","DistantCliffScans"]:
@@ -1099,7 +1414,31 @@ func spawn_targets() -> void:
 		debris.remove_child(child)
 		child.queue_free()
 	target_count=0
+	regional_prop_cursor=0
+	regional_cartons.clear()
 	wildlife.clear()
+	if regional_profile is CalderaRadialRegion:
+		_spawn_caldera_radial_targets()
+		_ensure_regional_catalog_coverage()
+		return
+	if regional_profile is CalderaRegion:
+		_spawn_caldera_region_targets()
+		_ensure_regional_catalog_coverage()
+		return
+	if regional_profile:
+		var layout:Array[Dictionary]=[]
+		if regional_profile is DolomiteRadialTerrain:layout=DolomiteRadialTargetLayout.generate(regional_profile as DolomiteRadialTerrain)
+		elif biome==1:layout=RegionalTargetLayout.generate(regional_profile)
+		else:layout=IrishRegionalTargetLayout.generate(regional_profile)
+		for spec in layout:
+			var site:Vector2=spec.get("site",spec.get("position"))
+			_add_site(site.x,site.y,spec.kind,spec.light_mass)
+			var target:=targets.get_child(targets.get_child_count()-1)
+			for visual in target.find_children("*","MeshInstance3D",true,false):
+				visual.visibility_range_end=(260.0 if WebProfile.compatibility() else 420.0) if biome==1 else (240.0 if WebProfile.compatibility() else 380.0)
+				visual.visibility_range_end_margin=30.0
+		_ensure_regional_catalog_coverage()
+		return
 	# One deliberately accessible launch target; everything else occupies
 	# individual sites, never the repeated crate/barrel/animal triplets.
 	if biome<4: _add_site(2.0,0.0,1)
@@ -1130,16 +1469,129 @@ func spawn_targets() -> void:
 		elif sampler.randf()<0.46: kind=sampler.randi_range(0,1)
 		_add_site(px,pz,kind)
 		placed.append(site)
+	_ensure_regional_catalog_coverage()
 
-func _add_site(px: float,pz: float,kind: int) -> void:
+func _ensure_regional_catalog_coverage()->void:
+	# All original target seats/IDs and genuine light cartons are retained.
+	# If the original habitat contains too few equipment sites, add only
+	# the missing unique types on safe, dispersed distant flanks.
+	var ids:=RegionalTargetCatalog.ids(biome)
+	if regional_prop_cursor>=ids.size():return
+	var b:=physical_bounds()
+	var r:=RandomNumberGenerator.new()
+	r.seed=851046+biome*13
+	var attempts:=0
+	while regional_prop_cursor<ids.size() and attempts<1200:
+		attempts+=1
+		var point:=Vector2(r.randf_range(maxf(28.0,float(b[0])+12.),minf(finish_x-8.0,float(b[1])-12.)),r.randf_range(float(b[2])+10.0,float(b[3])-10.0))
+		if absf(point.y)<(75.0 if regional_profile else 20.0):continue
+		if outside_map(Vector3(point.x,height(point.x,point.y),point.y)) or in_lake(point.x,point.y) or surface_kind(point.x,point.y) in ["LAVA","WATER","ICE"]:continue
+		if normal_at(point.x,point.y).y<.76:continue
+		var gap:=12.0 if regional_profile else 5.2
+		if targets.get_children().any(func(t):return Vector2(t.position.x,t.position.z).distance_to(point)<gap):continue
+		if is_instance_valid(scenery) and scenery.fixed.any(func(t):return Vector2(t.position.x,t.position.z).distance_to(point)<2.5):continue
+		_add_site(point.x,point.y,2)
+
+# Deterministic separate expedition sites. Small supply cartons reuse
+# real 180g movable bodies; heavy targets further down each route.
+func _spawn_caldera_region_targets()->void:
+	var placed:Array[Vector2]=[]
+	# Real early natural-trajectory measurements showed the tire's heading
+	# curves toward the slope (roughly .76 of launch tangent). Deliberately
+	# authored reachable expedition sites use this static level-design
+	# calibration. They never track or move to the tire during a run.
+	var stations:=[Vector2(3.0,-1.62),Vector2(7.21,2.70),Vector2(12.0,2.1),Vector2(24.0,-5.7),Vector2(38.0,6.8),Vector2(53.0,-12.0),Vector2(68.0,14.4),Vector2(91.0,-21.0),Vector2(118.0,23.0),Vector2(152.0,-40.0),Vector2(180.0,39.0)]
+	for p in stations:
+		if surface_kind(p.x,p.y)!="LAVA":
+			_caldera_carton(p)
+			placed.append(p)
+	for launch_angle in [-44.0,-30.0,-18.0,-8.0,8.0,18.0,30.0,44.0]:
+		for i in 6:
+			var x:float=[9.0,17.0,31.0,44.0,63.0,82.0][i]+sin(launch_angle*.13+i)*.26
+			var z:=tan(deg_to_rad(launch_angle))*(x+12.0)*.76
+			var site:=Vector2(x,z)
+			if surface_kind(x,z)=="LAVA" or placed.any(func(old):return old.distance_to(site)<2.4):continue
+			_caldera_carton(site)
+			placed.append(site)
+	var r:=RandomNumberGenerator.new()
+	r.seed=819243
+	for branch in 3:
+		for i in 59:
+			var x:=lerpf(85.0,finish_x+65.0,float(i)/58.0)+r.randf_range(-12.0,12.0)
+			var z:=regional_profile.catchment(x,branch)+r.randf_range(-46.0,46.0)
+			if x<225.0 and absf(z)<4.0:z+=7.0 if z>=0 else -7.0
+			var site:=Vector2(x,z)
+			if surface_kind(x,z)=="LAVA" or normal_at(x,z).y<.72 or placed.any(func(old):return old.distance_to(site)<10.0):continue
+			if i%3==0:_caldera_carton(site)
+			else:_add_site(x,z,0 if i%3==0 else (1 if i%3==1 else 2))
+			placed.append(site)
+	for t in targets.get_children():
+		for v in t.find_children("*","MeshInstance3D",true,false):
+			v.visibility_range_end=260.0 if WebProfile.compatibility() else 420.0
+			v.visibility_range_end_margin=30.0
+func _spawn_caldera_radial_targets()->void:
+	var profile:=regional_profile as CalderaRadialRegion
+	var placed:Array[Vector2]=[]
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=82067
+	# Separate rim expedition cartons in all bearings, physically parked
+	# until local tiles are active. Never spawn targets on the live tire.
+	for i in 12:
+		var theta:=TAU*float(i)/12.0
+		for j in 4:
+			var dist:float=[19.0,33.0,54.0,83.0][j]
+			var site:=Vector2(-12.0,0.0)+Vector2(cos(theta),sin(theta))*dist
+			if surface_kind(site.x,site.y)=="LAVA" or normal_at(site.x,site.y).y<.65 or placed.any(func(old):return old.distance_to(site)<3.0):continue
+			_caldera_carton(site);placed.append(site)
+	for branch in 8:
+		for i in 22:
+			var radius:=lerpf(155.0,finish_x+100.0,float(i)/21.0)+rng.randf_range(-18.0,18.0)
+			var site:Vector2=profile.route_point(radius,branch,rng.randf_range(-55.0,55.0))
+			if surface_kind(site.x,site.y)=="LAVA" or normal_at(site.x,site.y).y<.72 or placed.any(func(old):return old.distance_to(site)<12.0):continue
+			if i%3==0:_caldera_carton(site)
+			else:_add_site(site.x,site.y,i%3)
+			placed.append(site)
+	for t in targets.get_children():
+		for v in t.find_children("*","MeshInstance3D",true,false):
+			v.visibility_range_end=260.0 if WebProfile.compatibility() else 420.0
+			v.visibility_range_end_margin=30.0
+
+func _caldera_carton(site:Vector2)->void:
+	var t:=DescentTarget.new()
+	t.kind=0
+	t.career_light_mass=CareerLightCarton.MASS
+	t.target_id="B3-SITE-%03d"%target_count
+	t.name=t.target_id
+	var normal:=normal_at(site.x,site.y)
+	var tx:Vector3=(Vector3.RIGHT-normal*normal.x).normalized()
+	var y:=surface_fx_height(site.x,site.y)+DescentTarget.LIGHT_SIZE.y*.5
+	t.transform=Transform3D(Basis(tx,normal,tx.cross(normal)),Vector3(site.x,y,site.y))
+	targets.add_child(t)
+	regional_cartons.append(t)
+	target_count+=1
+
+func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
 	var target:=DescentTarget.new()
 	target.kind=kind
+	target.career_light_mass=light_mass
 	target.target_id="B%d-SITE-%02d"%[biome,target_count]
 	target.name=target.target_id
-	target.position=Vector3(px,height(px,pz)+0.53,pz)
+	# Never replace a parked/light carton, animal, starter, or an early
+	# compact crate that CareerStageTargets will convert to a light carton.
+	if kind<3 and light_mass<=0.0 and target_count>=5 and not (regional_profile==null and biome<=1 and kind==0 and px<=25.0 and absf(pz)<=11.0):
+		var ids:=RegionalTargetCatalog.ids(biome)
+		if regional_prop_cursor<ids.size() or target_count%5!=0:
+			target.prop_catalog_id=ids[regional_prop_cursor%ids.size()]
+			regional_prop_cursor+=1
+	target.position=Vector3(px,(surface_fx_height(px,pz) if regional_profile else height(px,pz))+(DescentTarget.LIGHT_SIZE.y*.5+.015 if light_mass>0.0 else .53),pz)
 	target.rotation.z=atan2(-normal_at(px,pz).x,normal_at(px,pz).y)
+	if not target.prop_catalog_id.is_empty():
+		var n:=normal_at(px,pz)
+		var axis:=Vector3.RIGHT.slide(n).normalized()
+		target.basis=Basis(axis,n,axis.cross(n))
 	if kind>=3: target.rotation.y=TAU*float(abs(target.target_id.hash())%1000)/1000.0
 	targets.add_child(target)
+	if regional_profile and light_mass>0.0:regional_cartons.append(target)
 	if kind>=3: wildlife.append(target)
 	target_count+=1
 
@@ -1152,6 +1604,9 @@ func _spawn_birds() -> void:
 		if biome==5: x=finish_x*0.6
 		var z: float=([3.5,-21.0,22.0][flock] if biome!=3 else -22.0)
 		if biome==0 and flock==0: z=-3.5
+		if regional_profile is CalderaRadialRegion:
+			var site:Vector2=regional_profile.route_point(570.0+flock*550.0,flock*4,62.0)
+			x=site.x;z=site.y
 		var y: float=height(x,z)
 		for i in 4:
 			var bird:=LivingBird.new()
@@ -1161,7 +1616,9 @@ func _spawn_birds() -> void:
 
 func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	life_clock+=delta
+	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.step(delta,tire_position,tire_motion)
 	if is_instance_valid(caldera_vfx):caldera_vfx.step(delta,tire_position)
+	if is_instance_valid(caldera_biome_scatter):caldera_biome_scatter.step(delta,tire_position)
 	_update_lake_material()
 	if is_instance_valid(regional_drift):
 		regional_drift.position=tire_position

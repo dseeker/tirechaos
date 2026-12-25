@@ -1,0 +1,144 @@
+{
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "source_assets": {
+    "slate": {
+      "asset": "roof_slates_03",
+      "page": "https://polyhaven.com/a/roof_slates_03"
+    },
+    "terracotta": {
+      "asset": "roof_tiles",
+      "page": "https://polyhaven.com/a/roof_tiles"
+    },
+    "plaster": {
+      "asset": "white_plaster_rough_01",
+      "page": "https://polyhaven.com/a/white_plaster_rough_01"
+    },
+    "stone": {
+      "asset": "stone_wall",
+      "page": "https://polyhaven.com/a/stone_wall"
+    }
+  },
+  "textures": [
+    {
+      "path": "slate_albedo.jpg",
+      "asset": "roof_slates_03",
+      "map": "albedo",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_diff_1k.jpg",
+      "bytes": 654296,
+      "md5": "b416c53d9720ff8b057631ccc6331bf3",
+      "sha256": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9",
+      "resolution": "1k"
+    },
+    {
+      "path": "slate_normal.jpg",
+      "asset": "roof_slates_03",
+      "map": "normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_nor_gl_1k.jpg",
+      "bytes": 788841,
+      "md5": "bc28f302d4f9345ba462e19436aed93a",
+      "sha256": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d",
+      "resolution": "1k"
+    },
+    {
+      "path": "slate_roughness.jpg",
+      "asset": "roof_slates_03",
+      "map": "roughness",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_rough_1k.jpg",
+      "bytes": 12644,
+      "md5": "a9d3cec6ba6480e9aa18817d391a53d4",
+      "sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f",
+      "resolution": "1k"
+    },
+    {
+      "path": "terracotta_albedo.jpg",
+      "asset": "roof_tiles",
+      "map": "albedo",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_diff_1k.jpg",
+      "bytes": 1105673,
+      "md5": "525e8cac13027e36f47844f3240fdde8",
+      "sha256": "1b30c1f0a9d3f761afb1354d95b36990fc670fac5f811889af8cb2ab682c8e66",
+      "resolution": "1k"
+    },
+    {
+      "path": "terracotta_normal.jpg",
+      "asset": "roof_tiles",
+      "map": "normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_nor_gl_1k.jpg",
+      "bytes": 883229,
+      "md5": "4123966e766370bd7d4b107c97a2ed97",
+      "sha256": "1eb4e911e3d1b38c7c3b06bdecb6fde5f9646dca5498caf67ffa651cb6cb8d8c",
+      "resolution": "1k"
+    },
+    {
+      "path": "terracotta_roughness.jpg",
+      "asset": "roof_tiles",
+      "map": "roughness",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_rough_1k.jpg",
+      "bytes": 919232,
+      "md5": "e51bb9f619ec07ea6a38b2daab56cbb8",
+      "sha256": "b4e832d544fb663728128fe178919d1c9be4d937236d8e8d3f7669a8b896e86c",
+      "resolution": "1k"
+    },
+    {
+      "path": "plaster_albedo.jpg",
+      "asset": "white_plaster_rough_01",
+      "map": "albedo",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_diff_1k.jpg",
+      "bytes": 628421,
+      "md5": "c0964b0628920619f0364f19f2d9973d",
+      "sha256": "8d3b209ec5bbcee3db7a883c6c2eee982b7c18a268e6f43766ee540c7c28ebcb",
+      "resolution": "1k"
+    },
+    {
+      "path": "plaster_normal.jpg",
+      "asset": "white_plaster_rough_01",
+      "map": "normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_nor_gl_1k.jpg",
+      "bytes": 384190,
+      "md5": "a45f7354cab5014e5167e63ddbf9c571",
+      "sha256": "f9d15f0adb27a3cbcffe11bea7a14d486d036b0251e01ec24c3ca0ae05aef54b",
+      "resolution": "1k"
+    },
+    {
+      "path": "plaster_roughness.jpg",
+      "asset": "white_plaster_rough_01",
+      "map": "roughness",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_rough_1k.jpg",
+      "bytes": 594450,
+      "md5": "6a4f00696f958e42ad7bf3b1d48794d5",
+      "sha256": "459ab1eec7395a4617b4e043760be51eaac87828aae8816b6bf2c6030907225a",
+      "resolution": "1k"
+    },
+    {
+      "path": "stone_albedo.jpg",
+      "asset": "stone_wall",
+      "map": "albedo",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_diff_1k.jpg",
+      "bytes": 836975,
+      "md5": "451e4c5e2309af341fcdc1f1d637b1d6",
+      "sha256": "390969aead48d9a10ac731a5e0af8761cc4ed89faa02ba775b913930b4398d87",
+      "resolution": "1k"
+    },
+    {
+      "path": "stone_normal.jpg",
+      "asset": "stone_wall",
+      "map": "normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_nor_gl_1k.jpg",
+      "bytes": 1172420,
+      "md5": "5c686c6c907ae2a1bb5c438ad96da055",
+      "sha256": "801d7ff8bc472e5ad95872546c19a4c63cc776060b4ced629fece2d08591964e",
+      "resolution": "1k"
+    },
+    {
+      "path": "stone_roughness.jpg",
+      "asset": "stone_wall",
+      "map": "roughness",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_rough_1k.jpg",
+      "bytes": 301003,
+      "md5": "ddc708ee3b0730ec9c5e79c52990aff1",
+      "sha256": "8c06e7c67d0d9701966732cc90c4e356b5bd5656aa35bf82650576e78322cbdd",
+      "resolution": "1k"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual unlocked Caldera career stage
+PASS actual MountainWorld instantiated optional bridge seam
+PASS actual stage native extension active, visual-only collision exclusion
+PASS actual released tire is on original visible collision geometry
+PASS actual legal release moves under original physics
+PASS actual moving subject retains physical local rendering
+PASS actual moving stage Jolt ray still aligned to authoritative terrain
+CALDERA CLIPMAP STAGE QA 7 checks, 0 failures, real tire displacement 13.9462518692017

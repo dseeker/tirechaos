@@ -1,5 +1,12 @@
 # Tire Chaos: Reforged — Tire Lab 0.2 (QA instrumentation)
 
+
+## v0.3 — Industrial Training Course (current default)
+
+The actual Tire Lab / Tutorial entry point now loads a 340 × 76 m connected outdoor industrial course, with five sections, varied physical targets and open launch headings. A normal release continues under real gravity until it comes physically to rest; going off the actual course is a failure, not a timed end. The beginner **Compact practice** selector preserves the original 27-target cell and experimental soft-body test. The default **Industrial descent** offers a longer hybrid run with Advanced physics controls hidden until requested. Press Main Menu/F8 to choose another game mode, Esc to pause/resume, C to cycle manual or director cameras, Space to release/relaunch and R to reset. No change to earned campaign progression.
+
+[Current industrial course evidence](benchmarks/industrial-course-v03/README.md) includes actual natural launch and regression checks. The remaining document is the historical compact lab research reference; its original sizes and scores apply to compact practice only.
+
 Desktop-first physics and rendering test cell for the Godot revamp. It is an independent Godot project in `godot/`, leaving Babylon.js, the existing web game, and its deployment workflow unchanged. Source baseline: `dseeker/tirechaos` commit `c0840b93c7758eaccfaccb323572e0cc6aea3693`.
 
 ## Play

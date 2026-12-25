@@ -1,0 +1,35 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS compat=false physical=false stable manual daylight EV
+PASS compat=false physical=false bounded normalized sun and sky
+PASS compat=false physical=false normalized blue sky and no HDR ambient blowout
+EVEREST VISUAL CALIBRATION compat=false physical=false sun_lux=1.0 sun_energy=1.1599999666214 sky_intensity=1.0 ambient=0.41999998688698 exposure=true
+PASS compat=false physical=true stable manual daylight EV
+PASS compat=false physical=true actual physical camera assigned and daylight lux
+PASS compat=false physical=true actual physical sky intensity and ambient
+EVEREST VISUAL CALIBRATION compat=false physical=true sun_lux=90000.0 sun_energy=1.0 sky_intensity=12500.0 ambient=1.0 exposure=true
+PASS compat=true physical=false stable manual daylight EV
+PASS compat=true physical=false bounded normalized sun and sky
+PASS compat=true physical=false normalized blue sky and no HDR ambient blowout
+PASS compat=true physical=false nonphysical Web-compatible fixed camera
+PASS compat=true physical=false safe actual GL profile
+EVEREST VISUAL CALIBRATION compat=true physical=false sun_lux=1.0 sun_energy=1.1599999666214 sky_intensity=1.0 ambient=0.41999998688698 exposure=false
+PASS compat=true physical=true stable manual daylight EV
+PASS compat=true physical=true actual physical camera assigned and daylight lux
+PASS compat=true physical=true actual physical sky intensity and ambient
+PASS compat=true physical=true safe actual GL profile
+EVEREST VISUAL CALIBRATION compat=true physical=true sun_lux=90000.0 sun_energy=1.0 sky_intensity=12500.0 ambient=1.0 exposure=true
+PASS actual terrain material matched
+PASS snow_albedo actual photographic texture bound
+PASS snow_normal actual photographic texture bound
+PASS snow_roughness actual photographic texture bound
+PASS rock_albedo actual photographic texture bound
+PASS rock_normal actual photographic texture bound
+PASS rock_roughness actual photographic texture bound
+PASS snow_patch_albedo actual photographic texture bound
+PASS scree_albedo actual photographic texture bound
+PASS ice_albedo actual photographic texture bound
+PASS ice_roughness actual photographic texture bound
+PASS unchanged real survey summit altitude
+PASS actual survey Jolt summit collision unchanged
+EVEREST VISUAL CALIBRATION QA 28 checks, 0 failures.

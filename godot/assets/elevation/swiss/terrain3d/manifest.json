@@ -1,0 +1,38 @@
+{
+  "source": "\u00a9 swisstopo SwissALTI3D 2023 native2m pilot, see detail/manifest.json",
+  "source_detail_manifest_sha256": "7b6e13ce25d342476a1830f71183e5deec5184b3c71c60a4aa5b35dc3e5b849f",
+  "source_base_raw_sha256": "25db3d3b378398beb2842ce84d2d422135db7d5030c640b4943791522449e96b",
+  "world_origin_m": [
+    -2560,
+    0
+  ],
+  "dimensions": [
+    1280,
+    1280
+  ],
+  "step_m": 2,
+  "vertical_datum_m": 1000,
+  "height_min_max_world_m": [
+    1093.25341796875,
+    1842.5396728515625
+  ],
+  "transform": "same 10m triangle baseline + measured2m residual feathered8m at160m microtile seam; no ponds within selected visual slice",
+  "control_format": "Terrain3D 1.1 uint32 bit field stored raw in Image.FORMAT_RF; blend slope/altitude surveyed snow/rock/grass; no texture displacement",
+  "files": {
+    "height": {
+      "file": "height.bin",
+      "packed_bytes": 5323413,
+      "sha256": "95c2e7ac69c41ec72b84348a1f1b2f41edca1cbb5490564e989a67bc43b6d2d6",
+      "uncompressed_bytes": 6553600,
+      "raw_sha256": "6a8c9dabc231f3fe0a6f46e8bfa1f1b2e735cf284eaf1effff2cdd18b4c5a487"
+    },
+    "control": {
+      "file": "control.bin",
+      "packed_bytes": 815270,
+      "sha256": "405729a7e58472ef9474006a9fda16bfd31391fb304d78977be2a925c76c491a",
+      "uncompressed_bytes": 6553600,
+      "raw_sha256": "7f0e56b35345bd65ff03232bf0fcb81a7646d9ad0604171105b6eaad26c6c956"
+    }
+  },
+  "texture_origin": "existing credited CC0 terrain assets snow_02, marble_cliff_03, short_grass; alpha albedo constant neutral (no height displacement), original normal RGB and roughness grayscale alpha; see assets/ASSET-SOURCES.md"
+}

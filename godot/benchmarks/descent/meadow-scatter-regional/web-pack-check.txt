@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MOUNT true
+PRESENT res://assets/irish_surface/meadow_bake_web.res true
+PRESENT res://assets/irish_surface/meadow_bake_regional_web.res true
+ABSENT res://assets/irish_surface/meadow_bake_low.res true
+ABSENT res://assets/irish_surface/meadow_bake_high.res true
+ABSENT res://assets/irish_surface/meadow_bake_regional_low.res true
+ABSENT res://assets/irish_surface/meadow_bake_regional_high.res true
+ABSENT res://assets/irish_surface/meadow_scatter_recipe.tres true
+ABSENT res://addons/proton_scatter/plugin.cfg true

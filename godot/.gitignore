@@ -3,3 +3,9 @@ build/
 *.tmp
 qa-output/
 __pycache__/
+
+# Pinned official Voxel Tools binaries installed by tools/install_voxel_tools.py.
+addons/zylann.voxel/
+
+# Local opt-in official Terrain3D extension installation
+addons/terrain_3d/

@@ -1,0 +1,243 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=8977
+PASS every actual geographic house/lift has one fixed footing
+PASS exact original footprint and actual footing collider SteinbachChurch
+PASS no floating or terrain through actual geo floor SteinbachChurch
+PASS exact original footprint and actual footing collider SteinbachChalet2
+PASS no floating or terrain through actual geo floor SteinbachChalet2
+PASS exact original footprint and actual footing collider SteinbachChalet3
+PASS no floating or terrain through actual geo floor SteinbachChalet3
+PASS exact original footprint and actual footing collider SteinbachChalet4
+PASS no floating or terrain through actual geo floor SteinbachChalet4
+PASS exact original footprint and actual footing collider SteinbachChalet5
+PASS no floating or terrain through actual geo floor SteinbachChalet5
+PASS exact original footprint and actual footing collider SteinbachChalet6
+PASS no floating or terrain through actual geo floor SteinbachChalet6
+PASS exact original footprint and actual footing collider SteinbachChalet7
+PASS no floating or terrain through actual geo floor SteinbachChalet7
+PASS exact original footprint and actual footing collider SteinbachChalet8
+PASS no floating or terrain through actual geo floor SteinbachChalet8
+PASS exact original footprint and actual footing collider SteinbachChalet9
+PASS no floating or terrain through actual geo floor SteinbachChalet9
+PASS exact original footprint and actual footing collider SteinbachChalet10
+PASS no floating or terrain through actual geo floor SteinbachChalet10
+PASS exact original footprint and actual footing collider SteinbachChalet11
+PASS no floating or terrain through actual geo floor SteinbachChalet11
+PASS exact original footprint and actual footing collider SteinbachChalet12
+PASS no floating or terrain through actual geo floor SteinbachChalet12
+PASS exact original footprint and actual footing collider SchneedorfChurch
+PASS no floating or terrain through actual geo floor SchneedorfChurch
+PASS exact original footprint and actual footing collider SchneedorfChalet2
+PASS no floating or terrain through actual geo floor SchneedorfChalet2
+PASS exact original footprint and actual footing collider SchneedorfChalet3
+PASS no floating or terrain through actual geo floor SchneedorfChalet3
+PASS exact original footprint and actual footing collider SchneedorfChalet4
+PASS no floating or terrain through actual geo floor SchneedorfChalet4
+PASS exact original footprint and actual footing collider SchneedorfChalet5
+PASS no floating or terrain through actual geo floor SchneedorfChalet5
+PASS exact original footprint and actual footing collider SchneedorfChalet6
+PASS no floating or terrain through actual geo floor SchneedorfChalet6
+PASS exact original footprint and actual footing collider SchneedorfChalet7
+PASS no floating or terrain through actual geo floor SchneedorfChalet7
+PASS exact original footprint and actual footing collider SchneedorfChalet8
+PASS no floating or terrain through actual geo floor SchneedorfChalet8
+PASS exact original footprint and actual footing collider SchneedorfChalet9
+PASS no floating or terrain through actual geo floor SchneedorfChalet9
+PASS exact original footprint and actual footing collider SchneedorfChalet10
+PASS no floating or terrain through actual geo floor SchneedorfChalet10
+PASS exact original footprint and actual footing collider SchneedorfChalet11
+PASS no floating or terrain through actual geo floor SchneedorfChalet11
+PASS exact original footprint and actual footing collider SchneedorfChalet12
+PASS no floating or terrain through actual geo floor SchneedorfChalet12
+PASS exact original footprint and actual footing collider AlpenfeldChurch
+PASS no floating or terrain through actual geo floor AlpenfeldChurch
+PASS exact original footprint and actual footing collider AlpenfeldChalet2
+PASS no floating or terrain through actual geo floor AlpenfeldChalet2
+PASS exact original footprint and actual footing collider AlpenfeldChalet3
+PASS no floating or terrain through actual geo floor AlpenfeldChalet3
+PASS exact original footprint and actual footing collider AlpenfeldChalet4
+PASS no floating or terrain through actual geo floor AlpenfeldChalet4
+PASS exact original footprint and actual footing collider AlpenfeldChalet5
+PASS no floating or terrain through actual geo floor AlpenfeldChalet5
+PASS exact original footprint and actual footing collider AlpenfeldChalet6
+PASS no floating or terrain through actual geo floor AlpenfeldChalet6
+PASS exact original footprint and actual footing collider AlpenfeldChalet7
+PASS no floating or terrain through actual geo floor AlpenfeldChalet7
+PASS exact original footprint and actual footing collider AlpenfeldChalet8
+PASS no floating or terrain through actual geo floor AlpenfeldChalet8
+PASS exact original footprint and actual footing collider AlpenfeldChalet9
+PASS no floating or terrain through actual geo floor AlpenfeldChalet9
+PASS exact original footprint and actual footing collider AlpenfeldChalet10
+PASS no floating or terrain through actual geo floor AlpenfeldChalet10
+PASS exact original footprint and actual footing collider AlpenfeldChalet11
+PASS no floating or terrain through actual geo floor AlpenfeldChalet11
+PASS exact original footprint and actual footing collider AlpenfeldChalet12
+PASS no floating or terrain through actual geo floor AlpenfeldChalet12
+PASS exact original footprint and actual footing collider TalwieseChurch
+PASS no floating or terrain through actual geo floor TalwieseChurch
+PASS exact original footprint and actual footing collider TalwieseChalet2
+PASS no floating or terrain through actual geo floor TalwieseChalet2
+PASS exact original footprint and actual footing collider TalwieseChalet3
+PASS no floating or terrain through actual geo floor TalwieseChalet3
+PASS exact original footprint and actual footing collider TalwieseChalet4
+PASS no floating or terrain through actual geo floor TalwieseChalet4
+PASS exact original footprint and actual footing collider TalwieseChalet5
+PASS no floating or terrain through actual geo floor TalwieseChalet5
+PASS exact original footprint and actual footing collider TalwieseChalet6
+PASS no floating or terrain through actual geo floor TalwieseChalet6
+PASS exact original footprint and actual footing collider TalwieseChalet7
+PASS no floating or terrain through actual geo floor TalwieseChalet7
+PASS exact original footprint and actual footing collider TalwieseChalet8
+PASS no floating or terrain through actual geo floor TalwieseChalet8
+PASS exact original footprint and actual footing collider TalwieseChalet9
+PASS no floating or terrain through actual geo floor TalwieseChalet9
+PASS exact original footprint and actual footing collider TalwieseChalet10
+PASS no floating or terrain through actual geo floor TalwieseChalet10
+PASS exact original footprint and actual footing collider TalwieseChalet11
+PASS no floating or terrain through actual geo floor TalwieseChalet11
+PASS exact original footprint and actual footing collider TalwieseChalet12
+PASS no floating or terrain through actual geo floor TalwieseChalet12
+PASS exact original footprint and actual footing collider BergwinkelChurch
+PASS no floating or terrain through actual geo floor BergwinkelChurch
+PASS exact original footprint and actual footing collider BergwinkelChalet2
+PASS no floating or terrain through actual geo floor BergwinkelChalet2
+PASS exact original footprint and actual footing collider BergwinkelChalet3
+PASS no floating or terrain through actual geo floor BergwinkelChalet3
+PASS exact original footprint and actual footing collider BergwinkelChalet4
+PASS no floating or terrain through actual geo floor BergwinkelChalet4
+PASS exact original footprint and actual footing collider BergwinkelChalet5
+PASS no floating or terrain through actual geo floor BergwinkelChalet5
+PASS exact original footprint and actual footing collider BergwinkelChalet6
+PASS no floating or terrain through actual geo floor BergwinkelChalet6
+PASS exact original footprint and actual footing collider BergwinkelChalet7
+PASS no floating or terrain through actual geo floor BergwinkelChalet7
+PASS exact original footprint and actual footing collider BergwinkelChalet8
+PASS no floating or terrain through actual geo floor BergwinkelChalet8
+PASS exact original footprint and actual footing collider BergwinkelChalet9
+PASS no floating or terrain through actual geo floor BergwinkelChalet9
+PASS exact original footprint and actual footing collider BergwinkelChalet10
+PASS no floating or terrain through actual geo floor BergwinkelChalet10
+PASS exact original footprint and actual footing collider BergwinkelChalet11
+PASS no floating or terrain through actual geo floor BergwinkelChalet11
+PASS exact original footprint and actual footing collider BergwinkelChalet12
+PASS no floating or terrain through actual geo floor BergwinkelChalet12
+PASS exact original footprint and actual footing collider AlpenwieseChurch
+PASS no floating or terrain through actual geo floor AlpenwieseChurch
+PASS exact original footprint and actual footing collider AlpenwieseChalet2
+PASS no floating or terrain through actual geo floor AlpenwieseChalet2
+PASS exact original footprint and actual footing collider AlpenwieseChalet3
+PASS no floating or terrain through actual geo floor AlpenwieseChalet3
+PASS exact original footprint and actual footing collider AlpenwieseChalet4
+PASS no floating or terrain through actual geo floor AlpenwieseChalet4
+PASS exact original footprint and actual footing collider AlpenwieseChalet5
+PASS no floating or terrain through actual geo floor AlpenwieseChalet5
+PASS exact original footprint and actual footing collider AlpenwieseChalet6
+PASS no floating or terrain through actual geo floor AlpenwieseChalet6
+PASS exact original footprint and actual footing collider AlpenwieseChalet7
+PASS no floating or terrain through actual geo floor AlpenwieseChalet7
+PASS exact original footprint and actual footing collider AlpenwieseChalet8
+PASS no floating or terrain through actual geo floor AlpenwieseChalet8
+PASS exact original footprint and actual footing collider AlpenwieseChalet9
+PASS no floating or terrain through actual geo floor AlpenwieseChalet9
+PASS exact original footprint and actual footing collider AlpenwieseChalet10
+PASS no floating or terrain through actual geo floor AlpenwieseChalet10
+PASS exact original footprint and actual footing collider AlpenwieseChalet11
+PASS no floating or terrain through actual geo floor AlpenwieseChalet11
+PASS exact original footprint and actual footing collider AlpenwieseChalet12
+PASS no floating or terrain through actual geo floor AlpenwieseChalet12
+PASS exact original footprint and actual footing collider SummitLodge
+PASS no floating or terrain through actual geo floor SummitLodge
+PASS exact original footprint and actual footing collider LiftTower0
+PASS no floating or terrain through actual geo floor LiftTower0
+PASS actual lift tower scale unchanged LiftTower0
+PASS exact original footprint and actual footing collider LiftTower1
+PASS no floating or terrain through actual geo floor LiftTower1
+PASS actual lift tower scale unchanged LiftTower1
+PASS exact original footprint and actual footing collider LiftTower2
+PASS no floating or terrain through actual geo floor LiftTower2
+PASS actual lift tower scale unchanged LiftTower2
+PASS exact original footprint and actual footing collider LiftTower3
+PASS no floating or terrain through actual geo floor LiftTower3
+PASS actual lift tower scale unchanged LiftTower3
+PASS exact original footprint and actual footing collider LiftTower4
+PASS no floating or terrain through actual geo floor LiftTower4
+PASS actual lift tower scale unchanged LiftTower4
+PASS exact original footprint and actual footing collider LiftTower5
+PASS no floating or terrain through actual geo floor LiftTower5
+PASS actual lift tower scale unchanged LiftTower5
+PASS exact original footprint and actual footing collider LiftTower6
+PASS no floating or terrain through actual geo floor LiftTower6
+PASS actual lift tower scale unchanged LiftTower6
+PASS actual lift pylons have independent supports
+GEO FOOTING 80 towers=7 max_bottom_gap_m=-0.2181553834514 max_floor_intrusion_m=-0.09353814246572
+TARGET FIELD authored placements=8977
+PASS natural actual geo Swiss launch remains available
+PASS normal gravity-driven actual geo launch remains finite
+PASS actual legacy Swiss fallback stage
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_065
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_066
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_067
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_068
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_roof:Scenery_timber_069
+PASS actual original-identity legacy mesh/collider pose and size shelter_cladding:Scenery_timber_070
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_071
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_072
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_073
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_074
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_075
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_076
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_077
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_078
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_079
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_080
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_081
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_roof:Scenery_timber_082
+PASS actual original-identity legacy mesh/collider pose and size shelter_cladding:Scenery_timber_083
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_084
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_085
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_086
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_087
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_088
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_089
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_090
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_091
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_092
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_093
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_post:Scenery_timber_094
+PASS no floating actual legacy support on steep land shelter_post
+PASS actual original-identity legacy mesh/collider pose and size shelter_roof:Scenery_timber_095
+PASS actual original-identity legacy mesh/collider pose and size shelter_cladding:Scenery_timber_096
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_097
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_098
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_099
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_100
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_101
+PASS no floating actual legacy support on steep land fence_post
+PASS actual original-identity legacy mesh/collider pose and size fence_rail:Scenery_timber_102
+PASS actual original-identity legacy mesh/collider pose and size fence_post:Scenery_timber_103
+PASS no floating actual legacy support on steep land fence_post
+PASS original three shelter/fence sites and obstacle counts preserved
+LEGACY FOOTING posts=24 rails=9 roofs=3 max_bottom_gap_m=-0.07999626955637
+SWISS FOUNDATION QA checks=236 failures=0

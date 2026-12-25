@@ -145,3 +145,32 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 Source: https://registry.opendata.aws/copernicus-dem/ (accessed 2026-12-25); license: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf. The derived relief figure is in `benchmarks/descent/everest-full-scale/`.
 
 The mode hub illustration tiles are cropped, small WebP encodings of actual Godot viewport capture frames, with source-capture IDs and checksums recorded in `mode_hub/provenance.json`. The Career hero is a deliberately posed native Forward+ offline product/scene render of the existing Everest DEM and actual generated CareerTireArt tractor mesh, not a live gameplay screenshot or player unlock claim. See `mode_hub/README.md`. No external or synthesized concept art is used.
+
+## Radial Caldera natural rock material pass (CC0)
+- [Dark Rock](https://polyhaven.com/a/dark_rock), Amal Kumar, natural fractured dark
+  rock photographed PBR material, not a claim of literal volcanic basalt. Source
+  API reports 2421.20mm × 2421.20mm. Original 2048² JPEG color, GL normal,
+  roughness and AO downloaded from the public provider API and checked against
+  provider MD5: color `980167324d1d407197227619a80cfb71`, GL normal
+  `498cbe6f8ba1a5e08c3ea2f0ace3843c`, roughness
+  `375269be32375407880ab60ac0154ea5`, AO `4b177914921e1330f99ca37dc1de4510`.
+  Local filenames `terrain/caldera_dark_rock_*.jpg`.
+- Existing documented CC0 [Rock Ground](https://polyhaven.com/a/rock_ground)
+  (1.5m scan) and [Rocks Ground 01](https://polyhaven.com/a/rocks_ground_01)
+  (2m scan), Rob Tuytel, provide compact weathered grains and angular talus
+  in an authored charcoal/oxide volcanic palette. No additional downloads.
+  Their real-world near material scale is preserved. Distant cliff color
+  uses separate rotated and enlarged macro samples rather than repeating
+  the near periodic strata. Native AO uses the new exact rock AO map; ground
+  AO is neutral when no corresponding source AO map is available.
+- Existing legacy volcanic files retained unmodified for the axial stage.
+  This radial pass uses the explicitly documented natural CC0 materials only.
+
+## Industrial yard photographic PBR pass (CC0)
+- [Damaged Concrete Floor](https://polyhaven.com/a/damaged_concrete_floor), Rob Tuytel: 4.5 × 4.5 m photographed concrete, original provider 2K JPEG albedo, GL normals and linear AO/rough/metal packed ARM. Actual cracks, chipped slab surface and fine grain.
+- [Rusty Metal 03](https://polyhaven.com/a/rusty_metal_03), Amal Kumar: 1.35 × 1.35 m yellow-painted weathered metal, original 1K JPEG albedo, GL normals and ARM.
+- [Rusty Iron](https://polyhaven.com/a/rusty_iron), Amal Kumar: approximately 1.4955 × 1.4955 m worn oxidized iron, original 1K JPEG albedo, GL normals and ARM. Shared physical-scale triplanar material for structural work, fasteners, containers and industrial hardware.
+- Exact provider URLs, byte sizes, MD5 values, original dimensions and authors are recorded in `industrial/SOURCES.json`. All nine actual downloads verified before import. Existing documented CC0 Rock Ground and Kloofendal 48d HDR panorama reused without duplicating assets.
+
+### Swiss valley architecture and forest (v0.4 development)
+Original fictional alpine chalet/church meshes authored to preserve the existing game's 80 exact structure foundations and collision hulls, not scanned or mapped actual real buildings. New small PBR material inputs from official Poly Haven CC0 assets [Roof Slates 03](https://polyhaven.com/a/roof_slates_03), [Roof Tiles](https://polyhaven.com/a/roof_tiles), [White Plaster Rough 01](https://polyhaven.com/a/white_plaster_rough_01), [Stone Wall](https://polyhaven.com/a/stone_wall). Twelve unchanged 1K JPG diffuse/GL-normal/roughness files, 8,281,374 bytes, official API MD5 and byte size verified; per-file SHA256/source URLs in [manifest](terrain/alpine_architecture/SOURCES.json), reproducible via tools/prepare_swiss_architecture_textures.py. Same existing credited farm wood scan for timber; same licensed Fir Sapling Medium variant B and Grass Medium 02 assets for actual bounded near/mid conifer and low alpine meadow. Original colliders retained; minor facade trim/shutters are visual only.

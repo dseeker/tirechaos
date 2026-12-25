@@ -78,6 +78,7 @@ func _run() -> void:
 		# Offline capture: skip rendering between representative frames.
 		RenderingServer.render_loop_enabled = false
 	lab = (load("res://scenes/tire_lab.tscn") as PackedScene).instantiate()
+	lab.full_course=false # explicitly test the preserved compact physics lesson
 	root.add_child(lab)
 	await ticks(180)
 	check(lab.arena.targets.size()==27,"arena ready")
@@ -163,9 +164,12 @@ func _run() -> void:
 	var attempt: int = lab.attempt
 	await key(KEY_SPACE)
 	check(lab.active and lab.attempt==attempt+1 and lab.score==0,"Space relaunch starts fresh trial")
-	# Termination path: intentionally use a full fixed-step wait in headless mode.
-	await ticks(3150)
-	check(not lab.active and lab.outcome=="TRIAL COMPLETE","trial ends by bounds or time limit")
+	# The previous 25s timer ended a still-rocking tire. Wait for actual
+	# physical rest/edge exit with a bounded QA timeout, not a game timer.
+	for i in 9000:
+		await physics_frame
+		if not lab.active:break
+	check(not lab.active and lab.run_reason in ["physical_rest","out_of_bounds"],"trial ends only by physical rest or real boundary exit")
 	await key(KEY_SPACE)
 	check(lab.active and lab.outcome=="RUNNING","launch after completion")
 	if visual:

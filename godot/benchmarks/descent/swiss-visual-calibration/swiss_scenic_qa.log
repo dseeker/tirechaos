@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS real surrounding 30.72km square low-resolution source, not repeated silhouettes
+PASS measured surrounding elevations 592.9–3052.5m
+PASS 4100 seam posts exactly align surrounding source and physical survey
+PASS four bounded scenic meshes, fewer than75k added triangles
+PASS real triangulated terrain geometry exists across all sides
+PASS scenic ring never adds collision or changes actual physical boundary
+SWISS SCENIC QA 6 assertions, 0 failures; triangles 69888 vertices 135168

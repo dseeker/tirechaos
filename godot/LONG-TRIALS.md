@@ -78,3 +78,38 @@ Golf. Actual full regression after that follow-up: 159/159 advanced and 60/60
 precision assertions with all seven independent trace validators. The
 all-seven native visual board precedes this last lighting/material adjustment;
 the last adjustment's exact visuals still need native/hardware review.
+
+## Kilometre-scale expedition pass (course revision 3)
+Speed Demon now has 1.2/1.95/2.8 km horizontal stages, 14/21/30 varied
+ordered swept gates and seven named sectors. Derby has .65/1.05/1.5 km
+horizontal stages and six sectors. Separate EXPEDITION local record sections
+preserve previous LONG COURSE results. Both use actual indexed 2m geometry
+in bounded 160m static mesh tiles with identical render/collision triangles.
+Physically varied gradients, curved banks and off-axis terrain ribs keep
+open edges rather than rails; no velocity injection or steering. Different
+stage-specific scanned surface blends, wider shoulders, irregular scenic
+markers and grove spacing provide differentiated settings. The measured
+HUD reports actual km and sector and keeps the central pause/menu unobscured.
+
+Actual uninterrupted Jolt course QA 65/65:
+- Speed 1256.86m/65.60s/80.85km/h, 14/14 gates.
+- Speed 2050.50m/78.28s/106.04km/h, 21/21 gates.
+- Speed 2964.60m/91.57s/129.35km/h, 30/30 gates; complete.
+- Derby 664.53m/151.80s/97 spins, safe finish.
+- Derby 1072.74m/234.26s, safe finish.
+- Derby 1535.48m/323.15s/224 spins, safe finish; complete.
+- Derby high-power 14m/s actual safety stop at 0.9833s, no successful finish.
+All seven uninterrupted real launches across the two focused scenes
+were terminal and both independent causal trace validators passed.
+Actual elapsed is simulation time; no wall-clock/GPU performance claim.
+
+Final combined regression exposed one genuine design issue: a 30° launch
+could settle back into a broad physical bank before the first distant gate.
+An actual visible early timing portal at x=12m, with progressively narrower
+5.5/5.1/4.7m half widths, now verifies launch bearing before recovery.
+The total gate counts remain14/21/30; the failed 30° run physically missed
+at 17.98m path, 1.89s, lateral6.837m and correctly offered same-stage retry.
+Final comprehensive tests: advanced159/159, Bowling/Curling60/60,
+universal mode navigation72/72. All five advanced and both precision
+causal trace validators passed. Actual final Speed finishes at
+1256.93/2050.60/2964.82m with all14/21/30 gates.

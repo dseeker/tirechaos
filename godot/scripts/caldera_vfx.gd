@@ -11,6 +11,7 @@ var particles:Array[Dictionary]=[]
 var rng:=RandomNumberGenerator.new()
 var clock:=0.0
 var vent_timer:=0.0
+var vent_anchor:=Vector3.INF
 var contact_timer:=0.0
 var smoke_timer:=0.0
 var previous_contact:=false
@@ -21,9 +22,11 @@ var contact_splashes:=0
 var smoke_emitted:=0
 var terminal_smoke_timer:=0.0
 var particle_cap:=96
+var radial_fx:=false
 func setup(world:Node3D,web:bool,detailed:bool)->void:
 	terrain=world
 	low_budget=web or not detailed
+	radial_fx=terrain.regional_profile is CalderaRadialRegion
 	particle_cap=32 if low_budget else 96
 	rng.seed=4517
 	var quad:=QuadMesh.new()
@@ -71,7 +74,7 @@ func _spray(p:Vector3,strength:float,count:int)->void:
 	for i in count:
 		var theta:=rng.randf_range(0,TAU)
 		var v:=Vector3(cos(theta)*rng.randf_range(.4,1.7),rng.randf_range(1.0,2.7),sin(theta)*rng.randf_range(.4,1.7))*strength
-		_emit(p,v,rng.randf_range(.35,.85),rng.randf_range(.055,.13),0)
+		_emit(p,v,rng.randf_range(.35,.85),rng.randf_range(.045,.095) if radial_fx else rng.randf_range(.055,.13),0)
 func reset_contact()->void:
 	char_damage=0.0
 	heat_level=0.0
@@ -107,8 +110,8 @@ func apply_material(material:ShaderMaterial)->void:
 		material.set_shader_parameter("thermal_heat",heat_level)
 func step(delta:float,subject:Vector3)->void:
 	clock+=delta
-	# On terminal overheating the gameplay freezes the tire. Continue only
-	# its visible smoke while results are displayed, then reset on retry.
+	# Hot rubber continues smoking on both moving and actually settled tires.
+	# Only the shared rest detector decides when a run ends.
 	if heat_level>=1.0:
 		terminal_smoke_timer-=delta
 		if terminal_smoke_timer<=0.0:
@@ -117,13 +120,19 @@ func step(delta:float,subject:Vector3)->void:
 	vent_timer-=delta
 	if vent_timer<=0.0:
 		vent_timer=.65 if low_budget else .26
-		var x:=clampf(subject.x+rng.randf_range(-5.0,12.0),-6.0,terrain.finish_x)
-		var z:=8.0+2.0*sin(x*.14)+rng.randf_range(-.9,.9)
-		if Vector2(x-subject.x,z-subject.z).length()<20.0:
-			var p:=Vector3(x,terrain.height(x,z)+.11,z)
+		if terrain.regional_profile is CalderaRegion:
+			vent_anchor=terrain.caldera_near_lava(subject,24.0)
+		else:
+			var x:=clampf(subject.x+rng.randf_range(-5.0,12.0),-6.0,terrain.finish_x)
+			var z:=8.0+2.0*sin(x*.14)+rng.randf_range(-.9,.9)
+			vent_anchor=Vector3(x,terrain.height(x,z),z) if Vector2(x-subject.x,z-subject.z).length()<20.0 else Vector3.INF
+		if vent_anchor.is_finite():
+			var p:=vent_anchor+Vector3.UP*.11
 			_spray(p,.65,2 if low_budget else 4)
 			bubble_bursts+=1
-			if not low_budget and bubble_bursts%3==0:_emit(p,Vector3(.24,.57,.10),1.8,.46,2)
+			if not low_budget and bubble_bursts%3==0:_emit(p,Vector3(.24,.57,.10),2.4 if radial_fx else 1.8,.65 if radial_fx else .46,2)
+			if radial_fx and bubble_bursts%4==0:
+				_emit(p,Vector3(.28,.92,.16),1.35,.38,2)
 	for i in range(particles.size()-1,-1,-1):
 		var a:Dictionary=particles[i]
 		a.age+=delta
@@ -139,11 +148,10 @@ func step(delta:float,subject:Vector3)->void:
 		particles[i]=a
 	_upload()
 	if is_instance_valid(haze):
-		var x:=clampf(subject.x+2.0,-6.0,terrain.finish_x)
-		var z:=8.0+2.0*sin(x*.14)
-		haze.position=Vector3(x,terrain.height(x,z)+.85,z)
-		haze.scale=Vector3(3.9,1.7,1.0)
-		haze.visible=absf(subject.z-z)<18.0
+		haze.visible=vent_anchor.is_finite() and vent_anchor.distance_to(subject)<24.0
+		if haze.visible:
+			haze.position=vent_anchor+Vector3.UP*.85
+			haze.scale=Vector3(3.9,1.7,1.0)
 func _upload()->void:
 	var counts:=[0,0]
 	for a in particles:

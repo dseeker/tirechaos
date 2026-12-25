@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS outer authored scenic apron no longer raises huge surrounding horizon wall
+PASS scenic apron starts exactly at physical terrain edge
+PASS explicit Web/default fallback leaves original terrain
+PASS official 1.1 Terrain3D actually imports exact authored 8m data
+PASS 64 actual visual clipmap regions; no competing plugin collision
+PASS 49/49 exact authored source posts; max delta 0.000030m
+PASS arbitrary interpolated plugin vs actual physical discrepancy 16.763m proves visual-only boundary needed
+PASS near physical tile, real distant lava pool and out-of-slice visual retain original mesh
+PASS distant nonlava authored terrain receives actual native clipmap
+PASS actual subject relocation restores original physically authoritative visual surface
+PASS 5/5 actual Jolt ray hits remain authored local surface with plugin excluded
+CALDERA TERRAIN3D QA 11 assertions 0 failures; max scenic y 227.41m; { "enabled": true, "status": "Terrain3D desktop clipmap visual-only outside actual contact block", "collision_mode": 0, "regions": 64, "near_contact_block_m": 800, "physics_authority": "RegionalTerrainStream actual Jolt heightfield/mesh", "texture_displacement": false }

@@ -1,0 +1,39 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual exact coarse edge grid profile 0
+PASS shared strips align at every corner/edge 0
+PASS exact original boundary height and continuous finite edge normal 0
+PASS bounded real visual horizon not unbounded playable extrapolation 0
+PASS scenic helper never modifies playable bounds 0
+SCENIC ENVELOPE profile=0 old_outer_max=746.991375211639 new_outer_max=67.6168991387241 min=13.076863709276 edge_height_error=0.0 edge_normal_jump=0.00000012377834
+PASS actual exact coarse edge grid profile 1
+PASS shared strips align at every corner/edge 1
+PASS exact original boundary height and continuous finite edge normal 1
+PASS bounded real visual horizon not unbounded playable extrapolation 1
+PASS scenic helper never modifies playable bounds 1
+SCENIC ENVELOPE profile=1 old_outer_max=642.433067674626 new_outer_max=130.070896451002 min=46.166314285926 edge_height_error=0.0 edge_normal_jump=0.00000018128046
+PASS actual exact coarse edge grid profile 2
+PASS shared strips align at every corner/edge 2
+PASS exact original boundary height and continuous finite edge normal 2
+PASS bounded real visual horizon not unbounded playable extrapolation 2
+PASS scenic helper never modifies playable bounds 2
+SCENIC ENVELOPE profile=2 old_outer_max=1469.9547268752 new_outer_max=224.669151389818 min=70.0015441981109 edge_height_error=0.0 edge_normal_jump=0.0000001365714
+PASS actual exact coarse edge grid profile 3
+PASS shared strips align at every corner/edge 3
+PASS exact original boundary height and continuous finite edge normal 3
+PASS bounded real visual horizon not unbounded playable extrapolation 3
+PASS scenic helper never modifies playable bounds 3
+SCENIC ENVELOPE profile=3 old_outer_max=1047.63032639477 new_outer_max=230.0 min=76.216785090401 edge_height_error=0.0 edge_normal_jump=0.0000001365714
+PASS actual exact coarse edge grid profile 4
+PASS shared strips align at every corner/edge 4
+PASS exact original boundary height and continuous finite edge normal 4
+PASS bounded real visual horizon not unbounded playable extrapolation 4
+PASS scenic helper never modifies playable bounds 4
+SCENIC ENVELOPE profile=4 old_outer_max=249.416312295116 new_outer_max=230.0 min=77.4691554858038 edge_height_error=0.0 edge_normal_jump=0.00000012644054
+PASS actual radial stage
+PASS actual installed scalloped regional stream uses bounded scenic adapter
+PASS former physical map boundary unchanged
+PASS actual unchanged fine physical collision tiles
+SCENIC REAL PHYSICS {"heat":0.0,"hit_ids":[],"mass":9.97999954223633,"path":78.1833860948682,"position":[30.6001014709473,764.49755859375,-0.783930122852325],"score":0,"state":"RUNNING","velocity":[8.03530693054199,-28.9735565185547,-0.147866263985634]}
+PASS actual normal radial launch finite
+REGIONAL SCENIC APRON QA checks=30 failures=0

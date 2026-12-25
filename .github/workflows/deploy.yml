@@ -120,8 +120,22 @@ jobs:
           path: ${{ runner.temp }}/godot-ci
           key: godot-4.8-linux-df6cc1aa-b8469c09
       - run: bash godot/tools/install_godot_ci.sh
+      - name: Install pinned native Voxel Tools
+        run: python3 godot/tools/install_voxel_tools.py --project godot
+      - name: Install pinned native Terrain3D
+        run: python3 godot/tools/install_terrain3d_pinned.py
       - name: Import original desktop assets (Forward+)
         run: godot --headless --path godot --editor --import --quit
+      - name: Verify native Voxel Tools physical impact
+        run: |
+          godot --headless --path godot --script tests/voxel_outcrop_qa.gd -- --capture-mode --capture-stage=4 --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=270
+      - name: Verify native Terrain3D visual and physical separation
+        run: |
+          godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
       - name: Package native editions
         run: |
           set -euo pipefail
@@ -131,10 +145,21 @@ jobs:
           godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64"
           test -s "$package/windows/TireChaos.pck"
           test -s "$package/linux/TireChaos.pck"
+          find "$package/windows" -name libvoxel.windows.template_release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libvoxel.linux.template_release.x86_64.so -type f | grep -q .
+          find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
           chmod +x "$package/linux/TireChaos.x86_64"
           "$package/linux/TireChaos.x86_64" --headless --quit-after 3
+          voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged"
+          printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
+          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
+          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' "$voxel_profile/runtime.log"
+          rm -rf "$voxel_profile"
           for os in windows linux; do
             cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
+            cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
             cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
             cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
             cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"

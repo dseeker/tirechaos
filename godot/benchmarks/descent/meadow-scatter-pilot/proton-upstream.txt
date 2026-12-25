@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PROTON FIRST done=true ms=17 output={ "count": 240, "batches": 4, "cache": 240, "digest": "0244c362ccfc4dcc42ce857b2badd8b37901c8b3a839ef66b84a425948a5d676", "max_y_error": 0.00000085946563 }
+PROTON SECOND done=true output={ "count": 240, "batches": 4, "cache": 240, "digest": "0244c362ccfc4dcc42ce857b2badd8b37901c8b3a839ef66b84a425948a5d676", "max_y_error": 0.00000085946563 }

@@ -1,0 +1,10 @@
+ERROR: Failed to open 'user://logs/godot2026-12-25T16.15.00.log'.
+   at: copy (core/io/dir_access.cpp:426)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:164)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DISTRIBUTED STAGED REAL IMPACT {"approach":[-2.69305610656738,-0.854132771492004,-6.40452194213867],"contact":true,"hit":{"category":"RIGID SCENERY","evidence_ns":2.42898403282896,"launch":1,"speed_mps":6.99999952316284},"id":"CalderaGeology_00_02_1","score":157,"stream":{"activation_max_ms":22.953,"active":4,"active_triangles":21998,"far_visual_triangles":70499,"layout_ms":1000.826,"peak_active":4,"peak_triangles":21998,"peak_unprotected_near":0,"peak_visual_triangles":91180,"physics_activations":4,"planned":144,"radial_bands":[16,16,16,16,16,16,16,16,16],"sectors":[18,18,18,18,18,18,18,18],"visual_batches":136},"tire_velocity_after":[0.145912274718285,-0.147498697042465,-0.324609696865082]}
+PASS actual authored scan face contact with measured approach and solver impulse
+PASS existing physical rigid scenery hit scores through career ledger
+PASS actual tire response loses speed after anchored scan collision

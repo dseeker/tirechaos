@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=8976
+TARGET FIELD authored placements=8976
+PASS actual optional ridge selected in earned career
+PASS actual optional seat releases legal SUV at world compass bearing
+OPTIONAL NATURAL CAREER {"bearing":225.0,"bearing_end_deg":235.715416021425,"camera_frames":9972,"drop_m":435.033935546875,"end_xyz":[-1919.6396484375,1406.28002929688,1336.08044433594],"framed":9972,"hits":2,"path_m":988.556548910492,"pond_entries":0,"radial_m":774.147888183594,"score":1205,"seat":3,"state":"RUN COMPLETE","target_peak":48,"tiles":9,"valley":""}
+PASS actual optional route physically ends after meaningful natural descent
+PASS actual path vs radial measurement, framed camera and bounded terrain
+PASS optional route score exactly conserved from actual events
+TARGET FIELD authored placements=8976
+PASS actual optional ridge selected in earned career
+PASS actual optional seat releases legal SUV at world compass bearing
+OPTIONAL NATURAL CAREER {"bearing":135.0,"bearing_end_deg":140.615928075169,"camera_frames":9436,"drop_m":45.81689453125,"end_xyz":[-219.985473632812,1525.65588378906,679.277526855469],"framed":9436,"hits":1,"path_m":328.493220253018,"pond_entries":0,"radial_m":283.703826904297,"score":591,"seat":4,"state":"RUN COMPLETE","target_peak":26,"tiles":9,"valley":""}
+FAIL actual optional route physically ends after meaningful natural descent
+PASS actual path vs radial measurement, framed camera and bounded terrain
+PASS optional route score exactly conserved from actual events
+PASS actual selected radial optional stations reach genuinely distinct endpoints
+SWISS OPTIONAL RADIAL CAREER QA 11 assertions, 1 failures

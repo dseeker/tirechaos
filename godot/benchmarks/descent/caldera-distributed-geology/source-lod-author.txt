@@ -1,0 +1,22 @@
+15:38:44 | INFO: Data are loaded, start creating Blender stuff
+15:38:44 | INFO: Blender create Mesh node rock_face_section_1_proxy
+15:38:44 | INFO: glTF import finished in 0.02s
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+15:38:44 | INFO: Starting glTF 2.0 export
+15:38:44 | INFO: Extracting primitive: rock_face_section_1_proxy
+15:38:44 | INFO: Primitives created: 1
+15:38:44 | INFO: Finished glTF 2.0 export in 0.0029473304748535156 s
+
+CALDERA CRAG LOD caldera_crag_a 7199 -> 360 UVs 1 path godot/assets/models/caldera_crag_a_lod360.glb
+15:38:44 | INFO: Data are loaded, start creating Blender stuff
+15:38:44 | INFO: Blender create Mesh node rock_face_section_2_proxy
+15:38:44 | INFO: glTF import finished in 0.02s
+15:38:44 | INFO: Starting glTF 2.0 export
+15:38:44 | INFO: Extracting primitive: rock_face_section_2_proxy
+15:38:44 | INFO: Primitives created: 1
+15:38:44 | INFO: Finished glTF 2.0 export in 0.0035021305084228516 s
+
+CALDERA CRAG LOD caldera_crag_b 6799 -> 359 UVs 1 path godot/assets/models/caldera_crag_b_lod360.glb
+Blender 4.3.2
+
+Blender quit

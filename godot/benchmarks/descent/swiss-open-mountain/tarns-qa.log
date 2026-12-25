@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARN NATURAL {"actual_upward_skips":0,"entries":3,"exits":3,"heading_deg":135.0,"past_center_m":29.0153312683105,"peak_mps":13.984489440918,"pond":0,"radius_m":24.0,"traversed":true}
+PASS pond 0 actual resistive water contact
+PASS pond 0 actual upward exit accounting
+TARN NATURAL {"actual_upward_skips":1,"entries":1,"exits":1,"heading_deg":225.0,"past_center_m":29.0114459991455,"peak_mps":13.984489440918,"pond":1,"radius_m":24.0,"traversed":true}
+PASS pond 1 actual resistive water contact
+PASS pond 1 actual upward exit accounting
+TARN NATURAL {"actual_upward_skips":0,"entries":1,"exits":1,"heading_deg":45.0,"past_center_m":29.0139045715332,"peak_mps":13.984489440918,"pond":2,"radius_m":24.0,"traversed":true}
+PASS pond 2 actual resistive water contact
+PASS pond 2 actual upward exit accounting
+TARN NATURAL {"actual_upward_skips":2,"entries":2,"exits":2,"heading_deg":180.0,"past_center_m":27.013916015625,"peak_mps":13.984489440918,"pond":3,"radius_m":22.0,"traversed":true}
+PASS pond 3 actual resistive water contact
+PASS pond 3 actual upward exit accounting
+PASS all four real tire releases traverse authored pond beds
+SWISS TARNS QA 9 assertions, 0 failures; traversed=4

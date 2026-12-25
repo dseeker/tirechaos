@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=8976
+PASS fresh career cannot enter gated full-scale Swiss Alps
+TARGET FIELD authored placements=8976
+PASS earned SUV selected on real Stage 5
+PASS actual authored four villages, ski lift and broad forest stands
+PASS four shallow actual basins and distributed authentic solver targets
+PASS actual candidate targets initially parked until physical tire proximity
+PASS explicit ridge seat selection in READY only
+PASS authentic SUV launch bracket clamps to14m/s
+PASS cannot change release while physical tire moves
+SWISS CAREER ROUTE {"actual_hits":2,"camera_frames":19333,"end":[799.604309082031,1315.10437011719,-89.3328552246094],"framed":19333,"heading":160.0,"path_m":1053.05998072959,"ponds":[],"score":1200,"seat":2,"snow":{"batches":0,"collision_displacement_m":0.0,"ice_contacts":15807,"ice_emitted":403,"landing_bursts":22,"max_particles":0,"max_visual_depth_m":0.1267875,"max_visual_shoulder_relief_m":0.10396575,"peak_emission_rate":240.0,"peak_pressure_pa":332485.619471144,"peak_slip_mps":10.6557464599609,"powder_contacts":1586,"powder_emitted":1608,"rendered":false,"rut_count":2158,"visual_only":true},"state":"RUN COMPLETE","target_peak":69,"tiles":9}
+PASS untampered gravity-driven run ends normally
+PASS explicit ridge seat selection in READY only
+PASS authentic SUV launch bracket clamps to14m/s
+PASS cannot change release while physical tire moves
+SWISS CAREER ROUTE {"actual_hits":7,"camera_frames":31473,"end":[795.717895507812,1228.67358398438,-530.928588867188],"framed":31473,"heading":90.0,"path_m":1194.57130694406,"ponds":[],"score":3365,"seat":1,"snow":{"batches":0,"collision_displacement_m":0.0,"ice_contacts":5864,"ice_emitted":190,"landing_bursts":32,"max_particles":0,"max_visual_depth_m":0.1267875,"max_visual_shoulder_relief_m":0.10396575,"peak_emission_rate":240.0,"peak_pressure_pa":806388.26139675,"peak_slip_mps":28.7518138885498,"powder_contacts":3194,"powder_emitted":4570,"rendered":false,"rut_count":1980,"visual_only":true},"state":"RUN COMPLETE","target_peak":76,"tiles":9}
+PASS untampered gravity-driven run ends normally
+PASS explicit ridge seat selection in READY only
+PASS authentic SUV launch bracket clamps to14m/s
+PASS cannot change release while physical tire moves
+SWISS CAREER ROUTE {"actual_hits":8,"camera_frames":40440,"end":[-449.963348388672,1408.23999023438,-313.564666748047],"framed":40440,"heading":270.0,"path_m":658.158805634019,"ponds":[],"score":3805,"seat":0,"snow":{"batches":0,"collision_displacement_m":0.0,"ice_contacts":5065,"ice_emitted":120,"landing_bursts":31,"max_particles":0,"max_visual_depth_m":0.1267875,"max_visual_shoulder_relief_m":0.10396575,"peak_emission_rate":240.0,"peak_pressure_pa":720090.166999147,"peak_slip_mps":9.07768154144287,"powder_contacts":1099,"powder_emitted":1527,"rendered":false,"rut_count":821,"visual_only":true},"state":"RUN COMPLETE","target_peak":76,"tiles":9}
+PASS untampered gravity-driven run ends normally
+PASS actual contact events and earned rewards exactly account for score
+PASS physical props are unparked by actual approaching tire within resident terrain, bounded live targets
+PASS actual distinct contact and score gate legitimately clear stage at ordinary physical rest
+PASS different actual stages release trajectories diverge with kilometer-scale path
+PASS actual camera framing and bounded terrain streaming across natural route
+RESULTS [{"actual_hits":2,"camera_frames":19333,"end":[799.604309082031,1315.10437011719,-89.3328552246094],"framed":19333,"heading":160.0,"path_m":1053.05998072959,"ponds":[],"score":1200,"seat":2,"snow":{"batches":0,"collision_displacement_m":0.0,"ice_contacts":15807,"ice_emitted":403,"landing_bursts":22,"max_particles":0,"max_visual_depth_m":0.1267875,"max_visual_shoulder_relief_m":0.10396575,"peak_emission_rate":240.0,"peak_pressure_pa":332485.619471144,"peak_slip_mps":10.6557464599609,"powder_contacts":1586,"powder_emitted":1608,"rendered":false,"rut_count":2158,"visual_only":true},"state":"RUN COMPLETE","target_peak":69,"tiles":9},{"actual_hits":7,"camera_frames":31473,"end":[795.717895507812,1228.67358398438,-530.928588867188],"framed":31473,"heading":90.0,"path_m":1194.57130694406,"ponds":[],"score":3365,"seat":1,"snow":{"batches":0,"collision_displacement_m":0.0,"ice_contacts":5864,"ice_emitted":190,"landing_bursts":32,"max_particles":0,"max_visual_depth_m":0.1267875,"max_visual_shoulder_relief_m":0.10396575,"peak_emission_rate":240.0,"peak_pressure_pa":806388.26139675,"peak_slip_mps":28.7518138885498,"powder_contacts":3194,"powder_emitted":4570,"rendered":false,"rut_count":1980,"visual_only":true},"state":"RUN COMPLETE","target_peak":76,"tiles":9},{"actual_hits":8,"camera_frames":40440,"end":[-449.963348388672,1408.23999023438,-313.564666748047],"framed":40440,"heading":270.0,"path_m":658.158805634019,"ponds":[],"score":3805,"seat":0,"snow":{"batches":0,"collision_displacement_m":0.0,"ice_contacts":5065,"ice_emitted":120,"landing_bursts":31,"max_particles":0,"max_visual_depth_m":0.1267875,"max_visual_shoulder_relief_m":0.10396575,"peak_emission_rate":240.0,"peak_pressure_pa":720090.166999147,"peak_slip_mps":9.07768154144287,"powder_contacts":1099,"powder_emitted":1527,"rendered":false,"rut_count":821,"visual_only":true},"state":"RUN COMPLETE","target_peak":76,"tiles":9}]
+CAREER RESULT {"abilities":[],"ability_used":false,"attempt":{"ability":"","mode":0,"serial":3,"stage":4,"tire_id":"suv"},"challenge_metrics":{"best_combo":1,"best_distance_m":1194.57130694406,"best_speed_kmh":104.484265136719,"combo_badge":false,"distance_badge":true,"hit_count":8,"hit_goal":7,"hit_ids":["SWISS-TARGET-8258","SWISS-TARGET-8237","SWISS-TARGET-8186","SWISS-TARGET-7892","SWISS-TARGET-8200","SWISS-TARGET-8220","SWISS-TARGET-7805","SWISS-TARGET-8315"],"launches":3,"speed_badge":true,"speed_points":150,"ten_hit_badge":false,"volleys":1},"equip_choice":0,"hit_goal":7,"hits":8,"mastery_unlocked":false,"passed":true,"recorded":true,"score":3805,"stars":1,"tires":["forklift","skid_steer","heavy_truck"]}
+SWISS CAREER QA 22 assertions, 0 failures

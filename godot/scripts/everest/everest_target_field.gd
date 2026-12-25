@@ -14,12 +14,14 @@ var previous_companions:Array[Vector3]=[]
 var source_count:=0
 var visual:=false
 var magnetic_mode:=false
+var equipment_cursor:=0
 var _rng:=RandomNumberGenerator.new()
 
 func configure(terrain:EverestTerrain,show_visuals:bool)->void:
 	world=terrain
 	visual=show_visuals
 	_rng.seed=62002
+	equipment_cursor=0
 	var all:Array[Vector2]=[]
 	# Sparse broad-field props in all four terrain directions; slope and
 	# altitude criteria keep boulders/seracs off implausibly vertical surfaces.
@@ -79,7 +81,11 @@ func _register(p:Vector2,all:Array[Vector2],patch:int)->void:
 	var id:="EVEREST-TARGET-%04d"%source_count
 	var category:="rock" if _rng.randf()<0.45 else "ice"
 	if _rng.randf()<0.17:category="crate";r*=0.7
-	list.append({"id":id,"position":p,"radius":r,"category":category,"mass":clampf((70.0 if category=="rock" else 22.0)*r*r*r,8.0,480.0)})
+	var recipe:=""
+	if category=="crate":
+		var ids:=RegionalTargetCatalog.ids(5)
+		recipe=ids[equipment_cursor%ids.size()];equipment_cursor+=1
+	list.append({"id":id,"position":p,"radius":r,"category":category,"recipe":recipe,"mass":clampf((70.0 if category=="rock" else 22.0)*r*r*r,8.0,480.0)})
 	placements[k]=list
 	source_count+=1
 
@@ -133,6 +139,31 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh
+	# Keep the existing explicit ferromagnetic mastery-mode crate behavior.
+	# Clean expedition equipment uses varied genuine material/shape recipes.
+	if not magnetic_mode and not str(spec.get("recipe","")).is_empty():
+		var parts:=RegionalTargetCatalog.build(spec.recipe)
+		var total_mass:=0.0
+		for part in parts:
+			total_mass+=part.mass
+			var collider:=CollisionShape3D.new()
+			collider.shape=part.shape;collider.transform=part.transform
+			body.add_child(collider)
+			if visual:
+				var mi:=MeshInstance3D.new()
+				mi.mesh=part.mesh;mi.material_override=part.material
+				mi.transform=part.transform;mi.scale=part.scale
+				body.add_child(mi)
+		if not parts.is_empty():
+			body.mass=total_mass
+			body.set_meta("target_recipe",spec.recipe)
+			var point:Vector2=spec.position
+			var normal:=world.normal_at(point.x,point.y)
+			var axis:=Vector3.RIGHT.slide(normal).normalized()
+			body.transform=Transform3D(Basis(axis,normal,axis.cross(normal)),Vector3(point.x,world.height(point.x,point.y)+.54,point.y))
+			shape.free()
+			add_child(body)
+			return body
 	if spec.category=="crate":
 		var box:=BoxShape3D.new();box.size=Vector3(r*1.6,r*1.25,r*1.4);shape.shape=box
 		var m:=BoxMesh.new();m.size=box.size;mesh=m

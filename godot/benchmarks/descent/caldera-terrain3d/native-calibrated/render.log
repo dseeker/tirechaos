@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+AUDIT actual physical light units=false atmosphere=true
+CALDERA CLIPMAP CAPTURE 01-existing-rugged-crater save=0 subject=(-12.0, 823.4222, 0.0) camera=(-77.0, 898.4222, 95.0)
+CALDERA CLIPMAP CAPTURE 02-existing-rugged-downhill save=0 subject=(-12.0, 823.4222, 0.0) camera=(-57.0, 968.4222, 55.0)
+ACTUAL CLIPMAP { "enabled": true, "status": "Terrain3D desktop clipmap visual-only outside actual contact block", "collision_mode": 0, "regions": 64, "near_contact_block_m": 800, "physics_authority": "RegionalTerrainStream actual Jolt heightfield/mesh", "texture_displacement": false }
+CALDERA CLIPMAP CAPTURE 03-clipmap-rugged-crater save=0 subject=(-12.0, 823.4222, 0.0) camera=(-77.0, 898.4222, 95.0)
+CALDERA CLIPMAP CAPTURE 04-clipmap-rugged-downhill save=0 subject=(-12.0, 823.4222, 0.0) camera=(-57.0, 968.4222, 55.0)
+ERROR: Texture with GL ID of 64: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 65: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)

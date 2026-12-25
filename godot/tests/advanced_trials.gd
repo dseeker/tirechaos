@@ -17,7 +17,7 @@ func fire(p:float,h:float=0.0,loft:float=45.0,off:float=0.0):
 	game.power_slider.value=p;game.angle_slider.value=h;game.extra_slider.value=loft;game.offset_slider.value=off
 	check(game.launch(),"real launch accepted")
 	await ticks(1)
-	for i in 23000:
+	for i in ceili(game.course_limit*120)+1200:
 		await physics_frame
 		if game.state!=AdvancedTireTrials.State.RUNNING:break
 	check(game.state==AdvancedTireTrials.State.RESULT,"real run terminates")
@@ -34,7 +34,7 @@ func _run():
 	var before:Vector3=arm.position-game.passenger[0].position
 	await ticks(75)
 	check((arm.position-game.passenger[0].position).distance_to(before)>0.015,"dummy limb physically articulates relative to torso")
-	for i in 23000:
+	for i in ceili(game.course_limit*120)+1200:
 		await physics_frame
 		if game.state==AdvancedTireTrials.State.RESULT:break
 	check(game.state==AdvancedTireTrials.State.RESULT and game.last_result.spins>=3,"axle rotation produces real spin score")
@@ -109,7 +109,7 @@ func _run():
 		for p in [9.0,10.0,12.0,13.0] if i==0 else [10.0,12.0,13.0,9.0]:
 			await fire(p)
 			if game.last_result.finished and game.last_result.checkpoints==game.last_result.required:
-				check(game.last_result.distance_m>=[300.0,600.0,900.0][i] and game.last_result.duration_s>=20.0,"long physical route measured across escalating stage")
+				check(game.last_result.distance_m>=[1200.0,1950.0,2800.0][i] and game.last_result.duration_s>=20.0,"long physical route measured across escalating stage")
 				cleared=true
 				game.advance();await ticks(3)
 				break
@@ -117,6 +117,6 @@ func _run():
 		check(cleared,"all ordered physical checkpoint gates cleared")
 	check(game.state==AdvancedTireTrials.State.COMPLETE and game.speed_total_time>0,"three timed descents finish")
 	var cfg:=ConfigFile.new()
-	check(cfg.load(AdvancedTireTrials.RECORD_PATH)==OK and cfg.get_value("SPEED DEMON / LONG COURSE","time_1",0.0)>0,"local measured course best persists")
+	check(cfg.load(AdvancedTireTrials.RECORD_PATH)==OK and cfg.get_value("SPEED DEMON / EXPEDITION","time_1",0.0)>0,"local measured course best persists")
 	print("ADVANCED TRIALS QA %d assertions, %d failures"%[checks,failures])
 	quit(1 if failures>0 else 0)

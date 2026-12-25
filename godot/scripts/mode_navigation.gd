@@ -4,6 +4,7 @@ extends CanvasLayer
 const CAMPAIGN="res://scenes/descent.tscn"
 const NEXT_CAMPAIGN="res://scenes/descent_next_gen.tscn"
 const TRUE_SCALE_EVEREST="res://scenes/everest_nextgen_stage.tscn"
+const TRUE_SCALE_SWISS="res://scenes/swiss_nextgen_stage.tscn"
 var campaign_scene:=CAMPAIGN
 var main_menu_button:Button
 var pause_panel:ColorRect
@@ -44,7 +45,7 @@ func _refresh_button()->void:
 	var scene:=get_tree().current_scene
 	if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN]:
 		campaign_scene=scene.scene_file_path
-	elif is_instance_valid(scene) and scene.scene_file_path==TRUE_SCALE_EVEREST:
+	elif is_instance_valid(scene) and scene.scene_file_path in [TRUE_SCALE_EVEREST,TRUE_SCALE_SWISS]:
 		campaign_scene=NEXT_CAMPAIGN
 	var everest:=is_instance_valid(scene) and scene.scene_file_path==TRUE_SCALE_EVEREST
 	# Stage 6 has a dedicated left status strip; reserve the right edge
@@ -130,8 +131,8 @@ func _change(path:String,reload:bool)->void:
 	# Stage 6 retains its authoritative in-memory career profile if a
 	# user switches modes or reloads. Active abandoned run is not scored.
 	var scene:=get_tree().current_scene
-	if is_instance_valid(scene) and scene.scene_file_path==TRUE_SCALE_EVEREST and scene.has_method("prepare_navigation_departure"):
-		scene.prepare_navigation_departure(reload and path==TRUE_SCALE_EVEREST)
+	if is_instance_valid(scene) and scene.scene_file_path in [TRUE_SCALE_EVEREST,TRUE_SCALE_SWISS] and scene.has_method("prepare_navigation_departure"):
+		scene.prepare_navigation_departure(reload and path==scene.scene_file_path)
 	resume()
 	# Paused or slow-motion from the previous scene must never leak to a new one.
 	get_tree().paused=false

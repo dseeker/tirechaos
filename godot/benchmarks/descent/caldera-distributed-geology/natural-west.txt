@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS legal earned Caldera stage loaded
+PASS actual radial scene selected
+PASS full compass control available
+PASS actual legal launch at bearing 270.0
+PASS real launch vector follows compass
+PASS actual physical motion in chosen bearing
+RADIAL RELEASE 270.0 position=[-15.388692855835, 822.522155761719, 0.06235897541046] displacement=[-3.38869285583496, -0.9000244140625, 0.06235897541046] progress_m=3.27812552452087
+RADIAL NATURAL 0.25833333333333 path=3.51090631633997 p=(-15.49969, 822.4822, 0.064402) speed=14.1485548019409 heat=0.0
+RADIAL NATURAL 20.2583333333328 path=277.706232622266 p=(-269.7674, 727.9272, -21.01668) speed=15.4249725341797 heat=0.0
+RADIAL NATURAL 40.2583333333317 path=553.060103282332 p=(-517.8239, 617.633, 15.49914) speed=15.5776414871216 heat=0.0
+RADIAL NATURAL 60.2583333333306 path=856.031849235296 p=(-782.5723, 491.0201, -26.24459) speed=17.1350803375244 heat=0.0
+RADIAL NATURAL 80.2583333333433 path=1157.68554184586 p=(-1049.749, 364.1363, -58.71849) speed=17.1350803375244 heat=0.0
+RADIAL NATURAL 100.258333333359 path=1416.12932659034 p=(-1277.572, 265.7982, -65.31635) speed=17.1350803375244 heat=0.0
+PASS natural radial run terminates
+PASS actual radial route exceeds one kilometre
+RADIAL NATURAL END {"bearing":270.0,"duration":102.566666666694,"heat":0.583333333333334,"hits":0,"path":1416.30973146192,"progress":1267.49865722656,"rest":{"linear_mps":0.0,"rest_drift_m":0.000195407847058959,"rest_seconds":2.00833333333333,"rim_mps":0.0,"sleeping":true,"supported":true},"score":684,"stream":{"coarse_spacing_m":32,"coarse_tiles":784,"fine_builds":20,"fine_spacing_m":1,"fine_tiles":4,"peak_array_cache":8,"peak_cached_upload_ms":5.647,"peak_collision_triangles":204800,"peak_fine_tiles":4,"peak_join_wait_ms":0.0,"peak_medium_build_ms":0.0,"peak_medium_tiles":0,"peak_mesh_build_ms":576.968,"peak_prefetch_ms":1103.705,"peak_ready_upload_ms":5.647,"physical_bounds":[-2240.0,2240.0,-2240.0,2240.0],"prefetch_hits":16,"prefetch_waits":0,"ready_cache_hits":16,"sync_misses":4,"tile_m":160}}
+CALDERA RADIAL LAUNCH QA 8 assertions, 0 failures

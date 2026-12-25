@@ -39,11 +39,16 @@ for key in ("application/short_version", "application/version"):
 p.write_text(s)
 STAGE_MACOS
 godot --version | grep -q '^4\.8\.stable\.'
+python3 "$project/tools/install_voxel_tools.py" --project "$project"
+python3 "$project/tools/install_terrain3d_pinned.py"
 godot --headless --path "$project" --editor --import --quit
 godot --headless --path "$project" --export-release 'macOS Apple Silicon' "$work/package/TireChaos.app"
 test -d "$work/package/TireChaos.app"
+find "$work/package/TireChaos.app" -name libvoxel.macos.template_release.universal -type f | grep -q .
+find "$work/package/TireChaos.app" -name libterrain.macos.release.framework -type d | grep -q .
 package="$work/package"
 cp "$project/LICENSE" "$project/assets/ASSET-SOURCES.md" "$project/GPU-PLAYTEST.md" "$package/"
+cp "$project/assets/voxel/VOXEL-TOOLS-LICENSE.md" "$package/VOXEL-TOOLS-LICENSE.md"
 cp "$project/assets/fonts/OFL.txt" "$package/FONT-OFL.txt"
 cp "$project/assets/elevation/NOTICES.txt" "$package/ELEVATION-NOTICES.txt"
 cp "$project/assets/elevation/everest/NOTICES.txt" "$package/EVEREST-ELEVATION-NOTICES.txt"

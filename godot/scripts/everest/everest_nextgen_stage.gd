@@ -698,9 +698,28 @@ func _exit_tree()->void:
 	Engine.time_scale=1.0
 	trace.close()
 func _lighting()->void:
-	var environment:=Environment.new();var sky:=Sky.new();var pano:=PanoramaSkyMaterial.new();pano.panorama=preload("res://assets/skies/kloofendal_43d_clear_puresky.hdr");sky.sky_material=pano;sky.radiance_size=Sky.RADIANCE_SIZE_128;environment.sky=sky;environment.background_mode=Environment.BG_SKY;environment.background_intensity=15000.0;environment.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;environment.tonemap_mode=Environment.TONE_MAPPER_AGX;environment.fog_enabled=true;environment.fog_light_color=Color("#a6c8ed");environment.fog_density=.00006
-	var en:=WorldEnvironment.new();en.environment=environment;exposure=CameraAttributesPhysical.new();exposure.exposure_aperture=8.0;exposure.exposure_shutter_speed=400;exposure.exposure_sensitivity=125;en.camera_attributes=exposure;add_child(en)
-	var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-Vector3(-.43,.68,.59).normalized(),Vector3.UP);sun.light_intensity_lux=95000;sun.light_temperature=6500;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=420;add_child(sun)
-	WebProfile.apply_environment(en,Color("#c8dcec"),0.66)
-	WebProfile.apply_sun(sun,Color("#e9f2ff"),1.75)
-	if WebProfile.compatibility():exposure=null
+	var environment:=Environment.new()
+	var sky:=Sky.new()
+	var pano:=PanoramaSkyMaterial.new()
+	pano.panorama=preload("res://assets/skies/kloofendal_43d_clear_puresky.hdr")
+	sky.sky_material=pano
+	sky.radiance_size=Sky.RADIANCE_SIZE_128
+	environment.sky=sky
+	environment.background_mode=Environment.BG_SKY
+	var en:=WorldEnvironment.new()
+	en.environment=environment
+	exposure=CameraAttributesPhysical.new()
+	add_child(en)
+	var sun:=DirectionalLight3D.new()
+	sun.basis=Basis.looking_at(-Vector3(-.43,.68,.59).normalized(),Vector3.UP)
+	add_child(sun)
+	var physical_units:=bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
+	EverestVisualCalibration.apply(en,sun,exposure,WebProfile.compatibility(),physical_units)
+	print("EVEREST LIGHTING renderer=",RenderingServer.get_current_rendering_method()," physical_units=",physical_units," world_exposure=",is_instance_valid(en.camera_attributes)," sun_lux=",sun.light_intensity_lux," sun_energy=",sun.light_energy," sky_intensity=",environment.background_intensity," ambient=",environment.ambient_light_energy," sky_class=",environment.sky.sky_material.get_class())
+	# Director Compatibility cameras use the WorldEnvironment's fixed,
+	# calibrated exposure; only their lens/FOV changes, never auto-exposure.
+	if OutdoorAtmospherePilot.active(self):
+		var atmosphere:=OutdoorAtmospherePilot.new()
+		atmosphere.name="OutdoorAtmospherePilot"
+		add_child(atmosphere)
+		atmosphere.configure(environment,sun,pano.panorama,world.altitude_m(world.summit_position().y),world.altitude_m(0.0),true)

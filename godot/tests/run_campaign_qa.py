@@ -33,6 +33,28 @@ SUITES=[
  ("living_world","descent_living_world",[],["--require-hero-return","--require-aerial"]),
  ("extreme","descent_extreme",[],[]),
  ("caldera_vfx","caldera_vfx_qa",[],["--allow-no-impacts"]),
+ ("caldera_atmosphere_baseline","caldera_atmosphere_qa",["--caldera-radial","--baseline-caldera-atmosphere"],None),
+ ("caldera_atmosphere","caldera_atmosphere_qa",["--caldera-radial"],None),
+ ("regional_scenic_apron","regional_scenic_apron_qa",["--caldera-radial"],None),
+ ("caldera_fullmap_material","caldera_fullmap_material_qa",["--caldera-radial","--caldera-rugged"],None),
+ ("caldera_distributed_geology","caldera_distributed_geology_qa",["--caldera-radial","--caldera-rugged"],None),
+ ("caldera_distributed_impact","caldera_distributed_impact_qa",["--caldera-radial","--caldera-rugged"],None),
+ ("caldera_voxel_family_layout","caldera_voxel_family_layout_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged"],None),
+ ("caldera_voxel_family_contact_1","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--variant=1"],None),
+ ("caldera_voxel_family_contact_2","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--variant=2"],None),
+ ("caldera_voxel_family_fallback_layout","caldera_voxel_family_layout_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--voxel-fallback"],None),
+ ("caldera_voxel_family_fallback_1","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--voxel-fallback","--variant=1"],None),
+ ("caldera_voxel_family_fallback_2","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--voxel-fallback","--variant=2"],None),
+ ("swiss_visual_coverage","swiss_visual_coverage_qa",["--swiss-survey-detail"],None),
+ ("swiss_valley_art","swiss_valley_art_qa",["--swiss-survey-detail"],None),
+ ("swiss_fir_foliage","swiss_fir_foliage_lod_qa",[],None),
+ ("regional_lod_seams","regional_lod_seam_qa",["--dolomite-radial","--regional-dense-terrain"],None),
+ ("camera_subject_visibility","camera_subject_visibility_qa",["--caldera-radial","--caldera-rugged"],None),
+ ("caldera_eroded_geometry","caldera_eroded_geometry_qa",["--caldera-eroded"],None),
+ ("regional_landcover_art","regional_landcover_art_qa",["--regional-landcover-art"],None),
+ ("regional_upland_landscape","regional_upland_landscape_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
+ ("dolomite_visuals_baseline","dolomite_visuals_qa",["--dolomite-radial","--baseline-dolomite-visuals"],None),
+ ("dolomite_visuals","dolomite_visuals_qa",["--dolomite-radial"],None),
  ("campaign","descent_campaign",[],["--require-hero-return","--require-unlocks"]),
  ("campaign_content","descent_campaign_content",[],["--allow-no-impacts"]),
  ("playtest","descent_playtest",[],["--require-hero-return"]),
@@ -58,6 +80,8 @@ SUITES=[
  ("elevation_reference","descent_elevation_reference",[],None),
  ("player_settings","player_settings_qa",[],None),
  ("desktop_quality","desktop_quality_qa",[],None),
+ ("outdoor_atmosphere_baseline","outdoor_atmosphere_pilot_qa",[],None),
+ ("outdoor_atmosphere_clouds","outdoor_atmosphere_pilot_qa",["--sky-setting=2"],None),
  ("gpu_capture","gpu_capture_qa",[],None),
  ("mode_hub","mode_hub_qa",[],["--allow-empty-session"]),
  ("premium_mode_hub","premium_mode_hub_qa",[],None),
@@ -69,6 +93,8 @@ SUITES=[
  ("avalanche_hud","avalanche_hud_qa",[],None),
  ("career_progress","career_progress_qa",[],None),
  ("career_catalog_physics","career_catalog_physics_qa",[],None),
+ ("swiss_foundation","swiss_foundation_qa",[],None),
+ ("career_tire_scale","career_tire_scale_qa",[],None),
  ("career_runtime","career_runtime_qa",[],None),
  ("career_default_launch","career_default_launch_qa",[],None),
  ("career_wildlife_visibility","career_wildlife_visibility_qa",[],"career_wildlife"),
@@ -80,6 +106,7 @@ SUITES=[
  ("career_giant_impact","career_giant_impact_qa",[],None),
  ("career_tire_art","career_tire_art_qa",[],None),
  ("everest_true_scale","everest_true_scale_qa",[],None),
+ ("everest_material_coverage","everest_material_coverage_qa",[],None),
  ("everest_nextgen_stage","everest_nextgen_stage_qa",[],None),
  ("everest_launch_ui","everest_launch_ui_qa",["--everest-ui-fixture"],None),
  ("everest_campaign_bridge","everest_campaign_bridge",["--true-scale-everest"],None),
@@ -98,6 +125,8 @@ SUITES=[
  ("advanced_trials","advanced_trials",[],"advanced_trials"),
  ("long_trials","long_trials_course_qa",[],"advanced_trials"),
  ("creator","chaos_creator",[],"creator"),
+ ("industrial_course","industrial_course_qa",["--trace-stride=60"],"industrial_course"),
+ ("industrial_art","industrial_art_qa",[],"industrial_art"),
  ("lab_smoke","smoke",[],None),
 ]
 def run_logged(command,path,timeout,env=None):
@@ -168,6 +197,10 @@ def run_suite(suite,args,out):
             count+=1
         elif policy=="career_wildlife":
             run_logged([sys.executable,"tests/validate_career_wildlife.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
+        elif policy=="industrial_art":
+            run_logged([sys.executable,"tests/validate_industrial_materials.py"],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="industrial_course":
+            run_logged([sys.executable,"tests/validate_industrial_course.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
         elif policy=="farm":
             for t in traces:
                 run_logged([sys.executable,"tests/validate_farm_trace.py",str(t)],t.with_suffix(".validation"),60);count+=1

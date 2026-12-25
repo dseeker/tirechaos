@@ -6,6 +6,20 @@ var kind:=0
 const LIGHT_SIZE:=CareerLightCarton.SIZE
 var light_body:CareerLightCarton
 var career_light_mass:=0.0
+var prop_catalog_id:=""
+var prop_pieces:Array[Dictionary]=[]
+var prop_mass:=0.0
+
+func display_name()->String:
+	return RegionalTargetCatalog.label(prop_catalog_id) if not prop_catalog_id.is_empty() else ("LIGHT PRODUCE CARTON" if career_light_mass>0.0 else KINDS[kind])
+func impact_material_kind()->int:
+	if prop_pieces.is_empty():return kind
+	var biggest:Dictionary={}
+	for part in prop_pieces:
+		if biggest.is_empty() or part.mass>biggest.mass:biggest=part
+	if biggest.role in ["metal"]:return 1
+	if biggest.role in ["stone","ice"]:return 2
+	return 0
 var target_id: String
 var broken:=false
 var mat: StandardMaterial3D
@@ -31,6 +45,25 @@ var recovery_to: Array[Transform3D]=[]
 var reaction_direction:=Vector3.RIGHT
 signal wildlife_recovered
 const ANIMAL_MASSES=[260.0,3.8,100.0,62.0,34.0,7.0]
+const CAREER_HOLSTEIN_MASS:=680.0
+var animal_mass_override:=0.0
+var animal_proxy_z:=0.0
+
+func set_career_physical_scale()->void:
+	if kind!=3:return
+	animal_mass_override=CAREER_HOLSTEIN_MASS
+	# Licensed skinned rest bounds z=-1.056..1.469m.
+	animal_proxy_z=.2067
+	for c in get_children():
+		if c is CollisionShape3D and c.shape is BoxShape3D:
+			c.position.z=animal_proxy_z
+			break
+
+func physical_animal_mass()->float:
+	return animal_mass_override if animal_mass_override>0.0 else float(ANIMAL_MASSES[kind-3])
+
+func animal_proxy_center()->Vector3:
+	return Vector3(0,ANIMAL_SIZES[kind-3].y*.5-.53,animal_proxy_z)
 var animal_clip: String
 var clip_time:=0.0
 var last_animation_tick: int=-1
@@ -65,6 +98,20 @@ func _ready() -> void:
 		light_body.build(self)
 		return
 	var shape:=CollisionShape3D.new()
+	if kind<3 and not prop_catalog_id.is_empty():
+		prop_pieces=RegionalTargetCatalog.build(prop_catalog_id)
+		for part in prop_pieces:
+			prop_mass+=part.mass
+			var mi:=MeshInstance3D.new()
+			mi.mesh=part.mesh;mi.material_override=part.material
+			mi.transform=part.transform;mi.scale=part.scale
+			add_child(mi)
+			var collider:=CollisionShape3D.new()
+			collider.shape=part.shape;collider.transform=part.transform
+			add_child(collider)
+		if not prop_pieces.is_empty():
+			shape.free()
+			return
 	if kind>=3:
 		var animal_shape:=BoxShape3D.new()
 		animal_shape.size=ANIMAL_SIZES[kind-3]
@@ -221,7 +268,7 @@ func startle_from_contact(incoming:Vector3,impulse:float)->void:
 	startle_from=position
 	startle_away=Vector3(incoming.x,0,incoming.z).normalized()
 	if startle_away.length_squared()<.01:startle_away=Vector3.RIGHT
-	startle_distance=clampf(.62+impulse/maxf(ANIMAL_MASSES[kind-3],1.0)*.8,.62,1.4)
+	startle_distance=clampf(.62+impulse/maxf(physical_animal_mass(),1.0)*.8,.62,1.4)
 	startle_time=0.0
 	broken=true
 	recovered=true
@@ -320,7 +367,7 @@ func begin_impact(velocity: Vector3, impulse: float, impact_point: Vector3=Vecto
 	ragdoll=WildlifeRagdoll.new()
 	ragdoll.name="ImpactRagdoll"
 	add_child(ragdoll)
-	if not ragdoll.initialize(animal_skeleton,ANIMAL_SIZES[kind-3],ANIMAL_MASSES[kind-3],velocity,impulse,impact_point,base_velocity,coupled_impulse):
+	if not ragdoll.initialize(animal_skeleton,ANIMAL_SIZES[kind-3],physical_animal_mass(),velocity,impulse,impact_point,base_velocity,coupled_impulse):
 		ragdoll.release()
 		ragdoll=null
 		return false

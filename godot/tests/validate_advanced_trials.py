@@ -67,7 +67,9 @@ for path in map(Path,sys.argv[1:]):
             assert d["checkpoint"]==gate_count
             cp=last_stage["checkpoints"][gate_count-1]
             x,y,z=d["position"]
-            assert abs(x-cp[0])<0.03 and abs(z-cp[2])<=last_stage["course_width"]*0.44+0.001
+            widths=last_stage.get("checkpoint_half_widths",[])
+            half_width=widths[gate_count-1] if widths else last_stage["course_width"]*0.44
+            assert abs(x-cp[0])<0.03 and abs(z-cp[2])<=half_width+0.001
             assert d["time"]>0
         elif event=="advanced_result":
             results+=1
@@ -108,7 +110,7 @@ for path in map(Path,sys.argv[1:]):
                 if d["finished"]:
                     assert d["required"]==gate_count
                     total_time+=d["time"]
-                    pts=gate_count*100+max(0,200-int(d["time"]/max(d["time_target_s"],1.0)*100)) if d.get("course_revision")==2 else gate_count*100+max(0,200-int(d["time"]*10))
+                    pts=gate_count*100+max(0,200-int(d["time"]/max(d["time_target_s"],1.0)*100)) if d.get("course_revision",1)>=2 else gate_count*100+max(0,200-int(d["time"]*10))
                 else: pts=0
                 assert math.isclose(total_time,d["total_time"],abs_tol=1e-5)
             else: raise AssertionError(mode)

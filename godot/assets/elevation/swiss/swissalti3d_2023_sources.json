@@ -1,0 +1,1730 @@
+[
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2775-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1185/swissalti3d_2023_2775-1185_2_2056_5728.tif",
+    "stac_multihash": "12204030C43DF0B01F4BC7555BC266278944E0F6B51AD4839450976DC2386A89137F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2775-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1186/swissalti3d_2023_2775-1186_2_2056_5728.tif",
+    "stac_multihash": "1220AC7252ACF28D8B09A45895622F444B7423BBC2AD7EC1F71A19A63DC836D64C73",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2775-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1187/swissalti3d_2023_2775-1187_2_2056_5728.tif",
+    "stac_multihash": "1220099B41452ABB12257FAFB04902170AF46DC2B46359E131722F12ED7B03E8F15B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2775-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1188/swissalti3d_2023_2775-1188_2_2056_5728.tif",
+    "stac_multihash": "12208F6AB1E53177CAD606007B8C1063050CE275CF6AD9F76C93EDE1A6B939758951",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2775-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1189/swissalti3d_2023_2775-1189_2_2056_5728.tif",
+    "stac_multihash": "122035D642FBB1B214B4AE54790D8EAE0ACD0E1D52ED24AA284762A942DA886F3E9C",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2775-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1190/swissalti3d_2023_2775-1190_2_2056_5728.tif",
+    "stac_multihash": "12207EC07031DF67ACCB01BAE8BCB700F472F65FA442F4BC94A906ADE5D3B72AF56A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2775-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1191/swissalti3d_2023_2775-1191_2_2056_5728.tif",
+    "stac_multihash": "1220AA6DB2B99C58CD43A4B3A7DFDAED37D41E0F13B1CC517F7487E080674D0B5127",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2775-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1192/swissalti3d_2023_2775-1192_2_2056_5728.tif",
+    "stac_multihash": "1220DAD04EC1C398D4175EF9FB05CC17965B46977176C98E5E421C5893A9A9D02DE3",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2775-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1193/swissalti3d_2023_2775-1193_2_2056_5728.tif",
+    "stac_multihash": "1220A461A4AC418D82734C344B4A966CCED9365031310CD2D8F1B36C7E30AE9CB5B2",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2775-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1194/swissalti3d_2023_2775-1194_2_2056_5728.tif",
+    "stac_multihash": "122051BB14797B53EEE4B2F8E6C8F5865480A6E6FF1659A38DB4F2386CBE36CFCA28",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2775-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1195/swissalti3d_2023_2775-1195_2_2056_5728.tif",
+    "stac_multihash": "1220386E0898D4EE8669B6500B4F13E2FEE97F9318F8DF0AA3B7F0F98B120AEC9130",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2775,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2775-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2775-1196/swissalti3d_2023_2775-1196_2_2056_5728.tif",
+    "stac_multihash": "1220D0AE2B0321AB248D8495710E088A5C1D0A830AC67C5592E7E5F0FA52D73C4018",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2776-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1185/swissalti3d_2023_2776-1185_2_2056_5728.tif",
+    "stac_multihash": "12208363D464AA0E7F13866790C2CAA07C4D170D0439799DDF6D9F0B41F7794F395A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2776-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1186/swissalti3d_2023_2776-1186_2_2056_5728.tif",
+    "stac_multihash": "1220582DFA072B0C887FDEDF93ED37A2600CB5E2C822F9F58A313605BA11C7549DC1",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2776-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1187/swissalti3d_2023_2776-1187_2_2056_5728.tif",
+    "stac_multihash": "1220FBABEA4C4DF6FCE84D203B02A158A1817879B9AD0BCAA9A097171D0B0E261058",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2776-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1188/swissalti3d_2023_2776-1188_2_2056_5728.tif",
+    "stac_multihash": "1220739BE9BD57A7CE0E621C1F61EE6FE0C45D6EF888202FF6BA9A21BC8D760E716E",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2776-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1189/swissalti3d_2023_2776-1189_2_2056_5728.tif",
+    "stac_multihash": "122079B765913DDCDCE39425A2C3FE639842DF69E03F0B31517A9E63106823FAC2C8",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2776-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1190/swissalti3d_2023_2776-1190_2_2056_5728.tif",
+    "stac_multihash": "1220934A9DE8572FC636EF45E0C543012CDD719DA206374F04019F715753474E42B4",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2776-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1191/swissalti3d_2023_2776-1191_2_2056_5728.tif",
+    "stac_multihash": "122069D5A6738F3E5E96D1D0BAC98866B79F61E14B5943BF48F96359B2D51DC11CEB",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2776-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1192/swissalti3d_2023_2776-1192_2_2056_5728.tif",
+    "stac_multihash": "1220BEB9447AC7DB44B370C722EF197013DBC8A9A959B1974F976175371B971E18A0",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2776-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1193/swissalti3d_2023_2776-1193_2_2056_5728.tif",
+    "stac_multihash": "12205F4AD639AF8AF2DA248A30C8DDF2FED2A6B067B69AC27C7EEEBE7350CBAAB5E6",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2776-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1194/swissalti3d_2023_2776-1194_2_2056_5728.tif",
+    "stac_multihash": "12208E274947B82AC636CB30A386AE3717FC41A195FE97DA8E8F7D7D6BB28C801951",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2776-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1195/swissalti3d_2023_2776-1195_2_2056_5728.tif",
+    "stac_multihash": "12203AD7930AEDC57263221EF648B1FB71B355C3FC884444DF2A60CE0DF654D11AF5",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2776,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2776-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2776-1196/swissalti3d_2023_2776-1196_2_2056_5728.tif",
+    "stac_multihash": "1220DCAC01BEE9FFE270AA76D979FAE261AE6F0ECB7C978CEFE8B8576757F7C5645B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2777-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1185/swissalti3d_2023_2777-1185_2_2056_5728.tif",
+    "stac_multihash": "1220E3A180A2B33ADCF50E45A02E2AAC552EF459B4FE119E0507C70D72F24302E22E",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2777-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1186/swissalti3d_2023_2777-1186_2_2056_5728.tif",
+    "stac_multihash": "12200C9A3A59D2F419D39C59F11BEFF753C02A65F566341C31ACB0D4E82023759B39",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2777-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1187/swissalti3d_2023_2777-1187_2_2056_5728.tif",
+    "stac_multihash": "122023C890E074E7D7F17F173F41810E48F2655859AFEB1BFA7E9C4C37CD1FAA57DF",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2777-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1188/swissalti3d_2023_2777-1188_2_2056_5728.tif",
+    "stac_multihash": "1220EAE4F25BCE55FD0A70191D9392B3D11A7B5602E09B44876AEEB3C7CBA800272B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2777-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1189/swissalti3d_2023_2777-1189_2_2056_5728.tif",
+    "stac_multihash": "12201065F0154D66F20050EE1DBD6205C94F879E5796DAD87AAA1F347CF9A349C773",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2777-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1190/swissalti3d_2023_2777-1190_2_2056_5728.tif",
+    "stac_multihash": "1220E4C17CC0851EEDCE7E3A2DAA3FBEAB319F63A2790310202041BE30EF39801F9C",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2777-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1191/swissalti3d_2023_2777-1191_2_2056_5728.tif",
+    "stac_multihash": "1220355C9313DC47884FBDE538399A4FEDADD4E8A097DA9D983919B7E6695D916E4F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2777-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1192/swissalti3d_2023_2777-1192_2_2056_5728.tif",
+    "stac_multihash": "12206AEC1C1400F6AE21644F18D004DFC3779B556F42B08CDF58434EE6DC5E393557",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2777-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1193/swissalti3d_2023_2777-1193_2_2056_5728.tif",
+    "stac_multihash": "1220BE1A53AD8F8428EB2BB070BE65AFDD6A7034C6135C59DF1D150765DE0F2B8800",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2777-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1194/swissalti3d_2023_2777-1194_2_2056_5728.tif",
+    "stac_multihash": "122094F07753DA41C1F89198D42C075B2440302653DC5D7793F322DC82764C8C3919",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2777-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1195/swissalti3d_2023_2777-1195_2_2056_5728.tif",
+    "stac_multihash": "12209C3949D8827C1DF33105B0133865AEAEDC20A5CD26514FF543BB8EE77203F0D7",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2777,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2777-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2777-1196/swissalti3d_2023_2777-1196_2_2056_5728.tif",
+    "stac_multihash": "1220CB93049310D2CCAAD20A862D873C64F835095EA3861D75E652E4770DB7B4F891",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2778-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1185/swissalti3d_2023_2778-1185_2_2056_5728.tif",
+    "stac_multihash": "1220FD2F3EFECBFFAA962312F54C8937D1E372CE39E53C996EDF1B4A9E9F217391E0",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2778-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1186/swissalti3d_2023_2778-1186_2_2056_5728.tif",
+    "stac_multihash": "1220AD896B5101106CADCA4999D0A67E21973CF70A4C4DF74035AD919438187AE53A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2778-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1187/swissalti3d_2023_2778-1187_2_2056_5728.tif",
+    "stac_multihash": "122016B97B9DDC63BB6B55733251C10C313205F583FDBE0E097F285CB16D1394874A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2778-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1188/swissalti3d_2023_2778-1188_2_2056_5728.tif",
+    "stac_multihash": "12202F0B28443E64453D64627CA3C7AE706CA8B7A81FE32229AAC16B588487D1BC31",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2778-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1189/swissalti3d_2023_2778-1189_2_2056_5728.tif",
+    "stac_multihash": "1220D96054FFD03BC6A809E62B864CD6064D7C3AE2C3FA1F90342A90403781329006",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2778-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1190/swissalti3d_2023_2778-1190_2_2056_5728.tif",
+    "stac_multihash": "12201B53F7B03BD564EC7EA2A430364B623F414B83C29DA416A6E2BC14FBF8A40D17",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2778-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1191/swissalti3d_2023_2778-1191_2_2056_5728.tif",
+    "stac_multihash": "122043FC5B920D807E866B34BC83E7F8E3DEBCE33654F96A454F96A4B1F07BA3306E",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2778-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1192/swissalti3d_2023_2778-1192_2_2056_5728.tif",
+    "stac_multihash": "122018079FEC1DFC36793A39BAC67AB044906C6D22CF6178139BDB2D4790C678FD89",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2778-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1193/swissalti3d_2023_2778-1193_2_2056_5728.tif",
+    "stac_multihash": "12208A22A05736A6D228B9CB0EC358CFBB1DEEE9D0C9FEEC410D1E47FFBF9EA790E4",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2778-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1194/swissalti3d_2023_2778-1194_2_2056_5728.tif",
+    "stac_multihash": "1220AF2235018A6E32ABDB9085D9F9B859CE4FD583B34516CBDC4AF0D4C28E70F1CF",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2778-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1195/swissalti3d_2023_2778-1195_2_2056_5728.tif",
+    "stac_multihash": "12205BE17701BA8B20B078C6B2BD757E3733E427FD30BC86C23D3FB3FB7E42A0A3DB",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2778,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2778-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2778-1196/swissalti3d_2023_2778-1196_2_2056_5728.tif",
+    "stac_multihash": "122063C5D2519C613D620B6110C8318E803838CCCB4C130053E57015FE9FB4ABD28A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2779-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1185/swissalti3d_2023_2779-1185_2_2056_5728.tif",
+    "stac_multihash": "12207A8ED280E3AB5501D9D93B8F7CE9BCEDA95773A3D2659053BF5D09A0A10FD209",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2779-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1186/swissalti3d_2023_2779-1186_2_2056_5728.tif",
+    "stac_multihash": "1220E05BAD5F8A4C0C5D81279B11CB4587210403D384EA2E6C2C052E786FAEB8ECE4",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2779-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1187/swissalti3d_2023_2779-1187_2_2056_5728.tif",
+    "stac_multihash": "12203AE9273DD194C185D15FEA0D5B253A4BDB048845C61E2CBEA522D17082A4D95F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2779-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1188/swissalti3d_2023_2779-1188_2_2056_5728.tif",
+    "stac_multihash": "12202F9319979FD17737F645F66C1AF7E6EBD9D6BB3F0CA5F13F4A4F32FDC9B831FA",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2779-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1189/swissalti3d_2023_2779-1189_2_2056_5728.tif",
+    "stac_multihash": "1220D5FED995BCE36C49EFDCA973435E0DA3077C604D568EC732719A438C6551AF3F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2779-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1190/swissalti3d_2023_2779-1190_2_2056_5728.tif",
+    "stac_multihash": "122062A450775BE487BA1F30CC1E2BFF627EACAF8B4F80D015EBD0051AB49559DA82",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2779-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1191/swissalti3d_2023_2779-1191_2_2056_5728.tif",
+    "stac_multihash": "122091CC1D42AB913F4E29EDB36ACDD20E3EB71281B890E40E54AB51441A479F7E1B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2779-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1192/swissalti3d_2023_2779-1192_2_2056_5728.tif",
+    "stac_multihash": "12206EDA4155F6A2A85EB12BACF72977F71C12E24A0B6A354B016F72C7698B7045CB",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2779-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1193/swissalti3d_2023_2779-1193_2_2056_5728.tif",
+    "stac_multihash": "1220FAD671449ACE1B8DFA8A1746E6152A9E78F5410C41641F6864033496892F9BE7",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2779-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1194/swissalti3d_2023_2779-1194_2_2056_5728.tif",
+    "stac_multihash": "1220EAEDE6914A0CA25A2B158AE496C93F4CA224819BDB2BE3BAD05152B5DB7064A5",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2779-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1195/swissalti3d_2023_2779-1195_2_2056_5728.tif",
+    "stac_multihash": "12203F146159A7CE7C78D7BB108FED2846B40674F1181D07BD4A9705A244FBD43A93",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2779,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2779-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2779-1196/swissalti3d_2023_2779-1196_2_2056_5728.tif",
+    "stac_multihash": "1220A810C8C60A67B27F6DA2BA00D1A072ECBB92414E4CAA282492968C18ED5462AD",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2780-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1185/swissalti3d_2023_2780-1185_2_2056_5728.tif",
+    "stac_multihash": "1220EF5BEB2CE66A84B8E72D063A6D46EDEAB54575ABB18492851CAAD10379F5EBFA",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2780-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1186/swissalti3d_2023_2780-1186_2_2056_5728.tif",
+    "stac_multihash": "12207B6C9D24EF6A9E90D1A44E369B3E1FF237B5F0C527F5446B2F6ED5CA67D0374F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2780-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1187/swissalti3d_2023_2780-1187_2_2056_5728.tif",
+    "stac_multihash": "122067206F697864216914B739230A56E6A421ED2C2692C212DD5CC9179578672D4B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2780-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1188/swissalti3d_2023_2780-1188_2_2056_5728.tif",
+    "stac_multihash": "12204B52B893EDB59646C3D643447B176BBB119F7F4B6FF244528984787DDA8E1D95",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2780-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1189/swissalti3d_2023_2780-1189_2_2056_5728.tif",
+    "stac_multihash": "1220B91C3D4E95495A5BC91447B92BA63B21F6E26D0C31D66341FE1EF4BD50B29B71",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2780-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1190/swissalti3d_2023_2780-1190_2_2056_5728.tif",
+    "stac_multihash": "1220BC030E826369991AE16FE921C42C5549781F409A5116A83CB6501EA4EC34EA43",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2780-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1191/swissalti3d_2023_2780-1191_2_2056_5728.tif",
+    "stac_multihash": "122023F0E8230B37CF27C0CAC5EBF53AFAC85A55B3202AABC6F5E6FD701C87BE3D2E",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2780-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1192/swissalti3d_2023_2780-1192_2_2056_5728.tif",
+    "stac_multihash": "12209B116DC17C7FE369AB4634C70559C3F919B5D7D3262DD29F013B00E564AE46E9",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2780-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1193/swissalti3d_2023_2780-1193_2_2056_5728.tif",
+    "stac_multihash": "12202715DF77BF5905322F7F8734F73BBDE66119BF894605D7E54C89778FAA1DB375",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2780-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1194/swissalti3d_2023_2780-1194_2_2056_5728.tif",
+    "stac_multihash": "122025B240154EEF17DB05E1251E32340FDCD0AEADC4DA195D0796E8CB2F9EF3406F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2780-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1195/swissalti3d_2023_2780-1195_2_2056_5728.tif",
+    "stac_multihash": "1220703E865B413EF11A20A325B2469414879E0EDE65813D435F82B74BF1B37D7C78",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2780,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2780-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1196/swissalti3d_2023_2780-1196_2_2056_5728.tif",
+    "stac_multihash": "1220205E73B95E125CABA23A99FF15E03989156576B5F9EBFFE2A32B82752BC863AF",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2781-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1185/swissalti3d_2023_2781-1185_2_2056_5728.tif",
+    "stac_multihash": "12203361870E5E20B4C7E542CE9B63EF1B5B6E9C70D53927061B56602362E5FC3ABA",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2781-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1186/swissalti3d_2023_2781-1186_2_2056_5728.tif",
+    "stac_multihash": "1220DE37DF5A1D85B161104894BF8A98987B093859E249C939A45049F812D27E61D9",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2781-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1187/swissalti3d_2023_2781-1187_2_2056_5728.tif",
+    "stac_multihash": "12207CBA78A7E2F5BFE24EA4807EF60908E8F2D53E24C92C29A5B958BD663F577C12",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2781-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1188/swissalti3d_2023_2781-1188_2_2056_5728.tif",
+    "stac_multihash": "1220D0BE0B501BA91E3A99EDF3A22F08982C241157C367601D7E9D9FC8792B744CE5",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2781-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1189/swissalti3d_2023_2781-1189_2_2056_5728.tif",
+    "stac_multihash": "12204FBE50F79094C3BA8889459F076A7B597FB99B6B00CE6F088DC5BA46D1895671",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2781-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1190/swissalti3d_2023_2781-1190_2_2056_5728.tif",
+    "stac_multihash": "1220BEBDC311C446E4EAB3BFB00E8D9F999F3721D278D9E2DA95BE61101558ADFBA0",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2781-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1191/swissalti3d_2023_2781-1191_2_2056_5728.tif",
+    "stac_multihash": "1220229E98D3151CA1A8DD803EE8A6BE77DA44EF21BA409757C94E2C5821030DACF3",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2781-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1192/swissalti3d_2023_2781-1192_2_2056_5728.tif",
+    "stac_multihash": "1220AC2C8DE6E624C30E5C915D34669AF9A31833E5226C5AD84397894DBC62F5E7C3",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2781-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1193/swissalti3d_2023_2781-1193_2_2056_5728.tif",
+    "stac_multihash": "122032CDCB4760F6B68A4C997D4D5EE0D0E3A688971287430CBAD81A90D98BF6F8B7",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2781-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1194/swissalti3d_2023_2781-1194_2_2056_5728.tif",
+    "stac_multihash": "12207557C9E647D0259D425B87C8C55A2B8B209989F2451ACB68F2BCF1022DA4E3B9",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2781-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1195/swissalti3d_2023_2781-1195_2_2056_5728.tif",
+    "stac_multihash": "1220A041D84A5E2623B455162F3FCCE9B8411EC97563C21317B9585F5A9DB2A5A7DF",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2781,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2781-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2781-1196/swissalti3d_2023_2781-1196_2_2056_5728.tif",
+    "stac_multihash": "122024F9213B1407DA32B3E94FC8B5A304C0263EFC0FA01B1092CD93640F2B24A65F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2782-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1185/swissalti3d_2023_2782-1185_2_2056_5728.tif",
+    "stac_multihash": "12205820554CE3540CB6F786054A7D7430BB1F8DBA04327600260AA8B233DEC365F9",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2782-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1186/swissalti3d_2023_2782-1186_2_2056_5728.tif",
+    "stac_multihash": "12206E40D7C4A249794D07A9318532E5DF10352AAD16297A3DDB40BF19029A7912B3",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2782-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1187/swissalti3d_2023_2782-1187_2_2056_5728.tif",
+    "stac_multihash": "12207E59C4FF87DD91C0C729C9CA48FC7007C960943535C0987F8463A97DDFAA666C",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2782-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1188/swissalti3d_2023_2782-1188_2_2056_5728.tif",
+    "stac_multihash": "12207D4197F8BBC43B8CFDF14F475052F9668EC704416BEECCF1407A19A5BB68C32A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2782-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1189/swissalti3d_2023_2782-1189_2_2056_5728.tif",
+    "stac_multihash": "1220508A9D3FEF06BCD6FB55898420FE470D99828614DDB00DF1C3381964E121FCB8",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2782-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1190/swissalti3d_2023_2782-1190_2_2056_5728.tif",
+    "stac_multihash": "12204E74307D7E54C3AD090583895ACA20413ECA01EDCCF458E9B3C5168513810D5F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2782-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1191/swissalti3d_2023_2782-1191_2_2056_5728.tif",
+    "stac_multihash": "122036D5545BEF1578394348FCF8EA74CA2DFC145580CB375067004025399D7FA3A0",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2782-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1192/swissalti3d_2023_2782-1192_2_2056_5728.tif",
+    "stac_multihash": "12203FD5F06268759269E0B764A45F9DCB1E5B1CCC9CD8375836C440F82580F9FC46",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2782-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1193/swissalti3d_2023_2782-1193_2_2056_5728.tif",
+    "stac_multihash": "1220F71A821F1605CDCA32C5EAA1DD0EAE5B5D2271FF6148BAD00077E3F4D514B85C",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2782-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1194/swissalti3d_2023_2782-1194_2_2056_5728.tif",
+    "stac_multihash": "12203DF1AE14B15D8ED1B48AF8020DD4D87CA21225A7A0A8E5E7DA106486D35B51ED",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2782-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1195/swissalti3d_2023_2782-1195_2_2056_5728.tif",
+    "stac_multihash": "1220F3338F85095F506D1E43BFAB488A2A0AFC59E362A0E8D3A6A51E5604BCC7A71A",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2782,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2782-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2782-1196/swissalti3d_2023_2782-1196_2_2056_5728.tif",
+    "stac_multihash": "1220EC9189FF22010CAD54E7B8582EEB522A617587DD67FEDB1FBEFEBE6458752973",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2783-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1185/swissalti3d_2023_2783-1185_2_2056_5728.tif",
+    "stac_multihash": "122003C59CE3166AD76F4AB1E56C93B4CF415DBC51E02C05E3DC8A1B2CCE339F56AA",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2783-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1186/swissalti3d_2023_2783-1186_2_2056_5728.tif",
+    "stac_multihash": "1220EB58C21983D9BB89845AC3312419DD7FFEE0C988F99B23840D449ABC19188B82",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2783-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1187/swissalti3d_2023_2783-1187_2_2056_5728.tif",
+    "stac_multihash": "122038AAD66412F00E1328D2682F7F465ED9EF5B51A22CCBE6EDB87F5C4C11B39122",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2783-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1188/swissalti3d_2023_2783-1188_2_2056_5728.tif",
+    "stac_multihash": "1220CB303E1A6A0D593A14EB57CA0583F05F77BB291B0C1CE0C324ABAA5AA1419FD5",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2783-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1189/swissalti3d_2023_2783-1189_2_2056_5728.tif",
+    "stac_multihash": "1220C720702B5654FF7488DFB3929CDB34F1EABCAA751CEC958C2D5B53E7DBEACD3B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2783-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1190/swissalti3d_2023_2783-1190_2_2056_5728.tif",
+    "stac_multihash": "1220E96EF92BE1EB682FE05C407E150755BE2226E88A5723AD76CF3C19DD11F65F14",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2783-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1191/swissalti3d_2023_2783-1191_2_2056_5728.tif",
+    "stac_multihash": "1220F546BEC47DC0FCA61693FCC360715348EEEACD5A85741D27A190129E14F5BCE4",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2783-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1192/swissalti3d_2023_2783-1192_2_2056_5728.tif",
+    "stac_multihash": "1220098430C67BA1A1E7BE1C379E6EF43CE508A687F733A7B90A1676B58675B83F80",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2783-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1193/swissalti3d_2023_2783-1193_2_2056_5728.tif",
+    "stac_multihash": "122041C1FAF75731AEA2EBA07B9BD53E15C647D1B94CD5063AF496E72131BC51AC2B",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2783-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1194/swissalti3d_2023_2783-1194_2_2056_5728.tif",
+    "stac_multihash": "1220CD9ACAE41357B461893CB39A803974A61FD7AD51610D8D3B8C343D5493F24B50",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2783-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1195/swissalti3d_2023_2783-1195_2_2056_5728.tif",
+    "stac_multihash": "1220FE9AC360F53960D1EC364B91C94EA1AFEAC5C39F5163D41BD037F2D535EEFACD",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2783,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2783-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2783-1196/swissalti3d_2023_2783-1196_2_2056_5728.tif",
+    "stac_multihash": "12202F16F2B3EA82FE468C4E824A5CC588A92EF65DA6ACD39CA7D648BB70745FB8E8",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2784-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1185/swissalti3d_2023_2784-1185_2_2056_5728.tif",
+    "stac_multihash": "12205175CDD812FE3EB8790C0FC0B02D850490FADBFAE2EDC85D9B6313F324F341C1",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2784-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1186/swissalti3d_2023_2784-1186_2_2056_5728.tif",
+    "stac_multihash": "1220025FB511168B3BB40DD01762D0CBA3E5564565403C13112D38F4D7EC26C56FE2",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2784-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1187/swissalti3d_2023_2784-1187_2_2056_5728.tif",
+    "stac_multihash": "1220C19C8D3367F3D210E87DBF6765BA8A1A7B03229C479E875B1B058AD38C9DD03F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2784-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1188/swissalti3d_2023_2784-1188_2_2056_5728.tif",
+    "stac_multihash": "1220F5F218AD4327AB0EA5F481A14F5556FEE37A604F920703B9C5C29DBA4A0DFEC7",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2784-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1189/swissalti3d_2023_2784-1189_2_2056_5728.tif",
+    "stac_multihash": "12201C80E9FBE4A2106EDB522086D07A40B57036CDD27651EF2A0439F6CA0C6198E9",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2784-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1190/swissalti3d_2023_2784-1190_2_2056_5728.tif",
+    "stac_multihash": "1220A5EBDD5258EDA87860015AD8E93AE9572F3FFFC4D429F0834B79CC705257F789",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2784-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1191/swissalti3d_2023_2784-1191_2_2056_5728.tif",
+    "stac_multihash": "1220561FB351F1F0452637F51A13A620295BDA43E1D6CA987E917F16E1F1151D7372",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2784-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1192/swissalti3d_2023_2784-1192_2_2056_5728.tif",
+    "stac_multihash": "1220B58A71862F591B58C5D0CBC257157127B67E16BAA63F753B289091765547F196",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2784-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1193/swissalti3d_2023_2784-1193_2_2056_5728.tif",
+    "stac_multihash": "12201548080BE210B8D6EC677016033C9F401E1C9334B70665EB5C0127E6446642C1",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2784-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1194/swissalti3d_2023_2784-1194_2_2056_5728.tif",
+    "stac_multihash": "12202718B3E4498FA4027AB013D2B6A85F1194C1F248EA5CEBD9D2435A87C2220228",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2784-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1195/swissalti3d_2023_2784-1195_2_2056_5728.tif",
+    "stac_multihash": "1220B115064BB62DED276FF156A3EBCB53E5D71617B72007D0F3269722769455FE82",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2784,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2784-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1196/swissalti3d_2023_2784-1196_2_2056_5728.tif",
+    "stac_multihash": "1220142CCED90A7F6F23BA4E84D5CAEDF08C61B3CE8407D930AB1A92C31151BF010E",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2785-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1185/swissalti3d_2023_2785-1185_2_2056_5728.tif",
+    "stac_multihash": "122085D3892E683FD55A53C59BA09F828BDEEA4937BF21E4C66A205E1FF361DBD5AE",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2785-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1186/swissalti3d_2023_2785-1186_2_2056_5728.tif",
+    "stac_multihash": "1220241D29CF4F50DC31362CFDB5EBB0971D0743BEE911F9AF4EB91791E854C442F2",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2785-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1187/swissalti3d_2023_2785-1187_2_2056_5728.tif",
+    "stac_multihash": "122068C5C2D9C0789B64A26302EDF984432E1D8B4758FAE90D489277DCE7F6E248F7",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2785-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1188/swissalti3d_2023_2785-1188_2_2056_5728.tif",
+    "stac_multihash": "12201AAFC2B720995D31890A5FB8720BB1438AF88CDF88E48A72B0318C0B776A8765",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2785-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1189/swissalti3d_2023_2785-1189_2_2056_5728.tif",
+    "stac_multihash": "12200F50233419BC67791190456B4E22A5C92F1CFAE1680B11E8FD5C038C6EEE3671",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2785-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1190/swissalti3d_2023_2785-1190_2_2056_5728.tif",
+    "stac_multihash": "1220F520D7466210830BC10E44F23F92F84187110985E572587DA04F0EC4A0A3E845",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2785-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1191/swissalti3d_2023_2785-1191_2_2056_5728.tif",
+    "stac_multihash": "1220A2C81631A5C7F828F3CA3B86CF370DD6E9F8D7F5A80E7867E7E8FFD6AA639A22",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2785-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1192/swissalti3d_2023_2785-1192_2_2056_5728.tif",
+    "stac_multihash": "12202DB6E011E10F6DD79DAD994E405A55943E05AA7166C9ED5882B21E0A9014D9D2",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2785-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1193/swissalti3d_2023_2785-1193_2_2056_5728.tif",
+    "stac_multihash": "12205027295EFB9AB7638DBACABED73BBC834BDDE9C54919ECF8FE1F156813E89E01",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2785-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1194/swissalti3d_2023_2785-1194_2_2056_5728.tif",
+    "stac_multihash": "1220E33DDB9D31DCCD09C94AC15971512FDCACF29A4CCFE7E6F658FA14CC426961C8",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2785-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1195/swissalti3d_2023_2785-1195_2_2056_5728.tif",
+    "stac_multihash": "1220D3C5F53E94432A8E3597245651F9BB39558B50ACAA96AE0ED3CC6A113E148EFD",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2785,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2785-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1196/swissalti3d_2023_2785-1196_2_2056_5728.tif",
+    "stac_multihash": "12206138A5EA6776FEF14E3352AF5EBF1C10542E40076FB50F0A8D1D07F62D8BD40C",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1185
+    ],
+    "item_id": "swissalti3d_2023_2786-1185",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1185/swissalti3d_2023_2786-1185_2_2056_5728.tif",
+    "stac_multihash": "1220967738CE8E87361A5E0C40410CF9C735F6F266A84364DCCA2BB5B48A8310AD0F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1186
+    ],
+    "item_id": "swissalti3d_2023_2786-1186",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1186/swissalti3d_2023_2786-1186_2_2056_5728.tif",
+    "stac_multihash": "1220A6B01701969D5CA28EF479893A33155D8D7B714B3ED00BDF02458B595CD11DC6",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1187
+    ],
+    "item_id": "swissalti3d_2023_2786-1187",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1187/swissalti3d_2023_2786-1187_2_2056_5728.tif",
+    "stac_multihash": "122042AFCB814B758D55F2B795CDF8F72DBA5D08FF82D0CE793242B902D43564B94F",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1188
+    ],
+    "item_id": "swissalti3d_2023_2786-1188",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1188/swissalti3d_2023_2786-1188_2_2056_5728.tif",
+    "stac_multihash": "12201384C4B67B49DCBD78B03940CB8685741A8A1E9D10CC356C45826F0AF8A5D61D",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1189
+    ],
+    "item_id": "swissalti3d_2023_2786-1189",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1189/swissalti3d_2023_2786-1189_2_2056_5728.tif",
+    "stac_multihash": "1220B8C501F5EBC8F63078A3F7F3064F0115EB5264F357497A0A36C9E0CBD44FD02D",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1190
+    ],
+    "item_id": "swissalti3d_2023_2786-1190",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1190/swissalti3d_2023_2786-1190_2_2056_5728.tif",
+    "stac_multihash": "1220813BE06D6D631F5F015F7715019E8CE3AEF99B9A1A51FDE0EFE2D8916A596306",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1191
+    ],
+    "item_id": "swissalti3d_2023_2786-1191",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1191/swissalti3d_2023_2786-1191_2_2056_5728.tif",
+    "stac_multihash": "122011B6BC5282815BC20B6A31031BFB2B438A5D3107C692D87ADE6D30DBCFE56DD2",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1192
+    ],
+    "item_id": "swissalti3d_2023_2786-1192",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1192/swissalti3d_2023_2786-1192_2_2056_5728.tif",
+    "stac_multihash": "1220C7590EC2CDF2BEB77BCAA56F2D2812A80A0704FBE8CE5127BA4C15BD52EA88DF",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1193
+    ],
+    "item_id": "swissalti3d_2023_2786-1193",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1193/swissalti3d_2023_2786-1193_2_2056_5728.tif",
+    "stac_multihash": "12209D88DA1E63058388E76ABC3F33190121B49340EA1C546F3B04BC57F6002CF9F3",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1194
+    ],
+    "item_id": "swissalti3d_2023_2786-1194",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1194/swissalti3d_2023_2786-1194_2_2056_5728.tif",
+    "stac_multihash": "1220B91399C8FA2597FE76E05CB60BE6D6FE34DBC46D2CE72E800D98EDE298F1025D",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1195
+    ],
+    "item_id": "swissalti3d_2023_2786-1195",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1195/swissalti3d_2023_2786-1195_2_2056_5728.tif",
+    "stac_multihash": "12207FFFF609310A951B3297AA838F04C1379CC5CB1C26B1FB397FCFEAEC8CC654AD",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  },
+  {
+    "year": 2023,
+    "tile": [
+      2786,
+      1196
+    ],
+    "item_id": "swissalti3d_2023_2786-1196",
+    "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2786-1196/swissalti3d_2023_2786-1196_2_2056_5728.tif",
+    "stac_multihash": "1220AAAAF264B7736F61C28F3BCC54BB5C409A2A4D3A3308355860780E44A9F20969",
+    "gsd": 2.0,
+    "proj_epsg": 2056
+  }
+]

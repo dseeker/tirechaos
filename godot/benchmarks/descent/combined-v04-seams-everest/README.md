@@ -1,0 +1,1 @@
+Root integrated native headless seam17/17, Dolomite53/53, distributed geology11/11, Everest material29/29 and controlled anchored physical scan impact3/3. Direct contact rerun included unrelated inability to rotate default Godot log; use isolated campaign runner for a clean verifier. Native software visual source and evidence documented separately in REGIONAL-LOD-SEAMS.md.
