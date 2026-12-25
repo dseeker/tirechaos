@@ -8,6 +8,7 @@ import pathlib
 import shutil
 import tempfile
 import threading
+import time
 from playwright.sync_api import sync_playwright
 
 
@@ -62,7 +63,28 @@ def main():
                 # A three-second result may pass while a slow screenshot paints;
                 # require the terminal event plus actual countdown and READY,
                 # rather than granting success from a score-only snapshot.
-                result=wait('()=>window.__tireChaosStatus?.qa_descent_events?.career_auto_countdown?.run_id === 1','result_event')
+                # SwiftShader on shared CI was observed at 1-2 FPS. The
+                # simulation advanced 24 s in 240 wall seconds, not a stall.
+                # Allow a bounded longer real run; retain every result assertion
+                # and fail fast if the physics tick stops progressing.
+                deadline=time.monotonic()+max(args.timeout,1200)
+                last_tick=-1
+                last_progress=time.monotonic()
+                while True:
+                    data=page.evaluate('window.__tireChaosStatus')
+                    if data and data.get('qa_descent_events',{}).get('career_auto_countdown',{}).get('run_id')==1:
+                        result=data
+                        samples['result_event']=data
+                        print('result_event',json.dumps(data),flush=True)
+                        break
+                    tick=(data or {}).get('tick',-1)
+                    if tick>last_tick:
+                        last_tick=tick
+                        last_progress=time.monotonic()
+                        print('run_progress',json.dumps({k:data.get(k) for k in ('tick','time','distance','fps','state','stage_score')}),flush=True)
+                    if time.monotonic()>deadline or time.monotonic()-last_progress>90:
+                        raise TimeoutError(f'Natural run did not complete; last status: {data}')
+                    page.wait_for_timeout(5000)
                 complete=result['qa_descent_events']['run_complete']
                 countdown=result['qa_descent_events']['career_auto_countdown']
                 assert complete['run_id']==1 and complete['data']['reason']=='RUN COMPLETE',complete
