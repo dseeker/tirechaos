@@ -6,6 +6,7 @@ const MAP_MIN_X := -58.0
 const MAP_MAX_X := 302.0
 const MAP_HALF_WIDTH := 120.0
 const HighlandSurveyProfile=preload("res://scripts/highland_survey_terrain.gd")
+const HighlandHabitat=preload("res://scripts/highland_survey_art.gd")
 const HighlandSurveyTargets=preload("res://scripts/highland_survey_target_layout.gd")
 const WICKLOW_ELEVATION = preload("res://assets/elevation/wicklow_reference.tres")
 const ALPINE_ELEVATION = preload("res://assets/elevation/alpine_reference.tres")
@@ -56,6 +57,9 @@ var caldera_lava_geometry:CalderaLavaGeometry
 var caldera_atmosphere:CalderaAtmosphere
 var caldera_biome_scatter:CalderaBiomeScatter
 var regional_profile:RegionalTerrainScale
+var highland_survey_art:RefCounted
+var highland_survey_ecology:Node3D
+var highland_survey_exterior:Node3D
 var regional_landcover_art:RegionalLandcoverArt
 var caldera_rock_landscape:CalderaRockLandscape
 var regional_stream:RegionalTerrainStream
@@ -322,6 +326,12 @@ func build(index: int, detailed: bool = true) -> void:
 	elif not regional_profile:_scatter(detailed)
 	if biome!=0:_fixed_obstacles()
 	spawn_targets()
+	if highland_survey_art!=null:
+		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
+		if habitat_plants.setup(self,highland_survey_art,WebProfile.compatibility()):
+			highland_survey_ecology=habitat_plants;add_child(habitat_plants)
+			habitat_plants.sync(Vector3(-12,height(-12,0),0),true)
+		else:habitat_plants.free()
 	if is_instance_valid(voxel_outcrop):voxel_outcrops.append(voxel_outcrop)
 	if regional_profile is CalderaRadialRegion and not "--caldera-single-arch" in OS.get_cmdline_user_args():
 		var family_start:=Time.get_ticks_usec()
@@ -532,7 +542,15 @@ func _terrain() -> void:
 	if regional_profile and biome in [0,1]:
 		regional_landcover_art=RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
-	if regional_landcover_art and (WorldPreviewProfile.enabled("--regional-landcover-art") or regional_profile.has_method("highland_survey_snapshot")) and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+	if HighlandHabitat.active(regional_profile):
+		var candidate:=HighlandHabitat.new()
+		if candidate.configure(regional_profile):
+			mat=candidate.material(WebProfile.compatibility())
+			if mat!=null:highland_survey_art=candidate
+		print("HIGHLAND SURVEY HABITAT ",candidate.status)
+	if highland_survey_art!=null:
+		ground_material=mat
+	elif regional_landcover_art and (WorldPreviewProfile.enabled("--regional-landcover-art") or regional_profile.has_method("highland_survey_snapshot")) and not "--regional-legacy-material" in OS.get_cmdline_user_args():
 		mat=regional_landcover_art.material(WebProfile.compatibility())
 		ground_material=mat
 	elif biome==0:
@@ -623,6 +641,11 @@ func _terrain() -> void:
 		regional_stream=RegionalTerrainStream.new()
 		add_child(regional_stream)
 		regional_stream.configure(self,regional_profile,surface,mat)
+		if HighlandSurveyExterior.active(regional_profile):
+			var exterior:=HighlandSurveyExterior.new()
+			if exterior.setup(regional_profile,highland_survey_art,"--highland-survey-halo" in OS.get_cmdline_user_args()):
+				highland_survey_exterior=exterior;add_child(exterior)
+			else:exterior.free()
 		if regional_profile is CalderaRadialRegion and "--caldera-terrain3d" in OS.get_cmdline_user_args():
 			caldera_clipmap=CalderaTerrain3DBridge.new()
 			add_child(caldera_clipmap)
@@ -1676,6 +1699,7 @@ func _spawn_birds() -> void:
 
 func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	life_clock+=delta
+	if is_instance_valid(highland_survey_ecology):highland_survey_ecology.step(delta,tire_position,tire_motion)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.step(delta,tire_position,tire_motion)
 	if is_instance_valid(caldera_vfx):caldera_vfx.step(delta,tire_position)
 	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.step(delta)

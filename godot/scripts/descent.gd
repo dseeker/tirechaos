@@ -306,6 +306,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):
 		var bounds:Rect2=world.regional_profile.call("surveyed_apron_bounds")
 		camera.far=bounds.size.length()+200.
+		if is_instance_valid(world.highland_survey_exterior):camera.far=15000.
 		event("highland_survey_source",world.regional_profile.call("highland_survey_snapshot"))
 	if is_instance_valid(aim_slider):
 		aim=wrapf(aim,-PI,PI)

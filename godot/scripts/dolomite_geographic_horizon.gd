@@ -127,6 +127,10 @@ func install(parent:Node3D,original_axis:PackedFloat32Array,original_mat:Materia
 	if not loaded:return
 	var far_mat:=ShaderMaterial.new();far_mat.shader=MATERIAL
 	if source_macro!=null:far_mat.set_shader_parameter("regional_macro",source_macro);far_mat.set_shader_parameter("has_regional_macro",true)
+	var masks:=DolomiteGeographicLandcover.images()
+	metrics["landcover_source"]= "ESA WorldCover 2021 v200, 80m sampled class fractions" if masks.size()==2 else "inferred altitude/slope palette"
+	if masks.size()==2:
+		far_mat.set_shader_parameter("landcover_a",masks[0]);far_mat.set_shader_parameter("landcover_b",masks[1]);far_mat.set_shader_parameter("has_landcover",true)
 	var a1:=axis(-4200,4200,40)
 	# First tiny bridge shares original regional material AND its old exact
 	# detailed boundary. Remaining far rings use separate palette, never

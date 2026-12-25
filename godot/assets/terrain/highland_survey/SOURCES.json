@@ -1,0 +1,92 @@
+{
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "source_assets": {
+    "mossy_rock": {
+      "asset": "mossy_rock",
+      "page": "https://polyhaven.com/a/mossy_rock",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensions_mm": [
+        3000,
+        3000
+      ],
+      "source_info_url": "https://api.polyhaven.com/info/mossy_rock"
+    },
+    "wet_mud": {
+      "asset": "brown_mud_rocks_01",
+      "page": "https://polyhaven.com/a/brown_mud_rocks_01",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensions_mm": [
+        1299.996018409729,
+        1299.996018409729
+      ],
+      "source_info_url": "https://api.polyhaven.com/info/brown_mud_rocks_01"
+    }
+  },
+  "textures": [
+    {
+      "path": "mossy_rock_albedo.jpg",
+      "asset": "mossy_rock",
+      "role": "albedo",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_diff_2k.jpg",
+      "bytes": 4535360,
+      "md5": "8e55bbeeef1db0d2d0cae85515812c46",
+      "sha256": "98ecbd1d19953433f5909b79958992b1da2b45addbee772d1d4c27287f368499",
+      "resolution": "2k"
+    },
+    {
+      "path": "mossy_rock_normal.jpg",
+      "asset": "mossy_rock",
+      "role": "normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_nor_gl_2k.jpg",
+      "bytes": 4033031,
+      "md5": "e6b611c8a6f8e3276e7f5491c8e66a0f",
+      "sha256": "78c05b52eb78617fcce4fde7a9ac4872a9725fb2d13aff33248cbdb9c6330563",
+      "resolution": "2k"
+    },
+    {
+      "path": "mossy_rock_orm.jpg",
+      "asset": "mossy_rock",
+      "role": "orm",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_arm_2k.jpg",
+      "bytes": 3799947,
+      "md5": "7aa8634ba2202439a413113c9e617b83",
+      "sha256": "fa508677559b4848a514a91428917a1545ef16d303fba2931e0c0abbbb32309d",
+      "resolution": "2k"
+    },
+    {
+      "path": "wet_mud_albedo.jpg",
+      "asset": "brown_mud_rocks_01",
+      "role": "albedo",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_diff_2k.jpg",
+      "bytes": 3144138,
+      "md5": "3c7428ffc65d46762cb0975d6cf7bdfc",
+      "sha256": "aa4b314c8e488c2d3d0db399e1023420ffb2198293f7ed07441bde7e70c8c57e",
+      "resolution": "2k"
+    },
+    {
+      "path": "wet_mud_normal.jpg",
+      "asset": "brown_mud_rocks_01",
+      "role": "normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_nor_gl_2k.jpg",
+      "bytes": 4213708,
+      "md5": "13a3265c7953e93cd964dd7c3215505e",
+      "sha256": "23bdf3ea51a396379183e01e5899e62cedcda151c5eb1cd9af95330330feca82",
+      "resolution": "2k"
+    },
+    {
+      "path": "wet_mud_orm.jpg",
+      "asset": "brown_mud_rocks_01",
+      "role": "orm",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_arm_2k.jpg",
+      "bytes": 1880570,
+      "md5": "234a36a15453f001eec0071e933b26cb",
+      "sha256": "602c47068ca113726f70259bd6ea12fcdfa3b9034e2cfed9012c27bde8f5ae2c",
+      "resolution": "2k"
+    }
+  ]
+}

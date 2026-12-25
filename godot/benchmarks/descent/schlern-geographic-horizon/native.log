@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":2403.069,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+DOLOMITE GEOGRAPHIC HORIZON {"bridge_triangles":8544,"camera_far_m":65000.0,"inner_exact_m":4160.0,"mesh_count":32,"seam_fade_m":480.0,"source_coverage_m":[80000,80000],"source_loaded":true,"triangles":502280,"vertices":260300}
+GEOGRAPHIC HORIZON NATIVE baseline 01-actual-ready-horizon status=0 renderer=gl_compatibility eye=(-19.05, 1668.82, 2.7) look=(-10.06796, 1665.505, -0.187084) fov=53.1301002502441 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 01-actual-ready-horizon status=0 renderer=gl_compatibility eye=(-19.05, 1668.82, 2.7) look=(-10.06796, 1665.505, -0.187084) fov=53.1301002502441 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 10-seiser-alm-approx-external status=0 renderer=gl_compatibility eye=(3039.0, 956.1724, -3422.0) look=(-110.0, 1340.0, -720.0) fov=20.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 10-seiser-alm-approx-external status=0 renderer=gl_compatibility eye=(3039.0, 956.1724, -3422.0) look=(-110.0, 1340.0, -720.0) fov=20.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 02-summit-bearing-000 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-12.0, 1634.391, -999.3881) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 02-summit-bearing-000 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-12.0, 1634.391, -999.3881) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 03-summit-bearing-045 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(694.6741, 1634.391, -706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 03-summit-bearing-045 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(694.6741, 1634.391, -706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 04-summit-bearing-090 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(987.3881, 1634.391, -0.0) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 04-summit-bearing-090 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(987.3881, 1634.391, -0.0) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 05-summit-bearing-135 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(694.6741, 1634.391, 706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 05-summit-bearing-135 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(694.6741, 1634.391, 706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 06-summit-bearing-180 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-12.0, 1634.391, 999.3881) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 06-summit-bearing-180 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-12.0, 1634.391, 999.3881) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 07-summit-bearing-225 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-718.6741, 1634.391, 706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 07-summit-bearing-225 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-718.6741, 1634.391, 706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 08-summit-bearing-270 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-1011.388, 1634.391, 0.0) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 08-summit-bearing-270 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-1011.388, 1634.391, 0.0) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC HORIZON NATIVE baseline 09-summit-bearing-315 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-718.6741, 1634.391, -706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=0
+GEOGRAPHIC HORIZON NATIVE geography 09-summit-bearing-315 status=0 renderer=gl_compatibility eye=(-12.0, 1669.37, 0.0) look=(-718.6741, 1634.391, -706.6741) fov=55.0 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32
+GEOGRAPHIC_HORIZON_NATIVE 20 images failures=0
+ERROR: Texture with GL ID of 64: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 65: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)

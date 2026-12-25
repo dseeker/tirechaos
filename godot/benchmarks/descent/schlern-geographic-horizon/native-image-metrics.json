@@ -1,0 +1,77 @@
+{
+  "commit": "0f3cc6958a19a95e20c4fe28de80c06d08cb107e",
+  "renderer": "Godot 4.8 Compatibility Mesa llvmpipe 960x540",
+  "archive_sha256": "a38903309ed6703a3abfb250fd9f0606c0e7c2935a3d700a00ea73b6f7e2bd75",
+  "paired_views": [
+    {
+      "image": "01-actual-ready-horizon.png",
+      "baseline_sha256": "ea73f936e8e0ea0f9e02bd4cdf831d475f3446e89df6763a48a201dd5c416630",
+      "geography_sha256": "ef8323c0e0a1c010e4027b693dad68df39118ac52e0d29831812fffcc6849c8c",
+      "pixels_changed_gt_8_pct": 12.982831790123456,
+      "bottom_quarter_identical": true
+    },
+    {
+      "image": "02-summit-bearing-000.png",
+      "baseline_sha256": "7c6d401d964fb128c3468e917af0da2766dff846537c3caa3a123111c1ee1b3e",
+      "geography_sha256": "ce1a77e340b22999fc529dbbbd0a9ad5407915ac54347d97ec9832e731c9429b",
+      "pixels_changed_gt_8_pct": 15.886381172839506,
+      "bottom_quarter_identical": false
+    },
+    {
+      "image": "03-summit-bearing-045.png",
+      "baseline_sha256": "54da16fe3eb358874d417776e064cbb1d5468eb5323d42ddde856f952330fa44",
+      "geography_sha256": "e7c122db2f87d9bbfb63796798fa81da3e12842be864bae6181d65ddec7c91ed",
+      "pixels_changed_gt_8_pct": 15.206018518518519,
+      "bottom_quarter_identical": true
+    },
+    {
+      "image": "04-summit-bearing-090.png",
+      "baseline_sha256": "e55c600ce4f7dccc8d16ccce6c8ad477dcbc9c1fc661bc3ee9594851ef7249b7",
+      "geography_sha256": "d8730a035f72a7e60a0d376a30bc0f92cc10bdd111bf9ee6b8fb027f324b5b8b",
+      "pixels_changed_gt_8_pct": 10.91917438271605,
+      "bottom_quarter_identical": true
+    },
+    {
+      "image": "05-summit-bearing-135.png",
+      "baseline_sha256": "038aa7856957807e1f584b666219b4b52172c82278b4f2cd7aff382d303caa6f",
+      "geography_sha256": "5ec467fa29b27f568956aea812bc1c102015868e95952a75382a00c70e18811b",
+      "pixels_changed_gt_8_pct": 11.721064814814815,
+      "bottom_quarter_identical": true
+    },
+    {
+      "image": "06-summit-bearing-180.png",
+      "baseline_sha256": "0cbc77aa64bc2c603bbbda34d87e4f555ce18aa47426ab1472ed6f3e1fe2377e",
+      "geography_sha256": "cf1eb883b87c6c6fe435de9a2ef779f3d1b11ca44841540382d8785fa6a11988",
+      "pixels_changed_gt_8_pct": 14.369020061728396,
+      "bottom_quarter_identical": true
+    },
+    {
+      "image": "07-summit-bearing-225.png",
+      "baseline_sha256": "7a9772f0433b17371f143826bfbca76e7187508cb7656bbe41762ab88bee389a",
+      "geography_sha256": "cd8f30580ad8f3b04346fe29fcecbd81189cec2eda2c92a60aac28c57bac7863",
+      "pixels_changed_gt_8_pct": 14.62037037037037,
+      "bottom_quarter_identical": true
+    },
+    {
+      "image": "08-summit-bearing-270.png",
+      "baseline_sha256": "d68ebbb7e5e2e32d65e4552f6c444573218e23eb229570498e876b36dce0b1cc",
+      "geography_sha256": "3d7a19cc2d7e021bc94a7abbb36a0c3066c6222fdf754d49c38b2fcbd925ef7b",
+      "pixels_changed_gt_8_pct": 16.054398148148145,
+      "bottom_quarter_identical": false
+    },
+    {
+      "image": "09-summit-bearing-315.png",
+      "baseline_sha256": "9e03992b2e5c6b47d2dc1d1f2bd4484103bd5f03f6c70b302084044bd29d0666",
+      "geography_sha256": "e97a5d5b5617b2b096bb8655772b5a2ac1b76575fc413f4bca7ad440eb7d8111",
+      "pixels_changed_gt_8_pct": 15.053047839506172,
+      "bottom_quarter_identical": false
+    },
+    {
+      "image": "10-seiser-alm-approx-external.png",
+      "baseline_sha256": "74f5bdd926d278ffa4a10bf8113c59be12ba02f17945ac1eaf13aea76f6253a0",
+      "geography_sha256": "24d65dcd095a40285fe9e92e7b245d4aee794c1f8268f5d32d658cbca539f23f",
+      "pixels_changed_gt_8_pct": 0.34818672839506176,
+      "bottom_quarter_identical": false
+    }
+  ]
+}

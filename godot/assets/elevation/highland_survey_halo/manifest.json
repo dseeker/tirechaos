@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "source": "Scottish Public Sector LiDAR Phase I DTM, Scottish Government / SEPA / Scottish Water; captured March 2011-May 2012",
+  "source_url": "https://srsp-open-data.s3.amazonaws.com/lidar/phase-1/dtm/27700/gridded/NN15_1M_DTM_PHASE1.tif",
+  "license": "Open Government Licence v3",
+  "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "source_crs": "EPSG:27700",
+  "source_full_sha256": "8a4559a961f3fa2e33d8568a15c58aff2a44c3557f788a4e16478533dceb21c1",
+  "source_original_window": [
+    2980,
+    1500,
+    3981,
+    3981
+  ],
+  "raw_window_sha256": "1891a05de094484b9a017edcca3ab4188c053b360c159c41c756c05821f16413",
+  "raw_window_bytes": 26878734,
+  "geotransform": [
+    212979.98711200006,
+    0.999994399999996,
+    0.0,
+    758500.0103000009,
+    0.0,
+    -0.9999943999999669
+  ],
+  "original_central_float32_sha256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "raw_outside_posts": 6962000,
+  "raw_outside_valid_posts": 4888120,
+  "grid_size": 3981,
+  "spacing_m": 0.999994399999996,
+  "source_world_origin_xz": [
+    -2175.987881599991,
+    -2505.9859663999896
+  ],
+  "nodata": -9999.0,
+  "bands": [
+    {
+      "name": "north",
+      "rect_posts_xzwh": [
+        0,
+        0,
+        3981,
+        500
+      ],
+      "valid_posts": 1069223,
+      "posts": 1990500,
+      "exact_float32_sha256": "faff6b1536e2ba3ba08a9cc4e550e59e17d1ae93b33b075f3afa6b1e6804eb63",
+      "valid_mask_sha256": "4c9f2720c4907963421c537321599fee88efa420df7579e605dc141d23af9b37",
+      "compressed_sha256": "82a69b9629b7874c6183b356f3ecb096e311d9368bbd915c367663b6990813c5",
+      "exceptions": 951281,
+      "packed_bytes": 6505220
+    },
+    {
+      "name": "south",
+      "rect_posts_xzwh": [
+        0,
+        3481,
+        3981,
+        500
+      ],
+      "valid_posts": 841563,
+      "posts": 1990500,
+      "exact_float32_sha256": "32f60b0a02befcc7e26c6c471e2ada279dc7b4bdec93bfcf3f27605a91148f27",
+      "valid_mask_sha256": "2d66617199a5ff3f2fbf8f95afca187d6fdb960ec3ea7e00e13cfdf0dcec1c92",
+      "compressed_sha256": "e0818f7a7ec6175478468afbc56bf1bd2295d7a767649a25c9e8df668e90d19b",
+      "exceptions": 0,
+      "packed_bytes": 1030244
+    },
+    {
+      "name": "west",
+      "rect_posts_xzwh": [
+        0,
+        500,
+        500,
+        2981
+      ],
+      "valid_posts": 1486865,
+      "posts": 1490500,
+      "exact_float32_sha256": "d0f4dcaedccbe9114da5657d1bbf7d3e6e46ec81699c9f34ab69ab6672b0790a",
+      "valid_mask_sha256": "b44a70cea770d89df940a98de6ad56edcf06d6f98cb30ae764a30b5e025e025b",
+      "compressed_sha256": "231cb8a9e73b2c9898f554af06fe8539d61bdda5a559cb7189d67f3167a44649",
+      "exceptions": 0,
+      "packed_bytes": 1549427
+    },
+    {
+      "name": "east",
+      "rect_posts_xzwh": [
+        3481,
+        500,
+        500,
+        2981
+      ],
+      "valid_posts": 1490469,
+      "posts": 1490500,
+      "exact_float32_sha256": "85fd2e706159055605092aebc56c25052843f7d3b54c570c67827af3bd42a0c8",
+      "valid_mask_sha256": "f9b99052d1e9206510cb78be0e55678d38d204a1d540a1f6a7fe96692374588d",
+      "compressed_sha256": "4609deb369e2889c1b8eed65a13a8c1150225c27d538474d02eedf213a78dd72",
+      "exceptions": 0,
+      "packed_bytes": 1669115
+    }
+  ],
+  "source_limit": "All actual original adjacent 1m LiDAR posts outside currently verified crop, including original NoData (sentinel intact and packed mask hash). Original crop remains bit-identical/physical. Geometry may sample measured posts at a coarser visual grid; NoData queries genuine OS Terrain 50 only, not interpolated fictional heights."
+}

@@ -1,0 +1,138 @@
+{
+  "source": "Ordnance Survey OS Terrain 50 OpenData official July 2026 archive",
+  "official_product_page": "https://osdatahub.os.uk/downloads/open/Terrain50",
+  "api_metadata_url": "https://api.os.uk/downloads/v1/products/Terrain50/downloads",
+  "official_download_url": "https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect",
+  "national_zip_size": 161706566,
+  "advertised_national_zip_md5": "feba9008db55cdcb5c5e5b7896e3428b",
+  "national_md5_verified": false,
+  "retrieval": "Only selected official ZIP members through HTTP 206 byte ranges; national and nested ZIP CRC verified for each extracted member; entire national archive was not downloaded, SHA256 recorded for selected source files.",
+  "license": "Open Government Licence v3",
+  "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": "Contains OS data \u00a9 Crown copyright and database right 2026",
+  "byte_ranges": 12,
+  "bytes_transferred": 1536582,
+  "tiles": [
+    {
+      "tile": "nn04",
+      "national_member": "data/nn/nn04_OST50GRID_20260529.zip",
+      "member_crc32": "8a1bdf02",
+      "member_sha256": "b38e22002b33d38e04d8312e462f9b4f3a993fea76f3d5b40d72570e26468b6f",
+      "member_bytes": 86667,
+      "asc_sha256": "ea66a297d45682457a2259080cb9da9eed476eef01885f0590d7d77bd4bb6857",
+      "asc_bytes": 224977,
+      "asc_member": "NN04.asc"
+    },
+    {
+      "tile": "nn05",
+      "national_member": "data/nn/nn05_OST50GRID_20260529.zip",
+      "member_crc32": "7b20292f",
+      "member_sha256": "f596714c98f3eacb9399c87cdf83421cab96ec9efa27235fc207f59da4d74872",
+      "member_bytes": 81569,
+      "asc_sha256": "c098b9d9e802378aaa37eb1d6df4e40e687d131cf33026d25cd7249cb87cd35a",
+      "asc_bytes": 224220,
+      "asc_member": "NN05.asc"
+    },
+    {
+      "tile": "nn06",
+      "national_member": "data/nn/nn06_OST50GRID_20260529.zip",
+      "member_crc32": "d6ea1563",
+      "member_sha256": "3ddd2c480189d63244d129540dd8b8627f72fde21054761181c2e8cedb8f8f72",
+      "member_bytes": 66916,
+      "asc_sha256": "72886091811b6101fb0e70333821d48d38a2cadbdbec3be116744f4fdb805c80",
+      "asc_bytes": 214483,
+      "asc_member": "NN06.asc"
+    },
+    {
+      "tile": "nn14",
+      "national_member": "data/nn/nn14_OST50GRID_20260529.zip",
+      "member_crc32": "3b87246a",
+      "member_sha256": "80da66c72d4c0a7e450273332bc6691f402d0ce63514169864301675b1f8fcc1",
+      "member_bytes": 89057,
+      "asc_sha256": "6a547f8af17962d4f9775a62bbcd2434ac59fe98a06d4eab6cc823547063fa03",
+      "asc_bytes": 226902,
+      "asc_member": "NN14.asc"
+    },
+    {
+      "tile": "nn15",
+      "national_member": "data/nn/nn15_OST50GRID_20260529.zip",
+      "member_crc32": "80ab3f20",
+      "member_sha256": "68d9b731199dfb77e468cfb14a1a3422450a4e55758485126eb01b9fcf01390d",
+      "member_bytes": 91106,
+      "asc_sha256": "1f37ec10fda9ef0b6fd518f5d63777f53e919bd57a8b3f5769126d7ab836c3fe",
+      "asc_bytes": 229390,
+      "asc_member": "NN15.asc"
+    },
+    {
+      "tile": "nn16",
+      "national_member": "data/nn/nn16_OST50GRID_20260529.zip",
+      "member_crc32": "0854c4f5",
+      "member_sha256": "dce89602d78b15ac55a0833cd4a51d9ed425fd4ec463dc326646c47c579297ba",
+      "member_bytes": 86995,
+      "asc_sha256": "8dbe6c861020ef8fa9c7ae6ba07206fd4c1b3514b87fe704e7e6453bb11ed757",
+      "asc_bytes": 226888,
+      "asc_member": "NN16.asc"
+    },
+    {
+      "tile": "nn24",
+      "national_member": "data/nn/nn24_OST50GRID_20260529.zip",
+      "member_crc32": "00a560e3",
+      "member_sha256": "813e8e18d47e1f23984f118308dc12c07853156e03fd944cb8a19f4b9c3653b4",
+      "member_bytes": 84878,
+      "asc_sha256": "84977fd62e05cb493b577e5e2f96a211567a637d37c8f5a4099f25ee546da4b8",
+      "asc_bytes": 232509,
+      "asc_member": "NN24.asc"
+    },
+    {
+      "tile": "nn25",
+      "national_member": "data/nn/nn25_OST50GRID_20260529.zip",
+      "member_crc32": "404c1853",
+      "member_sha256": "7de511aa7727fb1a42bffbfeacad6dd11d1128f9285fd5b2cf9b4849a047b02a",
+      "member_bytes": 84310,
+      "asc_sha256": "b0d24b01e1345113e9a93bc4ce22752d8412b61ac1ef0b33f469bc2890cbff6c",
+      "asc_bytes": 232678,
+      "asc_member": "NN25.asc"
+    },
+    {
+      "tile": "nn26",
+      "national_member": "data/nn/nn26_OST50GRID_20260529.zip",
+      "member_crc32": "fab8d9a7",
+      "member_sha256": "e1f4b4d112a07c65eea27afac3f22d267b8e06ae74b5a55dfaa4856ffd447b8d",
+      "member_bytes": 81824,
+      "asc_sha256": "80c901792c3d3395a9cecc259ae3df17e2fde9eebe440ca2bb93f786d1d20f6b",
+      "asc_bytes": 232575,
+      "asc_member": "NN26.asc"
+    }
+  ],
+  "schema": 1,
+  "width": 600,
+  "height": 600,
+  "spacing_m": 50,
+  "source_crs": "EPSG:27700",
+  "vertical_crs": "EPSG:5701 Ordnance Datum Newlyn",
+  "origin_easting_northing": [
+    200025,
+    769975
+  ],
+  "origin_world_xz": [
+    -15131.474990800023,
+    -13981.475663598976
+  ],
+  "datum_offset_m": 70.0,
+  "valid_posts": 360000,
+  "height_min_max": [
+    -1.2999999523162842,
+    1137.5999755859375
+  ],
+  "all_source_valid": true,
+  "exact_float32_le_sha256": "2ab86505a21a2df769ddf42265f5ed05ba2c37e561a7cf2b2ee9d574af70d731",
+  "compressed_sha256": "412b07df2f1f592968067be807def355c3bc2ece810386c63c83075ee3c2247b",
+  "original_decimetre_le_sha256": "082c4e519b47cd5cc0040428058968dbf5e1fa0ebceef36846831f9f30776dc6",
+  "matched_lidar_exact_float32_sha256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "overlap_direct_samples": 3540,
+  "os_minus_lidar_mean_m": 0.4736544881754597,
+  "os_minus_lidar_median_m": 0.4203153856357176,
+  "overlap_rmse_m": 0.9301210550634296,
+  "overlap_abs_p95_m": 1.4392765700595496,
+  "source_limit": "OS 50m outer terrain only; no claimed 1m detail, no inferred heights inside the original LiDAR crop, no vertical bias correction. Actual sample-based visual-only interpolation outside exact source rectangle."
+}
