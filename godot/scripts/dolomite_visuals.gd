@@ -17,6 +17,7 @@ static func material(region:bool,surveyed:=false)->ShaderMaterial:
 		if variant!=null:
 			m.shader=variant
 			m.set_shader_parameter("survey_whole_ortho",whole)
+			m.set_shader_parameter("survey_mapped_plateau_turf",whole and DolomiteMappedPlateau.allowed())
 			if whole:
 				m.set_shader_parameter("survey_whole_detail",load(DolomiteSurveyWallMaterial.WHOLE+"schlern_playable_ortho_125cm_detail_luma.png"))
 				m.set_shader_parameter("survey_whole_rgb",load(DolomiteSurveyWallMaterial.WHOLE+"schlern_playable_ortho_125cm.jpg"))

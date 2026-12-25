@@ -113,6 +113,8 @@ SUITES=[
  ("dolomite_geographic_landcover","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon","--dolomite-survey-geographic-landcover"],None),
  ("dolomite_geographic_landcover_fallback","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon"],None),
  ("dolomite_survey_habitat","dolomite_survey_habitat_qa",["--dolomite-survey","--dolomite-survey-art"],None),
+ ("dolomite_mapped_plateau","dolomite_mapped_plateau_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-mapped-plateau"],None),
+ ("dolomite_mapped_plateau_stage","dolomite_survey_habitat_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-mapped-plateau","--dolomite-survey-forest-density"],None),
  ("dolomite_survey_impact","dolomite_survey_impact_qa",["--dolomite-survey","--dolomite-survey-art"],None),
  ("dolomite_survey_cliff","dolomite_survey_cliff_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs"],None),
  ("dolomite_survey_native_ortho","dolomite_survey_native_ortho_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs","--dolomite-survey-fractures","--dolomite-survey-native-ortho"],None),

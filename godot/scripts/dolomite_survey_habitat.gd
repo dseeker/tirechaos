@@ -8,8 +8,16 @@ var surveyed_targets:=0
 var rock_classes:Dictionary={}
 var forest_groups:Dictionary={}
 var dense_forest:DolomiteSurveyDenseForest
+var mapped_plateau:DolomiteMappedPlateau
+var plateau_rock_plans:=0
+var plateau_gravel_clusters:=0
 func configure(land:MountainWorld,detailed:bool)->bool:
 	if not DolomiteSurveyArt.initialize():return false
+	# Genuine mapped building bodies precede original habitat occupancy so
+	# physical trees and stones cannot overlap their actual footprint.
+	if DolomiteMappedPlateau.allowed():
+		mapped_plateau=DolomiteMappedPlateau.new();mapped_plateau.name="SchlernMappedPlateau";add_child(mapped_plateau)
+		if not mapped_plateau.configure(land):remove_child(mapped_plateau);mapped_plateau.queue_free();mapped_plateau=null
 	if not super.configure(land,detailed):return false
 	if DolomiteSurveyDenseForest.allowed():
 		dense_forest=DolomiteSurveyDenseForest.new();dense_forest.name="SchlernSurveyDenseForest";add_child(dense_forest)
@@ -107,6 +115,32 @@ func _author_alpine()->void:
 				sub["source_lithology"]=DolomiteSurveyArt.lithology(cc);sub["source_forest_group"]=DolomiteSurveyArt.forest_group(cc);sub["canopy_likelihood"]=cc.r;sub["altitude_m"]=radial.height(pt.x,pt.y)+900.0
 				_record_alpine(sub);source_canopy_plans+=1;forest_groups[group]=int(forest_groups.get(group,0))+1
 
+	if is_instance_valid(mapped_plateau):_author_mapped_plateau_details()
+
+func _author_mapped_plateau_details()->void:
+	# Sparse physical loose limestone on source elevation/cover boundaries.
+	# High plateau grid is independent of observed tire paths and camera.
+	# Under185m from crown, keep only sub-tire cosmetic gravel; existing
+	# protected launch corridor and physical streaming guard stay intact.
+	for ix in range(-61,62):
+		for iz in range(-61,62):
+			var rng:=RandomNumberGenerator.new();rng.seed=927451+ix*73856093+iz*19349663
+			var q:=Vector2(ix,iz)*40.0+Vector2(rng.randf_range(-15.,15.),rng.randf_range(-15.,15.))
+			var h:=radial.height(q.x,q.y)+900.;var n:=radial.normal_at(q.x,q.y);var cov:=DolomiteSurveyArt.sample(q)
+			if h<2230.0 or n.y<.77 or cov.r>.38 or cov.g>.83 or rng.randf()>.32:continue
+			if not mapped_plateau.clear_detail(q,.85):continue
+			var sector:=posmod(roundi(atan2(q.x+12.,-q.y)/TAU*8.),8);var band:=clampi(floori(q.distance_to(Vector2(-12,0))/370.),0,BANDS.size()-1)
+			if q.distance_to(Vector2(-12,0))<190.0:
+				if _clear(q,.2,false):_local_talus({"p":q,"radius":.25,"radial_band":band},rng);plateau_gravel_clusters+=1
+				continue
+			if plateau_rock_plans>=240 or not _spatial_guard(q):continue
+			var d:=_geo_plan(10,q,rng.randf_range(.45,1.35),rng.randf()*TAU,"talus block",sector,band,50000+(ix+61)*123+iz+61)
+			if d.is_empty():continue
+			d.id="DolomiteMappedPlateauRock_%d_%d"%[ix,iz]
+			d["source_lithology"]=DolomiteSurveyArt.lithology(cov);d["source_forest_group"]=DolomiteSurveyArt.forest_group(cov);d["canopy_likelihood"]=cov.r;d["altitude_m"]=h
+			_record_alpine(d);plateau_rock_plans+=1;source_talus_plans+=1;rock_classes[d.source_lithology]=int(rock_classes.get(d.source_lithology,0))+1
+			_local_talus(d,rng);plateau_gravel_clusters+=1
+
 func _author_alpine_scrub()->void:
 	# Smaller bending plants only, no visual-only woody trees or substantial
 	# boulders. Cluster geometry follows measured CIR vegetation patches.
@@ -136,6 +170,7 @@ func _batch(mesh:Mesh,poses:Array,mat:Material,label:String,cell:Vector2i,size:f
 
 func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
 	super.sync(position,velocity,force)
+	if is_instance_valid(mapped_plateau):mapped_plateau.sync(position,force)
 	if is_instance_valid(dense_forest):dense_forest.sync_physics(position,velocity,force)
 
 func step(delta:float,tire:Vector3,motion:float)->void:
@@ -145,4 +180,5 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 func snapshot()->Dictionary:
 	var d:=super.snapshot();
 	if is_instance_valid(dense_forest):d["dense_forest"]=dense_forest.snapshot()
+	if is_instance_valid(mapped_plateau):d["mapped_plateau"]=mapped_plateau.snapshot();d["plateau_rock_plans"]=plateau_rock_plans;d["plateau_gravel_clusters"]=plateau_gravel_clusters
 	d["survey_canopy_plans"]=source_canopy_plans;d["survey_talus_plans"]=source_talus_plans;d["source_geology_classes"]=rock_classes;d["source_forest_groups"]=forest_groups;d["surveyed_game_sites"]=surveyed_targets;return d

@@ -193,6 +193,9 @@ Official [Tevy Norway Spruce](https://tevy.dev/models/norway-spruce), CC0 1.0, p
 
 - Optional whole 5.12km Schlern aerial atlas: Autonomous Province of Bolzano Ortofoto 2023 official WMS, 1.25m rendered output, CC BY 4.0; exact coordinates, attribution and raw source hashes in [NOTICE](elevation/dolomite_survey_whole_ortho/NOTICE.md). No source heights inferred.
 - Optional directional Schlern wall materials: genuine ambientCG Rock038 and Rock045 scanned PBR, CC0; [source and packing notice](elevation/dolomite_survey_wall/NOTICE.md). Artistic material analogy only, no elevation changes.
+
+- Optional mapped Schlern plateau: official South Tyrol INSPIRE actual CC0 building footprint sources, authored facades using existing CC0 alpine architecture scans; [source notice](elevation/dolomite_survey_settlement/NOTICE.md). Separate mapped path centerlines are OpenStreetMap ODbL data, see [attribution and derivation notice](elevation/dolomite_survey_trails_osm/NOTICE.md).
+
 ### Industrial photo-reference steel and raw timber correction (development opt-in)
 
 - Poly Haven CC0 [Galvanized Sheet Metal](https://polyhaven.com/a/galvanized_sheet_metal) (Amal Kumar, measured 0.870457 m), [Rusty Metal Sheet](https://polyhaven.com/a/rusty_metal_sheet) (Amal Kumar, measured 2 m), [Raw Plank Wall](https://polyhaven.com/a/raw_plank_wall) (Dimitrios Savva, measured 1.87 m). Original 1K JPG diffuse / GL normal / ARM (steel), diffuse / GL normal / roughness (wood), verified against the official API byte size and MD5; full hashes and exact source URLs in `industrial/SOURCES.json`. True neutral grey galvanization and blue-grey rust patina replace the visibly inappropriate yellow-painted metal used in the first actual native warehouse candidate; warmer light raw timber replaces overly dark aged board material on actual pallet geometry. No reference photograph is packed.
@@ -205,3 +208,5 @@ Measured Scottish Public Sector LiDAR Phase I DTM source, Scottish Government, S
 ### Optional real geographic Schlern exterior
 
 - Official [TINITALY 1.1](https://doi.org/10.13127/tinitaly/1.1) INGV 10 m terrain product, CC BY 4.0, used through numeric official WCS resampling at 20 m and 80 m; genuine Copernicus GLO30 data fill actual national coverage gaps. Original dimensions, hashes, full attribution and license notices are preserved in [source notice](elevation/dolomite_geographic_horizon/NOTICE.md). Render-only; no changes to physical terrain.
+
+- Optional geographic skyline mapped landcover: ESA WorldCover 2021 v200 CC BY 4.0, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Exact source data and derivation in [notice](elevation/dolomite_geographic_horizon/NOTICE.md).

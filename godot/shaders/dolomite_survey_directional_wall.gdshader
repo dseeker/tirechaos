@@ -25,6 +25,7 @@ uniform bool survey_facet_normals=false;
 uniform bool survey_fractures=false;
 uniform bool survey_native_ortho=false;
 uniform bool survey_whole_ortho=false;
+uniform bool survey_mapped_plateau_turf=false;
 uniform bool survey_directional_strata=false;
 uniform sampler2D survey_whole_detail : filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_whole_rgb : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -94,6 +95,15 @@ void fragment(){
   }
   cliff=max(smoothstep(.08,.38,slope),(1.0-smoothstep(.03,.20,habitat.g))*smoothstep(.035,.18,slope));
   meadow=habitat.g*(1.0-smoothstep(.16,.42,slope))*(1.0-cliff);
+  // Source-georegistered short meadow interpreted around the actual hut.
+  // Local brown/grey rock stays exposed; no change to physical terrain.
+  if(survey_mapped_plateau_turf&&survey_whole_ortho&&whole_edge>0.0){
+   vec3 raw=texture(survey_whole_rgb,whole_uv,.1).rgb;
+   vec3 rgb=pow(max(raw,vec3(0.0)),vec3(1.0/2.2));
+   float patch=(1.0-smoothstep(105.0,180.0,length(p-vec2(-9.165953,505.55345))))*
+    smoothstep(.035,.18,rgb.g-rgb.b)*(1.0-smoothstep(.10,.24,rgb.r-rgb.g))*smoothstep(.78,.93,abs(n.y));
+   meadow=max(meadow,patch*.86);
+  }
  }
  // Rotated secondary sample, minor coordinate warp, continuous blend.
  mat2 rot=mat2(vec2(.629,.777),vec2(-.777,.629));
