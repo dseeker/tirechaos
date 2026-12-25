@@ -33,10 +33,13 @@ For native desktop exports, keep the executable and sibling `.pck` together. The
 
 Every `main` and `godot/tire-lab` push builds native Windows/Linux packages as
 Actions artifacts after native QA and actual WebGL smoke. Main updates Pages.
-A version tag such as `v1.0.0` must point to a commit on `main`; the same QA
-and packaging pipeline then creates a persistent GitHub Release with both
-native archives and `SHA256SUMS.txt`. Deliberately push a version tag only when
-publishing a new approved version. A retry never silently replaces existing
-release binaries; a partial release can be completed and checksums are verified.
-Tag builds do not deploy Pages (main does). The release job alone gets
-`contents: write`; no personal access token is required.
+A version bump in `godot/VERSION` on main (initial `v0.1.0-preview`) reserves
+an immutable version tag only after successful QA and desktop packaging and
+publishes a permanent GitHub Release with both native archives and
+`SHA256SUMS.txt`. An unchanged version yields regular CI artifacts without
+replacing the existing release. An explicitly pushed version tag must point
+to main history and triggers the same gated release workflow. Pre-release
+versions with suffixes are identified accordingly. A retry never silently
+replaces existing binaries; a partial release can be completed and checksums
+are verified. Tag builds do not deploy Pages (main does). The release job
+alone gets `contents: write`; no personal access token is required.

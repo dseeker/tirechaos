@@ -158,9 +158,9 @@ jobs:
         run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
   version-release:
-    # Only a deliberate version-tag push can publish permanent release assets.
+    # Main VERSION bumps and deliberate version-tag pushes publish permanent assets.
     needs: [build, desktop]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: [self-hosted, linux, x64]
     timeout-minutes: 30
     permissions:
@@ -170,16 +170,25 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Resolve version and reserve immutable tag
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash godot/tools/resolve_native_release.sh
       - uses: actions/download-artifact@v5
+        if: steps.version.outputs.publish == 'true'
         with:
           name: TireChaos-Windows-x64
           path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/download-artifact@v5
+        if: steps.version.outputs.publish == 'true'
         with:
           name: TireChaos-Linux-x64
           path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish verified builds as versioned release assets
+        if: steps.version.outputs.publish == 'true'
         env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
           GH_TOKEN: ${{ github.token }}
           PACKAGE_DIR: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
         run: bash godot/tools/publish_native_release.sh
