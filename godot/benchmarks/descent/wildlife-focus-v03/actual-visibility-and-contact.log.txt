@@ -1,0 +1,38 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS several deliberately visible but separated Irish animal sites
+PASS actual skinned collision target B0-SITE-06
+PASS actual skinned collision target B0-SITE-12
+PASS actual skinned collision target B0-SITE-13
+PASS actual skinned collision target B0-SITE-16
+PASS actual skinned collision target B0-SITE-31
+PASS actual skinned collision target B0-SITE-36
+PASS sparse varied species across early meadow
+WILDLIFE VISIBLE heading=-55.0 ids=["B0-SITE-06"]
+WILDLIFE VISIBLE heading=-28.0 ids=["B0-SITE-06", "B0-SITE-13", "B0-SITE-31"]
+WILDLIFE VISIBLE heading=0.0 ids=["B0-SITE-06", "B0-SITE-12", "B0-SITE-13", "B0-SITE-16", "B0-SITE-31", "B0-SITE-36"]
+WILDLIFE VISIBLE heading=28.0 ids=["B0-SITE-06", "B0-SITE-12", "B0-SITE-13", "B0-SITE-16", "B0-SITE-31", "B0-SITE-36"]
+WILDLIFE VISIBLE heading=55.0 ids=["B0-SITE-16", "B0-SITE-36"]
+PASS actual launch camera frusta and scene rays reveal several wildlife across headings
+PASS existing actual licensed crow rigs reused as foreground flight crossings
+PASS near foreground bird anchor
+PASS actual spatial wildlife ambient cues triggered near listener
+PASS natural default opening shot still scores real collision
+PASS actual eligible stage 0 loaded
+PASS foreground cow available for actual contact
+PASS underpowered real cow tap has visible, non-graphic avoidance, not a static wall or disappearance
+PASS resisted contact registered once in genuine hit ledger
+PASS actual licensed cow steps away, remains visible, cannot repeat score
+WILDLIFE COW STARTLE distance=0.71638417243958 hits=1
+PASS actual eligible stage 0 loaded
+PASS foreground hare available for actual adult bicycle contact
+PASS light animal actually enters articulated Jolt ragdoll on real contact
+PASS coupled actual tire/animal momentum and articulated impulse conservation
+WILDLIFE HARE IMPACT { "tire_mass": 1.10000002384186, "animal_mass": 3.8, "tire_before": (9.927281, 0.040522, 0.088063), "animal_before": (0.0, 0.0, 0.0), "tire_after": (-0.423009, 0.510058, 1.652343), "animal_after": (2.996137, -0.135918, -0.452818), "normal": (0.987778, -0.04481, -0.149287), "impulse": (11.38532, -0.516489, -1.720708), "closing_speed": 9.79098892211914, "restitution": 0.38, "separation_speed": 3.72057628631592, "momentum_error": 0.00000006409232, "energy_before_j": 54.2081718750037, "energy_after_j": 19.2238042732398, &"target": "B0-SITE-16", &"ragdoll_momentum_error": 0.00000203792115, &"source_actor": "RollingTire" }
+PASS actual eligible stage 1 loaded
+PASS Highland appropriate sheep/hare and woodland wildlife visible sites
+PASS actual eligible stage 2 loaded
+PASS Dolomite low slope wildlife, no inappropriate dairy cows
+PASS actual eligible stage 4 loaded
+PASS Swiss hare and lower meadow habitat away from actual water/ice
+CAREER WILDLIFE VISIBILITY QA 28 assertions, 0 failures

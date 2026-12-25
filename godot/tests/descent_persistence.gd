@@ -15,12 +15,16 @@ func run() -> void:
 	check(not game.capture_mode and game.unlocked==[0],"fresh isolated save starts with Standard")
 	for attempt in 5:
 		game.power_slider.value=8.0 if attempt==0 else 12.0
-		game.aim_slider.value=0.0
+		game.aim_slider.value=0.0 if attempt<=1 else (-6.0 if attempt%2==0 else 6.0)
+		if game.stage_score>=1100:
+			game.power_slider.value=game.power_slider.min_value
+			game.aim_slider.value=180.0
 		game.launch()
-		for i in 10000:
+		for i in 28800:
 			await physics_frame
 			if game.state=="RESULTS": break
 		if game.unlocked.has(4): break
+		if game.state!="RESULTS":break
 		game.advance()
 		await physics_frame
 	check(game.unlocked.has(4) and game.furthest_stage==1,"real Ireland clear earns Spare")

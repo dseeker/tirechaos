@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS fresh explicit career starter
+PASS natural defaults visible and aimed downhill
+PASS Space launches actual default physical speed
+PASS default launch makes actual target hit and scores
+PASS actual physical starter produce tray broken from keyboard launch
+PASS struck tray actually loses collision and mesh visibility
+CAREER DEFAULT QA 6 assertions, 0 failures; default 12.00 m/s; target B0-LIGHT-01; hits 1 score 315

@@ -75,7 +75,7 @@ func run() -> void:
 	# Show a second natural release can actually finish beyond the basin.
 	# Open geology can deflect some releases to dry branches; test a small
 	# set of valid user inputs instead of teleporting to a desired route.
-	var reached_all:bool=visits.has(0) and visits.has(1) and visits.has(3) and furthest>=world.finish_x-.1 and world.reached_valley(game.tire.position) and game.state=="RESULTS" and not game.run_failed
+	var reached_all:bool=visits.has(0) and visits.has(1) and visits.has(3) and furthest>=world.finish_x-.1 and game.valley_seen and game.state=="RESULTS" and not game.run_failed
 	# Natural route sweep on the integrated visual/animation build found the
 	# 13 m/s straight Monster release reaches all three central ponds and
 	# actually enters the finish valley. Retain every original launch too;
@@ -88,9 +88,9 @@ func run() -> void:
 			await physics_frame
 			max_x=maxf(max_x,game.tire.position.x)
 			if game.state=="RESULTS":break
-		reached_all=game.visited_water_sites.has(0) and game.visited_water_sites.has(1) and game.visited_water_sites.has(3) and max_x>=game.world.finish_x-.1 and game.world.reached_valley(game.tire.position) and game.state=="RESULTS" and not game.run_failed
-		print("SWISS ALTERNATE RELEASE ",input," ponds ",game.visited_water_sites.keys()," skips ",game.water_skips," max x ",max_x," valley finish ",reached_all)
-	check(reached_all,"at least one natural wide-world release visits all three central ponds and reaches finish beyond them")
+		reached_all=game.visited_water_sites.has(0) and game.visited_water_sites.has(1) and game.visited_water_sites.has(3) and max_x>=game.world.finish_x-.1 and game.valley_seen and game.state=="RESULTS" and not game.run_failed
+		print("SWISS ALTERNATE RELEASE ",input," ponds ",game.visited_water_sites.keys()," skips ",game.water_skips," max x ",max_x," valley visited then rested ",reached_all)
+	check(reached_all,"at least one natural wide-world release visits all three central ponds and visits the valley milestone beyond them then rests")
 	check(camera_water_seen,"director sees a real water impact side shot")
 	# At each elevation stage one genuine crossing locally, with no scoring or
 	# contact flags injected. Previous contact history never carries between runs.

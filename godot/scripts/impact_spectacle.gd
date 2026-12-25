@@ -1,0 +1,102 @@
+class_name ImpactSpectacle
+extends Node3D
+## Art-directed, non-colliding burst: physical fragments remain independently
+## solver-driven. Strong first-tire minimum, compressed energy escalation,
+## bounded active bursts/particles and no points or added physical momentum.
+const GROUP="career_impact_spectacle"
+const LIVE_CAP:=4
+const DURATION:=1.35
+var age:=0.0
+var ring:MeshInstance3D
+var ring_material:ShaderMaterial
+var scale_peak:=1.0
+
+static func profile(energy:float,impulse:float,low_cost:bool)->Dictionary:
+	var e:=maxf(0.0,energy)
+	var j:=maxf(0.0,impulse)
+	# Soft logarithmic escalation; every genuine seam break is satisfying
+	# even when small tires transfer only a few joules. Purely visual scale.
+	var intensity:=clampf(1.0+.20*log(1.0+e)+.07*log(1.0+j),1.15,3.8)
+	var dust:=clampi(roundi(22*intensity),28,80)
+	var chips:=clampi(roundi(24*intensity),30,90)
+	var streaks:=clampi(roundi(8*intensity),10,28)
+	if low_cost:
+		dust=mini(dust,25);chips=mini(chips,32);streaks=mini(streaks,12)
+	return {"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
+
+static func create(world:Node3D,p:Vector3,direction:Vector3,material_kind:int,settings:Dictionary)->void:
+	if DisplayServer.get_name()=="headless":return
+	var active:Array[Node]=[]
+	for node in world.get_tree().get_nodes_in_group(GROUP):
+		if node.get_parent()==world and not node.is_queued_for_deletion():active.append(node)
+	while active.size()>=LIVE_CAP:
+		var oldest:Node=active.pop_front()
+		oldest.queue_free()
+	var fx:=ImpactSpectacle.new()
+	world.add_child(fx)
+	fx.global_position=p
+	fx.add_to_group(GROUP)
+	fx.configure(direction,material_kind,settings)
+
+func emitter(count:int,direction:Vector3,life:float,spread:float,velocity:Vector2,gravity:Vector3)->CPUParticles3D:
+	var fx:=CPUParticles3D.new()
+	fx.amount=count
+	fx.one_shot=true
+	fx.explosiveness=.95
+	fx.lifetime=life
+	fx.direction=direction
+	fx.spread=spread
+	fx.initial_velocity_min=velocity.x
+	fx.initial_velocity_max=velocity.y
+	fx.gravity=gravity
+	fx.local_coords=false
+	fx.emitting=false
+	add_child(fx)
+	return fx
+
+func configure(incoming:Vector3,kind:int,s:Dictionary)->void:
+	var dir:=Vector3(incoming.x,0,incoming.z).normalized()
+	if dir.length_squared()<.1:dir=Vector3.RIGHT
+	var strength:float=s.intensity
+	var tint:=Color(.67,.52,.33,.72) if kind==0 else (Color(.50,.54,.56,.63) if kind==1 else Color(.59,.55,.49,.67))
+	var dust:=emitter(s.dust,(dir*.6+Vector3.UP).normalized(),1.1,75,Vector2(.6,2.6+strength*2.0),Vector3(0,.35,0))
+	dust.scale_amount_min=.65
+	dust.scale_amount_max=1.5+strength*.35
+	var fade:=Gradient.new()
+	fade.set_color(0,Color(1,1,1,.95));fade.set_color(1,Color(1,1,1,0))
+	dust.color_ramp=fade
+	var quad:=QuadMesh.new();quad.size=Vector2(.68,.68)
+	var cloud:=ShaderMaterial.new();cloud.shader=preload("res://shaders/impact_dust.gdshader");cloud.set_shader_parameter("tint",tint)
+	quad.material=cloud;dust.mesh=quad;dust.emitting=true
+	var chips:=emitter(s.chips,(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
+	chips.scale_amount_min=.45;chips.scale_amount_max=1.0+strength*.22
+	chips.angular_velocity_min=-190;chips.angular_velocity_max=190
+	chips.angle_min=-180;chips.angle_max=180
+	var piece:=BoxMesh.new();piece.size=Vector3(.12,.018,.044) if kind==0 else Vector3(.075,.055,.05)
+	piece.material=LabArena.material(tint.lightened(.11),.25 if kind==1 else 0,.88)
+	chips.mesh=piece;chips.emitting=true
+	var streak:=emitter(s.streaks,(dir+Vector3.UP*.24).normalized(),.33,51,Vector2(3.0,6.0+strength*3.1),Vector3.ZERO)
+	streak.scale_amount_min=.6;streak.scale_amount_max=1.3
+	var line:=QuadMesh.new();line.size=Vector2(.23,.035)
+	var glint:=ShaderMaterial.new();glint.shader=preload("res://shaders/impact_air_ring.gdshader");glint.set_shader_parameter("ring",false);glint.set_shader_parameter("opacity",.62)
+	line.material=glint;streak.mesh=line;streak.color_ramp=fade;streak.emitting=true
+	ring=MeshInstance3D.new()
+	var plane:=QuadMesh.new();plane.size=Vector2(2,2);ring.mesh=plane
+	ring_material=ShaderMaterial.new();ring_material.shader=preload("res://shaders/impact_air_ring.gdshader")
+	ring.material_override=ring_material
+	add_child(ring)
+	ring.rotation.x=-PI/2
+	ring.position.y=.12
+	ring.scale=Vector3.ONE*.15
+	scale_peak=s.ring_radius_m
+
+func _process(delta:float)->void:
+	age+=delta
+	if age>=DURATION:
+		queue_free()
+		return
+	if is_instance_valid(ring):
+		var t:=clampf(age/.42,0,1)
+		ring.scale=Vector3.ONE*lerpf(.18,scale_peak,1.0-pow(1.0-t,2.0))
+		ring_material.set_shader_parameter("opacity",.60*(1.0-t)*(1.0-t))
+		ring.visible=t<1.0

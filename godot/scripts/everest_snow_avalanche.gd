@@ -34,11 +34,13 @@ var peak_chunks:=0
 var snow_material:StandardMaterial3D
 var scar_material:ShaderMaterial
 var spindrift_material:ShaderMaterial
+var contact_fx:SnowContactFX
 
 func configure(source:Node3D, base_altitude:float=5000.0, show_visuals:bool=true)->void:
 	terrain=source
 	mountain_base_altitude=base_altitude
 	visuals=show_visuals
+	contact_fx=SnowContactFX.new();add_child(contact_fx);contact_fx.configure(source,DisplayServer.get_name()!="headless")
 	snow_material=StandardMaterial3D.new()
 	snow_material.albedo_color=Color(0.86,0.93,0.97)
 	snow_material.roughness=0.93
@@ -71,8 +73,9 @@ func patch_at(point:Vector3)->Dictionary:
 ## Called only by the actual tire's read-only solver contact sampling.
 ## No scene tree mutations inside physics integration; merge one manifold per
 ## tire/patch/tick by summing normal impulse and retaining strongest approach.
-func observe_contact(point:Vector3, incoming:Vector3, impulse:float, mass:float, radius:float, dt:float)->void:
+func observe_contact(point:Vector3, incoming:Vector3, impulse:float, mass:float, radius:float, dt:float, velocity:Vector3=Vector3.ZERO,width:float=.15,slip:float=0.0)->void:
 	if not active or not point.is_finite() or not incoming.is_finite() or not is_finite(impulse) or impulse<=0.0 or mass<=0.0:return
+	if is_instance_valid(contact_fx):contact_fx.observe(point,velocity,incoming,impulse,mass,radius,width,slip,dt)
 	var patch:=patch_at(point)
 	if patch.is_empty() or not patch.snowy:return
 	var normal:Vector3=patch.normal
@@ -145,10 +148,9 @@ func _resolve(item:Dictionary)->void:
 	var intensity:=clampf(impulse/(float(item.mass)*9.81*0.12),0.04,1.0)
 	if time-float(last_powder.get(key,-10.0))>0.22:
 		last_powder[key]=time
-		if visuals:
-			_mark(p,patch.normal,maxf(float(item.radius)*0.25,0.035),intensity)
-			if intensity>0.2:_plume(p,patch.normal,10,0.65+intensity)
-		telemetry.emit("snow_contact",{"patch":str(key),"position":LabTrace.vec(p),"unstable":patch.unstable,"impulse_ns":impulse,"force_n":force,"normal_energy_j":energy,"tire_mass_kg":item.mass,"mark_intensity":intensity})
+		## Ground-contact rut and powder now emitted continuously by contact_fx.
+		## Slab-release powder/marks below remain genuinely avalanche-specific.
+		telemetry.emit("snow_contact",{"patch":str(key),"position":LabTrace.vec(p),"unstable":patch.unstable,"impulse_ns":impulse,"force_n":force,"normal_energy_j":energy,"tire_mass_kg":item.mass,"mark_intensity":intensity,"contact_fx":contact_fx.snapshot()})
 	if released.has(key) or releases.size()>=MAX_RELEASES or not patch.unstable:return
 	if impulse<MIN_IMPULSE or energy<MIN_ENERGY or float(item.approach)<3.0:return
 	_release(patch,item,energy,force)

@@ -301,6 +301,7 @@ func _arm_ghost(game:Node3D) -> void:
 	ghost_clear_ticks=0
 	for obj in game.world.targets.get_children():
 		if obj is PhysicsBody3D and obj.collision_layer!=0: _add_ghost_exception(game,obj)
+		if obj is DescentTarget and is_instance_valid(obj.light_body) and obj.light_body.collision_layer!=0:_add_ghost_exception(game,obj.light_body)
 	for obj in game.world.debris.get_children():
 		if obj is PhysicsBody3D and obj.collision_layer!=0: _add_ghost_exception(game,obj)
 	for group in ["terrain_obstacle","field_wall","farm_structure","scenery_obstacle","trick_ramp","trick_gate_frame"]:

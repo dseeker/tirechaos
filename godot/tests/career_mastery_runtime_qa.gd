@@ -18,10 +18,10 @@ func ticks(n:int)->void:
 func seed_mastery(p:CareerProgress)->void:
 	for stage in 6:
 		var a:=p.begin_attempt(stage,"child_bike",Progress.Mode.CAREER)
-		p.finish_attempt(a.serial,ceili(Progress.target_for(stage)*1.15),true,"VALLEY REACHED",CareerHitLedger.hit_goal_for(stage))
+		p.finish_attempt(a.serial,ceili(Progress.target_for(stage)*1.15),true,"RUN COMPLETE",CareerHitLedger.hit_goal_for(stage))
 	for stage in 6:
 		var a:=p.begin_attempt(stage,"mini_car",Progress.Mode.MASTERY)
-		p.finish_attempt(a.serial,ceili(Progress.target_for(stage)*1.15),true,"VALLEY REACHED",CareerHitLedger.hit_goal_for(stage))
+		p.finish_attempt(a.serial,ceili(Progress.target_for(stage)*1.15),true,"RUN COMPLETE",CareerHitLedger.hit_goal_for(stage))
 func close_run()->void:
 	if game.state=="RUNNING":game._finish("RUN COMPLETE")
 func staged(choice:int,biome:int=0,mode:int=Progress.Mode.MASTERY,tire_index:int=4)->void:

@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS fresh isolated save starts with Standard
+PASS real Ireland clear earns Spare
+PASS clear earns stars
+PASS fresh scene resumes Highlands
+PASS earned Spare persists; Monster remains locked
+PASS earned stars persist across scenes
+PASS scene resume preserves earlier event trace
+PERSISTENCE QA 7 assertions, 0 failures

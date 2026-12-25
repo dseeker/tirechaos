@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS launch uses genuine 24 mm wide lens
+PASS deep focus set to calculated hyperfocal distance with far limit infinity
+PASS wide launch retains player tire
+PASS LAUNCH actual physical camera attributes
+PASS LAUNCH physical focal length agrees with actual vertical FOV
+PASS LAUNCH stage EV unchanged despite aperture
+PASS LAUNCH actual physical focus distance
+PASS actual settings propagate to cinematic director
+PASS settings reduce physical optical bokeh
+PASS cinematic settings restore camera effects
+PASS optional lens pass stays below HUD and doesn't intercept controls
+PASS aerial director retains 24–35 mm landscape optics
+PASS retry/view changes do not rebase stage exposure
+PASS DRONE actual physical camera attributes
+PASS DRONE physical focal length agrees with actual vertical FOV
+PASS DRONE stage EV unchanged despite aperture
+PASS DRONE actual physical focus distance
+PASS zero lens strength reduces bokeh while preserving exposure
+PASS actual water entry triggers a skip
+PASS water impact selects tele/detail optics
+PASS real-time focal/aperture ease into shallow depth during slow motion
+PASS water focus racks toward moving tire/spray
+PASS detail water lens keeps tire in view
+PASS WATER actual physical camera attributes
+PASS WATER physical focal length agrees with actual vertical FOV
+PASS WATER stage EV unchanged despite aperture
+PASS WATER actual physical focus distance
+PASS cow target exists in game
+PASS actual cow collision activates four-second orbit
+ORBIT DETAIL steady 402 focused 402 framed 402 pair 270/270 max mm 71.4908014089207 max rel focus error 0.01277813731036 EV error 0.0000000773553
+PASS 50–80 mm real-time orbit detail lens tracks moving subject
+PASS tracked orbit subject remains framed
+PASS nearby tire and animal remain together in the impact composition
+PASS no exposure jump during moving four-second orbit
+PASS lens transitions do not alter four-second real orbit clock
+PASS orbit returns to normal-time chase
+PASS post-impact rack eases back to wide deep focus
+PASS POST IMPACT actual physical camera attributes
+PASS POST IMPACT physical focal length agrees with actual vertical FOV
+PASS POST IMPACT stage EV unchanged despite aperture
+PASS POST IMPACT actual physical focus distance
+PASS actual wildlife run terminates
+PASS impact replay contains physical lens sample
+PASS replay restores measured focal length, focus and aperture
+PASS lens replay does not change score or run
+CINEMATIC LENS QA 44 assertions, 0 failures

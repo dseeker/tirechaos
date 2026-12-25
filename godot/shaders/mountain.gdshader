@@ -253,6 +253,23 @@ void fragment() {
         // A little wind-packed glint is physically shaded, no animated noise
         // masquerading as glitter nor gameplay changes to traction.
         SPECULAR=mix(SPECULAR,0.24,powder);
+        if(stage_index==4){
+            // Alpine wind crust: independent kilometre/mid-scale snow
+            // fields break the repeated scenic mountain texture; actual
+            // near-field roughness and tiny sastrugi normals, no collision edit.
+            float windfield=noise(p*vec2(.011,.026)+vec2(17.4,8.1));
+            float drift=noise(p*vec2(.062,.21)+vec2(windfield*3.0,2.4));
+            float crust=smoothstep(.33,.79,drift*.64+windfield*.36);
+            col*=mix(vec3(.79,.88,.99),vec3(1.05,1.04,1.01),crust)*powder + vec3(1.0-powder);
+            vec2 grains=p*vec2(5.5,8.0)+vec2(drift*2.3,windfield*1.6);
+            float micro=noise(grains);
+            vec2 grain_grad=vec2(noise(grains+vec2(.31,0.0))-micro,noise(grains+vec2(0.0,.31))-micro);
+            float crisp=1.0-smoothstep(10.0,45.0,length(VERTEX));
+            vec3 packed=normalize(nm+vec3(grain_grad*.24*powder*crisp,0.0)*(distant_backdrop?0.0:1.0));
+            NORMAL_MAP=packed*.5+.5;
+            NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,distant_backdrop?.34:1.18,powder);
+            ROUGHNESS=mix(ROUGHNESS,mix(.68,.96,crust),powder*.68);
+        }
     }
     if(biome==2){
         col*=vec3(0.74,0.66,0.59);
@@ -260,9 +277,14 @@ void fragment() {
         float flow=(1.0-smoothstep(1.04,1.65,river))*smoothstep(-25.0,-8.0,p.x)*(1.0-smoothstep(145.0,158.0,p.x));
         if(flow>0.008){
             vec2 warped=(p+vec2(noise(p*0.49)*0.48,noise(p*0.42+vec2(6.7,2.1))*0.40))*vec2(1.72,2.05);
-            warped.x-=wind_clock*0.24;
+            warped.x-=wind_clock*0.62;
             float vein=molten_veins(warped);
-            float molten=flow*(0.14+0.86*vein);
+            // Viscous flow deforms crust, with periodically emerging bubble crowns.
+            vec2 bubble_coord=vec2(p.x*.78-wind_clock*.24,p.y*1.12);
+            vec2 bc=floor(bubble_coord), bf=fract(bubble_coord)-.5;
+            float age=fract(wind_clock*.41+hash(bc));
+            float ring=(1.0-smoothstep(.03,.10,abs(length(bf)-mix(.045,.31,age))))*sin(age*3.14159);
+            float molten=flow*clamp(.19+.81*vein+ring*.64,0.0,1.0);
             float halo=(1.0-smoothstep(0.0,1.55,river))*(0.40+0.60*noise(p*3.9));
             col=mix(col,vec3(0.105,0.028,0.008),flow*0.72);
             col=mix(col,vec3(0.42,0.085,0.012),molten*0.82);

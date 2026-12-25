@@ -108,7 +108,7 @@ for path in map(Path,sys.argv[1:]):
                 if d["finished"]:
                     assert d["required"]==gate_count
                     total_time+=d["time"]
-                    pts=gate_count*100+max(0,200-int(d["time"]*10))
+                    pts=gate_count*100+max(0,200-int(d["time"]/max(d["time_target_s"],1.0)*100)) if d.get("course_revision")==2 else gate_count*100+max(0,200-int(d["time"]*10))
                 else: pts=0
                 assert math.isclose(total_time,d["total_time"],abs_tol=1e-5)
             else: raise AssertionError(mode)

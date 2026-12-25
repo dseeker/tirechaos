@@ -1,0 +1,47 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=1521
+PASS fresh user sees locked launcher instead of inert/missing input
+PASS actual disabled-button mouse click cannot launch or bypass eligibility
+TARGET FIELD authored placements=1521
+PASS eligible actual earned tractor awaits deliberate launch
+PASS visible picker reflects authoritative selected tire
+PASS profile/UI range synchronization preserves the legal READY default
+PASS no unearned tier in picker child_bike
+PASS no unearned tier in picker adult_bike
+PASS no unearned tier in picker wheelbarrow
+PASS no unearned tier in picker motorcycle
+PASS no unearned tier in picker mini_car
+PASS no unearned tier in picker luxury_car
+PASS no unearned tier in picker suv
+PASS no unearned tier in picker forklift
+PASS no unearned tier in picker skid_steer
+PASS no unearned tier in picker heavy_truck
+PASS no unearned tier in picker tractor
+EVEREST UI GEOMETRY 1600x900 view=[P: (0.0, 0.0), S: (1600.0, 900.0)] panel=[P: (20.0, 707.0), S: (1560.0, 179.0)] status=[P: (20.0, 18.0), S: (663.0, 55.0)] menu=[P: (695.0, 8.0), S: (210.0, 42.0)] telemetry=[P: (24.0, 559.0), S: (386.0, 131.0)]
+PASS 1600x900 visible launcher fits viewport
+PASS 1600x900 no launcher/telemetry/navigation/status overlap
+PASS 1600x900 accessible EverestTirePicker
+PASS 1600x900 accessible EverestPowerSlider
+PASS 1600x900 accessible EverestAimSlider
+PASS 1600x900 accessible EverestLaunchButton
+PASS 1600x900 accessible EverestGarageButton
+PASS 1600x900 accessible @Button@191
+PASS 1600x900 accessible @Button@192
+PASS actual mouse Main Menu opens universal mode hub
+PASS menu return preserves READY and the same profile
+PASS actual aim slider click changes choice, not body launch
+PASS actual power slider click changes legal launch speed
+PASS keyboard steering choice and displayed heading stay synchronized
+PASS keyboard power and displayed speed stay synchronized
+PASS Godot touch-to-mouse emulation adjusts actual slider without launching
+PASS actual GUI and keyboard choose proven east 10 m/s
+PASS inputs alone never launch or award points
+PASS actual visible Launch button releases the correct earned tire
+PASS launch panel hides and chosen heading/speed remain authoritative
+PASS actual untampered button-launched natural run earns physical hits and resting clear
+EVEREST UI ROUTE score=4775 hits=10 path=1978.02997948827 rest={ "rest_seconds": 2.00833333333333, "rest_drift_m": 0.02344133146107, "linear_mps": 0.0, "rim_mps": 0.0, "supported": true, "sleeping": true } result=RUN COMPLETE
+PASS resting result has visible Continue and Garage actions
+PASS actual Garage click returns to career scene
+PASS same earned profile and garage opened after actual Stage6 clear
+EVEREST LAUNCH UI QA 40 assertions, 0 failures

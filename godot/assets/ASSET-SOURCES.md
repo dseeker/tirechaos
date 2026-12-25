@@ -143,3 +143,5 @@ Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defenc
 The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
 Source: https://registry.opendata.aws/copernicus-dem/ (accessed 2026-12-25); license: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf. The derived relief figure is in `benchmarks/descent/everest-full-scale/`.
+
+The mode hub illustration tiles are cropped, small WebP encodings of actual Godot viewport capture frames, with source-capture IDs and checksums recorded in `mode_hub/provenance.json`. The Career hero is a deliberately posed native Forward+ offline product/scene render of the existing Everest DEM and actual generated CareerTireArt tractor mesh, not a live gameplay screenshot or player unlock claim. See `mode_hub/README.md`. No external or synthesized concept art is used.

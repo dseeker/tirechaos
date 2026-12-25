@@ -8,6 +8,12 @@ const BLUE=Color("#50e6f4")
 const WHITE=Color("#fbfcff")
 const muted=Color("#b8cbd0")
 const DARK=Color("#121d26")
+const TOP_IDENTITY_RIGHT:=534.0
+const TOP_SCORE_WIDTH:=330.0
+# Actual vector HUD ribbon bounds, shared with the separate objective stack.
+static func objective_span(viewport_size:Vector2)->Vector2:
+	var fit:=minf(viewport_size.x/1280.0,viewport_size.y/720.0)
+	return Vector2(TOP_IDENTITY_RIGHT*fit+12.0,viewport_size.x-TOP_SCORE_WIDTH*fit-12.0)
 var game: Node3D
 var display_speed:=0.0
 var display_score:=0.0
@@ -107,14 +113,14 @@ func _draw() -> void:
 	var ready: bool=game.state=="READY"
 	var profile: Dictionary=MountainWorld.BIOMES[game.biome]
 	# Brand and location.
-	ribbon(Rect2(24,22,510,116),ORANGE)
+	ribbon(Rect2(24,22,TOP_IDENTITY_RIGHT-24.0,116),ORANGE)
 	tire_icon(Vector2(43,41),12,ORANGE)
 	txt(Vector2(64,49),"TIRE CHAOS",30,ORANGE,true)
 	txt(Vector2(25,82),"%02d / 06     %s"%[game.biome+1,profile.name],32,WHITE,true)
 	txt(Vector2(25,105),game.camera_badge.text,14,BLUE)
 	txt(Vector2(25,127),game.unlock_label.text,13,muted)
 	# Opposite side: objective score, tire inventory and progress.
-	ribbon(Rect2(w-330,22,306,117),BLUE)
+	ribbon(Rect2(w-TOP_SCORE_WIDTH,22,TOP_SCORE_WIDTH-24.0,117),BLUE)
 	txt(Vector2(w-35,46),"STAGE SCORE",15,BLUE,false,2)
 	txt(Vector2(w-35,96),"%06d"%roundi(display_score),52,WHITE.lerp(ORANGE,pulse*0.35),true,2)
 	meter(Vector2(w-319,106),284,clampf(float(game.stage_score)/float(profile.target),0,1),ORANGE,18)

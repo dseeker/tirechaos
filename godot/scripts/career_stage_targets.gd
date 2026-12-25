@@ -1,6 +1,6 @@
 class_name CareerStageTargets
 extends RefCounted
-## Small, empty farm trays fitted to the actual light tire mass. These are
+## Small, empty farm cartons fitted to the actual light tire mass. These are
 ## separate isolated sites, not visible rails or altered terrain.
 const SITES: Array[Vector2]=[
 	Vector2(-6.0,0.0),Vector2(-3.8,-1.0),Vector2(-1.6,1.35),
@@ -10,6 +10,16 @@ const SITES: Array[Vector2]=[
 static func build(world:MountainWorld)->int:
 	if world.biome>1:return 0
 	var count:=0
+	# Convert only early reachable wooden crate sites, not every heavy prop.
+	# Keep stable target IDs, world position and target count.
+	for old in world.targets.get_children():
+		if old.kind!=0 or old.position.x>25.0 or absf(old.position.z)>11.0:continue
+		var id:String=old.target_id
+		var site:=Vector2(old.position.x,old.position.z)
+		world.targets.remove_child(old)
+		old.queue_free()
+		_add(world,site,id)
+		count+=1
 	# The original launch barrel is deliberately reachable but cannot
 	# yield to a 360-g carcass. Replace just this starter-stage obstacle
 	# with a real small breakable tray; other full-size props stay rigid.
@@ -37,7 +47,7 @@ static func build(world:MountainWorld)->int:
 static func _add(world:MountainWorld,site:Vector2,id:String)->void:
 	var tray:=DescentTarget.new()
 	tray.kind=0
-	tray.career_light_mass=.18
+	tray.career_light_mass=CareerLightCarton.MASS
 	tray.target_id=id
 	tray.name=id
 	tray.position=Vector3(site.x,world.height(site.x,site.y)+DescentTarget.LIGHT_SIZE.y*.5+.015,site.y)

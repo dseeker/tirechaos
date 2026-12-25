@@ -1,0 +1,57 @@
+{
+  "suites": 7,
+  "passed": 7,
+  "assertions": 336,
+  "trace_validations": 7,
+  "results": [
+    {
+      "suite": "extreme",
+      "status": "pass",
+      "assertions": 13,
+      "trace_validations": 1,
+      "seconds": 32.8
+    },
+    {
+      "suite": "campaign",
+      "status": "pass",
+      "assertions": 66,
+      "trace_validations": 2,
+      "seconds": 182.53
+    },
+    {
+      "suite": "alpine_water",
+      "status": "pass",
+      "assertions": 28,
+      "trace_validations": 2,
+      "seconds": 30.85
+    },
+    {
+      "suite": "career_progress",
+      "status": "pass",
+      "assertions": 102,
+      "trace_validations": 0,
+      "seconds": 1.13
+    },
+    {
+      "suite": "physical_rest",
+      "status": "pass",
+      "assertions": 17,
+      "trace_validations": 2,
+      "seconds": 9.37
+    },
+    {
+      "suite": "career_mastery_runtime",
+      "status": "pass",
+      "assertions": 89,
+      "trace_validations": 0,
+      "seconds": 47.98
+    },
+    {
+      "suite": "everest_true_scale",
+      "status": "pass",
+      "assertions": 21,
+      "trace_validations": 0,
+      "seconds": 65.0
+    }
+  ]
+}

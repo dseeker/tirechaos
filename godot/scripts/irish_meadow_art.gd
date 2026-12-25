@@ -74,7 +74,7 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 	var groups:Dictionary={}
 	# Source grass has 4–11 cm tiny variants. Dense short turf is shaded by
 	# scan texture; geometry augments it rather than scaling giant tufts.
-	var spacing:=2.5 if web else (.31 if detailed else 1.5)
+	var spacing:=2.15 if web else (.31 if detailed else 1.5)
 	var bounds:=Rect2(Vector2(-26,-47),Vector2(world.finish_x+34.0,94.0))
 	if fixture.size.x>0.0:bounds=fixture
 	var nx:=ceili(bounds.size.x/spacing)
@@ -91,7 +91,14 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 			if world.normal_at(x,z).y<.76:continue
 			var exposure:float=world.earth_exposure(x,z)
 			var band:=.55+.25*sin(x*.21+z*.13)+.18*cos(z*.31-x*.083)
-			var cover:=clampf(.78-.48*smoothstep(.45,.84,exposure)+.17*band,.12,.91)
+			# Same earth exposure and slope thresholds as the turf shader.
+			# Sparse ground transitions gradually, avoiding a hard cut at
+			# the authored vegetation rectangle and grass rooted in bare soil.
+			var soil:=maxf(.52*smoothstep(.70,.94,exposure),.72*smoothstep(.16,.42,1.0-world.normal_at(x,z).y))
+			var cover:=clampf(.78-.70*soil+.11*(band-.5),.12,.88)
+			if fixture.size.x<=0.0:
+				var edge:=minf(minf(x-bounds.position.x,bounds.end.x-x),minf(z-bounds.position.y,bounds.end.y-z))
+				cover*=smoothstep(0.0,8.0,edge)
 			if rng.randf()>cover:continue
 			# Source-order tiny and tall variants were preserved, variants in
 			# this imported list are sorted by real height below.
@@ -100,9 +107,9 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 			var cell_hash:=absi(hash(Vector2i(floori(x/12.0),floori(z/12.0))))
 			var window:=mini(small.size(),2 if web else 3)
 			var index:int=small[(cell_hash+rng.randi_range(0,window-1))%small.size()]
-			if not tall.is_empty() and rng.randf()<.035*band:
+			if not tall.is_empty() and rng.randf()<(.075 if web else .035)*band:
 				index=tall[cell_hash%tall.size()]
-			elif not bunch.is_empty() and rng.randf()<(.012 if web else .035)*band:
+			elif not bunch.is_empty() and rng.randf()<(.045 if web else .035)*band:
 				index=tiny.size()+cell_hash%bunch.size()
 			var scale:=rng.randf_range(.76,1.35)
 			_place(groups,index,x,z,scale,rng)

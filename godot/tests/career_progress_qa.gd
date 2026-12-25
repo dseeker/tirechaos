@@ -37,14 +37,14 @@ func run() -> void:
 	check(not failed.passed and failed.stars==0 and p.cleared_count()==0,"very high failed run cannot grant progression")
 	check(p.finish_attempt(attempt.serial,100000,true,"RUN COMPLETE",10).is_empty(),"duplicate completion denied")
 	var distance_only:=p.begin_attempt(0,"child_bike",Career.Mode.CAREER)
-	var nohits:=p.finish_attempt(distance_only.serial,100000,true,"VALLEY REACHED",0)
+	var nohits:=p.finish_attempt(distance_only.serial,100000,true,"RUN COMPLETE",0)
 	check(not nohits.passed and nohits.hits==0 and nohits.hit_goal==3 and p.cleared_count()==0,"no amount of distance or speed score without real hits can unlock")
 	var too_few:=p.begin_attempt(0,"child_bike",Career.Mode.CAREER)
 	check(not p.finish_attempt(too_few.serial,100000,true,"RUN COMPLETE",2).passed,"below minimum unique hit gate blocks even giant score")
 	var good:=Career.new()
 	var good_attempt:=good.begin_attempt(0,"child_bike",Career.Mode.CAREER)
 	check(good.finish_attempt(good_attempt.serial,1100,false,"RUN COMPLETE",3).passed,"hit and score gate clears on stopping, no valley finish needed")
-	for reason in ["TIRE OVERHEATED","UNSTABLE","ABANDONED"]:
+	for reason in ["VALLEY REACHED","TIME LIMIT","TIRE OVERHEATED","UNSTABLE","ABANDONED"]:
 		var result:=finish(p,0,Career.Mode.CAREER,3,"","child_bike",reason)
 		check(not result.passed and p.clean_stars[0]==0,reason+" cannot award clean stars")
 	var abandoned:=p.begin_attempt(0,"child_bike",Career.Mode.CAREER)

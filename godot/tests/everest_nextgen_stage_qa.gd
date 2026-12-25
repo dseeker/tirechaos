@@ -56,7 +56,7 @@ func run()->void:
 		var d:Dictionary=game.director.telemetry()
 		var drop:float=game.world.summit_position().y-end.y
 		max_drop=maxf(max_drop,drop);max_path=maxf(max_path,game.path_length)
-		if game.state=="VALLEY REACHED":finishes+=1
+		if game.valley_seen:finishes+=1
 		real_hits=game.physical_hits;real_releases=game.snow_releases
 		camera_frames=game.camera_samples;framed_frames=game.framed_samples
 		print("NEXTGEN NATURAL ",JSON.stringify({"heading":aim,"state":game.state,"end":[end.x,end.y,end.z],"drop_m":drop,"path_m":game.path_length,"score":game.stage_score,"real_distinct_hits":game.hit_ids.size(),"snow_releases":game.snow_releases,"snow_peak_bodies":game.snow_peak_bodies,"camera_frames":game.camera_samples,"framed":game.framed_samples,"min_camera_clearance":game.minimum_camera_clearance,"active_terrain_tiles":game.world.fine.size(),"active_targets_peak":game.targets.peak_live,"telemetry":d}))
@@ -70,13 +70,13 @@ func run()->void:
 	check(game.world.max_resident<=14,"terrain stream remains bounded while actual snow fronts move")
 	var hit_events:=0
 	var score_from_events:=0
-	for ev in game.events:
+	for ev in game.score_events:
 		if ev.event=="physical_target_hit":
 			if float(ev.data.normal_impulse_ns)>0.0:hit_events+=1
 			score_from_events+=int(ev.data.base_points)
 		if ev.event=="ledger_reward":score_from_events+=int(ev.data.points)
 	check(hit_events==real_hits and score_from_events==game.stage_score,"actual collision and ledger rewards exactly conserve score")
-	check(bool(game.stage_result.get("passed",false)) and profile.clean_stars[5]>0 and game.hit_ids.size()>=8 and game.stage_score>=4000 and game.state in ["RUN COMPLETE","VALLEY REACHED"],"real normal-rest or valley result clears only after earned hit and score gate")
+	check(bool(game.stage_result.get("passed",false)) and profile.clean_stars[5]>0 and game.hit_ids.size()>=8 and game.stage_score>=4000 and game.state=="RUN COMPLETE","real normal-rest result clears only after earned hit and score gate")
 	check(game.state=="RUN COMPLETE" and finishes==0,"ordinary resting finish legitimately clears without forcing valley distance")
 	check(profile.clean_stars[5]==2,"resting clear grants earned silver, valley is optional third-star objective")
 	print("NEXTGEN RESULT finishes=",finishes," hits=",real_hits," snow=",real_releases," camera ",framed_frames,"/",camera_frames," score=",game.stage_score," result=",game.stage_result)

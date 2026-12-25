@@ -1,0 +1,10 @@
+{
+  "results": {
+    "1": "RUN COMPLETE"
+  },
+  "milestones": {},
+  "unique_hits": 10,
+  "score": 4775,
+  "continued_beyond_valley": false
+}
+Geographic physical score and terminal invariants passed.

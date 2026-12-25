@@ -1,0 +1,55 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS dramatic minimum visual effect even for lightweight impact
+PASS heavier contact visually escalates
+PASS bounded native and reduced Compatibility FX budgets
+PASS VFX never affects physics or awards points
+PASS new actual stage loaded
+PASS requested eligible class selected
+PASS finite 180g carton; no static duplicate collider
+PASS matched carton shell inertia and full outside envelope
+PASS actual solver hit breaks carton and removes intact collision
+PASS real solver manifold or CCD-contact body impulse, no synthetic event
+PASS all six physical panels conserve carton mass
+PASS release preserves momentum and rigid-shell post-contact energy
+PASS pre/post tire spin recorded
+PASS actual released panel displacement >25cm
+PASS tire continues or rebounds naturally after carton, not held on an immovable box
+PASS one credited target ID and impact
+PASS meaningful approach speed at contact
+CARTON_CASE child_bike heading=18.0 requested=11.0 actual_t=0.85833333333333 advance=4.09679222106934 fragment_travel=0.61970353126526 clearance_peak=1.55875050965145 evidence={"body_mass_kg":0.180000007152557,"body_post_energy_j":0.211060988509288,"carton_after":[1.41223180294037,0.126662626862526,0.494002819061279],"carton_before":[5.31478118896484,-5.60879564285278,0.0877727568149567],"carton_spin_after":[0.79688024520874,0.000132769346237183,1.41400301456451],"carton_spin_before":[-9.05873775482178,-6.58109092712402,20.1546974182129],"direct":true,"evidence_type":"solver_body_delta","fragment_mass_kg":0.179999999701977,"fragment_momentum_error_ns":0.00000000186264514923096,"fragment_release_energy_j":0.211060987373865,"impact_impulse_ns":1.25084328853461,"position":[-5.99100351333618,23.8574314117432,0.00534068699926138],"relative_energy_j":2.8194485068102,"relative_speed_mps":6.85498428344727,"source_actor":"RollingTire","source_mass_kg":0.360000014305115,"target":"B0-LIGHT-01","tire_after":[5.3503475189209,4.79154491424561,2.15187740325928],"tire_before":[7.50477075576782,0.0336553156375885,3.30608034133911],"tire_spin":[7.81290626525879,3.38370871543884,-30.0764122009277],"tire_spin_before":[7.81290626525879,3.38370871543884,-30.0764122009277]}
+PASS actual replay starts after contact
+PASS replay restores outcome, no collision or score duplication
+PASS new actual stage loaded
+PASS requested eligible class selected
+PASS finite 180g carton; no static duplicate collider
+PASS matched carton shell inertia and full outside envelope
+PASS actual solver hit breaks carton and removes intact collision
+PASS real solver manifold or CCD-contact body impulse, no synthetic event
+PASS all six physical panels conserve carton mass
+PASS release preserves momentum and rigid-shell post-contact energy
+PASS pre/post tire spin recorded
+PASS actual released panel displacement >25cm
+PASS tire continues or rebounds naturally after carton, not held on an immovable box
+PASS one credited target ID and impact
+PASS meaningful approach speed at contact
+CARTON_CASE adult_bike heading=15.0 requested=11.0 actual_t=0.85 advance=6.05486536026001 fragment_travel=5.13821077346802 clearance_peak=0.93585745026451 evidence={"body_mass_kg":0.180000007152557,"body_post_energy_j":6.44469925976421,"carton_after":[4.4393196105957,-5.58404874801636,-0.214268669486046],"carton_before":[-0.00172902399208397,-0.00271124066784978,-0.00284244189970195],"carton_spin_after":[-8.30911350250244,-5.59449481964111,23.123420715332],"carton_spin_before":[-0.0317158028483391,0.00409073615446687,0.0242793671786785],"direct":true,"evidence_type":"solver_manifold","fragment_mass_kg":0.179999999701977,"fragment_momentum_error_ns":0.000000133332093810168,"fragment_release_energy_j":6.44469842489371,"impact_impulse_ns":1.49811482429504,"position":[-6.00081586837769,23.8551120758057,0.00250695925205946],"relative_energy_j":9.44310562568894,"relative_speed_mps":11.0495557785034,"source_actor":"RollingTire","source_mass_kg":1.10000002384186,"target":"B0-LIGHT-01","tire_after":[9.59956359863281,-1.87451982498169,2.83375954627991],"tire_before":[10.3375310897827,-2.70949196815491,2.8017463684082],"tire_spin":[7.77645826339722,-0.567763388156891,-32.1508865356445],"tire_spin_before":[8.54368114471436,0.0,-31.8854484558105]}
+PASS actual replay starts after contact
+PASS replay restores outcome, no collision or score duplication
+PASS new actual stage loaded
+PASS requested eligible class selected
+PASS finite 180g carton; no static duplicate collider
+PASS matched carton shell inertia and full outside envelope
+PASS actual solver hit breaks carton and removes intact collision
+PASS real solver manifold or CCD-contact body impulse, no synthetic event
+PASS all six physical panels conserve carton mass
+PASS release preserves momentum and rigid-shell post-contact energy
+PASS pre/post tire spin recorded
+PASS actual released panel displacement >25cm
+PASS tire continues or rebounds naturally after carton, not held on an immovable box
+PASS one credited target ID and impact
+PASS meaningful approach speed at contact
+CARTON_CASE mini_car heading=-20.0 requested=12.0 actual_t=0.84166666666667 advance=8.07264518737793 fragment_travel=4.06305503845215 clearance_peak=0.06023244516784 evidence={"body_mass_kg":0.180000007152557,"body_post_energy_j":6.88237407379006,"carton_after":[4.30264759063721,-5.3491415977478,-0.142031639814377],"carton_before":[-0.00755041372030973,-0.0126333367079496,-0.00997022073715925],"carton_spin_after":[13.5910577774048,7.39484786987305,22.5956630706787],"carton_spin_before":[-0.116241872310638,0.012517224997282,0.063199445605278],"direct":true,"evidence_type":"solver_manifold","fragment_mass_kg":0.179999999701977,"fragment_momentum_error_ns":0.0000000842936955791629,"fragment_release_energy_j":6.88237433517808,"impact_impulse_ns":1.60532093048096,"position":[-6.00083208084106,23.8551330566406,0.00244979979470372],"relative_energy_j":12.6985953565722,"relative_speed_mps":12.0162029266357,"source_actor":"RollingTire","source_mass_kg":7.71099996566772,"target":"B0-LIGHT-01","tire_after":[10.8579406738281,-2.54357171058655,-4.15219736099243],"tire_before":[10.9708433151245,-2.58959007263184,-4.1600661277771],"tire_spin":[-14.0847396850586,-0.0753761306405067,-38.4250144958496],"tire_spin_before":[-14.0099067687988,0.0,-38.4919090270996]}
+PASS actual replay starts after contact
+PASS replay restores outcome, no collision or score duplication
+CAREER CARTON QA 49 assertions, 0 failures

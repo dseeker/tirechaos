@@ -1,0 +1,30 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+PASS exact published baseline shader source available
+PASS authored production terrain and four exact backdrop meshes
+PASS actual terrain texture sampler resource count=5
+PASS all 100 real baseline ground raycasts resolve
+PASS actual fixed-camera frame 01-existing-wide-bare
+FRAME 01-existing-wide-bare {"draw_calls":8,"primitives":156632,"texture_bytes":137875314}
+PASS actual fixed-camera frame 02-existing-close-meadow
+FRAME 02-existing-close-meadow {"draw_calls":26,"primitives":160782,"texture_bytes":137875314}
+PASS actual fixed-camera frame 03-refined-wide-bare
+FRAME 03-refined-wide-bare {"draw_calls":8,"primitives":156632,"texture_bytes":137875314}
+PASS actual fixed-camera frame probe-no-sun-shadow
+FRAME probe-no-sun-shadow {"draw_calls":6,"primitives":80372,"texture_bytes":137875314}
+PASS actual fixed-camera frame probe-adjusted-bias
+FRAME probe-adjusted-bias {"draw_calls":8,"primitives":156632,"texture_bytes":137875314}
+PASS actual fixed-camera frame probe-ground-no-caster
+FRAME probe-ground-no-caster {"draw_calls":7,"primitives":113432,"texture_bytes":137875314}
+PASS actual fixed-camera frame probe-ground-no-caster-prop-no-caster
+FRAME probe-ground-no-caster-prop-no-caster {"draw_calls":6,"primitives":80372,"texture_bytes":137875314}
+PASS actual fixed-camera frame 04-refined-close-meadow
+FRAME 04-refined-close-meadow {"draw_calls":26,"primitives":160782,"texture_bytes":137875314}
+PASS all actual terrain physical collision rays unchanged; max delta=0.0
+PASS authentic vegetation geometry budget remains
+IRISH_TURF_RESULT {"checks":14,"collision_delta_m":0.0,"failures":0,"geometry_submission_triangles":30026,"texture_budget":5,"vegetation_batches":94,"vegetation_instances":478,"web":true}

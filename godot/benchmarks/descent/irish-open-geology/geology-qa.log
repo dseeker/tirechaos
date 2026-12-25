@@ -1,0 +1,35 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Irish varied geological source field exists
+PASS many distinct low submerged scans across six real variants
+PASS low rock crests below 10cm, genuinely partly buried
+PASS sparse mixed sizes and three real side hazards remain
+PASS original hazard identities/difficulty bookkeeping preserved
+PASS all actual rendered and collider triangle coordinates coincide
+PASS actual exposed rock Jolt ray elevation matches visible source triangles
+PASS finite real small loose pebbles remain bounded
+PASS seven short open-ended wall sections, no wall collision in broad central/flank meadow
+PASS ordinary target set conserved, separate tray behavior unmodified
+IRISH GEOLOGY {"actual_rock_rays":135,"collision_triangles":102902,"max_low_protrusion_m":0.0947501361370087,"max_ray_error_m":0.0000457763671875,"max_visual_collider_vertex_error_m":0.00000874056968314108,"minimum_buried_m":0.123828159449033,"minimum_wall_side_m":46.5557441711426,"rocks":{"buried":38,"hazard":3,"outcrop":6,"weathered":9},"stone_loose_bodies":10,"variants":7,"wall_bodies":14}
+NATURAL IRISH {"end":[3.07266616821289,22.6453914642334,-8.53843879699707],"fixed_hits":1,"heading":-30.0,"launch_mps":13.0,"max_downhill_m":17.9649958610535,"max_side_m":9.84019374847412,"path_m":24.3122153057448,"reason":"RESULTS","score":251,"target_hits":1,"tire":"child_bike"}
+PASS natural child_bike heading -30.0 resolves
+NATURAL IRISH {"end":[4.28610229492188,23.230619430542,6.74257135391235],"fixed_hits":0,"heading":0.0,"launch_mps":13.0,"max_downhill_m":16.9276309013367,"max_side_m":6.74509382247925,"path_m":25.2569603372931,"reason":"RESULTS","score":357,"target_hits":1,"tire":"child_bike"}
+PASS natural child_bike heading 0.0 resolves
+NATURAL IRISH {"end":[52.9299240112305,14.9059143066406,21.4778156280518],"fixed_hits":0,"heading":30.0,"launch_mps":13.0,"max_downhill_m":65.1563758850098,"max_side_m":21.9226398468018,"path_m":73.5765816012099,"reason":"RESULTS","score":417,"target_hits":1,"tire":"child_bike"}
+PASS natural child_bike heading 30.0 resolves
+NATURAL IRISH {"end":[4.58334112167358,22.4178237915039,-9.52490901947021],"fixed_hits":1,"heading":-30.0,"launch_mps":13.5,"max_downhill_m":17.81178855896,"max_side_m":9.90849494934082,"path_m":22.256919008094,"reason":"RESULTS","score":463,"target_hits":3,"tire":"adult_bike"}
+PASS natural adult_bike heading -30.0 resolves
+NATURAL IRISH {"end":[19.0880451202393,21.3006649017334,1.62333607673645],"fixed_hits":0,"heading":0.0,"launch_mps":13.5,"max_downhill_m":31.4054546356201,"max_side_m":1.6260861158371,"path_m":39.1911595043875,"reason":"RESULTS","score":632,"target_hits":2,"tire":"adult_bike"}
+PASS natural adult_bike heading 0.0 resolves
+NATURAL IRISH {"end":[87.3167419433594,11.8830938339233,9.01213645935059],"fixed_hits":1,"heading":30.0,"launch_mps":13.5,"max_downhill_m":100.06322479248,"max_side_m":26.1986083984375,"path_m":115.466340169867,"reason":"RESULTS","score":669,"target_hits":1,"tire":"adult_bike"}
+PASS natural adult_bike heading 30.0 resolves
+PASS actual child and adult career class launches
+PASS real angled early-class route explores broad open flank
+PASS multiple natural early class runs travel substantial hill distance
+PASS actual small buried rock selected for controlled bump
+PASS real child_bike physically clears the contacted low rock rather than hard-stopping
+BUMP child_bike protrusion=0.05080892145634 contact=true beyond_peak_m=0.61632537841797 fixed_hits=1
+PASS actual small buried rock selected for controlled bump
+PASS real adult_bike physically clears the contacted low rock rather than hard-stopping
+BUMP adult_bike protrusion=0.05080892145634 contact=true beyond_peak_m=0.61260223388672 fixed_hits=1
+IRISH OPEN GEOLOGY QA 23 assertions, 0 failures

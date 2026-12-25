@@ -30,13 +30,20 @@ func run() -> void:
 				game._select_tire(1)
 				game.power_slider.value=[14.,14.,14.,13.,12.][attempt]
 				game.aim_slider.value=[-12.,0.,12.,-24.,24.][attempt]
+			# If real hits/valley points already met the goal on an off-map
+			# throw, a player can choose a gentler legal release and let it
+			# settle. Never advance on a still-moving body.
+			if game.stage_score>=stage_goal:
+				game.power_slider.value=game.power_slider.min_value
+				game.aim_slider.value=180.0
 			game.launch()
-			for i in 8200:
+			for i in 28800:
 				await physics_frame
 				if game.state=="RESULTS": break
 			attempt+=1
 			check(game.state=="RESULTS","stage %d attempt %d terminated"%[b,attempt])
 			print("CAMPAIGN stage %d attempt %d: score %d / %d; remaining %d"%[b,attempt,game.stage_score,stage_goal,game.shots])
+			if game.state!="RESULTS":break
 			if game.stage_score>=stage_goal and not game.run_failed:
 				cumulative+=game.stage_score
 				check(game.campaign_score==cumulative,"cumulative score conserved")

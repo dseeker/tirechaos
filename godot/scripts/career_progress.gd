@@ -32,7 +32,7 @@ const ABILITY_LABELS:=["Time Slow","Ghost Tire","Size Mutator","Tire Cluster","M
 const LEGACY_VARIANTS:={"Ice":"ice_studs","Flaming":"flaming","Sticky":"sticky","Spring":"spring","Rocket":"rocket"}
 const MASTERY_MEDAL_GATE:={"time_slow":0,"ghost_tire":1,"size_mutator":3,"tire_cluster":5,"magnetize":7}
 const VARIANT_STAGE:={"ice_studs":4,"flaming":3,"sticky":0,"spring":2,"rocket":5}
-const PASS_REASONS:=["VALLEY REACHED","RUN COMPLETE"]
+const PASS_REASONS:=["RUN COMPLETE"] # only physical rest, not a landmark crossing
 
 var clean_stars:Array[int]=[0,0,0,0,0,0]
 var clean_scores:Array[int]=[0,0,0,0,0,0]

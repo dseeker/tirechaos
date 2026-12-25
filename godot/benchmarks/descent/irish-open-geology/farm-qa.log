@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+FARM STATS {"base_stones":49,"breakable_sections":16,"fence_rails":18,"loose_capstones":21,"shelters":3,"source_triangles":11397,"stone_variants":6}
+PASS six optimized actual scanned stone variants
+PASS seven short natural multi-course side wall fragments, not transverse spans
+PASS modeled shelters and individually collidable rails
+PASS real PBR timber maps
+PASS ordinary target set conserved
+PASS actual tire contact released dry_stone
+PASS released section's original geometry and collision are disabled
+PASS physical pieces match original construction dry_stone
+PASS pieces have real finite mass and transferred momentum
+PASS farm environment release adds no fake score targets
+FARM MAX MOVEMENT dry_stone 1.27473831176758
+PASS actual Jolt fragments move after collision
+PASS released structural visibility captured
+PASS replay restores pre-impact structure
+PASS replay restores post-impact structure
+FARM PHYSICS dry_stone mass 221.829666137695 momentum (4.449005, -9.746658, 216.1192) pieces 3
+PASS actual tire contact released timber
+PASS released section's original geometry and collision are disabled
+PASS physical pieces match original construction timber
+PASS pieces have real finite mass and transferred momentum
+PASS farm environment release adds no fake score targets
+FARM MAX MOVEMENT timber 1.71694338321686
+PASS actual Jolt fragments move after collision
+PASS released structural visibility captured
+PASS replay restores pre-impact structure
+PASS replay restores post-impact structure
+FARM PHYSICS timber mass 22.6002159118652 momentum (-0.7648, -15.65032, 121.4406) pieces 2
+FARM PROP QA 23 assertions, 0 failures

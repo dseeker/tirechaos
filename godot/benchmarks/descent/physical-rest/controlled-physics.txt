@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS sustained translation is never a rest
+PASS slow creep resets anchored rest window
+PASS in-place spin is not rest
+PASS unsupported apex/flight cannot settle
+PASS meaningful impact resets prior rest duration
+PASS supported numerical jitter yields genuine settle tolerance
+PASS real moving tire crosses former finish after old timeout, remains RUNNING
+PASS actual post-valley tray contact advances physical path and unique score
+POST VALLEY first_path=1.79535934329033 final_path=6.40866935253143 score_at_valley=250 score_after=570 tray_broken=true state=RUNNING
+PASS contact beyond valley still leaves running body
+PASS recrossing milestone awards no duplicate bonus or unique hit
+FINAL REST { "rest_seconds": 2.00833333333333, "rest_drift_m": 0.07462062686682, "linear_mps": 0.04172747954726, "rim_mps": 0.0417365379259, "supported": true, "sleeping": false } state=RESULTS
+PASS actual tire settles on support before normal completion
+PASS countdown starts only after true rest
+PASS replay cancels auto-ready as before
+PASS manual retry preserves score and resets per-throw milestone
+PASS actual physical boundary crossing fails without a clear
+PASS off-map result awards no completion bonus
+PASS three-second boundary result returns READY, never launches or erases score
+PHYSICAL REST QA 17 assertions, 0 failures

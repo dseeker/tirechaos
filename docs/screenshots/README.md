@@ -29,3 +29,14 @@ The automated capture fixture `ux_review_capture.gd` opens the real scenes, uses
 With fresh isolated userdata and the exact candidate source, the normal `godot --headless --path godot --quit-after 12 -- --low-quality` entry point started and exited without script errors. The `tests/career_default_launch_qa.gd` fixture passed **6/6 assertions**: new child bicycle tire, actual default 12 m/s, Space launch, physical B0-LIGHT-01 produce-tray hit, 315 score, mesh removal and collider disabled. The screenshot route continued naturally to 605 points / three hits, with four shots left, then returned to READY and recorded a replay. See the [earlier integrated route evidence](../../godot/benchmarks/descent/legacy-route-merged/README.md).
 
 Use `python3 docs/check_showcase.py` to check local document and screenshot paths and Markdown heading anchors. External play/download links point to the official project Pages and GitHub Releases; a candidate's version may not yet be published.
+
+## Upcoming v0.3 feature previews
+
+Actual engine viewport captures from individually tested development branches, not a fully integrated or deployed build. Native Compatibility/CPU rendering; the WebP files are resized to at most 1280 pixels wide and compressed for the showcase. These shots are not hardware GPU or real-time performance evidence.
+
+| Capture | Feature source | Evidence | Original PNG SHA-256 |
+| --- | --- | --- | --- |
+| [garage-v03.webp](garage-v03.webp) | `de316a983109` | Fresh career garage; earned collection and lock states. | `9f63c996346d6ea23411bdecfd631c71f20b313d82f14b56f96e61b463744746` |
+| [mode-hub-v03.webp](mode-hub-v03.webp) | `63c1047d3da8` | Premium main mode hub with actual geographic hero. | `2d73b22396d141bb5d30aa04b82666d1ec71f58032bc87d6dbbe986ae3c73a97` |
+| [snow-contact-v03.webp](snow-contact-v03.webp) | `095b859f3a03` | Actual natural Swiss slope at 54 km/h; powder and visible tread. | `76c93ba55ea30634971b63b454242b021f82c4ffaf875a5450013e4ca0bc6fd8` |
+| [caldera-v03.webp](caldera-v03.webp) | `865057cc6d4b` | Staged physical lava contact; heat drives dark smoke and surface damage. | `7709bd9a107fe50ad3bfa961a9012105e5f2a3da926c04cf4f832a2c567b45fa` |

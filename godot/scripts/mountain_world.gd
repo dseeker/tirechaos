@@ -32,6 +32,7 @@ var birds: Array[LivingBird]=[]
 var wildlife: Array[DescentTarget]=[]
 var life_clock:=0.0
 var irish_meadow: IrishMeadowArt
+var irish_rock_field: Node3D
 var scenery: SceneryPhysics
 var meadow_material: ShaderMaterial
 var meadow_cells: Array[MultiMeshInstance3D]=[]
@@ -43,6 +44,7 @@ var regional_drift_material: ShaderMaterial
 var regional_art_origins: Dictionary={}
 var ground_material: ShaderMaterial
 var finish_x:=116.0
+var caldera_vfx:CalderaVFX
 var theme:=0
 # Alpine meltwater tarns on separate shelves, no terminal lake wall.
 # Surface heights in metres; each small shallow pond is traversable.
@@ -252,12 +254,23 @@ func build(index: int, detailed: bool = true) -> void:
 	trail=TireTrail.new()
 	add_child(trail)
 	if biome==4: _lake()
+	if biome==3:
+		caldera_vfx=CalderaVFX.new()
+		add_child(caldera_vfx)
+		caldera_vfx.setup(self,WebProfile.compatibility(),detailed)
 	scenery=SceneryPhysics.new()
 	add_child(scenery)
 	scenery.setup(self)
 	_scatter(detailed)
-	_fixed_obstacles()
+	if biome!=0:_fixed_obstacles()
 	spawn_targets()
+	# Irish-only geology is seated once actual target sites exist, avoiding
+	# overlap with props. Other regions retain their original placements.
+	if biome==0:
+		irish_rock_field=load("res://scripts/irish_rock_field.gd").new()
+		add_child(irish_rock_field)
+		irish_rock_field.configure(self)
+		irish_rock_field.build()
 	_spawn_birds()
 
 func _lighting(detailed: bool) -> void:
@@ -356,6 +369,12 @@ func _lighting(detailed: bool) -> void:
 		DesktopVisualQuality.apply_sun(sun,visual_profile,contact)
 	WebProfile.apply_environment(world,Color("#b5c5d5") if biome<=1 else Color(profile.horizon).lerp(Color.WHITE,0.45),0.43 if biome<=1 else 0.53)
 	WebProfile.apply_sun(sun,Color("#f4f4ef") if biome<=2 else (Color("#ffd2ad") if biome==3 else Color("#dce8f8")),1.02 if biome<=1 else 1.45)
+	if biome==0 and WebProfile.compatibility():
+		# Keep the real sky panorama; lower pale direct-sun fog overscatter so
+		# the distant adapted Wicklow relief retains its land-cover colour.
+		env.fog_density=.00054
+		env.fog_sun_scatter=0.0
+		env.fog_light_color=Color("#92a5b0")
 
 func _terrain() -> void:
 	var st:=SurfaceTool.new()
@@ -426,6 +445,11 @@ func _terrain() -> void:
 	var mi:=MeshInstance3D.new()
 	mi.mesh=mesh
 	mi.material_override=mat
+	# On the shallow Irish heightfield the single-map Compatibility shadow
+	# projection creates contour-shaped self-shadow acne. Let it receive
+	# actual tree, wall, tire and prop shadows, but skip this terrain caster.
+	# Native Forward+ and steeper biomes retain terrain self-shadowing.
+	if biome==0 and WebProfile.compatibility():mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	surface=StaticBody3D.new()
 	surface.collision_layer=1
@@ -711,7 +735,7 @@ func _scatter(detailed: bool) -> void:
 		var sz:=rng.randf_range(0.35,2.4)
 		var b:=Basis.from_euler(Vector3(rng.randf()*0.16,rng.randf()*TAU,rng.randf()*0.24)).scaled(Vector3(sz*1.35,sz,sz))
 		rtrans.append(Transform3D(b,Vector3(x,height(x,z)-sz*0.10,z)))
-	if rock!=null:
+	if rock!=null and biome!=0:
 		# Scattered cobbles separate from anchored formations; actual small
 		# loose masses in accessible fields, not dense artificial barriers.
 		var pebbles:=RandomNumberGenerator.new()
@@ -811,10 +835,12 @@ func _scatter(detailed: bool) -> void:
 	if biome<=1: _field_walls()
 
 func outside_map(p: Vector3) -> bool:
-	return p.x<MAP_MIN_X-1.0 or p.x>MAP_MAX_X+1.0 or absf(p.z)>MAP_HALF_WIDTH+1.0 or p.y < -35.0
+	# World Y is not an absolute failure plane: legitimate lower terrain can
+	# be below -35 m. Fail only past the physical extent or well below its floor.
+	return p.x<MAP_MIN_X-1.0 or p.x>MAP_MAX_X+1.0 or absf(p.z)>MAP_HALF_WIDTH+1.0 or p.y<height(p.x,p.z)-10.0
 
 func reached_valley(p: Vector3) -> bool:
-	# A broad destination across the lower mountain, not a guard rail or one lane.
+	# Optional broad valley milestone, not a finish, guard rail or one lane.
 	return p.x>=finish_x and absf(p.z)<(48.0+biome*3.0) and p.y<height(p.x,p.z)+3.0
 
 func _fixed_obstacles() -> void:
@@ -1135,6 +1161,7 @@ func _spawn_birds() -> void:
 
 func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	life_clock+=delta
+	if is_instance_valid(caldera_vfx):caldera_vfx.step(delta,tire_position)
 	_update_lake_material()
 	if is_instance_valid(regional_drift):
 		regional_drift.position=tire_position

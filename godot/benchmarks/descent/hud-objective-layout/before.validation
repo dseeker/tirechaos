@@ -1,0 +1,79 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS actual native window 1600x900
+CAREER GEOMETRY 1600x900 root=(1600.0, 900.0) mission=[P: (510.0, 23.0), S: (580.0, 49.0)] equip=[P: (510.0, 50.0), S: (580.0, 28.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture career-ready-1600x900 (1600, 900)
+PASS actual native client-area capture career-ready-1600x900 (1600, 900)
+PASS career 1600x900 menu button visible
+PASS career 1600x900 actual mouse hit test opens Main Menu
+PASS career 1600x900 Escape returns same scene
+PASS career 1600x900 F8 opens Main Menu
+PASS career 1600x900 Escape pause opens
+PASS career 1600x900 mouse resume preserves scene
+PASS actual native window 1280x720
+CAREER GEOMETRY 1280x720 root=(1600.0, 900.0) mission=[P: (510.0, 23.0), S: (580.0, 49.0)] equip=[P: (510.0, 50.0), S: (580.0, 28.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture career-ready-1280x720 (1600, 900)
+PASS actual native client-area capture career-ready-1280x720 (1280, 720)
+PASS career 1280x720 menu button visible
+PASS career 1280x720 actual mouse hit test opens Main Menu
+PASS career 1280x720 Escape returns same scene
+PASS career 1280x720 F8 opens Main Menu
+PASS career 1280x720 Escape pause opens
+PASS career 1280x720 mouse resume preserves scene
+PASS actual native window 1920x810
+CAREER GEOMETRY 1920x810 root=(1600.0, 900.0) mission=[P: (510.0, 23.0), S: (580.0, 49.0)] equip=[P: (510.0, 50.0), S: (580.0, 28.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture career-ready-1920x810 (1600, 900)
+PASS actual native client-area capture career-ready-1920x810 (1920, 810)
+PASS career 1920x810 menu button visible
+PASS career 1920x810 actual mouse hit test opens Main Menu
+PASS career 1920x810 Escape returns same scene
+PASS career 1920x810 F8 opens Main Menu
+PASS career 1920x810 Escape pause opens
+PASS career 1920x810 mouse resume preserves scene
+PASS actual native window 1600x900
+PASS career real default launch
+CAREER GEOMETRY 1600x900 running root=(1600.0, 900.0) mission=[P: (510.0, 23.0), S: (580.0, 49.0)] equip=[P: (510.0, 50.0), S: (580.0, 28.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture career-running-1600x900 (1600, 900)
+PASS actual native client-area capture career-running-1600x900 (1600, 900)
+TARGET FIELD authored placements=1521
+TARGET FIELD authored placements=1521
+PASS Everest read-only earned-stage fixture
+PASS actual native window 1600x900
+EVEREST GEOMETRY 1600x900 root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (962.0, 55.0)] picker=[P: (20.0, 80.0), S: (169.0, 31.0)] menu=[P: (695.0, 8.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture everest-ready-1600x900 (1600, 900)
+PASS actual native client-area capture everest-ready-1600x900 (1600, 900)
+PASS Everest 1600x900 menu button visible
+PASS Everest 1600x900 actual mouse hit test opens Main Menu
+PASS Everest 1600x900 Escape returns same scene
+PASS Everest 1600x900 F8 opens Main Menu
+PASS Everest 1600x900 Escape pause opens
+PASS Everest 1600x900 mouse resume preserves scene
+PASS actual native window 1280x720
+EVEREST GEOMETRY 1280x720 root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (962.0, 55.0)] picker=[P: (20.0, 80.0), S: (169.0, 31.0)] menu=[P: (695.0, 8.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture everest-ready-1280x720 (1600, 900)
+PASS actual native client-area capture everest-ready-1280x720 (1280, 720)
+PASS Everest 1280x720 menu button visible
+PASS Everest 1280x720 actual mouse hit test opens Main Menu
+PASS Everest 1280x720 Escape returns same scene
+PASS Everest 1280x720 F8 opens Main Menu
+PASS Everest 1280x720 Escape pause opens
+PASS Everest 1280x720 mouse resume preserves scene
+PASS actual native window 1920x810
+EVEREST GEOMETRY 1920x810 root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (962.0, 55.0)] picker=[P: (20.0, 80.0), S: (169.0, 31.0)] menu=[P: (695.0, 8.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture everest-ready-1920x810 (1600, 900)
+PASS actual native client-area capture everest-ready-1920x810 (1920, 810)
+PASS Everest 1920x810 menu button visible
+PASS Everest 1920x810 actual mouse hit test opens Main Menu
+PASS Everest 1920x810 Escape returns same scene
+PASS Everest 1920x810 F8 opens Main Menu
+PASS Everest 1920x810 Escape pause opens
+PASS Everest 1920x810 mouse resume preserves scene
+PASS actual native window 1600x900
+PASS Everest actual tractor launch
+EVEREST GEOMETRY 1600x900 running root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (962.0, 55.0)] picker=[P: (20.0, 80.0), S: (169.0, 31.0)] menu=[P: (695.0, 8.0), S: (210.0, 42.0)] overlaps=true
+PASS actual logical viewport capture everest-running-1600x900 (1600, 900)
+PASS actual native client-area capture everest-running-1600x900 (1600, 900)
+HUD OBJECTIVE QA baseline=true 63 assertions, 0 failures

@@ -58,7 +58,7 @@ func run()->void:
 	await frames(3)
 	check(w.total_builds>before and w.fine.size()<=10,"predictive active collider replacement stays bounded after multi-kilometer shift")
 	check(ray_match(w,3077.3,3532.9),"streamed distant region has actual exact collision height")
-	check(w.reached_valley(Vector3(3600,w.height(3600,0)+1,0)) and not w.reached_valley(summit),"broad altitude and radial-distance valley finish, no central rail")
+	check(w.reached_valley(Vector3(3600,w.height(3600,0)+1,0)) and not w.reached_valley(summit),"broad altitude and radial-distance valley milestone, no terminal boundary")
 	var trials:Array[Dictionary]=[]
 	for aim in [90.0,120.0,180.0,270.0]:
 		game.reset()
@@ -70,7 +70,7 @@ func run()->void:
 		var finish:Vector3=game.tire.position
 		var horizontal:=Vector2(finish.x-summit.x,finish.z-summit.z).length()
 		var drop:float=summit.y+5000.0-game.lowest_altitude
-		var row={"heading":aim,"state":game.state,"horizontal_m":horizontal,"drop_m":drop,"path_m":game.path_length,"top_speed_mps":game.top_speed,"contacts":game.contact_count,"longest_airtime_s":game.largest_airtime,"active_chunks":w.fine.size(),"end":[finish.x,finish.y,finish.z]}
+		var row={"heading":aim,"state":game.state,"valley_seen":game.valley_seen,"horizontal_m":horizontal,"drop_m":drop,"path_m":game.path_length,"top_speed_mps":game.top_speed,"contacts":game.contact_count,"longest_airtime_s":game.largest_airtime,"active_chunks":w.fine.size(),"end":[finish.x,finish.y,finish.z]}
 		trials.append(row)
 		print("NATURAL ROUTE ",JSON.stringify(row))
 		check(finish.is_finite() and game.top_speed>24.0 and game.contact_count>0 and game.state!="RUNNING","heading %.0f genuine gravity-driven run with actual contacts and finite completion"%aim)
@@ -81,7 +81,7 @@ func run()->void:
 	for t in trials:
 		max_drop=maxf(max_drop,float(t.drop_m))
 		max_path=maxf(max_path,float(t.path_m))
-		if t.state=="VALLEY REACHED":finishes+=1
+		if t.valley_seen:finishes+=1
 		for b in trials:
 			max_sep=maxf(max_sep,Vector2(t.end[0],t.end[2]).distance_to(Vector2(b.end[0],b.end[2])))
 	check(max_sep>400.0,"different natural launch headings diverge across real terrain")

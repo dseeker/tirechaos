@@ -3,7 +3,9 @@ extends Node3D
 ## Irish Meadows only. Scanned six-stone variants, solid weathered timber,
 ## actual dry-stack collision compounds and bounded physically liberated
 ## capstones/rails. No new score targets or boundary walls.
-const WALL_SITES: Array[Vector3]=[Vector3(32,-30,-12),Vector3(61,14,32),Vector3(88,-32,-15)]
+# Short, open-ended remnants running approximately down the fall line,
+# entirely out on separate flanks. x=start, y=side z, z=length in metres.
+const WALL_SITES: Array[Vector3]=[Vector3(32,-48,5.0),Vector3(61,47,5.5),Vector3(88,-54,4.0)]
 const SHELTER_SITES: Array[Vector2]=[Vector2(5,-14),Vector2(36,19),Vector2(66,-29)]
 var world: Node3D
 var stone_meshes: Array[Mesh]=[]
@@ -115,14 +117,14 @@ func _stone_piece(parent:StaticBody3D,pose:Transform3D,size:Vector3,index:int)->
 func build_walls()->void:
 	if stone_meshes.is_empty():return
 	for site in WALL_SITES:
-		var length:float=site.z-site.y
+		var length:float=site.z
 		var section_count:=ceili(length/2.5)
 		for s in section_count:
-			var start:float=site.y+s*length/section_count
-			var stop:float=site.y+(s+1)*length/section_count
+			var start:float=site.x+s*length/section_count
+			var stop:float=site.x+(s+1)*length/section_count
 			var mid:float=(start+stop)*0.5
-			var x:float=site.x+0.18*(mid-site.y)+0.4*sin(mid*0.22)
-			var origin:=Vector3(x,_height(x,mid),mid)
+			var z:float=site.y+.14*(mid-site.x)+.35*sin(mid*.16)
+			var origin:=Vector3(mid,_height(mid,z),z)
 			var id:="Wall_%02d_%02d"%[int(site.x),s]
 			var base:=_new_body("Field"+id+"_Base",origin,"field_wall")
 			var cap:=_new_body("Field"+id+"_Cap",origin,"field_wall")
@@ -131,21 +133,21 @@ func build_walls()->void:
 			for row in 2:
 				var count:=4 if row==0 else 3
 				for j in count:
-					var z:float=start+(float(j)+0.5)*span/float(count)
-					var stone_x:float=site.x+0.18*(z-site.y)+0.4*sin(z*0.22)+rng.randf_range(-0.035,0.035)
-					var size:=Vector3(rng.randf_range(0.61,0.77) if row==0 else rng.randf_range(0.51,0.66),rng.randf_range(0.25,0.34),span/count*rng.randf_range(0.94,1.08))
-					var h:float=_height(stone_x,z)+0.10+row*0.24
-					var p:=Vector3(stone_x,h,z)-origin
-					var b:=Basis.from_euler(Vector3(rng.randf_range(-0.10,0.10),rng.randf_range(-0.23,0.23),rng.randf_range(-0.12,0.12)))
+					var x:float=start+(float(j)+.5)*span/float(count)
+					var stone_z:float=site.y+.14*(x-site.x)+.35*sin(x*.16)+rng.randf_range(-.035,.035)
+					var size:=Vector3(rng.randf_range(.60,.74) if row==0 else rng.randf_range(.48,.62),rng.randf_range(.23,.30),span/count*rng.randf_range(.91,1.04))
+					var h:float=_height(x,stone_z)+.09+row*.21
+					var p:=Vector3(x,h,stone_z)-origin
+					var b:=Basis.from_euler(Vector3(rng.randf_range(-.10,.10),PI*.5+rng.randf_range(-.23,.23),rng.randf_range(-.12,.12)))
 					_stone_piece(base,Transform3D(b,p),size,rng.randi_range(0,stone_meshes.size()-1))
 					static_stones+=1
 			for j in 3:
-				var z:float=start+(float(j)+0.5)*span/3.0
-				var stone_x:float=site.x+0.18*(z-site.y)+0.4*sin(z*0.22)+rng.randf_range(-0.03,0.03)
-				var height_:float=_height(stone_x,z)+0.66+rng.randf_range(-0.025,0.035)
-				var size:=Vector3(rng.randf_range(0.45,0.58),rng.randf_range(0.24,0.31),span/3.0*rng.randf_range(0.81,0.98))
-				var b:=Basis.from_euler(Vector3(rng.randf_range(-0.11,0.11),rng.randf_range(-0.25,0.25),rng.randf_range(-0.12,0.12)))
-				capstones.append(_stone_piece(cap,Transform3D(b,Vector3(stone_x,height_,z)-origin),size,rng.randi_range(0,stone_meshes.size()-1)))
+				var x:float=start+(float(j)+.5)*span/3.0
+				var stone_z:float=site.y+.14*(x-site.x)+.35*sin(x*.16)+rng.randf_range(-.03,.03)
+				var h:float=_height(x,stone_z)+.56+rng.randf_range(-.025,.035)
+				var size:=Vector3(rng.randf_range(.44,.55),rng.randf_range(.22,.28),span/3.0*rng.randf_range(.81,.98))
+				var b:=Basis.from_euler(Vector3(rng.randf_range(-.11,.11),PI*.5+rng.randf_range(-.25,.25),rng.randf_range(-.12,.12)))
+				capstones.append(_stone_piece(cap,Transform3D(b,Vector3(x,h,stone_z)-origin),size,rng.randi_range(0,stone_meshes.size()-1)))
 				loose_stones+=1
 			_register(id,"dry_stone",base,cap,capstones)
 	if WebProfile.compatibility():_flush_web_base_stones()

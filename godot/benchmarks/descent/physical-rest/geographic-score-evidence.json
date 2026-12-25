@@ -1,0 +1,3352 @@
+[
+  {
+    "data": {
+      "heading": 90.0,
+      "id": "ultra_mining_truck",
+      "mass_kg": 4700.0,
+      "radius_m": 2.0145,
+      "shots_left": 4,
+      "speed_mps": 4.0
+    },
+    "event": "launch",
+    "monotonic_usec": 11028476,
+    "physics_tick": 159,
+    "seq": 4,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 21,
+      "score": 21
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11028574,
+    "physics_tick": 159,
+    "seq": 5,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 22
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11044467,
+    "physics_tick": 172,
+    "seq": 7,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 23
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11049662,
+    "physics_tick": 180,
+    "seq": 8,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 24
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11054215,
+    "physics_tick": 186,
+    "seq": 10,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 25
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11087909,
+    "physics_tick": 229,
+    "seq": 16,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 26
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11105858,
+    "physics_tick": 247,
+    "seq": 20,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 27
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11120519,
+    "physics_tick": 266,
+    "seq": 22,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 28
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11136258,
+    "physics_tick": 285,
+    "seq": 26,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 29
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11151168,
+    "physics_tick": 304,
+    "seq": 30,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 30
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11166269,
+    "physics_tick": 324,
+    "seq": 32,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 31
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11181491,
+    "physics_tick": 344,
+    "seq": 36,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 32
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11195356,
+    "physics_tick": 365,
+    "seq": 40,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 33
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11210071,
+    "physics_tick": 386,
+    "seq": 43,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 34
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11225037,
+    "physics_tick": 408,
+    "seq": 47,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 35
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11257270,
+    "physics_tick": 430,
+    "seq": 50,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 36
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11277981,
+    "physics_tick": 453,
+    "seq": 54,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 37
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11296776,
+    "physics_tick": 476,
+    "seq": 58,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 38
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11317715,
+    "physics_tick": 501,
+    "seq": 62,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 39
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11339375,
+    "physics_tick": 525,
+    "seq": 67,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 40
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11364728,
+    "physics_tick": 551,
+    "seq": 71,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 41
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11387080,
+    "physics_tick": 577,
+    "seq": 75,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 42
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11410334,
+    "physics_tick": 604,
+    "seq": 80,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 43
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11429853,
+    "physics_tick": 632,
+    "seq": 85,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 44
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11454306,
+    "physics_tick": 661,
+    "seq": 90,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 45
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11482014,
+    "physics_tick": 690,
+    "seq": 95,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 46
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11522917,
+    "physics_tick": 721,
+    "seq": 99,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 47
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11544630,
+    "physics_tick": 749,
+    "seq": 105,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 48
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11551616,
+    "physics_tick": 759,
+    "seq": 107,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 49
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11556921,
+    "physics_tick": 767,
+    "seq": 108,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 50
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11564161,
+    "physics_tick": 773,
+    "seq": 110,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 51
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11567786,
+    "physics_tick": 779,
+    "seq": 111,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 52
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11571692,
+    "physics_tick": 784,
+    "seq": 113,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 53
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11575538,
+    "physics_tick": 789,
+    "seq": 114,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 54
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11579396,
+    "physics_tick": 794,
+    "seq": 115,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 55
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11582621,
+    "physics_tick": 799,
+    "seq": 117,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 56
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11585186,
+    "physics_tick": 803,
+    "seq": 118,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 57
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11641221,
+    "physics_tick": 868,
+    "seq": 130,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 58
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11650707,
+    "physics_tick": 880,
+    "seq": 133,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 59
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11663800,
+    "physics_tick": 892,
+    "seq": 135,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 60
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11673560,
+    "physics_tick": 904,
+    "seq": 138,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 61
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11683130,
+    "physics_tick": 916,
+    "seq": 140,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 62
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11692286,
+    "physics_tick": 928,
+    "seq": 143,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 63
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11705332,
+    "physics_tick": 940,
+    "seq": 145,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 64
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11713092,
+    "physics_tick": 952,
+    "seq": 147,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 65
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11722168,
+    "physics_tick": 965,
+    "seq": 150,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 66
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11734510,
+    "physics_tick": 977,
+    "seq": 152,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 67
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11743333,
+    "physics_tick": 991,
+    "seq": 155,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 68
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11751942,
+    "physics_tick": 1004,
+    "seq": 158,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 69
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11759661,
+    "physics_tick": 1014,
+    "seq": 161,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 70
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11766871,
+    "physics_tick": 1025,
+    "seq": 163,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 71
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11775009,
+    "physics_tick": 1037,
+    "seq": 166,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 72
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11788231,
+    "physics_tick": 1055,
+    "seq": 168,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 73
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11797248,
+    "physics_tick": 1068,
+    "seq": 171,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 74
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11806275,
+    "physics_tick": 1082,
+    "seq": 173,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 75
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11818889,
+    "physics_tick": 1096,
+    "seq": 177,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 76
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11828522,
+    "physics_tick": 1110,
+    "seq": 179,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 77
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11831998,
+    "physics_tick": 1116,
+    "seq": 180,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 78
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11836143,
+    "physics_tick": 1122,
+    "seq": 182,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 79
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11840179,
+    "physics_tick": 1127,
+    "seq": 183,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 80
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11843307,
+    "physics_tick": 1132,
+    "seq": 185,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 81
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11875895,
+    "physics_tick": 1177,
+    "seq": 191,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 82
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11883654,
+    "physics_tick": 1188,
+    "seq": 193,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 83
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11902757,
+    "physics_tick": 1215,
+    "seq": 198,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 84
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11913796,
+    "physics_tick": 1231,
+    "seq": 201,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 85
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11967295,
+    "physics_tick": 1251,
+    "seq": 206,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 86
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11982704,
+    "physics_tick": 1268,
+    "seq": 208,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 87
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 11995452,
+    "physics_tick": 1285,
+    "seq": 211,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 88
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12013860,
+    "physics_tick": 1302,
+    "seq": 215,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 89
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12028036,
+    "physics_tick": 1320,
+    "seq": 217,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 90
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12039846,
+    "physics_tick": 1335,
+    "seq": 221,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 91
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12055308,
+    "physics_tick": 1355,
+    "seq": 225,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 92
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12076895,
+    "physics_tick": 1375,
+    "seq": 228,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 93
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12092899,
+    "physics_tick": 1394,
+    "seq": 231,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 94
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12112882,
+    "physics_tick": 1412,
+    "seq": 235,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 95
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12118779,
+    "physics_tick": 1419,
+    "seq": 237,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 96
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12144366,
+    "physics_tick": 1450,
+    "seq": 242,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "DISTANCE TARGET",
+      "points": 75,
+      "score": 171
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12162595,
+    "physics_tick": 1467,
+    "seq": 248,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 172
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12164084,
+    "physics_tick": 1469,
+    "seq": 249,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 173
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12183044,
+    "physics_tick": 1488,
+    "seq": 251,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 174
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12207756,
+    "physics_tick": 1508,
+    "seq": 255,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 175
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12224127,
+    "physics_tick": 1528,
+    "seq": 259,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 176
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12240762,
+    "physics_tick": 1542,
+    "seq": 261,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 177
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12245916,
+    "physics_tick": 1549,
+    "seq": 262,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 178
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12250657,
+    "physics_tick": 1555,
+    "seq": 264,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 179
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12254854,
+    "physics_tick": 1561,
+    "seq": 265,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 180
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12268815,
+    "physics_tick": 1567,
+    "seq": 267,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 181
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12273553,
+    "physics_tick": 1573,
+    "seq": 268,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 182
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12278931,
+    "physics_tick": 1579,
+    "seq": 270,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 183
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12282492,
+    "physics_tick": 1584,
+    "seq": 271,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 184
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12286706,
+    "physics_tick": 1589,
+    "seq": 273,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 185
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12290950,
+    "physics_tick": 1595,
+    "seq": 274,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 186
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12297577,
+    "physics_tick": 1600,
+    "seq": 276,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 187
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12301372,
+    "physics_tick": 1605,
+    "seq": 277,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 188
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12304728,
+    "physics_tick": 1610,
+    "seq": 278,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 189
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12308337,
+    "physics_tick": 1615,
+    "seq": 280,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 190
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12312003,
+    "physics_tick": 1620,
+    "seq": 281,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 191
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12315779,
+    "physics_tick": 1625,
+    "seq": 283,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 192
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12319471,
+    "physics_tick": 1629,
+    "seq": 284,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 193
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12322711,
+    "physics_tick": 1634,
+    "seq": 285,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 194
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12327167,
+    "physics_tick": 1639,
+    "seq": 287,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 195
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12364438,
+    "physics_tick": 1690,
+    "seq": 293,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 196
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12375990,
+    "physics_tick": 1706,
+    "seq": 296,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 197
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12380041,
+    "physics_tick": 1711,
+    "seq": 298,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 198
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12396085,
+    "physics_tick": 1732,
+    "seq": 302,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 199
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12402648,
+    "physics_tick": 1737,
+    "seq": 303,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 200
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12407175,
+    "physics_tick": 1742,
+    "seq": 304,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 201
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12411379,
+    "physics_tick": 1747,
+    "seq": 306,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 202
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12418859,
+    "physics_tick": 1752,
+    "seq": 307,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 203
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12422731,
+    "physics_tick": 1757,
+    "seq": 309,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 204
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12426015,
+    "physics_tick": 1762,
+    "seq": 310,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 205
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12430063,
+    "physics_tick": 1767,
+    "seq": 312,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 206
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12433594,
+    "physics_tick": 1772,
+    "seq": 313,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 207
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12436927,
+    "physics_tick": 1777,
+    "seq": 314,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 208
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12439968,
+    "physics_tick": 1782,
+    "seq": 316,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 209
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12442595,
+    "physics_tick": 1786,
+    "seq": 317,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 210
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12446002,
+    "physics_tick": 1791,
+    "seq": 319,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 211
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12449377,
+    "physics_tick": 1796,
+    "seq": 320,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 212
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12452090,
+    "physics_tick": 1800,
+    "seq": 321,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 213
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12456280,
+    "physics_tick": 1805,
+    "seq": 323,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 214
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12459427,
+    "physics_tick": 1810,
+    "seq": 324,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 215
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12462460,
+    "physics_tick": 1814,
+    "seq": 325,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 216
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12466099,
+    "physics_tick": 1819,
+    "seq": 327,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 217
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12468585,
+    "physics_tick": 1823,
+    "seq": 328,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED TARGET",
+      "points": 100,
+      "score": 317
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12470436,
+    "physics_tick": 1826,
+    "seq": 329,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 318
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12471937,
+    "physics_tick": 1828,
+    "seq": 331,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 319
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12476882,
+    "physics_tick": 1833,
+    "seq": 332,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 320
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12479742,
+    "physics_tick": 1837,
+    "seq": 333,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 321
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12484817,
+    "physics_tick": 1842,
+    "seq": 335,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 322
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12487643,
+    "physics_tick": 1846,
+    "seq": 336,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 323
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12492116,
+    "physics_tick": 1851,
+    "seq": 338,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 324
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12495182,
+    "physics_tick": 1855,
+    "seq": 339,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "SPEED PB",
+      "points": 1,
+      "score": 325
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 12499356,
+    "physics_tick": 1860,
+    "seq": 340,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1296",
+      "normal_impulse_ns": 6148.8896484375,
+      "point": [
+        529.096130371094,
+        3177.64965820312,
+        35.8763618469238
+      ],
+      "score": 725,
+      "speed_mps": 35.7011795043945
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 14336054,
+    "physics_tick": 3846,
+    "seq": 598,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1312",
+      "normal_impulse_ns": 2899.69995117188,
+      "point": [
+        607.296813964844,
+        3123.50463867188,
+        51.7462730407715
+      ],
+      "score": 1125,
+      "speed_mps": 28.0680694580078
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 14739603,
+    "physics_tick": 4225,
+    "seq": 650,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1313",
+      "normal_impulse_ns": 11899.8212890625,
+      "point": [
+        608.645385742188,
+        3123.4130859375,
+        52.2632904052734
+      ],
+      "score": 1625,
+      "speed_mps": 27.0558815002441
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 14745806,
+    "physics_tick": 4231,
+    "seq": 652,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1316",
+      "normal_impulse_ns": 679.445129394531,
+      "point": [
+        807.710144042969,
+        2945.87255859375,
+        43.572624206543
+      ],
+      "score": 2125,
+      "speed_mps": 31.9147529602051
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 16241042,
+    "physics_tick": 5481,
+    "seq": 831,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1297",
+      "normal_impulse_ns": 1153.35192871094,
+      "point": [
+        828.906311035156,
+        2921.10034179688,
+        48.4639511108398
+      ],
+      "score": 2625,
+      "speed_mps": 33.5344161987305
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 16415715,
+    "physics_tick": 5611,
+    "seq": 850,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1390",
+      "normal_impulse_ns": 3556.61889648438,
+      "point": [
+        832.855224609375,
+        2909.64672851562,
+        48.2002258300781
+      ],
+      "score": 3125,
+      "speed_mps": 34.5406913757324
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 16474763,
+    "physics_tick": 5647,
+    "seq": 857,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "COMBO TRIPLE",
+      "points": 120,
+      "score": 3245
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 16474810,
+    "physics_tick": 5647,
+    "seq": 858,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1389",
+      "normal_impulse_ns": 899.824340820312,
+      "point": [
+        980.180297851562,
+        2750.92749023438,
+        43.1769790649414
+      ],
+      "score": 3645,
+      "speed_mps": 31.7494640350342
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 17705421,
+    "physics_tick": 6425,
+    "seq": 993,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1386",
+      "normal_impulse_ns": 1696.92114257812,
+      "point": [
+        994.751525878906,
+        2738.04931640625,
+        38.3074188232422
+      ],
+      "score": 4045,
+      "speed_mps": 29.6537666320801
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 17824439,
+    "physics_tick": 6501,
+    "seq": 1011,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1259",
+      "normal_impulse_ns": 3298.88159179688,
+      "point": [
+        1157.61853027344,
+        2634.59545898438,
+        7.19737482070923
+      ],
+      "score": 4545,
+      "speed_mps": 25.8478889465332
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 19306480,
+    "physics_tick": 7375,
+    "seq": 1177,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1207",
+      "normal_impulse_ns": 3770.728515625,
+      "point": [
+        1294.751953125,
+        2547.27734375,
+        -1.13337242603302
+      ],
+      "score": 5045,
+      "speed_mps": 24.644983291626
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 20462675,
+    "physics_tick": 8185,
+    "seq": 1297,
+    "trial": 1
+  },
+  {
+    "data": {
+      "label": "TEN HITS",
+      "points": 300,
+      "score": 5345
+    },
+    "event": "ledger_reward",
+    "monotonic_usec": 20462724,
+    "physics_tick": 8185,
+    "seq": 1298,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1206",
+      "normal_impulse_ns": 3216.10229492188,
+      "point": [
+        1308.36682128906,
+        2536.4970703125,
+        -1.65267479419708
+      ],
+      "score": 5845,
+      "speed_mps": 24.4765796661377
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 20568840,
+    "physics_tick": 8270,
+    "seq": 1311,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-1261",
+      "normal_impulse_ns": 154.171768188477,
+      "point": [
+        1313.51831054688,
+        2530.89672851562,
+        -0.67091429233551
+      ],
+      "score": 6195,
+      "speed_mps": 23.9300537109375
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 20620628,
+    "physics_tick": 8309,
+    "seq": 1317,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-1262",
+      "normal_impulse_ns": 232.583480834961,
+      "point": [
+        1315.56420898438,
+        2530.28369140625,
+        -0.570865154266357
+      ],
+      "score": 6545,
+      "speed_mps": 24.0304279327393
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 20651637,
+    "physics_tick": 8327,
+    "seq": 1322,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1399",
+      "normal_impulse_ns": 3566.06591796875,
+      "point": [
+        1408.82580566406,
+        2468.13061523438,
+        -1.27467679977417
+      ],
+      "score": 6945,
+      "speed_mps": 23.312671661377
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21409013,
+    "physics_tick": 8877,
+    "seq": 1417,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1398",
+      "normal_impulse_ns": 2145.68774414062,
+      "point": [
+        1413.77038574219,
+        2466.32934570312,
+        -0.0698163509368896
+      ],
+      "score": 7345,
+      "speed_mps": 20.9479999542236
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21451015,
+    "physics_tick": 8906,
+    "seq": 1421,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1256",
+      "normal_impulse_ns": 3223.0361328125,
+      "point": [
+        1411.24401855469,
+        2467.17260742188,
+        0.171726644039154
+      ],
+      "score": 7845,
+      "speed_mps": 20.2903137207031
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21460348,
+    "physics_tick": 8914,
+    "seq": 1424,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1210",
+      "normal_impulse_ns": 2708.00366210938,
+      "point": [
+        1421.57751464844,
+        2464.203125,
+        -0.917386949062347
+      ],
+      "score": 8245,
+      "speed_mps": 19.694860458374
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21546618,
+    "physics_tick": 8954,
+    "seq": 1432,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1258",
+      "normal_impulse_ns": 439.259490966797,
+      "point": [
+        1421.65295410156,
+        2463.65576171875,
+        -1.72623419761658
+      ],
+      "score": 8645,
+      "speed_mps": 18.9454479217529
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21551424,
+    "physics_tick": 8957,
+    "seq": 1434,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1209",
+      "normal_impulse_ns": 5872.8466796875,
+      "point": [
+        1425.48413085938,
+        2463.27612304688,
+        -1.95632719993591
+      ],
+      "score": 9145,
+      "speed_mps": 18.7179088592529
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21583288,
+    "physics_tick": 8980,
+    "seq": 1439,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1255",
+      "normal_impulse_ns": 1790.12329101562,
+      "point": [
+        1441.18298339844,
+        2458.67309570312,
+        -2.50846338272095
+      ],
+      "score": 9645,
+      "speed_mps": 16.3089714050293
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21758303,
+    "physics_tick": 9127,
+    "seq": 1460,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1264",
+      "normal_impulse_ns": 347.484191894531,
+      "point": [
+        1451.24743652344,
+        2455.67456054688,
+        -1.99501419067383
+      ],
+      "score": 10045,
+      "speed_mps": 15.8076133728027
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 21832838,
+    "physics_tick": 9177,
+    "seq": 1467,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-1253",
+      "normal_impulse_ns": 141.997116088867,
+      "point": [
+        1473.83178710938,
+        2449.21826171875,
+        -2.62481737136841
+      ],
+      "score": 10395,
+      "speed_mps": 15.1679372787476
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 22030659,
+    "physics_tick": 9361,
+    "seq": 1493,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1397",
+      "normal_impulse_ns": 251.489349365234,
+      "point": [
+        1562.42016601562,
+        2367.30029296875,
+        2.80632138252258
+      ],
+      "score": 10795,
+      "speed_mps": 23.8641204833984
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 22989968,
+    "physics_tick": 10113,
+    "seq": 1611,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1266",
+      "normal_impulse_ns": 1377.56298828125,
+      "point": [
+        1644.58874511719,
+        2311.55834960938,
+        5.21295166015625
+      ],
+      "score": 11295,
+      "speed_mps": 24.1308422088623
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 23605601,
+    "physics_tick": 10582,
+    "seq": 1685,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1372",
+      "normal_impulse_ns": 1868.42553710938,
+      "point": [
+        1644.79907226562,
+        2311.50512695312,
+        5.23532438278198
+      ],
+      "score": 11795,
+      "speed_mps": 23.7717418670654
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 23608126,
+    "physics_tick": 10583,
+    "seq": 1686,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1267",
+      "normal_impulse_ns": 733.818420410156,
+      "point": [
+        1652.6025390625,
+        2306.85913085938,
+        6.56183576583862
+      ],
+      "score": 12295,
+      "speed_mps": 23.871524810791
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 23685496,
+    "physics_tick": 10630,
+    "seq": 1694,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1403",
+      "normal_impulse_ns": 2315.93798828125,
+      "point": [
+        1716.50463867188,
+        2267.87475585938,
+        11.6287841796875
+      ],
+      "score": 12795,
+      "speed_mps": 23.2536163330078
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 24145690,
+    "physics_tick": 11026,
+    "seq": 1750,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-1401",
+      "normal_impulse_ns": 18.5267181396484,
+      "point": [
+        1865.22912597656,
+        2135.45458984375,
+        36.019962310791
+      ],
+      "score": 13145,
+      "speed_mps": 25.8591842651367
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 25366202,
+    "physics_tick": 11951,
+    "seq": 1877,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1404",
+      "normal_impulse_ns": 1471.17175292969,
+      "point": [
+        1875.16162109375,
+        2130.46020507812,
+        41.5513648986816
+      ],
+      "score": 13545,
+      "speed_mps": 24.5625095367432
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 25489364,
+    "physics_tick": 12029,
+    "seq": 1894,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1337",
+      "normal_impulse_ns": 331.900726318359,
+      "point": [
+        2082.43920898438,
+        1971.5712890625,
+        95.0569229125977
+      ],
+      "score": 13945,
+      "speed_mps": 25.8407783508301
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 27195787,
+    "physics_tick": 13288,
+    "seq": 2114,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1335",
+      "normal_impulse_ns": 261.720153808594,
+      "point": [
+        2091.22607421875,
+        1967.0751953125,
+        94.8175277709961
+      ],
+      "score": 14345,
+      "speed_mps": 25.6184234619141
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 27297058,
+    "physics_tick": 13349,
+    "seq": 2130,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1220",
+      "normal_impulse_ns": 5137.625,
+      "point": [
+        2218.59375,
+        1914.01940917969,
+        85.2769241333008
+      ],
+      "score": 14845,
+      "speed_mps": 20.9316387176514
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 28526340,
+    "physics_tick": 14087,
+    "seq": 2268,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1374",
+      "normal_impulse_ns": 2375.13818359375,
+      "point": [
+        2225.83276367188,
+        1909.52233886719,
+        85.8635101318359
+      ],
+      "score": 15345,
+      "speed_mps": 21.5636730194092
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 28597524,
+    "physics_tick": 14134,
+    "seq": 2278,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1219",
+      "normal_impulse_ns": 1618.23291015625,
+      "point": [
+        2227.81005859375,
+        1908.6083984375,
+        85.6416625976562
+      ],
+      "score": 15745,
+      "speed_mps": 21.8311557769775
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 28629192,
+    "physics_tick": 14146,
+    "seq": 2280,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1308",
+      "normal_impulse_ns": 3879.4560546875,
+      "point": [
+        2246.94921875,
+        1897.14123535156,
+        83.7833557128906
+      ],
+      "score": 16245,
+      "speed_mps": 21.4305019378662
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 28867974,
+    "physics_tick": 14270,
+    "seq": 2307,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1277",
+      "normal_impulse_ns": 602.820007324219,
+      "point": [
+        2373.4296875,
+        1858.70935058594,
+        56.7225608825684
+      ],
+      "score": 16645,
+      "speed_mps": 13.9833183288574
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 30602222,
+    "physics_tick": 15174,
+    "seq": 2455,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1278",
+      "normal_impulse_ns": 2141.048828125,
+      "point": [
+        2375.57299804688,
+        1858.05615234375,
+        55.149715423584
+      ],
+      "score": 17145,
+      "speed_mps": 13.647894859314
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 30683200,
+    "physics_tick": 15220,
+    "seq": 2463,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1419",
+      "normal_impulse_ns": 220.781585693359,
+      "point": [
+        2602.58129882812,
+        1738.853515625,
+        -9.99559688568115
+      ],
+      "score": 17645,
+      "speed_mps": 17.9740219116211
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 33456650,
+    "physics_tick": 17190,
+    "seq": 2735,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1346",
+      "normal_impulse_ns": 2646.1337890625,
+      "point": [
+        2793.1025390625,
+        1553.11291503906,
+        -21.9062595367432
+      ],
+      "score": 18145,
+      "speed_mps": 27.9832782745361
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 35357164,
+    "physics_tick": 18509,
+    "seq": 2939,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1418",
+      "normal_impulse_ns": 461.937957763672,
+      "point": [
+        2825.10229492188,
+        1533.10546875,
+        -13.7607107162476
+      ],
+      "score": 18545,
+      "speed_mps": 27.1537094116211
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 35677509,
+    "physics_tick": 18678,
+    "seq": 2971,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1350",
+      "normal_impulse_ns": 591.933166503906,
+      "point": [
+        2868.3515625,
+        1490.64440917969,
+        -4.69205474853516
+      ],
+      "score": 19045,
+      "speed_mps": 30.0163230895996
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 36114870,
+    "physics_tick": 18923,
+    "seq": 3008,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1424",
+      "normal_impulse_ns": 2431.08642578125,
+      "point": [
+        2895.37036132812,
+        1469.29797363281,
+        -6.2045841217041
+      ],
+      "score": 19445,
+      "speed_mps": 27.5560855865479
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 36390816,
+    "physics_tick": 19059,
+    "seq": 3035,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-1239",
+      "normal_impulse_ns": 1618.2705078125,
+      "point": [
+        2913.19995117188,
+        1459.39770507812,
+        -7.78550291061401
+      ],
+      "score": 19795,
+      "speed_mps": 25.1610641479492
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 36545626,
+    "physics_tick": 19153,
+    "seq": 3051,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1240",
+      "normal_impulse_ns": 5514.44970703125,
+      "point": [
+        2918.04052734375,
+        1458.36474609375,
+        -9.60032844543457
+      ],
+      "score": 20195,
+      "speed_mps": 24.5192279815674
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 36585132,
+    "physics_tick": 19178,
+    "seq": 3057,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1310",
+      "normal_impulse_ns": 570.529541015625,
+      "point": [
+        2928.01049804688,
+        1454.68273925781,
+        -12.9752016067505
+      ],
+      "score": 20595,
+      "speed_mps": 21.8542327880859
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 36766564,
+    "physics_tick": 19258,
+    "seq": 3072,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1236",
+      "normal_impulse_ns": 598.363098144531,
+      "point": [
+        2988.44482421875,
+        1433.73693847656,
+        -46.9455184936523
+      ],
+      "score": 20995,
+      "speed_mps": 18.406852722168
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 37660121,
+    "physics_tick": 19705,
+    "seq": 3145,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1238",
+      "normal_impulse_ns": 310.806732177734,
+      "point": [
+        3012.18017578125,
+        1413.03100585938,
+        -70.2166595458984
+      ],
+      "score": 21395,
+      "speed_mps": 22.5551815032959
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 38020410,
+    "physics_tick": 19945,
+    "seq": 3183,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-1289",
+      "normal_impulse_ns": 1522.75830078125,
+      "point": [
+        3099.91162109375,
+        1317.05993652344,
+        -124.619247436523
+      ],
+      "score": 21895,
+      "speed_mps": 25.6331367492676
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 39289049,
+    "physics_tick": 20641,
+    "seq": 3299,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1378",
+      "normal_impulse_ns": 242.421356201172,
+      "point": [
+        3118.89038085938,
+        1298.63854980469,
+        -138.425750732422
+      ],
+      "score": 22295,
+      "speed_mps": 25.5366897583008
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 39473230,
+    "physics_tick": 20780,
+    "seq": 3321,
+    "trial": 1
+  },
+  {
+    "data": {
+      "path_m": 4252.66307076439,
+      "points": 0,
+      "position": [
+        3196.1484375,
+        1203.19567871094,
+        -201.145431518555
+      ],
+      "score": 22295,
+      "speed_mps": 30.8113670349121
+    },
+    "event": "valley_milestone",
+    "monotonic_usec": 40093944,
+    "physics_tick": 21370,
+    "seq": 3395,
+    "trial": 1
+  },
+  {
+    "data": {
+      "altitude": 5726.18267822266,
+      "final_motion": {
+        "linear_mps": 16.4384708404541,
+        "rest_drift_m": 0.0,
+        "rest_seconds": 0.0,
+        "rim_mps": 16.2779340806007,
+        "sleeping": false,
+        "supported": true
+      },
+      "hits": 49,
+      "path_m": 5138.2873381041,
+      "reason": "OFF MAP",
+      "score": 22295,
+      "valley_seen": true
+    },
+    "event": "run_complete",
+    "monotonic_usec": 46650549,
+    "physics_tick": 25524,
+    "seq": 4071,
+    "trial": 1
+  },
+  {
+    "data": {
+      "abilities": [],
+      "ability_used": false,
+      "attempt": {
+        "ability": "",
+        "mode": 1,
+        "serial": 2,
+        "stage": 5,
+        "tire_id": "ultra_mining_truck"
+      },
+      "challenge_metrics": {
+        "best_combo": 9,
+        "best_distance_m": 5138.2873381041,
+        "best_speed_kmh": 155.282286071777,
+        "combo_badge": true,
+        "distance_badge": true,
+        "hit_count": 49,
+        "hit_goal": 8,
+        "hit_ids": [
+          "EVEREST-TARGET-1296",
+          "EVEREST-TARGET-1312",
+          "EVEREST-TARGET-1313",
+          "EVEREST-TARGET-1316",
+          "EVEREST-TARGET-1297",
+          "EVEREST-TARGET-1390",
+          "EVEREST-TARGET-1389",
+          "EVEREST-TARGET-1386",
+          "EVEREST-TARGET-1259",
+          "EVEREST-TARGET-1207",
+          "EVEREST-TARGET-1206",
+          "EVEREST-TARGET-1261",
+          "EVEREST-TARGET-1262",
+          "EVEREST-TARGET-1399",
+          "EVEREST-TARGET-1398",
+          "EVEREST-TARGET-1256",
+          "EVEREST-TARGET-1210",
+          "EVEREST-TARGET-1258",
+          "EVEREST-TARGET-1209",
+          "EVEREST-TARGET-1255",
+          "EVEREST-TARGET-1264",
+          "EVEREST-TARGET-1253",
+          "EVEREST-TARGET-1397",
+          "EVEREST-TARGET-1266",
+          "EVEREST-TARGET-1372",
+          "EVEREST-TARGET-1267",
+          "EVEREST-TARGET-1403",
+          "EVEREST-TARGET-1401",
+          "EVEREST-TARGET-1404",
+          "EVEREST-TARGET-1337",
+          "EVEREST-TARGET-1335",
+          "EVEREST-TARGET-1220",
+          "EVEREST-TARGET-1374",
+          "EVEREST-TARGET-1219",
+          "EVEREST-TARGET-1308",
+          "EVEREST-TARGET-1277",
+          "EVEREST-TARGET-1278",
+          "EVEREST-TARGET-1419",
+          "EVEREST-TARGET-1346",
+          "EVEREST-TARGET-1418",
+          "EVEREST-TARGET-1350",
+          "EVEREST-TARGET-1424",
+          "EVEREST-TARGET-1239",
+          "EVEREST-TARGET-1240",
+          "EVEREST-TARGET-1310",
+          "EVEREST-TARGET-1236",
+          "EVEREST-TARGET-1238",
+          "EVEREST-TARGET-1289",
+          "EVEREST-TARGET-1378"
+        ],
+        "launches": 1,
+        "speed_badge": true,
+        "speed_points": 150,
+        "ten_hit_badge": true,
+        "volleys": 1
+      },
+      "equip_choice": 0,
+      "hit_goal": 8,
+      "hits": 49,
+      "mastery_unlocked": false,
+      "passed": false,
+      "recorded": true,
+      "score": 22295,
+      "stars": 0,
+      "tires": []
+    },
+    "event": "career_attempt_result",
+    "monotonic_usec": 46650793,
+    "physics_tick": 25524,
+    "seq": 4072,
+    "trial": 1
+  },
+  {
+    "data": {
+      "heading": 0.0,
+      "id": "ultra_mining_truck",
+      "mass_kg": 4700.0,
+      "radius_m": 2.0145,
+      "shots_left": 3,
+      "speed_mps": 0.5
+    },
+    "event": "launch",
+    "monotonic_usec": 46711196,
+    "physics_tick": 25528,
+    "seq": 4073,
+    "trial": 2
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1163",
+      "normal_impulse_ns": 539.222229003906,
+      "point": [
+        96.2043762207031,
+        3171.91137695312,
+        -720.655883789062
+      ],
+      "score": 22695,
+      "speed_mps": 31.1251544952393
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 51672931,
+    "physics_tick": 30394,
+    "seq": 4688,
+    "trial": 2
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-0315",
+      "normal_impulse_ns": 528.868347167969,
+      "point": [
+        88.3447723388672,
+        3139.69140625,
+        -769.903869628906
+      ],
+      "score": 23095,
+      "speed_mps": 30.4068336486816
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 52000698,
+    "physics_tick": 30624,
+    "seq": 4722,
+    "trial": 2
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-0318",
+      "normal_impulse_ns": 25.0745010375977,
+      "point": [
+        67.5350341796875,
+        3039.55883789062,
+        -915.790222167969
+      ],
+      "score": 23445,
+      "speed_mps": 26.4173049926758
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 53326073,
+    "physics_tick": 31419,
+    "seq": 4845,
+    "trial": 2
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-0097",
+      "normal_impulse_ns": 1438.38708496094,
+      "point": [
+        -408.445983886719,
+        2120.09399414062,
+        -1840.5146484375
+      ],
+      "score": 23845,
+      "speed_mps": 33.0000495910645
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 62646679,
+    "physics_tick": 37290,
+    "seq": 5754,
+    "trial": 2
+  },
+  {
+    "data": {
+      "altitude": 7027.20629882812,
+      "final_motion": {
+        "linear_mps": 32.6332511901855,
+        "rest_drift_m": 0.0,
+        "rest_seconds": 0.0,
+        "rim_mps": 24.8564884915352,
+        "sleeping": false,
+        "supported": false
+      },
+      "hits": 53,
+      "path_m": 2652.78315625247,
+      "reason": "OFF MAP",
+      "score": 23845,
+      "valley_seen": false
+    },
+    "event": "run_complete",
+    "monotonic_usec": 63710412,
+    "physics_tick": 37859,
+    "seq": 5848,
+    "trial": 2
+  },
+  {
+    "data": {
+      "abilities": [],
+      "ability_used": false,
+      "attempt": {
+        "ability": "",
+        "mode": 1,
+        "serial": 3,
+        "stage": 5,
+        "tire_id": "ultra_mining_truck"
+      },
+      "challenge_metrics": {
+        "best_combo": 9,
+        "best_distance_m": 5138.2873381041,
+        "best_speed_kmh": 155.282286071777,
+        "combo_badge": true,
+        "distance_badge": true,
+        "hit_count": 53,
+        "hit_goal": 8,
+        "hit_ids": [
+          "EVEREST-TARGET-1296",
+          "EVEREST-TARGET-1312",
+          "EVEREST-TARGET-1313",
+          "EVEREST-TARGET-1316",
+          "EVEREST-TARGET-1297",
+          "EVEREST-TARGET-1390",
+          "EVEREST-TARGET-1389",
+          "EVEREST-TARGET-1386",
+          "EVEREST-TARGET-1259",
+          "EVEREST-TARGET-1207",
+          "EVEREST-TARGET-1206",
+          "EVEREST-TARGET-1261",
+          "EVEREST-TARGET-1262",
+          "EVEREST-TARGET-1399",
+          "EVEREST-TARGET-1398",
+          "EVEREST-TARGET-1256",
+          "EVEREST-TARGET-1210",
+          "EVEREST-TARGET-1258",
+          "EVEREST-TARGET-1209",
+          "EVEREST-TARGET-1255",
+          "EVEREST-TARGET-1264",
+          "EVEREST-TARGET-1253",
+          "EVEREST-TARGET-1397",
+          "EVEREST-TARGET-1266",
+          "EVEREST-TARGET-1372",
+          "EVEREST-TARGET-1267",
+          "EVEREST-TARGET-1403",
+          "EVEREST-TARGET-1401",
+          "EVEREST-TARGET-1404",
+          "EVEREST-TARGET-1337",
+          "EVEREST-TARGET-1335",
+          "EVEREST-TARGET-1220",
+          "EVEREST-TARGET-1374",
+          "EVEREST-TARGET-1219",
+          "EVEREST-TARGET-1308",
+          "EVEREST-TARGET-1277",
+          "EVEREST-TARGET-1278",
+          "EVEREST-TARGET-1419",
+          "EVEREST-TARGET-1346",
+          "EVEREST-TARGET-1418",
+          "EVEREST-TARGET-1350",
+          "EVEREST-TARGET-1424",
+          "EVEREST-TARGET-1239",
+          "EVEREST-TARGET-1240",
+          "EVEREST-TARGET-1310",
+          "EVEREST-TARGET-1236",
+          "EVEREST-TARGET-1238",
+          "EVEREST-TARGET-1289",
+          "EVEREST-TARGET-1378",
+          "EVEREST-TARGET-1163",
+          "EVEREST-TARGET-0315",
+          "EVEREST-TARGET-0318",
+          "EVEREST-TARGET-0097"
+        ],
+        "launches": 2,
+        "speed_badge": true,
+        "speed_points": 150,
+        "ten_hit_badge": true,
+        "volleys": 1
+      },
+      "equip_choice": 0,
+      "hit_goal": 8,
+      "hits": 53,
+      "mastery_unlocked": false,
+      "passed": false,
+      "recorded": true,
+      "score": 23845,
+      "stars": 0,
+      "tires": []
+    },
+    "event": "career_attempt_result",
+    "monotonic_usec": 63710647,
+    "physics_tick": 37859,
+    "seq": 5849,
+    "trial": 2
+  },
+  {
+    "data": {
+      "heading": 270.0,
+      "id": "ultra_mining_truck",
+      "mass_kg": 4700.0,
+      "radius_m": 2.0145,
+      "shots_left": 2,
+      "speed_mps": 0.5
+    },
+    "event": "launch",
+    "monotonic_usec": 63738768,
+    "physics_tick": 37863,
+    "seq": 5850,
+    "trial": 3
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1455",
+      "normal_impulse_ns": 1419.97045898438,
+      "point": [
+        -580.840087890625,
+        2774.38500976562,
+        -869.735046386719
+      ],
+      "score": 24245,
+      "speed_mps": 29.7313137054443
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 74552149,
+    "physics_tick": 45304,
+    "seq": 7001,
+    "trial": 3
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1478",
+      "normal_impulse_ns": 337.387329101562,
+      "point": [
+        -715.672485351562,
+        2518.32861328125,
+        -1151.55187988281
+      ],
+      "score": 24645,
+      "speed_mps": 30.4013423919678
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 77622189,
+    "physics_tick": 46961,
+    "seq": 7290,
+    "trial": 3
+  },
+  {
+    "data": {
+      "base_points": 350,
+      "category": "crate",
+      "id": "EVEREST-TARGET-1487",
+      "normal_impulse_ns": 1414.9462890625,
+      "point": [
+        -770.236999511719,
+        2419.00366210938,
+        -1266.85876464844
+      ],
+      "score": 24995,
+      "speed_mps": 27.9345207214355
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 78768814,
+    "physics_tick": 47607,
+    "seq": 7411,
+    "trial": 3
+  },
+  {
+    "data": {
+      "base_points": 500,
+      "category": "rock",
+      "id": "EVEREST-TARGET-0304",
+      "normal_impulse_ns": 3253.49267578125,
+      "point": [
+        -778.04150390625,
+        2390.681640625,
+        -1322.67956542969
+      ],
+      "score": 25495,
+      "speed_mps": 26.0127468109131
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 79252579,
+    "physics_tick": 47911,
+    "seq": 7461,
+    "trial": 3
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1512",
+      "normal_impulse_ns": 2182.78979492188,
+      "point": [
+        -878.088562011719,
+        2120.263671875,
+        -1618.24926757812
+      ],
+      "score": 25895,
+      "speed_mps": 29.083869934082
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 82210224,
+    "physics_tick": 49693,
+    "seq": 7744,
+    "trial": 3
+  },
+  {
+    "data": {
+      "base_points": 400,
+      "category": "ice",
+      "id": "EVEREST-TARGET-1466",
+      "normal_impulse_ns": 701.5556640625,
+      "point": [
+        -888.254333496094,
+        2104.341796875,
+        -1635.93078613281
+      ],
+      "score": 26295,
+      "speed_mps": 28.7744312286377
+    },
+    "event": "physical_target_hit",
+    "monotonic_usec": 82421518,
+    "physics_tick": 49800,
+    "seq": 7767,
+    "trial": 3
+  },
+  {
+    "data": {
+      "altitude": 6691.64111328125,
+      "final_motion": {
+        "linear_mps": 39.063362121582,
+        "rest_drift_m": 0.0,
+        "rest_seconds": 0.0,
+        "rim_mps": 27.3682640018463,
+        "sleeping": false,
+        "supported": false
+      },
+      "hits": 59,
+      "path_m": 3029.05146046914,
+      "reason": "OFF MAP",
+      "score": 26295,
+      "valley_seen": false
+    },
+    "event": "run_complete",
+    "monotonic_usec": 85910030,
+    "physics_tick": 51671,
+    "seq": 8103,
+    "trial": 3
+  },
+  {
+    "data": {
+      "abilities": [],
+      "ability_used": false,
+      "attempt": {
+        "ability": "",
+        "mode": 1,
+        "serial": 4,
+        "stage": 5,
+        "tire_id": "ultra_mining_truck"
+      },
+      "challenge_metrics": {
+        "best_combo": 9,
+        "best_distance_m": 5138.2873381041,
+        "best_speed_kmh": 155.282286071777,
+        "combo_badge": true,
+        "distance_badge": true,
+        "hit_count": 59,
+        "hit_goal": 8,
+        "hit_ids": [
+          "EVEREST-TARGET-1296",
+          "EVEREST-TARGET-1312",
+          "EVEREST-TARGET-1313",
+          "EVEREST-TARGET-1316",
+          "EVEREST-TARGET-1297",
+          "EVEREST-TARGET-1390",
+          "EVEREST-TARGET-1389",
+          "EVEREST-TARGET-1386",
+          "EVEREST-TARGET-1259",
+          "EVEREST-TARGET-1207",
+          "EVEREST-TARGET-1206",
+          "EVEREST-TARGET-1261",
+          "EVEREST-TARGET-1262",
+          "EVEREST-TARGET-1399",
+          "EVEREST-TARGET-1398",
+          "EVEREST-TARGET-1256",
+          "EVEREST-TARGET-1210",
+          "EVEREST-TARGET-1258",
+          "EVEREST-TARGET-1209",
+          "EVEREST-TARGET-1255",
+          "EVEREST-TARGET-1264",
+          "EVEREST-TARGET-1253",
+          "EVEREST-TARGET-1397",
+          "EVEREST-TARGET-1266",
+          "EVEREST-TARGET-1372",
+          "EVEREST-TARGET-1267",
+          "EVEREST-TARGET-1403",
+          "EVEREST-TARGET-1401",
+          "EVEREST-TARGET-1404",
+          "EVEREST-TARGET-1337",
+          "EVEREST-TARGET-1335",
+          "EVEREST-TARGET-1220",
+          "EVEREST-TARGET-1374",
+          "EVEREST-TARGET-1219",
+          "EVEREST-TARGET-1308",
+          "EVEREST-TARGET-1277",
+          "EVEREST-TARGET-1278",
+          "EVEREST-TARGET-1419",
+          "EVEREST-TARGET-1346",
+          "EVEREST-TARGET-1418",
+          "EVEREST-TARGET-1350",
+          "EVEREST-TARGET-1424",
+          "EVEREST-TARGET-1239",
+          "EVEREST-TARGET-1240",
+          "EVEREST-TARGET-1310",
+          "EVEREST-TARGET-1236",
+          "EVEREST-TARGET-1238",
+          "EVEREST-TARGET-1289",
+          "EVEREST-TARGET-1378",
+          "EVEREST-TARGET-1163",
+          "EVEREST-TARGET-0315",
+          "EVEREST-TARGET-0318",
+          "EVEREST-TARGET-0097",
+          "EVEREST-TARGET-1455",
+          "EVEREST-TARGET-1478",
+          "EVEREST-TARGET-1487",
+          "EVEREST-TARGET-0304",
+          "EVEREST-TARGET-1512",
+          "EVEREST-TARGET-1466"
+        ],
+        "launches": 3,
+        "speed_badge": true,
+        "speed_points": 150,
+        "ten_hit_badge": true,
+        "volleys": 1
+      },
+      "equip_choice": 0,
+      "hit_goal": 8,
+      "hits": 59,
+      "mastery_unlocked": false,
+      "passed": false,
+      "recorded": true,
+      "score": 26295,
+      "stars": 0,
+      "tires": []
+    },
+    "event": "career_attempt_result",
+    "monotonic_usec": 85910296,
+    "physics_tick": 51671,
+    "seq": 8104,
+    "trial": 3
+  },
+  {
+    "data": {
+      "heading": 330.0,
+      "id": "ultra_mining_truck",
+      "mass_kg": 4700.0,
+      "radius_m": 2.0145,
+      "shots_left": 1,
+      "speed_mps": 0.5
+    },
+    "event": "launch",
+    "monotonic_usec": 85954884,
+    "physics_tick": 51675,
+    "seq": 8105,
+    "trial": 4
+  },
+  {
+    "data": {
+      "altitude": 6673.33508300781,
+      "final_motion": {
+        "linear_mps": 36.8942604064941,
+        "rest_drift_m": 0.0,
+        "rest_seconds": 0.0,
+        "rim_mps": 28.8518237085342,
+        "sleeping": false,
+        "supported": true
+      },
+      "hits": 59,
+      "path_m": 3018.68045825697,
+      "reason": "OFF MAP",
+      "score": 26295,
+      "valley_seen": false
+    },
+    "event": "run_complete",
+    "monotonic_usec": 103106898,
+    "physics_tick": 64607,
+    "seq": 10008,
+    "trial": 4
+  },
+  {
+    "data": {
+      "abilities": [],
+      "ability_used": false,
+      "attempt": {
+        "ability": "",
+        "mode": 1,
+        "serial": 5,
+        "stage": 5,
+        "tire_id": "ultra_mining_truck"
+      },
+      "challenge_metrics": {
+        "best_combo": 9,
+        "best_distance_m": 5138.2873381041,
+        "best_speed_kmh": 155.282286071777,
+        "combo_badge": true,
+        "distance_badge": true,
+        "hit_count": 59,
+        "hit_goal": 8,
+        "hit_ids": [
+          "EVEREST-TARGET-1296",
+          "EVEREST-TARGET-1312",
+          "EVEREST-TARGET-1313",
+          "EVEREST-TARGET-1316",
+          "EVEREST-TARGET-1297",
+          "EVEREST-TARGET-1390",
+          "EVEREST-TARGET-1389",
+          "EVEREST-TARGET-1386",
+          "EVEREST-TARGET-1259",
+          "EVEREST-TARGET-1207",
+          "EVEREST-TARGET-1206",
+          "EVEREST-TARGET-1261",
+          "EVEREST-TARGET-1262",
+          "EVEREST-TARGET-1399",
+          "EVEREST-TARGET-1398",
+          "EVEREST-TARGET-1256",
+          "EVEREST-TARGET-1210",
+          "EVEREST-TARGET-1258",
+          "EVEREST-TARGET-1209",
+          "EVEREST-TARGET-1255",
+          "EVEREST-TARGET-1264",
+          "EVEREST-TARGET-1253",
+          "EVEREST-TARGET-1397",
+          "EVEREST-TARGET-1266",
+          "EVEREST-TARGET-1372",
+          "EVEREST-TARGET-1267",
+          "EVEREST-TARGET-1403",
+          "EVEREST-TARGET-1401",
+          "EVEREST-TARGET-1404",
+          "EVEREST-TARGET-1337",
+          "EVEREST-TARGET-1335",
+          "EVEREST-TARGET-1220",
+          "EVEREST-TARGET-1374",
+          "EVEREST-TARGET-1219",
+          "EVEREST-TARGET-1308",
+          "EVEREST-TARGET-1277",
+          "EVEREST-TARGET-1278",
+          "EVEREST-TARGET-1419",
+          "EVEREST-TARGET-1346",
+          "EVEREST-TARGET-1418",
+          "EVEREST-TARGET-1350",
+          "EVEREST-TARGET-1424",
+          "EVEREST-TARGET-1239",
+          "EVEREST-TARGET-1240",
+          "EVEREST-TARGET-1310",
+          "EVEREST-TARGET-1236",
+          "EVEREST-TARGET-1238",
+          "EVEREST-TARGET-1289",
+          "EVEREST-TARGET-1378",
+          "EVEREST-TARGET-1163",
+          "EVEREST-TARGET-0315",
+          "EVEREST-TARGET-0318",
+          "EVEREST-TARGET-0097",
+          "EVEREST-TARGET-1455",
+          "EVEREST-TARGET-1478",
+          "EVEREST-TARGET-1487",
+          "EVEREST-TARGET-0304",
+          "EVEREST-TARGET-1512",
+          "EVEREST-TARGET-1466"
+        ],
+        "launches": 4,
+        "speed_badge": true,
+        "speed_points": 150,
+        "ten_hit_badge": true,
+        "volleys": 1
+      },
+      "equip_choice": 0,
+      "hit_goal": 8,
+      "hits": 59,
+      "mastery_unlocked": false,
+      "passed": false,
+      "recorded": true,
+      "score": 26295,
+      "stars": 0,
+      "tires": []
+    },
+    "event": "career_attempt_result",
+    "monotonic_usec": 103107093,
+    "physics_tick": 64607,
+    "seq": 10009,
+    "trial": 4
+  }
+]

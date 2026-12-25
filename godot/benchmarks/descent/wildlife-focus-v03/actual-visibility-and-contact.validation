@@ -1,0 +1,29 @@
+{
+  "events": 139,
+  "species_by_stage": {
+    "0": [
+      "dairy_cow",
+      "mountain_hare",
+      "pig",
+      "red_fox",
+      "roe_deer",
+      "sheep"
+    ],
+    "1": [
+      "mountain_hare",
+      "red_fox",
+      "roe_deer",
+      "sheep"
+    ],
+    "2": [
+      "mountain_hare",
+      "roe_deer"
+    ],
+    "4": [
+      "mountain_hare",
+      "roe_deer"
+    ]
+  },
+  "actual_startles": 1,
+  "coupled_ragdoll_impacts": 1
+}

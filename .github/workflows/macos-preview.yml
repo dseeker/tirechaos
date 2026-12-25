@@ -1,0 +1,42 @@
+name: Godot macOS Apple Silicon preview
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [godot/macos-arm64-preview]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos-arm64:
+    # Godot supports cross-export on Linux; the resulting Mach-O is not executed here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-macos/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-macos/data" >> "$GITHUB_ENV"
+          echo "GODOT_CI_MACOS_ONLY=1" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-macos
+          key: godot-4.8-macos-arm64-df6cc1aa-b8469c09
+      - name: Install checksum-verified Godot and Apple Silicon templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Export and verify arm64 preview ZIP
+        run: bash godot/tools/build_macos.sh "$RUNNER_TEMP/tc-macos-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TireChaos-macOS-arm64
+          path: ${{ runner.temp }}/tc-macos-${{ github.run_id }}-${{ github.run_attempt }}/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

@@ -4,9 +4,9 @@
 
 Aim for the perfect collision, release your tire into the wild and watch gravity turn the landscape into one enormous physics playground. Start with a child's bicycle tire. Earn your way to monster trucks and monstrous mining tires. The route is yours to choose; what happens next is up to physics.
 
-**[▶ Play in your browser](https://dseeker.github.io/tirechaos/)** · **[↓ Download for Windows or Linux](https://github.com/dseeker/tirechaos/releases)** · [Roadmap](ROADMAP.md)
+**[▶ Play in your browser](https://dseeker.github.io/tirechaos/)** · **[↓ Download desktop editions](https://github.com/dseeker/tirechaos/releases)** · [Roadmap](ROADMAP.md)
 
-*Desktop-first · Godot 4.8 · Single-player & local play · In development (v0.2 preview)*
+*Desktop-first · Godot 4.8 · Single-player & local play · In development (v0.3 candidate, v0.2 published)*
 
 ![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 
@@ -47,11 +47,11 @@ Begin small, collect scores and earn medals. Tires have distinct dimensions, mas
 | --- | --- | --- |
 | Child's bicycle, adult bicycle, wheelbarrow, motorcycle, mini car, performance car | SUV, forklift, skid steer, heavy truck, tractor | Monster truck, quarry loader, mining truck, ultra mining truck |
 
-Earn at least two clean stars in all six mountains to unlock Mastery and the monster truck. The legendary heavyweights require further mastery achievements. Unlock optional earned arcade powers for eligible car-size tires and above, such as slow time, ghost, size mutation, tire clusters and magnetism. Clean career runs remain unpowered. The geographic Everest controller does not yet support all mastery powers in this preview.
+Earn at least two clean stars in all six mountains to unlock Mastery and the monster truck. The legendary heavyweights require further mastery achievements. Unlock optional earned arcade powers for eligible car-size tires and above, such as slow time, ghost, size mutation, tire clusters and magnetism. Clean career runs remain unpowered. The upcoming geographic Everest update adds the five consumable effects; special tire variants remain a separate validation goal.
 
-![Career garage displays the unlocked child bicycle tire and later tire classes with unlock requirements and nominal masses](docs/screenshots/career-garage.webp)
+![Career garage with rendered tire collection cards, a three-dimensional tire showcase, stat gauges and locked classes](docs/screenshots/garage-v03.webp)
 
-*The actual earned-tire garage on a fresh profile (one of 15 classes earned). Later tires remain locked.*
+*Upcoming garage redesign, actual independent development capture. Later tires remain locked.*
 
 ## More ways to play
 
@@ -67,9 +67,9 @@ Build a chain-reaction arena with a limited placement budget. Choose a wave, dum
 
 Switch modes from the main menu at any time:
 
-![Main menu with Descent, Avalanche, Trials, Creator, tutorial and other mode cards](docs/screenshots/mode-menu.webp)
+![Main menu with a geographic mountain hero scene and illustrated mode cards](docs/screenshots/mode-hub-v03.webp)
 
-*Mode menu opened from Avalanche — v0.2 development preview.*
+*Upcoming premium mode hub, actual independent development capture.*
 
 | Trials | Your objective |
 | --- | --- |
@@ -85,7 +85,15 @@ In **Chaos Creator**, shape the hill's slope and roughness, place props and haza
 
 ## A living, cinematic world
 
-Photographic PBR terrain textures, changing materials, wind-swayed vegetation, birds, grazing wildlife, spatial recorded sound effects and responsive particles bring the mountains to life. Impacts transfer momentum into articulated animal ragdolls with non-graphic recovery. Surface changes affect grip; deeper contacts produce more prominent visual tire marks. Water responds with spray, resistance and skips.
+Photographic PBR terrain textures, changing materials, wind-swayed vegetation, birds, grazing wildlife, spatial recorded sound effects and responsive particles bring the mountains to life. Impacts transfer momentum into articulated animal ragdolls with non-graphic recovery. Surface changes affect grip; deeper contacts produce more prominent visual tire marks. Water responds with spray, resistance and skips. The next update adds contact-driven snow clouds, visually compressed ruts, rubber flecks, mud rooster tails and activated volcanic surfaces.
+
+![A tire throws powder on an actual Swiss slope](docs/screenshots/snow-contact-v03.webp)
+
+*Upcoming snow effects: actual natural physics, visual compaction only.*
+
+![A darkened tire in flowing, bubbling lava emitting black smoke](docs/screenshots/caldera-v03.webp)
+
+*Upcoming volcanic effects: actual staged contact fixture, not a pre-rendered cinematic.*
 
 The desktop renderer uses physically calibrated lighting and camera optics, dynamic shadows, atmospheric effects and contact-driven visual tire deformation. The browser build uses a lighter rendering profile; the desktop version is the intended visual showcase.
 
@@ -93,7 +101,7 @@ The desktop renderer uses physically calibrated lighting and camera optics, dyna
 
 | Edition | How to start |
 | --- | --- |
-| **Desktop (recommended)** | [Windows / Linux releases](https://github.com/dseeker/tirechaos/releases). Download the archive for your system, extract it, then run the executable with its `.pck` beside it. |
+| **Desktop (recommended)** | [Desktop releases](https://github.com/dseeker/tirechaos/releases). Download the archive for your system, extract it, then run the executable with its `.pck` beside it. Apple Silicon packages are planned for the next permanent release; the macOS export is ad hoc signed, not notarized. |
 | **Browser** | [Open the game](https://dseeker.github.io/tirechaos/) in a current desktop Chromium or Firefox browser with WebGL 2. Click Play and allow the substantial first download. |
 | **Source** | Open [`godot/project.godot`](godot/project.godot) in Godot 4.8 Standard and press F5. |
 
@@ -117,7 +125,7 @@ Everest also uses `A`/`D` for heading and `W`/`S` for launch speed. See the [com
 
 ## Where we're going
 
-Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, richer regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation and complete geographic Everest mastery. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
+Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, denser regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation, and complete geographic Everest mastery. The next major terrain phase expands every mode into longer, genuinely playable courses; Swiss Alps will use open elevation data and multiple valleys. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
 
 [**See the roadmap and verified feature coverage →**](ROADMAP.md) · [AAA quality gaps and Godot plugin evaluation](godot/AAA-QUALITY-ROADMAP.md)
 

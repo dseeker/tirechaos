@@ -78,10 +78,17 @@ func run()->void:
 	check(g.state=="RESULTS" and not g.replaying,"result stays available after replay until manual continue")
 	g.advance()
 	check(g.state=="READY","manual continue returns to ready")
-	# Fixture only: set remaining shot allowance to 1, without editing
-	# score/hit state or tire transform. Actual next launch exhausts bank.
+	# Subsequent natural routes now clear the accessible lightweight course.
+	# Explicitly stage a real miss at the opposite boundary for the last-shot
+	# refill probe. Do not edit the banked score, hit ledger or result.
 	g.shots=1
-	await launch_natural(-6)
+	g.launch()
+	await ticks(2)
+	g.tire.position=Vector3(10,g.world.height(10,-119.8)+g.effective_spec().radius+.05,-119.8)
+	g.tire.linear_velocity=Vector3(0,0,-10)
+	for i in 100:
+		await physics_frame
+		if g.state=="RESULTS":break
 	check(g.state=="RESULTS" and g.shots==0 and g.run_stars==0,"genuine failed exhausted volley")
 	score=g.stage_score
 	hits=g.career_hits.hits.size()
@@ -119,15 +126,24 @@ func run()->void:
 	for t in g.world.targets.get_children():
 		if struck>=10 or g.state!="RUNNING":break
 		if t.broken or t.career_light_mass<=0.0:continue
-		var p0:Vector3=t.global_position-Vector3.RIGHT*1.7
-		p0.y=g.world.height(p0.x,p0.z)+g.effective_spec().radius+.05
-		g.tire.global_position=p0
-		g.tire.rotation=Vector3.ZERO
-		g.tire.linear_velocity=Vector3.RIGHT*12
-		g.tire.angular_velocity=Vector3(0,0,-12.0/g.effective_spec().radius)
-		for i in 80:
-			await physics_frame
+		# Movable cartons can shift after prior contacts/terrain settling.
+		# Aim each explicitly staged real approach at its current solver pose.
+		for degrees in [0.0,18.0,-20.0]:
 			if t.broken or g.state!="RUNNING":break
+			var h:=deg_to_rad(degrees)
+			var forward:=Vector3(cos(h),0,sin(h))
+			var center:Vector3=t.light_body.global_position
+			var p0:=center-forward*1.25
+			p0.y=CareerLaunchProfile.seated_y(g.world,p0.x,p0.z,g.effective_spec(),h)
+			g.tire.global_position=p0
+			g.tire.rotation=Vector3(0,-h,0)
+			g.tire.linear_velocity=forward.slide(g.world.normal_at(p0.x,p0.z)).normalized()*12
+			g.tire.angular_velocity=g.tire.global_basis.z*(-12.0/g.effective_spec().radius)
+			g.pre_contact_speed=12
+			g.pre_contact_dir=g.tire.linear_velocity.normalized()
+			for i in 55:
+				await physics_frame
+				if t.broken or g.state!="RUNNING":break
 		if t.broken:struck+=1
 	check(struck>=10 and g.career_hits.hits.size()>=10,"ten distinct physically broken trays, no fabricated hit events")
 	check(g.career_hits.rewards.has("TEN HITS") and g.career_hits.rewards.has("COMBO TRIPLE"),"10-hit and combo milestones awarded from actual contacts")

@@ -17,13 +17,15 @@ if [[ ! -x "$bin_dir/godot" ]] || ! "$bin_dir/godot" --version | grep -q '^4\.8\
   install -m755 "$work/Godot_v4.8-stable_linux.x86_64" "$bin_dir/godot"
 fi
 files=(version.txt web_nothreads_release.zip web_nothreads_debug.zip linux_release.x86_64 windows_release_x86_64.exe)
+# The independent Apple Silicon packaging job can avoid unnecessary binaries.
+if [[ ${GODOT_CI_MACOS_ONLY:-0} == 1 ]]; then files=(version.txt macos.zip); fi
 missing=0
 for file in "${files[@]}"; do [[ -s "$templates/$file" ]] || missing=1; done
 if [[ $missing == 1 ]]; then
   curl -fsSL --retry 3 "$base/$archive" -o "$work/$archive"
   (cd "$work"; echo 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  Godot_v4.8-stable_export_templates.tpz' | sha256sum -c -)
   for file in "${files[@]}"; do unzip -p "$work/$archive" "templates/$file" > "$templates/$file"; done
-  chmod +x "$templates/linux_release.x86_64"
+  if [[ -f "$templates/linux_release.x86_64" ]]; then chmod +x "$templates/linux_release.x86_64"; fi
 fi
 "$bin_dir/godot" --version
 if [[ -n ${GITHUB_PATH:-} ]]; then echo "$bin_dir" >> "$GITHUB_PATH"; fi

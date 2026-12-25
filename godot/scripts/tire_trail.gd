@@ -19,10 +19,12 @@ var batch_colors:=PackedColorArray()
 var batch_indices:=PackedInt32Array()
 var batches: Array[MeshInstance3D]=[]
 var material: ShaderMaterial
+var snow_fx:SnowContactFX
 func _ready() -> void:
 	material=ShaderMaterial.new()
 	material.shader=preload("res://shaders/tire_track.gdshader")
 func reset_run() -> void:
+	if is_instance_valid(snow_fx):snow_fx.reset_contact()
 	run_count=0
 	run_peak=0.0
 	previous=Vector3.INF
@@ -46,6 +48,13 @@ func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Di
 	var kind:=world.surface_kind(p.x,p.z)
 	var soft:float={"GRASS":0.74,"DIRT":1.0,"POWDER":1.0,"ICE":0.12,"BASALT":0.08}.get(kind,0.0)
 	var contact:=tire.get_colliding_bodies().has(world.surface)
+	if world.biome>=4:
+		if not is_instance_valid(snow_fx):
+			snow_fx=SnowContactFX.new();add_child(snow_fx);snow_fx.configure(world)
+		if kind in ["POWDER","ICE"] and tire is TireDeformableBody:
+			for manifold in tire.surface_manifolds:
+				if is_instance_valid(manifold.collider) and manifold.collider==world.surface:
+					snow_fx.observe(manifold.point,manifold.velocity,manifold.incoming,manifold.impulse,tire.mass,spec.radius,spec.width,manifold.slip,manifold.dt)
 	var result: Dictionary={}
 	if contact and soft>0.0 and not world.outside_map(p):
 		var normal:=world.normal_at(p.x,p.z)
@@ -64,6 +73,7 @@ func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Di
 			_stamp(world,previous,p,width,strength,kind)
 			previous=p
 			result={"strength":strength,"impact_impulse":impulse,"surface":kind,"count":run_count,"width":width}
+			if is_instance_valid(snow_fx):result["snow_contact_fx"]=snow_fx.snapshot()
 	else:
 		previous=Vector3.INF
 	previous_grounded=contact
@@ -74,7 +84,7 @@ func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:floa
 	run_count+=1
 	peak=maxf(peak,strength)
 	run_peak=maxf(run_peak,strength)
-	if DisplayServer.get_name()=="headless": return
+	if DisplayServer.get_name()=="headless" or kind in ["POWDER","ICE"]: return
 	var dir:=Vector3(b.x-a.x,0,b.z-a.z).normalized()
 	if dir.length_squared()<0.01: return
 	var side:=Vector3(-dir.z,0,dir.x)

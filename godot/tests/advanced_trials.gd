@@ -17,7 +17,7 @@ func fire(p:float,h:float=0.0,loft:float=45.0,off:float=0.0):
 	game.power_slider.value=p;game.angle_slider.value=h;game.extra_slider.value=loft;game.offset_slider.value=off
 	check(game.launch(),"real launch accepted")
 	await ticks(1)
-	for i in 4800:
+	for i in 23000:
 		await physics_frame
 		if game.state!=AdvancedTireTrials.State.RUNNING:break
 	check(game.state==AdvancedTireTrials.State.RESULT,"real run terminates")
@@ -34,10 +34,11 @@ func _run():
 	var before:Vector3=arm.position-game.passenger[0].position
 	await ticks(75)
 	check((arm.position-game.passenger[0].position).distance_to(before)>0.015,"dummy limb physically articulates relative to torso")
-	for i in 3500:
+	for i in 23000:
 		await physics_frame
 		if game.state==AdvancedTireTrials.State.RESULT:break
 	check(game.state==AdvancedTireTrials.State.RESULT and game.last_result.spins>=3,"axle rotation produces real spin score")
+	check(game.last_result.distance_m>=150 and game.last_result.duration_s>=25,"Derby natural long-course traversal measured")
 	check(game.last_result.points==game.last_result.spins*100+(100 if game.last_result.success and not game.last_result.safety_stop else 0),"Derby score matches measured rotations")
 	check(game.passenger.all(func(b):return b.position.is_finite() and b.position.distance_to(game.tire.position)<3.0),"dummy remains finite and harnessed")
 	print("DERBY RESULT ",game.last_result)
@@ -61,11 +62,11 @@ func _run():
 	var pred:=sin((game.clock+1.82)*(0.65+0.15*game.stage))*minf(1.6,0.30+float(game.stage)*0.32)
 	await fire(11.0,rad_to_deg(atan2(pred,game.pole_base.x-game.lie.x)),55)
 	check(game.last_result.landed and game.last_result.combo==2 and game.last_result.points==200,"moving pole consecutive natural ring earns 2x combo")
-	for i in 3:
+	for i in AdvancedTireTrials.STAGES[AdvancedTireTrials.Mode.RING]-2:
 		game.advance();await ticks(4);await fire(9.0,25,45)
 		check(not game.last_result.landed,"deliberate off-angle toss misses instead of fake capture")
 	game.advance()
-	check(game.state==AdvancedTireTrials.State.COMPLETE,"five progressive ring attempts finish")
+	check(game.state==AdvancedTireTrials.State.COMPLETE,"eight progressive ring attempts finish")
 	await load_mode("tire_golf")
 	check(game.state==AdvancedTireTrials.State.AIM and game.goal_radius>0,"Golf ready with physical green")
 	await fire(9.0)
@@ -93,11 +94,11 @@ func _run():
 	check(game.last_result.objects>=8 and game.last_result.chain_depth>=4,"real domino cascade grows beyond tire contact")
 	check(game.last_result.direct<game.last_result.objects,"indirect chain reactions count separately")
 	check(game.shot==1,"one launch drives chain")
-	for i in 2:
+	for i in AdvancedTireTrials.STAGES[AdvancedTireTrials.Mode.ARTIST]-1:
 		game.advance();await ticks(3);await fire(9.0)
 		check(game.last_result.chain_depth>=4,"advanced actual cascade chain")
 	game.advance()
-	check(game.state==AdvancedTireTrials.State.COMPLETE,"three Artist levels complete")
+	check(game.state==AdvancedTireTrials.State.COMPLETE,"five Artist levels complete")
 	await load_mode("speed_demon")
 	await fire(9.0,30)
 	check(not game.last_result.finished,"off-line physical speed trial fails")
@@ -108,6 +109,7 @@ func _run():
 		for p in [9.0,10.0,12.0,13.0] if i==0 else [10.0,12.0,13.0,9.0]:
 			await fire(p)
 			if game.last_result.finished and game.last_result.checkpoints==game.last_result.required:
+				check(game.last_result.distance_m>=[300.0,600.0,900.0][i] and game.last_result.duration_s>=20.0,"long physical route measured across escalating stage")
 				cleared=true
 				game.advance();await ticks(3)
 				break
@@ -115,6 +117,6 @@ func _run():
 		check(cleared,"all ordered physical checkpoint gates cleared")
 	check(game.state==AdvancedTireTrials.State.COMPLETE and game.speed_total_time>0,"three timed descents finish")
 	var cfg:=ConfigFile.new()
-	check(cfg.load(AdvancedTireTrials.RECORD_PATH)==OK and cfg.get_value("SPEED DEMON","time_1",0.0)>0,"local measured course best persists")
+	check(cfg.load(AdvancedTireTrials.RECORD_PATH)==OK and cfg.get_value("SPEED DEMON / LONG COURSE","time_1",0.0)>0,"local measured course best persists")
 	print("ADVANCED TRIALS QA %d assertions, %d failures"%[checks,failures])
 	quit(1 if failures>0 else 0)

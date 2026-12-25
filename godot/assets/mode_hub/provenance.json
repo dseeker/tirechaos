@@ -1,0 +1,282 @@
+{
+  "source": "Side tiles are actual native Compatibility viewport capture board a152a466; crop only and WebP encode. Career hero is a deliberately posed offline native Forward+ capture of production Everest DEM terrain and real CareerTireArt tractor model from main 265606d, not a live gameplay screenshot or player unlock claim.",
+  "art": {
+    "career": {
+      "source_capture_id": "Everest native offline hero (hero2)",
+      "source_commit": "265606df11cef5672bf295f9398b3bf80b337315",
+      "source_capture_sha256": "a838ba4d7cb7a1f3ae140c160e01e4527ea85d54824b05b8c40d1ae4b4678847",
+      "crop_pixels_xyxy": [
+        0,
+        179,
+        1280,
+        535
+      ],
+      "size": [
+        1280,
+        356
+      ],
+      "asset_sha256": "d6ad79127739f6e8d9adb16943218b07a69ca46488742faff7da5f99e1458817",
+      "bytes": 13882
+    },
+    "avalanche": {
+      "source_capture_id": "AV-03",
+      "source_capture_sha256": "ea3ba9e9ba2c06813ca30138f25318e93ef9b8beb98d928219a223093f37fc5d",
+      "original_viewport_rect_xyxy": [
+        210,
+        188,
+        1400,
+        706
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        168,
+        150,
+        1120,
+        565
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        278
+      ],
+      "asset_sha256": "3c5aff67e0e0b71079366b783a46b90d33eda3ed72a3b8d2bea9bd785fd29803",
+      "bytes": 25456
+    },
+    "bowling": {
+      "source_capture_id": "BW-02",
+      "source_capture_sha256": "d5753e3a3b8ad42540e0b6d11f5a245915d04d4346e90fc71ddd646fc97fbea3",
+      "original_viewport_rect_xyxy": [
+        240,
+        220,
+        1360,
+        710
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        192,
+        176,
+        1088,
+        568
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        280
+      ],
+      "asset_sha256": "d21cc5fab1abaa5c11159c09f16a17c3fbc97336392c27c241fd45d638d3f616",
+      "bytes": 33322
+    },
+    "curling": {
+      "source_capture_id": "CU-02",
+      "source_capture_sha256": "2e23bafdd72d35581d3533e62cdeb107b3848439a7eeef8e3e0f080bb98cd66c",
+      "original_viewport_rect_xyxy": [
+        240,
+        222,
+        1360,
+        712
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        192,
+        178,
+        1088,
+        570
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        280
+      ],
+      "asset_sha256": "b653e23a19a4afe1cfdbfaa394bac34b2aa093c2f8aba68a56f58f43fa82a3c6",
+      "bytes": 22466
+    },
+    "creator": {
+      "source_capture_id": "SB-02",
+      "source_capture_sha256": "cf2aa66bc62fb462b4ea2e559eee40567e24d9b3b3443b96a39154757ccd5989",
+      "original_viewport_rect_xyxy": [
+        414,
+        170,
+        1534,
+        730
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        331,
+        136,
+        1227,
+        584
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        320
+      ],
+      "asset_sha256": "6de2603758f8064b61ffdca0f2f63e57dfe7eaed25a3176c6463b39836e5d647",
+      "bytes": 8854
+    },
+    "tutorial": {
+      "source_capture_id": "LAB-03",
+      "source_capture_sha256": "45ab6bb8b13cafb4a56e3e713217fbde32fb386311e6b8aee18a6c628cb93916",
+      "original_viewport_rect_xyxy": [
+        425,
+        140,
+        1545,
+        740
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        340,
+        112,
+        1236,
+        592
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        343
+      ],
+      "asset_sha256": "f36ecd4f52bcd204b5468dde3515fbfdb741265102ee3f02768dfc0a1a96afef",
+      "bytes": 20678
+    },
+    "dizzy": {
+      "source_capture_id": "DD-02",
+      "source_capture_sha256": "2f0301be352ecf2612da1a6a9a6ee0e74c4f71a1c5cd28adbbac42f7576d7173",
+      "original_viewport_rect_xyxy": [
+        240,
+        205,
+        1360,
+        720
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        192,
+        164,
+        1088,
+        576
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        294
+      ],
+      "asset_sha256": "828d3153e6ac4a5f4f3df3d4307199c5063ca4983b503b636d9317f3e52d1e55",
+      "bytes": 13410
+    },
+    "ring": {
+      "source_capture_id": "RT-02",
+      "source_capture_sha256": "3dfb11584cd0d50b3e19e937d174422578bd375ad5dd452edff16f7f6d23c5fb",
+      "original_viewport_rect_xyxy": [
+        235,
+        195,
+        1355,
+        720
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        188,
+        156,
+        1084,
+        576
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        300
+      ],
+      "asset_sha256": "bdc518ec85d3b3def3b417e43e3a9ed3de81f474b2665edd686e2f036d408dcd",
+      "bytes": 4836
+    },
+    "golf": {
+      "source_capture_id": "TG-02",
+      "source_capture_sha256": "b00f85d001d2d6ba86cbb2cd622bf714e6056bc673d73f44ab50d78d80d8c652",
+      "original_viewport_rect_xyxy": [
+        250,
+        205,
+        1370,
+        720
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        200,
+        164,
+        1096,
+        576
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        294
+      ],
+      "asset_sha256": "525b64eec5e804af61e612f10c06f8b0a78de53c19af96e70d2de98577460e0b",
+      "bytes": 12740
+    },
+    "artist": {
+      "source_capture_id": "AA-02",
+      "source_capture_sha256": "3806d2bc025be21c3bad7aa154f760d3d268878c36d09d36d6f517e273e34170",
+      "original_viewport_rect_xyxy": [
+        250,
+        202,
+        1370,
+        720
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        200,
+        162,
+        1096,
+        576
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        296
+      ],
+      "asset_sha256": "f4e768399c2217c52cc52b11bbd101a2e6ba1375c6e43c605a48fd2bf73e2f5a",
+      "bytes": 5364
+    },
+    "speed": {
+      "source_capture_id": "SD-02",
+      "source_capture_sha256": "0d8e6eb5063f424531905f7014ce6e3e0abdbdf77b4d4df70783311f9f687aeb",
+      "original_viewport_rect_xyxy": [
+        185,
+        200,
+        1305,
+        714
+      ],
+      "embedded_jpeg_crop_xyxy": [
+        148,
+        160,
+        1044,
+        571
+      ],
+      "embedded_jpeg_size": [
+        1280,
+        720
+      ],
+      "size": [
+        640,
+        294
+      ],
+      "asset_sha256": "1a598df57a0382f1356f47916058fdf276b23493f3e75799c14e6f7b53f344e5",
+      "bytes": 15040
+    }
+  }
+}

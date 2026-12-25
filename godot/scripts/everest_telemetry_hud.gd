@@ -46,3 +46,10 @@ func refresh(d:Dictionary) -> void:
 	numbers.text="ALT  %s m   ↓ %s m"%[str(roundi(d.get("altitude_m",0.0))),str(roundi(d.get("drop_m",0.0)))]
 	motion.text="%d km/h   ·   %d RPM   ·   %.2f km PATH"%[roundi(d.get("speed_kmh",0.0)),roundi(d.get("spin_rpm",0.0)),d.get("path_m",0.0)/1000.0]
 	status.text="AIR  %.1fs   ·   CLEARANCE %dm   ·   SLABS %d"%[d.get("airtime_s",0.0),roundi(d.get("clearance_m",0.0)),int(d.get("slab_releases",0))]
+
+# Keep telemetry above the actual measured launch panel, not at a fixed
+# overlapping location. Running view restores the original bottom location.
+func reserve_bottom(height:float)->void:
+	if not is_instance_valid(panel):return
+	panel.offset_top=-150-height
+	panel.offset_bottom=-24-height

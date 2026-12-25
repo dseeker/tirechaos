@@ -52,7 +52,7 @@ func _run() -> void:
 	var old:=game.pins[0].position
 	await ticks(75)
 	check(old.distance_to(game.pins[0].position)>0.03,"moving pins change actual positions before launch")
-	# Play through three racks from input. Natural score can vary with aiming.
+	# Play through five racks from input. Natural score can vary with aiming.
 	var real_spare:=false
 	while game.state!=TireTrials.State.COMPLETE:
 		var second_offset:=0.0
@@ -68,7 +68,7 @@ func _run() -> void:
 		game.advance()
 		await ticks(4)
 	check(real_spare,"second real launch at remaining pin demonstrates a spare")
-	check(game.round_index==TireTrials.ROUND_LIMIT,"bowling three-rack match finishes")
+	check(game.round_index==TireTrials.ROUND_LIMIT,"bowling five-rack match finishes")
 	check(game.bowling_score>=first,"final bowling score conserved")
 	await load_mode("res://scenes/tire_curling.tscn")
 	check(game.state==TireTrials.State.AIM,"curling ready state")
@@ -92,7 +92,7 @@ func _run() -> void:
 		game.advance()
 		await ticks(2)
 		if game.state==TireTrials.State.AIM: await launch_and_wait(7.0,1.0 if game.player==0 else -1.0,0.15 if game.player==0 else -0.15)
-	check(game.shot==TireTrials.STONES_PER_SIDE*2,"six-shot hot-seat game completes")
+	check(game.shot==TireTrials.STONES_PER_SIDE*2,"ten-shot hot-seat game completes")
 	check(game.curling_score==game._calculate_curling_scores(),"final score still matches actual ring positions")
 	game.advance()
 	await ticks(5)

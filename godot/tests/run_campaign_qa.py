@@ -19,8 +19,20 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
+ ("irish_open_geology","irish_open_geology_qa",[],None),
+ ("career_garage_visual","career_garage_visual_qa",[],None),
+ ("impact_cinematic","impact_cinematic_qa",[],None),
+ ("impact_cinematic_manual","impact_cinematic_qa",["--manual"],None),
+ ("impact_cinematic_comfort","impact_cinematic_qa",["--comfort"],None),
+ ("everest_impact_cinematic","everest_impact_cinematic_qa",[],None),
+ ("everest_mastery_powers","everest_mastery_powers_qa",[],None),
+ ("everest_cluster","everest_cluster_qa",[],None),
+ ("everest_ghost_magnet","everest_ghost_magnet_qa",[],None),
+ ("snow_contact_fx","snow_contact_fx_qa",[],None),
+ ("everest_snow_contact_fx","everest_snow_contact_fx_qa",[],None),
  ("living_world","descent_living_world",[],["--require-hero-return","--require-aerial"]),
  ("extreme","descent_extreme",[],[]),
+ ("caldera_vfx","caldera_vfx_qa",[],["--allow-no-impacts"]),
  ("campaign","descent_campaign",[],["--require-hero-return","--require-unlocks"]),
  ("campaign_content","descent_campaign_content",[],["--allow-no-impacts"]),
  ("playtest","descent_playtest",[],["--require-hero-return"]),
@@ -48,21 +60,28 @@ SUITES=[
  ("desktop_quality","desktop_quality_qa",[],None),
  ("gpu_capture","gpu_capture_qa",[],None),
  ("mode_hub","mode_hub_qa",[],["--allow-empty-session"]),
+ ("premium_mode_hub","premium_mode_hub_qa",[],None),
  ("universal_navigation","universal_mode_navigation_qa",[],None),
  ("scenery_physics","scenery_physics_qa",[],None),
  ("web_mesh_budget","web_mesh_budget_qa",[],None),
  ("formation_modes","formation_modes_qa",[],None),
  ("avalanche_camera","avalanche_camera_qa",[],None),
+ ("avalanche_hud","avalanche_hud_qa",[],None),
  ("career_progress","career_progress_qa",[],None),
  ("career_catalog_physics","career_catalog_physics_qa",[],None),
  ("career_runtime","career_runtime_qa",[],None),
  ("career_default_launch","career_default_launch_qa",[],None),
+ ("career_wildlife_visibility","career_wildlife_visibility_qa",[],"career_wildlife"),
+ ("career_light_carton","career_light_carton_qa",[],None),
+ ("tire_terrain_fx","tire_terrain_fx_qa",[],"terrain_fx"),
  ("career_hit_runtime","career_hit_runtime_qa",[],None),
+ ("physical_rest","physical_rest_qa",[],["--allow-no-impacts"]),
  ("career_mastery_runtime","career_mastery_runtime_qa",[],None),
  ("career_giant_impact","career_giant_impact_qa",[],None),
  ("career_tire_art","career_tire_art_qa",[],None),
  ("everest_true_scale","everest_true_scale_qa",[],None),
  ("everest_nextgen_stage","everest_nextgen_stage_qa",[],None),
+ ("everest_launch_ui","everest_launch_ui_qa",["--everest-ui-fixture"],None),
  ("everest_campaign_bridge","everest_campaign_bridge",["--true-scale-everest"],None),
  ("everest_snow","everest_snow_qa",[],None),
  ("everest_director","everest_scale_director",[],None),
@@ -77,6 +96,7 @@ SUITES=[
  ("storm_records","avalanche_records_qa",[],"avalanche"),
  ("trials","tire_trials",[],"trials"),
  ("advanced_trials","advanced_trials",[],"advanced_trials"),
+ ("long_trials","long_trials_course_qa",[],"advanced_trials"),
  ("creator","chaos_creator",[],"creator"),
  ("lab_smoke","smoke",[],None),
 ]
@@ -124,6 +144,9 @@ def run_suite(suite,args,out):
             if name=="alpine_water":
                 run_logged([sys.executable,"tests/validate_alpine_water.py",str(trace),"--require-natural-finish"],out/"alpine-water-specific.validation",60)
                 count+=1
+            elif name=="physical_rest":
+                run_logged([sys.executable,"tests/validate_physical_rest.py",str(trace)],out/"physical-rest-specific.validation",60)
+                count+=1
             elif name=="wildlife_momentum":
                 run_logged([sys.executable,"tests/validate_wildlife_momentum.py",str(trace),"--minimum","5"],out/"wildlife-momentum-specific.validation",60)
                 count+=1
@@ -134,6 +157,17 @@ def run_suite(suite,args,out):
                 flags=["--feature-probe"] if name=="campaign_content" else []
                 run_logged([sys.executable,"tests/validate_campaign_content.py",str(trace),*flags],out/f"{name}-mission-specific.validation",60)
                 count+=1
+        elif policy=="terrain_fx":
+            run_logged([sys.executable,"tests/validate_tire_terrain_fx.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
+        elif name=="everest_launch_ui":
+            run_logged([sys.executable,"tests/validate_geographic_rest.py",str(trace)],out/"everest-launch-ui-specific.validation",60)
+            count+=1
+        elif name=="career_giant_impact":
+            geographic=out/f"{name}.session02.jsonl"
+            run_logged([sys.executable,"tests/validate_geographic_rest.py",str(geographic),"--require-valley-continuation"],out/"geographic-rest-specific.validation",60)
+            count+=1
+        elif policy=="career_wildlife":
+            run_logged([sys.executable,"tests/validate_career_wildlife.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
         elif policy=="farm":
             for t in traces:
                 run_logged([sys.executable,"tests/validate_farm_trace.py",str(t)],t.with_suffix(".validation"),60);count+=1

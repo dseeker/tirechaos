@@ -3,7 +3,8 @@ extends AnimatableBody3D
 const KINDS:=["TIMBER CRATE","SUPPLY BARREL","STONE CAIRN","COW SURPRISE","MOUNTAIN HARE","PIG","SHEEP","ROE DEER","RED FOX"]
 const POINTS:=[150,250,350,175,225,175,200,225,225]
 var kind:=0
-const LIGHT_SIZE:=Vector3(.44,.24,.68)
+const LIGHT_SIZE:=CareerLightCarton.SIZE
+var light_body:CareerLightCarton
 var career_light_mass:=0.0
 var target_id: String
 var broken:=false
@@ -21,6 +22,10 @@ var animal_skeleton: Skeleton3D
 var ragdoll: WildlifeRagdoll
 var recovery_elapsed:=-1.0
 var recovered:=false
+var startle_time:=-1.0
+var startle_from:=Vector3.ZERO
+var startle_away:=Vector3.RIGHT
+var startle_distance:=0.0
 var recovery_from: Array[Transform3D]=[]
 var recovery_to: Array[Transform3D]=[]
 var reaction_direction:=Vector3.RIGHT
@@ -50,19 +55,16 @@ func _ready() -> void:
 	collision_mask=4|8
 	mat=LabArena.material([Color("#886044"),Color("#365f85"),Color("#7e8583"),Color("#e7e0ce"),Color("#b28c5e"),Color("#bd9787"),Color("#d4cfc3"),Color("#896644"),Color("#c46e39")][kind],0.65 if kind==1 else 0.0,0.76)
 	trim=LabArena.material(Color("#343232"),0.7,0.56)
-	var shape:=CollisionShape3D.new()
 	if career_light_mass>0.0:
-		# Empty small produce tray, not a full-size supply crate.
-		var box:=BoxShape3D.new()
-		box.size=LIGHT_SIZE
-		shape.shape=box
-		var prop:Node3D=load("res://assets/models/crate.glb").instantiate()
-		add_child(prop)
-		WebProfile.optimize_visual_tree(prop,650,true)
-		prop.scale=Vector3(1.81*LIGHT_SIZE.x/.96,2.13*LIGHT_SIZE.y,0.82*LIGHT_SIZE.z/.96)
-		prop.position=Vector3(0,-LIGHT_SIZE.y*.47,0)
-		add_child(shape)
+		# The logical stable target ID remains on this node. Its only
+		# physical shape/visual belongs to the actual movable 180g carton.
+		collision_layer=0
+		collision_mask=0
+		light_body=CareerLightCarton.new()
+		add_child(light_body)
+		light_body.build(self)
 		return
+	var shape:=CollisionShape3D.new()
 	if kind>=3:
 		var animal_shape:=BoxShape3D.new()
 		animal_shape.size=ANIMAL_SIZES[kind-3]
@@ -211,8 +213,43 @@ func _set_animal_clip(clip: String, at: float) -> void:
 	if is_instance_valid(animal_skeleton): animal_skeleton.reset_bone_poses()
 	animal_animation.seek(clip_time,true)
 
+func startle_from_contact(incoming:Vector3,impulse:float)->void:
+	# An underpowered hit does not toss a large animal. Show a short
+	# exaggerated self-propelled avoidance step using the licensed gait.
+	# Clear the scored proxy so the same encounter cannot farm points.
+	if broken:return
+	startle_from=position
+	startle_away=Vector3(incoming.x,0,incoming.z).normalized()
+	if startle_away.length_squared()<.01:startle_away=Vector3.RIGHT
+	startle_distance=clampf(.62+impulse/maxf(ANIMAL_MASSES[kind-3],1.0)*.8,.62,1.4)
+	startle_time=0.0
+	broken=true
+	recovered=true
+	collision_layer=0
+	collision_mask=0
+	show()
+
 func graze(t: float) -> void:
 	if broken and not recovered: return
+	if startle_time>=0.0:
+		var dt:=maxf(0.0,t-gait_last_time) if gait_last_time>=0.0 else 0.0
+		gait_last_time=t
+		startle_time+=minf(dt,.10)
+		var mountain:=get_parent().get_parent() as MountainWorld
+		var move_t:=smoothstep(0.0,.95,startle_time)
+		var p:=startle_from+startle_away*startle_distance*move_t
+		if is_instance_valid(mountain) and not mountain.outside_map(p) and not mountain.in_lake(p.x,p.z):
+			var n:=mountain.normal_at(p.x,p.z)
+			var f:=startle_away.slide(n).normalized()
+			if f.length_squared()>.1:basis=Basis(n.cross(f).normalized(),n,f)
+			position=Vector3(p.x,mountain.height(p.x,p.z),p.z)+n*.53
+		if is_instance_valid(animal_animation):_animate_gait(ANIMAL_MOVE[kind-3],t,mountain,true)
+		if startle_time>=.95:
+			startle_time=-1.0
+			graze_origin=position
+			graze_rotation=rotation
+			gait_blend_elapsed=1.0
+		return
 	var old:=global_position
 	var dt:=t-gait_last_time if gait_last_time>=0.0 else 0.0
 	gait_last_time=t

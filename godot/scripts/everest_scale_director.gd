@@ -2,14 +2,15 @@ class_name EverestScaleDirector
 extends Camera3D
 ## Standalone 1m-unit alpine cinematography. The terrain and real rigid body
 ## remain authoritative; this script never changes physics, time or scoring.
-enum View { SUMMIT, CHASE, TUMBLE, VISTA, SNOW_SLAB, FORMATION }
-const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB RELEASE","FORMATION DRONE"]
+enum View { SUMMIT, CHASE, TUMBLE, VISTA, SNOW_SLAB, FORMATION, IMPACT }
+const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB RELEASE","FORMATION DRONE","IMPACT ORBIT"]
 const FAR_METRES:=12000.0
 const VISTA_SECONDS:=1.65
 const SLAB_SECONDS:=2.25
 var view:=View.SUMMIT
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_enabled:=false
+var impact_cinematic:=ImpactCinematic.new()
 var radius:=.4
 var terrain:Node3D
 var optic:=CinematicLens.new()
@@ -63,6 +64,7 @@ func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAt
 
 func reset() -> void:
 	formation.stop()
+	impact_cinematic.reset()
 	initialized=false
 	sampled=false
 	view=View.SUMMIT
@@ -130,14 +132,27 @@ func snow_slab_release(point:Vector3,downhill:Vector3,severity:float) -> void:
 	slab_point=point
 	slab_downhill=downhill.normalized()
 	slab_severity=severity
-	if not formation_enabled and not reduce_motion and slab_cooldown<=0.0 and slab_remaining<=0.0:
+	if not formation_enabled and not reduce_motion and not impact_cinematic.active and slab_cooldown<=0.0 and slab_remaining<=0.0:
 		slab_remaining=SLAB_SECONDS
 		slab_cooldown=6.0
+
+func begin_impact(tire:RigidBody3D,body:Node3D,point:Vector3,incoming:Vector3,id:String)->bool:
+	_camera_settings()
+	if formation_enabled or reduce_motion or incoming.length()<1.6:return false
+	if not impact_cinematic.begin(self,tire.global_position,point,incoming,body,maxf(.55,radius),id):return false
+	slab_remaining=0.0
+	vista_remaining=0.0
+	return true
+
+func cancel_impact()->void:
+	if impact_cinematic.active:impact_cinematic.stop()
+	if view==View.IMPACT:view=View.CHASE
 
 func cycle_camera() -> void:
 	# Explicit C selection. The moving subject and snow simulation are
 	# never interrupted, and the next view starts at the actual camera pose.
 	formation_enabled=not formation_enabled
+	cancel_impact()
 	formation.stop()
 	vista_remaining=0.0
 	slab_remaining=0.0
@@ -153,7 +168,7 @@ func telemetry() -> Dictionary:
 		"clearance_m":last_clearance,"speed_kmh":last_speed*3.6,"spin_rpm":last_spin,
 		"airtime_s":airborne_seconds,"longest_airtime_s":longest_airborne,
 		"camera":NAMES[view],"slab_releases":releases,"last_slab_severity":slab_severity,
-		"near_m":camera_near,"far_m":FAR_METRES,"lens":optic.snapshot(),"formation":formation.snapshot()
+		"near_m":camera_near,"far_m":FAR_METRES,"lens":optic.snapshot(),"formation":formation.snapshot(),"impact_active":impact_cinematic.active,"impact_elapsed_real_s":impact_cinematic.elapsed,"impact_factor":impact_cinematic.time_factor()
 	}
 
 func _terrain_safe(p:Vector3,desired:Vector3) -> Vector3:
@@ -201,6 +216,8 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if not sampled:start_measurement(tire)
 	var speed:=v.length()
 	var clearance:=maxf(0.0,p.y-_height(p)-radius)
+	if not running or reduce_motion or formation_enabled:cancel_impact()
+	impact_cinematic.step_clock(real_dt)
 	if formation_enabled:
 		view=View.FORMATION
 		formation.step(self,p,v,radius,dt,Callable(terrain,"height"))
@@ -224,6 +241,22 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	# normalized vectors on a real DEM (or an exactly opposite heading).
 	forward=smooth_planar_heading(forward,heading,1.0 if not initialized else 1.0-exp(-dt*3.8))
 	var side:=forward.cross(Vector3.UP).normalized()
+	if impact_cinematic.active:
+		var distance:=maxf(2.5,radius*10.0)+minf(speed*.06,maxf(radius*5.0,3.8))
+		var chase:=p+(-forward*.90+side*.34+Vector3.UP*.30).normalized()*distance
+		var chase_focus:=p+forward*distance*.13+Vector3.UP*clampf(v.y*.025,-distance*.1,distance*.06)
+		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,28.0)
+		global_position=data.position
+		var focus:Vector3=data.focus
+		var aim:=focus-global_position
+		if aim.length()>.1:look_at(focus,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)
+		optic.step(dt,physical,data.mm,lerpf(9.0,float(data.aperture),lens_strength),maxf(.25,-to_local(p.lerp(data.target,.35 if impact_cinematic.paired else 0.0)).z),data.wide,"EVEREST_MOVING_IMPACT",not initialized)
+		fov=optic.fov_degrees()
+		if not is_position_in_frustum(p):look_at(p,Vector3.UP if absf((p-global_position).normalized().dot(Vector3.UP))<.995 else forward)
+		view=View.IMPACT
+		relative_position=global_position-p;relative_focus=focus-p;tracked_position=p;initialized=true
+		if impact_cinematic.elapsed>=ImpactCinematic.DURATION:cancel_impact()
+		return
 	# Short, actual-airborne vistas punctuate a close tumble view. A
 	# prolonged >100m drop does not trap the camera in a tiny-tire vista.
 	vista_remaining=maxf(0.0,vista_remaining-dt)

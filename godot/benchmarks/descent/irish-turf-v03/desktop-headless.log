@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS exact published baseline shader source available
+PASS only Irish Compatibility terrain casting disabled; native retained
+PASS actual sun and prop-shadow rendering remain enabled
+PASS authored production terrain and four exact backdrop meshes
+PASS actual terrain texture sampler resource count=12
+PASS all 100 real baseline ground raycasts resolve
+PASS all actual terrain physical collision rays unchanged; max delta=0.0
+PASS authentic vegetation geometry budget remains
+IRISH_TURF_RESULT {"checks":8,"collision_delta_m":0.0,"failures":0,"geometry_submission_triangles":1336939,"texture_budget":12,"vegetation_batches":482,"vegetation_instances":4124,"web":false}

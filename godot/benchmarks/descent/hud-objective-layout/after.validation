@@ -1,0 +1,127 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS actual native window 1600x900
+CAREER GEOMETRY 1600x900 root=(1600.0, 900.0) mission=[P: (679.5, 20.0), S: (496.0, 22.0)] equip=[P: (679.5, 66.0), S: (496.0, 20.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=false
+CAREER STACK [P: (679.5, 20.0), S: (496.0, 66.0)] objectives=[P: (679.5, 44.0), S: (496.0, 20.0)] safe=(679.5, 1175.5)
+PASS 1600x900 three distinct objective/equip lines
+PASS 1600x900 stack lies between actual HUD ribbon bounds
+PASS 1600x900 objectives and navigation never intersect
+PASS 1600x900 all objective and equip data retained
+PASS 1600x900 full line visible: CLEAN ROLL  •  0/3 HITS  |  0 POWERS
+PASS 1600x900 full line visible: 10 HITS 0/10  ·  SPEED 0/40 km/h  ·  COMBO 0/3  ·  DIST 0/65m
+PASS 1600x900 full line visible: CLEAN PHYSICS
+PASS actual logical viewport capture career-ready-1600x900 (1600, 900)
+PASS actual native client-area capture career-ready-1600x900 (1600, 900)
+PASS career 1600x900 menu button visible
+PASS career 1600x900 actual mouse hit test opens Main Menu
+PASS career 1600x900 Escape returns same scene
+PASS career 1600x900 F8 opens Main Menu
+PASS career 1600x900 Escape pause opens
+PASS career 1600x900 mouse resume preserves scene
+PASS actual native window 1280x720
+CAREER GEOMETRY 1280x720 root=(1600.0, 900.0) mission=[P: (679.5, 20.0), S: (496.0, 22.0)] equip=[P: (679.5, 66.0), S: (496.0, 20.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=false
+CAREER STACK [P: (679.5, 20.0), S: (496.0, 66.0)] objectives=[P: (679.5, 44.0), S: (496.0, 20.0)] safe=(679.5, 1175.5)
+PASS 1280x720 three distinct objective/equip lines
+PASS 1280x720 stack lies between actual HUD ribbon bounds
+PASS 1280x720 objectives and navigation never intersect
+PASS 1280x720 all objective and equip data retained
+PASS 1280x720 full line visible: CLEAN ROLL  •  0/3 HITS  |  0 POWERS
+PASS 1280x720 full line visible: 10 HITS 0/10  ·  SPEED 0/40 km/h  ·  COMBO 0/3  ·  DIST 0/65m
+PASS 1280x720 full line visible: CLEAN PHYSICS
+PASS actual logical viewport capture career-ready-1280x720 (1600, 900)
+PASS actual native client-area capture career-ready-1280x720 (1280, 720)
+PASS career 1280x720 menu button visible
+PASS career 1280x720 actual mouse hit test opens Main Menu
+PASS career 1280x720 Escape returns same scene
+PASS career 1280x720 F8 opens Main Menu
+PASS career 1280x720 Escape pause opens
+PASS career 1280x720 mouse resume preserves scene
+PASS actual native window 1920x810
+CAREER GEOMETRY 1920x810 root=(1600.0, 900.0) mission=[P: (679.5, 20.0), S: (496.0, 22.0)] equip=[P: (679.5, 66.0), S: (496.0, 20.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=false
+CAREER STACK [P: (679.5, 20.0), S: (496.0, 66.0)] objectives=[P: (679.5, 44.0), S: (496.0, 20.0)] safe=(679.5, 1175.5)
+PASS 1920x810 three distinct objective/equip lines
+PASS 1920x810 stack lies between actual HUD ribbon bounds
+PASS 1920x810 objectives and navigation never intersect
+PASS 1920x810 all objective and equip data retained
+PASS 1920x810 full line visible: CLEAN ROLL  •  0/3 HITS  |  0 POWERS
+PASS 1920x810 full line visible: 10 HITS 0/10  ·  SPEED 0/40 km/h  ·  COMBO 0/3  ·  DIST 0/65m
+PASS 1920x810 full line visible: CLEAN PHYSICS
+PASS actual logical viewport capture career-ready-1920x810 (1600, 900)
+PASS actual native client-area capture career-ready-1920x810 (1920, 810)
+PASS career 1920x810 menu button visible
+PASS career 1920x810 actual mouse hit test opens Main Menu
+PASS career 1920x810 Escape returns same scene
+PASS career 1920x810 F8 opens Main Menu
+PASS career 1920x810 Escape pause opens
+PASS career 1920x810 mouse resume preserves scene
+PASS actual native window 1600x900
+PASS career real default launch
+CAREER GEOMETRY 1600x900 running root=(1600.0, 900.0) mission=[P: (679.5, 20.0), S: (496.0, 22.0)] equip=[P: (679.5, 66.0), S: (496.0, 20.0)] menu=[P: (695.0, 118.0), S: (210.0, 42.0)] overlaps=false
+CAREER STACK [P: (679.5, 20.0), S: (496.0, 66.0)] objectives=[P: (679.5, 44.0), S: (496.0, 20.0)] safe=(679.5, 1175.5)
+PASS 1600x900 running three distinct objective/equip lines
+PASS 1600x900 running stack lies between actual HUD ribbon bounds
+PASS 1600x900 running objectives and navigation never intersect
+PASS 1600x900 running all objective and equip data retained
+PASS 1600x900 running full line visible: CLEAN ROLL  •  0/3 HITS  |  0 POWERS
+PASS 1600x900 running full line visible: 10 HITS 0/10  ·  SPEED 44/40 km/h  ·  COMBO 0/3  ·  DIST 5/65m
+PASS 1600x900 running full line visible: CLEAN PHYSICS
+PASS actual logical viewport capture career-running-1600x900 (1600, 900)
+PASS actual native client-area capture career-running-1600x900 (1600, 900)
+TARGET FIELD authored placements=1521
+TARGET FIELD authored placements=1521
+PASS Everest read-only earned-stage fixture
+PASS actual native window 1600x900
+EVEREST GEOMETRY 1600x900 root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (1330.0, 55.0)] picker=[P: (20.0, 78.0), S: (169.0, 31.0)] menu=[P: (1370.0, 12.0), S: (210.0, 42.0)] overlaps=false
+PASS 1600x900 status and tire picker avoid menu
+PASS 1600x900 tire picker follows wrapped status
+PASS 1600x900 menu within viewport
+PASS 1600x900 all status and controls text visible
+PASS actual logical viewport capture everest-ready-1600x900 (1600, 900)
+PASS actual native client-area capture everest-ready-1600x900 (1600, 900)
+PASS Everest 1600x900 menu button visible
+PASS Everest 1600x900 actual mouse hit test opens Main Menu
+PASS Everest 1600x900 Escape returns same scene
+PASS Everest 1600x900 F8 opens Main Menu
+PASS Everest 1600x900 Escape pause opens
+PASS Everest 1600x900 mouse resume preserves scene
+PASS actual native window 1280x720
+EVEREST GEOMETRY 1280x720 root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (1330.0, 55.0)] picker=[P: (20.0, 78.0), S: (169.0, 31.0)] menu=[P: (1370.0, 12.0), S: (210.0, 42.0)] overlaps=false
+PASS 1280x720 status and tire picker avoid menu
+PASS 1280x720 tire picker follows wrapped status
+PASS 1280x720 menu within viewport
+PASS 1280x720 all status and controls text visible
+PASS actual logical viewport capture everest-ready-1280x720 (1600, 900)
+PASS actual native client-area capture everest-ready-1280x720 (1280, 720)
+PASS Everest 1280x720 menu button visible
+PASS Everest 1280x720 actual mouse hit test opens Main Menu
+PASS Everest 1280x720 Escape returns same scene
+PASS Everest 1280x720 F8 opens Main Menu
+PASS Everest 1280x720 Escape pause opens
+PASS Everest 1280x720 mouse resume preserves scene
+PASS actual native window 1920x810
+EVEREST GEOMETRY 1920x810 root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (1330.0, 55.0)] picker=[P: (20.0, 78.0), S: (169.0, 31.0)] menu=[P: (1370.0, 12.0), S: (210.0, 42.0)] overlaps=false
+PASS 1920x810 status and tire picker avoid menu
+PASS 1920x810 tire picker follows wrapped status
+PASS 1920x810 menu within viewport
+PASS 1920x810 all status and controls text visible
+PASS actual logical viewport capture everest-ready-1920x810 (1600, 900)
+PASS actual native client-area capture everest-ready-1920x810 (1920, 810)
+PASS Everest 1920x810 menu button visible
+PASS Everest 1920x810 actual mouse hit test opens Main Menu
+PASS Everest 1920x810 Escape returns same scene
+PASS Everest 1920x810 F8 opens Main Menu
+PASS Everest 1920x810 Escape pause opens
+PASS Everest 1920x810 mouse resume preserves scene
+PASS actual native window 1600x900
+PASS Everest actual tractor launch
+EVEREST GEOMETRY 1600x900 running root=(1600.0, 900.0) status=[P: (20.0, 18.0), S: (1330.0, 55.0)] picker=[P: (20.0, 78.0), S: (169.0, 31.0)] menu=[P: (1370.0, 12.0), S: (210.0, 42.0)] overlaps=false
+PASS 1600x900 running status and tire picker avoid menu
+PASS 1600x900 running tire picker follows wrapped status
+PASS 1600x900 running menu within viewport
+PASS 1600x900 running all status and controls text visible
+PASS actual logical viewport capture everest-running-1600x900 (1600, 900)
+PASS actual native client-area capture everest-running-1600x900 (1600, 900)
+HUD OBJECTIVE QA baseline=false 107 assertions, 0 failures

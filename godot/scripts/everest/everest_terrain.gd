@@ -16,6 +16,7 @@ var fine:Dictionary={}
 var current_key:=Vector2i(-999,-999)
 var predicted_key:=Vector2i(-999,-999)
 var snow_front_keys:Array[Vector2i]=[]
+var companion_keys:Array[Vector2i]=[]
 var total_builds:=0
 var max_resident:=0
 
@@ -68,14 +69,19 @@ func _valid(k:Vector2i)->bool:
 # Full exact collision follows the tire; distant meshes are visual only.
 # At 250m/s a 3s look-ahead is still only one tile. Existing ring is retained
 # until new bodies have been added, then stale collision is removed safely.
-func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Array[Vector3]=[])->void:
+func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Array[Vector3]=[],actor_fronts:Array[Vector3]=[])->void:
 	var center:=_chunk_key(position_m)
 	var ahead:=_chunk_key(position_m+velocity_mps*3.0)
 	var front_keys:Array[Vector2i]=[]
 	for p in flow_fronts.slice(0,4):
 		var k:=_chunk_key(p)
 		if not outside_map(p) and k not in front_keys:front_keys.append(k)
-	if center==current_key and ahead==predicted_key and front_keys==snow_front_keys:return
+	var actor_keys:Array[Vector2i]=[]
+	for p in actor_fronts.slice(0,4):
+		var k:=_chunk_key(p)
+		if not outside_map(p) and k not in actor_keys:actor_keys.append(k)
+	if center==current_key and ahead==predicted_key and front_keys==snow_front_keys and companion_keys==actor_keys:return
+	companion_keys=actor_keys
 	snow_front_keys=front_keys
 	current_key=center
 	predicted_key=ahead
@@ -90,6 +96,8 @@ func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Ar
 	# Retain a physical tile underneath each of up to four live snow fronts;
 	# total residency stays <=14. No forced movement or snow score.
 	for k in front_keys:wanted[k]=true
+	# Up to two actual companion bodies plus their predicted positions, max18.
+	for k in actor_keys:wanted[k]=true
 	for k in wanted:
 		if not fine.has(k):_activate(k)
 	for k in fine.keys():

@@ -53,7 +53,7 @@ def water_trace(path, require_natural_finish=False):
         elif name == "run_complete" and stage == 4:
             assert data["water_entries"] == n_entries and data["water_skips"] == n_skips, data
             assert data["ponds_visited"] == len(visited), data
-            if data["reason"] == "VALLEY REACHED" and {0, 1, 3} <= visited:
+            if data["reason"] == "RUN COMPLETE" and data.get("valley_seen", False) and {0, 1, 3} <= visited:
                 all_pond_finish = True
     assert counts["water_entry"] == counts["water_spray"] > 0
     if require_natural_finish:

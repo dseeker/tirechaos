@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.305 - Forward+ - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS exact published baseline shader source available
+PASS only Irish Compatibility terrain casting disabled; native retained
+PASS actual sun and prop-shadow rendering remain enabled
+PASS authored production terrain and four exact backdrop meshes
+PASS actual terrain texture sampler resource count=12
+PASS all 100 real baseline ground raycasts resolve
+PASS actual fixed-camera frame 01-existing-wide-bare
+FRAME 01-existing-wide-bare {"draw_calls":9,"primitives":297040,"texture_bytes":198016896}
+PASS actual fixed-camera frame 03-refined-wide-bare
+FRAME 03-refined-wide-bare {"draw_calls":9,"primitives":297040,"texture_bytes":198016896}
+PASS all actual terrain physical collision rays unchanged; max delta=0.0
+PASS authentic vegetation geometry budget remains
+IRISH_TURF_RESULT {"checks":10,"collision_delta_m":0.0,"failures":0,"geometry_submission_triangles":341508,"texture_budget":12,"vegetation_batches":133,"vegetation_instances":1002,"web":false}

@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=1521
+TARGET FIELD authored placements=1521
+PASS actual geographic career heavy tire using fixture eligibility
+PASS existing authored geographic target available, not injected
+PASS real solver manifold accepted specific actual target and starts orbit
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":34.9958079639013,"elapsed_real_s":0.0166666666666667,"factor":0.978795934606482,"focus":[-85.4959487915039,3674.30517578125,-158.12825012207],"fov":37.8496475219727,"id":"EVEREST-TARGET-1452","paired":true,"position":[-79.5784759521484,3675.87475585938,-157.620544433594],"target":[-85.544921875,3673.58520507812,-157.598968505859],"target_distance_m":0.841804146766663,"tire":[-85.5445785522461,3674.42700195312,-157.595489501953]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":37.885171065247,"elapsed_real_s":0.500000000000001,"factor":0.3,"focus":[-85.623405456543,3673.15844726562,-157.698837280273],"fov":36.2451210021973,"id":"EVEREST-TARGET-1452","paired":true,"position":[-76.587158203125,3675.42822265625,-156.816772460938],"target":[-85.6949005126953,3671.56274414062,-157.787200927734],"target_distance_m":3.07659959793091,"tire":[-85.5575714111328,3674.63159179688,-157.617553710938]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":44.7060667450013,"elapsed_real_s":1.00833333333333,"factor":0.3,"focus":[-85.714714050293,3672.9853515625,-157.817626953125],"fov":30.988395690918,"id":"EVEREST-TARGET-1452","paired":true,"position":[-77.0817642211914,3676.35034179688,-153.598785400391],"target":[-85.8741683959961,3671.30102539062,-158.016525268555],"target_distance_m":3.27247619628906,"tire":[-85.5676879882812,3674.53662109375,-157.634307861328]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":46.6573903485775,"elapsed_real_s":1.50833333333333,"factor":0.3,"focus":[-85.8256759643555,3672.68408203125,-157.961791992188],"fov":28.9040203094482,"id":"EVEREST-TARGET-1452","paired":true,"position":[-80.2317199707031,3676.96948242188,-150.173126220703],"target":[-86.0949249267578,3671.00830078125,-158.29899597168],"target_distance_m":3.32084918022156,"tire":[-85.5773010253906,3674.22387695312,-157.650787353516]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":46.8790610287653,"elapsed_real_s":2.00833333333333,"factor":0.3,"focus":[-85.9577255249023,3672.24438476562,-158.132766723633],"fov":28.7599449157715,"id":"EVEREST-TARGET-1452","paired":true,"position":[-84.9740676879883,3675.23754882812,-148.610702514648],"target":[-86.3596115112305,3670.6572265625,-158.637725830078],"target_distance_m":3.2850866317749,"tire":[-85.5869140625,3673.69897460938,-157.666900634766]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":47.3234272512294,"elapsed_real_s":2.50833333333333,"factor":0.3,"focus":[-86.1103439331055,3671.6689453125,-158.330047607422],"fov":28.5131721496582,"id":"EVEREST-TARGET-1452","paired":true,"position":[-89.1994247436523,3674.05346679688,-149.306457519531],"target":[-86.6676025390625,3670.2490234375,-159.031875610352],"target_distance_m":3.21714115142822,"tire":[-85.5961074829102,3672.9658203125,-157.682464599609]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":46.9381460747895,"elapsed_real_s":3.00833333333333,"factor":0.306241426611795,"focus":[-86.259407043457,3671.01342773438,-158.523559570312],"fov":28.4564437866211,"id":"EVEREST-TARGET-1452","paired":true,"position":[-91.0574569702148,3673.380859375,-150.588485717773],"target":[-87.0182647705078,3669.7841796875,-159.480804443359],"target_distance_m":3.19512748718262,"tire":[-85.6052627563477,3672.02783203125,-157.698028564453]}
+EVEREST IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":35.8682120935222,"elapsed_real_s":3.50833333333332,"factor":0.68328854175414,"focus":[-86.0512542724609,3670.02905273438,-158.271896362305],"fov":34.4193954467773,"id":"EVEREST-TARGET-1452","paired":true,"position":[-85.2358474731445,3672.78662109375,-152.875381469727],"target":[-87.546516418457,3669.08374023438,-160.157135009766],"target_distance_m":3.30346941947937,"tire":[-85.6188583374023,3670.20727539062,-157.721008300781]}
+PASS true-scale impact orbit completes in real four seconds
+PASS geographic camera actually orbits the moving contact pair
+PASS geographic focal-length animation
+PASS true-scale slowed physics recovers live time
+PASS geographic orbit hands off to chase
+PASS camera remains above real DEM
+PASS geographic tire stays framed
+PASS nearby actual hit pair composed together
+EVEREST IMPACT SUMMARY elapsed 4.0 relative m 13.6673955917358 angle 2.23043704032898 focal mm 28.8762744461451→47.4683593745785 min factor 0.3 framed 479/479 pair 283/283 terrain clearance 0.6498779838148 target EVEREST-TARGET-1452 score 580
+EVEREST IMPACT QA 11 checks, 0 failures

@@ -259,7 +259,7 @@ func pause_wildlife(enable: bool) -> void:
 
 func wildlife_ambient(world: MountainWorld, listener: Vector3) -> Dictionary:
 	# Deterministic staggered, proximity-limited calls; no offscreen chorus.
-	if world.biome!=0 or world.life_clock<wildlife_next_call or muted: return {}
+	if world.biome>4 or world.life_clock<wildlife_next_call or muted: return {}
 	wildlife_next_call=world.life_clock+3.0
 	var candidates: Array[Dictionary]=[]
 	for animal in world.wildlife:
@@ -268,7 +268,7 @@ func wildlife_ambient(world: MountainWorld, listener: Vector3) -> Dictionary:
 		if distance<32.0 and float(wildlife_recent.get(animal.target_id,-100.0))+20.0<world.life_clock:
 			candidates.append({"id":animal.target_id,"cue":"cow_moo" if animal.kind==3 else "sheep_bleat","position":animal.global_position+Vector3.UP*0.4,"distance":distance})
 	for bird in world.birds:
-		if bird.struck or not bird.visible: continue
+		if bird.struck or not bird.visible or not is_instance_valid(bird.bird_skeleton): continue
 		var distance:=bird.global_position.distance_to(listener)
 		if distance<24.0 and float(wildlife_recent.get(bird.bird_id,-100.0))+14.0<world.life_clock:
 			candidates.append({"id":bird.bird_id,"cue":"corvid_call","position":bird.global_position,"distance":distance+3.0})

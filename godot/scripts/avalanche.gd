@@ -103,6 +103,18 @@ var action_bar: HBoxContainer
 var planning_bar: HBoxContainer
 var replay_button: Button
 var controls: VBoxContainer
+var planning_group:VBoxContainer
+var planning_actions:HBoxContainer
+var budget_label:Label
+var title_card:PanelContainer
+var score_card:PanelContainer
+var control_dock:PanelContainer
+var title_label:Label
+var camera_button:Button
+var release_button:Button
+var new_plan_button:Button
+var hud_layout_phase:=""
+var hud_layout_size:=Vector2.ZERO
 var headless:=false
 var replay_record:=true
 var return_scene:="res://scenes/descent.tscn"
@@ -1157,6 +1169,9 @@ func _update_ghost() -> void:
 		ghost.hide()
 		return
 	var pointer:=get_viewport().get_mouse_position()
+	if _hud_covers(pointer):
+		ghost.hide()
+		return
 	var site:=_pointer_site(pointer)
 	if not site.is_finite() or site.x<0 or site.x>FIELD_X or absf(site.y)>FIELD_Z:
 		ghost.hide()
@@ -1194,105 +1209,203 @@ func _menu(parent:Node,items:Array) -> OptionButton:
 	parent.add_child(option)
 	return option
 
-func _build_hud() -> void:
-	var canvas:=CanvasLayer.new()
-	add_child(canvas)
-	var top:=PanelContainer.new()
-	canvas.add_child(top)
-	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left=26
-	top.offset_top=23
-	top.offset_right=-26
-	top.offset_bottom=180
+func _hud_card(canvas:CanvasLayer,id:String)->PanelContainer:
+	var card:=PanelContainer.new()
+	card.name=id
+	card.mouse_filter=Control.MOUSE_FILTER_STOP
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color("#152329d9")
-	style.border_color=Color("#f3a347")
+	style.border_color=Color("#c89a5c")
 	style.set_border_width_all(1)
-	style.corner_radius_top_left=6
-	style.corner_radius_top_right=6
-	style.corner_radius_bottom_left=6
-	style.corner_radius_bottom_right=6
-	style.content_margin_left=18
-	style.content_margin_right=18
-	style.content_margin_top=10
-	style.content_margin_bottom=10
-	top.add_theme_stylebox_override("panel",style)
-	var v:=VBoxContainer.new()
-	top.add_child(v)
-	var row:=HBoxContainer.new()
-	v.add_child(row)
-	_label(row,"TIRE STORM  /  AVALANCHE",34,Color("#ffb85b"))
-	var gap:=Control.new()
-	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	row.add_child(gap)
-	score_label=_label(row,"000000",32)
-	status_label=_label(v,"PLAN YOUR CHAOS",22,Color("#a8e7e8"))
-	count_label=_label(v,"",18)
-	budget_ui=ProgressBar.new()
-	budget_ui.max_value=BUDGET
-	budget_ui.custom_minimum_size=Vector2(0,12)
-	budget_ui.show_percentage=false
-	v.add_child(budget_ui)
-	var bottom:=PanelContainer.new()
-	canvas.add_child(bottom)
-	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_left=26
-	bottom.offset_right=-26
-	bottom.offset_top=-185
-	bottom.offset_bottom=-23
-	bottom.add_theme_stylebox_override("panel",style)
+	style.border_width_top=2
+	style.set_corner_radius_all(7)
+	style.content_margin_left=12
+	style.content_margin_right=12
+	style.content_margin_top=7
+	style.content_margin_bottom=7
+	card.add_theme_stylebox_override("panel",style)
+	canvas.add_child(card)
+	return card
+
+func _fit_label(label:Label)->void:
+	label.clip_text=true
+	label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+
+func _build_hud() -> void:
+	var canvas:=CanvasLayer.new()
+	canvas.name="AvalancheHUD"
+	add_child(canvas)
+	# The old 157px full-width header covered the upper map and competed
+	# with the universal Main Menu. Leave the top-center entirely open.
+	title_card=_hud_card(canvas,"StormTitleCard")
+	var title_col:=VBoxContainer.new()
+	title_col.add_theme_constant_override("separation",0)
+	title_card.add_child(title_col)
+	title_label=_label(title_col,"AVALANCHE CHAOS",30,Color("#ffb85b"))
+	_fit_label(title_label)
+	status_label=_label(title_col,"PLAN YOUR STORM",17,Color("#a8e7e8"))
+	_fit_label(status_label)
+	score_card=_hud_card(canvas,"StormScoreCard")
+	var score_col:=VBoxContainer.new()
+	score_col.add_theme_constant_override("separation",0)
+	score_card.add_child(score_col)
+	var score_row:=HBoxContainer.new()
+	score_col.add_child(score_row)
+	_label(score_row,"SCORE",16,Color("#a8e7e8"))
+	var spacer:=Control.new()
+	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	score_row.add_child(spacer)
+	score_label=_label(score_row,"000000",30)
+	score_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	count_label=_label(score_col,"",16,Color("#d8e6e5"))
+	_fit_label(count_label)
+	count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+
+	# Context dock: only planning shows tools. While running, collapse to
+	# a small corner strip so the central map is not framed by giant bars.
+	control_dock=_hud_card(canvas,"StormControlDock")
 	controls=VBoxContainer.new()
-	bottom.add_child(controls)
+	controls.add_theme_constant_override("separation",4)
+	control_dock.add_child(controls)
+	planning_group=VBoxContainer.new()
+	planning_group.add_theme_constant_override("separation",5)
+	controls.add_child(planning_group)
 	planning_bar=HBoxContainer.new()
-	controls.add_child(planning_bar)
+	planning_bar.add_theme_constant_override("separation",7)
+	planning_group.add_child(planning_bar)
 	map_menu=_menu(planning_bar,StormRegion.NAMES)
 	map_menu.custom_minimum_size=Vector2(205,38)
+	map_menu.tooltip_text="Select a storm region"
 	map_menu.item_selected.connect(func(i):select_map(i))
 	count_menu=_menu(planning_bar,["100 TIRES","300 TIRES","500 TIRES"])
+	count_menu.tooltip_text="How many tires to release"
 	count_menu.item_selected.connect(func(i):tire_count=COUNTS[i];_refresh_best())
 	pattern_menu=_menu(planning_bar,PATTERNS)
+	pattern_menu.tooltip_text="Choose the release pattern"
 	pattern_menu.item_selected.connect(func(i):pattern=i)
 	brush_menu=_menu(planning_bar,["DOMINO / $2","CRATE / $6","BURST BARREL / $10"])
+	brush_menu.tooltip_text="Choose an obstacle, then place it on the map"
 	brush_menu.item_selected.connect(func(i):brush=i)
-	_button(planning_bar,"CLEAR",clear_plan)
-	_button(planning_bar,"EXAMPLE",load_example)
-	_button(planning_bar,"SAVE",func():save_layout())
-	_button(planning_bar,"LOAD",func():load_layout())
-	_button(planning_bar,"PREVIEW 5",func():begin(true))
-	_button(planning_bar,"RELEASE",func():begin(false))
+	var budget_box:=VBoxContainer.new()
+	budget_box.custom_minimum_size.x=150
+	budget_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	budget_box.add_theme_constant_override("separation",2)
+	planning_bar.add_child(budget_box)
+	budget_label=_label(budget_box,"BUDGET $0 / $100",16,Color("#a8e7e8"))
+	_fit_label(budget_label)
+	budget_ui=ProgressBar.new()
+	budget_ui.max_value=BUDGET
+	budget_ui.custom_minimum_size=Vector2(0,8)
+	budget_ui.show_percentage=false
+	budget_box.add_child(budget_ui)
+
+	planning_actions=HBoxContainer.new()
+	planning_actions.add_theme_constant_override("separation",7)
+	planning_group.add_child(planning_actions)
+	_button(planning_actions,"CLEAR",clear_plan)
+	_button(planning_actions,"EXAMPLE",load_example)
+	_button(planning_actions,"SAVE",func():save_layout())
+	_button(planning_actions,"LOAD",func():load_layout())
+	var planning_gap:=Control.new()
+	planning_gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	planning_actions.add_child(planning_gap)
+	_button(planning_actions,"PREVIEW 5",func():begin(true)).custom_minimum_size.x=128
+	release_button=_button(planning_actions,"RELEASE  ▶",func():begin(false))
+	release_button.custom_minimum_size.x=155
+	var release_style:=StyleBoxFlat.new()
+	release_style.bg_color=Color("#e8903e")
+	release_style.set_corner_radius_all(5)
+	release_button.add_theme_stylebox_override("normal",release_style)
+	release_button.add_theme_color_override("font_color",Color("#152329"))
+
 	action_bar=HBoxContainer.new()
+	action_bar.add_theme_constant_override("separation",7)
 	controls.add_child(action_bar)
-	_button(action_bar,"NEW PLAN",reset_planning)
+	new_plan_button=_button(action_bar,"NEW PLAN",reset_planning)
+	camera_button=_button(action_bar,"CAMERA  [C]",cycle_camera)
+	camera_button.custom_minimum_size.x=132
 	replay_button=_button(action_bar,"HIGHLIGHT",play_highlight)
 	_button(action_bar,"CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode(return_scene))
-	help_label=_label(controls,"",18,Color("#a8e7e8"))
-	results_label=_label(controls,"",18)
+	help_label=_label(controls,"",16,Color("#a8e7e8"))
+	_fit_label(help_label)
+	results_label=_label(controls,"",16)
+	_fit_label(results_label)
+	get_viewport().size_changed.connect(_layout_hud)
 	_update_hud()
+
+func _layout_hud() -> void:
+	if not is_instance_valid(title_card):return
+	var size:=get_viewport().get_visible_rect().size
+	if size.x<=0 or size.y<=0:return
+	hud_layout_phase=phase
+	hud_layout_size=size
+	var pad:=14.0
+	var left_w:=minf(405.0,size.x*.31)
+	var right_w:=minf(302.0,size.x*.29)
+	title_card.position=Vector2(pad,8)
+	title_card.size=Vector2(left_w,65)
+	score_card.position=Vector2(size.x-pad-right_w,8)
+	score_card.size=Vector2(right_w,65)
+	var planning:=phase=="PLANNING"
+	var results:=phase=="RESULTS"
+	var dock_width:=minf(size.x-pad*2.0,1180.0 if planning else (1120.0 if results else 510.0))
+	var dock_height:=maxf(control_dock.get_combined_minimum_size().y, (128.0 if preview_score>0 else 109.0) if planning else (105.0 if results else 70.0))
+	control_dock.size=Vector2(dock_width,dock_height)
+	control_dock.position=Vector2((size.x-dock_width)*.5 if planning or results else size.x-dock_width-pad,size.y-dock_height-pad)
+
+func _hud_covers(point:Vector2)->bool:
+	for card in [title_card,score_card,control_dock]:
+		if is_instance_valid(card) and card.visible and card.get_global_rect().has_point(point):return true
+	var nav:=get_node_or_null("/root/ModeNavigation")
+	if is_instance_valid(nav) and is_instance_valid(nav.main_menu_button) and nav.main_menu_button.visible and nav.main_menu_button.get_global_rect().has_point(point):return true
+	var web:=get_node_or_null("/root/WebStatus")
+	if is_instance_valid(web) and is_instance_valid(web.bar) and web.bar.visible and web.bar.get_global_rect().has_point(point):return true
+	return false
 
 func _update_hud() -> void:
 	if status_label==null:return
+	var planning:=phase=="PLANNING"
+	var results:=phase=="RESULTS"
 	budget_ui.value=budget_used
-	planning_bar.visible=phase=="PLANNING"
-	action_bar.visible=phase!="PLANNING"
-	replay_button.disabled=phase!="RESULTS" or best_clip.is_empty() or replaying
-	score_label.text="%06d"%(score_final if phase=="RESULTS" else score_base)
-	count_label.text="%d / %d BUDGET   |   %02d OBJECTS   |   %d/%d RELEASED   |   %d HITS   |   %d CHAIN   |   %s"%[budget_used,BUDGET,layout.size(),released,5 if preview_mode else tire_count,hits,chains,camera_mode]
+	budget_label.text="BUDGET $%d/$%d  ·  %d OBJECTS"%[budget_used,BUDGET,layout.size()]
+	planning_group.visible=planning
+	planning_bar.visible=planning
+	action_bar.visible=not planning
+	replay_button.visible=results
+	replay_button.disabled=not results or best_clip.is_empty() or replaying
+	score_label.text="%06d"%(score_final if results else score_base)
 	results_label.text=""
-	if phase=="PLANNING":
-		status_label.text="01 / "+StormRegion.NAMES[map_id]+" / PLAN THE PERFECT STORM"
-		help_label.text="CLICK place   •   RIGHT CLICK remove   •   Q/E rotate object   •   LEFT/RIGHT orbit   •   wheel zoom   •   F9 campaign"
-		if preview_score>0:results_label.text="Preview earned %d points. Adjust your layout, then release the full storm."%preview_score
-		else:results_label.text="%s  •  PERSONAL BEST %d"%[_profile().description,local_best]
+	results_label.visible=false
+	if planning:
+		status_label.text="PLAN  /  "+StormRegion.NAMES[map_id]
+		count_label.text="BEST %d  ·  %d TIRES"%[local_best,tire_count]
+		help_label.text="Click place  ·  Right-click remove  ·  Q/E rotate  ·  ←/→ orbit  ·  Wheel zoom  ·  F8 menu"
+		map_menu.tooltip_text=_profile().description
+		if preview_score>0:
+			results_label.text="Preview: %d points. Adjust your plan, then release the full storm."%preview_score
+			results_label.visible=true
 	elif phase=="COUNTDOWN":
-		status_label.text="RELEASE IN   %d"%ceili(countdown)
-		help_label.text="The storm is ready.   •   C camera"
-	elif phase=="RESULTS":
-		status_label.text="03  /  "+StormRegion.NAMES[map_id]+" COMPLETE"
-		help_label.text="%d%% COVERAGE  •  ×%.2f COVERAGE  •  ×%.2f EFFICIENCY  •  +%d STYLE   •   C camera"%[roundi(result.coverage*100),result.coverage_multiplier,result.efficiency,result.style]
-		results_label.text="BEST %d  •  %d BURSTS  •  %d HAZARD HITS  •  %s"%[local_best,barrels_burst,region_contacts.size(),"   |   ".join(achievements)]
+		status_label.text="RELEASE IN   %d  /  %s"%[ceili(countdown),StormRegion.NAMES[map_id]]
+		count_label.text="%d TIRES READY"%(5 if preview_mode else tire_count)
+		help_label.text="Storm ready  ·  C camera  ·  F8 menu"
+	elif results:
+		status_label.text="COMPLETE  /  "+StormRegion.NAMES[map_id]
+		count_label.text="%d HITS  ·  %d CHAIN"%[hits,chains]
+		help_label.text="%d%% COVERAGE  ·  ×%.2f COVERAGE  ·  ×%.2f EFFICIENCY  ·  +%d STYLE"%[roundi(result.coverage*100),result.coverage_multiplier,result.efficiency,result.style]
+		results_label.text="BEST %d  ·  %d BURSTS  ·  %d HAZARD HITS  ·  %s"%[local_best,barrels_burst,region_contacts.size(),"  |  ".join(achievements)]
+		results_label.visible=true
 	else:
-		status_label.text="02  /  "+StormRegion.NAMES[map_id]+" / "+("FIVE-TIRE PREVIEW" if preview_mode else PATTERNS[pattern]+" RELEASE")
-		help_label.text="%.1f s   •   %d ACTIVE   •   %d REACHED FIELD   •   CHAIN DEPTH %d   •   C camera"%[elapsed,active.size(),reached_field,max_chain]
+		status_label.text=("PREVIEW  /  " if preview_mode else "STORM  /  ")+StormRegion.NAMES[map_id]
+		count_label.text="%d/%d TIRES  ·  %d HITS  ·  %d CHAIN"%[released,5 if preview_mode else tire_count,hits,chains]
+		help_label.text="%.1fs  ·  %d ACTIVE  ·  %d REACHED  ·  %s"%[elapsed,active.size(),reached_field,camera_mode]
+	status_label.tooltip_text=status_label.text
+	count_label.tooltip_text=count_label.text
+	results_label.tooltip_text=results_label.text
+	if hud_layout_phase!=phase or hud_layout_size!=get_viewport().get_visible_rect().size:
+		_layout_hud()
+		_layout_hud.call_deferred()
 
 func _unhandled_input(e:InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
@@ -1311,6 +1424,7 @@ func _unhandled_input(e:InputEvent) -> void:
 				KEY_SPACE:begin(false)
 		elif e.keycode==KEY_ESCAPE:reset_planning()
 	if e is InputEventMouseButton and e.pressed and phase=="PLANNING":
+		if _hud_covers(e.position):return
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:orbit_zoom=maxf(0.65,orbit_zoom-0.08)
 		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN:orbit_zoom=minf(1.8,orbit_zoom+0.08)
 		elif e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:

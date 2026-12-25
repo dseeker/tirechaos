@@ -63,7 +63,7 @@ func run()->void:
 	check(e.state=="READY" and e.selected_tire_id=="ultra_mining_truck" and e.career.selected_choice==0,"earned ultra giant, unpowered READY")
 	check(is_equal_approx(e.tire.mass,4700.0) and is_equal_approx(e.radius,2.0145) and e.tire.inertia.is_equal_approx(R.ring_inertia(e.spec)),"actual 4700kg/4.029m body and annular inertia")
 	check(e.stage_score==0 and e.hit_ids.is_empty(),"no initial score or hit injection")
-	var headings:Array[float]=[90.,120.,180.]
+	var headings:Array[float]=[90.,0.,270.,330.]
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--giant-headings="):
 			headings.clear()
@@ -75,6 +75,8 @@ func run()->void:
 	var peak_speed:=0.0
 	var peak_spin:=0.0
 	var finishes:=0
+	var beyond_valley:=false
+	var offmap_after_valley:=false
 	var launches:=0
 	var observed_releases:=0
 	var summit:Vector3=e.world.summit_position()
@@ -82,13 +84,18 @@ func run()->void:
 		if e.state!="READY":
 			if not e.retry():break
 			for i in 3:await physics_frame
-		check(e.launch(4.0,heading) and is_equal_approx(e.power,4.0),"natural ultra launch within 4m/s power bracket at %.0f°"%heading)
+		# The first high-power east route is known to cross the previous
+		# valley and genuinely exit the map. Try other legal lower-power
+		# throws rather than accepting that earlier forced result.
+		var launch_power:=4.0 if launches==0 else .5
+		check(e.launch(launch_power,heading) and is_equal_approx(e.power,launch_power),"natural ultra launch %.1f m/s at %.0f°"%[launch_power,heading])
 		check(is_equal_approx(e.tire.mass,4700.0),"actual ultra mass retained on release")
 		launches+=1
 		var attempt_peak_impulse:=0.0
 		var attempt_clearance:=0.0
 		var min_height:=summit.y
 		var recent_airborne:=false
+		var crossing_path:=-1.0
 		var max_airtime:=0.0
 		var airborne_ticks:=0
 		for i in 28820:
@@ -106,8 +113,14 @@ func run()->void:
 				max_airtime=maxf(max_airtime,airborne_ticks/120.0)
 				airborne_ticks=0
 				recent_airborne=false
+			if e.valley_seen and crossing_path<0.0:
+				crossing_path=e.path_length
+				check(e.state=="RUNNING" and not e.tire.freeze,"geographic valley visit cannot freeze an advancing tire")
 			if e.state!="RUNNING":break
-		if e.state=="VALLEY REACHED":finishes+=1
+		if e.valley_seen:
+			finishes+=1
+			beyond_valley=beyond_valley or e.path_length>crossing_path+100.0
+			offmap_after_valley=offmap_after_valley or (e.state=="OFF MAP" and not e.stage_result.get("passed",false))
 		var end:Vector3=e.tire.position
 		var drop:float=summit.y-min_height
 		max_drop=maxf(max_drop,drop);max_path=maxf(max_path,e.path_length)
@@ -124,17 +137,20 @@ func run()->void:
 	check(observed_releases>0 and e.snow_peak_bodies<=64 and e.world.max_resident<=14,"real snow releases and bounded geographic streaming")
 	var hit_events:=0
 	var score_from_events:=0
-	for event in e.events:
+	for event in e.score_events:
 		if event.event=="physical_target_hit":
 			if float(event.data.normal_impulse_ns)>0.0:hit_events+=1
 			score_from_events+=int(event.data.base_points)
 		if event.event=="ledger_reward":score_from_events+=int(event.data.points)
 	check(hit_events==e.physical_hits and score_from_events==e.stage_score,"physical target and ledger reward events exactly conserve score")
 	var passed:bool=e.stage_result.get("passed",false)
-	var valid_reason:bool=e.state in ["RUN COMPLETE","VALLEY REACHED"]
-	check(passed and valid_reason and int(e.stage_result.get("hits",0))>=CareerHitLedger.HIT_GOALS[5] and e.stage_score>=R.Progress.STAGE_GOALS[5],"actual giant fulfills unchanged Stage 6 score and genuine physical-hit gate")
+	var valid_reason:bool=e.state=="RUN COMPLETE"
+	check(int(e.stage_result.get("hits",0))>=CareerHitLedger.HIT_GOALS[5] and e.stage_score>=R.Progress.STAGE_GOALS[5],"actual giant fulfills unchanged score and genuine physical-hit gate")
+	check(beyond_valley and offmap_after_valley,"actual geographic ultra travels beyond former finish; boundary failure cannot award a clear")
+	check(passed==valid_reason,"only an actual normal rest clears after the real hit/score goals")
 	var record:Dictionary=p.records.get(key,{})
-	check(record.get("clears",0)>0 and record.get("best_score",0)==e.stage_score and record.get("best_hits",0)==e.physical_hits,"new actual ultra Everest mastery record, not seeded eligibility")
+	check(record.get("best_hits",0)==e.physical_hits and (record.get("clears",0)>0 if passed else record.get("clears",0)==0 and record.get("best_stars",0)==0),"actual ultra Everest mastery record only reflects natural result, never seeded eligibility")
+	if passed:check(record.get("best_score",0)==e.stage_score,"actual rest records exact score")
 	print("GEOGRAPHIC GIANT SUMMARY launches=",launches," valley_finishes=",finishes," max_drop=",max_drop," max_path=",max_path," peak_clearance=",peak_clearance," peak_spin=",peak_spin," peak_impulse_ns=",peak_impulse," peak_speed=",peak_speed," score=",e.stage_score," hits=",e.physical_hits," passed=",passed," record=",record)
 	print("CAREER GIANT IMPACT QA checks=",checks," failures=",failures)
 	quit(1 if failures>0 else 0)

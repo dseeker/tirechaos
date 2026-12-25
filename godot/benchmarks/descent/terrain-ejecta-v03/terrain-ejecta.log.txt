@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS strong grass minimum and mud response scales with speed/slip/load
+PASS bounded native and reduced compatibility particle pool
+PASS snow/lava/water remain separate effect systems
+PASS no spray at rest or unloaded contact
+PASS actual default tire rolls with continuous grassy contact ejecta
+PASS actual dirt/mud surface found in Irish map
+PASS actual material-specific dirt/mud ejecta while solver rolls
+PASS actual GRASS contact patches and backward world-space ejecta
+PASS actual DIRT contact patches and backward world-space ejecta
+TERRAIN SPRAY REAL {"DIRT":{"frames":300,"max_load":43.222083315968,"max_slip":1.26408398151398,"max_speed":7.95428323745728,"positive_patch_frames":291,"valid":true},"GRASS":{"frames":101,"max_load":53.4795514488852,"max_slip":2.98907542228699,"max_speed":12.0392255783081,"positive_patch_frames":90,"valid":true}}
+PASS airborne tire immediately stops ground emission
+PASS manual pause stops ground emitter
+PASS result stops sustained emission
+PASS actual boulder deflection emits art-only rubber flecks
+TERRAIN FX QA 13 assertions, 0 failures

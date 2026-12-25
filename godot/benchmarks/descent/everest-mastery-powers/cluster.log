@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=1521
+TARGET FIELD authored placements=1521
+PASS actual earned cluster equip
+TARGET FIELD authored placements=1521
+PASS one charge launches three actual bodies
+PASS actual companion finite mass/inertia/collider/launch velocity, contact monitoring
+PASS natural divergent companion path and genuine solver hit
+PASS union of primary and companions conserved unique hit score
+PASS bounded physical tiles and target residency across actual divergent routes
+PASS all companion bodies retired at actual result; assisted record preserved
+NATURAL CLUSTER {"companion_hits":15,"hits":20,"path_m":1989.47332816347,"peak_separation_m":215.906326293945,"peak_targets":99,"peak_tiles":9,"result":{"abilities":["rocket"],"ability_used":true,"attempt":{"ability":"tire_cluster","mode":1,"serial":1,"stage":5,"tire_id":"tractor"},"challenge_metrics":{"best_combo":8,"best_distance_m":1989.47332816347,"best_speed_kmh":138.895463562012,"combo_badge":true,"distance_badge":true,"hit_count":20,"hit_goal":8,"hit_ids":["EVEREST-TARGET-1299","EVEREST-TARGET-1390","EVEREST-TARGET-1196","EVEREST-TARGET-1251","EVEREST-TARGET-1253","EVEREST-TARGET-1203","EVEREST-TARGET-1259","EVEREST-TARGET-1366","EVEREST-TARGET-1302","EVEREST-TARGET-1320","EVEREST-TARGET-1318","EVEREST-TARGET-1256","EVEREST-TARGET-1370","EVEREST-TARGET-1250","EVEREST-TARGET-1254","EVEREST-TARGET-1324","EVEREST-TARGET-1399","EVEREST-TARGET-1317","EVEREST-TARGET-0527","EVEREST-TARGET-1304"],"launches":1,"speed_badge":true,"speed_points":150,"ten_hit_badge":true,"volleys":1},"equip_choice":5,"hit_goal":8,"hits":20,"mastery_unlocked":false,"passed":true,"recorded":true,"score":9145,"stars":2,"tires":["quarry_loader"]},"score":9145,"state":"RUN COMPLETE"}
+EVEREST CLUSTER QA 7 assertions, 0 failures

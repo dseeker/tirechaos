@@ -298,6 +298,34 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	if running and manual==0:
 		ensure_framed(p)
 
+func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld)->void:
+	var real_dt:=minf(dt,.12)
+	var horizontal:=Vector3(v.x,0,v.z)
+	if horizontal.length()>1.0:
+		last_forward=EverestScaleDirector.smooth_planar_heading(last_forward,horizontal,1.0-exp(-real_dt*6.2))
+	var forward:=last_forward
+	var side:=forward.cross(Vector3.UP)
+	var scale_factor:=clampf(sqrt(subject_radius/.4),.52,2.4)
+	var chase_focus:=p+(forward*clampf(1.15+v.length()*.083,1.5,3.8)+Vector3.UP*clampf(v.y*.03,-.75,.65)+side*.55)*scale_factor
+	var chase:=chase_focus+(-forward*(4.8+minf(4.0,v.length()*.13))+Vector3.UP*(2.25+minf(.65,v.length()*.028))+side*2.15)*scale_factor
+	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,clampf(29.0-v.length()*.20,24.0,29.0))
+	global_position=data.position
+	focal=data.focus
+	var aim:=focal-global_position
+	if aim.length()>.1:look_at(focal,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)
+	shot=Shot.HERO
+	initialized=true
+	apply_cinematic_lens(real_dt,world,data.mm,data.aperture,p.lerp(data.target,.35 if sequence.paired else 0.0),data.wide,"IMPACT_MOVING_ORBIT")
+	ensure_framed(p)
+
+func finish_impact_cinematic()->void:
+	hit_time=0.0
+	water_shot=false
+	post_hit_chase=2.0
+	shot=Shot.CHASE
+	shot_age=0.0
+	initialized=true
+
 func apply_cinematic_lens(dt: float,world: MountainWorld,mm: float,aperture: float,subject: Vector3,wide: bool,label: String,snap: bool=false) -> void:
 	var depth:=maxf(.25,-to_local(subject).z)
 	var adjusted_aperture:=aperture if wide else lerpf(9.0,aperture,clampf(lens_effect_strength,0.0,1.0))

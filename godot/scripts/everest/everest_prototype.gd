@@ -17,7 +17,8 @@ var largest_airtime:=0.0
 var launch_position:=Vector3.ZERO
 var contact_count:=0
 var last_position:=Vector3.ZERO
-var still:=0.0
+var run_rest:=preload("res://scripts/run_rest_detector.gd").new()
+var valley_seen:=false
 var airborne_time:=0.0
 var headless:=false
 
@@ -129,7 +130,8 @@ func reset()->void:
 	largest_airtime=0.0
 	airborne_time=0.0
 	contact_count=0
-	still=0.0
+	run_rest.reset()
+	valley_seen=false
 	last_position=tire.position
 func launch(speed:float,heading:float)->void:
 	if state!="READY":return
@@ -146,6 +148,10 @@ func _physics_process(delta:float)->void:
 	if state!="RUNNING":return
 	var p:=tire.position
 	var v:=tire.linear_velocity
+	if not p.is_finite() or not v.is_finite() or not tire.angular_velocity.is_finite():
+		finish("UNSTABLE");return
+	if world.outside_map(p):
+		finish("OFF MAP");return
 	world.request_chunks(p,v)
 	if not headless and rubber!=null:tire.deformation.apply(rubber)
 	elapsed+=delta
@@ -157,13 +163,8 @@ func _physics_process(delta:float)->void:
 		airborne_time+=delta
 		largest_airtime=maxf(largest_airtime,airborne_time)
 	else:airborne_time=0.0
-	if not p.is_finite() or not v.is_finite() or world.outside_map(p):
-		finish("OFF MAP")
-	elif world.reached_valley(p):finish("VALLEY REACHED")
-	elif elapsed>=240.0:finish("TIME LIMIT")
-	else:
-		still=still+delta if v.length()<0.45 else 0.0
-		if still>5.0:finish("RESTED")
+	if not valley_seen and world.reached_valley(p):valley_seen=true
+	if run_rest.observe(tire,0.8,delta):finish("RESTED")
 func finish(result:String)->void:
 	state=result
 	tire.freeze=true

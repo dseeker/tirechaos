@@ -1,0 +1,9 @@
+{
+  "events": 247,
+  "terrain_spray_events": 32,
+  "surfaces": [
+    "DIRT",
+    "GRASS"
+  ],
+  "matched_rock_fleck_bursts": 1
+}

@@ -1,0 +1,27 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS explicit next generation scene
+PASS real 360 g child tire
+PASS real inflated section
+PASS true collision proxy dimensions
+PASS annular mass inertia
+PASS class-specific velocity limit
+PASS locked legendary tire cannot be selected
+PASS locked practice stage cannot bypass ladder
+PASS mastery mode locked
+PASS garage shows all fifteen types
+PASS no legacy clean powers
+PASS real run terminates
+CAREER REAL attempt 0 score 995 distance 112.916786193848 cause 0 path 117.451549348421 shots 4 unique hits 3
+PASS real run terminates
+CAREER REAL attempt 1 score 1099 distance 31.743537902832 cause 0 path 34.3125558252641 shots 3 unique hits 4
+PASS real run terminates
+CAREER REAL attempt 2 score 1743 distance 122.028396606445 cause 3 path 123.914748918265 shots 2 unique hits 5
+PASS real physics launch
+PASS live finish consumed correct attempt token
+PASS real completed run recorded
+PASS real first mountain clear unlocks adult bike
+PASS natural starter unlock includes genuine unique physical hit quota
+PASS new stage and score conserved
+PASS earned adult bike physically spawns
+CAREER RUNTIME QA failures=0 final result={ "attempt": { "serial": 3, "stage": 0, "tire_id": "child_bike", "mode": 0, "ability": "" }, "score": 1743, "stars": 3, "passed": true, "recorded": true, "hits": 5, "hit_goal": 3, "challenge_metrics": { "hit_count": 5, "hit_goal": 3, "hit_ids": ["B0-LIGHT-01", "B0-SITE-00", "B0-LIGHT-08", "B0-SITE-03", "B0-LIGHT-02"], "best_combo": 2, "best_speed_kmh": 47.0951580047607, "best_distance_m": 122.028396606445, "ten_hit_badge": false, "speed_badge": true, "combo_badge": false, "distance_badge": true, "volleys": 1, "launches": 3, "speed_points": 70 }, "tires": ["adult_bike", "wheelbarrow"], "abilities": [], "mastery_unlocked": false, &"equip_choice": 0, &"ability_used": false }

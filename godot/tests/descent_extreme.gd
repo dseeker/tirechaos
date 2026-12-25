@@ -50,8 +50,13 @@ func run() -> void:
 	game.tire.position=Vector3(x,game.world.height(x,z)+0.42,z)
 	game.tire.linear_velocity=Vector3.ZERO
 	game.tire.angular_velocity=Vector3.ZERO
-	await ticks(300)
-	check(game.state=="RESULTS" and game.heat>0.9,"local lava contact overheats tire")
+	var overheated:=false
+	for i in 300:
+		await physics_frame
+		if game.heat_warning:
+			overheated=game.state=="RUNNING" and not game.tire.freeze
+			break
+	check(overheated,"real lava overheat remains a resisted moving run, not a scripted freeze")
 	await launch_stage(0,8.0,0.0,0)
 	var cow: DescentTarget
 	for t in game.world.targets.get_children():

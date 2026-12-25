@@ -5,6 +5,7 @@ extends CanvasLayer
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
+var storm_bar:=false
 # Retain a tiny read-only event snapshot so asynchronous browser screenshots
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
@@ -41,6 +42,16 @@ func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
 	if is_instance_valid(bar):
+		# Avalanche keeps its central upper field clear. Other modes retain
+		# the existing settings-button position unchanged.
+		var avalanche:=scene is AvalancheGame
+		if avalanche!=storm_bar:
+			storm_bar=avalanche
+			bar.set_anchors_preset(Control.PRESET_TOP_RIGHT if avalanche else Control.PRESET_CENTER_TOP)
+			bar.offset_left=-117.0 if avalanche else -130.0
+			bar.offset_right=-14.0 if avalanche else 130.0
+			bar.offset_top=82.0 if avalanche else 85.0
+			bar.offset_bottom=112.0 if avalanche else 115.0
 		var settings:=get_node_or_null("/root/PlayerSettings")
 		bar.visible=not (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
 	if not qa: return

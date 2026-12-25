@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=1521
+TARGET FIELD authored placements=1521
+PASS earned equip 2
+TARGET FIELD authored placements=1521
+PASS ghost arms on actual authorized launch
+PASS natural first genuine overlap phased without synthetic contact score
+PASS terrain collision never excepted, target collision restored after clearance
+PASS one physical phase and one restore per charge
+PASS natural ghost release conserved score and marked assistance
+NATURAL GHOST {"events":{"career_attempt_result":1,"everest_stage_loaded":1,"ghost_armed":1,"ghost_pass":1,"ghost_restored":1,"launch":1,"ledger_reward":101,"physical_target_hit":17,"powerup_used":1,"run_complete":1,"snow_avalanche_flow":490,"snow_avalanche_release":11,"snow_contact":786},"hits":17,"path_m":3904.97132341028,"phased_id":"EVEREST-TARGET-1297","result":{"abilities":["rocket"],"ability_used":true,"attempt":{"ability":"ghost_tire","mode":1,"serial":1,"stage":5,"tire_id":"tractor"},"challenge_metrics":{"best_combo":4,"best_distance_m":3904.97132341028,"best_speed_kmh":138.895463562012,"combo_badge":true,"distance_badge":true,"hit_count":17,"hit_goal":8,"hit_ids":["EVEREST-TARGET-1367","EVEREST-TARGET-1369","EVEREST-TARGET-1321","EVEREST-TARGET-1394","EVEREST-TARGET-1267","EVEREST-TARGET-0348","EVEREST-TARGET-1334","EVEREST-TARGET-1274","EVEREST-TARGET-1225","EVEREST-TARGET-1226","EVEREST-TARGET-1415","EVEREST-TARGET-1346","EVEREST-TARGET-1239","EVEREST-TARGET-1310","EVEREST-TARGET-1236","EVEREST-TARGET-1237","EVEREST-TARGET-1289"],"launches":1,"speed_badge":true,"speed_points":150,"ten_hit_badge":true,"volleys":1},"equip_choice":2,"hit_goal":8,"hits":17,"mastery_unlocked":false,"passed":true,"recorded":true,"score":8245,"stars":2,"tires":["quarry_loader"]},"score":8245,"state":"RUN COMPLETE"}
+TARGET FIELD authored placements=1521
+PASS earned equip 6
+TARGET FIELD authored placements=1521
+PASS magnet only activates when requested after launch
+PASS actual natural nearby steel targets get bounded forces, equal opposite tire reaction; no ice/rock attraction
+PASS one charge and field expires
+PASS natural magnet release only scores genuine solver contacts + ledger
+NATURAL MAGNET {"events":{"career_attempt_result":1,"everest_stage_loaded":1,"launch":1,"ledger_reward":100,"magnet_enter":1,"magnet_exit":1,"magnet_force":1,"physical_target_hit":7,"powerup_used":1,"run_complete":1,"snow_avalanche_flow":312,"snow_avalanche_release":7,"snow_contact":799},"force_targets":1,"hits":7,"path_m":3051.84438038984,"result":{"abilities":[],"ability_used":true,"attempt":{"ability":"magnetize","mode":1,"serial":1,"stage":5,"tire_id":"tractor"},"challenge_metrics":{"best_combo":4,"best_distance_m":3051.84438038984,"best_speed_kmh":138.955874633789,"combo_badge":true,"distance_badge":true,"hit_count":7,"hit_goal":8,"hit_ids":["EVEREST-TARGET-1363","EVEREST-TARGET-1203","EVEREST-TARGET-1253","EVEREST-TARGET-1362","EVEREST-TARGET-1301","EVEREST-TARGET-1410","EVEREST-TARGET-1413"],"launches":1,"speed_badge":true,"speed_points":150,"ten_hit_badge":false,"volleys":1},"equip_choice":6,"hit_goal":8,"hits":7,"mastery_unlocked":false,"passed":false,"recorded":true,"score":3295,"stars":0,"tires":[]},"score":3295,"state":"RUN COMPLETE"}
+EVEREST GHOST MAGNET QA 11 assertions, 0 failures

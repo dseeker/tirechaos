@@ -4,7 +4,7 @@ import argparse, collections, json, math
 from pathlib import Path
 GOALS=[1100,1750,2500,3000,3400,4000]
 HITS=[3,4,5,6,7,8]
-VALID={"RUN COMPLETE","VALLEY REACHED"}
+VALID={"RUN COMPLETE"}
 def read(path):
     return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
 def validate(path, require_challenge=False):
@@ -88,6 +88,17 @@ def validate(path, require_challenge=False):
             if d["fragment_mass_kg"]<=.181 and d["captured_payload_kg"]==0:
                 light_breaks+=1
                 assert d["post_translation_j"]<=d["original_translation_j"]+.1 and d["momentum_error_ns"]<.1,d
+        elif k=="career_light_carton_impact":
+            light_breaks+=1
+            assert d["evidence_type"] in {"solver_manifold","solver_body_delta"},d
+            assert d["target"] in unique and d["relative_speed_mps"]>=1.2 and d["impact_impulse_ns"]>0,d
+            assert math.isclose(d["body_mass_kg"],d["fragment_mass_kg"],abs_tol=.00001),d
+            assert d["fragment_momentum_error_ns"]<.0001,d
+            assert math.isclose(d["fragment_release_energy_j"],d["body_post_energy_j"],abs_tol=.001),d
+        elif k=="impact_spectacle":
+            assert d["visual_only"] and d["energy_j"]>=0 and d["impulse_ns"]>=0,d
+            caps=(25,32,12) if d["low_cost"] else (80,90,28)
+            assert 0<d["dust"]<=caps[0] and 0<d["chips"]<=caps[1] and 0<d["streaks"]<=caps[2],d
     assert counts["career_hit"]>0 and clears
     if require_challenge:
         assert max_hits>=10 and counts["career_auto_return"]>=3 and counts["career_auto_cancel"]>=1 and counts["career_volley_refill"]>=1

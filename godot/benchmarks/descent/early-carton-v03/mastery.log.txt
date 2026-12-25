@@ -1,0 +1,92 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS real next-gen scene and one-slot equip picker
+PASS fresh clean profile cannot equip or receive stock
+PASS fresh mastery route locked
+PASS explicit fixture has earned all ten abilities via state machine
+PASS post-mastery clean replay exists
+PASS clean car remains ineligible for timed or legacy variant power
+PASS legacy index cannot activate clean career rocket
+PASS verified clean launch strips forged legacy stock
+PASS forged stock/old direct activation cannot slow clean physics
+PASS clean result records unpowered snapshot only
+PASS mastery-enabled practice may load earned stage
+PASS motorcycle remains clean physical base even in practice
+PASS load earned Irish Meadows / Mastery replay
+PASS equip SIZE +
+PASS verified live launch SIZE +
+PASS grow mutator changes real collider
+PASS grown real bead and wall dimensions
+PASS actual scaled mass and annular inertia
+PASS real hollow scaled career mesh and bead contact deformation
+PASS active run cannot stack another equip
+PASS grow identity and actual use in terminal record
+PASS ordinary retry does not refill or switch size charge
+PASS spent-stage latch rejects direct refill on retry
+PASS spent equip remains recorded as equipped but not used
+PASS load earned Irish Meadows / Mastery replay
+PASS equip SIZE −
+PASS verified live launch SIZE −
+PASS shrink changes real mass and inertia
+PASS shrink bead and deformer match
+PASS load earned Irish Meadows / Mastery replay
+PASS equip TIRE CLUSTER
+PASS verified live launch TIRE CLUSTER
+PASS cluster launches two real companions
+PASS companion physical base mass and annular inertia
+PASS actual cluster body impacts prop and scores
+PASS companion finite-mass budget applied to actual secondary contact
+PASS actual cluster companion contact activates articulated cow
+PASS secondary tire/cow equal-opposite physical momentum budget
+PASS secondary collision does not hijack primary chase camera
+PASS load earned Irish Meadows / Mastery replay
+PASS equip TIME SLOW
+PASS verified live launch TIME SLOW
+PASS Q activates earned Time Slow
+PASS engine physics time scale changes
+PASS exact five unscaled seconds, normal time restored
+PASS one timed charge per stage
+PASS load earned Irish Meadows / Mastery replay
+PASS equip MAGNETIZE
+PASS verified live launch MAGNETIZE
+PASS Q activates earned magnet
+PASS real loose body physically moves under magnetic force
+PASS magnet stock cannot be reused
+PASS load earned Irish Meadows / Mastery replay
+PASS equip GHOST TIRE
+PASS verified live launch GHOST TIRE
+PASS ghost phases exactly one actual obstacle without score
+PASS solid collisions restored
+PASS next encounter physically collides normally
+PASS load earned Everest / Mastery replay
+PASS equip ICE STUDS
+PASS verified live launch ICE STUDS
+PASS ice variant changes real contact friction on ice
+PASS ice low drag with same real base car
+PASS load earned Irish Meadows / Mastery replay
+PASS equip FLAMING
+PASS verified live launch FLAMING
+PASS flaming physically strikes wood and starts burning fragments
+PASS burned fragments extinguish and lose collision
+PASS load earned Irish Meadows / Mastery replay
+PASS equip STICKY
+PASS verified live launch STICKY
+PASS sticky physical collision adds solver mass and visible scrap
+PASS sticky payload changes annular inertia
+PASS sticky mass capture and subsequent debris handoff conserve incoming momentum without free translation energy
+PASS load earned Irish Meadows / Mastery replay
+PASS equip SPRING
+PASS verified live launch SPRING
+PASS spring real falling terrain contact adds rebound impulse
+PASS load earned Irish Meadows / Practice (no records)
+PASS equip ROCKET
+PASS verified live launch ROCKET
+PASS rocket denied on ground
+PASS earned rocket boost allowed airborne in practice
+PASS actual one-use rocket impulse increases speed
+PASS rocket cannot be reused
+PASS practice powered run never records progress
+PASS staged low-score mastery/practice tests preserve best medals
+PASS completed real mastery runs recorded separately
+PASS no cross-mode/practice key contamination
+CAREER MASTERY QA 89 assertions, 0 failures

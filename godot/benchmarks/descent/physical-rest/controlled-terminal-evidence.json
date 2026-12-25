@@ -1,0 +1,237 @@
+[
+  {
+    "data": {
+      "aim": 0.0,
+      "career_ability_id": "",
+      "career_attempt_serial": 1,
+      "career_equip_choice": 0,
+      "career_mode": 0,
+      "career_mode_name": "Clean career",
+      "career_tire_id": "child_bike",
+      "shots_left": 4,
+      "speed": 13.0,
+      "stage": 0,
+      "tire": "Child's Bicycle"
+    },
+    "event": "launch",
+    "monotonic_usec": 6684886,
+    "physics_tick": 9,
+    "seq": 6,
+    "trial": 1
+  },
+  {
+    "data": {
+      "path_length": 1.79535934329033,
+      "points": 250,
+      "position": [
+        110.082885742188,
+        8.40626907348633,
+        0.0
+      ],
+      "score": 250,
+      "speed_mps": 11.8530139923096
+    },
+    "event": "valley_milestone",
+    "monotonic_usec": 6763452,
+    "physics_tick": 28,
+    "seq": 13,
+    "trial": 1
+  },
+  {
+    "data": {
+      "career_ability_id": "",
+      "career_attempt_serial": 1,
+      "career_equip_choice": 0,
+      "career_mode": 0,
+      "career_mode_name": "Clean career",
+      "career_tire_id": "child_bike",
+      "category": "BROKEN TARGET",
+      "evidence_ns": 3.90329353584025,
+      "evidence_type": "approach_momentum",
+      "hit_combo": 1,
+      "hit_goal": 3,
+      "speed_mps": 10.8424816131592,
+      "target": "B0-POST-VALLEY-FIXTURE",
+      "unique_hits": 1
+    },
+    "event": "career_hit",
+    "monotonic_usec": 6975983,
+    "physics_tick": 76,
+    "seq": 24,
+    "trial": 1
+  },
+  {
+    "data": {
+      "base": 150,
+      "combo": 1,
+      "direct": true,
+      "multiplier": 1.0,
+      "points": 150,
+      "position": [
+        115.0,
+        7.34262418746948,
+        0.0
+      ],
+      "score": 570,
+      "target": "B0-POST-VALLEY-FIXTURE"
+    },
+    "event": "score",
+    "monotonic_usec": 6976121,
+    "physics_tick": 76,
+    "seq": 29,
+    "trial": 1
+  },
+  {
+    "data": {
+      "aerial_hits": 0,
+      "bonus": 16,
+      "campaign_score": 586,
+      "deformation_peak_squash": 0.0898417001047896,
+      "deformation_peak_stretch": 0.0183136381333216,
+      "distance": 8.46308708190918,
+      "final_motion": {
+        "linear_mps": 0.0417274795472622,
+        "rest_drift_m": 0.0746206268668175,
+        "rest_seconds": 2.00833333333333,
+        "rim_mps": 0.041736537925899,
+        "sleeping": false,
+        "supported": true
+      },
+      "fixed_hits": 0,
+      "jumps": 0,
+      "path_length": 8.70615851142793,
+      "ponds_visited": 0,
+      "reason": "RUN COMPLETE",
+      "stage_score": 586,
+      "top_speed": 13.0000009536743,
+      "track_count": 2,
+      "track_peak": 0.157466736712456,
+      "valley_seen": true,
+      "water_entries": 0,
+      "water_skips": 0
+    },
+    "event": "run_complete",
+    "monotonic_usec": 8618736,
+    "physics_tick": 385,
+    "seq": 75,
+    "trial": 1
+  },
+  {
+    "data": {
+      "duration_real_s": 3.0,
+      "hits": 1,
+      "passed": false,
+      "score": 586,
+      "shots_left": 4,
+      "stage": 0
+    },
+    "event": "career_auto_countdown",
+    "monotonic_usec": 8619523,
+    "physics_tick": 385,
+    "seq": 78,
+    "trial": 1
+  },
+  {
+    "data": {
+      "frames": 49
+    },
+    "event": "replay_start",
+    "monotonic_usec": 8625884,
+    "physics_tick": 386,
+    "seq": 81,
+    "trial": 1
+  },
+  {
+    "data": {},
+    "event": "replay_end",
+    "monotonic_usec": 8629957,
+    "physics_tick": 386,
+    "seq": 82,
+    "trial": 1
+  },
+  {
+    "data": {
+      "aim": 0.0,
+      "career_ability_id": "",
+      "career_attempt_serial": 2,
+      "career_equip_choice": 0,
+      "career_mode": 0,
+      "career_mode_name": "Clean career",
+      "career_tire_id": "child_bike",
+      "shots_left": 3,
+      "speed": 13.0,
+      "stage": 0,
+      "tire": "Child's Bicycle"
+    },
+    "event": "launch",
+    "monotonic_usec": 8635220,
+    "physics_tick": 386,
+    "seq": 84,
+    "trial": 2
+  },
+  {
+    "data": {
+      "aerial_hits": 0,
+      "bonus": 0,
+      "campaign_score": 586,
+      "deformation_peak_squash": 0.0,
+      "deformation_peak_stretch": 0.0,
+      "distance": 0.106655120849609,
+      "final_motion": {
+        "linear_mps": 9.90771293640137,
+        "rest_drift_m": 0.0,
+        "rest_seconds": 0.0,
+        "rim_mps": 9.59287609100342,
+        "sleeping": false,
+        "supported": false
+      },
+      "fixed_hits": 0,
+      "jumps": 0,
+      "path_length": 1.26802612841129,
+      "ponds_visited": 0,
+      "reason": "OUT OF MAP",
+      "stage_score": 586,
+      "top_speed": 13.0000009536743,
+      "track_count": 0,
+      "track_peak": 0.0,
+      "valley_seen": false,
+      "water_entries": 0,
+      "water_skips": 0
+    },
+    "event": "run_complete",
+    "monotonic_usec": 8724329,
+    "physics_tick": 403,
+    "seq": 88,
+    "trial": 2
+  },
+  {
+    "data": {
+      "duration_real_s": 3.0,
+      "hits": 1,
+      "passed": false,
+      "score": 586,
+      "shots_left": 3,
+      "stage": 0
+    },
+    "event": "career_auto_countdown",
+    "monotonic_usec": 8724956,
+    "physics_tick": 403,
+    "seq": 91,
+    "trial": 2
+  },
+  {
+    "data": {
+      "delay_real_s": 3.0,
+      "hits": 1,
+      "passed": false,
+      "score": 586,
+      "shots_left": 3,
+      "stage": 0
+    },
+    "event": "career_auto_return",
+    "monotonic_usec": 10215147,
+    "physics_tick": 763,
+    "seq": 92,
+    "trial": 2
+  }
+]

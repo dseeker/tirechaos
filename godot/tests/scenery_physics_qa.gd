@@ -36,8 +36,9 @@ func run()->void:
 	check(rocks.size()>15 and trees.size()>15,"previously cosmetic reachable rocks and tree trunks now physical")
 	check(scenery.loose.size()>0 and scenery.loose.size()<=SceneryPhysics.LOOSE_MAX,"finite massed loose rock budget")
 	var rock:StaticBody3D=rocks.filter(func(b):return b.position.x<game.world.finish_x-20.0)[0]
-	check(rock.get_child(0).shape is ConvexPolygonShape3D,"rock aligned convex scan shape")
-	await launch_at(rock.position+Vector3.UP*2.7,Vector3(0,-11,0))
+	check(rock.get_child(0).shape is ConcavePolygonShape3D and rock.has_meta("rock_peak"),"Irish anchored rock is exact aligned render triangle scan shape")
+	var exposed_peak:Vector3=rock.get_meta("rock_peak")
+	await launch_at(exposed_peak+Vector3.UP*2.7,Vector3(0,-11,0))
 	var rock_hit:=false
 	var max_impulse:=0.0
 	for i in 100:

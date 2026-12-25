@@ -48,7 +48,7 @@ func run()->void:
 	var rec:Dictionary=props.sections["Wall_32_01"]
 	p=rec.base.global_position
 	await snap("02-scanned-dry-stone-wall",p+Vector3(-3.3,1.4,-3.0),p+Vector3(0,0.42,0.7),53)
-	await launch_local("Wall_32_01",Vector3.RIGHT)
+	await launch_local("Wall_32_01",Vector3.BACK)
 	for i in 650:
 		await physics_frame
 		if rec.released:break

@@ -1,0 +1,34 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS speed and distance contribute points, never a hit
+PASS identical speed/distance cannot farm PB or challenge points
+PASS stable hit IDs deduplicate repetitive contacts
+PASS slow grazes and zero impulse evidence do not count
+PASS stage hit ledger persists while shot combo resets
+PASS actual faster starter default and ready scene
+PASS sparsely distributed real small breakable trays
+PASS natural child tire hits and scores
+PASS actual result schedules three-second countdown
+PASS no early automatic transition before three seconds
+PASS returns to ready at ~360 unscaled 120Hz frames
+PASS automatic ready never launches or erases score/hits/shots
+PASS destroyed trays stay destroyed on auto return
+PASS second natural release keeps hit ledger
+PASS starting replay cancels countdown
+PASS result stays available after replay until manual continue
+PASS manual continue returns to ready
+PASS genuine failed exhausted volley
+PASS five-shot volley refills without changing stage
+PASS volley preserves score, unique hits and immutable tire/equip lock
+PASS physical map-boundary crossing cannot clear stage
+PASS off-map failed shot earns no distance/velocity completion bonus
+PASS failed boundary auto-resets safely, no score/hit loss
+PASS new earned-tier challenge fixture stage
+PASS earned mini-car fixture, actual body
+PASS ten distinct physically broken trays, no fabricated hit events
+PASS 10-hit and combo milestones awarded from actual contacts
+PASS ten-hit reward cannot be claimed again
+PASS real scored terminal record includes 10-hit badge and hits
+PASS 10-hit badge and best hit count persisted in clean record
+PASS successful result auto-advances to next summit READY, never launches or loses campaign score
+CAREER HIT RUNTIME QA 31 assertions, 0 failures

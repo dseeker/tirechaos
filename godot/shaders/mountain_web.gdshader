@@ -28,6 +28,15 @@ float noise(vec2 p){
  vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
 }
+// Localized 3x3 cellular crust; only evaluates within the lava channel.
+float crust_edge(vec2 p){
+ vec2 cell=floor(p),f=fract(p); float a=100.0,b=100.0;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 o=vec2(float(x),float(y)); vec2 q=o+vec2(hash(cell+o),hash(cell+o+vec2(23.1,7.9)))-f;
+  float d=dot(q,q); if(d<a){b=a;a=d;}else if(d<b){b=d;}
+ }
+ return 1.0-smoothstep(.02,.17,sqrt(b)-sqrt(a));
+}
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
  vec2 p=world_p.xz; vec3 n=normalize(world_n);
@@ -83,13 +92,38 @@ void fragment(){
   col=mix(col,texture(grass_albedo,p/1.75).rgb,meadow*(1.0-wet));
   col=mix(col,b*vec3(.64,.73,.77),wet);
   rough=mix(rough,.26,ribbon*.75);
+  if(stage_index==4){
+   float powder=(1.0-rock)*(1.0-max(meadow,wet))*(1.0-ribbon);
+   float windfield=noise(p*vec2(.011,.026)+vec2(17.4,8.1));
+   float crust=smoothstep(.33,.79,noise(p*vec2(.062,.21)+vec2(windfield*3.0,2.4))*.64+windfield*.36);
+   col*=mix(vec3(1.0),mix(vec3(.79,.88,.99),vec3(1.05,1.04,1.01),crust),powder);
+   vec2 grains=p*vec2(5.5,8.0)+vec2(crust*2.3,windfield*1.6);
+   float micro=noise(grains);
+   vec2 grain_grad=vec2(noise(grains+vec2(.31,0.0))-micro,noise(grains+vec2(0.0,.31))-micro);
+   nm.xy+=grain_grad*.09*powder*(distant_backdrop?0.0:1.0)*(1.0-smoothstep(10.0,40.0,length(VERTEX)));
+   rough=mix(rough,mix(.68,.96,crust),powder*.68);
+  }
  }
  if(stage_index==3&&!distant_backdrop){
   float lava=(1.0-smoothstep(1.13,1.68,abs(p.y-8.0-2.0*sin(p.x*.14))));
-  float veins=1.0-smoothstep(.045,.15,abs(sin(p.x*.9+p.y*1.6+noise(p*.55)*4.0)));
-  col=mix(col,mix(vec3(.075,.035,.025),vec3(.70,.10,.01),veins),lava);
-  EMISSION=vec3(1.0,.22,.025)*lava*veins*(.75+.25*sin(wind_clock*.9+macro*10.0));
+  if(lava>.005){
+   vec2 advected=vec2(p.x-wind_clock*.56,p.y);
+   vec2 crust_uv=(advected+vec2(noise(advected*.58),noise(advected*.71+vec2(22.0,8.0)))*.57)*vec2(1.37,1.92);
+   float veins=crust_edge(crust_uv);
+   vec2 bc=floor(advected*vec2(.78,1.12)),bf=fract(advected*vec2(.78,1.12))-.5;
+   float age=fract(wind_clock*.41+hash(bc));
+   float bubble=(1.0-smoothstep(.035,.12,abs(length(bf)-mix(.045,.31,age))))*sin(age*3.14159);
+   veins=clamp(veins+bubble*.58,0.0,1.0);
+   float fine=noise(advected*5.7);
+   vec3 crust=mix(vec3(.023,.016,.013),vec3(.105,.041,.016),fine);
+   col=mix(col,mix(crust,vec3(.62,.10,.009),veins),lava);
+   EMISSION=vec3(1.7,.35,.025)*lava*(.07+.93*veins)*(.71+.29*fine);
+   rough=mix(rough,.29+.57*(1.0-veins),lava);
+  }
  }
+ // Compatibility has no photometric exposure shoulder; retain alpine
+ // snow/highlight detail rather than clipping the sun-facing white facets.
+ if(stage_index==4){col*=.74;}
  ALBEDO=col*mix(.87,1.11,macro);
  NORMAL_MAP=nm; NORMAL_MAP_DEPTH=distant_backdrop?.32:.83;
  ROUGHNESS=clamp(rough,.28,1.0); SPECULAR=.34;

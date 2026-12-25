@@ -10,7 +10,7 @@ const TITLES=["DIZZY DERBY","RING TOSS EXTREME","TIRE GOLF","AVALANCHE ARTIST","
 const ORANGE=Color("#ff9152")
 const CYAN=Color("#7fe2f3")
 const WHITE=Color("#f0f3f5")
-const STAGES=[3,5,18,3,3]
+const STAGES=[3,8,18,5,3]
 const RADIUS=0.4
 const WIDTH=0.25
 const RING_RADIUS=0.75
@@ -83,13 +83,22 @@ var chain_points:=0
 var checkpoints:Array[Vector3]=[]
 var next_checkpoint:=0
 var last_position:=Vector3.ZERO
+const LONG_COURSE_REVISION:=2
+var last_velocity:=Vector3.ZERO
+var last_derby_shock_time:=-100.0
 var course_len:=37.0
+var course_drop:=0.0
+var course_distance:=0.0
+var course_sections:Array[String]=[]
+var course_section:=0
+var course_limit:=120.0
 var course_width:=4.4
 var speed_total_time:=0.0
 var passenger:Array[RigidBody3D]=[]
 var joints:Array[PinJoint3D]=[]
 var spin_angle:=0.0
 var dizzy:=0.0
+var derby_spin_load:=0.0
 var safe_stop:=false
 var derby_distance:=0.0
 var ghost_cache:=Vector3(INF,INF,INF)
@@ -136,7 +145,7 @@ func _build_stage() -> void:
 	_clear(active);_clear(props);_clear(world_node)
 	tire=null;ghost=null;guide=null;pole=null
 	passenger.clear();joints.clear();chain_bodies.clear();chain_origins.clear();chain_levels.clear();chain_contacts.clear();chain_labels.clear();hazards.clear();checkpoints.clear()
-	next_checkpoint=0;chain_count=0;chain_depth=0;direct_hits=0;chain_points=0;spin_angle=0.0;dizzy=0.0;safe_stop=false;hole_strokes=0
+	course_distance=0.0;course_section=0;course_sections.clear();course_drop=0.0;next_checkpoint=0;chain_count=0;chain_depth=0;direct_hits=0;chain_points=0;spin_angle=0.0;dizzy=0.0;derby_spin_load=0.0;safe_stop=false;hole_strokes=0
 	match mode:
 		Mode.DERBY: _build_derby()
 		Mode.RING: _build_ring()
@@ -144,8 +153,14 @@ func _build_stage() -> void:
 		Mode.ARTIST: _build_artist()
 		Mode.SPEED: _build_speed()
 	_aim_ready()
-	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius})
+	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius,"course_length":course_len+absf(lie.x),"drop":course_drop,"sections":course_sections,"course_revision":LONG_COURSE_REVISION if mode in [Mode.SPEED,Mode.DERBY] else 1})
 
+func _trial_radius()->float:
+	if mode==Mode.SPEED:return [.50,.62,.75][stage]
+	return RING_RADIUS if mode==Mode.RING else (1.05 if mode==Mode.DERBY else RADIUS)
+func _trial_width()->float:
+	if mode==Mode.SPEED:return [.30,.36,.44][stage]
+	return RING_WIDTH if mode==Mode.RING else (0.72 if mode==Mode.DERBY else WIDTH)
 func _aim_ready() -> void:
 	_clear(active)
 	tire=null;passenger.clear();joints.clear()
@@ -154,8 +169,8 @@ func _aim_ready() -> void:
 	ghost_cache=Vector3(INF,INF,INF)
 	if is_instance_valid(ghost): ghost.queue_free()
 	ghost=MeshInstance3D.new()
-	var r:=RING_RADIUS if mode==Mode.RING else (1.05 if mode==Mode.DERBY else RADIUS)
-	var w:=RING_WIDTH if mode==Mode.RING else (0.72 if mode==Mode.DERBY else WIDTH)
+	var r:=_trial_radius()
+	var w:=_trial_width()
 	ghost.mesh=TireMesh.build_carcass(r,w,1.0,96)
 	ghost.material_override=_tire_material(r,w,mode==Mode.DERBY)
 	world_node.add_child(ghost)
@@ -172,18 +187,18 @@ func _aim_ready() -> void:
 	pitch=55.0 if mode==Mode.RING else 45.0;aim=0.0;offset=0.0
 	power_slider.value=power;angle_slider.value=aim;extra_slider.value=pitch;offset_slider.value=offset
 	camera_pos=lie+Vector3(-6,5.6,6.0)
-	camera_focus=Vector3(lerpf(lie.x,goal.x,0.35),lie.y*0.4,lerpf(lie.z,goal.z,0.35))
+	camera_focus=_aim_focus()
 	_update_preview();_update_ui()
 
 func launch() -> bool:
 	if state!=State.AIM: return false
-	shot+=1;elapsed=0.0;calm=0.0;top_speed=0.0;reached=false;ring_hold=0.0;run_time=0.0
+	shot+=1;elapsed=0.0;calm=0.0;top_speed=0.0;course_distance=0.0;course_section=0;reached=false;ring_hold=0.0;run_time=0.0
 	previous_lie=lie
 	state=State.RUNNING
 	ghost.hide();guide.hide()
 	var dir:=Vector3(cos(deg_to_rad(aim)),0,sin(deg_to_rad(aim)))
-	var r:=RING_RADIUS if mode==Mode.RING else (1.05 if mode==Mode.DERBY else RADIUS)
-	var w:=RING_WIDTH if mode==Mode.RING else (0.72 if mode==Mode.DERBY else WIDTH)
+	var r:=_trial_radius()
+	var w:=_trial_width()
 	var pos:=lie+Vector3(0,0,offset if mode!=Mode.GOLF else 0.0)
 	pos.y=_height(pos.x,pos.z)+r+0.03
 	var horizontal:=mode==Mode.RING
@@ -198,7 +213,7 @@ func launch() -> bool:
 		tire.angular_velocity=Vector3(0,0,-power/r).rotated(Vector3.UP,-deg_to_rad(aim))
 	tire.body_entered.connect(_tire_contact)
 	if mode==Mode.DERBY:
-		spin_angle=0.0;dizzy=0.0;safe_stop=false
+		spin_angle=0.0;dizzy=0.0;derby_spin_load=power/1.05;safe_stop=false
 		_build_dummy(pos)
 		for p in passenger:
 			p.linear_velocity=tire.linear_velocity
@@ -208,6 +223,8 @@ func launch() -> bool:
 	if mode==Mode.GOLF:
 		hole_strokes+=1;total_strokes+=1
 	last_position=pos
+	last_velocity=tire.linear_velocity
+	last_derby_shock_time=-100.0
 	event("advanced_launch",{"mode":TITLES[mode],"stage":stage+1,"power":power,"aim":aim,"pitch":pitch,"offset":offset,"position":LabTrace.vec(pos),"velocity":LabTrace.vec(tire.linear_velocity)})
 	_update_ui()
 	return true
@@ -243,6 +260,12 @@ func _physics_process(delta:float) -> void:
 		_finish(false,"UNSTABLE BODY")
 		return
 	top_speed=maxf(top_speed,v.length())
+	course_distance+=p.distance_to(last_position)
+	if mode in [Mode.DERBY,Mode.SPEED]:
+		var section:=clampi(floori((p.x-lie.x)/maxf(goal.x-lie.x,1.0)*float(course_sections.size())),0,maxi(course_sections.size()-1,0))
+		if section>course_section:
+			course_section=section
+			event("course_section",{"section":section+1,"name":course_sections[section],"distance":course_distance,"elapsed":elapsed,"speed":v.length()})
 	calm=calm+delta if tire.linear_velocity.length()<0.18 and tire.angular_velocity.length()<0.7 else 0.0
 	match mode:
 		Mode.DERBY:
@@ -250,11 +273,14 @@ func _physics_process(delta:float) -> void:
 			var rate:=absf(tire.angular_velocity.dot(tire.global_basis.z))
 			spin_angle+=rate*delta
 			derby_distance=maxf(0.0,p.x-lie.x)
-			dizzy=clampf(dizzy+rate*rate*delta*0.085+maxf(0.0,v.length()-10.0)*delta*1.6,0,100)
+			# Sustained comfortable rolling no longer inevitably ends in 10s.
+			# Actual spin above the safe rate and excess speed build risk.
+			derby_spin_load=lerpf(derby_spin_load,rate,1.0-exp(-delta*3.1))
+			dizzy=clampf(dizzy+delta*(maxf(0.0,derby_spin_load-14.0)*.28+pow(maxf(0.0,v.length()-9.7),2.0)*4.5-1.0),0,100)
 			if dizzy>=75.0:
 				safe_stop=true;_finish(false,"SAFETY STOP")
-			elif p.x>=goal.x or calm>1.0 or elapsed>25.0 or p.y<-4 or absf(p.z)>5.0:
-				_finish(p.x>=goal.x and absf(p.z)<=5.0,"DERBY FINISHED" if p.x>=goal.x and absf(p.z)<=5.0 else "SAFE END")
+			elif p.x>=goal.x or calm>2.0 or elapsed>course_limit or p.y<_height(p.x,p.z)-5.0 or absf(p.z)>course_width*.5:
+				_finish(p.x>=goal.x and absf(p.z)<=course_width*.5,"DERBY FINISHED" if p.x>=goal.x and absf(p.z)<=course_width*.5 else "SAFE END")
 		Mode.RING:
 			var distance:=Vector2(p.x-pole.position.x,p.z-pole.position.z).length()
 			var flat:=absf(tire.global_basis.y.dot(Vector3.UP))
@@ -263,7 +289,7 @@ func _physics_process(delta:float) -> void:
 			ring_hold=ring_hold+delta if centered and v.length()<0.65 else 0.0
 			if ring_hold>0.28:
 				_finish(true,"RING LANDED")
-			elif calm>1.0 or elapsed>12.0 or p.y< -4.0 or absf(p.z)>7.0 or p.x>18.0:
+			elif calm>1.0 or elapsed>12.0 or p.y< -4.0 or absf(p.z)>8.0 or p.x>19.0:
 				_finish(false,"MISSED THE POLE")
 		Mode.GOLF:
 			var dist:=Vector2(p.x-goal.x,p.z-goal.z).length()
@@ -302,11 +328,12 @@ func _physics_process(delta:float) -> void:
 			if state==State.RUNNING:
 				if next_checkpoint==checkpoints.size() and p.x>=goal.x:
 					_finish(true,"FINISH")
-				elif p.y<-4 or absf(p.z-_course_center(p.x))>course_width*0.7+1.0 or calm>1.0 or elapsed>25.0:
+				elif p.y<_height(p.x,p.z)-5.0 or absf(p.z-_course_center(p.x))>course_width*.57 or calm>2.0 or elapsed>course_limit:
 					_finish(false,"COURSE FAILED")
 	last_position=p
+	last_velocity=v
 	if ticks%60==0 and state==State.RUNNING:
-		var sample:Dictionary={"position":LabTrace.vec(p),"velocity":LabTrace.vec(v),"time":elapsed}
+		var sample:Dictionary={"position":LabTrace.vec(p),"velocity":LabTrace.vec(v),"time":elapsed,"distance":course_distance,"section":course_section+1}
 		if mode==Mode.DERBY:
 			sample["axle_rate"]=absf(tire.angular_velocity.dot(tire.global_basis.z))
 			sample["radians"]=spin_angle
@@ -341,9 +368,12 @@ func _finish(success:bool,reason:String) -> void:
 		Mode.SPEED:
 			if success:
 				speed_total_time+=elapsed
-				points=next_checkpoint*100+maxi(0,200-int(elapsed*10))
-			last_result={"checkpoints":next_checkpoint,"required":checkpoints.size(),"time":elapsed,"finished":success,"points":points,"total_time":speed_total_time}
+				points=next_checkpoint*100+maxi(0,200-int(elapsed/maxf(course_len/13.0,1.0)*100.0))
+			last_result={"checkpoints":next_checkpoint,"required":checkpoints.size(),"time":elapsed,"finished":success,"points":points,"total_time":speed_total_time,"time_target_s":course_len/13.0,"course_revision":LONG_COURSE_REVISION}
 	score+=points
+	last_result["distance_m"]=course_distance
+	last_result["top_speed_kmh"]=top_speed*3.6
+	last_result["duration_s"]=elapsed
 	last_result["success"]=success;last_result["reason"]=reason;last_result["score"]=score
 	event("advanced_result",last_result)
 	_save_record()
@@ -356,8 +386,17 @@ func _tire_contact(body:Node) -> void:
 		if not chain_levels.has(id):
 			chain_levels[id]=1;direct_hits+=1
 			event("artist_direct",{"object":str(body.name),"speed":tire.linear_velocity.length()})
-	if mode==Mode.DERBY and body is StaticBody3D and tire.linear_velocity.length()>4.5:
-		dizzy=clampf(dizzy+minf(7.0,tire.linear_velocity.length()*0.32),0,100)
+	if mode==Mode.DERBY and body is StaticBody3D and elapsed-last_derby_shock_time>.28:
+		# Ground contact churn from the compound tread is not a crash.
+		# Measure actual incoming velocity normal to the current hillside,
+		# rather than total rolling speed on each body-enter callback.
+		var p:=tire.position
+		var n:=Vector3(_height(p.x-.15,p.z)-_height(p.x+.15,p.z),.30,_height(p.x,p.z-.15)-_height(p.x,p.z+.15)).normalized()
+		var approach:=maxf(0.0,-last_velocity.dot(n))
+		if approach>2.0:
+			last_derby_shock_time=elapsed
+			dizzy=clampf(dizzy+minf(7.0,approach*.8),0,100)
+			event("derby_shock",{"normal_speed":approach,"position":LabTrace.vec(p),"dizzy":dizzy})
 	if hit_cd<=0.0 and body is RigidBody3D:
 		hit_cd=0.12
 		event("advanced_contact",{"other":str(body.name),"speed":tire.linear_velocity.length()})
@@ -401,19 +440,25 @@ func _step_chain() -> void:
 		_update_ui()
 
 func _build_derby() -> void:
-	course_len=29.0+stage*5.0;course_width=7.0
-	lie=Vector3(-5,_height(-5,0),0);goal=Vector3(course_len,0,0)
-	_ground(-8,course_len+4,-4.8,4.8)
-	for i in stage+2:
-		var x:=4.5+float(i)*6.0
-		_box(world_node,Vector3(1.15,0.17+stage*0.07,6.0),Vector3(x,_height(x,0)+0.05,0),warning_mat,true)
-	_gate(goal.x,0,4.5,"SAFE FINISH")
+	course_len=[180.0,280.0,400.0][stage]
+	course_drop=[21.0,38.0,58.0][stage]
+	course_width=[15.0,16.0,18.0][stage]
+	course_limit=200.0
+	course_sections=["START RIDGE","ROLLING MEADOW","BANKED SLOPE","SAFE FINISH"]
+	lie=Vector3(-5,_height(-5,0),0);goal=Vector3(course_len,_height(course_len,0),0)
+	_ground(-8,course_len+5,-course_width*.5,course_width*.5)
+	for i in 4+stage:
+		var x:=24.0+float(i)*(course_len-45.0)/float(4+stage)
+		# Broad, low graded relief instead of abrupt full-width square blocks.
+		_gate(x,0,course_width*.42,"SECTOR %02d"%(i+1))
+	_gate(goal.x,0,course_width*.44,"SAFE FINISH")
+	_build_course_dressing()
 
 func _build_ring() -> void:
-	course_len=14.0;course_width=6.0
+	course_len=17.0;course_width=7.0
 	lie=Vector3(-5,0,0);pole_base=Vector3(4.5+float(stage)*0.3,0,0)
-	goal=pole_base;pole_target_radius=0.33-float(stage)*0.025
-	_ground(-10,16,-7,7)
+	goal=pole_base;pole_target_radius=maxf(.15,0.33-float(stage)*0.025)
+	_ground(-10,19,-8,8)
 	var pole_height:=0.40-float(stage)*0.025
 	pole=AnimatableBody3D.new();pole.name="MovingPole";pole.sync_to_physics=true
 	pole.collision_layer=1;pole.collision_mask=4
@@ -426,8 +471,9 @@ func _build_ring() -> void:
 	_disc(pole,Vector3(0,0.013,0),pole_target_radius,Color("#dca445"))
 	_disc(pole,Vector3(0,0.01,0),RING_RADIUS+0.1,Color("#405d6c"))
 	_box(world_node,Vector3(0.08,0.02,6),Vector3(lie.x+0.15,0.012,0),warning_mat,false)
-	for i in 8:
+	for i in 12:
 		_box(world_node,Vector3(0.035,0.018,0.30),Vector3(lie.x+float(i),0.012,0),metal_mat,false)
+	_precision_hall(-10.0,19.0,8.0,"RING TOSS  /  TARGET CLUB")
 
 func _build_golf() -> void:
 	course_len=22.0+float(stage%6)*3.2+float(stage/6)*3.0
@@ -454,22 +500,40 @@ func _build_golf() -> void:
 		if stage>=6:
 			var ramp:=_box(world_node,Vector3(2.0,0.18,1.4),Vector3(x+1.8,_height(x+1.8,z*0.60)+0.42,z*0.60),warning_mat,true)
 			ramp.rotation.z=0.21
+	_golf_surroundings()
+func _golf_surroundings()->void:
+	var turf:=_mat(Color("#749c65"),0,.94)
+	turf.albedo_texture=load("res://assets/terrain/leafy_grass_albedo.jpg")
+	turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	for side in [-1,1]:
+		_box(world_node,Vector3(course_len+15,.26,16.0),Vector3(course_len*.5,-.35,float(side)*(course_width+8.0)),turf,false)
+		var tree:=_scenic_mesh("pine")
+		if tree==null:continue
+		tree=WebProfile.visual_mesh(tree,500)
+		for i in 6:
+			var x:=float(i)*course_len/5.0
+			var z:=float(side)*(course_width+3.0+sin(i*1.7)*1.3)
+			var t:=MeshInstance3D.new();t.mesh=tree;t.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var sc:=4.0/maxf(tree.get_aabb().size.y,.001)
+			t.scale=Vector3.ONE*sc;t.position=Vector3(x,-tree.get_aabb().position.y*sc-.3,z);world_node.add_child(t)
+
 
 func _build_artist() -> void:
-	course_len=18;course_width=7
-	lie=Vector3(-4,0,0);goal=Vector3(14,0,0)
-	_ground(-7,18,-7,7)
+	course_len=18+stage*5.0;course_width=7+float(stage)*.5
+	lie=Vector3(-4,0,0);goal=Vector3(course_len-3,0,0)
+	_ground(-7,course_len,-course_width,course_width)
 	# A physical domino line with a small bend, a heavy final barrel and
 	# crate cluster. All items are live Jolt rigid bodies on launch.
 	var x:=1.0
-	for i in 12+stage*3:
+	for i in 12+stage*5:
 		var z:=sin(float(i)*0.17)*float(stage)*0.20
 		_artist_prop(Vector3(0.18,1.10,0.58),Vector3(x,0.56,z),1.2,0,ORANGE)
 		x+=0.49
-	var tail_z:=sin(float(11+stage*3)*0.17)*float(stage)*0.20
+	var tail_z:=sin(float(11+stage*5)*0.17)*float(stage)*0.20
 	_artist_prop(Vector3(0.72,0.72,0.72),Vector3(x+0.04,0.38,tail_z),2.1,1,CYAN)
 	for i in 3:
 		_artist_prop(Vector3(0.60,0.65,0.60),Vector3(x+0.85,0.34,tail_z+(i-1)*0.64),1.7,0,Color("#a36f47"))
+	_precision_hall(-7.0,course_len,course_width,"AVALANCHE ARTIST  /  CASCADE STUDIO")
 
 func _artist_prop(size:Vector3,pos:Vector3,mass:float,kind:int,color:Color) -> void:
 	var b:=RigidBody3D.new();b.name="Cascade_%02d"%chain_bodies.size()
@@ -489,34 +553,42 @@ func _artist_prop(size:Vector3,pos:Vector3,mass:float,kind:int,color:Color) -> v
 	b.body_entered.connect(_chain_contact.bind(b))
 
 func _build_speed() -> void:
-	course_len=34.0+float(stage)*8.0;course_width=4.8-float(stage)*0.7
-	lie=Vector3(-4,_height(-4,0),0);goal=Vector3(course_len-1,0,_course_center(course_len-1))
-	_ground(-7,course_len+2,-course_width*0.5,course_width*0.5,true)
-	for j in 3+stage:
-		var x:float=4.0+(course_len-7.0)*float(j+1)/float(3+stage)
+	course_len=[320.0,650.0,1000.0][stage]
+	course_drop=[94.0,205.0,340.0][stage]
+	course_width=[24.0,28.0,32.0][stage]
+	course_limit=180.0
+	course_sections=["SUMMIT RELEASE","OPEN RIDGE","BANKED CHUTE","HIGH VELOCITY STRAIGHT","FINISH APPROACH"]
+	lie=Vector3(-4,_height(-4,0),0);goal=Vector3(course_len-1,_height(course_len-1,_course_center(course_len-1)),_course_center(course_len-1))
+	_ground(-7,course_len+4,-course_width*0.5,course_width*0.5,true)
+	for j in 6+stage*3:
+		var x:float=28.0+(course_len-42.0)*float(j+1)/float(6+stage*3)
 		var z:=_course_center(x)
 		checkpoints.append(Vector3(x,_height(x,z),z))
-		_gate(x,z,course_width*0.5,"CHECKPOINT %d"%(j+1))
-	_gate(goal.x,goal.z,course_width*0.5,"FINISH")
+		_gate(x,z,course_width*0.44,"GATE %02d"%(j+1))
+	_gate(goal.x,goal.z,course_width*.44,"FINISH")
+	_build_course_dressing()
 
 func _course_center(x:float) -> float:
 	if mode!=Mode.SPEED: return 0.0
-	return sin((x+4.0)*0.15)*float(stage)*0.28
-
+	var f:=clampf((x+4.0)/(course_len+4.0),0,1)
+	return sin(f*TAU*(1.0+float(stage)*.5))*float(stage)*2.6
 func _height(x:float,z:float) -> float:
 	if mode==Mode.DERBY:
-		return maxf(0.0,6.0+stage*2.0-(x+5.0)*(6.0+stage*2.0)/(course_len+5.0))+sin(x*0.26)*0.12
+		var f:=clampf((x+5.0)/(course_len+5.0),0.0,1.0)
+		return course_drop*(1.0-f)+sin(f*TAU*3.0)*.55*sin(f*PI)+z*z*.008
 	if mode==Mode.GOLF:
 		var f:=clampf((x+4)/maxf(course_len+4,1.0),0.0,1.0)
 		return maxf(0.0,2.0-f*2.0)+sin(x*0.21+z*0.13)*float(stage%3)*0.10*sin(f*PI)
 	if mode==Mode.SPEED:
 		var f:=clampf((x+4.0)/(course_len+4),0.0,1.0)
-		return (14.0+float(stage)*4.0)*(1.0-f)+sin(x*0.28)*0.22*sin(f*PI)+float(stage)*0.025*sin(z*1.3+x*0.37)
+		var lateral:=z-_course_center(x)
+		var relief:=sin(f*TAU*3.0)*course_drop*.018*sin(f*PI)
+		return course_drop*(1.0-f)+relief+lateral*lateral*.012
 	return 0.0
 
 func _ground(x0:float,x1:float,z0:float,z1:float,narrow:=false) -> void:
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx:=ceili(x1-x0);var nz:=ceili(z1-z0)
+	var nx:=ceili((x1-x0)/(2.0 if mode in [Mode.SPEED,Mode.DERBY] else 1.0));var nz:=ceili((z1-z0)/(2.0 if mode in [Mode.SPEED,Mode.DERBY] else 1.0))
 	var dx:float=(x1-x0)/float(nx);var dz:float=(z1-z0)/float(nz)
 	for i in nx:
 		for j in nz:
@@ -534,10 +606,126 @@ func _ground(x0:float,x1:float,z0:float,z1:float,narrow:=false) -> void:
 	var pm:=PhysicsMaterial.new();pm.friction=0.73 if mode!=Mode.RING else 0.92;pm.bounce=0.04;body.physics_material_override=pm
 	var sh:=CollisionShape3D.new();sh.shape=mesh.create_trimesh_shape();body.add_child(sh);world_node.add_child(body)
 
+func _precision_hall(x0:float,x1:float,half_width:float,title:String)->void:
+	# Architectural sports hall with exact existing playing surfaces.
+	# Everything beyond the legal course is visual; no rebound walls.
+	var span:=x1-x0
+	var center:=(x0+x1)*.5
+	var dark:=_mat(Color("#172333"),.35,.58)
+	var beam:=_mat(Color("#334f67"),.60,.37)
+	var trim:=_mat(Color("#b66e39") if mode==Mode.ARTIST else Color("#528ea7"),.25,.42)
+	var lamp:=_mat(Color("#ebe2c8"),.0,.38)
+	lamp.emission_enabled=true;lamp.emission=lamp.albedo_color;lamp.emission_energy_multiplier=1.5
+	_box(world_node,Vector3(span+8,.22,half_width*2+8),Vector3(center,-.23,0),dark,false)
+	for side in [-1,1]:
+		var z:=float(side)*(half_width+2.6)
+		_box(world_node,Vector3(span+5,4.0,.25),Vector3(center,2,z),dark,false)
+		_box(world_node,Vector3(span+5,.10,.08),Vector3(center,2.7,z-float(side)*.16),trim,false)
+		for i in ceili(span/4.0)+1:
+			var x:=x0+float(i)*4.0
+			_box(world_node,Vector3(.20,4.8,.22),Vector3(x,2.4,z),beam,false)
+			_box(world_node,Vector3(1.7,.08,.14),Vector3(x,3.8,z-float(side)*.25),lamp,false)
+	_box(world_node,Vector3(.36,5.5,half_width*2+5.0),Vector3(x1+2.0,2.75,0),dark,false)
+	var sign:=Label3D.new();sign.text=title;sign.font=font;sign.font_size=92;sign.pixel_size=.027;sign.modulate=Color("#eaf3f8")
+	world_node.add_child(sign);sign.position=Vector3(x1+1.79,4.0,0);sign.rotation.y=-PI/2
+func _build_course_dressing()->void:
+	# Bounded roadside visual markers and genuine track-side geometric features.
+	# Offline scanned materials used exclusively from the existing repository.
+	# The physical course has open edges and a real out-of-route failure.
+	# Surrounding slopes are continuous visual geometry, not floating strips.
+	var rocky:=mode==Mode.SPEED
+	var terrain_mat:=_mat(Color.WHITE,0,.91)
+	var set_name:="rock_ground_02" if rocky else "grass_path_2"
+	terrain_mat.albedo_texture=load("res://assets/terrain/"+set_name+"_albedo.jpg")
+	terrain_mat.normal_enabled=true
+	terrain_mat.normal_texture=load("res://assets/terrain/"+set_name+"_normal.jpg")
+	terrain_mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	for side in [-1,1]:
+		var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var count_x:=ceili((course_len+18.0)/5.0)
+		var count_z:=12
+		for i in count_x:
+			for j in count_z:
+				var corners:=[Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(1,0),Vector2(1,1),Vector2(0,1)]
+				if side<0:corners.reverse()
+				for corner in corners:
+					var x:float=-9.0+(i+corner.x)*(course_len+18.0)/count_x
+					var far:float=(j+corner.y)*5.0
+					var z:float=_course_center(x)+float(side)*(course_width*.5+far)
+					var y:float=_height(x,_course_center(x)+float(side)*course_width*.5)-far*.18+sin(x*.041+side)*sin(far*.10)*far*.24
+					st.set_uv(Vector2(x,z)/4.5)
+					st.add_vertex(Vector3(x,y-.04,z))
+		st.generate_normals()
+		st.generate_tangents()
+		var broad:=MeshInstance3D.new();broad.mesh=st.commit();broad.material_override=terrain_mat
+
+		broad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_node.add_child(broad)
+	var edge:=_mat(Color("#cf8534") if rocky else Color("#517f42"),0,.72)
+	var rock:=_scenic_mesh("boulder")
+	if rock==null:
+		var fallback:=SphereMesh.new();fallback.radial_segments=7;fallback.rings=4
+		rock=fallback
+	rock=WebProfile.visual_mesh(rock,350)
+	var boulders:=MultiMeshInstance3D.new();boulders.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	boulders.multimesh=MultiMesh.new();boulders.multimesh.transform_format=MultiMesh.TRANSFORM_3D;boulders.multimesh.mesh=rock
+	var count:=mini(180,ceili(course_len/9.0)*2)
+	boulders.multimesh.instance_count=count
+	var random:=RandomNumberGenerator.new();random.seed=2641+stage*113+mode*19
+	for i in count:
+		var x:=float(i/2)*course_len/float(maxi(1,count/2))
+		var sign_z:=-1.0 if i%2==0 else 1.0
+		var z:=_course_center(x)+sign_z*(course_width*.52+random.randf_range(.8,4.0))
+		var size:=random.randf_range(1.0,4.0 if rocky else 2.2)
+		var basis:=Basis(Vector3.UP,random.randf_range(0,TAU)).scaled(Vector3(size,size*.64,size*.8))
+		boulders.multimesh.set_instance_transform(i,Transform3D(basis,Vector3(x,_height(x,z)+size*.20,z)))
+	world_node.add_child(boulders)
+	if not rocky:
+		var tree:=_scenic_mesh("pine")
+		if tree!=null:
+			tree=WebProfile.visual_mesh(tree,500)
+			var grove:=MultiMeshInstance3D.new();grove.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			grove.multimesh=MultiMesh.new();grove.multimesh.transform_format=MultiMesh.TRANSFORM_3D;grove.multimesh.mesh=tree
+			var trees:=mini(46,ceili(course_len/13.0)*2)
+			grove.multimesh.instance_count=trees
+			var size_y:=maxf(tree.get_aabb().size.y,.001)
+			for i in trees:
+				var x:=float(i/2)*course_len/float(maxi(1,trees/2))
+				var side:=1.0 if i%2==0 else -1.0
+				var far:=random.randf_range(7.5,17.0)
+				var z:=_course_center(x)+side*(course_width*.5+far)
+				var y:=_height(x,_course_center(x)+side*course_width*.5)-far*.18+sin(x*.041+side)*sin(far*.10)*far*.24
+				var scale:=random.randf_range(3.0,6.0)/size_y
+				grove.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3.UP,random.randf_range(0,TAU)).scaled(Vector3.ONE*scale),Vector3(x,y-tree.get_aabb().position.y*scale,z)))
+			world_node.add_child(grove)
+	var interval:=24.0 if rocky else 17.0
+	for i in ceili(course_len/interval):
+		var x:=i*interval
+		for side in [-1,1]:
+			var z:float=_course_center(x)+float(side)*course_width*.47
+			_box(world_node,Vector3(.14,.80,.14),Vector3(x,_height(x,z)+.4,z),edge,false)
+
+func _scenic_mesh(id:String)->Mesh:
+	var scene:=load("res://assets/models/"+id+".glb") as PackedScene
+	if scene==null:return null
+	var instance:=scene.instantiate()
+	var found:=instance.find_children("*","MeshInstance3D",true,false)
+	var m:Mesh=found[0].mesh if not found.is_empty() else null
+	instance.free()
+	return m
+
 func _new_tire(r:float,w:float,open:bool,horizontal:bool) -> RigidBody3D:
 	var b:=RigidBody3D.new();b.name="TrialTire";b.mass=30.0 if mode==Mode.DERBY else (8.0 if mode==Mode.RING else 20.0)
 	b.continuous_cd=true;b.contact_monitor=true;b.max_contacts_reported=24;b.collision_layer=4;b.collision_mask=3
-	b.linear_damp=0.045 if mode in [Mode.GOLF,Mode.SPEED] else 0.08;b.angular_damp=0.15 if mode!=Mode.RING else 1.2
+	b.linear_damp=.015 if mode==Mode.SPEED else (.04 if mode==Mode.DERBY else (.045 if mode==Mode.GOLF else .08))
+	b.angular_damp=.035 if mode==Mode.SPEED else (.045 if mode==Mode.DERBY else (.15 if mode!=Mode.RING else 1.2))
+	if mode in [Mode.SPEED,Mode.DERBY]:
+		b.linear_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+		b.angular_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+		# Escalating downhill speed through less aerodynamic/rolling drag, not
+		# velocity injection. The first course remains accessible.
+		b.linear_damp=([.085,.055,.038][stage] if mode==Mode.SPEED else .055)
+		b.angular_damp=([.09,.065,.045][stage] if mode==Mode.SPEED else .045)
 	var pm:=PhysicsMaterial.new();pm.friction=1.0 if mode==Mode.RING else 0.74;pm.bounce=0.18 if mode!=Mode.RING else 0.02;b.physics_material_override=pm
 	var wheel_transform:=Basis(Vector3.RIGHT,PI/2) if horizontal else Basis.IDENTITY
 	if open:
@@ -585,6 +773,10 @@ func _build_dummy(center:Vector3) -> void:
 func _dummy_piece(n:String,size:Vector3,pos:Vector3,mass:float,col:Color,round_shape:=false) -> RigidBody3D:
 	var b:=RigidBody3D.new();b.name=n;b.mass=mass;b.collision_layer=8;b.collision_mask=1;b.linear_damp=0.25;b.angular_damp=0.55
 	b.continuous_cd=true
+	b.linear_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+	b.angular_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+	b.linear_damp=.14
+	b.angular_damp=.30
 	var c:=CollisionShape3D.new();var mi:=MeshInstance3D.new()
 	if round_shape:
 		var sphere:=SphereShape3D.new();sphere.radius=size.x*0.5;c.shape=sphere
@@ -614,9 +806,14 @@ func _mat(c:Color,metal:float=0.0,rough:float=0.66) -> StandardMaterial3D:
 
 func _ground_material() -> StandardMaterial3D:
 	var m:=_mat(Color.WHITE,0,0.86)
-	m.albedo_texture=load("res://assets/terrain/leafy_grass_albedo.jpg")
+	var name:="rock_ground_02" if mode==Mode.SPEED else "leafy_grass"
+	m.albedo_texture=load("res://assets/terrain/"+name+"_albedo.jpg")
 	m.normal_enabled=true
-	m.normal_texture=load("res://assets/terrain/leafy_grass_normal.jpg")
+	m.normal_texture=load("res://assets/terrain/"+name+"_normal.jpg")
+	m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if mode in [Mode.SPEED,Mode.DERBY]:
+		m.albedo_color=Color(.73,.82,.68) if mode==Mode.DERBY else Color(.77,.80,.85)
+		m.roughness_texture=load("res://assets/terrain/"+name+"_roughness.jpg")
 	return m
 
 func _tire_material(r:float,w:float,translucent:bool) -> Material:
@@ -710,7 +907,7 @@ func _process(delta:float) -> void:
 		if state==State.AIM:_update_preview()
 		var p:Vector3=tire.global_position if is_instance_valid(tire) else (ghost.global_position if is_instance_valid(ghost) else lie)
 		var v:Vector3=tire.linear_velocity if is_instance_valid(tire) else Vector3.ZERO
-		formation.step(camera,p,v,RING_RADIUS if mode==Mode.RING else (1.05 if mode==Mode.DERBY else RADIUS),delta/maxf(Engine.time_scale,.01))
+		formation.step(camera,p,v,_trial_radius(),delta/maxf(Engine.time_scale,.01))
 		camera_pos=camera.position
 		camera_focus=p
 		foley.update_roll(v.length(),state==State.RUNNING,0,"DIRT",p,false,false)
@@ -718,7 +915,7 @@ func _process(delta:float) -> void:
 	formation.stop()
 	if state==State.AIM:
 		camera_pos=camera_pos.lerp(lie+Vector3(-6,5.6,6.0),minf(delta*3.0,1.0))
-		camera_focus=camera_focus.lerp(Vector3(lerpf(lie.x,goal.x,.35),lie.y*.4,lerpf(lie.z,goal.z,.35)),minf(delta*3.0,1.0))
+		camera_focus=camera_focus.lerp(_aim_focus(),minf(delta*3.0,1.0))
 		_update_preview()
 	elif is_instance_valid(tire):
 		var focus:=tire.position
@@ -731,13 +928,20 @@ func _process(delta:float) -> void:
 	if camera.position.distance_to(camera_focus)>0.1: camera.look_at(camera_focus)
 	if is_instance_valid(tire): foley.update_roll(tire.linear_velocity.length(),state==State.RUNNING,0,"DIRT",tire.position,false,false)
 
+func _aim_focus()->Vector3:
+	if mode in [Mode.SPEED,Mode.DERBY]:
+		var x:=lie.x+15.0
+		var z:=_course_center(x)
+		return Vector3(x,_height(x,z)+1.2,z)
+	return Vector3(lerpf(lie.x,goal.x,.35),lie.y*.4,lerpf(lie.z,goal.z,.35))
+
 func _update_preview() -> void:
 	if not is_instance_valid(ghost) or not is_instance_valid(guide): return
 	var cache:=Vector3(power,aim,offset+pitch*0.001)
 	if cache.is_equal_approx(ghost_cache): return
 	ghost_cache=cache
 	var start:=lie+Vector3(0,0,offset if mode!=Mode.GOLF else 0)
-	start.y=_height(start.x,start.z)+(0.95 if mode==Mode.RING else (1.08 if mode==Mode.DERBY else RADIUS+0.02))
+	start.y=_height(start.x,start.z)+(0.95 if mode==Mode.RING else _trial_radius()+.03)
 	ghost.position=start
 	ghost.rotation=Vector3(PI/2 if mode==Mode.RING else 0,-deg_to_rad(aim),0)
 	var dir:=Vector3(cos(deg_to_rad(aim)),0,sin(deg_to_rad(aim)))
@@ -754,24 +958,26 @@ func _update_preview() -> void:
 			mesh.surface_add_vertex(a);mesh.surface_add_vertex(b)
 	mesh.surface_end();guide.mesh=mesh
 
+func _record_section()->String:
+	return TITLES[mode]+" / LONG COURSE" if mode in [Mode.SPEED,Mode.DERBY] else (TITLES[mode]+" / EXTENDED" if mode in [Mode.RING,Mode.ARTIST] else TITLES[mode])
 func _load_record() -> void:
 	var cfg:=ConfigFile.new()
 	if cfg.load(RECORD_PATH)==OK:
-		best_score=int(cfg.get_value(TITLES[mode],"score",0))
-		best_time=float(cfg.get_value(TITLES[mode],"time",0.0))
+		best_score=int(cfg.get_value(_record_section(),"score",0))
+		best_time=float(cfg.get_value(_record_section(),"time",0.0))
 func _save_record() -> void:
 	var cfg:=ConfigFile.new();cfg.load(RECORD_PATH)
-	best_score=maxi(best_score,score);cfg.set_value(TITLES[mode],"score",best_score)
+	best_score=maxi(best_score,score);cfg.set_value(_record_section(),"score",best_score)
 	if mode==Mode.SPEED and state==State.RESULT and last_result.get("finished",false):
 		var t:float=last_result.time
 		var stage_key:="time_%d"%(stage+1)
-		var prev:=float(cfg.get_value(TITLES[mode],stage_key,0.0))
-		if prev<=0 or t<prev: cfg.set_value(TITLES[mode],stage_key,t)
+		var prev:=float(cfg.get_value(_record_section(),stage_key,0.0))
+		if prev<=0 or t<prev: cfg.set_value(_record_section(),stage_key,t)
 		best_time=t if best_time<=0 else minf(t,best_time)
-		cfg.set_value(TITLES[mode],"time",best_time)
+		cfg.set_value(_record_section(),"time",best_time)
 	if mode==Mode.GOLF and state==State.COMPLETE:
-		var previous:int=cfg.get_value(TITLES[mode],"best_strokes",99999)
-		cfg.set_value(TITLES[mode],"best_strokes",mini(previous,total_strokes))
+		var previous:int=cfg.get_value(_record_section(),"best_strokes",99999)
+		cfg.set_value(_record_section(),"best_strokes",mini(previous,total_strokes))
 	cfg.save(RECORD_PATH)
 
 func _unhandled_key_input(ev:InputEvent) -> void:
@@ -843,7 +1049,7 @@ func _update_ui() -> void:
 		top_label.text="HOLE %02d / 18  ·  PAR %d  ·  STROKES %d"%[mini(stage+1,18),par,hole_strokes]
 		score_label.text="%d TOTAL STROKES"%total_strokes
 		record_label.text="POINTS %04d   ·   LOCAL BEST %04d"%[score,best_score]
-	if mode==Mode.SPEED: record_label.text="GATES %d / %d  ·  %.2f SEC"%[next_checkpoint,checkpoints.size(),elapsed]
+	if mode==Mode.SPEED: record_label.text="GATES %d/%d  ·  %.2f SEC  ·  %.0f M"%[next_checkpoint,checkpoints.size(),elapsed,course_distance]
 	match state:
 		State.AIM:
 			status_label.text="LINE UP YOUR SHOT"
@@ -852,6 +1058,7 @@ func _update_ui() -> void:
 		State.RUNNING:
 			status_label.text=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]
 			info_label.text="%.1f km/h  ·  %.1f s"%[tire.linear_velocity.length()*3.6,elapsed]
+			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.0f / %.0f M  ·  %s"%[course_distance,goal.x-lie.x,course_sections[course_section]]
 			launch_button.text="IN PLAY"
 		State.RESULT:
 			status_label.text=last_result.reason

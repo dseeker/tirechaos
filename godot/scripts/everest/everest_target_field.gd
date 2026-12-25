@@ -2,6 +2,7 @@ class_name EverestTargetField
 extends Node3D
 ## Authored game debris, not satellite-surveyed objects. Deterministic field
 ## clusters in terrain gullies and open slopes, not a lane or moving target.
+signal retiring(body:RigidBody3D)
 var world:EverestTerrain
 var placements:Dictionary={}
 var live:Dictionary={}
@@ -9,8 +10,10 @@ var struck:Dictionary={}
 var enabled:=true
 var peak_live:=0
 var last_sync:=Vector3.INF
+var previous_companions:Array[Vector3]=[]
 var source_count:=0
 var visual:=false
+var magnetic_mode:=false
 var _rng:=RandomNumberGenerator.new()
 
 func configure(terrain:EverestTerrain,show_visuals:bool)->void:
@@ -83,21 +86,31 @@ func _register(p:Vector2,all:Array[Vector2],patch:int)->void:
 # Actual finite-mass Jolt bodies are activated shortly before the tire
 # reaches the local patch. Distant targets remain frozen at authored seats.
 # Once struck, the real body is allowed to fall/tumble, then culled on unload.
-func sync(p:Vector3)->void:
+func _horizontal_distance(p:Vector3,others:Array[Vector3],q:Vector2)->float:
+	var value:=Vector2(p.x,p.z).distance_squared_to(q)
+	for point in others:value=minf(value,Vector2(point.x,point.z).distance_squared_to(q))
+	return sqrt(value)
+
+func sync(p:Vector3,companions:Array[Vector3]=[])->void:
 	if not enabled:return
 	# Refresh local candidate set only as the actual tire travels, never
 	# allocate every target body in a kilometer-scale tile.
-	if last_sync.is_finite() and p.distance_squared_to(last_sync)<400.0:return
-	last_sync=p
+	var changed:=companions.size()!=previous_companions.size()
+	if not changed:
+		for i in companions.size():
+			if companions[i].distance_squared_to(previous_companions[i])>=400.0:changed=true;break
+	if not changed and last_sync.is_finite() and p.distance_squared_to(last_sync)<400.0:return
+	last_sync=p;previous_companions.assign(companions)
 	for k in world.fine:
 		for spec in placements.get(k,[]):
-			if not struck.has(spec.id) and not live.has(spec.id) and Vector2(p.x,p.z).distance_squared_to(spec.position)<32400.0:
+			if not struck.has(spec.id) and not live.has(spec.id) and _horizontal_distance(p,companions,spec.position)<180.0:
 				live[spec.id]=_spawn(spec)
 	for id in live.keys():
 		var body:RigidBody3D=live[id]
 		if not is_instance_valid(body):live.erase(id);continue
-		var distance:=Vector2(body.position.x-p.x,body.position.z-p.z).length()
+		var distance:=_horizontal_distance(p,companions,Vector2(body.position.x,body.position.z))
 		if distance>300.0 or world.outside_map(body.position) or body.position.y<world.height(body.position.x,body.position.z)-8.0:
+			retiring.emit(body)
 			body.collision_layer=0;body.queue_free();live.erase(id)
 		elif body.freeze and distance<80.0:body.freeze=false
 	peak_live=maxi(peak_live,live.size())
@@ -106,6 +119,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	body.name=spec.id
 	body.set_meta("target_id",spec.id)
 	body.set_meta("target_category",spec.category)
+	# In this explicitly equipped mode crates depict steel expedition gear.
+	body.set_meta("ferromagnetic",magnetic_mode and spec.category=="crate")
 	body.set_meta("base_points",500 if spec.category=="rock" else (350 if spec.category=="crate" else 400))
 	body.add_to_group("everest_nextgen_target")
 	body.mass=spec.mass
@@ -128,6 +143,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	if visual:
 		var mi:=MeshInstance3D.new();mi.mesh=mesh
 		var mat:=StandardMaterial3D.new();mat.albedo_color=Color("#87919b") if spec.category=="rock" else (Color("#8b6545") if spec.category=="crate" else Color("#d1e8ed"));mat.roughness=0.85
+		if body.get_meta("ferromagnetic",false):
+			mat.albedo_color=Color("#606973");mat.metallic=.75;mat.roughness=.38
 		mi.material_override=mat;body.add_child(mi)
 	var p:Vector2=spec.position
 	body.position=Vector3(p.x,world.height(p.x,p.y)+r/maxf(world.normal_at(p.x,p.y).y,0.67)+0.06,p.y)
@@ -137,6 +154,8 @@ func mark_hit(body:RigidBody3D)->void:
 	if is_instance_valid(body):struck[body.get_meta("target_id")]=true
 func clear_live()->void:
 	for body in live.values():
-		if is_instance_valid(body):body.collision_layer=0;body.queue_free()
+		if is_instance_valid(body):
+			retiring.emit(body);body.collision_layer=0;body.queue_free()
 	live.clear()
 	last_sync=Vector3.INF
+	previous_companions.clear()

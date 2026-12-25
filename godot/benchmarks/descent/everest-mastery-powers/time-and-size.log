@@ -1,0 +1,55 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=1521
+PASS fresh career remains locked
+TARGET FIELD authored placements=1521
+PASS clean career cannot equip mastery powers
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 1
+TARGET FIELD authored placements=1521
+PASS time slow ready, cannot consume before release
+PASS actual earned tractor launches and Q consumes time slow
+PASS single real slow charge, actual engine scale .35
+PASS slow ends at five unscaled seconds, normal time restored
+PASS natural assisted release conserves actual collision scores
+PASS actual result records used time slow
+NATURAL SLOW {"hits":20,"path_m":4261.56442787685,"result":{"abilities":["rocket"],"ability_used":true,"attempt":{"ability":"time_slow","mode":1,"serial":1,"stage":5,"tire_id":"tractor"},"challenge_metrics":{"best_combo":5,"best_distance_m":4261.56442787685,"best_speed_kmh":143.001397705078,"combo_badge":true,"distance_badge":true,"hit_count":20,"hit_goal":8,"hit_ids":["EVEREST-TARGET-1296","EVEREST-TARGET-1297","EVEREST-TARGET-1363","EVEREST-TARGET-1387","EVEREST-TARGET-1298","EVEREST-TARGET-1318","EVEREST-TARGET-1397","EVEREST-TARGET-1211","EVEREST-TARGET-1209","EVEREST-TARGET-0527","EVEREST-TARGET-1399","EVEREST-TARGET-1330","EVEREST-TARGET-1403","EVEREST-TARGET-1331","EVEREST-TARGET-0551","EVEREST-TARGET-1276","EVEREST-TARGET-1229","EVEREST-TARGET-1418","EVEREST-TARGET-1233","EVEREST-TARGET-1288"],"launches":1,"speed_badge":true,"speed_points":150,"ten_hit_badge":true,"volleys":1},"equip_choice":1,"hit_goal":8,"hits":20,"mastery_unlocked":false,"passed":true,"recorded":true,"score":9445,"stars":3,"tires":["quarry_loader"]},"score":9445,"state":"VALLEY REACHED"}
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 1
+TARGET FIELD authored placements=1521
+PASS second fixture can use earned fresh stage charge
+PASS off-map failure restores engine and preserves spent stage charge
+PASS automatic retry does not refill charge or launch
+PASS second cumulative release cannot use spent ability
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 1
+TARGET FIELD authored placements=1521
+PASS navigation cancels actual attempt and restores time
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 1
+TARGET FIELD authored placements=1521
+TARGET FIELD authored placements=1521
+PASS explicit stage reset restores time and fresh allowance
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 3
+TARGET FIELD authored placements=1521
+PASS actual mutation launch
+PASS true collision envelope and cubic mass scaling
+PASS annular inertia and deformer match physical size
+PASS mutated tire advances actual rigid simulation
+PASS mutation failure records assistance, no unlock
+PASS next automatic release remains base size, charge still spent
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 4
+TARGET FIELD authored placements=1521
+PASS actual mutation launch
+PASS true collision envelope and cubic mass scaling
+PASS annular inertia and deformer match physical size
+PASS mutated tire advances actual rigid simulation
+PASS mutation failure records assistance, no unlock
+PASS next automatic release remains base size, charge still spent
+TARGET FIELD authored placements=1521
+PASS earned immutable equip choice 7
+TARGET FIELD authored placements=1521
+PASS unported special variant not silently discarded or awarded
+EVEREST MASTERY QA 34 assertions, 0 failures

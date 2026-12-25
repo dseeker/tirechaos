@@ -68,6 +68,8 @@ vec3 carcass_deform(vec3 p) {
 	return p+patch_displacement(p,contact_patch_a,contact_point_a)+patch_displacement(p,contact_patch_b,contact_point_b);
 }
 
+uniform float thermal_char=0.0;
+uniform float thermal_heat=0.0;
 void vertex() {
 	tire_pos=VERTEX;
 	part=COLOR.rgb;
@@ -85,6 +87,12 @@ void vertex() {
 		vec3 deformed_normal=cross(du,dv);
 		if (dot(deformed_normal,deformed_normal)>1e-16) { NORMAL=normalize(deformed_normal); }
 		VERTEX=base+contact_registration;
+	}
+	// Small read-only gravity sag and hot blisters; not physical melting.
+	if (thermal_char>.62) {
+		vec3 gravity_local=normalize(transpose(mat3(MODEL_MATRIX))*vec3(0.0,-1.0,0.0));
+		float sag=smoothstep(.62,1.0,thermal_char)*smoothstep(.0,.85,dot(normalize(VERTEX),gravity_local));
+		VERTEX+=gravity_local*radius*sag*.075;
 	}
 }
 void fragment() {
@@ -124,4 +132,13 @@ void fragment() {
 	vec3 t=normalize(azimuth_view-base*dot(azimuth_view,base));
 	vec3 b=normalize(cross(base,t));
 	NORMAL=normalize(base*sqrt(max(.02,1.0-dot(detail,detail)))+t*detail.x+b*detail.y);
+	// Visual charring and glossy blistered/melting patches, driven solely by
+	// existing hazard exposure. Never modifies the collision envelope.
+	if (thermal_char>0.001) {
+		float blister=0.5+0.5*sin(theta*43.0+sin(tire_pos.z/max(width,.01)*37.0)*2.0);
+		float damage=smoothstep(.12,.95,thermal_char*(.70+.65*blister));
+		ALBEDO=mix(ALBEDO,vec3(.008,.006,.005),damage*.92);
+		ROUGHNESS=mix(ROUGHNESS,.22+.39*blister,damage);
+		EMISSION+=vec3(.055,.009,.001)*thermal_heat*damage*blister;
+	}
 }

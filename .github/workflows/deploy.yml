@@ -157,9 +157,14 @@ jobs:
         if: always()
         run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
+  macos:
+    needs: build
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/next-preview-integration' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
+    uses: ./.github/workflows/macos-preview.yml
+
   version-release:
     # Main VERSION bumps and deliberate version-tag pushes publish permanent assets.
-    needs: [build, desktop]
+    needs: [build, desktop, macos]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -184,6 +189,11 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         with:
           name: TireChaos-Linux-x64
+          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/download-artifact@v5
+        if: steps.version.outputs.publish == 'true'
+        with:
+          name: TireChaos-macOS-arm64
           path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish verified builds as versioned release assets
         if: steps.version.outputs.publish == 'true'

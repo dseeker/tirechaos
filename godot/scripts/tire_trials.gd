@@ -9,8 +9,8 @@ const START_X=-12.0
 const TARGET_X=8.0
 const RINGS=[0.43,0.95,1.65,2.4]
 const RING_POINTS=[100,50,20,10]
-const ROUND_LIMIT=3
-const STONES_PER_SIDE=3
+const ROUND_LIMIT=5
+const STONES_PER_SIDE=5
 const TRACK_LIMIT=3.0
 const TIRE_RADIUS=0.4
 const TIRE_WIDTH=0.25
@@ -205,7 +205,7 @@ func _physics_process(delta: float) -> void:
 			for i in pins.size():
 				var p:=pins[i]
 				if is_instance_valid(p):
-					p.position=pin_sites[i]+Vector3(0,0,sin(clock*(1.1+round_index*0.33)+float(i)*0.51)*float(round_index)*0.28)
+					p.position=pin_sites[i]+Vector3(0,0,sin(clock*(1.1+round_index*0.33)+float(i)*0.51)*minf(float(round_index)*0.28,.92))
 		return
 	if state!=State.ROLLING or not is_instance_valid(active_tire): return
 	shot_clock+=delta
@@ -262,7 +262,7 @@ func _finish_bowling() -> void:
 	var spare:=roll_index==1 and down_this_round==10
 	var added:=newly*10+(200 if strike else (100 if spare else 0))
 	bowling_score+=added
-	last_result={"rack":round_index+1,"throw":roll_index+1,"pins":newly,"total":down_this_round,"strike":strike,"spare":spare,"points":added,"score":bowling_score}
+	last_result={"rack":round_index+1,"throw":roll_index+1,"pins":newly,"total":down_this_round,"strike":strike,"spare":spare,"points":added,"score":bowling_score,"duration_s":shot_clock,"top_speed_kmh":top_speed*3.6}
 	_event("bowling_result",last_result)
 	active_tire.freeze=true
 	state=State.RESULT
@@ -295,7 +295,7 @@ func _finish_curling() -> void:
 	for s in stones:
 		if not is_instance_valid(s): continue
 		positions.append({"stone":str(s.name),"owner":owners[s.get_instance_id()],"in_play":s.visible,"position":LabTrace.vec(s.position)})
-	last_result={"positions":positions,"distance":dist,"in_play":active_tire.visible,"points":curling_ring_score(dist) if active_tire.visible else 0,"player":player,"scores":curling_score.duplicate(),"final_position":LabTrace.vec(active_tire.position),"stones":stones.size()}
+	last_result={"positions":positions,"distance":dist,"in_play":active_tire.visible,"points":curling_ring_score(dist) if active_tire.visible else 0,"player":player,"scores":curling_score.duplicate(),"final_position":LabTrace.vec(active_tire.position),"stones":stones.size(),"duration_s":shot_clock,"top_speed_kmh":top_speed*3.6}
 	_event("curling_result",last_result)
 	state=State.RESULT
 	_refresh_ui()
@@ -423,6 +423,14 @@ func _build_arena() -> void:
 		_deco_box(Vector3(38,0.2,0.3),Vector3(1,5.6,side*7.2),trim)
 	_deco_box(Vector3(0.45,7.0,14.4),Vector3(21,3.5,0),dark)
 	_deco_box(Vector3(0.25,0.1,10.3),Vector3(20.7,4.8,0),stripe)
+	# Deep seating tiers, fascia and illuminated arena branding. No
+	# collision geometry outside the actual measured lane.
+	for side in [-1,1]:
+		for tier in 3:
+			var y:=.35+tier*.45
+			var z:=float(side)*(7.75+tier*.60)
+			_deco_box(Vector3(38,.18,.52),Vector3(1,y,z),trim)
+			_deco_box(Vector3(38,.36,.10),Vector3(1,y+.22,z+float(side)*.22),dark)
 	var sign:=Label3D.new()
 	sign.text="STRIKE CLUB" if mode==Mode.BOWLING else "ICE HOUSE"
 	sign.font=display_font

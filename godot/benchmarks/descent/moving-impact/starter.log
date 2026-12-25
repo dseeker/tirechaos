@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual starter bicycle tire at real size/mass
+PASS natural actual starter physical target contact
+IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":32.2765708181535,"elapsed_real_s":0.3,"factor":0.3,"focus":[-6.50175189971924,24.3615188598633,-0.016313835978508],"fov":45.5872192382812,"id":"B0-LIGHT-01","paired":true,"position":[-9.8153133392334,25.6420001983643,0.990281641483307],"target":[-6.27802324295044,24.2469329833984,-0.018052389845252],"target_distance_m":0.411020994186401,"tire":[-6.67756271362305,24.3433532714844,-0.0149533608928323]}
+IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":49.8469709957911,"elapsed_real_s":0.908333333333333,"factor":0.3,"focus":[-6.87805080413818,24.4872550964355,-0.000182295800186694],"fov":28.9037914276123,"id":"B0-LIGHT-01","paired":true,"position":[-8.63051986694336,25.2872543334961,1.33292746543884],"target":[-6.7445011138916,24.5729465484619,0.000348597182892263],"target_distance_m":0.309616804122925,"tire":[-7.00576877593994,24.406810760498,-0.000476436980534345]}
+IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":57.0,"elapsed_real_s":1.60833333333333,"factor":0.3,"focus":[-7.2317852973938,24.3990116119385,-0.0136154536157846],"fov":23.8244476318359,"id":"B0-LIGHT-01","paired":true,"position":[-7.79922246932983,25.199010848999,2.34492778778076],"target":[-7.23259830474854,24.5799179077148,-0.051910113543272],"target_distance_m":0.354817360639572,"tire":[-7.22846651077271,24.2329578399658,0.0222316756844521]}
+IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":57.0,"elapsed_real_s":2.40833333333333,"factor":0.3,"focus":[-7.23586654663086,24.2387447357178,-0.0137056335806847],"fov":23.7773628234863,"id":"B0-LIGHT-01","paired":true,"position":[-5.71949577331543,25.0387439727783,2.53354859352112],"target":[-7.51550102233887,24.3281269073486,-0.102361172437668],"target_distance_m":0.59280264377594,"tire":[-6.97490358352661,24.1550807952881,0.0685902386903763]}
+IMPACT FRAME {"active":true,"both_framed":true,"desired_focal_mm":51.5818055815952,"elapsed_real_s":3.20833333333332,"factor":0.406266621875081,"focus":[-6.78945398330688,24.1039218902588,0.153780162334442],"fov":25.0538787841797,"id":"B0-LIGHT-01","paired":true,"position":[-5.14351558685303,25.2074527740479,2.35874819755554],"target":[-7.62621688842773,24.1302452087402,-0.1711196154356],"target_distance_m":1.00002598762512,"tire":[-6.67331314086914,24.0924968719482,0.12988118827343]}
+IMPACT FRAME {"active":true,"both_framed":false,"desired_focal_mm":29.8929437450341,"elapsed_real_s":3.85833333333332,"factor":0.96521094034321,"focus":[-5.0777735710144,23.9694156646729,0.822955250740051],"fov":40.393310546875,"id":"B0-LIGHT-01","paired":false,"position":[-8.55609512329102,25.6099853515625,1.8010094165802],"target":[-7.67887449264526,24.0814456939697,-0.0932762995362282],"target_distance_m":1.71310770511627,"tire":[-6.00689172744751,23.973014831543,0.263731479644775]}
+PASS four-second unscaled orbit completes
+PASS visible relative camera dolly and angular orbit rather than frozen chase
+PASS visible focal-length transition
+PASS time slows then smoothly returns to live
+PASS automatic sequence returns to chase
+PASS camera remains above physical terrain
+PASS tire remains framed across shot
+PASS nearby actual hit pair composed together
+PASS camera trigger is an actual authored target hit, no fake score
+IMPACT SUMMARY elapsed 4.0 position travel 4.02347803115845 relative movement 8.43514156341553 orbit angle 2.05538153648376 focal mm 24.0007347479835→56.9999982586136 min time factor 0.3 tire framed 480/480 pair 283/283 terrain clearance 0.89460536153263 score 320 target B0-LIGHT-01
+IMPACT QA 11 checks, 0 failures

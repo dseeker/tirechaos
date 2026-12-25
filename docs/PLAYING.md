@@ -7,7 +7,7 @@
 1. Start Descent. The new career starts in Irish Meadows with a child's bicycle tire and an accessible opening shot. An existing profile can start later.
 2. Adjust heading and launch speed with the sliders, or drag in the scene and release. A short directional indicator shows your chosen heading, not a predicted route. Press **Space** to launch using the current sliders.
 3. You cannot ordinarily steer the tire after releasing it. Ground shape, grip and collisions determine the route. Earn points by hitting distinct obstacles, chaining impacts and collecting skill bonuses.
-4. After the tire stops or the run ends, wait three seconds to return to the ready state. The next tire does not launch on its own. Inspect/replay the result to hold it. A new stage becomes available after its score **and** unique-hit goals are met with a valid finish. You do not need to reach a scripted valley destination to unlock the next level.
+4. Let the tire roll, tumble, collide and score until it genuinely comes to rest. There is no timed finish or valley finish line; crossing the valley is just an optional milestone. Leaving the actual playable mountain fails the throw, even if you reached the score goal. After rest or a map exit, wait three seconds to return to READY. The next tire does not launch on its own. Inspect/replay the result to hold it. A new stage becomes available after its score **and** unique-hit goals are met with a genuine resting finish.
 5. Your stage's targets and earned points carry over between shots. Running out of five attempts opens a new volley instead of deleting the stage's score; spent powers do not recharge from volley refill. Explicitly restarting the stage resets its active score/targets. Earned records survive in the local profile.
 
 ## Controls
@@ -33,7 +33,7 @@
 | `F11` | Toggle fullscreen in Descent on desktop. |
 | `F7` | Save a native gameplay screenshot and local performance report. |
 
-Other modes have on-screen instructions. Everest's geographic stage specifically uses `A`/`D` for direction, `W`/`S` for speed, Space to release, `C` for camera, `R` to retry and `G` to return to the career garage. Avalanche keeps its selected camera instead of cutting on each impact.
+Other modes have on-screen instructions. Everest's geographic stage has visible earned-tire selection, direction and power sliders and the same orange Launch button. Use the mouse or `A`/`D` for direction, `W`/`S` for speed, Space to release, `C` for camera, `R` to reset the stage and `G` or Garage to return to the career garage. The golden direction indicator shows the chosen heading, not a predicted route. Avalanche keeps its selected camera instead of cutting on each impact.
 
 ## Career stages & rewards
 
