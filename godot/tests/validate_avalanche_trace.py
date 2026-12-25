@@ -15,6 +15,8 @@ def validate(path: Path) -> dict:
     fractures = set()
     bursts = set()
     burst_targets = set()
+    verified_barrels = set()
+    requires_barrel_proof = False
     active_map = 0
     regional_hazards = set()
     regional_drag = set()
@@ -37,6 +39,8 @@ def validate(path: Path) -> dict:
             fractures = set()
             bursts = set()
             burst_targets = set()
+            verified_barrels = set()
+            requires_barrel_proof = d.get("barrel_contact_model", 1) >= 2
             active_map = d.get("map", 0)
             regional_hazards = set()
             regional_drag = set()
@@ -68,8 +72,23 @@ def validate(path: Path) -> dict:
         elif e == "crate_fractured":
             assert d["target"] in hits and d["target"] not in fractures and d["fragments"] == 2 and d["speed"] >= 4
             fractures.add(d["target"])
+        elif e == "barrel_impact_verified":
+            assert d["target"] in hits and d["target"] not in verified_barrels
+            assert d["threshold"] == 3.0 and d["speed"] >= d["threshold"]
+            assert math.isclose(d["speed"], max(d["post_speed"], d["approach_speed"]), abs_tol=1e-5)
+            if d["method"] == "contact":
+                axis, rel = d["pre_axis"], d["pre_relative_velocity"]
+                assert all(math.isfinite(x) for x in axis + rel)
+                assert math.isclose(d["approach_speed"], max(0.0, sum(a*b for a,b in zip(axis,rel))), abs_tol=1e-5)
+            elif d["method"] == "burst":
+                assert not d["direct"] and d["source"] in bursts
+            else:
+                raise AssertionError(d)
+            assert (d["source"] == -1 if d["direct"] else d["source"] in hits)
+            verified_barrels.add(d["target"])
         elif e == "barrel_burst":
             assert d["target"] in hits and d["target"] not in bursts and d["fragments"] == 3
+            if requires_barrel_proof: assert d["target"] in verified_barrels
             assert d["prop_impulses"] >= 0 and d["tire_impulses"] >= 0
             assert all(math.isfinite(x) for x in d["position"])
             bursts.add(d["target"])
@@ -88,6 +107,7 @@ def validate(path: Path) -> dict:
         elif e == "preview_results":
             assert preview and d["released"] == expected == 5
             assert d["points"] == subtotal and d["hits"] == len(hits)
+            if requires_barrel_proof: assert verified_barrels == bursts
         elif e == "storm_results":
             assert not preview and d["released"] == expected == released
             assert d["objects"] == objects and d["budget"] == budget and d["hits"] == len(hits)
@@ -102,6 +122,7 @@ def validate(path: Path) -> dict:
             assert d["peak_active"] <= expected and d["fragments"] == len(fractures) * 2 + len(bursts) * 3
             if "map" in d:
                 assert d["map"] == active_map and d["barrels_burst"] == len(bursts)
+                if requires_barrel_proof: assert verified_barrels == bursts
                 assert d["region_contacts"] == len(regional_hazards) and d["drag_contacts"] == len(regional_drag)
                 assert d["record_saved"] and d["best_score"] >= d["score"]
             results.append({"pattern": pattern, **d})

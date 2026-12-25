@@ -29,6 +29,13 @@ var drag_contacts:Dictionary={}
 var barrels_burst:=0
 var burst_queue:Array[RigidBody3D]=[]
 var burst_ids:Dictionary={}
+const BARREL_BURST_SPEED:=3.0
+# A body_entered callback is delivered after Jolt resolves the contact.
+# Keep the last actual pre-solve body position/velocity so a transferred
+# impulse is not mistaken for an insufficient incoming strike.
+var contact_positions:Dictionary={}
+var contact_velocities:Dictionary={}
+var unburst_barrels:=0
 var local_best:=0
 var last_record_saved:=false
 var tire_count:=100
@@ -376,6 +383,8 @@ func _ensure_pool(count:int) -> void:
 	event("pool_ready",{"capacity":pool.size()})
 
 func _return_tire(tire:RigidBody3D) -> void:
+	contact_positions.erase(tire)
+	contact_velocities.erase(tire)
 	tire.freeze=true
 	tire.collision_layer=0
 	tire.collision_mask=0
@@ -420,6 +429,7 @@ func _release_tire(id:int, total:int) -> void:
 	tire.linear_velocity=forward*speed
 	tire.angular_velocity=Vector3(0,0,-speed/radius*rng.randf_range(0.87,1.15))
 	active.append(tire)
+	if unburst_barrels>0:_remember_contact_body(tire)
 	released+=1
 	peak_active=maxi(peak_active,active.size())
 	if id==0 or id+1==total or id%50==49:
@@ -484,6 +494,7 @@ func _make_target(entry:Dictionary,id:int) -> RigidBody3D:
 	add_child(body)
 	body.body_entered.connect(_contact.bind(body))
 	target_meta[body]={"id":id,"kind":kind,"hit":false,"depth":0,"entry":entry.duplicate(),"source":-1}
+	if kind==2:unburst_barrels+=1
 	return body
 
 func _rebuild_targets() -> void:
@@ -501,6 +512,9 @@ func _rebuild_targets() -> void:
 	pending_seen.clear()
 	burst_queue.clear()
 	burst_ids.clear()
+	contact_positions.clear()
+	contact_velocities.clear()
+	unburst_barrels=0
 	for i in layout.size(): targets.append(_make_target(layout[i],i))
 
 func _valid_site(p:Vector2,kind:int) -> bool:
@@ -550,8 +564,14 @@ func load_example() -> void:
 			for z in [-12.0,-6.0,0.0,6.0,12.0]:place(1,10.5,z)
 			for z in [-6.0,6.0]:place(2,3.0,z)
 		1:
+			# Urban medians lie exactly in the -12/0/+12 lanes. Putting
+			# all demonstration barrels behind those raised curbs robbed
+			# the incoming tires of impact speed and made the intended
+			# example burst chain dependent on crowd contact order. Place
+			# the same three barrels in adjacent open lanes instead.
+			# Same objects, cost, physical threshold and domino rows.
 			for z in [-12.0,0.0,12.0]:
-				place(2,1.5,z)
+				place(2,1.5,z+3.0 if z<0.0 else z-3.0)
 				for x in [3.0,4.5,6.0,7.5,9.0,10.5]:place(0,x,z)
 				place(1,12.0,z)
 			for z in [-6.0,6.0]:place(1,3.0,z)
@@ -703,7 +723,7 @@ func begin(preview:=false) -> bool:
 	_ensure_pool(5 if preview else tire_count)
 	phase="COUNTDOWN"
 	countdown=1.0 if preview else 3.0
-	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity})
+	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity,"barrel_contact_model":2})
 	_update_hud()
 	return true
 
@@ -713,22 +733,65 @@ func _launch_run() -> void:
 	for body in targets:
 		body.freeze=false
 		body.sleeping=true
+	_remember_contact_state()
 	last_wall_usec=Time.get_ticks_usec()
 	event("release_start",{"preview":preview_mode,"tires":5 if preview_mode else tire_count,"pattern":PATTERNS[pattern]})
 
+func _remember_contact_body(body:RigidBody3D)->void:
+	contact_positions[body]=body.position
+	contact_velocities[body]=body.linear_velocity
+
+func _remember_contact_state()->void:
+	if unburst_barrels<=0:return
+	for body in active:_remember_contact_body(body)
+	for body in targets:_remember_contact_body(body)
+	for body in fragments:_remember_contact_body(body)
+
+func _barrel_contact_measurement(other:RigidBody3D,body:RigidBody3D,post_speed:float)->Dictionary:
+	# Positive closing component of actual relative velocity along the
+	# pre-contact centre axis. It is an incoming approach estimate, not
+	# an invented impulse, and is only evaluated on actual solver contacts.
+	var axis:=Vector3.ZERO
+	var relative:=Vector3.ZERO
+	if contact_positions.has(body) and contact_positions.has(other):
+		var separation:Vector3=contact_positions[body]-contact_positions[other]
+		if separation.length_squared()>.000001:
+			axis=separation.normalized()
+			relative=contact_velocities[other]-contact_velocities[body]
+	var approach:=maxf(0.0,relative.dot(axis))
+	return {"post":post_speed,"approach":approach,"axis":LabTrace.vec(axis),"relative":LabTrace.vec(relative)}
+
 func _contact(other:Node,body:RigidBody3D) -> void:
-	if phase not in ["RELEASE","PREVIEW"] or not target_meta.has(body) or target_meta[body].hit: return
+	if phase not in ["RELEASE","PREVIEW"] or not target_meta.has(body):return
+	var m:Dictionary=target_meta[body]
+	# One hit scores once; an intact already-scored barrel may still burst
+	# if a later real collision meets the original physical speed threshold.
+	if m.hit and (m.kind!=2 or burst_ids.has(body)):return
 	if other is not RigidBody3D:return
 	var is_tire:bool=other.name.begins_with("StormTire_") and other in active
 	var is_obj:bool=target_meta.has(other) or fragment_sources.has(other)
 	if not is_tire and not is_obj:return
-	# Signal delivered after Jolt solved the contact, so velocity of either
-	# dynamic body may contain the transferred impulse.
 	var speed:float=maxf(other.linear_velocity.length(),body.linear_velocity.length())
+	var proof:Dictionary={}
+	if m.kind==2:
+		proof=_barrel_contact_measurement(other,body,speed)
+		speed=maxf(speed,float(proof.approach))
 	if speed<0.8:return
-	contact_events.append([body,fragment_sources.get(other,other),is_tire,speed])
+	contact_events.append([body,fragment_sources.get(other,other),is_tire,speed,proof])
 
-func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:="contact") -> bool:
+func _queue_barrel_impact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:String,proof:Dictionary)->void:
+	if speed<BARREL_BURST_SPEED or burst_ids.has(body) or not target_meta.has(body):return
+	var m:Dictionary=target_meta[body]
+	if m.kind!=2 or not m.hit:return
+	if not direct and (not target_meta.has(source) or not target_meta[source].hit):return
+	burst_ids[body]=true
+	burst_queue.append(body)
+	unburst_barrels=maxi(0,unburst_barrels-1)
+	# Keep the measured incoming/post-solve data so CI can prove the fixed
+	# threshold and the existing actual contact/burst causality.
+	event("barrel_impact_verified",{"target":m.id,"source":-1 if direct else int(target_meta[source].id),"direct":direct,"method":method,"speed":speed,"threshold":BARREL_BURST_SPEED,"post_speed":float(proof.get("post",speed)),"approach_speed":float(proof.get("approach",0.0)),"pre_axis":proof.get("axis",[0.0,0.0,0.0]),"pre_relative_velocity":proof.get("relative",[0.0,0.0,0.0])})
+
+func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,method:="contact",proof:Dictionary={}) -> bool:
 	if not target_meta.has(body) or target_meta[body].hit or not is_instance_valid(source): return false
 	if not direct and (not target_meta.has(source) or not target_meta[source].hit):return false
 	var depth:int=0 if direct else int(target_meta[source].depth)+1
@@ -749,9 +812,7 @@ func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,
 	# reacting to real collisions and cannot score twice.
 	if m.kind==1 and speed>=4.0:
 		_fracture_crate(body,speed)
-	if m.kind==2 and speed>=3.0 and not burst_ids.has(body):
-		burst_ids[body]=true
-		burst_queue.append(body)
+	if m.kind==2:_queue_barrel_impact(body,source,direct,speed,method,proof)
 	if not headless and m.kind==0:
 		var visual:=body.get_child(1) as MeshInstance3D
 		if visual!=null: visual.material_override=LabArena.material(Color("#677c87"),0.2,0.78)
@@ -882,15 +943,21 @@ func _burst_visual(p:Vector3)->void:
 	tw.tween_callback(ring.queue_free)
 
 
+func _resolve_contact_row(row:Array)->bool:
+	var scored:=_score_contact(row[0],row[1],row[2],row[3],"contact",row[4])
+	if not scored and is_instance_valid(row[0]) and is_instance_valid(row[1]):
+		_queue_barrel_impact(row[0],row[1],row[2],row[3],"contact",row[4])
+	return scored
+
 func _resolve_contacts() -> void:
 	if contact_events.is_empty() and burst_queue.is_empty():return
 	# Direct tire contacts first, then propagate eligible causal object links.
 	for row in contact_events:
-		if row[2]:_score_contact(row[0],row[1],true,row[3])
+		if row[2]:_resolve_contact_row(row)
 	for pass_no in 4:
 		var progress:=false
 		for row in contact_events:
-			if not row[2] and _score_contact(row[0],row[1],false,row[3]):progress=true
+			if not row[2] and _resolve_contact_row(row):progress=true
 		if not progress:break
 	contact_events.clear()
 	# The queue is bounded by the layout (at most ten barrels in budget).
@@ -954,6 +1021,7 @@ func _physics_process(delta:float) -> void:
 	if not headless and replay_record and not preview_mode and tick%12==0:_record_clip()
 	if tick%120==0:
 		event("storm_sample",{"released":released,"active":active.size(),"moving":moving,"hits":hits,"chains":chains,"seconds":elapsed,"recycled":recycled,"reached_field":reached_field,"score":score_base})
+	_remember_contact_state()
 	var cost:=Time.get_ticks_usec()-begin_usec
 	step_usec_total+=cost
 	step_usec_max=maxi(step_usec_max,cost)
