@@ -36,6 +36,12 @@ SUITES=[
  ("free_exploration_measured_highland","free_exploration_live_qa",["--highland-survey","--explore-stage=1","--explore-seeded-save"],None),
  ("web_ground_flecks","web_ground_flecks_qa",[],None),
  ("irish_open_geology","irish_open_geology_qa",[],None),
+ ("irish_mapped_source","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-source-only"],None),
+ ("irish_mapped_hedge_mesh","irish_mapped_hedge_mesh_qa",[],None),
+ ("irish_mapped_leaf_geometry","irish_mapped_leaf_hedge_qa",[],None),
+ ("irish_mapped_stage","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-stage-only"],None),
+ ("irish_mapped_leaf_stage","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-hedge-leaf-hlod","--mapped-stage-only"],None),
+ ("irish_mapped_natural","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-single-run"],"irish_mapped_terminal"),
  ("career_garage_visual","career_garage_visual_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
  ("impact_cinematic_manual","impact_cinematic_qa",["--manual"],None),
@@ -236,7 +242,7 @@ def run_suite(suite,args,out):
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
-    if name not in ("persistence","world_preview_profile"): cmd.append("--capture-mode")
+    if name not in ("persistence","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
     if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:
@@ -328,6 +334,8 @@ def run_suite(suite,args,out):
             count+=1
         elif policy=="caldera_expedition":
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="irish_mapped_terminal":
+            run_logged([sys.executable,"tests/validate_irish_mapped_terminal.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="terminal_telemetry":
             run_logged([sys.executable,"tests/validate_terminal_telemetry.py",str(trace),str(log)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="terrain_fx":

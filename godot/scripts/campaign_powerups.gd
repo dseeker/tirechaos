@@ -46,6 +46,11 @@ func start_stage(game:Node3D) -> void:
 	for i in 4:
 		var x: float=16.0+float(i)*7.5
 		var z: float=10.5 if i%2==0 else -12.0
+		if game.world.regional_profile is IrishMappedTerrain:
+			var f:=Vector2.from_angle(IrishMappedTerrain.LAUNCH_AIM)
+			var q:=IrishMappedTerrain.START+f*x+f.orthogonal()*(15.0 if i%2==0 else -15.0)
+			if not game.world.regional_profile.open_site(q):continue
+			x=q.x;z=q.y
 		if game.world.outside_map(Vector3(x,game.world.height(x,z),z)): continue
 		_spawn_magnetic_prop(game,x,z,i)
 	if game.next_gen_career:configure_career(game)

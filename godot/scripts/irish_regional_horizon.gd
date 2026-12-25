@@ -5,7 +5,7 @@ extends RefCounted
 ## as a vertical cloud wall. Preserve the photographed upper hemisphere.
 const FLAG:="--regional-horizon-art"
 static func active(profile:RegionalTerrainScale)->bool:
-	return profile!=null and profile.stage==0 and WorldPreviewProfile.enabled(FLAG)
+	return profile!=null and profile.stage==0 and (profile is IrishMappedTerrain or WorldPreviewProfile.enabled(FLAG))
 static func far_plane(profile:RegionalTerrainScale)->float:
 	# Maximum vector from any legal playable location to any corner of its
 	# real visual-only apron, plus safe camera elevation/offset margin.

@@ -185,6 +185,7 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 			var chance:=rng.randf();var selector:=rng.randf();var size:=rng.randf();var yaw:=rng.randf()*TAU;var fade:=rng.randf();var hue:=rng.randf();var rank:=rng.randf()
 			if tier==1 and (x%4!=0 or z%4!=0):continue
 			if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not _is_clear(p) or world.in_lake(p.x,p.y):continue
+			if profile is IrishMappedTerrain and not profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:continue
 			var h:=world.surface_fx_height(p.x,p.y)
 			var n:=profile.normal_at(p.x,p.y)
 			if n.y<.72:continue
@@ -355,6 +356,7 @@ func close_records(key:Vector2i)->Array[Dictionary]:
 			if stage==1:density*=.68
 			if chance>density:continue
 			if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not _is_clear(p) or world.in_lake(p.x,p.y):continue
+			if profile is IrishMappedTerrain and not profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:continue
 			var h:=world.surface_fx_height(p.x,p.y);var n:=profile.normal_at(p.x,p.y)
 			if n.y<.80:continue
 			var role:=variant if toss<.83 else 7

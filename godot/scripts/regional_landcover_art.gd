@@ -65,9 +65,11 @@ func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	w=Vector4(pow(maxf(.01,w.x),1.85),pow(maxf(.01,w.y),1.85),pow(maxf(.01,w.z),1.85),pow(maxf(.01,w.w),1.85))
 	w/=w.x+w.y+w.z+w.w
 	return Color(w.x,w.y,w.z,w.w)
+func _shader(web:bool)->Shader:
+	return preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
-	mat.shader=preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
+	mat.shader=_shader(web)
 	mat.set_shader_parameter("landcover_weights",ImageTexture.create_from_image(image))
 	mat.set_shader_parameter("landcover_min",lower)
 	mat.set_shader_parameter("landcover_span",span)

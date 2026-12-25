@@ -233,6 +233,7 @@ func height(x: float,z: float) -> float:
 	return value
 
 func surface_kind(x: float,z: float) -> String:
+	if regional_profile is IrishMappedTerrain:return regional_profile.surface_kind(x,z)
 	if regional_profile is CalderaRegion:return "LAVA" if regional_profile.is_lava(x,z) else "BASALT"
 	if biome==3 and absf(z-8.0-2.0*sin(x*0.14))<1.6:
 		return "LAVA"
@@ -265,7 +266,14 @@ func normal_at(x: float,z: float) -> Vector3:
 func build(index: int, detailed: bool = true) -> void:
 	biome=index
 	finish_x=float(BIOMES[biome].finish)
-	if biome==0 and WorldPreviewProfile.enabled("--irish-scale"):
+	if biome==0 and "--irish-mapped-foothills" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
+		var mapped:=IrishMappedTerrain.new();mapped.configure(0)
+		if mapped.loaded:regional_profile=mapped
+		else:
+			push_warning("Mapped Irish source missing or invalid; using authored Irish regional terrain")
+			regional_profile=IrishRegionalTerrain.new();regional_profile.configure(0)
+		finish_x=regional_profile.finish_x
+	elif biome==0 and WorldPreviewProfile.enabled("--irish-scale"):
 		regional_profile=IrishRegionalTerrain.new()
 		regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
@@ -318,7 +326,8 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery=SceneryPhysics.new()
 	add_child(scenery)
 	scenery.setup(self)
-	if regional_profile and biome==0:_irish_regional_scatter(detailed)
+	if regional_profile is IrishMappedTerrain:pass
+	elif regional_profile and biome==0:_irish_regional_scatter(detailed)
 	elif regional_profile is CalderaRegion:_landmarks()
 	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
 		_landmarks()
@@ -347,7 +356,7 @@ func build(index: int, detailed: bool = true) -> void:
 
 	# Irish-only geology is seated once actual target sites exist, avoiding
 	# overlap with props. Other regions retain their original placements.
-	if biome==0:
+	if biome==0 and not regional_profile is IrishMappedTerrain:
 		irish_rock_field=IrishRegionalRockField.new() if regional_profile else load("res://scripts/irish_rock_field.gd").new()
 		add_child(irish_rock_field)
 		irish_rock_field.configure(self)
@@ -540,7 +549,7 @@ func _terrain() -> void:
 		mesh=st.commit()
 	var mat:ShaderMaterial
 	if regional_profile and biome in [0,1]:
-		regional_landcover_art=RegionalLandcoverArt.new()
+		regional_landcover_art=IrishMappedLandcoverArt.new() if regional_profile is IrishMappedTerrain else RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
 	if HighlandHabitat.active(regional_profile):
 		var candidate:=HighlandHabitat.new()
@@ -550,7 +559,7 @@ func _terrain() -> void:
 		print("HIGHLAND SURVEY HABITAT ",candidate.status)
 	if highland_survey_art!=null:
 		ground_material=mat
-	elif regional_landcover_art and (WorldPreviewProfile.enabled("--regional-landcover-art") or regional_profile.has_method("highland_survey_snapshot")) and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+	elif regional_landcover_art and (regional_profile is IrishMappedTerrain or WorldPreviewProfile.enabled("--regional-landcover-art") or regional_profile.has_method("highland_survey_snapshot")) and not "--regional-legacy-material" in OS.get_cmdline_user_args():
 		mat=regional_landcover_art.material(WebProfile.compatibility())
 		ground_material=mat
 	elif biome==0:
@@ -1505,6 +1514,7 @@ func spawn_targets() -> void:
 				if body.has_meta("highland_survey_radius"):fixed.append(Vector3(body.position.x,body.position.z,float(body.get_meta("highland_survey_radius"))))
 			layout=HighlandSurveyTargets.generate(regional_profile,fixed)
 		elif regional_profile is DolomiteRadialTerrain:layout=DolomiteRadialTargetLayout.generate(regional_profile as DolomiteRadialTerrain)
+		elif regional_profile is IrishMappedTerrain:layout=IrishMappedTargetLayout.generate(regional_profile)
 		elif biome==1:layout=RegionalTargetLayout.generate(regional_profile)
 		else:layout=IrishRegionalTargetLayout.generate(regional_profile)
 		for spec in layout:
@@ -1562,6 +1572,7 @@ func _ensure_regional_catalog_coverage()->void:
 	while regional_prop_cursor<ids.size() and attempts<1200:
 		attempts+=1
 		var point:=Vector2(r.randf_range(maxf(28.0,float(b[0])+12.),minf(finish_x-8.0,float(b[1])-12.)),r.randf_range(float(b[2])+10.0,float(b[3])-10.0))
+		if regional_profile is IrishMappedTerrain and not regional_profile.open_site(point):continue
 		if absf(point.y)<(75.0 if regional_profile else 20.0):continue
 		if outside_map(Vector3(point.x,height(point.x,point.y),point.y)) or in_lake(point.x,point.y) or surface_kind(point.x,point.y) in ["LAVA","WATER","ICE"]:continue
 		if normal_at(point.x,point.y).y<.76:continue
@@ -1682,6 +1693,9 @@ func _spawn_birds() -> void:
 		if biome==5: x=finish_x*0.6
 		var z: float=([3.5,-21.0,22.0][flock] if biome!=3 else -22.0)
 		if biome==0 and flock==0: z=-3.5
+		if regional_profile is IrishMappedTerrain:
+			var location:=IrishMappedTerrain.START+Vector2.from_angle(IrishMappedTerrain.LAUNCH_AIM)*float(35+flock*140)
+			x=location.x;z=location.y
 		if regional_profile is CalderaRadialRegion:
 			var site:Vector2=regional_profile.route_point(570.0+flock*550.0,flock*4,62.0)
 			x=site.x;z=site.y

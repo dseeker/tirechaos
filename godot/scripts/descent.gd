@@ -288,6 +288,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world.enable_regional_caldera=next_gen_career and (not capture_mode or "--regional-caldera" in OS.get_cmdline_user_args() or "--regional-scale" in OS.get_cmdline_user_args())
 	add_child(world)
 	world.build(biome,quality)
+	if world.regional_profile is IrishMappedTerrain:world.defer_meadow_art=false
 	if not world.voxel_outcrops.is_empty():
 		var voxel_faces:=0
 		for body in world.voxel_outcrops:
@@ -299,6 +300,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
+	if world.regional_profile is IrishMappedTerrain:aim=IrishMappedTerrain.LAUNCH_AIM
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
 	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteStrataTerrain or world.regional_profile is DolomiteSurveyTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
@@ -319,12 +321,14 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world.add_child(terrain_fx)
 	terrain_fx.initialize(WebProfile.compatibility() or not quality)
 	if next_gen_career:
-		var light_count:=CareerTargets.build(world)
+		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain else CareerTargets.build(world)
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
-		event("career_wildlife_sites",CareerWildlifeSites.build(world))
+		if world.regional_profile is IrishMappedTerrain:
+			event("career_wildlife_sites",{"count":world.wildlife.size(),"mapped_grass_seats":true,"authored_gameplay":true})
+		else:event("career_wildlife_sites",CareerWildlifeSites.build(world))
 		for animal in world.wildlife:animal.set_career_physical_scale()
 	if world.regional_profile and biome in [0,1] and not world.regional_profile.has_method("highland_survey_snapshot") and not "--no-upland-ecology" in OS.get_cmdline_user_args():
-		var landscape:=RegionalUplandLandscape.new()
+		var landscape:RegionalUplandLandscape=IrishMappedHabitat.new() if world.regional_profile is IrishMappedTerrain else RegionalUplandLandscape.new()
 		world.add_child(landscape)
 		if landscape.configure(world,quality):
 			world.regional_upland_landscape=landscape
