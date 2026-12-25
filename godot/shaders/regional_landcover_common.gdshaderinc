@@ -1,4 +1,6 @@
 uniform sampler2D landcover_weights:filter_linear,repeat_disable;
+uniform sampler2D landcover_light_normals:filter_linear,repeat_disable;
+uniform bool use_highland_light_field=false;
 uniform vec2 landcover_min;
 uniform vec2 landcover_span;
 uniform vec2 landcover_size;
@@ -14,11 +16,20 @@ uniform sampler2D macro_15:source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D macro_90:source_color,repeat_enable,filter_linear_mipmap;
 varying vec3 world_p;
 varying vec3 world_n;
-vec4 cover_weights(vec3 p){
+vec2 cover_field_uv(vec3 p){
  vec2 uv=clamp((p.xz-landcover_min)/landcover_span,vec2(0),vec2(1));
- uv=(uv*(landcover_size-1.0)+.5)/landcover_size;
- vec4 w=texture(landcover_weights,uv);
+ return (uv*(landcover_size-1.0)+.5)/landcover_size;
+}
+vec4 cover_weights(vec3 p){
+ vec4 w=texture(landcover_weights,cover_field_uv(p));
  return w/max(.01,dot(w,vec4(1.0)));
+}
+vec3 cover_light_normal(vec3 p,vec3 source_normal,float distance_m){
+ if(!use_highland_light_field)return normalize(source_normal);
+ // The global footprint normal is sampled identically on every visible
+ // tile and seam; retain original physical detail at close tire range.
+ vec3 broad=normalize(texture(landcover_light_normals,cover_field_uv(p)).rgb*2.0-1.0);
+ return normalize(mix(normalize(source_normal),broad,smoothstep(22.0,115.0,distance_m)));
 }
 mat2 cover_rotation(float angle){return mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));}
 vec2 terrain_uv(vec2 p,float scale,float angle){return cover_rotation(angle)*p/scale;}

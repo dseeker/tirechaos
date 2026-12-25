@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+TARGET FIELD authored placements=8977
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+SWISS VALLEY CAPTURE 01-bergwinkel-matched save=0 subject sample (3920.0, 673.1643, 1080.0) altitude 1673.16430664062 camera (3850.0, 713.1643, 1160.0) target (3920.0, 682.1643, 1080.0)
+SWISS VALLEY CAPTURE 02-original-authored-church-close save=0 subject sample (3920.0, 673.1643, 1080.0) altitude 1673.16430664062 camera (3905.0, 681.1643, 1098.0) target (3920.0, 682.1643, 1080.0)
+SWISS VALLEY CAPTURE 03-real-fir-scan-and-meadow save=0 subject sample (4142.588, 716.3452, 1237.559) altitude 1716.34521484375 camera (4130.588, 720.3452, 1251.559) target (4142.588, 719.4452, 1237.559)
+NATIVE VALLEY ACTUAL READBACK tree=true grass=1800/1800 source LOD/state={ "architecture_base_triangles": 3090, "architecture_detail_triangles": 116184, "foliage_lod": { "near_leaf_triangles": 12152, "mid_leaf_triangles": 2370, "source_near_anchor": (-0.03291, -0.479086, -0.073837), "source_mid_anchor": (-0.02427, -0.15, 0.078364), "mature_source": true }, "near_fir_faces": 14282, "mid_fir_faces": 2520, "near_fir_count": 32, "mid_fir_count": 64, "peak_near": 32, "peak_mid": 64, "grass_faces": 50, "grass_count": 1800, "max_grass_update_ms": 82.425, "max_grass_slice_ms": 6.714, "max_grass_upload_ms": 0.357, "peak_grass_build_slices": 37, "tree_sites": 16371, "additional_woodland_sites": 10291, "active_trunks": 46, "roof_and_house_footprints": "unchanged" }

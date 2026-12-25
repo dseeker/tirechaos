@@ -4,6 +4,7 @@ render_mode use_half_res_pass;
 // This is an experiment, not a validated Bruneton/Hillaire multi-scatter LUT.
 // Half-resolution cloud colour; cubemap updates are quantized by the director.
 uniform sampler2D panorama : source_color, filter_linear, repeat_enable;
+uniform bool neutral_lower_photo=false;
 uniform bool analytic_sky = false;
 uniform float observer_altitude = 300.0;
 uniform float sky_molecular = 1.0;
@@ -85,6 +86,10 @@ void sky() {
         ALPHA=c.a;
     } else {
         vec3 c=texture(panorama,SKY_COORDS).rgb;
+        if(neutral_lower_photo&&!analytic_sky){
+            vec3 aerial=mix(vec3(.407,.442,.535),vec3(.145,.160,.215),smoothstep(.03,.70,-EYEDIR.y));
+            c=mix(aerial,c,1.0-smoothstep(.460,.486,SKY_COORDS.y));
+        }
         if (analytic_sky) {
             c=clear_sky(EYEDIR);
             if (AT_CUBEMAP_PASS) {

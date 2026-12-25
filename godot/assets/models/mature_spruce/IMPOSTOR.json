@@ -1,0 +1,36 @@
+{
+  "source": "alpine_spruce_lod2.glb",
+  "source_sha256": "8a26d403e38da133f835c466687a98adeafc7c8ef887e1640f92801c6b83335c",
+  "atlas_sha256": "2e86a27bd5488db87e2e494142e1f49135cfc26c362adedd3f5a20261ceb5de3",
+  "azimuths_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "viewport_side_orthographic_m": [
+    11.8,
+    -0.22,
+    21.0
+  ],
+  "rendered_source_triangles": 2520,
+  "alpha_coverage": [
+    0.281463623046875,
+    0.2735595703125,
+    0.281463623046875,
+    0.2735595703125
+  ],
+  "actual_bounds": [
+    [
+      -5.283591064299754,
+      -0.15000000596046448,
+      -4.417302338752275
+    ],
+    [
+      4.7192180479423325,
+      20.122289657592773,
+      5.548733918342119
+    ]
+  ],
+  "purpose": "Actual source triangle rasterized alpha-cutout distant visual impostor, no collision or generated image."
+}

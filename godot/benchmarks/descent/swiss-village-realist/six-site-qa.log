@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS four distinct authored real-source residential facade profiles
+PASS actual visible roof trim/façade detail on existing 80 physical structures
+PASS all six fictional settlement areas have physically rooted cobbled doorstep layouts
+VILLAGE Steinbach altitude 1496.81774902344 apron vertices 6912 plants 560 Jolt rays 9
+PASS actual Steinbach apron vertices follow measured active contact terrain
+PASS actual Steinbach low botanical roots and Jolt terrain agree
+PASS visual-only Steinbach ground dressing has no added gameplay obstacles
+VILLAGE Schneedorf altitude 1502.34924316406 apron vertices 6912 plants 609 Jolt rays 9
+PASS actual Schneedorf apron vertices follow measured active contact terrain
+PASS actual Schneedorf low botanical roots and Jolt terrain agree
+PASS visual-only Schneedorf ground dressing has no added gameplay obstacles
+VILLAGE Alpenfeld altitude 1985.01232910156 apron vertices 6912 plants 172 Jolt rays 9
+PASS actual Alpenfeld apron vertices follow measured active contact terrain
+PASS actual Alpenfeld low botanical roots and Jolt terrain agree
+PASS visual-only Alpenfeld ground dressing has no added gameplay obstacles
+VILLAGE Talwiese altitude 1549.80993652344 apron vertices 6912 plants 575 Jolt rays 9
+PASS actual Talwiese apron vertices follow measured active contact terrain
+PASS actual Talwiese low botanical roots and Jolt terrain agree
+PASS visual-only Talwiese ground dressing has no added gameplay obstacles
+VILLAGE Bergwinkel altitude 1673.16430664062 apron vertices 6912 plants 540 Jolt rays 9
+PASS actual Bergwinkel apron vertices follow measured active contact terrain
+PASS actual Bergwinkel low botanical roots and Jolt terrain agree
+PASS visual-only Bergwinkel ground dressing has no added gameplay obstacles
+VILLAGE Alpenwiese altitude 1759.8916015625 apron vertices 6912 plants 529 Jolt rays 9
+PASS actual Alpenwiese apron vertices follow measured active contact terrain
+PASS actual Alpenwiese low botanical roots and Jolt terrain agree
+PASS visual-only Alpenwiese ground dressing has no added gameplay obstacles
+PASS relocation clears local ground dressing at surveyed summit
+SWISS OPTIONAL REALIST QA 22 checks, 0 failures; total vertices 41472 roots 2985 rays 54

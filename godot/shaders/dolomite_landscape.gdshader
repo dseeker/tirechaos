@@ -14,6 +14,8 @@ uniform sampler2D meadow_normal : hint_normal, filter_linear_mipmap_anisotropic,
 uniform sampler2D meadow_rough : filter_linear_mipmap, repeat_enable;
 uniform bool distant_backdrop=false;
 uniform bool regional_scale=false;
+uniform bool alpine_art=false;
+uniform bool strata_art=false;
 uniform float wind_clock=0.0;
 varying vec3 world_p;
 varying vec3 world_n;
@@ -65,6 +67,46 @@ void fragment(){
  // Climate-scale albedo contrast remains visible across kilometre-scale ridges,
  // whilst genuine scanned micro detail fades to mip-filtered average naturally.
  col*=mix(.66,1.12,macro*.65+field*.35);
+ if(alpine_art){
+  // Measured near scan scale remains intact. Deliberately separate regional
+  // area-average macro variation from repeating near texel patterns.
+  float far_mix=smoothstep(48.0,220.0,length(VERTEX));
+  vec2 broad_uv=rot*(p+warp*17.0)/21.0;
+  vec2 broad_uv2=vec2(.833*broad_uv.x-.553*broad_uv.y,.553*broad_uv.x+.833*broad_uv.y)+vec2(.41,.19);
+  float broad_blend=smoothstep(.15,.85,noise(p*.013+vec2(8.0,14.4)));
+  vec3 sc_far=mix(texture(scree_albedo,broad_uv).rgb,texture(scree_albedo,broad_uv2).rgb,broad_blend);
+  vec3 cc_far=texture(cliff_albedo,world_p.zy/19.0).rgb*w.x+texture(cliff_albedo,world_p.xz/19.0).rgb*w.y+texture(cliff_albedo,world_p.xy/19.0).rgb*w.z;
+  vec3 gc_far=mix(texture(meadow_albedo,broad_uv).rgb,texture(meadow_albedo,broad_uv2).rgb,broad_blend);
+  float gl=dot(gc_far,vec3(.2126,.7152,.0722));
+  gc_far=mix(gc_far,gl*vec3(.79,1.03,.65),.74)*.83;
+  vec3 far_col=mix(mix(limestone(sc_far),limestone(cc_far),cliff),gc_far,meadow);
+  far_col*=mix(.70,1.11,macro*.65+field*.35);
+  col=mix(col,far_col,far_mix);
+  // Gently warped sub-horizontal carbonate bed color on exposed slopes;
+  // irregular thickness and continuous erosion, not hard periodic stripes.
+  float bedding_y=world_p.y+.039*p.x-.029*p.y+noise(p*.0038)*16.0;
+  float bedding=noise(vec2(bedding_y/14.0,dot(p,vec2(.71,.42))/190.0));
+  float bedding_mask=cliff*(1.0-lowland*.65);
+  col*=mix(1.0,mix(.79,1.17,bedding),bedding_mask*.82);
+  col*=mix(1.0,.90,meadow);
+  if(strata_art){
+   // At landscape distances, reject periodically tiled close-up photos
+   // entirely in favor of their real area-average PBR color with broad
+   // nonperiodic terrain fields. Keep scanned detail at the actual tire.
+   float deep_far=smoothstep(115.0,530.0,length(VERTEX));
+   vec3 sc_avg=limestone(textureLod(scree_albedo,vec2(.5),16.0).rgb);
+   vec3 cc_avg=limestone(textureLod(cliff_albedo,vec2(.5),16.0).rgb);
+   vec3 gc_avg=textureLod(meadow_albedo,vec2(.5),16.0).rgb;
+   float g_avg=dot(gc_avg,vec3(.2126,.7152,.0722));
+   gc_avg=mix(gc_avg,g_avg*vec3(.79,1.03,.65),.74)*.77;
+   vec2 drift_uv=vec2(noise(p*.0019),noise(p*.0023+vec2(4.0,8.0)))-.5;
+   float weather=noise((p+drift_uv*190.0)*.0042)*.62+noise(rot*p*.0016+vec2(10.0,7.0))*.38;
+   vec3 distant=mix(mix(sc_avg,cc_avg,cliff),gc_avg,meadow);
+   distant*=mix(.69,1.10,weather);
+   distant*=mix(1.0,mix(.82,1.14,bedding),bedding_mask*.70);
+   col=mix(col,distant,deep_far);
+  }
+ }
  float detail=1.0-smoothstep(14.0,95.0,length(VERTEX));
  perturb-=n*dot(perturb,n);
  NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*mix(.09,.49,detail)*(distant_backdrop?.42:1.0)),0.0)).xyz);

@@ -90,6 +90,7 @@ func configure(env:Environment,directional:DirectionalLight3D,panorama:Texture2D
 	sky_material=ShaderMaterial.new();sky_material.shader=SKY_SHADER
 	sky_material.set_shader_parameter("panorama",panorama)
 	sky_material.set_shader_parameter("analytic_sky",analytic)
+	sky_material.set_shader_parameter("neutral_lower_photo",profile=="volcanic" and source_sky is ShaderMaterial and source_sky.shader.resource_path=="res://shaders/irish_regional_sky.gdshader")
 	sky_material.set_shader_parameter("cloud_cover",cloud_cover)
 	environment.sky.sky_material=sky_material
 	environment.sky.radiance_size=Sky.RADIANCE_SIZE_128

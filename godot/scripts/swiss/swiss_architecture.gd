@@ -4,6 +4,9 @@ extends RefCounted
 ## remain authoritative, authentic licensed exterior PBR scan materials.
 const BASE:="res://assets/terrain/alpine_architecture/"
 var materials:Dictionary={}
+var realist:bool="--swiss-village-realist" in OS.get_cmdline_user_args()
+var facade_profiles:Dictionary={}
+var profile_counts:Dictionary={}
 var builders:Dictionary={}
 var cube:=BoxMesh.new()
 var detail_triangles:=0
@@ -29,6 +32,47 @@ func configure()->void:
 	materials.window=flat(Color("#26333a"),.24);materials.window.metallic=.06
 	materials.frame=flat(Color("#d4c7a8"));materials.shutter=flat(Color("#53654f"));materials.iron=flat(Color("#333a39"),.6);materials.clock=flat(Color("#c6ae76"),.63)
 	for role in ["slate","terracotta","timber","plaster"]:(materials[role] as StandardMaterial3D).cull_mode=BaseMaterial3D.CULL_DISABLED
+func _realist_profiles()->void:
+	if not facade_profiles.is_empty():return
+	var folder:="res://assets/terrain/swiss_village_realist/"
+	var siding:=flat(Color.WHITE);siding.albedo_texture=load(folder+"weathered_plank_siding_albedo.jpg")
+	siding.normal_enabled=true;siding.normal_texture=load(folder+"weathered_plank_siding_normal.jpg");siding.normal_scale=.82
+	siding.roughness_texture=load(folder+"weathered_plank_siding_roughness.jpg");siding.roughness=.88
+	siding.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC;siding.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var plaster_tints:=[Color("#d4cfc1"),Color("#e5e0d4"),Color("#c5b99c"),Color("#d6c6b8")]
+	var timber_tints:=[Color("#ad9074"),Color("#695443"),Color("#8c7869"),Color("#baa48c")]
+	var slate_tints:=[Color("#aeb6bf"),Color("#727779"),Color("#8a8480"),Color("#a6aaa2")]
+	var red_tints:=[Color("#a89077"),Color("#a0694e"),Color("#82736a"),Color("#c09972")]
+	var shutters:=[Color("#586447"),Color("#3d4c4a"),Color("#5c3c2b"),Color("#3d545e")]
+	for i in 4:
+		var variant:Dictionary={}
+		for role in ["plaster","stone","slate","terracotta","trim","window","frame","shutter","iron","clock"]:variant[role]=materials[role].duplicate()
+		variant.timber=siding.duplicate()
+		variant.plaster.albedo_color=plaster_tints[i]
+		variant.timber.albedo_color=timber_tints[i]
+		variant.slate.albedo_color=slate_tints[i]
+		variant.terracotta.albedo_color=red_tints[i]
+		variant.shutter.albedo_color=shutters[i]
+		variant.frame.albedo_color=Color("#b09b7e") if i%2==0 else Color("#675343")
+		variant.window.albedo_color=Color("#1a262b");variant.window.roughness=.32
+		variant.trim.albedo_color=Color("#574638") if i%2==0 else Color("#7d6a53")
+		variant.stone.albedo_color=Color("#aeb0a4")
+		facade_profiles[i]=variant
+func _use_profile(label:String,church:bool)->int:
+	_realist_profiles()
+	var chosen:=1 if church else posmod(label.hash(),4)
+	materials=facade_profiles[chosen]
+	profile_counts[chosen]=int(profile_counts.get(chosen,0))+1
+	return chosen
+func _beam(role:String,a:Vector3,b:Vector3,width:float,depth:float)->void:
+	var direction:=b-a;var up:=direction.normalized();var normal:=Vector3.FORWARD
+	if absf(up.dot(normal))>.95:normal=Vector3.RIGHT
+	var right:=normal.cross(up).normalized();normal=up.cross(right).normalized()
+	var basis:=Basis(right,up,normal)
+	var st:=_st(role);var ar:Array=cube.get_mesh_arrays()
+	var vs:PackedVector3Array=ar[Mesh.ARRAY_VERTEX];var ns:PackedVector3Array=ar[Mesh.ARRAY_NORMAL];var uv:PackedVector2Array=ar[Mesh.ARRAY_TEX_UV]
+	var center:=(a+b)*.5
+	for j in ar[Mesh.ARRAY_INDEX]:_vertex(st,center+basis*(vs[j]*Vector3(width,direction.length(),depth)),basis*ns[j],uv[j])
 func _st(role:String)->SurfaceTool:
 	if not builders.has(role):
 		var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES);st.set_material(materials[role]);builders[role]=st
@@ -37,7 +81,11 @@ func _vertex(st:SurfaceTool,v:Vector3,n:Vector3,uv:Vector2)->void:
 	st.set_normal(n);st.set_uv(uv);st.add_vertex(v)
 func _box(role:String,p:Vector3,size:Vector3)->void:
 	var st:=_st(role);var a:Array=cube.get_mesh_arrays();var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var n:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV];var idx:PackedInt32Array=a[Mesh.ARRAY_INDEX]
-	for i in idx:_vertex(st,p+v[i]*size,n[i],uv[i])
+	for i in idx:
+		var pos:=p+v[i]*size;var tex:=uv[i]
+		if realist and role=="timber":
+			tex=Vector2(pos.z,-pos.y)/1.6 if absf(n[i].x)>.5 else Vector2(pos.x,-pos.y)/1.6
+		_vertex(st,pos,n[i],tex)
 func _tri(role:String,a:Vector3,b:Vector3,c:Vector3,n:Vector3,u:Vector2=Vector2.ZERO,v:Vector2=Vector2.RIGHT,w:Vector2=Vector2.DOWN)->void:
 	var st:=_st(role);_vertex(st,a,n,u);_vertex(st,b,n,v);_vertex(st,c,n,w)
 func _quad(role:String,a:Vector3,b:Vector3,c:Vector3,d:Vector3,n:Vector3,width:float,height:float)->void:
@@ -56,8 +104,8 @@ func _roof(w:float,l:float,h:float,rise:float,roof:String,gable:String)->void:
 	var a:=w*.5;var b:=l*.5;var slope:=Vector2(a,rise).length()
 	_quad(roof,Vector3(-a,h,-b),Vector3(-a,h,b),Vector3(0,h+rise,b),Vector3(0,h+rise,-b),Vector3(-rise,a,0).normalized(),l/1.2,slope/1.2)
 	_quad(roof,Vector3(a,h,b),Vector3(a,h,-b),Vector3(0,h+rise,-b),Vector3(0,h+rise,b),Vector3(rise,a,0).normalized(),l/1.2,slope/1.2)
-	_tri(gable,Vector3(-a,h,-b),Vector3(0,h+rise,-b),Vector3(a,h,-b),Vector3.FORWARD)
-	_tri(gable,Vector3(a,h,b),Vector3(0,h+rise,b),Vector3(-a,h,b),Vector3.BACK)
+	_tri(gable,Vector3(-a,h,-b),Vector3(0,h+rise,-b),Vector3(a,h,-b),Vector3.FORWARD,Vector2(-a,-h)/1.6 if realist else Vector2.ZERO,Vector2(0,-h-rise)/1.6 if realist else Vector2.RIGHT,Vector2(a,-h)/1.6 if realist else Vector2.DOWN)
+	_tri(gable,Vector3(a,h,b),Vector3(0,h+rise,b),Vector3(-a,h,b),Vector3.BACK,Vector2(a,-h)/1.6 if realist else Vector2.ZERO,Vector2(0,-h-rise)/1.6 if realist else Vector2.RIGHT,Vector2(-a,-h)/1.6 if realist else Vector2.DOWN)
 	_box("trim",Vector3(0,h-.05,0),Vector3(w,.11,l))
 func _front_window(p:Vector3,w:float,h:float,sign_z:float,shutters:=true)->void:
 	_box("frame",p,Vector3(w+.12,h+.12,.10))
@@ -78,11 +126,25 @@ func _side_window(p:Vector3,w:float,h:float,sign_x:float)->void:
 	_box("stone",p+Vector3(sign_x*.04,-h*.5-.07,0),Vector3(.18,.10,w+.2))
 func build(body:StaticBody3D,w:float,l:float,h:float,scale:float,church:bool,wood_upper:bool,red_roof:bool)->void:
 	configure();builders.clear()
+	var profile:=-1
+	if realist:profile=_use_profile(str(body.name),church)
 	var lower:=h*.43 if not church else h
+	if realist and not church:lower=h*[.44,.55,.37,.49][profile]
 	var roof:="terracotta" if red_roof else "slate"
+	if realist and not church:roof="terracotta" if profile==2 else ("slate" if profile in [0,1] else roof)
 	_box("plaster" if church or not wood_upper else "stone",Vector3(0,lower*.5,0),Vector3(w,lower,l))
 	if lower<h:_box("timber" if wood_upper else "plaster",Vector3(0,lower+(h-lower)*.5,0),Vector3(w,h-lower,l))
 	_roof(w+1.1,l+.85,h,2.7*scale,roof,"plaster" if church else "timber")
+	if realist:
+		# Eave fascia/rake and ridge capping sit inside the existing roof hull;
+		# the actual roof profile and collision remain untouched.
+		var a:=(w+1.1)*.5-.07;var b:=(l+.85)*.5-.045;var top:=h+2.7*scale-.035
+		for z in [-b,b]:
+			_beam("trim",Vector3(-a,h+.055,z),Vector3(0,top,z),.12,.10)
+			_beam("trim",Vector3(a,h+.055,z),Vector3(0,top,z),.12,.10)
+		_box("trim",Vector3(0,top,-.01),Vector3(.11,.065,l+.72))
+		for sign_x in [-1,1]:
+			_box("trim",Vector3(sign_x*a,h+.035,0),Vector3(.11,.095,l+.76))
 	if church:
 		var th:=15.;var tz:=-l*.35
 		_box("plaster",Vector3(0,th*.5,tz),Vector3(3.2,th,3.2))
@@ -100,8 +162,21 @@ func build(body:StaticBody3D,w:float,l:float,h:float,scale:float,church:bool,woo
 			_box("trim",Vector3(x*(w*.5-.13),h*.51,side*(l*.5+.03)),Vector3(.15,h-.12,.09))
 		for f in [h*.27,h*.72]:
 			for i in [-1,1]:
-				_front_window(Vector3(i*w*.27,f,side*(l*.5+.035)),.92*scale,1.08*scale,float(side),not church)
-				_side_window(Vector3(side*(w*.5+.035),f,i*l*.29),.91*scale,1.08*scale,float(side))
+				var window_width:=.92*scale;var window_height:=1.08*scale;var spacing:=.27
+				if realist and not church:
+					window_width*= [1.12,.83,1.25,1.0][profile]
+					window_height*= [1.06,1.17,.92,1.0][profile]
+					spacing=[.31,.24,.29,.26][profile]
+				_front_window(Vector3(i*w*spacing,f,side*(l*.5+.035)),window_width,window_height,float(side),not church and (not realist or profile!=1))
+				_side_window(Vector3(side*(w*.5+.035),f,i*l*.29),window_width,window_height,float(side))
+		if realist and not church:
+			# Building-scale shadow articulation, inset color, and small visible
+			# weathered wood lintels. These are attached to pre-existing wall.
+			for i in [-1,1]:
+				_box("trim",Vector3(i*w*.29,h*.87,side*(l*.5+.07)),Vector3(1.45*scale,.11,.13))
+			if profile in [0,3]:
+				for i in range(-2,3):
+					_box("trim",Vector3(float(i)*w*.17,h*.98,side*(l*.5+.13)),Vector3(.09,.24,.32))
 		_box("trim",Vector3(side*(w+.8)*.5,h-.02,0),Vector3(.15,.16,l+.8))
 		_front_window(Vector3(0,h+.64*scale,side*(l+.85)*.5+.03*side),.80*scale,.85*scale,float(side),false)
 		_box("trim",Vector3(0,1.0*scale,side*(l*.5+.035)),Vector3(1.05*scale,2.0*scale,.12))

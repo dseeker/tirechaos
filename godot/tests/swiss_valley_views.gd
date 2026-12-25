@@ -32,6 +32,7 @@ func run()->void:
 	var village:Vector2=game.world.local_from_lv95(SwissTerrain.VALLEYS[4].lv95)
 	var church:=Vector3(village.x,game.world.height(village.x,village.y)+22,village.y)
 	await shot("01-bergwinkel-matched",village,Vector3(-70,40,80),church-Vector3.UP*13,57.)
+	if "--wide-only" in OS.get_cmdline_user_args():quit();return
 	await shot("02-original-authored-church-close",village,Vector3(-15,8,18),church-Vector3.UP*13,57.)
 	var best:=INF;var chosen:Dictionary={}
 	for k in game.landmarks.tree_sites:

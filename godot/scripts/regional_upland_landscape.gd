@@ -25,6 +25,7 @@ var active:Dictionary={}
 var scrub_sources:Array[Mesh]=[]
 var scrub_far:Array[Mesh]=[]
 var scrub_mats:Array[ShaderMaterial]=[]
+var source_materials:Dictionary={}
 var scrub_cells:Dictionary={}
 var live_scrub:Dictionary={}
 var broad_noise:=FastNoiseLite.new()
@@ -36,6 +37,8 @@ var last_focus:=Vector2.INF
 var last_radius:=0.0
 var scrub_focus:=Vector2.INF
 var clock:=0.0
+var visual_focus:=Vector2.INF
+var visual_clock:=0.0
 var far_triangles:=0
 var physical_triangles:=0
 var peak_active:=0
@@ -48,6 +51,8 @@ var setup_ms:=0.0
 var activation_ms:=0.0
 var activations:=0
 var scrub_instance_count:=0
+var base_macro_count:=0
+var base_layout_digest:=""
 
 func configure(land:MountainWorld,detailed:bool)->bool:
 	world=land;profile=world.regional_profile;stage=world.biome
@@ -64,8 +69,10 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	_collect_clearance()
 	band_counts.resize(4);side_counts.resize(3)
 	_author_macro()
-	_build_macro_batches()
+	base_macro_count=plans.size();base_layout_digest=layout_digest()
 	_author_scrub()
+	if not "--no-mature-upland-woodland" in OS.get_cmdline_user_args():_author_mature()
+	_build_macro_batches()
 	setup_ms=float(Time.get_ticks_usec()-start)/1000.0
 	return not plans.is_empty()
 
@@ -83,11 +90,48 @@ func _mesh_asset(id:String)->Array[Mesh]:return _asset("res://assets/models/"+id
 
 func _name(mat:Material)->String:return "" if mat==null else mat.resource_name.trim_suffix(".001")
 
+func _source_material(original:Material)->Material:
+	if original==null:return null
+	var id:=_name(original)
+	if source_materials.has(id):return source_materials[id]
+	var material:Material=original
+	if not "--legacy-upland-foliage-material" in OS.get_cmdline_user_args() and original is StandardMaterial3D:
+		# Preserve the existing game's established correction for complete
+		# CC0 source leaf/needle islands. The raw glTF material uses BLEND,
+		# even though the geometry already defines opaque silhouettes; raw
+		# alpha and black atlas padding caused stippled/vanishing canopies.
+		var opaque_geometry:=id=="island_tree_02_leaves" or id=="fir_sapling_medium_twigs"
+		if opaque_geometry:
+			var leaf:=original.duplicate() as StandardMaterial3D
+			leaf.resource_name=id
+			leaf.cull_mode=BaseMaterial3D.CULL_DISABLED
+			leaf.transparency=BaseMaterial3D.TRANSPARENCY_DISABLED
+			leaf.backlight_enabled=true
+			leaf.backlight=Color(.42,.53,.25) if WebProfile.compatibility() else Color(.23,.32,.16)
+			leaf.albedo_color=Color(1.12,1.15,.96) if WebProfile.compatibility() else Color(1.01,1.02,.98)
+			leaf.roughness=.88
+			if id=="island_tree_02_leaves":
+				# Actual existing CC0 source atlas correction; not a new
+				# image or texture palette. Valid photographed texels stay
+				# identical, padding values prevent distant black mips.
+				leaf.albedo_texture=load("res://assets/models/windswept_leaf_padded_color.png")
+				leaf.normal_enabled=true
+				leaf.normal_texture=load("res://assets/models/windswept_leaf_padded_normal.png")
+				leaf.roughness_texture=load("res://assets/models/windswept_leaf_padded_orm.png")
+				leaf.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+				leaf.ao_enabled=true;leaf.ao_texture=leaf.roughness_texture;leaf.ao_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
+			# Fir source already binds its individually verified padded
+			# needle atlas. Pine sapling MASK cards retain their original
+			# alpha scissor because those silhouettes are texture-defined.
+			material=leaf
+	source_materials[id]=material
+	return material
+
 func _bind(derived:Mesh,src:Mesh)->bool:
 	var materials:Dictionary={}
 	for i in src.get_surface_count():
 		var m:=src.surface_get_material(i)
-		materials[_name(m)]=m
+		materials[_name(m)]=_source_material(m)
 	for i in derived.get_surface_count():
 		var id:=_name(derived.surface_get_material(i))
 		var m:Material=materials.get(id)
@@ -104,7 +148,7 @@ func _faces(mesh:Mesh,tree:bool)->PackedVector3Array:
 		var name:=_name(mesh.surface_get_material(i))
 		# Exact solid main wood; the thin source twig and leaf cards have
 		# no fabricated canopy-shaped collider.
-		var wood:=name=="island_tree_02" or "pine_sapling_small_bark" in name or "fir_sapling_medium_branches" in name
+		var wood:=name=="island_tree_02" or "pine_sapling_small_bark" in name or "fir_sapling_medium_branches" in name or name.begins_with("MatureTrunk_")
 		if not wood:continue
 		var data:=mesh.surface_get_arrays(i)
 		var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
@@ -112,6 +156,19 @@ func _faces(mesh:Mesh,tree:bool)->PackedVector3Array:
 		if indices.is_empty():result.append_array(vertices)
 		else:
 			for j in indices:result.append(vertices[j])
+	return result
+
+func _canopy_surface(id:String)->bool:
+	return id in ["island_tree_02_leaves","island_tree_02_branches","pine_sapling_small_twig","fir_sapling_medium_twigs"]
+
+func _richer(wood:Mesh, foliage:Mesh)->Mesh:
+	var result:=ArrayMesh.new()
+	for source in [wood,foliage]:
+		for i in source.get_surface_count():
+			var material:Material=source.surface_get_material(i)
+			if _canopy_surface(_name(material))!=(source==foliage):continue
+			result.add_surface_from_arrays(source.surface_get_primitive_type(i),source.surface_get_arrays(i))
+			result.surface_set_material(result.get_surface_count()-1,material)
 	return result
 
 func _model(role:String,near:Mesh,far:Mesh,original:Mesh,tree:bool)->bool:
@@ -129,7 +186,16 @@ func _model(role:String,near:Mesh,far:Mesh,original:Mesh,tree:bool)->bool:
 		for v in collider:
 			if v.y<=low+(top-low)*.10:center+=v;n+=1
 		if n>0:base=Vector3(center.x/n,low,center.z/n)
-	models.append({"role":role,"near":near,"far":far,"faces":collider,"tree":tree,"bounds":bounds,"base":base,"near_triangles":near.get_faces().size()/3,"far_triangles":far.get_faces().size()/3})
+	var ultra:=far
+	if tree and not "--legacy-upland-canopy-geometry" in OS.get_cmdline_user_args():
+		var canopy_near:=_mesh_asset(role+"_upland_canopy_near")
+		var canopy_mid:=_mesh_asset(role+"_upland_canopy_mid")
+		if canopy_near.is_empty() or canopy_mid.is_empty():return false
+		if not _bind(canopy_near[0],original) or not _bind(canopy_mid[0],original):return false
+		near=_richer(near,canopy_near[0]);far=_richer(far,canopy_mid[0])
+		# The exact original solid stays the collision basis, not the richer silhouette.
+		if _faces(near,true)!=collider:return false
+	models.append({"role":role,"near":near,"far":far,"ultra_far":ultra,"ultra_triangles":ultra.get_faces().size()/3,"faces":collider,"tree":tree,"bounds":bounds,"base":base,"near_triangles":near.get_faces().size()/3,"far_triangles":far.get_faces().size()/3})
 	return true
 
 func _load_assets()->bool:
@@ -160,6 +226,54 @@ func _load_assets()->bool:
 		mat.set_shader_parameter("lod_far",78.0 if low_budget else 120.0)
 		scrub_mats.append(mat)
 	return true
+
+func _load_mature(species:String)->bool:
+	var near:=RegionalMatureTreeArt.mesh_for(species,1)
+	var far:=RegionalMatureTreeArt.mesh_for(species,2)
+	if near==null or far==null or near.get_surface_count()<3:return false
+	var collider:=_faces(near,true)
+	if collider.is_empty():return false
+	var bounds:=near.get_aabb()
+	# Measured whole crown and actual external trunk mesh share local coordinates.
+	if bounds.size.y<12.0 or bounds.size.y>24.0:return false
+	var low:=INF;var top:=-INF
+	for v in collider:low=minf(low,v.y);top=maxf(top,v.y)
+	var center:=Vector3.ZERO;var n:=0
+	for v in collider:
+		if v.y<=low+(top-low)*.08:center+=v;n+=1
+	if n==0:return false
+	var base:=Vector3(center.x/n,low,center.z/n)
+	models.append({"role":species,"near":near,"far":far,"ultra_far":far,"tree":true,"bounds":bounds,"base":base,"faces":collider,"near_triangles":near.get_faces().size()/3,"far_triangles":far.get_faces().size()/3,"ultra_triangles":far.get_faces().size()/3})
+	return true
+
+func _author_mature()->void:
+	# Keep every original macro and soft placement intact. New adult
+	# groves are discrete sheltered lower-slope habitat, not trajectory fills.
+	var species:="silver-birch" if stage==0 else "scots-pine"
+	if not _load_mature(species):return
+	var sku:=models.size()-1
+	var spacing:=110.0 if stage==0 else 145.0
+	var first:=Vector2i(floori(profile.minimum.x/spacing),floori(profile.minimum.y/spacing))
+	var end:=Vector2i(ceili(profile.maximum.x/spacing),ceili(profile.maximum.y/spacing))
+	var added:=0
+	for x in range(first.x,end.x):
+		for z in range(first.y,end.y):
+			var r:=RandomNumberGenerator.new()
+			r.seed=983733+stage*4513+x*73856093+z*19349663
+			var p:=(Vector2(x,z)+Vector2(.5,.5)+Vector2(r.randf_range(-.32,.32),r.randf_range(-.32,.32)))*spacing
+			var h:=world.surface_fx_height(p.x,p.y);var n:=profile.normal_at(p.x,p.y)
+			var habitat:=_habitat(p,h,n);var cover:Color=habitat.cover
+			var wet:float=(cover.g+.45*cover.b if stage==0 else cover.r+.40*cover.b)
+			if habitat.altitude>(.50 if stage==0 else .38) or n.y<.89 or habitat.broad<-.05 or wet<.18 or cover.a>.54 or habitat.channel<30.0:continue
+			for i in r.randi_range(2,5):
+				for attempt in 6:
+					var q:=p+Vector2.from_angle(r.randf()*TAU)*r.randf_range(4.0,28.0)
+					var qn:=profile.normal_at(q.x,q.y);var qh:=world.surface_fx_height(q.x,q.y)
+					var t:=_habitat(q,qh,qn)
+					if t.altitude>(.52 if stage==0 else .40) or qn.y<.88 or t.cover.a>.54 or t.channel<26.0:continue
+					var d:=_plan(sku,q,r.randf_range(.62,.95),r.randf()*TAU,"mature woodland",x,z,20+i)
+					if not d.is_empty():_append(d);added+=1;break
+					if added>=(45 if stage==0 else 68):return
 
 func _collect_clearance()->void:
 	for t in world.targets.get_children():
@@ -347,9 +461,9 @@ func _build_macro_batches()->void:
 			d.group_index=groups[key].poses.size();groups[key].poses.append(d.render)
 		for key in groups:
 			var group:Dictionary=groups[key];var sku:int=group.sku
-			var node:=_batch(models[sku].far,group.poses,null,"UplandMacro_"+key.replace(":","_"),cell,TILE,true)
-			batches[key]={"node":node,"sku":sku,"resident":0,"poses":group.poses,"count":group.poses.size()}
-			far_triangles+=int(models[sku].far_triangles)*group.poses.size()
+			var node:=_batch(models[sku].ultra_far,group.poses,null,"UplandMacro_"+key.replace(":","_"),cell,TILE,true)
+			batches[key]={"node":node,"sku":sku,"resident":0,"tier":0,"center":(Vector2(cell)+Vector2.ONE*.5)*TILE,"poses":group.poses,"count":group.poses.size()}
+			far_triangles+=int(models[sku].ultra_triangles)*group.poses.size()
 	peak_visual_triangles=far_triangles
 
 func _author_scrub()->void:
@@ -401,7 +515,7 @@ func _activate(i:int)->void:
 	var col:=CollisionShape3D.new();col.shape=shape;col.position=d.move;body.add_child(col)
 	active[i]=body;physical_triangles+=d.triangles
 	var group:Dictionary=batches[d.group];group.resident+=1
-	group.node.multimesh.mesh=model.near
+	group.node.multimesh.mesh=model.near;group.tier=2
 	activations+=1
 
 func _deactivate(i:int)->void:
@@ -409,7 +523,7 @@ func _deactivate(i:int)->void:
 	var body:StaticBody3D=active[i]
 	remove_child(body);body.queue_free();active.erase(i);physical_triangles-=d.triangles
 	var group:Dictionary=batches[d.group];group.resident-=1
-	if group.resident==0:group.node.multimesh.mesh=models[d.sku].far
+	if group.resident==0:group.node.multimesh.mesh=models[d.sku].ultra_far;group.tier=0
 
 func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
 	if plans.is_empty():return
@@ -440,12 +554,23 @@ func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
 		if p.distance_to(plans[i].p)<GUARD+plans[i].radius and not active.has(i):misses+=1
 	peak_guard_misses=maxi(peak_guard_misses,misses)
 	peak_active=maxi(peak_active,active.size());peak_triangles=maxi(peak_triangles,physical_triangles)
-	var source_triangles:=far_triangles
-	for group in batches.values():
-		if group.resident>0:source_triangles+=(int(models[group.sku].near_triangles)-int(models[group.sku].far_triangles))*int(group.count)
-	peak_visual_triangles=maxi(peak_visual_triangles,source_triangles)
+	_sync_visual_tiers(p,true)
 	_sync_scrub(p)
 	activation_ms=maxf(activation_ms,float(Time.get_ticks_usec()-start)/1000.0)
+
+func _sync_visual_tiers(p:Vector2,force:=false)->void:
+	if not force and visual_focus.is_finite() and p.distance_to(visual_focus)<22.0:return
+	visual_focus=p
+	var source_triangles:=far_triangles
+	for group in batches.values():
+		var model:Dictionary=models[group.sku]
+		var tier:=2 if group.resident>0 else (1 if model.tree and p.distance_to(group.center)<(220.0 if low_budget else 380.0) else 0)
+		if tier!=group.tier:
+			group.node.multimesh.mesh=model.near if tier==2 else (model.far if tier==1 else model.ultra_far)
+			group.tier=tier
+		var tris:int=model.near_triangles if tier==2 else (model.far_triangles if tier==1 else model.ultra_triangles)
+		source_triangles+=(tris-int(model.ultra_triangles))*int(group.count)
+	peak_visual_triangles=maxi(peak_visual_triangles,source_triangles)
 
 func _sync_scrub(at:Vector2)->void:
 	var radius:=76.0 if low_budget else 120.0
@@ -482,11 +607,24 @@ func _sync_scrub(at:Vector2)->void:
 	peak_scrub_cells=maxi(peak_scrub_cells,live_scrub.size());peak_scrub_instances=maxi(peak_scrub_instances,count)
 
 func step(delta:float,tire:Vector3,motion:float)->void:
-	clock+=delta
+	clock+=delta;visual_clock+=delta
+	if visual_clock>.25:
+		visual_clock=0.
+		var camera:=get_viewport().get_camera_3d()
+		if is_instance_valid(camera):
+			_sync_visual_tiers(Vector2(camera.global_position.x,camera.global_position.z))
 	for mat in scrub_mats:
 		mat.set_shader_parameter("wind_clock",clock)
 		mat.set_shader_parameter("tire_position",tire)
 		mat.set_shader_parameter("tire_motion",motion)
 
+func layout_digest()->String:
+	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256)
+	for d in plans:
+		var b:Basis=d.render.basis;var o:Vector3=d.render.origin
+		h.update(str(d.id).to_utf8_buffer())
+		h.update(PackedFloat32Array([b.x.x,b.x.y,b.x.z,b.y.x,b.y.y,b.y.z,b.z.x,b.z.y,b.z.z,o.x,o.y,o.z]).to_byte_array())
+	return h.finish().hex_encode()
+
 func snapshot()->Dictionary:
-	return {"stage":stage,"shared_landcover":is_instance_valid(landcover),"macro":plans.size(),"bands":Array(band_counts),"sides":Array(side_counts),"kinds":type_counts,"scrub":scrub_instance_count,"macro_batches":batches.size(),"active":active.size(),"active_triangles":physical_triangles,"peak_active":peak_active,"peak_triangles":peak_triangles,"peak_guard_misses":peak_guard_misses,"peak_visual_triangles":peak_visual_triangles,"far_visual_triangles":far_triangles,"peak_scrub_cells":peak_scrub_cells,"peak_scrub_instances":peak_scrub_instances,"setup_ms":setup_ms,"activation_max_ms":activation_ms,"activations":activations}
+	return {"stage":stage,"base_macro":base_macro_count,"base_layout_digest":base_layout_digest,"shared_landcover":is_instance_valid(landcover),"macro":plans.size(),"bands":Array(band_counts),"sides":Array(side_counts),"kinds":type_counts,"scrub":scrub_instance_count,"macro_batches":batches.size(),"active":active.size(),"active_triangles":physical_triangles,"peak_active":peak_active,"peak_triangles":peak_triangles,"peak_guard_misses":peak_guard_misses,"peak_visual_triangles":peak_visual_triangles,"far_visual_triangles":far_triangles,"peak_scrub_cells":peak_scrub_cells,"peak_scrub_instances":peak_scrub_instances,"setup_ms":setup_ms,"activation_max_ms":activation_ms,"activations":activations}

@@ -14,7 +14,9 @@ vec3 normal_decode(vec3 p,float angle){vec2 xy=transpose(cover_rotation(angle))*
 void fragment(){
  vec4 w=cover_weights(world_p);vec2 p=cover_domain(world_p.xz);
  vec2 a=terrain_uv(p,metric_scale.x,.17),b=terrain_uv(p,metric_scale.y,-.61),c=terrain_uv(p,metric_scale.z,1.17),d=terrain_uv(p,metric_scale.w,-.31);
- float dist=length(VERTEX);float fade=smoothstep(32.0,115.0,dist);
+ float dist=length(VERTEX);
+ if(use_highland_light_field)NORMAL=normalize(mat3(VIEW_MATRIX)*cover_light_normal(world_p,world_n,dist));
+ float fade=smoothstep(32.0,115.0,dist);
  float foot=1.0+8.0*smoothstep(12.0,85.0,dist);
  vec3 color=scan_color(w,a,b,c,d,foot);
  // Triplanar rock/gravel on steep physical inclines, consistent source scale.

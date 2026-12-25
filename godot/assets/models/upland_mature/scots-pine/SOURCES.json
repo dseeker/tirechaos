@@ -1,0 +1,102 @@
+{
+  "provider": "Tevy",
+  "source": "https://tevy.dev/models/scots-pine",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal transcoder RGBA32; decoded source alpha maintained, transparent RGB edge padding only for foliage color, no geometry decimation or resculpture",
+  "lods": [
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/scots-pine/v1/lod1.glb",
+      "source_sha256": "9b6b04bd8c42f94abb5f6553106642eec808439ae2309846583b915c9b1c8d90",
+      "source_bytes": 1901988,
+      "textures": [
+        {
+          "name": "pine_bark_normal",
+          "width": 512,
+          "height": 1024,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "b383aab47b61ef4bba323eb67c409a9c5e42978a73fd9f8d0426dcb7526966f4",
+          "external": null
+        },
+        {
+          "name": "pine_bark_color_512",
+          "width": 512,
+          "height": 1024,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "3bacc4cbaa2ba6b292521fa8560be4cfeff3f3ebb47fda32055437e9984fd712",
+          "external": null
+        },
+        {
+          "name": "pine_needles_normal",
+          "width": 1024,
+          "height": 1024,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "56653f69e43d1f3c6acdb044e797c8a772e830a547d472dad7db25b83115818a",
+          "external": "scots-pine_lod1_pine_needles_normal.png"
+        },
+        {
+          "name": "pine_needles_color_1024",
+          "width": 1024,
+          "height": 1024,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.07379817962646484,
+          "decoded_png_sha256": "793cb9c391331295a9ed5541c521847577c727cb7353606e5b66a3a062af828a",
+          "external": "scots-pine_lod1_pine_needles_color_1024.png"
+        }
+      ],
+      "converted_sha256": "0cdd21ac12afe1d4c14edf6f01dad12d62b030f718bfb046019c5a94a408ca80",
+      "converted_bytes": 3641296
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/scots-pine/v1/lod2.glb",
+      "source_sha256": "56a64a57948d13d22ed859bcee0ce5e284159a069942d2ea0e3f0d2169a41a8b",
+      "source_bytes": 317720,
+      "textures": [
+        {
+          "name": "pine_bark_normal_128",
+          "width": 128,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "3d5b02c255b60356d14bcffc3855b4bf38e2751c8c9ab5b30f65dfe9ee782ad1",
+          "external": null
+        },
+        {
+          "name": "pine_bark_color_128",
+          "width": 128,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "3668eeedad26aa1c845fe3aea11e14a729c053bc94c0276bd28e14c90b588ac6",
+          "external": null
+        },
+        {
+          "name": "pine_needles_normal_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "a3d898142852269ddf08200b002ac84ea56c9d7ee2c243d8e7e94da8f9601cee",
+          "external": "scots-pine_lod2_pine_needles_normal_512.png"
+        },
+        {
+          "name": "pine_needles_color_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.10205078125,
+          "decoded_png_sha256": "66cd0aff0cce42723d6b449127e17e956ecefb984fbbf9d04240018fdfdaeb4d",
+          "external": "scots-pine_lod2_pine_needles_color_512.png"
+        }
+      ],
+      "converted_sha256": "9c53b0493b529f873f232e40e70e9a1668acb50be82ab1b8ff689fb0c24c40ab",
+      "converted_bytes": 520380
+    }
+  ]
+}

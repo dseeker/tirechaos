@@ -131,6 +131,7 @@ uniform bool caldera_clip_enabled=false;
 uniform vec4 caldera_contact_bounds=vec4(0.0);
 uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
+#include "res://shaders/caldera_lithofacies.gdshaderinc"
 void fragment(){
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -150,13 +151,15 @@ void fragment(){
  float dirt=smoothstep(.55,.89,exposed+.12*(patch-.5))*(1.0-rock)*.55;
  if(stage_index==0){dirt*=.52;}
  if(biome!=0){dirt*=.50;}
- if(stage_index==3&&caldera_radial){
+ vec4 lith=vec4(0.0);
+ if(caldera_radial&&caldera_lithofacies){lith=lith_weights(world_p,n,radial_caldera_distance(p));rock=lith.y;dirt=lith.z;}
+ else if(stage_index==3&&caldera_radial){
   // Scoria/loose angular talus forms irregular patches, not a sine corridor.
   vec3 geology=caldera_geology_weights(world_p,n,radial_caldera_distance(p));
   rock=geology.x;
   dirt=geology.y*.8;
  }
- float tile=(stage_index==3&&caldera_radial?1.5:(biome==0?1.7:2.4))*(distant_backdrop?2.8:1.0);
+ float tile=(stage_index==3&&caldera_radial?1.5:(biome==0?1.7:2.4))*(distant_backdrop&&!(caldera_radial&&caldera_lithofacies)?2.8:1.0);
  vec2 uv=p/tile; vec2 uv2=vec2(uv.x*.81-uv.y*.57,uv.x*.57+uv.y*.81)*.64+vec2(.31,.77);
  if(stage_index==3&&caldera_radial){uv2=caldera_rotated(caldera_warp(uv));}
  vec3 a=mix(texture(cover_albedo,uv).rgb,texture(cover_albedo,uv2).rgb,stage_index==3&&caldera_radial?.24+.55*patch:.36);
@@ -201,7 +204,14 @@ void fragment(){
  vec3 col=mix(mix(a,b,rock),c,dirt);
  vec3 nm=mix(mix(an,bn,rock),cn,dirt);
  float rough=mix(mix(ar,br,rock),cr,dirt);
- if(caldera_radial){
+ if(caldera_radial&&caldera_lithofacies){
+  vec2 su=caldera_rotated(caldera_warp(p/2.0)),au=caldera_rotated(caldera_warp(p/3.0));
+  vec3 sn=texture(path_normal,su).rgb*2.0-1.0,ash_n=texture(caldera_ash_normal,au).rgb*2.0-1.0;
+  sn.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*sn.xy;ash_n.xy=transpose(mat2(vec2(.509,.861),vec2(-.861,.509)))*ash_n.xy;
+  col=lith_albedo(a,b,texture(path_albedo,su).rgb,texture(caldera_ash_albedo,au).rgb,lith);
+  nm=normalize((an*2.0-1.0)*lith.x+(bn*2.0-1.0)*lith.y+sn*lith.z+ash_n*lith.w)*.5+.5;
+  rough=dot(lith,vec4(ar,br,texture(path_rough,su).r,texture(caldera_ash_rough,au).r));
+ }else if(caldera_radial){
   float ash_weight=caldera_geology_weights(world_p,n,radial_caldera_distance(p)).z;
   if(ash_weight>.015){
    vec2 auv=caldera_rotated(p/3.0);
@@ -252,8 +262,8 @@ void fragment(){
  }
  if(stage_index==3&&caldera_radial){
   vec3 geology=caldera_geology_weights(world_p,n,radial_caldera_distance(p));
-  col=caldera_geology_grade(col,geology);
-  rough=mix(rough,mix(.78,.97,geology.z),.38);
+  if(!caldera_lithofacies){col=caldera_geology_grade(col,geology);rough=mix(rough,mix(.78,.97,geology.z),.38);}
+  else{rough=mix(rough,.92,lith.w*.20);}
  }
  if(stage_index==3&&!distant_backdrop){
   float lava=caldera_regional?(1.0-smoothstep(-.40,.38,caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p))):(1.0-smoothstep(1.13,1.68,abs(p.y-8.0-2.0*sin(p.x*.14))));

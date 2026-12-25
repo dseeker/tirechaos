@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual mature source physical dimensions silver-birch
+PASS source real alpha cards, not fake opaque leaves silver-birch
+PASS distributed adult grove in sheltered physical habitat, targets clear silver-birch
+PASS actual exact source trunk Jolt ray contacts silver-birch
+MATURE UPLAND silver-birch actual_bounds=[P: (-5.629118, -0.2, -5.516867), S: (10.9649, 18.04219, 11.06794)] source_tris=11108/5446 actual_trunk=694 mature=47 rays=3 snapshot={"activation_max_ms":29.961,"activations":33,"active":20,"active_triangles":27868,"bands":[20,62,90,54],"base_layout_digest":"cbdcaaedff5c8183783de22d5c8207dcc3ed81899bad62f06860f314d3b5b359","base_macro":179,"far_visual_triangles":448875,"kinds":{"mature woodland":47,"weathered rock":81,"woodland":98},"macro":226,"macro_batches":136,"peak_active":20,"peak_guard_misses":0,"peak_scrub_cells":6,"peak_scrub_instances":34,"peak_triangles":27868,"peak_visual_triangles":668866,"scrub":934,"setup_ms":1296.809,"shared_landcover":true,"sides":[78,64,84],"stage":0}
+PASS legal Highland stage
+PASS actual mature source physical dimensions scots-pine
+PASS source real alpha cards, not fake opaque leaves scots-pine
+PASS distributed adult grove in sheltered physical habitat, targets clear scots-pine
+PASS actual exact source trunk Jolt ray contacts scots-pine
+MATURE UPLAND scots-pine actual_bounds=[P: (-4.711055, -0.425764, -5.958524), S: (10.95915, 21.02049, 11.0686)] source_tris=11450/1942 actual_trunk=864 mature=76 rays=3 snapshot={"activation_max_ms":29.104,"activations":17,"active":15,"active_triangles":19587,"bands":[54,117,154,131],"base_layout_digest":"346c208000614ef94971a79599b82f1a3007b1ba671bcf3902d2182a019f33dc","base_macro":380,"far_visual_triangles":455048,"kinds":{"dwarf pine":5,"mature woodland":76,"weathered rock":226,"woodland":149},"macro":456,"macro_batches":359,"peak_active":17,"peak_guard_misses":0,"peak_scrub_cells":3,"peak_scrub_instances":20,"peak_triangles":21315,"peak_visual_triangles":619363,"scrub":1591,"setup_ms":1085.051,"shared_landcover":true,"sides":[142,158,156],"stage":1}
+MATURE UPLAND QA 9 checks, 0 failures

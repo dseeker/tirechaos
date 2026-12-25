@@ -82,6 +82,11 @@ func _process(delta:float) -> void:
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
+		# Read-only current active map, independently matched against terminal
+		# event captured before auto-ready. Never use hardcoded compact extents.
+		status["physical_bounds"]=scene.world.physical_bounds()
+		status["regional_map"]=scene.world.regional_profile!=null
+		status["map_boundary_policy"]=scene.world.map_boundary_policy()
 	if "mode_hub" in scene and is_instance_valid(scene.mode_hub):
 		status["mode_hub_visible"]=scene.mode_hub.visible
 		status["mode_cards"]=scene.mode_hub.cards.size()

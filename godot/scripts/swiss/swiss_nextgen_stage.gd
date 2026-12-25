@@ -99,6 +99,7 @@ func _setup_stage()->void:
 	if is_instance_valid(targets):targets.clear_live();targets.queue_free()
 	targets=SwissTargetField.new();add_child(targets);targets.configure(world,visual)
 	targets.enabled=target_patches_enabled
+	landmarks.configure_forest_fill(targets)
 	_event("swiss_stage_loaded",{"stage":STAGE,"true_scale":true,"elevation_datum_m":world.altitude_m(0.0),"authored_targets":targets.source_count,"mode":career.mode,"selected_tire":career.selected_id})
 	if not career.progress.stage_available(STAGE,career.mode):
 		state="LOCKED";_locked_preview();_refresh_picker();return

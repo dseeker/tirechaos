@@ -1,0 +1,102 @@
+{
+  "provider": "Tevy",
+  "source": "https://tevy.dev/models/silver-birch",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal transcoder RGBA32; decoded source alpha maintained, transparent RGB edge padding only for foliage color, no geometry decimation or resculpture",
+  "lods": [
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/silver-birch/v1/lod1.glb",
+      "source_sha256": "ba9ccd03ba2d0ad21f82eb6fd9934712822946b6c869069a17f3d5580b7ddedc",
+      "source_bytes": 1303800,
+      "textures": [
+        {
+          "name": "birch_bark_normal_256",
+          "width": 256,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "b4d4cd63e3c291a982827dd6b9e17b7ddb3520c9cd4ad9cb615277d1a0f9fea2",
+          "external": null
+        },
+        {
+          "name": "birch_bark_color_256",
+          "width": 256,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "255518c413df17faf0aae11dd543a6361717596af9d3deabf44cd4e46d404468",
+          "external": null
+        },
+        {
+          "name": "birch_leaves_normal",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "eb23638b94aa1715e6425ae7b0145e4395d6c783646863ed9dc5bf7a72d3cbe2",
+          "external": "silver-birch_lod1_birch_leaves_normal.png"
+        },
+        {
+          "name": "birch_leaves_color_1024",
+          "width": 1024,
+          "height": 1024,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.2014007568359375,
+          "decoded_png_sha256": "88a691b71b243728fdff1d1d28e65d0f84004e36d33b0bd04174c635e47445bd",
+          "external": "silver-birch_lod1_birch_leaves_color_1024.png"
+        }
+      ],
+      "converted_sha256": "7a2d09087f75690dc25ee800deb2283dad8ba24bd9bbba4ecf946f3f0cf06ff8",
+      "converted_bytes": 2232508
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/silver-birch/v1/lod2.glb",
+      "source_sha256": "a6ae6b4384feeb955fdd5e23d21fa5d1feb821ddda1dd1d95892b82a1728bb92",
+      "source_bytes": 567360,
+      "textures": [
+        {
+          "name": "birch_bark_normal_128",
+          "width": 128,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "c485a0cf45d50dddd36801072cac8462680b5ce76a3fa1f3aa2820ffcccc93fd",
+          "external": null
+        },
+        {
+          "name": "birch_bark_color_128",
+          "width": 128,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "90a96683c6d3eae14a0928fbd6803ddee67b34130de53270398829dfea3dbdbf",
+          "external": null
+        },
+        {
+          "name": "birch_leaves_normal",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "eb23638b94aa1715e6425ae7b0145e4395d6c783646863ed9dc5bf7a72d3cbe2",
+          "external": "silver-birch_lod2_birch_leaves_normal.png"
+        },
+        {
+          "name": "birch_leaves_color_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.22788238525390625,
+          "decoded_png_sha256": "14dbc6856589174382497dbc538b37a6ccc7c7bb08a9d7898fda972f9d4e86f2",
+          "external": "silver-birch_lod2_birch_leaves_color_512.png"
+        }
+      ],
+      "converted_sha256": "e5d92b119b8a5a09796ff6a41283dcfb109181cecd93871cca9e599a1bc4a1a5",
+      "converted_bytes": 1001740
+    }
+  ]
+}

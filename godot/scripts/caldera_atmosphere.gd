@@ -68,6 +68,13 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 			if is_instance_valid(camera_units):
 				camera_units.exposure_aperture=8.0;camera_units.exposure_shutter_speed=500.0;camera_units.exposure_sensitivity=100.0
 				camera_units.auto_exposure_enabled=false
+	if CalderaLithofacies.active(w.regional_profile):
+		var corrected:=ShaderMaterial.new()
+		corrected.shader=preload("res://shaders/irish_regional_sky.gdshader")
+		corrected.set_shader_parameter("panorama",photo)
+		corrected.set_shader_parameter("horizon_radiance",Vector3(.407,.442,.535))
+		corrected.set_shader_parameter("lower_radiance",Vector3(.145,.160,.215))
+		environment.sky.sky_material=corrected
 	# Actual measured sun peak of source photo rather than arbitrary red light.
 	sunlight.global_basis=Basis.looking_at(-sun_direction(),Vector3.UP)
 	sunlight.light_intensity_lux=SUN_LUX;sunlight.light_temperature=6050.0

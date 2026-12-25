@@ -9,10 +9,23 @@ static func physical()->bool:
 static func material(region:bool)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=SHADER
 	m.set_shader_parameter("regional_scale",region)
+	m.set_shader_parameter("alpine_art",region and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or "--dolomite-strata" in OS.get_cmdline_user_args()))
+	m.set_shader_parameter("strata_art",region and "--dolomite-strata" in OS.get_cmdline_user_args())
 	for role in SCANS:
 		for channel in ["albedo","normal","roughness"]:
 			m.set_shader_parameter(role+"_"+("rough" if channel=="roughness" else channel),load("res://assets/terrain/%s_%s.jpg"%[SCANS[role],channel]))
 	return m
+# Same angular projection correction as the independently verified Irish
+# horizon: preserve real photo directions above the tangent horizon, use a
+# neutral groundward atmospheric gradient rather than smeared cloud pixels.
+static func horizon_material(panorama:Texture2D)->ShaderMaterial:
+	var m:=ShaderMaterial.new()
+	m.shader=preload("res://shaders/dolomite_regional_sky.gdshader")
+	m.set_shader_parameter("panorama",panorama)
+	return m
+static func far_plane(profile:RegionalTerrainScale)->float:
+	return (profile.dimensions()+Vector2.ONE*ScenicTerrainApron.EXTRA_M).length()+180.0
+
 static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttributesPhysical,region:bool,detailed:bool)->void:
 	# Existing 2K CC0 Kloppenheim HDRI has measured solar peak 216deg /58.7deg.
 	# Unity of light and photo; avoid artificial yellow or snow-white exposure.
@@ -37,6 +50,12 @@ static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttribu
 	env.volumetric_fog_enabled=desktop and detailed
 	env.volumetric_fog_density=.00012;env.volumetric_fog_length=260.0;env.volumetric_fog_albedo=Color("#aebac4")
 	env.glow_enabled=desktop and detailed;env.glow_intensity=.12;env.glow_bloom=.012
+	if region and "--dolomite-strata" in OS.get_cmdline_user_args():
+		# Actual extended apron now covers the tangent horizon; use mild
+		# altitude-consistent aerial perspective rather than a dark wall.
+		env.fog_density=.00039
+		env.fog_light_color=Color("#a1b1bf") if desktop else Color("#8b9da7")
+		env.fog_light_energy=.62 if desktop else .53
 
 # Mathematical CPU mirror for full-map sample coverage, not pixel-exact GPU
 # readback (shader float precision and actual LOD interpolated normals differ).

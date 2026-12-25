@@ -7,6 +7,9 @@ const CHUNK_CELLS:=64
 const CHUNK_M:=640.0
 const CHUNKS:=16
 const COARSE_STRIDE:=8
+const DESKTOP_COARSE_STRIDE:=4
+func visual_coarse_stride()->int:
+	return COARSE_STRIDE if OS.has_feature("web") or "--baseline-swiss-mature" in OS.get_cmdline_user_args() else DESKTOP_COARSE_STRIDE
 const COLLISION_GROUP:="swiss_snow_surface"
 const TRUE_SUMMIT_M:=Vector2(-1280,900)
 const SOUTHWEST_RIDGE_M:=Vector2(-400,460)
@@ -59,6 +62,8 @@ func build()->void:
 		ponds.append({"center":p,"radius":22.0 if i==3 else 24.0,"depth":.38,"level":DEM.height(p.x,p.y)-.30})
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/swiss_geospatial_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_geospatial.gdshader")
+	visual_material.set_shader_parameter("leafy_meadow",preload("res://assets/terrain/leafy_grass_albedo.jpg"))
+	visual_material.set_shader_parameter("swiss_village_realist","--swiss-village-realist" in OS.get_cmdline_user_args())
 	visual_material.set_shader_parameter("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
 	for role in ["snow","rock","grass"]:
 		var id:String={"snow":"snow_02","rock":"marble_cliff_03","grass":"short_grass"}[role]
@@ -478,21 +483,22 @@ func _fine_mesh(k:Vector2i)->ArrayMesh:
 # a tile edge has *all* full-resolution edge vertices, making neighboring
 # near/far tile perimeters geometrically identical (no skirts or holes).
 func _coarse_mesh(k:Vector2i)->ArrayMesh:
+	var step:=visual_coarse_stride()
 	var v:=PackedVector3Array()
 	var n:=PackedVector3Array()
 	var idx:=PackedInt32Array()
-	for z in range(0,CHUNK_CELLS,COARSE_STRIDE):
-		for x in range(0,CHUNK_CELLS,COARSE_STRIDE):
+	for z in range(0,CHUNK_CELLS,step):
+		for x in range(0,CHUNK_CELLS,step):
 			var perimeter:Array[Vector2i]=[]
-			var top:=1 if z==0 else COARSE_STRIDE
-			var right:=1 if x+COARSE_STRIDE==CHUNK_CELLS else COARSE_STRIDE
-			var bottom:=1 if z+COARSE_STRIDE==CHUNK_CELLS else COARSE_STRIDE
-			var left:=1 if x==0 else COARSE_STRIDE
-			for d in range(0,COARSE_STRIDE,top):perimeter.append(Vector2i(x+d,z))
-			for d in range(0,COARSE_STRIDE,right):perimeter.append(Vector2i(x+COARSE_STRIDE,z+d))
-			for d in range(0,COARSE_STRIDE,bottom):perimeter.append(Vector2i(x+COARSE_STRIDE-d,z+COARSE_STRIDE))
-			for d in range(0,COARSE_STRIDE,left):perimeter.append(Vector2i(x,z+COARSE_STRIDE-d))
-			var center:=Vector2i(x+COARSE_STRIDE/2,z+COARSE_STRIDE/2)
+			var top:=1 if z==0 else step
+			var right:=1 if x+step==CHUNK_CELLS else step
+			var bottom:=1 if z+step==CHUNK_CELLS else step
+			var left:=1 if x==0 else step
+			for d in range(0,step,top):perimeter.append(Vector2i(x+d,z))
+			for d in range(0,step,right):perimeter.append(Vector2i(x+step,z+d))
+			for d in range(0,step,bottom):perimeter.append(Vector2i(x+step-d,z+step))
+			for d in range(0,step,left):perimeter.append(Vector2i(x,z+step-d))
+			var center:=Vector2i(x+step/2,z+step/2)
 			var base:=v.size()
 			v.append(_vertex(k,center.x,center.y))
 			n.append(_vnormal(k.x*CHUNK_CELLS+center.x,k.y*CHUNK_CELLS+center.y))

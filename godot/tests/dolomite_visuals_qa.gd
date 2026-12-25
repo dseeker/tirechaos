@@ -28,8 +28,10 @@ func run()->void:
 				var tex:Texture2D=m.get_shader_parameter(role+"_"+channel)
 				check(tex!=null and tex.get_width()>=1024,"actual scan map bound "+role+" "+channel)
 		var desktop:=DolomiteVisuals.physical()
-		check(g.world.env.fog_density==.00034 or is_equal_approx(g.world.env.fog_density,.00034),"actual kilometre atmosphere density")
-		check(g.world.env.fog_light_color.is_equal_approx(Color("#9faebb") if desktop else Color("#596c7a")),"actual renderer-specific haze color")
+		var strata:=p is DolomiteStrataTerrain
+		check(is_equal_approx(g.world.env.fog_density,.00039 if strata else .00034),"actual intended kilometre atmosphere density")
+		var expected_haze:=Color("#a1b1bf") if strata and desktop else (Color("#8b9da7") if strata else (Color("#9faebb") if desktop else Color("#596c7a")))
+		check(g.world.env.fog_light_color.is_equal_approx(expected_haze),"actual intended renderer-specific haze color")
 		check(is_equal_approx(g.world.env.ambient_light_energy,.76 if desktop else .30),"actual non-clipped ambient energy profile")
 		var sun:DirectionalLight3D
 		for c in g.world.get_children():

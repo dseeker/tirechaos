@@ -59,6 +59,7 @@ var regional_stream:RegionalTerrainStream
 var caldera_clipmap:CalderaTerrain3DBridge
 var enable_regional_caldera:=false
 var regional_cartons:Array[DescentTarget]=[]
+var caldera_expedition_sites:Array[Dictionary]=[]
 var regional_prop_cursor:=0
 var theme:=0
 # Alpine meltwater tarns on separate shelves, no terminal lake wall.
@@ -265,8 +266,8 @@ func build(index: int, detailed: bool = true) -> void:
 		regional_profile=RegionalTerrainScale.new()
 		regional_profile.configure(1)
 		finish_x=regional_profile.finish_x
-	if biome==2 and OS.get_cmdline_user_args().has("--dolomite-radial"):
-		regional_profile=DolomiteRadialTerrain.new()
+	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or "--dolomite-strata" in OS.get_cmdline_user_args()):
+		regional_profile=DolomiteStrataTerrain.new() if "--dolomite-strata" in OS.get_cmdline_user_args() else DolomiteRadialTerrain.new()
 		regional_profile.configure(2)
 		finish_x=regional_profile.finish_x
 	if biome==3 and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or "--caldera-eroded" in OS.get_cmdline_user_args()):
@@ -315,6 +316,9 @@ func build(index: int, detailed: bool = true) -> void:
 		add_child(caldera_rock_landscape)
 		caldera_rock_landscape.setup(self,detailed)
 
+	if CalderaExpeditionTargets.enabled(self):
+		caldera_expedition_sites=CalderaExpeditionTargets.build(self)
+
 	# Irish-only geology is seated once actual target sites exist, avoiding
 	# overlap with props. Other regions retain their original placements.
 	if biome==0:
@@ -338,7 +342,11 @@ func _lighting(detailed: bool) -> void:
 	atm.sun_curve=0.16
 	sky.sky_material=atm
 	var sky_path: String="res://assets/skies/"+str(profile.sky_id)+".hdr"
-	if ResourceLoader.exists(sky_path) and WebProfile.compatibility():
+	if ResourceLoader.exists(sky_path) and regional_profile is DolomiteStrataTerrain:
+		sky.sky_material=DolomiteVisuals.horizon_material(load(sky_path))
+	elif ResourceLoader.exists(sky_path) and IrishRegionalHorizon.active(regional_profile):
+		sky.sky_material=IrishRegionalHorizon.material(load(sky_path))
+	elif ResourceLoader.exists(sky_path) and WebProfile.compatibility():
 		var web_sky:=PanoramaSkyMaterial.new()
 		web_sky.panorama=load(sky_path)
 		sky.sky_material=web_sky
@@ -475,6 +483,11 @@ func _lighting(detailed: bool) -> void:
 		env.fog_density=.00062 if regional_profile else .00054
 		env.fog_sun_scatter=0.0
 		env.fog_light_color=Color("#99a9b0") if regional_profile else Color("#92a5b0")
+		if IrishRegionalHorizon.active(regional_profile):
+			# With unclipped apron, shape aerial perspective rather than a white wall.
+			env.fog_density=.00044
+			env.fog_light_energy=.53
+			env.fog_light_color=Color("#8b9b9e")
 
 func _terrain() -> void:
 	var mesh:ArrayMesh
@@ -519,6 +532,7 @@ func _terrain() -> void:
 		if biome==3:
 			mat.set_shader_parameter("caldera_regional",regional_profile is CalderaRegion)
 			mat.set_shader_parameter("caldera_radial",regional_profile is CalderaRadialRegion)
+			mat.set_shader_parameter("caldera_lithofacies",CalderaLithofacies.active(regional_profile))
 		ground_material=mat
 		mat.set_shader_parameter("snow_line",104.0)
 		if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):
@@ -611,6 +625,13 @@ func surface_fx_height(x:float,z:float)->float:
 func physical_bounds()->Array:
 	if regional_profile:return [regional_profile.minimum.x,regional_profile.maximum.x,regional_profile.minimum.y,regional_profile.maximum.y]
 	return [MAP_MIN_X,MAP_MAX_X,-MAP_HALF_WIDTH,MAP_HALF_WIDTH]
+
+# Read-only QA metadata for the exact existing outside_map predicates.
+# Caldera overrides RegionalTerrainScale.outside with its local-floor rule;
+# the horizontal extent remains strict regional in both cases.
+func map_boundary_policy()->String:
+	if not regional_profile:return "legacy_local_floor"
+	return "regional_local_floor" if regional_profile is CalderaRegion else "regional_absolute_floor"
 
 func caldera_near_lava(p:Vector3,radius:float=24.0)->Vector3:
 	if regional_profile is CalderaRegion:return regional_profile.nearest_lava(p,radius)

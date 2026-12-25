@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert,specular_disabled;
 uniform sampler2D snow_albedo:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D rock_albedo:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D leafy_meadow:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D grass_albedo:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D snow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D rock_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
@@ -26,6 +27,7 @@ void fragment(){
   rock=swiss_detail(rock_albedo,world_p.zy,4.5,b,far_m)*w.x+rock*w.y+swiss_detail(rock_albedo,world_p.xy,4.5,b,far_m)*w.z;
  }
  vec3 grass=swiss_detail(grass_albedo,world_p.xz,2.4,b,far_m);
+ if(swiss_visual_grade&&c.z>.01)grass=swiss_meadow_photographic(leafy_meadow,world_p.xz,grass,b,far_m);
  ALBEDO=swiss_palette(snow,rock,grass,c,world_p,n);
  vec2 xy=mix(texture(snow_normal,world_p.xz/4.0).xy,texture(rock_normal,world_p.xz/4.5).xy,c.y)*2.0-1.0;
  vec3 perturb=vec3(xy.x,0,xy.y);perturb-=n*dot(perturb,n);

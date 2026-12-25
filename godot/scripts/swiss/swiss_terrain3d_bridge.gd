@@ -57,6 +57,7 @@ func configure(w:SwissTerrain,force_fallback:=false)->bool:
 	uniform vec4 swiss_visual_extent = vec4(0.0);
 	uniform sampler2D swiss_snow_color:source_color,repeat_enable,filter_linear_mipmap;
 	uniform sampler2D swiss_rock_color:source_color,repeat_enable,filter_linear_mipmap;
+	uniform sampler2D leafy_meadow:source_color,repeat_enable,filter_linear_mipmap;
 	uniform sampler2D swiss_grass_color:source_color,repeat_enable,filter_linear_mipmap;
 	#include "res://shaders/swiss_surface_common.gdshaderinc"
 	void fragment() {
@@ -73,6 +74,7 @@ func configure(w:SwissTerrain,force_fallback:=false)->bool:
 		vec3 swiss_snow=textureLod(swiss_snow_color,vec2(.5),16.0).rgb;
 		vec3 swiss_rock=textureLod(swiss_rock_color,vec2(.5),16.0).rgb;
 		vec3 swiss_grass=textureLod(swiss_grass_color,vec2(.5),16.0).rgb;
+		if(swiss_visual_grade&&swiss_c.z>.01)swiss_grass=swiss_meadow_photographic(leafy_meadow,v_vertex.xz,swiss_grass,.5,1.0);
 		vec3 swiss_avg=swiss_palette(swiss_snow,swiss_rock,swiss_grass,swiss_c,v_vertex,normalize(w_normal));
 		if(swiss_visual_grade){
 			// The physically local visual and optional clipmap converge to
@@ -88,10 +90,12 @@ func configure(w:SwissTerrain,force_fallback:=false)->bool:
 		NORMAL_MAP_DEPTH*=swiss_fade*.62;
 	""")
 	shader.code=code;mat.shader_override=shader
+	mat.set_shader_param("swiss_village_realist","--swiss-village-realist" in OS.get_cmdline_user_args())
 	mat.set_shader_param("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
 	mat.set_shader_param("swiss_visual_extent",Vector4(MIN_WORLD.x,MIN_WORLD.y,MAX_WORLD.x,MAX_WORLD.y))
 	mat.set_shader_param("swiss_snow_color",preload("res://assets/terrain/snow_02_albedo.jpg"))
 	mat.set_shader_param("swiss_rock_color",preload("res://assets/terrain/marble_cliff_03_albedo.jpg"))
+	mat.set_shader_param("leafy_meadow",preload("res://assets/terrain/leafy_grass_albedo.jpg"))
 	mat.set_shader_param("swiss_grass_color",preload("res://assets/terrain/short_grass_albedo.jpg"))
 	# Only after successful initialization do we clip the original visual
 	# mesh beyond the contact block and within the plugin region. Collision

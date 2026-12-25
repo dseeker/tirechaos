@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/irish-negative-before.png result=0 draws=134 primitives=235818 camera=[491.151123046875, 87.2609100341797, -500.584594726562] focus=[537.151123046875, 79.9218444824219, -470.584594726562]
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/irish-negative-after.png result=0 draws=158 primitives=350616 camera=[491.151123046875, 87.2609100341797, -500.584594726562] focus=[537.151123046875, 79.9218444824219, -470.584594726562]
+PASS native actual mature source and exact Jolt transform error=0.0
+PASS genuine Jolt ray on visible mature source trunk
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/irish-positive-before.png result=0 draws=151 primitives=227386 camera=[466.728179931641, 93.6017303466797, 399.713012695312] focus=[512.728149414062, 83.5917739868164, 369.713012695312]
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/irish-positive-after.png result=0 draws=195 primitives=435846 camera=[466.728179931641, 93.6017303466797, 399.713012695312] focus=[512.728149414062, 83.5917739868164, 369.713012695312]
+PASS native actual mature source and exact Jolt transform error=0.0
+PASS genuine Jolt ray on visible mature source trunk
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/highland-negative-before.png result=0 draws=214 primitives=243727 camera=[1246.00646972656, 209.057693481445, -1115.21716308594] focus=[1292.00646972656, 196.740585327148, -1085.21716308594]
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/highland-negative-after.png result=0 draws=231 primitives=301179 camera=[1246.00646972656, 209.057693481445, -1115.21716308594] focus=[1292.00646972656, 196.740585327148, -1085.21716308594]
+PASS native actual mature source and exact Jolt transform error=0.0
+PASS genuine Jolt ray on visible mature source trunk
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/highland-positive-before.png result=0 draws=238 primitives=329172 camera=[1098.43200683594, 204.08088684082, 365.183898925781] focus=[1144.43200683594, 195.747406005859, 335.183898925781]
+MATURE CAPTURE /tmp/upland-combined-native/mature-native/highland-positive-after.png result=0 draws=260 primitives=431088 camera=[1098.43200683594, 204.08088684082, 365.183898925781] focus=[1144.43200683594, 195.747406005859, 335.183898925781]
+PASS native actual mature source and exact Jolt transform error=0.0
+PASS genuine Jolt ray on visible mature source trunk
+MATURE NATIVE QA 8 checks, 0 failures

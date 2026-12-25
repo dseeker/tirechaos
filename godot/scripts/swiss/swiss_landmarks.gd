@@ -6,6 +6,10 @@ var world:SwissTerrain
 var buildings:Array[StaticBody3D]=[]
 var tree_sites:Dictionary={}
 var active_trunks:Dictionary={}
+var forest_fill_sites:Dictionary={}
+var fill_far_forest:Dictionary={}
+var forest_fill_count:=0
+var fill_generated:=false
 var tree_count:=0
 var last_sync:=Vector3.INF
 var show_visual:=true
@@ -21,6 +25,8 @@ var fir_mesh:Mesh
 var peak_trunks:=0
 var foundation_records:Dictionary={}
 var architecture:=SwissArchitecture.new()
+var local_paths:SwissVillagePaths
+var local_ground:SwissVillageGround
 var enhanced_visual:=true
 # Actual measured live source trunk root of variant B (+5m source offset).
 const FIR_ROOT:=Vector3(5.006950,0.0,.003843)
@@ -28,6 +34,8 @@ const NEAR_LIMIT:=32
 const MID_LIMIT:=64
 const GRASS_LIMIT:=1800
 const GRASS_WEB_LIMIT:=600
+var fir_root:=FIR_ROOT
+var mature_visual:=true
 var mid_fir_mesh:Mesh
 var far_forest:Dictionary={}
 var previous_render_tiles:Dictionary={}
@@ -70,6 +78,7 @@ func material(c:Color,rough:=.85)->StandardMaterial3D:
 func configure(terrain:SwissTerrain,visual:bool)->void:
 	world=terrain;show_visual=visual;rng.seed=451852
 	enhanced_visual="--baseline-swiss-valley" not in OS.get_cmdline_user_args()
+	mature_visual=enhanced_visual and "--baseline-swiss-mature" not in OS.get_cmdline_user_args()
 	plaster=material(Color("#e9dfc7"));timber=material(Color("#67482f"));slate=material(Color("#514e4b"));stone=material(Color("#8d9297"));dark=material(Color("#283746"),.4);red=material(Color("#a84236"));yellow=material(Color("#a99d76"))
 	timber.albedo_texture=preload("res://assets/terrain/farm_wood_albedo.jpg");timber.uv1_scale=Vector3(3,3,3);timber.normal_enabled=true;timber.normal_texture=preload("res://assets/terrain/farm_wood_normal.jpg")
 	slate.albedo_texture=preload("res://assets/terrain/marble_cliff_03_albedo.jpg");slate.uv1_scale=Vector3(2,2,2)
@@ -79,7 +88,12 @@ func configure(terrain:SwissTerrain,visual:bool)->void:
 	for site in SwissTerrain.VALLEYS:_village(site)
 	_resort()
 	_woods()
-	if enhanced_visual and visual:_configure_grass()
+	if enhanced_visual and visual:
+		_configure_grass()
+		if mature_visual:
+			local_paths=SwissVillagePaths.new();add_child(local_paths);local_paths.configure(world,foundation_records)
+			if architecture.realist:
+				local_ground=SwissVillageGround.new();add_child(local_ground);local_ground.configure(world,foundation_records,local_paths)
 
 func _body(label:String,p:Vector2,yaw:float)->StaticBody3D:
 	var b:=StaticBody3D.new();b.name=label;b.position=Vector3(p.x,world.height(p.x,p.y),p.y);b.rotation.y=yaw;b.collision_layer=0;b.collision_mask=0;b.add_to_group("swiss_structure");add_child(b);buildings.append(b);return b
@@ -174,7 +188,14 @@ func _resort()->void:
 		for j in [-1,1]:_box(b,Vector3(.25,1.5,.25),Vector3(j*2.15,8.6,0),dark)
 
 func _woods()->void:
-	if show_visual:
+	if show_visual and mature_visual:
+		var near:=SwissMatureSpruce.load_lod(1);var mid:=SwissMatureSpruce.load_lod(2)
+		if not near.is_empty() and not mid.is_empty():
+			fir_mesh=near.mesh;mid_fir_mesh=mid.mesh;fir_root=Vector3.ZERO
+			near_fir_faces=near.faces;mid_fir_faces=mid.faces
+			foliage_lod_stats={"near_leaf_triangles":near.leaf_faces,"mid_leaf_triangles":mid.leaf_faces,"source_near_anchor":near.source_anchor,"source_mid_anchor":mid.source_anchor,"mature_source":true}
+		else:mature_visual=false
+	if show_visual and not mature_visual:
 		var obj:Node=load("res://assets/models/alpine_fir.glb").instantiate()
 		var meshes:=obj.find_children("*","MeshInstance3D",true,false)
 		if not meshes.is_empty():
@@ -188,7 +209,7 @@ func _woods()->void:
 			# geometry. Never knowingly substitute stripped branch-only LOD.
 			if fir_mesh!=null:near_fir_faces=_face_count(fir_mesh);mid_fir_faces=_face_count(mid_fir_mesh)
 		obj.free()
-	var distant:=_far_fir_mesh()
+	var distant:=SwissMatureSpruce.distant_mesh() if mature_visual and show_visual else _far_fir_mesh()
 	if show_visual and enhanced_visual and fir_mesh!=null:
 		near_forest=_bounded_batch("ActualScanFirNear",fir_mesh,NEAR_LIMIT)
 		mid_forest=_bounded_batch("ActualScanFirMid",mid_fir_mesh,MID_LIMIT)
@@ -218,6 +239,60 @@ func _woods()->void:
 			if show_visual:
 				var batched:=_instances(distant,far,o,0,0)
 				if enhanced_visual:far_forest[k]=batched
+func configure_forest_fill(targets:SwissTargetField)->void:
+	# Cohesive woodland stands in surveyed foothills, not another uniform
+	# scatter. Original route/target/tree IDs and positions stay immutable.
+	if not mature_visual or fill_generated:return
+	fill_generated=true
+	var occupied:Dictionary={}
+	for k in tree_sites:
+		for site in tree_sites[k]:
+			var q:Vector3=site.p;var cell:=Vector2i(floori(q.x/8.),floori(q.z/8.))
+			if not occupied.has(cell):occupied[cell]=[]
+			occupied[cell].append(Vector2(q.x,q.z))
+	var r:=RandomNumberGenerator.new();r.seed=9293162
+	var far_mesh:=SwissMatureSpruce.distant_mesh() if show_visual else null
+	for z in SwissTerrain.CHUNKS:
+		for x in SwissTerrain.CHUNKS:
+			var k:=Vector2i(x,z);var o:=world._chunk_origin(k);var sites:Array[Dictionary]=[];var far:Array[Transform3D]=[]
+			for stand in 11:
+				var p:=Vector2(o.x+r.randf_range(42.,598.),o.z+r.randf_range(42.,598.))
+				var alt:=world.absolute_elevation(p.x,p.y)
+				if alt<1110. or alt>1950. or world.normal_at(p.x,p.y).y<.83:continue
+				if sin(p.x*.015+cos(p.y*.011))*cos(p.y*.013)<.18:continue
+				var valid:=true
+				for village in SwissTerrain.VALLEYS:
+					if p.distance_to(world.local_from_lv95(village.lv95))<176.:valid=false;break
+				if not valid:continue
+				for i in 45:
+					var d:=r.randf()*TAU;var q:=p+Vector2(cos(d),sin(d))*sqrt(r.randf())*36.
+					var ht:=r.randf_range(11.,20.);var yaw:=r.randf()*TAU;var width:=r.randf_range(.8,1.05)
+					var a:=world.absolute_elevation(q.x,q.y)
+					if a<1080. or a>1990. or world.normal_at(q.x,q.y).y<.78 or world.surface_kind(q.x,q.y)!="GRASS":continue
+					var cell:=Vector2i(floori(q.x/8.),floori(q.y/8.));var target_cell:=Vector2i(floori(q.x/6.),floori(q.y/6.))
+					var clear:=true
+					for dy in [-1,0,1]:
+						for dx in [-1,0,1]:
+							for prev:Vector2 in occupied.get(cell+Vector2i(dx,dy),[]):
+								if prev.distance_squared_to(q)<36.:clear=false
+							for prev:Vector2 in targets.occupied.get(target_cell+Vector2i(dx,dy),[]):
+								if prev.distance_squared_to(q)<64.:clear=false
+					if not clear:continue
+					if not occupied.has(cell):occupied[cell]=[]
+					occupied[cell].append(q)
+					var pos:=Vector3(q.x,world.height(q.x,q.y),q.y)
+					sites.append({"p":pos,"height":ht,"radius":ht*.019,"id":"SWISS-FOREST-%d-%d-%d-%d"%[x,z,stand,i],"yaw":yaw,"width":width,"tile":k})
+					forest_fill_count+=1
+					if show_visual:
+						pos.y=_visible_height(q,k)
+						far.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(ht*width,ht,ht*width)),pos-o))
+			if sites.is_empty():continue
+			forest_fill_sites[k]=sites
+			if show_visual:fill_far_forest[k]=_instances(far_mesh,far,o,0,0)
+	print("SWISS FOREST authentic terrain habitat additional physical tree sites=",forest_fill_count)
+func _all_tree_sites(k:Vector2i)->Array:
+	return tree_sites.get(k,[])+forest_fill_sites.get(k,[])
+
 func _far_fir_mesh()->ArrayMesh:
 	# Tapered layered crown with staggered tier heights and angular branch
 	# silhouettes; not a single cone. Per-instance variable rotation/scale.
@@ -244,8 +319,9 @@ func sync(p:Vector3)->void:
 	for b in buildings:b.collision_layer=1 if b.position.distance_squared_to(p)<350.0*350.0 else 0
 	var wanted:Dictionary={}
 	for k in world.fine:
-		for site in tree_sites.get(k,[]):
-			if site.p.distance_squared_to(p)<140.0*140.0:wanted[site.id]=site
+		for site in _all_tree_sites(k):
+			var limit:=90. if site.id.begins_with("SWISS-FOREST-") else 140.
+			if site.p.distance_squared_to(p)<limit*limit:wanted[site.id]=site
 	for id in wanted:
 		if active_trunks.has(id):continue
 		var site:Dictionary=wanted[id];var b:=StaticBody3D.new();b.position=site.p
@@ -262,6 +338,8 @@ func sync(p:Vector3)->void:
 		if show_visual:
 			_sync_visual_forest(p)
 			_sync_grass(p)
+			if is_instance_valid(local_paths):local_paths.sync(p)
+			if is_instance_valid(local_ground):local_ground.sync(p)
 
 func _face_count(mesh:Mesh)->int:
 	var count:=0
@@ -277,14 +355,15 @@ func _bounded_batch(label:String,mesh:Mesh,capacity:int)->MultiMeshInstance3D:
 # fan topology and 10m tile seam.
 func _coarse_render_height(p:Vector2,k:Vector2i)->float:
 	var o:=world._chunk_origin(k);var q:=p-Vector2(o.x,o.z)
-	var ix:=clampi(floori(q.x/80.)*8,0,56);var iz:=clampi(floori(q.y/80.)*8,0,56)
-	var top:=1 if iz==0 else 8;var right:=1 if ix==56 else 8;var bottom:=1 if iz==56 else 8;var left:=1 if ix==0 else 8
+	var step:=world.visual_coarse_stride();var limit:=SwissTerrain.CHUNK_CELLS-step
+	var ix:=clampi(floori(q.x/(float(step)*10.))*step,0,limit);var iz:=clampi(floori(q.y/(float(step)*10.))*step,0,limit)
+	var top:=1 if iz==0 else step;var right:=1 if ix==limit else step;var bottom:=1 if iz==limit else step;var left:=1 if ix==0 else step
 	var ring:Array[Vector2i]=[]
-	for d in range(0,8,top):ring.append(Vector2i(ix+d,iz))
-	for d in range(0,8,right):ring.append(Vector2i(ix+8,iz+d))
-	for d in range(0,8,bottom):ring.append(Vector2i(ix+8-d,iz+8))
-	for d in range(0,8,left):ring.append(Vector2i(ix,iz+8-d))
-	var c:=world._vertex(k,ix+4,iz+4);var c2:=Vector2(c.x,c.z)
+	for d in range(0,step,top):ring.append(Vector2i(ix+d,iz))
+	for d in range(0,step,right):ring.append(Vector2i(ix+step,iz+d))
+	for d in range(0,step,bottom):ring.append(Vector2i(ix+step-d,iz+step))
+	for d in range(0,step,left):ring.append(Vector2i(ix,iz+step-d))
+	var c:=world._vertex(k,ix+step/2,iz+step/2);var c2:=Vector2(c.x,c.z)
 	var d:=q-c2
 	for i in ring.size():
 		var a:=world._vertex(k,ring[i].x,ring[i].y);var b:=world._vertex(k,ring[(i+1)%ring.size()].x,ring[(i+1)%ring.size()].y)
@@ -306,13 +385,13 @@ func _fir_transform(site:Dictionary,y:float,mesh:Mesh)->Transform3D:
 	var scale:float=site.height/maxf(.1,mesh.get_aabb().size.y)
 	var r:=Basis(Vector3.UP,site.yaw).scaled(Vector3.ONE*scale)
 	var p:Vector3=site.p;p.y=y
-	return Transform3D(r,p-r*FIR_ROOT)
+	return Transform3D(r,p-r*fir_root)
 func _sync_visual_forest(p:Vector3)->void:
 	if not is_instance_valid(near_forest):return
 	var candidates:Array[Dictionary]=[];var tiles:Dictionary={}
 	for k in world.fine:
 		tiles[k]=true
-		for site in tree_sites.get(k,[]):
+		for site in _all_tree_sites(k):
 			var q:Vector3=site.p
 			var distance:=Vector2(q.x-p.x,q.z-p.z).length()
 			if distance<360.:candidates.append({"site":site,"distance":distance})
@@ -341,15 +420,18 @@ func _sync_visual_forest(p:Vector3)->void:
 	peak_near_firs=maxi(peak_near_firs,near);peak_mid_firs=maxi(peak_mid_firs,mid)
 	for k in previous_render_tiles:tiles[k]=true
 	for k in tiles:
-		if not far_forest.has(k):continue
-		var node:MultiMeshInstance3D=far_forest[k];var m:=node.multimesh;var count:=0;var o:=world._chunk_origin(k)
-		for site in tree_sites[k]:
-			if near_ids.has(site.id):continue
-			var q:Vector3=site.p;q.y=_visible_height(Vector2(q.x,q.z),k)
-			m.set_instance_transform(count,Transform3D(Basis(Vector3.UP,site.yaw).scaled(Vector3(site.height*site.width,site.height,site.height*site.width)),q-o));count+=1
-		m.visible_instance_count=count
+		_update_far_trees(k,far_forest,tree_sites)
+		_update_far_trees(k,fill_far_forest,forest_fill_sites)
 	previous_render_tiles.clear()
 	for k in world.fine:previous_render_tiles[k]=true
+func _update_far_trees(k:Vector2i,batches:Dictionary,sites:Dictionary)->void:
+	if not batches.has(k):return
+	var node:MultiMeshInstance3D=batches[k];var m:=node.multimesh;var count:=0;var o:=world._chunk_origin(k)
+	for site in sites[k]:
+		if near_ids.has(site.id):continue
+		var q:Vector3=site.p;q.y=_visible_height(Vector2(q.x,q.z),k)
+		m.set_instance_transform(count,Transform3D(Basis(Vector3.UP,site.yaw).scaled(Vector3(site.height*site.width,site.height,site.height*site.width)),q-o));count+=1
+	m.visible_instance_count=count
 func _configure_grass()->void:
 	var source:Node=load("res://assets/irish_surface/grass_medium_02.glb").instantiate()
 	var variants:=source.find_children("*","MeshInstance3D",true,false)
@@ -405,6 +487,7 @@ func _grass_cell(k:Vector2i,cap:int)->void:
 	for i in attempts:
 		var q:=Vector2(k)*6.+Vector2(r.randf_range(.15,5.85),r.randf_range(.15,5.85))
 		var scale:=r.randf_range(.70,1.42);var yaw:=r.randf()*TAU;var chance:=r.randf()
+		if mature_visual:scale*=.30/maxf(.05,grass_mesh.get_aabb().size.y)
 		if q.distance_to(grass_pending_center)>37.:continue
 		var y:=world.height(q.x,q.y)
 		if world.outside_map(Vector3(q.x,y,q.y)):continue
@@ -452,4 +535,4 @@ func _process(delta:float)->void:
 	wind_clock+=delta/maxf(.05,Engine.time_scale)
 	grass_material.set_shader_parameter("wind_clock",wind_clock);grass_material.set_shader_parameter("tire_position",grass_subject if grass_subject.is_finite() else Vector3(-999,-999,-999));grass_material.set_shader_parameter("tire_motion",1.0)
 func art_snapshot()->Dictionary:
-	return {"architecture_base_triangles":architecture.base_triangles,"architecture_detail_triangles":architecture.detail_triangles,"foliage_lod":foliage_lod_stats,"near_fir_faces":near_fir_faces,"mid_fir_faces":mid_fir_faces,"near_fir_count":near_forest.multimesh.visible_instance_count if is_instance_valid(near_forest) else 0,"mid_fir_count":mid_forest.multimesh.visible_instance_count if is_instance_valid(mid_forest) else 0,"peak_near":peak_near_firs,"peak_mid":peak_mid_firs,"grass_faces":grass_faces,"grass_count":grass_count,"max_grass_update_ms":max_grass_update_ms,"max_grass_slice_ms":max_grass_slice_ms,"max_grass_upload_ms":max_grass_upload_ms,"peak_grass_build_slices":peak_grass_build_slices,"tree_sites":tree_count,"active_trunks":active_trunks.size(),"roof_and_house_footprints":"unchanged"}
+	return {"architecture_base_triangles":architecture.base_triangles,"architecture_detail_triangles":architecture.detail_triangles,"foliage_lod":foliage_lod_stats,"near_fir_faces":near_fir_faces,"mid_fir_faces":mid_fir_faces,"near_fir_count":near_forest.multimesh.visible_instance_count if is_instance_valid(near_forest) else 0,"mid_fir_count":mid_forest.multimesh.visible_instance_count if is_instance_valid(mid_forest) else 0,"peak_near":peak_near_firs,"peak_mid":peak_mid_firs,"grass_faces":grass_faces,"grass_count":grass_count,"max_grass_update_ms":max_grass_update_ms,"max_grass_slice_ms":max_grass_slice_ms,"max_grass_upload_ms":max_grass_upload_ms,"peak_grass_build_slices":peak_grass_build_slices,"tree_sites":tree_count,"additional_woodland_sites":forest_fill_count,"active_trunks":active_trunks.size(),"roof_and_house_footprints":"unchanged"}

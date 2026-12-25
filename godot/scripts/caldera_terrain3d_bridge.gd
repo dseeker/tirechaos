@@ -79,6 +79,7 @@ func configure(w:CalderaRadialRegion, visual_material:ShaderMaterial, force_fall
 	uniform sampler2D caldera_ash_color:source_color,repeat_enable,filter_linear_mipmap;
 	#include "res://shaders/caldera_clipmap_common.gdshaderinc"
 	#include "res://shaders/caldera_geology_material.gdshaderinc"
+	#include "res://shaders/caldera_lithofacies.gdshaderinc"
 	void fragment() {
 		if (all(greaterThanEqual(v_vertex.xz, caldera_contact_bounds.xy)) && all(lessThan(v_vertex.xz, caldera_contact_bounds.zw))) { discard; }
 		if (radial_caldera_distance(v_vertex.xz)<24.0) { discard; }
@@ -100,10 +101,18 @@ func configure(w:CalderaRadialRegion, visual_material:ShaderMaterial, force_fall
 		vec3 cal_col=mix(cal_avg,ALBEDO,caldera_fade);
 		vec3 ash_col=mix(textureLod(caldera_ash_color,vec2(.5),16.0).rgb,texture(caldera_ash_color,cal_p/3.0).rgb,caldera_fade);
 		cal_col=mix(cal_col,ash_col,geology.z);
-		ALBEDO=caldera_geology_grade(cal_col,geology);
+		if(LITHOFACIES_SOURCE_ENABLED){
+			vec4 lw=lith_weights(v_vertex,normalize(w_normal),radial_caldera_distance(cal_p));
+			// Complementary mesh boundary and distant clipmap share the same four scan averages.
+			ALBEDO=lith_albedo(texture(caldera_cover_color,cal_p/1.5).rgb,texture(caldera_cliff_color,cal_p/2.421).rgb,texture(caldera_scree_color,cal_p/2.0).rgb,texture(caldera_ash_color,cal_p/3.0).rgb,lw);
+		}else{ALBEDO=caldera_geology_grade(cal_col,geology);}
 		ROUGHNESS=mix(mix(.78,.97,geology.z),max(ROUGHNESS,.80),caldera_fade);
 		SPECULAR=0.0;NORMAL_MAP_DEPTH*=caldera_fade*.62;
 	""")
+	# Terrain3D's generated material caches its own exposed uniform list.
+	# Bake this fixed stage option directly into its generated shader, not an
+	# include-declared runtime parameter that the plugin may ignore.
+	code=code.replace("LITHOFACIES_SOURCE_ENABLED","true" if CalderaLithofacies.active(w) else "false")
 	shader.code=code;mat.shader_override=shader
 	mat.set_shader_param("caldera_visual_extent",Vector4(VIS_MIN.x,VIS_MIN.y,VIS_MAX.x,VIS_MAX.y))
 	mat.set_shader_param("caldera_cover_color",preload("res://assets/terrain/rock_ground_albedo.jpg"))

@@ -1,4 +1,5 @@
 uniform bool swiss_visual_grade=true;
+uniform bool swiss_village_realist=false;
 float swiss_hash(vec2 p){
  vec3 q=fract(vec3(p.x,p.y,p.x)*.1031);
  q+=dot(q,q.yzx+33.33);
@@ -26,7 +27,9 @@ vec3 swiss_cover(vec3 p,vec3 n){
  float rocky=smoothstep(.17,.37,1.0-clamp(n.y,0.0,1.0));
  float scoured=clamp(length(n.xz)*(.42+.35*macro),0.0,.38);
  float edge=clamp(snow*(1.0-rocky)*(1.0-.45*scoured)+.08*(macro-.5)*snow,0.0,1.0);
- float stone=clamp(rocky+.14*smoothstep(.58,.88,macro)*(1.0-edge)+scoured*snow*.20,0.0,1.0-edge);
+ float exposed_patch=smoothstep(.39,.73,swiss_noise(p.xz*.014+p.y*.021)*.57+swiss_noise(p.xz*.005)*.43);
+ float hillside_outcrop=swiss_village_realist ? smoothstep(.08,.27,1.0-n.y)*exposed_patch*.36:0.0;
+ float stone=clamp(rocky+.14*smoothstep(.58,.88,macro)*(1.0-edge)+scoured*snow*.20+hillside_outcrop*(1.0-edge),0.0,1.0-edge);
  return vec3(edge,stone,1.0-edge-stone);
 }
 mat2 swiss_rot(){return mat2(vec2(.743,.669),vec2(-.669,.743));}
@@ -41,6 +44,18 @@ vec3 swiss_detail(sampler2D tx,vec2 p,float scale,float blend,float far_m){
 }
 
 
+
+// Macro tint from an actual second meadow photograph, retaining only
+// low-frequency reflectance. Two rotated meter-scale samples avoid tiles.
+vec3 swiss_meadow_photographic(sampler2D tx,vec2 p,vec3 short_grass,float blend,float far_m){
+ vec2 a=p/11.0,b=swiss_rot()*p/17.0+vec2(.17,.61);
+ vec3 macro=mix(textureLod(tx,a,3.0).rgb,textureLod(tx,b,3.0).rgb,.5);
+ vec3 avg=textureLod(tx,vec2(.5),16.0).rgb;
+ float rel=clamp(dot(macro,vec3(.2126,.7152,.0722))/max(.02,dot(avg,vec3(.2126,.7152,.0722))),.65,1.35);
+ vec3 leaf=swiss_detail(tx,p,1.8,blend,far_m);
+ return mix(short_grass,leaf,.32*(1.0-far_m))*mix(1.0,rel,.58);
+}
+
 // Natural, muted alpine palette in the shader's working scene color;
 // original credited scans remain unmodified. Keep distinct cool snow,
 // weathered gray rock and lower deep olive meadow instead of pastel beige.
@@ -53,7 +68,14 @@ vec3 swiss_palette(vec3 snow,vec3 rock,vec3 grass,vec3 c,vec3 p,vec3 n){
  float snow_l=dot(snow,k),rock_l=dot(rock,k),grass_l=dot(grass,k);
  vec3 snow_c=mix(snow,snow_l*vec3(.91,.97,1.0),.65)*mix(.72,.93,macro);
  vec3 rock_c=mix(rock,rock_l*vec3(.80,.86,.88),.86)*mix(.36,.66,bedding);
- vec3 grass_c=mix(grass,grass_l*vec3(.66,.79,.51),.64)*mix(.52,.77,macro);
+ // Ground between real tree stands exhibits natural canopy litter,
+ // darker sheltered pockets, and sunlit meadow, all in world metres.
+ float open_patch=swiss_noise(p.xz*.011)*.64+swiss_noise(p.xz*.0027)*.36;
+ float forest_pocket=smoothstep(.43,.73,sin(p.x*.015+cos(p.z*.011))*cos(p.z*.013)*.5+.5);
+ forest_pocket*=smoothstep(1050.,1180.,p.y+1000.)*(1.0-smoothstep(1940.,2120.,p.y+1000.))*smoothstep(.72,.86,n.y);
+ vec3 meadow=mix(grass,grass_l*vec3(.70,.80,.52),.58)*mix(.67,.83,open_patch);
+ vec3 sheltered=grass_l*vec3(.38,.47,.29)*mix(.48,.75,macro);
+ vec3 grass_c=mix(meadow,sheltered,forest_pocket*.24);
  // Visible broad terrain shading accentuates existing surveyed facets
  // without adding artificial relief or changing any collision normals.
  float exposure=mix(.82,1.04,smoothstep(.13,.88,macro));

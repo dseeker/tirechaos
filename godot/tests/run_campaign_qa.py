@@ -46,13 +46,33 @@ SUITES=[
  ("caldera_voxel_family_fallback_1","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--voxel-fallback","--variant=1"],None),
  ("caldera_voxel_family_fallback_2","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--voxel-fallback","--variant=2"],None),
  ("swiss_visual_coverage","swiss_visual_coverage_qa",["--swiss-survey-detail"],None),
+ ("swiss_mature_spruce","swiss_mature_spruce_qa",[],None),
+ ("swiss_woodland","swiss_woodland_qa",["--swiss-survey-detail"],None),
+ ("swiss_open_terrain","swiss_open_terrain_qa",["--swiss-survey-detail"],None),
+ ("swiss_radial_career_routes","swiss_radial_career_routes",[],None),
+ ("swiss_village_realist","swiss_village_realist_qa",["--swiss-survey-detail","--swiss-village-realist"],None),
  ("swiss_valley_art","swiss_valley_art_qa",["--swiss-survey-detail"],None),
  ("swiss_fir_foliage","swiss_fir_foliage_lod_qa",[],None),
  ("regional_lod_seams","regional_lod_seam_qa",["--dolomite-radial","--regional-dense-terrain"],None),
  ("camera_subject_visibility","camera_subject_visibility_qa",["--caldera-radial","--caldera-rugged"],None),
+ ("caldera_lithofacies_map","caldera_lithofacies_qa",["--caldera-eroded","--caldera-lithofacies"],None),
+ ("caldera_lithofacies_motion","caldera_lithofacies_motion_qa",["--caldera-eroded","--caldera-expedition-targets","--caldera-lithofacies"],"caldera_lithofacies_motion"),
+ ("caldera_expedition_layout","caldera_expedition_layout_qa",["--caldera-eroded","--caldera-expedition-targets"],None),
+ ("caldera_expedition_baseline","caldera_expedition_layout_qa",["--caldera-eroded"],None),
+ ("caldera_expedition_career","caldera_expedition_career_qa",["--caldera-eroded","--caldera-expedition-targets"],"caldera_expedition"),
  ("caldera_eroded_geometry","caldera_eroded_geometry_qa",["--caldera-eroded"],None),
+ ("highland_light_normal_field","highland_light_normal_field_qa",["--highland-light-normal-field"],None),
  ("regional_landcover_art","regional_landcover_art_qa",["--regional-landcover-art"],None),
  ("regional_upland_landscape","regional_upland_landscape_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
+ ("regional_upland_material","regional_upland_material_qa",["--irish-scale","--regional-landcover-art"],None),
+ ("regional_upland_mature","regional_upland_mature_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--highland-light-normal-field"],None),
+ ("regional_upland_canopy","regional_upland_canopy_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
+ ("dolomite_strata_geometry","dolomite_strata_geometry_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
+ ("dolomite_strata_landscape","dolomite_alpine_landscape_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
+ ("dolomite_strata_visuals","dolomite_visuals_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--dolomite-strata"],None),
+ ("dolomite_alpine_landscape","dolomite_alpine_landscape_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art"],None),
+ ("dolomite_alpine_rock_impact","dolomite_alpine_impact_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art"],None),
+ ("dolomite_alpine_wood_impact","dolomite_alpine_impact_qa",["--dolomite-radial","--regional-dense-terrain","--dolomite-alpine-art","--wood"],None),
  ("dolomite_visuals_baseline","dolomite_visuals_qa",["--dolomite-radial","--baseline-dolomite-visuals"],None),
  ("dolomite_visuals","dolomite_visuals_qa",["--dolomite-radial"],None),
  ("campaign","descent_campaign",[],["--require-hero-return","--require-unlocks"]),
@@ -102,6 +122,9 @@ SUITES=[
  ("tire_terrain_fx","tire_terrain_fx_qa",[],"terrain_fx"),
  ("career_hit_runtime","career_hit_runtime_qa",[],None),
  ("physical_rest","physical_rest_qa",[],["--allow-no-impacts"]),
+ ("terminal_telemetry_legacy","terminal_telemetry_qa",[],"terminal_telemetry"),
+ ("terminal_telemetry_regional","terminal_telemetry_qa",["--irish-scale","--regional-dense-terrain"],"terminal_telemetry"),
+ ("terminal_telemetry_caldera","terminal_telemetry_qa",["--terminal-caldera","--caldera-eroded"],"terminal_telemetry"),
  ("career_mastery_runtime","career_mastery_runtime_qa",[],None),
  ("career_giant_impact","career_giant_impact_qa",[],None),
  ("career_tire_art","career_tire_art_qa",[],None),
@@ -186,6 +209,22 @@ def run_suite(suite,args,out):
                 flags=["--feature-probe"] if name=="campaign_content" else []
                 run_logged([sys.executable,"tests/validate_campaign_content.py",str(trace),*flags],out/f"{name}-mission-specific.validation",60)
                 count+=1
+        elif policy=="caldera_lithofacies_motion":
+            oldenv=env.copy();oldenv["XDG_DATA_HOME"]=str(out/"isolated-saves"/(name+"-baseline"))
+            oldtrace=out/f"{name}-baseline.jsonl";oldlog=out/f"{name}-baseline.log"
+            oldcmd=[f"--trace={oldtrace}" if arg==f"--trace={trace}" else arg for arg in cmd if arg!="--caldera-lithofacies"]
+            oldtext=run_logged(oldcmd,oldlog,args.timeout,oldenv)
+            def witness(body):
+                lines=[line.removeprefix("LITHOFACIES_MOTION ") for line in body.splitlines() if line.startswith("LITHOFACIES_MOTION ")]
+                assert len(lines)==1, "Missing genuine terminal witness"
+                return json.loads(lines[0])
+            assert witness(logtext)==witness(oldtext), "Physical terminal outcome changed with visual-only option"
+            trace.with_suffix(".validation").write_text("PASS exact independent baseline and candidate physical terminal witnesses\n")
+            count+=1
+        elif policy=="caldera_expedition":
+            run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="terminal_telemetry":
+            run_logged([sys.executable,"tests/validate_terminal_telemetry.py",str(trace),str(log)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="terrain_fx":
             run_logged([sys.executable,"tests/validate_tire_terrain_fx.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
         elif name=="everest_launch_ui":

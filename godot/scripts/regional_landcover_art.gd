@@ -7,6 +7,7 @@ var profile:RegionalTerrainScale
 var lower:Vector2
 var span:Vector2
 var image:Image
+var light_normal_image:Image
 var weather:=FastNoiseLite.new()
 var patch:=FastNoiseLite.new()
 func configure(p:RegionalTerrainScale)->void:
@@ -17,6 +18,9 @@ func configure(p:RegionalTerrainScale)->void:
 	patch.seed=73411+p.stage*71;patch.frequency=.023;patch.fractal_octaves=2
 	var size:=Vector2i(ceili(span.x/GRID_M)+1,ceili(span.y/GRID_M)+1)
 	image=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var use_light_field:=p.stage==1 and "--highland-light-normal-field" in OS.get_cmdline_user_args()
+	var height_posts:=PackedFloat32Array()
+	if use_light_field:height_posts.resize(size.x*size.y)
 	for z in size.y:
 		for x in size.x:
 			var loc:=lower+span*Vector2(float(x)/(size.x-1),float(z)/(size.y-1))
@@ -25,6 +29,26 @@ func configure(p:RegionalTerrainScale)->void:
 			var h:=p.height(loc.x,loc.y) if inside else ScenicTerrainApron.height(loc,p)
 			var n:=p.normal_at(loc.x,loc.y) if inside else ScenicTerrainApron.normal(loc,p)
 			image.set_pixel(x,z,weights(loc,h,n))
+			if use_light_field:height_posts[z*size.x+x]=h
+	if use_light_field:_build_light_normal_field(height_posts,size)
+func _build_light_normal_field(posts:PackedFloat32Array,size:Vector2i)->void:
+	# One continuous actual geometric altitude field for the whole region,
+	# including the apron. The 32m grid and centered weighted footprint
+	# give coherent diffuse normals independent of visible tile LOD.
+	light_normal_image=Image.create(size.x,size.y,false,Image.FORMAT_RGB8)
+	var step:=span/Vector2(size-Vector2i.ONE)
+	for z in size.y:
+		for x in size.x:
+			var xm:=maxi(0,x-1);var xp:=mini(size.x-1,x+1)
+			var zm:=maxi(0,z-1);var zp:=mini(size.y-1,z+1)
+			var dx:=0.0;var dz:=0.0
+			for k in [-1,0,1]:
+				var weight:=.5 if k==0 else .25
+				var row:=clampi(z+k,0,size.y-1);var col:=clampi(x+k,0,size.x-1)
+				dx+=weight*(posts[row*size.x+xm]-posts[row*size.x+xp])/maxf(.01,float(xp-xm)*step.x)
+				dz+=weight*(posts[zm*size.x+col]-posts[zp*size.x+col])/maxf(.01,float(zp-zm)*step.y)
+			var normal:=Vector3(dx,1.0,dz).normalized()
+			light_normal_image.set_pixel(x,z,Color(normal.x*.5+.5,normal.y*.5+.5,normal.z*.5+.5))
 func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	var a:=clampf((h-profile.valley_y)/profile.drop,0.0,1.3)
 	var slope:=acos(clampf(n.y,0.0,1.0))*180.0/PI
@@ -49,6 +73,8 @@ func material(web:bool)->ShaderMaterial:
 	mat.set_shader_parameter("landcover_span",span)
 	mat.set_shader_parameter("landcover_size",Vector2(image.get_size()))
 	mat.set_shader_parameter("highland",profile.stage==1)
+	mat.set_shader_parameter("use_highland_light_field",light_normal_image!=null)
+	if light_normal_image:mat.set_shader_parameter("landcover_light_normals",ImageTexture.create_from_image(light_normal_image))
 	var t:="res://assets/terrain/"
 	var i:="res://assets/irish_surface/"
 	var bases:Array=[t+"short_grass",t+"leafy_grass",i+"sparse_grass",i+"grass_path_3"] if profile.stage==0 else [t+"leafy_grass",t+"regional_withered",i+"sparse_grass",t+"rock_ground"]

@@ -136,6 +136,8 @@ jobs:
       - name: Verify native Terrain3D visual and physical separation
         run: |
           godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_terrain3d_stage_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_lithofacies_runtime_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d --atmosphere-pilot
       - name: Package native editions
         run: |
           set -euo pipefail

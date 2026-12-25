@@ -4,14 +4,98 @@ import argparse
 import functools
 import http.server
 import json
+import math
 import pathlib
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+import time
+
+
+def _finite_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _bounds(value):
+    assert isinstance(value, (list, tuple)) and len(value) == 4, value
+    assert all(map(_finite_number, value)), value
+    xmin, xmax, zmin, zmax = value
+    assert xmin < xmax and zmin < zmax, value
+    return xmin, xmax, zmin, zmax
+
+
+def validate_physical_finish(data, countdown, active_map=None):
+    """Both legitimate terminal outcomes, using frozen *actual* map metadata.
+
+    RegionalTerrainScale.outside uses strict authored x/z extent and an
+    absolute -35m floor. Caldera specializes the vertical test to 10m
+    below its local floor while retaining strict regional x/z extent.
+    Legacy MountainWorld allows 1m x/z margin and 10m below its floor. Nothing can turn an out-of-map failure into
+    a clear. Reject unstable/timeout/valley-only and unverifiable events.
+    Score bonus retains existing regional compact-distance cap.
+    """
+    reason = data.get("reason")
+    assert reason in ("RUN COMPLETE", "OUT OF MAP"), data
+    motion = data["final_motion"]
+    position = motion["position"]
+    assert isinstance(position, (list, tuple)) and len(position) == 3, motion
+    x, y, z = position
+    assert all(map(_finite_number, (x, y, z, motion["ground_y"], motion["linear_mps"],
+                                    motion["rim_mps"], motion["rest_seconds"],
+                                    motion["rest_drift_m"], motion["score_distance_m"],
+                                    data["distance"], data["bonus"]))), motion
+    assert all(motion[k] >= 0 for k in ("linear_mps", "rim_mps", "rest_seconds", "rest_drift_m", "score_distance_m")), motion
+    assert data["distance"] >= 0 and data["bonus"] >= 0 and int(data["bonus"]) == data["bonus"], data
+    xmin, xmax, zmin, zmax = _bounds(motion["physical_bounds"])
+    regional = motion["regional_map"]
+    for key in ("regional_map", "outside_map", "supported", "sleeping"):
+        assert type(motion[key]) is bool, motion
+    assert type(countdown["passed"]) is bool, countdown
+    policy = motion["map_boundary_policy"]
+    assert policy in (("regional_absolute_floor", "regional_local_floor") if regional else ("legacy_local_floor",)), motion
+    if active_map is not None:
+        assert _bounds(active_map["physical_bounds"]) == (xmin, xmax, zmin, zmax), (motion, active_map)
+        assert type(active_map["regional_map"]) is bool and active_map["regional_map"] == regional, (motion, active_map)
+        assert active_map["map_boundary_policy"] == policy, (motion, active_map)
+    margin = 0.0 if regional else 1.0
+    floor = -35.0 if policy == "regional_absolute_floor" else motion["ground_y"] - 10.0
+    outside = x < xmin - margin or x > xmax + margin or z < zmin - margin or z > zmax + margin or y < floor
+    assert motion["outside_map"] == outside, motion
+    cap = motion["distance_bonus_cap_m"]
+    if regional:
+        assert _finite_number(cap) and cap > 0, motion
+        expected_distance = min(data["distance"], cap)
+    else:
+        assert cap is None, motion
+        expected_distance = data["distance"]
+    assert math.isclose(motion["score_distance_m"], expected_distance, rel_tol=0.0, abs_tol=1e-6), (motion, data)
+    if reason == "RUN COMPLETE":
+        assert not outside, motion
+        assert motion["supported"] or motion["sleeping"], motion
+        assert motion["rest_seconds"] >= 1.99, motion
+        assert 0.0 <= motion["linear_mps"] <= .18001, motion
+        assert 0.0 <= motion["rim_mps"] <= .18001, motion
+        assert 0.0 <= motion["rest_drift_m"] <= .08001, motion
+        assert data["bonus"] == int(expected_distance * 2.0), data
+    else:
+        assert outside and data["bonus"] == 0, (motion, data)
+        assert not countdown["passed"], countdown
+
+
+def validate_terminal(complete, countdown, active_map=None):
+    assert complete["run_id"] == 1 and countdown["run_id"] == 1, (complete, countdown)
+    data = complete["data"]
+    validate_physical_finish(data, countdown["data"], active_map)
+    assert data["stage_score"] > 0 and data["distance"] > 4, complete
+    assert countdown["data"]["score"] == data["stage_score"] and countdown["data"]["hits"] > 0, countdown
+    assert countdown["data"]["shots_left"] == 4 and countdown["data"]["duration_real_s"] == 3, countdown
+    if active_map is not None:
+        assert countdown["data"]["stage"] == active_map["biome"], (countdown, active_map)
 
 
 def main():
+    # Pure physical-event validator can also run on native trace fixtures.
+    from playwright.sync_api import sync_playwright
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dist', type=pathlib.Path, required=True)
     p.add_argument('--out', type=pathlib.Path, required=True)
@@ -45,7 +129,12 @@ def main():
                 assert data['physics_engine']=='Jolt Physics',data
                 assert data['physical_units'] is False,data
                 assert data['physics_hz']==120,data
-                assert data['terrain_shader'].endswith('irish_turf_web.gdshader'),data
+                assert data['terrain_shader'] in ('res://shaders/irish_turf_web.gdshader','res://shaders/regional_landcover_web.gdshader'),data
+                assert type(data['regional_map']) is bool,data
+                _bounds(data['physical_bounds'])
+                assert data['map_boundary_policy'] in (('regional_absolute_floor','regional_local_floor') if data['regional_map'] else ('legacy_local_floor',)),data
+                if not data['regional_map']:
+                    assert data['terrain_shader']=='res://shaders/irish_turf_web.gdshader',data
                 assert data['career_active'] is True and data['career_unique_hits']==0 and data['career_hit_goal']>=3,data
                 page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
                 page.locator('#canvas').focus(); page.keyboard.press('F8')
@@ -62,13 +151,31 @@ def main():
                 # A three-second result may pass while a slow screenshot paints;
                 # require the terminal event plus actual countdown and READY,
                 # rather than granting success from a score-only snapshot.
-                result=wait('()=>window.__tireChaosStatus?.qa_descent_events?.career_auto_countdown?.run_id === 1','result_event')
+                # SwiftShader on shared CI was observed at 1-2 FPS. The
+                # simulation advanced 24 s in 240 wall seconds, not a stall.
+                # Allow a bounded longer real run; retain every result assertion
+                # and fail fast if the physics tick stops progressing.
+                deadline=time.monotonic()+max(args.timeout,1200)
+                last_tick=-1
+                last_progress=time.monotonic()
+                while True:
+                    data=page.evaluate('window.__tireChaosStatus')
+                    if data and data.get('qa_descent_events',{}).get('career_auto_countdown',{}).get('run_id')==1:
+                        result=data
+                        samples['result_event']=data
+                        print('result_event',json.dumps(data),flush=True)
+                        break
+                    tick=(data or {}).get('tick',-1)
+                    if tick>last_tick:
+                        last_tick=tick
+                        last_progress=time.monotonic()
+                        print('run_progress',json.dumps({k:data.get(k) for k in ('tick','time','distance','fps','state','stage_score')}),flush=True)
+                    if time.monotonic()>deadline or time.monotonic()-last_progress>90:
+                        raise TimeoutError(f'Natural run did not complete; last status: {data}')
+                    page.wait_for_timeout(5000)
                 complete=result['qa_descent_events']['run_complete']
                 countdown=result['qa_descent_events']['career_auto_countdown']
-                assert complete['run_id']==1 and complete['data']['reason']=='RUN COMPLETE',complete
-                assert complete['data']['stage_score']>0 and complete['data']['distance']>4,complete
-                assert countdown['data']['score']==complete['data']['stage_score'] and countdown['data']['hits']>0,countdown
-                assert countdown['data']['shots_left']==4 and countdown['data']['duration_real_s']==3,countdown
+                validate_terminal(complete, countdown, samples['ready'])
                 if result['state']=='RESULTS':
                     page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
                 ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id === 1','auto_ready')

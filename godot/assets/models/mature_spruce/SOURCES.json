@@ -1,0 +1,102 @@
+{
+  "provider": "Tevy",
+  "source": "https://tevy.dev/models/norway-spruce",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal transcoder RGBA32; decoded source alpha maintained, transparent RGB edge padding only for foliage color, no geometry decimation or resculpture",
+  "lods": [
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/norway-spruce/v1/lod1.glb",
+      "source_sha256": "1a99b9b1d8c5307337c204e4db26cecaf6493e4c2e11f51f6254d822dd1e6d07",
+      "source_bytes": 1837856,
+      "textures": [
+        {
+          "name": "spruce_bark_normal_128",
+          "width": 128,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "5d112f7fb7cd9ed19de221556bfc84d02325c10c47b95aea4633f3a1f1737768",
+          "external": null
+        },
+        {
+          "name": "spruce_bark_color_128",
+          "width": 128,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "a588d5964176b7a64a6eea8ce3773124a86a4d81b094f6df81850bcd1a3dfe30",
+          "external": null
+        },
+        {
+          "name": "spruce_needles_normal",
+          "width": 1024,
+          "height": 1024,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "8d739fe7bfe358f09f5b720798b5afba96dc31732b80c192b56ff25a5f725431",
+          "external": "spruce_lod1_needles_normal.png"
+        },
+        {
+          "name": "spruce_needles_color_1024",
+          "width": 1024,
+          "height": 1024,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.2482318878173828,
+          "decoded_png_sha256": "35ee2f6c63946451b64b3fcd261726def264a1e17cd388fca2deabb95c99ad27",
+          "external": "spruce_lod1_needles_color.png"
+        }
+      ],
+      "converted_sha256": "e548e870bd400ec4dd83d548293891b7695c296523d39388db54071d3b20218b",
+      "converted_bytes": 3727920
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/norway-spruce/v1/lod2.glb",
+      "source_sha256": "2dbb026f880470e94924e9eb99acba144a7486ecc27908487235a1558b91285f",
+      "source_bytes": 507592,
+      "textures": [
+        {
+          "name": "spruce_needles_normal_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "038056e3743a6eb2e41c09d3bc528513c5d694b9d970053488ec4150d7890ba7",
+          "external": "spruce_lod2_needles_normal.png"
+        },
+        {
+          "name": "spruce_needles_color_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.3325843811035156,
+          "decoded_png_sha256": "e2e2ee39d3fe369b9caf561916e6aec5cbf1d2cd4ac8ea36b482c2515c7f6ed5",
+          "external": "spruce_lod2_needles_color.png"
+        },
+        {
+          "name": "spruce_bark_normal_64",
+          "width": 64,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "76e3fa8e639f04d41a9b5e169415f0447e00c5ab682d908943fe792e608d12bd",
+          "external": null
+        },
+        {
+          "name": "spruce_bark_color_64",
+          "width": 64,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "e0eae66c308c618ac2daa419c028676cfce3c4965b3c06c1568a5da4ca69f876",
+          "external": null
+        }
+      ],
+      "converted_sha256": "8a26d403e38da133f835c466687a98adeafc7c8ef887e1640f92801c6b83335c",
+      "converted_bytes": 953716
+    }
+  ]
+}

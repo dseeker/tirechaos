@@ -276,6 +276,8 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
+	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
+	if world.regional_profile is DolomiteStrataTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
 	if is_instance_valid(aim_slider):
 		aim=wrapf(aim,-PI,PI)
 		aim_slider.set_block_signals(true)
@@ -298,6 +300,13 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			world.regional_upland_landscape=landscape
 			event("regional_upland_layout",landscape.snapshot())
 		else:landscape.queue_free()
+	if world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or "--dolomite-strata" in OS.get_cmdline_user_args()):
+		var alpine:=DolomiteAlpineLandscape.new()
+		world.add_child(alpine)
+		if alpine.configure(world,quality):
+			world.regional_upland_landscape=alpine
+			event("dolomite_alpine_layout",alpine.snapshot())
+		else:alpine.queue_free()
 	if world.defer_meadow_art:
 		var prototype:=IrishMeadowArt.new()
 		world.add_child(prototype)
@@ -1510,6 +1519,16 @@ func _finish(reason: String) -> void:
 	var final_motion:=run_rest.snapshot()
 	final_motion["linear_mps"]=tire.linear_velocity.length()
 	final_motion["rim_mps"]=tire.angular_velocity.length()*float(effective_spec().radius)
+	# Read-only terminal position/active physical bounds, before freeze and
+	# auto-ready relocate the tire. Regional and legacy boundary policies
+	# differ; never assume the old compact map extents in QA.
+	if tire.global_position.is_finite():
+		final_motion["position"]=LabTrace.vec(tire.global_position)
+		final_motion["ground_y"]=world.height(tire.global_position.x,tire.global_position.z)
+		final_motion["physical_bounds"]=world.physical_bounds()
+		final_motion["regional_map"]=world.regional_profile!=null
+		final_motion["map_boundary_policy"]=world.map_boundary_policy()
+		final_motion["outside_map"]=world.outside_map(tire.global_position)
 	tire.freeze=true
 	campaign_powerups.finish(self)
 	_cancel_impact_cinematic("run_ended")
@@ -1522,6 +1541,9 @@ func _finish(reason: String) -> void:
 		career_hits.observe(top_speed,distance)
 		_career_claim_rewards()
 	var score_distance:float=minf(distance,float(MountainWorld.BIOMES[biome].finish)-MountainWorld.START) if world.regional_profile else distance
+	# Log the actual pre-existing bonus cap/input; do not change scoring.
+	final_motion["distance_bonus_cap_m"]=float(MountainWorld.BIOMES[biome].finish)-MountainWorld.START if world.regional_profile else null
+	final_motion["score_distance_m"]=score_distance
 	var bonus:=int(score_distance*2.0) if reason=="RUN COMPLETE" else 0
 	stage_score+=bonus
 	campaign_score+=bonus

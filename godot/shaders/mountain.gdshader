@@ -153,6 +153,7 @@ uniform bool caldera_clip_enabled=false;
 uniform vec4 caldera_contact_bounds=vec4(0.0);
 uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
+#include "res://shaders/caldera_lithofacies.gdshaderinc"
 void fragment() {
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -172,7 +173,11 @@ void fragment() {
     float path=smoothstep(0.56,0.89,exposed+0.12*(patch-0.5));
     path*=1.0-smoothstep(0.35,0.60,slope);
     if(biome!=0){path*=0.30;}
-    if(caldera_radial){
+    vec4 lith=vec4(0.0);
+    if(caldera_radial&&caldera_lithofacies){
+        lith=lith_weights(world_p,n,radial_caldera_distance(p));
+        rock=lith.y;path=lith.z/max(1.0-rock,.001);
+    }else if(caldera_radial){
         vec3 geology=caldera_geology_weights(world_p,n,radial_caldera_distance(p));
         rock=geology.x;
         path=geology.y/max(1.0-rock,.001);
@@ -188,7 +193,7 @@ void fragment() {
     // Texture scale in metres, not arbitrary repeats. A rotated and rescaled
     // second sample breaks photogrammetry's obvious repeating square.
     float tile=caldera_radial?1.5:(biome==0 ? 1.65 : (stage_index>=4 ? 1.85 : 2.45));
-    if(distant_backdrop){tile*=2.6;}
+    if(distant_backdrop && !(caldera_radial&&caldera_lithofacies)){tile*=2.6;}
     vec2 uv=p/tile;
     mat2 rot=mat2(vec2(0.819152,0.573576),vec2(-0.573576,0.819152));
     vec2 uv2=(rot*uv)*0.69+vec2(0.37,0.71);
@@ -277,7 +282,14 @@ void fragment() {
         nm=normalize(mix(nm,texture(path_normal,puv).xyz*2.0-1.0,soil));
         mixed_rough=mix(mixed_rough,texture(path_rough,puv).r,soil);
     }
-    if(caldera_radial){
+    if(caldera_radial&&caldera_lithofacies){
+        vec2 su=caldera_rotated(caldera_warp(p/2.0)),au=caldera_rotated(caldera_warp(p/3.0));
+        vec3 sn=texture(path_normal,su).xyz*2.0-1.0,an=texture(scree_normal,au).xyz*2.0-1.0;
+        sn.xy=transpose(rot)*sn.xy;an.xy=transpose(rot)*an.xy;
+        col=lith_albedo(a,b,texture(path_albedo,su).rgb,texture(scree_albedo,au).rgb,lith);
+        nm=normalize(cover_n*lith.x+rock_n*lith.y+sn*lith.z+an*lith.w);
+        mixed_rough=dot(lith,vec4(cover_r,rock_r,texture(path_rough,su).r,texture(scree_rough,au).r));
+    }else if(caldera_radial){
         // Fine weathered gravel scan for the ash/sediment field, with all
         // three source channels changing together rather than a painted tint.
         float ash_weight=caldera_geology_weights(world_p,n,radial_caldera_distance(p)).z;
@@ -398,8 +410,8 @@ void fragment() {
         if(caldera_radial){
             NORMAL_MAP_DEPTH*=mix(.28,1.0,1.0-smoothstep(18.0,75.0,length(VERTEX)));
             vec3 geology=caldera_geology_weights(world_p,n,radial_caldera_distance(p));
-            col=caldera_geology_grade(col,geology);
-            ROUGHNESS=mix(ROUGHNESS,mix(.78,.97,geology.z),.38);
+            if(!caldera_lithofacies){col=caldera_geology_grade(col,geology);ROUGHNESS=mix(ROUGHNESS,mix(.78,.97,geology.z),.38);}
+            else {ROUGHNESS=mix(ROUGHNESS,.92,lith.w*.20);SPECULAR=mix(.25,.15,lith.w);}
         }else{col*=vec3(0.74,0.66,0.59);}
         float river=abs(p.y-8.0-2.0*sin(p.x*0.14));
         float flow=caldera_regional?(1.0-smoothstep(-.40,.38,caldera_radial?radial_caldera_distance(p):caldera_signed_distance(p))):(1.0-smoothstep(1.04,1.65,river))*smoothstep(-25.0,-8.0,p.x)*(1.0-smoothstep(145.0,158.0,p.x));
