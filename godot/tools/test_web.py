@@ -4,12 +4,52 @@ import argparse
 import functools
 import http.server
 import json
+import math
 import pathlib
 import shutil
 import tempfile
 import threading
 import time
 from playwright.sync_api import sync_playwright
+
+
+def validate_physical_finish(data, countdown):
+    """Both legitimate physical terminal outcomes must auto-return.
+
+    A missed boundary is deliberately a failed attempt, not a physical rest.
+    Prove which outcome happened using the frozen pre-reset terminal trace;
+    never accept a timeout, arbitrary valley milestone or unstable state.
+    These extents are the actual v0.3 regional MountainWorld constants.
+    """
+    motion = data["final_motion"]
+    x, y, z = motion["position"]
+    assert all(map(math.isfinite, (x, y, z, motion["ground_y"], motion["linear_mps"],
+                                    motion["rim_mps"], motion["rest_seconds"],
+                                    motion["rest_drift_m"]))), motion
+    outside = x < -59.0 or x > 303.0 or abs(z) > 121.0 or y < motion["ground_y"] - 10.0
+    assert motion["outside_map"] == outside, motion
+    if data["reason"] == "RUN COMPLETE":
+        assert not outside, motion
+        assert motion["supported"] or motion["sleeping"], motion
+        assert motion["rest_seconds"] >= 1.99, motion
+        assert 0.0 <= motion["linear_mps"] <= .18001, motion
+        assert 0.0 <= motion["rim_mps"] <= .18001, motion
+        assert 0.0 <= motion["rest_drift_m"] <= .08001, motion
+        assert data["bonus"] == int(data["distance"] * 2.0), data
+    elif data["reason"] == "OUT OF MAP":
+        assert outside and data["bonus"] == 0, (motion, data)
+        assert not countdown["passed"], countdown
+    else:
+        raise AssertionError(f"Incorrect physical terminal reason: {data}")
+
+
+def validate_terminal(complete, countdown):
+    assert complete["run_id"] == 1 and countdown["run_id"] == 1, (complete, countdown)
+    data = complete["data"]
+    validate_physical_finish(data, countdown["data"])
+    assert data["stage_score"] > 0 and data["distance"] > 4, complete
+    assert countdown["data"]["score"] == data["stage_score"] and countdown["data"]["hits"] > 0, countdown
+    assert countdown["data"]["shots_left"] == 4 and countdown["data"]["duration_real_s"] == 3, countdown
 
 
 def main():
@@ -87,10 +127,7 @@ def main():
                     page.wait_for_timeout(5000)
                 complete=result['qa_descent_events']['run_complete']
                 countdown=result['qa_descent_events']['career_auto_countdown']
-                assert complete['run_id']==1 and complete['data']['reason']=='RUN COMPLETE',complete
-                assert complete['data']['stage_score']>0 and complete['data']['distance']>4,complete
-                assert countdown['data']['score']==complete['data']['stage_score'] and countdown['data']['hits']>0,countdown
-                assert countdown['data']['shots_left']==4 and countdown['data']['duration_real_s']==3,countdown
+                validate_terminal(complete, countdown)
                 if result['state']=='RESULTS':
                     page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
                 ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id === 1','auto_ready')

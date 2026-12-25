@@ -1385,6 +1385,12 @@ func _finish(reason: String) -> void:
 	var final_motion:=run_rest.snapshot()
 	final_motion["linear_mps"]=tire.linear_velocity.length()
 	final_motion["rim_mps"]=tire.angular_velocity.length()*float(effective_spec().radius)
+	# Retain the actual terminal position and physical map floor in the
+	# read-only trace, before auto-return resets the tire at launch.
+	if tire.global_position.is_finite():
+		final_motion["position"]=LabTrace.vec(tire.global_position)
+		final_motion["ground_y"]=world.height(tire.global_position.x,tire.global_position.z)
+		final_motion["outside_map"]=world.outside_map(tire.global_position)
 	tire.freeze=true
 	campaign_powerups.finish(self)
 	_cancel_impact_cinematic("run_ended")
