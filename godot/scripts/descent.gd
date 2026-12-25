@@ -359,7 +359,7 @@ func prepare() -> void:
 	tire.add_child(shape)
 	tire_visual=MeshInstance3D.new()
 	if next_gen_career:
-		tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,320 if not quality else 640)
+		tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,128 if WebProfile.compatibility() else (320 if not quality else 640))
 		rubber=CareerRuntimeProfile.Art.material(spec)
 	else:
 		tire_visual.mesh=TireMesh.build_hero_carcass(spec.radius,spec.width,spec.tread)
@@ -426,7 +426,7 @@ func special_effect_type() -> int:
 
 func rebuild_scaled_career_tire(spec:Dictionary)->void:
 	tire.inertia=CareerRuntimeProfile.ring_inertia(spec)
-	tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,320 if not quality else 640)
+	tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,128 if WebProfile.compatibility() else (320 if not quality else 640))
 	rubber=CareerRuntimeProfile.Art.material(spec)
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber

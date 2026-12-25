@@ -83,7 +83,8 @@ func rocks(mesh:Mesh,transforms:Array[Transform3D])->Array[Transform3D]:
 			r.angular_damp=0.45
 			_add_shape(r,shape)
 			var visual:=MeshInstance3D.new()
-			visual.mesh=mesh
+			visual.mesh=WebProfile.visual_mesh(mesh,650)
+			if WebProfile.compatibility():visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			visual.transform=Transform3D(collider_basis,-(collider_basis*center))
 			r.add_child(visual)
 			add_child(r)

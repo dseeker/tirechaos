@@ -58,6 +58,7 @@ func _ready() -> void:
 		shape.shape=box
 		var prop:Node3D=load("res://assets/models/crate.glb").instantiate()
 		add_child(prop)
+		WebProfile.optimize_visual_tree(prop,650,true)
 		prop.scale=Vector3(1.81*LIGHT_SIZE.x/.96,2.13*LIGHT_SIZE.y,0.82*LIGHT_SIZE.z/.96)
 		prop.position=Vector3(0,-LIGHT_SIZE.y*.47,0)
 		add_child(shape)
@@ -76,6 +77,7 @@ func _ready() -> void:
 		if ResourceLoader.exists("res://assets/models/barrel.glb"):
 			var prop: Node3D=load("res://assets/models/barrel.glb").instantiate()
 			add_child(prop)
+			WebProfile.optimize_visual_tree(prop,650,true)
 			prop.scale=Vector3(1.38,1.10,1.38)
 			prop.position=Vector3(0,-0.5,0)
 		else:
@@ -99,11 +101,13 @@ func _ready() -> void:
 		if kind==0 and ResourceLoader.exists("res://assets/models/crate.glb"):
 			var prop: Node3D=load("res://assets/models/crate.glb").instantiate()
 			add_child(prop)
+			WebProfile.optimize_visual_tree(prop,650,true)
 			prop.scale=Vector3(1.81,2.13,0.82)
 			prop.position=Vector3(0,-0.47,0)
 		elif kind==2 and ResourceLoader.exists("res://assets/models/boulder.glb"):
 			var prop: Node3D=load("res://assets/models/boulder.glb").instantiate()
 			add_child(prop)
+			WebProfile.optimize_visual_tree(prop,650,true)
 			prop.scale=Vector3(0.78,1.0,0.58)
 			prop.position=Vector3(0,-0.45,0)
 		else:
@@ -145,6 +149,7 @@ func _animal() -> void:
 	if scene!=null:
 		animal_model=scene.instantiate()
 		add_child(animal_model)
+		WebProfile.optimize_visual_tree(animal_model,1500,true)
 		animal_model.position.y=-0.53
 		animal_animation=animal_model.find_child("AnimationPlayer",true,false) as AnimationPlayer
 		var skeletons:=animal_model.find_children("*","Skeleton3D",true,false)
@@ -233,7 +238,7 @@ func graze(t: float) -> void:
 			position=Vector3(position.x,mountain.height(position.x,position.z),position.z)+normal*0.53
 		else: rotation.y=atan2(direction.x,direction.z)
 		gait_velocity=((global_position-old)/dt).limit_length(2.0) if dt>0.0001 else Vector3.ZERO
-		var animation_tick:=int(t*30.0)
+		var animation_tick:=int(t*(12.0 if WebProfile.compatibility() else 30.0))
 		if animation_tick!=last_animation_tick:
 			last_animation_tick=animation_tick
 			var clip: String=ANIMAL_MOVE[kind-3] if walk else ("idle" if phase>=7.0 and animal_animation.has_animation("idle") else ANIMAL_IDLE[kind-3])

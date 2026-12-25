@@ -25,7 +25,7 @@ func run()->void:
 	check(art.materials.size()==15,"all selected actual scan variant materials")
 	var correct_lod:=true
 	for mat in art.materials:
-		correct_lod=correct_lod and is_equal_approx(float(mat.get_shader_parameter("lod_near")),12.0 if web else 20.0) and is_equal_approx(float(mat.get_shader_parameter("lod_far")),21.0 if web else 32.0)
+		correct_lod=correct_lod and is_equal_approx(float(mat.get_shader_parameter("lod_near")),6.0 if web else 20.0) and is_equal_approx(float(mat.get_shader_parameter("lod_far")),12.0 if web else 32.0)
 	check(correct_lod,"all variants have profile-specific smooth geometry LOD")
 	var safe_cells:=true
 	for cell in art.cells:
@@ -33,7 +33,7 @@ func run()->void:
 	check(safe_cells,"all batches permanent no-caster and no dither, conservative cutoff")
 	if not render:
 		if web:
-			check(art.instances<18000 and art.source_triangles<2500000,"bounded web authored instance/triangle budget")
+			check(art.instances<3500 and art.source_triangles<750000,"bounded web authored instance/triangle budget")
 		else:
 			check(art.instances<125000 and art.source_triangles<13000000,"bounded native authored instance/triangle budget")
 		quit(failed)

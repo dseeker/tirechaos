@@ -1,0 +1,14 @@
+# Browser render budget (v0.2 staging)
+
+The first real exported browser CI run reached a legitimate scored impact but reported only 1 FPS in its software WebGL environment and did not finish in the allowed time. That result is not accepted. The changes here are a browser/Compatibility-specific rendering budget; native Forward+ retains its full terrain, scans, shadows, animation and tire detail. No terrain collider, target location/count, shape, tire spec, hit score, physical actor root movement, physics tick rate or game result logic is changed.
+
+## Specific changes
+
+- Retain the original source meshes for all physical hulls. Browser visual meshes select actual import-generated geometry LOD index sets, preserving surface materials, skin weights and vertex bounds. Imported LOD verification: boulder 66,122 → 516 triangles, windswept tree 87,727 → 8,436, alpine fir 68,638 → 2,570, dairy cow 24,480 → 1,140, hooded crow 8,200 → 162, crate 5,176 → 646. Tree/stone instance count, physical placement and collision geometry are unaltered. Smaller rendered props still use actual scan materials. Dynamic skeletal root motion is unchanged; only the expensive browser visual pose sampling rate is reduced.
+- Browser Irish meadow uses sparse 2.5 m scanned clumps with reduced geometry and a single color texture fetch in its leaf shader. The close-to-camera budget is explicitly limited by the distance-fade and culling ranges; no per-cell shadow passes. Real web-budget fixture: 1,644 instances, 85,448 submitted source triangles total, 8,751 near triangles, 27 near batches; all 15 variant materials remain present. Desktop density is unchanged.
+- Irish WebGL turf now emphasizes the actual greener short-turf photograph and reduces the tannish yellow source leaf blend. Lower-frequency irregular color mixing, anisotropic mip sampling, modest normal intensity and matte Lambert shading reduce repeating normal shimmer and overbright glare. Web meadow daylight is neutral and less intense; native physical exposure untouched.
+- Decorative shadow casting disabled in Compatibility; single near-field 1024 directional atlas and 35 m shadow distance retain important object/tire shadows. Coarser nonphysical distant terrain and fewer non-Irish decorative tufts; actual mountain collision and layout remain identical. Browser tire visual segments reduced while the physics tire remains unchanged.
+
+## Verification
+
+The actual Godot editor imported the source and parsed the code. The web-budget fixture passed six checks; the new mesh-budget QA passed fourteen checks, including original mesh counts and AABB equality and retained cow/bird bone weights. These are geometry/simulation configuration checks, **not** an FPS estimate or proof of exported browser playability. The next hosted WebGL CI must demonstrate real responsive frame timing, real input/impact, completion and career return as usual. Full native QA and actual Windows GPU acceptance remain separate.

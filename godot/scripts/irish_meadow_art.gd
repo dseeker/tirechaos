@@ -13,6 +13,8 @@ var near_batches:=0
 var counts:Dictionary={}
 var cells:Array[MultiMeshInstance3D]=[]
 var clock:=0.0
+var next_visual_update:=0.0
+var web_budget:=false
 var distance_near:=20.0
 var distance_far:=32.0
 var cell_cutoff:=44.0
@@ -20,46 +22,48 @@ var cell_cutoff:=44.0
 static func turf_material(web:bool=false)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/irish_turf_web.gdshader") if web else preload("res://shaders/irish_turf.gdshader")
-	for role in ["color","normal","orm"]:
+	for role in (["color"] if web else ["color","normal","orm"]):
 		var suffix: String="albedo" if role=="color" else role
 		mat.set_shader_parameter("leaf_"+role,load(ROOT+"leafy_grass_orm.jpg" if role=="orm" else "res://assets/terrain/leafy_grass_"+suffix+".jpg"))
 		if not web or role=="color":
 			mat.set_shader_parameter("sparse_"+role,load(ROOT+"sparse_grass_"+suffix+".jpg"))
 			mat.set_shader_parameter("gravel_"+role,load(ROOT+"grass_path_3_"+suffix+".jpg"))
-	for role in ["color","normal","rough"]:
+	for role in (["color","normal"] if web else ["color","normal","rough"]):
 		var suffix: String={"color":"albedo","normal":"normal","rough":"roughness"}[role]
 		mat.set_shader_parameter("short_"+role,load("res://assets/terrain/short_grass_"+suffix+".jpg"))
 	return mat
 
-func _variants(id:String,wind:float)->Array[Mesh]:
+func _variants(id:String,wind:float,web:bool=false)->Array[Mesh]:
 	var source:Node=load(ROOT+id+".glb").instantiate()
 	var out:Array[Mesh]=[]
 	for child in source.find_children("*","MeshInstance3D",true,false):
 		var mesh:Mesh=child.mesh
 		var m:=ShaderMaterial.new()
-		m.shader=preload("res://shaders/irish_vegetation.gdshader")
+		m.shader=preload("res://shaders/irish_vegetation_web.gdshader") if web else preload("res://shaders/irish_vegetation.gdshader")
 		m.set_shader_parameter("plant_color",load(ROOT+id+"_color.png"))
-		m.set_shader_parameter("plant_normal",load(ROOT+id+"_normal.jpg"))
-		m.set_shader_parameter("plant_orm",load(ROOT+id+"_orm.jpg"))
+		if not web:
+			m.set_shader_parameter("plant_normal",load(ROOT+id+"_normal.jpg"))
+			m.set_shader_parameter("plant_orm",load(ROOT+id+"_orm.jpg"))
 		m.set_shader_parameter("height_m",mesh.get_aabb().size.y)
 		m.set_shader_parameter("wind_response",wind)
 		m.set_shader_parameter("lod_near",distance_near)
 		m.set_shader_parameter("lod_far",distance_far)
 		for i in mesh.get_surface_count():mesh.surface_set_material(i,m)
 		materials.append(m)
-		out.append(mesh)
+		out.append(WebProfile.reduced_mesh(mesh,240 if id in ["grass_medium_01","grass_medium_02"] else 400,false) if web else mesh)
 	source.free()
 	return out
 
 func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 	world=terrain
-	distance_near=12.0 if web else 20.0
-	distance_far=21.0 if web else 32.0
+	web_budget=web
+	distance_near=6.0 if web else 20.0
+	distance_far=12.0 if web else 32.0
 	cell_cutoff=distance_far+12.0
-	var tiny:=_variants("grass_medium_01",.50)
-	var bunch:=_variants("grass_medium_02",.88)
-	var flowers:=_variants("dandelion_01",.63)
-	var herbs:=_variants("shrub_03",.78)
+	var tiny:=_variants("grass_medium_01",.50,web)
+	var bunch:=_variants("grass_medium_02",.88,web)
+	var flowers:=_variants("dandelion_01",.63,web)
+	var herbs:=_variants("shrub_03",.78,web)
 	var meshes:Array[Mesh]=[]
 	meshes.append_array(tiny)
 	meshes.append_array(bunch)
@@ -70,7 +74,7 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 	var groups:Dictionary={}
 	# Source grass has 4–11 cm tiny variants. Dense short turf is shaded by
 	# scan texture; geometry augments it rather than scaling giant tufts.
-	var spacing:=1.0 if web else (.31 if detailed else 1.5)
+	var spacing:=2.5 if web else (.31 if detailed else 1.5)
 	var bounds:=Rect2(Vector2(-26,-47),Vector2(world.finish_x+34.0,94.0))
 	if fixture.size.x>0.0:bounds=fixture
 	var nx:=ceili(bounds.size.x/spacing)
@@ -104,7 +108,7 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 			_place(groups,index,x,z,scale,rng)
 	# Botanical rooted plants occur in sparse clustered patches, not all over.
 	# Dandelion leaves/flowers from actual source, taller paired-leaf herbs.
-	var n_patches:=22 if web else 46
+	var n_patches:=12 if web else 46
 	if fixture.size.x>0.0:n_patches=12
 	for i in n_patches:
 		var x:=rng.randf_range(-18.0,world.finish_x-4.0)
@@ -112,7 +116,7 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 		if fixture.size.x>0.0:
 			x=rng.randf_range(bounds.position.x+1.0,bounds.end.x-1.0)
 			z=rng.randf_range(bounds.position.y+1.0,bounds.end.y-1.0)
-		for j in (2 if web else 3):
+		for j in (1 if web else 3):
 			var px:=x+rng.randf_range(-.65,.65)
 			var pz:=z+rng.randf_range(-.65,.65)
 			if world.normal_at(px,pz).y<.84:continue
@@ -163,6 +167,8 @@ func _place(groups:Dictionary,index:int,x:float,z:float,scale:float,rng:RandomNu
 
 func step(dt:float,p:Vector3,motion:float)->void:
 	clock+=dt
+	if web_budget and clock<next_visual_update:return
+	next_visual_update=clock+.0667
 	for m in materials:
 		m.set_shader_parameter("wind_clock",clock)
 		m.set_shader_parameter("tire_position",p)

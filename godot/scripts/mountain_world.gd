@@ -354,8 +354,8 @@ func _lighting(detailed: bool) -> void:
 		var visual_profile:int=player_settings.values.get("quality",2) if is_instance_valid(player_settings) else 2
 		var contact:bool=player_settings.values.get("contact_shadows",false) if is_instance_valid(player_settings) else false
 		DesktopVisualQuality.apply_sun(sun,visual_profile,contact)
-	WebProfile.apply_environment(world,Color(profile.horizon).lerp(Color.WHITE,0.45),0.67 if biome<=1 else 0.53)
-	WebProfile.apply_sun(sun,Color("#fff3d4") if biome<=2 else (Color("#ffd2ad") if biome==3 else Color("#dce8f8")),1.75 if biome!=1 else 1.05)
+	WebProfile.apply_environment(world,Color("#b5c5d5") if biome<=1 else Color(profile.horizon).lerp(Color.WHITE,0.45),0.43 if biome<=1 else 0.53)
+	WebProfile.apply_sun(sun,Color("#f4f4ef") if biome<=2 else (Color("#ffd2ad") if biome==3 else Color("#dce8f8")),1.02 if biome<=1 else 1.45)
 
 func _terrain() -> void:
 	var st:=SurfaceTool.new()
@@ -509,7 +509,7 @@ func _distant_landscape() -> void:
 	for bounds in [Vector4(-930,-700,MAP_MIN_X,700),Vector4(MAP_MAX_X,-700,980,700),Vector4(MAP_MIN_X,-700,MAP_MAX_X,-MAP_HALF_WIDTH),Vector4(MAP_MIN_X,MAP_HALF_WIDTH,MAP_MAX_X,700)]:
 		var st:=SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var spacing:=18.0 if WebProfile.compatibility() else 8.0
+		var spacing:=36.0 if WebProfile.compatibility() else 8.0
 		var nx:=ceili((bounds.z-bounds.x)/spacing)
 		var nz:=ceili((bounds.w-bounds.y)/spacing)
 		for i in nx+1:
@@ -788,7 +788,7 @@ func _scatter(detailed: bool) -> void:
 		vr.seed=9915+biome*17
 		# Spatially jittered dense ground layer, plus a few taller seed heads.
 		# Fewer triangles per blade than the old sparse transparent cards.
-		var spacing:=1.45 if WebProfile.compatibility() else ((0.46 if biome<=1 else (0.70 if biome==2 else 0.62)) if detailed else 2.5)
+		var spacing:=3.0 if WebProfile.compatibility() else ((0.46 if biome<=1 else (0.70 if biome==2 else 0.62)) if detailed else 2.5)
 		var grass_start:=-26.0 if biome<=2 else 104.0
 		var nx:=ceili((finish_x+6.0-grass_start)/spacing)
 		var nz:=ceili(78.0/spacing)
@@ -845,7 +845,7 @@ func _fixed_obstacles() -> void:
 		var collider:=CollisionShape3D.new()
 		var visual:=MeshInstance3D.new()
 		if source!=null:
-			visual.mesh=source
+			visual.mesh=WebProfile.visual_mesh(source,650)
 			var box:=source.get_aabb()
 			var dimension:=maxf(box.size.x,maxf(box.size.y,box.size.z))
 			var factor:=2.0*radius/maxf(dimension,0.01)
@@ -1038,7 +1038,7 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> vo
 	for k in cells:
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=mesh
+		mm.mesh=WebProfile.visual_mesh(mesh,1800 if label=="TreeCopses" else 420)
 		mm.instance_count=cells[k].size()
 		var origin:=Vector3(k.x*tile,0,k.y*tile)
 		for i in mm.instance_count:
@@ -1054,9 +1054,11 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> vo
 			inst.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			meadow_cells.append(inst)
+		if WebProfile.compatibility():
+			inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if label=="TreeCopses":
-			inst.lod_bias=1.15
-			inst.visibility_range_end=200.0
+			inst.lod_bias=.40 if WebProfile.compatibility() else 1.15
+			inst.visibility_range_end=105.0 if WebProfile.compatibility() else 200.0
 		add_child(inst)
 		inst.position=origin
 
@@ -1143,7 +1145,7 @@ func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	# patches in and out every .4s: a visible shadow pop. Their stable AO,
 	# photographed ground cover and tree/prop/tire shadows remain. Keep the
 	# previously shipped browser's behavior separate from this native pass.
-	if not DesktopVisualQuality.active() and life_clock>=meadow_shadow_clock:
+	if not WebProfile.compatibility() and not DesktopVisualQuality.active() and life_clock>=meadow_shadow_clock:
 		meadow_shadow_clock=life_clock+0.4
 		for cell in meadow_cells:
 			var p:=cell.position+Vector3(6,0,6)

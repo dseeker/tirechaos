@@ -27,6 +27,7 @@ var bird_model: Node3D
 var bird_skeleton: Skeleton3D
 var bird_animation: AnimationPlayer
 var bird_clip_time:=0.0
+var web_visual_tick:=-1
 
 func configure(id: String, origin: Vector3, offset: float, radii: Vector2, height: float, model: int, parent_world: Node3D) -> void:
 	bird_id=id
@@ -96,7 +97,9 @@ func _animate(t: float, extra_roll: float) -> void:
 		var cycle:=fposmod(t*2.7+phase*0.18,1.0)
 		var extended:=0.12/duration
 		cycle=fposmod(extended+wrapf(cycle-extended,-0.5,0.5)*(1.0-gliding*0.94),1.0)
-		_seek_bird(cycle*duration)
+		if not WebProfile.compatibility() or int(t*15.0)!=web_visual_tick:
+			web_visual_tick=int(t*15.0)
+			_seek_bird(cycle*duration)
 
 func snapshot() -> Dictionary:
 	return {"transform":transform,"pose":pose_time,"velocity":velocity,"visible":visible,
@@ -121,6 +124,7 @@ func _build_imported_bird() -> bool:
 	if source==null: return false
 	bird_model=source.instantiate()
 	add_child(bird_model)
+	WebProfile.optimize_visual_tree(bird_model,650,false)
 	bird_model.rotation.y=PI/2.0
 	bird_model.position.y=-0.14
 	var rigs:=bird_model.find_children("*","Skeleton3D",true,false)

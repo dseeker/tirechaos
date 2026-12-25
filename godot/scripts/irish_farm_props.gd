@@ -90,7 +90,8 @@ func _stone_piece(parent:StaticBody3D,pose:Transform3D,size:Vector3,index:int)->
 	# Normed scan vertices are centered in a unit cube; create a scaled
 	# convex hull using the actual optimized scan, not a collision slab.
 	var visual:=MeshInstance3D.new()
-	visual.mesh=stone_meshes[index]
+	visual.mesh=WebProfile.visual_mesh(stone_meshes[index],180)
+	if WebProfile.compatibility():visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.transform=pose
 	visual.scale=size
 	parent.add_child(visual)
@@ -343,7 +344,8 @@ func release(body:Node,incoming:Vector3,impulse:Vector3,tire_mass:float,contact:
 		shape.shape=part.shape
 		b.add_child(shape)
 		var visual:=MeshInstance3D.new()
-		visual.mesh=part.mesh
+		visual.mesh=WebProfile.visual_mesh(part.mesh,180)
+		if WebProfile.compatibility():visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		visual.scale=part.scale
 		b.add_child(visual)
 		world.debris.add_child(b)

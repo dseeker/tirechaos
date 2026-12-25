@@ -50,6 +50,7 @@ SUITES=[
  ("mode_hub","mode_hub_qa",[],["--allow-empty-session"]),
  ("universal_navigation","universal_mode_navigation_qa",[],None),
  ("scenery_physics","scenery_physics_qa",[],None),
+ ("web_mesh_budget","web_mesh_budget_qa",[],None),
  ("formation_modes","formation_modes_qa",[],None),
  ("avalanche_camera","avalanche_camera_qa",[],None),
  ("career_progress","career_progress_qa",[],None),
