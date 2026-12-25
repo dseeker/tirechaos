@@ -3,6 +3,7 @@ name: Godot QA and GitHub Pages
 on:
   push:
     branches: [main, godot/tire-lab]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,6 +26,17 @@ jobs:
       pages: write
     steps:
       - uses: actions/checkout@v5
+      - name: Verify the version tag points to main history
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --unshallow --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          else
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          fi
+          git merge-base --is-ancestor HEAD origin/main
       - name: Set runner-local tool paths
         run: |
           echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
@@ -94,7 +106,7 @@ jobs:
 
   desktop:
     needs: build
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab') && github.event_name != 'pull_request'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
     runs-on: [self-hosted, linux, x64]
     timeout-minutes: 45
     steps:
@@ -144,3 +156,33 @@ jobs:
       - name: Clean native packaging temporary files
         if: always()
         run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+  version-release:
+    # Only a deliberate version-tag push can publish permanent release assets.
+    needs: [build, desktop]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: TireChaos-Windows-x64
+          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: TireChaos-Linux-x64
+          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish verified builds as versioned release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_DIR: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash godot/tools/publish_native_release.sh
+      - name: Clean transient version assets
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/tc-version-assets-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"

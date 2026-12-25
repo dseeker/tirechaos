@@ -28,3 +28,15 @@ Web uses the same scene rules, Jolt physics, 120 Hz physics ticks, tire catalogu
 The web shell asks for an explicit PLAY gesture (audio permissions), provides progress and feature checks, and retains controls for mouse/keyboard plus basic touch UI. Desktop is recommended for the most complete experience; mobile touch, GPU/driver performance, audio-device compatibility and later-stage browser rendering still need device playtests. Load the Godot edition on a current WebGL 2 browser. If a browser does not support WebGL 2, the loader explains why it cannot start. A local `file://` launch is not supported; use an HTTP server.
 
 For native desktop exports, keep the executable and sibling `.pck` together. The Pages site is not the native download; the Windows and Linux builds are available as workflow artifacts after the browser and gameplay gate passes. Native Vulkan performance still depends on the player's GPU.
+
+## Versioned desktop releases
+
+Every `main` and `godot/tire-lab` push builds native Windows/Linux packages as
+Actions artifacts after native QA and actual WebGL smoke. Main updates Pages.
+A version tag such as `v1.0.0` must point to a commit on `main`; the same QA
+and packaging pipeline then creates a persistent GitHub Release with both
+native archives and `SHA256SUMS.txt`. Deliberately push a version tag only when
+publishing a new approved version. A retry never silently replaces existing
+release binaries; a partial release can be completed and checksums are verified.
+Tag builds do not deploy Pages (main does). The release job alone gets
+`contents: write`; no personal access token is required.
