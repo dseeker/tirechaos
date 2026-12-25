@@ -9,7 +9,7 @@ const NEAR_BANDS: Array[Vector2]=[Vector2(11.5,15.8),Vector2(19.0,26.0),Vector2(
 const OUTER_BANDS: Array[Vector2]=[Vector2(145,235),Vector2(295,430),Vector2(540,730),Vector2(830,1080),Vector2(1220,1450),Vector2(1570,1820)]
 const MAX_TARGETS:=80 # 24 independent rim sites + 48 outer sites, reserved headroom.
 static func enabled(world:MountainWorld)->bool:
-	return world.regional_profile is CalderaErodedRegion and FLAG in OS.get_cmdline_user_args()
+	return world.regional_profile is CalderaErodedRegion and WorldPreviewProfile.enabled(FLAG)
 
 static func build(world:MountainWorld)->Array[Dictionary]:
 	var profile:=world.regional_profile as CalderaErodedRegion

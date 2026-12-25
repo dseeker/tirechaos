@@ -1,0 +1,71 @@
+[
+  {
+    "title": "Schweizer Haus - Canton of Glarus, Switzerland",
+    "creator": "BiberSolutions",
+    "source_model": "https://sketchfab.com/3d-models/79c28aa99c6647e8b568a59863c7708b",
+    "source_original_license_metadata": "https://api.sketchfab.com/v3/models/79c28aa99c6647e8b568a59863c7708b",
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "original_is_downloadable": true,
+    "source_reported_faces": 1200000,
+    "retrieved_public_archive": "https://huggingface.co/datasets/allenai/objaverse/resolve/836b41eda6d62e16685099f1a0bbe044d4f7f007/glbs/000-001/79c28aa99c6647e8b568a59863c7708b.glb",
+    "bytes": 58470004,
+    "sha256": "06bc505944c2916793a40360b427a36c57c6e64a0f2a7f03369fe9246a225f6c",
+    "archive_materials": [
+      "KHR_materials_unlit"
+    ],
+    "actual_archive_texture_note": "All embedded JPEG images1024x1024; original baked unlit lighting, not relightable PBR. Do not adopt as close asset. No scan content committed."
+  },
+  {
+    "title": "Switzerland - Sheep Hut in Vals",
+    "creator": "9of9",
+    "source_model": "https://sketchfab.com/3d-models/a995f45b51184b81ad24ffd2d338e0c3",
+    "source_original_license_metadata": "https://api.sketchfab.com/v3/models/a995f45b51184b81ad24ffd2d338e0c3",
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "original_is_downloadable": true,
+    "source_reported_faces": 485900,
+    "retrieved_public_archive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-110/a995f45b51184b81ad24ffd2d338e0c3.glb",
+    "bytes": 18964488,
+    "sha256": "d85671b327d4bab8a1aaeb2725584b604d86bc3775cb1c08a3a7624f582bae9a",
+    "archive_materials": [
+      "KHR_materials_unlit"
+    ],
+    "actual_archive_texture_note": "All embedded JPEG images1024x1024; original baked unlit lighting, not relightable PBR. Do not adopt as close asset. No scan content committed."
+  },
+  {
+    "title": "Barn in the Swiss mountains",
+    "creator": "hdrpano",
+    "source_model": "https://sketchfab.com/3d-models/74dd4caeea2b4ec2bc307c7fbaf8cad7",
+    "source_original_license_metadata": "https://api.sketchfab.com/v3/models/74dd4caeea2b4ec2bc307c7fbaf8cad7",
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "original_is_downloadable": true,
+    "source_reported_faces": 467232,
+    "retrieved_public_archive": "https://huggingface.co/datasets/allenai/objaverse/resolve/836b41eda6d62e16685099f1a0bbe044d4f7f007/glbs/000-015/74dd4caeea2b4ec2bc307c7fbaf8cad7.glb",
+    "bytes": 51372308,
+    "sha256": "fc01b3d3d5cb0e9c3fe47c1bca12d99507b288afdac3f59c8fc49567fa55aaaf",
+    "archive_materials": [
+      "KHR_materials_unlit"
+    ],
+    "actual_archive_texture_note": "All embedded JPEG images1024x1024; original baked unlit lighting, not relightable PBR. Do not adopt as close asset. No scan content committed."
+  }
+]

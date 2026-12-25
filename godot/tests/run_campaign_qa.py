@@ -19,6 +19,7 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
+ ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
  ("irish_open_geology","irish_open_geology_qa",[],None),
  ("career_garage_visual","career_garage_visual_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
@@ -51,6 +52,7 @@ SUITES=[
  ("swiss_open_terrain","swiss_open_terrain_qa",["--swiss-survey-detail"],None),
  ("swiss_radial_career_routes","swiss_radial_career_routes",[],None),
  ("swiss_village_realist","swiss_village_realist_qa",["--swiss-survey-detail","--swiss-village-realist"],None),
+ ("swiss_surveyed_skyline","swiss_surveyed_skyline_qa",["--swiss-survey-detail","--swiss-surveyed-skyline"],None),
  ("swiss_valley_art","swiss_valley_art_qa",["--swiss-survey-detail"],None),
  ("swiss_fir_foliage","swiss_fir_foliage_lod_qa",[],None),
  ("regional_lod_seams","regional_lod_seam_qa",["--dolomite-radial","--regional-dense-terrain"],None),
@@ -179,7 +181,7 @@ def run_suite(suite,args,out):
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
-    if name!="persistence": cmd.append("--capture-mode")
+    if name not in ("persistence","world_preview_profile"): cmd.append("--capture-mode")
     start=time.monotonic()
     try:
         logtext=run_logged(cmd,log,args.timeout,env)

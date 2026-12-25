@@ -1,7 +1,7 @@
 class_name CalderaLithofacies
 extends RefCounted
 const FLAG:="--caldera-lithofacies"
-static func active(profile:RegionalTerrainScale)->bool:return profile is CalderaErodedRegion and FLAG in OS.get_cmdline_user_args()
+static func active(profile:RegionalTerrainScale)->bool:return profile is CalderaErodedRegion and WorldPreviewProfile.enabled(FLAG)
 # CPU mirror for distributed audit and authoring, no physical terrain reads or edits.
 static func _hash(p:Vector2)->float:
 	var h:=(((int(p.x)+4096)*73856093)^((int(p.y)+4096)*19349663))&0xffffffff

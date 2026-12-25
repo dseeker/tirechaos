@@ -210,7 +210,13 @@ func _ready() -> void:
 	var initial_stage:=0 if furthest_stage>=MountainWorld.BIOMES.size() else furthest_stage
 	if next_gen_career: initial_stage=career.progress.recommended_stage(career.mode)
 	if capture_mode and capture_stage>=0: initial_stage=clampi(capture_stage,0,MountainWorld.BIOMES.size()-1)
-	if everest_returning:initial_stage=everest_return_stage
+	if everest_returning:
+		initial_stage=everest_return_stage
+		# The geographic scene returns to the ordinary garage. Stage 4 is
+		# itself a scene handoff whenever actual Swiss is enabled; immediately
+		# re-entering Swiss would remove this garage before its deferred open.
+		if initial_stage==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (not capture_mode or WorldPreviewProfile.enabled("--true-scale-swiss")):
+			initial_stage=3
 	load_stage(initial_stage,true)
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
@@ -235,10 +241,10 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		# Legacy and existing capture-mode tests retain their old scene.
 		# Actual next-generation Stage 6 uses full-scale terrain. Capture
 		# bridge QA can explicitly opt in without rewriting unrelated tests.
-		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (not capture_mode or "--true-scale-swiss" in OS.get_cmdline_user_args()):
+		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (not capture_mode or WorldPreviewProfile.enabled("--true-scale-swiss")):
 			_enter_true_scale_swiss()
 			return
-		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (not capture_mode or "--true-scale-everest" in OS.get_cmdline_user_args()):
+		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (not capture_mode or WorldPreviewProfile.enabled("--true-scale-everest")):
 			_enter_true_scale_everest()
 			return
 		_cancel_auto_return("stage change")
@@ -254,7 +260,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	biome=clampi(index,0,MountainWorld.BIOMES.size()-1)
 	world=MountainWorld.new()
 	var meadow_profile:="web" if WebProfile.compatibility() else ("high" if quality else "low")
-	var radial_meadow:=biome==0 and OS.get_cmdline_user_args().has("--irish-scale")
+	var radial_meadow:=biome==0 and WorldPreviewProfile.enabled("--irish-scale")
 	var meadow_path:="res://assets/irish_surface/meadow_bake_"+("regional_" if radial_meadow else "")+meadow_profile+".res"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--scatter-baked="):meadow_path=arg.trim_prefix("--scatter-baked=")
@@ -300,7 +306,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			world.regional_upland_landscape=landscape
 			event("regional_upland_layout",landscape.snapshot())
 		else:landscape.queue_free()
-	if world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or "--dolomite-strata" in OS.get_cmdline_user_args()):
+	if world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
 		var alpine:=DolomiteAlpineLandscape.new()
 		world.add_child(alpine)
 		if alpine.configure(world,quality):

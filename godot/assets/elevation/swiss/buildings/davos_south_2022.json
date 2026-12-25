@@ -1,0 +1,41 @@
+{
+  "item_id": "swissbuildings3d_3_0_2022_1197-33",
+  "asset": {
+    "type": "application/x.filegdb+zip",
+    "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2022_1197-33/swissbuildings3d_3_0_2022_1197-33_2056_5728.gdb.zip",
+    "created": "2023-12-05T13:39:07.700453Z",
+    "updated": "2025-01-21T21:18:09.602699Z",
+    "proj:epsg": 2056,
+    "geoadmin:variant": "tiled",
+    "file:checksum": "122090A0F8F7BF317AD7E4F7E6E17FC8D9CAEA6F0564243DABAFB98F31E1B9EE8269"
+  },
+  "bbox": [
+    9.7626072,
+    46.7643424,
+    9.8210461,
+    46.7924969
+  ],
+  "source_terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "sha256": "90a0f8f7bf317ad7e4f7e6e17fc8d9caea6f0564243dabafb98f31e1b9ee8269",
+  "bytes": 4126096,
+  "license": "swisstopo free official geodata OGD; source attribution mandatory",
+  "credit": "Federal Office of Topography swisstopo, swissBUILDINGS3D 3.0 Beta, 2022 tile1197-33",
+  "actual_triangle_count": 67977,
+  "source_building_count": 621,
+  "source_object_types": {
+    "Gebaeude Einzelhaus": 602,
+    "Im Bau": 8,
+    "Lagertank": 5,
+    "Mauer gross": 3,
+    "Sakrales Gebaeude": 2,
+    "Gebaeude unsichtbar": 1
+  },
+  "local_anchor_lv95": [
+    2780960.0,
+    1190720.0
+  ],
+  "vertical_datum_m": 1000,
+  "derivative_sha256": "8855f64dd1719b820133e57e63a6f9426cc66dc6ef04c2ab698a62c45979776a",
+  "derivative_bytes": 2593260,
+  "geometry": "exact separated WALL+ROOF source triangles, original FLOOR samples, source surveyed roof forms, no added buildings or geometry; only exterior south of physical map"
+}

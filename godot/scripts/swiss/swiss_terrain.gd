@@ -47,6 +47,7 @@ var ponds:Array[Dictionary]=[]
 var release_m:=Vector2(-10,10)
 var visual_material:ShaderMaterial
 var scenic_ring:SwissScenic
+var surveyed_skyline:SwissSurveyedSkyline
 var coarse:Dictionary={}
 var fine:Dictionary={}
 var current_key:=Vector2i(-999,-999)
@@ -63,7 +64,7 @@ func build()->void:
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/swiss_geospatial_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_geospatial.gdshader")
 	visual_material.set_shader_parameter("leafy_meadow",preload("res://assets/terrain/leafy_grass_albedo.jpg"))
-	visual_material.set_shader_parameter("swiss_village_realist","--swiss-village-realist" in OS.get_cmdline_user_args())
+	visual_material.set_shader_parameter("swiss_village_realist",WorldPreviewProfile.enabled("--swiss-village-realist"))
 	visual_material.set_shader_parameter("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
 	for role in ["snow","rock","grass"]:
 		var id:String={"snow":"snow_02","rock":"marble_cliff_03","grass":"short_grass"}[role]
@@ -83,6 +84,8 @@ func build()->void:
 	request_chunks(summit_position())
 	if DisplayServer.get_name()!="headless":
 		scenic_ring=SwissScenic.new();add_child(scenic_ring);scenic_ring.configure(self,true)
+		if WorldPreviewProfile.enabled("--swiss-surveyed-skyline"):
+			surveyed_skyline=SwissSurveyedSkyline.new();add_child(surveyed_skyline);surveyed_skyline.configure(scenic_ring,true)
 
 func is_true_scale_swiss()->bool:return true
 func altitude_m(world_y:float)->float:return world_y+DEM.absolute_datum_m

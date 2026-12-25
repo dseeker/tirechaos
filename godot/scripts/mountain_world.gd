@@ -258,20 +258,20 @@ func normal_at(x: float,z: float) -> Vector3:
 func build(index: int, detailed: bool = true) -> void:
 	biome=index
 	finish_x=float(BIOMES[biome].finish)
-	if biome==0 and OS.get_cmdline_user_args().has("--irish-scale"):
+	if biome==0 and WorldPreviewProfile.enabled("--irish-scale"):
 		regional_profile=IrishRegionalTerrain.new()
 		regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
-	if biome==1 and (OS.get_cmdline_user_args().has("--highland-scale") or OS.get_cmdline_user_args().has("--regional-scale")):
+	if biome==1 and (WorldPreviewProfile.enabled("--highland-scale") or OS.get_cmdline_user_args().has("--regional-scale")):
 		regional_profile=RegionalTerrainScale.new()
 		regional_profile.configure(1)
 		finish_x=regional_profile.finish_x
-	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or "--dolomite-strata" in OS.get_cmdline_user_args()):
-		regional_profile=DolomiteStrataTerrain.new() if "--dolomite-strata" in OS.get_cmdline_user_args() else DolomiteRadialTerrain.new()
+	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
+		regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
 		regional_profile.configure(2)
 		finish_x=regional_profile.finish_x
-	if biome==3 and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or "--caldera-eroded" in OS.get_cmdline_user_args()):
-		regional_profile=CalderaErodedRegion.new() if "--caldera-eroded" in OS.get_cmdline_user_args() else (CalderaRadialRegion.new() if "--caldera-radial" in OS.get_cmdline_user_args() else CalderaRegion.new())
+	if biome==3 and (enable_regional_caldera or "--regional-caldera" in OS.get_cmdline_user_args() or "--caldera-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--caldera-eroded")):
+		regional_profile=CalderaErodedRegion.new() if WorldPreviewProfile.enabled("--caldera-eroded") else (CalderaRadialRegion.new() if "--caldera-radial" in OS.get_cmdline_user_args() else CalderaRegion.new())
 		regional_profile.configure(biome)
 		finish_x=regional_profile.finish_x
 	if regional_profile and OS.get_cmdline_user_args().has("--regional-dense-terrain"):
@@ -452,7 +452,7 @@ func _lighting(detailed: bool) -> void:
 			# The new mostly matte scans do not use the legacy specular uplift.
 			# Retain a physically plausible, neutral sky fill in shadowed valleys,
 			# scoped to the explicit candidate until the combined visual gate.
-			if biome in [0,1] and "--regional-landcover-art" in OS.get_cmdline_user_args() and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+			if biome in [0,1] and WorldPreviewProfile.enabled("--regional-landcover-art") and not "--regional-legacy-material" in OS.get_cmdline_user_args():
 				env.ambient_light_energy=.48 if biome==0 else .52
 				env.ambient_light_color=Color("#c0cbcc") if biome==0 else Color("#c0cbd2")
 	# Dolomite-specific physical exposure and restrained photographed daylight.
@@ -515,7 +515,7 @@ func _terrain() -> void:
 	if regional_profile and biome in [0,1]:
 		regional_landcover_art=RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
-	if regional_landcover_art and "--regional-landcover-art" in OS.get_cmdline_user_args() and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+	if regional_landcover_art and WorldPreviewProfile.enabled("--regional-landcover-art") and not "--regional-legacy-material" in OS.get_cmdline_user_args():
 		mat=regional_landcover_art.material(WebProfile.compatibility())
 		ground_material=mat
 	elif biome==0:

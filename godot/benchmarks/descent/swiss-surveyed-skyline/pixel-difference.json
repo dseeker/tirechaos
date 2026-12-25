@@ -1,0 +1,41 @@
+{
+  "method": "per-pixel RGB absolute delta, not aesthetic quality",
+  "frames": [
+    {
+      "pose": "01-talwiese-gameplay-wide.png",
+      "mean_abs_rgb_8bit": 0.013876851851851852,
+      "pixels_max_delta_gt12": 266,
+      "pixels_max_delta_gt12_pct": 0.07388888888888889,
+      "difference_bounds": [
+        356,
+        147,
+        564,
+        233
+      ]
+    },
+    {
+      "pose": "02-talwiese-real-town-detail.png",
+      "mean_abs_rgb_8bit": 0.0666074074074074,
+      "pixels_max_delta_gt12": 1205,
+      "pixels_max_delta_gt12_pct": 0.33472222222222225,
+      "difference_bounds": [
+        304,
+        55,
+        757,
+        242
+      ]
+    },
+    {
+      "pose": "03-bergwinkel-real-town-detail.png",
+      "mean_abs_rgb_8bit": 0.007056481481481481,
+      "pixels_max_delta_gt12": 152,
+      "pixels_max_delta_gt12_pct": 0.042222222222222223,
+      "difference_bounds": [
+        335,
+        129,
+        608,
+        234
+      ]
+    }
+  ]
+}

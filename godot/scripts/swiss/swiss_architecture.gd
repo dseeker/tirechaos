@@ -4,7 +4,7 @@ extends RefCounted
 ## remain authoritative, authentic licensed exterior PBR scan materials.
 const BASE:="res://assets/terrain/alpine_architecture/"
 var materials:Dictionary={}
-var realist:bool="--swiss-village-realist" in OS.get_cmdline_user_args()
+var realist:bool=WorldPreviewProfile.enabled("--swiss-village-realist")
 var facade_profiles:Dictionary={}
 var profile_counts:Dictionary={}
 var builders:Dictionary={}

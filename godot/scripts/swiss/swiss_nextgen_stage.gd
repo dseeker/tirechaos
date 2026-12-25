@@ -60,7 +60,7 @@ func _ready()->void:
 	trace.start()
 	visual=DisplayServer.get_name()!="headless"
 	var terrain3d_requested:bool="--swiss-terrain3d" in OS.get_cmdline_user_args()
-	world=SwissTerrain.new();world.survey_detail_enabled="--swiss-survey-detail" in OS.get_cmdline_user_args() or terrain3d_requested;add_child(world);world.build()
+	world=SwissTerrain.new();world.survey_detail_enabled=WorldPreviewProfile.enabled("--swiss-survey-detail") or terrain3d_requested;add_child(world);world.build()
 	if terrain3d_requested:
 		terrain3d_visual=SwissTerrain3DBridge.new();add_child(terrain3d_visual);terrain3d_visual.configure(world,not visual)
 	landmarks=SwissLandmarks.new();add_child(landmarks);landmarks.configure(world,visual)

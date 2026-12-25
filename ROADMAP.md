@@ -2,7 +2,7 @@
 
 **Updated:** 25 December 2026 · Desktop-first Godot 4.8 · Product owner: Dan Seeker
 
-**Current public release:** [v0.2.0-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.2.0-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
+**Current public release:** [v0.3.0-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.3.0-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
 
 The version numbers below are **feature milestones, not dates**. We increment the version when the promised scope and its measurable gates pass on the same integrated commit. A prototype on an independent branch does not count as shipped. The desktop edition is the visual reference; the lighter Web edition remains playable. No artificial timers end a moving career tire or storm; distance is a challenge/milestone, not the win condition.
 
@@ -11,9 +11,9 @@ The version numbers below are **feature milestones, not dates**. We increment th
 | Version | Milestone | What must be ready | Status |
 | --- | --- | --- | --- |
 | v0.1 | Godot foundation | First playable native/web preview and base physics | Released, historical |
-| v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | **Public** |
-| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Staging**, 66/80 first integrated suites passed; fixing remaining 14 |
-| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Independent prototypes in progress |
+| v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | Released, historical |
+| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging and release/deploy all passed |
+| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated experimental branch; full release gates still pending |
 | v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
 | v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
 | v0.7 | Every mode and cinematic experience | All seven Trials, five Avalanche arenas, Creator, stable camera/replay/export and complete polished UX | Planned |
@@ -24,11 +24,11 @@ The version numbers below are **feature milestones, not dates**. We increment th
 ## Version acceptance checklists
 
 ### v0.3 — Core playtest fix
-- [ ] Exact native regression passes every suite and trace validator; actual exported WebGL game boots, accepts inputs, plays, scores, returns; no skipped failure-dependent steps.
-- [ ] Fixed natural-rest termination (including movement through valley and heat), 3-second automatic READY, no auto-launch, off-map failure, carry score/hits and volley.
-- [ ] Measured physical contact with varied buried rocks, lightweight cartons and wildlife; no invisible central walls; dramatic material-specific particles and cinematic camera with manual/comfort override.
-- [ ] Unified Everest launch and results controls, five earned consumables, actual multi-throw clearance; premium garage/hub and correct navigation throughout.
-- [ ] Seven extended Trials work through real objectives, restart and results; compile verified Windows/Linux/macOS Apple Silicon artifacts. Release notes and matching hashes. (Mac launch testing is not a requirement for this preview.)
+- [x] Exact native regression passes every suite and trace validator; actual exported WebGL game boots, accepts inputs, plays, scores, returns; no skipped failure-dependent steps.
+- [x] Fixed natural-rest termination (including movement through valley and heat), 3-second automatic READY, no auto-launch, off-map failure, carry score/hits and volley.
+- [x] Measured physical contact with varied buried rocks, lightweight cartons and wildlife; no invisible central walls; dramatic material-specific particles and cinematic camera with manual/comfort override.
+- [x] Unified Everest launch and results controls, five earned consumables, actual multi-throw clearance; premium garage/hub and correct navigation throughout.
+- [x] Seven extended Trials work through real objectives, restart and results; compile verified Windows/Linux/macOS Apple Silicon artifacts. Release notes and matching hashes. (Mac launch testing is not a requirement for this preview.)
 
 ### v0.4 — Open-world geography and visible scale
 - [ ] Industrial optional tutorial, gentle broad Irish hill and larger Highland, Dolomite and Caldera, surveyed Swiss landscape and existing geographic Everest. Use real geographic data where available and clearly distinguish authored terrain.

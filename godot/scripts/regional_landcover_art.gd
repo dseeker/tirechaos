@@ -18,7 +18,7 @@ func configure(p:RegionalTerrainScale)->void:
 	patch.seed=73411+p.stage*71;patch.frequency=.023;patch.fractal_octaves=2
 	var size:=Vector2i(ceili(span.x/GRID_M)+1,ceili(span.y/GRID_M)+1)
 	image=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
-	var use_light_field:=p.stage==1 and "--highland-light-normal-field" in OS.get_cmdline_user_args()
+	var use_light_field:=p.stage==1 and WorldPreviewProfile.enabled("--highland-light-normal-field")
 	var height_posts:=PackedFloat32Array()
 	if use_light_field:height_posts.resize(size.x*size.y)
 	for z in size.y:

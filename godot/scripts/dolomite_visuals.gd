@@ -9,8 +9,8 @@ static func physical()->bool:
 static func material(region:bool)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=SHADER
 	m.set_shader_parameter("regional_scale",region)
-	m.set_shader_parameter("alpine_art",region and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or "--dolomite-strata" in OS.get_cmdline_user_args()))
-	m.set_shader_parameter("strata_art",region and "--dolomite-strata" in OS.get_cmdline_user_args())
+	m.set_shader_parameter("alpine_art",region and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")))
+	m.set_shader_parameter("strata_art",region and WorldPreviewProfile.enabled("--dolomite-strata"))
 	for role in SCANS:
 		for channel in ["albedo","normal","roughness"]:
 			m.set_shader_parameter(role+"_"+("rough" if channel=="roughness" else channel),load("res://assets/terrain/%s_%s.jpg"%[SCANS[role],channel]))
@@ -50,7 +50,7 @@ static func daylight(env:Environment,sun:DirectionalLight3D,camera:CameraAttribu
 	env.volumetric_fog_enabled=desktop and detailed
 	env.volumetric_fog_density=.00012;env.volumetric_fog_length=260.0;env.volumetric_fog_albedo=Color("#aebac4")
 	env.glow_enabled=desktop and detailed;env.glow_intensity=.12;env.glow_bloom=.012
-	if region and "--dolomite-strata" in OS.get_cmdline_user_args():
+	if region and WorldPreviewProfile.enabled("--dolomite-strata"):
 		# Actual extended apron now covers the tangent horizon; use mild
 		# altitude-consistent aerial perspective rather than a dark wall.
 		env.fog_density=.00039

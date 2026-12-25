@@ -90,7 +90,7 @@ func configure(w:SwissTerrain,force_fallback:=false)->bool:
 		NORMAL_MAP_DEPTH*=swiss_fade*.62;
 	""")
 	shader.code=code;mat.shader_override=shader
-	mat.set_shader_param("swiss_village_realist","--swiss-village-realist" in OS.get_cmdline_user_args())
+	mat.set_shader_param("swiss_village_realist",WorldPreviewProfile.enabled("--swiss-village-realist"))
 	mat.set_shader_param("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
 	mat.set_shader_param("swiss_visual_extent",Vector4(MIN_WORLD.x,MIN_WORLD.y,MAX_WORLD.x,MAX_WORLD.y))
 	mat.set_shader_param("swiss_snow_color",preload("res://assets/terrain/snow_02_albedo.jpg"))
