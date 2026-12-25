@@ -22,7 +22,7 @@ func run()->void:
 	await process_frame
 	await process_frame
 	var nav:=root.get_node("ModeNavigation")
-	check(nav.main_menu_button.visible and not paused and nav.hub.cards.size()==11,"Visible persistent Main Menu and eleven actual mode cards")
+	check(nav.main_menu_button.visible and not paused and nav.hub.cards.size()==12,"Visible persistent Main Menu and twelve actual mode cards")
 	var original:=current_scene
 	nav.main_menu_button.pressed.emit()
 	check(paused and nav.hub.visible,"Clickable Main Menu opens mode selection and pauses")
@@ -35,6 +35,8 @@ func run()->void:
 		await process_frame
 		await process_frame
 		var path:String=TireModeHub.MODES[i][4]
+		if path==FreeExplorePlacement.SCENE:
+			current_scene.exploration_panel.close();await process_frame
 		check(current_scene.scene_file_path==path and nav.main_menu_button.visible and not paused,"Reachable mode with Main Menu: "+path)
 		var before:=current_scene
 		await key(KEY_ESCAPE)

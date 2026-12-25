@@ -1,0 +1,6 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":2731.201,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+FACET_POSE_AUDIT { "eye": (-80.39127, 1327.516, -1612.5), "look": (-280.0, 1307.516, -1520.0), "source_normal": (0.903018, 0.097182, -0.418467), "distance_m": 220.907196044922, "tile": (14, 6) }
+FACET_POSE_AUDIT { "eye": (151.2698, 1396.57, -880.8635), "look": (60.0, 1376.57, -840.0), "source_normal": (0.909704, 0.080934, -0.407294), "distance_m": 101.980377197266, "tile": (16, 10) }
+FACET_POSE_AUDIT { "eye": (477.7612, 935.306, 2500.309), "look": (620.0, 915.306, 2390.0), "source_normal": (-0.787991, 0.07499, 0.611103), "distance_m": 181.107788085938, "tile": (19, 30) }

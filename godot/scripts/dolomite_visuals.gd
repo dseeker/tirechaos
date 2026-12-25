@@ -8,6 +8,21 @@ static func physical()->bool:
 	return not WebProfile.compatibility() and bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
 static func material(region:bool,surveyed:=false)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=SHADER
+	var whole:=surveyed and DolomiteSurveyWallMaterial.wants_whole()
+	var wall:=surveyed and DolomiteSurveyWallMaterial.wants_wall()
+	# Only the explicit desktop survey material variant uses added sampler
+	# arrays. Original fictional stages and browser keep previous shader.
+	if whole or wall:
+		var variant:=load(DolomiteSurveyWallMaterial.SHADER) as Shader
+		if variant!=null:
+			m.shader=variant
+			m.set_shader_parameter("survey_whole_ortho",whole)
+			if whole:
+				m.set_shader_parameter("survey_whole_detail",load(DolomiteSurveyWallMaterial.WHOLE+"schlern_playable_ortho_125cm_detail_luma.png"))
+				m.set_shader_parameter("survey_whole_rgb",load(DolomiteSurveyWallMaterial.WHOLE+"schlern_playable_ortho_125cm.jpg"))
+			var bound:=wall and DolomiteSurveyWallMaterial.bind_wall(m)
+			m.set_shader_parameter("survey_directional_strata",bound)
+		else:whole=false;wall=false
 	m.set_shader_parameter("regional_scale",region)
 	m.set_shader_parameter("alpine_art",region and (surveyed or "--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")))
 	m.set_shader_parameter("survey_terrain",surveyed)
@@ -16,6 +31,7 @@ static func material(region:bool,surveyed:=false)->ShaderMaterial:
 	m.set_shader_parameter("survey_art",actual_art)
 	var cliffs:=surveyed and DolomiteSurveyCliffDetail.allowed()
 	m.set_shader_parameter("survey_cliffs",cliffs)
+	m.set_shader_parameter("survey_facet_normals",cliffs and not OS.has_feature("web") and DolomiteCliffFacetPilot.allowed())
 	m.set_shader_parameter("survey_fractures",cliffs and "--dolomite-survey-fractures" in OS.get_cmdline_user_args())
 	var native_ortho:=surveyed and "--dolomite-survey-native-ortho" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://assets/elevation/dolomite_survey_native_ortho/schlern_ortho_petz_20cm_detail_luma.png") and ResourceLoader.exists("res://assets/elevation/dolomite_survey_native_ortho/schlern_ortho_santner_20cm_detail_luma.png")
 	m.set_shader_parameter("survey_native_ortho",native_ortho)

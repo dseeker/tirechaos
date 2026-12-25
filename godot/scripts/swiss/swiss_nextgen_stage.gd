@@ -16,6 +16,10 @@ var targets:SwissTargetField
 var tire:TireDeformableBody
 var rubber:ShaderMaterial
 var career:=CareerRuntime.new()
+var exploration_panel:FreeExplorePanel
+var exploration_origin:=Vector2(INF,INF)
+var exploration_seat:=Vector3.ZERO
+var exploration_launch_panel:EverestLaunchPanel
 var ledger:RefCounted
 var spec:Dictionary={}
 var state:="LOCKED"
@@ -81,6 +85,10 @@ func _ready()->void:
 	if ResourceLoader.exists("res://scripts/career_hit_ledger.gd"):
 		ledger=load("res://scripts/career_hit_ledger.gd").new()
 	_setup_stage()
+	if career.exploring():
+		exploration_panel=FreeExplorePanel.attach(self)
+		exploration_panel.call_deferred("open")
+		if visual:_build_exploration_controls()
 
 ## Integration hook. Caller passes its authoritative career progress, not
 ## a copied/generated award. Headless prior-history fixtures remain read-only.
@@ -123,6 +131,9 @@ func _locked_preview()->void:
 		var east:=world.local_from_lv95(SwissTerrain.VALLEYS[0].lv95);director.look_at(Vector3(east.x,world.height(east.x,east.y)+20,east.y))
 		if controls!=null:controls.text=("SWISS ALPS | EQUIP UNAVAILABLE\nG returns to the garage. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. G returns to career. This preview grants no tires or scores.")
 func choose_tire(id:String)->bool:
+	if career.exploring():
+		if is_instance_valid(exploration_panel):exploration_panel.open()
+		return false
 	if state!="READY" or career.attempt_serial>=0:return false
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return false
 	selected_tire_id=id;_reset_tire();return true
@@ -146,7 +157,8 @@ func _reset_tire()->void:
 	if visual:
 		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerTireArt.material(spec);mesh.material_override=rubber;tire.add_child(mesh)
 	tire.everest_target_contact_sink=_solver_target_contact
-	var p:=world.summit_position();world.request_chunks(p);p=world.summit_position();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
+	var p:=_exploration_start();world.request_chunks(p);p=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
+	if career.exploring() and exploration_origin.is_finite():tire.position.y=maxf(exploration_seat.y,_seat_height(deg_to_rad(heading)))
 	world.request_chunks(tire.position)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(tire.position)
 	targets.sync(tire.position);landmarks.sync(tire.position)
@@ -156,10 +168,11 @@ func _reset_tire()->void:
 	power=clampf(power,range_mps.x,range_mps.y)
 	state="READY";elapsed=0.0;still=0.0;path_length=0.0;top_speed=0.0;last_position=tire.position;pending_hits.clear();auto_return_remaining=-1.0
 func select_release(index:int)->bool:
-	if state!="READY":return false
+	if state!="READY" or career.exploring():return false
 	release_index=posmod(index,RELEASES.size());world.release_m=RELEASES[release_index]
 	_reset_tire();return true
 func _seat_height(aim:float)->float:
+	if career.exploring() and exploration_origin.is_finite():return FreeExplorePlacement.seat_y(world,exploration_origin,spec,aim-PI*.5)
 	var p:=world.summit_position()
 	var forward:=Vector2(sin(aim),-cos(aim))
 	var axis:=Vector2(-forward.y,forward.x)
@@ -171,7 +184,12 @@ func _seat_height(aim:float)->float:
 			top=maxf(top,world.height(q.x,q.y)+radius*cos(t))
 	return top+0.12
 func launch(requested_speed:float,aim_deg:float)->bool:
-	if state!="READY" or shots_left<=0 or not is_instance_valid(tire):return false
+	if state!="READY" or shots_left<=0 or not is_instance_valid(tire) or (career.exploring() and is_instance_valid(exploration_panel) and exploration_panel.visible):return false
+	if career.exploring() and exploration_origin.is_finite():
+		var reason:=FreeExplorePlacement.release_safe(self,world,exploration_origin,spec,deg_to_rad(aim_deg-90.0))
+		if not reason.is_empty():
+			if is_instance_valid(exploration_panel):exploration_panel.open();exploration_panel.status.text=reason
+			return false
 	if ledger==null:return false # no career gate without shared formal ledger
 	if career.attempt_serial<0 and not career.begin(STAGE):return false
 	if career.stage_tire_id!=career.selected_id:return false
@@ -256,8 +274,9 @@ func _finish_run(reason:String)->void:
 	# not a prerequisite for passing. Off-map or timeout cannot pass.
 	stage_result=career.call("finish",stage_score,not world.valley_tag(tire.position).is_empty(),reason,false,status)
 	_event("career_attempt_result",stage_result)
-	auto_return_remaining=3.0
+	if not career.exploring():auto_return_remaining=3.0
 func retry()->bool:
+	if career.exploring():return explore_ready()
 	if state in ["READY","RUNNING","LOCKED","EQUIP UNAVAILABLE"] or bool(stage_result.get("passed",false)):return false
 	if shots_left<=0:
 		shots_left=5
@@ -270,11 +289,14 @@ func prepare_navigation_departure(reload:=false)->void:
 	career.cancel()
 	if reload:
 		get_tree().set_meta(CARRY_IN_RUNTIME,career)
-	else:
+	elif not career.exploring():
 		get_tree().set_meta(CARRY_OUT_RUNTIME,career)
 		var return_stage:=career.progress.recommended_stage(career.mode)
 		get_tree().set_meta(CARRY_OUT_STAGE,clampi(return_stage,0,3))
 func return_to_career()->void:
+	if career.exploring():
+		if is_instance_valid(exploration_panel):exploration_panel.open()
+		return
 	if handoff_pending:return
 	handoff_pending=true
 	prepare_navigation_departure(false)
@@ -290,7 +312,10 @@ func _process(delta:float)->void:
 			auto_return_remaining=-1.0
 			if bool(stage_result.get("passed",false)):return_to_career();return
 			else:retry()
-	if state=="READY" and is_instance_valid(tire):world.prefetch_near(tire.position)
+	if state=="READY" and is_instance_valid(tire):
+		world.prefetch_near(tire.position)
+		if career.exploring() and exploration_origin.is_finite():
+			tire.position.y=_seat_height(deg_to_rad(heading));tire.rotation.y=atan2(cos(deg_to_rad(heading)),sin(deg_to_rad(heading)))
 	if not visual or not is_instance_valid(tire):return
 	if state=="READY":
 		var a:=deg_to_rad(heading);var aim:=Vector3(sin(a),0,-cos(a));var p:=tire.position
@@ -305,8 +330,29 @@ func _process(delta:float)->void:
 		if state=="READY":d.altitude_m=world.altitude_m(tire.position.y)
 		hud.refresh(d)
 		hud.title.text="SWISS ALPS  /  "+str(director.telemetry().get("camera","SUMMIT"))
-		hud.status.text="%s   ·   %s   ·   PONDS %d   ·   © swisstopo / Copernicus DEM"%[RELEASE_NAMES[release_index],["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(heading/45.),8)] if state=="READY" else "%d°"%roundi(world.actual_bearing(tire.position)),tarns.visited.size()]
-	if controls!=null:controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\nQ/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left]
+		hud.status.text="%s   ·   %s   ·   PONDS %d   ·   © swisstopo / Copernicus DEM"%["FREE LAUNCH" if career.exploring() and exploration_origin.is_finite() else RELEASE_NAMES[release_index],["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(heading/45.),8)] if state=="READY" else "%d°"%roundi(world.actual_bearing(tire.position)),tarns.visited.size()]
+	if controls!=null and not career.exploring():controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\nQ/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left]
+	if career.exploring() and controls!=null:
+		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\nF7 MAP  •  NO CAREER RECORD"
+		if is_instance_valid(exploration_launch_panel):
+			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
+			exploration_launch_panel.reflect(state,heading,power,CareerLaunchProfile.speed_range(spec),true,stage_score,hit_ids.size(),shots_left,false)
+			exploration_launch_panel.summary.text="SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
+			exploration_launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
+			exploration_launch_panel.garage_button.text="MAP [F7]"
+func _build_exploration_controls()->void:
+	if is_instance_valid(tire_picker):tire_picker.hide()
+	var layer:=CanvasLayer.new();layer.layer=5;add_child(layer);exploration_launch_panel=EverestLaunchPanel.new();layer.add_child(exploration_launch_panel)
+	exploration_launch_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE);exploration_launch_panel.offset_left=20;exploration_launch_panel.offset_right=-20;exploration_launch_panel.offset_top=-184;exploration_launch_panel.offset_bottom=-14
+	exploration_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)
+	exploration_launch_panel.requested_heading.connect(func(v):if state=="READY":heading=fposmod(v,360.))
+	exploration_launch_panel.requested_power.connect(func(v):if state=="READY":power=clampf(v,CareerLaunchProfile.speed_range(spec).x,CareerLaunchProfile.speed_range(spec).y))
+	exploration_launch_panel.primary_pressed.connect(func():
+		if state=="READY":launch(power,heading)
+		else:explore_ready())
+	exploration_launch_panel.garage_pressed.connect(func():exploration_panel.open())
+	exploration_launch_panel.camera_pressed.connect(func():director.cycle_camera())
+	exploration_launch_panel.reset_pressed.connect(func():explore_ready())
 func _controls()->void:
 	var layer:=CanvasLayer.new();add_child(layer);controls=Label.new();controls.position=Vector2(20,18);controls.add_theme_font_size_override("font_size",18);controls.add_theme_constant_override("outline_size",8);controls.add_theme_color_override("font_outline_color",Color.BLACK);layer.add_child(controls)
 	tire_picker=OptionButton.new();tire_picker.position=Vector2(20,80);layer.add_child(tire_picker);tire_picker.item_selected.connect(func(i):choose_tire(str(tire_picker.get_item_metadata(i))))
@@ -317,6 +363,7 @@ func _refresh_picker()->void:
 		var i:=CareerProgress.TIRE_IDS.find(id);tire_picker.add_item(CareerProgress.TIRE_LABELS[i]);tire_picker.set_item_metadata(tire_picker.item_count-1,id)
 		if id==selected_tire_id:tire_picker.select(tire_picker.item_count-1)
 func _unhandled_input(event:InputEvent)->void:
+	if _exploration_keys(event):return
 	if not event is InputEventKey or not event.pressed:return
 	match event.keycode:
 		KEY_Q:select_release(release_index-1)
@@ -325,8 +372,12 @@ func _unhandled_input(event:InputEvent)->void:
 		KEY_D:heading=fposmod(heading+5,360.0)
 		KEY_W:power+=0.5
 		KEY_S:power-=0.5
-		KEY_SPACE:launch(power,heading)
-		KEY_R:_setup_stage()
+		KEY_SPACE:
+			if career.exploring() and state!="READY":explore_ready()
+			else:launch(power,heading)
+		KEY_R:
+			if career.exploring():explore_ready()
+			else:_setup_stage()
 		KEY_C:director.cycle_camera()
 		KEY_G:
 			if state!="RUNNING":return_to_career()
@@ -355,3 +406,34 @@ func _lighting()->void:
 	if "--baseline-swiss-visual" not in OS.get_cmdline_user_args():
 		SwissVisualCalibration.apply(en,sun,exposure,WebProfile.compatibility(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
 	if WebProfile.compatibility() and not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):exposure=null
+
+func _exploration_start()->Vector3:
+	if career.exploring() and exploration_origin.is_finite():return Vector3(exploration_origin.x,FreeExplorePlacement.ground(world,exploration_origin),exploration_origin.y)
+	return world.summit_position()
+func explore_stage_index()->int:return STAGE
+func explore_ready()->bool:
+	if not career.exploring() or state in ["RUNNING","LOCKED","EQUIP UNAVAILABLE"]:return false
+	if state!="READY":
+		career.start_stage();stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();ledger.call("reset",STAGE);_reset_tire()
+	return state=="READY"
+func explore_switch_stage(index:int)->void:
+	if not career.exploring() or state=="RUNNING" or index==STAGE or not career.progress.stage_available(index,career.mode) or handoff_pending:return
+	handoff_pending=true;career.cancel();get_tree().set_meta(FreeExplorePlacement.RUNTIME_META,career);get_tree().set_meta(FreeExplorePlacement.STAGE_META,index)
+	get_tree().call_deferred("change_scene_to_file",FreeExplorePlacement.SCENE)
+func explore_place(point:Vector2,id:String)->Dictionary:
+	if not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	var checked:=await FreeExplorePlacement.validate(self,world,point,CareerTireArt.lookup(id),deg_to_rad(heading-90.0))
+	if not checked.get("ok",false):return checked
+	if not career.select(CareerProgress.TIRE_IDS.find(id)):return {"ok":false,"reason":"Unable to select this tire."}
+	selected_tire_id=id;exploration_origin=point;exploration_seat=checked.position;_reset_tire();_refresh_picker()
+	if is_instance_valid(exploration_launch_panel):exploration_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)
+	_event("exploration_placement",{"stage":STAGE,"position":LabTrace.vec(tire.position),"ground_y":checked.ground_y,"normal_y":checked.normal_y,"tire_id":id,"career_recorded":false})
+	return checked
+func _exploration_keys(e:InputEvent)->bool:
+	if not career.exploring() or not is_instance_valid(exploration_panel):return false
+	if exploration_panel.visible and e is InputEventKey:
+		if e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_F7]:exploration_panel.close();get_viewport().set_input_as_handled()
+		return true
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7:
+		exploration_panel.open();get_viewport().set_input_as_handled();return true
+	return false

@@ -25,6 +25,7 @@ var clock:=0.
 var bubble_timer:=0.
 var bubble_node:MultiMeshInstance3D
 var vapor_node:MultiMeshInstance3D
+var reservoir:CalderaLavaReservoir
 var vapor_sources:Array[Vector3]=[]
 var bubble_anchors:Array[Vector3]=[]
 var bubble_positions:Array[Vector3]=[]
@@ -60,6 +61,8 @@ func setup(w:MountainWorld)->void:
 	vapor_node=MultiMeshInstance3D.new();vapor_node.name="VisualLocalDegassing";vapor_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;vapor_node.material_override=mist
 	var vapor:=MultiMesh.new();vapor.transform_format=MultiMesh.TRANSFORM_3D;vapor.use_colors=true;vapor.mesh=quad;vapor.instance_count=VAPOR_CAP;vapor.visible_instance_count=0
 	vapor_node.multimesh=vapor;add_child(vapor_node)
+	if CalderaLavaReservoir.active(profile):
+		reservoir=CalderaLavaReservoir.new();reservoir.name="ValidatedCraterPartialFill";add_child(reservoir);reservoir.setup(profile,not WebProfile.compatibility())
 
 # Stable physical-metre lobes, not global periodic stripes. Rounded irregular
 # overlapping lobes have an unequal crown and a shorter nested pressure lip.
@@ -258,9 +261,11 @@ func set_subject(p:Vector3,radius:float,width:float)->void:
 	subject=p;exclusion=sqrt(radius*radius+width*width*.25)+.27
 	material.set_shader_parameter("tire_world",subject)
 	material.set_shader_parameter("tire_clearance",exclusion)
+	if is_instance_valid(reservoir):reservoir.set_subject(subject,exclusion)
 
 func step(dt:float)->void:
 	clock+=dt;material.set_shader_parameter("lava_clock",clock)
+	if is_instance_valid(reservoir):reservoir.step(clock)
 	if build_job.is_empty() and not pending.is_empty():
 		var c:Dictionary=pending.pop_front();var k:Vector2i=c.key
 		if cached.has(Vector3i(k.x,k.y,int(c.near))):_activate(c);_refresh_stats()

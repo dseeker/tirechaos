@@ -8,7 +8,7 @@ const VERSION:=2
 const HitLedger=preload("res://scripts/career_hit_ledger.gd")
 const SAVE_PATH:="user://descent_career_v2.cfg"
 const LEGACY_PATH:="user://descent_scores.cfg"
-enum Mode { CAREER, MASTERY, PRACTICE }
+enum Mode { CAREER, MASTERY, PRACTICE, EXPLORE }
 const STAGE_IDS:=["irish_meadows","highland_run","dolomite_descent","caldera_run","swiss_alps","everest"]
 const STAGE_NAMES:=["Irish Meadows","Highland Run","Dolomite Descent","Caldera Run","Swiss Alps","Everest"]
 const STAGE_GOALS:=[1100,1750,2500,3000,3400,4000]
@@ -133,6 +133,9 @@ func can_select_tire(tire_id:String) -> bool:
 
 func available_tires_for_mode(mode:int) -> Array[String]:
 	var result:Array[String]=[]
+	if mode==Mode.EXPLORE:
+		for id in TIRE_IDS:result.append(id)
+		return result
 	if mode not in [Mode.CAREER,Mode.MASTERY,Mode.PRACTICE]: return result
 	if mode==Mode.MASTERY and not mastery_unlocked(): return result
 	for id in available_tires():
@@ -168,11 +171,13 @@ func next_tire() -> String:
 func stage_available(stage:int,mode:int) -> bool:
 	if stage<0 or stage>=STAGE_IDS.size(): return false
 	match mode:
+		Mode.EXPLORE: return true
 		Mode.CAREER,Mode.PRACTICE: return stage<=mini(cleared_count(),STAGE_IDS.size()-1)
 		Mode.MASTERY: return mastery_unlocked() and stage<=mini(_contiguous(mastery_stars),STAGE_IDS.size()-1)
 	return false
 
 func recommended_stage(mode:int) -> int:
+	if mode==Mode.EXPLORE:return 0
 	if mode==Mode.MASTERY:
 		return mini(_contiguous(mastery_stars),STAGE_IDS.size()-1) if mastery_unlocked() else -1
 	if mode not in [Mode.CAREER,Mode.PRACTICE]: return -1
@@ -212,6 +217,7 @@ func ability_gate_text(ability:String) -> String:
 func can_equip(ability:String,tire_id:String,mode:int) -> bool:
 	if not can_select_tire_for_mode(tire_id,mode): return false
 	if ability.is_empty(): return true
+	if mode==Mode.EXPLORE:return false
 	return mode!=Mode.CAREER and mastery_unlocked() and TIRE_IDS.find(tire_id)>=CAR_RANK and ability in earned_abilities()
 
 func begin_attempt(stage:int,tire_id:String,mode:int,ability: String="") -> Dictionary:
@@ -234,11 +240,11 @@ func finish_attempt(serial:int,score:int,objective_complete:bool,reason:String,h
 	score=clampi(score,0,1000000000)
 	var hit_goal:=HitLedger.hit_goal_for(stage)
 	hit_count=clampi(hit_count,0,1000000000)
-	var stars:=stars_for(stage,score,objective_complete,reason) if hit_count>=hit_goal else 0
+	var stars:=stars_for(stage,score,objective_complete,reason) if hit_count>=hit_goal and mode!=Mode.EXPLORE else 0
 	var before_tires:=available_tires()
 	var before_abilities:=earned_abilities()
 	var before_mastery:=mastery_unlocked()
-	if mode!=Mode.PRACTICE:
+	if mode not in [Mode.PRACTICE,Mode.EXPLORE]:
 		# Failed completions never set a cleared score; retries don't sum
 		# medals or grant another copy of a one-time entitlement.
 		var mode_key: String="clean" if mode==Mode.CAREER else "mastery"
@@ -267,7 +273,7 @@ func finish_attempt(serial:int,score:int,objective_complete:bool,reason:String,h
 	var granted_tires:=available_tires().filter(func(id):return id not in before_tires)
 	var granted_abilities:=earned_abilities().filter(func(id):return id not in before_abilities)
 	return {"attempt":attempt,"score":score,"stars":stars,"passed":stars>0,
-		"recorded":mode!=Mode.PRACTICE,"hits":hit_count,"hit_goal":hit_goal,"challenge_metrics":stage_metrics.duplicate(true),"tires":granted_tires,"abilities":granted_abilities,
+		"recorded":mode not in [Mode.PRACTICE,Mode.EXPLORE],"hits":hit_count,"hit_goal":hit_goal,"challenge_metrics":stage_metrics.duplicate(true),"tires":granted_tires,"abilities":granted_abilities,
 		"mastery_unlocked":not before_mastery and mastery_unlocked()}
 
 func _migrate_legacy(data:ConfigFile) -> void:

@@ -1,0 +1,16 @@
+# Schlern photographic daylight experiment (opt-in)
+
+This is an experimental native-only lighting option for the measured Schlern/Petz
+landscape: launch with the existing survey/cliff flags and additionally
+`--dolomite-survey-photo-light`. It changes only sky, sun, diffuse ambient and
+distance fog. The default and Web remain unchanged. No elevation, tire force,
+collision, target placement, stage rules or camera position is changed.
+
+* Existing CC0 Poly Haven [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 2048 × 1024 radiance source. Raw Radiance RGBE luminance audit identifies brightest pixel (1218,239), centre azimuth 214.189453°, elevation 47.900391°. Mean upper-horizon linear RGB (.440,.473,.574), lower invalid field (.139,.154,.208). These are actual photometric source color values, not the actual sky over Schlern.
+* Exact longitude-only offset maps the photographed solar disk to authored 118° scene azimuth; its measured elevation remains unchanged. Godot's [sky shader documentation](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/sky_shader.html) and engine [spherical coordinates](https://github.com/godotengine/godot/blob/master/servers/rendering/renderer_rd/shaders/environment/sky.glsl) establish the equirectangular mapping. Groundward source is feathered to measured neutral radiance rather than vertically smeared onto lower valleys. The authored direct sun is 64 klux, 5850 K, .75° angular size; radiance cubemap clamps the direct solar disk to avoid double direct sun.
+* Forward+ uses photographic sky diffuse ambient (.66) and existing physical camera and AgX; Compatibility uses bounded neutral blue-gray hemisphere fill (.34 vs .18 baseline) and same light direction, with modest region-wide atmospheric perspective. It is not a claim of exact Dolomite weather or real-time cloud illumination.
+* Lightweight real Godot 4.8 resource/configuration audit: 13/13 opt-in and 1/1 absent flag on an isolated minimal project, verifying actual raw HDR peak, imported resource dimensions and retained bright solar source, shader association, solardisk/sun direction, bounded settings in both parameter configurations. Actual native raster and true Forward+ GPU validation are still required; isolated headless resource test does not certify shader pixels or scene appearance.
+
+## Actual raster review and next calibration
+
+The first native Compatibility render saved all 12 matched frames (three cameras, baseline / forest / photo / both) with the same forest-layout digest. No script or shader errors; two existing exit-time GL texture leak warnings. The photographic cloud shapes help the exterior reference match, but the ungraded sky is visibly too dark and strongly blue compared with the real photo, and forest refinement is overbright in shade. This revision selectively blends bounded neutral-blue low-angle atmospheric airlight into the *visible* blue sky only; cloud highlights, photographed solar disk, direct sun and the lighting cubemap are left intact. New actual raster comparison and true Forward+ GPU acceptance remain pending. Forest material revision is independently tracked.

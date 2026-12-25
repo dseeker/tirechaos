@@ -49,3 +49,4 @@ static func apply_sky_and_light(env:Environment,sun:DirectionalLight3D,desktop:b
 	sun.directional_shadow_max_distance=6000.0
 	sun.directional_shadow_split_1=.01;sun.directional_shadow_split_2=.06;sun.directional_shadow_split_3=.22
 	sun.directional_shadow_fade_start=.92;sun.shadow_bias=.035;sun.shadow_normal_bias=.34
+	if DolomiteSurveyPhotoLight.allowed():DolomiteSurveyPhotoLight.apply(env,sun,desktop)

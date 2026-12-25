@@ -19,6 +19,9 @@ uniform bool strata_art=false;
 uniform bool survey_terrain=false;
 uniform bool survey_art=false;
 uniform bool survey_cliffs=false;
+// Native opt-in: white vertex marker keeps the measured source blend;
+// authored interior fracture vertices may expose individual mesh normals.
+uniform bool survey_facet_normals=false;
 uniform bool survey_fractures=false;
 uniform bool survey_native_ortho=false;
 uniform sampler2D survey_petz_detail : filter_linear_mipmap, repeat_disable;
@@ -41,7 +44,9 @@ void fragment(){
   // or invented fracture normal. Preserve actual coarse geometry too.
   vec2 source_uv=((p-vec2(-4212.0,-4200.0))/2.5+vec2(.5))/3361.0;
   vec3 source_n=normalize(texture(survey_source_normals,source_uv).rgb*2.0-1.0);
-  n=normalize(mix(n,source_n,mix(.32,.84,smoothstep(12.0,65.0,length(VERTEX)))));
+  float source_weight=mix(.32,.84,smoothstep(12.0,65.0,length(VERTEX)));
+  if(survey_facet_normals)source_weight*=clamp(COLOR.r,.35,1.0);
+  n=normalize(mix(n,source_n,source_weight));
  }
  float slope=1.0-abs(n.y);
  // No tightly regular sinusoidal stripes. Coherent talus and vegetation mosaics over metres and hundreds of metres.

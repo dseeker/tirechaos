@@ -1,6 +1,11 @@
 extends Node3D
 # Native campaign. The previous Tire Lab remains available as a separate scene.
 @export var next_gen_career:=false
+@export var exploration_mode:=false
+var exploration_panel:FreeExplorePanel
+var exploration_origin:=Vector2(INF,INF)
+var exploration_seat:=Vector3.ZERO
+var exploration_run_origin:=Vector2.ZERO
 const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
 const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
 const CareerImpact=preload("res://scripts/career_impact_profile.gd")
@@ -174,7 +179,13 @@ func _ready() -> void:
 	var everest_returning:=false
 	var everest_return_stage:=0
 	if next_gen_career:
-		if get_tree().has_meta(EVEREST_OUT_RUNTIME):
+		if exploration_mode:
+			if get_tree().has_meta(FreeExplorePlacement.RUNTIME_META):
+				career=get_tree().get_meta(FreeExplorePlacement.RUNTIME_META);get_tree().remove_meta(FreeExplorePlacement.RUNTIME_META)
+			else:
+				career=CareerRuntimeProfile.new();career.setup_exploration()
+			practice_mode=true
+		elif get_tree().has_meta(EVEREST_OUT_RUNTIME):
 			career=get_tree().get_meta(EVEREST_OUT_RUNTIME)
 			get_tree().remove_meta(EVEREST_OUT_RUNTIME)
 			everest_return_stage=clampi(int(get_tree().get_meta(EVEREST_OUT_STAGE,0)),0,4)
@@ -210,6 +221,9 @@ func _ready() -> void:
 	var initial_stage:=0 if furthest_stage>=MountainWorld.BIOMES.size() else furthest_stage
 	if next_gen_career: initial_stage=career.progress.recommended_stage(career.mode)
 	if capture_mode and capture_stage>=0: initial_stage=clampi(capture_stage,0,MountainWorld.BIOMES.size()-1)
+	if exploration_mode:
+		initial_stage=int(get_tree().get_meta(FreeExplorePlacement.STAGE_META,0))
+		if get_tree().has_meta(FreeExplorePlacement.STAGE_META):get_tree().remove_meta(FreeExplorePlacement.STAGE_META)
 	if everest_returning:
 		initial_stage=everest_return_stage
 		# The geographic scene returns to the ordinary garage. Stage 4 is
@@ -218,6 +232,9 @@ func _ready() -> void:
 		if initial_stage==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (not capture_mode or WorldPreviewProfile.enabled("--true-scale-swiss")):
 			initial_stage=3
 	load_stage(initial_stage,true)
+	if exploration_mode and not everest_handoff_pending:
+		exploration_panel=FreeExplorePanel.attach(self)
+		exploration_panel.call_deferred("open")
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
 func _exit_tree() -> void:
@@ -241,10 +258,10 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		# Legacy and existing capture-mode tests retain their old scene.
 		# Actual next-generation Stage 6 uses full-scale terrain. Capture
 		# bridge QA can explicitly opt in without rewriting unrelated tests.
-		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (not capture_mode or WorldPreviewProfile.enabled("--true-scale-swiss")):
+		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (exploration_mode or not capture_mode or WorldPreviewProfile.enabled("--true-scale-swiss")):
 			_enter_true_scale_swiss()
 			return
-		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (not capture_mode or WorldPreviewProfile.enabled("--true-scale-everest")):
+		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (exploration_mode or not capture_mode or WorldPreviewProfile.enabled("--true-scale-everest")):
 			_enter_true_scale_everest()
 			return
 		_cancel_auto_return("stage change")
@@ -489,9 +506,11 @@ func prepare() -> void:
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
-	world.sync_region(Vector3(MountainWorld.START,world.height(MountainWorld.START,0),0))
-	var spawn_y:float=CareerLaunch.seated_y(world,MountainWorld.START,0,spec,aim) if next_gen_career else world.height(MountainWorld.START,0)+spec.radius+0.12
-	tire.position=Vector3(MountainWorld.START,spawn_y,0)
+	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else Vector2(MountainWorld.START,0)
+	world.sync_region(Vector3(launch_xz.x,world.height(launch_xz.x,launch_xz.y),launch_xz.y))
+	var spawn_y:float=FreeExplorePlacement.seat_y(world,launch_xz,spec,aim) if exploration_mode and exploration_origin.is_finite() else (CareerLaunch.seated_y(world,launch_xz.x,launch_xz.y,spec,aim) if next_gen_career else world.height(launch_xz.x,launch_xz.y)+spec.radius+0.12)
+	if exploration_mode and exploration_origin.is_finite():spawn_y=maxf(spawn_y,exploration_seat.y)
+	tire.position=Vector3(launch_xz.x,spawn_y,launch_xz.y)
 	tire.rotation.y=-aim
 	add_child(tire)
 	tire.body_entered.connect(_tire_contact)
@@ -560,11 +579,15 @@ func effective_spec() -> Dictionary:
 	return campaign_powerups.effective_spec(base_tire_spec())
 
 func launch() -> void:
-	if state!="READY" or shots<=0: return
+	if state!="READY" or shots<=0 or (exploration_mode and is_instance_valid(exploration_panel) and exploration_panel.visible): return
+	if exploration_mode and exploration_origin.is_finite():
+		var reason:=FreeExplorePlacement.release_safe(self,world,exploration_origin,base_tire_spec(),aim)
+		if not reason.is_empty():event_label.text=reason;return
 	if next_gen_career and not career.begin(biome): return
 	run_id+=1
 	shots-=1
 	state="RUNNING"
+	if exploration_mode:exploration_run_origin=Vector2(tire.position.x,tire.position.z)
 	_park_light_cartons(false)
 	aim_preview.hide()
 	if next_gen_career:
@@ -1332,7 +1355,8 @@ func _physics_process(delta: float) -> void:
 	pre_contact_speed=v.length()
 	pre_contact_spin=tire.angular_velocity
 	if v.length()>0.4: pre_contact_dir=v.normalized()
-	if world.regional_profile and world.regional_profile.radial_launch:
+	if exploration_mode:distance=maxf(distance,Vector2(p.x,p.z).distance_to(exploration_run_origin))
+	elif world.regional_profile and world.regional_profile.radial_launch:
 		distance=maxf(distance,world.regional_profile.progress_distance(p))
 	else:distance+=maxf(0.0,p.x-last_x)
 	total_path+=p.distance_to(last_position)
@@ -1585,7 +1609,7 @@ func _finish(reason: String) -> void:
 		stage_stars=(career.progress.mastery_stars if career.mode==CareerRuntimeProfile.Progress.Mode.MASTERY else career.progress.clean_stars).duplicate()
 		event("career_attempt_result",result)
 		# Invalid solver state ends as a technical failure, with manual retry.
-		if reason in ["RUN COMPLETE","OUT OF MAP"]:
+		if not exploration_mode and reason in ["RUN COMPLETE","OUT OF MAP"]:
 			auto_return_remaining=AUTO_RETURN_SECONDS
 			auto_return_elapsed=0.0
 			event("career_auto_countdown",{"duration_real_s":AUTO_RETURN_SECONDS,"stage":biome,"score":stage_score,"hits":career_hits.hits.size(),"shots_left":shots,"passed":passed})
@@ -1597,7 +1621,9 @@ func _finish(reason: String) -> void:
 			_award_stage_unlock()
 		event("stage_rating",{"stage":biome,"stars":run_stars,"shots_left":shots,"stage_score":stage_score,"target":int(MountainWorld.BIOMES[biome].target),"practice":practice_mode,"mission_complete":objective_met})
 	event_label.text="%s  •  +%d DISTANCE%s%s" % [reason,bonus,"  •  STAGE CLEARED" if passed else "", "  •  UNLOCKED "+newly_unlocked.to_upper() if not newly_unlocked.is_empty() else ""]
-	if next_gen_career:
+	if exploration_mode:
+		event_label.text="EXPLORATION  •  "+reason+"  •  NO CAREER RECORD  •  CONTINUE TO READY"
+	elif next_gen_career:
 		event_label.text+="  •  %d/%d HITS"%[career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
 		if not passed and stage_score>=int(MountainWorld.BIOMES[biome].target) and career_hits.hits.size()<CareerHitLedger.HIT_GOALS[biome]:event_label.text+="  •  HIT MORE TARGETS"
 	if not next_gen_career and not capture_mode and not practice_mode:
@@ -1616,6 +1642,8 @@ func advance(automatic:bool=false) -> void:
 	if state=="READY":
 		if not automatic:launch()
 	elif state=="RESULTS":
+		if exploration_mode:
+			explore_ready();return
 		if next_gen_career and run_stars>0:
 			var unlock_message:=newly_unlocked
 			var mastery_earned:bool=career.last_result.get("mastery_unlocked",false)
@@ -1722,6 +1750,12 @@ func _play_replay(delta: float) -> void:
 		if camera.shot!=old_shot: _update_hud()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if exploration_mode and is_instance_valid(exploration_panel):
+		if exploration_panel.visible:
+			if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_F7]:exploration_panel.close()
+			get_viewport().set_input_as_handled();return
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7:
+			exploration_panel.open();get_viewport().set_input_as_handled();return
 	if next_gen_career and is_instance_valid(career_panel) and career_panel.visible:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G,KEY_F8,KEY_ESCAPE]: career_panel.hide()
 		get_viewport().set_input_as_handled()
@@ -1737,7 +1771,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_SPACE: advance()
-			KEY_R: load_stage(biome,true)
+			KEY_R:
+				if exploration_mode:
+					if state!="RUNNING":explore_switch_stage(biome)
+				else:load_stage(biome,true)
 			KEY_C:
 				if state=="RESULTS":_cancel_auto_return("camera inspect")
 				camera.cycle()
@@ -1758,7 +1795,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				if state=="READY": _toggle_garage()
 			KEY_F1,KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6:
 				# Explicit stage practice shortcuts, reset campaign.
-				if next_gen_career: _career_set_stage(e.keycode-KEY_F1,CareerRuntimeProfile.Progress.Mode.PRACTICE)
+				if exploration_mode:explore_switch_stage(e.keycode-KEY_F1)
+				elif next_gen_career: _career_set_stage(e.keycode-KEY_F1,CareerRuntimeProfile.Progress.Mode.PRACTICE)
 				else:
 					practice_mode=true
 					load_stage(e.keycode-KEY_F1,true)
@@ -1767,7 +1805,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				if state=="RUNNING" and not paused: _toggle_pause()
 				_toggle_modes()
 			KEY_F9:
-				if next_gen_career: _career_set_stage(0,CareerRuntimeProfile.Progress.Mode.CAREER)
+				if exploration_mode:explore_switch_stage(0)
+				elif next_gen_career: _career_set_stage(0,CareerRuntimeProfile.Progress.Mode.CAREER)
 				else:
 					practice_mode=false
 					load_stage(0,true)
@@ -1852,6 +1891,9 @@ static func rating_for(score: int,goal: int,remaining: int) -> int:
 	return 1
 
 func _select_tire(index: int) -> void:
+	if exploration_mode:
+		if is_instance_valid(exploration_panel):exploration_panel.open()
+		return
 	if next_gen_career:
 		if state!="READY" or shots<MAX_SHOTS or not career.select(index):
 			tire_menu.select(CareerRuntimeProfile.Progress.TIRE_IDS.find(career.selected_id))
@@ -2030,7 +2072,7 @@ func _hud() -> void:
 		if state=="READY":
 			tire.rotation.y=-aim
 			if next_gen_career:
-				tire.position.y=CareerLaunch.seated_y(world,tire.position.x,tire.position.z,base_tire_spec(),aim)
+				tire.position.y=FreeExplorePlacement.seat_y(world,Vector2(tire.position.x,tire.position.z),base_tire_spec(),aim) if exploration_mode and exploration_origin.is_finite() else CareerLaunch.seated_y(world,tire.position.x,tire.position.z,base_tire_spec(),aim)
 				last_position=tire.position
 			_draw_aim())
 	launch_button=Button.new()
@@ -2057,6 +2099,7 @@ func _hud() -> void:
 	replay_button.pressed.connect(start_replay)
 	line.add_child(replay_button)
 	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
+	if exploration_mode:controls.text="DRAG / RELEASE  ·  SPACE Release / Continue  ·  F7 Explore Map  ·  C Camera  ·  P Pause  ·  V Replay  ·  F12 Settings  ·  NO CAREER RECORDS"
 	col.add_child(controls)
 	var special_row:=HBoxContainer.new()
 	special_row.add_theme_constant_override("separation",10)
@@ -2084,10 +2127,14 @@ func _hud() -> void:
 	special_row.add_child(timing_meter)
 	var special_hint:=_label("ONE EARNED EQUIP  •  Q ACTION / B BOOST" if next_gen_career else "PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
 	special_row.add_child(special_hint)
+	if exploration_mode:
+		career_equip_menu.hide();timing_button.hide();timing_meter.hide();special_hint.hide()
+		if not OS.has_feature("web"):special_row.hide()
 	if OS.has_feature("web"):
 		special_hint.hide()
 		for item in [["POWER UP",func():_activate_selected_ability()],["CAMERA",func():camera.cycle()],["PAUSE",func():
 			if state=="RUNNING": _toggle_pause()],["RESTART",func():load_stage(biome,true)]]:
+			if exploration_mode and item[0]=="POWER UP":continue
 			var action:=Button.new()
 			action.text=item[0]
 			action.pressed.connect(item[1])
@@ -2142,6 +2189,9 @@ func _layout_objectives(viewport_size:Vector2)->void:
 	objective_column.size.x=maxf(120.0,span.y-span.x)
 
 func _toggle_garage()->void:
+	if exploration_mode:
+		if is_instance_valid(exploration_panel):exploration_panel.open()
+		return
 	if next_gen_career:
 		if state=="READY" or state=="RESULTS":
 			_cancel_auto_return("garage")
@@ -2170,6 +2220,7 @@ func _career_equip(index:int)->bool:
 	return true
 
 func _career_set_stage(stage:int,mode:int)->bool:
+	if exploration_mode:return false
 	if not next_gen_career or state=="RUNNING" or not career.progress.stage_available(stage,mode):return false
 	if not career.set_mode(mode):return false
 	practice_mode=mode==CareerRuntimeProfile.Progress.Mode.PRACTICE
@@ -2242,12 +2293,12 @@ func _update_hud() -> void:
 	var profile: Dictionary=MountainWorld.BIOMES[biome]
 	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),profile.name]
 	subheading.text=profile.subtitle
-	camera_badge.text=("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  ")+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION %.1f×"%cinematic_factor if slow_time>0 else "")
+	camera_badge.text=("EXPLORE  /  NO RECORDS  /  " if exploration_mode else ("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  "))+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION %.1f×"%cinematic_factor if slow_time>0 else "")
 	if next_gen_career:
 		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]
 		var available:=career.progress.available_tires_for_mode(career.mode)
 		var next:=career.progress.next_tire()
-		unlock_label.text="GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)]
+		unlock_label.text="EXPLORE  •  ALL 15 TIRES  •  F7 MAP" if exploration_mode else "GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)]
 		var signature:=str(available)+career.selected_id+str(career.mode)
 		if signature!=garage_signature:
 			garage_signature=signature
@@ -2294,12 +2345,14 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	score_label.text="%06d / %d" % [stage_score,profile.target]
 	metrics.text="TIRES %d  ·  %d TARGETS  ·  BEST %d"%[shots,impact_count,best_score]
 	if next_gen_career:
-		metrics.text="SHOTS %d  · VOLLEY %d  · HITS %d/%d"%[shots,career_hits.volleys,career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
+		metrics.text="FREE THROWS  •  HITS %d  •  NO RECORDS"%career_hits.hits.size() if exploration_mode else "SHOTS %d  · VOLLEY %d  · HITS %d/%d"%[shots,career_hits.volleys,career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
+		if exploration_mode:score_label.text="%06d  SESSION"%stage_score;progress_meter.value=0.0
 	if is_instance_valid(launch_controls): launch_controls.visible=state!="RUNNING" or paused
 	if is_instance_valid(hud_art): hud_art.queue_redraw()
 	launch_button.disabled=state!="READY"
 	tire_menu.disabled=state!="READY" or (next_gen_career and career.stage_choice>=0)
 	garage_button.disabled=state!="READY"
+	if exploration_mode:garage_button.text="MAP [F7]"
 	if is_instance_valid(powerup_menu):
 		var sign_key:=str(campaign_powerups.stock)+":"+str(campaign_powerups.selected)+":"+state
 		if sign_key!=power_signature:
@@ -2313,7 +2366,8 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 		timing_button.disabled=state!="READY"
 		timing_meter.value=challenges.release_phase() if challenges.timing_armed else 0.0
 		mission_status.text=challenges.status(self)
-		if next_gen_career:career_objectives.text=career_hits.status()
+		mission_status.visible=not exploration_mode
+		if next_gen_career:career_objectives.text="FREE EXPLORATION  •  F7 MAP  •  NO CAREER AWARDS" if exploration_mode else career_hits.status()
 		powerup_status.text=campaign_powerups.status() if campaign_powerups.selected!=CampaignPowerups.Power.NONE or campaign_powerups.active!=CampaignPowerups.Power.NONE else ""
 	if next_gen_career and is_instance_valid(career_equip_menu):
 		var equip_signature:=str(career.mode)+career.selected_id+str(career.progress.earned_abilities())+str(career.selected_choice)+str(state)+str(shots)+str(campaign_powerups.stock)
@@ -2336,11 +2390,33 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 			powerup_status.text="EQUIP SPENT THIS STAGE"
 		elif career.selected_choice==0:
 			powerup_status.text="CLEAN PHYSICS" if career.mode==CareerRuntimeProfile.Progress.Mode.CAREER else "NO EQUIP SELECTED"
-	if is_instance_valid(powerup_status):powerup_status.visible=not powerup_status.text.is_empty()
+	if is_instance_valid(powerup_status):powerup_status.visible=not exploration_mode and not powerup_status.text.is_empty()
 	if state!="READY" and is_instance_valid(garage_panel): garage_panel.hide()
 	power_slider.editable=state=="READY"
 	aim_slider.editable=state=="READY"
 	next_button.visible=state=="RESULTS" and not replaying
 	next_button.text=("NEXT STAGE" if run_stars>0 else ("NEXT TIRE" if shots>0 else "NEW VOLLEY")) if next_gen_career else ("NEW CAMPAIGN" if biome==MountainWorld.BIOMES.size()-1 else "NEXT STAGE") if stage_score>=int(profile.target) and not run_failed else ("NEXT TIRE" if shots>0 else "RETRY")
+	if exploration_mode:next_button.text="CONTINUE EXPLORING"
 	if next_gen_career and auto_return_remaining>=0.0 and state=="RESULTS":next_button.text+="  •  %ds"%ceili(auto_return_remaining)
 	replay_button.visible=state=="RESULTS" and not replaying
+
+# Free exploration is an isolated profile, not a way to move a career start.
+func explore_stage_index()->int:return biome
+func explore_ready()->bool:
+	if not exploration_mode or state=="RUNNING" or replaying:return false
+	if state=="RESULTS":
+		career.start_stage();career_hits.reset(biome);stage_score=0;campaign_score=0;shots=MAX_SHOTS;prepare()
+	return state=="READY"
+func explore_switch_stage(index:int)->void:
+	if not exploration_mode or state=="RUNNING" or not career.progress.stage_available(index,career.mode):return
+	exploration_origin=Vector2(INF,INF);exploration_seat=Vector3.ZERO;load_stage(index,true)
+	if not everest_handoff_pending and is_instance_valid(exploration_panel):exploration_panel.call_deferred("open")
+func explore_place(point:Vector2,id:String)->Dictionary:
+	if not exploration_mode or state!="READY" or not career.exploring() or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	var selected_spec:=CareerRuntimeProfile.Art.lookup(id)
+	var checked:=await FreeExplorePlacement.validate(self,world,point,selected_spec,aim)
+	if not checked.get("ok",false):return checked
+	if not career.select(CareerRuntimeProfile.Progress.TIRE_IDS.find(id)):return {"ok":false,"reason":"Unable to select this tire."}
+	exploration_origin=point;exploration_seat=checked.position;prepare()
+	event("exploration_placement",{"stage":biome,"position":LabTrace.vec(tire.position),"ground_y":checked.ground_y,"normal_y":checked.normal_y,"tire_id":id,"career_recorded":false})
+	return checked

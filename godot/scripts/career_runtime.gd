@@ -3,7 +3,7 @@ extends RefCounted
 ## Opt-in realistic career adapter; legacy tire indices are not career IDs.
 const Art=preload("res://scripts/career_tire_art.gd")
 const Progress=preload("res://scripts/career_progress.gd")
-const MODES=["Clean career","Mastery replay","Practice (no records)"]
+const MODES=["Clean career","Mastery replay","Practice (no records)","Free exploration (no records)"]
 # Two mutually exclusive size choices share the same earned ability ID.
 const CHOICE_IDS=["","time_slow","ghost_tire","size_mutator","size_mutator","tire_cluster","magnetize","ice_studs","flaming","sticky","spring","rocket"]
 const CHOICE_LABELS=["NO EQUIP","TIME SLOW","GHOST TIRE","SIZE +","SIZE −","TIRE CLUSTER","MAGNETIZE","ICE STUDS","FLAMING","STICKY","SPRING","ROCKET"]
@@ -31,6 +31,11 @@ func setup(capture:bool)->void:
 		if err!=OK: read_only=true
 	selected_id=progress.selected_tire
 	if not progress.can_select_tire_for_mode(selected_id,mode): selected_id="child_bike"
+# Dedicated ephemeral runtime: never read or write the real career profile.
+func setup_exploration()->void:
+	progress=Progress.new();read_only=true;mode=Progress.Mode.EXPLORE
+	selected_id="child_bike";selected_choice=0;attempt_serial=-1;stage_choice=-1;stage_tire_id=""
+func exploring()->bool:return mode==Progress.Mode.EXPLORE
 func spec()->Dictionary:
 	var s:=Art.lookup(selected_id)
 	var i:=Progress.TIRE_IDS.find(selected_id)
@@ -60,9 +65,11 @@ func select(index:int)->bool:
 	if not progress.select_tire(id,mode):return false
 	selected_id=id
 	if not choice_available(selected_choice):selected_choice=0
-	if mode!=Progress.Mode.PRACTICE:save()
+	if mode not in [Progress.Mode.PRACTICE,Progress.Mode.EXPLORE]:save()
 	return true
 func set_mode(next_mode:int)->bool:
+	# Normal career/garage cannot switch to an ephemeral unrestricted mode.
+	if exploring() or next_mode==Progress.Mode.EXPLORE:return exploring() and next_mode==Progress.Mode.EXPLORE
 	if next_mode<0 or next_mode>=MODES.size():return false
 	if next_mode==Progress.Mode.MASTERY and not progress.mastery_unlocked():return false
 	cancel()
@@ -144,4 +151,4 @@ func cancel()->void:
 	attempt_serial=-1
 	attempt_choice=0
 func save()->void:
-	if not read_only:progress.save_profile()
+	if not read_only and not exploring():progress.save_profile()

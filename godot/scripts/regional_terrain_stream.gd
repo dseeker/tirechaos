@@ -53,6 +53,20 @@ var bridges_enabled:=true
 var survey_cliff_spacings:Dictionary={}
 var survey_static_edges:Dictionary={}
 var survey_grid_indices:Dictionary={}
+var survey_facet_keys:Dictionary={}
+var survey_facet_stats:Dictionary={}
+var survey_facet_mapwide:=false
+var survey_facet_centers:Dictionary={}
+var survey_facet_active:Dictionary={}
+var survey_facet_wanted:Array[Vector2i]=[]
+var survey_facet_worker:=Thread.new()
+var survey_facet_build_key:=Vector2i(-999,-999)
+var survey_facet_tick:=1.0
+var survey_facet_peak:=0
+var survey_facet_uploads:=0
+var survey_facet_retires:=0
+var survey_facet_discards:=0
+var survey_facet_peak_upload_ms:=0.0
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
 	world=land
 	profile=info
@@ -61,6 +75,13 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	dense_visuals=DisplayServer.get_name()!="headless"
 	bridges_enabled=RegionalLodSeam.allowed()
 	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
+	if not survey_cliff_spacings.is_empty() and DolomiteCliffFacetPilot.allowed():
+		survey_facet_mapwide=DolomiteCliffFacetPilot.mapwide_allowed()
+		survey_facet_keys=DolomiteCliffFacetPilot.keys(survey_facet_mapwide)
+		if survey_facet_mapwide:
+			for k in survey_facet_keys:
+				var o:=_origin(k)+Vector3(TILE*.5,0,TILE*.5)
+				o.y=profile.height(o.x,o.z);survey_facet_centers[k]=o
 	set_process(profile.dense_geometry and dense_visuals)
 	if profile.dense_geometry:
 		dense_indices=_indices(TILE/profile.fine_spacing_m)
@@ -149,6 +170,11 @@ func _key(p:Vector3)->Vector2i:
 # Static measured adaptive survey visual mesh. Packed arrays avoid millions
 # of SurfaceTool calls; exact original field positions, no collision changes.
 func _survey_visual_mesh(k:Vector2i,spacing:int)->ArrayMesh:
+	if not survey_facet_mapwide and survey_facet_keys.has(k) and spacing==int(survey_cliff_spacings.get(k,0)):
+		var pilot:DolomiteCliffFacetPilot=DolomiteCliffLedgePilot.new() if DolomiteCliffLedgePilot.ledges_allowed() else DolomiteCliffFacetPilot.new()
+		var relief:=pilot.build(profile as DolomiteSurveyTerrain,k,spacing)
+		survey_facet_stats[k]=pilot.metrics.duplicate()
+		return relief
 	var ori:=_origin(k);var cells:=TILE/spacing;var count:=(cells+1)*(cells+1)
 	var v:=PackedVector3Array();var n:=PackedVector3Array();var uv:=PackedVector2Array();var tan:=PackedFloat32Array()
 	v.resize(count);n.resize(count);uv.resize(count);tan.resize(count*4)
@@ -352,6 +378,7 @@ func _dense_mesh(k:Vector2i)->ArrayMesh:
 func _exit_tree()->void:
 	# Join the pure-data worker before the immutable profile is destroyed.
 	if prefetch_thread.is_started():prefetch_thread.wait_to_finish()
+	if survey_facet_worker.is_started():survey_facet_worker.wait_to_finish()
 	prefetched.clear()
 # Camera-near medium visual tiers only, never physics. Restore coarse
 # immutable meshes after leaving the local area.
@@ -362,7 +389,7 @@ func _update_medium_lod(k:Vector2i)->void:
 	for dx in range(-2,3):
 		for dz in range(-2,3):
 			var q:=k+Vector2i(dx,dz)
-			if not coarse.has(q) or fine.has(q):continue
+			if not coarse.has(q) or fine.has(q) or survey_facet_active.has(q):continue
 			if int(survey_cliff_spacings.get(q,profile.coarse_spacing_m))<=maxi(4,profile.coarse_spacing_m/4):continue
 			var o:=_origin(q)+Vector3(TILE*.5,0,TILE*.5)
 			o.y=profile.height(o.x,o.z)
@@ -380,15 +407,59 @@ func _update_medium_lod(k:Vector2i)->void:
 # physics tick. Existing coarse mesh stays visible until replacement.
 func _process(_delta:float)->void:
 	if not profile.dense_geometry or not dense_visuals:return
+	if survey_facet_mapwide:_update_facet_lod(_delta)
 	var chosen_spacing:=maxi(4,profile.coarse_spacing_m/4)
 	for q in medium_wanted:
-		if medium_tiles.has(q) or fine.has(q):continue
+		if medium_tiles.has(q) or fine.has(q) or survey_facet_active.has(q) or q in survey_facet_wanted:continue
 		var start_us:=Time.get_ticks_usec()
 		coarse[q].mesh=_mesh(q,chosen_spacing,not bridges_enabled)
 		medium_tiles[q]=true
 		_reconcile_lod_seams()
 		peak_medium_tiles=maxi(peak_medium_tiles,medium_tiles.size())
 		peak_medium_build_ms=maxf(peak_medium_build_ms,float(Time.get_ticks_usec()-start_us)/1000.0)
+		break
+# One pure-data worker builds authored facet arrays; main thread uploads one
+# tile at most per frame. Current physical/medium/coarse seam system remains
+# authoritative: replacement has exact same base border spacing and heights.
+func _prepare_facet_arrays(k:Vector2i,spacing:int)->Dictionary:
+	var pilot:DolomiteCliffFacetPilot=DolomiteCliffLedgePilot.new() if DolomiteCliffLedgePilot.ledges_allowed() else DolomiteCliffFacetPilot.new()
+	return pilot.build_arrays(profile as DolomiteSurveyTerrain,k,spacing)
+func _update_facet_lod(dt:float)->void:
+	survey_facet_tick+=dt
+	var camera:=get_viewport().get_camera_3d()
+	if camera==null:return
+	if survey_facet_tick>=.45:
+		survey_facet_tick=0.0
+		var rank:=DolomiteCliffFacetPilot.select(survey_facet_keys,survey_facet_centers,camera.global_position,-camera.global_basis.z,camera.fov,get_viewport().get_visible_rect().size.y,fine,DolomiteCliffFacetPilot.MAX_TILES+8)
+		# Retain a resident tile within the slightly wider ranked band to
+		# avoid visible thrash around equal camera distances.
+		survey_facet_wanted.clear()
+		for k in rank:
+			if survey_facet_active.has(k):survey_facet_wanted.append(k)
+		for k in rank:
+			if survey_facet_wanted.size()>=DolomiteCliffFacetPilot.MAX_TILES:break
+			if not k in survey_facet_wanted:survey_facet_wanted.append(k)
+		for k in survey_facet_active.keys():
+			if k in survey_facet_wanted and not fine.has(k):continue
+			if is_instance_valid(coarse.get(k)):coarse[k].mesh=base_meshes[k]
+			survey_facet_active.erase(k);survey_facet_stats.erase(k);survey_facet_retires+=1
+	if survey_facet_worker.is_started():
+		if survey_facet_worker.is_alive():return
+		var result:Dictionary=survey_facet_worker.wait_to_finish();var k:=survey_facet_build_key
+		if k in survey_facet_wanted and not fine.has(k) and is_instance_valid(coarse.get(k)):
+			if medium_tiles.has(k):medium_tiles.erase(k);_reconcile_lod_seams()
+			var start:=Time.get_ticks_usec()
+			coarse[k].mesh=DolomiteCliffLedgePilot.make_ledge_mesh(result.arrays,result.get("block_arrays",[]))
+			survey_facet_peak_upload_ms=maxf(survey_facet_peak_upload_ms,float(Time.get_ticks_usec()-start)/1000.0)
+			survey_facet_uploads+=1
+			survey_facet_active[k]=true;survey_facet_stats[k]=result.metrics
+			survey_facet_peak=maxi(survey_facet_peak,survey_facet_active.size())
+		else:survey_facet_discards+=1
+	if survey_facet_active.size()>=DolomiteCliffFacetPilot.MAX_TILES:return
+	for k in survey_facet_wanted:
+		if survey_facet_active.has(k) or fine.has(k):continue
+		survey_facet_build_key=k
+		survey_facet_worker.start(_prepare_facet_arrays.bind(k,int(survey_cliff_spacings[k])))
 		break
 func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 	_predict_prefetch(p,v)
@@ -543,4 +614,4 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(inst)
 func snapshot()->Dictionary:
-	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}

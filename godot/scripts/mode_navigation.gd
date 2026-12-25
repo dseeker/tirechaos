@@ -55,7 +55,7 @@ func _refresh_button()->void:
 	main_menu_button.anchor_right=anchor_x
 	main_menu_button.offset_left=-230.0 if everest else -105.0
 	main_menu_button.offset_right=-20.0 if everest else 105.0
-	var menu_y:=118.0 if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN] else (12.0 if everest else 8.0)
+	var menu_y:=118.0 if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN,FreeExplorePlacement.SCENE] else (12.0 if everest else 8.0)
 	main_menu_button.offset_top=menu_y
 	main_menu_button.offset_bottom=menu_y+42.0
 	main_menu_button.visible=is_instance_valid(scene) and not menu_open and not _other_modal_visible()
@@ -65,7 +65,7 @@ func _other_modal_visible()->bool:
 	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:return true
 	var scene:=get_tree().current_scene
 	if not is_instance_valid(scene):return false
-	for key in ["mode_hub","career_panel","garage_panel"]:
+	for key in ["mode_hub","career_panel","garage_panel","exploration_panel"]:
 		if key in scene:
 			var panel:Variant=scene.get(key)
 			if is_instance_valid(panel) and panel is Control and panel.visible:return true

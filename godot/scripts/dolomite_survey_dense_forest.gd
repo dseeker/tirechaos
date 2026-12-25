@@ -17,6 +17,7 @@ var world:MountainWorld
 var habitat:DolomiteSurveyHabitat
 var profile:DolomiteSurveyTerrain
 var low:=true
+var refined_light:=false
 var models:Array[Dictionary]=[]
 var shapes:Array[Dictionary]=[]
 var clearance:Dictionary={}
@@ -56,12 +57,14 @@ func configure(owner:DolomiteSurveyHabitat,detailed:bool)->bool:
 	habitat=owner;world=owner.world;profile=world.regional_profile as DolomiteSurveyTerrain
 	if profile==null or not profile.loaded or not allowed():return false
 	low=WebProfile.compatibility() or not detailed
+	refined_light="--dolomite-survey-forest-light" in OS.get_cmdline_user_args()
 	var start:=Time.get_ticks_usec()
 	pm.friction=.82;pm.bounce=.08
 	for species in 2:
 		var model:=DolomiteDenseTreeAsset.make(species)
 		if model.is_empty():return false
 		models.append(model)
+		DolomiteDenseTreeAsset.set_refined_light(model,refined_light)
 		var by_bin:Dictionary={}
 		for i in HEIGHTS.size():
 			var vs:PackedVector3Array=model.faces.duplicate()
@@ -313,5 +316,9 @@ func step(delta:float,tire:Vector3)->void:
 	var camera:=get_viewport().get_camera_3d()
 	sync_view(camera.global_position if is_instance_valid(camera) else tire,tire)
 
+func set_refined_light(enabled:bool)->void:
+	refined_light=enabled
+	for model in models:DolomiteDenseTreeAsset.set_refined_light(model,enabled)
+
 func snapshot()->Dictionary:
-	return {"source_candidates":source_count,"physical_sites":physical_count,"scenic_sites":scenic_count,"excluded_existing":removed_overlap,"cells":cells.size(),"far_batches":far_nodes.size(),"far_source_triangles":(physical_count+scenic_count)*2,"source_record_bytes":(physical_count+scenic_count)*STRIDE*4,"species":Array(species_counts),"physical_sectors":Array(physical_sectors),"active_bodies":physical.size(),"peak_bodies":peak_bodies,"guard_misses":peak_guard_misses,"peak_trunk_triangles":peak_shape_tris,"current_promoted":promoted.size(),"peak_near":peak_near_models,"peak_mid":peak_mid_models,"peak_local_visual_triangles":peak_visual_tris,"setup_ms":setup_ms,"activation_max_ms":activation_ms,"visual_max_ms":view_ms,"field_digest":field_digest}
+	return {"refined_needle_light":refined_light,"source_candidates":source_count,"physical_sites":physical_count,"scenic_sites":scenic_count,"excluded_existing":removed_overlap,"cells":cells.size(),"far_batches":far_nodes.size(),"far_source_triangles":(physical_count+scenic_count)*2,"source_record_bytes":(physical_count+scenic_count)*STRIDE*4,"species":Array(species_counts),"physical_sectors":Array(physical_sectors),"active_bodies":physical.size(),"peak_bodies":peak_bodies,"guard_misses":peak_guard_misses,"peak_trunk_triangles":peak_shape_tris,"current_promoted":promoted.size(),"peak_near":peak_near_models,"peak_mid":peak_mid_models,"peak_local_visual_triangles":peak_visual_tris,"setup_ms":setup_ms,"activation_max_ms":activation_ms,"visual_max_ms":view_ms,"field_digest":field_digest}

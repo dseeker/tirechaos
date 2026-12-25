@@ -203,7 +203,7 @@ func _ready()->void:
 	contents.add_child(controls)
 	controls.add_child(label("02   /   NEXT DESCENT",18,COPPER))
 	mode_picker=OptionButton.new()
-	for n in Runtime.MODES:mode_picker.add_item(n)
+	for n in Runtime.MODES.slice(0,3):mode_picker.add_item(n)
 	button_skin(mode_picker)
 	mode_picker.item_selected.connect(func(_i:int):_refresh_stages())
 	controls.add_child(mode_picker)

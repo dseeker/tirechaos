@@ -14,18 +14,19 @@ const MODES=[
 	["08","RING TOSS","EXTREME PRECISION","Loft a genuinely hollow carcass over a moving, smaller target.","res://scenes/ring_toss.tscn","#5fd3ec"],
 	["09","TIRE GOLF","THE 18-HOLE TOUR","Aim for the green in minimum shots; manage bunkers and par.","res://scenes/tire_golf.tscn","#79d9a1"],
 	["10","AVALANCHE ARTIST","ONE-TIRE DOMINO EFFECT","Start physical chains and maximize cascading destruction.","res://scenes/avalanche_artist.tscn","#f2c46b"],
-	["11","SPEED DEMON","CHECKPOINT TIME TRIAL","Narrow downhill courses, ordered gates and local time records.","res://scenes/speed_demon.tscn","#e18ce2"]
+	["11","SPEED DEMON","CHECKPOINT TIME TRIAL","Narrow downhill courses, ordered gates and local time records.","res://scenes/speed_demon.tscn","#e18ce2"],
+	["12","FREE EXPLORATION","CHOOSE YOUR LAUNCH POINT","Explore the six mountains. Pick any tire and a safe starting spot anywhere. No career records.","res://scenes/descent_explore.tscn","#a6d9b8"]
 ]
 # Static, authentic mode-art crops keep the live game paused behind the hub.
 # Only visible/near-visible card images are loaded; no live offscreen 3D worlds.
 const ART_ROOT:="res://assets/mode_hub/"
-const ART=["career","avalanche","bowling","curling","creator","tutorial","dizzy","ring","golf","artist","speed"]
+const ART=["career","avalanche","bowling","curling","creator","tutorial","dizzy","ring","golf","artist","speed","career"]
 const GROUPS=[
-	["PLAYGROUNDS","BUILD IT. BREAK IT. LEARN IT.",[1,4,5]],
+	["PLAYGROUNDS","BUILD IT. BREAK IT. LEARN IT.",[11,1,4,5]],
 	["PRECISION TRIALS","CONTROL THE LINE. OWN THE SCORE.",[2,3,7,8]],
 	["ADRENALINE","CHAINS, SPINS AND PURE SPEED.",[6,9,10]]
 ]
-const VISUAL_ORDER=[0,1,4,5,2,3,7,8,6,9,10]
+const VISUAL_ORDER=[0,11,1,4,5,2,3,7,8,6,9,10]
 const INK=Color("#0b121a")
 const MIST=Color("#aebfca")
 const ICE=Color("#a2e8fa")
@@ -120,7 +121,7 @@ func _ready() -> void:
 	var controls:=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
 	controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	footer.add_child(controls)
-	footer.add_child(_label("11 MODES  /  LOCAL RECORDS",14,COPPER,true))
+	footer.add_child(_label("%d MODES  /  LOCAL RECORDS"%MODES.size(),14,COPPER,true))
 	_link_focus()
 	resized.connect(_responsive_layout)
 	visibility_changed.connect(_visibility)

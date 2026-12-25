@@ -86,6 +86,29 @@ static func _far(species:int,anchor:Vector3)->Mesh:
 	mesh.custom_aabb=AABB(Vector3(-width*.5,low,-width*.5),Vector3(width,high-low,width))
 	return mesh
 
+# The material-only alternative can be switched on one actual retained
+# mesh allocation for same-pose A/B. It never edits positions, indices,
+# source face arrays, instance layouts, or exported source texture files.
+static func _lighting_pairs(mesh:ArrayMesh)->Array[Dictionary]:
+	var out:Array[Dictionary]=[]
+	for i in mesh.get_surface_count():
+		var old:=mesh.surface_get_material(i) as StandardMaterial3D
+		if old==null or old.resource_name=="SchlernExactTrunk" or old.transparency!=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:continue
+		var candidate:=ShaderMaterial.new()
+		candidate.resource_name="SchlernNeedleTwoSided"
+		candidate.shader=preload("res://shaders/dolomite_dense_needles_lit.gdshader")
+		candidate.set_shader_parameter("needle_color",old.albedo_texture)
+		candidate.set_shader_parameter("tree_height",mesh.get_aabb().size.y)
+		candidate.set_shader_parameter("has_normal",old.normal_enabled and old.normal_texture!=null)
+		if old.normal_texture!=null:candidate.set_shader_parameter("needle_normal",old.normal_texture)
+		out.append({"mesh":mesh,"surface":i,"original":old,"refined":candidate})
+	return out
+
+static func set_refined_light(model:Dictionary,enabled:bool)->void:
+	for row in model.get("lighting_pairs",[]):
+		var mesh:Mesh=row.mesh
+		mesh.surface_set_material(row.surface,row.refined if enabled else row.original)
+
 static func make(species:int)->Dictionary:
 	var near_source:=_parts(species,1);var mid_source:=_parts(species,2)
 	if near_source.is_empty() or mid_source.is_empty():return {}
@@ -100,4 +123,12 @@ static func make(species:int)->Dictionary:
 	var far:=_far(species,anchor)
 	var faces:=trunk.get_faces()
 	if far==null or faces.is_empty():return {}
-	return {"near":near,"mid":mid,"far":far,"trunk":trunk,"faces":faces,"height":near.get_aabb().size.y,"near_tris":near.get_faces().size()/3,"mid_tris":mid.get_faces().size()/3,"trunk_tris":faces.size()/3}
+	var pairs:=_lighting_pairs(near)
+	pairs.append_array(_lighting_pairs(mid))
+	var far_old:=far.surface_get_material(0) as ShaderMaterial
+	var far_lit:=ShaderMaterial.new()
+	far_lit.resource_name="SchlernCrownTwoSided"
+	far_lit.shader=preload("res://shaders/dolomite_dense_tree_impostor_lit.gdshader")
+	far_lit.set_shader_parameter("source_atlas",far_old.get_shader_parameter("source_atlas"))
+	pairs.append({"mesh":far,"surface":0,"original":far_old,"refined":far_lit})
+	return {"lighting_pairs":pairs,"near":near,"mid":mid,"far":far,"trunk":trunk,"faces":faces,"height":near.get_aabb().size.y,"near_tris":near.get_faces().size()/3,"mid_tris":mid.get_faces().size()/3,"trunk_tris":faces.size()/3}

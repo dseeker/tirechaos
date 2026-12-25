@@ -1,0 +1,716 @@
+{
+  "source": "Autonomous Province of Bolzano \u2013 South Tyrol; Ufficio Pianificazione territoriale e cartografia, Orthophoto 2023 RGB",
+  "source_metadata": "https://data.civis.bz.it/it/dataset/ortofoto-2023",
+  "license": "CC BY 4.0 (explicit dataset description, stricter than catalog CC0 heading)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Provincia Autonoma di Bolzano \u2014 Ufficio Pianificazione territoriale e cartografia, Ortofoto 2023. Modified by WMS resampling, mosaicking and gameplay contrast derivation.",
+  "source_native_resolution_m": 0.2,
+  "actual_rendered_wms_output_resolution_m": 1.25,
+  "output_note": "Georeferenced official WMS rendered output at 1.25m/pixel, not original native 20cm; aerial imagery, not rock heights; source includes photographic lighting/cast shadows. Runtime JPEG re-encoded at quality95 4:4:4; exact raw JPEGs retained.",
+  "source_layer": "p_bz-Orthoimagery:Aerial-2023-RGB",
+  "crs": "EPSG:25832 / ETRS89 UTM32N",
+  "bbox_epsg25832_outer": [
+    694979.5000009,
+    5151584.9998786,
+    700099.5000009,
+    5156704.9998786
+  ],
+  "geotransform": [
+    694979.5000009,
+    1.25,
+    0,
+    5156704.9998786,
+    0,
+    -1.25
+  ],
+  "pixel_center_top_left": [
+    694980.1250009,
+    5156704.3748786
+  ],
+  "pixel_center_bottom_right": [
+    700098.8750009,
+    5151585.6248786
+  ],
+  "image_size": [
+    4096,
+    4096
+  ],
+  "coverage_m2": 26214400.0,
+  "game_anchor_utm": [
+    697527.5000009,
+    5154144.9998786
+  ],
+  "game_anchor_xz": [
+    -12.0,
+    0.0
+  ],
+  "game_xz_bounds": [
+    [
+      -2560.0,
+      -2560.0
+    ],
+    [
+      2560.0,
+      2560.0
+    ]
+  ],
+  "uv_equation": "u=(world_x+2560)/5120; v=(world_z+2560)/5120; valid 0..1, first center=0.5/4096. Use original 4.103m macro terrain exterior fallback outside playable edge, with inward feather.",
+  "source_count": 16,
+  "source_raw_bytes": 5041087,
+  "source_tiles": [
+    {
+      "row": 0,
+      "col": 0,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=694979.5000009%2C5155424.9998786%2C696259.5000009%2C5156704.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        694979.5000009,
+        5155424.9998786,
+        696259.5000009,
+        5156704.9998786
+      ],
+      "pixel_center_top_left": [
+        694980.1250009,
+        5156704.3748786
+      ],
+      "file": "r0_c0.jpg",
+      "bytes": 354072,
+      "sha256": "8e76852de459a3899b8ed36ce60478a9ac4f0d0a59fea6e14c1ddb4052b001db",
+      "type": "JPEG"
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=696259.5000009%2C5155424.9998786%2C697539.5000009%2C5156704.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        696259.5000009,
+        5155424.9998786,
+        697539.5000009,
+        5156704.9998786
+      ],
+      "pixel_center_top_left": [
+        696260.1250009,
+        5156704.3748786
+      ],
+      "file": "r0_c1.jpg",
+      "bytes": 304034,
+      "sha256": "4ac21115b20191b58a2d4bdac1df2b9cdfc9da1b3703d718b90020b47da42d04",
+      "type": "JPEG"
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=697539.5000009%2C5155424.9998786%2C698819.5000009%2C5156704.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        697539.5000009,
+        5155424.9998786,
+        698819.5000009,
+        5156704.9998786
+      ],
+      "pixel_center_top_left": [
+        697540.1250009,
+        5156704.3748786
+      ],
+      "file": "r0_c2.jpg",
+      "bytes": 344694,
+      "sha256": "e034e2d4ae7366244bd05d5aaa092d9c79af35b1d94330b2d34075fd11dcaa13",
+      "type": "JPEG"
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=698819.5000009%2C5155424.9998786%2C700099.5000009%2C5156704.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        698819.5000009,
+        5155424.9998786,
+        700099.5000009,
+        5156704.9998786
+      ],
+      "pixel_center_top_left": [
+        698820.1250009,
+        5156704.3748786
+      ],
+      "file": "r0_c3.jpg",
+      "bytes": 267472,
+      "sha256": "e6ab22c0ad27a05d2474d90ec50f3a297d900727c0a3a3ee4954a59eabeff292",
+      "type": "JPEG"
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=694979.5000009%2C5154144.9998786%2C696259.5000009%2C5155424.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        694979.5000009,
+        5154144.9998786,
+        696259.5000009,
+        5155424.9998786
+      ],
+      "pixel_center_top_left": [
+        694980.1250009,
+        5155424.3748786
+      ],
+      "file": "r1_c0.jpg",
+      "bytes": 327824,
+      "sha256": "c5f9f0ddbf1d2f63d60a5181ed4faf64df8212af422111592fa2718248935b8d",
+      "type": "JPEG"
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=696259.5000009%2C5154144.9998786%2C697539.5000009%2C5155424.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        696259.5000009,
+        5154144.9998786,
+        697539.5000009,
+        5155424.9998786
+      ],
+      "pixel_center_top_left": [
+        696260.1250009,
+        5155424.3748786
+      ],
+      "file": "r1_c1.jpg",
+      "bytes": 313560,
+      "sha256": "c4a57d509e43ce57116c46585f2f2bd87502787db2c97590e9cfcd447689dd33",
+      "type": "JPEG"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=697539.5000009%2C5154144.9998786%2C698819.5000009%2C5155424.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        697539.5000009,
+        5154144.9998786,
+        698819.5000009,
+        5155424.9998786
+      ],
+      "pixel_center_top_left": [
+        697540.1250009,
+        5155424.3748786
+      ],
+      "file": "r1_c2.jpg",
+      "bytes": 315968,
+      "sha256": "0c2568ac6f68e984b8f7a496eb4591861aa37d5ecda99dadaa7e9f4c80499807",
+      "type": "JPEG"
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=698819.5000009%2C5154144.9998786%2C700099.5000009%2C5155424.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        698819.5000009,
+        5154144.9998786,
+        700099.5000009,
+        5155424.9998786
+      ],
+      "pixel_center_top_left": [
+        698820.1250009,
+        5155424.3748786
+      ],
+      "file": "r1_c3.jpg",
+      "bytes": 289169,
+      "sha256": "38ecf6f02bb85c13c55e8d837e775ab8e1ca49abe1d01dd832cfd69508ff89c1",
+      "type": "JPEG"
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=694979.5000009%2C5152864.9998786%2C696259.5000009%2C5154144.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        694979.5000009,
+        5152864.9998786,
+        696259.5000009,
+        5154144.9998786
+      ],
+      "pixel_center_top_left": [
+        694980.1250009,
+        5154144.3748786
+      ],
+      "file": "r2_c0.jpg",
+      "bytes": 372687,
+      "sha256": "9e65eafdcf4820b57d752f6fc7522df994ef6c011c25536e6fa30f98e74c8bb5",
+      "type": "JPEG"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=696259.5000009%2C5152864.9998786%2C697539.5000009%2C5154144.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        696259.5000009,
+        5152864.9998786,
+        697539.5000009,
+        5154144.9998786
+      ],
+      "pixel_center_top_left": [
+        696260.1250009,
+        5154144.3748786
+      ],
+      "file": "r2_c1.jpg",
+      "bytes": 231328,
+      "sha256": "73f42b6dc7b772e797c773d4a5c42fd7323626825df02c0614c5d224d46d958b",
+      "type": "JPEG"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=697539.5000009%2C5152864.9998786%2C698819.5000009%2C5154144.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        697539.5000009,
+        5152864.9998786,
+        698819.5000009,
+        5154144.9998786
+      ],
+      "pixel_center_top_left": [
+        697540.1250009,
+        5154144.3748786
+      ],
+      "file": "r2_c2.jpg",
+      "bytes": 233016,
+      "sha256": "56ebb10a80aeca81419b4731c894f51778cb19ebbb458ca4180090c1811a356e",
+      "type": "JPEG"
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=698819.5000009%2C5152864.9998786%2C700099.5000009%2C5154144.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        698819.5000009,
+        5152864.9998786,
+        700099.5000009,
+        5154144.9998786
+      ],
+      "pixel_center_top_left": [
+        698820.1250009,
+        5154144.3748786
+      ],
+      "file": "r2_c3.jpg",
+      "bytes": 316532,
+      "sha256": "a50ed105c5a4ae70f21c519ac7e1144fc8a77d0b93563df37f1f2e701ab138f7",
+      "type": "JPEG"
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=694979.5000009%2C5151584.9998786%2C696259.5000009%2C5152864.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        694979.5000009,
+        5151584.9998786,
+        696259.5000009,
+        5152864.9998786
+      ],
+      "pixel_center_top_left": [
+        694980.1250009,
+        5152864.3748786
+      ],
+      "file": "r3_c0.jpg",
+      "bytes": 335305,
+      "sha256": "a0dac001c7989d75d32371128094a7aad16c355484bb2e3743c49d0c130dc1af",
+      "type": "JPEG"
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=696259.5000009%2C5151584.9998786%2C697539.5000009%2C5152864.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        696259.5000009,
+        5151584.9998786,
+        697539.5000009,
+        5152864.9998786
+      ],
+      "pixel_center_top_left": [
+        696260.1250009,
+        5152864.3748786
+      ],
+      "file": "r3_c1.jpg",
+      "bytes": 363649,
+      "sha256": "d4691a02dcb323851368e8b78c93f858d82e9680c0981c97d7cc5c4dbc8d1182",
+      "type": "JPEG"
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=697539.5000009%2C5151584.9998786%2C698819.5000009%2C5152864.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        697539.5000009,
+        5151584.9998786,
+        698819.5000009,
+        5152864.9998786
+      ],
+      "pixel_center_top_left": [
+        697540.1250009,
+        5152864.3748786
+      ],
+      "file": "r3_c2.jpg",
+      "bytes": 328422,
+      "sha256": "0efe3ef101cfc4b183d687e7ac6af04106ef26703295dd13df5265ef2b7027ee",
+      "type": "JPEG"
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "source_url": "https://geoservices.buergernetz.bz.it/mapproxy/service?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery%3AAerial-2023-RGB&styles=&format=image%2Fjpeg&transparent=false&crs=EPSG%3A25832&bbox=698819.5000009%2C5151584.9998786%2C700099.5000009%2C5152864.9998786&width=1024&height=1024",
+      "bbox_epsg25832_outer": [
+        698819.5000009,
+        5151584.9998786,
+        700099.5000009,
+        5152864.9998786
+      ],
+      "pixel_center_top_left": [
+        698820.1250009,
+        5152864.3748786
+      ],
+      "file": "r3_c3.jpg",
+      "bytes": 343355,
+      "sha256": "6ebaca02ecdd1f511735842b7b1aaec81ed96f33e46496686f849fc7cb7274a1",
+      "type": "JPEG"
+    }
+  ],
+  "decoded_source_mosaic_exact_pixel_check": true,
+  "runtime_rgb": {
+    "file": "schlern_playable_ortho_125cm.jpg",
+    "bytes": 8392565,
+    "sha256": "fcb1a0cc26f9866e38bdf3608f641f3520616c0d9a59220f1f7677eb2b1416cb",
+    "reencoding_mae_8bit": 0.648780087629954,
+    "reencoding_psnr_db": 47.77232013225191
+  },
+  "detail_luma": {
+    "file": "schlern_playable_ortho_125cm_detail_luma.png",
+    "bytes": 12275382,
+    "sha256": "abf793a7687eb475fd91489571573d837550edbb86909ccd136d7ac76ceda79d",
+    "description": "Linear scalar neutral128/255; no source_color; bounded contrast derived from actual decoded source luma minus 4.8m/3.84px Gaussian low pass, multiplied by .8 and clipped \u00b142, then add128. Not albedo, shadows remain at some scales; no height inference. Full-image blur across all source tile seams."
+  },
+  "source_numerical_coverage": {
+    "all_16_tiles_nonblank": true,
+    "tile_stats": [
+      {
+        "row": 0,
+        "col": 0,
+        "mean_luma": 75.94976806640625,
+        "stdev_luma": 35.64490509033203,
+        "near_black_fraction": 7.62939453125e-06,
+        "near_white_fraction": 4.00543212890625e-05
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "mean_luma": 69.76908874511719,
+        "stdev_luma": 46.63572311401367,
+        "near_black_fraction": 0.00011444091796875,
+        "near_white_fraction": 0.0005903244018554688
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "mean_luma": 72.28477478027344,
+        "stdev_luma": 42.65532302856445,
+        "near_black_fraction": 5.817413330078125e-05,
+        "near_white_fraction": 0.00020313262939453125
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "mean_luma": 99.5218276977539,
+        "stdev_luma": 44.08783721923828,
+        "near_black_fraction": 0.0005865097045898438,
+        "near_white_fraction": 9.5367431640625e-06
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "mean_luma": 83.5548324584961,
+        "stdev_luma": 52.48278045654297,
+        "near_black_fraction": 0.000110626220703125,
+        "near_white_fraction": 0.00019168853759765625
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "mean_luma": 119.82266998291016,
+        "stdev_luma": 66.06270599365234,
+        "near_black_fraction": 0.00023651123046875,
+        "near_white_fraction": 0.002414703369140625
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "mean_luma": 88.72721862792969,
+        "stdev_luma": 58.050907135009766,
+        "near_black_fraction": 0.0005340576171875,
+        "near_white_fraction": 0.00034236907958984375
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "mean_luma": 92.71868133544922,
+        "stdev_luma": 45.517127990722656,
+        "near_black_fraction": 0.000446319580078125,
+        "near_white_fraction": 2.956390380859375e-05
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "mean_luma": 105.65890502929688,
+        "stdev_luma": 51.36662673950195,
+        "near_black_fraction": 0.00032520294189453125,
+        "near_white_fraction": 0.00017547607421875
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "mean_luma": 151.38523864746094,
+        "stdev_luma": 32.676719665527344,
+        "near_black_fraction": 3.719329833984375e-05,
+        "near_white_fraction": 0.000652313232421875
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "mean_luma": 151.05902099609375,
+        "stdev_luma": 29.31207847595215,
+        "near_black_fraction": 5.340576171875e-05,
+        "near_white_fraction": 0.000701904296875
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "mean_luma": 122.85663604736328,
+        "stdev_luma": 51.21060562133789,
+        "near_black_fraction": 0.0004329681396484375,
+        "near_white_fraction": 0.000301361083984375
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "mean_luma": 73.00360107421875,
+        "stdev_luma": 48.59621810913086,
+        "near_black_fraction": 0.0016698837280273438,
+        "near_white_fraction": 0.00017642974853515625
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "mean_luma": 95.30079650878906,
+        "stdev_luma": 50.46953201293945,
+        "near_black_fraction": 0.0013990402221679688,
+        "near_white_fraction": 0.00020885467529296875
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "mean_luma": 122.22236633300781,
+        "stdev_luma": 51.2983283996582,
+        "near_black_fraction": 0.0002422332763671875,
+        "near_white_fraction": 0.00034236907958984375
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "mean_luma": 129.7017822265625,
+        "stdev_luma": 54.772762298583984,
+        "near_black_fraction": 8.7738037109375e-05,
+        "near_white_fraction": 0.00099945068359375
+      }
+    ]
+  },
+  "comparison_raw_prior_rgb": {
+    "prior_source_bbox": [
+      693326.25,
+      5149943.75,
+      701728.75,
+      5158346.25
+    ],
+    "prior_source_pixels": [
+      2048,
+      2048
+    ],
+    "prior_rendered_wms_resolution": 4.102783203125,
+    "prior_raw_tile_sha256": {
+      "schlern-ortho-RGB-0-0.jpg": "c0cedac756b9289ef9c2482f25db7ff26b760b671fd0d22d3ea3da56c2f2a53c",
+      "schlern-ortho-RGB-1-0.jpg": "af4676e6b09599fb1f1ed9a64f17aa49e62601dc7b54b8e8d50b23e9db3e7e70",
+      "schlern-ortho-RGB-0-1.jpg": "221e838161ecc74a222c0be096a39293f341083ac9ac6a5e7b74a60935bb4c5e",
+      "schlern-ortho-RGB-1-1.jpg": "7af7d6e6b0e36b02a107bd72f7da9a37592353e978c2dd3581d206841942bb02"
+    },
+    "method": "Same 2023 official RGB sources, georeference-match prior actual coarse mosaic via bicubic onto 4096 target grid, compare source luminance highpass at same physical 4.8m scale and adjacent pixel gradients across each of the 16 1.28km tiles; gradient/contrast metric is descriptive not physical texture precision or visual quality. Prior shipped macro is modified classification and intentionally suppressed contrast, not direct RGB.",
+    "source_pixel_count": 16777216,
+    "equivalent_prior_pixel_count_on_same_area": 1557337,
+    "sampling_linear_resolution_ratio": 3.2822265625,
+    "new_vs_old_highpass_rms_mean": 1.3534550133860856,
+    "new_vs_old_adjacent_luma_grad_mean_ratio": 2.5660892137306948,
+    "per_tile_stats": [
+      {
+        "row": 0,
+        "col": 0,
+        "source_highpass_rms": 28.099624633789062,
+        "old_4m_upsample_highpass_rms": 20.47076416015625,
+        "source_adjacent_luma_gradient_mean": 20.620777130126953,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 8.21590518951416,
+        "detail_mean": 127.64136791229248,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "source_highpass_rms": 27.199750900268555,
+        "old_4m_upsample_highpass_rms": 20.441593170166016,
+        "source_adjacent_luma_gradient_mean": 17.23668670654297,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 7.109807968139648,
+        "detail_mean": 127.61690425872803,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "source_highpass_rms": 29.065731048583984,
+        "old_4m_upsample_highpass_rms": 22.66431999206543,
+        "source_adjacent_luma_gradient_mean": 19.311506271362305,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 8.809409141540527,
+        "detail_mean": 127.5922908782959,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "source_highpass_rms": 23.5913143157959,
+        "old_4m_upsample_highpass_rms": 19.00954246520996,
+        "source_adjacent_luma_gradient_mean": 13.15814208984375,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 6.254888534545898,
+        "detail_mean": 127.91930866241455,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "source_highpass_rms": 28.715042114257812,
+        "old_4m_upsample_highpass_rms": 21.084043502807617,
+        "source_adjacent_luma_gradient_mean": 19.209129333496094,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 7.641449928283691,
+        "detail_mean": 127.67984104156494,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "source_highpass_rms": 30.43103790283203,
+        "old_4m_upsample_highpass_rms": 22.091114044189453,
+        "source_adjacent_luma_gradient_mean": 19.496225357055664,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 6.979632377624512,
+        "detail_mean": 127.88840198516846,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "source_highpass_rms": 28.22007942199707,
+        "old_4m_upsample_highpass_rms": 21.0422306060791,
+        "source_adjacent_luma_gradient_mean": 18.311777114868164,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 7.256508827209473,
+        "detail_mean": 127.49318218231201,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "source_highpass_rms": 24.446218490600586,
+        "old_4m_upsample_highpass_rms": 19.02128791809082,
+        "source_adjacent_luma_gradient_mean": 15.06789779663086,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 6.601647853851318,
+        "detail_mean": 127.82950973510742,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "source_highpass_rms": 32.0721321105957,
+        "old_4m_upsample_highpass_rms": 23.143381118774414,
+        "source_adjacent_luma_gradient_mean": 23.61432647705078,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 8.764723777770996,
+        "detail_mean": 127.86599063873291,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "source_highpass_rms": 18.01601219177246,
+        "old_4m_upsample_highpass_rms": 11.602041244506836,
+        "source_adjacent_luma_gradient_mean": 11.889335632324219,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 3.3484549522399902,
+        "detail_mean": 128.07020378112793,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "source_highpass_rms": 16.500028610229492,
+        "old_4m_upsample_highpass_rms": 10.180231094360352,
+        "source_adjacent_luma_gradient_mean": 11.42508316040039,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 3.1343517303466797,
+        "detail_mean": 127.98141574859619,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "source_highpass_rms": 25.243919372558594,
+        "old_4m_upsample_highpass_rms": 17.79033851623535,
+        "source_adjacent_luma_gradient_mean": 18.4803409576416,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 6.019240856170654,
+        "detail_mean": 127.84953212738037,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "source_highpass_rms": 29.032373428344727,
+        "old_4m_upsample_highpass_rms": 21.283737182617188,
+        "source_adjacent_luma_gradient_mean": 20.13829803466797,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 7.794333457946777,
+        "detail_mean": 127.46774864196777,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "source_highpass_rms": 29.82099723815918,
+        "old_4m_upsample_highpass_rms": 22.030960083007812,
+        "source_adjacent_luma_gradient_mean": 22.027820587158203,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 8.473371505737305,
+        "detail_mean": 127.74031829833984,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "source_highpass_rms": 28.043964385986328,
+        "old_4m_upsample_highpass_rms": 21.25042152404785,
+        "source_adjacent_luma_gradient_mean": 18.942031860351562,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 7.605903625488281,
+        "detail_mean": 128.02465915679932,
+        "detail_min": 86,
+        "detail_max": 170
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "source_highpass_rms": 30.4924373626709,
+        "old_4m_upsample_highpass_rms": 23.853670120239258,
+        "source_adjacent_luma_gradient_mean": 20.083377838134766,
+        "old_4m_upsample_adjacent_luma_gradient_mean": 8.618082046508789,
+        "detail_mean": 128.0197343826294,
+        "detail_min": 86,
+        "detail_max": 170
+      }
+    ]
+  }
+}

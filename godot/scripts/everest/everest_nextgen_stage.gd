@@ -10,6 +10,9 @@ var targets:EverestTargetField
 var tire:TireDeformableBody
 var rubber:ShaderMaterial
 var career:=CareerRuntime.new()
+var exploration_panel:FreeExplorePanel
+var exploration_origin:=Vector2(INF,INF)
+var exploration_seat:=Vector3.ZERO
 var ledger:RefCounted
 var spec:Dictionary={}
 var state:="LOCKED"
@@ -288,6 +291,9 @@ func _ready()->void:
 	if ResourceLoader.exists("res://scripts/career_hit_ledger.gd"):
 		ledger=load("res://scripts/career_hit_ledger.gd").new()
 	_setup_stage()
+	if career.exploring():
+		exploration_panel=FreeExplorePanel.attach(self)
+		exploration_panel.call_deferred("open")
 
 ## Integration hook. Caller passes its authoritative career progress, not
 ## a copied/generated award. Headless prior-history fixtures remain read-only.
@@ -334,6 +340,9 @@ func _locked_preview()->void:
 		director.look_at(p+Vector3(550,-180,0))
 		if controls!=null:controls.text=("EVEREST | EQUIP UNAVAILABLE\nG returns to the garage. Select a consumable power or NO EQUIP; special tire variants are not supported here yet." if state=="EQUIP UNAVAILABLE" else "EVEREST | LOCKED\nClear the first five career stages to earn access. G returns to career. This preview grants no tires or scores.")
 func choose_tire(id:String)->bool:
+	if career.exploring():
+		if is_instance_valid(exploration_panel):exploration_panel.open()
+		return false
 	if state!="READY" or career.attempt_serial>=0 or career.stage_choice>=0:return false
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return false
 	selected_tire_id=id;_reset_tire();_refresh_picker();return true
@@ -362,7 +371,7 @@ func _reset_tire()->void:
 		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerTireArt.material(spec);mesh.material_override=rubber;tire.add_child(mesh)
 	tire.snow_contact_sink=snow.observe_contact
 	tire.everest_target_contact_sink=_solver_target_contact
-	var p:=world.summit_position();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
+	var p:=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
 	world.request_chunks(tire.position)
 	targets.sync(tire.position)
 	director.configure(world,radius,exposure)
@@ -373,7 +382,7 @@ func _reset_tire()->void:
 	_preview_aim()
 	_refresh_controls()
 func _seat_height(aim:float)->float:
-	return _support_y(world.summit_position(),aim)
+	return FreeExplorePlacement.seat_y(world,exploration_origin,spec,aim-PI*.5) if career.exploring() and exploration_origin.is_finite() else _support_y(world.summit_position(),aim)
 func _support_y(p:Vector3,aim:float)->float:
 	var forward:=Vector2(sin(aim),-cos(aim))
 	var axis:=Vector2(-forward.y,forward.x)
@@ -385,7 +394,12 @@ func _support_y(p:Vector3,aim:float)->float:
 			top=maxf(top,world.height(q.x,q.y)+radius*cos(t))
 	return top+0.12
 func launch(requested_speed:float,aim_deg:float)->bool:
-	if state!="READY" or shots_left<=0 or not is_instance_valid(tire):return false
+	if state!="READY" or shots_left<=0 or not is_instance_valid(tire) or (career.exploring() and is_instance_valid(exploration_panel) and exploration_panel.visible):return false
+	if career.exploring() and exploration_origin.is_finite():
+		var reason:=FreeExplorePlacement.release_safe(self,world,exploration_origin,spec,deg_to_rad(aim_deg-90.0))
+		if not reason.is_empty():
+			if is_instance_valid(exploration_panel):exploration_panel.open();exploration_panel.status.text=reason
+			return false
 	if ledger==null:return false # no career gate without shared formal ledger
 	if career.attempt_serial<0 and not career.begin(STAGE):return false
 	if career.stage_tire_id!=career.selected_id:return false
@@ -487,8 +501,9 @@ func _finish_run(reason:String)->void:
 	# clear a run. Going off-map or unstable cannot clear, regardless of score.
 	stage_result=career.call("finish",stage_score,valley_seen,reason,power_spent,status)
 	_event("career_attempt_result",stage_result)
-	if reason in ["RUN COMPLETE","OFF MAP"]:auto_return_remaining=3.0
+	if not career.exploring() and reason in ["RUN COMPLETE","OFF MAP"]:auto_return_remaining=3.0
 func retry()->bool:
+	if career.exploring():return explore_ready()
 	if state in ["READY","RUNNING","LOCKED","EQUIP UNAVAILABLE"] or bool(stage_result.get("passed",false)):return false
 	if shots_left<=0:
 		shots_left=5
@@ -503,11 +518,14 @@ func prepare_navigation_departure(reload:=false)->void:
 	career.cancel()
 	if reload:
 		get_tree().set_meta(CARRY_IN_RUNTIME,career)
-	else:
+	elif not career.exploring():
 		get_tree().set_meta(CARRY_OUT_RUNTIME,career)
 		var return_stage:=career.progress.recommended_stage(career.mode)
 		get_tree().set_meta(CARRY_OUT_STAGE,clampi(return_stage,0,4))
 func return_to_career()->void:
+	if career.exploring():
+		if is_instance_valid(exploration_panel):exploration_panel.open()
+		return
 	if handoff_pending:return
 	handoff_pending=true
 	prepare_navigation_departure(false)
@@ -597,7 +615,9 @@ func _controls()->void:
 	launch_panel.primary_pressed.connect(_primary_action)
 	launch_panel.garage_pressed.connect(return_to_career)
 	launch_panel.camera_pressed.connect(func():director.cycle_camera())
-	launch_panel.reset_pressed.connect(_setup_stage)
+	launch_panel.reset_pressed.connect(func():
+		if career.exploring():explore_ready()
+		else:_setup_stage())
 	if visual:
 		aim_preview=MeshInstance3D.new();aim_preview.name="EverestAimDirection"
 		aim_preview.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -620,11 +640,15 @@ func _refresh_controls()->void:
 	var i:=CareerProgress.TIRE_IDS.find(selected_tire_id)
 	var label:String=CareerProgress.TIRE_LABELS[i] if i>=0 else "—"
 	controls.text="06 / 06   EVEREST  •  %s\n%s   •  SCORE %d / 4000   •  HITS %d / 8   •  THROWS %d"%[state,label,stage_score,hit_ids.size(),shots_left]
+	if career.exploring():controls.text="FREE EXPLORATION  •  EVEREST  •  "+state+"\n"+label+"  •  F7 MAP  •  NO CAREER RECORD"
 	if state=="LOCKED":controls.text+="\nClear the first five mountains to earn access."
 	elif state=="EQUIP UNAVAILABLE":controls.text+="\nChoose a supported consumable or NO EQUIP in the garage."
 	elif career.selected_choice!=0:controls.text+="\nQ  •  "+_power_status()
 	var speeds:=CareerLaunchProfile.speed_range(spec) if not spec.is_empty() else Vector2(0,1)
 	launch_panel.reflect(state,heading,power,speeds,career.stage_choice>=0,stage_score,hit_ids.size(),shots_left,bool(stage_result.get("passed",false)))
+	if career.exploring():
+		launch_panel.summary.text="EXPLORATION  •  SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
+		launch_panel.garage_button.text="MAP [F7]";launch_panel.reset_button.text="RETURN TO READY";launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
 	if is_instance_valid(hud):hud.reserve_bottom(launch_panel.size.y+12.0 if launch_panel.visible else 0.0)
 	if is_instance_valid(aim_preview):aim_preview.visible=state=="READY"
 
@@ -664,12 +688,14 @@ func _preview_aim()->void:
 
 func _primary_action()->void:
 	if state=="READY":launch(power,heading)
+	elif career.exploring():explore_ready()
 	elif state not in ["RUNNING","LOCKED","EQUIP UNAVAILABLE"]:
 		auto_return_remaining=-1.0
 		if stage_result.get("passed",false):return_to_career()
 		else:retry()
 
 func _input(event:InputEvent)->void:
+	if _exploration_keys(event):return
 	# A focused slider/button must not consume the established Space launch
 	# shortcut, or let Space activate Garage. Preserve universal pause/menu.
 	if get_tree().paused or not event is InputEventKey or not event.pressed:return
@@ -684,7 +710,8 @@ func _input(event:InputEvent)->void:
 		KEY_SPACE:
 			if not event.echo:_primary_action()
 		KEY_R:
-			if not event.echo:_setup_stage()
+			if not event.echo and not career.exploring():_setup_stage()
+			elif not event.echo and state!="RUNNING":explore_ready()
 		KEY_C:
 			if not event.echo:director.cycle_camera()
 		KEY_Q:
@@ -723,3 +750,33 @@ func _lighting()->void:
 		atmosphere.name="OutdoorAtmospherePilot"
 		add_child(atmosphere)
 		atmosphere.configure(environment,sun,pano.panorama,world.altitude_m(world.summit_position().y),world.altitude_m(0.0),true)
+
+func _exploration_start()->Vector3:
+	if career.exploring() and exploration_origin.is_finite():return Vector3(exploration_origin.x,FreeExplorePlacement.ground(world,exploration_origin),exploration_origin.y)
+	return world.summit_position()
+func explore_stage_index()->int:return STAGE
+func explore_ready()->bool:
+	if not career.exploring() or state in ["RUNNING","LOCKED","EQUIP UNAVAILABLE"]:return false
+	if state!="READY":
+		career.start_stage();stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();ledger.call("reset",STAGE);_reset_tire()
+	return state=="READY"
+func explore_switch_stage(index:int)->void:
+	if not career.exploring() or state=="RUNNING" or index==STAGE or not career.progress.stage_available(index,career.mode) or handoff_pending:return
+	handoff_pending=true;career.cancel();get_tree().set_meta(FreeExplorePlacement.RUNTIME_META,career);get_tree().set_meta(FreeExplorePlacement.STAGE_META,index)
+	get_tree().call_deferred("change_scene_to_file",FreeExplorePlacement.SCENE)
+func explore_place(point:Vector2,id:String)->Dictionary:
+	if not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	var checked:=await FreeExplorePlacement.validate(self,world,point,CareerTireArt.lookup(id),deg_to_rad(heading-90.0))
+	if not checked.get("ok",false):return checked
+	if not career.select(CareerProgress.TIRE_IDS.find(id)):return {"ok":false,"reason":"Unable to select this tire."}
+	selected_tire_id=id;exploration_origin=point;exploration_seat=checked.position;_reset_tire();_refresh_picker()
+	_event("exploration_placement",{"stage":STAGE,"position":LabTrace.vec(tire.position),"ground_y":checked.ground_y,"normal_y":checked.normal_y,"tire_id":id,"career_recorded":false})
+	return checked
+func _exploration_keys(e:InputEvent)->bool:
+	if not career.exploring() or not is_instance_valid(exploration_panel):return false
+	if exploration_panel.visible and e is InputEventKey:
+		if e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_F7]:exploration_panel.close();get_viewport().set_input_as_handled()
+		return true
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7:
+		exploration_panel.open();get_viewport().set_input_as_handled();return true
+	return false
