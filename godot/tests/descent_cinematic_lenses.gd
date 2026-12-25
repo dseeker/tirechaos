@@ -142,10 +142,16 @@ func run() -> void:
 	l=game.camera.lens_snapshot()
 	check(l.deep and l.focal_mm>=24.0 and l.focal_mm<=35.0 and l.aperture_f>7.5,"post-impact rack eases back to wide deep focus")
 	check_optics("POST IMPACT")
-	for i in 11500:
+	# The earlier bounded fixture used a shorter gameplay timer. A freely
+	# rolling tire can take longer to settle or physically leave the map.
+	# This is a QA observation budget, not an actual run endpoint.
+	for i in 28800:
 		if game.state=="RESULTS":break
 		await ticks(1)
-	check(game.state=="RESULTS","actual wildlife run terminates")
+	check(game.state=="RESULTS","actual wildlife run genuinely settles or exits playable mountain")
+	if game.state!="RESULTS":
+		print("CINEMATIC LENS QA %d assertions, %d failures"%[assertions,failures])
+		quit(1);return
 	var score:int=game.stage_score
 	game.start_replay()
 	var replay_frame:Dictionary={}

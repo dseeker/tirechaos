@@ -51,11 +51,18 @@ func run() -> void:
 	await launch_practice(TireSpec.Type.ICE,5)
 	await ticks(10)
 	check(game.surface_name=="ICE" and game.tire.physics_material_override.friction<0.10,"Ice has very low ice friction")
+	# Isolate 2.5 simulation seconds of combustion from deliberate
+	# real-time cinematic slow motion. Still use actual contact/solver.
+	var previous_slow:bool=game.slow_enabled
+	game.slow_enabled=false
 	await launch_practice(TireSpec.Type.FLAMING)
 	var crate:=await contact_target(0)
 	check(is_instance_valid(crate) and crate.broken and game.powers.ignition_count>0,"Flaming physical crate contact ignites debris")
-	await ticks(380)
-	check(game.powers.burning.is_empty() and game.world.debris.get_children().any(func(b):return not b.visible),"burned debris extinguishes and loses collision")
+	for i in 900:
+		if game.powers.burning.is_empty() or game.state!="RUNNING":break
+		await ticks(1)
+	check(game.powers.burning.is_empty() and game.world.debris.get_children().any(func(b):return not b.visible and b.collision_layer==0 and b.collision_mask==0),"burned debris extinguishes and loses collision")
+	game.slow_enabled=previous_slow
 	await launch_practice(TireSpec.Type.STICKY)
 	var barrel:=await contact_target(1)
 	check(is_instance_valid(barrel) and barrel.broken and game.tire.mass>25.0 and game.powers.scraps.size()>0,"Sticky physical barrel contact gains solver mass and visible scrap")

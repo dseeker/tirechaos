@@ -115,6 +115,7 @@ var release_button:Button
 var new_plan_button:Button
 var hud_layout_phase:=""
 var hud_layout_size:=Vector2.ZERO
+var hud_viewport:Viewport
 var headless:=false
 var replay_record:=true
 var return_scene:="res://scenes/descent.tscn"
@@ -144,6 +145,9 @@ func _ready() -> void:
 	_update_hud()
 
 func _exit_tree() -> void:
+	if is_instance_valid(hud_viewport) and hud_viewport.size_changed.is_connected(_layout_hud):
+		hud_viewport.size_changed.disconnect(_layout_hud)
+	hud_viewport=null
 	trace.close()
 
 func event(kind: String,data: Dictionary={}) -> void:
@@ -1332,12 +1336,13 @@ func _build_hud() -> void:
 	_fit_label(help_label)
 	results_label=_label(controls,"",16)
 	_fit_label(results_label)
-	get_viewport().size_changed.connect(_layout_hud)
+	hud_viewport=get_viewport()
+	if is_instance_valid(hud_viewport):hud_viewport.size_changed.connect(_layout_hud)
 	_update_hud()
 
 func _layout_hud() -> void:
-	if not is_instance_valid(title_card):return
-	var size:=get_viewport().get_visible_rect().size
+	if not is_inside_tree() or not is_instance_valid(hud_viewport) or not is_instance_valid(title_card):return
+	var size:=hud_viewport.get_visible_rect().size
 	if size.x<=0 or size.y<=0:return
 	hud_layout_phase=phase
 	hud_layout_size=size
@@ -1403,7 +1408,7 @@ func _update_hud() -> void:
 	status_label.tooltip_text=status_label.text
 	count_label.tooltip_text=count_label.text
 	results_label.tooltip_text=results_label.text
-	if hud_layout_phase!=phase or hud_layout_size!=get_viewport().get_visible_rect().size:
+	if is_inside_tree() and is_instance_valid(hud_viewport) and (hud_layout_phase!=phase or hud_layout_size!=hud_viewport.get_visible_rect().size):
 		_layout_hud()
 		_layout_hud.call_deferred()
 

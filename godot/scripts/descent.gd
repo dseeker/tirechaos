@@ -1530,6 +1530,9 @@ func _apply_frame(frame: Dictionary) -> void:
 		if chunk.visible: chunk.transform=frame.fragments[str(chunk.name)]
 
 func _play_replay(delta: float) -> void:
+	# A replay can start only after a genuine result. Never transform a
+	# still-live tire from an empty replay end frame if called too early.
+	if not replaying or replay_end.is_empty():return
 	replay_accum+=delta*12.0
 	while replay_accum>=1.0:
 		replay_accum-=1.0

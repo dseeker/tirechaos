@@ -40,8 +40,16 @@ func run()->void:
 	check(not g.last_career_prop_impact.is_empty(),"actual giant primary target contact used finite mass")
 	if not g.last_career_prop_impact.is_empty():
 		var a:Dictionary=g.last_career_prop_impact
-		check(a.momentum_error_ns<.1,"actual fragment aggregate momentum handoff")
-		check(a.post_translation_j<=a.initial_translation_j+.1,"actual fragment translation energy handoff")
+		if a.has("fragment_momentum_error_ns"):
+			# The light produce carton has a real Jolt shell; its detached
+			# panels inherit measured post-collision linear/angular momentum,
+			# not the old analytic aggregate impulse schema.
+			check(is_equal_approx(float(a.get("source_mass_kg",0)),4700.0) and is_equal_approx(float(a.get("body_mass_kg",0)),.18) and is_equal_approx(float(a.get("fragment_mass_kg",0)),.18) and float(a.get("impact_impulse_ns",0))>0 and a.get("evidence_type","") in ["solver_manifold","solver_body_delta"],"actual 4700kg tire and .18kg carton solver contact")
+			check(float(a.fragment_momentum_error_ns)<.1,"actual shell panel aggregate momentum handoff")
+			check(float(a.fragment_release_energy_j)<=float(a.body_post_energy_j)+.1,"actual shell panel release does not add energy")
+		else:
+			check(float(a.get("momentum_error_ns",INF))<.1,"actual fragment aggregate momentum handoff")
+			check(float(a.get("post_translation_j",INF))<=float(a.get("initial_translation_j",-INF))+.1,"actual fragment translation energy handoff")
 		print("LIVE GIANT PROP ",a)
 	g.career.cancel()
 	g.tire.freeze=true
@@ -87,6 +95,10 @@ func run()->void:
 		# The first high-power east route is known to cross the previous
 		# valley and genuinely exit the map. Try other legal lower-power
 		# throws rather than accepting that earlier forced result.
+		# Select the normal player-controlled formation camera so this
+		# physics-focused test observes unscaled simulation time. Automatic
+		# multi-beat impact slow-motion is covered by cinematic_lenses.
+		if not e.director.formation_enabled:e.director.cycle_camera()
 		var launch_power:=4.0 if launches==0 else .5
 		check(e.launch(launch_power,heading) and is_equal_approx(e.power,launch_power),"natural ultra launch %.1f m/s at %.0f°"%[launch_power,heading])
 		check(is_equal_approx(e.tire.mass,4700.0),"actual ultra mass retained on release")
@@ -98,7 +110,7 @@ func run()->void:
 		var crossing_path:=-1.0
 		var max_airtime:=0.0
 		var airborne_ticks:=0
-		for i in 28820:
+		for i in 60000:
 			await physics_frame
 			var pos:Vector3=e.tire.position
 			var clearance:float=pos.y-e.world.height(pos.x,pos.z)-e.radius

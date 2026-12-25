@@ -39,11 +39,24 @@ func run()->void:
 		check(matched,"stage %d visible terrain triangle equals actual collision height"%stage)
 		var seamless:=true
 		for x in [0.0,70.0,200.0]:
-			for z in [-120.0,120.0]:
+			for z in [-MountainWorld.MAP_HALF_WIDTH,MountainWorld.MAP_HALF_WIDTH]:
 				var at:=world.height(x,z)
 				seamless=seamless and absf(at-world._distant_height(x,z))<0.001
 		check(seamless,"stage %d scenic and physical edge elevations coincide"%stage)
-		check(not world.outside_map(Vector3(15,10,110)) and world.outside_map(Vector3(15,10,123)),"stage %d open-map boundary unchanged"%stage)
+		# Compare map limits at actual local terrain-relative height.
+		# A fixed world Y=10 is beneath later, much higher mountain surfaces.
+		var edge_inside:=MountainWorld.MAP_HALF_WIDTH-1.0
+		var edge_outside:=MountainWorld.MAP_HALF_WIDTH+2.0
+		var boundary_ok:=true
+		for side in [-1.0,1.0]:
+			var iz:float=side*edge_inside
+			var oz:float=side*edge_outside
+			boundary_ok=boundary_ok and not world.outside_map(Vector3(15,world.height(15,iz)+1.0,iz)) and world.outside_map(Vector3(15,world.height(15,oz)+1.0,oz))
+		for x in [MountainWorld.MAP_MIN_X-2.0,MountainWorld.MAP_MAX_X+2.0]:
+			boundary_ok=boundary_ok and world.outside_map(Vector3(x,world.height(x,0)+1.0,0))
+		check(boundary_ok,"stage %d exact horizontal open-map bounds at local surface"%stage)
+		var floor_y:=world.height(15.0,110.0)
+		check(not world.outside_map(Vector3(15,floor_y-.5,110)) and world.outside_map(Vector3(15,floor_y-11.0,110)),"stage %d actual terrain-relative failure floor"%stage)
 		if stage==4:
 			for i in MountainWorld.TARN_SITES.size():
 				var site:Dictionary=MountainWorld.TARN_SITES[i]
