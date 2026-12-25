@@ -132,7 +132,8 @@ def run_suite(suite,args,out):
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
-    if name!="persistence": cmd.append("--capture-mode")
+    # The sandbox flow verifies actual saved-profile loading and restoration.
+    if name not in ("persistence", "developer_sandbox_flow"): cmd.append("--capture-mode")
     start=time.monotonic()
     try:
         logtext=run_logged(cmd,log,args.timeout,env)
