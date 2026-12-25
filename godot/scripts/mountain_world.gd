@@ -1058,7 +1058,7 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> vo
 			inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if label=="TreeCopses":
 			inst.lod_bias=.40 if WebProfile.compatibility() else 1.15
-			inst.visibility_range_end=105.0 if WebProfile.compatibility() else 200.0
+			inst.visibility_range_end=82.0 if WebProfile.compatibility() else 200.0
 		add_child(inst)
 		inst.position=origin
 

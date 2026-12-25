@@ -7,6 +7,8 @@ const WALL_SITES: Array[Vector3]=[Vector3(32,-30,-12),Vector3(61,14,32),Vector3(
 const SHELTER_SITES: Array[Vector2]=[Vector2(5,-14),Vector2(36,19),Vector2(66,-29)]
 var world: Node3D
 var stone_meshes: Array[Mesh]=[]
+var web_base_batches:Dictionary={}
+var web_base_render_count:=0
 var stone_hulls: Array[PackedVector3Array]=[]
 var wood: StandardMaterial3D
 var wood_end: StandardMaterial3D
@@ -89,12 +91,21 @@ func _stone_shape(index:int,size:Vector3)->ConvexPolygonShape3D:
 func _stone_piece(parent:StaticBody3D,pose:Transform3D,size:Vector3,index:int)->Dictionary:
 	# Normed scan vertices are centered in a unit cube; create a scaled
 	# convex hull using the actual optimized scan, not a collision slab.
-	var visual:=MeshInstance3D.new()
-	visual.mesh=WebProfile.visual_mesh(stone_meshes[index],180)
-	if WebProfile.compatibility():visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visual.transform=pose
-	visual.scale=size
-	parent.add_child(visual)
+	if WebProfile.compatibility() and str(parent.name).ends_with("_Base"):
+		# Anchored wall bases never disappear when a cap releases. Batch them
+		# across sections, partitioned spatially for actual frustum culling.
+		# Each existing CollisionShape3D remains attached to its original body.
+		var tr:=parent.transform*Transform3D(pose.basis*Basis.from_scale(size),pose.origin)
+		var key:=Vector3i(index,floori(tr.origin.x/18.0),floori(tr.origin.z/18.0))
+		if not web_base_batches.has(key):web_base_batches[key]=[]
+		web_base_batches[key].append(tr)
+	else:
+		var visual:=MeshInstance3D.new()
+		visual.mesh=WebProfile.visual_mesh(stone_meshes[index],180)
+		if WebProfile.compatibility():visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual.transform=pose
+		visual.scale=size
+		parent.add_child(visual)
 	var collision:=CollisionShape3D.new()
 	collision.shape=_stone_shape(index,size)
 	collision.transform=pose
@@ -137,6 +148,28 @@ func build_walls()->void:
 				capstones.append(_stone_piece(cap,Transform3D(b,Vector3(stone_x,height_,z)-origin),size,rng.randi_range(0,stone_meshes.size()-1)))
 				loose_stones+=1
 			_register(id,"dry_stone",base,cap,capstones)
+	if WebProfile.compatibility():_flush_web_base_stones()
+
+func _flush_web_base_stones()->void:
+	for key in web_base_batches:
+		var transforms:Array=web_base_batches[key]
+		var mm:=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.mesh=WebProfile.visual_mesh(stone_meshes[key.x],180)
+		mm.instance_count=transforms.size()
+		var origin:=Vector3(key.y*18.0,0,key.z*18.0)
+		for i in transforms.size():
+			var t:Transform3D=transforms[i]
+			t.origin-=origin
+			mm.set_instance_transform(i,t)
+		var inst:=MultiMeshInstance3D.new()
+		inst.name="WebWallBase_%d_%d_%d"%[key.x,key.y,key.z]
+		inst.multimesh=mm
+		inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(inst)
+		inst.position=origin
+		web_base_render_count+=1
+	web_base_batches.clear()
 
 func _register(id:String,kind:String,base:StaticBody3D,breakable:StaticBody3D,pieces:Array[Dictionary])->void:
 	sections[id]={"kind":kind,"base":base,"breakable":breakable,"pieces":pieces,"released":false}

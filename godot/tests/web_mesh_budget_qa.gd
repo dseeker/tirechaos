@@ -26,5 +26,21 @@ func run()->void:
 		if pair[0] in ["dairy-cow","hooded-crow"]:
 			check(lower.surface_get_arrays(0)[Mesh.ARRAY_BONES].size()>0,"actual skin bone data retained "+pair[0])
 		node.free()
+	var world:=MountainWorld.new()
+	root.add_child(world)
+	var farm:=IrishFarmProps.new()
+	world.add_child(farm)
+	farm.configure(world)
+	# Feed the real authored stone mesh batch helper, not the physical bodies.
+	# Per-section body shapes are verified by the independent farm release QA.
+	farm.web_base_batches[Vector3i(0,1,-1)]=[Transform3D(Basis.IDENTITY,Vector3(19,0,-16)),Transform3D(Basis.from_scale(Vector3(.5,.4,.7)),Vector3(21,0,-14))]
+	farm._flush_web_base_stones()
+	var batch:MultiMeshInstance3D=farm.get_node("WebWallBase_0_1_-1")
+	check(batch.multimesh.instance_count==2 and farm.web_base_render_count==1 and farm.web_base_batches.is_empty(),"two anchored source visuals packed into one spatial draw batch")
+	check(batch.position.is_equal_approx(Vector3(18,0,-18)),"actual 18m spatial batch origin retained; dummy renderer has no instance-buffer readback")
+	world.targets.free()
+	world.debris.free()
+	world.queue_free()
+	await process_frame
 	print("WEB MESH BUDGET QA %d assertions, %d failures"%[checks,failures])
 	quit(failures)

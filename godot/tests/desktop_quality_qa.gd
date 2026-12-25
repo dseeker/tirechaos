@@ -50,12 +50,20 @@ func run()->void:
 	check(scanned_shader,"native meadow uses actual vegetation shader")
 	check(source_maps,"photographic color, normal and ORM bound for every plant")
 	check(mips,"all actual plant maps contain imported mipmaps")
+	var native_turf:=IrishMeadowArt.turf_material(false)
+	var native_maps:=true
+	for name in ["leaf_color","leaf_normal","leaf_orm","sparse_color","sparse_normal","sparse_orm","gravel_color","gravel_normal","gravel_orm","short_color","short_normal","short_rough"]:
+		var map:Texture2D=native_turf.get_shader_parameter(name)
+		native_maps=native_maps and is_instance_valid(map) and map.get_image().has_mipmaps()
+	check(native_turf.shader.resource_path.ends_with("irish_turf.gdshader") and native_maps,"native turf retains all twelve actual mipmapped photographic maps")
 	var web_turf:=IrishMeadowArt.turf_material(true)
 	var web_maps:=true
-	for name in ["leaf_color","leaf_normal","leaf_orm","sparse_color","gravel_color","short_color","short_normal","short_rough"]:
+	var web_shader_code:String=web_turf.shader.code
+	for name in ["leaf_color","sparse_color","gravel_color","short_color","short_normal"]:
 		var map:Texture2D=web_turf.get_shader_parameter(name)
-		web_maps=web_maps and is_instance_valid(map) and map.get_image().has_mipmaps()
-	check(web_turf.shader.resource_path.ends_with("irish_turf_web.gdshader") and web_maps,"eight actual mipmapped photographic maps in separate WebGL material")
+		web_maps=web_maps and is_instance_valid(map) and map.get_image().has_mipmaps() and ("texture("+name+",") in web_shader_code
+	check(web_turf.shader.resource_path.ends_with("irish_turf_web.gdshader") and web_maps,"all five actual sampled WebGL photographic maps are populated and mipmapped")
+	check(web_shader_code.count("uniform sampler2D ")==5,"WebGL turf uses exactly five live texture samplers, no unbound legacy maps")
 	check(world.irish_meadow.cells.size()>20,"dense meadow still populated")
 	var stable:=true
 	for x in [-12.0,0.0,12.0,24.0,36.0,48.0,60.0,72.0]:

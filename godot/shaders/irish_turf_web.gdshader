@@ -5,13 +5,10 @@ render_mode diffuse_lambert,specular_disabled;
 // Mipmapping and moderate anisotropy limit grazing-angle shimmer; no strong
 // repeated high-frequency normal/ORM perturbation or procedural hash noise.
 uniform sampler2D leaf_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D leaf_normal:hint_normal,repeat_enable,filter_linear_mipmap;
-uniform sampler2D leaf_orm:repeat_enable,filter_linear_mipmap;
 uniform sampler2D sparse_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D gravel_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D short_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D short_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D short_rough:repeat_enable,filter_linear_mipmap;
 uniform float wind_clock=0.0;
 uniform bool distant_backdrop=false;
 varying vec3 world_p;
@@ -26,14 +23,19 @@ void fragment(){
  float dirt=max(smoothstep(.72,.93,exposed+.12*(patch-.5))*.46,.75*smoothstep(.16,.42,slope));
  vec2 uv=p/2.6;
  vec2 uv2=vec2(uv.x*.819152-uv.y*.573576,uv.x*.573576+uv.y*.819152)*.72+vec2(.31,.67);
+ float far_detail=smoothstep(12.0,38.0,length(VERTEX));
  vec3 turf=mix(texture(short_color,uv).rgb,texture(short_color,uv2).rgb,clamp(field,.16,.84));
+ // The scanned near-field retains fine grain; distant turf gets an explicit
+ // coarse mip and broad color variation, never visible repeated leaf rows.
+ turf=mix(turf,textureLod(short_color,uv*.29,5.0).rgb,far_detail*.88);
  vec3 leaf=texture(leaf_color,p/4.7).rgb;
  vec3 col=mix(turf,leaf,smoothstep(.35,.8,patch)*.15);
  col=mix(col,texture(sparse_color,p/4.1).rgb,smoothstep(.7,.93,patch)*.14);
  col=mix(col*vec3(.86,1.0,.82),texture(gravel_color,p/3.2).rgb,dirt);
- ALBEDO=col*mix(.78,.97,field);
+ float lum=dot(col,vec3(.2126,.7152,.0722));
+ ALBEDO=mix(col,vec3(lum),.35)*vec3(.91,.78,1.02)*mix(.65,.82,field);
  NORMAL_MAP=mix(texture(short_normal,uv).rgb,vec3(.5,.5,1.0),dirt);
- NORMAL_MAP_DEPTH=distant_backdrop?.05:.20;
+ NORMAL_MAP_DEPTH=distant_backdrop?.02:mix(.16,.01,far_detail);
  ROUGHNESS=.89;
  AO=mix(.85,1.0,field);
 }
