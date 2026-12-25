@@ -1,0 +1,60 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS descent C cycles to independent formation
+PASS descent actual contact scoring during formation
+PASS descent formation ignores real impact camera and automatic slow motion
+DESCENT frames=627 framed=627 impacts=1 score=276
+PASS lab C cycles formation
+MODE tire lab actual movement=16.2547206878662 framed=250/250 formation={"active":true,"ahead_m":-2.59637236595154,"distance_m":4.56184768676758,"elevation_deg":50.7278736034796,"seconds":2.08333333333333}
+PASS tire lab real moving subject and active formation
+PASS tire lab actual tire remains framed and camera finite
+PASS lab impact director does not interrupt formation
+PASS tire_bowling C enables formation
+PASS tire_bowling actual launch
+MODE tire_bowling actual movement=13.0172328948975 framed=200/200 formation={"active":true,"ahead_m":-2.54921174049377,"distance_m":3.92592573165894,"elevation_deg":49.4214317378855,"seconds":1.66666666666666}
+PASS tire_bowling real moving subject and active formation
+PASS tire_bowling actual tire remains framed and camera finite
+PASS tire_bowling C returns to normal camera
+PASS tire_curling C enables formation
+PASS tire_curling actual launch
+MODE tire_curling actual movement=9.5840368270874 framed=200/200 formation={"active":true,"ahead_m":-2.54932498931885,"distance_m":3.92707419395447,"elevation_deg":49.4337985712861,"seconds":1.66666666666666}
+PASS tire_curling real moving subject and active formation
+PASS tire_curling actual tire remains framed and camera finite
+PASS tire_curling C returns to normal camera
+PASS dizzy_derby C enables formation
+PASS dizzy_derby actual launch
+MODE dizzy_derby actual movement=11.5304403305054 framed=200/200 formation={"active":true,"ahead_m":-6.32324266433716,"distance_m":9.84277153015137,"elevation_deg":49.4728752047001,"seconds":1.66666666666666}
+PASS dizzy_derby real moving subject and active formation
+PASS dizzy_derby actual tire remains framed and camera finite
+PASS dizzy_derby C returns to normal camera
+PASS ring_toss C enables formation
+PASS ring_toss actual launch
+MODE ring_toss actual movement=8.87370300292969 framed=200/200 formation={"active":true,"ahead_m":-4.50508832931519,"distance_m":7.03724241256714,"elevation_deg":49.4951110402195,"seconds":1.66666666666666}
+PASS ring_toss real moving subject and active formation
+PASS ring_toss actual tire remains framed and camera finite
+PASS ring_toss C returns to normal camera
+PASS tire_golf C enables formation
+PASS tire_golf actual launch
+MODE tire_golf actual movement=12.1279964447021 framed=200/200 formation={"active":true,"ahead_m":-2.53394412994385,"distance_m":3.954833984375,"elevation_deg":49.4026174435724,"seconds":1.66666666666666}
+PASS tire_golf real moving subject and active formation
+PASS tire_golf actual tire remains framed and camera finite
+PASS tire_golf C returns to normal camera
+PASS avalanche_artist C enables formation
+PASS avalanche_artist actual launch
+MODE avalanche_artist actual movement=8.67454051971436 framed=200/200 formation={"active":true,"ahead_m":-2.53387832641602,"distance_m":3.95499110221863,"elevation_deg":49.3999461443762,"seconds":1.66666666666666}
+PASS avalanche_artist real moving subject and active formation
+PASS avalanche_artist actual tire remains framed and camera finite
+PASS avalanche_artist C returns to normal camera
+PASS speed_demon C enables formation
+PASS speed_demon actual launch
+MODE speed_demon actual movement=15.4011163711548 framed=200/200 formation={"active":true,"ahead_m":-2.53441882133484,"distance_m":3.95508050918579,"elevation_deg":49.3984528570603,"seconds":1.66666666666666}
+PASS speed_demon real moving subject and active formation
+PASS speed_demon actual tire remains framed and camera finite
+PASS speed_demon C returns to normal camera
+PASS chaos_creator C enables formation
+PASS chaos_creator actual launch
+MODE chaos_creator actual movement=15.5662813186646 framed=200/200 formation={"active":true,"ahead_m":6.74194478988647,"distance_m":24.7948474884033,"elevation_deg":34.8477977864418,"seconds":1.66666666666666}
+PASS chaos_creator real moving subject and active formation
+PASS chaos_creator actual tire remains framed and camera finite
+PASS chaos_creator C returns to normal camera
+FORMATION MODES QA 47 assertions, 0 failures

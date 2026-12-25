@@ -1,0 +1,21 @@
+{
+  "attempts": 13,
+  "results": 13,
+  "actual_effects": [
+    "flaming",
+    "ghost_tire",
+    "ice_studs",
+    "magnetize",
+    "rocket",
+    "size_mutator",
+    "spring",
+    "sticky",
+    "time_slow",
+    "tire_cluster"
+  ],
+  "equipped_attempts": 12,
+  "used_attempts": 11,
+  "companion_wildlife_contacts": 1,
+  "practice_results": 1,
+  "events": 388
+}

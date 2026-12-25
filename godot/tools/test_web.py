@@ -45,7 +45,8 @@ def main():
                 assert data['physics_engine']=='Jolt Physics',data
                 assert data['physical_units'] is False,data
                 assert data['physics_hz']==120,data
-                assert data['terrain_shader'].endswith('mountain_web.gdshader'),data
+                assert data['terrain_shader'].endswith('irish_turf_web.gdshader'),data
+                assert data['career_active'] is True and data['career_unique_hits']==0 and data['career_hit_goal']>=3,data
                 page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
                 page.locator('#canvas').focus(); page.keyboard.press('F8')
                 wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards >= 11','mode_hub')
@@ -55,11 +56,14 @@ def main():
                 page.locator('#canvas').focus(); page.keyboard.press('Space')
                 wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
-                wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0','impact')
+                wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
                 result=wait('()=>window.__tireChaosStatus?.state === "RESULTS"','results')
-                assert result['stage_score'] > 0 and result['distance'] > 4 and result['shots'] == 4, result
+                assert result['stage_score'] > 0 and result['distance'] > 4 and result['shots'] == 4 and result['career_unique_hits'] > 0, result
                 page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
+                ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4','auto_ready')
+                assert ready['stage_score']==result['stage_score'] and ready['career_unique_hits']==result['career_unique_hits'],ready
+                page.screenshot(path=str(args.out/'06-auto-ready.png'), timeout=120000)
                 invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                 assert not failures and not invalid,(failures,invalid)
                 print('WEB SMOKE PASSED',flush=True)

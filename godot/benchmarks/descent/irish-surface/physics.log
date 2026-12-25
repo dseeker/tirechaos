@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS previously cosmetic reachable rocks and tree trunks now physical
+PASS finite massed loose rock budget
+PASS rock aligned convex scan shape
+PASS actual tire contact with previously decorative rock produces measured impulse
+ROCK IMPULSE NS 321.369201660156
+PASS actual trunk triangles exclude leaves
+PASS actual tire collides with real scanned trunk
+TREE IMPULSE NS 464.743944168091
+PASS loose stone receives real coupled motion
+LOOSE kg 5.58981084823608 motion m 1.50488972663879
+PASS pause/results freeze stone
+PASS replay snapshot restores physical stone transform
+PASS continue resumes physical stones
+SCENERY QA 10 checks, 0 failures. rocks 30 trees 45 loose 18

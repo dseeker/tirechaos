@@ -3,6 +3,8 @@ extends AnimatableBody3D
 const KINDS:=["TIMBER CRATE","SUPPLY BARREL","STONE CAIRN","COW SURPRISE","MOUNTAIN HARE","PIG","SHEEP","ROE DEER","RED FOX"]
 const POINTS:=[150,250,350,175,225,175,200,225,225]
 var kind:=0
+const LIGHT_SIZE:=Vector3(.44,.24,.68)
+var career_light_mass:=0.0
 var target_id: String
 var broken:=false
 var mat: StandardMaterial3D
@@ -49,6 +51,17 @@ func _ready() -> void:
 	mat=LabArena.material([Color("#886044"),Color("#365f85"),Color("#7e8583"),Color("#e7e0ce"),Color("#b28c5e"),Color("#bd9787"),Color("#d4cfc3"),Color("#896644"),Color("#c46e39")][kind],0.65 if kind==1 else 0.0,0.76)
 	trim=LabArena.material(Color("#343232"),0.7,0.56)
 	var shape:=CollisionShape3D.new()
+	if career_light_mass>0.0:
+		# Empty small produce tray, not a full-size supply crate.
+		var box:=BoxShape3D.new()
+		box.size=LIGHT_SIZE
+		shape.shape=box
+		var prop:Node3D=load("res://assets/models/crate.glb").instantiate()
+		add_child(prop)
+		prop.scale=Vector3(1.81*LIGHT_SIZE.x/.96,2.13*LIGHT_SIZE.y,0.82*LIGHT_SIZE.z/.96)
+		prop.position=Vector3(0,-LIGHT_SIZE.y*.47,0)
+		add_child(shape)
+		return
 	if kind>=3:
 		var animal_shape:=BoxShape3D.new()
 		animal_shape.size=ANIMAL_SIZES[kind-3]

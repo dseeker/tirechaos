@@ -235,12 +235,12 @@ void fragment() {
     }
     NORMAL_MAP=nm*0.5+0.5;
     NORMAL_MAP_DEPTH=mix(1.0,0.68,ice_mix)*(distant_backdrop?0.35:1.0);
-    ROUGHNESS=mixed_rough;
+    ROUGHNESS=clamp(mixed_rough,0.34,1.0);
     SPECULAR=mix(0.35,0.68,ice_mix);
     AO=mix(1.0,mix(mix(cover_ao,rock_ao,rock),1.0,soil)*mix(0.94,1.0,patch),0.60);
     col*=mix(0.89,1.12,broad);
     if(biome==0){
-        vec3 tint=stage_index==0?vec3(0.97,1.06,0.87):(stage_index==1?vec3(0.96,1.02,0.82):vec3(0.96,1.02,0.94));
+        vec3 tint=stage_index==0?vec3(0.99,1.00,0.95):(stage_index==1?vec3(0.98,1.00,0.92):vec3(0.96,1.02,0.94));
         col*=mix(tint,vec3(1.0),max(rock,soil));
         float cloud=noise(p*0.018+vec2(wind_clock*0.025,wind_clock*0.012));
         col*=mix(0.90,1.04,smoothstep(0.28,0.78,cloud));

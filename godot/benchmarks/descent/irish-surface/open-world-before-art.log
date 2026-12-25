@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS new campaign begins with Standard only
+PASS locked Monster cannot be selected
+PASS gentle first stage has fixed rigid boulders
+PASS all fixed hazards are actual bodies
+PASS no former 21-m side limit
+PASS physical terrain edge triggers failure
+PASS wide freely chosen launch heading
+PASS angled player launch moves sideways
+PASS tire can travel wide on actual terrain
+PASS off-map run genuinely fails
+PASS actual target impact generates speed telemetry
+PASS physics-based load estimate and impulse
+PASS real impact triggers automatic cinematic slow motion
+PASS live HUD reflects player state
+PASS later stage has more fixed geometry
+PASS fixed boulder physically collides and deflects tire
+OPEN WORLD QA 16 assertions, 0 failures

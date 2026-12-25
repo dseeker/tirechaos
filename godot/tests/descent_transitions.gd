@@ -29,6 +29,11 @@ func run() -> void:
 	check(current_scene.scene_file_path.ends_with("tire_lab.tscn"),"F10 opens industrial tutorial")
 	await key(KEY_ESCAPE)
 	for i in 5: await process_frame
-	check(current_scene.scene_file_path.ends_with("descent.tscn"),"Escape returns from tutorial to campaign")
-	print("TRANSITION QA 10 assertions, ",failures," failures")
+	var nav:=root.get_node("ModeNavigation")
+	check(nav.pause_panel.visible and paused,"Escape opens pause menu in tutorial")
+	nav.choose_button.pressed.emit()
+	nav.hub.cards[0].pressed.emit()
+	await scene_changed
+	check(current_scene.scene_file_path.ends_with("descent.tscn") and not paused,"Mode hub returns from tutorial to campaign")
+	print("TRANSITION QA 11 assertions, ",failures," failures")
 	quit(1 if failures>0 else 0)

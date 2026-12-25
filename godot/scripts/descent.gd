@@ -1,5 +1,24 @@
 extends Node3D
 # Native campaign. The previous Tire Lab remains available as a separate scene.
+@export var next_gen_career:=false
+const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
+const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
+const CareerImpact=preload("res://scripts/career_impact_profile.gd")
+var last_career_prop_impact:Dictionary={}
+var career:CareerRuntimeProfile
+var career_panel:Control
+var career_equip_menu:OptionButton
+var career_equip_signature:=""
+var career_hits:=CareerHitLedger.new()
+var auto_return_remaining:=-1.0
+var auto_return_elapsed:=0.0
+const AUTO_RETURN_SECONDS:=3.0
+const TRUE_SCALE_STAGE="res://scenes/everest_nextgen_stage.tscn"
+const EVEREST_IN_RUNTIME="everest_stage_runtime"
+const EVEREST_OUT_RUNTIME="everest_return_runtime"
+const EVEREST_OUT_STAGE="everest_return_stage"
+var everest_handoff_pending:=false
+const CareerTargets=preload("res://scripts/career_stage_targets.gd")
 const MAX_SHOTS:=5
 const MAX_RUN_SECONDS:=28.0
 const MULTIPLIERS:=[1.0,1.5,2.0,3.0,5.0]
@@ -128,6 +147,7 @@ var launch_controls: PanelContainer
 func _ready() -> void:
 	var capture_stage:=-1
 	for arg in OS.get_cmdline_user_args():
+		if arg=="--next-gen-career" and not get_tree().has_meta("legacy_return"): next_gen_career=true
 		if arg=="--low-quality": quality=false
 		if arg=="--no-lens-effects": lens_effects_enabled=false
 		elif arg=="--lens-effects": lens_effects_enabled=true
@@ -140,7 +160,21 @@ func _ready() -> void:
 		RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_HIGH if quality else RenderingServer.DOF_BLUR_QUALITY_MEDIUM,false)
 	trace.start()
 	var data:=ConfigFile.new()
-	if data.load("user://descent_scores.cfg")==OK:
+	var everest_returning:=false
+	var everest_return_stage:=0
+	if next_gen_career:
+		if get_tree().has_meta(EVEREST_OUT_RUNTIME):
+			career=get_tree().get_meta(EVEREST_OUT_RUNTIME)
+			get_tree().remove_meta(EVEREST_OUT_RUNTIME)
+			everest_return_stage=clampi(int(get_tree().get_meta(EVEREST_OUT_STAGE,0)),0,4)
+			if get_tree().has_meta(EVEREST_OUT_STAGE):get_tree().remove_meta(EVEREST_OUT_STAGE)
+			everest_returning=true
+		else:
+			career=CareerRuntimeProfile.new()
+			career.setup(capture_mode)
+		speed=12.0
+		stage_stars=career.progress.clean_stars.duplicate()
+	elif data.load("user://descent_scores.cfg")==OK:
 		best_score=int(data.get_value("scores","best",0))
 		if not capture_mode:
 			furthest_stage=clampi(int(data.get_value("progress","furthest_stage",0)),0,MountainWorld.BIOMES.size())
@@ -163,17 +197,38 @@ func _ready() -> void:
 	add_child(aim_preview)
 	_hud()
 	var initial_stage:=0 if furthest_stage>=MountainWorld.BIOMES.size() else furthest_stage
+	if next_gen_career: initial_stage=career.progress.recommended_stage(career.mode)
 	if capture_mode and capture_stage>=0: initial_stage=clampi(capture_stage,0,MountainWorld.BIOMES.size()-1)
+	if everest_returning:initial_stage=everest_return_stage
 	load_stage(initial_stage,true)
+	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
 func _exit_tree() -> void:
 	Engine.time_scale=1.0
 	trace.close()
 
+const CAREER_EFFECT_EVENTS=["launch","career_launch_loadout","career_launch_energy","career_finite_prop_impact","career_target_resisted","career_hit","career_challenge_reward","wildlife_momentum","career_variant_armed","career_ice_traction","powerup_used","size_mutator","cluster_launch","cluster_contact","power_time_slow_enter","power_time_slow_exit","magnet_enter","magnet_force","magnet_exit","ghost_armed","ghost_pass","ghost_restored","spring_rebound","rocket_boost","sticky_pickup","wood_ignited","wood_burned"]
+
 func event(kind: String,data: Dictionary={}) -> void:
+	if next_gen_career and career!=null and kind in CAREER_EFFECT_EVENTS:
+		data=data.duplicate()
+		data.merge(career.trace_context(),true)
 	trace.write(kind,run_id,data)
 
 func load_stage(index: int,reset_campaign: bool=false) -> void:
+	if next_gen_career:
+		if not career.progress.stage_available(index,career.mode): return
+		# Legacy and existing capture-mode tests retain their old scene.
+		# Actual next-generation Stage 6 uses full-scale terrain. Capture
+		# bridge QA can explicitly opt in without rewriting unrelated tests.
+		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (not capture_mode or "--true-scale-everest" in OS.get_cmdline_user_args()):
+			_enter_true_scale_everest()
+			return
+		_cancel_auto_return("stage change")
+		if is_instance_valid(world) and reset_campaign and (stage_score>0 or career_hits.hits.size()>0):
+			event("career_stage_reset",{"stage":biome,"score":stage_score,"hits":career_hits.hits.size(),"reason":"explicit stage reset"})
+		career.start_stage()
+		career_hits.reset(index)
 	if reset_campaign: campaign_score=0
 	if is_instance_valid(world):
 		remove_child(world)
@@ -183,6 +238,9 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world=MountainWorld.new()
 	add_child(world)
 	world.build(biome,quality)
+	if next_gen_career:
+		var light_count:=CareerTargets.build(world)
+		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
 	foley.reset_wildlife_calls()
 	campaign_powerups.start_stage(self)
 	challenges.build(self)
@@ -193,6 +251,17 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	prepare()
 	event("stage_loaded",{"biome":biome,"name":MountainWorld.BIOMES[biome].name,"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
 
+func _enter_true_scale_everest()->void:
+	if everest_handoff_pending:return
+	everest_handoff_pending=true
+	_cancel_auto_return("Everest handoff")
+	career.start_stage()
+	# One authoritative RefCounted runtime moves between scenes. No file
+	# copying, no re-award, no resetting mode or selected tire at transition.
+	get_tree().set_meta(EVEREST_IN_RUNTIME,career)
+	Engine.time_scale=1.0
+	get_tree().call_deferred("change_scene_to_file",TRUE_SCALE_STAGE)
+
 func _remove_tire() -> void:
 	if is_instance_valid(tire):
 		remove_child(tire)
@@ -200,6 +269,11 @@ func _remove_tire() -> void:
 		tire=null
 
 func prepare() -> void:
+	auto_return_remaining=-1.0
+	auto_return_elapsed=0.0
+	if is_instance_valid(world) and is_instance_valid(world.scenery):
+		world.scenery.freeze_motion(false)
+		world.scenery.begin_attempt()
 	campaign_powerups.prepare(self)
 	challenges.prepare()
 	_remove_tire()
@@ -211,6 +285,7 @@ func prepare() -> void:
 	paused=false
 	wildlife_orbit.reset()
 	last_wildlife_momentum.clear()
+	last_career_prop_impact.clear()
 	slow_time=0.0
 	Engine.time_scale=1.0
 	time=0.0
@@ -245,15 +320,22 @@ func prepare() -> void:
 	replay_samples.clear()
 	replay_end={}
 	replaying=false
-	var spec: Dictionary=TireSpec.SPECS[tire_index]
+	var spec: Dictionary=base_tire_spec()
 	tire=TireDeformableBody.new()
 	tire.deformation.configure(spec,tire_index)
 	tire.name="RollingTire"
 	tire.freeze=true
 	tire.mass=spec.mass
+	if next_gen_career:
+		tire.inertia=CareerRuntimeProfile.ring_inertia(spec)
+		var bracket:=CareerLaunch.speed_range(spec)
+		power_slider.min_value=bracket.x
+		power_slider.max_value=bracket.y
+		speed=clampf(speed,bracket.x,bracket.y)
+		power_slider.set_value_no_signal(speed)
 	tire.linear_damp=0.035
 	tire.angular_damp=0.035
-	if tire_index>=TireSpec.Type.ICE:
+	if next_gen_career or tire_index>=TireSpec.Type.ICE:
 		tire.linear_damp=spec.linear_damp
 		tire.angular_damp=spec.angular_damp
 	tire.continuous_cd=true
@@ -273,23 +355,28 @@ func prepare() -> void:
 	shape.rotation.x=PI/2
 	tire.add_child(shape)
 	tire_visual=MeshInstance3D.new()
-	tire_visual.mesh=TireMesh.build_hero_carcass(spec.radius,spec.width,spec.tread)
-	rubber=ShaderMaterial.new()
-	rubber.shader=preload("res://shaders/rubber.gdshader")
-	for key in ["radius","width","tread"]: rubber.set_shader_parameter(key,spec[key])
-	rubber.set_shader_parameter("carcass",true)
-	rubber.set_shader_parameter("contact_deformation",true)
+	if next_gen_career:
+		tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,320 if not quality else 640)
+		rubber=CareerRuntimeProfile.Art.material(spec)
+	else:
+		tire_visual.mesh=TireMesh.build_hero_carcass(spec.radius,spec.width,spec.tread)
+		rubber=ShaderMaterial.new()
+		rubber.shader=preload("res://shaders/rubber.gdshader")
+		for key in ["radius","width","tread"]: rubber.set_shader_parameter(key,spec[key])
+		rubber.set_shader_parameter("carcass",true)
+		rubber.set_shader_parameter("contact_deformation",true)
+		rubber.set_shader_parameter("tire_style",maxi(0,tire_index-4))
+		rubber.set_shader_parameter("style_color",Color(TireSpec.ACCENTS[tire_index]))
 	tire_visual.extra_cull_margin=spec.radius*0.4
-	rubber.set_shader_parameter("tire_style",maxi(0,tire_index-4))
-	rubber.set_shader_parameter("style_color",Color(TireSpec.ACCENTS[tire_index]))
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
-	tire.position=Vector3(MountainWorld.START,world.height(MountainWorld.START,0)+spec.radius+0.12,0)
+	var spawn_y:float=CareerLaunch.seated_y(world,MountainWorld.START,0,spec,aim) if next_gen_career else world.height(MountainWorld.START,0)+spec.radius+0.12
+	tire.position=Vector3(MountainWorld.START,spawn_y,0)
 	tire.rotation.y=-aim
 	add_child(tire)
 	tire.body_entered.connect(_tire_contact)
-	if tire_index==TireSpec.Type.FLAMING:
+	if special_effect_type()==TireSpec.Type.FLAMING:
 		var light:=OmniLight3D.new()
 		light.light_color=Color("#ff7d39")
 		light.light_energy=0.5
@@ -299,6 +386,9 @@ func prepare() -> void:
 	last_x=tire.position.x
 	last_position=tire.position
 	camera.initialized=false
+	if next_gen_career:
+		camera.subject_radius=spec.radius
+		camera.near=clampf(float(spec.radius)*.13,.027,.12)
 	camera.shot=DescentCamera.Shot.LAUNCH
 	camera.reset_transient()
 	camera.last_forward=Vector3(cos(aim),0,sin(aim))
@@ -326,39 +416,87 @@ func _draw_aim() -> void:
 	mesh.surface_end()
 	aim_preview.mesh=mesh
 
+func special_effect_type() -> int:
+	# Legacy scene still uses its original type. New physical classes must
+	# never inherit a fictional power from their numerical catalog index.
+	return career.variant_type(state=="READY") if next_gen_career else tire_index
+
+func rebuild_scaled_career_tire(spec:Dictionary)->void:
+	tire.inertia=CareerRuntimeProfile.ring_inertia(spec)
+	tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,320 if not quality else 640)
+	rubber=CareerRuntimeProfile.Art.material(spec)
+	tire_finish.configure(rubber,spec)
+	tire_visual.material_override=rubber
+	camera.subject_radius=spec.radius
+	camera.near=clampf(float(spec.radius)*.13,.027,.12)
+
+func base_tire_spec() -> Dictionary:
+	return career.spec() if next_gen_career else TireSpec.SPECS[tire_index]
+
 func effective_spec() -> Dictionary:
-	return campaign_powerups.effective_spec(TireSpec.SPECS[tire_index])
+	return campaign_powerups.effective_spec(base_tire_spec())
 
 func launch() -> void:
 	if state!="READY" or shots<=0: return
+	if next_gen_career and not career.begin(biome): return
 	run_id+=1
 	shots-=1
 	state="RUNNING"
 	aim_preview.hide()
+	if next_gen_career:
+		career_hits.begin_launch()
+		# Snapshot is now live. Passive variants are counted as powered
+		# launches for the clean-roll mission, but never consume a timed stock.
+		powers.reset(self)
+		campaign_powerups.lock_career_loadout(self)
+		event("career_launch_loadout",{"stock":campaign_powerups.stock.duplicate(),"variant":special_effect_type(),"consumable":career.active_power(),"tire_mass_kg":tire.mass,"stage_hit_count":career_hits.hits.size(),"stage_score":stage_score,"volley":career_hits.volleys})
+		variant_armed()
 	campaign_powerups.before_launch(self)
 	tire.freeze=false
 	var spec: Dictionary=effective_spec()
+	if next_gen_career:
+		var bracket:=CareerLaunch.speed_range(spec)
+		speed=clampf(speed,bracket.x,bracket.y)
 	var direction:=Vector3(cos(aim),0,sin(aim))
 	direction=direction.slide(world.normal_at(tire.position.x,tire.position.z)).normalized()
 	tire.linear_velocity=direction*speed
-	tire.angular_velocity=tire.global_basis.z*(-speed/spec.radius)
+	tire.angular_velocity=tire.global_basis.z*(-CareerLaunch.launch_spin(speed,spec.radius) if next_gen_career else -speed/spec.radius)
 	event("launch",{"stage":biome,"tire":spec.name,"shots_left":shots,"speed":speed,"aim":aim})
+	if next_gen_career:
+		var energy:=CareerLaunch.motion_energy(tire.mass,tire.inertia,tire.linear_velocity,tire.global_basis.inverse()*tire.angular_velocity)
+		energy.tire_id=career.selected_id
+		energy.apparatus=CareerLaunch.apparatus(spec)
+		event("career_launch_energy",energy)
 	event_label.text="DESCENT IN PROGRESS"
 	campaign_powerups.on_launch(self,direction,spec)
 	challenges.on_launch(self)
 	_update_hud()
 
+func variant_armed()->void:
+	if not next_gen_career:return
+	var effect:=special_effect_type()
+	if effect<0:return
+	campaign_powerups.used_stage+=1
+	event("career_variant_armed",{"variant":effect,"stage_uses":campaign_powerups.used_stage})
+
 func _tire_contact(body: Node) -> void:
 	if state!="RUNNING" or paused: return
 	if is_instance_valid(campaign_powerups.ghost_passed) and body==campaign_powerups.ghost_passed:return
 	event("contact",{"body":str(body.name),"speed":tire.linear_velocity.length(),"position":LabTrace.vec(tire.global_position)})
-	if body==world.surface and tire_index==TireSpec.Type.SPRING: powers.ground_contact.call_deferred(self)
+	if body==world.surface and special_effect_type()==TireSpec.Type.SPRING: powers.ground_contact.call_deferred(self)
 	challenges.ramp_contact(self,body)
 	if is_instance_valid(world.farm_props) and body.is_in_group("farm_breakable"):
 		var farm_incoming:=pre_contact_dir*pre_contact_speed
 		var farm_impulse:Vector3=tire.mass*(farm_incoming-tire.linear_velocity)
 		_farm_environment_impact.call_deferred(body,farm_incoming,farm_impulse,tire.global_position)
-	if (body.is_in_group("terrain_obstacle") or body.is_in_group("field_wall") or body.is_in_group("farm_structure")) and time-fixed_hit_clock>0.35:
+	var fixed_contact:=body.is_in_group("terrain_obstacle") or body.is_in_group("field_wall") or body.is_in_group("farm_structure")
+	if next_gen_career and (fixed_contact or body.is_in_group("farm_breakable")):
+		var hit_incoming:Vector3=pre_contact_dir*pre_contact_speed
+		var hit_impulse:float=tire.mass*(hit_incoming-tire.linear_velocity).length()
+		if hit_incoming.length()>=1.2 and hit_impulse/tire.mass>=.25:
+			if _career_hit("rigid:"+str(body.name),"RIGID SCENERY",hit_incoming.length(),hit_impulse,"solver_delta"):
+				_bonus(45,"SCENERY IMPACT")
+	if fixed_contact and time-fixed_hit_clock>0.35:
 		fixed_hit_clock=time
 		fixed_hit_count+=1
 		var incoming: Vector3=pre_contact_dir*pre_contact_speed
@@ -402,9 +540,33 @@ func _farm_environment_impact(body:Node,incoming:Vector3,impulse:Vector3,contact
 var pre_contact_speed:=0.0
 var pre_contact_dir:=Vector3.RIGHT
 
-func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_point: Vector3=Vector3.INF) -> void:
+func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_point: Vector3=Vector3.INF,source_mass:float=0.0,source_actor:RigidBody3D=null,fragment_momentum:float=0.0) -> void:
 	if state!="RUNNING" or not is_instance_valid(target) or target.broken: return
 	if velocity.length()<1.2: return
+	if source_mass>0.0 and not is_instance_valid(source_actor):return
+	var career_body:RigidBody3D=tire if direct else source_actor
+	if next_gen_career and (direct or source_mass>0.0) and is_instance_valid(tire):
+		var incoming_speed:=maxf(pre_contact_speed,velocity.length()) if direct else velocity.length()
+		var incoming_mass:=tire.mass if direct else source_mass
+		var momentum:=incoming_mass*incoming_speed
+		var energy:=0.5*incoming_mass*incoming_speed*incoming_speed
+		# Design yield thresholds, not a validated material fracture model.
+		# Light impacts do not launch huge debris or award destruction points.
+		var minimum_j:float=[6.0,12.0,24.0,15.0,7.0,4.0,4.0][mini(target.kind,6)]
+		var minimum_e:float=[14.0,30.0,60.0,35.0,16.0,8.0,8.0][mini(target.kind,6)]
+		if target.career_light_mass>0.0:
+			minimum_j=target.career_light_mass*.65
+			minimum_e=target.career_light_mass*2.2
+		if momentum<minimum_j or energy<minimum_e:
+			event("career_target_resisted",{"target":target.target_id,"momentum_ns":momentum,"energy_j":energy,"minimum_j":minimum_j,"minimum_e":minimum_e})
+			# A solid object hit still counts even when a small tire lacks
+			# sufficient kinetic energy to break it. Same target only once.
+			if _career_hit(target.target_id,"RESISTED TARGET",incoming_speed,momentum,"approach_momentum"):
+				_bonus(25+mini(45,roundi(momentum*6.0)),"SOLID IMPACT")
+			return
+		_career_hit(target.target_id,"BROKEN TARGET",incoming_speed,momentum,"approach_momentum")
+	elif next_gen_career and fragment_momentum>0.0:
+		_career_hit(target.target_id,"CHAIN TARGET",velocity.length(),fragment_momentum,"approach_momentum")
 	target.broken=true
 	target.hide()
 	target.collision_layer=0
@@ -418,10 +580,16 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 	stage_score+=points
 	campaign_score+=points
 	impact_count+=1
-	event_label.text="%s  +%d     ×%.1f%s" % [DescentTarget.KINDS[target.kind],points,multiplier,"  CHAIN!" if not direct else ""]
+	event_label.text="%s  +%d     ×%.1f%s" % ["LIGHT PRODUCE TRAY" if target.career_light_mass>0.0 else DescentTarget.KINDS[target.kind],points,multiplier,"  CHAIN!" if not direct else ""]
 	event("score",{"target":target.target_id,"base":DescentTarget.POINTS[target.kind],"points":points,"combo":combo,"multiplier":multiplier,"direct":direct,"score":stage_score,"position":LabTrace.vec(hit)})
 	challenges.target_hit(self,target,direct)
-	if target.kind<3 and direct and is_instance_valid(tire):
+	# Apply real incoming-mass limits regardless of earned equip. Powered
+	# effects are additional mechanics, not permission to bypass the finite
+	# translational collision budget. Companion tires also keep their own
+	# impulse; legacy fragment-chain behavior remains separate.
+	var finite_prop:bool=next_gen_career and is_instance_valid(career_body) and target.kind<3
+	var initial_mass:float=career_body.mass if finite_prop else 0.0
+	if target.kind<3 and direct and is_instance_valid(tire) and not finite_prop:
 		# Destructible targets yield rather than behaving like an unbreakable wall.
 		var before: Vector3=pre_contact_dir*pre_contact_speed
 		tire.linear_velocity=velocity*0.76
@@ -436,17 +604,18 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		# result and pass its equal/opposite impulse into the actual Jolt bones.
 		target.show()
 		var physical:=false
-		if direct and is_instance_valid(tire):
+		if (direct or (next_gen_career and is_instance_valid(source_actor))) and is_instance_valid(career_body):
 			var before:=velocity
 			var animal_before: Vector3=target.gait_velocity
-			var contact:=WildlifeMomentum.contact(contact_point if contact_point.is_finite() else tire.global_position,target,before-animal_before)
-			var solution:=WildlifeMomentum.solve(tire.mass,DescentTarget.ANIMAL_MASSES[target.kind-3],before,animal_before,contact.normal,0.38)
+			var contact:=WildlifeMomentum.contact(contact_point if contact_point.is_finite() else career_body.global_position,target,before-animal_before)
+			var solution:=WildlifeMomentum.solve(career_body.mass,DescentTarget.ANIMAL_MASSES[target.kind-3],before,animal_before,contact.normal,0.38)
 			var transferred: Vector3=solution.impulse
-			tire.linear_velocity=solution.tire_after
+			career_body.linear_velocity=solution.tire_after
 			physical=target.begin_impact(solution.animal_after,transferred.length(),contact.point,animal_before,transferred)
 			last_wildlife_momentum=solution.duplicate()
 			last_wildlife_momentum.target=target.target_id
 			last_wildlife_momentum.ragdoll_momentum_error=target.ragdoll.aggregate_momentum().distance_to(solution.animal_after*solution.animal_mass) if physical else -1.0
+			if next_gen_career:last_wildlife_momentum.source_actor=str(career_body.name)
 			var data:=last_wildlife_momentum.duplicate()
 			for k in ["tire_before","animal_before","tire_after","animal_after","normal","impulse"]: data[k]=LabTrace.vec(data[k])
 			data.contact=LabTrace.vec(contact.point)
@@ -454,8 +623,9 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			_record_impact(DescentTarget.KINDS[target.kind],before.length(),transferred.length(),contact.point)
 			# The original rolling spin and actual contact torque continue; no
 			# forced re-launch velocity or scripted follow-on motion.
-			if physical: _start_wildlife_orbit(target,contact.point,before)
-			else: _highlight(hit,before.length())
+			if direct:
+				if physical: _start_wildlife_orbit(target,contact.point,before)
+				else: _highlight(hit,before.length())
 		else:
 			physical=target.begin_impact(velocity,velocity.length()*7.0,hit)
 		target.wildlife_recovered.connect(func(): event("wildlife_recovered",{"target":target.target_id}),CONNECT_ONE_SHOT)
@@ -467,7 +637,10 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 	foley.impact(hit,target.kind,velocity.length())
 	event("audio_cue",{"cue":["wood","metal","stone"][target.kind],"speed":velocity.length(),"position":LabTrace.vec(hit)})
 	var harvested:=direct and powers.attach_scrap(self,target,velocity)
-	for i in (7 if harvested else 8):
+	var released_fragments:Array[RigidBody3D]=[]
+	var fragment_count:=4 if target.career_light_mass>0.0 else (7 if harvested else 8)
+	var tray_payload:float=maxf(0.0,career_body.mass-initial_mass) if finite_prop and harvested and target.career_light_mass>0.0 else 0.0
+	for i in fragment_count:
 		var chunk:=RigidBody3D.new()
 		debris_id+=1
 		chunk.name="Fragment_%d"%debris_id
@@ -482,6 +655,9 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			0: box.size=Vector3(0.12+0.035*(i%3),0.48,0.16)
 			1: box.size=Vector3(0.28,0.40,0.07)
 			_: box.size=Vector3(0.26+0.04*(i%3),0.28,0.32)
+		if target.career_light_mass>0.0:
+			box.size=Vector3(.16,.035,.16)
+			chunk.mass=maxf(.01,(target.career_light_mass-tray_payload)/float(fragment_count))
 		shape.shape=box
 		chunk.add_child(shape)
 		var m:=MeshInstance3D.new()
@@ -507,7 +683,7 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			fm.albedo_color=Color.WHITE
 			fm.albedo_texture=preload("res://assets/models/boulder_boulder_01_diff_1k.jpg")
 		m.material_override=fm
-		if biome==0 and is_instance_valid(world.farm_props):
+		if biome==0 and is_instance_valid(world.farm_props) and target.career_light_mass<=0.0:
 			# Actual scan/board geometry and PBR maps for farm destruction.
 			# Scale mass by the modeled part rather than a toy placeholder.
 			if target.kind==0:
@@ -530,10 +706,15 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 					shape.shape=variant.shape
 					chunk.mass=stone_size.x*stone_size.y*stone_size.z*850.0
 		chunk.add_child(m)
-		chunk.position=hit+Vector3(0.28*(i%2-0.5),0.25*(i/2-1.5),0.26*(i%3-1))
+		chunk.position=hit+Vector3(.09*(i%2-.5),.03*(i/2-.5),.13*(i%3-1)) if target.career_light_mass>0.0 else hit+Vector3(0.28*(i%2-0.5),0.25*(i/2-1.5),0.26*(i%3-1))
 		world.debris.add_child(chunk)
-		chunk.linear_velocity=velocity*0.65+Vector3(0,2.0+i*0.32,(i-2.5)*1.25)
-		chunk.angular_velocity=Vector3(1+i,3,-2)
+		if finite_prop:
+			released_fragments.append(chunk)
+			chunk.linear_velocity=Vector3.ZERO
+			chunk.angular_velocity=Vector3.ZERO
+		else:
+			chunk.linear_velocity=velocity*0.65+Vector3(0,2.0+i*0.32,(i-2.5)*1.25)
+			chunk.angular_velocity=Vector3(1+i,3,-2)
 		chunk.rotation=Vector3(i*0.4,i*0.7,i*0.31)
 		chunk.body_entered.connect(_fragment_contact.bind(chunk))
 		if target.kind==0: powers.ignite(self,chunk,hit)
@@ -541,6 +722,36 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			var oldest:=world.debris.get_child(0)
 			world.debris.remove_child(oldest)
 			oldest.queue_free()
+	if finite_prop and not released_fragments.is_empty():
+		var masses:Array[float]=[]
+		for chunk in released_fragments:masses.append(chunk.mass)
+		var incoming:=pre_contact_dir*pre_contact_speed if direct else velocity
+		# Sticky capture joins a stationary fragment to the moving carcass
+		# inelastically before the remaining loose debris impulse. Scale the
+		# incoming velocity by original/final mass to conserve initial
+		# translational momentum instead of conjuring energy from the scrap.
+		var merged_mass:float=career_body.mass
+		var merged_velocity:=incoming*(initial_mass/merged_mass)
+		var solution:=CareerImpact.solve(merged_mass,merged_velocity,hit-career_body.global_position,masses)
+		if not solution.is_empty():
+			career_body.linear_velocity=solution.tire_after
+			for i in released_fragments.size():
+				released_fragments[i].linear_velocity=solution.fragment_velocities[i]
+			solution.source_actor=str(career_body.name)
+			solution.initial_tire_mass_kg=initial_mass
+			solution.captured_payload_kg=maxf(0.0,merged_mass-initial_mass)
+			solution.original_tire_before=incoming
+			solution.original_translation_j=.5*initial_mass*incoming.length_squared()
+			solution.capture_dissipation_j=maxf(0.0,solution.original_translation_j-solution.initial_translation_j)
+			last_career_prop_impact=solution.duplicate(true)
+			var packed:=solution.duplicate(true)
+			packed.erase("fragment_velocities")
+			for k in ["tire_before","tire_after","normal","impulse","original_tire_before"]: packed[k]=LabTrace.vec(packed[k])
+			packed.target=target.target_id
+			event("career_finite_prop_impact",packed)
+			if direct:
+				_record_impact(DescentTarget.KINDS[target.kind],incoming.length(),solution.impulse.length(),hit)
+				_highlight(hit,incoming.length())
 	_particles(hit,target.mat.albedo_color)
 	_dust_cloud(hit, true)
 	_update_hud()
@@ -572,7 +783,9 @@ func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
 
 func _fragment_contact(body: Node,fragment: RigidBody3D) -> void:
 	if body is DescentTarget and state=="RUNNING":
-		_break_target.call_deferred(body,fragment.linear_velocity,false)
+		if next_gen_career:
+			_break_target.call_deferred(body,fragment.linear_velocity,false,Vector3.INF,0.0,null,fragment.mass*fragment.linear_velocity.length())
+		else:_break_target.call_deferred(body,fragment.linear_velocity,false)
 
 func _particles(p: Vector3,c: Color) -> void:
 	# Bounded short-lived dust/debris particles (no effect on scoring).
@@ -639,7 +852,7 @@ func _splash(p: Vector3,skip: bool) -> void:
 	if not wildlife_orbit.active: camera.water_contact(p,v.length(),skip)
 	# Capture the first meaningful water hit in the existing real-time slow
 	# motion director, without repeating a slow-mo on every subsequent skip.
-	if water_entries==1 and v.length()>6.5 and slow_enabled and slow_time<=0.0:
+	if camera.manual!=DescentCamera.Shot.FORMATION and water_entries==1 and v.length()>6.5 and slow_enabled and slow_time<=0.0:
 		slow_time=0.53
 		event("slow_motion_enter",{"factor":0.30,"impact_speed":v.length(),"kind":"WATER"})
 	event("water_spray",{"speed":v.length(),"vertical_speed":absf(v.y),"skip":skip,"pond":active_water_site,"position":LabTrace.vec(p)})
@@ -664,11 +877,26 @@ func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector
 	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
 
 func _highlight(hit: Vector3,impact_speed: float) -> void:
-	if wildlife_orbit.active: return
+	if wildlife_orbit.active or camera.manual==DescentCamera.Shot.FORMATION: return
 	camera.impact(hit)
 	if slow_enabled and slow_time<=0.0:
 		slow_time=clampf(0.52+impact_speed*0.012,0.55,0.82)
 		event("slow_motion_enter",{"factor":0.30,"impact_speed":impact_speed})
+
+func _career_hit(id:String,category:String,contact_speed:float,evidence_ns:float,evidence_type:String)->bool:
+	if not next_gen_career or state!="RUNNING" or not career_hits.hit(id,category,contact_speed,evidence_ns,time):return false
+	event("career_hit",{"target":id,"category":category,"speed_mps":contact_speed,"evidence_ns":evidence_ns,"evidence_type":evidence_type,"unique_hits":career_hits.hits.size(),"hit_combo":career_hits.hit_combo,"hit_goal":CareerHitLedger.HIT_GOALS[biome]})
+	_career_claim_rewards()
+	return true
+
+func _career_claim_rewards()->void:
+	if not next_gen_career:return
+	var earned:=career_hits.claim_rewards()
+	for reward in earned:
+		var points:int=earned[reward]
+		if points>0:
+			_bonus(points,reward)
+			event("career_challenge_reward",{"reward":reward,"points":points,"stage_hits":career_hits.hits.size()})
 
 func _bonus(points: int, kind: String) -> void:
 	stage_score+=points
@@ -681,7 +909,9 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	if surface!=surface_name:
 		surface_name=surface
 		event("surface_changed",{"surface":surface,"position":LabTrace.vec(p),"traction":world.traction(p.x,p.z)})
-		tire.physics_material_override.friction=TireSpec.SPECS[tire_index].friction*TireSpec.traction_multiplier(tire_index,surface,world.traction(p.x,p.z))
+		tire.physics_material_override.friction=base_tire_spec().friction*TireSpec.traction_multiplier(special_effect_type(),surface,world.traction(p.x,p.z))
+		if next_gen_career and special_effect_type()==TireSpec.Type.ICE and surface in ["ICE","POWDER"]:
+			event("career_ice_traction",{"surface":surface,"friction":tire.physics_material_override.friction,"multiplier":TireSpec.traction_multiplier(TireSpec.Type.ICE,surface,world.traction(p.x,p.z))})
 	var radius: float=effective_spec().radius
 	var clearance:=p.y-world.height(p.x,p.z)-radius
 	if clearance>0.45:
@@ -748,6 +978,23 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 		dust_cooldown=0.25
 		_dust_cloud(Vector3(p.x,world.height(p.x,p.z)+0.18,p.z),false)
 
+func _scenery_impacts(after:Vector3)->void:
+	if not is_instance_valid(world.scenery):return
+	for hit in world.scenery.contacts(tire,time):
+		var body:PhysicsBody3D=hit.body
+		var kind:String=body.get_meta("scenery_kind","rock")
+		var incoming:=pre_contact_dir*pre_contact_speed
+		var point:Vector3=hit.point
+		var impulse:float=hit.impulse
+		var title:="TREE TRUNK IMPACT" if kind=="tree" else ("TIMBER IMPACT" if kind=="timber" else "STONE IMPACT")
+		_record_impact(title,incoming.length(),impulse,point)
+		fixed_hit_count+=1
+		event("scenery_contact",{"body":str(body.name),"kind":kind,"impulse_ns":impulse,"position":LabTrace.vec(point),"delta_v":LabTrace.vec(after-incoming),"loose":body is RigidBody3D})
+		foley.impact(point,0 if kind in ["tree","timber"] else 2,incoming.length())
+		if incoming.length()>5.5:
+			_dust_cloud(point,true)
+			if incoming.length()>7.5:_highlight(point,incoming.length())
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
@@ -759,11 +1006,13 @@ func _physics_process(delta: float) -> void:
 	time+=delta
 	var p:=tire.global_position
 	var v:=tire.linear_velocity
+	_scenery_impacts(v)
 	top_speed=maxf(top_speed,v.length())
 	pre_contact_speed=v.length()
 	if v.length()>0.4: pre_contact_dir=v.normalized()
 	distance+=maxf(0.0,p.x-last_x)
 	total_path+=p.distance_to(last_position)
+	if next_gen_career:career_hits.observe(top_speed,distance)
 	# Swept relative movement closes the tunneling gap at high airborne speeds.
 	# Treat body and feather envelope as a simple sphere, then transfer a
 	# bounded impulse using the mass of the bird and tire (not a fake wall).
@@ -796,7 +1045,7 @@ func _physics_process(delta: float) -> void:
 	else: rest_time=0.0
 	if world.outside_map(p): _finish("OUT OF MAP")
 	elif world.reached_valley(p): _finish("VALLEY REACHED")
-	elif time>=MAX_RUN_SECONDS+biome*5.0 or rest_time>2.2: _finish("RUN COMPLETE")
+	elif time>=MAX_RUN_SECONDS+biome*5.0 or rest_time>(.9 if next_gen_career else 2.2): _finish("RUN COMPLETE")
 
 func _airborne_contacts(previous: Vector3,current: Vector3,v: Vector3) -> void:
 	var r: float=effective_spec().radius
@@ -824,6 +1073,7 @@ func _airborne_contacts(previous: Vector3,current: Vector3,v: Vector3) -> void:
 		bird.recover(-normal,-impulse)
 		aerial_hits+=1
 		impact_count+=1
+		if next_gen_career:_career_hit(bird.bird_id,"AERIAL TARGET",relative_velocity.length(),impulse_magnitude,"coupled_impulse")
 		combo=combo+1 if time-last_hit<=2.0 else 1
 		last_hit=time
 		var multiplier: float=MULTIPLIERS[mini(combo-1,4)]
@@ -877,7 +1127,23 @@ func _process(delta: float) -> void:
 	foley.update_roll(tire.linear_velocity.length(),state=="RUNNING" and not paused,biome,surface_name,tire.position,airborne>0.0,slow_time>0.0)
 	if is_instance_valid(hud_art): hud_art.refresh(unscaled)
 	if paused: return
+	if next_gen_career and state=="RESULTS" and auto_return_remaining>=0.0:
+		var countdown_step:=minf(unscaled,auto_return_remaining)
+		auto_return_elapsed+=countdown_step
+		auto_return_remaining=maxf(0.0,auto_return_remaining-countdown_step)
+		if auto_return_remaining<=0.0:
+			auto_return_remaining=-1.0
+			event("career_auto_return",{"stage":biome,"score":stage_score,"hits":career_hits.hits.size(),"shots_left":shots,"passed":run_stars>0,"delay_real_s":auto_return_elapsed})
+			advance(true)
+			return
 	if state=="RUNNING": campaign_powerups.step_real(self,unscaled)
+	if camera.manual==DescentCamera.Shot.FORMATION:
+		if wildlife_orbit.active:
+			event("wildlife_orbit_exit",{"duration_real_s":wildlife_orbit.elapsed,"reason":"manual_formation"})
+			wildlife_orbit.finish(camera)
+		if slow_time>0.0:
+			slow_time=0.0
+			event("slow_motion_exit",{"reason":"manual_formation"})
 	if slow_time>0.0:
 		slow_time=maxf(0.0,slow_time-unscaled)
 		if slow_time==0.0: event("slow_motion_exit")
@@ -919,17 +1185,32 @@ func _finish(reason: String) -> void:
 		wildlife_orbit.finish(camera)
 	Engine.time_scale=1.0
 	slow_time=0.0
-	var bonus:=0 if reason=="OUT OF MAP" else int(distance*2.0)+ (250 if reason=="VALLEY REACHED" else 0)
+	if next_gen_career and reason in ["RUN COMPLETE","VALLEY REACHED"]:
+		career_hits.observe(top_speed,distance)
+		_career_claim_rewards()
+	var bonus:=0 if reason=="OUT OF MAP" or (next_gen_career and reason not in ["RUN COMPLETE","VALLEY REACHED"]) else int(distance*2.0)+ (250 if reason=="VALLEY REACHED" else 0)
 	stage_score+=bonus
 	campaign_score+=bonus
 	event("run_complete",{"reason":reason,"distance":distance,"bonus":bonus,"stage_score":stage_score,"campaign_score":campaign_score,"top_speed":top_speed,"jumps":jumps,"water_skips":water_skips,"water_entries":water_entries,"ponds_visited":visited_water_sites.size(),"path_length":total_path,"fixed_hits":fixed_hit_count,"aerial_hits":aerial_hits,"track_count":world.trail.run_count,"track_peak":world.trail.run_peak,"deformation_peak_squash":tire.deformation.peak_squash,"deformation_peak_stretch":tire.deformation.peak_stretch})
 	_record_sample()
 	state="RESULTS"
+	if is_instance_valid(world.scenery):world.scenery.freeze_motion(true)
 	for body in world.debris.get_children(): body.freeze=true
 	var passed:=stage_score>=int(MountainWorld.BIOMES[biome].target) and reason!="OUT OF MAP"
 	run_failed=reason=="OUT OF MAP"
 	var objective_met:=challenges.finish_attempt(self)
-	if passed:
+	if next_gen_career:
+		var result:=career.finish(stage_score,objective_met,reason,campaign_powerups.active!=CampaignPowerups.Power.NONE or special_effect_type()>=0,career_hits.snapshot())
+		passed=result.get("passed",false)
+		run_stars=result.get("stars",0)
+		var awarded:Array=result.get("tires",[])
+		newly_unlocked=" + ".join(awarded)
+		stage_stars=(career.progress.mastery_stars if career.mode==CareerRuntimeProfile.Progress.Mode.MASTERY else career.progress.clean_stars).duplicate()
+		event("career_attempt_result",result)
+		auto_return_remaining=AUTO_RETURN_SECONDS
+		auto_return_elapsed=0.0
+		event("career_auto_countdown",{"duration_real_s":AUTO_RETURN_SECONDS,"stage":biome,"score":stage_score,"hits":career_hits.hits.size(),"shots_left":shots,"passed":passed})
+	elif passed:
 		run_stars=mini(2,rating_for(stage_score,int(MountainWorld.BIOMES[biome].target),shots))
 		if run_stars==2 and objective_met: run_stars=3
 		if not practice_mode:
@@ -937,27 +1218,52 @@ func _finish(reason: String) -> void:
 			_award_stage_unlock()
 		event("stage_rating",{"stage":biome,"stars":run_stars,"shots_left":shots,"stage_score":stage_score,"target":int(MountainWorld.BIOMES[biome].target),"practice":practice_mode,"mission_complete":objective_met})
 	event_label.text="%s  •  +%d DISTANCE%s%s" % [reason,bonus,"  •  STAGE CLEARED" if passed else "", "  •  UNLOCKED "+newly_unlocked.to_upper() if not newly_unlocked.is_empty() else ""]
-	if not capture_mode and not practice_mode:
+	if next_gen_career:
+		event_label.text+="  •  %d/%d HITS"%[career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
+		if not passed and stage_score>=int(MountainWorld.BIOMES[biome].target) and career_hits.hits.size()<CareerHitLedger.HIT_GOALS[biome]:event_label.text+="  •  HIT MORE TARGETS"
+	if not next_gen_career and not capture_mode and not practice_mode:
 		best_score=maxi(best_score,campaign_score)
 		_save_progress()
 	_update_hud()
 
-func advance() -> void:
+func _cancel_auto_return(reason:String)->void:
+	if auto_return_remaining>=0.0:
+		auto_return_remaining=-1.0
+		event("career_auto_cancel",{"reason":reason,"stage":biome,"score":stage_score,"hits":career_hits.hits.size(),"elapsed_real_s":auto_return_elapsed})
+
+func advance(automatic:bool=false) -> void:
 	if replaying: return
+	if not automatic:_cancel_auto_return("manual continue")
 	if state=="READY":
-		launch()
+		if not automatic:launch()
 	elif state=="RESULTS":
-		if stage_score>=int(MountainWorld.BIOMES[biome].target) and not run_failed:
+		if next_gen_career and run_stars>0:
+			var unlock_message:=newly_unlocked
+			var mastery_earned:bool=career.last_result.get("mastery_unlocked",false)
+			var next_stage:=career.progress.recommended_stage(career.mode)
+			if career.progress.stage_available(biome+1,career.mode): next_stage=biome+1
+			load_stage(next_stage,false)
+			if mastery_earned:event_label.text="MASTERY UNLOCKED  •  CHOOSE TOUR IN GARAGE"
+			elif not unlock_message.is_empty():event_label.text="UNLOCKED  "+unlock_message.to_upper().replace("_"," ")+"  •  NEXT MOUNTAIN READY"
+		elif not next_gen_career and stage_score>=int(MountainWorld.BIOMES[biome].target) and not run_failed:
 			load_stage(biome+1 if biome<MountainWorld.BIOMES.size()-1 else 0,biome==MountainWorld.BIOMES.size()-1)
-		elif shots>0:
-			# Preserve destroyed targets and score across the limited attempts.
+		elif shots>0 or next_gen_career:
+			# A new volley replenishes launches, not targets/equipment/score.
+			# This eliminates silent score loss after the fifth missed shot.
+			var refilled:=next_gen_career and shots<=0
+			if refilled:
+				shots=MAX_SHOTS
+				career_hits.refill()
+				event("career_volley_refill",{"volley":career_hits.volleys,"shots":shots,"score":stage_score,"hits":career_hits.hits.size()})
 			prepare()
+			if refilled:event_label.text="VOLLEY %d READY  •  %d POINTS / %d HITS RETAINED"%[career_hits.volleys,stage_score,career_hits.hits.size()]
 			for frag in world.debris.get_children():
 				if frag.visible: frag.freeze=false
 		else: load_stage(biome,true)
 
 func _record_sample() -> void:
 	var sample: Dictionary={"tire":tire.transform,"camera":camera.transform,"fov":camera.fov,"lens":camera.lens_snapshot(),"shot":camera.shot,"targets":{},"fragments":{},"birds":{},"animals":{},"payload_count":powers.scraps.size(),"deformation":tire.deformation.snapshot(),"surface_transfer":tire_finish.snapshot()}
+	if is_instance_valid(world.scenery):sample["scenery"]=world.scenery.snapshot()
 	if biome==4: sample["lake"]=world.lake_snapshot()
 	if is_instance_valid(world.farm_props): sample["farm_sections"]=world.farm_props.snapshot()
 	for target in world.targets.get_children():
@@ -970,6 +1276,7 @@ func _record_sample() -> void:
 
 func start_replay() -> void:
 	if state!="RESULTS" or replaying or replay_samples.size()<2: return
+	_cancel_auto_return("replay")
 	_record_sample()
 	replay_end=replay_samples.back()
 	replay_index=0
@@ -990,6 +1297,7 @@ func _apply_frame(frame: Dictionary) -> void:
 	if frame.has("lens"): camera.restore_lens(frame.lens,world)
 	for i in powers.scraps.size():
 		if is_instance_valid(powers.scraps[i]): powers.scraps[i].visible=i<int(frame.get("payload_count",0))
+	if frame.has("scenery") and is_instance_valid(world.scenery):world.scenery.restore(frame.scenery)
 	if frame.has("lake"): world.apply_lake_snapshot(frame.lake)
 	if frame.has("farm_sections") and is_instance_valid(world.farm_props): world.farm_props.apply_snapshot(frame.farm_sections)
 	for target in world.targets.get_children():
@@ -1020,6 +1328,10 @@ func _play_replay(delta: float) -> void:
 		if camera.shot!=old_shot: _update_hud()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if next_gen_career and is_instance_valid(career_panel) and career_panel.visible:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G,KEY_F8,KEY_ESCAPE]: career_panel.hide()
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(mode_hub) and mode_hub.visible:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_F8,KEY_ESCAPE]: mode_hub.hide()
 		get_viewport().set_input_as_handled()
@@ -1033,32 +1345,38 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_SPACE: advance()
 			KEY_R: load_stage(biome,true)
 			KEY_C:
+				if state=="RESULTS":_cancel_auto_return("camera inspect")
 				camera.cycle()
 				event("camera_manual",{"mode":camera.manual})
 			KEY_P:
 				if state=="RUNNING":
 					_toggle_pause()
+				elif state=="RESULTS":_cancel_auto_return("hold result")
 			KEY_F11:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9: _select_tire(e.keycode-KEY_1)
 			KEY_0: _select_tire(9)
 			KEY_B: powers.boost(self)
-			KEY_Q: campaign_powerups.activate(self)
+			KEY_Q: _activate_selected_ability()
 			KEY_T:
 				if state=="READY":challenges.start_timing()
 			KEY_G:
-				if state=="READY": garage_panel.toggle()
+				if state=="READY": _toggle_garage()
 			KEY_F1,KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6:
 				# Explicit stage practice shortcuts, reset campaign.
-				practice_mode=true
-				load_stage(e.keycode-KEY_F1,true)
+				if next_gen_career: _career_set_stage(e.keycode-KEY_F1,CareerRuntimeProfile.Progress.Mode.PRACTICE)
+				else:
+					practice_mode=true
+					load_stage(e.keycode-KEY_F1,true)
 			KEY_V: start_replay()
 			KEY_F8:
 				if state=="RUNNING" and not paused: _toggle_pause()
-				mode_hub.toggle()
+				_toggle_modes()
 			KEY_F9:
-				practice_mode=false
-				load_stage(0,true)
+				if next_gen_career: _career_set_stage(0,CareerRuntimeProfile.Progress.Mode.CAREER)
+				else:
+					practice_mode=false
+					load_stage(0,true)
 			KEY_F10:
 				get_viewport().set_input_as_handled()
 				get_tree().change_scene_to_file("res://scenes/tire_lab.tscn")
@@ -1082,11 +1400,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			launch()
 	if e is InputEventMouseMotion and dragging:
 		aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*0.20,-180,180)
-		power_slider.value=clampf(drag_start_speed+(drag_start.y-e.position.y)*0.045,2,14)
+		power_slider.value=clampf(drag_start_speed+(drag_start.y-e.position.y)*0.045,power_slider.min_value,power_slider.max_value)
 
 func _toggle_pause() -> void:
 	paused=not paused
 	world.freeze_wildlife_impacts(paused)
+	if is_instance_valid(world.scenery):world.scenery.freeze_motion(paused)
 	foley.pause_wildlife(paused)
 	if paused:
 		saved_velocity=tire.linear_velocity
@@ -1135,6 +1454,14 @@ static func rating_for(score: int,goal: int,remaining: int) -> int:
 	return 1
 
 func _select_tire(index: int) -> void:
+	if next_gen_career:
+		if state!="READY" or shots<MAX_SHOTS or not career.select(index):
+			tire_menu.select(CareerRuntimeProfile.Progress.TIRE_IDS.find(career.selected_id))
+			return
+		campaign_powerups.configure_career(self)
+		prepare()
+		if is_instance_valid(career_panel): career_panel.refresh()
+		return
 	if state!="READY" or index<0 or index>=TireSpec.SPECS.size(): return
 	if not _tire_available(index):
 		event_label.text="LOCKED  •  CLEAR STAGE %d TO EARN %s"%[TireSpec.UNLOCK_STAGE[index],TireSpec.SPECS[index].name.to_upper()]
@@ -1277,18 +1604,21 @@ func _hud() -> void:
 	line.add_theme_constant_override("separation",16)
 	col.add_child(line)
 	tire_menu=OptionButton.new()
-	for spec in TireSpec.SPECS: tire_menu.add_item(spec.name)
+	if next_gen_career:
+		for name in CareerRuntimeProfile.Progress.TIRE_LABELS: tire_menu.add_item(name)
+	else:
+		for spec in TireSpec.SPECS: tire_menu.add_item(spec.name)
 	tire_menu.item_selected.connect(_select_tire)
 	line.add_child(tire_menu)
 	garage_button=Button.new()
 	garage_button.text="GARAGE  ▦"
 	garage_button.custom_minimum_size=Vector2(105,42)
-	garage_button.pressed.connect(func(): garage_panel.toggle())
+	garage_button.pressed.connect(_toggle_garage)
 	line.add_child(garage_button)
 	var modes_button:=Button.new()
 	modes_button.text="MODES"
 	modes_button.custom_minimum_size=Vector2(72,42)
-	modes_button.pressed.connect(func(): mode_hub.toggle())
+	modes_button.pressed.connect(_toggle_modes)
 	line.add_child(modes_button)
 	power_slider=_slider(line,"LAUNCH POWER",2,14,speed)
 	power_readout=power_slider.get_parent().get_child(0)
@@ -1301,6 +1631,9 @@ func _hud() -> void:
 		aim=deg_to_rad(v)
 		if state=="READY":
 			tire.rotation.y=-aim
+			if next_gen_career:
+				tire.position.y=CareerLaunch.seated_y(world,tire.position.x,tire.position.z,base_tire_spec(),aim)
+				last_position=tire.position
 			_draw_aim())
 	launch_button=Button.new()
 	launch_button.text="LAUNCH  ▶"
@@ -1325,7 +1658,7 @@ func _hud() -> void:
 	replay_button.text="REPLAY"
 	replay_button.pressed.connect(start_replay)
 	line.add_child(replay_button)
-	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
+	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
 	col.add_child(controls)
 	var special_row:=HBoxContainer.new()
 	special_row.add_theme_constant_override("separation",10)
@@ -1337,6 +1670,13 @@ func _hud() -> void:
 		campaign_powerups.choose(self,index)
 		_update_hud())
 	special_row.add_child(powerup_menu)
+	if next_gen_career:
+		powerup_menu.hide()
+		career_equip_menu=OptionButton.new()
+		career_equip_menu.custom_minimum_size.x=204
+		for label in CareerRuntimeProfile.CHOICE_LABELS:career_equip_menu.add_item(label)
+		career_equip_menu.item_selected.connect(_career_equip)
+		special_row.add_child(career_equip_menu)
 	timing_button=Button.new()
 	timing_button.text="T  •  TIME RELEASE"
 	timing_button.pressed.connect(func():challenges.start_timing())
@@ -1344,11 +1684,11 @@ func _hud() -> void:
 	timing_meter=_meter(1.0)
 	timing_meter.custom_minimum_size=Vector2(95,18)
 	special_row.add_child(timing_meter)
-	var special_hint:=_label("PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
+	var special_hint:=_label("ONE EARNED EQUIP  •  Q ACTION / B BOOST" if next_gen_career else "PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
 	special_row.add_child(special_hint)
 	if OS.has_feature("web"):
 		special_hint.hide()
-		for item in [["POWER UP",func():campaign_powerups.activate(self)],["CAMERA",func():camera.cycle()],["PAUSE",func():
+		for item in [["POWER UP",func():_activate_selected_ability()],["CAMERA",func():camera.cycle()],["PAUSE",func():
 			if state=="RUNNING": _toggle_pause()],["RESTART",func():load_stage(biome,true)]]:
 			var action:=Button.new()
 			action.text=item[0]
@@ -1387,6 +1727,48 @@ func _hud() -> void:
 	mode_hub.game=self
 	root.add_child(mode_hub)
 	mode_hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if next_gen_career:
+		career_panel=preload("res://scripts/career_garage.gd").new()
+		career_panel.game=self
+		root.add_child(career_panel)
+		career_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _toggle_garage()->void:
+	if next_gen_career:
+		if state=="READY" or state=="RESULTS":
+			_cancel_auto_return("garage")
+			career_panel.toggle()
+	else: garage_panel.toggle()
+
+func _toggle_modes()->void:
+	if next_gen_career:
+		if state=="READY" or state=="RESULTS":
+			_cancel_auto_return("garage")
+			career_panel.toggle()
+	else: mode_hub.toggle()
+
+func _activate_selected_ability()->bool:
+	if next_gen_career and special_effect_type()==TireSpec.Type.ROCKET:return powers.boost(self)
+	return campaign_powerups.activate(self)
+
+func _career_equip(index:int)->bool:
+	if not next_gen_career:return false
+	if state!="READY" or shots<MAX_SHOTS or not career.choose_equip(index):
+		if is_instance_valid(career_equip_menu):career_equip_menu.select(career.selected_choice)
+		return false
+	campaign_powerups.configure_career(self)
+	event("career_equip_selected",{"career_mode":career.mode,"career_tire_id":career.selected_id,"career_ability_id":CareerRuntimeProfile.CHOICE_IDS[index],"career_equip_choice":index,"stock":campaign_powerups.stock.duplicate()})
+	prepare()
+	return true
+
+func _career_set_stage(stage:int,mode:int)->bool:
+	if not next_gen_career or state=="RUNNING" or not career.progress.stage_available(stage,mode):return false
+	if not career.set_mode(mode):return false
+	practice_mode=mode==CareerRuntimeProfile.Progress.Mode.PRACTICE
+	stage_stars=(career.progress.mastery_stars if mode==CareerRuntimeProfile.Progress.Mode.MASTERY else career.progress.clean_stars).duplicate()
+	load_stage(stage,true)
+	return true
 
 func _card_style(base: Color,opacity: float,accent: Color) -> StyleBoxFlat:
 	var style:=StyleBoxFlat.new()
@@ -1454,24 +1836,39 @@ func _update_hud() -> void:
 	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),profile.name]
 	subheading.text=profile.subtitle
 	camera_badge.text=("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  ")+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION 0.3×" if slow_time>0 else "")
-	var next_tire: String="ALL TIRES EARNED"
-	for index in TireSpec.UNLOCK_ORDER:
-		if not unlocked.has(index):
-			next_tire="NEXT  "+TireSpec.SPECS[index].name.to_upper()+"  /  CLEAR "+str(TireSpec.UNLOCK_STAGE[index])
-			break
-	unlock_label.text="GARAGE  %d/10  ·  %s"%[unlocked.size(),next_tire] if not practice_mode else "PRACTICE GARAGE  ·  ALL 10 TIRES AVAILABLE"
-	var signature: String=str(unlocked)+":"+str(practice_mode)+":"+str(tire_index)
-	if signature!=garage_signature:
-		garage_signature=signature
-		for index in TireSpec.SPECS.size():
-			var available:=_tire_available(index)
-			var title: String=TireSpec.SPECS[index].name if available else "LOCKED  "+TireSpec.SPECS[index].name+"  /  "+str(TireSpec.UNLOCK_STAGE[index])
-			tire_menu.set_item_text(index,title)
-			tire_menu.set_item_disabled(index,not available)
-		tire_menu.select(tire_index)
+	if next_gen_career:
+		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]
+		var available:=career.progress.available_tires_for_mode(career.mode)
+		var next:=career.progress.next_tire()
+		unlock_label.text="GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)]
+		var signature:=str(available)+career.selected_id+str(career.mode)
+		if signature!=garage_signature:
+			garage_signature=signature
+			for i in CareerRuntimeProfile.Progress.TIRE_IDS.size():
+				var id:String=CareerRuntimeProfile.Progress.TIRE_IDS[i]
+				var enabled:=id in available
+				tire_menu.set_item_text(i,CareerRuntimeProfile.Progress.TIRE_LABELS[i] if enabled else "LOCKED  "+CareerRuntimeProfile.Progress.TIRE_LABELS[i])
+				tire_menu.set_item_disabled(i,not enabled)
+			tire_menu.select(CareerRuntimeProfile.Progress.TIRE_IDS.find(career.selected_id))
+	else:
+		var next_tire: String="ALL TIRES EARNED"
+		for index in TireSpec.UNLOCK_ORDER:
+			if not unlocked.has(index):
+				next_tire="NEXT  "+TireSpec.SPECS[index].name.to_upper()+"  /  CLEAR "+str(TireSpec.UNLOCK_STAGE[index])
+				break
+		unlock_label.text="GARAGE  %d/10  ·  %s"%[unlocked.size(),next_tire] if not practice_mode else "PRACTICE GARAGE  ·  ALL 10 TIRES AVAILABLE"
+		var signature: String=str(unlocked)+":"+str(practice_mode)+":"+str(tire_index)
+		if signature!=garage_signature:
+			garage_signature=signature
+			for index in TireSpec.SPECS.size():
+				var available:=_tire_available(index)
+				var title: String=TireSpec.SPECS[index].name if available else "LOCKED  "+TireSpec.SPECS[index].name+"  /  "+str(TireSpec.UNLOCK_STAGE[index])
+				tire_menu.set_item_text(index,title)
+				tire_menu.set_item_disabled(index,not available)
+			tire_menu.select(tire_index)
 	var v: Vector3=tire.linear_velocity
 	var kmh:=v.length()*3.6
-	power_readout.text="LAUNCH POWER  /  %.1f m/s"%speed
+	power_readout.text="LAUNCH / %.1f m/s"%speed+" · "+CareerLaunch.displayed_energy(base_tire_spec(),tire.inertia,speed) if next_gen_career else "LAUNCH POWER  /  %.1f m/s"%speed
 	aim_readout.text="DIRECTION  /  %+.1f°"%rad_to_deg(aim)
 	speed_label.text="%03d km/h"%roundi(kmh)
 	speed_meter.value=clampf(kmh,0.0,200.0)
@@ -1487,10 +1884,12 @@ PATH  %dm   /   TOP  %d km/h"%[direction_deg,roundi(tire.angular_velocity.length
 	progress_meter.value=100.0*float(stage_score)/float(profile.target)
 	score_label.text="%06d / %d" % [stage_score,profile.target]
 	metrics.text="TIRES %d  ·  %d TARGETS  ·  BEST %d"%[shots,impact_count,best_score]
+	if next_gen_career:
+		metrics.text="SHOTS %d  · VOLLEY %d  · HITS %d/%d"%[shots,career_hits.volleys,career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
 	if is_instance_valid(launch_controls): launch_controls.visible=state!="RUNNING" or paused
 	if is_instance_valid(hud_art): hud_art.queue_redraw()
 	launch_button.disabled=state!="READY"
-	tire_menu.disabled=state!="READY"
+	tire_menu.disabled=state!="READY" or (next_gen_career and career.stage_choice>=0)
 	garage_button.disabled=state!="READY"
 	if is_instance_valid(powerup_menu):
 		var sign_key:=str(campaign_powerups.stock)+":"+str(campaign_powerups.selected)+":"+state
@@ -1505,10 +1904,33 @@ PATH  %dm   /   TOP  %d km/h"%[direction_deg,roundi(tire.angular_velocity.length
 		timing_button.disabled=state!="READY"
 		timing_meter.value=challenges.release_phase() if challenges.timing_armed else 0.0
 		mission_status.text=challenges.status(self)
+		if next_gen_career:mission_status.text+="\n"+career_hits.status()
 		powerup_status.text=campaign_powerups.status() if campaign_powerups.selected!=CampaignPowerups.Power.NONE or campaign_powerups.active!=CampaignPowerups.Power.NONE else ""
+	if next_gen_career and is_instance_valid(career_equip_menu):
+		var equip_signature:=str(career.mode)+career.selected_id+str(career.progress.earned_abilities())+str(career.selected_choice)+str(state)+str(shots)+str(campaign_powerups.stock)
+		if equip_signature!=career_equip_signature:
+			career_equip_signature=equip_signature
+			for i in CareerRuntimeProfile.CHOICE_IDS.size():
+				var available:=career.choice_available(i)
+				career_equip_menu.set_item_disabled(i,not available)
+				career_equip_menu.set_item_text(i,CareerRuntimeProfile.CHOICE_LABELS[i] if available else "LOCKED  "+CareerRuntimeProfile.CHOICE_LABELS[i])
+				if i>0:
+					var tip:=career.progress.ability_gate_text(CareerRuntimeProfile.CHOICE_IDS[i])
+					if career.mode==CareerRuntimeProfile.Progress.Mode.CAREER:tip="Clean career is always power-free."
+					elif CareerRuntimeProfile.Progress.TIRE_IDS.find(career.selected_id)<CareerRuntimeProfile.Progress.CAR_RANK:tip="Earned equips are for car tires and larger only."
+					career_equip_menu.get_popup().set_item_tooltip(i,tip)
+			career_equip_menu.select(career.selected_choice)
+			career_equip_menu.disabled=state!="READY" or career.stage_choice>=0 or not career.choice_available(1)
+		var variant:=special_effect_type() if state=="RUNNING" else career.variant_type(true)
+		if variant>=0:powerup_status.text=powers.status(variant)
+		elif career.selected_choice!=0 and campaign_powerups.selected==CampaignPowerups.Power.NONE and campaign_powerups.active==CampaignPowerups.Power.NONE:
+			powerup_status.text="EQUIP SPENT THIS STAGE"
+		elif career.selected_choice==0:
+			powerup_status.text="CLEAN PHYSICS" if career.mode==CareerRuntimeProfile.Progress.Mode.CAREER else "NO EQUIP SELECTED"
 	if state!="READY" and is_instance_valid(garage_panel): garage_panel.hide()
 	power_slider.editable=state=="READY"
 	aim_slider.editable=state=="READY"
 	next_button.visible=state=="RESULTS" and not replaying
-	next_button.text=("NEW CAMPAIGN" if biome==MountainWorld.BIOMES.size()-1 else "NEXT STAGE") if stage_score>=int(profile.target) and not run_failed else ("NEXT TIRE" if shots>0 else "RETRY")
+	next_button.text=("NEXT STAGE" if run_stars>0 else ("NEXT TIRE" if shots>0 else "NEW VOLLEY")) if next_gen_career else ("NEW CAMPAIGN" if biome==MountainWorld.BIOMES.size()-1 else "NEXT STAGE") if stage_score>=int(profile.target) and not run_failed else ("NEXT TIRE" if shots>0 else "RETRY")
+	if next_gen_career and auto_return_remaining>=0.0 and state=="RESULTS":next_button.text+="  •  %ds"%ceili(auto_return_remaining)
 	replay_button.visible=state=="RESULTS" and not replaying

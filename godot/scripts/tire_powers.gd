@@ -14,7 +14,7 @@ var scraps: Array[Node3D]=[]
 var falling_v:=Vector3.ZERO
 
 func reset(game: Node3D) -> void:
-	boost_left=game.tire_index==TireSpec.Type.ROCKET
+	boost_left=game.special_effect_type()==TireSpec.Type.ROCKET
 	collected_mass=0.0
 	spring_armed=false
 	spring_cooldown=0.0
@@ -34,7 +34,7 @@ func reset(game: Node3D) -> void:
 func step(game:Node3D,p:Vector3,v:Vector3,delta:float) -> void:
 	var clearance:float=p.y-game.world.height(p.x,p.z)-game.effective_spec().radius
 	spring_cooldown=maxf(0.0,spring_cooldown-delta)
-	if game.tire_index==TireSpec.Type.SPRING and not game.in_water:
+	if game.special_effect_type()==TireSpec.Type.SPRING and not game.in_water:
 		if clearance>0.42: spring_armed=true
 		if spring_armed and v.y < -1.6: falling_v=v
 	# Burning wood actually chars and burns away; the debris is no longer a
@@ -63,7 +63,7 @@ func step(game:Node3D,p:Vector3,v:Vector3,delta:float) -> void:
 func ground_contact(game:Node3D) -> void:
 	# Actual terrain body entrance triggers the spring. Stored pre-contact
 	# falling velocity defines the bounded additional rebound impulse.
-	if game.state!="RUNNING" or game.tire_index!=TireSpec.Type.SPRING or game.in_water or not spring_armed or spring_cooldown>0.0: return
+	if game.state!="RUNNING" or game.special_effect_type()!=TireSpec.Type.SPRING or game.in_water or not spring_armed or spring_cooldown>0.0: return
 	if falling_v.y>=-1.6: return
 	var p:Vector3=game.tire.position
 	var before:Vector3=game.tire.linear_velocity
@@ -80,7 +80,7 @@ func ground_contact(game:Node3D) -> void:
 	spring_cooldown=0.30
 
 func boost(game:Node3D) -> bool:
-	if game.state!="RUNNING" or game.paused or game.replaying or not boost_left or game.tire_index!=TireSpec.Type.ROCKET: return false
+	if game.state!="RUNNING" or game.paused or game.replaying or not boost_left or game.special_effect_type()!=TireSpec.Type.ROCKET: return false
 	var p:Vector3=game.tire.position
 	var clearance:float=p.y-game.world.height(p.x,p.z)-game.effective_spec().radius
 	if clearance<0.72 or game.in_water:
@@ -98,10 +98,21 @@ func boost(game:Node3D) -> bool:
 	return true
 
 func attach_scrap(game:Node3D,target:DescentTarget,velocity:Vector3) -> bool:
-	if game.tire_index!=TireSpec.Type.STICKY or target.kind>=3 or collected_mass>=STICKY_CAP: return false
+	if game.state!="RUNNING" or game.special_effect_type()!=TireSpec.Type.STICKY or target.kind>=3 or collected_mass>=STICKY_CAP: return false
 	var mass:=minf(STICKY_CAP-collected_mass,[1.8,2.4,3.4][target.kind])
+	if game.next_gen_career and target.career_light_mass>0.0:mass=minf(mass,target.career_light_mass*.25)
 	collected_mass+=mass
 	game.tire.mass+=mass
+	if game.next_gen_career:
+		# Approximate extra point mass at the real outer carcass radius.
+		# Prevent a 6 kg base tire carrying 18 kg with unchanged inertia.
+		var r:float=game.effective_spec().radius
+		var old_inertia:Vector3=game.tire.inertia
+		var local_spin:Vector3=game.tire.global_basis.inverse()*game.tire.angular_velocity
+		game.tire.inertia+=Vector3(mass*r*r*0.5,mass*r*r*0.5,mass*r*r)
+		# Join the initially stationary scrap without free rotational energy.
+		var new_inertia:Vector3=game.tire.inertia
+		game.tire.angular_velocity=game.tire.global_basis*Vector3(local_spin.x*old_inertia.x/new_inertia.x,local_spin.y*old_inertia.y/new_inertia.y,local_spin.z*old_inertia.z/new_inertia.z)
 	# Attach a harvested piece to the carcass. The stable collider is kept;
 	# added weight changes the actual solver mass for subsequent impacts.
 	var scrap:=MeshInstance3D.new()
@@ -121,7 +132,7 @@ func attach_scrap(game:Node3D,target:DescentTarget,velocity:Vector3) -> bool:
 	return true
 
 func ignite(game:Node3D,chunk:RigidBody3D,hit:Vector3) -> void:
-	if game.tire_index!=TireSpec.Type.FLAMING: return
+	if game.state!="RUNNING" or game.special_effect_type()!=TireSpec.Type.FLAMING: return
 	burning[chunk]=2.5
 	if chunk.get_child_count()>1:
 		var mesh:MeshInstance3D=chunk.get_child(1) as MeshInstance3D

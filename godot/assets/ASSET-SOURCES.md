@@ -122,3 +122,24 @@ original watertight code, not the imported scan mesh; it preserves the hollow
 carcass and separate rigid Jolt collider. No download is needed at runtime.
 Source rebake scripts: tools/reproject_tire_scan.py (local source folder) and
 tools/pack_tire_scan.py (local projected maps to output atlas destination).
+
+The desktop grass pass derives a cropped, nearest-valid-texel-padded albedo and normal from the existing CC0 [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) scan. `tools/author_desktop_grass.py` reproduces these two mipmapped assets; the browser retains the original atlas and shader.
+## Irish natural surface pass (next-gen)
+See [Irish surface source manifest](irish_surface/README.md) for all seven CC0
+Poly Haven sources, original MD5 metadata and exact derivative operations.
+15 original real-scale grass, seed-head, dandelion and paired-leaf herb
+variants replace repeated procedural nine-blade tufts. The shader uses
+photographed color, GL normals, AO/roughness and actual alpha silhouettes,
+preserves source metric texture dimensions and uses mip-safe atlas padding.
+Ground vegetation is render-only and bends with real tire motion; reachable
+scanned stones/trunks now use corresponding physical shapes.
+
+### True-scale Everest prototype source elevation
+
+`elevation/everest/everest_dem_30m.tres`: actual 2021 Copernicus public GLO-30 N27/E086 and N28/E086 stitched COG satellite surface model, source URLs/checksums and 1:1 local conversion in `elevation/everest/everest_manifest.json`, offline converter `tools/prepare_everest_full_scale.py`. No vertical exaggeration or horizontal compression; 30m sampled macro terrain, not precise rock detail.
+
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+Source: https://registry.opendata.aws/copernicus-dem/ (accessed 2026-12-25); license: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf. The derived relief figure is in `benchmarks/descent/everest-full-scale/`.

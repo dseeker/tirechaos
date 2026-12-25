@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const SAVE_PATH="user://tirechaos-settings.cfg"
-const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"lens_strength":1.0,"reduce_motion":false}
+const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"lens_strength":1.0,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
@@ -20,6 +20,10 @@ func _ready() -> void:
 	_ensure_audio_buses()
 	load_settings()
 	_build_menu()
+	if DesktopVisualQuality.active(): get_tree().root.size_changed.connect(_resize_native_viewport)
+
+func _resize_native_viewport() -> void:
+	DesktopVisualQuality.apply_viewport(get_tree().root,int(values["quality"]),false)
 
 func _ensure_audio_buses() -> void:
 	for key in BUS_NAMES:
@@ -49,13 +53,16 @@ func save_settings() -> Error:
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH+".tmp"),ProjectSettings.globalize_path(SAVE_PATH))
 
 func _validated(key:String,v:Variant) -> Variant:
-	if key=="reduce_motion": return v if v is bool else DEFAULTS[key]
+	if key in ["reduce_motion","contact_shadows"]: return v if v is bool else DEFAULTS[key]
 	if key=="quality":
-		return clampi(int(v),0,2) if v is int else DEFAULTS[key]
+		return clampi(int(v),0,max_quality_index()) if v is int else DEFAULTS[key]
 	if v is float or v is int:
 		var n:=float(v)
 		if is_finite(n): return clampf(n,0.0,1.0)
 	return DEFAULTS[key]
+
+func max_quality_index() -> int:
+	return 3 if DesktopVisualQuality.active() else 2
 
 func set_value(key:String,value:Variant,save:=true) -> bool:
 	if not DEFAULTS.has(key): return false
@@ -77,11 +84,18 @@ func _apply(key:String) -> void:
 		var linear:=float(values[key])
 		AudioServer.set_bus_mute(idx,linear<=0.001)
 		AudioServer.set_bus_volume_db(idx,linear_to_db(maxf(linear,0.0001)))
-	elif key=="quality" and DisplayServer.get_name()!="headless":
+	elif key in ["quality","contact_shadows"]:
 		var viewport:=get_tree().root
-		var quality:int=values[key]
-		viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]
-		viewport.msaa_3d=Viewport.MSAA_DISABLED if OS.has_feature("web") else QUALITY_MSAA[quality]
+		var quality:int=values["quality"]
+		if DesktopVisualQuality.active():
+			if key=="quality": DesktopVisualQuality.apply_viewport(viewport,quality)
+			for light in get_tree().get_nodes_in_group(DesktopVisualQuality.SUN_GROUP):
+				DesktopVisualQuality.apply_sun(light,quality,values["contact_shadows"])
+		elif key=="quality" and DisplayServer.get_name()!="headless":
+			# Do not change the existing Web Compatibility tier.
+			viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]
+			viewport.msaa_3d=Viewport.MSAA_DISABLED if OS.has_feature("web") else QUALITY_MSAA[quality]
+			viewport.use_taa=false
 
 func restore_defaults() -> void:
 	values=DEFAULTS.duplicate()
@@ -145,11 +159,19 @@ func _build_menu() -> void:
 	var q:=_row(col,"3D render quality")
 	var options:=OptionButton.new()
 	options.add_theme_font_size_override("font_size",19)
-	for text in (["Performance • 60%","Balanced • up to 80%","Web high • 80% (WebGL)"] if OS.has_feature("web") else ["Performance • 60% / no MSAA","Balanced • 80% / 2× MSAA","Cinematic • full / 4× MSAA"]): options.add_item(text)
+	for text in (["Performance • 75% / SMAA","Balanced • 90% / TAA","High • native / TAA + 2× MSAA","Ultra • TAA + 4× MSAA / up to 115%"] if DesktopVisualQuality.active() else ["Performance • 60%","Balanced • up to 80%","Web high • 80% (WebGL)"]): options.add_item(text)
 	options.custom_minimum_size=Vector2(330,42)
 	options.item_selected.connect(func(index:int):set_value("quality",index))
 	q.add_child(options)
 	controls["quality"]=options
+	if DesktopVisualQuality.active():
+		var shadow_row:=_row(col,"Experimental contact shadows")
+		var contact_toggle:=CheckButton.new()
+		contact_toggle.text="High/Ultra only • compare off/on"
+		contact_toggle.add_theme_font_size_override("font_size",17)
+		contact_toggle.toggled.connect(func(on:bool):set_value("contact_shadows",on))
+		shadow_row.add_child(contact_toggle)
+		controls["contact_shadows"]=contact_toggle
 	_slider_row(col,"lens_strength","Lens effects intensity")
 	var row:=_row(col,"Reduce cinematic motion")
 	var toggle:=CheckButton.new()
@@ -214,6 +236,7 @@ func _sync_controls() -> void:
 		controls[key].set_value_no_signal(values[key])
 		controls[key+"_label"].text="%d%%"%roundi(float(values[key])*100)
 	controls["quality"].select(values["quality"])
+	if controls.has("contact_shadows"): controls["contact_shadows"].set_pressed_no_signal(values["contact_shadows"])
 	controls["reduce_motion"].set_pressed_no_signal(values["reduce_motion"])
 
 func _label(text:String,pts:int,col:Color,heading:=false) -> Label:

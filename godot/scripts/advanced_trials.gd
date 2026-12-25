@@ -50,6 +50,8 @@ var props:Node3D
 var active:Node3D
 var tire:RigidBody3D
 var camera:Camera3D
+var formation:=preload("res://scripts/formation_drone.gd").new()
+var drone_enabled:=false
 var ghost:MeshInstance3D
 var guide:MeshInstance3D
 var foley:DescentAudio
@@ -704,7 +706,19 @@ func _setup_lights() -> void:
 	WebProfile.apply_sun(sun)
 
 func _process(delta:float) -> void:
+	if drone_enabled:
+		if state==State.AIM:_update_preview()
+		var p:Vector3=tire.global_position if is_instance_valid(tire) else (ghost.global_position if is_instance_valid(ghost) else lie)
+		var v:Vector3=tire.linear_velocity if is_instance_valid(tire) else Vector3.ZERO
+		formation.step(camera,p,v,RING_RADIUS if mode==Mode.RING else (1.05 if mode==Mode.DERBY else RADIUS),delta/maxf(Engine.time_scale,.01))
+		camera_pos=camera.position
+		camera_focus=p
+		foley.update_roll(v.length(),state==State.RUNNING,0,"DIRT",p,false,false)
+		return
+	formation.stop()
 	if state==State.AIM:
+		camera_pos=camera_pos.lerp(lie+Vector3(-6,5.6,6.0),minf(delta*3.0,1.0))
+		camera_focus=camera_focus.lerp(Vector3(lerpf(lie.x,goal.x,.35),lie.y*.4,lerpf(lie.z,goal.z,.35)),minf(delta*3.0,1.0))
 		_update_preview()
 	elif is_instance_valid(tire):
 		var focus:=tire.position
@@ -766,6 +780,10 @@ func _unhandled_key_input(ev:InputEvent) -> void:
 		KEY_SPACE,KEY_ENTER: advance()
 		KEY_R: _reset()
 		KEY_M: foley.muted=not foley.muted
+		KEY_C:
+			drone_enabled=not drone_enabled
+			formation.stop()
+			event("camera_manual",{"formation":drone_enabled})
 		KEY_ESCAPE: get_tree().change_scene_to_file("res://scenes/descent.tscn")
 		KEY_A,KEY_LEFT: angle_slider.value-=0.5
 		KEY_D,KEY_RIGHT: angle_slider.value+=0.5
@@ -810,7 +828,7 @@ func _build_ui() -> void:
 	extra_slider.get_parent().visible=mode==Mode.RING
 	offset_slider.get_parent().visible=mode!=Mode.GOLF
 	launch_button=Button.new();launch_button.custom_minimum_size=Vector2(190,55);launch_button.add_theme_font_override("font",font);launch_button.add_theme_font_size_override("font_size",28);launch_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE));launch_button.add_theme_color_override("font_color",Color("#152333"));launch_button.pressed.connect(advance);row.add_child(launch_button)
-	column.add_child(_label("SPACE launch / next  ·  R restart  ·  M mute  ·  ESC campaign",16,WHITE,false))
+	column.add_child(_label("SPACE launch / next  ·  R restart  ·  C drone  ·  M mute  ·  ESC campaign",16,WHITE,false))
 
 func _update_ui() -> void:
 	if not is_instance_valid(launch_button): return

@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS explicit next generation scene
+PASS real 360 g child tire
+PASS real inflated section
+PASS true collision proxy dimensions
+PASS annular mass inertia
+PASS class-specific velocity limit
+PASS locked legendary tire cannot be selected
+PASS locked practice stage cannot bypass ladder
+PASS mastery mode locked
+PASS garage shows all fifteen types
+PASS no legacy clean powers
+PASS real run terminates
+CAREER REAL attempt 0 score 458 distance 46.9139556884766 cause 0 path 61.1222218707917 shots 4 unique hits 2
+PASS real run terminates
+CAREER REAL attempt 1 score 635 distance 13.5824754536152 cause 0 path 15.5661095529812 shots 3 unique hits 3
+PASS real run terminates
+CAREER REAL attempt 2 score 801 distance 8.0126428604126 cause 0 path 9.93022960775045 shots 2 unique hits 4
+PASS real run terminates
+CAREER REAL attempt 3 score 971 distance 10.1994025707245 cause 0 path 11.9235717993834 shots 1 unique hits 5
+PASS real run terminates
+CAREER REAL attempt 4 score 1251 distance 83.6922988891602 cause 1 path 86.705537037401 shots 0 unique hits 6
+PASS real physics launch
+PASS live finish consumed correct attempt token
+PASS real completed run recorded
+PASS real first mountain clear unlocks adult bike
+PASS natural starter unlock includes genuine unique physical hit quota
+PASS new stage and score conserved
+PASS earned adult bike physically spawns
+CAREER RUNTIME QA failures=0 final result={ "attempt": { "serial": 5, "stage": 0, "tire_id": "child_bike", "mode": 0, "ability": "" }, "score": 1251, "stars": 1, "passed": true, "recorded": true, "hits": 6, "hit_goal": 3, "challenge_metrics": { "hit_count": 6, "hit_goal": 3, "hit_ids": ["B0-LIGHT-01", "rigid:FarmShelter_01", "B0-SITE-00", "B0-LIGHT-02", "B0-LIGHT-03", "B0-SITE-02"], "best_combo": 1, "best_speed_kmh": 47.0951580047607, "best_distance_m": 83.6922988891602, "ten_hit_badge": false, "speed_badge": true, "combo_badge": false, "distance_badge": true, "volleys": 1, "launches": 5, "speed_points": 70 }, "tires": ["adult_bike"], "abilities": [], "mastery_unlocked": false, &"equip_choice": 0, &"ability_used": false }

@@ -123,9 +123,13 @@ func _draw() -> void:
 	for j in 3:
 		star(Vector2(w-311+j*19,128),8.0,Color("#ffbd58") if j<stars else Color(0.5,0.58,0.61,0.45))
 	if ready:
-		txt(Vector2(w-35,153),"2★ %d  ·  3★ IN ≤2 TIRES"%ceili(float(profile.target)*1.15),12,muted,false,2)
+		txt(Vector2(w-35,153),("2★ %d  ·  3★ WITH OBJECTIVE" if game.next_gen_career else "2★ %d  ·  3★ IN ≤2 TIRES")%ceili(float(profile.target)*1.15),12,muted,false,2)
 	var tire_style:Color=Color(TireSpec.ACCENTS[game.tire_index])
-	txt(Vector2(28,154),TireSpec.SPECS[game.tire_index].name.to_upper()+"  ·  "+game.powers.status(game.tire_index),13,tire_style)
+	if game.next_gen_career:
+		var sp:Dictionary=game.base_tire_spec()
+		txt(Vector2(28,154),sp.name.to_upper()+"  ·  %.2f KG"%float(sp.mass),13,Color("#d6e0d9"))
+	else:
+		txt(Vector2(28,154),TireSpec.SPECS[game.tire_index].name.to_upper()+"  ·  "+game.powers.status(game.tire_index),13,tire_style)
 	if game.tire_index==TireSpec.Type.ROCKET and running:
 		txt(Vector2(w*0.5,h-45),"PRESS B IN MID-AIR" if game.powers.boost_left else "ROCKET BOOST SPENT",19,BLUE,true,1)
 	for i in 5:
@@ -134,7 +138,7 @@ func _draw() -> void:
 	var gy:=h-94.0 if running and not game.paused else h-226.0
 	var gcenter:=Vector2(119,gy)
 	if ready:
-		gauge(gcenter,76,game.speed/14.0,ORANGE,"LAUNCH POWER","%02d"%roundi(game.speed),"M/S")
+		gauge(gcenter,76,game.speed/game.power_slider.max_value,ORANGE,"LAUNCH POWER","%02d"%roundi(game.speed),"M/S")
 		# Live compass / aim arrow (exact absolute heading).
 		var cp:=Vector2(232,gy+4)
 		draw_arc(cp,27,0,TAU,40,Color(0.07,0.12,0.16,0.88),8,true)

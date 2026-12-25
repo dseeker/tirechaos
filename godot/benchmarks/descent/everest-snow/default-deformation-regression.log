@@ -1,0 +1,62 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS finite nondegenerate open shell under maximum squash: Standard
+PASS localized strong crown flatten, opposite side unchanged: Standard
+PASS crown wall does not pinch closed: Standard
+PASS off-center contact bulges loaded shoulder more: Standard
+PASS finite nondegenerate open shell under maximum squash: Monster
+PASS localized strong crown flatten, opposite side unchanged: Monster
+PASS crown wall does not pinch closed: Monster
+PASS off-center contact bulges loaded shoulder more: Monster
+PASS finite nondegenerate open shell under maximum squash: Slick
+PASS localized strong crown flatten, opposite side unchanged: Slick
+PASS crown wall does not pinch closed: Slick
+PASS off-center contact bulges loaded shoulder more: Slick
+PASS finite nondegenerate open shell under maximum squash: Tractor
+PASS localized strong crown flatten, opposite side unchanged: Tractor
+PASS crown wall does not pinch closed: Tractor
+PASS off-center contact bulges loaded shoulder more: Tractor
+PASS finite nondegenerate open shell under maximum squash: Spare
+PASS localized strong crown flatten, opposite side unchanged: Spare
+PASS crown wall does not pinch closed: Spare
+PASS off-center contact bulges loaded shoulder more: Spare
+PASS finite nondegenerate open shell under maximum squash: Ice
+PASS localized strong crown flatten, opposite side unchanged: Ice
+PASS crown wall does not pinch closed: Ice
+PASS off-center contact bulges loaded shoulder more: Ice
+PASS finite nondegenerate open shell under maximum squash: Flaming
+PASS localized strong crown flatten, opposite side unchanged: Flaming
+PASS crown wall does not pinch closed: Flaming
+PASS off-center contact bulges loaded shoulder more: Flaming
+PASS finite nondegenerate open shell under maximum squash: Sticky
+PASS localized strong crown flatten, opposite side unchanged: Sticky
+PASS crown wall does not pinch closed: Sticky
+PASS off-center contact bulges loaded shoulder more: Sticky
+PASS finite nondegenerate open shell under maximum squash: Spring
+PASS localized strong crown flatten, opposite side unchanged: Spring
+PASS crown wall does not pinch closed: Spring
+PASS off-center contact bulges loaded shoulder more: Spring
+PASS finite nondegenerate open shell under maximum squash: Rocket
+PASS localized strong crown flatten, opposite side unchanged: Rocket
+PASS crown wall does not pinch closed: Rocket
+PASS off-center contact bulges loaded shoulder more: Rocket
+STATIC gentle peak=0.05286548377063 current=0.0370875261724,0.0 J=1.64434993267059
+PASS actual static support load creates subtle squash
+PASS solver normal correctly points to ground
+PASS rolling load stays in world contact plane while the local tread rotates
+HARD peak=0.31703024215248 impulse=288.070327758789 snapshot={ "a": (0.0, -1.0, 0.0, 0.31703), "b": (0.0, -1.0, 0.0, 0.0), "point_a": (-0.001357, -0.38, -0.025006), "point_b": (0.0, -0.4, 0.0), "impulse": 288.070327758789, "contacts": 2, "delta_v": 14.4035163879395, "registration": (0.0, -0.1247, 0.0) }
+PASS real hard landing yields greater measured squash
+PASS impact response bounded, rigid solver stable
+REGISTER support error=0.00348293781281 registration=(0.0, -0.1247, 0.0)
+PASS visual support stays aligned to contact plane instead of floating
+RECOVERY strain=0.0,0.0 overshoot=0.065
+PASS underdamped recovery overshoots elastically
+PASS airborne shell recovers and recenters without perpetual ground squash
+WALL strain=0.25102556224521 normal=(1.0, 0.0, -0.0)
+PASS oblique wall collision deforms toward actual wall rather than ground
+PASS rigid hybrid stays finite on wall
+PASS simultaneous floor and wall impulses retain distinct contact patches
+PASS actual descent uses solver-driven body
+PASS recording includes contact-local patch pose
+PASS replay applies captured deformation parameters
+DEFORMATION QA 54 assertions, 0 failures

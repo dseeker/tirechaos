@@ -1,0 +1,55 @@
+{
+  "source_dataset": "Copernicus GLO-30 public 2021 release",
+  "source_tiles": [
+    {
+      "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E086_00_DEM/Copernicus_DSM_COG_10_N28_00_E086_00_DEM.tif",
+      "sha256": "c13a224161a9fb9de14ea259a9f5dfa3c9d39f975c78c53b87e497c04b3c4b9c"
+    },
+    {
+      "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+      "sha256": "4dfc87a0dec44a8a037164ddade45dd24bb53187176b5a14175c265bd6d20e76"
+    }
+  ],
+  "access_date": "2026-12-25",
+  "coordinate_system": "WGS84 local tangent approximation at summit, east X, south Z, Y source altitude - 5000m",
+  "vertical_source_datum": "EGM2008 geoid heights; no vertical exaggeration",
+  "source_pixel_registration": "RasterPixelIsPoint; no half-pixel offset",
+  "center_lat_lon": [
+    27.988,
+    86.925
+  ],
+  "meters_per_degree_lon_lat": [
+    98372.76223844873,
+    110819.25720041711
+  ],
+  "origin_m": [
+    -3840.0,
+    -1920.0
+  ],
+  "dimensions": [
+    257,
+    257
+  ],
+  "spacing_m": 30.0,
+  "extent_m": [
+    7680.0,
+    7680.0
+  ],
+  "absolute_elevation_min_max_m": [
+    5116.88134765625,
+    8736.638671875
+  ],
+  "summit_cell": [
+    130,
+    60
+  ],
+  "summit_east_south_m": [
+    60.0,
+    -120.0
+  ],
+  "summit_source_lat_lon": [
+    27.98908284429107,
+    86.92560992492875
+  ],
+  "derived_resource_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2"
+}

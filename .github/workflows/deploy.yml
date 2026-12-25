@@ -2,7 +2,7 @@ name: Godot QA and GitHub Pages
 
 on:
   push:
-    branches: [main, godot/tire-lab, godot/versioned-release]
+    branches: [main, godot/tire-lab, godot/versioned-release, godot/next-preview-integration]
     tags: ['v*']
   pull_request:
     branches: [main]
@@ -106,7 +106,7 @@ jobs:
 
   desktop:
     needs: build
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab' || github.ref == 'refs/heads/godot/versioned-release' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab' || github.ref == 'refs/heads/godot/versioned-release' || github.ref == 'refs/heads/godot/next-preview-integration' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

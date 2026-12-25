@@ -31,6 +31,8 @@ var target_count := 0
 var birds: Array[LivingBird]=[]
 var wildlife: Array[DescentTarget]=[]
 var life_clock:=0.0
+var irish_meadow: IrishMeadowArt
+var scenery: SceneryPhysics
 var meadow_material: ShaderMaterial
 var meadow_cells: Array[MultiMeshInstance3D]=[]
 var meadow_shadow_clock:=0.0
@@ -250,6 +252,9 @@ func build(index: int, detailed: bool = true) -> void:
 	trail=TireTrail.new()
 	add_child(trail)
 	if biome==4: _lake()
+	scenery=SceneryPhysics.new()
+	add_child(scenery)
+	scenery.setup(self)
 	_scatter(detailed)
 	_fixed_obstacles()
 	spawn_targets()
@@ -299,11 +304,11 @@ func _lighting(detailed: bool) -> void:
 	env.fog_sun_scatter=0.12
 	env.ssao_enabled=detailed
 	env.ssao_radius=1.15
-	env.ssao_intensity=1.65
-	env.ssao_sharpness=0.92
+	env.ssao_intensity=1.65 if WebProfile.compatibility() else 1.12
+	env.ssao_sharpness=0.92 if WebProfile.compatibility() else 0.62
 	env.ssil_enabled=detailed
 	env.ssil_radius=2.2
-	env.ssil_intensity=0.65
+	env.ssil_intensity=0.65 if WebProfile.compatibility() else 0.48
 	env.glow_enabled=detailed
 	env.glow_intensity=0.34 if biome==3 else 0.20
 	env.glow_bloom=0.055 if biome==3 else 0.02
@@ -343,6 +348,12 @@ func _lighting(detailed: bool) -> void:
 	sun.shadow_contact_shadows_allow=true
 	sun.shadow_contact_shadows_blur=0.8
 	add_child(sun)
+	if DesktopVisualQuality.active():
+		sun.add_to_group(DesktopVisualQuality.SUN_GROUP)
+		var player_settings:=get_node_or_null("/root/PlayerSettings")
+		var visual_profile:int=player_settings.values.get("quality",2) if is_instance_valid(player_settings) else 2
+		var contact:bool=player_settings.values.get("contact_shadows",false) if is_instance_valid(player_settings) else false
+		DesktopVisualQuality.apply_sun(sun,visual_profile,contact)
 	WebProfile.apply_environment(world,Color(profile.horizon).lerp(Color.WHITE,0.45),0.67 if biome<=1 else 0.53)
 	WebProfile.apply_sun(sun,Color("#fff3d4") if biome<=2 else (Color("#ffd2ad") if biome==3 else Color("#dce8f8")),1.75 if biome!=1 else 1.05)
 
@@ -366,47 +377,52 @@ func _terrain() -> void:
 				st.add_index(k)
 	st.generate_tangents()
 	var mesh:=st.commit()
-	var mat:=ShaderMaterial.new()
-	mat.shader=preload("res://shaders/mountain_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/mountain.gdshader")
-	mat.set_shader_parameter("biome",theme)
-	mat.set_shader_parameter("stage_index",biome)
-	ground_material=mat
-	mat.set_shader_parameter("snow_line",104.0)
-	if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):
-		mat.set_shader_parameter("grass_albedo",load("res://assets/terrain/leafy_grass_albedo.jpg"))
-	if not WebProfile.compatibility():
-		for map in ["albedo","normal","roughness","ao"]:
-			var path: String="res://assets/terrain/damp_field_%s.jpg"%map
-			mat.set_shader_parameter("damp_"+ ("rough" if map=="roughness" else map),load(path))
-		mat.set_shader_parameter("short_grass_ao",load("res://assets/terrain/short_grass_ao.jpg"))
-		# Region-specific scans share the same coherent linear PBR channels.
-		for role in ["ice","scree","meadow"]:
-			var id: String={"ice":"glacial_ice","scree":"rock_ground_02","meadow":"damp_field"}[role]
-			for map in ["albedo","normal","roughness"]:
-				mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),load("res://assets/terrain/%s_%s.jpg"%[id,map]))
-		mat.set_shader_parameter("basalt_ao",load("res://assets/terrain/volcanic_smooth_ao.jpg"))
-		mat.set_shader_parameter("cliff_ao",load("res://assets/terrain/volcanic_cliff_ao.jpg"))
+	var mat:ShaderMaterial
+	if biome==0:
+		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
+		ground_material=mat
 	else:
-		mat.set_shader_parameter("ice_albedo",load("res://assets/terrain/glacial_ice_albedo.jpg"))
-	var tarn_params:=PackedVector4Array()
-	var tarn_levels: Array[float]=[]
-	for site in TARN_SITES:
-		tarn_params.append(Vector4(site.center.x,site.center.y,site.radii.x,site.radii.y))
-		tarn_levels.append(float(site.level))
-	mat.set_shader_parameter("tarn_sites",tarn_params)
-	mat.set_shader_parameter("tarn_levels",Vector4(tarn_levels[0],tarn_levels[1],tarn_levels[2],tarn_levels[3]))
-	var p: Dictionary=BIOMES[biome]
-	for role in ["cover","rock","path"]:
-		for map in ["albedo","normal","roughness"]:
-			var texture_path: String="res://assets/terrain/%s_%s.jpg" % [p[role],map]
-			var tex: Texture2D
-			if ResourceLoader.exists(texture_path):
-				tex=load(texture_path)
-			else:
-				var img:=Image.create(2,2,false,Image.FORMAT_RGB8)
-				img.fill(Color("#8080ff") if map=="normal" else Color("#76804c") if role=="cover" else Color("#66625b"))
-				tex=ImageTexture.create_from_image(img)
-			mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),tex)
+		mat=ShaderMaterial.new()
+		mat.shader=preload("res://shaders/mountain_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/mountain.gdshader")
+		mat.set_shader_parameter("biome",theme)
+		mat.set_shader_parameter("stage_index",biome)
+		ground_material=mat
+		mat.set_shader_parameter("snow_line",104.0)
+		if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):
+			mat.set_shader_parameter("grass_albedo",load("res://assets/terrain/leafy_grass_albedo.jpg"))
+		if not WebProfile.compatibility():
+			for map in ["albedo","normal","roughness","ao"]:
+				var path: String="res://assets/terrain/damp_field_%s.jpg"%map
+				mat.set_shader_parameter("damp_"+ ("rough" if map=="roughness" else map),load(path))
+			mat.set_shader_parameter("short_grass_ao",load("res://assets/terrain/short_grass_ao.jpg"))
+			# Region-specific scans share the same coherent linear PBR channels.
+			for role in ["ice","scree","meadow"]:
+				var id: String={"ice":"glacial_ice","scree":"rock_ground_02","meadow":"damp_field"}[role]
+				for map in ["albedo","normal","roughness"]:
+					mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),load("res://assets/terrain/%s_%s.jpg"%[id,map]))
+			mat.set_shader_parameter("basalt_ao",load("res://assets/terrain/volcanic_smooth_ao.jpg"))
+			mat.set_shader_parameter("cliff_ao",load("res://assets/terrain/volcanic_cliff_ao.jpg"))
+		else:
+			mat.set_shader_parameter("ice_albedo",load("res://assets/terrain/glacial_ice_albedo.jpg"))
+		var tarn_params:=PackedVector4Array()
+		var tarn_levels: Array[float]=[]
+		for site in TARN_SITES:
+			tarn_params.append(Vector4(site.center.x,site.center.y,site.radii.x,site.radii.y))
+			tarn_levels.append(float(site.level))
+		mat.set_shader_parameter("tarn_sites",tarn_params)
+		mat.set_shader_parameter("tarn_levels",Vector4(tarn_levels[0],tarn_levels[1],tarn_levels[2],tarn_levels[3]))
+		var p: Dictionary=BIOMES[biome]
+		for role in ["cover","rock","path"]:
+			for map in ["albedo","normal","roughness"]:
+				var texture_path: String="res://assets/terrain/%s_%s.jpg" % [p[role],map]
+				var tex: Texture2D
+				if ResourceLoader.exists(texture_path):
+					tex=load(texture_path)
+				else:
+					var img:=Image.create(2,2,false,Image.FORMAT_RGB8)
+					img.fill(Color("#8080ff") if map=="normal" else Color("#76804c") if role=="cover" else Color("#66625b"))
+					tex=ImageTexture.create_from_image(img)
+				mat.set_shader_parameter(role+"_"+("rough" if map=="roughness" else map),tex)
 	var mi:=MeshInstance3D.new()
 	mi.mesh=mesh
 	mi.material_override=mat
@@ -688,7 +704,7 @@ func _scatter(detailed: bool) -> void:
 	# Several forms of angular rocks, trees, and tufts, instanced in batches.
 	var rock: Mesh=_import_mesh("boulder")
 	var rtrans: Array[Transform3D]=[]
-	for i in (38 if biome==0 else 80) if detailed else 30:
+	for i in (38 if biome==0 else 65):
 		var x:=rng.randf_range(-32.0,finish_x+42.0)
 		var z:=rng.randf_range(-62.0,62.0)
 		if absf(z)<4.0 or (biome==4 and in_lake(x,z)): continue
@@ -696,7 +712,18 @@ func _scatter(detailed: bool) -> void:
 		var b:=Basis.from_euler(Vector3(rng.randf()*0.16,rng.randf()*TAU,rng.randf()*0.24)).scaled(Vector3(sz*1.35,sz,sz))
 		rtrans.append(Transform3D(b,Vector3(x,height(x,z)-sz*0.10,z)))
 	if rock!=null:
-		_instances(rock,rtrans,"Scree")
+		# Scattered cobbles separate from anchored formations; actual small
+		# loose masses in accessible fields, not dense artificial barriers.
+		var pebbles:=RandomNumberGenerator.new()
+		pebbles.seed=11781+biome*13
+		for i in 12:
+			var x:=pebbles.randf_range(-15.0,finish_x-8.0)
+			var z:=pebbles.randf_range(6.0,42.0)*(-1 if i%2==0 else 1)
+			if biome==4 and in_lake(x,z):continue
+			if surface_kind(x,z)=="LAVA" or normal_at(x,z).y<0.72:continue
+			var sz:=pebbles.randf_range(0.13,0.26)
+			rtrans.append(Transform3D(Basis(Vector3.UP,pebbles.randf()*TAU).scaled(Vector3.ONE*sz),Vector3(x,height(x,z),z)))
+		_instances(rock,scenery.rocks(rock,rtrans),"Scree")
 	if biome<=2 or biome==4:
 		var vegetation_rng:=RandomNumberGenerator.new()
 		vegetation_rng.seed=53339+biome*157
@@ -712,8 +739,8 @@ func _scatter(detailed: bool) -> void:
 					leaf.cull_mode=BaseMaterial3D.CULL_DISABLED
 					leaf.transparency=BaseMaterial3D.TRANSPARENCY_DISABLED
 					leaf.backlight_enabled=true
-					leaf.backlight=Color(0.42,0.53,0.25)
-					leaf.albedo_color=Color(1.12,1.15,0.96)
+					leaf.backlight=Color(0.42,0.53,0.25) if WebProfile.compatibility() else Color(0.23,0.32,0.16)
+					leaf.albedo_color=Color(1.12,1.15,0.96) if WebProfile.compatibility() else Color(1.01,1.02,0.98)
 					leaf.roughness=0.88
 					if tree_id=="windswept_tree":
 						# Source atlas has black outside the leaf UV islands. Since
@@ -731,9 +758,9 @@ func _scatter(detailed: bool) -> void:
 			var trees: Array[Transform3D]=[]
 			# Natural copses concentrated away from the rolling field. No added
 			# collision obstacles; these are cosmetic and cannot alter scoring.
-			for cluster in (7 if biome<=1 else 10) if detailed else 3:
+			for cluster in (7 if biome<=1 else 10):
 				var center:=Vector2(vegetation_rng.randf_range(-32.0,finish_x+36.0),vegetation_rng.randf_range(19.0,75.0)*(-1 if cluster%2==0 else 1))
-				for n in (6 if biome<=1 else 7) if detailed else 3:
+				for n in (6 if biome<=1 else 7):
 					var p:=center+Vector2(vegetation_rng.randf_range(-12.0,12.0),vegetation_rng.randf_range(-10.0,10.0))
 					if absf(p.y)<8.0 or normal_at(p.x,p.y).y<0.74: continue
 					if biome==4:
@@ -749,7 +776,12 @@ func _scatter(detailed: bool) -> void:
 				var scale:=1.9 if biome<=1 else 1.05
 				trees.append(Transform3D(Basis(Vector3.UP,vegetation_rng.randf()*TAU).scaled(Vector3.ONE*scale),Vector3(pos.x,height(pos.x,pos.y)-0.05,pos.y)))
 			_instances(pine,trees,"TreeCopses")
-	if biome<=2 or biome==4:
+			scenery.trees(pine,trees,tree_id)
+	if biome==0:
+		irish_meadow=IrishMeadowArt.new()
+		add_child(irish_meadow)
+		irish_meadow.build(self,detailed,WebProfile.compatibility())
+	elif biome<=2 or biome==4:
 		var tuft:=_grass_mesh()
 		var ts: Array[Transform3D]=[]
 		var vr:=RandomNumberGenerator.new()
@@ -789,7 +821,7 @@ func _fixed_obstacles() -> void:
 	var local_rng:=RandomNumberGenerator.new()
 	local_rng.seed=8720+biome*167
 	var source: Mesh=_import_mesh("boulder")
-	var shape: SphereShape3D
+	var shape: Shape3D
 	hazard_count=3+biome*7
 	for i in hazard_count:
 		var x: float=12.0+float(i)/hazard_count*(finish_x-25.0)+local_rng.randf_range(-4.0,4.0)
@@ -811,10 +843,6 @@ func _fixed_obstacles() -> void:
 		add_child(body)
 		body.position=pos
 		var collider:=CollisionShape3D.new()
-		shape=SphereShape3D.new()
-		shape.radius=radius
-		collider.shape=shape
-		body.add_child(collider)
 		var visual:=MeshInstance3D.new()
 		if source!=null:
 			visual.mesh=source
@@ -823,12 +851,18 @@ func _fixed_obstacles() -> void:
 			var factor:=2.0*radius/maxf(dimension,0.01)
 			visual.scale=Vector3.ONE*factor
 			visual.position=-box.get_center()*factor
+			shape=scenery.hull(source,Basis.from_scale(Vector3.ONE*factor),box.get_center())
 		else:
+			var sphere:=SphereShape3D.new()
+			sphere.radius=radius
+			shape=sphere
 			var ball:=SphereMesh.new()
 			ball.radius=radius
 			ball.height=radius*2.0
 			visual.mesh=ball
 		body.add_child(visual)
+		collider.shape=shape
+		body.add_child(collider)
 
 func _import_mesh(id: String) -> Mesh:
 	var path:="res://assets/models/"+id+".glb"
@@ -877,10 +911,15 @@ func _grass_mesh() -> Mesh:
 	s.generate_tangents()
 	var mesh:=s.commit()
 	meadow_material=ShaderMaterial.new()
-	meadow_material.shader=preload("res://shaders/meadow_wind.gdshader")
-	meadow_material.set_shader_parameter("blade_albedo",preload("res://assets/terrain/grass_atlas_albedo.jpg"))
-	meadow_material.set_shader_parameter("blade_normal",preload("res://assets/terrain/grass_atlas_normal.jpg"))
-	meadow_material.set_shader_parameter("blade_alpha",preload("res://assets/terrain/grass_atlas_alpha.png"))
+	if DesktopVisualQuality.active():
+		meadow_material.shader=preload("res://shaders/meadow_desktop.gdshader")
+		meadow_material.set_shader_parameter("blade_albedo",load("res://assets/terrain/grass_desktop_albedo.png"))
+		meadow_material.set_shader_parameter("blade_normal",load("res://assets/terrain/grass_desktop_normal.png"))
+	else:
+		meadow_material.shader=preload("res://shaders/meadow_wind.gdshader")
+		meadow_material.set_shader_parameter("blade_albedo",preload("res://assets/terrain/grass_atlas_albedo.jpg"))
+		meadow_material.set_shader_parameter("blade_normal",preload("res://assets/terrain/grass_atlas_normal.jpg"))
+		meadow_material.set_shader_parameter("blade_alpha",preload("res://assets/terrain/grass_atlas_alpha.png"))
 	meadow_material.set_shader_parameter("wind_strength",1.0+biome*0.24)
 	mesh.surface_set_material(0,meadow_material)
 	return mesh
@@ -983,6 +1022,7 @@ func _prop(size: Vector3,pos: Vector3,mat: Material) -> void:
 	mi.material_override=mat
 	add_child(mi)
 	mi.position=pos
+	if is_instance_valid(scenery):scenery.box(size,pos)
 
 func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> void:
 	if biome>=2 and label in ["TreeCopses","Meadow","DistantCliffScans"]:
@@ -1009,9 +1049,9 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> vo
 		inst.name=label+"_%d_%d"%[k.x,k.y]
 		inst.multimesh=mm
 		if label=="Meadow":
-			inst.visibility_range_end=30.0
-			inst.visibility_range_end_margin=8.0
-			inst.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED if WebProfile.compatibility() else GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			inst.visibility_range_end=52.0 if DesktopVisualQuality.active() else 30.0
+			inst.visibility_range_end_margin=0.0 if DesktopVisualQuality.active() else 8.0
+			inst.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			meadow_cells.append(inst)
 		if label=="TreeCopses":
@@ -1098,10 +1138,12 @@ func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 		regional_drift.position=tire_position
 		regional_drift_material.set_shader_parameter("weather_clock",life_clock)
 
-	# Dense grass uses normal/AO everywhere and only the nearest cells cast
-	# hardware shadows. This avoids submitting an entire hillside four times
-	# through the directional shadow cascades; follows the moving tire.
-	if life_clock>=meadow_shadow_clock:
+	# Desktop blade meshes are permanently excluded from directional shadow
+	# maps. Moving a tire across the 14m cutoff used to switch entire 12m
+	# patches in and out every .4s: a visible shadow pop. Their stable AO,
+	# photographed ground cover and tree/prop/tire shadows remain. Keep the
+	# previously shipped browser's behavior separate from this native pass.
+	if not DesktopVisualQuality.active() and life_clock>=meadow_shadow_clock:
 		meadow_shadow_clock=life_clock+0.4
 		for cell in meadow_cells:
 			var p:=cell.position+Vector3(6,0,6)
@@ -1113,6 +1155,7 @@ func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 		if not is_instance_valid(target): continue
 		if target.broken and not target.recovered: target.impact_step(delta)
 		else: target.graze(life_clock)
+	if is_instance_valid(irish_meadow):irish_meadow.step(delta,tire_position,tire_motion)
 	if is_instance_valid(meadow_material):
 		meadow_material.set_shader_parameter("wind_clock",life_clock)
 		meadow_material.set_shader_parameter("tire_position",tire_position)

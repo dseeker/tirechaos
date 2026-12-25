@@ -1,0 +1,16 @@
+unit-final: PASS=100 FAIL=0
+CAREER PROGRESSION QA 100 assertions, 0 failures
+clean: PASS=23 FAIL=0
+CAREER RUNTIME QA failures=0 final result={ "attempt": { "serial": 5, "stage": 0, "tire_id": "child_bike", "mode": 0, "ability": "" }, "score": 1274, "stars": 3, "passed": true, "recorded": true, "hits": 5, "hit_goal": 3, "challenge_metrics": { "hit_count": 5, "hit_goal": 3, "hit_ids": ["B0-LIGHT-01", "B0-SITE-00", "B0-LIGHT-02", "B0-LIGHT-05", "B0-LIGHT-06"], "best_combo": 1, "best_speed_kmh": 47.0951580047607, "best_distance_m": 71.1767044067383, "ten_hit_badge": false, "speed_badge": true, "combo_badge": false, "distance_badge": true, "volleys": 1, "launches": 5, "speed_points": 70 }, "tires": ["adult_bike", "wheelbarrow"], "abilities": [], "mastery_unlocked": false, &"equip_choice": 0, &"ability_used": false }
+runtime-final: PASS=31 FAIL=0
+CAREER HIT RUNTIME QA 31 assertions, 0 failures
+career_mastery_runtime_qa: PASS=89 FAIL=0
+CAREER MASTERY QA 89 assertions, 0 failures
+descent_campaign_content: PASS=45 FAIL=0
+Campaign content QA 45 assertions, 0 failures
+final-career_giant_impact_qa: PASS=22 FAIL=0
+CAREER GIANT IMPACT QA checks=22 failures=0
+final-career_catalog_physics_qa: PASS=223 FAIL=0
+CAREER CATALOG PHYSICS QA checks=223 failures=0
+default: PASS=6 FAIL=0
+CAREER DEFAULT QA 6 assertions, 0 failures; default 12.00 m/s; target B0-LIGHT-01; hits 1 score 315

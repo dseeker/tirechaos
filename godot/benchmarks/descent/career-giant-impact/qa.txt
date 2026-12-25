@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS 0.360 kg finite prop momentum conserved
+PASS 0.360 kg translational energy budget
+PASS tiny tire rebounds against heavier target
+IMPACT MODEL 0.36 kg → -1.77606105804443 m/s, J=4.23938226699829 error=0.00000025288108
+PASS 7.711 kg finite prop momentum conserved
+PASS 7.711 kg translational energy budget
+IMPACT MODEL 7.711 kg → 3.11162519454956 m/s, J=53.1162567138672 error=0.00000772564454
+PASS 31.751 kg finite prop momentum conserved
+PASS 31.751 kg translational energy budget
+IMPACT MODEL 31.751 kg → 7.07791423797607 m/s, J=92.7791442871094 error=0.00006104446948
+PASS 205.000 kg finite prop momentum conserved
+PASS 205.000 kg translational energy budget
+IMPACT MODEL 205.0 kg → 9.43255805969238 m/s, J=116.325584411621 error=0.00000128392332
+PASS 4700.000 kg finite prop momentum conserved
+PASS 4700.000 kg translational energy budget
+PASS real heavy tire barely slowed by tiny target
+IMPACT MODEL 4700.0 kg → 9.97409725189209 m/s, J=121.74097442627 error=0.00390625
+PASS fixture Irish mountain
+PASS actual giant primary target contact used finite mass
+PASS actual fragment aggregate momentum handoff
+PASS actual fragment translation energy handoff
+LIVE GIANT PROP { "tire_mass_kg": 4700.0, "fragment_mass_kg": 9.64000022411346, "tire_before": (0.936087, 2.896097, 0.22382), "tire_after": (0.933749, 2.888865, 0.223262), "impulse": (10.98659, 33.9907, 2.626919), "normal": (0.306729, 0.948967, 0.073339), "fragment_velocities": [(0.738053, 3.552979, 1.603258), (0.431392, 3.850706, -0.966598), (2.319588, 3.113909, 0.670072), (-0.158345, 3.902764, 0.826269), (1.607761, 3.476207, -1.040751), (1.481151, 3.316412, 1.556417), (-0.098239, 3.978625, -0.406705), (2.357557, 3.16183, -0.108783)], "initial_translation_j": 21887.2683048248, "post_translation_j": 21854.0166329098, "momentum_error_ns": 0.00195693597198, &"source_actor": "RollingTire", &"initial_tire_mass_kg": 4700.0, &"captured_payload_kg": 0.0, &"original_tire_before": (0.936087, 2.896097, 0.22382), &"original_translation_j": 21887.2683048248, &"capture_dissipation_j": 0.0 }
+PASS fixture Everest mountain
+PASS natural Everest run terminates
+PASS giant remains finite
+PASS giant naturally reaches substantial actual downhill elevation loss
+PASS real giant terrain solver impulse
+NATURAL EVEREST GIANT start=(-12.0, 155.1603, 0.0) end=(207.0294, 11.50774, 3.46511) max_drop=143.652588844299 peak_impulse_ns=299851.005954027 peak_air_clearance=11.8402957621261 max_airtime_s=3.16666666666667 peak_spin=7.1203875541687 top_speed=21.4280872344971 path_m=287.842598706484 score=9032 pass=true state=RESULTS
+CAREER GIANT IMPACT QA checks=21 failures=0

@@ -1,7 +1,8 @@
 class_name LabCamera
 extends Camera3D
 
-enum View { DIRECTOR, CHASE, OVERHEAD }
+enum View { DIRECTOR, CHASE, OVERHEAD, FORMATION }
+var formation:=preload("res://scripts/formation_drone.gd").new()
 var view: View = View.DIRECTOR
 var focal := Vector3(-3.0, 1.0, 0.0)
 var initialized := false
@@ -9,12 +10,21 @@ var shot_age := 0.0
 var impact_shot := 0.0
 
 func cycle() -> void:
-	view = (int(view) + 1) % 3 as View
+	formation.stop()
+	view = (int(view) + 1) % 4 as View
 
 func on_impact() -> void:
-	impact_shot = 2.2
+	if view != View.FORMATION:impact_shot = 2.2
 
-func update_shot(delta: float, target: Vector3, active: bool) -> void:
+func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,velocity:Vector3=Vector3.ZERO) -> void:
+	if view==View.FORMATION:
+		impact_shot=0.0
+		formation.step(self,target,velocity,radius,delta)
+		focal=target
+		initialized=true
+		fov=lerpf(fov,58.0,1.0-exp(-delta*4.0))
+		return
+	formation.stop()
 	shot_age += delta
 	impact_shot = maxf(0.0, impact_shot-delta)
 	var offset := Vector3(-2.8, 2.5, 6.5)

@@ -1,9 +1,12 @@
 class_name DescentCamera
 extends Camera3D
 # A rule-based shot director; priorities and hold times prevent frantic cuts.
-enum Shot { DIRECTOR, CHASE, GOPRO, DRONE, OVERHEAD, HERO, LAUNCH }
-const LABELS:=["AUTO DIRECTOR","CHASE","GOPRO","DRONE","OVERHEAD","HERO","LAUNCH"]
+enum Shot { DIRECTOR, CHASE, GOPRO, DRONE, OVERHEAD, HERO, LAUNCH, FORMATION }
+const LABELS:=["AUTO DIRECTOR","CHASE","GOPRO","DRONE","OVERHEAD","HERO","LAUNCH","FORMATION DRONE"]
 var manual:=0
+var formation:=preload("res://scripts/formation_drone.gd").new()
+const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRONE,Shot.OVERHEAD,Shot.HERO,Shot.LAUNCH]
+var subject_radius:=.40
 var shot:=Shot.LAUNCH
 var hit_time:=0.0
 var shot_age:=0.0
@@ -55,7 +58,7 @@ func predict_interest(p:Vector3,v:Vector3,world:MountainWorld) -> void:
 			interest_point=target.global_position+target.gait_velocity*eta
 
 func director_snapshot() -> Dictionary:
-	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored}
+	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot()}
 
 func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorld) -> bool:
 	var point:=interest_point
@@ -70,6 +73,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	formation.stop()
 	hit_time=0.0
 	post_hit_chase=0.0
 	water_shot=false
@@ -84,6 +88,7 @@ func reset_transient() -> void:
 	gopro_cooldown=0.0
 
 func water_contact(point: Vector3,speed: float,skip: bool) -> void:
+	if manual==Shot.FORMATION:return
 	# A glancing splash earns an actual side-on follow, not a cut to the
 	# far shore. Repeated skips do not reset the director every physics tick.
 	if speed<5.5 or water_cooldown>0.0 or (hit_time>0.0 and not water_shot): return
@@ -95,10 +100,12 @@ func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 
 func cycle() -> void:
 	gopro_anchored=false
-	manual=(manual+1)%LABELS.size()
+	formation.stop()
+	manual=CYCLE_ORDER[(CYCLE_ORDER.find(manual)+1)%CYCLE_ORDER.size()]
 	shot_age=99.0
 
 func impact(point: Vector3) -> void:
+	if manual==Shot.FORMATION:return
 	water_shot=false
 	hit_point=point
 	hit_time=1.05
@@ -106,6 +113,16 @@ func impact(point: Vector3) -> void:
 
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	var real_dt:=minf(delta,0.12)
+	if manual==Shot.FORMATION:
+		shot=Shot.FORMATION
+		hit_time=0.0
+		water_shot=false
+		formation.step(self,p,v,subject_radius,real_dt,world.height)
+		focal=p
+		apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
+		initialized=true
+		return
+	formation.stop()
 	hit_time=maxf(0.0,hit_time-real_dt)
 	water_cooldown=maxf(0.0,water_cooldown-real_dt)
 	if hit_time<=0.0:
@@ -232,6 +249,12 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			offset=-forward*5.0+Vector3.UP*3.0
 	if shot==Shot.HERO and hit_time>0.0 and not reduce_motion:
 		offset+=side*sin(hit_time*41.0)*0.07*hit_time+Vector3.UP*sin(hit_time*33.0)*0.045*hit_time
+	# Career subject ranges from 0.4 m OD to a 4 m mining tire.
+	# Preserve a readable close-up instead of using one passenger-tire camera.
+	var scale_factor:=clampf(sqrt(subject_radius/.4),.52,2.4)
+	if shot in [Shot.LAUNCH,Shot.CHASE,Shot.HERO]:
+		focus=p+(focus-p)*scale_factor
+		offset*=scale_factor
 	var dest:=focus+offset
 	dest.y=maxf(dest.y,world.height(dest.x,dest.z)+0.85)
 	var ray:=PhysicsRayQueryParameters3D.create(p+Vector3.UP*0.35,dest,1)

@@ -1,0 +1,127 @@
+shader_type spatial;
+render_mode diffuse_burley,specular_schlick_ggx;
+// Isolated visual prototype: does not replace the live rubber/deformation shader.
+uniform sampler2D tread_atlas:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D side_atlas:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D scan_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D scan_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D scan_arm:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform float radius=0.4;
+uniform float bead_radius=0.25;
+uniform float width=0.25;
+uniform int look_index=0;
+uniform float compound_roughness=0.72;
+uniform vec3 compound_albedo=vec3(0.026,0.025,0.024);
+uniform vec4 contact_patch_a=vec4(0.0,-1.0,0.0,0.0);
+uniform vec4 contact_patch_b=vec4(0.0,-1.0,0.0,0.0);
+uniform vec3 contact_point_a=vec3(0.0,-0.4,0.0);
+uniform vec3 contact_point_b=vec3(0.0,-0.4,0.0);
+uniform vec3 contact_registration=vec3(0.0);
+uniform sampler2D soil_sectors:filter_linear,repeat_enable;
+uniform bool tire_scan_enabled=false;
+uniform sampler2D tire_scan_color:source_color;
+uniform sampler2D tire_scan_normal:hint_normal;
+uniform sampler2D tire_scan_arm;
+varying vec3 tire_pos;
+varying vec3 part;
+varying vec3 azimuth_view;
+vec2 look_uv(float u,float v) {
+	return vec2(fract(u),(float(look_index)*256.0+8.0+clamp(v,0.0,1.0)*240.0)/3840.0);
+}
+vec2 rubber_uv(float u,float v) {
+	return vec2(fract(u),(1536.0+12.0+fract(v)*488.0)/2048.0);
+}
+vec3 patch_displacement(vec3 p,vec4 patch,vec3 point) {
+	float squash=patch.w;
+	if (abs(squash)<0.00001) { return vec3(0.0); }
+	vec3 n=normalize(patch.xyz);
+	float radial=length(p.xy);
+	float radial_point=length(point.xy);
+	float support=radius*length(n.xy)+width*0.51*abs(n.z);
+	float along=dot(p,n);
+	float depth=along/max(support,0.001);
+	float spot=smoothstep(0.30,0.93,depth);
+	if (radial_point>radius*0.32 && radial>0.001) {
+		float alignment=dot(normalize(p.xy),normalize(point.xy));
+		spot*=smoothstep(-0.15,0.70,alignment);
+	}
+	float bead=smoothstep(bead_radius,bead_radius+(radius-bead_radius)*0.45,radial);
+	float axial_bias=clamp(point.z/max(width*0.5,0.0001),-1.0,1.0);
+	// Flatten the radial column's outer envelope, so the hollow liner
+	// follows the tread and cannot collapse onto its exterior surface.
+	float envelope=radial>0.001 ? dot(p.xy/radial*radius,n.xy)+p.z*n.z : along;
+	float flatten=(squash>0.0) ? max(0.0,envelope-support*(1.0-squash))*spot*bead*(1.0-0.40*abs(n.z)) : 0.0;
+	vec3 result=-n*flatten;
+	if (squash<0.0) { result+=n*(-squash*support*spot*bead); }
+	float comp=max(0.0,squash);
+	float axial_gain=comp*0.92*spot*bead*(1.0-abs(n.z));
+	result.z+=p.z*axial_gain*(1.0+axial_bias*0.48*sign(p.z));
+	vec3 t=vec3(-n.y,n.x,0.0);
+	if (dot(t,t)>0.05) {
+		t=normalize(t);
+		float shoulder=smoothstep(0.12,0.52,abs(dot(p,t))/radius);
+		result+=t*dot(p,t)*comp*0.18*spot*bead*shoulder;
+	}
+	return result;
+}
+vec3 carcass_deform(vec3 p) {
+	return p+patch_displacement(p,contact_patch_a,contact_point_a)+patch_displacement(p,contact_patch_b,contact_point_b);
+}
+
+void vertex() {
+	tire_pos=VERTEX;
+	part=COLOR.rgb;
+	azimuth_view=normalize((MODELVIEW_MATRIX*vec4(-VERTEX.y,VERTEX.x,0,0)).xyz);
+	if ((abs(contact_patch_a.w)+abs(contact_patch_b.w)>0.00001)) {
+		// Differentiate the deformed surface along two local tangent vectors.
+		// Without this, strong squash still lights like an undeformed torus.
+		vec3 n=normalize(NORMAL);
+		vec3 u=normalize(cross(n,abs(n.z)<0.85?vec3(0.0,0.0,1.0):vec3(0.0,1.0,0.0)));
+		vec3 v=cross(n,u);
+		float e=max(radius*0.001,0.0001);
+		vec3 base=carcass_deform(VERTEX);
+		vec3 du=carcass_deform(VERTEX+u*e)-base;
+		vec3 dv=carcass_deform(VERTEX+v*e)-base;
+		vec3 deformed_normal=cross(du,dv);
+		if (dot(deformed_normal,deformed_normal)>1e-16) { NORMAL=normalize(deformed_normal); }
+		VERTEX=base+contact_registration;
+	}
+}
+void fragment() {
+	float theta=atan(tire_pos.y,tire_pos.x);
+	float u=fract(theta/6.28318530718);
+	float v=tire_pos.z/width+0.5;
+	float radial=(length(tire_pos.xy)-bead_radius)/max(radius-bead_radius,0.001);
+	float front=step(0.0,tire_pos.z);
+	vec2 tread_uv=look_uv(u,v);
+	vec2 side_uv=look_uv(mix(1.0-u,u,front),radial);
+	vec4 tread=texture(tread_atlas,tread_uv);
+	vec4 side=texture(side_atlas,side_uv);
+	vec2 micro=rubber_uv(u*4.0+radial*.27,v*2.7+radial);
+	vec3 rgb=texture(scan_color,micro).rgb;
+	vec3 arm=texture(scan_arm,micro).rgb;
+	vec2 micro_n=texture(scan_normal,micro).rg*2.0-1.0;
+	float crown=clamp(part.r,0.0,1.0);
+	float liner=clamp(part.b,0.0,1.0);
+	float groove=(1.0-tread.r)*crown;
+	float marked=side.r*(1.0-crown)*(1.0-liner);
+	vec3 rubber=compound_albedo*(0.66+0.74*arm.r)+rgb*0.39;
+	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*.10),vec3(.014,.0145,.015),liner);
+	ROUGHNESS=mix(clamp(compound_roughness+(arm.g-.7)*.30+groove*.12-marked*.035,.42,.98),.65,liner);
+	vec3 ground=texture(soil_sectors,vec2(u,.5)).rgb;
+	float dirt=clamp(ground.r*(crown+part.g*.30)*(1.0-liner),0.0,.92);
+	vec3 soil=mix(vec3(.105,.079,.050),vec3(.045,.031,.018),clamp(ground.g,0.0,1.0));
+	ALBEDO=mix(ALBEDO,soil,dirt);
+	ROUGHNESS=mix(ROUGHNESS,mix(.91,.57,ground.g),dirt);
+	ALBEDO=mix(ALBEDO,vec3(.72,.79,.84),clamp(ground.b*crown,0.0,.85));
+	METALLIC=0.0;
+	SPECULAR=0.46;
+	AO=mix(0.72+arm.r*.28-groove*.16,.82,liner);
+	AO_LIGHT_AFFECT=0.18;
+	vec2 detail=mix((side.gb*2.0-1.0)*vec2(mix(-1.0,1.0,front),mix(1.0,-1.0,front)),(tread.ba*2.0-1.0)*.26,crown);
+	detail=(detail+micro_n*.26)*(1.0-liner*.8);
+	vec3 base=normalize(NORMAL);
+	vec3 t=normalize(azimuth_view-base*dot(azimuth_view,base));
+	vec3 b=normalize(cross(base,t));
+	NORMAL=normalize(base*sqrt(max(.02,1.0-dot(detail,detail)))+t*detail.x+b*detail.y);
+}

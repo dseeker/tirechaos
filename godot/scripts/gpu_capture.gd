@@ -62,6 +62,13 @@ func report() -> Dictionary:
 	var times: Array[float] = []
 	for sample in samples: times.append(sample.y)
 	var vp := get_viewport()
+	# Canvas-items stretch leaves get_visible_rect() in logical game units,
+	# which is not the actual GPU framebuffer. The texture and window size
+	# distinguish a low-resolution render from a 1600x900 logical layout.
+	var window_size:=DisplayServer.window_get_size()
+	var viewport_texture:=vp.get_texture()
+	var framebuffer_size:=Vector2i(viewport_texture.get_size()) if viewport_texture!=null else window_size
+	if framebuffer_size.x<=0 or framebuffer_size.y<=0: framebuffer_size=Vector2i(vp.get_visible_rect().size)
 	var settings := get_node_or_null("/root/PlayerSettings")
 	var scene := get_tree().current_scene
 	var report_data := {
@@ -74,6 +81,11 @@ func report() -> Dictionary:
 		"viewport_width": int(vp.get_visible_rect().size.x),
 		"viewport_height": int(vp.get_visible_rect().size.y),
 		"render_scale": vp.scaling_3d_scale, "msaa_3d": int(vp.msaa_3d),
+		"taa":vp.use_taa,"screen_space_aa":int(vp.screen_space_aa),"anisotropy":int(vp.anisotropic_filtering_level),
+		"window_width":window_size.x,"window_height":window_size.y,
+		"framebuffer_width":framebuffer_size.x,"framebuffer_height":framebuffer_size.y,
+		"render_width_estimated":roundi(framebuffer_size.x*vp.scaling_3d_scale),
+		"render_height_estimated":roundi(framebuffer_size.y*vp.scaling_3d_scale),
 		"vsync_mode": int(DisplayServer.window_get_vsync_mode()),
 		"scene": scene.scene_file_path if is_instance_valid(scene) else "",
 		"paused": get_tree().paused,
@@ -87,7 +99,22 @@ func report() -> Dictionary:
 		"physics_process_ms": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		"notes": "Local trailing real-time frame timings, including slow motion and any recent stalls; not a controlled benchmark. GPU memory counters may be zero on unsupported renderer."
 	}
-	if is_instance_valid(settings): report_data["quality_profile"] = settings.values.get("quality", -1)
+	if is_instance_valid(settings):
+		report_data["quality_profile"] = settings.values.get("quality", -1)
+		if DesktopVisualQuality.active():
+			var profile:=DesktopVisualQuality.profile(report_data["quality_profile"])
+			report_data["desktop_quality_requested"]=profile
+			report_data["contact_shadows_requested"]=settings.values.get("contact_shadows",false)
+	var lights:=get_tree().get_nodes_in_group(DesktopVisualQuality.SUN_GROUP)
+	if not lights.is_empty():
+		var sun:DirectionalLight3D=lights[0]
+		report_data["sun_shadow_state"]={"distance":sun.directional_shadow_max_distance,"splits":[sun.directional_shadow_split_1,sun.directional_shadow_split_2,sun.directional_shadow_split_3],"blended":sun.directional_shadow_blend_splits,"contact_shadows":sun.shadow_contact_shadows_allow,"contact_blur":sun.shadow_contact_shadows_blur}
+	if is_instance_valid(scene) and "world" in scene and scene.world is MountainWorld:
+		var grass:Array=scene.world.irish_meadow.cells if is_instance_valid(scene.world.irish_meadow) else scene.world.meadow_cells
+		var casters:=0
+		for cell in grass:
+			if cell.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: casters+=1
+		report_data["grass_shadow_cells"]={"total":grass.size(),"hardware_casters":casters}
 	if is_instance_valid(scene) and "biome" in scene: report_data["stage_index"] = scene.biome
 	if is_instance_valid(scene) and "state" in scene: report_data["game_state"] = scene.state
 	return report_data

@@ -1,0 +1,19 @@
+{
+  "events": 705,
+  "hits": 14,
+  "maximum_stage_hits": 11,
+  "light_mass_breaks": 13,
+  "qualified_clears": [
+    {
+      "stage": 0,
+      "score": 8268,
+      "hits": 11,
+      "reason": "RUN COMPLETE",
+      "stars": 3
+    }
+  ],
+  "auto_returns": 4,
+  "auto_cancels": 1,
+  "volley_refills": 1,
+  "challenge_rewards": 8
+}

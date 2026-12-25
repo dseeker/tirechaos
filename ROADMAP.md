@@ -5,9 +5,8 @@ The current design requirements and implementation status are maintained in
 It covers the original specification, user-directed changes, QA evidence and
 remaining production gates.
 
-The immediate release is the Irish Meadows GPU-review candidate. Desktop
-visual acceptance, browser smoke and correctness come before polishing later
-stages. Historical Babylon.js implementation plans remain in archived Git
+The v0.2 preview integrates Windows playtest feedback, all-mode navigation and
+drone cameras, hit-gated progression, a 15-class garage, and geographic Everest.
+Desktop GPU visual acceptance, remaining Stage 6 mastery powers, broader regional
+polish and stable collision-coupled tire deformation remain production gates. Historical Babylon.js implementation plans remain in archived Git
 branches.
-
-Next-generation [15-tire career design](godot/NEXT-GENERATION-CAREER.md) is researched and staged separately; not yet part of the current playable release.

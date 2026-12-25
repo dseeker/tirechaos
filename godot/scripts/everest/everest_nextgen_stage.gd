@@ -1,0 +1,303 @@
+extends Node3D
+## Isolated next-generation Stage 6 adapter. Does not replace released
+## descent.tscn, change a legacy MountainWorld or grant any unlock.
+const STAGE:=5
+var world:EverestTerrain
+var snow:EverestSnowAvalanche
+var director:EverestScaleDirector
+var hud:EverestTelemetryHUD
+var targets:EverestTargetField
+var tire:TireDeformableBody
+var rubber:ShaderMaterial
+var career:=CareerRuntime.new()
+var ledger:RefCounted
+var spec:Dictionary={}
+var state:="LOCKED"
+var selected_tire_id:=""
+var heading:=90.0
+var power:=10.0
+var radius:=0.4
+var stage_score:=0
+var shots_left:=5
+var hit_ids:Dictionary={}
+var pending_hits:Dictionary={}
+var event_counts:Dictionary={}
+var events:Array[Dictionary]=[]
+var trace:=LabTrace.new()
+var launch_serial:=0
+var sample_tick:=0
+var score_claims:Dictionary={}
+var stage_result:Dictionary={}
+var elapsed:=0.0
+var still:=0.0
+var top_speed:=0.0
+var path_length:=0.0
+var last_position:=Vector3.ZERO
+var visual:=false
+var controls:Label
+var tire_picker:OptionButton
+var exposure:CameraAttributesPhysical
+var target_patches_enabled:=true
+var framed_samples:=0
+var camera_samples:=0
+var minimum_camera_clearance:=99999.0
+var snow_releases:=0
+var snow_peak_bodies:=0
+var auto_return_remaining:=-1.0
+var handoff_pending:=false
+const CARRY_IN_RUNTIME="everest_stage_runtime"
+const CARRY_OUT_RUNTIME="everest_return_runtime"
+const CARRY_OUT_STAGE="everest_return_stage"
+var physical_hits:=0
+
+func _ready()->void:
+	trace.start()
+	visual=DisplayServer.get_name()!="headless"
+	world=EverestTerrain.new();add_child(world);world.build()
+	if visual:_lighting()
+	director=EverestScaleDirector.new();add_child(director);director.current=true
+	if visual:
+		hud=EverestTelemetryHUD.new();add_child(hud);_controls()
+	# Read-only in capture/headless. The normal scene uses real existing
+	# saved entitlements; a fresh profile cannot unlock Stage 6 here.
+	if get_tree().has_meta(CARRY_IN_RUNTIME):
+		career=get_tree().get_meta(CARRY_IN_RUNTIME)
+		get_tree().remove_meta(CARRY_IN_RUNTIME)
+	else:career.setup(not visual)
+	if ResourceLoader.exists("res://scripts/career_hit_ledger.gd"):
+		ledger=load("res://scripts/career_hit_ledger.gd").new()
+	_setup_stage()
+
+## Integration hook. Caller passes its authoritative career progress, not
+## a copied/generated award. Headless prior-history fixtures remain read-only.
+func use_profile(progress:CareerProgress,mode:int,read_only:=true)->void:
+	career.cancel()
+	career.progress=progress
+	career.read_only=read_only
+	career.selected_id=progress.selected_tire
+	career.set_mode(mode)
+	_setup_stage()
+func _setup_stage()->void:
+	career.start_stage()
+	stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();auto_return_remaining=-1.0
+	physical_hits=0;snow_releases=0;snow_peak_bodies=0;camera_samples=0;framed_samples=0;minimum_camera_clearance=99999.0;events.clear();event_counts.clear()
+	if ledger!=null:ledger.call("reset",STAGE)
+	if is_instance_valid(targets):targets.clear_live();targets.queue_free()
+	targets=EverestTargetField.new();add_child(targets);targets.configure(world,visual)
+	targets.enabled=target_patches_enabled
+	_event("everest_stage_loaded",{"stage":STAGE,"true_scale":true,"elevation_datum_m":world.altitude_m(0.0),"authored_targets":targets.source_count,"mode":career.mode,"selected_tire":career.selected_id})
+	if not career.progress.stage_available(STAGE,career.mode):
+		state="LOCKED";_locked_preview();_refresh_picker();return
+	selected_tire_id=career.selected_id
+	if not career.progress.can_select_tire_for_mode(selected_tire_id,career.mode):
+		state="LOCKED";_locked_preview();_refresh_picker();return
+	if career.selected_choice!=0:
+		# Special power effects are not ported to the geographic scene yet.
+		# Do not silently drop a chosen ability or award a fake power result.
+		state="EQUIP UNAVAILABLE";_locked_preview();_refresh_picker();return
+	_reset_tire();_refresh_picker()
+func _locked_preview()->void:
+	if is_instance_valid(tire):
+		tire.snow_contact_sink=Callable();tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free();tire=null
+	if is_instance_valid(snow):snow.active=false;snow.queue_free();snow=null
+	if visual:
+		director.configure(world,0.4,exposure)
+		if WebProfile.compatibility():director.attributes=null
+		var p:=world.summit_position()
+		director.position=p+Vector3(-110,110,-140)
+		director.look_at(p+Vector3(550,-180,0))
+		if controls!=null:controls.text=("EVEREST | EQUIP UNAVAILABLE\nG returns to the garage. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "EVEREST | LOCKED\nClear the first five career stages to earn access. G returns to career. This preview grants no tires or scores.")
+func choose_tire(id:String)->bool:
+	if state!="READY" or career.attempt_serial>=0:return false
+	if not career.select(CareerProgress.TIRE_IDS.find(id)):return false
+	selected_tire_id=id;_reset_tire();return true
+func _reset_tire()->void:
+	if is_instance_valid(tire):
+		tire.snow_contact_sink=Callable();tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
+	if is_instance_valid(snow):snow.active=false;snow.queue_free()
+	snow=EverestSnowAvalanche.new();add_child(snow);snow.configure(world,world.altitude_m(0.0),visual and not WebProfile.compatibility())
+	snow.telemetry.connect(_snow_event)
+	snow.cinematic_release.connect(director.snow_slab_release)
+	spec=career.spec()
+	if spec.is_empty():state="LOCKED";return
+	radius=float(spec.radius)
+	tire=TireDeformableBody.new();tire.name="Stage6CareerTire"
+	tire.mass=float(spec.mass);tire.inertia=CareerRuntime.ring_inertia(spec)
+	tire.linear_damp=float(spec.linear_damp);tire.angular_damp=float(spec.angular_damp)
+	tire.freeze=true;tire.continuous_cd=true;tire.contact_monitor=true;tire.max_contacts_reported=24
+	tire.collision_layer=4;tire.collision_mask=1|2
+	tire.deformation.configure(spec,0)
+	var pm:=PhysicsMaterial.new();pm.friction=float(spec.friction);pm.bounce=float(spec.bounce);tire.physics_material_override=pm
+	var shape:=CollisionShape3D.new();var cylinder:=CylinderShape3D.new();cylinder.radius=radius;cylinder.height=float(spec.width);shape.shape=cylinder;shape.rotation.x=PI/2;tire.add_child(shape)
+	if visual:
+		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerTireArt.material(spec);mesh.material_override=rubber;tire.add_child(mesh)
+	tire.snow_contact_sink=snow.observe_contact
+	tire.everest_target_contact_sink=_solver_target_contact
+	var p:=world.summit_position();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
+	world.request_chunks(tire.position)
+	targets.sync(tire.position)
+	director.configure(world,radius,exposure)
+	if WebProfile.compatibility():director.attributes=null
+	var range_mps:=CareerLaunchProfile.speed_range(spec)
+	power=clampf(power,range_mps.x,range_mps.y)
+	state="READY";elapsed=0.0;still=0.0;path_length=0.0;top_speed=0.0;last_position=tire.position;pending_hits.clear();auto_return_remaining=-1.0
+func _seat_height(aim:float)->float:
+	var p:=world.summit_position()
+	var forward:=Vector2(sin(aim),-cos(aim))
+	var axis:=Vector2(-forward.y,forward.x)
+	var top:=p.y+radius
+	for i in 13:
+		var t:=lerpf(-PI*.5,PI*.5,float(i)/12.)
+		for side in [-.5,-.25,0.,.25,.5]:
+			var q:=Vector2(p.x,p.z)+forward*radius*sin(t)+axis*float(spec.width)*float(side)
+			top=maxf(top,world.height(q.x,q.y)+radius*cos(t))
+	return top+0.12
+func launch(requested_speed:float,aim_deg:float)->bool:
+	if state!="READY" or shots_left<=0 or not is_instance_valid(tire):return false
+	if ledger==null:return false # no career gate without shared formal ledger
+	if career.attempt_serial<0 and not career.begin(STAGE):return false
+	if career.stage_tire_id!=career.selected_id:return false
+	shots_left-=1
+	launch_serial+=1;sample_tick=0
+	ledger.call("begin_launch")
+	var speeds:=CareerLaunchProfile.speed_range(spec);power=clampf(requested_speed,speeds.x,speeds.y)
+	heading=fposmod(aim_deg,360.0);var a:=deg_to_rad(heading);var dir:=Vector3(sin(a),0,-cos(a))
+	tire.position.y=_seat_height(a);tire.rotation.y=atan2(-dir.z,dir.x)
+	tire.freeze=false;tire.linear_velocity=dir*power;tire.angular_velocity=Vector3.UP.cross(dir)*CareerLaunchProfile.launch_spin(power,radius)
+	last_position=tire.position;director.start_measurement(tire);state="RUNNING"
+	_event("launch",{"id":selected_tire_id,"mass_kg":tire.mass,"radius_m":radius,"speed_mps":power,"heading":heading,"shots_left":shots_left})
+	return true
+# Actual solver manifold, no score or scene mutation in force integration.
+func _solver_target_contact(body:Node,point:Vector3,incoming:Vector3,impulse:float)->void:
+	if state!="RUNNING" or not is_instance_valid(body) or impulse<=0.0:return
+	var id:String=body.get_meta("target_id","")
+	if id.is_empty() or hit_ids.has(id):return
+	var previous:Dictionary=pending_hits.get(id,{})
+	if previous.is_empty() or impulse>float(previous.impulse):pending_hits[id]={"body":body,"point":point,"incoming":incoming,"impulse":impulse}
+func _apply_target_hits()->void:
+	for id in pending_hits:
+		var h:Dictionary=pending_hits[id]
+		if not is_instance_valid(h.body) or hit_ids.has(id):continue
+		var category:String=h.body.get_meta("target_category","rock")
+		var speed:float=h.incoming.length()
+		if bool(ledger.call("hit",id,category,speed,float(h.impulse),elapsed)):
+			hit_ids[id]=true;targets.mark_hit(h.body);physical_hits+=1
+			var base_points:int=h.body.get_meta("base_points",350)
+			stage_score+=base_points
+			_event("physical_target_hit",{"id":id,"category":category,"speed_mps":speed,"normal_impulse_ns":h.impulse,"base_points":base_points,"score":stage_score,"point":[h.point.x,h.point.y,h.point.z]})
+	pending_hits.clear()
+func _claim()->void:
+	var rewards:Dictionary=ledger.call("claim_rewards")
+	for label in rewards:
+		var points:int=int(rewards[label])
+		if points>0:
+			stage_score+=points;score_claims[label]=int(score_claims.get(label,0))+points
+			_event("ledger_reward",{"label":label,"points":points,"score":stage_score})
+func _snow_event(kind:String,data:Dictionary)->void:
+	_event(kind,data)
+	if kind=="snow_avalanche_release":snow_releases+=1
+func _event(kind:String,data:Dictionary)->void:
+	event_counts[kind]=int(event_counts.get(kind,0))+1
+	trace.write(kind,launch_serial,data)
+	# Bounded diagnostic history, full counters never discarded.
+	if events.size()<4096:events.append({"event":kind,"time":elapsed,"data":data.duplicate(true)})
+func _physics_process(delta:float)->void:
+	if state!="RUNNING":return
+	var p:=tire.position;var v:=tire.linear_velocity
+	world.request_chunks(p,v,snow.flow_fronts());targets.sync(p)
+	elapsed+=delta;path_length+=last_position.distance_to(p);last_position=p;top_speed=maxf(top_speed,v.length())
+	_apply_target_hits();ledger.call("observe",v.length(),path_length);_claim()
+	director.sample_physics(tire,delta,true)
+	sample_tick+=1
+	if trace.file!=null and sample_tick%trace.stride==0:
+		trace.write("sample",launch_serial,{"position":LabTrace.vec(p),"velocity":LabTrace.vec(v),"altitude_m":world.altitude_m(p.y),"path_m":path_length,"score":stage_score,"hits":hit_ids.size(),"camera_position":LabTrace.vec(director.position),"director":director.telemetry(),"snow_releases":snow_releases,"active_terrain_tiles":world.fine.size()})
+	if not visual:
+		director.track(world,tire,radius,delta,true)
+		_sample_camera()
+	if visual and rubber!=null:tire.deformation.apply(rubber)
+	snow_peak_bodies=maxi(snow_peak_bodies,snow.peak_chunks)
+	if not p.is_finite() or not v.is_finite() or world.outside_map(p):_finish_run("OFF MAP")
+	elif world.reached_valley(p):_finish_run("VALLEY REACHED")
+	elif elapsed>=240.0:_finish_run("TIME LIMIT")
+	else:
+		still=still+delta if v.length()<0.45 else 0.0
+		if still>5.0:_finish_run("RUN COMPLETE")
+func _finish_run(reason:String)->void:
+	_apply_target_hits();_claim();tire.freeze=true;state=reason
+	var status:Dictionary=ledger.call("snapshot")
+	var hits:int=int(status.get("hit_count",0));var hit_goal:int=int(status.get("hit_goal",8))
+	_event("run_complete",{"reason":reason,"path_m":path_length,"score":stage_score,"hits":hits,"altitude":world.altitude_m(tire.position.y)})
+	# User's career rule: score + distinct genuine hits + valid normal end.
+	# Reaching the physical valley is an optional additional objective/medal,
+	# not a prerequisite for passing. Off-map or timeout cannot pass.
+	stage_result=career.call("finish",stage_score,reason=="VALLEY REACHED",reason,false,status)
+	_event("career_attempt_result",stage_result)
+	auto_return_remaining=3.0
+func retry()->bool:
+	if state in ["READY","RUNNING","LOCKED","EQUIP UNAVAILABLE"] or bool(stage_result.get("passed",false)):return false
+	if shots_left<=0:
+		shots_left=5
+		ledger.call("refill")
+		_event("career_volley_refill",{"shots_left":shots_left,"score":stage_score,"hits":hit_ids.size()})
+	_reset_tire();return true
+func prepare_navigation_departure(reload:=false)->void:
+	# The authoritative same CareerRuntime travels in memory. An active
+	# abandoned launch is canceled; no score or award is manufactured.
+	career.cancel()
+	if reload:
+		get_tree().set_meta(CARRY_IN_RUNTIME,career)
+	else:
+		get_tree().set_meta(CARRY_OUT_RUNTIME,career)
+		var return_stage:=career.progress.recommended_stage(career.mode)
+		get_tree().set_meta(CARRY_OUT_STAGE,clampi(return_stage,0,4))
+func return_to_career()->void:
+	if handoff_pending:return
+	handoff_pending=true
+	prepare_navigation_departure(false)
+	get_tree().call_deferred("change_scene_to_file","res://scenes/descent_next_gen.tscn")
+func _sample_camera()->void:
+	camera_samples+=1
+	if director.is_position_in_frustum(tire.position):framed_samples+=1
+	minimum_camera_clearance=minf(minimum_camera_clearance,director.position.y-world.height(director.position.x,director.position.z))
+func _process(delta:float)->void:
+	if auto_return_remaining>=0.0:
+		auto_return_remaining-=delta
+		if auto_return_remaining<=0.0:
+			auto_return_remaining=-1.0
+			if bool(stage_result.get("passed",false)):return_to_career();return
+			else:retry()
+	if not visual or not is_instance_valid(tire):return
+	director.track(world,tire,radius,delta/maxf(Engine.time_scale,.01),state=="RUNNING")
+	if state=="RUNNING":_sample_camera()
+	if is_instance_valid(hud):hud.refresh(director.telemetry())
+	if controls!=null:controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / 4000  •  Hits %d / 8  •  Throws %d\nA/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"%[state,selected_tire_id,power,heading,stage_score,hit_ids.size(),shots_left]
+func _controls()->void:
+	var layer:=CanvasLayer.new();add_child(layer);controls=Label.new();controls.position=Vector2(20,18);controls.add_theme_font_size_override("font_size",18);controls.add_theme_constant_override("outline_size",8);controls.add_theme_color_override("font_outline_color",Color.BLACK);layer.add_child(controls)
+	tire_picker=OptionButton.new();tire_picker.position=Vector2(20,80);layer.add_child(tire_picker);tire_picker.item_selected.connect(func(i):choose_tire(str(tire_picker.get_item_metadata(i))))
+func _refresh_picker()->void:
+	if tire_picker==null:return
+	tire_picker.clear()
+	for id in career.progress.available_tires_for_mode(career.mode):
+		var i:=CareerProgress.TIRE_IDS.find(id);tire_picker.add_item(CareerProgress.TIRE_LABELS[i]);tire_picker.set_item_metadata(tire_picker.item_count-1,id)
+		if id==selected_tire_id:tire_picker.select(tire_picker.item_count-1)
+func _unhandled_input(event:InputEvent)->void:
+	if not event is InputEventKey or not event.pressed:return
+	match event.keycode:
+		KEY_A:heading=fposmod(heading-5,360.0)
+		KEY_D:heading=fposmod(heading+5,360.0)
+		KEY_W:power+=0.5
+		KEY_S:power-=0.5
+		KEY_SPACE:launch(power,heading)
+		KEY_R:_setup_stage()
+		KEY_C:director.cycle_camera()
+		KEY_G:
+			if state!="RUNNING":return_to_career()
+func _exit_tree()->void:
+	trace.close()
+func _lighting()->void:
+	var environment:=Environment.new();var sky:=Sky.new();var pano:=PanoramaSkyMaterial.new();pano.panorama=preload("res://assets/skies/kloofendal_43d_clear_puresky.hdr");sky.sky_material=pano;sky.radiance_size=Sky.RADIANCE_SIZE_128;environment.sky=sky;environment.background_mode=Environment.BG_SKY;environment.background_intensity=15000.0;environment.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;environment.tonemap_mode=Environment.TONE_MAPPER_AGX;environment.fog_enabled=true;environment.fog_light_color=Color("#a6c8ed");environment.fog_density=.00006
+	var en:=WorldEnvironment.new();en.environment=environment;exposure=CameraAttributesPhysical.new();exposure.exposure_aperture=8.0;exposure.exposure_shutter_speed=400;exposure.exposure_sensitivity=125;en.camera_attributes=exposure;add_child(en)
+	var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-Vector3(-.43,.68,.59).normalized(),Vector3.UP);sun.light_intensity_lux=95000;sun.light_temperature=6500;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=420;add_child(sun)
+	WebProfile.apply_environment(en,Color("#c8dcec"),0.66)
+	WebProfile.apply_sun(sun,Color("#e9f2ff"),1.75)
+	if WebProfile.compatibility():exposure=null

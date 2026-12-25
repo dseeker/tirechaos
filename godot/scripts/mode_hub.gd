@@ -17,6 +17,8 @@ const MODES=[
 	["11","SPEED DEMON","CHECKPOINT TIME TRIAL","Narrow downhill courses, ordered gates and local time records.","res://scenes/speed_demon.tscn","#e18ce2"]
 ]
 var game: Node3D
+var external_choose:Callable
+var external_close:Callable
 var display_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var cards:Array[Button]=[]
 
@@ -40,7 +42,9 @@ func _ready() -> void:
 	back.text="RETURN  [Esc]"
 	back.custom_minimum_size=Vector2(146,46)
 	_skin(back,Color("#80d4be"),false)
-	back.pressed.connect(hide)
+	back.pressed.connect(func():
+		if external_close.is_valid():external_close.call()
+		else:hide())
 	bar.add_child(back)
 	column.add_child(_label("CHOOSE YOUR NEXT CHALLENGE",19,Color("#fea86b"),true))
 	var scroll:=ScrollContainer.new()
@@ -90,6 +94,9 @@ func toggle() -> void:
 
 func choose(path:String) -> void:
 	if not ResourceLoader.exists(path): return
+	if external_choose.is_valid():
+		external_choose.call(path)
+		return
 	if path=="res://scenes/descent.tscn" and game!=null:
 		hide()
 		return

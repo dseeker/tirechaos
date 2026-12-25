@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual next-generation campaign retains authoritative runtime on return scene
+PASS earned garage Stage6 selection requests true-scale scene
+TARGET FIELD authored placements=1521
+PASS actual scene handoff reaches true-scale terrain instead of compressed level
+PASS same actual runtime, mode, unlocked selected tractor and READY, no forced launch
+PASS scene selection never awards synthetic score or clear
+PASS persistent main navigation available on actual Stage6 scene
+TARGET FIELD authored placements=1521
+PASS persistent restart retains runtime and clears pending transition
+PASS main menu campaign choice returns to existing nextgen garage and same runtime
+PASS scene transitions never record an unfinished attempt or grant unsolved stage
+PASS legacy descent still loads its original MountainWorld Everest
+EVEREST CAMPAIGN BRIDGE QA 10 assertions, 0 failures

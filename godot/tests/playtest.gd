@@ -115,6 +115,8 @@ func _run() -> void:
 	await ticks(85)
 	await shot("04-overhead")
 	await key(KEY_C)
+	check(lab.camera.view==LabCamera.View.FORMATION,"C formation drone mode")
+	await key(KEY_C)
 	check(lab.camera.view==LabCamera.View.DIRECTOR,"C cycles to director")
 	await ticks(75)
 	check(lab.score>0 and lab.score==lab.knocked*100,"score and target count at impact")

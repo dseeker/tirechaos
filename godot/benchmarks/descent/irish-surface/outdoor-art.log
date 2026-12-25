@@ -1,0 +1,40 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS AgX tone mapping
+PASS calibrated sky luminance
+PASS sky luminance source and separate solar disk
+PASS high-detail AO and indirect lighting
+PASS one directional sun
+PASS photometric sunlight and cast shadows
+PASS shadow direction matches measured panorama elevation
+PASS real scanned leafy turf PBR selected
+PASS backdrop render-only mesh
+PASS backdrop render-only mesh
+PASS backdrop render-only mesh
+PASS backdrop render-only mesh
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+PASS tree contains trunk, branches and canopy
+OUTDOOR COUNTS trees=45 grass=105525 backdrop=4
+PASS natural tree copses
+PASS leaf atlas padding bound to actual canopy material
+PASS dense grass geometry layer
+PASS continuous horizon backdrop
+PASS target and hazard counts preserved
+PASS backdrop does not change run boundary
+PASS grass remains permanently no-caster after lifecycle update
+PASS geometry LOD ends before conservative cell cutoff without temporal dithering
+OUTDOOR QA 36 assertions, 0 failures

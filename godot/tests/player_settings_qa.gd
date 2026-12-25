@@ -45,7 +45,7 @@ func run() -> void:
 	config.set_value("settings","reduce_motion",13)
 	config.save(settings.SAVE_PATH)
 	settings.load_settings()
-	check(settings.values["master"]==0.0 and settings.values["quality"]==2,"corrupt numeric values clamped")
+	check(settings.values["master"]==0.0 and settings.values["quality"]==settings.max_quality_index(),"corrupt numeric values clamped")
 	check(settings.values["lens_strength"]==1.0 and settings.values["reduce_motion"]==false,"invalid data types reset safely")
 	settings.restore_defaults()
 	check(settings.values==settings.DEFAULTS and not AudioServer.is_bus_mute(impact),"restoring defaults updates all audio buses")

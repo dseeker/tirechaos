@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MEADOW budget_web=true instances=10081 submission_triangles=1037391 batches=375 near_triangles=205870 near_batches=78 variants={ 7: 1328, 6: 1693, 0: 69, 4: 1234, 3: 1905, 5: 1651, 8: 1955, 1: 64, 9: 37, 2: 76, 10: 25, 13: 10, 14: 12, 12: 6, 11: 16 }
+PASS multiple authentic short grass, taller grass, dandelion and herb variants
+PASS real geometry instancing
+PASS all selected actual scan variant materials
+PASS all variants have profile-specific smooth geometry LOD
+PASS all batches permanent no-caster and no dither, conservative cutoff
+PASS bounded web authored instance/triangle budget

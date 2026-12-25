@@ -26,16 +26,6 @@ func _ready() -> void:
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
-	var back:=Button.new()
-	back.text="CAMPAIGN"
-	back.add_theme_font_size_override("font_size",15)
-	back.pressed.connect(func():
-		var scene:=get_tree().current_scene
-		if scene!=null and scene.scene_file_path!="res://scenes/descent.tscn":
-			Engine.time_scale=1.0
-			get_tree().change_scene_to_file("res://scenes/descent.tscn"))
-	bar.add_child(back)
-	back.name="CampaignButton"
 
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
@@ -43,7 +33,6 @@ func _process(delta:float) -> void:
 	if is_instance_valid(bar):
 		var settings:=get_node_or_null("/root/PlayerSettings")
 		bar.visible=not (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
-		bar.get_node("CampaignButton").visible=scene.scene_file_path!="res://scenes/descent.tscn"
 	if not qa: return
 	clock+=delta
 	if clock<0.25: return
@@ -59,6 +48,10 @@ func _process(delta:float) -> void:
 	}
 	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused"]:
 		if key in scene: status[key]=scene.get(key)
+	if "next_gen_career" in scene and scene.next_gen_career and "career_hits" in scene:
+		status["career_unique_hits"]=scene.career_hits.hits.size()
+		status["career_hit_goal"]=CareerHitLedger.HIT_GOALS[scene.biome]
+		status["career_active"]=true
 	if "tire" in scene and is_instance_valid(scene.tire) and scene.tire is RigidBody3D:
 		status["tire_position"]=[scene.tire.position.x,scene.tire.position.y,scene.tire.position.z]
 		status["tire_speed"]=scene.tire.linear_velocity.length()
@@ -68,6 +61,10 @@ func _process(delta:float) -> void:
 	if "mode_hub" in scene and is_instance_valid(scene.mode_hub):
 		status["mode_hub_visible"]=scene.mode_hub.visible
 		status["mode_cards"]=scene.mode_hub.cards.size()
+	var navigation:=get_node_or_null("/root/ModeNavigation")
+	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
+		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
+		status["mode_cards"]=navigation.hub.cards.size()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))

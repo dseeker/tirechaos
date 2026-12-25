@@ -226,7 +226,7 @@ func finish_attempt(game:Node3D) -> bool:
 	best_distance=maxf(best_distance,game.distance)
 	max_speed=maxf(max_speed,game.top_speed)
 	match game.biome:
-		0: mission_complete=game.impact_count>=3 and game.campaign_powerups.used_stage==0
+		0: mission_complete=(game.career_hits.hits.size() if game.next_gen_career else game.impact_count)>=3 and game.campaign_powerups.used_stage==0
 		1: mission_complete=trick_count>=1
 		2: mission_complete=jump_total>=2
 		3: mission_complete=not lava_seen and best_distance>=65.0
@@ -238,7 +238,7 @@ func finish_attempt(game:Node3D) -> bool:
 func status(game:Node3D) -> String:
 	if mission_complete:return "BONUS OBJECTIVE COMPLETE"
 	match game.biome:
-		0:return "CLEAN ROLL  •  %d/3 HITS  |  %d POWERS"%[mini(game.impact_count,3),game.campaign_powerups.used_stage]
+		0:return "CLEAN ROLL  •  %d/3 HITS  |  %d POWERS"%[mini(game.career_hits.hits.size() if game.next_gen_career else game.impact_count,3),game.campaign_powerups.used_stage]
 		1:return "FREESTYLE  •  %d/1 SKILL SHOTS"%mini(trick_count,1)
 		2:return "AIRLINE  •  %d/2 JUMPS"%mini(jump_total+(game.jumps if game.state=="RUNNING" else 0),2)
 		3:return "COOL UNDER FIRE  •  %dm/65m  |  %s"%[roundi(maxf(best_distance,game.distance)),"LAVA EXPOSED" if lava_seen else "CLEAN"]

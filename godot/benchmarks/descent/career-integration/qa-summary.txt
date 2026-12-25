@@ -1,0 +1,32 @@
+START career_progress_qa
+END career_progress_qa exit=0
+PASS malformed/invalid score evidence cannot manufacture mastery
+CAREER PROGRESSION QA 97 assertions, 0 failures
+START career_tire_art_qa
+END career_tire_art_qa exit=0
+ultra_mining_truck: vertices=27392 tri=54784 min_area=0.00037797327968 bore=1.60019993782043 OD=4.0290002822876 width=1.49500000476837
+CAREER_TIRE_ART PASS: 15 classes; 0 failures
+START career_catalog_physics_qa
+END career_catalog_physics_qa exit=0
+PASS Everest opposite wide aim leads to distinct routes
+CAREER CATALOG PHYSICS QA checks=223 failures=0
+START career_giant_impact_qa
+END career_giant_impact_qa exit=0
+NATURAL EVEREST GIANT start=(-12.0, 155.1603, 0.0) end=(207.0294, 11.50774, 3.46511) max_drop=143.652588844299 peak_impulse_ns=299851.005954027 peak_air_clearance=11.8402957621261 max_airtime_s=3.16666666666667 peak_spin=7.1203875541687 top_speed=21.4280872344971 path_m=287.842598706484 score=9032 pass=true state=RESULTS
+CAREER GIANT IMPACT QA checks=21 failures=0
+START career_runtime_qa
+END career_runtime_qa exit=0
+PASS earned adult bike physically spawns
+CAREER RUNTIME QA failures=0 final result={ "attempt": { "serial": 5, "stage": 0, "tire_id": "child_bike", "mode": 0, "ability": "" }, "score": 1199, "stars": 1, "passed": true, "recorded": true, "tires": ["adult_bike"], "abilities": [], "mastery_unlocked": false, &"equip_choice": 0, &"ability_used": false }
+START descent_garage
+END descent_garage exit=0
+PASS Rocket fuel cannot be reused
+GARAGE QA 23 assertions, 0 failures
+START descent_campaign_content
+END descent_campaign_content exit=0
+PASS precise release earns style points
+Campaign content QA 45 assertions, 0 failures
+START career_mastery_runtime_qa (final merged)
+CAREER MASTERY QA 89 assertions, 0 failures
+START descent_wildlife_momentum (final merged legacy)
+Wildlife momentum QA 98 assertions, 0 failures

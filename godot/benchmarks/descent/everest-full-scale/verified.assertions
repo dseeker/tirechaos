@@ -1,0 +1,30 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual 7.68 by 7.68 km GLO-30 grid at one world metre per metre
+PASS unscaled satellite elevation 5116.88 to 8736.64 m
+PASS actual source summit cell centered at local high elevation
+PASS east source valley has more than 2.6 km vertical relief
+PASS southeast source valley has genuine alternate descent
+PASS source contains both genuine >50-degree cliffs and moderate slopes
+SLOPE PROBES steep=3759 moderate=3065
+PASS 64 coarse visual chunks, bounded near collision ring
+PASS actual full-scale map boundary
+PASS six actual Jolt ray hits agree with exact source triangle heights across near chunk edges
+PASS all fine/coarse tile perimeter vertices coincide with exact source DEM
+PASS predictive active collider replacement stays bounded after multi-kilometer shift
+PASS streamed distant region has actual exact collision height
+PASS broad altitude and radial-distance valley finish, no central rail
+NATURAL ROUTE {"active_chunks":6,"contacts":194,"drop_m":2535.47863769531,"end":[3195.97778320312,1201.16101074219,-201.440658569336],"heading":90.0,"horizontal_m":3137.03515625,"longest_airtime_s":3.74999999999999,"path_m":4293.65961065888,"state":"VALLEY REACHED","top_speed_mps":44.0405044555664}
+PASS heading 90 genuine gravity-driven run with actual contacts and finite completion
+NATURAL ROUTE {"active_chunks":6,"contacts":196,"drop_m":2535.54675292969,"end":[3196.02172851562,1201.09289550781,-201.428680419922],"heading":120.0,"horizontal_m":3137.07885742188,"longest_airtime_s":2.64999999999999,"path_m":4303.09656874835,"state":"VALLEY REACHED","top_speed_mps":41.8569717407227}
+PASS heading 120 genuine gravity-driven run with actual contacts and finite completion
+NATURAL ROUTE {"active_chunks":6,"contacts":251,"drop_m":2535.46728515625,"end":[3195.1953125,1201.17236328125,-202.47607421875],"heading":180.0,"horizontal_m":3136.28002929688,"longest_airtime_s":2.64166666666666,"path_m":4369.06059084833,"state":"VALLEY REACHED","top_speed_mps":39.304012298584}
+PASS heading 180 genuine gravity-driven run with actual contacts and finite completion
+NATURAL ROUTE {"active_chunks":6,"contacts":133,"drop_m":2100.87377929688,"end":[-1192.74426269531,1635.76586914062,-1920.16296386719],"heading":270.0,"horizontal_m":2193.16088867188,"longest_airtime_s":2.55833333333333,"path_m":3153.246504426,"state":"OFF MAP","top_speed_mps":41.9634170532227}
+PASS heading 270 genuine gravity-driven run with actual contacts and finite completion
+PASS different natural launch headings diverge across real terrain
+PASS natural route demonstrates multi-kilometer vertical relief and travel
+PASS at least one untampered natural summit launch reaches altitude-based valley
+PASS bounded streaming residency across all actual launches
+TRUE SCALE RESULT valley_finishes=3 maxdrop=2535.54675292969 maxpath=4369.06059084833 maxendpointsep=4713.3125 builds=110
+EVEREST TRUE SCALE QA 21 assertions, 0 failures

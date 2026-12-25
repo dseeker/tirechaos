@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS planner starts with default chase selected
+PASS confirm natural 100-tire dump
+PASS all 100 real tires reach natural results
+PASS default chase sampled during genuine first contacts
+PASS no per-hit camera changes or backwards progress jumps
+PASS storm remains normal simulation time
+PASS C cycles five manual choices and returns to chase
+PASS formation flies ahead and behind a physical storm tire
+PASS formation rises/dives and moves close/wide
+PASS formation keeps actual tire framed without teleporting
+DRONE STORM frames=1800 framed=1800 ahead=6.44572257995605 behind=-29.2913303375244 elevation=13.55792632531..50.9636155591399 distance=5.94213438034058..41.8877868652344 max_step=0.21177192032337
+PASS contact scores and chains remain genuine
+PASS impact foley and physical fragments retained
+PASS finite camera at end
+STABLE STORM frames=515 contact_frames=3 manual_frames=2278 hits during manual=25 max_contact_jump_m=0.05120644718409 camera=STORM CHASE score=4242
+AVALANCHE CAMERA QA 13 assertions, 0 failures

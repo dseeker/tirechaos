@@ -15,14 +15,15 @@ its archived Git branches and history.
   trades some lighting, optics, texture resolution and rendering quality for
   browser accessibility. The initial download is substantial; let it finish.
 - **Desktop edition (recommended):** download the Windows x64 or Linux x64 build
-  artifact from the latest successful [Actions workflow](https://github.com/dseeker/tirechaos/actions)
+  from the latest [GitHub Releases](https://github.com/dseeker/tirechaos/releases)
   or open `godot/project.godot` in Godot 4.8 Standard and press F5. Keep the
   executable next to its PCK. Desktop uses Forward+ and Jolt, with higher
   resolution textures and physical camera optics.
 
 Irish Meadows is the first visual-review level. The six campaign regions,
-optional industrial tutorial, 10 earned tires, 5 consumable powers, 7 Trial modes,
-Chaos Creator and 5 Avalanche arenas are playable; see the scope and limitations
+optional industrial tutorial, 15 earned physical tire classes, 5 post-campaign
+mastery powers, 7 Trial modes, Chaos Creator and 5 Avalanche arenas are playable.
+Everest uses geographic elevation and contact-triggered snow slabs; see the scope and limitations
 in [the detailed roadmap](godot/DESIGN-TRACEABILITY.md). Later regions, broader
 campaign content and production-quality art remain in development. Real GPU and
 audio acceptance are separate from automated physics tests.
@@ -30,10 +31,15 @@ audio acceptance are separate from automated physics tests.
 ## Controls
 
 Aim and change power with the sliders, or drag and release in the scene. Space
-launches or continues. Keys 1–9 and 0 choose earned tires; G opens the garage;
-C changes camera, P pauses, R restarts, V replays a run, Q uses an earned power,
-B activates the Rocket boost, T opts into timing challenge. F1–F6 are practice
-stages, F8 modes, F9 campaign, F10 tutorial, F11 fullscreen, F12 settings.
+launches; the campaign automatically returns to ready after a three-second result.
+G opens the complete earned-tire garage;
+C cycles cameras including an orbiting drone; Esc pauses or opens mode navigation,
+P pauses, R restarts, V replays a run, Q uses an earned power,
+B activates the Rocket boost, T opts into timing challenge. F8 opens mode selection everywhere, F9 campaign, F10 tutorial, F11 fullscreen,
+F12 settings. A persistent Main Menu button returns from every mode. Avalanche
+keeps its selected camera rather than automatically cutting to every impact.
+Career advancement requires distinct physical hits and score; distance and speed
+contribute bonuses, not an automatic clear. Everest valley arrival is optional.
 
 On desktop, **F7** saves the actual gameplay image and a local performance report
 for feedback. Read the [GPU playtest instructions](godot/GPU-PLAYTEST.md).

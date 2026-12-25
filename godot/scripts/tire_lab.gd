@@ -296,7 +296,8 @@ func _abort_soft(reason: String) -> void:
 	_update_hud()
 
 func _process(delta: float) -> void:
-	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active)
+	var velocity:Vector3=tire.linear_velocity if tire is RigidBody3D else Vector3.RIGHT*current_speed
+	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity)
 	if is_instance_valid(metrics_label):
 		metrics_label.text = "%05d  SCORE    %02d / 27  TARGETS\n%4.1f s   %4.1f m/s   PEAK %4.1f m/s   %s" % [score,knocked,elapsed,current_speed,max_speed,"OFFLINE CAPTURE" if offline_capture else "%d FPS"%Engine.get_frames_per_second()]
 		if use_soft and soft_point_count>0:
@@ -312,7 +313,7 @@ func _on_toppled(points: int,target: LabTarget) -> void:
 	knocked += 1
 	camera.on_impact()
 	_event("target_scored",{"id":str(target.name),"points":points,"position":LabTrace.vec(target.global_position),"tilt_cos":target.global_basis.y.dot(Vector3.UP)})
-	_event("camera_impact",{"seconds":camera.impact_shot})
+	if camera.view!=LabCamera.View.FORMATION:_event("camera_impact",{"seconds":camera.impact_shot})
 
 func _event(event: String,data: Dictionary = {}) -> void:
 	if trace.file == null:
@@ -411,7 +412,7 @@ func _set_slow(value: bool) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(status_label):
 		return
-	var views := ["DIRECTOR","CHASE","OVERHEAD"]
+	var views := ["DIRECTOR","CHASE","OVERHEAD","FORMATION DRONE"]
 	status_label.text = "%s  /  %s  /  %s%s  /  %s" % ["SOFT BODY (EXPERIMENTAL)" if use_soft else "HYBRID CONTACT PATCH","ULTRA" if quality else "LOW",views[camera.view],"  /  SLOW MOTION" if slow else "",outcome]
 	launch_button.text = "RELAUNCH [SPACE]" if active else "LAUNCH [SPACE]"
 

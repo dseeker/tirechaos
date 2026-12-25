@@ -15,6 +15,10 @@ const TYPE_COMPLIANCE:=[1.0,1.08,0.78,1.14,1.12,0.82,1.0,1.02,1.16,0.90]
 var radius:=0.4
 var width:=0.25
 var compliance:=1.0
+var max_squash:=MAX_SQUASH
+var max_stretch:=MAX_STRETCH
+var bead_radius:=-1.0
+var registration_profile:Array[Vector2]=[]
 var patches: Array[Patch]=[Patch.new(),Patch.new()]
 var contact_count:=0
 var normal_impulse:=0.0
@@ -41,6 +45,18 @@ class Patch:
 func configure(spec:Dictionary,index:int) -> void:
 	radius=float(spec.radius)
 	width=float(spec.width)
+	bead_radius=float(spec.get("bead_radius",-1.0))
+	var section:=radius-maxf(0.0,bead_radius)
+	registration_profile.clear()
+	if bead_radius>=0:
+		# Use the actual reference-section rather than a scaled car shell.
+		var outline:Array[Vector2]=preload("res://scripts/career_tire_art.gd").meridian(spec.family)
+		for p in outline:
+			registration_profile.append(Vector2((bead_radius+section*p.x)/radius,p.y))
+	else:
+		registration_profile.assign([Vector2(1.0,0.0),Vector2(1.0,0.13),Vector2(0.995,0.26),Vector2(0.981,0.35),Vector2(0.948,0.43),Vector2(0.89,0.49),Vector2(0.81,0.51),Vector2(0.73,0.49)])
+	max_squash=minf(MAX_SQUASH,.34*section/radius) if spec.has("bead_radius") else MAX_SQUASH
+	max_stretch=minf(MAX_STRETCH,.12*section/radius) if spec.has("bead_radius") else MAX_STRETCH
 	compliance=float(TYPE_COMPLIANCE[clampi(index,0,TYPE_COMPLIANCE.size()-1)])
 	for patch in patches: patch.local_point=Vector3.DOWN*radius
 
@@ -136,7 +152,7 @@ func advance(transform:Transform3D, contacts:Array[Dictionary], mass:float, grav
 			max_delta_v=maxf(max_delta_v,impact_dv)
 			var load_ratio:=j/maxf(mass*maxf(gravity,9.81)*h,0.001)
 			target=minf(0.085,0.037*compliance*sqrt(clampf(load_ratio,0.0,8.0)))
-			var shock:=minf(MAX_SQUASH,impulse_squash(impact_dv)*compliance)
+			var shock:=minf(max_squash,impulse_squash(impact_dv)*compliance)
 			# Short impulses can last just one solver tick. Capture the shock
 			# directly instead of averaging it until invisible.
 			if shock>target and (not patch.active or impact_dv>patch.impact_dv*1.20 or shock>patch.strain):
@@ -153,11 +169,11 @@ func advance(transform:Transform3D, contacts:Array[Dictionary], mass:float, grav
 		var a:=OMEGA*OMEGA*(target-patch.strain)-2.0*DAMPING*OMEGA*patch.rate
 		patch.rate+=a*h
 		patch.strain+=patch.rate*h
-		if patch.strain>=MAX_SQUASH:
-			patch.strain=MAX_SQUASH
+		if patch.strain>=max_squash:
+			patch.strain=max_squash
 			patch.rate=minf(0.0,patch.rate)
-		elif patch.strain<=-MAX_STRETCH:
-			patch.strain=-MAX_STRETCH
+		elif patch.strain<=-max_stretch:
+			patch.strain=-max_stretch
 			patch.rate=maxf(0.0,patch.rate)
 		if not patch.active and absf(patch.strain)<0.0004 and absf(patch.rate)<0.018:
 			patch.strain=0.0
@@ -230,7 +246,7 @@ func _compute_registration() -> Vector3:
 		for a in 13:
 			var theta:=center_angle+(float(a)-6.0)*PI/6.0
 			var radial:=Vector3(cos(theta),sin(theta),0)
-			for cross_section in [Vector2(1.0,0.0),Vector2(1.0,0.13),Vector2(0.995,0.26),Vector2(0.981,0.35),Vector2(0.948,0.43),Vector2(0.89,0.49),Vector2(0.81,0.51),Vector2(0.73,0.49)]:
+			for cross_section in registration_profile:
 				for side in [-1.0,1.0]:
 					var v:Vector3=radial*cross_section.x*radius+Vector3.BACK*cross_section.y*side*width
 					best_raw=maxf(best_raw,v.dot(n))
@@ -252,9 +268,9 @@ func _compute_registration() -> Vector3:
 # actual generated shell vertices instead of relying on shader uniforms only.
 func deform_vertex(v:Vector3, pose:Dictionary={}) -> Vector3:
 	if pose.is_empty(): pose=snapshot()
-	return v+displacement(v,pose.a,pose.point_a,radius,width)+displacement(v,pose.b,pose.point_b,radius,width)
+	return v+displacement(v,pose.a,pose.point_a,radius,width,bead_radius)+displacement(v,pose.b,pose.point_b,radius,width,bead_radius)
 
-static func displacement(v:Vector3, patch:Vector4, point:Vector3,r:float,w:float) -> Vector3:
+static func displacement(v:Vector3, patch:Vector4, point:Vector3,r:float,w:float,bead_radius:float=-1.0) -> Vector3:
 	var squash:float=patch.w
 	if absf(squash)<0.00001: return Vector3.ZERO
 	var n:=Vector3(patch.x,patch.y,patch.z).normalized()
@@ -267,7 +283,7 @@ static func displacement(v:Vector3, patch:Vector4, point:Vector3,r:float,w:float
 	if radial_point>r*0.32 and radial>0.001:
 		var alignment:=Vector2(v.x,v.y).normalized().dot(Vector2(point.x,point.y).normalized())
 		spot*=smoothstep(-0.15,0.70,alignment)
-	var bead:=smoothstep(r*0.60,r*0.84,radial)
+	var bead:=smoothstep(bead_radius,bead_radius+(r-bead_radius)*0.45,radial) if bead_radius>=0 else smoothstep(r*0.60,r*0.84,radial)
 	var axial_bias:=clampf(point.z/maxf(w*0.5,0.0001),-1.0,1.0)
 	# Deform a radial column by its *outer envelope* projection, not its
 	# own depth. Outer tread and inner liner share the flatten displacement,

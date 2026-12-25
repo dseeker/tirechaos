@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS 0.36kg launch tire is framed
+PASS 0.36kg physical clip planes cover full mountain and avoid extreme near clip
+ACTUAL Cliff physics mass=0.36000001430511 radius=0.18000000715256 frames=4916 framed=4916 clear=4916 views={"AIRBORNE TUMBLE":3653,"CLIFF REVEAL":863,"DESCENT":130,"SNOW SLAB RELEASE":270} minimum projected diameter px=23.6517028808594 max_speed_kmh=345.325259399414 telemetry={"airtime_s":0.0,"altitude_m":6000.16540527344,"camera":"DESCENT","clearance_m":0.0,"drop_m":2736.58459472656,"far_m":12000.0,"last_slab_severity":0.8,"lens":{"aperture_f":9.0026574599555,"auto_exposure":false,"deep":true,"estimated_dof_far_m":1431.47265625,"estimated_dof_near_m":1.46395325660706,"ev100":14.9657842569835,"exposure_multiplier":1.0,"focal_mm":27.9999999999754,"focus_m":2.92491520999431,"fov":46.3971786499023,"hyperfocal_m":2.9308465705299,"iso":100.0,"profile":"EVEREST_DESCENT","real_clock":40.9749999999983,"shutter_inverse_s":394.828521728516,"stage_ev100":14.9657842846621,"subject_depth_m":2.50091552734375,"target_aperture_f":9.0,"target_focal_mm":28.0,"target_focus_m":2.9317037037037},"longest_airtime_s":37.6249999999985,"max_drop_m":2736.58459472656,"near_m":0.08,"path_m":2792.56369046913,"radial_m":223.316665649414,"slab_releases":1,"speed_kmh":1.06248124837875,"spin_rpm":16.3163748075956}
+PASS 0.36kg genuine 2.5km+ physical drop
+PASS 0.36kg frustum, terrain clearance and finite camera throughout
+PASS 0.36kg actual projected tire remains visible (no enlarged model)
+PASS 0.36kg alternates contextual and readable airborne angles
+PASS 0.36kg causal fixture contact triggers then exits slab shot
+PASS 0.36kg aperture transition retains stage EV
+PASS 0.36kg telemetry widget binds actual altitude and path
+PASS 20.00kg launch tire is framed
+PASS 20.00kg physical clip planes cover full mountain and avoid extreme near clip
+ACTUAL Cliff physics mass=20.0 radius=0.40000000596046 frames=4916 framed=4916 clear=4916 views={"AIRBORNE TUMBLE":3654,"CLIFF REVEAL":862,"DESCENT":130,"SNOW SLAB RELEASE":270} minimum projected diameter px=23.6578369140625 max_speed_kmh=345.323858642578 telemetry={"airtime_s":0.0,"altitude_m":6000.39831542969,"camera":"DESCENT","clearance_m":0.0,"drop_m":2736.57165527344,"far_m":12000.0,"last_slab_severity":0.8,"lens":{"aperture_f":9.0026574599555,"auto_exposure":false,"deep":true,"estimated_dof_far_m":1431.47265625,"estimated_dof_near_m":1.46395325660706,"ev100":14.9657842569835,"exposure_multiplier":1.0,"focal_mm":27.9999999999755,"focus_m":2.92491521007155,"fov":46.3971786499023,"hyperfocal_m":2.93084657052991,"iso":100.0,"profile":"EVEREST_DESCENT","real_clock":40.9749999999983,"shutter_inverse_s":394.828521728516,"stage_ev100":14.9657842846621,"subject_depth_m":4.01393127441406,"target_aperture_f":9.0,"target_focal_mm":28.0,"target_focus_m":2.9317037037037},"longest_airtime_s":37.6249999999985,"max_drop_m":2736.58898925781,"near_m":0.120000001788139,"path_m":2793.95636033546,"radial_m":224.650375366211,"slab_releases":1,"speed_kmh":2.38921480178833,"spin_rpm":15.8793485686469}
+PASS 20.00kg genuine 2.5km+ physical drop
+PASS 20.00kg frustum, terrain clearance and finite camera throughout
+PASS 20.00kg actual projected tire remains visible (no enlarged model)
+PASS 20.00kg alternates contextual and readable airborne angles
+PASS 20.00kg causal fixture contact triggers then exits slab shot
+PASS 20.00kg aperture transition retains stage EV
+PASS 20.00kg telemetry widget binds actual altitude and path
+PASS 4700.00kg launch tire is framed
+PASS 4700.00kg physical clip planes cover full mountain and avoid extreme near clip
+ACTUAL Cliff physics mass=4700.0 radius=2.0 frames=4928 framed=4928 clear=4928 views={"AIRBORNE TUMBLE":3668,"CLIFF REVEAL":862,"DESCENT":128,"SNOW SLAB RELEASE":270} minimum projected diameter px=25.3515625 max_speed_kmh=345.322842407227 telemetry={"airtime_s":0.0,"altitude_m":6001.01049804688,"camera":"DESCENT","clearance_m":0.0,"drop_m":2737.5595703125,"far_m":12000.0,"last_slab_severity":0.8,"lens":{"aperture_f":9.0026574599555,"auto_exposure":false,"deep":true,"estimated_dof_far_m":1431.47265625,"estimated_dof_near_m":1.46395325660706,"ev100":14.9657842569835,"exposure_multiplier":1.0,"focal_mm":27.9999999999755,"focus_m":2.92491521007155,"fov":46.3971786499023,"hyperfocal_m":2.93084657052991,"iso":100.0,"profile":"EVEREST_DESCENT","real_clock":41.0749999999983,"shutter_inverse_s":394.828521728516,"stage_ev100":14.9657842846621,"subject_depth_m":18.65576171875,"target_aperture_f":9.0,"target_focal_mm":28.0,"target_focus_m":2.9317037037037},"longest_airtime_s":37.7499999999985,"max_drop_m":2737.78759765625,"near_m":0.42,"path_m":2817.78569683339,"radial_m":258.622711181641,"slab_releases":1,"speed_kmh":5.98363409042358,"spin_rpm":9.70944061588842}
+PASS 4700.00kg genuine 2.5km+ physical drop
+PASS 4700.00kg frustum, terrain clearance and finite camera throughout
+PASS 4700.00kg actual projected tire remains visible (no enlarged model)
+PASS 4700.00kg alternates contextual and readable airborne angles
+PASS 4700.00kg causal fixture contact triggers then exits slab shot
+PASS 4700.00kg aperture transition retains stage EV
+PASS 4700.00kg telemetry widget binds actual altitude and path
+EVEREST DIRECTOR QA 27 assertions, 0 failures

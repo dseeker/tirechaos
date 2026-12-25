@@ -24,10 +24,9 @@ func run() -> void:
 			game._select_tire(0 if attempt==0 or not game.unlocked.has(1) else 1)
 			game.power_slider.value=8.0 if attempt==0 else 12.0
 			game.aim_slider.value=0.0 if attempt<=1 else (-6.0 if attempt%2==0 else 6.0)
-			if b==3 and not OS.get_cmdline_user_args().has("--legacy-campaign-route"):
-				# Use the earned Monster and distinct, legal launch headings;
-				# the original near-center pattern repeatedly traversed cleared
-				# debris and lava. No change to goals, lives, damage or scoring.
+			if b==3 and game.unlocked.has(1):
+				# Vary legal release headings through the volcanic terrain
+				# rather than repeatedly following already-cleared paths.
 				game._select_tire(1)
 				game.power_slider.value=[14.,14.,14.,13.,12.][attempt]
 				game.aim_slider.value=[-12.,0.,12.,-24.,24.][attempt]

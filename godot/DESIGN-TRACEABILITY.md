@@ -70,12 +70,21 @@ Status: **V** verified in current base implementation / regression suite;
 | 2200–2240 | Outreach/ethics | L brand licensing, physics partnership, record PR, recycled skin/charity, educational facts, accessibility partnership; no actual partnerships/charity claims without review |
 | 2241–2792 | Conclusion/appendices and duplicate outline | Covered above; references/terms are context not mandatory providers. Use Godot-native equivalents and verify art/audio licenses. |
 
+## v0.2 preview implementation delta (supersedes older status rows above)
+- **Navigation:** persistent Main Menu, Escape pause/resume and F8 mode picker in all eleven modes; tests include same-scene resume and switching from Avalanche.
+- **Career:** fifteen physically distinct earned tire classes from light utility tires through mining haul; distinct hit and score gates, automatic READY after three seconds, optional speed/combo/distance challenges, post-campaign mastery and five consumable powers. The valley is not a progression requirement. Full mastery power support on the true-scale Everest controller is outstanding.
+- **Collision and visuals:** matched tree/rock colliders, movable cobbles, photo-based terrain and scanned native vegetation. Stable grass shadows, native TAA/MSAA quality profiles, anisotropic filtering and blended shadow cascades; do not claim discrete-GPU visual acceptance until reviewed.
+- **Camera:** automatic impact cuts disabled in Avalanche, C selects the persistent view. All modes include a drone formation path changing height, distance and orbit. Ordinary descent keeps the four-second wildlife impact shot.
+- **Everest:** Copernicus GLO-30 native-resolution 7.68 km square terrain with 3.62 km relief and streaming physical tiles, genuine impact-released finite-mass snow debris, same earned garage/profile and scoring loop. The elevation sampling cannot represent sub-30 m cliff detail. Native and explicit Web compatibility exports remain distinct.
+- **Release:** automated GitHub Pages and versioned Windows/Linux prerelease packages plus hashes. The initial v0.1 release was verified; v0.2 must pass separate native, actual browser and desktop gates before release.
+- **Still open:** real GPU and audio acceptance, photo-real regional art/terrain, full mastery on geographic Everest, solver-stable hollow compliant collision and aerodynamic tuning (R&D remains opt-in), replay/export and additional original-brief features listed above.
+
 ## Ordered engineering gates
 
 1. **Open-world slice:** six distinct environments, meaningful wide launches,
    physics-grounded camera & UI, living art/audio, clear failure/success; repeat
    headless feature and campaign tests, native screenshots and actual GPU/audio QA.
-2. **Full garage + mission loop:** ten tires, unlocks and star ratings now implemented.
+2. **Full garage + mission loop:** fifteen tire classes, unlocks and star ratings now implemented.
    Five consumable powers and physical skill routes integrated. Remaining score balancing, challenge expansion and richer interactive objects. Retain
    free/fair and player agency.
 3. **Cinematic director & replay:** new high-speed Everest reveal and shallow
@@ -94,5 +103,5 @@ Status: **V** verified in current base implementation / regression suite;
 The user-visible campaign remains playable throughout. A new task is done only
 when actual entry-point tests pass, traces preserve score and input invariants,
 native views are inspected, and the change is committed to the dedicated Godot
-branch without altering the web project. Use actual playback for audio acceptance
+branch before versioned deployment. Use actual playback for audio acceptance
 and a real GPU for FPS acceptance; software screenshots alone do not prove either.

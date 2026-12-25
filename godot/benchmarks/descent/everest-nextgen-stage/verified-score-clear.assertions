@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=1521
+PASS fresh profile cannot enter or fake Stage 6
+PASS shared hit-gated career ledger available
+TARGET FIELD authored placements=1521
+PASS valid prior-five-clears fixture can select earned tractor
+PASS locked legendary and Monster cannot be used before earned gates
+PASS actual earned tractor mass radius and annular inertia
+PASS authored sparse terrain fields with bounded active target residency
+PASS actual earned tractor launch bracket caps requested power at 10 m/s
+NEXTGEN NATURAL {"active_targets_peak":79,"active_terrain_tiles":9,"camera_frames":11246,"drop_m":1283.509765625,"end":[1454.79321289062,2453.1298828125,-5.03501224517822],"framed":11246,"heading":90.0,"min_camera_clearance":0.799878032266861,"path_m":1978.02997948827,"real_distinct_hits":10,"score":4775,"snow_peak_bodies":32,"snow_releases":3,"state":"RUN COMPLETE","telemetry":{"airtime_s":0.0,"altitude_m":7453.1298828125,"camera":"DESCENT","clearance_m":0.0,"drop_m":1284.33227539062,"far_m":12000.0,"formation":{"active":false,"ahead_m":-4.36415338516235,"distance_m":8.57404136657715,"elevation_deg":50.9176259512633,"seconds":2.49999999999999},"last_slab_severity":1.0,"lens":{"aperture_f":9.00000000000003,"auto_exposure":false,"deep":true,"estimated_dof_far_m":-1.0,"estimated_dof_near_m":1.46585190296173,"ev100":14.9657843163069,"exposure_multiplier":1.0,"focal_mm":28.0000000000001,"focus_m":2.9317037037037,"fov":46.3971786499023,"hyperfocal_m":2.93170370370371,"iso":100.0,"profile":"EVEREST_DESCENT","real_clock":93.7166666666873,"shutter_inverse_s":395.061737060547,"stage_ev100":14.9657842846621,"subject_depth_m":7.12222290039062,"target_aperture_f":9.0,"target_focal_mm":28.0,"target_focus_m":2.9317037037037},"longest_airtime_s":6.30833333333344,"max_drop_m":1284.33227539062,"near_m":0.21075,"path_m":1978.02997948827,"radial_m":1399.52319335938,"slab_releases":3,"speed_kmh":0.0,"spin_rpm":0.0}}
+PASS actual untampered earned tire gravity descent terminates
+PASS earned tire travels genuine kilometer-scale natural terrain
+PASS manual formation camera selected during real descent and returned
+PASS at least one genuine unique solver-hit target, no repeated contact inflation
+PASS actual terrain contact triggers real bounded snow release
+PASS director tracks true physical tire across natural descent
+PASS terrain stream remains bounded while actual snow fronts move
+PASS actual collision and ledger rewards exactly conserve score
+PASS real normal-rest or valley result clears only after earned hit and score gate
+PASS ordinary resting finish legitimately clears without forcing valley distance
+PASS resting clear grants earned silver, valley is optional third-star objective
+NEXTGEN RESULT finishes=0 hits=10 snow=3 camera 11246/11246 score=4775 result={ "attempt": { "serial": 1, "stage": 5, "tire_id": "tractor", "mode": 0, "ability": "" }, "score": 4775, "stars": 2, "passed": true, "recorded": true, "hits": 10, "hit_goal": 8, "challenge_metrics": { "hit_count": 10, "hit_goal": 8, "hit_ids": ["EVEREST-TARGET-1297", "EVEREST-TARGET-1365", "EVEREST-TARGET-1366", "EVEREST-TARGET-1299", "EVEREST-TARGET-1362", "EVEREST-TARGET-1254", "EVEREST-TARGET-1317", "EVEREST-TARGET-1205", "EVEREST-TARGET-1324", "EVEREST-TARGET-1367"], "best_combo": 2, "best_speed_kmh": 140.323782348633, "best_distance_m": 1978.02997948827, "ten_hit_badge": true, "speed_badge": true, "combo_badge": false, "distance_badge": true, "volleys": 1, "launches": 1, "speed_points": 150 }, "tires": ["monster_truck"], "abilities": ["time_slow"], "mastery_unlocked": true, &"equip_choice": 0, &"ability_used": false }
+EVEREST NEXTGEN STAGE QA 18 assertions, 0 failures

@@ -20,6 +20,8 @@ var terrain: Node3D
 var props: Node3D
 var tire: RigidBody3D
 var camera: Camera3D
+var formation:=preload("res://scripts/formation_drone.gd").new()
+var drone_enabled:=false
 var foley:DescentAudio
 var current_tire:=0
 var current_kind:=0
@@ -324,10 +326,15 @@ func stop_run() -> void:
 func _process(delta:float) -> void:
 	if running and is_instance_valid(tire):
 		foley.update_roll(tire.linear_velocity.length(),true,0,"GRASS",tire.position,tire.position.y-height_at(tire.position.x,tire.position.z)>TireSpec.SPECS[current_tire].radius+0.2)
-		camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
-		camera.look_at(tire.position+Vector3(1.5,0,0))
+		if drone_enabled:
+			formation.step(camera,tire.global_position,tire.linear_velocity,float(TireSpec.SPECS[current_tire].radius),delta/maxf(Engine.time_scale,.01),height_at)
+		else:
+			formation.stop()
+			camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
+			camera.look_at(tire.position+Vector3(1.5,0,0))
 	else: foley.update_roll(0.0,false,0)
 func _to_editor_camera() -> void:
+	formation.stop()
 	if not is_instance_valid(camera): return
 	camera.position=Vector3(4,drop+24,33)
 	camera.look_at(Vector3(16,drop*0.3,0))
@@ -378,6 +385,10 @@ func _unhandled_input(event:InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode==KEY_ESCAPE: get_tree().change_scene_to_file("res://scenes/descent.tscn")
 		if event.keycode==KEY_M: foley.muted=not foley.muted
+		if event.keycode==KEY_C:
+			drone_enabled=not drone_enabled
+			formation.stop()
+			_event("camera_manual",{"formation":drone_enabled})
 		if event.keycode==KEY_SPACE:
 			if running: stop_run()
 			else: launch()
@@ -495,9 +506,9 @@ func _build_ui() -> void:
 		DisplayServer.clipboard_set(code_field.text))
 	_button(row2,"IMPORT",func():
 		if not decode_layout(code_field.text): status.text="INVALID LAYOUT CODE")
-	_button(column,"BACK TO CAMPAIGN",func():get_tree().change_scene_to_file("res://scenes/descent.tscn"))
+	_button(column,"BACK TO CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode("res://scenes/descent.tscn"))
 func _update() -> void:
 	if not is_instance_valid(status): return
-	status.text="ROLLING / NO MID-FLIGHT STEER" if running else "EDITOR  /  CLICK TO PLACE"
+	status.text="ROLLING / NO MID-FLIGHT STEER  ·  C DRONE" if running else "EDITOR  /  CLICK TO PLACE"
 	stats.text="%d OBJECTS  •  %d LAUNCHES  •  %d HITS"%[layout.size(),launches,hits]
 	launch_button.text="STOP / RETURN TO EDITOR" if running else "LAUNCH / UNLIMITED"

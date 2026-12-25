@@ -1,0 +1,9 @@
+Godot 4.8 actual `--export-pack Web` and `--export-pack Linux x86_64` on isolated combined preview fixture (source commits from independent branches). Reopened each PCK in headless Godot from separate empty /tmp directory with `--main-pack`, loading source terrain resource and checking 66,049 point posts, corrected summit cell (130,60), bundled Copernicus attribution notice, actual manifest full SHA and Stage6 scene. Both actual packs contained required source resources/provenance.
+
+Web PACK VERIFIED true source_posts=66049 attribution=true manifest=true scene=true
+Linux PACK VERIFIED true source_posts=66049 attribution=true manifest=true scene=true
+
+Expected derived source resource SHA-256:
+84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2
+
+Raw all-resources QA pack approx 420 MiB each, not optimized web stage size. `tools/build_web.py` copies assets/scripts/scenes and preset into separate compatibility staging project and optimizes textures for browser build. Actual browser execution, browser Stage6 frame rate and optimized release payload budget are distinct gates; packing/readback does not establish them. Native Linux and Web presets both verified; Windows has the same explicit include filter but was not separately exported.

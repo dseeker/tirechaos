@@ -76,9 +76,14 @@ var camera: Camera3D
 var foley:DescentAudio
 var orbit_yaw:=0.65
 var orbit_zoom:=0.83
-var hero_time:=0.0
-var hero_pos:=Vector3.ZERO
-var camera_mode:="OVERVIEW"
+const STORM_VIEWS:=["STORM CHASE","FORMATION DRONE","FIELD OVERVIEW","TOP DOWN","FIELD SIDE"]
+var camera_view:=0
+var formation:=preload("res://scripts/formation_drone.gd").new()
+var formation_subject:RigidBody3D
+var storm_progress:=-22.0
+var replay_progress:=-22.0
+var camera_focus:=Vector3(8,0,0)
+var camera_mode:="PLANNING ORBIT"
 var trace:=LabTrace.new()
 var rng:=RandomNumberGenerator.new()
 var tire_meshes: Array[ArrayMesh]=[]
@@ -665,7 +670,10 @@ func begin(preview:=false) -> bool:
 	elapsed=0.0
 	tick=0
 	idle_time=0.0
-	hero_time=0.0
+	formation.stop()
+	formation_subject=null
+	storm_progress=-22.0
+	replay_progress=-22.0
 	recent.clear()
 	best_clip.clear()
 	best_clip_score=0
@@ -718,8 +726,6 @@ func _score_contact(body:RigidBody3D,source:RigidBody3D,direct:bool,speed:float,
 	max_chain=maxi(max_chain,depth)
 	var points:int=int(OPTIONS[m.kind].points)*mult
 	score_base+=points
-	hero_time=1.8 if depth>0 else 0.8
-	hero_pos=body.position
 	# Only actual first target contacts trigger foley, not every tire/tire pair.
 	foley.impact(body.position,2 if m.kind==0 else (0 if m.kind==1 else 1),speed)
 	event("target_hit",{"target":m.id,"kind":m.kind,"source":m.source,"direct":direct,"method":method,"depth":depth,"speed":speed,"multiplier":mult,"points":points,"subtotal":score_base,"position":LabTrace.vec(body.position)})
@@ -833,8 +839,6 @@ func _burst_barrel(body:RigidBody3D)->void:
 	for row in affected:
 		_score_contact(row[0],body,false,row[1],"burst")
 	if not headless:_burst_visual(hit_pos)
-	hero_time=2.0
-	hero_pos=hit_pos
 	foley.impact(hit_pos,1,16.0)
 
 func _burst_visual(p:Vector3)->void:
@@ -887,7 +891,6 @@ func _physics_process(delta:float) -> void:
 	var begin_usec:=Time.get_ticks_usec()
 	tick+=1
 	elapsed+=delta
-	hero_time=maxf(0.0,hero_time-delta)
 	var total:=5 if preview_mode else tire_count
 	var desired:=total if preview_mode or pattern==1 else mini(total,1+int(elapsed*10.0))
 	# V-formation uses a deliberate 48/s stagger, wave is 10/s,
@@ -928,6 +931,10 @@ func _physics_process(delta:float) -> void:
 		elif not tire.sleeping and tire.linear_velocity.length()>0.45:moving+=1
 	if released==total and moving==0:idle_time+=delta
 	else:idle_time=0.0
+	# Only actual advancing tires move the view. Never use impact positions
+	# or jump backward when the front tire recycles.
+	for tire in active:
+		storm_progress=maxf(storm_progress,minf(tire.position.x,FIELD_X-4.0))
 	if not headless and replay_record and not preview_mode and tick%12==0:_record_clip()
 	if tick%120==0:
 		event("storm_sample",{"released":released,"active":active.size(),"moving":moving,"hits":hits,"chains":chains,"seconds":elapsed,"recycled":recycled,"reached_field":reached_field,"score":score_base})
@@ -982,7 +989,7 @@ func reset_planning() -> void:
 	_update_hud()
 
 func _record_clip() -> void:
-	var frame:Dictionary={"tires":{},"targets":[],"fragments":[],"hero":hero_pos}
+	var frame:Dictionary={"tires":{},"targets":[],"fragments":[],"front":storm_progress}
 	for tire in active:frame.tires[int(str(tire.name).get_slice("_",1))]=tire.transform
 	for t in targets:frame.targets.append({"transform":t.transform,"visible":t.visible})
 	for f in fragments:frame.fragments.append(f.transform)
@@ -1003,6 +1010,7 @@ func play_highlight() -> void:
 	for body in targets:replay_end.targets.append({"transform":body.transform,"visible":body.visible})
 	for f in fragments:replay_end.fragments.append(f.transform)
 	replay_time=0
+	replay_progress=float(best_clip[0].get("front",storm_progress))
 	replay_index=0
 	replaying=true
 	event("highlight_play",{"frames":best_clip.size()})
@@ -1017,7 +1025,7 @@ func _play_frame(frame:Dictionary) -> void:
 	for i in fragments.size():
 		fragments[i].visible=i<frame.fragments.size()
 		if fragments[i].visible:fragments[i].transform=frame.fragments[i]
-	hero_pos=frame.hero
+	replay_progress=float(frame.get("front",storm_progress))
 
 func _end_highlight() -> void:
 	for i in pool.size():
@@ -1040,45 +1048,99 @@ func _build_camera() -> void:
 	camera.far=220
 	add_child(camera)
 	camera.position=Vector3(29,37,44)
-	camera.look_at(Vector3(8,0,0))
+	camera.look_at(camera_focus)
+
+func cycle_camera() -> void:
+	formation.stop()
+	formation_subject=null
+	camera_view=(camera_view+1)%STORM_VIEWS.size()
+	event("camera_manual",{"view":camera_view,"name":STORM_VIEWS[camera_view],"phase":phase})
+	_update_hud()
+
+func _storm_camera_target() -> Vector3:
+	var progress:=replay_progress if replaying else storm_progress
+	return Vector3(progress+4.0,ground_height(progress,0.0)+.5,0.0)
+
+func _formation_target(storm_target:Vector3) -> RigidBody3D:
+	var candidates:=pool if replaying else active
+	if is_instance_valid(formation_subject) and formation_subject.visible and formation_subject in candidates:return formation_subject
+	var closest:RigidBody3D
+	var distance:=INF
+	var focus:=storm_target if not formation.active else formation.last_subject
+	for actor in candidates:
+		if not actor.visible:continue
+		var d:=actor.global_position.distance_squared_to(focus)
+		if d<distance:
+			distance=d
+			closest=actor
+	formation_subject=closest
+	return closest
 
 func _process(delta:float) -> void:
 	camera_clock+=delta
 	if replaying:
-		replay_time+=delta*0.45
+		# Explicit replay remains a replay, but it does not auto slow down
+		# or select a different camera for each scored hit.
+		replay_time+=delta
 		replay_index=int(replay_time*10.0)
 		if replay_index>=best_clip.size():_end_highlight()
 		else:_play_frame(best_clip[replay_index])
 	var desired:=Vector3.ZERO
 	var focus:=Vector3.ZERO
-	if phase in ["PLANNING","COUNTDOWN"] or (phase=="RESULTS" and not replaying):
+	var up:=Vector3.UP
+	var storm_target:=_storm_camera_target()
+	var flying:=false
+	if phase in ["PLANNING","COUNTDOWN"]:
 		focus=Vector3(9,0,0)
 		desired=focus+Vector3(cos(orbit_yaw)*38,34,sin(orbit_yaw)*44)*orbit_zoom
-		camera_mode="PLANNING ORBIT" if phase!="RESULTS" else "RESULTS OVERVIEW"
-	elif hero_time>0 or replaying:
-		focus=hero_pos
-		desired=focus+Vector3(-7,4.8,9)
-		camera_mode="HIGHLIGHT" if replaying else "IMPACT CAM"
+		camera_mode="PLANNING ORBIT"
 	else:
-		var lead:=-35.0
-		var z:=0.0
-		for tire in active:
-			if tire.position.x>lead and tire.position.x<30:
-				lead=tire.position.x
-				z=tire.position.z
-		focus=Vector3(lead+4,ground_height(lead),z*0.22)
-		desired=focus+Vector3(-24,17,27)
-		camera_mode="STORM TRACK"
-	camera.position=camera.position.lerp(desired,1.0-exp(-delta*3.0))
+		# Live preview, full storm, results and explicit replay all retain
+		# the chosen composition; only C changes the live camera mode.
+		camera_mode=STORM_VIEWS[camera_view]
+		match camera_view:
+			0:
+				focus=storm_target
+				desired=focus+Vector3(-28,19,30)
+			1:
+				var body:=_formation_target(storm_target)
+				var p:=body.global_position if is_instance_valid(body) else storm_target
+				var v:=body.linear_velocity if is_instance_valid(body) and not replaying else Vector3.ZERO
+				var radius:=.4
+				if is_instance_valid(body):
+					var id:=int(str(body.name).get_slice("_",1))
+					radius=tire_shapes[id%3].radius
+				formation.step(camera,p,v,radius,delta,ground_height,2.1)
+				camera_focus=p
+				flying=true
+			2:
+				focus=Vector3(6,ground_height(6,0),0)
+				desired=focus+Vector3(-28,36,44)
+			3:
+				focus=Vector3(8,ground_height(8,0),0)
+				desired=focus+Vector3(-.2,56,0)
+				up=Vector3.FORWARD
+			4:
+				focus=Vector3(9,ground_height(9,0)+.5,0)
+				desired=focus+Vector3(-8,12,43)
+	var ease:=1.0-exp(-maxf(delta,0.0)*2.8)
+	if not flying:
+		formation.stop()
+		camera.position=camera.position.lerp(desired,ease)
+		camera_focus=camera_focus.lerp(focus,ease)
 	_update_ghost()
-	# One rolling source represents the moving storm rather than 500 audio voices.
+	# One rolling source represents the moving storm rather than 500
+	# audio voices. Its position follows the real storm, not camera cuts.
 	var moving:bool=phase in ["RELEASE","PREVIEW"] and not active.is_empty()
 	var rolling_speed:=0.0
 	if moving:
-		for i in mini(active.size(),12): rolling_speed+=active[i].linear_velocity.length()
+		for i in mini(active.size(),12):rolling_speed+=active[i].linear_velocity.length()
 		rolling_speed/=mini(active.size(),12)
-	foley.update_roll(rolling_speed,moving,3,"BASALT",focus,false,replaying)
-	if camera.position.distance_to(focus)>0.1:camera.look_at(focus)
+	foley.update_roll(rolling_speed,moving,3,"BASALT",storm_target,false,false)
+	if not flying and camera.position.distance_to(camera_focus)>.1:
+		var direction:Vector3=(camera_focus-camera.position).normalized()
+		if absf(direction.dot(up))>.995:up=Vector3.FORWARD
+		camera.look_at(camera_focus,up)
 	if int(camera_clock*8.0)!=int((camera_clock-delta)*8.0):_update_hud()
 
 func _pointer_site(screen:Vector2) -> Vector2:
@@ -1202,7 +1264,7 @@ func _build_hud() -> void:
 	controls.add_child(action_bar)
 	_button(action_bar,"NEW PLAN",reset_planning)
 	replay_button=_button(action_bar,"HIGHLIGHT",play_highlight)
-	_button(action_bar,"CAMPAIGN",func():get_tree().change_scene_to_file(return_scene))
+	_button(action_bar,"CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode(return_scene))
 	help_label=_label(controls,"",18,Color("#a8e7e8"))
 	results_label=_label(controls,"",18)
 	_update_hud()
@@ -1223,19 +1285,23 @@ func _update_hud() -> void:
 		else:results_label.text="%s  •  PERSONAL BEST %d"%[_profile().description,local_best]
 	elif phase=="COUNTDOWN":
 		status_label.text="RELEASE IN   %d"%ceili(countdown)
-		help_label.text="The storm is ready."
+		help_label.text="The storm is ready.   •   C camera"
 	elif phase=="RESULTS":
 		status_label.text="03  /  "+StormRegion.NAMES[map_id]+" COMPLETE"
-		help_label.text="%d%% COVERAGE  •  ×%.2f COVERAGE  •  ×%.2f EFFICIENCY  •  +%d STYLE"%[roundi(result.coverage*100),result.coverage_multiplier,result.efficiency,result.style]
+		help_label.text="%d%% COVERAGE  •  ×%.2f COVERAGE  •  ×%.2f EFFICIENCY  •  +%d STYLE   •   C camera"%[roundi(result.coverage*100),result.coverage_multiplier,result.efficiency,result.style]
 		results_label.text="BEST %d  •  %d BURSTS  •  %d HAZARD HITS  •  %s"%[local_best,barrels_burst,region_contacts.size(),"   |   ".join(achievements)]
 	else:
 		status_label.text="02  /  "+StormRegion.NAMES[map_id]+" / "+("FIVE-TIRE PREVIEW" if preview_mode else PATTERNS[pattern]+" RELEASE")
-		help_label.text="%.1f s   •   %d ACTIVE   •   %d REACHED FIELD   •   CHAIN DEPTH %d"%[elapsed,active.size(),reached_field,max_chain]
+		help_label.text="%.1f s   •   %d ACTIVE   •   %d REACHED FIELD   •   CHAIN DEPTH %d   •   C camera"%[elapsed,active.size(),reached_field,max_chain]
 
 func _unhandled_input(e:InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode==KEY_F9:get_tree().change_scene_to_file(return_scene);return
+		if e.keycode==KEY_F9:get_node("/root/ModeNavigation").select_mode(return_scene);return
 		if e.keycode==KEY_M:foley.muted=not foley.muted;return
+		if e.keycode==KEY_C and phase!="PLANNING":
+			cycle_camera()
+			get_viewport().set_input_as_handled()
+			return
 		if phase=="PLANNING":
 			match e.keycode:
 				KEY_Q:brush_yaw-=PI/12

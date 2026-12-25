@@ -1,0 +1,75 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Visible persistent Main Menu and eleven actual mode cards
+PASS Clickable Main Menu opens mode selection and pauses
+PASS Selecting current mode resumes without resetting
+PASS Reachable mode with Main Menu: res://scenes/avalanche.tscn
+PASS Escape opens pause from mode 1
+PASS Resume preserves current scene 1
+PASS F8 opens mode selection from mode 1
+PASS Escape closes mode selection without reset 1
+PASS Main Menu remains visible after closing overlay 1
+PASS Reachable mode with Main Menu: res://scenes/tire_bowling.tscn
+PASS Escape opens pause from mode 2
+PASS Resume preserves current scene 2
+PASS F8 opens mode selection from mode 2
+PASS Escape closes mode selection without reset 2
+PASS Main Menu remains visible after closing overlay 2
+PASS Reachable mode with Main Menu: res://scenes/tire_curling.tscn
+PASS Escape opens pause from mode 3
+PASS Resume preserves current scene 3
+PASS F8 opens mode selection from mode 3
+PASS Escape closes mode selection without reset 3
+PASS Main Menu remains visible after closing overlay 3
+PASS Reachable mode with Main Menu: res://scenes/chaos_creator.tscn
+PASS Escape opens pause from mode 4
+PASS Resume preserves current scene 4
+PASS F8 opens mode selection from mode 4
+PASS Escape closes mode selection without reset 4
+PASS Main Menu remains visible after closing overlay 4
+PASS Reachable mode with Main Menu: res://scenes/tire_lab.tscn
+PASS Escape opens pause from mode 5
+PASS Resume preserves current scene 5
+PASS F8 opens mode selection from mode 5
+PASS Escape closes mode selection without reset 5
+PASS Main Menu remains visible after closing overlay 5
+PASS Reachable mode with Main Menu: res://scenes/dizzy_derby.tscn
+PASS Escape opens pause from mode 6
+PASS Resume preserves current scene 6
+PASS F8 opens mode selection from mode 6
+PASS Escape closes mode selection without reset 6
+PASS Main Menu remains visible after closing overlay 6
+PASS Reachable mode with Main Menu: res://scenes/ring_toss.tscn
+PASS Escape opens pause from mode 7
+PASS Resume preserves current scene 7
+PASS F8 opens mode selection from mode 7
+PASS Escape closes mode selection without reset 7
+PASS Main Menu remains visible after closing overlay 7
+PASS Reachable mode with Main Menu: res://scenes/tire_golf.tscn
+PASS Escape opens pause from mode 8
+PASS Resume preserves current scene 8
+PASS F8 opens mode selection from mode 8
+PASS Escape closes mode selection without reset 8
+PASS Main Menu remains visible after closing overlay 8
+PASS Reachable mode with Main Menu: res://scenes/avalanche_artist.tscn
+PASS Escape opens pause from mode 9
+PASS Resume preserves current scene 9
+PASS F8 opens mode selection from mode 9
+PASS Escape closes mode selection without reset 9
+PASS Main Menu remains visible after closing overlay 9
+PASS Reachable mode with Main Menu: res://scenes/speed_demon.tscn
+PASS Escape opens pause from mode 10
+PASS Resume preserves current scene 10
+PASS F8 opens mode selection from mode 10
+PASS Escape closes mode selection without reset 10
+PASS Main Menu remains visible after closing overlay 10
+PASS Return directly to campaign after visiting all modes
+PASS Escape pauses active avalanche
+PASS Direct mode-to-mode switch clears slow motion and pause
+PASS Explicit restart reloads same mode
+PASS Settings layered over pause
+PASS Escape closes settings but keeps underlying pause
+PASS F8 from pause opens mode selection directly
+PASS Escape resumes after mode selection
+PASS Mode menu preserves next-gen campaign route
+UNIVERSAL NAVIGATION QA 72 assertions, 0 failures

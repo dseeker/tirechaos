@@ -36,6 +36,8 @@ var ghost: MeshInstance3D
 var aim_line: MeshInstance3D
 var entities: Node3D
 var camera: Camera3D
+var formation:=preload("res://scripts/formation_drone.gd").new()
+var drone_enabled:=false
 var camera_focus:=Vector3.ZERO
 var camera_pos:=Vector3.ZERO
 var foley: DescentAudio
@@ -299,7 +301,18 @@ func _finish_curling() -> void:
 	_refresh_ui()
 
 func _process(delta: float) -> void:
+	if drone_enabled:
+		if state==State.AIM:_update_aim()
+		var p:Vector3=active_tire.global_position if is_instance_valid(active_tire) else (ghost.global_position if is_instance_valid(ghost) else Vector3(START_X,.5,0))
+		var v:Vector3=active_tire.linear_velocity if is_instance_valid(active_tire) else Vector3.ZERO
+		formation.step(camera,p,v,TIRE_RADIUS,delta/maxf(Engine.time_scale,.01))
+		camera_pos=camera.position
+		camera_focus=p
+		foley.update_roll(v.length(),state==State.ROLLING,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",p,false,false)
+		return
+	formation.stop()
 	if state==State.AIM:
+		camera_pos=camera_pos.lerp(Vector3(START_X-5,3.0,4),minf(delta*3.0,1.0))
 		_update_aim()
 		camera_focus=Vector3(-2.0,0.45,0)
 	elif state==State.ROLLING and is_instance_valid(active_tire):
@@ -324,6 +337,10 @@ func _unhandled_key_input(event:InputEvent) -> void:
 		KEY_SPACE,KEY_ENTER: advance()
 		KEY_R: _reset()
 		KEY_M: foley.muted=not foley.muted
+		KEY_C:
+			drone_enabled=not drone_enabled
+			formation.stop()
+			_event("camera_manual",{"formation":drone_enabled})
 		KEY_ESCAPE: get_tree().change_scene_to_file("res://scenes/descent.tscn")
 		KEY_A,KEY_LEFT: angle_slider.value-=0.5
 		KEY_D,KEY_RIGHT: angle_slider.value+=0.5
@@ -743,7 +760,7 @@ func _build_ui() -> void:
 	row.add_child(shot_button)
 	launch_label=_label("",20,CYAN,true)
 	all.add_child(launch_label)
-	var footer:=_label("SPACE launch / next    •    R restart    •    M mute    •    ESC campaign",16,CREAM)
+	var footer:=_label("SPACE launch / next    •    R restart    •    C drone    •    M mute    •    ESC campaign",16,CREAM)
 	all.add_child(footer)
 
 func _slider(parent:Container,title:String,min_v:float,max_v:float,initial:float,tick:float,callback:Callable) -> HSlider:

@@ -1,0 +1,19 @@
+{
+  "events": 590,
+  "hits": 9,
+  "maximum_stage_hits": 8,
+  "light_mass_breaks": 1,
+  "qualified_clears": [
+    {
+      "stage": 5,
+      "score": 5584,
+      "hits": 8,
+      "reason": "VALLEY REACHED",
+      "stars": 2
+    }
+  ],
+  "auto_returns": 0,
+  "auto_cancels": 0,
+  "volley_refills": 0,
+  "challenge_rewards": 5
+}
