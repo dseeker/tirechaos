@@ -1,0 +1,322 @@
+{
+  "far_blades_per_tuft": 5,
+  "foreign_opaque_pixels": 0,
+  "lod_covered_opaque_pixels": 122330,
+  "lost_original_opaque_pixels": 0,
+  "near_blades_per_tuft": 10,
+  "original_covered_opaque_pixels": 121224,
+  "source_rgba_pixels_sha256": "f611dc1297ac17797b8c7fd7f1178cebbc1a633a4cef5532c0e926e346180955",
+  "strips": [
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 24879,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 24709,
+      "removed_original_section": 3,
+      "sections_uv_t": [
+        [
+          0.080078125,
+          0.06982421875,
+          0.09033203125,
+          0.0
+        ],
+        [
+          0.2509765625,
+          0.09521484375,
+          0.11865234375,
+          0.2
+        ],
+        [
+          0.4208984375,
+          0.09814453125,
+          0.13428014192335244,
+          0.4
+        ],
+        [
+          0.76171875,
+          0.08740234375,
+          0.13232701692335244,
+          0.8
+        ],
+        [
+          0.9326171875,
+          0.06689453125,
+          0.09716796875,
+          1.0
+        ]
+      ],
+      "source_strip": 0,
+      "uv_bounds_expanded_pixels": [
+        0.0,
+        4.0028653295129
+      ]
+    },
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 19215,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 18513,
+      "removed_original_section": 2,
+      "sections_uv_t": [
+        [
+          0.08984375,
+          0.19677734375,
+          0.21435546875,
+          0.0
+        ],
+        [
+          0.2529296875,
+          0.24658203125,
+          0.2695764342350746,
+          0.2
+        ],
+        [
+          0.580078125,
+          0.26025390625,
+          0.2998498717350746,
+          0.6
+        ],
+        [
+          0.7431640625,
+          0.24169921875,
+          0.27978515625,
+          0.8
+        ],
+        [
+          0.90625,
+          0.17626953125,
+          0.20458984375,
+          1.0
+        ]
+      ],
+      "source_strip": 1,
+      "uv_bounds_expanded_pixels": [
+        0.0,
+        4.546268656716393
+      ]
+    },
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 19486,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 19486,
+      "removed_original_section": 1,
+      "sections_uv_t": [
+        [
+          0.12890625,
+          0.43017578125,
+          0.44677734375,
+          0.0
+        ],
+        [
+          0.408203125,
+          0.36083984375,
+          0.39208984375,
+          0.4
+        ],
+        [
+          0.548828125,
+          0.35107421875,
+          0.39111328125,
+          0.6
+        ],
+        [
+          0.6884765625,
+          0.37255859375,
+          0.41455078125,
+          0.8
+        ],
+        [
+          0.828125,
+          0.42333984375,
+          0.45361328125,
+          1.0
+        ]
+      ],
+      "source_strip": 2,
+      "uv_bounds_expanded_pixels": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 15174,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 15000,
+      "removed_original_section": 2,
+      "sections_uv_t": [
+        [
+          0.07421875,
+          0.53271484375,
+          0.54443359375,
+          0.0
+        ],
+        [
+          0.24609375,
+          0.49315710692663817,
+          0.50732421875,
+          0.2
+        ],
+        [
+          0.5888671875,
+          0.49803991942663817,
+          0.52685546875,
+          0.6
+        ],
+        [
+          0.7607421875,
+          0.52197265625,
+          0.55322265625,
+          0.8
+        ],
+        [
+          0.9326171875,
+          0.55029296875,
+          0.56982421875,
+          1.0
+        ]
+      ],
+      "source_strip": 3,
+      "uv_bounds_expanded_pixels": [
+        1.5071225071225172,
+        0.0
+      ]
+    },
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 16064,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 16064,
+      "removed_original_section": 1,
+      "sections_uv_t": [
+        [
+          0.1005859375,
+          0.65185546875,
+          0.6689453125,
+          0.0
+        ],
+        [
+          0.4150390625,
+          0.63720703125,
+          0.662109375,
+          0.4
+        ],
+        [
+          0.572265625,
+          0.63037109375,
+          0.66064453125,
+          0.6
+        ],
+        [
+          0.7294921875,
+          0.64990234375,
+          0.68408203125,
+          0.8
+        ],
+        [
+          0.88671875,
+          0.68017578125,
+          0.70263671875,
+          1.0
+        ]
+      ],
+      "source_strip": 4,
+      "uv_bounds_expanded_pixels": [
+        0.0,
+        1.5
+      ]
+    },
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 14386,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 14386,
+      "removed_original_section": 2,
+      "sections_uv_t": [
+        [
+          0.060546875,
+          0.75439453125,
+          0.76904296875,
+          0.0
+        ],
+        [
+          0.2353515625,
+          0.78271484375,
+          0.79638671875,
+          0.2
+        ],
+        [
+          0.5859375,
+          0.77001953125,
+          0.79638671875,
+          0.6
+        ],
+        [
+          0.76171875,
+          0.76806640625,
+          0.79638671875,
+          0.8
+        ],
+        [
+          0.9365234375,
+          0.76220703125,
+          0.78369140625,
+          1.0
+        ]
+      ],
+      "source_strip": 5,
+      "uv_bounds_expanded_pixels": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "foreign_opaque_pixels": 0,
+      "lod_covered_opaque_pixels": 13126,
+      "lost_original_opaque_pixels": 0,
+      "original_covered_opaque_pixels": 13066,
+      "removed_original_section": 1,
+      "sections_uv_t": [
+        [
+          0.1357421875,
+          0.90673828125,
+          0.92724609375,
+          0.0
+        ],
+        [
+          0.4404296875,
+          0.90283203125,
+          0.92724609375,
+          0.4
+        ],
+        [
+          0.5927734375,
+          0.90771484375,
+          0.93505859375,
+          0.6
+        ],
+        [
+          0.7451171875,
+          0.92138671875,
+          0.94580078125,
+          0.8
+        ],
+        [
+          0.8974609375,
+          0.90966796875,
+          0.93310546875,
+          1.0
+        ]
+      ],
+      "source_strip": 6,
+      "uv_bounds_expanded_pixels": [
+        0.0,
+        5.0
+      ]
+    }
+  ],
+  "technique": "Retain five original measured blade curvature knots and expand neighboring UV half-widths only enough for conservative containment of the six-knot original alpha cutout. Original RGB/opacity unchanged. Source root/length/yaw/density unchanged.",
+  "triangles_per_leaf_after": 8,
+  "triangles_per_leaf_before": 10
+}
