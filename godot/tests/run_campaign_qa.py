@@ -131,6 +131,7 @@ SUITES=[
  ("regional_upland_grove_baseline","regional_upland_grove_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art"],None),
  ("regional_upland_canopy","regional_upland_canopy_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
  ("dolomite_survey_source","dolomite_survey_source_qa",["--dolomite-survey"],None),
+ ("dolomite_geographic_profile","dolomite_geographic_profile_qa",["--dolomite-geographic-native"],None),
  ("dolomite_geographic_horizon","dolomite_geographic_horizon_qa",["--dolomite-survey","--dolomite-survey-geographic-horizon"],None),
  ("dolomite_geographic_landcover","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon","--dolomite-survey-geographic-landcover"],None),
  ("dolomite_geographic_landcover_fallback","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon"],None),

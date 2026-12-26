@@ -51,7 +51,7 @@ var field_digest:=""
 var pm:=PhysicsMaterial.new()
 
 static func allowed()->bool:
-	return "--dolomite-survey-forest-density" in OS.get_cmdline_user_args() and DolomiteSurveyArt.allowed()
+	return WorldPreviewProfile.enabled("--dolomite-survey-forest-density") and DolomiteSurveyArt.allowed()
 
 func configure(owner:DolomiteSurveyHabitat,detailed:bool)->bool:
 	habitat=owner;world=owner.world;profile=world.regional_profile as DolomiteSurveyTerrain

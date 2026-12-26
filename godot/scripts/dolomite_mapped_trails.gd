@@ -18,7 +18,7 @@ var peak_cells:=0
 var peak_triangles:=0
 var current_triangles:=0
 var source_hash:=""
-static func allowed()->bool:return not OS.has_feature("web") and "--dolomite-survey-mapped-plateau" in OS.get_cmdline_user_args() and FileAccess.file_exists(PATH+"schlern_trails.json")
+static func allowed()->bool:return not OS.has_feature("web") and WorldPreviewProfile.enabled("--dolomite-survey-mapped-plateau") and FileAccess.file_exists(PATH+"schlern_trails.json")
 func _cell(p:Vector2)->Vector2i:return Vector2i(floori(p.x/CELL),floori(p.y/CELL))
 func _normal(a:Vector2,b:Vector2)->Vector2:
 	var d:=(b-a).normalized();return Vector2(-d.y,d.x)

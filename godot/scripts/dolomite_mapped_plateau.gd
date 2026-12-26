@@ -25,7 +25,7 @@ var grass_instances:=0
 var grass_peak:=0
 var grass_triangles:=0
 var grass_peak_triangles:=0
-static func allowed()->bool:return not OS.has_feature("web") and "--dolomite-survey-mapped-plateau" in OS.get_cmdline_user_args() and FileAccess.file_exists(PATH+"schlern_buildings.json")
+static func allowed()->bool:return not OS.has_feature("web") and WorldPreviewProfile.enabled("--dolomite-survey-mapped-plateau") and FileAccess.file_exists(PATH+"schlern_buildings.json")
 func _inside_or_near(p:Vector2,poly:PackedVector2Array,margin:float)->bool:
 	if Geometry2D.is_point_in_polygon(p,poly):return true
 	for i in poly.size():
