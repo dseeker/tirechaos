@@ -55,7 +55,10 @@ func run()->void:
 	for child in g.world.get_children():
 		if child is DirectionalLight3D:sun=child;break
 	check(sun!=null and absf(sun.light_intensity_lux-95000.)<1.,"actual photometric source-calibrated paired sunlight")
-	check(absf(g.world.exposure.exposure_aperture-8.)<.01 and absf(g.world.exposure.exposure_shutter_speed-500.)<.01,"matched actual physical exposure")
+	var lens:Dictionary=g.camera.lens.snapshot()
+	var expected_ev:=log(8.*8.*500.*100./125.)/log(2.)
+	check(absf(float(lens.stage_ev100)-expected_ev)<.01 and absf(float(lens.ev100)-expected_ev)<.01 and not bool(lens.auto_exposure),"matched calibrated actual physical EV through compensated cinematography")
+	print("PITON SOURCE ART EXPOSURE ",JSON.stringify(lens))
 	var plan:Dictionary=g.challenges.source_art_plan
 	var ground_good:=true
 	var air_good:=true
