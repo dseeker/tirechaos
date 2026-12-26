@@ -1,0 +1,135 @@
+name: Dolomite geographic native profile and genuine normal career evidence
+on:
+  push:
+    branches: [godot/dolomite-geographic-native-review]
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-geographic-native-review-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GEOGRAPHIC_FLAGS: --no-dolomite-strata --dolomite-survey --dolomite-survey-art --dolomite-survey-cliffs --dolomite-survey-fractures --dolomite-survey-native-ortho --dolomite-survey-whole-ortho --dolomite-survey-directional-strata --dolomite-survey-forest-density --dolomite-survey-mapped-plateau --dolomite-survey-geographic-horizon --dolomite-survey-geographic-landcover
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [authored, geographic]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record exact source and configure runner
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/dolomite-profile"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/dolomite-profile/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Verify native GL environment
+        run: |
+          if ! command -v xvfb-run; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          fi
+          godot --version | tee "$RUNNER_TEMP/dolomite-profile/godot-version.txt"
+      - name: Import actual game resources
+        run: |
+          set -o pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/dolomite-profile/import.log"
+      - run: godot --headless --path godot --check-only --script tests/dolomite_geographic_native_profile_views.gd
+      - name: Capture actual different terrain profile, not pixel-aligned A/B
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dolomite-profile"
+          original="$RUNNER_TEMP/project-godot-original"
+          cp godot/project.godot "$original"
+          trap 'cp "$original" godot/project.godot' EXIT
+          sed -i 's|^lights_and_shadows/use_physical_light_units=true$|lights_and_shadows/use_physical_light_units=false|;s|^anti_aliasing/quality/use_taa=true$|anti_aliasing/quality/use_taa=false|' godot/project.godot
+          cp godot/project.godot "$out/diagnostic-project.godot"
+          export XDG_DATA_HOME="$RUNNER_TEMP/dolomite-capture-profile"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/dolomite-capture-config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/dolomite-capture-cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          extra=""
+          if [ "${{ matrix.profile }}" = geographic ]; then extra="$GEOGRAPHIC_FLAGS"; fi
+          timeout 28m xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot \
+            --rendering-method gl_compatibility --resolution 960x540 --fixed-fps 120 \
+            --script tests/dolomite_geographic_native_profile_views.gd -- \
+            --capture-mode --low-quality --v04-world-preview $extra --capture-dir="$out" \
+            2>&1 | tee "$out/native-capture.log"
+          if grep -E 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|Parse Error' "$out/native-capture.log"; then exit 1; fi
+          cp "$original" godot/project.godot
+          git diff --exit-code -- godot/project.godot
+      - name: Validate frame dimensions and actual source
+        run: |
+          python3 - "$RUNNER_TEMP/dolomite-profile" <<'PY'
+          import hashlib,json,pathlib,struct,sys
+          p=pathlib.Path(sys.argv[1]);r=json.loads((p/'profile-metadata.json').read_text())
+          assert not r['same_camera_pixel_claim'] and not r['geographic_coordinates_identical'] and r['tire_unchanged']
+          expected=11 if r['actual_profile']=='surveyed Schlern/Petz' else 7
+          assert len(r['actual_frames'])==expected
+          sig={}
+          for row in r['actual_frames']:
+              data=(p/(row['name']+'.png')).read_bytes()
+              assert data[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',data[16:24])==(960,540)
+              sig[row['name']]=hashlib.sha256(data).hexdigest()
+          (p/'png-sha256.json').write_text(json.dumps(sig,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dolomite-native-profile-${{ matrix.profile }}
+          path: ${{ runner.temp }}/dolomite-profile
+          if-no-files-found: warn
+          retention-days: 7
+
+  natural-career:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record exact source and configure runner
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/dolomite-natural"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/dolomite-natural/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Import actual game resources
+        run: |
+          set -o pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/dolomite-natural/import.log"
+      - run: godot --headless --path godot --check-only --script tests/dolomite_geographic_full_natural_career_qa.gd
+      - name: Genuine normal career from measured geography, full candidate
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dolomite-natural"
+          export XDG_DATA_HOME="$RUNNER_TEMP/dolomite-natural-save"
+          mkdir -p "$XDG_DATA_HOME"
+          echo "$GEOGRAPHIC_FLAGS" > "$out/flags.txt"
+          # Long wall budget only for independently verified real physical
+          # attempts; no altered solver or simulated timer.
+          timeout 1200s godot --headless --path godot --fixed-fps 120 \
+            --script tests/dolomite_geographic_full_natural_career_qa.gd -- \
+            --capture-mode --low-quality --v04-world-preview $GEOGRAPHIC_FLAGS --trace="$out/natural.jsonl" \
+            2>&1 | tee "$out/natural.log"
+          if grep -E 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out/natural.log"; then exit 1; fi
+          grep -F 'PASS actual natural career clearance with genuine solver-ledger contacts and earned stars' "$out/natural.log"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dolomite-native-geographic-natural-career
+          path: ${{ runner.temp }}/dolomite-natural
+          if-no-files-found: warn
+          retention-days: 7
