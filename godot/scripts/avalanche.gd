@@ -75,8 +75,8 @@ var preview_mode:=false
 var countdown:=0.0
 var elapsed:=0.0
 var idle_time:=0.0
-# Experimental until full matched 100/300/500 natural terminal proof.
-var supported_rest_enabled:bool=OS.get_cmdline_user_args().has("--storm-supported-rest")
+# Real supported-pose settlement is the default across storm regions.
+var supported_rest_enabled:bool=SupportedRest.enabled_for_args(OS.get_cmdline_user_args())
 var rest_witnesses:Dictionary={}
 var supported_quiet_bodies:=0
 var tick:=0
@@ -830,7 +830,7 @@ func begin(preview:=false) -> bool:
 	_ensure_pool(5 if preview else tire_count)
 	phase="COUNTDOWN"
 	countdown=1.0 if preview else 3.0
-	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity,"barrel_contact_model":2,"tire_id":tire_selection.selected_id,"capacity":storm_capacity(),"recordless":_storm_recordless()})
+	event("plan_confirm",{"preview":preview,"objects":layout.size(),"budget":budget_used,"tires":5 if preview else tire_count,"pattern":PATTERNS[pattern],"map":map_id,"gravity":_profile().gravity,"barrel_contact_model":2,"rest_policy":"supported" if supported_rest_enabled else "legacy","tire_id":tire_selection.selected_id,"capacity":storm_capacity(),"recordless":_storm_recordless()})
 	_update_hud()
 	return true
 

@@ -72,6 +72,28 @@ func _process(delta:float) -> void:
 		"world_preview_active":WorldPreviewProfile.active(),
 		"world_preview_flags":WorldPreviewProfile.selected()
 	}
+	var ui_fonts:=get_node_or_null("/root/UIFonts")
+	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
+	# Read-only actual settings UI and viewport, available solely in ?qa=1.
+	var graphics_settings:=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(graphics_settings) and is_instance_valid(graphics_settings.panel):
+		status["settings_quality"]=int(graphics_settings.values["quality"])
+		status["settings_visible"]=graphics_settings.panel.visible
+		status["settings_tree_paused"]=get_tree().paused
+		status["render_scale"]=get_viewport().scaling_3d_scale
+		status["render_msaa"]=int(get_viewport().msaa_3d)
+		status["render_taa"]=get_viewport().use_taa
+		var vr:=get_viewport().get_visible_rect()
+		if bar.visible and bar.get_child_count()>0:
+			var button:Control=bar.get_child(0)
+			var p:=button.get_global_rect().get_center()
+			status["settings_button_center"]=[(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
+		if graphics_settings.panel.visible:
+			var option:OptionButton=graphics_settings.controls["quality"]
+			var p:=option.get_global_rect().get_center()
+			status["settings_quality_center"]=[(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
+			status["settings_quality_popup"]=option.get_popup().visible
+			status["settings_quality_focus"]=option.get_popup().get_focused_item()
 	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused","time","tick","rest_time","auto_return_remaining"]:
 		if key in scene: status[key]=scene.get(key)
 	if "next_gen_career" in scene and scene.next_gen_career and "career_hits" in scene:

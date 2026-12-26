@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Check causal Storm scoring, unique hits, release count, physical states and results."""
+import argparse
 import collections
 import json
 import math
-import sys
 from pathlib import Path
 
-def validate(path: Path) -> dict:
+def validate(path: Path, rest_policy: str = "any") -> dict:
     records = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
     assert records[0]["event"] == "session_start" and records[-1]["event"] == "session_end", "trace not closed"
     seq, clock, ticks = 0, 0, 0
@@ -24,12 +24,13 @@ def validate(path: Path) -> dict:
     results = []
     preview = False
     counts = collections.Counter()
+    rest_witness = None
     for r in records:
         assert r["seq"] == seq + 1 and r["physics_tick"] >= ticks and r["monotonic_usec"] >= clock
         seq, ticks, clock = r["seq"], r["physics_tick"], r["monotonic_usec"]
         e, d = r["event"], r["data"]
         counts[e] += 1
-        if e == "invalid_body":
+        if e in ("invalid_body", "invalid_prop_body"):
             raise AssertionError(d)
         if e == "plan_confirm":
             preview, expected, objects, budget, pattern = d["preview"], d["tires"], d["objects"], d["budget"], d["pattern"]
@@ -42,6 +43,9 @@ def validate(path: Path) -> dict:
             verified_barrels = set()
             requires_barrel_proof = d.get("barrel_contact_model", 1) >= 2
             active_map = d.get("map", 0)
+            rest_witness = None
+            if rest_policy != "any":
+                assert d.get("rest_policy") == rest_policy, "unexpected storm rest configuration"
             regional_hazards = set()
             regional_drag = set()
         elif e == "tire_release":
@@ -104,11 +108,25 @@ def validate(path: Path) -> dict:
             assert 0 <= d["reached_field"] <= d["released"]
             assert 0 <= d["moving"] <= d["active"]
             assert d["hits"] == len(hits) and d["score"] == subtotal and d["chains"] == chain
+        elif e == "storm_supported_rest":
+            assert rest_policy != "legacy", "legacy comparison unexpectedly used supported rest"
+            assert rest_witness is None, "duplicate supported rest witness for one release"
+            assert math.isfinite(d["global_quiet_s"]) and d["global_quiet_s"] >= 5.0 - 1e-6
+            assert d["pose_hold_s"] == 5.0
+            assert 0 <= d["supported_quiet_bodies"] <= d["active_witnesses"]
+            assert 0 <= d["active_tires"] <= expected
+            rest_witness = d
         elif e == "preview_results":
+            if rest_policy == "supported":
+                assert rest_witness is not None, "preview finished without supported physical rest witness"
             assert preview and d["released"] == expected == 5
             assert d["points"] == subtotal and d["hits"] == len(hits)
             if requires_barrel_proof: assert verified_barrels == bursts
         elif e == "storm_results":
+            if rest_policy != "any":
+                assert d["motion_at_finish"] == 0 and d["finish_reason"] in ("SETTLED", "OUT OF MAP"), "non-natural storm terminal"
+                if rest_policy == "supported":
+                    assert rest_witness is not None, "storm finished without supported physical rest witness"
             assert not preview and d["released"] == expected == released
             assert d["objects"] == objects and d["budget"] == budget and d["hits"] == len(hits)
             assert d["base"] == subtotal and d["chains"] == chain
@@ -130,5 +148,9 @@ def validate(path: Path) -> dict:
     return {"records": seq, "events": counts, "results": results}
 
 if __name__ == "__main__":
-    print(json.dumps(validate(Path(sys.argv[1])), indent=2))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trace", type=Path)
+    parser.add_argument("--rest-policy", choices=["any","supported","legacy"], default="any")
+    args=parser.parse_args()
+    print(json.dumps(validate(args.trace, args.rest_policy), indent=2))
     print("All Avalanche release, finite-state, one-hit, causal chain and scoring invariants passed.")

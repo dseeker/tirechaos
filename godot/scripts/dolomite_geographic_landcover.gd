@@ -6,7 +6,7 @@ const PATH:="res://assets/elevation/dolomite_geographic_horizon/"
 const LANDCOVER_MANIFEST:=PATH+"worldcover_2021.json"
 static var cached_landcover:Array[Texture2D]=[]
 static func landcover_allowed()->bool:
-	return not OS.has_feature("web") and "--dolomite-survey-geographic-horizon" in OS.get_cmdline_user_args() and "--dolomite-survey-geographic-landcover" in OS.get_cmdline_user_args()
+	return not OS.has_feature("web") and WorldPreviewProfile.enabled("--dolomite-survey-geographic-horizon") and WorldPreviewProfile.enabled("--dolomite-survey-geographic-landcover")
 static func decoded()->Array[PackedByteArray]:
 	if not landcover_allowed():return []
 	if not FileAccess.file_exists(LANDCOVER_MANIFEST):return []

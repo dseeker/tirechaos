@@ -4,7 +4,7 @@ extends RefCounted
 ## Independent of tire trajectories, material/collision scoring or cameras.
 const PATH:="res://assets/elevation/dolomite_survey_cliffs/"
 static func allowed()->bool:
-	return "--dolomite-survey-cliffs" in OS.get_cmdline_user_args() and ResourceLoader.exists(PATH+"schlern_source_normals.png") and FileAccess.file_exists(PATH+"schlern_visual_tiles.json")
+	return WorldPreviewProfile.enabled("--dolomite-survey-cliffs") and ResourceLoader.exists(PATH+"schlern_source_normals.png") and FileAccess.file_exists(PATH+"schlern_visual_tiles.json")
 static func tile_spacings()->Dictionary:
 	var result:Dictionary={}
 	if not allowed():return result

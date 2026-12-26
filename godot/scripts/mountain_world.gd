@@ -57,6 +57,7 @@ var caldera_lava_geometry:CalderaLavaGeometry
 var caldera_atmosphere:CalderaAtmosphere
 var caldera_biome_scatter:CalderaBiomeScatter
 var regional_profile:RegionalTerrainScale
+var dolomite_survey_fallback_status:=""
 var highland_survey_art:RefCounted
 var highland_survey_ecology:Node3D
 var highland_survey_exterior:Node3D
@@ -290,8 +291,12 @@ func build(index: int, detailed: bool = true) -> void:
 			var survey:=DolomiteSurveyTerrain.new();survey.configure(2)
 			if survey.loaded:regional_profile=survey
 			else:
-				push_warning("Dolomite survey fallback: "+survey.field.status)
-				regional_profile=DolomiteRadialTerrain.new();regional_profile.configure(2)
+				dolomite_survey_fallback_status=survey.field.status
+				push_warning("Dolomite survey fallback: "+dolomite_survey_fallback_status)
+				# Named native selection restores its underlying authored default.
+				# Historical explicit individual survey keeps its radial fallback.
+				regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.dolomite_geographic_active() and WorldPreviewProfile.dolomite_authored_fallback() else DolomiteRadialTerrain.new()
+				regional_profile.configure(2)
 		else:
 			regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
 			regional_profile.configure(2)
@@ -498,7 +503,7 @@ func _lighting(detailed: bool) -> void:
 				env.ambient_light_color=Color("#c0cbcc") if biome==0 else Color("#c0cbd2")
 	# Dolomite-specific physical exposure and restrained photographed daylight.
 	if biome==2 and DolomiteVisuals.allowed():
-		DolomiteVisuals.daylight(env,sun,exposure,regional_profile!=null,detailed,regional_profile is DolomiteSurveyTerrain)
+		DolomiteVisuals.daylight(env,sun,exposure,regional_profile!=null,detailed,regional_profile is DolomiteSurveyTerrain,regional_profile is DolomiteStrataTerrain)
 		if regional_profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():sky_sun_direction=sun.basis.z
 	# Actual Caldera daylight, haze and plume composition on both renderer
 	# profiles. Explicit baseline flag used only by matched visual/physics QA.
@@ -579,7 +584,7 @@ func _terrain() -> void:
 		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
 		ground_material=mat
 	elif biome==2 and DolomiteVisuals.allowed():
-		mat=DolomiteVisuals.material(regional_profile!=null,regional_profile is DolomiteSurveyTerrain)
+		mat=DolomiteVisuals.material(regional_profile!=null,regional_profile is DolomiteSurveyTerrain,regional_profile is DolomiteStrataTerrain)
 		ground_material=mat
 	else:
 		mat=ShaderMaterial.new()

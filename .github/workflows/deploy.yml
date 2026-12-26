@@ -234,6 +234,7 @@ jobs:
             cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
             cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
             cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
+            cp godot/assets/fonts/OFL-UI-SYMBOLS.txt "$package/$os/FONT-UI-SYMBOLS-OFL.txt"
             cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
             cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
             cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"

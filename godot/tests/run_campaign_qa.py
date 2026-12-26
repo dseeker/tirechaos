@@ -24,6 +24,7 @@ SUITES=[
  ("web_stable_ground_shadows_fallback","web_stable_ground_shadows_qa",["--web-stable-shadows","--web-shadowmaps"],None),
  ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
  ("free_exploration_foundation","free_exploration_foundation_qa",[],None),
+ ("free_exploration_layout","free_exploration_layout_qa",[],None),
  ("free_exploration_irish","free_exploration_live_qa",["--explore-stage=0","--explore-seeded-save"],None),
  ("free_exploration_preview_irish","free_exploration_live_qa",["--v04-world-preview","--explore-stage=0","--explore-seeded-save"],None),
  ("free_exploration_highland","free_exploration_live_qa",["--explore-stage=1","--explore-seeded-save","--explore-stage-picker"],None),
@@ -47,6 +48,7 @@ SUITES=[
  ("irish_mapped_natural","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-single-run"],"irish_mapped_terminal"),
  ("career_garage_visual","career_garage_visual_qa",[],None),
  ("career_garage_showroom","career_garage_showroom_qa",[],None),
+ ("ux_initial_layout","ux_initial_layout_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
  ("impact_cinematic_manual","impact_cinematic_qa",["--manual"],None),
  ("impact_cinematic_comfort","impact_cinematic_qa",["--comfort"],None),
@@ -131,6 +133,7 @@ SUITES=[
  ("regional_upland_grove_baseline","regional_upland_grove_qa",["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art"],None),
  ("regional_upland_canopy","regional_upland_canopy_qa",["--irish-scale","--highland-scale","--regional-landcover-art"],None),
  ("dolomite_survey_source","dolomite_survey_source_qa",["--dolomite-survey"],None),
+ ("dolomite_geographic_profile","dolomite_geographic_profile_qa",["--dolomite-geographic-native"],None),
  ("dolomite_geographic_horizon","dolomite_geographic_horizon_qa",["--dolomite-survey","--dolomite-survey-geographic-horizon"],None),
  ("dolomite_geographic_landcover","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon","--dolomite-survey-geographic-landcover"],None),
  ("dolomite_geographic_landcover_fallback","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon"],None),
@@ -177,6 +180,8 @@ SUITES=[
  ("ring_late_stage_solvability","ring_late_solvability_qa",[],None),
  ("minigame_viewport_pointer_launch","minigame_pointer_launch_qa",[],None),
  ("career_moving_crate_studs","career_moving_crate_studs_qa",[],None),
+ ("moving_crate_camera","moving_crate_camera_qa",["--career-moving-props","--trace-stride=4"],None),
+ ("impact_whole_tire_framing","impact_whole_tire_framing_qa",["--career-moving-props","--trace-stride=4"],None),
  ("storm_height_cache","storm_height_cache_qa",[],None),
  ("storm_supported_rest","storm_supported_rest_qa",[],None),
  ("avalanche_summit_probe","avalanche_summit_probe",["--avalanche-summit-run"],None),
@@ -204,6 +209,7 @@ SUITES=[
  ("regional_art","descent_regional_art",[],None),
  ("elevation_reference","descent_elevation_reference",[],None),
  ("player_settings","player_settings_qa",[],None),
+ ("ui_symbol_fallback","ui_symbol_fallback_qa",[],None),
  ("desktop_quality","desktop_quality_qa",[],None),
  ("surveyed_daylight_quality","surveyed_daylight_quality_qa",["--surveyed-cinema-lighting"],None),
  ("ordinary_outdoor_budget_resource","ordinary_outdoor_budget_resource_qa",[],None),
@@ -259,6 +265,7 @@ SUITES=[
  ("everest_snow","everest_snow_qa",[],None),
  ("everest_director","everest_scale_director",[],None),
  ("storm100","avalanche_qa",["--storm-count=100","--storm-pattern=1"],"avalanche"),
+ ("storm_legacy100","avalanche_qa",["--storm-count=100","--storm-pattern=1","--storm-legacy-rest"],"avalanche"),
  ("stormwave","avalanche_qa",["--storm-count=100","--storm-pattern=0"],"avalanche"),
  ("storm300","avalanche_qa",["--storm-count=300","--storm-pattern=2"],"avalanche"),
  ("storm500","avalanche_qa",["--storm-count=500","--storm-pattern=1"],"avalanche"),
@@ -365,10 +372,11 @@ def run_suite(suite,args,out):
     env["XDG_DATA_HOME"]=str(out/"isolated-saves"/name)
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
-    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
+    impact_cadence=name in ("moving_crate_camera","impact_whole_tire_framing","ux_initial_layout")
+    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","60" if impact_cadence else "120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
     if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
-    if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
+    if name=="regional_ground_ecology_desktop" or impact_cadence: cmd.remove("--low-quality")
     start=time.monotonic()
     try:
         # The surveyed natural-career gate can require ten independent
@@ -502,7 +510,7 @@ def run_suite(suite,args,out):
                 run_logged([sys.executable,"tests/validate_farm_trace.py",str(t)],t.with_suffix(".validation"),60);count+=1
         elif policy=="avalanche":
             for t in traces:
-                run_logged([sys.executable,"tests/validate_avalanche_trace.py",str(t)],t.with_suffix(".validation"),60)
+                run_logged([sys.executable,"tests/validate_avalanche_trace.py",str(t),"--rest-policy","legacy" if "--storm-legacy-rest" in extra else "supported"],t.with_suffix(".validation"),60)
                 count+=1
         elif policy=="trials":
             run_logged([sys.executable,"tests/validate_tire_trials_trace.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)

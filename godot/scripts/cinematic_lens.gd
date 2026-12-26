@@ -83,6 +83,12 @@ func step(real_dt: float,attributes: CameraAttributesPhysical,mm: float,n: float
 		focus_m=1.0/lerpf(1.0/maxf(.25,focus_m),1.0/target_focus_m,focus_alpha)
 	_apply()
 
+# An explicit optical safety cap for a temporarily oversized real tire.
+# Keep the authored target/aperture/EV intact, so normal easing resumes.
+func fit_focal_cap(max_mm:float)->void:
+	focal_mm=minf(focal_mm,clampf(max_mm,24.0,80.0))
+	_apply()
+
 func _apply() -> void:
 	if not is_instance_valid(physical): return
 	physical.frustum_focal_length=focal_mm

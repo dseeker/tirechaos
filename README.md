@@ -6,7 +6,7 @@ Aim for the perfect collision, release your tire into the wild and watch gravity
 
 **[▶ Play in your browser](https://dseeker.github.io/tirechaos/)** · **[↓ Download desktop editions](https://github.com/dseeker/tirechaos/releases)** · [Roadmap](ROADMAP.md)
 
-*Desktop-first · Godot 4.8 · Single-player & local play · In development (v0.3.1 Preview published; v0.4 world tour and terrain art in progress)*
+*Desktop-first · Godot 4.8 · Single-player & local play · Playable preview · open-world and visual development ongoing*
 
 ![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 
@@ -101,7 +101,7 @@ The desktop renderer uses physically calibrated lighting and camera optics, dyna
 
 | Edition | How to start |
 | --- | --- |
-| **Desktop (recommended)** | [Desktop releases](https://github.com/dseeker/tirechaos/releases). Download the archive for your system, extract it, then run the executable with its `.pck` beside it. Apple Silicon packages are planned for the next permanent release; the macOS export is ad hoc signed, not notarized. |
+| **Desktop (recommended)** | [Desktop releases](https://github.com/dseeker/tirechaos/releases). Download the archive for your system, extract it, then run the executable with its `.pck` beside it. Apple Silicon: extract the `.app` bundle from the Mac ZIP; it is ad-hoc signed, not notarized. See each release and its checksums for the exact build. |
 | **Browser** | [Open the game](https://dseeker.github.io/tirechaos/) in a current desktop Chromium or Firefox browser with WebGL 2. Click Play and allow the substantial first download. |
 | **Source** | Open [`godot/project.godot`](godot/project.godot) in Godot 4.8 Standard and press F5. |
 

@@ -364,13 +364,28 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			world.regional_upland_landscape=habitat
 			event("dolomite_survey_habitat",habitat.snapshot())
 		else:habitat.queue_free()
-	elif world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
+	elif world.regional_profile is DolomiteRadialTerrain and (world.regional_profile is DolomiteStrataTerrain or "--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
 		var alpine:=DolomiteAlpineLandscape.new()
 		world.add_child(alpine)
 		if alpine.configure(world,quality):
 			world.regional_upland_landscape=alpine
 			event("dolomite_alpine_layout",alpine.snapshot())
 		else:alpine.queue_free()
+	if biome==2:
+		# Observational startup proof of the actual resolved stage (including
+		# failed source/fallback). No gameplay or progression state changed.
+		var profile_name:="surveyed" if world.regional_profile is DolomiteSurveyTerrain else ("authored_strata" if world.regional_profile is DolomiteStrataTerrain else ("authored_radial" if world.regional_profile is DolomiteRadialTerrain else "compact"))
+		var material_flags:Dictionary={}
+		var mat:ShaderMaterial=world.ground_material
+		if mat!=null and mat.shader!=null:
+			for state in mat.shader.get_shader_uniform_list():
+				var flag:=str(state.name)
+				if flag.begins_with("survey_") or flag in ["alpine_art","strata_art"]:
+					var value:Variant=mat.get_shader_parameter(flag)
+					if value is bool:material_flags[flag]=value
+		var resolved:Dictionary={"actual_profile":profile_name,"named_opt_in":WorldPreviewProfile.dolomite_geographic_named(),"requested_flags":WorldPreviewProfile.dolomite_geographic_selected(),"fallback_reason":world.dolomite_survey_fallback_status,"actual_material":mat.shader.resource_path if mat!=null and mat.shader!=null else "","material_flags":material_flags,"camera_far_m":camera.far,"terrain_stream":world.regional_stream.snapshot() if is_instance_valid(world.regional_stream) else {}}
+		event("dolomite_profile_selected",resolved)
+		print("DOLOMITE PROFILE ACTIVE ",JSON.stringify(resolved))
 	if world.defer_meadow_art:
 		var prototype:=IrishMeadowArt.new()
 		world.add_child(prototype)
@@ -1119,6 +1134,7 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	measured.fracture_gate=gate
 	event("career_moving_prop_impact",measured)
 	if gate.stud_assisted:event("fitting_stud_moving_crate_yield",{"target":target.target_id,"original_yield_j":24.0,"yield_j":gate.threshold_j,"relative_energy_j":gate.relative_energy_j,"impulse_ns":gate.impulse_ns,"measured_tread_work_j":gate.measured_tread_work_j,"score_boost":false})
+	var cinematic_fragments:Array[RigidBody3D]=[]
 	if fractured:
 		var result:Dictionary=body.fracture(data,world.debris,career)
 		if not result.is_empty():
@@ -1129,13 +1145,17 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 				powers.ignite(self,chunk,point)
 			var report:=result.duplicate();report.erase("fragments");report.target=target.target_id;report.pieces=fragments.size()
 			event("career_moving_crate_release",report)
-			if data.direct:impact_cinematic.attach_fragments(point,fragments)
+			if data.direct:cinematic_fragments=fragments
 			while world.debris.get_child_count()>144:
 				var oldest:=world.debris.get_child(0);world.debris.remove_child(oldest);oldest.queue_free()
 	foley.impact(point,1 if body.is_barrel else 0,data.relative_speed)
 	if data.direct:
 		_record_impact(DescentTarget.KINDS[target.kind],data.relative_speed,data.impulse_ns,point)
-		if new_hit:_highlight(point,data.relative_speed,body)
+		if new_hit:_highlight(point,data.relative_speed,body,target.target_id)
+		# Begin the newly accepted shot before registering its actual panels.
+		# Its physical shell is retired; no unrelated nearby hit may steal focus.
+		if not cinematic_fragments.is_empty() and impact_cinematic.active and impact_cinematic.trigger_id==target.target_id:
+			impact_cinematic.attach_fragments(point,cinematic_fragments)
 	_emit_impact_spectacle(point,data.body_after,1 if body.is_barrel else 0,data.relative_energy_j,data.impulse_ns)
 	_update_hud()
 
@@ -1209,7 +1229,7 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality)
+	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius))
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
@@ -1338,7 +1358,7 @@ func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector
 	Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
 	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
 
-func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null) -> void:
+func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null,id_override:String="") -> void:
 	if state!="RUNNING" or wildlife_orbit.active or camera.manual!=0 or camera.reduce_motion or not slow_enabled:return
 	# Strong accepted hits merit spectacle regardless of tire mass. A
 	# cooldown prevents repeated contacts or fragment chains cutting rapidly.
@@ -1350,6 +1370,7 @@ func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null) -> void:
 		if target is DescentTarget:
 			id=target.target_id
 			span=.22 if target.career_light_mass>0 else (DescentTarget.ANIMAL_SIZES[target.kind-3].length()*.45 if target.kind>=3 else .55)
+	if not id_override.is_empty():id=id_override
 	if impact_cinematic.begin(camera,tire.global_position,hit,pre_contact_dir*impact_speed,target,span,id):
 		camera.water_shot=false
 		camera.hit_time=0.0
@@ -1668,7 +1689,7 @@ func _process(delta: float) -> void:
 		challenges.update_ready(unscaled)
 	impact_cinematic.step_clock(cinematic_dt)
 	if impact_cinematic.active:
-		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world)
+		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width))
 		slow_time=maxf(0.0,ImpactCinematic.DURATION-impact_cinematic.elapsed)
 		cinematic_factor=impact_cinematic.time_factor()
 		impact_cinematic.marker_clock-=cinematic_dt

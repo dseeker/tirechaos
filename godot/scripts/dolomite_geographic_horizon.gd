@@ -15,7 +15,7 @@ static var cached_manifest:Dictionary={}
 var profile:DolomiteSurveyTerrain
 var loaded:=false
 var metrics:Dictionary={}
-static func allowed()->bool:return not OS.has_feature("web") and "--dolomite-survey-geographic-horizon" in OS.get_cmdline_user_args()
+static func allowed()->bool:return not OS.has_feature("web") and WorldPreviewProfile.enabled("--dolomite-survey-geographic-horizon")
 static func active(p:RegionalTerrainScale)->bool:return p is DolomiteSurveyTerrain and (p as DolomiteSurveyTerrain).loaded and allowed() and ensure()
 static func _decode(entry:Dictionary,width:int)->PackedFloat32Array:
 	var p:=PATH+str(entry.encoded_file)
