@@ -13,7 +13,10 @@ func run()->void:
 	var h:=g.world.regional_upland_landscape as DolomiteSurveyHabitat
 	var stream:RegionalTerrainStream=g.world.regional_stream
 	var initial_stream:Dictionary=stream.snapshot()
-	if h==null or not is_instance_valid(h.mapped_plateau) or h.mapped_plateau.buildings.size()!=55 or not is_instance_valid(h.dense_forest) or int(initial_stream.survey_adaptive_tiles)!=1024 or int(initial_stream.geographic_horizon.get("mesh_count",0))!=32:
+	# Source geographic skyline/landcover validate, but headless gameplay
+	# deliberately omits render-only exterior meshes. Native capture independently
+	# requires actual 32 emitted exterior nodes from this same candidate.
+	if h==null or not is_instance_valid(h.mapped_plateau) or h.mapped_plateau.buildings.size()!=55 or not is_instance_valid(h.dense_forest) or int(initial_stream.survey_adaptive_tiles)!=1024 or not initial_stream.geographic_horizon.is_empty() or not DolomiteGeographicHorizon.active(g.world.regional_profile) or DolomiteGeographicLandcover.decoded().size()!=2:
 		printerr("Full geographical native candidate not loaded ",JSON.stringify(initial_stream));quit(8);return
 	print("SCHLERN FULL PROFILE ",JSON.stringify({"terrain":g.world.regional_profile.survey_snapshot(),"stream":initial_stream,"mapped_buildings":h.mapped_plateau.buildings.size(),"selected_profile":WorldPreviewProfile.selected()}))
 	g._select_tire(3)
