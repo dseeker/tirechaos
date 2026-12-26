@@ -11,7 +11,7 @@ def png(path,w,h):
 def box_inside(b):
     return b.get("visible") is True and b.get("full") is True and b["rect"][2]>0 and b["rect"][3]>0
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--variant",choices=("baseline","candidate"),required=True);p.add_argument("--commit",required=True);p.add_argument("--timeout",type=int,default=300)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--variant",choices=("baseline","candidate"),required=True);p.add_argument("--commit",required=True);p.add_argument("--timeout",type=int,default=180);p.add_argument("--alt-only",action="store_true")
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     need((a.dist/"index.html").read_text().count("const WORLD_PREVIEW_EXPORT = true;")==1,"exact world preview export")
     errors=[];events=[];samples={};screens=[]
@@ -22,7 +22,7 @@ def main():
         url=f"http://127.0.0.1:{srv.server_port}/tirechaos/"
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"),headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
-            page=browser.new_page(viewport={"width":960,"height":540},device_scale_factor=1)
+            page=browser.new_page(viewport={"width":1024,"height":768} if a.alt_only else {"width":960,"height":540},device_scale_factor=1)
             page.on("console",lambda msg:events.append(f"{msg.type}: {msg.text}"))
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.on("requestfailed",lambda req:errors.append(f"{req.url}: {req.failure}"))
@@ -38,7 +38,13 @@ def main():
             def click(point):
                 ci=page.locator("#canvas").bounding_box();u,v=point
                 need(0<u<1 and 0<v<1,"valid actual control mouse center")
-                page.mouse.click(ci["x"]+u*ci["width"],ci["y"]+v*ci["height"])
+                logical=page.evaluate("window.__tireChaosStatus.layout_review.logical_viewport")
+                lw,lh=logical
+                scale=min(ci["width"]/lw,ci["height"]/lh)
+                x=ci["x"]+(ci["width"]-lw*scale)/2+u*lw*scale
+                y=ci["y"]+(ci["height"]-lh*scale)/2+v*lh*scale
+                print("ACTUAL LETTERBOX POINTER",json.dumps({"canvas":ci,"logical":logical,"uv":[u,v],"css":[x,y]}),flush=True)
+                page.mouse.click(x,y)
             def key(code):page.locator("#canvas").focus();page.keyboard.press(code)
             try:
                 page.goto(url+"?qa=1",wait_until="domcontentloaded",timeout=60000)
@@ -46,7 +52,7 @@ def main():
                 page.locator("#play").click(timeout=15000)
                 ready=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.world_targets>0 && window.__tireChaosStatus?.layout_review','ready')
                 need(ready["renderer"]=="gl_compatibility" and ready["physics_engine"]=="Jolt Physics" and ready["world_preview_active"] and ready["career_selected_tire"]=="child_bike" and ready["world_targets"]>0,"actual exported game")
-                for w,h in ((960,540),(1024,768)):
+                for w,h in (((1024,768),) if a.alt_only else ((960,540),(1024,768))):
                     tag=f"{w}x{h}"
                     page.set_viewport_size({"width":w,"height":h})
                     key("F8")

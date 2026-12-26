@@ -1,0 +1,46 @@
+name: Actual Web letterbox pointer review
+on:
+  push:
+    branches: [godot/ux-browser-letterbox-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual exported browser with read-only layout evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ux-web-evidence"
+          sha=2a37cd032b96c863db7713c9c641d19818969db6
+          git diff --exit-code "$sha" HEAD -- godot/scripts/mode_hub.gd godot/scripts/career_garage.gd
+          timeout 600s godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/ux-web-evidence/import.log"
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' "$RUNNER_TEMP/ux-web-evidence/import.log"
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/ux-web-dist" --stage-dir "$RUNNER_TEMP/ux-web-stage" 2>&1 | tee "$RUNNER_TEMP/ux-web-evidence/export.log"
+          test -s "$RUNNER_TEMP/ux-web-dist/FONT-UI-SYMBOLS-OFL.txt"
+          python3 -m venv "$RUNNER_TEMP/ux-venv"
+          "$RUNNER_TEMP/ux-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/ux-venv/bin/python" -m playwright install chromium
+          fi
+          "$RUNNER_TEMP/ux-venv/bin/python" godot/tools/ux_review_web.py --dist "$RUNNER_TEMP/ux-web-dist" --out "$RUNNER_TEMP/ux-web-evidence" --variant "candidate" --commit "$sha" --alt-only
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ux-web-candidate-letterbox-corrected
+          path: ${{ runner.temp }}/ux-web-evidence
+          if-no-files-found: warn
+          retention-days: 7
