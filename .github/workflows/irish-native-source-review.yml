@@ -14,13 +14,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
-      GODOT_CI_BIN: ${{ runner.temp }}/godot-ci/bin
-      XDG_DATA_HOME: ${{ runner.temp }}/godot-ci/data
-      IRISH_OUTPUT: ${{ runner.temp }}/irish-native-evidence
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "IRISH_OUTPUT=$RUNNER_TEMP/irish-native-evidence" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-ci
