@@ -45,5 +45,9 @@ def main():
  assert len(raw)==DIM*DIM*4
  data=args.out/'swiss_scenic_40m.bin';data.write_bytes(packed)
  m={'schema':1,'complete':True,'source':'Copernicus GLO30 WorldDEM surface model; same pinned source as existing 160m ring; projected near-native 40m exterior surface only','source_cog':sources,'license':'https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf','notice':'Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.','sample_spacing_m':STEP,'sample_dimensions':[DIM,DIM],'origin_m':list(ORIGIN),'grid_lv95_bounds':[E0,N1-(DIM-1)*STEP,E0+(DIM-1)*STEP,N1],'absolute_datum_m':1000,'minimum_maximum_absolute_m':[float(fine.min()),float(fine.max())],'raw_sha256':sha(raw),'packed_sha256':sha(packed),'packed_bytes':len(packed),'legacy_regenerated_raw_sha256':sha(coarse_raw),'legacy_checked_source_raw_sha256':'75401115028001cf5fd4c3713e4f61d7829d422b937821871fd416045c7c0040','outside_unique_posts':int(outer.sum()),'outside_source_residual_from_160m_triangles_m':{str(k):float(np.quantile(residual,k)) for k in [0.5,0.9,0.95,0.99,1]},'visual_only':True,'runtime_download':False,'seam':'Physical 10m border exact, 640m datum feather, existing national exterior10m patch retains old apron; new visual surface blends over 160m outside its edge.'}
- (args.out/'manifest.json').write_text(json.dumps(m,indent=2)+'\n');print(json.dumps(m,indent=2),flush=True)
+ (args.out/'manifest.json').write_text(json.dumps(m,indent=2)+'\n')
+ assert sha(coarse_raw)==m['legacy_checked_source_raw_sha256']
+ assert sha(packed)=='18d222b67f0e913695c496d15c4ce734a9aaacd397a888c944f05fb7aed9dcdb'
+ assert sha((args.out/'manifest.json').read_bytes())=='e35f1ba3f3abe92984c4cd1877a700eeb350de2eae14cc01747f9296e5c4e5ca'
+ print(json.dumps(m,indent=2),flush=True)
 if __name__=='__main__':main()

@@ -4,6 +4,8 @@ extends Node3D
 ## physical terrain or activates a source/collision tile. No artificial noise.
 const DATA_PATH="res://assets/elevation/swiss/scenic_40m/swiss_scenic_40m.bin"
 const MANIFEST_PATH="res://assets/elevation/swiss/scenic_40m/manifest.json"
+const MANIFEST_SHA="e35f1ba3f3abe92984c4cd1877a700eeb350de2eae14cc01747f9296e5c4e5ca"
+const PACKED_SHA="18d222b67f0e913695c496d15c4ce734a9aaacd397a888c944f05fb7aed9dcdb"
 const SOURCE_SHA_1="6a7eccb6d198f01a1fdfcca0e1cef837ef294456fb7243ec4d0966e089b1e7fc"
 const SOURCE_SHA_2="d24d707f394668ef429b28b22d1afc51f7ac5047293de177e46d9dc186c6b448"
 const ORIGIN:=Vector2(-15200,-15520)
@@ -35,6 +37,7 @@ func configure(source_ring:Node3D,render:bool)->bool:
 	var start:=Time.get_ticks_usec()
 	ring=source_ring
 	if OS.has_feature("web") or not FileAccess.file_exists(DATA_PATH) or not FileAccess.file_exists(MANIFEST_PATH):return false
+	if FileAccess.get_sha256(MANIFEST_PATH)!=MANIFEST_SHA:return false
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
 	if not parsed is Dictionary:return false
 	var m:Dictionary=parsed
@@ -43,7 +46,7 @@ func configure(source_ring:Node3D,render:bool)->bool:
 	if sources.size()!=2 or sources[0].sha256!=SOURCE_SHA_1 or sources[1].sha256!=SOURCE_SHA_2:return false
 	var packed:=FileAccess.get_file_as_bytes(DATA_PATH)
 	asset_sha=FileAccess.get_sha256(DATA_PATH)
-	if asset_sha!=str(m.get("packed_sha256","")) or packed.size()!=int(m.get("packed_bytes",0)) or packed.size()<28:return false
+	if asset_sha!=PACKED_SHA or asset_sha!=str(m.get("packed_sha256","")) or packed.size()!=int(m.get("packed_bytes",0)) or packed.size()<28:return false
 	if packed.slice(0,4).get_string_from_ascii()!="SW40" or packed.decode_u32(4)!=1 or packed.decode_s32(8)!=int(ORIGIN.x) or packed.decode_s32(12)!=int(ORIGIN.y) or packed.decode_u32(16)!=STEP or packed.decode_u32(20)!=DIM or packed.decode_u32(24)!=DIM:return false
 	var bytes:=packed.slice(28).decompress(DIM*DIM*4,FileAccess.COMPRESSION_DEFLATE)
 	if bytes.size()!=DIM*DIM*4:return false

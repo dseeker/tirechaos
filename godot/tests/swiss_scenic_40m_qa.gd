@@ -15,7 +15,7 @@ func rays(world:SwissTerrain,sites:Array[Vector2])->Array[Vector3]:
 		else:hits.append(result.position)
 	return hits
 func run()->void:
-	var world:=SwissTerrain.new();world.survey_detail_enabled=true;root.add_child(world);world.build()
+	var world:=SwissTerrain.new();world.survey_detail_enabled=true;world.release_m=SwissTerrain.TRUE_SUMMIT_M;root.add_child(world);world.build()
 	var sites:Array[Vector2]=[SwissTerrain.TRUE_SUMMIT_M+Vector2(12,14),SwissTerrain.TRUE_SUMMIT_M+Vector2(54,22),SwissTerrain.TRUE_SUMMIT_M+Vector2(-32,-42),SwissTerrain.TRUE_SUMMIT_M+Vector2(84,84)]
 	for tick in 3:await physics_frame
 	var heights:Array[float]=[];var normals:Array[Vector3]=[]
@@ -50,14 +50,18 @@ func run()->void:
 	require(shared>10000 and max_seam<.001,"actual independently emitted neighboring tile vertices share exact seam heights")
 	require(inner_vertices>=4096 and patch_vertices>=1856 and max_inner<.002 and max_patch<.002,"actual indexed seam vertices agree with preserved physical border and national exterior mesh")
 	for tick in 3:await physics_frame
-	var after_rays:=rays(world,sites);var unchanged:=true;var ray_error:=0.
+	var after_rays:=rays(world,sites);var unchanged:=true;var ray_error:=0.;var before_hits:=0;var after_hits:=0;var terrain_ray_error:=0.
 	for i in sites.size():
-		var p:=sites[i];unchanged=unchanged and world.height(p.x,p.y)==heights[i] and world.normal_at(p.x,p.y)==normals[i] and before_rays[i].is_finite() and after_rays[i].is_finite()
+		var p:=sites[i]
+		before_hits+=int(before_rays[i].is_finite());after_hits+=int(after_rays[i].is_finite())
+		if before_rays[i].is_finite():terrain_ray_error=maxf(terrain_ray_error,absf(before_rays[i].y-heights[i]))
+		unchanged=unchanged and world.height(p.x,p.y)==heights[i] and world.normal_at(p.x,p.y)==normals[i] and before_rays[i].is_finite() and after_rays[i].is_finite()
 		if before_rays[i].is_finite() and after_rays[i].is_finite():ray_error=maxf(ray_error,before_rays[i].distance_to(after_rays[i]))
 	var source_after:Dictionary=world.survey_detail.snapshot()
-	require(unchanged and ray_error<.001,"actual national2m height/normal queries and four Jolt ray results unchanged by exterior detail")
+	print("ACTUAL NATIONAL RAYS before=",before_hits," after=",after_hits," query_hit_error_m=",terrain_ray_error," before_after_error_m=",ray_error)
+	require(unchanged and before_hits==4 and after_hits==4 and ray_error<.001 and terrain_ray_error<.01,"actual national2m height/normal queries and four Jolt ray results unchanged by exterior detail")
 	require(fine_before==world.fine.keys() and active_before==world.survey_detail.active and source_before.total_source_loads==source_after.total_source_loads,"no physical collision tile, microtile, or source-cache activation by visual ring")
 	var actual_skyline:=SwissSurveyedSkyline.new();root.add_child(actual_skyline);actual_skyline.configure(ring,false)
 	require(actual_skyline.exact_national_seating and actual_skyline.seated_count==501 and actual_skyline.max_seat_offset_m==0.,"original surveyed national exterior skyline remains exactly seated, never shifted")
-	print("SWISS_SCENIC_40M_QA ",JSON.stringify({"checks":checks,"failures":failures,"ring":info,"actual_mesh_triangles":mesh_triangles,"shared_vertices":shared,"shared_height_error_m":max_seam,"inner_seam_vertices":inner_vertices,"outer_patch_seam_vertices":patch_vertices,"inner_seam_error_m":max_inner,"outer_patch_seam_error_m":max_patch,"collision_ray_error_m":ray_error,"real_jolt_rays":4,"exact_surveyed_buildings":actual_skyline.seated_count}))
+	print("SWISS_SCENIC_40M_QA ",JSON.stringify({"checks":checks,"failures":failures,"ring":info,"actual_mesh_triangles":mesh_triangles,"shared_vertices":shared,"shared_height_error_m":max_seam,"inner_seam_vertices":inner_vertices,"outer_patch_seam_vertices":patch_vertices,"inner_seam_error_m":max_inner,"outer_patch_seam_error_m":max_patch,"collision_ray_error_m":ray_error,"real_jolt_rays_before":before_hits,"real_jolt_rays_after":after_hits,"ray_to_query_error_m":terrain_ray_error,"exact_surveyed_buildings":actual_skyline.seated_count}))
 	quit(failures)
