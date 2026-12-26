@@ -75,6 +75,10 @@ func _source_cut_tile(k:Vector2i)->bool:
 	if original_montanaia==null:return false
 	var o:=_origin(k)
 	return original_montanaia.affects_tile(Vector2(o.x,o.z),float(TILE))
+func _source_full_cut_tile(k:Vector2i)->bool:
+	if original_montanaia==null:return false
+	var o:=_origin(k)
+	return original_montanaia.cut_cell(Vector2(o.x,o.z),float(TILE))
 func _source_cut_cell(p:Vector2,size:int)->bool:
 	return original_montanaia!=null and original_montanaia.cut_cell(p,float(size))
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
@@ -223,6 +227,8 @@ func _survey_visual_mesh(k:Vector2i,spacing:int)->ArrayMesh:
 	var ar:=[];ar.resize(Mesh.ARRAY_MAX);ar[Mesh.ARRAY_VERTEX]=v;ar[Mesh.ARRAY_NORMAL]=n;ar[Mesh.ARRAY_TEX_UV]=uv;ar[Mesh.ARRAY_TANGENT]=tan;ar[Mesh.ARRAY_INDEX]=survey_grid_indices[spacing]
 	var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar);return mesh
 func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
+	# A fully replaced tile must not become a non-indexed SurfaceTool mesh or skirt.
+	if _source_full_cut_tile(k):return ArrayMesh.new()
 	if not survey_cliff_spacings.is_empty() and not skirt:return _survey_visual_mesh(k,spacing)
 	var ori:=_origin(k)
 	var cells:=TILE/spacing
@@ -413,6 +419,8 @@ func _dense_mesh(k:Vector2i)->ArrayMesh:
 		cache_misses+=1
 	last_dense_heightmap=result.heightmap
 	var mesh:=ArrayMesh.new()
+	# An entirely replaced measured tile has no old terrain triangles.
+	if (result.arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():return mesh
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,result.arrays)
 	return mesh
 func _exit_tree()->void:
@@ -429,7 +437,7 @@ func _update_medium_lod(k:Vector2i)->void:
 	for dx in range(-2,3):
 		for dz in range(-2,3):
 			var q:=k+Vector2i(dx,dz)
-			if not coarse.has(q) or fine.has(q) or survey_facet_active.has(q):continue
+			if not coarse.has(q) or fine.has(q) or survey_facet_active.has(q) or _source_cut_tile(q):continue
 			if int(survey_cliff_spacings.get(q,profile.coarse_spacing_m))<=maxi(4,profile.coarse_spacing_m/4):continue
 			var o:=_origin(q)+Vector3(TILE*.5,0,TILE*.5)
 			o.y=profile.height(o.x,o.z)
@@ -603,9 +611,11 @@ func _activate(k:Vector2i)->void:
 		skirt.material_override=material
 		skirt.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		visual.add_child(skirt)
-	var shape:=CollisionShape3D.new()
-	shape.position=origin
-	if profile.dense_geometry and not profile is KilaueaSurveyRegion and not _source_cut_tile(k):
+	var shape:CollisionShape3D
+	if mesh.get_surface_count()>0:
+		shape=CollisionShape3D.new()
+		shape.position=origin
+	if shape!=null and profile.dense_geometry and not profile is KilaueaSurveyRegion and not _source_cut_tile(k):
 		# Godot's regular-grid HeightMapShape uses matching triangle diagonal
 		# and takes native float32 posts. No redundant concave mesh BVH.
 		var terrain_shape:=HeightMapShape3D.new()
@@ -614,12 +624,12 @@ func _activate(k:Vector2i)->void:
 		terrain_shape.map_data=last_dense_heightmap
 		shape.position+=Vector3(TILE*.5,0,TILE*.5)
 		shape.shape=terrain_shape
-	else:
+	elif shape!=null:
 		# Measured 2m native grid must retain real horizontal spacing.
 		# HeightMapShape has unit post spacing; use the exact sampled
 		# triangle mesh rather than silently compressing x/z.
 		shape.shape=mesh.create_trimesh_shape()
-	collider.add_child(shape)
+	if shape!=null:collider.add_child(shape)
 	if is_instance_valid(coarse[k]):coarse[k].hide()
 	fine[k]={"visual":visual,"shape":shape}
 	builds+=1
@@ -630,8 +640,9 @@ func _activate(k:Vector2i)->void:
 	if ready_cache_hits>old_ready_hits:peak_ready_upload_ms=maxf(peak_ready_upload_ms,build_ms)
 func _retire(k:Vector2i)->void:
 	var d:Dictionary=fine[k]
-	collider.remove_child(d.shape)
-	d.shape.queue_free()
+	if is_instance_valid(d.shape):
+		collider.remove_child(d.shape)
+		d.shape.queue_free()
 	remove_child(d.visual)
 	d.visual.queue_free()
 	fine.erase(k)
