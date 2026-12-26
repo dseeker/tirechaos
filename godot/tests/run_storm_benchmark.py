@@ -60,6 +60,7 @@ def run_case(name,args,out):
     Path(env["XDG_CONFIG_HOME"]).mkdir();Path(env["XDG_CACHE_HOME"]).mkdir()
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--disable-render-loop","--script","tests/avalanche_benchmark_qa.gd","--",f"--trace={trace}",*CASES[name]]
     if args.supported_rest:cmd.append("--storm-supported-rest")
+    if args.legacy_rest:cmd.append("--storm-legacy-rest")
     start=time.monotonic();timed_out=False
     with log.open("w") as f:
         try: rc=subprocess.run(cmd,cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=args.timeout).returncode
@@ -79,7 +80,8 @@ def run_case(name,args,out):
         trace_valid=(evidence.get("target_hit_events")==reported.get("hits")
                      and evidence.get("unique_target_ids")==reported.get("hits")
                      and evidence.get("target_points_total")==reported.get("base")
-                     and evidence.get("invalid_bodies")==0 and evidence.get("malformed_trace_lines")==0)
+                     and evidence.get("invalid_bodies")==0 and evidence.get("malformed_trace_lines")==0
+                     and (evidence.get("supported_rest_terminal_witness") is None if args.legacy_rest else evidence.get("supported_rest_terminal_witness") is not None))
     output={"case":name,"argv":cmd,"exit_code":rc,"timeout":timed_out,"process_wall_seconds":time.monotonic()-start,
             "actual":actual,"last_live_sample":last,"trace":evidence,"trace_matches_terminal":trace_valid}
     (d/"summary.json").write_text(json.dumps(output,indent=2)+"\n")
@@ -92,7 +94,9 @@ def main():
     p.add_argument("--out",required=True,type=Path)
     p.add_argument("--case",nargs="+",choices=CASES,default=["factory100","factory300","factory500","summit_ultra100","summit_child100"])
     p.add_argument("--timeout",type=int,default=360,help="wall seconds per isolated game run")
-    p.add_argument("--supported-rest",action="store_true",help="candidate real supported pose witness; default is stock for matched comparisons")
+    rest=p.add_mutually_exclusive_group()
+    rest.add_argument("--supported-rest",action="store_true",help="explicit supported physical pose witness (normal default)")
+    rest.add_argument("--legacy-rest",action="store_true",help="previous threshold-only rest for matched A/B comparisons")
     args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     summaries=[]
     for name in args.case:summaries.append(run_case(name,args,out))

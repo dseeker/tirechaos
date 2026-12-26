@@ -30,6 +30,12 @@ func reset()->void:
 	max_drift=0.
 	max_rotation=0.
 
+static func enabled_for_args(args:PackedStringArray)->bool:
+	# Production uses the witnessed physical-rest rule. Keep the older
+	# explicit supported flag compatible; an explicit legacy request wins
+	# when comparing matched runs or diagnosing regressions.
+	return not args.has("--storm-legacy-rest")
+
 static func slow_enough(velocity:Vector3,angular:Vector3,radius:float)->bool:
 	return velocity.is_finite() and angular.is_finite() and velocity.length_squared()<=MAX_LINEAR*MAX_LINEAR and angular.length()<=MAX_ANGULAR and angular.length()*maxf(.01,radius)<=MAX_RIM
 
