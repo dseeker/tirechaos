@@ -345,6 +345,11 @@ func build(index: int, detailed: bool = true) -> void:
 	elif not regional_profile:_scatter(detailed)
 	if biome!=0 and not regional_profile is KilaueaSurveyRegion:_fixed_obstacles()
 	spawn_targets()
+	if not OS.has_feature("web") and "--highland-original-rock-art" in OS.get_cmdline_user_args() and regional_profile!=null and regional_profile.has_method("highland_survey_snapshot"):
+		var source_rocks:Node3D=load("res://scripts/highland_original_rock_art.gd").new()
+		source_rocks.name="HighlandOriginalRockArt"
+		if source_rocks.setup(self):add_child(source_rocks)
+		else:source_rocks.free()
 	if highland_survey_art!=null:
 		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
 		if habitat_plants.setup(self,highland_survey_art,WebProfile.compatibility()):

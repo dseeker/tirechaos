@@ -1,0 +1,74 @@
+name: Highland original rock art exterior survey pilot
+on:
+  push:
+    branches: [godot/highland-original-rock-art-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-rock-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52007909583
+          name: genuine-source-rock-palette-attempt-1
+          path: ${{ runner.temp }}/rock-palette
+      - name: Stage exact source bytes
+        run: |
+          mkdir -p godot/assets/highland_original_rocks/models "$RUNNER_TEMP/rock-review"
+          src="$RUNNER_TEMP/rock-palette/rock-source"
+          test "$(sha256sum "$src/SOURCES.json"|cut -d' ' -f1)" = 2c0097996af377ea52c833dd1bee92f33bf911ea7d026af07bac37ab8c9a4ae4
+          cp "$src/SOURCES.json" "$src/NOTICE.md" godot/assets/highland_original_rocks/
+          cp -a "$src/models/rock_moss_set_01" "$src/models/rock_face_01" godot/assets/highland_original_rocks/models/
+      - name: Native runtime
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1 python3-pil
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -qo "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Import source and parse
+        run: |
+          "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/rock-review/import.log"
+          "$GODOT" --headless --path godot --script res://scripts/highland_original_rock_art.gd --check-only 2>&1 | tee "$RUNNER_TEMP/rock-review/parse.log"
+          "$GODOT" --headless --path godot --script res://tests/highland_original_rock_art_review.gd --check-only 2>&1 | tee -a "$RUNNER_TEMP/rock-review/parse.log"
+      - name: Actual headless stage original collision identities
+        run: |
+          "$GODOT" --headless --path godot --script res://tests/highland_original_rock_art_review.gd -- --highland-survey --highland-survey-habitat 2>&1 | tee "$RUNNER_TEMP/rock-review/baseline.log"
+          "$GODOT" --headless --path godot --script res://tests/highland_original_rock_art_review.gd -- --highland-survey --highland-survey-habitat --highland-original-rock-art 2>&1 | tee "$RUNNER_TEMP/rock-review/candidate.log"
+          python - "$RUNNER_TEMP/rock-review" <<'PY'
+          import json,sys,pathlib
+          p=pathlib.Path(sys.argv[1])
+          def extract(file,prefix):
+              return json.loads(next(i.split(prefix,1)[1] for i in (p/file).read_text().splitlines() if i.startswith(prefix)))
+          a=extract("baseline.log","SOURCE ROCK DEFAULT ");b=extract("candidate.log","SOURCE ROCK PHYSICAL ")
+          assert a==b,"actual default and candidate target/physical identity changed"
+          (p/"IDENTICAL-PHYSICS.json").write_text(json.dumps({"identical":True,"targets":len(a["targets"]),"fixed":len(a["fixed"]),"source":a["source"],"bounds":a["physical_bounds"]},indent=2))
+          PY
+      - name: Real fixed-pose Forward+ A/B
+        run: |
+          HIGHLAND_ROCK_OUT="$RUNNER_TEMP/rock-review" timeout 480 xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/highland_original_rock_art_review.gd -- --highland-survey --highland-survey-habitat --highland-original-rock-art 2>&1 | tee "$RUNNER_TEMP/rock-review/native.log"
+          /usr/bin/python3 - "$RUNNER_TEMP/rock-review" <<'PY'
+          from PIL import Image,ImageDraw,ImageChops
+          from pathlib import Path
+          import json,sys
+          p=Path(sys.argv[1]);q=json.loads((p/"REVIEW.json").read_text());assert q["bad"]==0 and q["same_physics"]
+          board=Image.new("RGB",(1280,380*3),(24,28,32));d=ImageDraw.Draw(board)
+          for i,row in enumerate(q["geometry"]["rows"]):
+              a=Image.open(p/("%02d-before.png"%i)).convert("RGB");b=Image.open(p/("%02d-after.png"%i)).convert("RGB")
+              assert a.size==b.size==(1280,720) and ImageChops.difference(a,b).getbbox()
+              board.paste(a.resize((640,360)),(0,i*380+20));board.paste(b.resize((640,360)),(640,i*380+20))
+              d.text((7,i*380+3),row["variant"]+" / actual identical camera before, after / source inspection, not gameplay camera",fill="white")
+          board.save(p/"actual-highland-original-rock-board.jpg",quality=92)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highland-original-rock-art-pilot-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rock-review
+          retention-days: 30
+          if-no-files-found: error
