@@ -22,6 +22,11 @@ func configure(index:int=2)->void:
 	var q:Array=field.manifest.refuge_world_xz;refuge=Vector2(q[0],q[1])
 	finish_x=refuge.distance_to(ORIGIN);valley_y=float(field.manifest.terrain_elevation_range_m[0])-field.datum
 	drop=height(ORIGIN.x,ORIGIN.y)-valley_y
+	if original_mesh!=null:
+		for row in target_layout():
+			if row.get("source_seat_unavailable",false):
+				push_warning("Original source cannot retain legal target support at "+str(row.site)+"; untouched prior pilot retained")
+				original_mesh=null;drop=height(ORIGIN.x,ORIGIN.y)-valley_y;break
 func base_dtm_height(x:float,z:float)->float:return field.height(x,z) if loaded else super.height(x,z)
 func height(x:float,z:float)->float:
 	if original_mesh!=null and original_mesh.covers(x,z):
@@ -56,8 +61,13 @@ func destination(p:Vector3)->int:
 	if outside(p) or p.y>height(p.x,p.z)+3.0:return -1
 	return 0 if Vector2(p.x,p.z).distance_to(refuge)<90.0 else -1
 func destination_positions()->Array[Vector3]:return [Vector3(refuge.x,height(refuge.x,refuge.y),refuge.y)]
+func base_dtm_normal(p:Vector2)->Vector3:
+	const H:=.25
+	return Vector3(base_dtm_height(p.x-H,p.y)-base_dtm_height(p.x+H,p.y),H*2.,base_dtm_height(p.x,p.y-H)-base_dtm_height(p.x,p.y+H)).normalized()
 func safe_site(p:Vector2,normal_y:=.82)->bool:
 	return inside(p,12.0) and normal_at(p.x,p.y).y>=normal_y
+func original_safe_site(p:Vector2,normal_y:=.82)->bool:
+	return inside(p,12.0) and base_dtm_normal(p).y>=normal_y
 func target_layout()->Array[Dictionary]:
 	# Fixed, dispersed world sites from the actual source geometry only, not
 	# a rehearsed tire path. No site or score moves after release.
@@ -71,13 +81,34 @@ func target_layout()->Array[Dictionary]:
 			var accept:=Vector2.INF
 			for attempt in 16:
 				var q:=radial_site(bearing+rng.randf_range(-.24,.24),r+rng.randf_range(-14.0,14.0))
-				if not safe_site(q):continue
+				if not original_safe_site(q):continue
 				if used.any(func(old):return old.distance_to(q)<12.0):continue
 				accept=q;break
 			if not accept.is_finite():continue
 			used.append(accept)
 			var kind:int=0 if ring<4 or ring%3==0 else [1,2,4,7][rng.randi_range(0,3)]
 			out.append({"site":accept,"kind":kind,"light_mass":.18 if kind==0 else 0.0})
+	if original_mesh!=null:
+		# Retain original authored X/Z deck and RNG globally. Only inside the changed physical
+		# source footprint, independently re-seat props on actual measured safe support.
+		for i in out.size():
+			var q:Vector2=out[i].site
+			if not original_mesh.covers(q.x,q.y) or safe_site(q):continue
+			var actual:=Vector2.INF
+			for radius in [1.,2.,3.,5.,8.,12.,16.,20.]:
+				for j in 24:
+					var angle:=TAU*float(j)/24.
+					var candidate:=q+Vector2(cos(angle),sin(angle))*float(radius)
+					if not original_mesh.covers(candidate.x,candidate.y) or not safe_site(candidate):continue
+					var clear:=true
+					for k in out.size():
+						if k!=i and candidate.distance_to(out[k].site)<12.:clear=false;break
+					if clear:actual=candidate;break
+				if actual.is_finite():break
+			if not actual.is_finite():
+				out[i]["source_seat_unavailable"]=true
+			else:
+				out[i]["prior_xz"]=q;out[i]["site"]=actual;out[i]["source_reseated"]=true
 	return out
 func survey_snapshot()->Dictionary:
 	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":original_mesh==null,"original_registered_mesh":original_mesh.snapshot() if original_mesh!=null else {}}
