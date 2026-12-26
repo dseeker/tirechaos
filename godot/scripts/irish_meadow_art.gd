@@ -2,6 +2,7 @@ class_name IrishMeadowArt
 extends Node3D
 ## CC0 real vegetation geometry at supplier metre scale; spatially varying
 ## meadow communities. No rigid vegetation micro-colliders, no scoring.
+const SourceRelief=preload("res://scripts/irish_source_relief.gd")
 const ROOT="res://assets/irish_surface/"
 var world:Node3D
 var materials:Array[ShaderMaterial]=[]
@@ -43,7 +44,9 @@ var baked_tall:Array[int]=[]
 
 static func turf_material(web:bool=false)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
-	mat.shader=preload("res://shaders/irish_turf_web.gdshader") if web else preload("res://shaders/irish_turf.gdshader")
+	var relief:=SourceRelief.allowed(web)
+	mat.shader=(load("res://shaders/irish_turf_source_relief.gdshader") if relief else (preload("res://shaders/irish_turf_web.gdshader") if web else preload("res://shaders/irish_turf.gdshader")))
+	if relief:SourceRelief.bind(mat)
 	for role in (["color"] if web else ["color","normal","orm"]):
 		var suffix: String="albedo" if role=="color" else role
 		mat.set_shader_parameter("leaf_"+role,load(ROOT+"leafy_grass_orm.jpg" if role=="orm" else "res://assets/terrain/leafy_grass_"+suffix+".jpg"))
@@ -61,7 +64,7 @@ func _variants(id:String,wind:float,web:bool=false)->Array[Mesh]:
 	for child in source.find_children("*","MeshInstance3D",true,false):
 		var mesh:Mesh=child.mesh
 		var m:=ShaderMaterial.new()
-		m.shader=preload("res://shaders/irish_vegetation_web.gdshader") if web else preload("res://shaders/irish_vegetation.gdshader")
+		m.shader=load("res://shaders/irish_vegetation_source_relief.gdshader") if SourceRelief.allowed(web) else (preload("res://shaders/irish_vegetation_web.gdshader") if web else preload("res://shaders/irish_vegetation.gdshader"))
 		m.set_shader_parameter("plant_color",load(ROOT+id+"_color.png"))
 		if not web:
 			m.set_shader_parameter("plant_normal",load(ROOT+id+"_normal.jpg"))

@@ -231,3 +231,7 @@ once per GLB. The existing original terrain data, score and target identity are
 unchanged. Runtime support is desktop-only and explicitly opt-in while the
 environment-wide lookdev acceptance is pending. Web exports exclude these
 desktop experimental resources.
+
+## Irish source relief look development
+
+Three exact matching CC0 Poly Haven displacement textures (Leafy Grass, Sparse Grass, Grass Path 3) acquired from provider 1K PNG and converted to 512px scalar maps. See [source manifest](irish_surface_relief/SOURCE.json) for exact MD5/SHA, provenance and conversion. Existing photographed PBR base assets retained. Used only by explicit native opt-in visual shader; no gameplay terrain displacement or runtime network.

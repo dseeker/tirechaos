@@ -1,5 +1,6 @@
 class_name RegionalGroundEcology
 extends Node3D
+const SourceRelief=preload("res://scripts/irish_source_relief.gd")
 ## Deterministic, metric-cell near botanical geometry. Terrain-wide
 ## habitat sampling; camera changes choose the LOD of a fixed cell, not
 ## the plant positions. Entire field is cosmetic, no generated collider.
@@ -52,7 +53,8 @@ func configure(owner:RegionalUplandLandscape)->bool:
 	return true
 
 func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)->ShaderMaterial:
-	var m:=ShaderMaterial.new();m.shader=preload("res://shaders/regional_ground_ecology.gdshader")
+	var m:=ShaderMaterial.new()
+	m.shader=load("res://shaders/regional_ground_ecology_source_relief.gdshader") if stage==0 and SourceRelief.allowed(WebProfile.compatibility()) else preload("res://shaders/regional_ground_ecology.gdshader")
 	m.set_shader_parameter("plant_color",color);m.set_shader_parameter("plant_normal",normal)
 	m.set_shader_parameter("use_normal",not low and normal!=null)
 	m.set_shader_parameter("height_m",h);m.set_shader_parameter("wind_response",wind)

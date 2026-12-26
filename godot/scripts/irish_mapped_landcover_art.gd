@@ -13,6 +13,7 @@ func weights(loc:Vector2,_h:float,_n:Vector3)->Color:
 	return image.get_pixel(cell.x,cell.y)
 func _shader(web:bool)->Shader:
 	if _legacy_material() or _padded_fallback():return super._shader(web)
+	if SourceRelief.allowed(web):return load("res://shaders/irish_mapped_landcover_source_relief.gdshader")
 	return preload("res://shaders/irish_mapped_landcover_compat.gdshader") if web else preload("res://shaders/irish_mapped_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:
 	var mat:=super.material(web)
