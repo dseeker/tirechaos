@@ -184,6 +184,7 @@ uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_lithofacies.gdshaderinc"
 #include "res://shaders/caldera_lava_art.gdshaderinc"
 #include "res://shaders/kilauea_basalt_material.gdshaderinc"
+#include "res://shaders/kilauea_lava_surface.gdshaderinc"
 void fragment() {
     if(caldera_clip_enabled && caldera_radial) {
         vec2 q=world_p.xz;
@@ -193,7 +194,7 @@ void fragment() {
     }
 
     vec2 p=world_p.xz;
-    float lava_pixel_footprint=caldera_lava_refined?max(length(dFdx(p)),length(dFdy(p))):0.0;
+    float lava_pixel_footprint=(caldera_lava_refined||kilauea_lava_surface)?max(length(dFdx(p)),length(dFdy(p))):0.0;
     vec3 n=normalize(world_n);
     float broad=noise(p*0.036)*0.68+noise(p*0.104)*0.32;
     float patch=noise(p*0.19)*0.62+noise(p*0.59)*0.38;
@@ -478,7 +479,24 @@ void fragment() {
                 NORMAL_MAP=mix(NORMAL_MAP,texture(rock_normal,ub).rgb,bank*.60);
             }
         }
-        if(flow>0.008&&kilauea_survey&&kilauea_basin_heat&&kilauea_basin_distance(p)<.38){
+        if(flow>0.008&&kilauea_survey&&kilauea_lava_surface){
+            float sdf=kilauea_lava_distance(p);
+            float bed=(1.-smoothstep(-.40,0.,sdf));
+            vec4 field=kilauea_crust_field(p,sdf,wind_clock,lava_pixel_footprint);
+            // Existing actual CC0 rock scan, sampled coherently at its 2.421m
+            // source scale rather than artificial repeating flat noise.
+            vec2 uv_skin=p/2.421;
+            vec3 scan=texture(rock_albedo,uv_skin).rgb;
+            vec3 scan_n=texture(rock_normal,uv_skin).xyz*2.-1.;
+            float scan_r=texture(rock_rough,uv_skin).r;
+            vec3 crust=mix(scan*.65,vec3(.025,.021,.018),.48)*mix(.74,1.24,field.z);
+            col=mix(col,mix(crust,mix(vec3(.085,.012,.002),vec3(.26,.061,.008),field.y),field.x),bed);
+            EMISSION=kilauea_crust_radiance(field)*bed;
+            ROUGHNESS=mix(ROUGHNESS,mix(clamp(scan_r*.34+.60,.73,.96),.37,field.x),bed);
+            NORMAL_MAP=mix(NORMAL_MAP,normalize(mix(scan_n,vec3(0.,0.,1.),field.x*.9))*.5+.5,bed);
+            NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.74*(1.-smoothstep(.16,.85,lava_pixel_footprint)),bed);
+            SPECULAR=mix(SPECULAR,.24,bed);
+        }else if(flow>0.008&&kilauea_survey&&kilauea_basin_heat&&kilauea_basin_distance(p)<.38){
             float bed=(1.0-smoothstep(-.40,.38,kilauea_basin_distance(p)));
             vec2 dir=normalize(n.xz+vec2(.0001,.0002));
             vec2 q=p-dir*wind_clock*.18;

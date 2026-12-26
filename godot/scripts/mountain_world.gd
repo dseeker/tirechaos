@@ -591,6 +591,8 @@ func _terrain() -> void:
 			mat.set_shader_parameter("caldera_radial",regional_profile is CalderaRadialRegion)
 			mat.set_shader_parameter("kilauea_survey",regional_profile is KilaueaSurveyRegion)
 			mat.set_shader_parameter("kilauea_basalt",regional_profile is KilaueaSurveyRegion and WorldPreviewProfile.enabled("--kilauea-basalt"))
+			if not WebProfile.compatibility():
+				preload("res://scripts/kilauea_lava_surface.gd").configure(mat,regional_profile is KilaueaSurveyRegion,WorldPreviewProfile.enabled("--kilauea-lava-surface"))
 			if regional_profile is KilaueaSurveyRegion:
 				mat.set_shader_parameter("kilauea_authored_hazards",PackedVector4Array(KilaueaSurveyRegion.AUTHORED_HAZARDS))
 				var survey:=regional_profile as KilaueaSurveyRegion
