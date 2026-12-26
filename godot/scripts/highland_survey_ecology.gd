@@ -3,9 +3,11 @@ extends RegionalGroundEcology
 ## Shared exact-source mask, deterministic botanical placement and real authored source LODs.
 ## Plants and partially embedded microclasts are cosmetic; existing measured-rock bodies are unchanged.
 var art:HighlandSurveyArt
+var summer_moor:bool=false
 const MICRO_ROCK:="res://assets/models/caldera_angular_stone_lod120.glb"
 func setup(owner:MountainWorld,habitat:HighlandSurveyArt,low_budget:bool)->bool:
 	world=owner;profile=world.regional_profile;art=habitat;low=low_budget;stage=1
+	summer_moor=HighlandSurveyArt.summer_moor_enabled()
 	if not _load_survey_assets():return false
 	_survey_clearance()
 	return true
@@ -45,7 +47,9 @@ func _block(p:Vector2,radius:float)->void:
 			if not clear_grid.has(k):clear_grid[k]=[]
 			clear_grid[k].append(Vector3(p.x,p.y,r))
 func _survey_clearance()->void:
-	_block(Vector2(-12,0),12.)
+	# Retain a clear aiming circle, but don't leave a 24m-wide lawn crater
+	# in the native botanical profile. All target and rigid-rock clearance stays.
+	_block(Vector2(-12,0),3.0 if summer_moor else 12.)
 	for child in world.targets.get_children():
 		if child is Node3D:_block(Vector2(child.position.x,child.position.z),2.6)
 	for body in world.find_children("*","StaticBody3D",true,false):
@@ -71,10 +75,15 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 			var heath:=plant.r*smoothstep(.57,.90,n.y)*.86
 			var grass:=plant.g*smoothstep(.61,.92,n.y)*.95
 			var clast:=plant.b*(1.-e.r*.35)*.48
+			if summer_moor:
+				# Same deterministic lattice and stable LOD identities. Only
+				# suitable existing skin grows denser; exposed rock stays bare.
+				heath=minf(.91,heath*1.35)
+				grass=minf(.96,grass*1.75)
 			if selector<.36 and chance<heath:
 				role=5;target_height=lerpf(.18,.48,scale)
 			elif selector<.82 and chance<grass:
-				role=absi(cell.x*4117+cell.y*5911+x*37+z*13)%5;target_height=lerpf(.16,.42,scale)
+				role=absi(cell.x*4117+cell.y*5911+x*37+z*13)%5;target_height=lerpf(.16,.48 if summer_moor else .42,scale)
 			elif selector>=.82 and chance<clast:
 				role=6;target_height=lerpf(.025,.065,scale)
 			if role<0:continue
@@ -90,3 +99,8 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 func _sync_close(_at:Vector2,_force:bool)->int:return 0
 func _fits_coarse(count:int,tris:int)->bool:
 	return instances+count<=(2500 if low else 4200) and triangles+tris<=(380000 if low else 640000)
+
+func snapshot()->Dictionary:
+	var result:=super.snapshot()
+	result["summer_moor"]=summer_moor
+	return result

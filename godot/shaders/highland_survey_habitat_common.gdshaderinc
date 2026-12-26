@@ -13,6 +13,7 @@ uniform vec2 source_min;
 uniform vec2 source_span=vec2(2980.);
 uniform vec2 source_size=vec2(597.);
 uniform bool distant_backdrop=false;
+uniform bool summer_moor=false;
 varying vec3 world_p;
 varying vec3 world_n;
 vec2 survey_uv(vec2 p){return (clamp((p-source_min)/source_span,0.,1.)*(source_size-1.)+.5)/source_size;}
@@ -36,10 +37,23 @@ vec3 survey_color_signals(vec3 p,vec3 n,vec4 w,float dist,bool web,vec4 e,vec4 p
  vec3 scree=survey_tri(scree_color,p,n,1.5,.51,foot);
  rock=mix(rock,dark,clamp(.12+.37*e.r+.13*e.b,0.,.65));
  rock=mix(rock,scree,e.g*(1.-e.r)*.72)*vec3(.85,.89,.83);
+ if(summer_moor){
+  // Glen Coe midsummer: olive sedge/acid grass, straw-heather and distinctly
+  // dark wet crags. Preserve photographic luminance variation, not solid
+  // color fills. Drainage/exposure and habitat source control the contrast.
+  float green_hollow=clamp(plant.a*.68+(1.-e.r)*plant.g*.32,0.,1.);
+  g*=mix(vec3(.79,1.13,.77),vec3(.61,1.26,.91),green_hollow);
+  h*=mix(vec3(.91,.95,.97),vec3(.76,1.13,.82),green_hollow);
+  wet*=vec3(.80,.86,.96);
+  rock*=mix(vec3(.94,1.02,1.05),vec3(.74,.82,.92),e.r);
+  // Source exposure controls dark cliff faces; broad exposed ribs stay
+  // mineral rather than acquiring a green blanket. No elevation displacement.
+  rock=mix(rock,dark*vec3(.96,1.04,1.18),e.r*.35);
+ }
  vec3 color=w.x*g+w.y*h+w.z*wet+w.w*rock;
  float macro=survey_noise(p.xz*.011)*.65+survey_noise(p.xz*.039)*.35;
  color*=mix(.88,1.08,macro)*mix(1.,.90,plant.a);
- color=mix(color,vec3(dot(color,vec3(.2126,.7152,.0722))),.12);
+ color=mix(color,vec3(dot(color,vec3(.2126,.7152,.0722))),summer_moor?.04:.12);
  return max(color*(web?.90:1.),vec3(.01));
 }
 

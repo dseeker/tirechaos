@@ -31,7 +31,9 @@ func setup(p:RegionalTerrainScale,art:Variant,use_halo:=false)->bool:
 	material=art.material(true)
 	if material==null:return false
 	material.shader=preload("res://shaders/highland_survey_exterior.gdshader")
-	material.set_shader_parameter("exterior_source_bound_art","--highland-survey-exterior-edge-art" in OS.get_cmdline_user_args())
+	var summer:=HighlandSurveyArt.summer_moor_enabled()
+	material.set_shader_parameter("summer_moor",summer)
+	material.set_shader_parameter("exterior_source_bound_art",summer or "--highland-survey-exterior-edge-art" in OS.get_cmdline_user_args())
 	for k in art.textures:material.set_shader_parameter(k,art.textures[k])
 	material.set_shader_parameter("source_min",art.lower);material.set_shader_parameter("source_span",art.span);material.set_shader_parameter("source_size",Vector2(art.size))
 	# Keep all original scan bindings after shader replacement.
