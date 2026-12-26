@@ -33,12 +33,16 @@ func run()->void:
 	if not world.source_stream_owner or world.source_stream.active==null:quit(1);return
 	var prepared:Dictionary=world.source_stream.snapshot()
 	check(prepared.bad_enabled_blocks==0 and prepared.live_source_triangles==409600,"actual matching render/collision source triangles, no missing block")
+	game.heading=heading
 	var placed:Dictionary=await game.explore_place(q,"suv")
 	print("STAGE SOURCE PLACEMENT ",JSON.stringify(placed))
 	check(placed.get("ok",false),"actual public legal exploration placement")
 	if not placed.get("ok",false):quit(1);return
+	if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
 	for i in 5:await physics_frame
-	check(game.launch(14.,heading),"actual public legal capped SUV launch")
+	var reason:=FreeExplorePlacement.release_safe(game,world,q,game.spec,deg_to_rad(heading-90.0))
+	print("STAGE SOURCE RELEASE CHECK ",JSON.stringify({"heading":heading,"reason":reason,"panel_visible":game.exploration_panel.visible if is_instance_valid(game.exploration_panel) else false,"state":game.state}))
+	check(game.launch(CareerLaunchProfile.speed_range(game.spec).y,heading),"actual public legal capped SUV launch")
 	if game.state!="RUNNING":quit(1);return
 	var last:Vector3=game.tire.position;var crossed:Dictionary={}
 	var contacts:=0;var rays:=0;var misses:=0;var error:=0.;var peak_speed:=0.
