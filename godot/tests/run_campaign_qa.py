@@ -21,6 +21,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
  ("web_stable_ground_shadows","web_stable_ground_shadows_qa",["--web-stable-shadows"],None),
+ ("web_shadow_resource_reuse","web_shadow_resource_compare",["--web-stable-shadows"],None),
  ("web_stable_ground_shadows_fallback","web_stable_ground_shadows_qa",["--web-stable-shadows","--web-shadowmaps"],None),
  ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
  ("free_exploration_foundation","free_exploration_foundation_qa",[],None),
