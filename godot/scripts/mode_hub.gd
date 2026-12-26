@@ -321,7 +321,7 @@ func _responsive_layout()->void:
 	_schedule_artwork()
 
 func _visibility()->void:
-	if not is_instance_valid(scroll):return
+	if not is_inside_tree() or not is_instance_valid(scroll):return
 	set_process(visible)
 	if visible:
 		hero.grab_focus()
@@ -331,16 +331,21 @@ func _visibility()->void:
 	else:content.modulate=Color.WHITE
 
 func _reveal_focus(button:Button)->void:
+	if not is_inside_tree():return
 	await get_tree().process_frame
-	if visible and is_instance_valid(button) and button.has_focus():
+	if not is_inside_tree():return
+	if visible and is_instance_valid(scroll) and is_instance_valid(button) and button.is_inside_tree() and button.has_focus():
 		scroll.ensure_control_visible(button)
 	_schedule_artwork()
 
 func _schedule_artwork()->void:
-	if art_refresh_pending or not visible:return
+	if art_refresh_pending or not visible or not is_inside_tree():return
 	art_refresh_pending=true
 	# Let Godot container layout settle before evaluating visible rectangles.
 	await get_tree().process_frame
+	if not is_inside_tree():
+		art_refresh_pending=false
+		return
 	_refresh_artwork()
 
 func _refresh_artwork()->void:

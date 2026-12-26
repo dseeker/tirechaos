@@ -17,7 +17,10 @@ var picker:OptionButton
 var fit:Callable
 var challenge_label:="Challenge tire"
 func configure(args:PackedStringArray=OS.get_cmdline_user_args())->void:
-	developer="--dev-all-tires" in args or "--dev-trial-tires" in args
+	# The in-game CHAOSDEV toggle is process-local, not a CLI flag.
+	# Every standalone mode is reconstructed on navigation; honor that
+	# same temporary entitlement without loading or altering real progress.
+	developer=DeveloperSandboxSession.enabled or "--dev-all-tires" in args or "--dev-trial-tires" in args
 	capture="--capture-mode" in args
 	if not developer and not capture:progress.load_profile()
 func is_unlocked(id:String)->bool:return id in Progress.TIRE_IDS and (developer or progress.can_select_tire(id))

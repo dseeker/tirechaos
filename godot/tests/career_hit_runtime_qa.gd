@@ -155,7 +155,12 @@ func run()->void:
 	check(record.get("ten_hit_badge",false) and int(record.get("best_hits",0))>=10,"10-hit badge and best hit count persisted in clean record")
 	var completed_total:int=g.campaign_score
 	var completed_run:int=g.run_id
+	# The explicit eligibility fixture already cleared stages 0,1,2. A
+	# successful replay of Irish must continue to first uncleared stage,
+	# not rewind to Highland merely because current biome is 0.
+	var recommended:int=p.recommended_stage(R.Progress.Mode.CAREER)
+	check(recommended==3 and p.clean_stars[1]>0 and p.clean_stars[2]>0 and p.clean_stars[3]==0,"fixture's first uncleared mountain is Caldera")
 	await wait_auto()
-	check(g.state=="READY" and g.biome==1 and g.campaign_score==completed_total and g.run_id==completed_run,"successful result auto-advances to next summit READY, never launches or loses campaign score")
+	check(g.state=="READY" and g.biome==recommended and g.campaign_score==completed_total and g.run_id==completed_run,"successful result auto-advances to recommended uncleared summit READY, never launches or loses campaign score")
 	print("CAREER HIT RUNTIME QA %d assertions, %d failures"%[assertions,failures])
 	quit(1 if failures>0 else 0)

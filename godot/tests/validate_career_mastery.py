@@ -64,7 +64,9 @@ def validate(path, require_all=False):
                 assert d["tire_id"]==load["career_tire_id"],d
                 continue
             if kind=="career_target_resisted":
-                assert d["momentum_ns"]<d["minimum_j"] or d["energy_j"]<d["minimum_e"],d
+                # Wildlife yields on finite coupled transferred impulse; other
+                # targets preserve the approach-momentum contract.
+                assert d.get("transferred_j",d["momentum_ns"])<d["minimum_j"] or d["energy_j"]<d["minimum_e"],d
                 continue
             if kind=="wildlife_momentum":
                 assert d["momentum_error"]<.1 and d["energy_after_j"]<=d["energy_before_j"]+.1,d

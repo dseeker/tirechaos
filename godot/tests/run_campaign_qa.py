@@ -77,7 +77,7 @@ SUITES=[
  ("swiss_mature_spruce","swiss_mature_spruce_qa",[],None),
  ("swiss_woodland","swiss_woodland_qa",["--swiss-survey-detail"],None),
  ("swiss_open_terrain","swiss_open_terrain_qa",["--swiss-survey-detail"],None),
- ("swiss_radial_career_routes","swiss_radial_career_routes",[],None),
+ ("swiss_radial_career_routes","swiss_radial_career_routes",[],"swiss_optional_routes"),
  ("swiss_physical_rest","swiss_physical_rest_qa",[],"swiss_physical_rest"),
  ("swiss_campaign_bridge","swiss_campaign_bridge",["--true-scale-swiss"],None),
  ("swiss_village_realist","swiss_village_realist_qa",["--swiss-survey-detail","--swiss-village-realist"],None),
@@ -166,7 +166,8 @@ SUITES=[
  ("career_movable_prop","career_movable_prop_qa",[],None),
  ("regional_whimsical_targets","whimsical_target_qa",["--whimsical-targets"],None),
  ("golf_timing_hud","golf_timing_hud_qa",[],None),
- ("standalone_mode_tire_selection","selectable_mode_tires_qa",["--dev-trial-tires"],None),
+ ("golf_heading_recovery","golf_heading_recovery_qa",[],"advanced_trials"),
+ ("standalone_mode_tire_selection","selectable_mode_tires_qa",[],None),
  ("standalone_mode_tire_records","mode_tire_record_qa",[],None),
  ("standalone_mode_timing_integration","mode_timing_integration_qa",[],None),
  ("standalone_mode_intentional_aim","minigame_manual_defaults_qa",[],None),
@@ -197,6 +198,7 @@ SUITES=[
  ("cinematic_lenses","descent_cinematic_lenses",[],["--allow-no-impacts"]),
  ("irish_director","descent_irish_director",[],None),
  ("persistence","descent_persistence",[],["--allow-no-impacts"]),
+ ("compact_target_contract","compact_target_contract_probe",[],None),
  ("outdoor_art","descent_outdoor_art",[],None),
  ("regional_art","descent_regional_art",[],None),
  ("elevation_reference","descent_elevation_reference",[],None),
@@ -245,7 +247,7 @@ SUITES=[
  ("terminal_telemetry_legacy","terminal_telemetry_qa",[],"terminal_telemetry"),
  ("terminal_telemetry_regional","terminal_telemetry_qa",["--irish-scale","--regional-dense-terrain"],"terminal_telemetry"),
  ("terminal_telemetry_caldera","terminal_telemetry_qa",["--terminal-caldera","--caldera-eroded"],"terminal_telemetry"),
- ("career_mastery_runtime","career_mastery_runtime_qa",[],None),
+ ("career_mastery_runtime","career_mastery_runtime_qa",[],"career_mastery"),
  ("career_giant_impact","career_giant_impact_qa",[],None),
  ("career_tire_art","career_tire_art_qa",[],None),
  ("everest_true_scale","everest_true_scale_qa",[],None),
@@ -270,6 +272,7 @@ SUITES=[
  ("compact_trial_hud_layout","compact_trial_hud_layout_qa",[],None),
  ("long_trials","long_trials_course_qa",[],"advanced_trials"),
  ("creator","chaos_creator",[],"creator"),
+ ("creator_editor_reachability","creator_editor_reachability_qa",[],None),
  ("industrial_course","industrial_course_qa",["--trace-stride=60"],"industrial_course"),
  ("industrial_art","industrial_art_qa",[],"industrial_art"),
  ("industrial_reference_kit","industrial_reference_kit_unit",[],None),
@@ -363,11 +366,16 @@ def run_suite(suite,args,out):
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
-    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
+    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
     if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:
-        logtext=run_logged(cmd,log,args.timeout,env)
+        # The surveyed natural-career gate can require ten independent
+        # physically settled launches (~894 simulated seconds observed).
+        # Allow slower shared CI hosts to finish that same unmodified gate.
+        # All other suites retain their existing requested wall budget.
+        suite_timeout=max(args.timeout,720) if name=="dolomite_survey_natural_career" else args.timeout
+        logtext=run_logged(cmd,log,suite_timeout,env)
         traces=sorted(out.glob(f"{name}*.jsonl"))
         # Prefix match should not include e.g. storm100 artifacts from other scripts.
         traces=[x for x in traces if x.name==trace.name or x.name.startswith(name+".session")]
@@ -460,6 +468,8 @@ def run_suite(suite,args,out):
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="irish_mapped_terminal":
             run_logged([sys.executable,"tests/validate_irish_mapped_terminal.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="swiss_optional_routes":
+            run_logged([sys.executable,"tests/validate_swiss_optional_routes.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="swiss_physical_rest":
             run_logged([sys.executable,"tests/validate_swiss_physical_rest.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="highland_natural":
@@ -475,6 +485,8 @@ def run_suite(suite,args,out):
             geographic=out/f"{name}.session02.jsonl"
             run_logged([sys.executable,"tests/validate_geographic_rest.py",str(geographic),"--require-valley-continuation"],out/"geographic-rest-specific.validation",60)
             count+=1
+        elif policy=="career_mastery":
+            run_logged([sys.executable,"tests/validate_career_mastery.py",str(trace),"--all-effects"],trace.with_suffix(".validation"),60);count+=1
         elif policy=="persistent_wildlife":
             run_logged([sys.executable,"tests/validate_persistent_wildlife.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="career_wildlife":

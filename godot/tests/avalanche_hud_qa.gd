@@ -90,33 +90,62 @@ func run()->void:
 	for size in [Vector2i(1600,900),Vector2i(1280,800),Vector2i(1920,810),Vector2i(1280,720)]:await layout_for(size)
 	await layout_for(Vector2i(1600,900))
 	await capture("01-planning")
-	# Actual OptionButton click opens a popup. Keyboard confirmation is UI
-	# navigation rather than emitting item_selected or changing map directly.
+	# PopupMenu is an independent embedded Window, not a Control in the
+	# root viewport. Do not assign focused_item or emit item_selected.
 	var popup:=game.map_menu.get_popup()
-	var observed:Dictionary={"opened":false}
+	var observed:Dictionary={"opened":false,"id":-1}
 	popup.about_to_popup.connect(func():observed.opened=true)
+	popup.id_pressed.connect(func(id):observed.id=id)
 	await click(game.map_menu)
-	check(observed.opened,"map dropdown popup event from real mouse click")
-	if popup.visible:
-		popup.set_focused_item(1)
-		await key(KEY_ENTER,popup)
+	await frames(2)
+	print("POPUP OPEN ",popup.visible," position=",popup.position," size=",popup.size," focused=",popup.get_focused_item()," root_embedded=",root.gui_embed_subwindows," renderer=",RenderingServer.get_current_rendering_method())
+	check(observed.opened and popup.visible,"map dropdown popup event from real mouse click")
+	var selected_point:=Vector2.INF
+	if popup.visible and root.gui_embed_subwindows and popup.item_count==StormRegion.NAMES.size():
+		# Equal-height same-font, nonseparator map items. The center of row
+		# index 1 derives from the actual popup size and item count. Its position is
+		# in the root viewport coordinates (root logical==framebuffer here).
+		# Route the pointer through the root Window exactly like player input;
+		# a direct child Viewport push_input bypasses popup window routing.
+		selected_point=Vector2(popup.position)+Vector2(float(popup.size.x)*.5,float(popup.size.y)*1.5/float(popup.item_count))
+		print("POPUP POINTER row=1 count=",popup.item_count," point=",selected_point)
+		await click_at(selected_point)
 	await frames(3)
-	check(game.map_id==1,"real map popup selection changes map")
+	print("POPUP SELECT point=",selected_point," signal=",observed.id," map=",game.map_id," selected=",game.map_menu.selected," visible=",popup.visible)
+	check(selected_point.is_finite() and observed.id==1 and game.map_id==1 and game.map_menu.selected==1 and not popup.visible,"real map popup selection changes map and closes popup")
 	await click(find_button("CLEAR"))
-	check(game.layout.is_empty(),"clear button empties actual layout")
+	check(game.layout.is_empty() and game.targets.is_empty() and game.budget_used==0,"clear button empties actual layout and bodies")
 	var placed:=false
-	for p in [Vector2(12,0),Vector2(8,3),Vector2(15,-3),Vector2(6,-6),Vector2(18,6)]:
-		var pos:=game.camera.unproject_position(Vector3(p.x,0,p.y))
-		if not game._hud_covers(pos) and game._valid_site(p,game.brush):
+	var removed:=false
+	for p in [Vector2(12,0),Vector2(8,3),Vector2(15,-3),Vector2(6,-6),Vector2(18,6),Vector2(24,0),Vector2(30,0)]:
+		# The selected map is sloped: y=0 isn't the visible ground. Project
+		# actual surface and verify the same physics-ray-snapped site the
+		# gameplay mouse handler uses, never call place/remove directly.
+		var height:float=game.ground_height(p.x,p.y)
+		var pos:=game.camera.unproject_position(Vector3(p.x,height,p.y))
+		var ray_site:Vector2=game._pointer_site(pos)
+		print("PLANNING POINTER authored=",p," height=",height," screen=",pos," ray=",ray_site," hud=",game._hud_covers(pos))
+		if root.get_visible_rect().has_point(pos) and not game._hud_covers(pos) and ray_site.is_finite() and game._valid_site(ray_site,game.brush):
 			await click_at(pos)
-			if game.layout.size()==1:
-				placed=true
-				await click_at(pos,MOUSE_BUTTON_RIGHT)
+			if game.layout.size()==1 and game.targets.size()==1:
+				var entry:Dictionary=game.layout[0]
+				placed=Vector2(entry.x,entry.z).is_equal_approx(ray_site) and game.budget_used>0
+				await physics_frame
+				var target:RigidBody3D=game.targets[0]
+				var remove_pos:=game.camera.unproject_position(target.global_position)
+				if root.get_visible_rect().has_point(remove_pos) and not game._hud_covers(remove_pos):
+					await click_at(remove_pos,MOUSE_BUTTON_RIGHT)
+					removed=game.layout.is_empty() and game.targets.is_empty() and game.budget_used==0
 				break
 	check(placed,"unobstructed map accepts real mouse placement")
-	check(game.layout.is_empty(),"right click removes actual placed obstacle")
+	check(placed and removed,"right click removes actual placed obstacle")
 	await click_at(game.title_card.get_global_rect().get_center())
-	check(game.layout.is_empty(),"HUD click does not place hidden map obstacle")
+	check(removed and game.layout.is_empty() and game.targets.is_empty(),"HUD click does not place hidden map obstacle")
+	if "--planning-only" in OS.get_cmdline_user_args():
+		await capture("02-planning-cleared")
+		print("AVALANCHE PLANNING POINTER QA %d assertions, %d failures"%[checks,failures])
+		quit(failures)
+		return
 	await click(find_button("EXAMPLE"))
 	check(not game.layout.is_empty(),"real example button builds map layout")
 	await click(game.release_button)

@@ -158,11 +158,17 @@ func run()->void:
 	check(not game.launch_panel.visible and is_equal_approx(game.heading,90.0) and is_equal_approx(game.power,10.0),"launch panel hides and chosen heading/speed remain authoritative")
 	await ticks(120)
 	await snap("everest-running")
-	for i in 18000:
+	# The actual east tractor route has continued score/contact events
+	# beyond 150 s and naturally slept near 161 s. This is observation
+	# only, never a gameplay cutoff or injected terminal.
+	for i in 24000:
 		await physics_frame
 		if game.state!="RUNNING":break
 	check(game.state=="RUN COMPLETE" and game.hit_ids.size()>0 and game.stage_score>0,"actual untampered button-launched natural run earns physical hits and genuine rest")
 	print("EVEREST UI ROUTE score=",game.stage_score," hits=",game.hit_ids.size()," path=",game.path_length," rest=",game.run_rest.snapshot()," result=",game.state)
+	if game.state!="RUN COMPLETE":
+		print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
+		quit(1);return
 	for aim in [120.0,180.0,90.0,60.0]:
 		if game.stage_result.get("passed",false):break
 		if game.state in ["RUNNING","READY"]:break
@@ -189,15 +195,26 @@ func run()->void:
 			await physics_frame
 			if game.state!="RUNNING":break
 		print("EVEREST UI RETRY aim=",aim," score=",game.stage_score," hits=",game.hit_ids.size()," path=",game.path_length," rest=",game.run_rest.snapshot()," result=",game.state)
+		if game.state=="RUNNING" or game.state=="READY":
+			check(false,"real retry did not reach a terminal result in observation window")
+			print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
+			quit(1);return
 	check(game.state=="RUN COMPLETE" and game.stage_score>=4000 and game.hit_ids.size()>=8 and game.stage_result.get("passed",false),"actual natural button-launched career throws earn unchanged hit/score goals on genuine rest")
 	check(game.launch_panel.visible and game.launch_button.text.contains("CONTINUE"),"resting result has visible Continue and Garage actions")
+	if game.state!="RUN COMPLETE" or not game.stage_result.get("passed",false) or not game.launch_panel.visible or not game.launch_panel.garage_button.is_visible_in_tree():
+		print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
+		quit(1);return
 	await snap("everest-result")
 	await click(game.launch_panel.garage_button)
 	for i in 240:
 		await process_frame
 		if current_scene!=original and current_scene!=null:break
 	await frames(12)
-	check(current_scene!=original and current_scene.scene_file_path=="res://scenes/descent_next_gen.tscn","actual Garage click returns to career scene")
+	var returned:=is_instance_valid(current_scene) and current_scene!=original and current_scene.scene_file_path=="res://scenes/descent_next_gen.tscn"
+	check(returned,"actual Garage click returns to career scene")
+	if not returned:
+		print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
+		quit(1);return
 	check(current_scene.career.progress==profile and current_scene.career_panel.visible and profile.clean_stars[5]>=2,"same earned profile and garage opened after actual Stage6 clear")
 	print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
 	quit(1 if failures>0 else 0)

@@ -48,6 +48,8 @@ var code_field: LineEdit
 var launch_button: Button
 var drop_slider: HSlider
 var rough_slider: HSlider
+var editor_panel:PanelContainer
+var editor_scroll:ScrollContainer
 
 func _ready() -> void:
 	trace.start()
@@ -455,9 +457,13 @@ func _build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	canvas.add_child(root)
 	var panel:=PanelContainer.new()
+	editor_panel=panel;panel.name="CreatorEditorPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	panel.anchor_bottom=1.0
 	panel.offset_left=20
 	panel.offset_top=20
+	panel.offset_right=380
+	panel.offset_bottom=-20
 	panel.custom_minimum_size.x=310
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color("#102030e8")
@@ -469,15 +475,27 @@ func _build_ui() -> void:
 	style.content_margin_bottom=12
 	panel.add_theme_stylebox_override("panel",style)
 	root.add_child(panel)
+	var shell:=VBoxContainer.new()
+	shell.add_theme_constant_override("separation",7)
+	panel.add_child(shell)
+	shell.add_child(_label("CHAOS CREATOR",38))
+	shell.add_child(_label("LOCAL CREATIVE SANDBOX",19,ORANGE))
+	status=_label("",21,CYAN);status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	shell.add_child(status)
+	stats=_label("",19,WHITE);stats.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	shell.add_child(stats)
+	# The original single minimum-size column grew below the viewport.
+	# Keep launch/stop and back in a fixed footer, while all tools can be
+	# reached by scrolling or normal keyboard focus at short resolutions.
+	editor_scroll=ScrollContainer.new();editor_scroll.name="CreatorEditorScroll"
+	editor_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	editor_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	editor_scroll.follow_focus=true
+	shell.add_child(editor_scroll)
 	var column:=VBoxContainer.new()
+	column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation",7)
-	panel.add_child(column)
-	column.add_child(_label("CHAOS CREATOR",42))
-	column.add_child(_label("LOCAL CREATIVE SANDBOX",19,ORANGE))
-	status=_label("",21,CYAN)
-	column.add_child(status)
-	stats=_label("",19,WHITE)
-	column.add_child(stats)
+	editor_scroll.add_child(column)
 	column.add_child(_label("01   SCULPT THE HILL",24,ORANGE))
 	drop_slider=_slider(column,"VERTICAL DROP / M",3,22,1,drop,func(_v):pass)
 	rough_slider=_slider(column,"AMPLITUDE",0,3,0.2,roughness,func(_v):pass)
@@ -502,17 +520,14 @@ func _build_ui() -> void:
 			_rebuild_props()
 			_update())
 	column.add_child(_label("03   LAUNCH A TIRE",24,ORANGE))
-	choice.build_picker(column,choose_tire,Callable(),"Legacy sandbox reference tires")
-	tire_choice_label=_label("SANDBOX / NO CAREER RECORD",14,ORANGE);column.add_child(tire_choice_label)
-	legacy_picker=OptionButton.new()
+	choice.build_picker(column,choose_tire,Callable(),"Legacy sandbox reference tires").fit_to_longest_item=false
+	tire_choice_label=_label("SANDBOX / NO CAREER RECORD",14,ORANGE);tire_choice_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(tire_choice_label)
+	legacy_picker=OptionButton.new();legacy_picker.fit_to_longest_item=false
 	for spec in TireSpec.SPECS:legacy_picker.add_item(spec.name)
 	legacy_picker.item_selected.connect(func(i):if not running and choice.selected_id.is_empty():current_tire=i)
 	column.add_child(legacy_picker)
 	_slider(column,"POWER / M/S",2,14,0.5,power,func(v):power=v)
 	_slider(column,"HEADING / DEG",-180,180,1,heading,func(v):heading=v)
-	launch_button=_button(column,"LAUNCH",func():
-		if running: stop_run()
-		else: launch())
 	column.add_child(_label("04   PORTABLE LAYOUT CODE",24,ORANGE))
 	code_field=LineEdit.new()
 	code_field.placeholder_text="Copy or paste code"
@@ -525,11 +540,21 @@ func _build_ui() -> void:
 		DisplayServer.clipboard_set(code_field.text))
 	_button(row2,"IMPORT",func():
 		if not decode_layout(code_field.text): status.text="INVALID LAYOUT CODE")
-	_button(column,"BACK TO CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode("res://scenes/descent.tscn"))
+	var separator:=HSeparator.new();shell.add_child(separator)
+	launch_button=_button(shell,"LAUNCH",func():
+		if running: stop_run()
+		else: launch())
+	_button(shell,"BACK TO CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode("res://scenes/descent.tscn"))
 func _update() -> void:
 	choice.set_editable(not running)
 	if is_instance_valid(legacy_picker):legacy_picker.disabled=running or not choice.selected_id.is_empty()
 	if not is_instance_valid(status): return
+	# In-play camera gets the scene back; only live status, stop and back
+	# remain visible. Editing and code import are restored on stopping.
+	if is_instance_valid(editor_scroll):editor_scroll.visible=not running
+	if is_instance_valid(editor_panel):
+		editor_panel.anchor_bottom=0.0 if running else 1.0
+		editor_panel.offset_bottom=0.0 if running else -20.0
 	status.text="ROLLING / NO MID-FLIGHT STEER  ·  C DRONE" if running else "EDITOR  /  CLICK TO PLACE"
 	stats.text="%d OBJECTS  •  %d LAUNCHES  •  %d HITS"%[layout.size(),launches,hits]
 	launch_button.text="STOP / RETURN TO EDITOR" if running else "LAUNCH / UNLIMITED"

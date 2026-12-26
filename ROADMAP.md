@@ -10,6 +10,8 @@ The version numbers below are **feature milestones, not dates**. We increment th
 
 **Photoreal production track:** [Last Light-inspired geographic/scan workflow](godot/docs/PHOTOREAL-SCENERY-PIPELINE.md), including aligned SWISSIMAGE aerial color, real scanned scenery, calibrated lighting, living animation and matched native reference captures. Opt-in experiments remain off until actual visual and gameplay acceptance.
 
+**v0.4 release-gate checkpoint (26 December):** The staged [255-suite native run](https://github.com/dseeker/tirechaos/actions/runs/51965603760) passed 237 suites and exposed 18 failures. The correction work distinguishes genuine UI/gameplay issues (compact launch controls, full-circle golf aiming, detached menu focus), intentional catalog/lighting changes that invalidated old assertions, and test observation windows shorter than genuine long descents. The current public build remains v0.3.1 until the corrected exact-source four-shard native, regional WebGL, Windows/Linux and Apple Silicon gates pass. No timer-based completion or unearned points are used to make these gates green.
+
 ## Release train
 
 | Version | Milestone | What must be ready | Status |
@@ -18,7 +20,7 @@ The version numbers below are **feature milestones, not dates**. We increment th
 | v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | Released, historical |
 | v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging and release/deploy all passed |
 | v0.3.1 | Current playtest hotfix | Remove oversized rolling clumps (retain fine dust and genuine impacts), Web stable contact shadows, session-only developer unlock; exact-source native/Web QA and packaged release | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging, Pages and tagged release all passed |
-| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated preview candidate; complete four-shard native gate, WebGL and package acceptance pending |
+| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated preview candidate; first full native gate revealed 18 regressions/obsolete contracts, corrective pass underway; complete rerun, WebGL and package acceptance pending |
 | v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
 | v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
 | v0.7 | Every mode and cinematic experience | All seven Trials, five Avalanche arenas, Creator, stable camera/replay/export and complete polished UX | Planned |

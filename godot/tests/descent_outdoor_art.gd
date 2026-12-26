@@ -1,4 +1,5 @@
 extends SceneTree
+const CompactTargets=preload("res://tests/compact_target_contract.gd")
 # Verifies quality-path artifacts without assuming that headless implies GPU rendering.
 var total:=0
 var failed:=0
@@ -47,7 +48,7 @@ func run()->void:
 	check(padded_leaf_found,"leaf atlas padding bound to actual canopy material")
 	check(grass_count>20000,"dense grass geometry layer")
 	check(backdrop_count==4,"continuous horizon backdrop")
-	check(world.target_count==51 and world.hazard_count==3,"target and hazard counts preserved")
+	check(CompactTargets.matches(world) and world.hazard_count==3,"original target IDs, authored catalog additions and hazard count preserved")
 	check(world.outside_map(Vector3(MountainWorld.MAP_MAX_X+2,0,0)),"backdrop does not change run boundary")
 	world.step_life(0.1,Vector3(-12,world.height(-12,0),0),1.0)
 	var no_casters:=true

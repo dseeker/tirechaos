@@ -16,7 +16,11 @@ func run()->void:
  var before:=FileAccess.get_sha256(Progress.SAVE_PATH)
  var ordinary:=Runtime.new();ordinary.setup(false)
  check(not ordinary.progress.developer_sandbox and ordinary.mode==Progress.Mode.CAREER and ordinary.progress.available_tires().size()==2,"actual normal runtime uses real unlocked profile")
+ var normal_selection:=ModeTireSelection.new();normal_selection.configure(PackedStringArray([]))
+ check(not normal_selection.developer and normal_selection.available_ids().size()==2 and not normal_selection.choose("mining_truck"),"normal standalone selector honors earned real disk locks")
  Dev.enabled=true
+ var trial_selection:=ModeTireSelection.new();trial_selection.configure(PackedStringArray([]))
+ check(trial_selection.developer and trial_selection.recordless() and trial_selection.available_ids().size()==15 and trial_selection.choose("ultra_mining_truck") and FileAccess.get_sha256(Progress.SAVE_PATH)==before,"global developer session unlocks standalone choices in memory without modifying saved career")
  var sandbox:=Runtime.new();sandbox.setup(false)
  check(sandbox.read_only and sandbox.progress.developer_sandbox and sandbox.mode==Progress.Mode.PRACTICE and sandbox.progress.clean_stars==[0,0,0,0,0,0],"actual test runtime starts separate memory-only practice")
  var all:=true
@@ -42,6 +46,8 @@ func run()->void:
  check((FileAccess.get_sha256(trials.RECORD_PATH) if FileAccess.file_exists(trials.RECORD_PATH) else "")==old_trials,"actual precision trial record write blocked")
  trials.free()
  Dev.enabled=false
+ var normal_again:=ModeTireSelection.new();normal_again.configure(PackedStringArray([]))
+ check(not normal_again.developer and not normal_again.recordless() and normal_again.available_ids().size()==2 and not normal_again.choose("mining_truck") and FileAccess.get_sha256(Progress.SAVE_PATH)==before,"new standalone selector after disabling developer restores byte-identical normal disk progression")
  var restored:=Runtime.new();restored.setup(false)
  check(not restored.progress.developer_sandbox and restored.progress.clean_stars[0]==1 and restored.progress.available_tires().size()==2 and FileAccess.get_sha256(Progress.SAVE_PATH)==before,"new real runtime restores legitimate saved progress")
  # Real universal navigation and its actual buttons, with a tiny empty scene.

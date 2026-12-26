@@ -51,11 +51,16 @@ var loft_box:VBoxContainer
 var loft_input:SpinBox
 var loft_minus:Button
 var loft_plus:Button
+var control_row:HBoxContainer
+var aim_column:VBoxContainer
+var action_column:VBoxContainer
+var layout_signature:=""
 
 class AimDial extends Control:
 	signal selected(t:float)
 	signal stepped(direction:float)
 	var fraction:=.5
+	var full_circle:=false
 	var enabled:=true
 	var dragging:=false
 	func _ready()->void:
@@ -64,16 +69,22 @@ class AimDial extends Control:
 		tooltip_text="Aim: click/drag the arc, or focus and use left/right arrows."
 		focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw);resized.connect(queue_redraw)
 	func _geometry()->Vector3:
+		if full_circle:return Vector3(size.x*.5,size.y*.5,maxf(10.,minf(size.x*.43,size.y*.5-7.)))
 		return Vector3(size.x*.5,size.y-7.,maxf(10.,minf(size.x*.43,size.y-12.)))
 	func _draw()->void:
 		var g:=_geometry();var center:=Vector2(g.x,g.y);var radius:=g.z
 		var base:=Color("#415461") if enabled else Color("#35424a")
-		draw_arc(center,radius,-PI,0.,48,base,4.0,true)
-		draw_arc(center,radius-4.,-PI,0.,48,Color("#233442"),3.0,true)
-		for i in 9:
-			var a:=lerpf(-PI,0.,float(i)/8.);var direction:=Vector2(cos(a),sin(a));var length:=8. if i%2==0 else 4.
-			draw_line(center+direction*(radius-length),center+direction*(radius+2.),Color("#91adb9") if i==4 else base,1.5,true)
-		var theta:=lerpf(-PI,0.,fraction);var needle:=Vector2(cos(theta),sin(theta));var accent:=GolfTimingHUD.ORANGE if enabled else GolfTimingHUD.MUTED
+		# Neutral is forward (up). On a full circle, rear/left/right
+		# directions correspond to the real 360-degree golf launch.
+		var arc_start:=-PI*1.5 if full_circle else -PI
+		var arc_end:=PI*.5 if full_circle else 0.0
+		var divisions:=16 if full_circle else 8
+		draw_arc(center,radius,arc_start,arc_end,72 if full_circle else 48,base,4.0,true)
+		draw_arc(center,radius-4.,arc_start,arc_end,72 if full_circle else 48,Color("#233442"),3.0,true)
+		for i in divisions+1:
+			var a:=lerpf(arc_start,arc_end,float(i)/float(divisions));var direction:=Vector2(cos(a),sin(a));var length:=8. if i%2==0 else 4.
+			draw_line(center+direction*(radius-length),center+direction*(radius+2.),Color("#91adb9") if i==divisions/2 else base,1.5,true)
+		var theta:=lerpf(arc_start,arc_end,fraction);var needle:=Vector2(cos(theta),sin(theta));var accent:=GolfTimingHUD.ORANGE if enabled else GolfTimingHUD.MUTED
 		draw_line(center,center+needle*(radius-3.),accent,4.0,true);draw_circle(center,5.,accent,true,-1.,true)
 		var tip:=center+needle*radius
 		draw_arc(tip,5.,0.,TAU,20,accent,2.,true)
@@ -82,6 +93,9 @@ class AimDial extends Control:
 		var g:=_geometry();var center:=Vector2(g.x,g.y);var d:=p-center
 		# True semicircle pointer; the lower half clamps to its nearest end.
 		if d.length()<3.:return
+		if full_circle:
+			selected.emit(fposmod(atan2(d.y,d.x)+PI*1.5,TAU)/TAU)
+			return
 		var a:=atan2(minf(-.001,d.y),d.x)
 		selected.emit(clampf((a+PI)/PI,0.,1.))
 	func _gui_input(event:InputEvent)->void:
@@ -170,15 +184,15 @@ func _button(words:String,accent:=false)->Button:
 	var focus:=_style(Color.TRANSPARENT,CYAN);focus.set_border_width_all(2);b.add_theme_stylebox_override("focus",focus)
 	return b
 func _ready()->void:
-	custom_minimum_size=Vector2(680,166);size_flags_horizontal=Control.SIZE_EXPAND_FILL;mouse_filter=Control.MOUSE_FILTER_PASS
+	custom_minimum_size=Vector2(495,166);size_flags_horizontal=Control.SIZE_EXPAND_FILL;mouse_filter=Control.MOUSE_FILTER_PASS
 	var shell:=PanelContainer.new();shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shell.add_theme_stylebox_override("panel",_style(Color("#101820ee"),LINE));add_child(shell)
 	var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);shell.add_child(body)
 	var header:=HBoxContainer.new();body.add_child(header)
 	var title:=_label("SHOT CONTROL  /  MANUAL",15,CYAN);header.add_child(title)
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(spacer)
 	phase_label=_label("SET YOUR LINE",14,ORANGE);header.add_child(phase_label)
-	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",14);body.add_child(row)
-	var aim_box:=VBoxContainer.new();aim_box.custom_minimum_size.x=238;aim_box.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_theme_constant_override("separation",1);row.add_child(aim_box)
+	var row:=HBoxContainer.new();control_row=row;row.add_theme_constant_override("separation",14);body.add_child(row)
+	var aim_box:=VBoxContainer.new();aim_column=aim_box;aim_box.custom_minimum_size.x=238;aim_box.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_theme_constant_override("separation",1);row.add_child(aim_box)
 	angle_readout=_label("AIM   0.0°",20);angle_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;aim_box.add_child(angle_readout)
 	_build_aim_dial()
 	var power_box:=VBoxContainer.new();power_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_theme_constant_override("separation",1);row.add_child(power_box)
@@ -197,13 +211,13 @@ func _ready()->void:
 	loft_minus=_button("− 1°");loft_minus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_minus);loft_minus.pressed.connect(func():loft_input.value-=loft_input.step)
 	loft_plus=_button("+ 1°");loft_plus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_plus);loft_plus.pressed.connect(func():loft_input.value+=loft_input.step)
 	loft_box.hide()
-	var action_box:=VBoxContainer.new();action_box.custom_minimum_size.x=180;action_box.add_theme_constant_override("separation",4);row.add_child(action_box)
+	var action_box:=VBoxContainer.new();action_column=action_box;action_box.custom_minimum_size.x=180;action_box.add_theme_constant_override("separation",4);row.add_child(action_box)
 	charge_button=_button("HOLD TO\nCHARGE",true);charge_button.custom_minimum_size=Vector2(180,58);charge_button.tooltip_text="Hold, watch the moving meter, release to launch. Max does not auto-fire.";action_box.add_child(charge_button)
 	charge_button.button_down.connect(_begin_charge);charge_button.button_up.connect(_release_charge)
 	set_button=_button("LAUNCH SET POWER");set_button.custom_minimum_size=Vector2(180,40);set_button.tooltip_text="Accessible manual launch using the exact displayed settings. No timing required.";action_box.add_child(set_button);set_button.pressed.connect(_manual_launch)
 	# Input help stays in tooltips and the mode's compact footer;
 	# the shot dock does not duplicate its own numerical readouts.
-	built=true;_refresh();set_process(false)
+	built=true;resized.connect(_layout_for_width);_refresh();set_process(false)
 func _build_aim_dial()->void:
 	# Construct in the labelled aim column, not as an ordinary HSlider.
 	var aim_box:=angle_readout.get_parent() as VBoxContainer
@@ -216,7 +230,6 @@ func _build_aim_dial()->void:
 	offset_plus=_button("+");offset_plus.custom_minimum_size=Vector2(43,30);offset_row.add_child(offset_plus);offset_plus.tooltip_text="Move starting position right";offset_plus.pressed.connect(func():_set_offset(offset_value+OFFSET_STEP))
 func configure_loft(lo_min:float,lo_max:float,lo_step:float)->SpinBox:
 	loft_input.min_value=lo_min;loft_input.max_value=lo_max;loft_input.step=lo_step;loft_input.value=lo_min;loft_box.show()
-	custom_minimum_size.x=870
 	_refresh();return loft_input
 func configure(a_min:float,a_max:float,p_min:float,p_max:float,o_min:float,o_max:float,allow_offset:=true)->void:
 	for x in [a_min,a_max,p_min,p_max,o_min,o_max]:
@@ -279,13 +292,37 @@ func _notification(what:int)->void:
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT and charging:_cancel_charge()
 func _ratio(value:float,low:float,high:float)->float:
 	return clampf((value-low)/maxf(.001,high-low),0.,1.)
+func _layout_for_width()->void:
+	if not built:return
+	# A compact no-offset golf dock needs a genuinely compact minimum,
+	# not a 680px control with 700px descendants overflowing its edges.
+	# Preserve the large desktop dial, readable actions and extra loft /
+	# offset controls whenever actual width permits.
+	var has_loft:=loft_box.visible
+	var compact:=size.x<720.0
+	var signature:="%s:%s:%s"%[compact,offset_enabled,has_loft]
+	if signature==layout_signature:return
+	layout_signature=signature
+	custom_minimum_size.x=(560.0 if offset_enabled else 495.0)+(178.0 if has_loft else 0.0)
+	control_row.add_theme_constant_override("separation",8 if compact else 14)
+	aim_column.custom_minimum_size.x=(223.0 if offset_enabled else 145.0) if compact else 238.0
+	aim_dial.custom_minimum_size.x=145.0 if compact else 228.0
+	power_meter.custom_minimum_size.x=145.0 if compact else 240.0
+	action_column.custom_minimum_size.x=158.0 if compact else 180.0
+	charge_button.custom_minimum_size.x=action_column.custom_minimum_size.x
+	set_button.custom_minimum_size.x=action_column.custom_minimum_size.x
+	angle_readout.add_theme_font_size_override("font_size",17 if compact else 20)
+	power_readout.add_theme_font_size_override("font_size",16 if compact else 20)
 func _refresh()->void:
 	if not built:return
+	_layout_for_width()
 	angle_readout.text="AIM   %+.1f°"%angle_value
 	power_readout.text="POWER   %.2f m/s"%power_value
 	power_min_label.text="MIN %.1f"%power_min;power_max_label.text="MAX %.1f"%power_max
 	offset_readout.text="START   %+.2f m"%offset_value
 	phase_label.text="RELEASE TO LAUNCH" if charging else ("SET YOUR LINE" if launch_enabled else "SHOT IN PROGRESS")
+	aim_dial.full_circle=angle_max-angle_min>=359.0
+	aim_dial.custom_minimum_size.y=94.0 if aim_dial.full_circle else 76.0
 	aim_dial.fraction=_ratio(angle_value,angle_min,angle_max);aim_dial.enabled=launch_enabled and not charging
 	if not aim_dial.enabled:aim_dial.dragging=false
 	aim_dial.queue_redraw()

@@ -78,13 +78,14 @@ func _ready()->void:
 func _process(_delta:float)->void:
 	if is_instance_valid(toolbar):toolbar.visible=not visible and game.get("state")=="READY"
 func open()->void:
-	if busy or not is_instance_valid(game) or game.get("state")!="READY":return
+	if not is_inside_tree() or busy or not is_instance_valid(game) or not game.is_inside_tree() or game.get("state")!="READY":return
 	var p:Vector3=game.tire.position
 	stage_picker.select(int(game.call("explore_stage_index")));stage_button.disabled=true
 	tire_picker.select(CareerProgress.TIRE_IDS.find(game.career.selected_id))
 	map.configure(game.world,Vector2(p.x,p.z));zoom_slider.set_value_no_signal(1.)
 	var b:=map.full_bounds;updating=true;x_spin.min_value=b.position.x;x_spin.max_value=b.end.x;z_spin.min_value=b.position.y;z_spin.max_value=b.end.y;updating=false
-	_picked(map.selected);show();map.grab_focus()
+	_picked(map.selected);show()
+	if map.is_inside_tree():map.grab_focus()
 func _stage_selection(i:int)->void:stage_button.disabled=busy or i==int(game.call("explore_stage_index"))
 func close()->void:
 	if not busy:hide()

@@ -95,7 +95,10 @@ func run()->void:
 		g.power_slider.value=g.power_slider.max_value
 		g.aim_slider.value=207.734516+float(offset)
 		g.launch();check(g.state=="RUNNING","legal actual release "+str(g.aim_slider.value))
-		for tick in 72000:
+		# This measured downhill route travels slowly over genuine shallow
+		# source relief after 600 s. Observe rather than terminate or modify
+		# production physics; the verified natural terminal is ~717 s.
+		for tick in (108000 if single else 72000):
 			await physics_frame
 			if g.state!="RUNNING":break
 		longest=maxf(longest,g.total_path)

@@ -117,14 +117,27 @@ func run()->void:
 		if t.broken:break
 	check(t.broken and game.stage_score>0,"actual cluster body impacts prop and scores")
 	check(not game.last_career_prop_impact.is_empty() and game.last_career_prop_impact.source_actor==str(companion.name) and game.last_career_prop_impact.momentum_error_ns<.01,"companion finite-mass budget applied to actual secondary contact")
-	# A separately staged actual companion/cow contact must transfer
-	# momentum into the articulated animal, not the primary tire.
+	# The real dairy cow has a 680 kg mass and a transferred impulse yield
+	# of 190.4 Ns. The earlier 14 m/s mini-car approach transfers only
+	# about 142 Ns: it should startle, not activate a ragdoll. Then stage
+	# a faster physical second collision, keeping the finite mass budget.
 	var cow:=target(3)
 	approach(companion,cow,14.0)
 	for i in 100:
 		await ticks(1)
+		if game.career_hits.hits.has(cow.target_id):break
+	check(game.career_hits.hits.has(cow.target_id) and cow.recovered and not is_instance_valid(cow.ragdoll) and cow.visible,"low impulse real companion contact scores and startles large cow without ragdoll")
+	# Weak contacts intentionally clear their physical scoring proxy. Use
+	# a different intact animal, not the already cleared/recovered body.
+	var weak_id:String=cow.target_id
+	cow=target(3)
+	check(is_instance_valid(cow) and cow.target_id!=weak_id,"separate intact large animal for above-yield contact")
+	approach(companion,cow,26.0)
+	for i in 100:
+		await ticks(1)
 		if cow.broken:break
-	check(cow.broken and is_instance_valid(cow.ragdoll),"actual cluster companion contact activates articulated cow")
+	check(cow.broken and is_instance_valid(cow.ragdoll),"above-yield actual cluster companion contact activates articulated cow")
+	check(game.career_hits.hits.has(cow.target_id) and game.career_hits.hits.has(weak_id),"distinct genuine animal contacts retain both hit identities")
 	var coupled:Dictionary=game.last_wildlife_momentum
 	check(not coupled.is_empty() and coupled.get("source_actor","")==str(companion.name) and is_equal_approx(coupled.tire_mass,companion.mass) and coupled.momentum_error<.01 and coupled.ragdoll_momentum_error<.01,"secondary tire/cow equal-opposite physical momentum budget")
 	check(not game.wildlife_orbit.active,"secondary collision does not hijack primary chase camera")

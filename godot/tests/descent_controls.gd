@@ -1,4 +1,5 @@
 extends SceneTree
+const CompactTargets=preload("res://tests/compact_target_contract.gd")
 var game: Node3D
 var assertions:=0
 var failures:=0
@@ -61,7 +62,7 @@ func run() -> void:
 		visited[game.camera.manual]=true
 	check(game.camera.manual==0 and visited.size()==8 and visited.has(DescentCamera.Shot.FORMATION),"cycles all eight camera modes including formation drone")
 	await key(KEY_R)
-	check(game.state=="READY" and game.stage_score==0 and game.shots==5 and game.world.target_count==51,"restart clears targets and score")
+	check(game.state=="READY" and game.stage_score==0 and game.shots==5 and CompactTargets.matches(game.world),"restart clears score and restores original/catalog target IDs")
 	await key(KEY_F5)
 	check(game.biome==4 and game.state=="READY","snow practice")
 	await key(KEY_F4)
