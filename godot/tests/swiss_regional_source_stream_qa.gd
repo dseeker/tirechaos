@@ -19,7 +19,7 @@ func run()->void:
 	if not world.regional_source or world.source_stream==null:quit(1);return
 	var initial:Dictionary=world.source_stream.snapshot()
 	check(initial.source_region_key_count==49 and initial.eligible_source_count==47 and initial.live_source_microtiles==0,"49 source data tiles available; two authored tarn tiles protected; no expanded startup source collision")
-	var q:=Vector2(4620,1080);var heading:=270.
+	var q:=Vector2(4140,1080);var heading:=0.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--source-start="):
 			var parts:=arg.trim_prefix("--source-start=").split(",")
@@ -40,7 +40,7 @@ func run()->void:
 	var last:Vector3=game.tire.position;var crossed:Dictionary={}
 	var contacts:=0;var rays:=0;var misses:=0;var error:=0.;var peak_speed:=0.
 	var active_rays:=0;var max_bad:=0;var max_live:=0;var visited_owned:Dictionary={}
-	var legacy_dup:=0;var native_queries:=0;var min_support:=INF
+	var legacy_dup:=0;var native_queries:=0;var min_support:=INF;var max_handoff_jump:=0.;var native_crossings:=0
 	for i in 18000:
 		await physics_frame
 		var p:Vector3=game.tire.position
@@ -52,7 +52,9 @@ func run()->void:
 		if native:
 			visited_owned[nkey]=true;native_queries+=1
 			if world.detail_patch_nodes.has(nkey):legacy_dup+=1
-		if prev_key!=nkey and native:crossed[str(prev_key)+"→"+str(nkey)]={"tick":i,"p":[p.x,p.y,p.z],"source_active":world.source_stream.current_keys()}
+		if prev_key!=nkey and native:
+			crossed[str(prev_key)+"→"+str(nkey)]={"tick":i,"p":[p.x,p.y,p.z],"source_active":world.source_stream.current_keys(),"internal_native":world.source_stream.owns_key(prev_key)}
+			if world.source_stream.owns_key(prev_key):native_crossings+=1
 		last=p
 		if i%30==0:
 			var height:=world.height(p.x,p.z);var ray:=PhysicsRayQueryParameters3D.create(Vector3(p.x,height+2.,p.z),Vector3(p.x,height-2.,p.z),1)
@@ -68,12 +70,14 @@ func run()->void:
 	var handoffs:Array=world.source_stream.commit_history
 	for h in handoffs:
 		if float(h.safe_clearance_m)>=0.:min_support=minf(min_support,float(h.safe_clearance_m))
+		max_handoff_jump=maxf(max_handoff_jump,float(h.probe_query_jump_m))
 	check(contacts>0 and rays>0 and error<.002 and misses==0,"actual tire contacts and ground ray/query agreement without missed ground")
 	check(active_rays>0 and visited_owned.size()>=2,"actual normal trajectory occupies multiple native source microtiles")
-	check(handoffs.size()>=2 and min_support>=18.,"actual multiple source ownership transfers occur only outside tire clearance")
+	check(handoffs.size()>=2 and min_support>=18. and max_handoff_jump<.00015,"actual multiple source ownership transfers occur only outside tire clearance, without local query jumps")
+	check(native_crossings>=1,"actual tire crosses at least one internal seam with both neighboring native tiles active")
 	check(max_bad==0 and legacy_dup==0 and max_live<=2,"bounded maximum two source microtiles and no duplicate active legacy/source owners")
 	check(game.state=="RUN COMPLETE","actual stage reached supported natural rest")
-	var result:Dictionary={"state":game.state,"path_m":game.path_length,"peak_speed_mps":peak_speed,"score":game.stage_score,"hits":game.hit_ids.size(),"contact_ticks":contacts,"ground_rays":rays,"native_ground_rays":active_rays,"native_query_ticks":native_queries,"other_or_missed_rays":misses,"max_ground_error_m":error,"crossed":crossed,"visited_owned":visited_owned.keys(),"max_live_source_microtiles":max_live,"duplicate_legacy_owner_ticks":legacy_dup,"max_bad_blocks":max_bad,"stream":world.source_stream.snapshot(),"handoffs":handoffs,"ownership":world.source_ownership_events,"trace":trace,"failures":failures}
+	var result:Dictionary={"state":game.state,"path_m":game.path_length,"peak_speed_mps":peak_speed,"score":game.stage_score,"hits":game.hit_ids.size(),"contact_ticks":contacts,"ground_rays":rays,"native_ground_rays":active_rays,"native_query_ticks":native_queries,"native_internal_crossings":native_crossings,"max_handoff_query_jump_m":max_handoff_jump,"other_or_missed_rays":misses,"max_ground_error_m":error,"crossed":crossed,"visited_owned":visited_owned.keys(),"max_live_source_microtiles":max_live,"duplicate_legacy_owner_ticks":legacy_dup,"max_bad_blocks":max_bad,"stream":world.source_stream.snapshot(),"handoffs":handoffs,"ownership":world.source_ownership_events,"trace":trace,"failures":failures}
 	print("REGIONAL SOURCE WITNESS ",JSON.stringify(result))
 	game.queue_free()
 	for i in 3:await process_frame

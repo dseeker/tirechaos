@@ -27,6 +27,7 @@ const REGIONAL_STREAM=preload("res://scripts/swiss/swiss_regional_source_streame
 var regional_source:=false
 var regional_legacy_hold:Dictionary={}
 var regional_restore_bypass:=false
+var regional_last_commit_tick:=-100000
 var source_stream:Variant
 var source_stream_owner:=false
 var source_stream_tick:=-1
@@ -406,6 +407,7 @@ func _advance_source_stream()->void:
 		var result:Dictionary=source_stream.commit(probe)
 		if regional_source:
 			source_stream_owner=not source_stream.current_keys().is_empty()
+			if result.ok:regional_last_commit_tick=Engine.get_physics_frames()
 			# A human may relocate before an optional source tile finishes.
 			# Never replace the supporting legacy tile; discard only the
 			# fully prepared, disabled proposal and seek another ahead tile.
@@ -498,13 +500,24 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 		var want:Array[Vector2i]=[]
 		var key:Vector2i=source_stream.key_at(q.clamp(REGIONAL_STREAM.REGION_MIN+Vector2.ONE*.1,REGIONAL_STREAM.REGION_MAX-Vector2.ONE*.1))
 		var direction:=Vector2(v.x,v.z)
-		if direction.length_squared()<.25:direction=Vector2(-1,0)
+		var speed:=direction.length()
+		# When the exact current/nearest source tile is safe and very slow,
+		# retain its existing neighbor instead of chasing noisy spin/heading.
+		if current.size()>=2 and key in current and speed<2.0:
+			_advance_source_stream();return
+		if speed<.5:direction=Vector2(-1,0)
 		direction=direction.normalized()
 		# Current/source-support tile remains in the desired window whenever
 		# possible; a new tile must be outside the actual tire safety radius.
 		var candidates:Array[Vector2i]=[key]
-		var ahead:Vector2i=source_stream.key_at(q+direction*150.)
+		var ahead:Vector2i=source_stream.key_at(q+direction*clampf(speed*6.0,45.,150.))
 		if ahead not in candidates:candidates.append(ahead)
+		# A target still inside the current tile does not justify replacing
+		# the already prepared neighbor. Outside/near-boundary lookahead
+		# retains the actual motion-directed ahead priority.
+		if ahead==key:
+			for k in current:
+				if k not in candidates:candidates.append(k)
 		var cardinal:Array[Vector2i]=[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 		cardinal.sort_custom(func(a,b):return Vector2(a).dot(direction)>Vector2(b).dot(direction))
 		for step in cardinal:
@@ -515,7 +528,7 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 				want.append(k)
 				if want.size()>=REGIONAL_STREAM.MAX_REGION_SOURCE:break
 		want.sort()
-		if not want.is_empty() and want!=current:source_stream.prewarm(want)
+		if not want.is_empty() and want!=current and Engine.get_physics_frames()-regional_last_commit_tick>=120:source_stream.prewarm(want)
 	_advance_source_stream()
 
 func _finish_detail_prefetch(block:=false)->void:
