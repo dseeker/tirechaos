@@ -1,0 +1,35 @@
+name: Swiss contiguous native source package review
+on:
+  push:
+    branches: ['godot/swiss-regional-source-review']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-gdal python3-numpy python3-pil
+          mkdir -p "$RUNNER_TEMP/region-source" review
+          timeout 1100 /usr/bin/python3 godot/tools/build_swiss_regional_source.py --catalog godot/assets/elevation/swiss/source_coverage/swiss_source_coverage.json --index godot/assets/elevation/swiss/source_coverage/swiss_microtile_source_index.json --cache "$RUNNER_TEMP/region-source" --out review 2>&1 | tee review/acquisition.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swiss-regional-source-terrain
+          path: |
+            review/swiss_region_native_terrain.zip
+            review/regional_source_manifest.json
+            review/progressive_source_coverage.json
+            review/package_checksums.json
+            review/acquisition.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: swiss-regional-source-native-photography
+          path: |
+            review/swiss_region_native_photo.zip
+            review/package_checksums.json
