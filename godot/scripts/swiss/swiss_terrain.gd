@@ -52,6 +52,8 @@ var release_m:=Vector2(-10,10)
 var visual_material:ShaderMaterial
 var scenic_ring:SwissScenic
 var surveyed_skyline:SwissSurveyedSkyline
+var national_visual_lod:Node3D
+const NATIONAL_VISUAL_LOD=preload("res://scripts/swiss/swiss_national_visual_lod.gd")
 var coarse:Dictionary={}
 var fine:Dictionary={}
 var current_key:=Vector2i(-999,-999)
@@ -104,6 +106,11 @@ func build()->void:
 		scenic_ring.configure(self,true,exterior)
 		if WorldPreviewProfile.enabled("--swiss-surveyed-skyline") or (exterior and "--no-swiss-surveyed-skyline" not in OS.get_cmdline_user_args()):
 			surveyed_skyline=SwissSurveyedSkyline.new();add_child(surveyed_skyline);surveyed_skyline.configure(scenic_ring,true)
+		if WorldPreviewProfile.enabled("--swiss-national-visual-lod") and not OS.has_feature("web"):
+			national_visual_lod=NATIONAL_VISUAL_LOD.new();add_child(national_visual_lod)
+			if not national_visual_lod.configure(self):
+				national_visual_lod.queue_free();national_visual_lod=null
+				push_warning("Swiss national visual LOD requires verified full2m archive; retaining original visual meshes")
 
 func is_true_scale_swiss()->bool:return true
 func altitude_m(world_y:float)->float:return world_y+DEM.absolute_datum_m
