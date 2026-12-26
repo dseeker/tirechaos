@@ -16,10 +16,14 @@ def get(url):
 manifest={'license':'CC0 1.0','license_url':'https://polyhaven.com/license','resolution':'4k','width_m':2.0,'assets':{}}
 for asset in ('gravel_road','forrest_ground_03','leafy_grass'):
     info=json.loads(get('https://api.polyhaven.com/info/'+asset)); meta=json.loads(get('https://api.polyhaven.com/files/'+asset)); rows={}
-    for key,fmt in [('diff','jpg'),('nor_gl','jpg'),('arm','jpg'),('disp','png')]:
-        data=meta[key]['4k'][fmt]; url=data['url']; raw=get(url); assert hashlib.md5(raw).hexdigest()==data['md5'] and len(raw)==data['size'],(asset,key)
+    print(asset,'official API map keys:', sorted(meta),flush=True)
+    for key,fmt,choices in [('diff','jpg',('Diffuse','diff')),('nor_gl','jpg',('nor_gl',)),('arm','jpg',('arm','ARM')),('disp','png',('Displacement','disp'))]:
+        api_key=next((k for k in choices if k in meta),None)
+        assert api_key is not None, (asset,key,sorted(meta))
+        print(asset,key,'official API field',api_key,'formats',sorted(meta[api_key]['4k']),flush=True)
+        data=meta[api_key]['4k'][fmt]; url=data['url']; raw=get(url); assert hashlib.md5(raw).hexdigest()==data['md5'] and len(raw)==data['size'],(asset,key)
         path=out/asset/(key+'.'+fmt); path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
-        rows[key]={'file':str(path.relative_to(out)),'url':url,'bytes':len(raw),'md5':data['md5'],'sha256':hashlib.sha256(raw).hexdigest()}
+        rows[key]={'provider_api_field':api_key,'file':str(path.relative_to(out)),'url':url,'bytes':len(raw),'md5':data['md5'],'sha256':hashlib.sha256(raw).hexdigest()}
         print(asset,key,len(raw),rows[key]['sha256'],flush=True)
     manifest['assets'][asset]={'asset_url':'https://polyhaven.com/a/'+asset,'api_info':info,'maps':rows}
 # Derive actual green-role chromaticity from the original source imagery,
