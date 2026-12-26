@@ -39,10 +39,11 @@ var actual_sward_report:Dictionary={}
 var ocean_context_report:Dictionary={}
 var stream_pose_reports:Array=[]
 var stream_system
-func streaming_arm()->bool:return arm in ["stream","ocean"]
-func ecology_arm()->bool:return arm in ["ecology","sward","stream","ocean"]
-func is_green()->bool:return arm in ["source","intermediate","ecology","sward","stream","ocean"]
-func expected_shutter()->float:return 100. if arm=="baseline" else (250. if arm in ["intermediate","ecology","sward","stream","ocean"] else 500.)
+func streaming_arm()->bool:return arm in ["stream","ocean","ocean-sealed"]
+func ocean_arm()->bool:return arm in ["ocean","ocean-sealed"]
+func ecology_arm()->bool:return arm in ["ecology","sward","stream","ocean","ocean-sealed"]
+func is_green()->bool:return arm in ["source","intermediate","ecology","sward","stream","ocean","ocean-sealed"]
+func expected_shutter()->float:return 100. if arm=="baseline" else (250. if arm in ["intermediate","ecology","sward","stream","ocean","ocean-sealed"] else 500.)
 var near_mat:ShaderMaterial
 var far_mat:ShaderMaterial
 func _initialize()->void:call_deferred("run")
@@ -71,8 +72,8 @@ func prepare_materials()->void:
 	far_mat=ShaderMaterial.new()
 	if ecology_arm():
 		texture_param(near_mat,"measured_relative_field",SOURCE+"near_field_variation.png");texture_param(near_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
-		far_mat.shader=preload("res://shaders/irish_native_geographic_ocean_land.gdshader") if arm=="ocean" else preload("res://shaders/irish_native_green_context.gdshader");texture_param(far_mat,"green_color","res://assets/terrain/short_grass_albedo.jpg");texture_param(far_mat,"leafy_color","res://assets/terrain/leafy_grass_albedo.jpg");texture_param(far_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
-		if arm=="ocean":texture_param(far_mat,"ocean_source_mask",SOURCE+"ocean_source_mask.png")
+		far_mat.shader=preload("res://shaders/irish_native_geographic_ocean_land.gdshader") if ocean_arm() else preload("res://shaders/irish_native_green_context.gdshader");texture_param(far_mat,"green_color","res://assets/terrain/short_grass_albedo.jpg");texture_param(far_mat,"leafy_color","res://assets/terrain/leafy_grass_albedo.jpg");texture_param(far_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
+		if ocean_arm():texture_param(far_mat,"ocean_source_mask",SOURCE+"ocean_source_mask.png")
 	else:
 		far_mat.shader=preload("res://shaders/irish_native_context.gdshader");texture_param(far_mat,"grass_color","res://assets/terrain/short_grass_albedo.jpg" if is_green() else "res://assets/terrain/leafy_grass_albedo.jpg")
 	for p in ["res://assets/terrain/leafy_grass_albedo.jpg","res://assets/irish_surface/sparse_grass_albedo.jpg","res://assets/terrain/short_grass_albedo.jpg"]:
@@ -130,7 +131,7 @@ func build_terrain()->bool:
 			var mesh:=mesh_grid(near_data,NX,NX,i*320,j*320,321,321,O,STEP,false)
 			var mi:=MeshInstance3D.new();mi.mesh=mesh;mi.material_override=near_mat;ground.add_child(mi)
 			var col:=CollisionShape3D.new();col.shape=mesh.create_trimesh_shape();ground.add_child(col)
-	if arm=="ocean":return build_geographic_ocean_context()
+	if ocean_arm():return build_geographic_ocean_context()
 	var dims:Array=info.far_dims;var o:=Vector2(info.far_origin_xz[0],info.far_origin_xz[1]);var far:=MeshInstance3D.new()
 	far.mesh=mesh_grid(far_data,int(dims[1]),int(dims[0]),0,0,int(dims[1]),int(dims[0]),o,float(info.far_step_m),true);far.material_override=far_mat;far.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;scene.add_child(far)
 	return true
@@ -160,7 +161,11 @@ func build_geographic_ocean_context()->bool:
 	var o:=Vector2(ocean_context_report.origin_xz[0],ocean_context_report.origin_xz[1]);var end:=Vector2(ocean_context_report.end_xz[0],ocean_context_report.end_xz[1]);var far:=MeshInstance3D.new()
 	far.mesh=mesh_grid(data,nx,nz,0,0,nx,nz,o,40.,true);far.material_override=far_mat;far.extra_cull_margin=180.;far.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;scene.add_child(far)
 	var ocean:=MeshInstance3D.new();var plane:=PlaneMesh.new();plane.size=end-o;plane.subdivide_width=92;plane.subdivide_depth=80;ocean.mesh=plane;ocean.position=Vector3((o.x+end.x)*.5,0.,(o.y+end.y)*.5);ocean.extra_cull_margin=180.;ocean.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m:=ShaderMaterial.new();m.shader=preload("res://shaders/irish_native_geographic_ocean_water.gdshader");m.set_shader_parameter("ocean_source_mask",mask);m.set_shader_parameter("sea_level",float(ocean_context_report.scene_mean_sea_level_m));ocean.material_override=m;scene.add_child(ocean)
+	var m:=ShaderMaterial.new();m.shader=preload("res://shaders/irish_native_geographic_ocean_water_sealed.gdshader") if arm=="ocean-sealed" else preload("res://shaders/irish_native_geographic_ocean_water.gdshader");m.set_shader_parameter("ocean_source_mask",mask);m.set_shader_parameter("sea_level",float(ocean_context_report.scene_mean_sea_level_m));ocean.material_override=m;scene.add_child(ocean)
+	if arm=="ocean-sealed":
+		var seal:=preload("res://irish_native_coast_seal.gd").build(scene,data,nx,nz,image,o,40.,float(ocean_context_report.scene_mean_sea_level_m))
+		if int(seal.get("actual_source_classified_boundary_edges",0))<50:return false
+		ocean_context_report["actual_classified_coast_seal"]=seal
 	ocean_context_report["actual_old_far_vertex_count_copied"]=copied;ocean_context_report["actual_old_far_exact_copy_max_error_m"]=maxerr;ocean_context_report["actual_imported_mask_every_seventh_sample"]={"ocean":actual_ocean,"land_or_lake":actual_land,"unknown":actual_unknown};ocean_context_report["actual_water_collision_added"]=false;ocean_context_report["actual_scene_far_triangles"]=far_triangles
 	return true
 func role(q:Vector2)->Color:
@@ -283,7 +288,7 @@ func light()->bool:
 	e.sky=sky;e.background_mode=Environment.BG_SKY;e.background_intensity=18000.;e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;e.ambient_light_sky_contribution=1.;e.reflected_light_source=Environment.REFLECTION_SOURCE_SKY;e.tonemap_mode=Environment.TONE_MAPPER_AGX;e.tonemap_exposure=1.;e.adjustment_enabled=false
 	e.fog_enabled=true;e.fog_mode=Environment.FOG_MODE_EXPONENTIAL;e.fog_density=.00011;e.fog_aerial_perspective=.68;e.fog_light_color=Color("#aebac7");e.fog_light_energy=.42;e.fog_sky_affect=0.;e.fog_sun_scatter=.13
 	var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-sun_dir,Vector3.UP);sun.light_intensity_lux=18000.*2.366510879;sun.light_temperature=6377.;sun.light_color=Color.WHITE;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110.;scene.add_child(sun);active_sun=sun
-	lens=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=expected_shutter();lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=40000. if arm=="ocean" else 18000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
+	lens=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=expected_shutter();lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=40000. if ocean_arm() else 18000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
 	cam=Camera3D.new();cam.attributes=lens;cam.current=true;scene.add_child(cam);cam.make_current();return true
 func verified_meter(label:String)->bool:
 	var active_camera:=root.get_camera_3d();var c:=cam.attributes as CameraAttributesPhysical;var w:=active_env.camera_attributes as CameraAttributesPhysical
@@ -313,7 +318,7 @@ func run()->void:
 	for arg in flags:
 		if arg.begins_with("--irish-review="):arm=arg.trim_prefix("--irish-review=")
 	compact=flags.has("--compact-review")
-	if arm not in ["baseline","exposure","source","intermediate","ecology","sward","stream","ocean"]:fail("bad review arm");return
+	if arm not in ["baseline","exposure","source","intermediate","ecology","sward","stream","ocean","ocean-sealed"]:fail("bad review arm");return
 	output=OS.get_environment("IRISH_OUTPUT");if output.is_empty():output="user://irish_native"
 	DirAccess.make_dir_recursive_absolute(output)
 	if RenderingServer.get_current_rendering_method()!="forward_plus":fail("strict native Forward+ required");return
