@@ -1228,7 +1228,11 @@ func _build_ui() -> void:
 	tire_choice_label=_label("",16,WHITE,false);tire_choice_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;tire_choice_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tire_row.add_child(tire_choice_label)
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",18);column.add_child(row)
 	power_slider=_slider(row,"LAUNCH POWER [W/S]",2,14,9,0.25,func(v:float):power=v)
-	angle_slider=_slider(row,"AIM [A/D]",-35,35,0,0.25,func(v:float):aim=v)
+	# Golf continues from the physical lie: a missed shot can be beside
+	# or beyond the green. Keep all other precision modes' forward aim,
+	# but permit actual 360-degree recovery shots in golf.
+	var aim_limit:=180.0 if mode==Mode.GOLF else 35.0
+	angle_slider=_slider(row,"AIM [A/D]",-aim_limit,aim_limit,0,0.25,func(v:float):aim=v)
 	extra_slider=_slider(row,"ELEVATION",20,64,45,1,func(v:float):pitch=v)
 	offset_slider=_slider(row,"START OFFSET [Q/E]",-1.6,1.6,0,0.05,func(v:float):offset=v)
 	extra_slider.get_parent().visible=mode==Mode.RING

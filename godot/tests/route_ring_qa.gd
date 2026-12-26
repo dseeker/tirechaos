@@ -124,12 +124,18 @@ func run()->void:
 	var start:=first-Vector3.RIGHT*5.0
 	start.y=next_game.world.height(start.x,start.z)+.37
 	var tire:=release(next_game,start,12.0)
-	for i in 180:
+	# At 120 Hz, 180 frames is only 1.5 seconds: even an ideal
+	# 12 m/s body cannot traverse the entire 19 m start-to-third gate.
+	# Give the legal release enough real solver travel, without changing
+	# any score/geometry/velocity or moving a tire after release.
+	var last_ground:Vector3=c.ground_centers[-1]
+	var ground_wait:=ceili((last_ground.x-start.x)/12.0*Engine.physics_ticks_per_second)+Engine.physics_ticks_per_second
+	for i in ground_wait:
 		var old:=tire.position
 		await physics_frame
 		c.step(next_game,old,tire.position,tire.linear_velocity)
 		if c.sequence_awards.has("GROUND"):break
-	check(c.sequence_awards.has("GROUND") and next_game.points==1100,"natural Jolt rolling ground path collects 3 gates and 350 chain")
+	check(c.sequence_awards.has("GROUND") and next_game.points==1100 and tire.position.x>=last_ground.x and next_game.traced.count("trick_gate")==3 and next_game.traced.count("route_ring_chain")==1,"natural Jolt rolling ground path collects 3 gates and 350 chain")
 	print("GROUND FINAL ",tire.position," speed_mps ",tire.linear_velocity.length()," points ",next_game.points)
 	# One natural jump attempt, through actual ramp collision and ballistic
 	# flight. Fixed legal release energy, no steering or airborne correction.

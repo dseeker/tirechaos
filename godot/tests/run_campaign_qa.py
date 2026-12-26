@@ -166,6 +166,7 @@ SUITES=[
  ("career_movable_prop","career_movable_prop_qa",[],None),
  ("regional_whimsical_targets","whimsical_target_qa",["--whimsical-targets"],None),
  ("golf_timing_hud","golf_timing_hud_qa",[],None),
+ ("golf_heading_recovery","golf_heading_recovery_qa",[],None),
  ("standalone_mode_tire_selection","selectable_mode_tires_qa",["--dev-trial-tires"],None),
  ("standalone_mode_tire_records","mode_tire_record_qa",[],None),
  ("standalone_mode_timing_integration","mode_timing_integration_qa",[],None),
@@ -363,7 +364,7 @@ def run_suite(suite,args,out):
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
-    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
+    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
     if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:

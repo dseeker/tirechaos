@@ -23,7 +23,37 @@ func fire(p:float,h:float=0.0,loft:float=45.0,off:float=0.0):
 	check(game.state==AdvancedTireTrials.State.RESULT,"real run terminates")
 	check(game.tire.position.is_finite() and game.tire.linear_velocity.is_finite(),"finite Jolt state")
 	print("RESULT ",game.mode," ",game.stage," ",game.last_result," tire ",game.tire.position)
+func golf_course()->void:
+	await load_mode("tire_golf")
+	check(game.state==AdvancedTireTrials.State.AIM and game.goal_radius>0,"Golf ready with physical green")
+	await fire(9.0,rad_to_deg(atan2(game.goal.z-game.lie.z,game.goal.x-game.lie.x)))
+	check(game.last_result.reached and game.hole_strokes==1 and game.score==125,"natural one-shot green earns under-par bonus")
+	game.advance();await ticks(3)
+	var before_lie:=game.lie
+	await fire(14,35)
+	check(not game.last_result.reached and game.hole_strokes==2 and game.lie.is_equal_approx(before_lie),"off-course physical launch costs penalty stroke and restores lie")
+	game.advance();await ticks(3)
+	var completed:=1
+	var max_tries:=0
+	while game.state!=AdvancedTireTrials.State.COMPLETE and max_tries<100:
+		max_tries+=1
+		var d:=game.goal-game.lie
+		var range_m:=Vector2(d.x,d.z).length()
+		var p:=clampf(sqrt(range_m*2.7),3.0,13.75)
+		var heading:=rad_to_deg(atan2(d.z,d.x))
+		game.angle_slider.value=heading
+		check(absf(angle_difference(deg_to_rad(game.aim),deg_to_rad(heading)))<=deg_to_rad(.26),"actual golf control accepts physical lie-to-green bearing")
+		await fire(p,heading)
+		if game.last_result.reached: completed+=1
+		game.advance();await ticks(3)
+	check(completed==18 and game.state==AdvancedTireTrials.State.COMPLETE,"all 18 real golf holes complete")
+	check(game.total_strokes>=18 and game.total_par>=36,"stroke/par totals conserved")
+	var golf_records:=ConfigFile.new()
+	check(not game.choice.recordless() and golf_records.load(AdvancedTireTrials.RECORD_PATH)==OK and int(golf_records.get_value(game._record_section(),"best_strokes",0))==game.total_strokes,"actual normal completed golf course best strokes persist")
 func _run():
+	if "--golf-only-qa" in OS.get_cmdline_user_args():
+		await golf_course()
+		print("ADVANCED GOLF ONLY QA %d assertions, %d failures"%[checks,failures]);quit(1 if failures>0 else 0);return
 	await load_mode("dizzy_derby")
 	check(game.state==AdvancedTireTrials.State.AIM,"Derby launch ready")
 	game.power_slider.value=9
@@ -67,28 +97,7 @@ func _run():
 		check(not game.last_result.landed,"deliberate off-angle toss misses instead of fake capture")
 	game.advance()
 	check(game.state==AdvancedTireTrials.State.COMPLETE,"eight progressive ring attempts finish")
-	await load_mode("tire_golf")
-	check(game.state==AdvancedTireTrials.State.AIM and game.goal_radius>0,"Golf ready with physical green")
-	await fire(9.0,rad_to_deg(atan2(game.goal.z-game.lie.z,game.goal.x-game.lie.x)))
-	check(game.last_result.reached and game.hole_strokes==1 and game.score==125,"natural one-shot green earns under-par bonus")
-	game.advance();await ticks(3)
-	var before_lie:=game.lie
-	await fire(14,35)
-	check(not game.last_result.reached and game.hole_strokes==2 and game.lie.is_equal_approx(before_lie),"off-course physical launch costs penalty stroke and restores lie")
-	game.advance();await ticks(3)
-	var completed:=1
-	var max_tries:=0
-	while game.state!=AdvancedTireTrials.State.COMPLETE and max_tries<100:
-		max_tries+=1
-		var d:=game.goal-game.lie
-		var range_m:=Vector2(d.x,d.z).length()
-		var p:=clampf(sqrt(range_m*2.7),3.0,13.75)
-		var heading:=rad_to_deg(atan2(d.z,d.x))
-		await fire(p,heading)
-		if game.last_result.reached: completed+=1
-		game.advance();await ticks(3)
-	check(completed==18 and game.state==AdvancedTireTrials.State.COMPLETE,"all 18 real golf holes complete")
-	check(game.total_strokes>=18 and game.total_par>=36,"stroke/par totals conserved")
+	await golf_course()
 	await load_mode("avalanche_artist")
 	await fire(9.0,0.,45.,game.chain_bodies[0].position.z)
 	check(game.last_result.objects>=8 and game.last_result.chain_depth>=4,"real domino cascade grows beyond tire contact")
