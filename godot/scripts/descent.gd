@@ -165,6 +165,8 @@ var launch_controls: PanelContainer
 
 func _ready() -> void:
 	print("WORLD TOUR PROFILE active=",WorldPreviewProfile.active()," native_export=",OS.has_feature(WorldPreviewProfile.NATIVE_RELEASE_FEATURE)," flags=",WorldPreviewProfile.selected())
+	if DisplayServer.get_name()=="headless" and not OS.has_feature("web") and "--swiss-full-archive-runtime-qa" in OS.get_cmdline_user_args():
+		var witness=preload("res://scripts/swiss/swiss_native_archive_witness.gd").new();add_child(witness);witness.call_deferred("run");return
 	if DeveloperSandboxSession.enabled:next_gen_career=true
 	var capture_stage:=-1
 	for arg in OS.get_cmdline_user_args():

@@ -78,6 +78,11 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
         shutil.copy2(ROOT / name, stage / name)
     if (stage / "addons/zylann.voxel").exists():
         raise RuntimeError("Native Voxel Tools addon is not supported by Web exports")
+    # Full2m native source must never enter even a reused Web stage. Keep
+    # the original 42-tile pilot independently exported by the Web preset.
+    full_swiss = stage / "assets/elevation/swiss/detail_full"
+    if full_swiss.exists():
+        shutil.rmtree(full_swiss)
     marker.write_text("Browser build only; source is preserved.\n")
     shell = stage / "web/shell.html"
     shell_text = shell.read_text()

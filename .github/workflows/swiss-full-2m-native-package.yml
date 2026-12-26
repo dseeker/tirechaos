@@ -1,0 +1,61 @@
+name: Swiss full 2m native package preview (artifact only)
+on:
+  push:
+    branches: [godot/swiss-full-2m-native-package]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: swiss-full-2m-native-package-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package-linux:
+    # This separate lookdev lane cannot publish Pages or create releases.
+    if: github.ref == 'refs/heads/godot/swiss-full-2m-native-package'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tc-swiss-native-source/tiles
+          key: swissalti3d-2023-native-2m-047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tc-swiss-native-pinned/native-data.zip
+          key: swiss-full-2m-canonical-0a1f98ebecd64607df762fb0d5e6d3ea6640f229a47f53ff86df13d4e33c702f
+      - name: Install checked Godot editor and templates
+        run: |
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gdal python3-numpy zip
+      - name: Build exact isolated native package, run actual packaged physics witness
+        run: |
+          bash godot/tools/build_swiss_full_2m_native.sh \
+            "$RUNNER_TEMP/tc-swiss-package-${GITHUB_RUN_ID}/package" \
+            "$RUNNER_TEMP/tc-swiss-package-${GITHUB_RUN_ID}/evidence" \
+            "$RUNNER_TEMP/tc-swiss-native-pinned/native-data.zip" \
+            "$RUNNER_TEMP/tc-swiss-native-source"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: TireChaos-Swiss-full-2m-package-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/tc-swiss-package-${{ github.run_id }}/evidence
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: success()
+        with:
+          name: TireChaos-Swiss-full-2m-Linux-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/tc-swiss-package-${{ github.run_id }}/package
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

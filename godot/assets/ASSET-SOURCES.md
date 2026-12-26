@@ -231,3 +231,7 @@ once per GLB. The existing original terrain data, score and target identity are
 unchanged. Runtime support is desktop-only and explicitly opt-in while the
 environment-wide lookdev acceptance is pending. Web exports exclude these
 desktop experimental resources.
+
+### Optional native Swiss full 2 m archive
+- Source: ©swisstopo, swissALTI3D 2023 native 2 m, 144 checksum-pinned official COGs. See `assets/elevation/swiss/detail_full/NOTICE.md` for exact alignment, derivation and terms.
+- Generated at build time; 214 new residual chunks supplement the byte-identical original 42-tile pilot. The whole archive is opt-in and excluded from Web.
