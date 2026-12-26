@@ -1674,7 +1674,7 @@ func _process(delta: float) -> void:
 		challenges.update_ready(unscaled)
 	impact_cinematic.step_clock(cinematic_dt)
 	if impact_cinematic.active:
-		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world)
+		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width))
 		slow_time=maxf(0.0,ImpactCinematic.DURATION-impact_cinematic.elapsed)
 		cinematic_factor=impact_cinematic.time_factor()
 		impact_cinematic.marker_clock-=cinematic_dt
