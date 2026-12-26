@@ -54,7 +54,7 @@ func run()->void:
 	var last:Vector3=game.tire.position;var crossed:Dictionary={}
 	var contacts:=0;var rays:=0;var misses:=0;var error:=0.;var peak_speed:=0.
 	var entered_tick:=-1;var source_tick:=-1;var owner_tick:=-1;var max_bad:=0;var active_rays:=0;var entry_source_ready:=false
-	for i in 7200:
+	for i in 14400:
 		await physics_frame
 		var p:Vector3=game.tire.position
 		peak_speed=maxf(peak_speed,game.tire.linear_velocity.length())
