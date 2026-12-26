@@ -1,0 +1,76 @@
+name: Swiss genuine meadow source asset review
+on:
+  push:
+    branches: [godot/swiss-last-light-meadow-sources]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-meadow:
+    if: github.ref == 'refs/heads/godot/swiss-last-light-meadow-sources'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Acquire actual bounded complete CC0 source meadow meshes
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/swiss-meadow-source"
+          mkdir -p "$out/preview"
+          git rev-parse HEAD > "$out/source.txt"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy python3-scipy
+          /usr/bin/python3 godot/tools/acquire_swiss_last_light_meadow.py --out godot/assets/swiss_last_light_meadow 2>&1 | tee "$out/acquire.log"
+          grep -q 'MEADOW SOURCE ACQUISITION OK' "$out/acquire.log"
+          cp -a godot/assets/swiss_last_light_meadow "$out/assets"
+      - name: Actual native source models and source-only ground patch
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/swiss-meadow-source"
+          timeout 900 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|Error importing res://assets/swiss_last_light_meadow/' "$out/import.log"
+          timeout 120 godot --headless --path godot --check-only --script res://tests/swiss_last_light_meadow_source_views.gd 2>&1 | tee "$out/parse.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/parse.log"
+          export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -s "$VK_ICD_FILENAMES"
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 timeout 600 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --windowed --fixed-fps 30 --script res://tests/swiss_last_light_meadow_source_views.gd -- --capture-dir="$out/preview" 2>&1 | tee "$out/native.log"
+          grep -q 'MEADOW SOURCE IMPORT 5/5 actual-source patch 2/2' "$out/native.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' "$out/native.log"
+          /usr/bin/python3 - "$out" <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import sys,json,hashlib
+          root=Path(sys.argv[1]);p=root/'preview';m=json.loads((p/'meadow-source-native.json').read_text())
+          assert len(m['source_models'])==5 and all(x['valid'] and x['alpha_valid'] for x in m['source_models'])
+          assert m['renderer']=='forward_plus'
+          source=json.loads((root/'assets/SOURCES.json').read_text())
+          assert len(source['models'])==5 and m['actual_source_patch']['source_actual_instances']==222
+          b=Image.new('RGB',(1280,1550),(21,28,33));d=ImageDraw.Draw(b)
+          d.text((16,12),"ACTUAL COMPLETE POLY HAVEN MEADOW SOURCE / native Godot software preview, not gameplay",fill="white")
+          rows=[(r['asset'],r['asset']+' / '+str(len(r['variants']))+' source variants / '+str(r['triangles'])+' tris') for r in m['source_models']]
+          rows.extend([('actual-source-patch-low','Actual full source patch / low'),('actual-source-patch-overhead','Actual full source patch / overhead')])
+          for i,(name,caption) in enumerate(rows):
+              x=(i%2)*640;y=32+(i//2)*380
+              f=p/(name+'.png');im=Image.open(f).convert('RGB');im.thumbnail((640,360));b.paste(im,(x,y+20));d.text((x+10,y+3),caption,fill="white")
+          d.text((650,1190),"Actual patch: "+str(m['actual_source_patch']['source_actual_instances'])+" source instances",fill="white")
+          d.text((650,1212),str(m['actual_source_patch']['actual_source_triangles'])+" submitted triangles, native scale",fill="white")
+          d.text((650,1234),"No source thinning or generated vegetation geometry.",fill="white")
+          b.save(p/'actual-meadow-source-board.jpg',quality=92)
+          print("MEADOW SOURCE BOARD",hashlib.sha256((p/'actual-meadow-source-board.jpg').read_bytes()).hexdigest())
+          print("MEADOW SOURCE MANIFEST",hashlib.sha256((root/'assets/SOURCES.json').read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: swiss-last-light-meadow-source-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/swiss-meadow-source/
+          if-no-files-found: warn
+          retention-days: 7

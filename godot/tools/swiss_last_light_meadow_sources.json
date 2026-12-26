@@ -1,0 +1,377 @@
+{
+  "grass_medium_01": {
+    "asset": "grass_medium_01",
+    "info": {
+      "name": "Grass Medium 01",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "Modeling"
+      },
+      "dimensions": [
+        7266.327619552612,
+        1259.2098712921143,
+        1177.0583391189575
+      ],
+      "tags": [
+        "plant",
+        "grass",
+        "nature",
+        "green",
+        "shrub",
+        "outdoor",
+        "field",
+        "meadow",
+        "natural",
+        "foliage",
+        "small",
+        "botany"
+      ],
+      "categories": [
+        "grass",
+        "nature",
+        "ground cover",
+        "collection: pine_forest"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/grass_medium_01/grass_medium_01_2k.gltf",
+        "size": 27110,
+        "md5": "784c287f7828f8e30c4d28ebcbd90f6e"
+      },
+      "alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/grass_medium_01/grass_medium_01_alpha_2k.png",
+        "size": 1580653,
+        "md5": "0810166131307c1094d37e73a8490542"
+      }
+    },
+    "includes": {
+      "textures/grass_medium_01_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_01/grass_medium_01_nor_gl_2k.jpg",
+        "size": 3530394,
+        "md5": "7c75ce52a121de1fc00422672584f757"
+      },
+      "textures/grass_medium_01_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_01/grass_medium_01_diff_2k.jpg",
+        "size": 1166527,
+        "md5": "000814eb2149add70695cf71bfb52c4b"
+      },
+      "textures/grass_medium_01_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_01/grass_medium_01_arm_2k.jpg",
+        "size": 2256355,
+        "md5": "a530c693ba3d08be15fcbce33dc5dabe"
+      },
+      "grass_medium_01.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_medium_01/grass_medium_01.bin",
+        "size": 1006632,
+        "md5": "e0527a0561c2dae5b7b5c1b478d8c6bf"
+      }
+    }
+  },
+  "grass_medium_02": {
+    "asset": "grass_medium_02",
+    "info": {
+      "name": "Grass Medium 02",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "dimensions": [
+        3579.970385879278,
+        1406.527042388916,
+        1448.2848644256592
+      ],
+      "tags": [
+        "grass",
+        "field",
+        "meadow",
+        "shrub",
+        "small",
+        "green",
+        "nature",
+        "plant",
+        "foliage",
+        "natural",
+        "geometry nodes",
+        "ground cover",
+        "vegetation",
+        "undergrowth",
+        "ground",
+        "lawn",
+        "environment",
+        "pasture"
+      ],
+      "categories": [
+        "nature",
+        "ground cover",
+        "grass",
+        "plants",
+        "collection: verdant_trail"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/grass_medium_02/grass_medium_02_2k.gltf",
+        "size": 8864,
+        "md5": "fc24d97b602c74c1a9357a7570ae2b87"
+      },
+      "alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/grass_medium_02/grass_medium_02_alpha_2k.png",
+        "size": 303260,
+        "md5": "3b2ba296de3cffad18e8119e6ca693e5"
+      }
+    },
+    "includes": {
+      "textures/grass_medium_02_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_02/grass_medium_02_nor_gl_2k.jpg",
+        "size": 353362,
+        "md5": "9ca6e2499ce71446f0cd8a3fc8c54a1b"
+      },
+      "textures/grass_medium_02_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_02/grass_medium_02_diff_2k.jpg",
+        "size": 456989,
+        "md5": "3431e6de76f40f25bef48755f4c6a76a"
+      },
+      "textures/grass_medium_02_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_02/grass_medium_02_arm_2k.jpg",
+        "size": 698115,
+        "md5": "66eb24d4e6dbda01faad666a3517dcd1"
+      },
+      "grass_medium_02.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/grass_medium_02/grass_medium_02.bin",
+        "size": 272048,
+        "md5": "145041ae03fe02783a0adbd1cdcb4988"
+      }
+    }
+  },
+  "fern_02": {
+    "asset": "fern_02",
+    "info": {
+      "name": "Fern 02",
+      "authors": {
+        "Rob Tuytel": "scanning",
+        "Rico Cilliers": "modeling"
+      },
+      "dimensions": [
+        1972.5302457809448,
+        1724.0281701087952,
+        427.6947118341923
+      ],
+      "tags": [
+        "plant",
+        "fern",
+        "foliage",
+        "jungle",
+        "shrub",
+        "bush",
+        "leaf",
+        "leaves",
+        "green",
+        "nature",
+        "forest",
+        "outdoor"
+      ],
+      "categories": [
+        "plants",
+        "nature",
+        "collection: smugglers_cove",
+        "collection: pine_forest"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fern_02/fern_02_2k.gltf",
+        "size": 6899,
+        "md5": "904c73900125e017f5e76ac1cdd906fe"
+      },
+      "alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fern_02/fern_02_alpha_2k.png",
+        "size": 230089,
+        "md5": "ff18f7e8e869c58eac8f9c7d7c519f4a"
+      }
+    },
+    "includes": {
+      "textures/fern_02_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fern_02/fern_02_diff_2k.jpg",
+        "size": 993703,
+        "md5": "ba8bbb9dc9ff55bdc081565cd926d776"
+      },
+      "textures/fern_02_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fern_02/fern_02_arm_2k.jpg",
+        "size": 850856,
+        "md5": "7f7b46e813a3cb4811405191de0ecdce"
+      },
+      "fern_02.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+        "size": 176176,
+        "md5": "c061e9255f7d36ae9ce0e92ef3e100b2"
+      },
+      "textures/fern_02_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fern_02/fern_02_nor_gl_2k.jpg",
+        "size": 1365615,
+        "md5": "00936dff4661dc9fe1f2fbe6c000615a"
+      }
+    }
+  },
+  "weed_plant_02": {
+    "asset": "weed_plant_02",
+    "info": {
+      "name": "Weed Plant 02",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "Modeling"
+      },
+      "dimensions": [
+        2125.253051519394,
+        290.9194082021713,
+        75.0729264691472
+      ],
+      "tags": [
+        "nature",
+        "natural",
+        "bush",
+        "shrub",
+        "green",
+        "plant",
+        "outdoor",
+        "leaf",
+        "botany",
+        "leaves",
+        "forest",
+        "jungle",
+        "foliage",
+        "small",
+        "field",
+        "meadow"
+      ],
+      "categories": [
+        "nature",
+        "plants",
+        "ground cover",
+        "collection: the_shed"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/weed_plant_02/weed_plant_02_2k.gltf",
+        "size": 9128,
+        "md5": "d8a430593da2222596743f19868a384f"
+      },
+      "alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/weed_plant_02/weed_plant_02_alpha_2k.png",
+        "size": 420666,
+        "md5": "47efb600ae3dc785c2978bf65f84c15b"
+      }
+    },
+    "includes": {
+      "textures/weed_plant_02_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/weed_plant_02/weed_plant_02_nor_gl_2k.jpg",
+        "size": 2569183,
+        "md5": "c9141036671d1b13841a17df18945359"
+      },
+      "textures/weed_plant_02_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/weed_plant_02/weed_plant_02_arm_2k.jpg",
+        "size": 2042103,
+        "md5": "0849fef5384b7b0d6d1aaadec40eb459"
+      },
+      "textures/weed_plant_02_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/weed_plant_02/weed_plant_02_diff_2k.jpg",
+        "size": 1566453,
+        "md5": "97165d40d029a652ada297f06f382c4f"
+      },
+      "weed_plant_02.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/weed_plant_02/weed_plant_02.bin",
+        "size": 330884,
+        "md5": "31440e5d2ad17eff90fcf83f3dbe989e"
+      }
+    }
+  },
+  "fir_sapling_medium": {
+    "asset": "fir_sapling_medium",
+    "info": {
+      "name": "Fir Sapling Medium",
+      "authors": {
+        "Rob Tuytel": "photography",
+        "Rico Cilliers": "modeling"
+      },
+      "dimensions": [
+        26091.576099395752,
+        5434.919834136963,
+        9163.89086842537
+      ],
+      "tags": [
+        "fir",
+        "sapling",
+        "medium",
+        "needles",
+        "woodland",
+        "branches",
+        "environment",
+        "coniferous",
+        "tree",
+        "plants",
+        "foliage",
+        "geometry nodes"
+      ],
+      "categories": [
+        "plants",
+        "nature",
+        "trees",
+        "collection: pine_forest"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+        "size": 17059,
+        "md5": "ab770a7f4437bb1585c856e9467345cf"
+      },
+      "alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_twigs_alpha_2k.png",
+        "size": 996187,
+        "md5": "1d93929d869e5539ec245ae3eddb7243"
+      }
+    },
+    "includes": {
+      "textures/fir_sapling_medium_branches_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_branches_nor_gl_2k.jpg",
+        "size": 3920997,
+        "md5": "5fa93c73d145cacdb258a29e3860a1ae"
+      },
+      "textures/fir_sapling_medium_branches_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_branches_diff_2k.jpg",
+        "size": 2839282,
+        "md5": "e9375177560503904ece137474cfde0b"
+      },
+      "textures/fir_sapling_medium_branches_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_branches_arm_2k.jpg",
+        "size": 2783615,
+        "md5": "1ffec60c862633f2bb5c47f2102651cf"
+      },
+      "textures/fir_sapling_medium_twigs_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_twigs_nor_gl_2k.jpg",
+        "size": 1611490,
+        "md5": "2072f6b164184f0ca9b41f8623bfec06"
+      },
+      "textures/fir_sapling_medium_twigs_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_twigs_diff_2k.jpg",
+        "size": 908300,
+        "md5": "f5e2dd9085334845f662fc11c60eb713"
+      },
+      "textures/fir_sapling_medium_twigs_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_twigs_arm_2k.jpg",
+        "size": 1271524,
+        "md5": "2fcac76cebb4f5fdc7fba2f31e02a490"
+      },
+      "fir_sapling_medium.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_sapling_medium/fir_sapling_medium.bin",
+        "size": 74159400,
+        "md5": "d3976657a03ce2e6eccfa56b378bbcd0"
+      }
+    },
+    "range": [
+      33098292,
+      74159399,
+      74159400
+    ]
+  }
+}
