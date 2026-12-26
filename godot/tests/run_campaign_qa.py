@@ -178,6 +178,8 @@ SUITES=[
  ("ring_late_stage_solvability","ring_late_solvability_qa",[],None),
  ("minigame_viewport_pointer_launch","minigame_pointer_launch_qa",[],None),
  ("career_moving_crate_studs","career_moving_crate_studs_qa",[],None),
+ ("moving_crate_camera","moving_crate_camera_qa",["--career-moving-props","--trace-stride=4"],None),
+ ("impact_whole_tire_framing","impact_whole_tire_framing_qa",["--career-moving-props","--trace-stride=4"],None),
  ("storm_height_cache","storm_height_cache_qa",[],None),
  ("storm_supported_rest","storm_supported_rest_qa",[],None),
  ("avalanche_summit_probe","avalanche_summit_probe",["--avalanche-summit-run"],None),
@@ -368,10 +370,11 @@ def run_suite(suite,args,out):
     env["XDG_DATA_HOME"]=str(out/"isolated-saves"/name)
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
-    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
+    impact_cadence=name in ("moving_crate_camera","impact_whole_tire_framing")
+    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","60" if impact_cadence else "120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
     if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
-    if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
+    if name=="regional_ground_ecology_desktop" or impact_cadence: cmd.remove("--low-quality")
     start=time.monotonic()
     try:
         # The surveyed natural-career gate can require ten independent

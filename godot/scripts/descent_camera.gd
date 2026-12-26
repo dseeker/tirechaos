@@ -7,6 +7,8 @@ var manual:=0
 var formation:=preload("res://scripts/formation_drone.gd").new()
 const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRONE,Shot.OVERHEAD,Shot.HERO,Shot.LAUNCH]
 var subject_radius:=.40
+const ImpactFrame=preload("res://scripts/impact_framing.gd")
+var impact_framing_last:Dictionary={}
 # Shared world-scale presentation for the real-SI career.
 var career_scale_framing:=false
 var shot:=Shot.LAUNCH
@@ -75,7 +77,7 @@ func predict_interest(p:Vector3,v:Vector3,world:MountainWorld) -> void:
 			interest_point=target.global_position+target.gait_velocity*eta
 
 func director_snapshot() -> Dictionary:
-	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved}
+	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved,"impact_envelope":impact_framing_last}
 
 func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorld) -> bool:
 	var point:=interest_point
@@ -103,7 +105,7 @@ func reset_transient() -> void:
 	interest_clock=0.0
 	gopro_anchored=false
 	gopro_cooldown=0.0
-	visibility_corrections=0;visibility_unresolved=0;visibility_last.clear()
+	visibility_corrections=0;visibility_unresolved=0;visibility_last.clear();impact_framing_last.clear()
 
 func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	if manual==Shot.FORMATION:return
@@ -337,7 +339,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	if running and manual==0:
 		ensure_framed(p)
 
-func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld)->void:
+func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25)->void:
 	var real_dt:=minf(dt,.12)
 	var horizontal:=Vector3(v.x,0,v.z)
 	if horizontal.length()>1.0:
@@ -356,7 +358,11 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	shot=Shot.HERO
 	initialized=true
 	apply_cinematic_lens(real_dt,world,data.mm,data.aperture,p.lerp(data.target,.35 if sequence.paired else 0.0),data.wide,"IMPACT_MOVING_ORBIT")
-	ensure_framed(p)
+	if career_scale_framing:
+		impact_framing_last=ImpactFrame.fit(self,focal,p,tire_basis,subject_radius,tire_width,lens)
+		focal=impact_framing_last.focus
+		impact_framing_last.erase("focus")
+	else:ensure_framed(p)
 
 func finish_impact_cinematic()->void:
 	hit_time=0.0
