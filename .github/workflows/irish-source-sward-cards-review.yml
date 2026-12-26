@@ -1,0 +1,71 @@
+name: Irish source photographic card native review
+on:
+  push:
+    branches: [godot/irish-source-sward-cards-lookdev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-and-matched-native:
+    if: github.ref == 'refs/heads/godot/irish-source-sward-cards-lookdev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Native source import and QA
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/irish-cards"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source.txt"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          timeout 900 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/import.log"
+          for test in irish_source_sward_card_qa irish_source_sward_card_views; do
+            timeout 180 godot --headless --path godot --check-only --script "res://tests/$test.gd" 2>&1 | tee "$out/$test-parse.log"
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/$test-parse.log"
+          done
+          XDG_DATA_HOME="$RUNNER_TEMP/irish-qa-profile" timeout 600 godot --headless --path godot --fixed-fps 120 --script res://tests/irish_source_sward_card_qa.gd -- --irish-scale --regional-landcover-art --regional-ground-ecology --regional-woodland-groves --irish-source-relief --irish-source-sward --irish-source-sward-cards 2>&1 | tee "$out/focused.log"
+          python3 - "$out/focused.log" <<'PY'
+          import re,sys
+          s=open(sys.argv[1]).read()
+          m=re.search(r"IRISH SOURCE CARD QA (\d+)/(\d+)",s)
+          assert m and int(m[1])==int(m[2]) and int(m[2])>0,s[-3000:]
+          assert not re.search(r"SCRIPT ERROR:|Parse Error:|Failed to load script",s),s[-3000:]
+          PY
+          XDG_DATA_HOME="$RUNNER_TEMP/irish-base-qa-profile" timeout 600 godot --headless --path godot --fixed-fps 120 --script res://tests/descent_outdoor_art.gd -- --low-quality 2>&1 | tee "$out/default-outdoor.log"
+          grep -q 'OUTDOOR QA .* 0 failures' "$out/default-outdoor.log"
+      - name: Capture actual independent native software Forward+ scenes
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/irish-cards"
+          export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -s "$VK_ICD_FILENAMES"
+          export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+          vulkaninfo --summary 2>&1 | tee "$out/vulkan-summary.log"
+          for mode in baseline candidate; do
+            mkdir -p "$out/$mode" "$RUNNER_TEMP/irish-profile-$mode"
+            flag=()
+            if [[ "$mode" == candidate ]]; then flag+=(--irish-source-sward-cards); fi
+            XDG_DATA_HOME="$RUNNER_TEMP/irish-profile-$mode" timeout 1200 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --windowed --fixed-fps 30 --script res://tests/irish_source_sward_card_views.gd -- --irish-scale --regional-landcover-art --regional-ground-ecology --regional-woodland-groves --irish-source-relief --irish-source-sward --capture-dir="$out/$mode" --card-review-mode="$mode" "${flag[@]}" 2>&1 | tee "$out/$mode.log"
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' "$out/$mode.log"
+            test -s "$out/$mode/manifest.json"
+          done
+      - name: Validate exact camera, terrain, geometry, target and lighting matches
+        run: /usr/bin/python3 godot/tests/validate_irish_source_sward_card_review.py "$RUNNER_TEMP/irish-cards"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-source-card-native-software-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/irish-cards/
+          if-no-files-found: warn
+          retention-days: 7
