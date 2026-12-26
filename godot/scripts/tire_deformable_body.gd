@@ -67,7 +67,7 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 						wildlife_witnesses[id]={"frame":frame,"contact":point,"normal":normal,"incoming":snow_previous_velocity,"solver_after":state.linear_velocity,"solver_impulse":impulse,"solver_impulse_ns":j,"normal_slip":snow_previous_velocity.dot(normal)}
 				var slip:float=maxf((state.linear_velocity+state.angular_velocity.cross(offset)).slide(normal).length(),(snow_previous_velocity+snow_previous_angular.cross(offset)).slide(normal).length())
 				if collider is StaticBody3D:
-					surface_manifolds.append({"collider":collider,"point":point,"incoming":snow_previous_velocity,"velocity":state.linear_velocity,"impulse":j,"slip":slip,"dt":state.step})
+					surface_manifolds.append({"collider":collider,"collider_shape":state.get_contact_collider_shape(i),"point":point,"incoming":snow_previous_velocity,"velocity":state.linear_velocity,"impulse":j,"slip":slip,"dt":state.step})
 				if snow_contact_sink.is_valid() and collider.is_in_group("everest_snow_surface"):
 					snow_contact_sink.call(point,snow_previous_velocity,j,mass,deformation.radius,state.step,state.linear_velocity,deformation.width,slip)
 				if everest_target_contact_sink.is_valid() and collider.is_in_group("everest_nextgen_target"):

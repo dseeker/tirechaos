@@ -18,6 +18,8 @@ var far_mat:ShaderMaterial
 var near_triangles:=0
 var far_triangles:=0
 var stone_count:=0
+var source_wall
+var removed_old_wall_stones:=0
 var collar_triangles:=0
 var collar_data:PackedFloat32Array
 var collar_info:Dictionary={}
@@ -65,7 +67,7 @@ func sync(p:Vector3)->void:
 func snapshot()->Dictionary:
  var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
  stats.erase("actual_source")
- return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
 func lighting()->bool:
  var env_node:=WorldEnvironment.new()
  var e:=Environment.new()
@@ -178,6 +180,10 @@ func stones()->bool:
  # Actual visible mapped wall segment, with deliberately small varied physical
  # scan pieces, not a blocking artificial wall across the launch field.
  var wall:=StaticBody3D.new();wall.name="InterpretedPhotoBoundaryScannedStones";scene.add_child(wall)
+ var source_wall_type=preload("res://scripts/irish_dingle_source_wall.gd")
+ if source_wall_type.requested():
+  source_wall=source_wall_type.new()
+  source_wall.prepare(profile,line)
  for k in range(2,line.size()-1):
   var a:=Vector2(line[k][0],line[k][1]);var b:=Vector2(line[k+1][0],line[k+1][1]);var v:=b-a;var count:=ceili(v.length()/.58)
   for i in count:
@@ -186,8 +192,18 @@ func stones()->bool:
    for row in 2:
     var m:=meshes[rng.randi_range(0,meshes.size()-1)];var box:=m.get_aabb();var scale:=Vector3(.58,.24,.46) / box.size;var basis:=Basis(Vector3.UP,-atan2(v.y,v.x)+rng.randf_range(-.1,.1)).scaled(scale)
     var center:=Vector3(q.x,height(q)+.12+row*.21,q.y);var pos:=center-basis*box.get_center()
+    # Consume exactly the same old mesh/rotation RNG for every old stone,
+    # including removed ones, preserving unrelated old geometry byte-for-byte.
+    if source_wall!=null and source_wall.replacement_cell(k,i):
+     removed_old_wall_stones+=1
+     continue
     var mi:=MeshInstance3D.new();mi.mesh=m;mi.transform=Transform3D(basis,pos);wall.add_child(mi)
     var hull:=m.create_convex_shape(true,true);var pts:=PackedVector3Array()
     for p in hull.points:pts.append(basis*p+pos)
     var shape:=ConvexPolygonShape3D.new();shape.points=pts;var cs:=CollisionShape3D.new();cs.shape=shape;wall.add_child(cs);stone_count+=1
+ if source_wall!=null and source_wall.mesh!=null:
+  if removed_old_wall_stones!=18 or not source_wall.attach(wall):return false
+  source_wall.report["actual_removed_old_colliders"]=removed_old_wall_stones
+  source_wall.report["actual_remaining_old_colliders"]=stone_count
+  stone_count+=1
  return stone_count>30
