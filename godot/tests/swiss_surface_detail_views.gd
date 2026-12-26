@@ -7,6 +7,10 @@ var game:Node3D
 var out:=""
 var rows:Array[Dictionary]=[]
 var failures:=0
+var warmup:=48
+var software:=false
+var source_sha:=""
+var expected_size:=Vector2i.ZERO
 func _initialize()->void:call_deferred("run")
 func hide_canvas(node:Node)->void:
 	if node is CanvasLayer:node.visible=false
@@ -14,9 +18,24 @@ func hide_canvas(node:Node)->void:
 func run()->void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
+		if a=="--software-forward-plus-review":software=true
+		if a.begins_with("--capture-warmup-frames="):warmup=int(a.trim_prefix("--capture-warmup-frames="))
+		if a.begins_with("--capture-source-sha="):source_sha=a.trim_prefix("--capture-source-sha=")
+		if a.begins_with("--capture-expected-size="):
+			var pieces:=a.trim_prefix("--capture-expected-size=").split("x")
+			if pieces.size()==2:expected_size=Vector2i(int(pieces[0]),int(pieces[1]))
 	if out.is_empty() or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):
 		print("Requires native physical Forward+; no Compatibility/headless substitution.");quit(2);return
-	DirAccess.make_dir_recursive_absolute(out)
+	var rd:RenderingDevice=RenderingServer.get_rendering_device()
+	var driver:=RenderingServer.get_current_rendering_driver_name()
+	var device:=rd.get_device_name() if rd else "none"
+	if software:
+		if rd==null or driver!="vulkan" or not ("llvmpipe" in device.to_lower() or "lavapipe" in device.to_lower()) or warmup!=3 or expected_size!=Vector2i(480,270) or source_sha.length()!=40 or not source_sha.is_valid_hex_number(false):
+			printerr("Software Forward+ explicit renderer/size/warmup/SHA guard failed: ",device," ",driver);quit(2);return
+	elif warmup!=48:
+		printerr("Native review requires 48 warmup frames");quit(2);return
+	print("SWISS FORWARD REVIEW DEVICE ",JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"driver":driver,"device":device,"display":DisplayServer.get_name(),"software_review":software,"source_sha":source_sha}))
+	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	RenderingServer.render_loop_enabled=false
 	var settings:=root.get_node("PlayerSettings")
 	settings.set_value("quality",2,false);settings.set_value("contact_shadows",false,false);settings.set_value("outdoor_atmosphere",0,false)
@@ -36,6 +55,8 @@ func run()->void:
 	var requested:=WorldPreviewProfile.enabled("--swiss-surface-detail")
 	var material:ShaderMaterial=game.world.visual_material
 	var actual:=material.shader.resource_path==Detail.SHADER and bool(material.get_shader_parameter("swiss_surface_detail_enabled"))
+	if software and (not root.use_taa or root.msaa_3d!=Viewport.MSAA_2X or not bool(material.get_shader_parameter("swiss_photo_macro_enabled"))):
+		printerr("Software review quality or photo macro guard failed");quit(4);return
 	if actual!=requested:
 		print("Actual source material selection did not match requested candidate");quit(4);return
 	var summit:=Vector2(SwissTerrain.TRUE_SUMMIT_M)
@@ -54,7 +75,7 @@ func run()->void:
 	await shot("05-near-ground-contact",near,Vector3(-6,4,0),target,65.0)
 	var file:=FileAccess.open(out.path_join("swiss-surface-views.json"),FileAccess.WRITE)
 	if file==null:quit(5);return
-	file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"physical_units":true,"capture_kind":"actual SwissTerrain inspection; no launch/score mutation","shader":material.shader.resource_path,"candidate":actual,"photo_macro":material.get_shader_parameter("swiss_photo_macro_enabled"),"args":OS.get_cmdline_user_args(),"shots":rows},"\t")+"\n")
+	file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"driver":driver,"device":device,"software_review":software,"source_sha":source_sha,"warmup_frames":warmup,"taa":root.use_taa,"msaa":root.msaa_3d,"physical_units":true,"capture_kind":"actual SwissTerrain inspection; no launch/score mutation","shader":material.shader.resource_path,"candidate":actual,"photo_macro":material.get_shader_parameter("swiss_photo_macro_enabled"),"args":OS.get_cmdline_user_args(),"shots":rows},"\t")+"\n")
 	file.close()
 	quit(1 if failures>0 or rows.size()!=5 else 0)
 
@@ -71,11 +92,18 @@ func shot(label:String,q:Vector2,offset:Vector3,target:Vector3,vfov:float)->void
 	physical.frustum_focus_distance=CinematicLens.hyperfocal_m(physical.frustum_focal_length,physical.exposure_aperture)
 	cam.attributes=physical
 	RenderingServer.render_loop_enabled=true
-	for i in 48:await RenderingServer.frame_post_draw
+	var draws:=0
+	var primitives:=0
+	for i in warmup:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		draws=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		primitives=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		print("SWISS FORWARD REVIEW FRAME ",label," ",i+1," draws=",draws," primitives=",primitives)
 	var im:=root.get_texture().get_image()
 	var err:=ERR_CANT_CREATE if im==null or im.is_empty() else im.save_png(out.path_join(label+".png"))
 	RenderingServer.render_loop_enabled=false
-	if err!=OK:
+	if err!=OK or draws<=0 or primitives<=0 or (expected_size!=Vector2i.ZERO and im.get_size()!=expected_size):
 		failures+=1;printerr("SWISS SURFACE CAPTURE ERROR ",label," ",err);return
-	var row:={"name":label,"source_xz_m":[q.x,q.y],"terrain_altitude_m":game.world.altitude_m(ground.y),"ground_world":LabTrace.vec(ground),"eye_world":LabTrace.vec(eye),"target_world":LabTrace.vec(target),"physical_vertical_fov_deg":physical.get_fov(),"physical_focal_mm":physical.frustum_focal_length,"manual_ev100":log(physical.exposure_aperture*physical.exposure_aperture*physical.exposure_shutter_speed*100.0/physical.exposure_sensitivity)/log(2.0),"width":im.get_width(),"height":im.get_height(),"sha256":FileAccess.get_sha256(out.path_join(label+".png"))}
+	var row:={"name":label,"draws":draws,"primitives":primitives,"source_xz_m":[q.x,q.y],"terrain_altitude_m":game.world.altitude_m(ground.y),"ground_world":LabTrace.vec(ground),"eye_world":LabTrace.vec(eye),"target_world":LabTrace.vec(target),"physical_vertical_fov_deg":physical.get_fov(),"physical_focal_mm":physical.frustum_focal_length,"manual_ev100":log(physical.exposure_aperture*physical.exposure_aperture*physical.exposure_shutter_speed*100.0/physical.exposure_sensitivity)/log(2.0),"width":im.get_width(),"height":im.get_height(),"sha256":FileAccess.get_sha256(out.path_join(label+".png"))}
 	rows.append(row);print("ACTUAL SWISS SURFACE VIEW ",JSON.stringify(row))
