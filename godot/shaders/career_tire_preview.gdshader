@@ -6,6 +6,15 @@ uniform sampler2D side_atlas:filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scan_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scan_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scan_arm:filter_linear_mipmap_anisotropic,repeat_enable;
+// Optional native hero: genuine entire circumference 4K source-derived
+// crown, front and back maps. Existing class art is untouched by default.
+uniform bool suv_full_scan_enabled=false;
+uniform sampler2D suv_scan_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D suv_scan_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D suv_scan_arm:filter_linear_mipmap_anisotropic,repeat_enable;
+vec2 suv_scan_uv(float azimuth,float axial,float tile){
+	return vec2(fract(azimuth),(tile*1024.0+16.5+clamp(axial,0.0,1.0)*991.0)/3072.0);
+}
 uniform float radius=0.4;
 uniform float bead_radius=0.25;
 uniform float width=0.25;
@@ -131,6 +140,30 @@ void fragment() {
 	vec3 rubber=base_tint*(0.66+0.74*arm.r)+rgb*0.39;
 	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*.10),vec3(.014,.0145,.015),liner);
 	ROUGHNESS=mix(clamp(compound_roughness+(arm.g-.7)*.30+groove*.12-marked*.035,.42,.98),.65,liner);
+	vec2 full_scan_detail=vec2(0.0);
+	if(suv_full_scan_enabled){
+		// Exact azimuth shared with visual height; front/back source
+		// projections are already oriented into the canonical local basis.
+		vec2 cuv=suv_scan_uv(u,v,0.0);
+		float source_side=mix(.084,1.0,clamp(radial,0.0,1.0));
+		vec2 suv=suv_scan_uv(u,source_side,mix(2.0,1.0,front));
+		vec3 sc=mix(texture(suv_scan_color,suv).rgb,texture(suv_scan_color,cuv).rgb,crown);
+		arm=mix(texture(suv_scan_arm,suv).rgb,texture(suv_scan_arm,cuv).rgb,crown);
+		vec2 cn=texture(suv_scan_normal,cuv).rg*2.0-1.0;
+		vec2 sn=texture(suv_scan_normal,suv).rg*2.0-1.0;
+		// Calibrate verified dark source luminance into plausible black
+		// rubber reflectance under the same coherent physical daylight.
+		// No added noise, tiled tread, fabricated wear or brand markings.
+		float gray=dot(sc,vec3(.2126,.7152,.0722));
+		if(livery_neutral){sc=mix(sc,vec3(gray),.45);}
+		sc=max(sc*2.6,vec3(.006));
+		ALBEDO=mix(sc*(1.0+marked*.08),vec3(.014,.0145,.015),liner);
+		ROUGHNESS=mix(clamp(arm.g,.46,.98),.65,liner);
+		full_scan_detail=mix(sn*.95,cn*.62,crown);
+		// Retain only the game's own correct class/size emboss and livery.
+		full_scan_detail+=(side.gb*2.0-1.0)*vec2(mix(-1.0,1.0,front),mix(1.0,-1.0,front))*marked*.35;
+		groove=0.0;
+	}
 	// Decal uses original undeformed coordinates, so it remains aligned
 	// with tire flex. Explicitly exclude tread crown, inner liner and bead
 	// opening. Roughness, scan normal and wear remain those of rubber.
@@ -154,10 +187,11 @@ void fragment() {
 	ALBEDO=mix(ALBEDO,vec3(.72,.79,.84),clamp(ground.b*crown,0.0,.85));
 	METALLIC=0.0;
 	SPECULAR=0.46;
-	AO=mix(0.72+arm.r*.28-groove*.16,.82,liner);
+	AO=mix(suv_full_scan_enabled?clamp(arm.r,.35,1.0):(0.72+arm.r*.28-groove*.16),.82,liner);
 	AO_LIGHT_AFFECT=0.18;
 	vec2 detail=mix((side.gb*2.0-1.0)*vec2(mix(-1.0,1.0,front),mix(1.0,-1.0,front)),(tread.ba*2.0-1.0)*.26,crown);
 	detail=(detail+micro_n*.26)*(1.0-liner*.8);
+	if(suv_full_scan_enabled){detail=full_scan_detail*(1.0-liner*.8);}
 	vec3 base=normalize(NORMAL);
 	vec3 t=normalize(azimuth_view-base*dot(azimuth_view,base));
 	vec3 b=normalize(cross(base,t));

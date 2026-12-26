@@ -80,8 +80,8 @@ static func apply_livery_material(mat:ShaderMaterial,tire_id:String,design_id:in
 	var catalog:=livery_catalog()
 	if catalog!=null:return bool(catalog.call("apply_material",mat,Progress.TIRE_IDS.find(tire_id),design_id))
 	return design_id==0
-static func livery_material(spec:Dictionary,design_id:int)->ShaderMaterial:
-	var mat:=Art.material(spec)
+static func livery_material(spec:Dictionary,design_id:int,authentic_suv:=false)->ShaderMaterial:
+	var mat:=Art.material(spec,-1,authentic_suv)
 	apply_livery_material(mat,str(spec.get("id","")),design_id)
 	return mat
 func fitting_preference_available(tire_id:String,level:int)->bool:
