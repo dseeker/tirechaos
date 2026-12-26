@@ -36,7 +36,9 @@ func run()->void:
 	check(w.regional_profile.get("field").manifest.original_float32_le_sha256=="42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c","unchanged exact source DTM")
 	if "--highland-observed-light" in OS.get_cmdline_user_args():
 		var sun_dirs:=Vector3(sin(deg_to_rad(216.))*cos(deg_to_rad(43.1)),sin(deg_to_rad(43.1)),-cos(deg_to_rad(216.))*cos(deg_to_rad(43.1)))
-		check(w.exposure.exposure_shutter_speed==400. and not w.exposure.auto_exposure_enabled and w.sky_sun_direction.is_equal_approx(sun_dirs),"actual coherent measured HDR source direction and fixed physical exposure")
+		var ev_factor:=pow(w.exposure.exposure_aperture,2.)*w.exposure.exposure_shutter_speed/w.exposure.exposure_sensitivity
+		print("HIGHLAND LIGHT ",JSON.stringify({"aperture":w.exposure.exposure_aperture,"inverse_shutter":w.exposure.exposure_shutter_speed,"iso":w.exposure.exposure_sensitivity,"ev_factor":ev_factor,"sun_direction":str(w.sky_sun_direction),"source_panorama":str(w.env.sky.sky_material.get_shader_parameter("panorama").resource_path) if w.env.sky.sky_material is ShaderMaterial else "none"}))
+		check(absf(ev_factor-256.)<.01 and not w.exposure.auto_exposure_enabled and w.sky_sun_direction.is_equal_approx(sun_dirs),"actual coherent measured HDR source direction and invariant physical exposure")
 	g._select_tire(2);g.slow_enabled=false
 	var target:=w.targets.get_node_or_null("B1-SITE-15") as DescentTarget
 	if target==null or not is_instance_valid(target.light_body):quit(4);return

@@ -83,16 +83,16 @@ jobs:
           grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
-          args=(--highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light)
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light)
           if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-observed-habitat --highland-observed-full-plants); fi
-          timeout 300s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_observed_source_qa.gd -- "${args[@]}" 2>&1 | tee review/headless.log
+          XDG_DATA_HOME="$RUNNER_TEMP/headless-data" XDG_CONFIG_HOME="$RUNNER_TEMP/headless-config" timeout 300s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_observed_source_qa.gd -- "${args[@]}" 2>&1 | tee review/headless.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/headless.log
       - name: Genuine native Forward+ frames, same physical source and controls
         run: |
           set -euo pipefail
-          args=(--highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light)
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light)
           if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-observed-habitat --highland-observed-full-plants); fi
-          HIGHLAND_REVIEW_OUT="$PWD/review" timeout 900s xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 960x540 --fixed-fps 30 --script tests/highland_observed_source_qa.gd -- "${args[@]}" 2>&1 | tee review/render.log
+          XDG_DATA_HOME="$RUNNER_TEMP/render-data" XDG_CONFIG_HOME="$RUNNER_TEMP/render-config" HIGHLAND_REVIEW_OUT="$PWD/review" timeout 900s xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 960x540 --fixed-fps 30 --script tests/highland_observed_source_qa.gd -- "${args[@]}" 2>&1 | tee review/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/render.log
           test -s review/01-ready.png && test -s review/02-motion.png
       - uses: actions/upload-artifact@v4
