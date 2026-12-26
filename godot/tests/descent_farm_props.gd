@@ -1,4 +1,5 @@
 extends SceneTree
+const CompactTargets=preload("res://tests/compact_target_contract.gd")
 # Staged local starts identify actual environmental physical contacts.
 # They do not call the break/release function, add points, or force score.
 var game:Node3D
@@ -81,7 +82,7 @@ func run()->void:
 	check(stats.base_stones==49 and stats.loose_capstones==21,"seven short natural multi-course side wall fragments, not transverse spans")
 	check(stats.shelters==3 and stats.fence_rails==18,"modeled shelters and individually collidable rails")
 	check(props.wood.normal_enabled and props.wood.albedo_texture!=null and props.wood.roughness_texture!=null,"real PBR timber maps")
-	check(game.world.target_count==51,"ordinary target set conserved")
+	check(CompactTargets.matches(game.world),"original and authored catalog target set conserved")
 	await test_section("Wall_32_01",Vector3.BACK,"dry_stone")
 	game.load_stage(0,true)
 	await ticks(5)

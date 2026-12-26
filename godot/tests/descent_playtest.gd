@@ -1,4 +1,5 @@
 extends SceneTree
+const CompactTargets=preload("res://tests/compact_target_contract.gd")
 var game: Node3D
 var assertions:=0
 var failures:=0
@@ -49,7 +50,7 @@ func run() -> void:
 		if b!=0:
 			game.load_stage(b,true)
 			await frame(2)
-		check(game.world.target_count==51,"stage %d has 51 targets in central and flank pockets"%b)
+		check(CompactTargets.matches(game.world),"stage %d exact original and authored catalog target IDs in central and flank pockets"%b)
 		check(game.world.height(MountainWorld.START,0)-game.world.height(game.world.finish_x,0)>float(MountainWorld.BIOMES[b].drop)*0.70,"stage %d genuine descent"%b)
 		check(game.tire.freeze,"stage %d preview frozen"%b)
 		await capture("%d-01-summit"%b)

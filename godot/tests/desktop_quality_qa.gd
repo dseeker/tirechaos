@@ -1,4 +1,5 @@
 extends SceneTree
+const CompactTargets=preload("res://tests/compact_target_contract.gd")
 ## Actual scene/resource state checks; headless does not prove rendered quality.
 var checks:=0
 var failures:=0
@@ -71,7 +72,7 @@ func run()->void:
 		for cell in world.irish_meadow.cells:
 			if cell.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or cell.visibility_range_fade_mode!=GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED or cell.visibility_range_end<44.0: stable=false
 	check(stable,"grass never flips whole shadow cells or dither fade across moving tire route")
-	check(world.target_count==51,"gameplay targets unchanged")
+	check(CompactTargets.matches(world),"original target IDs and authored catalog additions unchanged")
 	var report:Dictionary=root.get_node("GPUCapture").report()
 	check(report.taa and report.msaa_3d==Viewport.MSAA_4X and report.grass_shadow_cells.hardware_casters==0,"F7 report exposes actual AA and grass caster state")
 	check(report.has("framebuffer_width") and report.has("window_width") and report.render_width_estimated>0,"F7 separates logical viewport from physical framebuffer and render size")

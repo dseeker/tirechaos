@@ -1,4 +1,5 @@
 extends SceneTree
+const CompactTargets=preload("res://tests/compact_target_contract.gd")
 # Verifies real regional assets, matched photographic sky, physical/render
 # surface agreement, treeline and weather containment without changing runs.
 var tests:=0
@@ -30,7 +31,7 @@ func run()->void:
 		if pano!=null: sky_seen[pano.resource_path]=true
 		check(absf(world.sky_sun_direction.y-sin(deg_to_rad(sun_elev[stage])))<0.015,"stage %d measured sky light elevation"%stage)
 		check(world.env.fog_density>0.0 and world.env.background_intensity>6000.0 and world.env.tonemap_mode==Environment.TONE_MAPPER_AGX,"stage %d physical light/atmosphere profile"%stage)
-		check(world.target_count==51 and world.hazard_count==3+stage*7,"stage %d same target and hazard count"%stage)
+		check(CompactTargets.matches(world) and world.hazard_count==3+stage*7,"stage %d exact original/catalog target IDs and unchanged hazard count"%stage)
 		check(world.outside_map(Vector3(MountainWorld.MAP_MAX_X+2,0,0)),"stage %d open-map boundary unchanged"%stage)
 		var trees:=count_instances(world,"TreeCopses")
 		var grass:=count_instances(world,"Meadow")
