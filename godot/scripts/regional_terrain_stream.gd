@@ -70,6 +70,7 @@ var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
 # Native Highland source detail is a visual-only profile, not a physical LOD.
 var highland_visual_plan:Dictionary={}
+var highland_measured_normal_material:ShaderMaterial
 var base_visual_build_ms:=0.0
 var base_visual_peak_ms:=0.0
 var base_visual_triangles:=0
@@ -93,7 +94,11 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
 	if bridges_enabled and profile is HighlandSurveyTerrain and HighlandSurveyCliffDetail.allowed():
 		highland_visual_plan=HighlandSurveyCliffDetail.plan(profile)
-		if not highland_visual_plan.is_empty():survey_cliff_spacings=highland_visual_plan.spacings
+		if not highland_visual_plan.is_empty():
+			survey_cliff_spacings=highland_visual_plan.spacings
+			if "--highland-adaptive-source-normals" in OS.get_cmdline_user_args() and material.shader.resource_path=="res://shaders/highland_observed_habitat.gdshader":
+				highland_measured_normal_material=material.duplicate() as ShaderMaterial
+				highland_measured_normal_material.set_shader_parameter("measured_cliff_normals",true)
 	if profile is DolomiteSurveyTerrain and not survey_cliff_spacings.is_empty() and DolomiteCliffFacetPilot.allowed():
 		survey_facet_mapwide=DolomiteCliffFacetPilot.mapwide_allowed()
 		survey_facet_keys=DolomiteCliffFacetPilot.keys(survey_facet_mapwide)
@@ -118,7 +123,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				base_visual_build_ms+=ms;base_visual_peak_ms=maxf(base_visual_peak_ms,ms)
 				var measured_mesh:=m.mesh as ArrayMesh
 				if measured_mesh!=null:base_visual_triangles+=measured_mesh.surface_get_array_index_len(0)/3
-				m.material_override=material
+				m.material_override=highland_measured_normal_material if highland_measured_normal_material!=null and int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))<=4 else material
 				# Highland selectively enables a bounded actual coarse caster set
 				# after the camera exists; never cast the entire map/apron by default.
 				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() and highland_visual_plan.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

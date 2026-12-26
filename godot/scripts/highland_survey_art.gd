@@ -74,6 +74,7 @@ func material(web:bool)->ShaderMaterial:
 	if textures.size()!=4:return null
 	var m:=ShaderMaterial.new()
 	m.shader=preload("res://shaders/highland_observed_habitat.gdshader") if observed and not web else (preload("res://shaders/highland_survey_habitat_web.gdshader") if web else preload("res://shaders/highland_survey_habitat.gdshader"))
+	if observed and not web:m.set_shader_parameter("measured_cliff_normals",false)
 	for k in textures:m.set_shader_parameter(k,textures[k])
 	m.set_shader_parameter("source_min",lower);m.set_shader_parameter("source_span",span);m.set_shader_parameter("source_size",Vector2(size))
 	var t:="res://assets/terrain/";var i:="res://assets/irish_surface/"
@@ -89,3 +90,4 @@ func material(web:bool)->ShaderMaterial:
 			if n==null or orm==null:status="missing physical source maps "+k;return null
 			m.set_shader_parameter(k+"_normal",n);m.set_shader_parameter(k+"_orm",orm)
 	return m
+
