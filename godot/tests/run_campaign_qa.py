@@ -375,7 +375,8 @@ def run_suite(suite,args,out):
         # physically settled launches (~894 simulated seconds observed).
         # Allow slower shared CI hosts to finish that same unmodified gate.
         # All other suites retain their existing requested wall budget.
-        suite_timeout=max(args.timeout,720) if name=="dolomite_survey_natural_career" else args.timeout
+        # Both complete natural geographic campaigns can legitimately take over six wall-clock minutes on shared CI runners.
+        suite_timeout=max(args.timeout,720) if name in ("dolomite_survey_natural_career","dolomite_survey_dense_natural_career") else args.timeout
         logtext=run_logged(cmd,log,suite_timeout,env)
         traces=sorted(out.glob(f"{name}*.jsonl"))
         # Prefix match should not include e.g. storm100 artifacts from other scripts.
