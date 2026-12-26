@@ -65,6 +65,7 @@ func _prepare_worker(keys:Array[Vector2i],prior:Dictionary)->Dictionary:
 
 func prewarm(keys:Array[Vector2i])->bool:
 	if keys.size()>MAX_REGION_SOURCE or keys.is_empty() or keys==current_keys():return false
+	if keys.size()==2 and absi(keys[0].x-keys[1].x)+absi(keys[0].y-keys[1].y)!=1:return false
 	for k in keys:
 		if not eligible(k):return false
 	if not super.prewarm(keys):return false

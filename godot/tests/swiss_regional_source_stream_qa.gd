@@ -67,13 +67,18 @@ func run()->void:
 			max_bad=maxi(max_bad,int(snap.bad_enabled_blocks));max_live=maxi(max_live,int(snap.live_source_microtiles))
 			trace.append({"tick":i,"p":[p.x,p.y,p.z],"speed":game.tire.linear_velocity.length(),"score":game.stage_score,"hits":game.hit_ids.size(),"owned":native,"source_keys":world.source_stream.current_keys()})
 		if game.state!="RUNNING":break
-	var handoffs:Array=world.source_stream.commit_history
+	var handoffs:Array=world.source_stream.commit_history;var cardinal_pairs:=true
 	for h in handoffs:
 		if float(h.safe_clearance_m)>=0.:min_support=minf(min_support,float(h.safe_clearance_m))
 		max_handoff_jump=maxf(max_handoff_jump,float(h.probe_query_jump_m))
+		var keys:Array=h.active_microtiles
+		if keys.size()==2:
+			var a:Vector2i=keys[0];var b:Vector2i=keys[1]
+			if absi(a.x-b.x)+absi(a.y-b.y)!=1:cardinal_pairs=false
 	check(contacts>0 and rays>0 and error<.002 and misses==0,"actual tire contacts and ground ray/query agreement without missed ground")
 	check(active_rays>0 and visited_owned.size()>=2,"actual normal trajectory occupies multiple native source microtiles")
 	check(handoffs.size()>=2 and min_support>=18. and max_handoff_jump<.00015,"actual multiple source ownership transfers occur only outside tire clearance, without local query jumps")
+	check(cardinal_pairs,"every actual source ownership window is a cardinally contiguous pair or a single tile")
 	check(native_crossings>=1,"actual tire crosses at least one internal seam with both neighboring native tiles active")
 	check(max_bad==0 and legacy_dup==0 and max_live<=2,"bounded maximum two source microtiles and no duplicate active legacy/source owners")
 	check(game.state=="RUN COMPLETE","actual stage reached supported natural rest")

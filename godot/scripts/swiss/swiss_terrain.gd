@@ -488,6 +488,21 @@ func _regional_prepare_legacy_transfer(incoming:Array,outgoing:Array)->float:
 	source_ownership_events.append({"regional":true,"incoming":incoming.duplicate(),"outgoing":outgoing.duplicate()})
 	return float(Time.get_ticks_usec()-start)/1000.
 
+func _regional_exit_step(q:Vector2,direction:Vector2,k:Vector2i)->Vector2i:
+	var o:=Vector2(-4960,-5280)+Vector2(k)*160.0
+	# Ray/slab exit times from the finite measured geographic cell.
+	# For an ahead tile the first exit is computed at the projected ray
+	# intersection, not by an arbitrary diagonal neighbor or camera axis.
+	var tx:=INF;var tz:=INF
+	if absf(direction.x)>.0001:tx=((o.x+160. if direction.x>0. else o.x)-q.x)/direction.x
+	if absf(direction.y)>.0001:tz=((o.y+160. if direction.y>0. else o.y)-q.y)/direction.y
+	if tx<0.:tx=INF
+	if tz<0.:tz=INF
+	if tx==INF and tz==INF:
+		return Vector2i(int(signf(direction.x)),0) if absf(direction.x)>=absf(direction.y) else Vector2i(0,int(signf(direction.y)))
+	if tx<=tz:return Vector2i(int(signf(direction.x)),0)
+	return Vector2i(0,int(signf(direction.y)))
+
 func _service_regional_source(p:Vector3,v:Vector3)->void:
 	var q:=Vector2(p.x,p.z);var probe:=_source_probe()
 	var actual:=q if probe==null else Vector2(probe.position.x,probe.position.z)
@@ -507,28 +522,44 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 			_advance_source_stream();return
 		if speed<.5:direction=Vector2(-1,0)
 		direction=direction.normalized()
-		# Current/source-support tile remains in the desired window whenever
-		# possible; a new tile must be outside the actual tire safety radius.
-		var candidates:Array[Vector2i]=[key]
-		var ahead:Vector2i=source_stream.key_at(q+direction*clampf(speed*6.0,45.,150.))
-		if ahead not in candidates:candidates.append(ahead)
-		# A target still inside the current tile does not justify replacing
-		# the already prepared neighbor. Outside/near-boundary lookahead
-		# retains the actual motion-directed ahead priority.
-		if ahead==key:
-			for k in current:
-				if k not in candidates:candidates.append(k)
+		# Predict the actual first crossed edge of each tile. Adjacent
+		# source pair must share a full cardinal edge, never a diagonal
+		# pair whose intervening physical path would remain fallback.
+		var first_step:=_regional_exit_step(q,direction,key)
+		var primary:=key
+		var forward:Vector2i=key+first_step
 		var cardinal:Array[Vector2i]=[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 		cardinal.sort_custom(func(a,b):return Vector2(a).dot(direction)>Vector2(b).dot(direction))
+		if not source_stream.eligible(primary) or (primary not in current and source_stream.distance_to_tile(actual,primary)<=REGIONAL_STREAM.SAFE_CLEARANCE):
+			var options:Array[Vector2i]=[forward]
+			for step in cardinal:
+				if key+step not in options:options.append(key+step)
+			var selected:=false
+			for candidate in options:
+				if source_stream.eligible(candidate) and (candidate in current or source_stream.distance_to_tile(actual,candidate)>REGIONAL_STREAM.SAFE_CLEARANCE):
+					primary=candidate;selected=true;break
+			if not selected:
+				_advance_source_stream();return
+		want.append(primary)
+		var exit:=_regional_exit_step(q,direction,primary)
+		var next:=primary+exit
+		var next_candidates:Array[Vector2i]=[next]
+		# The native neighbor that will be entered next is preferred.
+		# Existing pair may remain when the next edge is still well beyond
+		# actual velocity lookahead and both old tiles remain contiguous.
+		var ahead:Vector2i=source_stream.key_at(q+direction*clampf(speed*6.,45.,150.))
+		if primary==key and ahead==key:
+			for k in current:
+				if k!=primary and absi(k.x-primary.x)+absi(k.y-primary.y)==1 and k not in next_candidates:
+					next_candidates.push_front(k)
 		for step in cardinal:
-			if key+step not in candidates:candidates.append(key+step)
-		for k in candidates:
+			if primary+step not in next_candidates:next_candidates.append(primary+step)
+		for k in next_candidates:
 			if not source_stream.eligible(k):continue
 			if k in current or source_stream.distance_to_tile(actual,k)>REGIONAL_STREAM.SAFE_CLEARANCE:
-				want.append(k)
-				if want.size()>=REGIONAL_STREAM.MAX_REGION_SOURCE:break
+				want.append(k);break
 		want.sort()
-		if not want.is_empty() and want!=current and Engine.get_physics_frames()-regional_last_commit_tick>=120:source_stream.prewarm(want)
+		if want!=current and Engine.get_physics_frames()-regional_last_commit_tick>=120:source_stream.prewarm(want)
 	_advance_source_stream()
 
 func _finish_detail_prefetch(block:=false)->void:
