@@ -9,6 +9,8 @@ const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var panel:ColorRect
 var was_paused:=false
+var prior_focus:WeakRef
+var return_button:Button
 var controls:Dictionary={}
 var status:Label
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
@@ -110,18 +112,39 @@ func _input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_F12 or (is_instance_valid(panel) and panel.visible and event.keycode==KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
+		if event.keycode==KEY_ESCAPE and _close_dropdowns():return
 		toggle_menu()
+
+func _close_dropdowns()->bool:
+	var found:=false
+	for control in controls.values():
+		if control is OptionButton and control.get_popup().visible:
+			control.get_popup().hide()
+			found=true
+	return found
 
 func toggle_menu() -> void:
 	if not is_instance_valid(panel): return
 	if panel.visible:
+		_close_dropdowns()
 		panel.hide()
 		get_tree().paused=was_paused
+		var previous:Variant=prior_focus.get_ref() if prior_focus!=null else null
+		prior_focus=null
+		if is_instance_valid(previous) and previous is Control and previous.is_visible_in_tree() and previous.focus_mode!=Control.FOCUS_NONE:
+			previous.grab_focus()
+		else:
+			var owner:=get_viewport().gui_get_focus_owner()
+			if is_instance_valid(owner):owner.release_focus()
 	else:
+		var owner:=get_viewport().gui_get_focus_owner()
+		prior_focus=weakref(owner) if owner!=null else null
 		was_paused=get_tree().paused
 		get_tree().paused=true
 		_sync_controls()
 		panel.show()
+		var nav:=get_node_or_null("/root/ModeNavigation")
+		return_button.text="BACK TO MODE SELECTION" if is_instance_valid(nav) and nav.hub.visible else ("BACK TO PAUSE MENU" if is_instance_valid(nav) and nav.pause_panel.visible else "RETURN TO GAME")
 		controls["master"].grab_focus()
 
 func _build_menu() -> void:
@@ -196,6 +219,7 @@ func _build_menu() -> void:
 	var reset:=Button.new()
 	reset.text="RESTORE DEFAULTS"
 	var back:=Button.new()
+	return_button=back
 	back.text="RETURN TO GAME"
 	for b in [reset,back]:
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -209,6 +233,21 @@ func _build_menu() -> void:
 		actions.add_child(b)
 	reset.pressed.connect(restore_defaults)
 	back.pressed.connect(toggle_menu)
+	# Tab and vertical focus cannot escape into the paused mode or Hub.
+	# Left/right remain native for sliders and dropdowns.
+	var items:Array[Control]=[]
+	for control in controls.values():
+		if control is Control and control.focus_mode!=Control.FOCUS_NONE:items.append(control)
+	items.append(reset);items.append(back)
+	for i in items.size():
+		var item:=items[i]
+		item.focus_next=item.get_path_to(items[(i+1)%items.size()])
+		item.focus_previous=item.get_path_to(items[posmod(i-1,items.size())])
+		item.focus_neighbor_top=item.focus_previous
+		item.focus_neighbor_bottom=item.focus_next
+		if not item is Slider and not item is OptionButton:
+			item.focus_neighbor_left=item.get_path_to(item)
+			item.focus_neighbor_right=item.get_path_to(item)
 	panel.hide()
 	_sync_controls()
 

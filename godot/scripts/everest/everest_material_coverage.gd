@@ -36,7 +36,7 @@ static func noise2(p:Vector2)->float:
 # CPU mirror of the artistic shader weights, for coverage/distribution
 # metrics on the surveyed grid. Floating-point GPU hash rounding may differ;
 # native screenshots are separate proof of rendered appearance.
-static func weights(xz:Vector2,altitude:float,n:Vector3,shape:Color)->Dictionary:
+static func weights(xz:Vector2,altitude:float,n:Vector3,shape:Color,survey_relief_visual:=false)->Dictionary:
 	var slope:=1.0-n.y
 	var broad:=noise2(xz/180.0)
 	var weather:=noise2(xz/43.0+Vector2(13.2,7.4))
@@ -50,6 +50,10 @@ static func weights(xz:Vector2,altitude:float,n:Vector3,shape:Color)->Dictionary
 	var high:=smoothstep(7550.0,8600.0,altitude)
 	var sunward:=smoothstep(.04,.64,Vector2(n.x,n.z).dot(Vector2(-.43,.59).normalized()))
 	var exposed:=clampf(steep*(.71+.28*regional)+ridge*smoothstep(.035,.22,slope)*.21+wind*rough*.14+moraine*(.30+.24*(1.0-valley))+sunward*steep*.09-valley*(1.0-steep)*.12,0.0,.97)
+	if survey_relief_visual:
+		var ridge_rock:=smoothstep(.055,.31,slope)*(.58+.34*rough+.08*shape.b)
+		ridge_rock*=1.0-.34*valley*(1.0-steep)
+		exposed=clampf(maxf(exposed,ridge_rock*(.78+.22*regional)),0.0,.97)
 	var drift:=clampf(valley*(1.0-steep)*(.60+.25*regional)+(1.0-wind)*.16,0.0,.95)
 	var crust:=high*wind*(.35+.65*ridge)*(1.0-exposed)
 	var glacial:=smoothstep(5350.0,5900.0,altitude)*(1.0-smoothstep(7250.0,8050.0,altitude))

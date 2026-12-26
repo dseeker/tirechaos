@@ -19,6 +19,8 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
 SUITES=[
+ ("web_stable_ground_shadows","web_stable_ground_shadows_qa",["--web-stable-shadows"],None),
+ ("web_stable_ground_shadows_fallback","web_stable_ground_shadows_qa",["--web-stable-shadows","--web-shadowmaps"],None),
  ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
  ("free_exploration_foundation","free_exploration_foundation_qa",[],None),
  ("free_exploration_irish","free_exploration_live_qa",["--explore-stage=0","--explore-seeded-save"],None),
@@ -43,6 +45,7 @@ SUITES=[
  ("irish_mapped_leaf_stage","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-hedge-leaf-hlod","--mapped-stage-only"],None),
  ("irish_mapped_natural","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-single-run"],"irish_mapped_terminal"),
  ("career_garage_visual","career_garage_visual_qa",[],None),
+ ("career_garage_showroom","career_garage_showroom_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
  ("impact_cinematic_manual","impact_cinematic_qa",["--manual"],None),
  ("impact_cinematic_comfort","impact_cinematic_qa",["--comfort"],None),
@@ -141,6 +144,32 @@ SUITES=[
  ("dolomite_visuals","dolomite_visuals_qa",["--dolomite-radial"],None),
  ("campaign","descent_campaign",[],["--require-hero-return","--require-unlocks"]),
  ("campaign_content","descent_campaign_content",[],["--allow-no-impacts"]),
+ ("route_ring_collectibles","route_ring_qa",[],None),
+ ("geographic_route_rings","geographic_route_ring_qa",[],None),
+ ("geographic_foley","geographic_foley_qa",[],None),
+ ("regional_trail_height","regional_trail_height_qa",[],None),
+ ("everest_survey_relief","everest_survey_relief_qa",["--everest-survey-relief"],None),
+ # Isolated engine proof supplements, never substitutes for whole-scene QA.
+ ("career_livery_progress","career_livery_progress_qa",[],None),
+ ("tire_livery_catalog","tire_livery_catalog_qa",[],None),
+ ("tire_fittings_catalog","tire_fittings_qa",[],None),
+ ("career_customization_ui","career_customization_ui_qa",[],None),
+ ("career_fitting_physics","career_fitting_physics_qa",[],None),
+ ("career_movable_prop","career_movable_prop_qa",[],None),
+ ("regional_whimsical_targets","whimsical_target_qa",["--whimsical-targets"],None),
+ ("golf_timing_hud","golf_timing_hud_qa",[],None),
+ ("standalone_mode_tire_selection","selectable_mode_tires_qa",[],None),
+ ("standalone_mode_tire_records","mode_tire_record_qa",[],None),
+ ("standalone_mode_timing_integration","mode_timing_integration_qa",[],None),
+ ("standalone_mode_intentional_aim","minigame_manual_defaults_qa",[],None),
+ ("standalone_short_course_progression","manual_short_courses_progression_qa",[],None),
+ ("ring_eight_stage_progression","manual_ring_progression_qa",[],None),
+ ("ring_late_stage_solvability","ring_late_solvability_qa",[],None),
+ ("minigame_viewport_pointer_launch","minigame_pointer_launch_qa",[],None),
+ ("career_moving_crate_studs","career_moving_crate_studs_qa",[],None),
+ ("storm_height_cache","storm_height_cache_qa",[],None),
+ ("avalanche_summit_probe","avalanche_summit_probe",["--avalanche-summit-run"],None),
+ ("avalanche_summit_full","avalanche_summit_qa",["--avalanche-summit-run"],None),
  ("playtest","descent_playtest",[],["--require-hero-return"]),
  ("open_world","descent_open_world",[],["--allow-no-impacts"]),
  ("route_sweep","descent_route_sweep",[],["--allow-no-impacts"]),
@@ -170,18 +199,27 @@ SUITES=[
  ("mode_hub","mode_hub_qa",[],["--allow-empty-session"]),
  ("premium_mode_hub","premium_mode_hub_qa",[],None),
  ("universal_navigation","universal_mode_navigation_qa",[],None),
+ ("navigation_focus","navigation_focus_qa",[],None),
  ("scenery_physics","scenery_physics_qa",[],None),
  ("web_mesh_budget","web_mesh_budget_qa",[],None),
  ("formation_modes","formation_modes_qa",[],None),
  ("avalanche_camera","avalanche_camera_qa",[],None),
  ("avalanche_hud","avalanche_hud_qa",[],None),
  ("career_progress","career_progress_qa",[],None),
+ ("career_score_guard","career_score_guard_qa",[],None),
+ ("career_static_duplicate_score","career_static_duplicate_score_qa",[],None),
+ ("geographic_score_retention","geographic_score_retention_qa",[],None),
  ("career_catalog_physics","career_catalog_physics_qa",[],None),
  ("swiss_foundation","swiss_foundation_qa",[],None),
  ("career_tire_scale","career_tire_scale_qa",[],None),
  ("career_runtime","career_runtime_qa",[],None),
+ ("developer_sandbox_state","developer_sandbox_state_qa",[],None),
+ ("developer_sandbox_runtime","developer_sandbox_runtime_qa",[],None),
+ ("developer_sandbox_flow","developer_sandbox_flow_qa",[],None),
+ ("developer_sandbox_wip_features","developer_sandbox_wip_features_qa",[],None),
  ("career_default_launch","career_default_launch_qa",[],None),
  ("career_wildlife_visibility","career_wildlife_visibility_qa",[],"career_wildlife"),
+ ("career_persistent_wildlife","career_persistent_wildlife_qa",[],"persistent_wildlife"),
  ("career_light_carton","career_light_carton_qa",[],None),
  ("tire_terrain_fx","tire_terrain_fx_qa",[],"terrain_fx"),
  ("career_hit_runtime","career_hit_runtime_qa",[],None),
@@ -208,8 +246,10 @@ SUITES=[
  ("storm_beach","avalanche_regions_qa",["--storm-map=3","--storm-count=100","--storm-pattern=3"],"avalanche"),
  ("storm_cosmic","avalanche_regions_qa",["--storm-map=4","--storm-count=100","--storm-pattern=2"],"avalanche"),
  ("storm_records","avalanche_records_qa",[],"avalanche"),
+ ("avalanche_tire_selector","avalanche_tire_selector_qa",["--dev-all-tires"],None),
  ("trials","tire_trials",[],"trials"),
  ("advanced_trials","advanced_trials",[],"advanced_trials"),
+ ("compact_trial_hud_layout","compact_trial_hud_layout_qa",[],None),
  ("long_trials","long_trials_course_qa",[],"advanced_trials"),
  ("creator","chaos_creator",[],"creator"),
  ("industrial_course","industrial_course_qa",["--trace-stride=60"],"industrial_course"),
@@ -246,7 +286,8 @@ def run_suite(suite,args,out):
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
-    if name not in ("persistence","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
+    # The sandbox flow verifies actual saved-profile loading and restoration.
+    if name not in ("persistence","developer_sandbox_flow","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
     if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:
@@ -256,6 +297,9 @@ def run_suite(suite,args,out):
         traces=[x for x in traces if x.name==trace.name or x.name.startswith(name+".session")]
         if policy is not None and not traces: raise RuntimeError(f"missing trace: {trace}")
         count=0
+        if name=="career_static_duplicate_score":
+            run_logged([sys.executable,"tests/validate_rested_score_guard.py",str(log)],out/f"{name}-rested-pb.validation",60)
+            count+=1
         if name=="industrial_reference_art":
             oldenv=env.copy();oldenv["XDG_DATA_HOME"]=str(out/"isolated-saves"/(name+"-baseline"))
             oldtrace=out/f"{name}-baseline.jsonl";oldlog=out/f"{name}-baseline.log"
@@ -351,6 +395,8 @@ def run_suite(suite,args,out):
             geographic=out/f"{name}.session02.jsonl"
             run_logged([sys.executable,"tests/validate_geographic_rest.py",str(geographic),"--require-valley-continuation"],out/"geographic-rest-specific.validation",60)
             count+=1
+        elif policy=="persistent_wildlife":
+            run_logged([sys.executable,"tests/validate_persistent_wildlife.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="career_wildlife":
             run_logged([sys.executable,"tests/validate_career_wildlife.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
         elif policy=="industrial_art":

@@ -182,7 +182,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	_cache[cache_key]=mesh
 	return mesh
 
-static func material(spec:Dictionary) -> ShaderMaterial:
+static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/career_tire_preview.gdshader")
 	var clean:=Image.create(1,1,false,Image.FORMAT_RGBA8)
@@ -199,4 +199,5 @@ static func material(spec:Dictionary) -> ShaderMaterial:
 	mat.set_shader_parameter("look_index",LOOK_IDS.find(str(spec.id)))
 	mat.set_shader_parameter("compound_roughness",float(spec.roughness))
 	mat.set_shader_parameter("compound_albedo",Vector3(float(spec.tint[0]),float(spec.tint[1]),float(spec.tint[2])))
+	if design_id>=0:preload("res://scripts/tire_livery_catalog.gd").apply_material(mat,str(spec.id),design_id)
 	return mat

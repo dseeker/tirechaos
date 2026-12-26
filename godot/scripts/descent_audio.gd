@@ -44,6 +44,8 @@ func _ready() -> void:
 	for cue in ["cow_moo","sheep_bleat","corvid_call"]:
 		var sample:=_field(cue)
 		if sample: wildlife_samples[cue]=sample
+	effects["ring_pickup"]=preload("res://scripts/route_ring_sound.gd").chime(false)
+	effects["ring_chain"]=preload("res://scripts/route_ring_sound.gd").chime(true)
 	small_splash=_field("splash_small")
 	if small_splash==null: small_splash=effects["water"]
 	for k in ["meadow","alpine","gale","wind"]:
@@ -226,6 +228,9 @@ func impact(p: Vector3,kind: int,power: float) -> void:
 	var pitch:=clampf(0.90+power*0.009,0.9,1.18)
 	_play_voice(p,samples[k],gain,pitch)
 	_play_voice(p,effects[["wood","metal","stone"][k]],gain-7.5,pitch*0.91)
+
+func collect_ring(p:Vector3,index:int,chain:bool)->void:
+	_play_voice(p,effects["ring_chain" if chain else "ring_pickup"],-11.0,1.0 if chain else 1.0+index*.08)
 
 func effect(p: Vector3,kind:String,power:float) -> void:
 	if not effects.has(kind): return

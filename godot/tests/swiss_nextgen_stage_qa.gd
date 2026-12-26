@@ -38,7 +38,7 @@ func run()->void:
 		all.append(row);print("SWISS CAREER ROUTE ",JSON.stringify(row));check(game.state!="RUNNING" and end.is_finite(),"untampered gravity-driven run ends normally")
 		if bool(game.stage_result.get("passed",false)):break
 	var from_events:=0;var hits:=0
-	for e in game.events:
+	for e in game.score_events:
 		if e.event=="physical_target_hit":from_events+=int(e.data.base_points);hits+=1
 		if e.event=="ledger_reward":from_events+=int(e.data.points)
 	check(from_events==game.stage_score and hits==game.hit_ids.size(),"actual contact events and earned rewards exactly account for score")

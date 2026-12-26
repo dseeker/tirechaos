@@ -3,6 +3,7 @@ extends Node3D
 ## Standalone regional terrain for Avalanche. The visible mesh is also the
 ## exact trimesh collider. All regional modifiers are gameplay physics, not
 ## camera-dependent or decorative scoring triggers.
+const Summit=preload("res://scripts/storm_summit_terrain.gd")
 const NAMES:=["FACTORY MELTDOWN","URBAN SPRAWL","MOUNTAIN PASS","BEACH BONANZA","COSMIC CHAOS"]
 const PROFILES:=[
 	{"angle":0.22,"gravity":1.0,"friction":0.78,"drag":0.05,"description":"Industrial demolition yard"},
@@ -21,6 +22,7 @@ const MOUNTAIN_Z0:=-150.0
 const MOUNTAIN_Z1:=150.0
 const MOUNTAIN_STEP:=3.0
 static func bounds(index:int)->Rect2:
+	if index==2 and Summit.enabled():return Rect2(Summit.X0,Summit.Z0,Summit.X1-Summit.X0,Summit.Z1-Summit.Z0)
 	return Rect2(MOUNTAIN_X0,MOUNTAIN_Z0,MOUNTAIN_X1-MOUNTAIN_X0,MOUNTAIN_Z1-MOUNTAIN_Z0) if index==2 else Rect2(X0,Z0,X1-X0,Z1-Z0)
 
 static func _mountain_raw(x:float,z:float)->float:
@@ -54,9 +56,10 @@ var region:=0
 var headless:=false
 var hazards: Array[StaticBody3D]=[]
 var terrain: StaticBody3D
+var summit_height_cache:=PackedFloat64Array()
 
 static func height_for(index:int,x:float,z:=0.0) -> float:
-	if index==2:return _mountain_height(x,z)
+	if index==2:return Summit.height(x,z) if Summit.enabled() else _mountain_height(x,z)
 	# 230 × 76 metre continuous arena. Launch hillside, intermediate
 	# transition and long downstream demolition terraces use one mesh.
 	var a:float=PROFILES[index].angle
@@ -81,6 +84,10 @@ static func height_for(index:int,x:float,z:=0.0) -> float:
 		3:return base+envelope*(sin(x*0.35+z*0.16)*0.42+sin(z*0.27)*0.34)
 		4:return base+envelope*pow(absf(z)/38.0,2.0)*1.5
 	return base
+
+func runtime_height(x:float,z:float)->float:
+	if not summit_height_cache.is_empty() and not Summit.legacy_queries():return Summit.height_from_cache(summit_height_cache,x,z)
+	return height_for(region,x,z)
 
 func build(index:int,low_detail:bool) -> void:
 	region=index
@@ -123,14 +130,18 @@ func _build_geometry(material:Material)->void:
 	var step:=MOUNTAIN_STEP if region==2 else 1.0
 	var nx:=roundi(dimensions.size.x/step)
 	var nz:=roundi(dimensions.size.y/step)
+	# Each real aligned summit vertex sampled once instead of repeatedly
+	# interpolating four analytic heights for every shared triangle.
+	summit_height_cache=Summit.build_height_cache() if region==2 and Summit.enabled() else PackedFloat64Array()
+	var cached:=summit_height_cache
 	for i in nx:
 		for j in nz:
 			var x:=dimensions.position.x+float(i)*step
 			var z:=dimensions.position.y+float(j)*step
-			var va:=Vector3(x,height_for(region,x,z),z)
-			var vb:=Vector3(x+step,height_for(region,x+step,z),z)
-			var vc:=Vector3(x,height_for(region,x,z+step),z+step)
-			var vd:=Vector3(x+step,height_for(region,x+step,z+step),z+step)
+			var va:=Vector3(x,cached[i*(nz+1)+j] if not cached.is_empty() else height_for(region,x,z),z)
+			var vb:=Vector3(x+step,cached[(i+1)*(nz+1)+j] if not cached.is_empty() else height_for(region,x+step,z),z)
+			var vc:=Vector3(x,cached[i*(nz+1)+j+1] if not cached.is_empty() else height_for(region,x,z+step),z+step)
+			var vd:=Vector3(x+step,cached[(i+1)*(nz+1)+j+1] if not cached.is_empty() else height_for(region,x+step,z+step),z+step)
 			for v in [va,vb,vc,vb,vd,vc]:
 				st.set_uv(Vector2(v.x,v.z)*0.33)
 				st.add_vertex(v)
@@ -172,14 +183,15 @@ func _build_geometry(material:Material)->void:
 			_box(Vector3(10,.9,75),Vector3(x,height_for(region,x)-1.0,0),metal,false)
 
 func _scenic_height(x:float,z:float)->float:
-	var bx:=clampf(x,MOUNTAIN_X0,MOUNTAIN_X1)
-	var bz:=clampf(z,MOUNTAIN_Z0,MOUNTAIN_Z1)
+	var b:=bounds(2)
+	var bx:=clampf(x,b.position.x,b.end.x)
+	var bz:=clampf(z,b.position.y,b.end.y)
 	var d:=Vector2(x-bx,z-bz).length()
 	# The edge is continuous with the physical terrain before a visible
 	# ravine falls away; far rocky crests are purely horizon scenery.
 	var cliff:=50.0*smoothstep(0.0,45.0,d)
 	var hills:float=(68.0+38.0*sin(x*.008+z*.004)+24.0*sin(x*.018-z*.011)+12.0*sin(x*.041+z*.035)+d*.095)*smoothstep(80.0,230.0,d)
-	return _mountain_raw(bx,bz)-cliff+hills
+	return (Summit.raw(bx,bz) if Summit.enabled() else _mountain_raw(bx,bz))-cliff+hills
 
 func _mountain_horizon(material:Material)->void:
 	var st:=SurfaceTool.new()
@@ -194,7 +206,8 @@ func _mountain_horizon(material:Material)->void:
 		for j in 70:
 			var x:=OUTER_X0+float(i)*STEP
 			var z:=OUTER_Z0+float(j)*STEP
-			if x>=MOUNTAIN_X0 and x<MOUNTAIN_X1 and z>=MOUNTAIN_Z0 and z<MOUNTAIN_Z1:continue
+			var bnd:=bounds(2)
+			if x>=bnd.position.x and x<bnd.end.x and z>=bnd.position.y and z<bnd.end.y:continue
 			var a:=Vector3(x,_scenic_height(x,z),z)
 			var b:=Vector3(x+STEP,_scenic_height(x+STEP,z),z)
 			var c:=Vector3(x,_scenic_height(x,z+STEP),z+STEP)
@@ -293,11 +306,16 @@ func _kilometer_landmarks()->void:
 		var x:float=-380+float(i)*43.0
 		var z:float=(-1.0 if i%2==0 else 1.0)*(58.0+rand.randf_range(-12,12))
 		_mountain_rock(Vector3(x,height_for(2,x,z)-.20,z),rand.randf_range(1.3,3.8))
+	if Summit.enabled():
+		for i in 16:
+			var x:float=-490.+float(i%8)*58.
+			var z:float=(-1. if i<8 else 1.)*(92.+rand.randf_range(-18.,18.))
+			_mountain_rock(Vector3(x,height_for(2,x,z)-.35,z),rand.randf_range(1.7,4.2))
 	if not headless:
 		for side in [-1,1]:
-			for i in 50:
-				var x:float=-570+float(i)*22.0
-				var z:float=side*(165.0+float(i%5)*6.0)
+			for i in (66 if Summit.enabled() else 50):
+				var x:float=bounds(2).position.x+float(i)*22.0
+				var z:float=side*(bounds(2).end.y+15.0+float(i%5)*6.0)
 				var tree:Node3D=load("res://assets/models/pine.glb").instantiate()
 				tree.scale=Vector3.ONE*(1.4+float(i%4)*.3)
 				tree.position=Vector3(x,height_for(2,x,z),z)
@@ -305,8 +323,8 @@ func _kilometer_landmarks()->void:
 				WebProfile.optimize_visual_tree(tree,1200,true)
 			# Distant genuine terrain silhouettes; no in-bounds impostors.
 			for i in 12:
-				var x:float=-550+float(i)*90.0
-				var z:float=side*(185.0+float(i%3)*16.0)
+				var x:float=bounds(2).position.x+20.+float(i)*90.0
+				var z:float=side*(bounds(2).end.y+35.0+float(i%3)*16.0)
 				var stone:Node3D=load("res://assets/models/boulder.glb").instantiate()
 				stone.scale=Vector3.ONE*(18.0+float(i%3)*5.0)
 				stone.position=Vector3(x,height_for(2,x,z)-6.0,z)
@@ -450,7 +468,7 @@ func surface_drag(p:Vector3)->float:
 	var amount:float=PROFILES[region].drag
 	if region==3 and p.x>0.0 and absf(p.z)>12.5:
 		return 0.95
-	if region==2 and absf(p.z)>105.0:
+	if region==2 and absf(p.z)>(140.0 if Summit.enabled() else 105.0):
 		return .12
 	return amount
 

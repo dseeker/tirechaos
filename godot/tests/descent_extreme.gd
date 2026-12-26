@@ -69,14 +69,14 @@ func run() -> void:
 	check(cow.broken and is_instance_valid(cow.ragdoll),"local wildlife impact reacts with articulated physics")
 	check(not game.last_wildlife_momentum.is_empty(),"local wildlife receives coupled mass-based impulse")
 	# Four seconds of unscaled impact camera run at 0.3x. Allow the full
-	# slowed interval and the subsequent finite stand-up recovery to finish.
+	# slowed interval and the actual passive body settling/compaction.
 	for i in 1000:
-		if cow.recovered: break
+		if is_instance_valid(cow.inert_body): break
 		await ticks(1)
-	check(cow.recovered and cow.visible and cow.global_position.is_finite(),"wildlife recovers visibly in finite position")
-	check(cow.broken and cow.collision_layer==0 and cow.collision_mask==0 and not is_instance_valid(cow.ragdoll),"recovery clears physical course without vanishing")
-	# Approach the same recovered, already scored target again on a live
-	# attempt. It must remain visible but not obstruct or award duplicate points.
+	check(cow.knocked_down and not cow.recovered and cow.visible and cow.global_position.is_finite() and is_instance_valid(cow.inert_body),"wildlife remains visibly down in finite position")
+	check(cow.broken and cow.collision_layer==0 and cow.collision_mask==0 and not is_instance_valid(cow.ragdoll) and cow.inert_body.collision_layer==2,"fallen physical shape remains while scored proxy disabled")
+	# Approach the same downed, already scored target again on a live
+	# attempt. It remains physical and visible, but never scores twice.
 	if game.state=="RESULTS": game.advance()
 	if game.state=="READY": game.launch()
 	await ticks(3)
@@ -86,6 +86,6 @@ func run() -> void:
 	game.tire.linear_velocity=Vector3(8,0,0)
 	game.tire.angular_velocity=Vector3(0,0,-20)
 	await ticks(45)
-	check(game.stage_score==before_score and cow.broken,"already-scored recovering wildlife cannot score twice")
+	check(game.stage_score==before_score and cow.broken,"already-scored inert wildlife cannot score twice")
 	print("EXTREME QA %d assertions, %d failures"%[assertions,failures])
 	quit(1 if failures>0 else 0)

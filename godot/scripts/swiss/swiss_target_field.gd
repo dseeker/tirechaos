@@ -78,6 +78,7 @@ func configure(terrain:SwissTerrain,show_visuals:bool)->void:
 						var altitude:=world.absolute_elevation(q.x,q.y)
 						if q.distance_to(release)>25 and altitude>1150 and altitude<2840.5 and world.normal_at(q.x,q.y).y>.68 and not world.in_lake(q.x,q.y):_register(q,all,1)
 				cell=best
+	preload("res://scripts/whimsical_target_sites.gd").assign_registered(placements,4,world.release_m,world)
 	print("TARGET FIELD authored placements=",source_count)
 func _eligible(p:Vector2)->bool:
 	if world.outside_map(Vector3(p.x,world.height(p.x,p.y),p.y)) or world.in_lake(p.x,p.y):return false
@@ -154,6 +155,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	body.continuous_cd=true
 	var pm:=PhysicsMaterial.new();pm.friction=0.92;pm.bounce=0.08
 	body.physics_material_override=pm
+	if preload("res://scripts/whimsical_target_sites.gd").build_rigid(body,spec,world,visual):
+		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh

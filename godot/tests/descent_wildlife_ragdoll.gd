@@ -64,16 +64,16 @@ func run() -> void:
 		var spot:=cow.ragdoll.center_world()
 		check(spot.y>game.world.height(spot.x,spot.z)-0.25,"ragdoll terrain contact prevents falling through ground")
 	for i in 720:
-		if cow.recovered: break
+		if is_instance_valid(cow.inert_body): break
 		await ticks(1)
-	check(cow.recovered and cow.visible,"cow recovers and remains visible")
-	check(not is_instance_valid(cow.ragdoll) and cow.collision_layer==0,"ragdoll frees physics and keeps score collider disabled")
-	check(cow.broken,"recovered target cannot score twice")
+	check(cow.knocked_down and not cow.recovered and cow.visible and is_instance_valid(cow.inert_body),"cow remains down as a real passive collider, visibly inert")
+	check(not is_instance_valid(cow.ragdoll) and cow.collision_layer==0 and cow.inert_body.collision_layer==2 and cow.inert_body.get_child_count()>=16,"joint bodies compact into actual fallen capsule shapes; scored proxy disabled")
+	check(cow.broken,"downed target cannot score twice")
 	var end_pose:=cow.animal_pose()
 	cow.apply_animal_pose(physical)
 	check(cow._bone_transforms()[0].is_equal_approx(physical.bones[0]),"physics replay restores captured root pose")
 	cow.apply_animal_pose(end_pose)
-	check(cow.animal_pose().clip==end_pose.clip,"replay restores recovered animation")
+	check(cow.animal_pose().has("bones") and cow.animal_pose().bones[0].is_equal_approx(end_pose.bones[0]),"replay restores captured inert bone pose, never standing animation")
 	# Independent rig smoke: deterministic impulses on each available species
 	# exercise the shared anatomical map, especially lighter hare and fox bodies.
 	# This is an artificial rig test, distinct from the real cow collision above.
@@ -94,9 +94,9 @@ func run() -> void:
 			for body in target.ragdoll.bodies.values():
 				stable=stable and body.global_position.is_finite() and center.distance_to(body.global_position)<3.5
 		check(stable,"finite articulated motion "+DescentTarget.KINDS[target.kind])
-	await ticks(400)
+	await ticks(850)
 	for target in species.values():
-		check(target.recovered and not is_instance_valid(target.ragdoll),"non-graphic recovery "+DescentTarget.KINDS[target.kind])
+		check(target.knocked_down and not target.recovered and is_instance_valid(target.inert_body) and not is_instance_valid(target.ragdoll),"non-graphic persistent finite-mass body "+DescentTarget.KINDS[target.kind])
 	check(species.size()==5,"all six animal types exercised")
 	print("Wildlife ragdoll QA %d assertions, %d failures"%[assertions,failures])
 	quit(1 if failures>0 else 0)

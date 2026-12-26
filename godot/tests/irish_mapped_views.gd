@@ -29,6 +29,8 @@ func run()->void:
 	var prefix:="mapped-new" if mapped and not "--mapped-art-legacy" in OS.get_cmdline_user_args() else ("mapped-old" if mapped else "authored")
 	if mapped and "--mapped-hedge-leaf-hlod" in OS.get_cmdline_user_args():prefix="mapped-leaf-hlod"
 	if "--mapped-apron-legacy" in OS.get_cmdline_user_args():prefix+="-legacy-apron"
+	if "--mapped-apron-baked-fallback" in OS.get_cmdline_user_args():prefix+="-baked-apron"
+	if "--mapped-hedge-natural-color" in OS.get_cmdline_user_args():prefix+="-natural-color"
 	g.set_process(false);g.set_physics_process(false)
 	var start:=Vector2(-12,0)
 	if mapped and "--mapped-hedge-pair" in OS.get_cmdline_user_args():

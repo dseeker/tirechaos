@@ -85,6 +85,16 @@ def main():
             rejected += require_rejected(reason, d, rc, active)
         d = copy.deepcopy(rest);d["bonus"] += 1
         rejected += require_rejected("wrong rest bonus", d, rc, active)
+        if rest["final_motion"].get("distance_bonus_policy") == "stage_rested_pb":
+            d = copy.deepcopy(rest);d["final_motion"]["distance_pb_after_points"] += 1
+            rejected += require_rejected("forged rested PB after", d, rc, active)
+            d = copy.deepcopy(rest)
+            previous = d["final_motion"]["distance_pb_after_points"]
+            d["final_motion"]["distance_pb_before_points"] = previous
+            d["bonus"] = 0
+            validate_physical_finish(d, rc, active)
+            d["bonus"] = 1
+            rejected += require_rejected("repeat rested PB cannot award points", d, rc, active)
         d = copy.deepcopy(out);d["bonus"] = 1
         rejected += require_rejected("off-map bonus", d, oc, active)
         c = dict(oc, passed=True)
@@ -114,7 +124,13 @@ def main():
             d = copy.deepcopy(rest);cap = d["final_motion"]["distance_bonus_cap_m"]
             d["distance"] = cap + 250;d["final_motion"]["score_distance_m"] = d["distance"];d["bonus"] = int(d["distance"] * 2)
             rejected += require_rejected("uncapped regional scoring", d, rc, active)
-            d["final_motion"]["score_distance_m"] = cap;d["bonus"] = int(cap * 2)
+            d["final_motion"]["score_distance_m"] = cap
+            if d["final_motion"].get("distance_bonus_policy") == "stage_rested_pb":
+                before = d["final_motion"]["distance_pb_before_points"]
+                d["final_motion"]["distance_pb_after_points"] = max(before, int(cap * 2))
+                d["bonus"] = d["final_motion"]["distance_pb_after_points"] - before
+            else:
+                d["bonus"] = int(cap * 2)
             validate_physical_finish(d, rc, active)
         else:
             d = copy.deepcopy(rest);d["final_motion"]["distance_bonus_cap_m"] = 1

@@ -17,6 +17,10 @@ def validate(path, require_challenge=False):
             physical[t].add(("CHAIN TARGET",d["target"]))
         elif k=="career_target_resisted":
             physical[t].add(("RESISTED TARGET",d["target"]))
+        elif k=="career_moving_prop_impact" and d.get("first_scored_hit"):
+            assert d["impulse_ns"]>0 and d["evidence_type"] in {"solver_manifold","solver_body_delta"},d
+            physical[t].add(("DISPLACED TARGET",d["target"]))
+            physical[t].add(("BROKEN TARGET",d["target"]))
         elif k=="contact":
             physical[t].add(("RIGID SCENERY","rigid:"+d["body"]))
         elif k=="wildlife_aerial_contact":
@@ -26,6 +30,9 @@ def validate(path, require_challenge=False):
     score=0
     rewards=set()
     speed_points=0
+    rest_points=0
+    once_styles=set()
+    scored_targets=set()
     pending={}
     finished={}
     counts=collections.Counter()
@@ -37,14 +44,15 @@ def validate(path, require_challenge=False):
         counts[k]+=1
         if k=="stage_loaded":
             stage=d["biome"]
-            score=0;unique=set();rewards=set();speed_points=0
+            score=0;unique=set();rewards=set();speed_points=0;rest_points=0;once_styles=set();scored_targets=set()
         elif k=="career_hit":
             id=d["target"]
             assert stage is not None and id not in unique,d
-            assert d["category"] in {"BROKEN TARGET","CHAIN TARGET","RESISTED TARGET","RIGID SCENERY","AERIAL TARGET"},d
+            assert d["category"] in {"BROKEN TARGET","CHAIN TARGET","RESISTED TARGET","DISPLACED TARGET","RIGID SCENERY","AERIAL TARGET"},d
             assert (d["category"],id) in physical[t],("no actual collision evidence",d)
             assert d["speed_mps"]>=1.2 and d["evidence_ns"]>0,d
             unique.add(id);max_hits=max(max_hits,len(unique))
+            if d["category"] in {"RESISTED TARGET","RIGID SCENERY"}:scored_targets.add(id)
             assert d["unique_hits"]==len(unique) and d["hit_goal"]==HITS[stage],d
         elif k=="career_challenge_reward":
             name=d["reward"]
@@ -57,16 +65,30 @@ def validate(path, require_challenge=False):
                 if name=="TEN HITS":
                     assert len(unique)>=10 and d["points"]==300,d
         elif k in {"score","style_bonus"}:
+            if k=="score":
+                assert d["target"] in unique and d["target"] not in scored_targets,d
+                scored_targets.add(d["target"])
+            elif d["kind"]=="VALLEY MILESTONE":
+                assert d["kind"] not in once_styles,d
+                once_styles.add(d["kind"])
             score+=d["points"]
             assert d["score"]==score,(k,d,score)
         elif k=="run_complete":
             if d["reason"] not in VALID: assert d["bonus"]==0,d
+            motion=d["final_motion"]
+            assert motion["distance_bonus_policy"]=="stage_rested_pb",d
+            assert motion["distance_pb_before_points"]==rest_points,d
+            expected=max(rest_points,int(motion["score_distance_m"]*2)) if d["reason"] in VALID else rest_points
+            assert motion["distance_pb_after_points"]==expected and d["bonus"]==expected-rest_points,d
+            rest_points=expected
             score+=d["bonus"]
             assert d["stage_score"]==score,(d,score)
             finished[t]=d
         elif k=="career_attempt_result":
             assert t in finished and stage==d["attempt"]["stage"],d
-            expected=score>=GOALS[stage] and len(unique)>=HITS[stage] and finished[t]["reason"] in VALID
+            mode=d["attempt"]["mode"]
+            expected=mode!=3 and score>=GOALS[stage] and len(unique)>=HITS[stage] and finished[t]["reason"] in VALID
+            assert d["recorded"]==(mode in (0,1)),d
             assert d["score"]==score and d["hits"]==len(unique) and d["hit_goal"]==HITS[stage],d
             assert d["challenge_metrics"]["hit_count"]==len(unique),d
             assert set(d["challenge_metrics"]["hit_ids"])==unique,d
@@ -84,6 +106,9 @@ def validate(path, require_challenge=False):
             del pending[t]
         elif k=="career_volley_refill":
             assert d["volley"]>=2 and d["shots"]==5 and d["score"]==score and d["hits"]==len(unique),d
+        elif k=="career_target_fracture_no_score":
+            assert d["physical_fracture"] and d["points"]==0 and d["score"]==score,d
+            if d["prior_hit"]: assert d["target"] in unique,d
         elif k=="career_finite_prop_impact":
             if d["fragment_mass_kg"]<=.181 and d["captured_payload_kg"]==0:
                 light_breaks+=1

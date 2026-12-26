@@ -12,6 +12,12 @@ uniform sampler2D ice_albedo:source_color,repeat_enable,filter_linear_mipmap_ani
 uniform sampler2D ice_roughness:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform float snow_renderer_gain=1.0;
 uniform float rock_renderer_gain=1.0;
+// Native opt-in: existing 30m elevation sampled in exact registered UVs.
+// This is an analytical terrain visibility proxy, not aerial/satellite colour.
+uniform bool survey_relief_visual=false;
+uniform sampler2D survey_relief_map:repeat_disable,filter_linear,hint_default_white;
+uniform bool survey_sun_occlusion=false;
+uniform float survey_shadow_end_m=420.0;
 varying vec3 world_p;
 varying vec3 world_n;
 varying vec3 geology;
@@ -60,6 +66,14 @@ void fragment(){
  float high=smoothstep(7550.0,8600.0,altitude);
  float sunward=smoothstep(0.04,0.64,dot(n.xz,normalize(vec2(-0.43,0.59))));
  float exposed=clamp(steep*(0.71+0.28*regional)+ridge*smoothstep(0.035,0.22,slope)*0.21+wind*rough*0.14+moraine*(0.30+0.24*(1.0-valley))+sunward*steep*0.09-valley*(1.0-steep)*0.12,0.0,0.97);
+ if (survey_relief_visual) {
+  // Source morphology guides patch boundaries even on distant slopes.
+  // Emphasize exposed jagged rock and snow retained in concave gullies,
+  // not a uniform white coat or camera-dependent material classification.
+  float ridge_rock=smoothstep(0.055,0.31,slope)*(0.58+0.34*rough+0.08*geology.b);
+  ridge_rock*=1.0-0.34*valley*(1.0-steep);
+  exposed=clamp(max(exposed,ridge_rock*(0.78+0.22*regional)),0.0,0.97);
+ }
  float drift=clamp(valley*(1.0-steep)*(0.60+0.25*regional)+(1.0-wind)*0.16,0.0,0.95);
  float crust=high*wind*(0.35+0.65*ridge)*(1.0-exposed);
  float scree=clamp(0.12+0.26*weather+0.43*moraine+0.20*valley*(1.0-steep)-0.16*ridge,0.0,0.88);
@@ -111,6 +125,23 @@ void fragment(){
   ROUGHNESS=mix(ROUGHNESS,clamp(project_color(ice_roughness,ice_p,w,0.19).r,0.28,0.60),ice);
  }
  ALBEDO=mix(snow*snow_renderer_gain,stone*rock_renderer_gain,exposed);
+ if (survey_relief_visual) {
+  // Match source post centers: 257 samples across exactly 7680 metres.
+  vec2 relief_uv=((xz-vec2(-3840.0,-1920.0))/30.0+vec2(0.5))/257.0;
+  vec3 horizon=texture(survey_relief_map,relief_uv).rgb;
+  // Sky visibility estimates indirect occlusion throughout the map. The
+  // directional visibility channel is a bounded far-shadow approximation;
+  // no double shading in the normal near dynamic shadow range.
+  float far_shadow=smoothstep(survey_shadow_end_m*0.68,survey_shadow_end_m*1.35,distance_m);
+  // Even a close tire may be under a remote mountain's shadow outside
+  // the realtime cascade. B excludes casters closer than 420m.
+  float direct_mask=survey_sun_occlusion?mix(horizon.b,horizon.r,far_shadow):1.0;
+  AO=clamp(mix(0.58,1.0,horizon.g)*mix(0.46,1.0,direct_mask),0.25,1.0);
+  AO_LIGHT_AFFECT=survey_sun_occlusion?0.76*max(far_shadow,1.0-horizon.b):0.0;
+  // Dry granite and snow diffuse strongly, but don't resemble glazed wax.
+  ROUGHNESS=max(ROUGHNESS,mix(0.72,0.81,exposed)*(1.0-0.22*ice));
+ }
+
  // Real source normals already describe distant ridges. Skip six micro
  // normal reads on the far coherent pixels; keep close normal detail.
  if (far_mix<0.98) {
@@ -121,5 +152,5 @@ void fragment(){
   perturb-=n*dot(perturb,n);
   NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*mix(0.38,0.0,far_mix)),0.0)).xyz);
  }
- SPECULAR=mix(0.27,0.35,ice);
+ SPECULAR=survey_relief_visual?mix(0.16,0.29,ice):mix(0.27,0.35,ice);
 }

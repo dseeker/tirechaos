@@ -366,6 +366,7 @@ func build(index: int, detailed: bool = true) -> void:
 		add_child(irish_rock_field)
 		irish_rock_field.configure(self)
 		irish_rock_field.build()
+	preload("res://scripts/whimsical_target_sites.gd").augment(self)
 	_spawn_birds()
 
 func _lighting(detailed: bool) -> void:
@@ -529,6 +530,10 @@ func _lighting(detailed: bool) -> void:
 			env.fog_density=.00044
 			env.fog_light_energy=.53
 			env.fog_light_color=Color("#8b9b9e")
+	# Explicit native-only source candidate. The atmospheric pilot owns its
+	# separate calibration, and Compatibility always keeps its original path.
+	if not OutdoorAtmospherePilot.active(self):
+		DesktopVisualQuality.try_outdoor_contact_look(env,biome,detailed)
 
 func _terrain() -> void:
 	var mesh:ArrayMesh
@@ -1701,7 +1706,7 @@ func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
 		target.basis=Basis(axis,n,axis.cross(n))
 	if kind>=3: target.rotation.y=TAU*float(abs(target.target_id.hash())%1000)/1000.0
 	targets.add_child(target)
-	if regional_profile and light_mass>0.0:regional_cartons.append(target)
+	if regional_profile and (light_mass>0.0 or is_instance_valid(target.moving_body)):regional_cartons.append(target)
 	if kind>=3: wildlife.append(target)
 	target_count+=1
 
@@ -1759,7 +1764,9 @@ func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 		bird.step(life_clock,delta)
 	for target in wildlife:
 		if not is_instance_valid(target): continue
-		if target.broken and not target.recovered: target.impact_step(delta)
+		if target.knocked_down or (target.broken and not target.recovered):
+			target.impact_step(delta)
+			if is_instance_valid(regional_stream):target.sync_inert_stream(regional_stream,tire_position)
 		else: target.graze(life_clock)
 	if is_instance_valid(irish_meadow):irish_meadow.step(delta,tire_position,tire_motion)
 	if is_instance_valid(meadow_material):

@@ -44,9 +44,14 @@ var legacy_furthest:=0
 var legacy_tires: Array[String]=[]
 var records:Dictionary={}
 var selected_tire:="child_bike"
+# Optional V2 cosmetic section; old saves have stock defaults.
+var livery_selections:Dictionary={}
+var fitting_preferences:Dictionary={}
 var attempt_serial:=0
 var active_attempt:Dictionary={}
 var write_blocked:=false
+# Explicit in-memory testing entitlement, never written to a profile.
+var developer_sandbox:=false
 var load_origin:="new"
 
 static func _integer(value:Variant,maximum:=1000000000) -> int:
@@ -114,6 +119,8 @@ func legendary_eligible(tire_id:String) -> bool:
 
 func available_tires() -> Array[String]:
 	var result:Array[String]=[]
+	if developer_sandbox:
+		result.assign(TIRE_IDS);return result
 	var clears:=cleared_count()
 	var medals:=_sum(portfolio_stars())
 	for i in TIRE_IDS.size():
@@ -133,6 +140,7 @@ func can_select_tire(tire_id:String) -> bool:
 
 func available_tires_for_mode(mode:int) -> Array[String]:
 	var result:Array[String]=[]
+	if developer_sandbox:return available_tires() if mode==Mode.PRACTICE else result
 	if mode==Mode.EXPLORE:
 		for id in TIRE_IDS:result.append(id)
 		return result
@@ -151,9 +159,64 @@ func select_tire(tire_id:String,mode:int=Mode.CAREER) -> bool:
 	selected_tire=tire_id
 	return true
 
+# One best qualified rest/clear per distinct mountain, irrespective of
+# clean/mastery mode. Repeating the same score never farms currency.
+func livery_progress(tire_id:String)->Dictionary:
+	var points:=0;var medal:=0;var cleared:=0
+	if tire_id not in TIRE_IDS:return {"points":0,"medal":0,"cleared":0}
+	for stage in STAGE_IDS:
+		var best:=0;var stage_medal:=0
+		for mode_key in ["clean","mastery"]:
+			if mode_key=="mastery" and not mastery_unlocked():continue
+			var row:Dictionary=records.get(mode_key+":"+stage+":"+tire_id,{})
+			var score:=_integer(row.get("best_score",0));var stars:=_integer(row.get("best_stars",0),3)
+			if _integer(row.get("clears",0))<=0 or _integer(row.get("plays",0))<=0 or stars<=0 or score<target_for(STAGE_IDS.find(stage)):continue
+			best=maxi(best,score);stage_medal=maxi(stage_medal,stars)
+		if stage_medal>0:points+=best;cleared+=1;medal=maxi(medal,stage_medal)
+	return {"points":points,"medal":medal,"cleared":cleared}
+func available_liveries(tire_id:String)->Array[int]:
+	var ids:Array[int]=[]
+	if tire_id not in TIRE_IDS:return ids
+	ids.append(0)
+	var p:=livery_progress(tire_id)
+	# Higher achievements imply every lower livery even if a future goal
+	# changes independently of the points ladder.
+	var tier:=2 if p.points>=2500 or p.medal>=2 else (1 if p.points>=1100 else 0)
+	for i in range(1,tier+1):ids.append(i)
+	return ids
+func livery_gate_text(tire_id:String,design_id:int)->String:
+	if tire_id not in TIRE_IDS or design_id<0 or design_id>2:return "Unknown appearance"
+	if design_id==0:return "Stock • always available"
+	var p:=livery_progress(tire_id)
+	var requirement:String=["","1,100 qualified points","2,500 qualified points or a 2-star medal"][design_id]
+	return ("Earned • " if design_id in available_liveries(tire_id) else "Earn with this tire • ")+requirement+"  |  %d pts • best %d★"%[p.points,p.medal]
+func livery_for(tire_id:String)->int:
+	var stored:Variant=livery_selections.get(tire_id,0)
+	return int(stored) if stored is int and tire_id in TIRE_IDS and stored in available_liveries(tire_id) else 0
+func select_livery(tire_id:String,design_id:int)->bool:
+	if not active_attempt.is_empty() or not can_select_tire(tire_id) or design_id not in available_liveries(tire_id):return false
+	if design_id==0:livery_selections.erase(tire_id)
+	else:livery_selections[tire_id]=design_id
+	return true
+
+# Functional fittings are distinct from livery and earned abilities. The
+# preference is persistable after genuine clean mastery but is not a launch
+# permission: the runtime must independently resolve a recordless context.
+func fitting_preference_available(tire_id:String,level:int)->bool:
+	return tire_id in TIRE_IDS and level in [0,1,2] and (level==0 or (mastery_unlocked() and can_select_tire(tire_id)))
+func fitting_preference_for(tire_id:String)->int:
+	var stored:Variant=fitting_preferences.get(tire_id,0)
+	return int(stored) if stored is int and fitting_preference_available(tire_id,stored) else 0
+func select_fitting_preference(tire_id:String,level:int)->bool:
+	if not active_attempt.is_empty() or not can_select_tire(tire_id) or not fitting_preference_available(tire_id,level):return false
+	if level==0:fitting_preferences.erase(tire_id)
+	else:fitting_preferences[tire_id]=level
+	return true
+
 func tire_gate_text(tire_id:String) -> String:
 	var index:=TIRE_IDS.find(tire_id)
 	if index<0: return "Unknown tire"
+	if developer_sandbox:return "DEV SANDBOX • Available for testing only"
 	if can_select_tire(tire_id): return "Earned"
 	if tire_id==MONSTER_ID: return "Complete all six stages with 2+ clean stars each"
 	match tire_id:
@@ -170,6 +233,7 @@ func next_tire() -> String:
 
 func stage_available(stage:int,mode:int) -> bool:
 	if stage<0 or stage>=STAGE_IDS.size(): return false
+	if developer_sandbox:return mode==Mode.PRACTICE
 	match mode:
 		Mode.EXPLORE: return true
 		Mode.CAREER,Mode.PRACTICE: return stage<=mini(cleared_count(),STAGE_IDS.size()-1)
@@ -177,6 +241,7 @@ func stage_available(stage:int,mode:int) -> bool:
 	return false
 
 func recommended_stage(mode:int) -> int:
+	if developer_sandbox:return 0 if mode==Mode.PRACTICE else -1
 	if mode==Mode.EXPLORE:return 0
 	if mode==Mode.MASTERY:
 		return mini(_contiguous(mastery_stars),STAGE_IDS.size()-1) if mastery_unlocked() else -1
@@ -191,6 +256,8 @@ func recommended_stage(mode:int) -> int:
 
 func earned_abilities() -> Array[String]:
 	var result:Array[String]=[]
+	if developer_sandbox:
+		result.assign(ABILITY_IDS);return result
 	if not mastery_unlocked(): return result
 	var medals:=_sum(mastery_stars)
 	for ability in ABILITY_IDS:
@@ -208,6 +275,7 @@ func earned_abilities() -> Array[String]:
 
 func ability_gate_text(ability:String) -> String:
 	if ability not in ABILITY_IDS: return "Unknown ability"
+	if developer_sandbox:return "DEV SANDBOX • car tiers and up"
 	if not mastery_unlocked(): return "Complete every stage with 2+ clean stars"
 	if ability in earned_abilities(): return "Earned • car tiers and up in mastery/practice"
 	if MASTERY_MEDAL_GATE.has(ability): return "Earn %d mastery stars"%MASTERY_MEDAL_GATE[ability]
@@ -217,6 +285,7 @@ func ability_gate_text(ability:String) -> String:
 func can_equip(ability:String,tire_id:String,mode:int) -> bool:
 	if not can_select_tire_for_mode(tire_id,mode): return false
 	if ability.is_empty(): return true
+	if developer_sandbox:return mode==Mode.PRACTICE and TIRE_IDS.find(tire_id)>=CAR_RANK and ability in ABILITY_IDS
 	if mode==Mode.EXPLORE:return false
 	return mode!=Mode.CAREER and mastery_unlocked() and TIRE_IDS.find(tire_id)>=CAR_RANK and ability in earned_abilities()
 
@@ -244,7 +313,9 @@ func finish_attempt(serial:int,score:int,objective_complete:bool,reason:String,h
 	var before_tires:=available_tires()
 	var before_abilities:=earned_abilities()
 	var before_mastery:=mastery_unlocked()
-	if mode not in [Mode.PRACTICE,Mode.EXPLORE]:
+	var before_liveries:=available_liveries(attempt.tire_id)
+	var recorded:=mode not in [Mode.PRACTICE,Mode.EXPLORE] and not developer_sandbox
+	if recorded:
 		# Failed completions never set a cleared score; retries don't sum
 		# medals or grant another copy of a one-time entitlement.
 		var mode_key: String="clean" if mode==Mode.CAREER else "mastery"
@@ -273,8 +344,8 @@ func finish_attempt(serial:int,score:int,objective_complete:bool,reason:String,h
 	var granted_tires:=available_tires().filter(func(id):return id not in before_tires)
 	var granted_abilities:=earned_abilities().filter(func(id):return id not in before_abilities)
 	return {"attempt":attempt,"score":score,"stars":stars,"passed":stars>0,
-		"recorded":mode not in [Mode.PRACTICE,Mode.EXPLORE],"hits":hit_count,"hit_goal":hit_goal,"challenge_metrics":stage_metrics.duplicate(true),"tires":granted_tires,"abilities":granted_abilities,
-		"mastery_unlocked":not before_mastery and mastery_unlocked()}
+		"recorded":recorded,"hits":hit_count,"hit_goal":hit_goal,"challenge_metrics":stage_metrics.duplicate(true),"tires":granted_tires,"abilities":granted_abilities,
+		"mastery_unlocked":not before_mastery and mastery_unlocked(),"liveries":available_liveries(attempt.tire_id).filter(func(id):return id not in before_liveries)}
 
 func _migrate_legacy(data:ConfigFile) -> void:
 	legacy_best_score=_integer(data.get_value("scores","best",0))
@@ -325,17 +396,35 @@ func _read_current(data:ConfigFile) -> Error:
 					var plays:=_integer(row.get("plays",0))
 					var best:=_integer(row.get("best_score",0))
 					var medal:=mini(_integer(row.get("best_stars",0),3),stars_for(STAGE_IDS.find(stage),best,true,"RUN COMPLETE"))
-					records[key]={"plays":plays,"clears":mini(plays,_integer(row.get("clears",0))) if medal>0 else 0,"best_score":best if medal>0 else 0,"best_stars":medal}
+					var clears:=mini(plays,_integer(row.get("clears",0)))
+					# A malformed row with no actual qualified clear cannot
+					# manufacture a medal or cosmetic tier. Preserve its
+					# failure/physical best statistics separately.
+					if clears<=0:medal=0
+					records[key]={"plays":plays,"clears":clears if medal>0 else 0,"best_score":best if medal>0 else 0,"best_stars":medal}
 					for field in ["best_hits","best_combo","best_speed_kmh","best_distance_m"]:
 						if row.has(field):records[key][field]=_integer(row[field])
 					for field in ["ten_hit_badge","speed_badge","combo_badge","distance_badge"]:
 						if row.has(field):records[key][field]=bool(row[field])
 	attempt_serial=_integer(data.get_value("career","attempt_serial",0))
+	var saved_liveries:Variant=data.get_value("cosmetics","liveries",{})
+	livery_selections.clear()
+	if saved_liveries is Dictionary:
+		for id in TIRE_IDS:
+			var value:Variant=saved_liveries.get(id,0)
+			if value is int and value in [1,2] and can_select_tire(id) and value in available_liveries(id):livery_selections[id]=value
+	var saved_fittings:Variant=data.get_value("cosmetics","fittings",{})
+	fitting_preferences.clear()
+	if saved_fittings is Dictionary:
+		for id in TIRE_IDS:
+			var value:Variant=saved_fittings.get(id,0)
+			if value is int and value in [1,2] and fitting_preference_available(id,value):fitting_preferences[id]=value
 	var stored_tire:Variant=data.get_value("career","selected_tire","child_bike")
 	if stored_tire is String and can_select_tire(stored_tire): selected_tire=stored_tire
 	return OK
 
 func load_profile(path:String=SAVE_PATH,legacy_path:String=LEGACY_PATH) -> Error:
+	if developer_sandbox:return ERR_UNAVAILABLE
 	# Use a fresh instance when loading a different player/profile.
 	if FileAccess.file_exists(path):
 		var data:=ConfigFile.new()
@@ -352,6 +441,17 @@ func load_profile(path:String=SAVE_PATH,legacy_path:String=LEGACY_PATH) -> Error
 				return _read_current(backup)
 		write_blocked=true
 		return ERR_FILE_CORRUPT if err==OK else err
+	# The primary may be missing after an interrupted replacement or an
+	# external filesystem failure. Prefer the actual known-good previous
+	# snapshot over re-migrating legacy or silently starting from zero.
+	if FileAccess.file_exists(path+".previous"):
+		var backup:=ConfigFile.new()
+		var backup_err:=backup.load(path+".previous")
+		if backup_err==OK and backup.has_section_key("meta","version"):
+			load_origin="recovered"
+			return _read_current(backup)
+		write_blocked=true
+		return ERR_FILE_CORRUPT if backup_err==OK else backup_err
 	if FileAccess.file_exists(legacy_path):
 		var old:=ConfigFile.new()
 		var err:=old.load(legacy_path)
@@ -363,7 +463,7 @@ func load_profile(path:String=SAVE_PATH,legacy_path:String=LEGACY_PATH) -> Error
 	return OK
 
 func save_profile(path:String=SAVE_PATH) -> Error:
-	if write_blocked: return ERR_UNAVAILABLE
+	if write_blocked or developer_sandbox: return ERR_UNAVAILABLE
 	var data:=ConfigFile.new()
 	data.set_value("meta","version",VERSION)
 	data.set_value("career","clean_stars",clean_stars)
@@ -373,6 +473,8 @@ func save_profile(path:String=SAVE_PATH) -> Error:
 	data.set_value("career","records",records)
 	data.set_value("career","selected_tire",selected_tire)
 	data.set_value("career","attempt_serial",attempt_serial)
+	data.set_value("cosmetics","liveries",livery_selections)
+	data.set_value("cosmetics","fittings",fitting_preferences)
 	data.set_value("legacy","best_score",legacy_best_score)
 	data.set_value("legacy","furthest_stage",legacy_furthest)
 	data.set_value("legacy","stage_stars",legacy_stars)

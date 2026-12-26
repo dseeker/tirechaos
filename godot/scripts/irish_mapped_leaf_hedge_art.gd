@@ -15,8 +15,10 @@ var tier_counts:Array[int]=[0,0,0]
 var tier_triangles:Array[int]=[0,0,0]
 var max_resident_triangles:=0
 var card_material:StandardMaterial3D
+var natural_color:=false
 func configure(owner:RegionalUplandLandscape)->bool:
 	var planned:=plan_sites(owner)
+	natural_color="--mapped-hedge-natural-color" in OS.get_cmdline_user_args()
 	if planned.is_empty():return false
 	card_material=build_card_material(profile)
 	if card_material==null:return false
@@ -64,6 +66,13 @@ func build_card_material(field:IrishMappedTerrain)->StandardMaterial3D:
 	mat.roughness=.91
 	mat.backlight_enabled=true
 	mat.backlight=Color(.24,.32,.16)
+	if natural_color:
+		# Actual software Compatibility screenshot revealed lime foliage.
+		# Tone down direct/backlit amplification; retain leaf photo detail,
+		# cutout footprint and source texture/mip levels. Desktop is less
+		# reduced to avoid imposing a software-renderer exposure on GPU.
+		mat.albedo_color=Color(.60,.54,.60) if WebProfile.compatibility() else Color(.84,.80,.85)
+		mat.backlight=Color(.09,.12,.07) if WebProfile.compatibility() else Color(.14,.18,.10)
 	return mat
 
 func build_meshes(owner:RegionalUplandLandscape)->bool:
@@ -72,6 +81,8 @@ func build_meshes(owner:RegionalUplandLandscape)->bool:
 	var mid:=_extract_canopy(owner,owner.models[0].far)
 	var minimal:=_extract_canopy(owner,owner.models[0].ultra_far)
 	if mid==null or minimal==null or card_material==null:return false
+	if natural_color:
+		_tone_source_leaves(mid);_tone_source_leaves(minimal)
 	for i in 3:
 		var cards:=_cards(i)
 		var middle:=_combine(minimal,cards,i,false)
@@ -81,6 +92,18 @@ func build_meshes(owner:RegionalUplandLandscape)->bool:
 		leaf_triangles=maxi(leaf_triangles,counts[2])
 	return true
 
+func _tone_source_leaves(mesh:Mesh)->void:
+	# Duplicate only the leaf material of the derived hedge mesh. Existing
+	# mapped woodland models and shared source materials are untouched.
+	for i in mesh.get_surface_count():
+		var src:=mesh.surface_get_material(i) as StandardMaterial3D
+		if src==null or not "island_tree_02_leaves" in src.resource_name:continue
+		var leaf:=src.duplicate() as StandardMaterial3D
+		leaf.albedo_color=Color(.57,.53,.56) if WebProfile.compatibility() else Color(.83,.79,.84)
+		leaf.backlight_enabled=true
+		leaf.backlight=Color(.08,.11,.06) if WebProfile.compatibility() else Color(.15,.19,.10)
+		leaf.roughness=.92
+		mesh.surface_set_material(i,leaf)
 func _append_mesh(result:ArrayMesh,source:Mesh,poses:Array)->void:
 	for i in source.get_surface_count():
 		var st:=SurfaceTool.new();st.begin(source.surface_get_primitive_type(i))
@@ -183,5 +206,6 @@ func snapshot()->Dictionary:
 	data["resident_triangle_estimate"]=tier_triangles
 	data["peak_resident_triangle_estimate"]=max_resident_triangles
 	data["opaque_shell"]=false
+	data["natural_color"]=natural_color
 	data["alpha_test_threshold"]=.42
 	return data

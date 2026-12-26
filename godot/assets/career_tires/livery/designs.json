@@ -1,0 +1,272 @@
+{
+  "child_bike": [
+    [
+      "Red Comet",
+      "COMET",
+      "#c54a42",
+      "#f1b85f",
+      "#e8ded3",
+      "spark"
+    ],
+    [
+      "Sunburst",
+      "SUNBURST",
+      "#d8a53d",
+      "#b74e69",
+      "#fff0c1",
+      "ray"
+    ]
+  ],
+  "adult_bike": [
+    [
+      "Club Sprint",
+      "SPRINT",
+      "#b53946",
+      "#ddd4c6",
+      "#f2eadc",
+      "speed"
+    ],
+    [
+      "Brassline",
+      "BRASSLINE",
+      "#bca166",
+      "#263d48",
+      "#e3d8b8",
+      "double"
+    ]
+  ],
+  "wheelbarrow": [
+    [
+      "Garden Clay",
+      "GARDEN",
+      "#ac6947",
+      "#748b4a",
+      "#e9d8b7",
+      "block"
+    ],
+    [
+      "Workshop",
+      "WORKSHOP",
+      "#487f9c",
+      "#b4c9cf",
+      "#ede6d3",
+      "dash"
+    ]
+  ],
+  "motorcycle": [
+    [
+      "Apex Circuit",
+      "APEX",
+      "#c64843",
+      "#dcdad8",
+      "#f2e9df",
+      "speed"
+    ],
+    [
+      "Midnight Track",
+      "MIDNIGHT",
+      "#b5965d",
+      "#697b88",
+      "#e4dabe",
+      "pinstripe"
+    ]
+  ],
+  "mini_car": [
+    [
+      "Metro Mint",
+      "METRO",
+      "#56a999",
+      "#d7ddd1",
+      "#f3ece0",
+      "double"
+    ],
+    [
+      "Pocket Rally",
+      "RALLY",
+      "#b43e3e",
+      "#d6c6a9",
+      "#efe3d1",
+      "speed"
+    ]
+  ],
+  "luxury_car": [
+    [
+      "Atelier Titanium",
+      "ATELIER",
+      "#9eaeb7",
+      "#536b89",
+      "#e3e6e3",
+      "pinstripe"
+    ],
+    [
+      "Obsidian Copper",
+      "OBSIDIAN",
+      "#a16b52",
+      "#76818c",
+      "#dcd3cc",
+      "dash"
+    ]
+  ],
+  "suv": [
+    [
+      "Expedition",
+      "EXPEDITION",
+      "#c57b43",
+      "#b5a479",
+      "#ded8bd",
+      "chevron"
+    ],
+    [
+      "Glacier Trek",
+      "GLACIER",
+      "#4f91a4",
+      "#bfc9c8",
+      "#edf0ea",
+      "dash"
+    ]
+  ],
+  "forklift": [
+    [
+      "Safety Line",
+      "SAFETY",
+      "#d0aa3e",
+      "#505a5a",
+      "#f1d78d",
+      "hazard"
+    ],
+    [
+      "Logistics Blue",
+      "LOGISTICS",
+      "#4e95af",
+      "#99aab3",
+      "#dfe9e8",
+      "dash"
+    ]
+  ],
+  "skid_steer": [
+    [
+      "Site Marker",
+      "SITE",
+      "#cb733b",
+      "#5b6468",
+      "#e7d5b9",
+      "hazard"
+    ],
+    [
+      "Concrete Crew",
+      "CONCRETE",
+      "#bfaa62",
+      "#8e979d",
+      "#e9e3cb",
+      "block"
+    ]
+  ],
+  "heavy_truck": [
+    [
+      "Freightline",
+      "FREIGHT",
+      "#4d76a3",
+      "#aab8bf",
+      "#e0e6e7",
+      "double"
+    ],
+    [
+      "Night Haul",
+      "NIGHTHAUL",
+      "#c19450",
+      "#526477",
+      "#e7d9b8",
+      "dash"
+    ]
+  ],
+  "tractor": [
+    [
+      "Field Green",
+      "FIELD",
+      "#64834d",
+      "#c0b46b",
+      "#e8e0bd",
+      "double"
+    ],
+    [
+      "Estate Red",
+      "ESTATE",
+      "#ab4b43",
+      "#c7baa0",
+      "#e9d9c0",
+      "pinstripe"
+    ]
+  ],
+  "monster_truck": [
+    [
+      "Arena Pulse",
+      "PULSE",
+      "#3e9fa8",
+      "#b96e9f",
+      "#e2e6df",
+      "spark"
+    ],
+    [
+      "Volt Monster",
+      "VOLT",
+      "#a2b64c",
+      "#465765",
+      "#e3ebc6",
+      "chevron"
+    ]
+  ],
+  "quarry_loader": [
+    [
+      "Quarry Signal",
+      "QUARRY",
+      "#c58840",
+      "#727e83",
+      "#e6d8b6",
+      "hazard"
+    ],
+    [
+      "Copper Pit",
+      "COPPER",
+      "#ae6860",
+      "#646970",
+      "#e2d4c8",
+      "chevron"
+    ]
+  ],
+  "mining_truck": [
+    [
+      "Deep Pit",
+      "DEEP PIT",
+      "#d1ad48",
+      "#42617e",
+      "#e8d6a5",
+      "hazard"
+    ],
+    [
+      "Blue Ore",
+      "BLUE ORE",
+      "#4c759d",
+      "#aebdc1",
+      "#e4e9e0",
+      "block"
+    ]
+  ],
+  "ultra_mining_truck": [
+    [
+      "Titan Fleet",
+      "TITAN",
+      "#507fa7",
+      "#c3a251",
+      "#e8dfc7",
+      "double"
+    ],
+    [
+      "Platinum Shift",
+      "PLATINUM",
+      "#aab9bd",
+      "#807b9d",
+      "#e7e9e3",
+      "pinstripe"
+    ]
+  ]
+}

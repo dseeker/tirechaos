@@ -31,7 +31,7 @@ func run()->void:
 		check(game.state!="RUNNING" and end.is_finite() and game.path_length>500.0,"actual optional route physically ends after meaningful natural descent")
 		check(game.path_length>=radial-.05 and game.camera_samples>0 and game.framed_samples>=game.camera_samples*.95 and game.world.max_resident<=14,"actual path vs radial measurement, framed camera and bounded terrain")
 		var from_events:=0;var hits:=0
-		for e in game.events:
+		for e in game.score_events:
 			if e.event=="physical_target_hit":from_events+=int(e.data.base_points);hits+=1
 			if e.event=="ledger_reward":from_events+=int(e.data.points)
 		check(from_events==game.stage_score and hits==game.hit_ids.size(),"optional route score exactly conserved from actual events")

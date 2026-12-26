@@ -58,8 +58,10 @@ func run() -> void:
 	await snap("02-physical-knockdown",p+Vector3(-2.2,1.9,3.8),p)
 	if ragdoll_only: quit();return
 	game._toggle_pause()
-	await ticks(350)
-	if not cow.recovered: quit(1);return
+	for i in 1000:
+		if is_instance_valid(cow.inert_body):break
+		await ticks(1)
+	if not cow.knocked_down or not is_instance_valid(cow.inert_body):quit(1);return
 	p=cow.global_position
-	await snap("03-recovered-cow",p+cow.global_basis.z*2.7+cow.global_basis.x*3.2+Vector3.UP*0.9,p+Vector3.UP*0.21)
+	await snap("03-persistent-fallen-cow",p+cow.global_basis.z*2.7+cow.global_basis.x*3.2+Vector3.UP*0.9,p+Vector3.UP*0.21)
 	quit()

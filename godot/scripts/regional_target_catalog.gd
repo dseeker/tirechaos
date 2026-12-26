@@ -3,6 +3,7 @@ extends RefCounted
 ## Region-authored equipment and natural-object silhouettes with actual
 ## component meshes, matched convex hulls and finite masses. Uses existing
 ## licensed PBR maps. Original geometry recipes, not downloaded scans.
+const Whimsy=preload("res://scripts/whimsical_target_recipes.gd")
 const REGIONS:Array[Array]=[
 	["milk_churn","straw_roll","livestock_trough","wheelbarrow","farm_gate","orchard_ladder","feed_sacks","milking_stool","watering_can","beehive_box","produce_basket","farm_boot_pull","garden_hose_reel","pitchfork_rack","apple_press","hen_feeder","fence_spool"],
 	["log_bundle","picnic_table","waymarker","camping_chair","birdhouse_post","wagon_wheel","rucksack","woodland_stile","park_bench","trail_bin","fishing_bucket","canoe_paddles","woodcut_sawbuck","birdwatch_scope","trail_footbridge","camp_lantern","folding_camp_table"],
@@ -44,11 +45,11 @@ const ASSEMBLED_KG:Dictionary={
 static var materials:Dictionary={}
 static var geometry:Dictionary={}
 const DENSITY:Dictionary={"wood":520.0,"metal":7800.0,"paint":520.0,"rubber":450.0,"cloth":90.0,"straw":110.0,"stone":1800.0,"ice":880.0,"rope":380.0,"orange":380.0,"blue":380.0}
-const PALETTE:Dictionary={"paint":"#647776","rubber":"#333639","cloth":"#68746b","straw":"#978555","ice":"#b9d1da","rope":"#846d4c","orange":"#b76c38","blue":"#446b7d"}
+const PALETTE:Dictionary={"piano":"#242a2d","ivory":"#e6dfc9","duck_yellow":"#dbb837","beak":"#d77635","cheese":"#deb667","cheese_gold":"#b77c31","ceramic":"#e4d8c6","ceramic_blue":"#4f7495","phone_red":"#a83f37","glass_blue":"#436477","glass_teal":"#6c9b9e","boot_brown":"#70513b","lamp_glass":"#958b71","snow":"#dce4e5","paint":"#647776","rubber":"#333639","cloth":"#68746b","straw":"#978555","ice":"#b9d1da","rope":"#846d4c","orange":"#b76c38","blue":"#446b7d"}
 static func ids(region:int)->Array:
 	return REGIONS[clampi(region,0,REGIONS.size()-1)]
 static func label(id:String)->String:
-	return str(LABELS.get(id,id.to_upper()))
+	return str(Whimsy.LABELS.get(id,LABELS.get(id,id.to_upper())))
 
 static func material(role:String)->StandardMaterial3D:
 	if materials.has(role):return materials[role]
@@ -82,6 +83,8 @@ static func material(role:String)->StandardMaterial3D:
 			m.roughness=.42
 		_:
 			m.albedo_color=Color(str(PALETTE.get(role,"#69655f")))
+			if role in ["ceramic","ceramic_blue","glass_blue","glass_teal","lamp_glass","duck_yellow","beak"]:
+				m.roughness=.32 if role in ["ceramic","ceramic_blue","glass_blue","glass_teal","lamp_glass"] else .54
 			if role=="straw":
 				m.albedo_texture=load("res://assets/terrain/leafy_grass_albedo.jpg")
 				m.normal_enabled=true
@@ -176,6 +179,7 @@ class Builder:
 
 static func build(id:String)->Array[Dictionary]:
 	var b:=Builder.new()
+	if Whimsy.has(id):Whimsy.author(b,id)
 	match id:
 		"milk_churn":
 			b.cyl(Vector3(0,.35,0),Vector3(.55,.65,.55),"metal",Vector3.ZERO,.10)
@@ -793,5 +797,5 @@ static func build(id:String)->Array[Dictionary]:
 	var parts:=b.finish()
 	var sum_mass:=0.0
 	for part in parts:sum_mass+=part.mass
-	for part in parts:part.mass=part.mass*float(ASSEMBLED_KG[id])/sum_mass
+	for part in parts:part.mass=part.mass*float(Whimsy.MASS.get(id,ASSEMBLED_KG.get(id,0.0)))/sum_mass
 	return parts

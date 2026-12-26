@@ -6,6 +6,8 @@
 
 The version numbers below are **feature milestones, not dates**. We increment the version when the promised scope and its measurable gates pass on the same integrated commit. A prototype on an independent branch does not count as shipped. The desktop edition is the visual reference; the lighter Web edition remains playable. No artificial timers end a moving career tire or storm; distance is a challenge/milestone, not the win condition.
 
+**Continuous audit and implementation backlog:** [PRODUCT-QUALITY-BACKLOG.md](PRODUCT-QUALITY-BACKLOG.md) covers every actual game mode, screen, environment, task, evidence level and release acceptance gate.
+
 ## Release train
 
 | Version | Milestone | What must be ready | Status |
@@ -13,6 +15,7 @@ The version numbers below are **feature milestones, not dates**. We increment th
 | v0.1 | Godot foundation | First playable native/web preview and base physics | Released, historical |
 | v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | Released, historical |
 | v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging and release/deploy all passed |
+| v0.3.1 | Current playtest hotfix | Remove oversized rolling clumps (retain fine dust and genuine impacts), Web stable contact shadows, session-only developer unlock; exact-source native/Web QA and packaged release | In development; not yet published |
 | v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated experimental branch; full release gates still pending |
 | v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
 | v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
@@ -49,26 +52,29 @@ The version numbers below are **feature milestones, not dates**. We increment th
 - [ ] GPU shadow aliasing/grass flicker, anti-aliasing, texture crawl, post-processing, DOF/bokeh, exposure and motion checked in actual desktop gameplay; low quality fallback remains functional.
 - [ ] Real-device benchmarks on specified GPU/CPU at 1080p High: target 60 FPS average, p95 ≤20ms, p99 ≤33.3ms over ≥60s; report 1% lows, VRAM and scene settings. Separate Web target 720p/30 FPS on agreed device, p95 ≤40ms. No hardware claim from software rendering.
 - [ ] Complete representative screenshot board plus clips with owner approval of visual direction; art provenance and licenses reviewed. Test performance before adding plugins. See [AAA review](godot/AAA-QUALITY-ROADMAP.md).
+- [ ] Class-specific premium sidewall art: fifteen visual identities and two collectible liveries plus stock each, charcoal stock rubber, live neutral-lit 3D inspection with readable thumbnails; preserve PBR tread and carcass, validate native/Web art. [Tire customization](godot/docs/TIRE-CUSTOMIZATION-ROADMAP.md).
 
 ### v0.6 — Physics and career
 - [ ] Fifteen class meshes, SI dimensions, inertia, contact behavior and progression; verify different handling and physical impact. Rigid contact envelope remains until true hollow/compliant collider prototype passes actual stability, CCD, energy and performance gates.
 - [ ] Representative 120Hz tests across all classes, no unexplained bounce/stops or artificial acceleration. Surface contact, drag, material-dependent friction, tractable snow/water and destructible props; actual physical indentation only if stable/bounded, otherwise clearly visual.
-- [ ] Real finite-mass and articulated wildlife responses with dramatic non-graphic recovery; replay and impacts retain momentum and score invariants.
+- [ ] Real finite-mass and articulated non-graphic wildlife responses: after a qualifying hit the animal stays down as a physical obstacle for that stage, with no recovery/respawn across throws and no repeat points; full stage reset restores the world. Replay and impacts retain momentum and score invariants.
 - [ ] Earned clean career from fresh save across all six mountains; real hit-and-score quotas (3/4/5/6/7/8), unlock 15 tires, mastery and legendary progression; no seeded history counted as end-to-end.
 - [ ] Five consumables and five special variants actually tested on geographic Everest and other eligible content, single charge/lock behavior, clean mode cannot use powers. Balance challenges, records and medal goals; no paid power.
+- [ ] Separately earned equipment fittings (chains, studs, traction/reinforcement variants) only in post-mastery replay or developer sandbox, not clean career; actual surface handling differences, visual geometry and bounded cost tested. Cosmetic liveries never affect physics.
 
 ### v0.7 — Modes, camera and complete UX
 - [ ] All seven Trials and all five Avalanche maps have sufficient content and visual identity, distinct objectives, reliable scores, local records, results and replay/retry. Creator terrain editing/layout import/export works and handles invalid inputs.
 - [ ] Cinematic director predicted contact, clear subject framing, 4s orbit and smooth return, manual drone and C controls, stable camera/no clipping or repeated hijacks, comfort mode. Target ≥95% framing samples and meaningful camera clearance.
 - [ ] Replay scrub/speed/free cam and genuine 5–15s UI-free clips with authorized audio; no simulated substitution for recorded gameplay.
 - [ ] AAA-style main menu, visual garage with 3D tire display, HUD gauges and impact/combo icons, contextual hints, mode-specific clarity, no UI blocking world; map every screen, validate the entire click flow from launch to results and back.
+- [ ] Garage livery preview/equip, visible lock and earned states, persist per-tire selected cosmetics; conditional post-mastery fittings and session-only developer unlock badge. Verify selected visual is the one rendered during gameplay.
 - [ ] Audio mix across all materials, speed, impact, wind, weather, UI, slow motion and 500-tire effects; actual hardware listening, bounded voices and no clipping.
 
 ### v0.8 — Feature complete
 - [ ] Original brief cross-checked against later decisions, all must-have requirements implemented or explicitly superseded in [design traceability](godot/DESIGN-TRACEABILITY.md).
 - [ ] First-ten-minute tutorial test, consistent navigation, controller/keyboard/pointer, remap, focus, scalable HUD, color-independent indicators, captions, independent audio, comfort and reduced motion.
 - [ ] Profile saves, reload, recovery and local achievements; no corruption or progress loss; no forced sign-in. Test all screen layouts and input devices.
-- [ ] Optional offline daily challenges, cosmetics and extra challenge concepts only once core features are complete. Online accounts, multiplayer, public leaderboards, UGC moderation, monetization and other platforms are separate post-1.0 product decisions unless explicitly promoted.
+- [ ] Optional offline daily challenges and additional cosmetic/challenge content once core features are complete (base livery system promoted to v0.5–v0.7). Online accounts, multiplayer, public leaderboards, UGC moderation, monetization and other platforms are separate post-1.0 product decisions unless explicitly promoted.
 
 ### v0.9 — Release candidate
 - [ ] Repeat all native, actual browser and full clean-career gates on one exact frozen source. Repeated launch/reload and long-run stress, no P0/P1 crash, gameplay blocker, severe visual defect or progress loss.

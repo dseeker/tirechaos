@@ -20,8 +20,21 @@ var companion_keys:Array[Vector2i]=[]
 var total_builds:=0
 var max_resident:=0
 var geology_colors:=PackedColorArray()
+## Opt-in native appearance, never used for collision or geographic height.
+const SURVEY_RELIEF_FLAG:="--everest-survey-relief"
+var survey_relief_visual:=false
+
+func set_survey_sun_occlusion(enabled:bool)->void:
+	if is_instance_valid(visual_material) and survey_relief_visual:
+		visual_material.set_shader_parameter("survey_sun_occlusion",enabled)
+
+func _scenic_mesh(k:Vector2i)->ArrayMesh:
+	# Reuse every actual 30m post; visual elevation and normals now match
+	# physical mesh everywhere. Still no distant collision activation.
+	return _fine_mesh(k) if survey_relief_visual else _coarse_mesh(k)
 
 func build()->void:
+	survey_relief_visual=SURVEY_RELIEF_FLAG in OS.get_cmdline_user_args() and not OS.has_feature("web")
 	# One immutable source-derived shape field used by all visual LODs.
 	# Collider vertices/indices remain exactly the surveyed mesh.
 	geology_colors.resize(DEM.dimensions.x*DEM.dimensions.y)
@@ -30,6 +43,11 @@ func build()->void:
 			geology_colors[iz*DEM.dimensions.x+ix]=EverestMaterialCoverage.shape_at(DEM,ix,iz)
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/everest_geospatial.gdshader")
+	if survey_relief_visual:
+		visual_material.set_shader_parameter("survey_relief_visual",true)
+		visual_material.set_shader_parameter("survey_relief_map",load("res://assets/elevation/everest/everest_survey_relief.png"))
+		visual_material.set_shader_parameter("survey_sun_occlusion",true)
+		visual_material.set_shader_parameter("survey_shadow_end_m",150.0 if WebProfile.compatibility() else 420.0)
 	for role in ["snow","rock"]:
 		var id: String="snow_02" if role=="snow" else "marble_cliff_03"
 		for channel in ["albedo","normal","roughness"]:
@@ -50,7 +68,7 @@ func build()->void:
 			var key:=Vector2i(x,z)
 			var m:=MeshInstance3D.new()
 			m.name="Scenic_%d_%d"%[x,z]
-			m.mesh=_coarse_mesh(key)
+			m.mesh=_scenic_mesh(key)
 			m.material_override=visual_material
 			m.position=_chunk_origin(key)
 			m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -128,7 +146,10 @@ func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Ar
 	max_resident=maxi(max_resident,fine.size())
 
 func _activate(k:Vector2i)->void:
-	var mesh:=_fine_mesh(k)
+	# Native full-survey scenic mesh is byte-identical to the exact fine
+	# geometry; share its arrays rather than allocate a duplicate visual mesh.
+	# The same trimesh collider is still created and streamed on demand.
+	var mesh:ArrayMesh=coarse[k].mesh if survey_relief_visual else _fine_mesh(k)
 	var body:=StaticBody3D.new()
 	body.name="Physical_%d_%d"%[k.x,k.y]
 	body.position=_chunk_origin(k)

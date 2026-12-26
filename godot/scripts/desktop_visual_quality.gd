@@ -51,3 +51,33 @@ static func apply_sun(sun:DirectionalLight3D,index:int,contact:bool)->void:
 	# terrain/macro occlusion and real stable shadows, and expose an A/B switch.
 	sun.shadow_contact_shadows_allow=contact and index>=2
 	sun.shadow_contact_shadows_blur=2.4
+
+# Experimental contact/readability look, not a graphics preset or release
+# default. Keep the existing physically matched sky, sun and exposure; only
+# rebalance indirect fill and local occlusion. Do not apply to surveyed rocky
+# / volcanic / snow worlds with their dedicated photometric calibration.
+const OUTDOOR_CONTACT_FLAG := "--desktop-outdoor-contact-look"
+
+static func apply_outdoor_contact_look(environment:Environment,biome:int,detailed:bool,renderer:String,physical_units:bool,requested:bool)->bool:
+	if not requested or OS.has_feature("web") or renderer!="forward_plus" or not physical_units or not detailed or biome not in [0,1] or environment==null:
+		return false
+	if environment.ambient_light_source!=Environment.AMBIENT_SOURCE_SKY or environment.tonemap_mode!=Environment.TONE_MAPPER_AGX:
+		return false
+	# Keep overcast Highland softer than sunny Ireland. This is a relative
+	# artistic calibration, not measured geographic sky illuminance. A small
+	# direct SSAO contribution approximates unresolved contact occlusion;
+	# deliberately avoid the previous noisy grass realtime contact-shadow pass.
+	environment.ambient_light_energy*=0.80 if biome==0 else 0.90
+	environment.ssao_enabled=true
+	environment.ssao_radius=1.28
+	environment.ssao_intensity=1.50
+	environment.ssao_power=1.50
+	environment.ssao_sharpness=0.76
+	environment.ssao_light_affect=0.12
+	environment.ssao_ao_channel_affect=0.12
+	return true
+
+static func try_outdoor_contact_look(environment:Environment,biome:int,detailed:bool)->bool:
+	# Headless reports dummy renderer: allow source QA to call the pure resource
+	# policy directly, not pretend a rendered Forward+ frame was produced.
+	return apply_outdoor_contact_look(environment,biome,detailed,RenderingServer.get_current_rendering_method(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)),OUTDOOR_CONTACT_FLAG in OS.get_cmdline_user_args())

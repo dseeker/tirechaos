@@ -23,9 +23,13 @@ var camera: Camera3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var foley:DescentAudio
+const TireSelection=preload("res://scripts/mode_tire_selection.gd")
+var choice:=TireSelection.new()
 var current_tire:=0
+var tire_choice_label:Label
+var legacy_picker:OptionButton
 var current_kind:=0
-var power:=10.0
+var power:=2.0
 var heading:=0.0
 var running:=false
 var launches:=0
@@ -59,6 +63,7 @@ func _ready() -> void:
 	add_child(camera)
 	foley=DescentAudio.new()
 	add_child(foley)
+	choice.configure()
 	_build_ui()
 	_rebuild_terrain()
 	_to_editor_camera()
@@ -239,14 +244,24 @@ func _spawn(d:Dictionary) -> void:
 	props.add_child(rigid)
 	rigid.position=Vector3(d.x,height_at(d.x,d.z)+y,d.z)
 
+func choose_tire(id:String)->bool:
+	if running or not choice.choose(id):return false
+	if is_instance_valid(legacy_picker):legacy_picker.disabled=not id.is_empty()
+	if is_instance_valid(tire_choice_label):tire_choice_label.text=choice.description().replace("SCORED CHALLENGE","SANDBOX / NO CAREER RECORD").replace("TIRE-SPECIFIC LOCAL BEST","SANDBOX / NO CAREER RECORD")
+	return true
+func selected_spec()->Dictionary:
+	return TireSpec.SPECS[current_tire] if choice.selected_id.is_empty() else choice.spec()
 func launch() -> bool:
 	if running: return false
 	if is_instance_valid(tire):
 		tire.queue_free()
-	var spec: Dictionary=TireSpec.SPECS[current_tire]
+	var spec:Dictionary=selected_spec()
+	var actual:=not choice.selected_id.is_empty()
+	if actual:power=minf(power,float(spec.max_launch_speed))
 	tire=RigidBody3D.new()
 	tire.name="SandboxTire"
 	tire.mass=spec.mass
+	if actual:tire.inertia=choice.inertia()
 	tire.continuous_cd=true
 	tire.contact_monitor=true
 	tire.max_contacts_reported=16
@@ -266,14 +281,14 @@ func launch() -> bool:
 	collider.rotation.x=PI/2
 	tire.add_child(collider)
 	var visual:=MeshInstance3D.new()
-	visual.mesh=TireMesh.build_carcass(spec.radius,spec.width,spec.tread)
+	visual.mesh=choice.mesh() if actual else TireMesh.build_carcass(spec.radius,spec.width,spec.tread)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/rubber.gdshader")
 	mat.set_shader_parameter("carcass",true)
 	mat.set_shader_parameter("radius",spec.radius)
 	mat.set_shader_parameter("width",spec.width)
 	mat.set_shader_parameter("tread",spec.tread)
-	visual.material_override=mat
+	visual.material_override=choice.material() if actual else mat
 	tire.add_child(visual)
 	add_child(tire)
 	tire.position=Vector3(START_X,height_at(START_X,0)+spec.radius+0.07,0.0)
@@ -325,9 +340,9 @@ func stop_run() -> void:
 
 func _process(delta:float) -> void:
 	if running and is_instance_valid(tire):
-		foley.update_roll(tire.linear_velocity.length(),true,0,"GRASS",tire.position,tire.position.y-height_at(tire.position.x,tire.position.z)>TireSpec.SPECS[current_tire].radius+0.2)
+		foley.update_roll(tire.linear_velocity.length(),true,0,"GRASS",tire.position,tire.position.y-height_at(tire.position.x,tire.position.z)>selected_spec().radius+0.2)
 		if drone_enabled:
-			formation.step(camera,tire.global_position,tire.linear_velocity,float(TireSpec.SPECS[current_tire].radius),delta/maxf(Engine.time_scale,.01),height_at)
+			formation.step(camera,tire.global_position,tire.linear_velocity,float(selected_spec().radius),delta/maxf(Engine.time_scale,.01),height_at)
 		else:
 			formation.stop()
 			camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
@@ -383,7 +398,7 @@ func decode_layout(code:String) -> bool:
 
 func _unhandled_input(event:InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode==KEY_ESCAPE: get_tree().change_scene_to_file("res://scenes/descent.tscn")
+		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		if event.keycode==KEY_M: foley.muted=not foley.muted
 		if event.keycode==KEY_C:
 			drone_enabled=not drone_enabled
@@ -485,10 +500,12 @@ func _build_ui() -> void:
 			_rebuild_props()
 			_update())
 	column.add_child(_label("03   LAUNCH A TIRE",24,ORANGE))
-	var tires:=OptionButton.new()
-	for spec in TireSpec.SPECS: tires.add_item(spec.name)
-	tires.item_selected.connect(func(i):current_tire=i)
-	column.add_child(tires)
+	choice.build_picker(column,choose_tire,Callable(),"Legacy sandbox reference tires")
+	tire_choice_label=_label("SANDBOX / NO CAREER RECORD",14,ORANGE);column.add_child(tire_choice_label)
+	legacy_picker=OptionButton.new()
+	for spec in TireSpec.SPECS:legacy_picker.add_item(spec.name)
+	legacy_picker.item_selected.connect(func(i):if not running and choice.selected_id.is_empty():current_tire=i)
+	column.add_child(legacy_picker)
 	_slider(column,"POWER / M/S",2,14,0.5,power,func(v):power=v)
 	_slider(column,"HEADING / DEG",-180,180,1,heading,func(v):heading=v)
 	launch_button=_button(column,"LAUNCH",func():
@@ -508,6 +525,8 @@ func _build_ui() -> void:
 		if not decode_layout(code_field.text): status.text="INVALID LAYOUT CODE")
 	_button(column,"BACK TO CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode("res://scenes/descent.tscn"))
 func _update() -> void:
+	choice.set_editable(not running)
+	if is_instance_valid(legacy_picker):legacy_picker.disabled=running or not choice.selected_id.is_empty()
 	if not is_instance_valid(status): return
 	status.text="ROLLING / NO MID-FLIGHT STEER  ·  C DRONE" if running else "EDITOR  /  CLICK TO PLACE"
 	stats.text="%d OBJECTS  •  %d LAUNCHES  •  %d HITS"%[layout.size(),launches,hits]

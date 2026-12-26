@@ -16,6 +16,23 @@ func key(k:Key)->void:
 	e.keycode=k
 	Input.parse_input_event(e)
 	await process_frame
+func snapshot(scene:Node)->Dictionary:
+	# Only actual game state/career progress counters; rendering/camera time
+	# can legitimately differ from an unpaused tick. No fixture scores.
+	var result:Dictionary={}
+	for k in ["state","phase","outcome","running","active","stage_score","campaign_score","score","bowling_score","curling_score","shot","shots","attempt","launches","score_base","score_final"]:
+		if k in scene:
+			var v:Variant=scene.get(k)
+			result[k]=v.duplicate(true) if v is Array or v is Dictionary else v
+	return result
+func initial_ready(scene:Node,index:int)->bool:
+	match index:
+		0,11:return scene.get("state")=="READY"
+		1:return scene.get("phase")=="PLANNING"
+		2,3,6,7,8,9,10:return int(scene.get("state"))==0
+		4:return not bool(scene.get("running"))
+		5:return scene.get("outcome")=="READY" and not bool(scene.get("active"))
+	return false
 func run()->void:
 	change_scene_to_file("res://scenes/descent.tscn")
 	await scene_changed
@@ -23,6 +40,7 @@ func run()->void:
 	await process_frame
 	var nav:=root.get_node("ModeNavigation")
 	check(nav.main_menu_button.visible and not paused and nav.hub.cards.size()==12,"Visible persistent Main Menu and twelve actual mode cards")
+	check(initial_ready(current_scene,0),"Actual career READY entry")
 	var original:=current_scene
 	nav.main_menu_button.pressed.emit()
 	check(paused and nav.hub.visible,"Clickable Main Menu opens mode selection and pauses")
@@ -39,14 +57,26 @@ func run()->void:
 			current_scene.exploration_panel.close();await process_frame
 		check(current_scene.scene_file_path==path and nav.main_menu_button.visible and not paused,"Reachable mode with Main Menu: "+path)
 		var before:=current_scene
+		check(initial_ready(before,i),"Actual mode starts in usable READY/AIM/PLANNING state "+str(i))
+		var prior:=snapshot(before)
 		await key(KEY_ESCAPE)
 		check(nav.pause_panel.visible and paused,"Escape opens pause from mode "+str(i))
+		check(root.gui_get_focus_owner()==nav.resume_button,"Pause focus lands on Resume "+str(i))
+		nav.choose_button.grab_focus()
+		await key(KEY_F12)
+		var settings:=root.get_node("PlayerSettings")
+		check(settings.panel.visible and paused and snapshot(before)==prior,"Settings pauses actual mode and preserves state/score "+str(i))
+		await key(KEY_ESCAPE)
+		check(not settings.panel.visible and nav.pause_panel.visible and paused and root.gui_get_focus_owner()==nav.choose_button,"Settings back restores actual mode pause focus "+str(i))
 		nav.resume_button.pressed.emit()
 		check(not paused and current_scene==before,"Resume preserves current scene "+str(i))
 		await key(KEY_F8)
 		check(nav.hub.visible and paused,"F8 opens mode selection from mode "+str(i))
 		await key(KEY_ESCAPE)
 		check(not nav.hub.visible and not paused and current_scene==before,"Escape closes mode selection without reset "+str(i))
+		await key(KEY_F8)
+		nav.hub.cards[i].pressed.emit()
+		check(not paused and current_scene==before and snapshot(before)==prior,"Same-mode actual card preserves real state and score "+str(i))
 		check(nav.main_menu_button.visible and not paused,"Main Menu remains visible after closing overlay "+str(i))
 	nav.main_menu_button.pressed.emit()
 	nav.hub.cards[0].pressed.emit()

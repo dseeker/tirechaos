@@ -83,13 +83,18 @@ func collide(index:int,kind:int,heading:Vector3,offset_fraction:float=0.0,launch
 	var speed_at_orbit_end:float=game.tire.linear_velocity.length()
 	d.orbit_end_speed=speed_at_orbit_end
 	check(game.time-sim_at_hit>0.95 and game.time-sim_at_hit<1.6,label+" physical simulation elapsed ~1.2s during 4 real seconds")
-	for i in 300:
-		if animal.recovered: break
-		await ticks(1)
-	check(animal.recovered and animal.visible,label+" non-graphic recovery")
+	# The removed stand-up clip made the old continuation sample depend on
+	# when the animal recovered. Observe actual tire continuation at a fixed
+	# independent half-second after orbit, then independently verify downed
+	# physics. A genuine later terrain rest must not require forced motion.
+	await ticks(60)
 	d.downhill_after_orbit=game.tire.global_position.x-tire_at_orbit_end.x
 	d.path_after_orbit=game.tire.global_position.distance_to(tire_at_orbit_end)
 	d.speed_after_orbit=game.tire.linear_velocity.length()
+	for i in 720:
+		if is_instance_valid(animal.inert_body):break
+		await ticks(1)
+	check(animal.knocked_down and not animal.recovered and animal.visible and is_instance_valid(animal.inert_body),label+" persistent fallen physical body")
 	print("AFTER ORBIT %s: speed %.2f -> %.2f m/s; downhill delta %.2fm, path %.2fm" % [label,speed_at_orbit_end,d.speed_after_orbit,d.downhill_after_orbit,d.path_after_orbit])
 	print("MOMENTUM %s: tire %.1f kg, animal %.1f kg, closing %.2f m/s; impulse %.2f Ns; animal delta-v %.2f m/s; tire normal %.2f -> %.2f m/s; displacement %.3f m" % [label,d.tire_mass,d.animal_mass,d.closing_speed,d.impulse.length(),(d.animal_after-d.animal_before).length(),d.tire_before.dot(d.normal),d.tire_after.dot(d.normal),d.displacement])
 	return d
@@ -98,11 +103,22 @@ func run() -> void:
 	game=load("res://scenes/descent.tscn").instantiate()
 	root.add_child(game)
 	await ticks(6)
+	if "--glancing-only" in OS.get_cmdline_user_args():
+		var angled:=await collide(1,3,Vector3.RIGHT,0.0,14.0,true)
+		check(not angled.is_empty(),"actual angled contact witness")
+		if not angled.is_empty():
+			check((angled.tire_after as Vector3).slide(angled.normal).length()>1.0,"angled contact retains significant tangential residual")
+			check(angled.downhill_after_orbit>0.5 and angled.speed_after_orbit>0.5,"angled impact naturally continues downhill half second after orbit")
+		print("Wildlife glancing QA %d assertions, %d failures"%[assertions,failures]);quit(int(failures>0));return
 	var standard:=await collide(0,3,Vector3.RIGHT)
 	var monster:=await collide(1,3,Vector3.RIGHT)
 	# Opposite approach on lighter animal. Actual staged collider response
 	# uses a different direction and mass, not a bespoke animal animation.
 	var pig:=await collide(0,5,Vector3.LEFT)
+	var sheep_light:=await collide(0,6,Vector3.RIGHT)
+	var sheep_heavy:=await collide(1,6,Vector3.RIGHT)
+	if not sheep_light.is_empty() and not sheep_heavy.is_empty():
+		check(sheep_heavy.impulse.length()>sheep_light.impulse.length() and sheep_heavy.displacement>sheep_light.displacement,"heavier tire transfers greater actual sheep impulse and displacement")
 	var fox:=await collide(0,8,Vector3(1,0,0.22).normalized(),0.45,17.0)
 	var glancing:=await collide(1,3,Vector3.RIGHT,0.0,14.0,true)
 	if not fox.is_empty():

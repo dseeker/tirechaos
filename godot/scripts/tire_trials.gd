@@ -18,6 +18,13 @@ const ORANGE=Color("#ff9152")
 const CYAN=Color("#70ddf2")
 const CREAM=Color("#eaf3f8")
 const NIGHT=Color("#102030")
+const TireSelection=preload("res://scripts/mode_tire_selection.gd")
+var choice:=TireSelection.new()
+var tire_choice_label:Label
+var timing_hud:Control
+var dock_panel:PanelContainer
+var dock_tire_row:HBoxContainer
+var dock_summary:VBoxContainer
 var state: State=State.AIM
 var round_index:=0
 var roll_index:=0
@@ -47,7 +54,7 @@ var shot_clock:=0.0
 var calm_clock:=0.0
 var elapsed_ticks:=0
 var aim:=0.0
-var power:=9.0
+var power:=3.0
 var offset:=0.0
 var top_speed:=0.0
 var effect_cd:=0.0
@@ -60,7 +67,6 @@ var status_label: Label
 var score_label: Label
 var round_label: Label
 var hint_label: Label
-var launch_label: Label
 var side_label: Label
 var display_font: Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var rubber: ShaderMaterial
@@ -70,6 +76,7 @@ var _last_preview:=Vector2(INF,INF)
 
 func _ready() -> void:
 	trace.start()
+	choice.configure()
 	_build_arena()
 	_build_ui()
 	_reset()
@@ -97,7 +104,9 @@ func _reset() -> void:
 	bowling_score=0
 	down_this_round=0
 	last_result={}
-	power=9.0 if mode==Mode.BOWLING else 7.0
+	choice.reset_run()
+	power=float(power_slider.min_value)
+	if not choice.selected_id.is_empty():power=minf(power,float(choice.spec().max_launch_speed))
 	aim=0
 	offset=0
 	power_slider.value=power
@@ -109,6 +118,8 @@ func _reset() -> void:
 
 func _aim_ready() -> void:
 	state=State.AIM
+	power=power_slider.min_value;aim=0.;offset=0.
+	power_slider.value=power;angle_slider.value=0.;offset_slider.value=0.
 	shot_clock=0.0
 	calm_clock=0.0
 	top_speed=0.0
@@ -123,6 +134,7 @@ func _aim_ready() -> void:
 
 func launch() -> bool:
 	if state!=State.AIM: return false
+	choice.mark_launch()
 	shot+=1
 	shot_clock=0.0
 	calm_clock=0.0
@@ -132,14 +144,14 @@ func launch() -> bool:
 	aim_line.visible=false
 	active_tire=_create_tire()
 	var heading:=Vector3(cos(deg_to_rad(aim)),0,sin(deg_to_rad(aim)))
-	var initial_position:=Vector3(START_X,(TIRE_RADIUS+0.04) if mode==Mode.BOWLING else (TIRE_WIDTH*0.5+0.035),offset)
+	var initial_position:=Vector3(START_X,(selected_radius()+0.04) if mode==Mode.BOWLING else (selected_width()*0.5+0.035),offset)
 	entities.add_child(active_tire)
 	active_tire.global_position=initial_position
 	active_tire.rotation.y=-deg_to_rad(aim)
 	active_tire.linear_velocity=heading*power
 	if mode==Mode.BOWLING:
 		# Axle points along +Z in the launch frame; positive X rolling is -Z spin.
-		active_tire.angular_velocity=Vector3(0,0,-power/TIRE_RADIUS).rotated(Vector3.UP,-deg_to_rad(aim))
+		active_tire.angular_velocity=Vector3(0,0,-power/selected_radius()).rotated(Vector3.UP,-deg_to_rad(aim))
 		for i in pins.size():
 			var p:=pins[i]
 			if is_instance_valid(p) and not pin_scored.has(p.get_instance_id()):
@@ -150,7 +162,7 @@ func launch() -> bool:
 		active_tire.angular_velocity=Vector3(0,power*0.17,0)
 		stones.append(active_tire)
 		owners[active_tire.get_instance_id()]=player
-	_event("launch",{"mode":"bowling" if mode==Mode.BOWLING else "curling","round":round_index+1,"roll":roll_index+1,"player":player,"aim":aim,"power":power,"offset":offset,"position":LabTrace.vec(active_tire.global_position),"velocity":LabTrace.vec(active_tire.linear_velocity)})
+	_event("launch",{"mode":"bowling" if mode==Mode.BOWLING else "curling","round":round_index+1,"roll":roll_index+1,"player":player,"aim":aim,"power":power,"offset":offset,"tire_id":choice.selected_id,"mass":active_tire.mass,"radius":selected_radius(),"width":selected_width(),"recordless":choice.recordless(),"position":LabTrace.vec(active_tire.global_position),"velocity":LabTrace.vec(active_tire.linear_velocity)})
 	_refresh_ui()
 	return true
 
@@ -305,7 +317,7 @@ func _process(delta: float) -> void:
 		if state==State.AIM:_update_aim()
 		var p:Vector3=active_tire.global_position if is_instance_valid(active_tire) else (ghost.global_position if is_instance_valid(ghost) else Vector3(START_X,.5,0))
 		var v:Vector3=active_tire.linear_velocity if is_instance_valid(active_tire) else Vector3.ZERO
-		formation.step(camera,p,v,TIRE_RADIUS,delta/maxf(Engine.time_scale,.01))
+		formation.step(camera,p,v,selected_radius(),delta/maxf(Engine.time_scale,.01))
 		camera_pos=camera.position
 		camera_focus=p
 		foley.update_roll(v.length(),state==State.ROLLING,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",p,false,false)
@@ -334,20 +346,32 @@ func _process(delta: float) -> void:
 func _unhandled_key_input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	match event.keycode:
-		KEY_SPACE,KEY_ENTER: advance()
+		KEY_SPACE,KEY_ENTER:
+			# Accept belongs to a focused button or numeric text field. Godot
+			# can also pass that key through as unhandled; don't fire a second
+			# action, or prematurely launch while the charge button is held.
+			var focused:=get_viewport().gui_get_focus_owner()
+			if focused is BaseButton or focused is LineEdit:return
+			advance()
 		KEY_R: _reset()
 		KEY_M: foley.muted=not foley.muted
 		KEY_C:
 			drone_enabled=not drone_enabled
 			formation.stop()
 			_event("camera_manual",{"formation":drone_enabled})
-		KEY_ESCAPE: get_tree().change_scene_to_file("res://scenes/descent.tscn")
-		KEY_A,KEY_LEFT: angle_slider.value-=0.5
-		KEY_D,KEY_RIGHT: angle_slider.value+=0.5
-		KEY_W,KEY_UP: power_slider.value+=0.25
-		KEY_S,KEY_DOWN: power_slider.value-=0.25
-		KEY_Q: offset_slider.value-=0.1
-		KEY_E: offset_slider.value+=0.1
+		# Escape/F8 are owned exclusively by persistent ModeNavigation.
+		KEY_A,KEY_LEFT:
+			if state==State.AIM: angle_slider.value-=0.5
+		KEY_D,KEY_RIGHT:
+			if state==State.AIM: angle_slider.value+=0.5
+		KEY_W,KEY_UP:
+			if state==State.AIM: power_slider.value+=0.25
+		KEY_S,KEY_DOWN:
+			if state==State.AIM: power_slider.value-=0.25
+		KEY_Q:
+			if state==State.AIM: offset_slider.value-=0.1
+		KEY_E:
+			if state==State.AIM: offset_slider.value+=0.1
 
 func _build_arena() -> void:
 	entities=Node3D.new()
@@ -594,29 +618,51 @@ func _rack() -> void:
 			pins.append(pin)
 			pin.body_entered.connect(_contact.bind(pin))
 
+func selected_radius()->float:return TIRE_RADIUS if choice.selected_id.is_empty() else float(choice.spec().radius)
+func selected_width()->float:return TIRE_WIDTH if choice.selected_id.is_empty() else float(choice.spec().width)
+func choose_tire(id:String)->bool:
+	if state!=State.AIM or not choice.choose(id):return false
+	_refresh_tire_preview()
+	_refresh_ui()
+	return true
+func _refresh_tire_preview()->void:
+	if not is_instance_valid(ghost):return
+	var actual:=not choice.selected_id.is_empty()
+	power_slider.max_value=minf(14. if mode==Mode.BOWLING else 11.,float(choice.spec().max_launch_speed)) if actual else (14. if mode==Mode.BOWLING else 11.)
+	power=minf(power,power_slider.max_value);power_slider.value=power
+	ghost.mesh=choice.mesh(96) if actual else TireMesh.build_carcass(TIRE_RADIUS,TIRE_WIDTH,1.0)
+	ghost.material_override=choice.material() if actual else rubber
+	var max_offset:=minf(2.1,TRACK_LIMIT-(selected_radius() if mode==Mode.CURLING else selected_width()*.5)-.12)
+	offset_slider.min_value=-max_offset;offset_slider.max_value=max_offset;offset=clampf(offset,-max_offset,max_offset)
+	offset_slider.value=offset
+	if is_instance_valid(timing_hud):timing_hud.call("configure",angle_slider.min_value,angle_slider.max_value,power_slider.min_value,power_slider.max_value,offset_slider.min_value,offset_slider.max_value,true)
+	_last_preview=Vector2(INF,INF);_update_aim()
 func _create_tire() -> RigidBody3D:
 	var body:=RigidBody3D.new()
 	body.name="Tire_%02d"%shot
-	body.mass=20.0 if mode==Mode.BOWLING else 10.0
+	var actual:=not choice.selected_id.is_empty()
+	var s:=choice.spec()
+	body.mass=float(s.mass) if actual else (20.0 if mode==Mode.BOWLING else 10.0)
+	if actual:body.inertia=choice.inertia(mode==Mode.CURLING)
 	body.continuous_cd=true
 	body.contact_monitor=true
 	body.max_contacts_reported=10
 	body.linear_damp=0.07 if mode==Mode.BOWLING else 0.015
 	body.angular_damp=0.08 if mode==Mode.BOWLING else 0.12
 	var pm:=PhysicsMaterial.new()
-	pm.friction=0.68 if mode==Mode.BOWLING else 0.08
+	pm.friction=(0.68 if mode==Mode.BOWLING else 0.08)*(float(s.friction)/.85 if actual else 1.)
 	pm.bounce=0.04
 	body.physics_material_override=pm
 	var shape_node:=CollisionShape3D.new()
 	var shape:=CylinderShape3D.new()
-	shape.radius=TIRE_RADIUS
-	shape.height=TIRE_WIDTH
+	shape.radius=selected_radius()
+	shape.height=selected_width()
 	shape_node.shape=shape
 	if mode==Mode.BOWLING: shape_node.rotation.x=PI/2
 	body.add_child(shape_node)
 	var vis:=MeshInstance3D.new()
-	vis.mesh=TireMesh.build_carcass(TIRE_RADIUS,TIRE_WIDTH,1.0)
-	vis.material_override=rubber
+	vis.mesh=choice.mesh() if actual else TireMesh.build_carcass(TIRE_RADIUS,TIRE_WIDTH,1.0)
+	vis.material_override=choice.material() if actual else rubber
 	body.add_child(vis)
 	if mode==Mode.CURLING:
 		vis.rotation.x=PI/2
@@ -624,13 +670,13 @@ func _create_tire() -> RigidBody3D:
 		body.axis_lock_angular_z=true
 		# A coloured cap marks the team but does not obscure the open carcass.
 		var team_mesh:=TorusMesh.new()
-		team_mesh.inner_radius=0.32
-		team_mesh.outer_radius=0.35
+		team_mesh.inner_radius=lerpf(float(s.bead_radius),selected_radius(),.42) if actual else .32
+		team_mesh.outer_radius=team_mesh.inner_radius+selected_radius()*.075
 		var band:=MeshInstance3D.new()
 		band.mesh=team_mesh
 		band.material_override=_material(ORANGE if player==0 else CYAN,0.28,0.45)
 		body.add_child(band)
-		band.position.y=TIRE_WIDTH*0.48
+		band.position.y=selected_width()*0.48
 	body.body_entered.connect(_contact.bind(body))
 	return body
 
@@ -647,9 +693,9 @@ func _update_aim() -> void:
 	var preview:=Vector2(aim,offset)
 	if preview.is_equal_approx(_last_preview): return
 	_last_preview=preview
-	var y:=TIRE_RADIUS+0.02 if mode==Mode.BOWLING else TIRE_WIDTH*0.5+0.015
+	var y:=selected_radius()+0.02 if mode==Mode.BOWLING else selected_width()*0.5+0.015
 	ghost.position=Vector3(START_X,y,offset)
-	ghost.rotation.y=-deg_to_rad(aim)
+	ghost.rotation=Vector3(PI/2 if mode==Mode.CURLING else 0.,-deg_to_rad(aim),0.)
 	var m:=ImmediateMesh.new()
 	var dir:=Vector3(cos(deg_to_rad(aim)),0,sin(deg_to_rad(aim)))
 	m.surface_begin(Mesh.PRIMITIVE_LINES)
@@ -703,54 +749,44 @@ func _build_ui() -> void:
 	top.add_theme_constant_override("separation",24)
 	root.add_child(top)
 	var left:=PanelContainer.new()
-	left.custom_minimum_size.x=530
+	left.custom_minimum_size.x=350
 	left.add_theme_stylebox_override("panel",_style(Color("#102030d9"),ORANGE))
 	top.add_child(left)
 	var box:=VBoxContainer.new()
 	left.add_child(box)
-	box.add_child(_label("TIRE TRIALS   /   "+("01 BOWLING" if mode==Mode.BOWLING else "02 CURLING"),42,CREAM,true))
+	box.add_child(_label(("BOWLING" if mode==Mode.BOWLING else "CURLING"),35,CREAM,true))
 	round_label=_label("",23,CYAN,true)
 	box.add_child(round_label)
-	box.add_child(_label("ROLL. CRASH. REPEAT." if mode==Mode.BOWLING else "PRECISION ON ICE",16,ORANGE,true))
+	box.add_child(_label("A/D aim · W/S power · Q/E line · ESC pause",14,ORANGE,true))
 	var spacer:=Control.new()
 	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
 	var right:=PanelContainer.new()
-	right.custom_minimum_size.x=420
+	right.custom_minimum_size.x=315
 	right.add_theme_stylebox_override("panel",_style(Color("#102030d9"),CYAN))
 	top.add_child(right)
 	var scores:=VBoxContainer.new()
 	right.add_child(scores)
 	scores.add_child(_label("LIVE SCOREBOARD",18,CYAN,true))
-	score_label=_label("",48,CREAM,true)
+	score_label=_label("",38,CREAM,true)
 	scores.add_child(score_label)
-	side_label=_label("",21,ORANGE,true)
+	side_label=_label("",17,ORANGE,true)
 	scores.add_child(side_label)
-	var info:=PanelContainer.new()
-	info.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	info.offset_top=180
-	info.offset_left=-345
-	info.offset_right=345
-	info.add_theme_stylebox_override("panel",_style(Color("#102030c4"),ORANGE))
-	root.add_child(info)
-	var notes:=VBoxContainer.new()
-	info.add_child(notes)
-	status_label=_label("",36,CREAM,true)
-	status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	notes.add_child(status_label)
-	hint_label=_label("",18,CYAN)
-	hint_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	notes.add_child(hint_label)
-	var bottom:=PanelContainer.new()
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_left=22
-	bottom.offset_right=-22
-	bottom.offset_top=-150
-	bottom.offset_bottom=-20
-	bottom.add_theme_stylebox_override("panel",_style(Color("#102030e8"),ORANGE))
+	var notes:=VBoxContainer.new();dock_summary=notes;notes.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	status_label=_label("",28,CREAM,true);notes.add_child(status_label)
+	hint_label=_label("",17,CYAN);notes.add_child(hint_label)
+	var bottom:=PanelContainer.new();dock_panel=bottom
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom.grow_vertical=Control.GROW_DIRECTION_BEGIN
+	bottom.offset_left=-515;bottom.offset_right=515;bottom.offset_top=-224;bottom.offset_bottom=-18
+	var dock_style:=_style(Color("#102030e8"),ORANGE);dock_style.content_margin_top=7;dock_style.content_margin_bottom=7;bottom.add_theme_stylebox_override("panel",dock_style)
 	root.add_child(bottom)
 	var all:=VBoxContainer.new()
 	bottom.add_child(all)
+	var tire_row:=HBoxContainer.new();dock_tire_row=tire_row;all.add_child(tire_row)
+	tire_row.add_child(_label("TIRE",20,CYAN,true))
+	choice.build_picker(tire_row,choose_tire,Callable(),"Calibrated bowling tire" if mode==Mode.BOWLING else "Calibrated curling tire")
+	tire_choice_label=_label("",16,CREAM);tire_choice_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;tire_choice_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tire_row.add_child(tire_choice_label)
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",18)
 	all.add_child(row)
@@ -758,19 +794,42 @@ func _build_ui() -> void:
 	angle_slider=_slider(row,"AIM   [A / D]",-12,12,0,0.25,func(v:float):aim=v)
 	offset_slider=_slider(row,"START POSITION   [Q / E]",-2.1,2.1,0,0.05,func(v:float):offset=v)
 	shot_button=Button.new()
-	shot_button.custom_minimum_size=Vector2(200,68)
+	shot_button.custom_minimum_size=Vector2(180,48)
 	shot_button.add_theme_font_override("font",display_font)
 	shot_button.add_theme_font_size_override("font_size",30)
 	shot_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE))
 	shot_button.add_theme_stylebox_override("hover",_style(Color("#ffb583"),ORANGE))
 	shot_button.add_theme_color_override("font_color",NIGHT)
 	shot_button.pressed.connect(advance)
-	row.add_child(shot_button)
-	launch_label=_label("",20,CYAN,true)
-	all.add_child(launch_label)
-	var footer:=_label("SPACE launch / next    •    R restart    •    C drone    •    M mute    •    ESC campaign",16,CREAM)
-	all.add_child(footer)
+	row.add_child(notes);row.add_child(shot_button)
+	_install_timing_hud(row)
+	# Keyboard help available in the header/tooltips; numeric settings are
+	# already part of the gauge. No duplicate full-width footer dock.
+	get_viewport().size_changed.connect(_refresh_ui)
 
+func _install_timing_hud(row:HBoxContainer)->void:
+	var path:="res://scripts/golf_timing_hud.gd"
+	if not ResourceLoader.exists(path):return # independent source integration
+	var script:=load(path) as Script
+	if script==null:return
+	timing_hud=script.new();row.add_child(timing_hud);row.move_child(timing_hud,0)
+	timing_hud.call("configure",angle_slider.min_value,angle_slider.max_value,power_slider.min_value,power_slider.max_value,offset_slider.min_value,offset_slider.max_value,true)
+	timing_hud.connect("angle_changed",func(v:float):angle_slider.value=v)
+	timing_hud.connect("power_changed",func(v:float):power_slider.value=v)
+	timing_hud.connect("offset_changed",func(v:float):offset_slider.value=v)
+	timing_hud.connect("launch_requested",func():if state==State.AIM:launch())
+	for slider in [power_slider,angle_slider,offset_slider]:
+		slider.focus_mode=Control.FOCUS_NONE;slider.mouse_filter=Control.MOUSE_FILTER_IGNORE;slider.get_parent().hide()
+
+func _sync_timing_hud(available:bool)->void:
+	if not is_instance_valid(timing_hud):return
+	timing_hud.call("set_launch_enabled",available);timing_hud.call("sync_values",aim,power,offset)
+	timing_hud.visible=available;shot_button.visible=state in [State.RESULT,State.COMPLETE]
+	dock_tire_row.visible=available;dock_summary.visible=not available
+	var width:=1030. if available else (570. if state==State.ROLLING else 710.)
+	width=minf(width,get_viewport().get_visible_rect().size.x-32.)
+	var height:=224. if available else (82. if state==State.ROLLING else 92.)
+	dock_panel.offset_left=-width*.5;dock_panel.offset_right=width*.5;dock_panel.offset_top=-height;dock_panel.offset_bottom=-18.
 func _slider(parent:Container,title:String,min_v:float,max_v:float,initial:float,tick:float,callback:Callable) -> HSlider:
 	var box:=VBoxContainer.new()
 	box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -799,19 +858,19 @@ func _refresh_ui() -> void:
 		score_label.text="A  %03d   :   %03d  B"%curling_score
 		side_label.text="CENTRE 100  ·  INNER 50  ·  MID 20  ·  OUTER 10"
 	var available:=state==State.AIM
+	choice.set_editable(available);tire_choice_label.text=choice.description().replace("TIRE-SPECIFIC LOCAL BEST","MATCH SCORE");tire_choice_label.tooltip_text=tire_choice_label.text;_sync_timing_hud(available)
 	power_slider.editable=available
 	angle_slider.editable=available
 	offset_slider.editable=available
 	shot_button.disabled=state==State.ROLLING
-	launch_label.text="POWER %.2f m/s    •    AIM %+.1f°    •    OFFSET %+.2f m"%[power,aim,offset]
 	match state:
 		State.AIM:
 			status_label.text="LINE UP YOUR SHOT"
 			hint_label.text="Pick angle, starting position and speed. No steering after release."
 			shot_button.text="LAUNCH ▶"
 		State.ROLLING:
-			status_label.text="IN PLAY   /   %02d KM/H"%roundi(top_speed*3.6)
-			hint_label.text="Pin collisions settle before scoring." if mode==Mode.BOWLING else "All stones can collide. Scoring updates after they settle."
+			status_label.text="IN PLAY   /   %02d KM/H"%roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.)
+			hint_label.text="Pins settling • live physical collisions" if mode==Mode.BOWLING else "Live stones • scores update after settling"
 			shot_button.text="ROLLING..."
 		State.RESULT:
 			if mode==Mode.BOWLING:
@@ -819,7 +878,7 @@ func _refresh_ui() -> void:
 				hint_label.text="+%d points  ·  %d / 10 rack cleared"%[last_result.points,last_result.total]
 			else:
 				status_label.text="%d POINT RING"%last_result.points if last_result.points>0 else "OUTSIDE THE HOUSE"
-				hint_label.text="Distance %.2f m   ·   All stones remain in play"%last_result.distance
+				hint_label.text="+%d points  ·  %.2f m from centre"%[last_result.points,last_result.distance]
 			shot_button.text="NEXT ▶"
 		State.COMPLETE:
 			status_label.text="TRIAL COMPLETE" if mode==Mode.BOWLING else ("PLAYER A WINS" if curling_score[0]>curling_score[1] else ("PLAYER B WINS" if curling_score[1]>curling_score[0] else "TIED GAME"))

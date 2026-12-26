@@ -69,7 +69,7 @@ func _run():
 	check(game.state==AdvancedTireTrials.State.COMPLETE,"eight progressive ring attempts finish")
 	await load_mode("tire_golf")
 	check(game.state==AdvancedTireTrials.State.AIM and game.goal_radius>0,"Golf ready with physical green")
-	await fire(9.0)
+	await fire(9.0,rad_to_deg(atan2(game.goal.z-game.lie.z,game.goal.x-game.lie.x)))
 	check(game.last_result.reached and game.hole_strokes==1 and game.score==125,"natural one-shot green earns under-par bonus")
 	game.advance();await ticks(3)
 	var before_lie:=game.lie
@@ -90,12 +90,12 @@ func _run():
 	check(completed==18 and game.state==AdvancedTireTrials.State.COMPLETE,"all 18 real golf holes complete")
 	check(game.total_strokes>=18 and game.total_par>=36,"stroke/par totals conserved")
 	await load_mode("avalanche_artist")
-	await fire(9.0)
+	await fire(9.0,0.,45.,game.chain_bodies[0].position.z)
 	check(game.last_result.objects>=8 and game.last_result.chain_depth>=4,"real domino cascade grows beyond tire contact")
 	check(game.last_result.direct<game.last_result.objects,"indirect chain reactions count separately")
 	check(game.shot==1,"one launch drives chain")
 	for i in AdvancedTireTrials.STAGES[AdvancedTireTrials.Mode.ARTIST]-1:
-		game.advance();await ticks(3);await fire(9.0)
+		game.advance();await ticks(3);await fire(9.0,0.,45.,game.chain_bodies[0].position.z)
 		check(game.last_result.chain_depth>=4,"advanced actual cascade chain")
 	game.advance()
 	check(game.state==AdvancedTireTrials.State.COMPLETE,"five Artist levels complete")

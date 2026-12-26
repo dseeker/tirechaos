@@ -62,6 +62,7 @@ func configure(terrain:EverestTerrain,show_visuals:bool)->void:
 					var q:=p+cross*(float(j)*8.0+_rng.randf_range(-2.2,2.2))+heading*_rng.randf_range(-5,5)
 					if _eligible(q):_register(q,all,1)
 			cell=best
+	if not magnetic_mode:preload("res://scripts/whimsical_target_sites.gd").assign_registered(placements,5,Vector2.ZERO,world)
 	print("TARGET FIELD authored placements=",source_count)
 func _eligible(p:Vector2)->bool:
 	if world.outside_map(Vector3(p.x,0,p.y)):return false
@@ -136,6 +137,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	body.continuous_cd=true
 	var pm:=PhysicsMaterial.new();pm.friction=0.92;pm.bounce=0.08
 	body.physics_material_override=pm
+	if not magnetic_mode and preload("res://scripts/whimsical_target_sites.gd").build_rigid(body,spec,world,visual):
+		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh

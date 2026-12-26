@@ -1,0 +1,16 @@
+{
+  "source_commit": "227b1940a772e5b582eca65b67882f94e323734f",
+  "dimensions": [
+    960,
+    540
+  ],
+  "source_image_sha256": {
+    "inferred/01-actual-ready-horizon.png": "7c328e16160630e868a4698a9eb1e601e3a2a5aac674988f9deb907e12bd52dc",
+    "worldcover/01-actual-ready-horizon.png": "cd245f9c2ae09d8beb55b839bd2e0ae595949413a8512be358cd40fd1fbfbda2"
+  },
+  "source_archive_sha256": "07a30976fdfb3663a9abe8d268a0b30157ed49a42a0ae4f36acbe507eea7e9db",
+  "changed_max_channel_gt8_fraction": 0.07376157407407408,
+  "max_absolute_rgb_delta": 82,
+  "bottom_half_max_delta": 0,
+  "mean_absolute_rgb_delta": 1.2055754886831276
+}

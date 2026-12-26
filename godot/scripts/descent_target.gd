@@ -5,6 +5,8 @@ const POINTS:=[150,250,350,175,225,175,200,225,225]
 var kind:=0
 const LIGHT_SIZE:=CareerLightCarton.SIZE
 var light_body:CareerLightCarton
+const MovingProp=preload("res://scripts/career_movable_prop.gd")
+var moving_body:MovingProp
 var career_light_mass:=0.0
 var prop_catalog_id:=""
 var prop_pieces:Array[Dictionary]=[]
@@ -34,16 +36,21 @@ var animal_model: Node3D
 var animal_animation: AnimationPlayer
 var animal_skeleton: Skeleton3D
 var ragdoll: WildlifeRagdoll
-var recovery_elapsed:=-1.0
+# recovered only denotes the existing weak, unscored-repeat startle path.
 var recovered:=false
+var knocked_down:=false
+var inert_body:RigidBody3D
+var inert_visual_offset:=Transform3D.IDENTITY
+var inert_saved_motion:Dictionary={}
+var inert_pause:=false
+var inert_parked:=false
+var inert_frozen:=false
 var startle_time:=-1.0
 var startle_from:=Vector3.ZERO
 var startle_away:=Vector3.RIGHT
 var startle_distance:=0.0
-var recovery_from: Array[Transform3D]=[]
-var recovery_to: Array[Transform3D]=[]
 var reaction_direction:=Vector3.RIGHT
-signal wildlife_recovered
+signal wildlife_downed
 const ANIMAL_MASSES=[260.0,3.8,100.0,62.0,34.0,7.0]
 const CAREER_HOLSTEIN_MASS:=680.0
 var animal_mass_override:=0.0
@@ -97,6 +104,19 @@ func _ready() -> void:
 		add_child(light_body)
 		light_body.build(self)
 		return
+	# WIP only: real ordinary crates and barrels displace under the solver
+	# even below the material yield threshold. Catalog objects retain their
+	# separately authored finite-fragment behavior until reviewed.
+	if kind in [0,1] and prop_catalog_id.is_empty() and MovingProp.enabled():
+		var game=get_parent().get_parent().get_parent()
+		if is_instance_valid(game) and "next_gen_career" in game and game.next_gen_career:
+			collision_layer=0;collision_mask=0
+			moving_body=MovingProp.new()
+			moving_body.name="MovableSteelDrum" if kind==1 else "MovableTimberCrate"
+			add_child(moving_body)
+			moving_body.setup(kind==1,RegionalTargetCatalog.material("metal" if kind==1 else "wood"))
+			moving_body.solver_contact.connect(game._moving_prop_contact.bind(self))
+			return
 	var shape:=CollisionShape3D.new()
 	if kind<3 and not prop_catalog_id.is_empty():
 		prop_pieces=RegionalTargetCatalog.build(prop_catalog_id)
@@ -113,6 +133,7 @@ func _ready() -> void:
 			shape.free()
 			return
 	if kind>=3:
+		add_to_group("wildlife_proxy")
 		var animal_shape:=BoxShape3D.new()
 		animal_shape.size=ANIMAL_SIZES[kind-3]
 		shape.shape=animal_shape
@@ -277,7 +298,7 @@ func startle_from_contact(incoming:Vector3,impulse:float)->void:
 	show()
 
 func graze(t: float) -> void:
-	if broken and not recovered: return
+	if knocked_down or (broken and not recovered): return
 	if startle_time>=0.0:
 		var dt:=maxf(0.0,t-gait_last_time) if gait_last_time>=0.0 else 0.0
 		gait_last_time=t
@@ -360,71 +381,92 @@ func _apply_bone_transforms(transforms: Array) -> void:
 		animal_skeleton.set_bone_pose_scale(index,bone.basis.get_scale())
 	animal_skeleton.force_update_all_bone_transforms()
 
-func begin_impact(velocity: Vector3, impulse: float, impact_point: Vector3=Vector3.INF, base_velocity: Vector3=Vector3.ZERO, coupled_impulse: Vector3=Vector3.INF) -> bool:
-	if not is_instance_valid(animal_skeleton): return false
+func begin_impact(velocity: Vector3, impulse: float, impact_point: Vector3=Vector3.INF, base_velocity: Vector3=Vector3.ZERO, coupled_impulse: Vector3=Vector3.INF,internal_energy_budget:float=INF) -> bool:
+	if knocked_down:return false
+	knocked_down=true;recovered=false;startle_time=-1.0
+	if not is_instance_valid(animal_skeleton):
+		_fallback_inert(velocity,impulse,impact_point,base_velocity,coupled_impulse)
+		return false
 	reaction_direction=Vector3(velocity.x,0,velocity.z).normalized()
 	if reaction_direction.length_squared()<0.001: reaction_direction=Vector3.RIGHT
 	ragdoll=WildlifeRagdoll.new()
 	ragdoll.name="ImpactRagdoll"
 	add_child(ragdoll)
-	if not ragdoll.initialize(animal_skeleton,ANIMAL_SIZES[kind-3],physical_animal_mass(),velocity,impulse,impact_point,base_velocity,coupled_impulse):
+	if not ragdoll.initialize(animal_skeleton,ANIMAL_SIZES[kind-3],physical_animal_mass(),velocity,impulse,impact_point,base_velocity,coupled_impulse,internal_energy_budget):
 		ragdoll.release()
 		ragdoll=null
+		_fallback_inert(velocity,impulse,impact_point,base_velocity,coupled_impulse)
 		return false
 	show()
 	return true
 
-func impact_step(delta: float) -> void:
+func impact_step(delta:float)->void:
+	if not knocked_down:return
 	if is_instance_valid(ragdoll):
-		if ragdoll.step(delta): _start_recovery()
-	elif recovery_elapsed>=0.0:
-		recovery_elapsed+=delta
-		var t:=smoothstep(0.0,0.70,recovery_elapsed)
-		var pose: Array[Transform3D]=[]
-		for i in recovery_from.size():
-			pose.append(recovery_from[i].interpolate_with(recovery_to[i],t))
-		_apply_bone_transforms(pose)
-		if recovery_elapsed>=0.70:
-			recovery_elapsed=-1.0
-			recovered=true
-			graze_origin=position
-			graze_rotation=rotation
-			gait_blend_elapsed=1.0
-			gait_animation_time=-1.0
-			_set_animal_clip(ANIMAL_IDLE[kind-3],0.0)
-			wildlife_recovered.emit()
-	elif broken and not recovered:
-		# Missing/import-failed models use a brief non-physical startle and
-		# then return to the idle animation. Scoring never depends on art.
-		recovered=true
-		wildlife_recovered.emit()
+		if ragdoll.step(delta):_compact_inert()
+	elif is_instance_valid(inert_body) and not inert_pause:
+		global_transform=inert_body.global_transform*inert_visual_offset
+		gait_velocity=Vector3.ZERO
 
-func _start_recovery() -> void:
+func _compact_inert()->void:
+	if not is_instance_valid(ragdoll):return
 	ragdoll.sync_skeleton()
-	var previous_world:=animal_skeleton.global_transform
-	var poses:=_bone_transforms()
-	var center:=ragdoll.center_world()
-	ragdoll.release()
+	var body:=ragdoll.compound(self)
+	if body==null:return
 	ragdoll=null
-	var mountain:=get_parent().get_parent() as MountainWorld
-	if not center.is_finite() or center.distance_to(global_position)>15.0:
-		center=global_position
-	if mountain!=null and not mountain.outside_map(center):
-		position=Vector3(center.x,mountain.height(center.x,center.z)+0.53,center.z)
-	rotation.y=atan2(reaction_direction.x,reaction_direction.z)
-	rotation.x=0.0
-	rotation.z=0.0
-	# Transform initial root bones into the recovered ground-aligned frame so
-	# the mesh never teleports while the joint poses blend to standing.
-	var convert:=animal_skeleton.global_transform.affine_inverse()*previous_world
-	for i in poses.size():
-		if animal_skeleton.get_bone_parent(i)<0: poses[i]=convert*poses[i]
-	recovery_from=poses
-	animal_skeleton.reset_bone_poses()
-	_set_animal_clip(ANIMAL_IDLE[kind-3],0.0)
-	recovery_to=_bone_transforms()
-	_apply_bone_transforms(recovery_from)
-	recovery_elapsed=0.0
+	_set_inert_body(body)
+
+func _set_inert_body(body:RigidBody3D)->void:
+	inert_body=body;inert_body.name="InertAnimal_"+target_id;inert_body.set_meta("wildlife_target_id",target_id);inert_visual_offset=body.global_transform.affine_inverse()*global_transform
+	gait_velocity=Vector3.ZERO
+	show()
+	# Manual source animation remains on its exact final solver bone pose.
+	# No idle/walk clip, no repositioning, no restoration of the scored proxy.
+	wildlife_downed.emit()
+
+func _fallback_inert(velocity:Vector3,impulse:float,impact_point:Vector3,base_velocity:Vector3,coupled_impulse:Vector3)->void:
+	# Import-failed rig retains a genuine finite-mass physical body using
+	# the existing authored collision geometry rather than disappearing.
+	var body:=RigidBody3D.new();body.name="InertAnimalBody";body.top_level=true;body.freeze=true
+	body.mass=physical_animal_mass();body.collision_layer=0;body.collision_mask=0
+	body.can_sleep=true;body.continuous_cd=true;body.linear_damp=.6;body.angular_damp=.9
+	body.add_to_group("inert_wildlife");add_child(body)
+	body.global_transform=global_transform
+	for c in get_children():
+		if c is CollisionShape3D and c.shape!=null:
+			var shape:=CollisionShape3D.new();shape.shape=c.shape;body.add_child(shape);shape.global_transform=c.global_transform
+	var transfer:Vector3=coupled_impulse if coupled_impulse.is_finite() else velocity.normalized()*clampf(impulse,0.0,body.mass*12.0)
+	body.collision_layer=2;body.collision_mask=1|4|8;body.freeze=false
+	body.linear_velocity=base_velocity+transfer/body.mass
+	if impact_point.is_finite():body.apply_torque_impulse((impact_point-body.global_position).limit_length(ANIMAL_SIZES[kind-3].length()*.5).cross(transfer))
+	_set_inert_body(body)
+
+func sync_inert_stream(stream:Node,tire_position:Vector3)->void:
+	if not knocked_down or not is_instance_valid(stream):return
+	if is_instance_valid(ragdoll):
+		# If the physical terrain tile retires before settling, retain the
+		# exact latest articulated pose and motion rather than falling into void.
+		var center:=ragdoll.center_world()
+		if not stream.fine.has(stream._key(center)):_compact_inert()
+	if not is_instance_valid(inert_body):return
+	var loaded:bool=stream.fine.has(stream._key(inert_body.global_position))
+	if not loaded:inert_parked=true
+	elif inert_body.global_position.distance_to(tire_position)<42.0:inert_parked=false
+	_refresh_inert_freeze()
+
+func _refresh_inert_freeze()->void:
+	if not is_instance_valid(inert_body):return
+	var should_freeze:=inert_pause or inert_parked
+	if should_freeze==inert_frozen:return
+	inert_frozen=should_freeze
+	if should_freeze:
+		inert_saved_motion={"position":inert_body.global_transform,"velocity":inert_body.linear_velocity,"spin":inert_body.angular_velocity,"sleeping":inert_body.sleeping}
+		inert_body.freeze=true
+	else:
+		inert_body.freeze=false
+		if not inert_saved_motion.is_empty():
+			inert_body.global_transform=inert_saved_motion.position;inert_body.linear_velocity=inert_saved_motion.velocity;inert_body.angular_velocity=inert_saved_motion.spin;inert_body.sleeping=inert_saved_motion.sleeping
+		inert_saved_motion.clear()
 
 # Measure world terrain beneath each actual hoof, rather than assuming
 # the central tangent plane matches the undulating terrain under all four feet.
@@ -494,12 +536,13 @@ func _animate_gait(clip: String,t: float,mountain: MountainWorld,walk: bool) -> 
 	_ground_pose(mountain)
 
 func freeze_impact(enable: bool) -> void:
-	if is_instance_valid(ragdoll): ragdoll.freeze_motion(enable)
+	if is_instance_valid(ragdoll):ragdoll.freeze_motion(enable)
+	inert_pause=enable;_refresh_inert_freeze()
 
 func animal_pose() -> Dictionary:
 	if is_instance_valid(animal_model):
 		var data: Dictionary={"transform":transform,"clip":animal_clip,"time":clip_time}
-		if is_instance_valid(ragdoll) or recovery_elapsed>=0.0 or gait_blend_elapsed<0.42: data.bones=_bone_transforms()
+		if knocked_down or is_instance_valid(ragdoll) or gait_blend_elapsed<0.42: data.bones=_bone_transforms()
 		return data
 	return {"transform":transform,"head":head_rig.rotation,"legs":leg_rigs.map(func(n):return n.rotation),"tail":tail_rig.rotation}
 

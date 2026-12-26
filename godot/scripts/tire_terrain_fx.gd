@@ -1,20 +1,14 @@
 class_name TireTerrainFX
 extends Node3D
-## Noncolliding continuous terrain ejecta. Ground emission requires the tire's
+## Dust-only continuous terrain presentation. Ground emission requires the tire's
 ## true terrain body contact and a loaded ground-facing manifold, not speed
 ## alone. No effect on grip, force, score or tire wear state.
-const NATIVE_CLUMPS:=62
 const NATIVE_DUST:=42
-const LOW_CLUMPS:=31
 const LOW_DUST:=22
 const ROCK_CAP:=3
 const ROCK_GROUP="tire_rock_flecks"
-var soil:CPUParticles3D
-var grass:CPUParticles3D
-var web_grass:WebGroundFlecks
 var dust:CPUParticles3D
-var soil_material:StandardMaterial3D
-var grass_material:StandardMaterial3D
+var dust_contact_frames:=0
 var dust_material:ShaderMaterial
 var low_cost:=false
 var active_surface:=""
@@ -33,22 +27,24 @@ static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool
 	var strength:=clampf(.55+speed*.048+slip*.12+sqrt(minf(load_ratio,8.0))*.17,.65,2.7)
 	if kind=="GRASS":strength*=.82
 	return {"surface":kind,"speed_mps":speed,"slip_mps":slip,"load_ratio":load_ratio,"visual_strength":strength,
-		"clumps":LOW_CLUMPS if low else NATIVE_CLUMPS,"dust":LOW_DUST if low else NATIVE_DUST,"visual_only":true,"low_cost":low}
+		"clumps":0,"dust":LOW_DUST if low else NATIVE_DUST,"backend":"dust_billboard_only","visual_only":true,"low_cost":low}
 
 func initialize(low:bool)->void:
 	low_cost=low
 	if DisplayServer.get_name()=="headless":return
-	soil=make_clumps(Color("#51402c"),false)
-	# Preview WebGL low-risk bounded mesh emitter; retain the normal
-	# CPU particle implementation for desktop and the stable browser.
-	if OS.has_feature("web") and WorldPreviewProfile.FLAG in OS.get_cmdline_user_args():
-		grass_material=LabArena.material(Color("#697842"),0,.91)
-		web_grass=WebGroundFlecks.new();add_child(web_grass);web_grass.configure(grass_material)
-	else:grass=make_clumps(Color("#697842"),true)
+	build_rolling_dust()
+
+## Ordinary rolling never emits opaque 3D meshes. Keep the existing soft
+## alpha-billboard dust density, lifetime, color and contact-driven strength.
+## Separate one-shot hard-contact rubber, physical fragments and water/snow
+## remain unchanged. Public for a small headless real-resource QA fixture.
+func build_rolling_dust()->void:
+	if is_instance_valid(dust):return
 	dust=CPUParticles3D.new()
-	dust.amount=LOW_DUST if low else NATIVE_DUST
+	dust.amount=LOW_DUST if low_cost else NATIVE_DUST
 	dust.lifetime=.82
 	dust.local_coords=false
+	dust.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dust.emitting=false
 	dust.spread=24.0
 	dust.gravity=Vector3(0,.15,0)
@@ -62,31 +58,8 @@ func initialize(low:bool)->void:
 	dust_material.set_shader_parameter("tint",Color(.48,.37,.22,.59));quad.material=dust_material;dust.mesh=quad
 	add_child(dust)
 
-func make_clumps(col:Color,grass_type:bool)->CPUParticles3D:
-	var emitter:=CPUParticles3D.new()
-	emitter.amount=LOW_CLUMPS if low_cost else NATIVE_CLUMPS
-	emitter.lifetime=.82 if grass_type else 1.1
-	emitter.local_coords=false
-	emitter.emitting=false
-	emitter.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
-	emitter.emission_box_extents=Vector3(.04,.014,.04)
-	emitter.spread=31 if grass_type else 22
-	emitter.gravity=Vector3(0,-9.82,0)
-	emitter.angular_velocity_min=-155
-	emitter.angular_velocity_max=155
-	emitter.angle_min=-180
-	emitter.angle_max=180
-	emitter.scale_amount_min=.45
-	emitter.scale_amount_max=1.2
-	var clump:=BoxMesh.new()
-	clump.size=Vector3(.058,.024,.10) if grass_type else Vector3(.075,.055,.062)
-	var mat:=LabArena.material(col,0,.91)
-	clump.material=mat
-	if grass_type:grass_material=mat
-	else:soil_material=mat
-	emitter.mesh=clump
-	add_child(emitter)
-	return emitter
+func rolling_dust_snapshot()->Dictionary:
+	return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false}
 
 func reset_run()->void:
 	stop()
@@ -95,18 +68,15 @@ func reset_run()->void:
 	last_rock_time=-99.0
 	for item in get_tree().get_nodes_in_group(ROCK_GROUP):
 		if item.get_parent()==self:item.queue_free()
-	if is_instance_valid(soil):
-		for emitter in [soil,grass,dust]:
-			if is_instance_valid(emitter):emitter.restart();emitter.emitting=false
-	if is_instance_valid(web_grass):web_grass.reset()
+	dust_contact_frames=0
+	if is_instance_valid(dust):dust.restart();dust.emitting=false
 
 func stop()->void:
 	active_surface=""
 	contact_hold=0.0
 	live=false
 	metrics.clear()
-	if is_instance_valid(soil):soil.emitting=false;dust.emitting=false
-	if is_instance_valid(grass):grass.emitting=false
+	if is_instance_valid(dust):dust.emitting=false
 
 func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)->Dictionary:
 	var p:=tire.global_position
@@ -159,30 +129,15 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 	metrics.position=LabTrace.vec(point)
 	var direction:=(-forward.normalized()*.83+normal*.64).normalized()
 	metrics.eject_direction=LabTrace.vec(direction)
-	if is_instance_valid(soil):
+	if is_instance_valid(dust):
 		var strength:float=metrics.visual_strength
-		var clump:CPUParticles3D=soil if kind=="DIRT" else grass
-		soil.emitting=kind=="DIRT"
-		if is_instance_valid(grass):grass.emitting=kind=="GRASS"
-		var origin:=point+normal*.035-forward.normalized()*float(spec.radius)*.10
-		var extent:=clampf(float(spec.width)*.25,.025,.17)
-		if is_instance_valid(clump):
-			clump.global_position=origin
-			clump.direction=direction
-			clump.initial_velocity_min=1.4+strength*.50
-			clump.initial_velocity_max=2.8+strength*2.35
-			clump.scale_amount_max=.9+strength*.65
-			clump.emission_box_extents=Vector3.ONE*extent
-		elif is_instance_valid(web_grass) and kind=="GRASS":
-			web_grass.emit_contact(origin,direction,strength,extent,dt)
-			metrics["clumps"]=WebGroundFlecks.CAPACITY
-			metrics["web_grass_flecks"]=web_grass.snapshot()
-		dust.global_position=origin
+		dust.global_position=point+normal*.035-forward.normalized()*float(spec.radius)*.10
 		dust.direction=(-forward.normalized()*.88+normal*.4).normalized()
 		dust.initial_velocity_max=1.9+strength*1.35
 		dust.scale_amount_max=.7+strength*.64
 		dust_material.set_shader_parameter("tint",Color(.52,.38,.23,.66) if kind=="DIRT" else Color(.58,.50,.34,.47))
 		dust.emitting=true
+		dust_contact_frames+=1
 	trace_clock+=dt
 	if not previous_live or kind!=previous_surface or trace_clock>=.25:
 		trace_clock=0.0

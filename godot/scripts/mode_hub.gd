@@ -279,9 +279,28 @@ func _link_focus()->void:
 		var item:=ordered[i]
 		item.focus_next=item.get_path_to(ordered[(i+1)%ordered.size()])
 		item.focus_previous=item.get_path_to(ordered[posmod(i-1,ordered.size())])
-	hero.focus_neighbor_top=hero.get_path_to(back_button)
-	hero.focus_neighbor_bottom=hero.get_path_to(cards[1])
-	back_button.focus_neighbor_bottom=back_button.get_path_to(hero)
+	# Explicit directional grid, rebuilt whenever responsive columns change.
+	# Every arrow destination stays in the visible hub, including first
+	# Free Exploration card (previous top/down shortcut skipped it).
+	var rows:Array=[[back_button],[hero]]
+	for group_index in GROUPS.size():
+		var indices:Array=GROUPS[group_index][2]
+		var columns:=maxi(1,section_grids[group_index].columns)
+		for start in range(0,indices.size(),columns):
+			var row:Array=[]
+			for i in range(start,mini(start+columns,indices.size())):row.append(cards[indices[i]])
+			rows.append(row)
+	for r in rows.size():
+		var row:Array=rows[r]
+		for c in row.size():
+			var item:Control=row[c]
+			var above:Array=rows[maxi(0,r-1)]
+			var below:Array=rows[mini(rows.size()-1,r+1)]
+			var normalized:float=float(c)/maxf(1.,row.size()-1)
+			item.focus_neighbor_left=item.get_path_to(row[maxi(0,c-1)])
+			item.focus_neighbor_right=item.get_path_to(row[mini(row.size()-1,c+1)])
+			item.focus_neighbor_top=item.get_path_to(above[roundi(normalized*float(above.size()-1))])
+			item.focus_neighbor_bottom=item.get_path_to(below[roundi(normalized*float(below.size()-1))])
 
 func _responsive_layout()->void:
 	if not is_instance_valid(shell):return
@@ -298,12 +317,14 @@ func _responsive_layout()->void:
 		section_grids[i].columns=preferred if width>=1250.0 else (mini(2,preferred) if width>=760.0 else 1)
 	for i in range(1,cards.size()):
 		cards[i].custom_minimum_size.y=205 if width>=1200.0 else 178
+	_link_focus()
 	_schedule_artwork()
 
 func _visibility()->void:
 	if not is_instance_valid(scroll):return
 	set_process(visible)
 	if visible:
+		hero.grab_focus()
 		open_usec=Time.get_ticks_usec()
 		scroll.scroll_vertical=0
 		_schedule_artwork()

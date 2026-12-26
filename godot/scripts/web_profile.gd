@@ -35,6 +35,7 @@ static func apply_sun(light:DirectionalLight3D,color:Color=Color("#fff4d9"),ener
 	light.directional_shadow_max_distance=minf(light.directional_shadow_max_distance,35.0)
 	light.directional_shadow_fade_start=.72
 	light.shadow_contact_shadows_allow=false
+	WebStableGroundShadows.install(light)
 
 static func apply_lamp(light:OmniLight3D,energy:float=1.15) -> void:
 	if not compatibility(): return

@@ -16,6 +16,11 @@ const WIDTH=0.25
 const RING_RADIUS=0.75
 const RING_WIDTH=0.24
 const RECORD_PATH="user://tire_trials_records.cfg"
+const TireSelection=preload("res://scripts/mode_tire_selection.gd")
+var choice:=TireSelection.new()
+var tire_choice_label:Label
+var timing_hud:Control
+var loft_input:SpinBox
 var state:State=State.AIM
 var stage:=0
 var shot:=0
@@ -23,7 +28,7 @@ var score:=0
 var combo:=0
 var best_score:=0
 var best_time:=0.0
-var power:=9.0
+var power:=2.0
 var aim:=0.0
 var pitch:=45.0
 var offset:=0.0
@@ -121,11 +126,13 @@ var rubber_mat:ShaderMaterial
 var camera_pos:=Vector3.ZERO
 var camera_focus:=Vector3.ZERO
 var trial_controls:PanelContainer
+var dock_tire_row:HBoxContainer
 var trial_status:PanelContainer
 var trial_progress:ProgressBar
 
 func _ready() -> void:
 	trace.start()
+	choice.configure()
 	_load_record()
 	_setup_lights()
 	world_node=Node3D.new();world_node.name="TrialWorld";add_child(world_node)
@@ -153,6 +160,8 @@ func _clear(node:Node3D) -> void:
 func _reset() -> void:
 	stage=0;shot=0;score=0;combo=0;hole_strokes=0;total_strokes=0;total_par=0;speed_total_time=0.0
 	last_result={}
+	choice.reset_run()
+	_load_record()
 	_build_stage()
 	event("advanced_trial",{"mode":TITLES[mode],"stages":STAGES[mode]})
 
@@ -171,24 +180,44 @@ func _build_stage() -> void:
 	_aim_ready()
 	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius,"course_length":course_len+absf(lie.x),"drop":course_drop,"sections":course_sections,"course_revision":LONG_COURSE_REVISION if mode in [Mode.SPEED,Mode.DERBY] else 1,"checkpoint_half_widths":checkpoint_half_widths,"physical_course_tiles":physical_course_tiles,"physical_course_triangles":physical_course_triangles})
 
+func _fit_tire(spec:Dictionary)->String:
+	if mode==Mode.RING:
+		# Largest real pole cap across all 8 stages, plus honest clearance.
+		if float(spec.bead_radius)<=1.12*(.11+float(stage)*.025)+.025:return "Bore too narrow for this stage’s pole cap"
+		if float(spec.radius)>1.4 or float(spec.width)>.82:return "Too large for the ring-toss platform"
+	if mode==Mode.DERBY:
+		if float(spec.bead_radius)<.48 or float(spec.width)<.38:return "Crash-dummy harness requires a larger hollow tire"
+	return ""
+func choose_tire(id:String)->bool:
+	if state!=State.AIM or not choice.choose(id):return false
+	if is_instance_valid(ghost):
+		ghost.mesh=choice.mesh(96) if not id.is_empty() else TireMesh.build_carcass(_trial_radius(),_trial_width(),1.,96)
+		ghost.material_override=choice.material() if not id.is_empty() and mode!=Mode.DERBY else _tire_material(_trial_radius(),_trial_width(),mode==Mode.DERBY)
+		ghost_cache=Vector3(INF,INF,INF);_update_preview()
+	power_slider.max_value=14. if id.is_empty() else minf(14.,float(choice.spec().max_launch_speed));power=minf(power,power_slider.max_value);power_slider.value=power
+	if is_instance_valid(timing_hud):timing_hud.call("configure",angle_slider.min_value,angle_slider.max_value,power_slider.min_value,power_slider.max_value,offset_slider.min_value,offset_slider.max_value,mode!=Mode.GOLF)
+	_load_record();_update_ui();return true
 func _trial_radius()->float:
+	if not choice.selected_id.is_empty():return float(choice.spec().radius)
 	if mode==Mode.SPEED:return [.50,.62,.75][stage]
 	return RING_RADIUS if mode==Mode.RING else (1.05 if mode==Mode.DERBY else RADIUS)
 func _trial_width()->float:
+	if not choice.selected_id.is_empty():return float(choice.spec().width)
 	if mode==Mode.SPEED:return [.30,.36,.44][stage]
 	return RING_WIDTH if mode==Mode.RING else (0.72 if mode==Mode.DERBY else WIDTH)
 func _aim_ready() -> void:
 	_clear(active)
 	tire=null;passenger.clear();joints.clear()
 	state=State.AIM
+	choice.refresh_picker()
 	elapsed=0.0;calm=0.0;top_speed=0.0;ticks=0;reached=false;ring_hold=0.0
 	ghost_cache=Vector3(INF,INF,INF)
 	if is_instance_valid(ghost): ghost.queue_free()
 	ghost=MeshInstance3D.new()
 	var r:=_trial_radius()
 	var w:=_trial_width()
-	ghost.mesh=TireMesh.build_carcass(r,w,1.0,96)
-	ghost.material_override=_tire_material(r,w,mode==Mode.DERBY)
+	ghost.mesh=choice.mesh(96) if not choice.selected_id.is_empty() else TireMesh.build_carcass(r,w,1.0,96)
+	ghost.material_override=choice.material() if not choice.selected_id.is_empty() and mode!=Mode.DERBY else _tire_material(r,w,mode==Mode.DERBY)
 	world_node.add_child(ghost)
 	ghost.position=lie+Vector3.UP*(r+0.03 if mode!=Mode.RING else 0.95)
 	if is_instance_valid(guide): guide.queue_free()
@@ -196,18 +225,18 @@ func _aim_ready() -> void:
 	world_node.add_child(guide)
 	var guide_mat:=StandardMaterial3D.new();guide_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;guide_mat.albedo_color=ORANGE
 	guide.material_override=guide_mat
-	power=9.0 if mode!=Mode.RING else 10.75+0.25*stage
-	if mode==Mode.DERBY: power=8.0
-	if mode==Mode.SPEED: power=9.0 if stage==0 else 10.0
-	if mode==Mode.GOLF: power=8.0
-	pitch=55.0 if mode==Mode.RING else 45.0;aim=0.0;offset=0.0
+	power=float(power_slider.min_value)
+	power_slider.max_value=14. if choice.selected_id.is_empty() else minf(14.,float(choice.spec().max_launch_speed));power=minf(power,power_slider.max_value)
+	pitch=extra_slider.min_value if mode==Mode.RING else 45.0;aim=0.0;offset=0.0
 	power_slider.value=power;angle_slider.value=aim;extra_slider.value=pitch;offset_slider.value=offset
+	if is_instance_valid(loft_input):loft_input.set_value_no_signal(pitch)
 	camera_pos=lie+Vector3(-6,5.6,6.0)
 	camera_focus=_aim_focus()
 	_update_preview();_update_ui()
 
 func launch() -> bool:
-	if state!=State.AIM: return false
+	if state!=State.AIM or not choice.valid(choice.selected_id): return false
+	choice.mark_launch()
 	shot+=1;elapsed=0.0;calm=0.0;top_speed=0.0;course_distance=0.0;course_section=0;reached=false;ring_hold=0.0;run_time=0.0
 	previous_lie=lie
 	state=State.RUNNING
@@ -241,7 +270,7 @@ func launch() -> bool:
 	last_position=pos
 	last_velocity=tire.linear_velocity
 	last_derby_shock_time=-100.0
-	event("advanced_launch",{"mode":TITLES[mode],"stage":stage+1,"power":power,"aim":aim,"pitch":pitch,"offset":offset,"position":LabTrace.vec(pos),"velocity":LabTrace.vec(tire.linear_velocity)})
+	event("advanced_launch",{"mode":TITLES[mode],"stage":stage+1,"power":power,"aim":aim,"pitch":pitch,"offset":offset,"tire_id":choice.selected_id,"mass":tire.mass,"radius":r,"width":w,"recordless":choice.recordless(),"position":LabTrace.vec(pos),"velocity":LabTrace.vec(tire.linear_velocity)})
 	_update_ui()
 	return true
 
@@ -300,8 +329,12 @@ func _physics_process(delta:float) -> void:
 		Mode.RING:
 			var distance:=Vector2(p.x-pole.position.x,p.z-pole.position.z).length()
 			var flat:=absf(tire.global_basis.y.dot(Vector3.UP))
-			var below_top:=p.y<_height(p.x,p.z)+0.45
-			var centered:=distance<=pole_target_radius and flat>0.88 and below_top
+			var below_top:=p.y<_height(p.x,p.z)+(0.45 if choice.selected_id.is_empty() else maxf(.45,_trial_width()*.5+.15))
+			# A chosen smaller real bead must actually surround the pole
+			# cap, not simply stop somewhere inside the legacy painted disc.
+			var ring_limit:=pole_target_radius
+			if not choice.selected_id.is_empty():ring_limit=minf(ring_limit,maxf(.005,float(choice.spec().bead_radius)-1.12*(.11+float(stage)*.025)))
+			var centered:=distance<=ring_limit and flat>0.88 and below_top
 			ring_hold=ring_hold+delta if centered and v.length()<0.65 else 0.0
 			if ring_hold>0.28:
 				_finish(true,"RING LANDED")
@@ -309,7 +342,7 @@ func _physics_process(delta:float) -> void:
 				_finish(false,"MISSED THE POLE")
 		Mode.GOLF:
 			var dist:=Vector2(p.x-goal.x,p.z-goal.z).length()
-			if dist<=goal_radius and p.y<_height(p.x,p.z)+1.2:
+			if dist<=goal_radius and p.y<_height(p.x,p.z)+(1.2 if choice.selected_id.is_empty() else maxf(1.2,_trial_radius()+.45)):
 				reached=true;_finish(true,"GREEN REACHED")
 			elif p.y< -3 or p.x<-7 or p.x>course_len+4 or absf(p.z)>course_width+1:
 				hole_strokes+=1;total_strokes+=1;lie=previous_lie;_finish(false,"OUT OF BOUNDS  +1 STROKE")
@@ -334,7 +367,7 @@ func _physics_process(delta:float) -> void:
 				if p.x<cp.x or last_position.x>cp.x: break
 				var t:=clampf((cp.x-last_position.x)/maxf(p.x-last_position.x,0.00001),0.0,1.0)
 				var pass_point:=last_position.lerp(p,t)
-				if absf(pass_point.z-cp.z)<=checkpoint_half_widths[next_checkpoint] and absf(pass_point.y-_height(cp.x,pass_point.z))<2.1:
+				if absf(pass_point.z-cp.z)<=checkpoint_half_widths[next_checkpoint] and absf(pass_point.y-_height(cp.x,pass_point.z)-(0. if choice.selected_id.is_empty() else _trial_radius()))<2.1:
 					next_checkpoint+=1
 					event("speed_checkpoint",{"checkpoint":next_checkpoint,"position":LabTrace.vec(pass_point),"time":elapsed})
 					_update_ui()
@@ -502,7 +535,9 @@ func _build_golf() -> void:
 	course_width=7.0-float(stage%6)*0.25
 	par=2+stage/6
 	lie=Vector3(-4,_height(-4,0),0)
-	var goal_z:=sin(float(stage)*1.1)*minf(2.5,float(stage)*0.21)
+	# Real authored green alternates to either side. A neutral line
+	# cannot solve the hole merely by gravity, even at minimum charge.
+	var goal_z:float=(1. if stage%2==0 else -1.)*(2.60+minf(.50,float(stage)*.035))
 	goal=Vector3(course_len-3,_height(course_len-3,goal_z),goal_z)
 	goal_radius=1.65-float(stage%6)*0.10
 	_ground(-7,course_len+3,-course_width,course_width)
@@ -514,7 +549,12 @@ func _build_golf() -> void:
 	# and increasingly offset the green. Central line remains a viable start.
 	for i in 2+stage/7:
 		var z:=(-1.0 if i%2==0 else 1.0)*(course_width-1.6)
-		var x:=5.0+float(i)*course_len/4.0
+		# The last hazard group guards the alternate route, not the narrow
+		# final green approach; its optional ramp faces the opposite half.
+		if i==int(2+stage/7)-1:z=-signf(goal_z)*(course_width-1.6)
+		# Leave a playable final approach now that each green is off-axis.
+		# Keep late bunker/ramp/obstacle groups intact and move them upstream.
+		var x:=minf(5.0+float(i)*course_len/4.0,goal.x-7.5)
 		var h:=Vector3(x,_height(x,z),z)
 		hazards.append(h)
 		_terrain_disc(h,1.25,Color("#c5a678"),0.027,false)
@@ -545,11 +585,14 @@ func _build_artist() -> void:
 	# A physical domino line with a small bend, a heavy final barrel and
 	# crate cluster. All items are live Jolt rigid bodies on launch.
 	var x:=1.0
+	# Offset the whole actual cascade starter away from the neutral
+	# rolling line; player must intentionally offset or aim toward it.
+	var cascade_z:float=(1. if stage%2==0 else -1.)*(1.35+minf(.16,float(stage)*.04))
 	for i in 12+stage*5:
-		var z:=sin(float(i)*0.17)*float(stage)*0.20
+		var z:=cascade_z+sin(float(i)*0.17)*float(stage)*0.20
 		_artist_prop(Vector3(0.18,1.10,0.58),Vector3(x,0.56,z),1.2,0,ORANGE)
 		x+=0.49
-	var tail_z:=sin(float(11+stage*5)*0.17)*float(stage)*0.20
+	var tail_z:=cascade_z+sin(float(11+stage*5)*0.17)*float(stage)*0.20
 	_artist_prop(Vector3(0.72,0.72,0.72),Vector3(x+0.04,0.38,tail_z),2.1,1,CYAN)
 	for i in 3:
 		_artist_prop(Vector3(0.60,0.65,0.60),Vector3(x+0.85,0.34,tail_z+(i-1)*0.64),1.7,0,Color("#a36f47"))
@@ -812,7 +855,10 @@ func _scenic_mesh(id:String)->Mesh:
 	return m
 
 func _new_tire(r:float,w:float,open:bool,horizontal:bool) -> RigidBody3D:
-	var b:=RigidBody3D.new();b.name="TrialTire";b.mass=30.0 if mode==Mode.DERBY else (8.0 if mode==Mode.RING else 20.0)
+	var b:=RigidBody3D.new();b.name="TrialTire"
+	var actual:=not choice.selected_id.is_empty();var spec:=choice.spec()
+	b.mass=float(spec.mass) if actual else (30.0 if mode==Mode.DERBY else (8.0 if mode==Mode.RING else 20.0))
+	if actual:b.inertia=choice.inertia(horizontal)
 	b.continuous_cd=true;b.contact_monitor=true;b.max_contacts_reported=24;b.collision_layer=4;b.collision_mask=3
 	b.linear_damp=.015 if mode==Mode.SPEED else (.04 if mode==Mode.DERBY else (.045 if mode==Mode.GOLF else .08))
 	b.angular_damp=.035 if mode==Mode.SPEED else (.045 if mode==Mode.DERBY else (.15 if mode!=Mode.RING else 1.2))
@@ -829,7 +875,7 @@ func _new_tire(r:float,w:float,open:bool,horizontal:bool) -> RigidBody3D:
 		# Compound convex tyre wall leaves the central bore physically open.
 		# Pole and dummy cannot pass through rubber, only the actual aperture.
 		var count:=24
-		var cord:=r*0.43
+		var cord:=r-float(spec.bead_radius) if actual else r*0.43
 		var radial:=r-cord*0.5
 		for i in count:
 			var theta:=TAU*float(i)/float(count)
@@ -840,7 +886,7 @@ func _new_tire(r:float,w:float,open:bool,horizontal:bool) -> RigidBody3D:
 			b.add_child(sh)
 	else:
 		var shape:=CollisionShape3D.new();var cyl:=CylinderShape3D.new();cyl.radius=r;cyl.height=w;shape.shape=cyl;shape.rotation.x=PI/2;b.add_child(shape)
-	var mi:=MeshInstance3D.new();mi.mesh=TireMesh.build_carcass(r,w,1.0,128);mi.material_override=_tire_material(r,w,mode==Mode.DERBY)
+	var mi:=MeshInstance3D.new();mi.mesh=choice.mesh() if actual else TireMesh.build_carcass(r,w,1.0,128);mi.material_override=choice.material() if actual and mode!=Mode.DERBY else _tire_material(r,w,mode==Mode.DERBY)
 	if horizontal: mi.rotation.x=PI/2
 	b.add_child(mi)
 	if mode==Mode.RING:
@@ -1091,13 +1137,18 @@ func _update_preview() -> void:
 	mesh.surface_end();guide.mesh=mesh
 
 func _record_section()->String:
-	return TITLES[mode]+" / EXPEDITION" if mode in [Mode.SPEED,Mode.DERBY] else (TITLES[mode]+" / EXTENDED" if mode in [Mode.RING,Mode.ARTIST] else TITLES[mode])
+	var section:String=TITLES[mode]+" / EXPEDITION" if mode in [Mode.SPEED,Mode.DERBY] else (TITLES[mode]+" / EXTENDED" if mode in [Mode.RING,Mode.ARTIST] else TITLES[mode])
+	if mode in [Mode.GOLF,Mode.ARTIST]:section+=" / AIM REVISION 2"
+	return section if choice.selected_id.is_empty() else section+" / TIRE "+choice.selected_id
 func _load_record() -> void:
+	best_score=0;best_time=0.
+	if choice.recordless():return
 	var cfg:=ConfigFile.new()
 	if cfg.load(RECORD_PATH)==OK:
 		best_score=int(cfg.get_value(_record_section(),"score",0))
 		best_time=float(cfg.get_value(_record_section(),"time",0.0))
 func _save_record() -> void:
+	if DeveloperSandboxSession.enabled or choice.recordless():return
 	var cfg:=ConfigFile.new();cfg.load(RECORD_PATH)
 	best_score=maxi(best_score,score);cfg.set_value(_record_section(),"score",best_score)
 	if mode==Mode.SPEED and state==State.RESULT and last_result.get("finished",false):
@@ -1115,20 +1166,32 @@ func _save_record() -> void:
 func _unhandled_key_input(ev:InputEvent) -> void:
 	if not ev is InputEventKey or not ev.pressed or ev.echo: return
 	match ev.keycode:
-		KEY_SPACE,KEY_ENTER: advance()
+		KEY_SPACE,KEY_ENTER:
+			# Accept belongs to a focused button or numeric text field. Godot
+			# can also pass that key through as unhandled; don't fire a second
+			# action, or prematurely launch while the charge button is held.
+			var focused:=get_viewport().gui_get_focus_owner()
+			if focused is BaseButton or focused is LineEdit:return
+			advance()
 		KEY_R: _reset()
 		KEY_M: foley.muted=not foley.muted
 		KEY_C:
 			drone_enabled=not drone_enabled
 			formation.stop()
 			event("camera_manual",{"formation":drone_enabled})
-		KEY_ESCAPE: get_tree().change_scene_to_file("res://scenes/descent.tscn")
-		KEY_A,KEY_LEFT: angle_slider.value-=0.5
-		KEY_D,KEY_RIGHT: angle_slider.value+=0.5
-		KEY_W,KEY_UP: power_slider.value+=0.25
-		KEY_S,KEY_DOWN: power_slider.value-=0.25
-		KEY_Q: offset_slider.value-=0.15
-		KEY_E: offset_slider.value+=0.15
+		# Escape/F8 are owned exclusively by persistent ModeNavigation.
+		KEY_A,KEY_LEFT:
+			if state==State.AIM: angle_slider.value-=0.5
+		KEY_D,KEY_RIGHT:
+			if state==State.AIM: angle_slider.value+=0.5
+		KEY_W,KEY_UP:
+			if state==State.AIM: power_slider.value+=0.25
+		KEY_S,KEY_DOWN:
+			if state==State.AIM: power_slider.value-=0.25
+		KEY_Q:
+			if state==State.AIM: offset_slider.value-=0.15
+		KEY_E:
+			if state==State.AIM: offset_slider.value+=0.15
 
 func _label(t:String,size:int,color:Color=WHITE,display:=true) -> Label:
 	var l:=Label.new();l.text=t;l.add_theme_color_override("font_color",color);l.add_theme_font_size_override("font_size",size)
@@ -1147,17 +1210,20 @@ func _build_ui() -> void:
 	var canvas:=CanvasLayer.new();add_child(canvas)
 	var root:=Control.new();root.mouse_filter=Control.MOUSE_FILTER_IGNORE;canvas.add_child(root);root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bar:=HBoxContainer.new();root.add_child(bar);bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE);bar.offset_left=24;bar.offset_right=-24;bar.offset_top=19
-	var left:=PanelContainer.new();left.add_theme_stylebox_override("panel",_style(Color("#102030d9"),ORANGE));left.custom_minimum_size.x=530;bar.add_child(left)
+	var left:=PanelContainer.new();left.add_theme_stylebox_override("panel",_style(Color("#102030d9"),ORANGE));left.custom_minimum_size.x=350;bar.add_child(left)
 	var a:=VBoxContainer.new();left.add_child(a)
-	a.add_child(_label("TIRE TRIALS  /  "+TITLES[mode],42));top_label=_label("",23,CYAN);a.add_child(top_label)
-	a.add_child(_label("PHYSICAL CHALLENGE  /  NO MID-FLIGHT STEER",16,ORANGE))
+	a.add_child(_label(TITLES[mode],35));top_label=_label("",23,CYAN);a.add_child(top_label)
+	a.add_child(_label("A/D aim · W/S power · Q/E line · ESC pause",14,ORANGE))
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.add_child(spacer)
-	var right:=PanelContainer.new();right.custom_minimum_size.x=430;right.add_theme_stylebox_override("panel",_style(Color("#102030d9"),CYAN));bar.add_child(right)
-	var b:=VBoxContainer.new();right.add_child(b);score_label=_label("",43);b.add_child(score_label);record_label=_label("",20,CYAN);b.add_child(record_label)
-	var info:=PanelContainer.new();trial_status=info;root.add_child(info);info.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP);info.offset_left=-325;info.offset_right=325;info.offset_top=153;info.add_theme_stylebox_override("panel",_style(Color("#102030c9"),ORANGE))
-	var c:=VBoxContainer.new();info.add_child(c);status_label=_label("",34);status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;c.add_child(status_label);info_label=_label("",20,CYAN);info_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;c.add_child(info_label)
-	var bottom:=PanelContainer.new();trial_controls=bottom;root.add_child(bottom);bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE);bottom.offset_left=22;bottom.offset_right=-22;bottom.offset_top=-128;bottom.offset_bottom=-18;bottom.add_theme_stylebox_override("panel",_style(Color("#102030e8"),ORANGE))
+	var right:=PanelContainer.new();right.custom_minimum_size.x=315;right.add_theme_stylebox_override("panel",_style(Color("#102030d9"),CYAN));bar.add_child(right)
+	var b:=VBoxContainer.new();right.add_child(b);score_label=_label("",38);b.add_child(score_label);record_label=_label("",17,CYAN);b.add_child(record_label)
+	var info:=PanelContainer.new();trial_status=info;info.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var c:=VBoxContainer.new();info.add_child(c);status_label=_label("",28);c.add_child(status_label);info_label=_label("",17,CYAN);c.add_child(info_label)
+	var bottom:=PanelContainer.new();trial_controls=bottom;root.add_child(bottom);bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM);bottom.grow_vertical=Control.GROW_DIRECTION_BEGIN;bottom.offset_left=-540;bottom.offset_right=540;bottom.offset_top=-224;bottom.offset_bottom=-18;bottom.add_theme_stylebox_override("panel",_style(Color("#102030e8"),ORANGE))
 	var column:=VBoxContainer.new();bottom.add_child(column)
+	var tire_row:=HBoxContainer.new();dock_tire_row=tire_row;column.add_child(tire_row);tire_row.add_child(_label("TIRE",20,CYAN))
+	choice.build_picker(tire_row,choose_tire,_fit_tire,"Calibrated dummy tire" if mode==Mode.DERBY else ("Calibrated open ring" if mode==Mode.RING else "Calibrated challenge tire"))
+	tire_choice_label=_label("",16,WHITE,false);tire_choice_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;tire_choice_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tire_row.add_child(tire_choice_label)
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",18);column.add_child(row)
 	power_slider=_slider(row,"LAUNCH POWER [W/S]",2,14,9,0.25,func(v:float):power=v)
 	angle_slider=_slider(row,"AIM [A/D]",-35,35,0,0.25,func(v:float):aim=v)
@@ -1165,8 +1231,9 @@ func _build_ui() -> void:
 	offset_slider=_slider(row,"START OFFSET [Q/E]",-1.6,1.6,0,0.05,func(v:float):offset=v)
 	extra_slider.get_parent().visible=mode==Mode.RING
 	offset_slider.get_parent().visible=mode!=Mode.GOLF
-	launch_button=Button.new();launch_button.custom_minimum_size=Vector2(190,55);launch_button.add_theme_font_override("font",font);launch_button.add_theme_font_size_override("font_size",28);launch_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE));launch_button.add_theme_color_override("font_color",Color("#152333"));launch_button.pressed.connect(advance);row.add_child(launch_button)
-	column.add_child(_label("SPACE launch / next  ·  R restart  ·  C drone  ·  M mute  ·  ESC pause  ·  F8 modes  ·  F12 settings",16,WHITE,false))
+	launch_button=Button.new();launch_button.custom_minimum_size=Vector2(180,48);launch_button.add_theme_font_override("font",font);launch_button.add_theme_font_size_override("font_size",28);launch_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE));launch_button.add_theme_color_override("font_color",Color("#152333"));launch_button.pressed.connect(advance);row.add_child(info);row.add_child(launch_button)
+	_install_timing_hud(row)
+	get_viewport().size_changed.connect(_update_ui)
 	trial_progress=ProgressBar.new();root.add_child(trial_progress)
 	trial_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	trial_progress.offset_left=24;trial_progress.offset_right=-24;trial_progress.offset_top=-19;trial_progress.offset_bottom=-10
@@ -1175,30 +1242,56 @@ func _build_ui() -> void:
 	trial_progress.add_theme_stylebox_override("fill",_style(ORANGE,ORANGE))
 	trial_progress.hide()
 
+func _install_timing_hud(row:HBoxContainer)->void:
+	var path:="res://scripts/golf_timing_hud.gd"
+	if not ResourceLoader.exists(path):return
+	var script:=load(path) as Script
+	if script==null:return
+	timing_hud=script.new();row.add_child(timing_hud);row.move_child(timing_hud,0)
+	timing_hud.call("configure",angle_slider.min_value,angle_slider.max_value,power_slider.min_value,power_slider.max_value,offset_slider.min_value,offset_slider.max_value,mode!=Mode.GOLF)
+	timing_hud.connect("angle_changed",func(v:float):angle_slider.value=v)
+	timing_hud.connect("power_changed",func(v:float):power_slider.value=v)
+	timing_hud.connect("offset_changed",func(v:float):offset_slider.value=v)
+	timing_hud.connect("launch_requested",func():if state==State.AIM:launch())
+	for slider in [power_slider,angle_slider,extra_slider,offset_slider]:
+		slider.focus_mode=Control.FOCUS_NONE;slider.mouse_filter=Control.MOUSE_FILTER_IGNORE;slider.get_parent().hide()
+	if mode==Mode.RING:
+		loft_input=timing_hud.call("configure_loft",extra_slider.min_value,extra_slider.max_value,extra_slider.step)
+		loft_input.value_changed.connect(func(v):extra_slider.value=v)
+func _sync_timing_hud(available:bool)->void:
+	if not is_instance_valid(timing_hud):return
+	var ready:=state==State.AIM
+	timing_hud.call("set_launch_enabled",available);timing_hud.call("sync_values",aim,power,offset)
+	timing_hud.visible=ready;launch_button.visible=state in [State.RESULT,State.COMPLETE]
+	dock_tire_row.visible=ready;trial_status.visible=not ready
+	if is_instance_valid(loft_input):loft_input.set_value_no_signal(pitch)
+	var width:float=(1100. if mode==Mode.RING else 1030.) if ready else ((720. if mode in [Mode.DERBY,Mode.SPEED] else 570.) if state==State.RUNNING else 760.)
+	width=minf(width,get_viewport().get_visible_rect().size.x-32.)
+	var height:=224. if ready else (82. if state==State.RUNNING else 92.)
+	trial_controls.offset_left=-width*.5;trial_controls.offset_right=width*.5;trial_controls.offset_top=-height;trial_controls.offset_bottom=-18.
 func _update_ui() -> void:
 	if not is_instance_valid(launch_button): return
 	var playable:=state==State.AIM
-	trial_controls.visible=state!=State.RUNNING
+	choice.set_editable(playable);tire_choice_label.text=choice.description()
+	var fit_ok:=choice.valid(choice.selected_id)
+	if not fit_ok:tire_choice_label.text=choice.reason(choice.selected_id)+" — SELECT A COMPATIBLE TIRE"
+	tire_choice_label.tooltip_text=tire_choice_label.text
+	_sync_timing_hud(playable and fit_ok)
+	trial_controls.visible=true
 	trial_progress.visible=state==State.RUNNING and mode in [Mode.DERBY,Mode.SPEED]
 	if trial_progress.visible:
 		trial_progress.value=clampf((tire.position.x-lie.x)/maxf(goal.x-lie.x,1.0),0.0,1.0)
-	# Slim status when rolling: the camera framing and map remain visible.
-	trial_status.offset_top=55.0 if state==State.RUNNING else 153.0
-	trial_status.offset_left=-225.0 if state==State.RUNNING else -325.0
-	trial_status.offset_right=225.0 if state==State.RUNNING else 325.0
-	status_label.add_theme_font_size_override("font_size",28 if state==State.RUNNING else 34)
-	info_label.add_theme_font_size_override("font_size",16 if state==State.RUNNING else 20)
 	for s in [power_slider,angle_slider,extra_slider,offset_slider]: s.editable=playable
-	launch_button.disabled=state==State.RUNNING
+	launch_button.disabled=state==State.RUNNING or (playable and not fit_ok)
 	top_label.text="STAGE %02d / %02d"%[mini(stage+1,STAGES[mode]),STAGES[mode]]
 	score_label.text="%05d POINTS"%score
-	record_label.text="LOCAL BEST %05d   ·   MAX %02d KM/H"%[best_score,roundi(top_speed*3.6)]
+	record_label.text=("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %05d"%best_score)+"   ·   MAX %02d KM/H"%roundi(top_speed*3.6)
 	if mode==Mode.DERBY:top_label.text+="  ·  "+DERBY_COURSES[mini(stage,2)]
 	if mode==Mode.SPEED:top_label.text+="  ·  "+SPEED_COURSES[mini(stage,2)]
 	if mode==Mode.GOLF:
 		top_label.text="HOLE %02d / 18  ·  PAR %d  ·  STROKES %d"%[mini(stage+1,18),par,hole_strokes]
 		score_label.text="%d TOTAL STROKES"%total_strokes
-		record_label.text="POINTS %04d   ·   LOCAL BEST %04d"%[score,best_score]
+		record_label.text="POINTS %04d   ·   "%score+("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %04d"%best_score)
 	if mode==Mode.SPEED: record_label.text="GATES %d/%d  ·  %.2f SEC  ·  %.0f M"%[next_checkpoint,checkpoints.size(),elapsed,course_distance]
 	match state:
 		State.AIM:

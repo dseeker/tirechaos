@@ -3,7 +3,12 @@ extends RefCounted
 ## Physical optional flank skill route plus one varied third-star mission
 ## per existing campaign mountain. Core stage score thresholds stay intact.
 const MISSIONS=["CLEAN ROLL — 3 target hits without power-ups","FREESTYLE — 1 hoop, ramp or ricochet","AIRLINE — 2 landed jumps","COOL UNDER FIRE — no lava exposure, travel 65 m","WATER DANCER — 2 lake skips","SUMMIT EXPRESS — 80 km/h and 95 m downhill"]
-const RING_RADIUS:=1.45
+const RING_RADIUS:=2.05
+const RingSweep=preload("res://scripts/route_ring_sweep.gd")
+var sequence_progress:Dictionary={}
+var sequence_awards:Dictionary={}
+var air_centers:Array[Vector3]=[]
+var ground_centers:Array[Vector3]=[]
 var rings:Array[Dictionary]=[]
 var course_heading:=0.0
 var ramp:StaticBody3D
@@ -25,6 +30,10 @@ var mission_complete:=false
 
 func build(game:Node3D) -> void:
 	rings.clear()
+	sequence_progress.clear()
+	sequence_awards.clear()
+	air_centers.clear()
+	ground_centers.clear()
 	ramp=null
 	ramp_awarded=false
 	trick_count=0
@@ -38,41 +47,77 @@ func build(game:Node3D) -> void:
 	mission_complete=false
 	course_heading=0.0
 	if game.world.regional_profile is IrishMappedTerrain:
-		var mapped:IrishMappedTerrain=game.world.regional_profile
 		course_heading=IrishMappedTerrain.LAUNCH_AIM
-		var forward:=Vector2.from_angle(course_heading)
-		var side_dir:=forward.orthogonal()
-		var launch:=IrishMappedTerrain.START
-		var ramp_site:=launch+forward*37.0-side_dir*19.0
-		var high_site:=ramp_site+forward*7.0
-		var ground_site:=launch+forward*57.0+side_dir*19.0
-		if mapped.open_site(ramp_site) and mapped.open_site(high_site):
-			_make_ramp(game,ramp_site.x,ramp_site.y)
-			_make_ring(game,high_site.x,high_site.y,2.1,"HIGH HOOP")
-		if mapped.open_site(ground_site):_make_ring(game,ground_site.x,ground_site.y,1.15,"GROUND HOOP")
-		return
+	elif game.world.regional_profile!=null and game.world.regional_profile.radial_launch:
+		course_heading=game.aim
+	var direction:=Vector2.from_angle(course_heading)
+	var side_dir:=direction.orthogonal()
 	var side:=(-1.0 if game.biome%2==0 else 1.0)
-	var x:float=23.0+game.biome*3.0
-	var z:float=side*(11.5+game.biome*1.6)
-	# Search an accessible grade for the optional approach rather than put a
-	# ramp below the ballistic path of an already-airborne tire.
-	var site:=Vector2(x,z)
+	var launch:=Vector2(-12.0,0.0)
+	var origin:Vector2=launch+direction*(35.0+game.biome*3.0)+side_dir*side*(11.5+game.biome*1.6)
+	var ground_origin:Vector2=launch+direction*(55.0+game.biome*3.0)-side_dir*side*(11.5+game.biome*1.6)
+	if game.world.regional_profile is IrishMappedTerrain:
+		origin=launch+direction*37.0-side_dir*19.0
+		ground_origin=launch+direction*57.0+side_dir*19.0
+	# Terrain-aware, deterministic optional flank placement. A ramp and all
+	# five airborne centers must have valid open terrain under their corridor.
 	var best:=INF
-	for dx in [-8.0,-4.0,0.0,4.0,8.0,12.0]:
-		for dz in [-4.0,0.0,4.0]:
-			var px:float=x+dx
-			var pz:float=z+dz
-			if absf(pz)<8.0 or game.world.surface_kind(px,pz) in ["LAVA","WATER"]:continue
-			var grade:float=game.world.trail.grid_height(game.world,px+2.4,pz)-game.world.trail.grid_height(game.world,px-2.4,pz)
+	var ramp_site:=Vector2.INF
+	for dx in [-8.0,-4.0,0.0,4.0,8.0,12.0,20.0]:
+		for dz in [-8.0,-4.0,0.0,4.0,8.0]:
+			var q:Vector2=origin+direction*dx+side_dir*dz
+			if not _safe_site(game,q-direction*2.4) or not _safe_site(game,q+direction*2.4):continue
+			var grade:float=_ground_y(game,q.x+direction.x*2.4,q.y+direction.y*2.4)-_ground_y(game,q.x-direction.x*2.4,q.y-direction.y*2.4)
+			var centers:=_air_plan(game,q)
+			if centers.size()!=5:continue
 			var score:float=absf(grade+0.55)+absf(dx)*0.035+absf(dz)*0.05
 			if score<best:
 				best=score
-				site=Vector2(px,pz)
-	x=site.x
-	z=site.y
-	_make_ramp(game,x,z)
-	_make_ring(game,x+7.0,z,2.1,"HIGH HOOP")
-	_make_ring(game,x+20.0,-z,1.15,"GROUND HOOP")
+				ramp_site=q
+				air_centers=centers
+	if ramp_site.is_finite():_make_ramp(game,ramp_site.x,ramp_site.y)
+	for dx in [0.0,-7.0,7.0,14.0,21.0]:
+		for dz in [0.0,-4.0,4.0,-8.0,8.0]:
+			var candidate:Array[Vector3]=[]
+			for i in 3:
+				var q:Vector2=ground_origin+direction*(dx+7.0*i)+side_dir*dz
+				if not _safe_site(game,q):break
+				candidate.append(Vector3(q.x,_ground_y(game,q.x,q.y)+1.15,q.y))
+			if candidate.size()>ground_centers.size():ground_centers=candidate
+			if ground_centers.size()==3:break
+		if ground_centers.size()==3:break
+	if ground_centers.size()<2:ground_centers.clear()
+	# Retain the legacy first air, first ground order for QA consumers.
+	_make_air_route(game,0,1)
+	_make_ground_route(game,0,1)
+	_make_ground_route(game,1,ground_centers.size())
+	_make_air_route(game,1,air_centers.size())
+	game.event("route_ring_layout",{"ground":ground_centers.size(),"air":air_centers.size(),"heading_rad":course_heading,"ramp":is_instance_valid(ramp)})
+
+func build_geographic(game:Node3D,plan:Dictionary)->void:
+	rings.clear();sequence_progress.clear();sequence_awards.clear()
+	ramp=null;ramp_awarded=false;trick_count=0;air_centers.clear();ground_centers.clear()
+	if not plan.get("air",[]).is_empty():
+		air_centers.assign(plan.air)
+		course_heading=float(plan.air_heading)
+		var site:Vector2=plan.ramp_site
+		_make_ramp(game,site.x,site.y)
+		_make_air_route(game,0,air_centers.size())
+	if not plan.get("ground",[]).is_empty():
+		ground_centers.assign(plan.ground)
+		for i in ground_centers.size():
+			_make_ring(game,ground_centers[i],"GROUND",i,ground_centers.size(),float(plan.ground_heading))
+	var centers:Array=[]
+	for gate in rings:centers.append({"id":gate.id,"position":LabTrace.vec(gate.center),"plane_normal":LabTrace.vec(gate.normal)})
+	game.event("route_ring_layout",{"ground":ground_centers.size(),"air":air_centers.size(),"ramp":is_instance_valid(ramp),"geographic":true,"centers":centers})
+
+func clear_geometry()->void:
+	for gate in rings:
+		if is_instance_valid(gate.body):gate.body.queue_free()
+	rings.clear()
+	if is_instance_valid(ramp):
+		ramp.collision_layer=0;ramp.collision_mask=0;ramp.queue_free()
+	ramp=null
 
 func prepare() -> void:
 	ramp_armed=false
@@ -81,13 +126,59 @@ func prepare() -> void:
 	timing_armed=false
 	timing_clock=0.0
 
-func _make_ring(game:Node3D,x:float,z:float,height:float,label:String) -> void:
-	var p:=Vector3(x,game.world.height(x,z)+height,z)
-	var body:=StaticBody3D.new()
-	body.name="SkillGate_%d"%rings.size()
-	body.collision_layer=1
-	body.collision_mask=4|8
-	body.add_to_group("trick_gate_frame")
+# Transparent collectible pickups (no collision wall and no artificial impulse).
+# Sites are fixed before a run; they are not fitted to one recorded tire path.
+func _ground_y(game:Node3D,x:float,z:float)->float:
+	if game.has_method("ring_ground_height"):return game.ring_ground_height(x,z)
+	return game.world.trail.grid_height(game.world,x,z)
+
+func _contact_height(game:Node3D,x:float,z:float)->float:
+	if game.has_method("ring_contact_height"):return game.ring_contact_height(x,z)
+	return _ground_y(game,x,z)
+
+func _safe_site(game:Node3D,q:Vector2)->bool:
+	if game.has_method("ring_site_safe"):return game.ring_site_safe(q)
+	if game.world.regional_profile is IrishMappedTerrain and not game.world.regional_profile.open_site(q):return false
+	return not game.world.outside_map(Vector3(q.x,game.world.height(q.x,q.y),q.y)) and game.world.surface_kind(q.x,q.y) not in ["LAVA","WATER"]
+
+func _make_ground_route(game:Node3D,first:int,end:int)->void:
+	for i in range(first,mini(end,ground_centers.size())):
+		_make_ring(game,ground_centers[i],"GROUND",i,ground_centers.size())
+
+func _air_plan(game:Node3D,site:Vector2)->Array[Vector3]:
+	var dir:=Vector2.from_angle(course_heading)
+	var start:=site-dir*2.4
+	var end:=site+dir*2.4
+	var a:float=_ground_y(game,start.x,start.y)
+	var b:float=_ground_y(game,end.x,end.y)-a
+	var crest:=maxf(b+1.65,1.45)
+	var slope:=atan2(crest-.04,4.8)
+	var ramp_top:=Vector3(end.x,a+crest,end.y)
+	# Search an authored range of feasible approach energies, independently
+	# of the player's later trajectory. No impulses, magnets or path rails.
+	for nominal_speed in [14.0,16.0,18.0,20.0,22.0]:
+		var centers:Array[Vector3]=[]
+		var vx:float=nominal_speed*cos(slope)
+		var vy:float=nominal_speed*sin(slope)
+		for i in 5:
+			var distance:=3.5+float(i)*3.0
+			var t:=distance/vx
+			var p:=ramp_top+Vector3(dir.x,0,dir.y)*distance
+			if not _safe_site(game,Vector2(p.x,p.z)):break
+			p.y+=0.7+vy*t-4.9*t*t
+			if p.y-_ground_y(game,p.x,p.z)<1.6:break
+			centers.append(p)
+		if centers.size()==5:return centers
+	return []
+
+func _make_air_route(game:Node3D,first:int,end:int)->void:
+	for i in range(first,mini(end,air_centers.size())):
+		_make_ring(game,air_centers[i],"AIR",i,air_centers.size())
+
+func _make_ring(game:Node3D,p:Vector3,sequence:String,index:int,count:int,heading:=NAN) -> void:
+	var angle:=course_heading if is_nan(heading) else heading
+	var body:=Node3D.new()
+	body.name="SkillGate_%s_%d"%[sequence,index]
 	var visual:=MeshInstance3D.new()
 	var torus:=TorusMesh.new()
 	torus.inner_radius=RING_RADIUS
@@ -98,24 +189,23 @@ func _make_ring(game:Node3D,x:float,z:float,height:float,label:String) -> void:
 	visual.rotation.z=PI*0.5
 	var mat:=LabArena.material(Color("#eac64f"),0.55,0.34)
 	mat.emission_enabled=true
-	mat.emission=Color("#b9891e")
-	mat.emission_energy_multiplier=0.23
+	mat.emission=Color("#efb92c")
+	mat.emission_energy_multiplier=0.65
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	visual.material_override=mat
 	body.add_child(visual)
-	for i in 16:
-		var theta:=TAU*float(i)/16.0
-		var collider:=CollisionShape3D.new()
-		var cap:=CapsuleShape3D.new()
-		cap.radius=0.085
-		cap.height=TAU*(RING_RADIUS+0.07)/16.0+0.05
-		collider.shape=cap
-		collider.position=Vector3(0,cos(theta),sin(theta))*(RING_RADIUS+0.07)
-		collider.quaternion=Quaternion(Vector3.UP,Vector3(0,-sin(theta),cos(theta)))
-		body.add_child(collider)
+	var label:=Label3D.new()
+	label.text="%s  %d/%d"%[sequence,index+1,count]
+	label.position=Vector3.UP*(RING_RADIUS+0.65)
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size=42
+	label.pixel_size=.012
+	label.modulate=Color("#ffe6a1")
+	body.add_child(label)
 	game.world.add_child(body)
 	body.global_position=p
-	body.rotation.y=-course_heading
-	rings.append({"id":"B%d-GATE-%d"%[game.biome,rings.size()],"center":p,"body":body,"passed":false,"label":label,"visual":visual})
+	body.rotation.y=-angle
+	rings.append({"id":"B%d-%s-%d"%[game.biome,sequence,index],"center":p,"body":body,"passed":false,"label":sequence+" HOOP","visual":visual,"sequence":sequence,"index":index,"count":count,"normal":Vector3(cos(angle),0,sin(angle))})
 
 func _make_ramp(game:Node3D,x:float,z:float) -> void:
 	ramp=StaticBody3D.new()
@@ -128,8 +218,8 @@ func _make_ramp(game:Node3D,x:float,z:float) -> void:
 	var dir:=Vector2.from_angle(course_heading)
 	var start:=Vector2(x,z)-dir*length*.5
 	var end:=Vector2(x,z)+dir*length*.5
-	var a:float=game.world.trail.grid_height(game.world,start.x,start.y)
-	var b:float=game.world.trail.grid_height(game.world,end.x,end.y)-a
+	var a:float=_ground_y(game,start.x,start.y)
+	var b:float=_ground_y(game,end.x,end.y)-a
 	var crest:=maxf(b+1.65,1.45)
 	var points:=PackedVector3Array([
 		Vector3(-length*0.5,-0.38,-width*0.5),Vector3(-length*0.5,-0.38,width*0.5),
@@ -170,28 +260,24 @@ func _make_ramp(game:Node3D,x:float,z:float) -> void:
 
 func step(game:Node3D,previous:Vector3,p:Vector3,v:Vector3) -> void:
 	if game.surface_name=="LAVA" and game.heat>0.0: lava_seen=true
-	if previous.distance_to(p)<8.0:
+	# A fast movement segment may traverse multiple gates in a single tick.
+	# Sort intersection times so chain scoring respects physical crossing order.
+	var crossings:Array[Dictionary]=[]
+	var radius:float=game.effective_spec().radius
+	if v.length()>3.0:
 		for gate in rings:
-			if gate.passed: continue
-			var center:Vector3=gate.center
-			var forward:=Vector3(cos(course_heading),0,sin(course_heading))
-			var a:float=(previous-center).dot(forward)
-			var b:float=(p-center).dot(forward)
-			if a<0.0 and b>=0.0 or a>0.0 and b<=0.0:
-				if absf(b-a)<0.0001:continue
-				var crossing:=previous.lerp(p,-a/(b-a))
-				var radial:float=(crossing-center).slide(forward).length()
-				var radius:float=game.effective_spec().radius
-				if radial+radius<=RING_RADIUS and v.length()>3.0:
-					gate.passed=true
-					trick_count+=1
-					var mat:StandardMaterial3D=gate.visual.material_override
-					mat.albedo_color=Color("#63bb91")
-					mat.emission=Color("#48a677")
-					game.event("trick_gate",{"id":gate.id,"position":LabTrace.vec(crossing),"clearance_m":RING_RADIUS-radius-radial,"speed_mps":v.length()})
-					game._bonus(250,"HOOP THREAD")
+			if gate.passed:continue
+			var sample:=RingSweep.crossing(previous,p,gate.center,gate.normal,RING_RADIUS,radius)
+			if not sample.is_empty():
+				var q:Vector3=sample.point
+				var clearance:float=q.y-_contact_height(game,q.x,q.z)-radius
+				if gate.sequence=="AIR" and clearance<.45:continue
+				crossings.append({"gate":gate,"sweep":sample,"air_clearance":clearance})
+	crossings.sort_custom(func(a,b):return a.sweep.t<b.sweep.t)
+	for crossing in crossings:
+		_collect(game,crossing,v.length())
 	if ramp_armed and not ramp_awarded and is_instance_valid(ramp):
-		var clearance:float=p.y-game.world.height(p.x,p.z)-game.effective_spec().radius
+		var clearance:float=p.y-_contact_height(game,p.x,p.z)-game.effective_spec().radius
 		var along:float=(p-ramp.global_position).dot(Vector3(cos(course_heading),0,sin(course_heading)))
 		if along>2.35 and along<13.0 and clearance>0.7 and v.length()>3.0:
 			ramp_awarded=true
@@ -199,6 +285,64 @@ func step(game:Node3D,previous:Vector3,p:Vector3,v:Vector3) -> void:
 			trick_count+=1
 			game.event("trick_ramp",{"position":LabTrace.vec(p),"clearance_m":clearance,"speed_mps":v.length()})
 			game._bonus(180,"RAMP LAUNCH")
+
+func _collect(game:Node3D,crossing:Dictionary,speed:float)->void:
+	var gate:Dictionary=crossing.gate
+	if gate.passed:return
+	gate.passed=true
+	trick_count+=1
+	var sequence:String=gate.sequence
+	var index:int=gate.index
+	var progress:int=sequence_progress.get(sequence,0)
+	# Ordered stage-level chain, persistent across throws. Out-of-order
+	# crossings award their own points but cannot be farmed or reset.
+	if index==progress:sequence_progress[sequence]=progress+1
+	var points:=250
+	game.event("trick_gate",{"id":gate.id,"position":LabTrace.vec(crossing.sweep.point),"clearance_m":crossing.sweep.clearance,"air_clearance_m":crossing.air_clearance,"speed_mps":speed,"sequence":sequence,"index":index,"points":points})
+	game._bonus(points,"HOOP THREAD")
+	game.foley.collect_ring(crossing.sweep.point,index,false)
+	if sequence_progress.get(sequence,0)==gate.count and not sequence_awards.has(sequence):
+		sequence_awards[sequence]=true
+		var bonus:=750 if sequence=="AIR" else 350
+		game._bonus(bonus,"%s CHAIN COMPLETE"%sequence)
+		game.foley.collect_ring(crossing.sweep.point,index,true)
+		game.event("route_ring_chain",{"sequence":sequence,"collected":gate.count,"points":bonus})
+	# The pickup has no collider. Fade and expand its visible mesh immediately
+	# after the crossing, then remove it from the visible stage for good.
+	var body:Node3D=gate.body
+	var mat:StandardMaterial3D=gate.visual.material_override
+	var tween:=body.create_tween().set_parallel(true)
+	gate["tween"]=tween
+	tween.tween_property(body,"scale",Vector3.ONE*1.6,.38)
+	tween.tween_property(mat,"albedo_color:a",0.0,.38)
+	tween.tween_property(mat,"emission_energy_multiplier",0.0,.38)
+	tween.chain().tween_callback(body.hide)
+
+# Replay restores only appearance; it never scores or modifies the ledger.
+func snapshot()->Array:
+	var frames:Array=[]
+	for gate in rings:
+		var body:Node3D=gate.body
+		var mat:StandardMaterial3D=gate.visual.material_override
+		frames.append([body.visible,body.scale,mat.albedo_color.a,mat.emission_energy_multiplier])
+	return frames
+
+func restore_visuals(frames:Array)->void:
+	for i in mini(frames.size(),rings.size()):
+		var gate:Dictionary=rings[i]
+		var frame:Array=frames[i]
+		var body:Node3D=gate.body
+		var mat:StandardMaterial3D=gate.visual.material_override
+		body.visible=frame[0]
+		body.scale=frame[1]
+		mat.albedo_color.a=frame[2]
+		mat.emission_energy_multiplier=frame[3]
+
+func settle_visuals()->void:
+	for gate in rings:
+		if not gate.passed:continue
+		if gate.has("tween") and gate.tween.is_valid():gate.tween.kill()
+		gate.body.hide()
 
 func ramp_contact(game:Node3D,body:Node) -> void:
 	if body==ramp and not ramp_awarded:
@@ -257,6 +401,13 @@ func finish_attempt(game:Node3D) -> bool:
 		5: mission_complete=max_speed*3.6>=80.0 and best_distance>=95.0
 	game.event("mission_result",{"objective":MISSIONS[game.biome],"complete":mission_complete,"target_hits":game.impact_count,"powerups":game.campaign_powerups.used_stage,"tricks":trick_count,"jumps":jump_total,"skips":water_total,"lava_exposed":lava_seen,"distance":best_distance,"speed_kmh":max_speed*3.6})
 	return mission_complete
+
+func route_status()->String:
+	var total:=rings.size()
+	var taken:=0
+	for gate in rings:
+		if gate.passed:taken+=1
+	return "RINGS %d/%d"%[taken,total] if total>0 else ""
 
 func status(game:Node3D) -> String:
 	if mission_complete:return "BONUS OBJECTIVE COMPLETE"

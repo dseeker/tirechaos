@@ -34,6 +34,7 @@ static func apply(en:WorldEnvironment,sun:DirectionalLight3D,camera:CameraAttrib
 		sun.directional_shadow_max_distance=150.0
 		sun.directional_shadow_fade_start=.76
 		sun.shadow_contact_shadows_allow=false
+		WebStableGroundShadows.install(sun)
 	if physical_units:
 		# Native GL may still have the desktop physical-unit project setting.
 		# Do not leave a 90,000-lux sun exposed through a null camera resource.

@@ -19,6 +19,8 @@ var last_hit_time:=-99.0
 var best_speed_kmh:=0.0
 var best_distance:=0.0
 var speed_points:=0
+var rest_distance_points:=0
+var style_awards:Dictionary={}
 var rewards:Dictionary={}
 var volleys:=1
 var launches:=0
@@ -35,6 +37,8 @@ func reset(index:int)->void:
 	best_speed_kmh=0.0
 	best_distance=0.0
 	speed_points=0
+	rest_distance_points=0
+	style_awards.clear()
 	rewards.clear()
 	volleys=1
 	launches=0
@@ -47,7 +51,7 @@ func begin_launch()->void:
 func refill()->void:volleys+=1
 
 func hit(id:String,category:String,speed:float,impulse:float,shot_time:float)->bool:
-	if id.is_empty() or hits.has(id) or not is_finite(speed) or not is_finite(impulse) or speed<1.2 or impulse<=0.0:return false
+	if launches<=0 or id.is_empty() or hits.has(id) or not is_finite(speed) or not is_finite(impulse) or not is_finite(shot_time) or shot_time<0.0 or speed<1.2 or impulse<=0.0:return false
 	hits[id]={"category":category,"speed_mps":speed,"evidence_ns":impulse,"launch":launches}
 	hit_combo=hit_combo+1 if shot_time-last_hit_time<=2.0 else 1
 	last_hit_time=shot_time
@@ -80,11 +84,26 @@ func claim_rewards()->Dictionary:
 			result[key]=points
 	return result
 
+# Only the improvement over the best genuinely rested distance is paid.
+# The same five-shot/refilled volley ledger retains this best; only reset()
+# on a new explicit stage/attempt clears it. Off-map runs never claim it.
+func claim_rest_distance(score_distance_m:float,reason:String)->int:
+	if launches<=0 or reason!="RUN COMPLETE" or not is_finite(score_distance_m) or score_distance_m<0.0:return 0
+	var total:=int(minf(score_distance_m*2.0,1000000000.0))
+	var delta:=maxi(0,total-rest_distance_points)
+	rest_distance_points+=delta
+	return delta
+
+func claim_stage_style(id:String)->bool:
+	if launches<=0 or id.is_empty() or style_awards.has(id):return false
+	style_awards[id]=true
+	return true
+
 func snapshot()->Dictionary:
 	return {"hit_count":hits.size(),"hit_goal":HIT_GOALS[stage],"hit_ids":hits.keys(),"best_combo":best_combo,
 		"best_speed_kmh":best_speed_kmh,"best_distance_m":best_distance,"ten_hit_badge":rewards.has("TEN HITS"),
 		"speed_badge":rewards.has("SPEED TARGET"),"combo_badge":rewards.has("COMBO TRIPLE"),"distance_badge":rewards.has("DISTANCE TARGET"),
-		"volleys":volleys,"launches":launches,"speed_points":speed_points}
+		"volleys":volleys,"launches":launches,"speed_points":speed_points,"rest_distance_points":rest_distance_points,"style_awards":style_awards.keys()}
 
 func status()->String:
 	return "10 HITS %d/10  ·  SPEED %d/%d km/h  ·  COMBO %d/3  ·  DIST %d/%dm"%[mini(hits.size(),10),roundi(best_speed_kmh),SPEED_GOALS[stage],mini(best_combo,3),roundi(best_distance),DISTANCE_GOALS[stage]]

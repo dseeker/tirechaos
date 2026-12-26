@@ -444,11 +444,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
-		KEY_ESCAPE:
-			_event("key_action",{"key":"Escape"})
-			get_viewport().set_input_as_handled()
-			get_tree().change_scene_to_file("res://scenes/descent.tscn")
-			return
+		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_SPACE: launch()
 		KEY_R: reset_trial()
 		KEY_C: camera.cycle(); _event("camera_changed",{"view":camera.view}); _update_hud()
@@ -558,7 +554,7 @@ func _build_hud() -> void:
 	controls.add_theme_constant_override("separation",7)
 	panel.add_child(controls)
 	var heading := Label.new()
-	heading.text = "CHOOSE COURSE · AIM · RELEASE"
+	heading.text = "LAB REFERENCE TIRES · TECHNICAL TEST"
 	heading.add_theme_color_override("font_color",Color("#f5b765"))
 	controls.add_child(heading)
 	select_course=OptionButton.new()

@@ -2,6 +2,9 @@ extends Node3D
 ## Isolated next-generation Stage 5 adapter. Does not replace released
 ## descent.tscn, change a legacy MountainWorld or grant any unlock.
 const STAGE:=4
+const GeographicRings=preload("res://scripts/geographic_route_rings.gd")
+var route_rings:Node3D
+var geographic_foley:Node3D
 var world:SwissTerrain
 var terrain3d_visual:SwissTerrain3DBridge
 var snow:SnowContactFX
@@ -33,6 +36,9 @@ var hit_ids:Dictionary={}
 var pending_hits:Dictionary={}
 var event_counts:Dictionary={}
 var events:Array[Dictionary]=[]
+# Scoring evidence is separately retained, like Everest: unique target
+# IDs and finite rewards remain auditable after diagnostic history fills.
+var score_events:Array[Dictionary]=[]
 var trace:=LabTrace.new()
 var launch_serial:=0
 var sample_tick:=0
@@ -62,6 +68,8 @@ var physical_hits:=0
 
 func _ready()->void:
 	trace.start()
+	geographic_foley=preload("res://scripts/geographic_foley.gd").new();add_child(geographic_foley)
+	geographic_foley.reset_contact(STAGE)
 	visual=DisplayServer.get_name()!="headless"
 	var terrain3d_requested:bool="--swiss-terrain3d" in OS.get_cmdline_user_args()
 	world=SwissTerrain.new();world.survey_detail_enabled=WorldPreviewProfile.enabled("--swiss-survey-detail") or terrain3d_requested;add_child(world);world.build()
@@ -69,7 +77,7 @@ func _ready()->void:
 		terrain3d_visual=SwissTerrain3DBridge.new();add_child(terrain3d_visual);terrain3d_visual.configure(world,not visual)
 	landmarks=SwissLandmarks.new();add_child(landmarks);landmarks.configure(world,visual)
 	tarns=SwissTarns.new();add_child(tarns);tarns.configure(world,visual)
-	tarns.entered.connect(func(site,speed,glancing):_event("water_entry",{"pond":site,"speed_mps":speed,"glancing":glancing}))
+	tarns.entered.connect(_pond_entered)
 	tarns.exited.connect(func(site,skip,wet):_event("water_exit",{"pond":site,"actual_skip":skip,"wet_seconds":wet}))
 	if visual:_lighting()
 	director=EverestScaleDirector.new();add_child(director);director.current=true
@@ -100,9 +108,10 @@ func use_profile(progress:CareerProgress,mode:int,read_only:=true)->void:
 	career.set_mode(mode)
 	_setup_stage()
 func _setup_stage()->void:
+	if is_instance_valid(route_rings):route_rings.dispose();route_rings=null
 	career.start_stage()
 	stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();auto_return_remaining=-1.0
-	physical_hits=0;snow_releases=0;snow_peak_bodies=0;camera_samples=0;framed_samples=0;minimum_camera_clearance=99999.0;events.clear();event_counts.clear()
+	physical_hits=0;snow_releases=0;snow_peak_bodies=0;camera_samples=0;framed_samples=0;minimum_camera_clearance=99999.0;events.clear();score_events.clear();event_counts.clear()
 	if ledger!=null:ledger.call("reset",STAGE)
 	if is_instance_valid(targets):targets.clear_live();targets.queue_free()
 	targets=SwissTargetField.new();add_child(targets);targets.configure(world,visual)
@@ -118,8 +127,10 @@ func _setup_stage()->void:
 		# Special power effects are not ported to the geographic scene yet.
 		# Do not silently drop a chosen ability or award a fake power result.
 		state="EQUIP UNAVAILABLE";_locked_preview();_refresh_picker();return
+	route_rings=GeographicRings.new();add_child(route_rings);route_rings.configure(self,STAGE)
 	_reset_tire();_refresh_picker()
 func _locked_preview()->void:
+	geographic_foley.reset_contact(STAGE)
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free();tire=null
 	if is_instance_valid(snow):snow.queue_free();snow=null
@@ -138,6 +149,7 @@ func choose_tire(id:String)->bool:
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return false
 	selected_tire_id=id;_reset_tire();return true
 func _reset_tire()->void:
+	geographic_foley.reset_contact(STAGE)
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
 	if is_instance_valid(snow):snow.queue_free()
@@ -147,7 +159,7 @@ func _reset_tire()->void:
 	if spec.is_empty():state="LOCKED";return
 	radius=float(spec.radius)
 	tire=TireDeformableBody.new();tire.name="Stage5CareerTire"
-	tire.mass=float(spec.mass);tire.inertia=CareerRuntime.ring_inertia(spec)
+	tire.mass=float(spec.mass);tire.inertia=career.fitted_inertia(spec)
 	tire.linear_damp=float(spec.linear_damp);tire.angular_damp=float(spec.angular_damp)
 	tire.freeze=true;tire.continuous_cd=true;tire.contact_monitor=true;tire.max_contacts_reported=24
 	tire.collision_layer=4;tire.collision_mask=1|2
@@ -155,9 +167,10 @@ func _reset_tire()->void:
 	var pm:=PhysicsMaterial.new();pm.friction=float(spec.friction);pm.bounce=float(spec.bounce);tire.physics_material_override=pm
 	var shape:=CollisionShape3D.new();var cylinder:=CylinderShape3D.new();cylinder.radius=radius;cylinder.height=float(spec.width);shape.shape=cylinder;shape.rotation.x=PI/2;tire.add_child(shape)
 	if visual:
-		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerTireArt.material(spec);mesh.material_override=rubber;tire.add_child(mesh)
+		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
 	tire.everest_target_contact_sink=_solver_target_contact
 	var p:=_exploration_start();world.request_chunks(p);p=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
+	career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.surface_kind(p.x,p.z))
 	if career.exploring() and exploration_origin.is_finite():tire.position.y=maxf(exploration_seat.y,_seat_height(deg_to_rad(heading)))
 	world.request_chunks(tire.position)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(tire.position)
@@ -166,6 +179,7 @@ func _reset_tire()->void:
 	if WebProfile.compatibility():director.attributes=null
 	var range_mps:=CareerLaunchProfile.speed_range(spec)
 	power=clampf(power,range_mps.x,range_mps.y)
+	if is_instance_valid(route_rings):route_rings.bind_tire(tire)
 	state="READY";elapsed=0.0;still=0.0;path_length=0.0;top_speed=0.0;last_position=tire.position;pending_hits.clear();auto_return_remaining=-1.0
 func select_release(index:int)->bool:
 	if state!="READY" or career.exploring():return false
@@ -193,6 +207,10 @@ func launch(requested_speed:float,aim_deg:float)->bool:
 	if ledger==null:return false # no career gate without shared formal ledger
 	if career.attempt_serial<0 and not career.begin(STAGE):return false
 	if career.stage_tire_id!=career.selected_id:return false
+	spec=career.spec()
+	if not career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.surface_kind(tire.position.x,tire.position.z)):
+		career.cancel();return false
+	_event("career_mechanical_fitting_launch",{"fitting_id":career.resolved_fitting_id(),"recordless":career.fitting_recordless(),"mass_kg":tire.mass,"inertia":LabTrace.vec(tire.inertia),"bounce":tire.physics_material_override.bounce,"friction":tire.physics_material_override.friction})
 	shots_left-=1
 	launch_serial+=1;sample_tick=0
 	ledger.call("begin_launch")
@@ -217,6 +235,7 @@ func _apply_target_hits()->void:
 		var category:String=h.body.get_meta("target_category","rock")
 		var speed:float=h.incoming.length()
 		if bool(ledger.call("hit",id,category,speed,float(h.impulse),elapsed)):
+			geographic_foley.target_contact(h.point,category,speed)
 			hit_ids[id]=true;targets.mark_hit(h.body);physical_hits+=1
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points
@@ -229,6 +248,9 @@ func _claim()->void:
 		if points>0:
 			stage_score+=points;score_claims[label]=int(score_claims.get(label,0))+points
 			_event("ledger_reward",{"label":label,"points":points,"score":stage_score})
+func _pond_entered(site:int,speed:float,glancing:bool)->void:
+	geographic_foley.pond_entry(Vector3(tire.position.x,world.water_surface_at(tire.position.x,tire.position.z),tire.position.z),speed)
+	_event("water_entry",{"pond":site,"speed_mps":speed,"glancing":glancing})
 func _snow_event(kind:String,data:Dictionary)->void:
 	_event(kind,data)
 	if kind=="snow_avalanche_release":snow_releases+=1
@@ -237,9 +259,12 @@ func _event(kind:String,data:Dictionary)->void:
 	trace.write(kind,launch_serial,data)
 	# Bounded diagnostic history, full counters never discarded.
 	if events.size()<4096:events.append({"event":kind,"time":elapsed,"data":data.duplicate(true)})
+	if kind in ["physical_target_hit","ledger_reward"]:
+		score_events.append({"event":kind,"time":elapsed,"data":data.duplicate(true)})
 func _physics_process(delta:float)->void:
 	if state!="RUNNING":return
 	var p:=tire.position;var v:=tire.linear_velocity
+	if career.resolved_fitting_id()!="stock":career.update_rolling_fitting_grip(tire,world.surface_kind(p.x,p.z),float(spec.friction))
 	world.request_chunks(p,v)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(p)
 	# Forest visual roots must see this tick's actual complementary
@@ -250,6 +275,8 @@ func _physics_process(delta:float)->void:
 		if is_instance_valid(m.collider) and m.collider.is_in_group(SwissTerrain.COLLISION_GROUP):
 			snow.observe(m.point,m.velocity,m.incoming,m.impulse,tire.mass,radius,float(spec.width),m.slip,m.dt)
 	tarns.observe(tire,radius,delta)
+	geographic_foley.observe_body(tire,SwissTerrain.COLLISION_GROUP,snow.kind_at,tarns.active_site>=0,STAGE,delta,Engine.time_scale<0.95)
+	if is_instance_valid(route_rings):route_rings.step(last_position,p,v)
 	elapsed+=delta;path_length+=last_position.distance_to(p);last_position=p;top_speed=maxf(top_speed,v.length())
 	_apply_target_hits();ledger.call("observe",v.length(),path_length);_claim()
 	director.sample_physics(tire,delta,true)
@@ -265,6 +292,7 @@ func _physics_process(delta:float)->void:
 		still=still+delta if v.length()<0.45 and tire.angular_velocity.length()<1.0 else 0.0
 		if still>5.0:_finish_run("RUN COMPLETE")
 func _finish_run(reason:String)->void:
+	geographic_foley.update_roll(0.0,false,STAGE)
 	_apply_target_hits();_claim();tire.freeze=true;state=reason
 	var status:Dictionary=ledger.call("snapshot")
 	var hits:int=int(status.get("hit_count",0));var hit_goal:int=int(status.get("hit_goal",CareerHitLedger.hit_goal_for(STAGE)))
@@ -332,6 +360,7 @@ func _process(delta:float)->void:
 		hud.title.text="SWISS ALPS  /  "+str(director.telemetry().get("camera","SUMMIT"))
 		hud.status.text="%s   ·   %s   ·   PONDS %d   ·   © swisstopo / Copernicus DEM"%["FREE LAUNCH" if career.exploring() and exploration_origin.is_finite() else RELEASE_NAMES[release_index],["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(heading/45.),8)] if state=="READY" else "%d°"%roundi(world.actual_bearing(tire.position)),tarns.visited.size()]
 	if controls!=null and not career.exploring():controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\nQ/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left]
+	if controls!=null and not career.exploring() and is_instance_valid(route_rings):controls.text+="  |  "+route_rings.status()
 	if career.exploring() and controls!=null:
 		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\nF7 MAP  •  NO CAREER RECORD"
 		if is_instance_valid(exploration_launch_panel):
@@ -414,7 +443,7 @@ func explore_stage_index()->int:return STAGE
 func explore_ready()->bool:
 	if not career.exploring() or state in ["RUNNING","LOCKED","EQUIP UNAVAILABLE"]:return false
 	if state!="READY":
-		career.start_stage();stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();ledger.call("reset",STAGE);_reset_tire()
+		career.start_stage();stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();score_events.clear();stage_result.clear();ledger.call("reset",STAGE);_reset_tire()
 	return state=="READY"
 func explore_switch_stage(index:int)->void:
 	if not career.exploring() or state=="RUNNING" or index==STAGE or not career.progress.stage_available(index,career.mode) or handoff_pending:return
