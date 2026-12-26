@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Install pinned Godot editor and CPU Vulkan
         shell: bash
         run: |
@@ -66,7 +66,7 @@ jobs:
             args=(--rendering-method gl_compatibility --rendering-driver opengl3)
             export LIBGL_ALWAYS_SOFTWARE=1
           fi
-          timeout --signal=TERM --kill-after=20s 900s xvfb-run -a -s '-screen 0 640x480x24 -nolisten tcp' Godot_v4.8-stable_linux.x86_64 --path godot "${args[@]}" --resolution 480x270 --script tests/impact_camera_hosted_views.gd -- --capture-mode --career-moving-props --trace="$PWD/review/trace.jsonl" --trace-stride=4 --capture-dir="$PWD/review" --capture-source-sha="$sha" --review-case="${{ matrix.case }}" --variant="${{ matrix.variant }}" 2>&1 | tee review/render.log
+          timeout --signal=TERM --kill-after=20s 900s xvfb-run -a -s '-screen 0 640x480x24 -nolisten tcp' Godot_v4.8-stable_linux.x86_64 --path godot "${args[@]}" --audio-driver Dummy --resolution 480x270 --script tests/impact_camera_hosted_views.gd -- --capture-mode --career-moving-props --trace="$PWD/review/trace.jsonl" --trace-stride=4 --capture-dir="$PWD/review" --capture-source-sha="$sha" --review-case="${{ matrix.case }}" --variant="${{ matrix.variant }}" 2>&1 | tee review/render.log
           /usr/bin/python3 godot/tools/validate_impact_camera_review.py --dir review --case "${{ matrix.case }}" --variant "${{ matrix.variant }}" --commit "$sha"
       - uses: actions/upload-artifact@v4
         if: always()

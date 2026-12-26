@@ -55,7 +55,7 @@ func _choose_crate()->Dictionary:
 			p.y=CareerLaunchProfile.seated_y(g.world,p.x,p.z,g.effective_spec(),h)
 			if g.world.normal_at(p.x,p.z).y<.83:continue
 			var q:=PhysicsRayQueryParameters3D.create(p,site,3)
-			var hit:=g.world.get_world_3d().direct_space_state.intersect_ray(q)
+			var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(q)
 			if not hit.is_empty() and hit.collider==body:return {"target":target,"heading_deg":heading_deg,"distance":radius+2.4}
 	return {}
 func run()->void:
