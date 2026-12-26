@@ -1,0 +1,98 @@
+name: Responsive Free Exploration atlas actual native before after
+on:
+  push:
+    branches: [qa/free-exploration-responsive-native]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        mode: [before1280, before960, after1280, after960, focused]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 3
+      - name: Exact source and diagnostic-only scene tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "9ad9c73f088f3d5540a091aaa5371ca7b7298232"
+          cp godot/tests/free_exploration_atlas_native_qa.gd "$RUNNER_TEMP/witness.gd"
+          if [[ "${{ matrix.mode }}" == before* ]]; then
+            git checkout --detach "0d10ceff24fb432e41e26239576e13ba5723a8ed"
+            test "$(git rev-parse HEAD^{tree})" = "30bfbf8869141c53490550b976f783a8e2c449a2"
+          else
+            git checkout --detach "9ad9c73f088f3d5540a091aaa5371ca7b7298232"
+            test "$(git rev-parse HEAD^{tree})" = "005e6b7eb347bfba5e997f2424a1d02f32412e73"
+            test "$(git rev-parse HEAD^)" = "0d10ceff24fb432e41e26239576e13ba5723a8ed"
+          fi
+          cp "$RUNNER_TEMP/witness.gd" godot/tests/free_exploration_atlas_native_qa.gd
+          mkdir -p review
+          git rev-parse HEAD HEAD^{tree} > review/source.txt
+      - name: Install pinned editor and actual native software GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xvfb xauth mesa-utils
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$RUNNER_TEMP/$editor"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/$editor" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import actual source and require clean parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          Godot_v4.8-stable_linux.x86_64 --version | tee review/godot-version.txt
+          timeout 600s Godot_v4.8-stable_linux.x86_64 --headless --path godot --editor --import 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed|Parse Error:' review/import.log
+      - name: Focused UI and unchanged placement contract
+        if: matrix.mode == 'focused'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          export XDG_DATA_HOME="$RUNNER_TEMP/focused-data"
+          mkdir -p -m 700 "$XDG_DATA_HOME"
+          timeout 120s Godot_v4.8-stable_linux.x86_64 --headless --path godot --script tests/free_exploration_layout_qa.gd 2>&1 | tee review/layout.log
+          grep -q '0 failures' review/layout.log
+          timeout 120s Godot_v4.8-stable_linux.x86_64 --headless --path godot --script tests/free_exploration_foundation_qa.gd 2>&1 | tee review/foundation.log
+          grep -q '0 failures' review/foundation.log
+          timeout 180s Godot_v4.8-stable_linux.x86_64 --headless --path godot --fixed-fps 120 --script tests/free_exploration_live_qa.gd -- --v04-world-preview --low-quality --capture-mode --explore-stage=0 --explore-seeded-save --trace="$PWD/review/physical.jsonl" 2>&1 | tee review/physical.log
+          grep -q '0 failures' review/physical.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/*.log
+      - name: Native GUI input, real screenshots and saved career isolation
+        if: matrix.mode != 'focused'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          export XDG_DATA_HOME="$RUNNER_TEMP/gui-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/gui-config"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p -m 700 "$XDG_DATA_HOME" "$XDG_CONFIG_HOME"
+          case "${{ matrix.mode }}" in *1280) resolution=1280x720;; *960) resolution=960x540;; esac
+          flags=()
+          [[ "${{ matrix.mode }}" == after* ]] && flags+=(--atlas-candidate)
+          xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' glxinfo -B 2>&1 | tee review/glxinfo.txt
+          grep -Eiq 'llvmpipe|softpipe' review/glxinfo.txt
+          timeout --signal=TERM --kill-after=20s 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' Godot_v4.8-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --resolution "$resolution" --fixed-fps 120 --script tests/free_exploration_atlas_native_qa.gd -- --v04-world-preview --low-quality --capture-mode --capture-dir="$PWD/review" --trace="$PWD/review/exploration.jsonl" "${flags[@]}" 2>&1 | tee review/witness.log
+          grep -q '0 failures' review/witness.log
+          if [[ "${{ matrix.mode }}" == after* ]]; then grep -q 'PASS actual normal career restored; original saved bytes unchanged' review/witness.log; fi
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/witness.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-responsive-${{ matrix.mode }}
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
