@@ -46,3 +46,15 @@ static func selected(args:PackedStringArray=OS.get_cmdline_user_args(),native_re
 	for flag in DEFAULTS:
 		if enabled(flag,args,native_release):result.append(flag)
 	return result
+
+# Packaged native extension smoke must use the existing compact Swiss voxel
+# fixture, not the geographic Swiss scene. It is an explicit headless QA
+# route only; ordinary native/Web/editor, practice, exploration, or direct
+# true-scale selection retains its previous route. Stage eligibility is
+# checked by the real caller before this predicate is used.
+static func compact_swiss_package_qa_requested(args:PackedStringArray=OS.get_cmdline_user_args(),native_release:bool=OS.has_feature(NATIVE_RELEASE_FEATURE),headless:bool=DisplayServer.get_name()=="headless")->bool:
+	return native_release and headless and BASELINE_FLAG in args and "--voxel-runtime-qa" in args and not enabled("--true-scale-swiss",args,native_release)
+
+static func swiss_true_scale_route(exploring:bool,capture:bool,normal_career:bool,args:PackedStringArray=OS.get_cmdline_user_args(),native_release:bool=OS.has_feature(NATIVE_RELEASE_FEATURE),headless:bool=DisplayServer.get_name()=="headless")->bool:
+	var explicit_smoke:=not exploring and not capture and normal_career and compact_swiss_package_qa_requested(args,native_release,headless)
+	return not explicit_smoke and (exploring or not capture or enabled("--true-scale-swiss",args,native_release))
