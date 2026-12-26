@@ -204,6 +204,7 @@ SUITES=[
  ("regional_art","descent_regional_art",[],None),
  ("elevation_reference","descent_elevation_reference",[],None),
  ("player_settings","player_settings_qa",[],None),
+ ("ui_symbol_fallback","ui_symbol_fallback_qa",[],None),
  ("desktop_quality","desktop_quality_qa",[],None),
  ("surveyed_daylight_quality","surveyed_daylight_quality_qa",["--surveyed-cinema-lighting"],None),
  ("ordinary_outdoor_budget_resource","ordinary_outdoor_budget_resource_qa",[],None),
