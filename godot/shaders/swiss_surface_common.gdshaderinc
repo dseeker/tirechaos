@@ -1,3 +1,7 @@
+uniform bool swiss_photo_macro_enabled=false;
+uniform sampler2D swiss_photo_macro:source_color,repeat_disable,filter_linear_mipmap_anisotropic;
+uniform float swiss_photo_reference_luma=.154;
+uniform vec4 swiss_photo_bounds=vec4(-4960.,-5280.,10240.,10240.);
 uniform bool swiss_visual_grade=true;
 uniform bool swiss_village_realist=false;
 float swiss_hash(vec2 p){
@@ -91,4 +95,30 @@ vec3 swiss_rock_perturb(sampler2D tx,vec3 p,vec3 n){
  vec2 c=texture(tx,p.xy/4.5).xy*2.0-1.0;
  vec3 q=vec3(0,a.y,a.x)*w.x+vec3(b.x,0,b.y)*w.y+vec3(c.x,c.y,0)*w.z;
  return q-n*dot(q,n);
+}
+
+// Actual co-registered summer orthophoto carries some baked light/shadows,
+// so transfer bounded low-frequency color, not raw photographed light.
+// Close scan microtexture retains PBR, steep projected cliffs and authored
+// snow are protected, and domain edges fade into the original material.
+vec3 swiss_apply_photo(vec3 base,vec3 p,vec3 n,vec3 cover,float far_m){
+ if(!swiss_photo_macro_enabled)return base;
+ vec2 uv=(p.xz-swiss_photo_bounds.xy)/swiss_photo_bounds.zw;
+ if(any(lessThan(uv,vec2(0.0)))||any(greaterThan(uv,vec2(1.0))))return base;
+ float domain_edge=min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y));
+ float domain_fade=smoothstep(0.0,.015,domain_edge);
+ vec3 photo=texture(swiss_photo_macro,uv).rgb;
+ vec3 k=vec3(.2126,.7152,.0722);
+ float lum=dot(photo,k);
+ float base_l=dot(base,k);
+ // Photo brightness is not an intrinsic BRDF property. Keep shadow contrast
+ // deliberately bounded and normalize hue to avoid flattening directional light.
+ vec3 chroma=clamp(photo/max(swiss_photo_reference_luma*.20,lum),vec3(.54),vec3(1.58));
+ chroma/=max(.1,dot(chroma,k));
+ float target_l=base_l*clamp(mix(1.0,lum/max(.05,swiss_photo_reference_luma),.65),.58,1.42);
+ vec3 photo_tint=chroma*target_l;
+ float projected=smoothstep(.22,.74,n.y);
+ float snow_guard=mix(1.0,.12,smoothstep(.12,.78,cover.x));
+ float strength=mix(.28,.78,far_m)*domain_fade*projected*snow_guard*smoothstep(swiss_photo_reference_luma*.12,swiss_photo_reference_luma*.42,lum);
+ return mix(base,photo_tint,strength);
 }

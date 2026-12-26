@@ -66,6 +66,9 @@ func build()->void:
 	visual_material.set_shader_parameter("leafy_meadow",preload("res://assets/terrain/leafy_grass_albedo.jpg"))
 	visual_material.set_shader_parameter("swiss_village_realist",WorldPreviewProfile.enabled("--swiss-village-realist"))
 	visual_material.set_shader_parameter("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
+	# Opt-in pending native stage look acceptance. Aerial photograph contributes
+	# macro albedo only; tested DEM/Jolt mesh and surface kinds remain untouched.
+	preload("res://scripts/swiss/swiss_photo_macro.gd").configure(visual_material,WorldPreviewProfile.enabled("--swiss-photo-macro"),WebProfile.compatibility())
 	for role in ["snow","rock","grass"]:
 		var id:String={"snow":"snow_02","rock":"marble_cliff_03","grass":"short_grass"}[role]
 		var channels:=["albedo","normal","roughness"] if not WebProfile.compatibility() else ["albedo","normal"]

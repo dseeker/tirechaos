@@ -30,7 +30,7 @@ void fragment(){
            swiss_detail(rock_albedo,world_p.xy,4.5,b,far_m)*w.z;
  vec3 grass=swiss_detail(grass_albedo,world_p.xz,2.4,b,far_m);
  if(swiss_visual_grade&&c.z>.01)grass=swiss_meadow_photographic(leafy_meadow,world_p.xz,grass,b,far_m);
- ALBEDO=swiss_palette(snow,rock,grass,c,world_p,n);
+ ALBEDO=swiss_apply_photo(swiss_palette(snow,rock,grass,c,world_p,n),world_p,n,c,far_m);
  vec2 xy=texture(snow_normal,world_p.xz/4.0).xy*c.x+texture(rock_normal,world_p.xz/4.5).xy*c.y+texture(grass_normal,world_p.xz/2.4).xy*c.z;
  xy=xy*2.0-1.0;
  vec3 perturb=vec3(xy.x,0,xy.y);perturb-=n*dot(perturb,n);

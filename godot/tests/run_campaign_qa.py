@@ -197,6 +197,7 @@ SUITES=[
  ("player_settings","player_settings_qa",[],None),
  ("desktop_quality","desktop_quality_qa",[],None),
  ("surveyed_daylight_quality","surveyed_daylight_quality_qa",["--surveyed-cinema-lighting"],None),
+ ("swiss_photo_macro","swiss_photo_macro_qa",["--swiss-photo-macro"],None),
  ("outdoor_atmosphere_baseline","outdoor_atmosphere_pilot_qa",[],None),
  ("outdoor_atmosphere_clouds","outdoor_atmosphere_pilot_qa",["--sky-setting=2"],None),
  ("gpu_capture","gpu_capture_qa",[],None),
