@@ -40,7 +40,7 @@ func ray()->Dictionary:
 	var w:Vector3=a.global_position
 	var n:=a.measured_normal
 	var query:=PhysicsRayQueryParameters3D.create(w+n*30.,w-n*30.)
-	var hit:=g.world.get_world_3d().direct_space_state.intersect_ray(query)
+	var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():return {}
 	return {"pos":LabTrace.vec(hit.position),"normal":LabTrace.vec(hit.normal),"rid":str(hit.rid)}
 func snap(name:String,eye:Vector3,look:Vector3,fov:float)->bool:

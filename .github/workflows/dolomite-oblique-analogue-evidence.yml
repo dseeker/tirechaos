@@ -38,7 +38,9 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/dolomite-wall/import.log"
-      - run: godot --headless --path godot --check-only --script tests/dolomite_oblique_analogue_views.gd
+      - run: |
+          set -o pipefail
+          godot --headless --path godot --check-only --script tests/dolomite_oblique_analogue_views.gd 2>&1 | tee "$RUNNER_TEMP/dolomite-wall/check-only.log"
       - name: Capture actual matched Forward+ frames; no renderer fallback
         run: |
           set -euo pipefail
