@@ -29,6 +29,14 @@ var active_env:WorldEnvironment
 var active_sun:DirectionalLight3D
 var meters:Array=[]
 var source_texture_witness:Dictionary={}
+var collar_data:PackedFloat32Array
+var collar_triangles:=0
+var collar_info:Dictionary={}
+var palette_info:Dictionary={}
+var dense_count:=0;var medium_count:=0;var dense_nominal_aabb_m2:=0.
+var ecology_mesh_witness:Array=[]
+func is_green()->bool:return arm in ["source","intermediate","ecology"]
+func expected_shutter()->float:return 100. if arm=="baseline" else (250. if arm in ["intermediate","ecology"] else 500.)
 var near_mat:ShaderMaterial
 var far_mat:ShaderMaterial
 func _initialize()->void:call_deferred("run")
@@ -47,14 +55,19 @@ func normal(q:Vector2)->Vector3:
 func valid(q:Vector2)->bool:return q.x>O.x+.5 and q.x<O.x+319.5 and q.y>O.y+.5 and q.y<O.y+319.5
 func texture_param(m:ShaderMaterial,key:String,path:String)->void:m.set_shader_parameter(key,load(path))
 func prepare_materials()->void:
-	near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_native_green_source.gdshader") if arm=="source" else preload("res://shaders/irish_native_meadow.gdshader")
+	near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_native_ecology_surface.gdshader") if arm=="ecology" else (preload("res://shaders/irish_native_green_source.gdshader") if is_green() else preload("res://shaders/irish_native_meadow.gdshader"))
 	texture_param(near_mat,"roles",SOURCE+"roles.png")
 	for a in [["leafy_color","terrain/leafy_grass_albedo.jpg"],["leafy_normal","terrain/leafy_grass_normal.jpg"],["leafy_orm","irish_surface/leafy_grass_orm.jpg"],["sparse_color","irish_surface/sparse_grass_albedo.jpg"],["sparse_normal","irish_surface/sparse_grass_normal.jpg"],["sparse_orm","irish_surface/sparse_grass_orm.jpg"],["path_color","irish_surface/grass_path_3_albedo.jpg"],["path_normal","irish_surface/grass_path_3_normal.jpg"],["path_orm","irish_surface/grass_path_3_orm.jpg"]]:
-		if arm=="source" and str(a[0]).begins_with("sparse_"):continue
+		if is_green() and str(a[0]).begins_with("sparse_"):continue
 		texture_param(near_mat,a[0],"res://assets/"+a[1])
-	if arm=="source":
+	if is_green():
 		for a in [["green_color","short_grass_albedo.jpg"],["green_normal","short_grass_normal.jpg"],["green_ao","short_grass_ao.jpg"],["green_rough","short_grass_roughness.jpg"]]:texture_param(near_mat,a[0],"res://assets/terrain/"+a[1])
-	far_mat=ShaderMaterial.new();far_mat.shader=preload("res://shaders/irish_native_context.gdshader");texture_param(far_mat,"grass_color","res://assets/terrain/short_grass_albedo.jpg" if arm=="source" else "res://assets/terrain/leafy_grass_albedo.jpg")
+	far_mat=ShaderMaterial.new()
+	if arm=="ecology":
+		texture_param(near_mat,"measured_relative_field",SOURCE+"near_field_variation.png");texture_param(near_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
+		far_mat.shader=preload("res://shaders/irish_native_green_context.gdshader");texture_param(far_mat,"green_color","res://assets/terrain/short_grass_albedo.jpg");texture_param(far_mat,"leafy_color","res://assets/terrain/leafy_grass_albedo.jpg");texture_param(far_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
+	else:
+		far_mat.shader=preload("res://shaders/irish_native_context.gdshader");texture_param(far_mat,"grass_color","res://assets/terrain/short_grass_albedo.jpg" if is_green() else "res://assets/terrain/leafy_grass_albedo.jpg")
 	for p in ["res://assets/terrain/leafy_grass_albedo.jpg","res://assets/irish_surface/sparse_grass_albedo.jpg","res://assets/terrain/short_grass_albedo.jpg"]:
 		var texture:=load(p) as Texture2D;var im:=texture.get_image()
 		if im.is_compressed():im.decompress()
@@ -77,7 +90,8 @@ func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,o
 		for i in w-1:
 			if outer:
 				var q:=offset+Vector2(i+x0,j+z0)*step
-				if q.x>=O.x and q.x<O.x+320. and q.y>=O.y and q.y<O.y+320.:continue
+				var ring:=40. if arm=="ecology" else 0.
+				if q.x>=O.x-ring and q.x<O.x+320.+ring and q.y>=O.y-ring and q.y<O.y+320.+ring:continue
 			var a:=j*w+i;var b:=a+1;var c:=a+w;var d:=c+1
 			idx.append_array(PackedInt32Array([a,b,c,b,d,c]))
 	var arrays:Array=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=v;arrays[Mesh.ARRAY_NORMAL]=n;arrays[Mesh.ARRAY_TANGENT]=tangent;arrays[Mesh.ARRAY_TEX_UV]=uv;arrays[Mesh.ARRAY_INDEX]=idx
@@ -85,6 +99,23 @@ func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,o
 	if outer:far_triangles+=idx.size()/3
 	else:near_triangles+=idx.size()/3
 	return m
+func far_height(q:Vector2)->float:
+	var dims:Array=info.far_dims;var nx:int=int(dims[1]);var nz:int=int(dims[0]);var o:=Vector2(info.far_origin_xz[0],info.far_origin_xz[1]);var fu:float=(float(q.x)-float(o.x))/float(info.far_step_m);var fv:float=(float(q.y)-float(o.y))/float(info.far_step_m);var i:=clampi(floori(fu),0,nx-2);var j:=clampi(floori(fv),0,nz-2);var u:=clampf(fu-i,0.,1.);var v:=clampf(fv-j,0.,1.);var a:=far_data[j*nx+i];var b:=far_data[j*nx+i+1];var c:=far_data[(j+1)*nx+i];var d:=far_data[(j+1)*nx+i+1]
+	if u+v<=1.:return a+(b-a)*u+(c-a)*v
+	return d+(c-d)*(1.-u)+(b-d)*(1.-v)
+func actual_collar()->bool:
+	if collar_data.size()!=801*801:return false
+	var inner_error:=0.;var outer_error:=0.;var co:=Vector2(-270.,-110.)
+	for i in 641:
+		inner_error=maxf(inner_error,absf(collar_data[80*801+80+i]-near_data[i]));inner_error=maxf(inner_error,absf(collar_data[720*801+80+i]-near_data[640*641+i]));inner_error=maxf(inner_error,absf(collar_data[(80+i)*801+80]-near_data[i*641]));inner_error=maxf(inner_error,absf(collar_data[(80+i)*801+720]-near_data[i*641+640]))
+	for i in 801:
+		outer_error=maxf(outer_error,absf(collar_data[i]-far_height(co+Vector2(i*.5,0))));outer_error=maxf(outer_error,absf(collar_data[800*801+i]-far_height(co+Vector2(i*.5,400.))));outer_error=maxf(outer_error,absf(collar_data[i*801]-far_height(co+Vector2(0,i*.5))));outer_error=maxf(outer_error,absf(collar_data[i*801+800]-far_height(co+Vector2(400.,i*.5))))
+	collar_info["runtime_inner_border_error_m"]=inner_error;collar_info["runtime_outer_border_error_m"]=outer_error
+	print("IRISH_VISUAL_COLLAR_EDGE ",inner_error," / ",outer_error)
+	if inner_error>0.00001 or outer_error>.00003:return false
+	for strip in [Vector4i(0,0,81,801),Vector4i(720,0,81,801),Vector4i(80,0,641,81),Vector4i(80,720,641,81)]:
+		var saved:=near_triangles;var m:=mesh_grid(collar_data,801,801,strip.x,strip.y,strip.z,strip.w,co,.5,false);collar_triangles+=near_triangles-saved;near_triangles=saved;var mi:=MeshInstance3D.new();mi.mesh=m;mi.material_override=near_mat;scene.add_child(mi)
+	return collar_triangles==460800
 func build_terrain()->void:
 	ground=StaticBody3D.new();ground.name="OPW_ActualBareEarthCollision";var pm:=PhysicsMaterial.new();pm.friction=.91;pm.bounce=.06;ground.physics_material_override=pm;scene.add_child(ground)
 	for j in 2:
@@ -135,6 +166,48 @@ func plants()->bool:
 		for i in points[id].size():mm.set_instance_transform(i,points[id][i])
 		var inst:=MultiMeshInstance3D.new();inst.multimesh=mm;scene.add_child(inst)
 	return grass_count>1000
+func plants_ecology()->bool:
+	var grass2:=variants("grass_medium_02");var seed_heads:=variants("grass_medium_01");var weeds:=variants("weed_plant_02")
+	if grass2.size()<5 or seed_heads.is_empty() or weeds.is_empty():return false
+	var all:Array[Mesh]=grass2.duplicate();all.append_array(seed_heads);all.append_array(weeds);var large:Array[int]=[]
+	for i in grass2.size():
+		var bx:=grass2[i].get_aabb()
+		if bx.size.x*bx.size.z>=.06:large.append(i)
+	if large.size()<3:return false
+	var rng:=RandomNumberGenerator.new();rng.seed=726441;var batches:Dictionary={}
+	# Same actual field and old path/road masks, bounded denser ecology around
+	# first actual route. Native source large Grass02 tuft geometry at visually
+	# plausible grazed heights with artistic, explicit scale. No blade is claimed surveyed.
+	for row in 120:
+		for col in 47:
+			var q:=Vector2(8.-row*.30+rng.randf_range(-.10,.10),-12.+col*.30+rng.randf_range(-.10,.10))
+			if not valid(q):continue
+			var r:=role(q)
+			if r.g>.25 or r.b>.32:continue
+			var chance:=rng.randf();var id:int=large[rng.randi_range(0,large.size()-1)]
+			if chance<.22:id=rng.randi_range(0,grass2.size()-1)
+			if chance>.96:id=rng.randi_range(grass2.size(),grass2.size()+seed_heads.size()-1)
+			if chance>.99:id=rng.randi_range(grass2.size()+seed_heads.size(),all.size()-1)
+			var sx:=rng.randf_range(.94,1.12);var sy:=rng.randf_range(.54,.78);var m:=all[id];var box:=m.get_aabb();var b:=Basis(Vector3.UP,rng.randf_range(0.,TAU))*Basis.from_scale(Vector3(sx,sy,sx));var anchor:=Vector3(box.get_center().x,box.position.y,box.get_center().z);var pos:=Vector3(q.x,height(q)-.018,q.y)-b*anchor;var key:=Vector3i(id,floori(q.x/8.),floori(q.y/8.))
+			if not batches.has(key):batches[key]=[]
+			batches[key].append(Transform3D(b,pos));dense_count+=1;dense_nominal_aabb_m2+=box.size.x*box.size.z*sx*sx
+	# Additional honest bounded medium scatter outside the densest source strip.
+	for row in 100:
+		for col in 44:
+			var q:=Vector2(13.-row*.9+rng.randf_range(-.28,.28),-23.+col*.9+rng.randf_range(-.28,.28))
+			if not valid(q) or (q.x>=-28. and q.x<=8. and q.y>=-12. and q.y<=2.1):continue
+			var r:=role(q)
+			if r.g>.25 or r.b>.32 or rng.randf()<.32:continue
+			var id:=rng.randi_range(0,grass2.size()-1);var m:=all[id];var box:=m.get_aabb();var sx:=rng.randf_range(.85,1.12);var sy:=rng.randf_range(.56,.82);var b:=Basis(Vector3.UP,rng.randf_range(0.,TAU))*Basis.from_scale(Vector3(sx,sy,sx));var anchor:=Vector3(box.get_center().x,box.position.y,box.get_center().z);var pos:=Vector3(q.x,height(q)-.018,q.y)-b*anchor;var key:=Vector3i(id,floori(q.x/8.),floori(q.y/8.))
+			if not batches.has(key):batches[key]=[]
+			batches[key].append(Transform3D(b,pos));medium_count+=1
+	for key in batches.keys():
+		var points:Array=batches[key];var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=all[key.x];mm.instance_count=points.size()
+		for i in points.size():mm.set_instance_transform(i,points[i])
+		var inst:=MultiMeshInstance3D.new();inst.multimesh=mm;scene.add_child(inst)
+	for i in grass2.size():
+		var box:=grass2[i].get_aabb();ecology_mesh_witness.append({"native_aabb_dimensions_m":str(box.size),"native_aabb_area_m2":box.size.x*box.size.z,"large_pool":large.has(i)})
+	grass_count=dense_count+medium_count;return dense_count>4500 and medium_count>1000
 func stones()->bool:
 	var packed:=load("res://assets/models/farm_wall_stones.glb") as PackedScene
 	if packed==null:return false
@@ -172,12 +245,12 @@ func light()->bool:
 	e.sky=sky;e.background_mode=Environment.BG_SKY;e.background_intensity=18000.;e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;e.ambient_light_sky_contribution=1.;e.reflected_light_source=Environment.REFLECTION_SOURCE_SKY;e.tonemap_mode=Environment.TONE_MAPPER_AGX;e.tonemap_exposure=1.;e.adjustment_enabled=false
 	e.fog_enabled=true;e.fog_mode=Environment.FOG_MODE_EXPONENTIAL;e.fog_density=.00011;e.fog_aerial_perspective=.68;e.fog_light_color=Color("#aebac7");e.fog_light_energy=.42;e.fog_sky_affect=0.;e.fog_sun_scatter=.13
 	var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-sun_dir,Vector3.UP);sun.light_intensity_lux=18000.*2.366510879;sun.light_temperature=6377.;sun.light_color=Color.WHITE;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110.;scene.add_child(sun);active_sun=sun
-	lens=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=100. if arm=="baseline" else 500.;lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=18000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
+	lens=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=expected_shutter();lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=18000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
 	cam=Camera3D.new();cam.attributes=lens;cam.current=true;scene.add_child(cam);cam.make_current();return true
 func verified_meter(label:String)->bool:
 	var active_camera:=root.get_camera_3d();var c:=cam.attributes as CameraAttributesPhysical;var w:=active_env.camera_attributes as CameraAttributesPhysical
 	if active_camera!=cam or c==null or w==null or c!=lens or w!=lens:return false
-	var expected:=100. if arm=="baseline" else 500.
+	var expected:=expected_shutter()
 	var ev:=log(c.exposure_aperture*c.exposure_aperture*c.exposure_shutter_speed*100./c.exposure_sensitivity)/log(2.)
 	meters.append({"label":label,"arm":arm,"actual_camera_is_current":active_camera==cam,"actual_camera_and_world_same_physical_resource":c==w,"physical_light_units":ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units"),"aperture":c.exposure_aperture,"shutter_reciprocal_s":c.exposure_shutter_speed,"sensitivity_iso":c.exposure_sensitivity,"ev100":ev,"auto_exposure":c.auto_exposure_enabled,"sky_intensity_nits_scene_scale":active_env.environment.background_intensity,"sun_intensity_lux":active_sun.light_intensity_lux,"tonemap":active_env.environment.tonemap_mode,"exposure_multiplier":c.exposure_multiplier,"source_modeled_open_horizontal_lux":18000.*(1.9622056946085782+2.3665108789905513*sin(deg_to_rad(58.6386356593)))})
 	print("IRISH_ACTUAL_PHYSICAL_METER ",JSON.stringify(meters.back()))
@@ -200,14 +273,19 @@ func run()->void:
 	for arg in flags:
 		if arg.begins_with("--irish-review="):arm=arg.trim_prefix("--irish-review=")
 	compact=flags.has("--compact-review")
-	if arm not in ["baseline","exposure","source"]:fail("bad review arm");return
+	if arm not in ["baseline","exposure","source","intermediate","ecology"]:fail("bad review arm");return
 	output=OS.get_environment("IRISH_OUTPUT");if output.is_empty():output="user://irish_native"
 	DirAccess.make_dir_recursive_absolute(output)
 	if RenderingServer.get_current_rendering_method()!="forward_plus":fail("strict native Forward+ required");return
 	info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"manifest.json"));near_data=FileAccess.get_file_as_bytes(SOURCE+"near.bin").to_float32_array();far_data=FileAccess.get_file_as_bytes(SOURCE+"far.bin").to_float32_array();area_mask=Image.load_from_file(SOURCE+"roles.png")
 	if near_data.size()!=NX*NX or area_mask==null or far_data.size()!=int(info.far_dims[0])*int(info.far_dims[1]):fail("missing genuine source bytes");return
 	scene=Node3D.new();root.add_child(scene);prepare_materials();build_terrain()
-	if not plants() or not stones() or not light():fail("missing genuine source art");return
+	if arm=="ecology":
+		collar_data=FileAccess.get_file_as_bytes(SOURCE+"visual_collar.bin").to_float32_array();collar_info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"collar-manifest.json"));palette_info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"art-palette-manifest.json"))
+		if not actual_collar() or not plants_ecology():fail("actual source collar/ecology missing or failed parity");return
+	else:
+		if not plants():fail("original source plants missing");return
+	if not stones() or not light():fail("missing genuine source art");return
 	build_tire();camera_follow()
 	if not verified_meter("scene_start_before_warmup"):fail("runtime physical camera/world meter missing at scene start");return
 	await draw_frames(20)
@@ -238,5 +316,5 @@ func run()->void:
 	# Deliberate fixed overview; actual same native scene and current body, not
 	# a game menu or altered tire position. Stop camera motion only for evidence.
 	tire.freeze=true;cam.position=Vector3(13.,14.,-16.);cam.look_at(Vector3(-48.,-4.,-7.));lens.frustum_focus_distance=cam.position.distance_to(Vector3(-48.,-4.,-7.));lens.frustum_focal_length=30.;await draw_frames(8);await capture("05-source-geography-overview")
-	var report:={"arm":arm,"compact_review":compact,"actual_runtime_meter":meters,"actual_source_texture_witness":source_texture_witness,"modeled_physical_meter_note":"relative HDR calibration scene scale, no claimed absolute source lux; original pose/real terrain source geometry unchanged","renderer":RenderingServer.get_current_rendering_method(),"rendering_device":RenderingServer.get_video_adapter_name(),"strict_forward_plus":true,"actual_game_tire_mesh":"TireMesh.build_hero_carcass + TireFinish + TireDeformableBody","real_source_near_triangles":near_triangles,"far_context_triangles":far_triangles,"actual_plant_instances":grass_count,"actual_stone_scan_colliders":stone_count,"actual_ray_height_error_max_m":max_error,"actual_ground_solver_contacts":source_contacts,"actual_travel_m":travelled,"actual_fall_m":fall,"peak_speed_mps":peak_speed,"min_camera_ground_clearance_m":min_clearance,"initial_launch_mps":7.,"fixture_launch_local_xz":[0,-5],"fixture_launch_is_5m_north_of_board_route_to_clear_inferred_wall":true,"frames":pose_reports,"source":info,"scope":"isolated fixture; no full career/UI/score, no real GPU or entire map claim"}
+	var report:={"arm":arm,"compact_review":compact,"actual_runtime_meter":meters,"actual_source_texture_witness":source_texture_witness,"modeled_physical_meter_note":"relative HDR calibration scene scale, no claimed absolute source lux; original pose/real terrain source geometry unchanged","renderer":RenderingServer.get_current_rendering_method(),"rendering_device":RenderingServer.get_video_adapter_name(),"strict_forward_plus":true,"actual_game_tire_mesh":"TireMesh.build_hero_carcass + TireFinish + TireDeformableBody","real_source_near_triangles":near_triangles,"far_context_triangles":far_triangles,"actual_plant_instances":grass_count,"actual_ecology_dense_count":dense_count,"actual_ecology_medium_count":medium_count,"dense_nominal_aabb_footprint_m2":dense_nominal_aabb_m2,"dense_authored_area_m2":36.*14.1,"dense_real_mesh_dimensions":ecology_mesh_witness,"visual_collar_triangles":collar_triangles,"visual_collar_source_and_runtime_parity":collar_info,"actual_art_palette_source_manifest":palette_info,"actual_stone_scan_colliders":stone_count,"actual_ray_height_error_max_m":max_error,"actual_ground_solver_contacts":source_contacts,"actual_travel_m":travelled,"actual_fall_m":fall,"peak_speed_mps":peak_speed,"min_camera_ground_clearance_m":min_clearance,"initial_launch_mps":7.,"fixture_launch_local_xz":[0,-5],"fixture_launch_is_5m_north_of_board_route_to_clear_inferred_wall":true,"frames":pose_reports,"source":info,"scope":"isolated fixture; no full career/UI/score, no real GPU or entire map claim"}
 	var file:=FileAccess.open(output+"/pilot-result.json",FileAccess.WRITE);file.store_string(JSON.stringify(report,"\t"));print("IRISH_NATIVE_PILOT_OK ",JSON.stringify(report));quit()
