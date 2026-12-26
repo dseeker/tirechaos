@@ -231,3 +231,7 @@ once per GLB. The existing original terrain data, score and target identity are
 unchanged. Runtime support is desktop-only and explicitly opt-in while the
 environment-wide lookdev acceptance is pending. Web exports exclude these
 desktop experimental resources.
+
+## UI symbol fallback (SIL OFL 1.1)
+
+The tiny local `fonts/UI-Arrows.ttf` and `fonts/UI-Symbols.ttf` are renamed, subset derivatives of [Noto Sans Symbols](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssymbols) and [Noto Sans Symbols 2](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssymbols2), copyright 2022 The Noto Project Authors. OFL retained in `fonts/OFL-UI-SYMBOLS.txt`, also copied into desktop/Web distributables. Original source SHA-256: f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7 / 7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21. Local derived SHA-256: ca8cfdf2e79275d30bd18649386012017c68fdc45fdfcdfc71d0a0137085fd58 / 5bb1afdbbc180477852216ecddc8cdc54384acdc333b63a7287f5b52d6e68553. FontTools instanced the first at weight 400 and subset 4 arrows and 7 UI symbols; no external font services or system font dependency.

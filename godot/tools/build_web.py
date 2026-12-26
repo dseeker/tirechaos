@@ -135,7 +135,7 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
     if pack.stat().st_size > MAX_PACK_BYTES:
         raise RuntimeError(f"Web PCK exceeds {MAX_PACK_BYTES//(1024*1024)} MiB budget: {pack.stat().st_size}")
     (output / ".nojekyll").touch()
-    for source, name in [(ROOT / "LICENSE","LICENSE"),(ROOT / "assets/ASSET-SOURCES.md","ASSET-SOURCES.md"),(ROOT / "assets/fonts/OFL.txt","FONT-OFL.txt"),(ROOT / "assets/voxel/VOXEL-TOOLS-LICENSE.md","VOXEL-TOOLS-LICENSE.md")]:
+    for source, name in [(ROOT / "LICENSE","LICENSE"),(ROOT / "assets/ASSET-SOURCES.md","ASSET-SOURCES.md"),(ROOT / "assets/fonts/OFL.txt","FONT-OFL.txt"),(ROOT / "assets/fonts/OFL-UI-SYMBOLS.txt","FONT-UI-SYMBOLS-OFL.txt"),(ROOT / "assets/voxel/VOXEL-TOOLS-LICENSE.md","VOXEL-TOOLS-LICENSE.md")]:
         shutil.copy2(source, output / name)
     manifest = {}
     for artifact in sorted(output.iterdir()):

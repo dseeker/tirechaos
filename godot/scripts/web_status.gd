@@ -72,6 +72,8 @@ func _process(delta:float) -> void:
 		"world_preview_active":WorldPreviewProfile.active(),
 		"world_preview_flags":WorldPreviewProfile.selected()
 	}
+	var ui_fonts:=get_node_or_null("/root/UIFonts")
+	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
 	# Read-only actual settings UI and viewport, available solely in ?qa=1.
 	var graphics_settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(graphics_settings) and is_instance_valid(graphics_settings.panel):

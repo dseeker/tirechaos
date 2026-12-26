@@ -212,6 +212,8 @@ def main():
                 page.locator('#play').click(timeout=15000)
                 data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.world_targets > 0','ready')
                 assert data['renderer']=='gl_compatibility',data
+                glyphs=data['ui_glyphs']
+                assert glyphs['complete'] and glyphs['shaped']==glyphs['expected']==33 and not glyphs['missing'],glyphs
                 # Fresh actual WebGL default remains inside the agreed cap.
                 assert data['settings_quality']==2 and math.isclose(data['render_scale'],.80,abs_tol=1e-5),data
                 assert data['render_msaa']==0 and data['render_taa'] is False,data
@@ -278,7 +280,7 @@ def main():
                     return
                 page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
                 page.locator('#canvas').focus(); page.keyboard.press('F8')
-                wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards >= 11','mode_hub')
+                wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards === 12','mode_hub')
                 page.screenshot(path=str(args.out/'02b-mode-hub.png'), timeout=120000)
                 # The actual keyboard path is public gameplay only, never a JS
                 # mutation of profile/UI/scene. Verify both transitions before
