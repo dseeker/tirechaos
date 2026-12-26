@@ -1,0 +1,290 @@
+{
+  "source_catalog_sha256": "7202939827508211bd3bfc5b89b091a091e559706471c4c89ea359f7a2b4c96d",
+  "source_inputs": [
+    {
+      "kind": "dtm",
+      "item_id": "swissalti3d_2023_2784-1189",
+      "tile": [
+        2784,
+        1189
+      ],
+      "native_gsd_m": 0.5,
+      "sha256": "968eaac42a8d909cd73ee4a35d5b0883e6889c677fc7a6621c65f4ea95948068",
+      "bytes": 16585704,
+      "geotransform": [
+        2784000.0,
+        0.5,
+        0.0,
+        1190000.0,
+        0.0,
+        -0.5
+      ],
+      "size": [
+        2000,
+        2000
+      ],
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1189/swissalti3d_2023_2784-1189_0.5_2056_5728.tif"
+    },
+    {
+      "kind": "dtm",
+      "item_id": "swissalti3d_2023_2785-1189",
+      "tile": [
+        2785,
+        1189
+      ],
+      "native_gsd_m": 0.5,
+      "sha256": "3c87836539fc309c8461b1424c9ac0f6d97e91b4182b2ff0fa48235c82695cba",
+      "bytes": 17308549,
+      "geotransform": [
+        2785000.0,
+        0.5,
+        0.0,
+        1190000.0,
+        0.0,
+        -0.5
+      ],
+      "size": [
+        2000,
+        2000
+      ],
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2785-1189/swissalti3d_2023_2785-1189_0.5_2056_5728.tif"
+    },
+    {
+      "kind": "photo",
+      "item_id": "swissimage-dop10_2022_2784-1189",
+      "tile": [
+        2784,
+        1189
+      ],
+      "native_gsd_m": 0.1,
+      "sha256": "ba3aa0a209c2a137123bcf55a548c0359cdd771acdff16a40b889566e75a3a03",
+      "bytes": 44686714,
+      "geotransform": [
+        2784000.0,
+        0.1,
+        0.0,
+        1190000.0,
+        0.0,
+        -0.1
+      ],
+      "size": [
+        10000,
+        10000
+      ],
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1189/swissimage-dop10_2022_2784-1189_0.1_2056.tif"
+    },
+    {
+      "kind": "photo",
+      "item_id": "swissimage-dop10_2022_2785-1189",
+      "tile": [
+        2785,
+        1189
+      ],
+      "native_gsd_m": 0.1,
+      "sha256": "51c84c4d1c938fcca460afc4159ed361a5f90319d578711f31429e374b72e506",
+      "bytes": 47375713,
+      "geotransform": [
+        2785000.0,
+        0.1,
+        0.0,
+        1190000.0,
+        0.0,
+        -0.1
+      ],
+      "size": [
+        10000,
+        10000
+      ],
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1189/swissimage-dop10_2022_2785-1189_0.1_2056.tif"
+    }
+  ],
+  "microtile_results": [
+    {
+      "micro": [
+        55,
+        38
+      ],
+      "bounds_lv95": [
+        2784800,
+        1189760,
+        2784960,
+        1189920
+      ],
+      "dtm_indices": [
+        112
+      ],
+      "photo_indices": [
+        92
+      ],
+      "world_origin_m": [
+        3840,
+        800
+      ],
+      "dtm_file": "micro_55_38_dtm_50cm.bin",
+      "dtm_sha256": "4792d767ad74ba9f7d6aee3da67c80ca3527b33466557617dbca8298a1965f6a",
+      "grid_shape": [
+        321,
+        321
+      ],
+      "native_dtm_gsd_m": 0.5,
+      "photo_file": "micro_55_38_photo.png",
+      "photo_sha256": "4edd02970ff5fe972e0184a24c4d32c20a34dd8668324812ac337e4f4d6d8b5f",
+      "photo_decoded_sha256": "0dbf4d65572d99846b8f38b4b3ea16fac4a1c22e1b66a2963ea6cc4953c1719e",
+      "photo_shape": [
+        1600,
+        1600,
+        3
+      ],
+      "photo_native_gsd_m": 0.1,
+      "photo_method": "native exact original pixels, no resampling",
+      "altitude_minmax_m": [
+        1639.4375,
+        1685.3431396484375
+      ],
+      "altitude_quantiles_m": [
+        1639.4375610351562,
+        1642.9611206054688,
+        1650.65234375,
+        1669.3348388671875,
+        1685.3431396484375
+      ]
+    },
+    {
+      "micro": [
+        56,
+        38
+      ],
+      "bounds_lv95": [
+        2784960,
+        1189760,
+        2785120,
+        1189920
+      ],
+      "dtm_indices": [
+        112,
+        124
+      ],
+      "photo_indices": [
+        92,
+        103
+      ],
+      "world_origin_m": [
+        4000,
+        800
+      ],
+      "dtm_file": "micro_56_38_dtm_50cm.bin",
+      "dtm_sha256": "4a76e9d92e21423905602c598fb080f5eac5994aa4761a48a8a6f15b0db00849",
+      "grid_shape": [
+        321,
+        321
+      ],
+      "native_dtm_gsd_m": 0.5,
+      "photo_file": "micro_56_38_photo.png",
+      "photo_sha256": "d325d8eb46045b7eb0847edad5581f04d27cd480c505eacd4d70d80aa597224e",
+      "photo_decoded_sha256": "2cc490b6622f980e089c56cfa79470138c9fbf9a8870b439b8084100230a6d7a",
+      "photo_shape": [
+        1600,
+        1600,
+        3
+      ],
+      "photo_native_gsd_m": 0.1,
+      "photo_method": "native exact original pixels, no resampling",
+      "altitude_minmax_m": [
+        1646.17236328125,
+        1709.99755859375
+      ],
+      "altitude_quantiles_m": [
+        1646.1724243164062,
+        1656.1577758789062,
+        1677.7979736328125,
+        1701.5392456054688,
+        1709.99755859375
+      ]
+    },
+    {
+      "micro": [
+        57,
+        38
+      ],
+      "bounds_lv95": [
+        2785120,
+        1189760,
+        2785280,
+        1189920
+      ],
+      "dtm_indices": [
+        124
+      ],
+      "photo_indices": [
+        103
+      ],
+      "world_origin_m": [
+        4160,
+        800
+      ],
+      "dtm_file": "micro_57_38_dtm_50cm.bin",
+      "dtm_sha256": "954ef06b9f80b9b335335f327706a3a47f658d33974523c3e37cdc20763041ee",
+      "grid_shape": [
+        321,
+        321
+      ],
+      "native_dtm_gsd_m": 0.5,
+      "photo_file": "micro_57_38_photo.png",
+      "photo_sha256": "39b4c2f6281d1134cd9bc714c5e1572d05ceb782c5fe989a2967abbbeeb8901c",
+      "photo_decoded_sha256": "062b7e27effdc663a44f7d5459af481b32faf0f61747830d809b8c3946c52edf",
+      "photo_shape": [
+        1600,
+        1600,
+        3
+      ],
+      "photo_native_gsd_m": 0.1,
+      "photo_method": "native exact original pixels, no resampling",
+      "altitude_minmax_m": [
+        1618.5068359375,
+        1730.208984375
+      ],
+      "altitude_quantiles_m": [
+        1618.5067749023438,
+        1650.32421875,
+        1684.5986328125,
+        1716.0902099609375,
+        1730.208984375
+      ]
+    }
+  ],
+  "shared_source_edges": [
+    {
+      "a": [
+        55,
+        38
+      ],
+      "b": [
+        56,
+        38
+      ],
+      "axis": "x",
+      "matching_native_grid_posts": 321,
+      "max_error_m": 0.0,
+      "byte_equal": true
+    },
+    {
+      "a": [
+        56,
+        38
+      ],
+      "b": [
+        57,
+        38
+      ],
+      "axis": "x",
+      "matching_native_grid_posts": 321,
+      "max_error_m": 0.0,
+      "byte_equal": true
+    }
+  ],
+  "total_raw_source_bytes": 125956680,
+  "runtime_download": false,
+  "dtm_registration": "native .5m source pixel-centers average four values to exact aligned world .5m vertices; no datum or scale change beyond subtracting same established 1000m datum",
+  "photo_registration": "pixel-area source exact native crop (or coarsest native exact area averaging when mixed resolution)",
+  "footprint_world_area_m2": 76800
+}

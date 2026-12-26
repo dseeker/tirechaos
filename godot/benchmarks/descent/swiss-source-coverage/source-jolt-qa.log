@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS exact existing 10m game DEM raw source posts verified
+PASS actual packed source tiles verify, raw shared edges equal, outside base seam preserved
+PASS actual render mesh / Jolt face count for (55, 38)
+PASS actual render mesh / Jolt face count for (56, 38)
+PASS actual render mesh / Jolt face count for (57, 38)
+PASS actual nine Jolt rays cross source-file and active microtile seams, matching height and triangle normal
+PASS source mesh normals equal across active shared edges
+PASS outside neighborhood exact existing base query
+ACTUAL SWISS SOURCE NEIGHBORHOOD WITNESS {"actual_jolt_face_total":614400,"actual_jolt_ray_count":9,"actual_jolt_ray_error_m":0.0000787526369094849,"actual_jolt_ray_normal_min_dot":0.999999940395355,"actual_native_source_posts":249795,"actual_shared_render_normal_max_error":0.0000382144426112063,"built_meshes":3,"external_base_seam_error_m":0.000030517578125,"interior_shared_seam_error_m":0.0,"outer_transition_posts":59328,"ready":true,"resident_source_microtiles":3,"source_error_m":0.0,"triangles":614400}
+SWISS SOURCE NEIGHBORHOOD QA 8/8

@@ -1,0 +1,11 @@
+{
+  "kind": "independent source data witness, not game screenshot",
+  "photo_exact_native_channel_samples": 28800,
+  "photo_columns_checked": 6,
+  "photo_source_file_boundary_raw_difference_rgb8_median": 4.0,
+  "photo_adjacent_internal_source_difference_rgb8_median": 3.0,
+  "photo_source_file_boundary_raw_difference_rgb8_p95": 15.0,
+  "dtm_exact_native_file_seam_posts_checked": 321,
+  "dtm_native_file_seam_byte_identical": true,
+  "dtm_native_file_seam_max_error_m": 0.0
+}

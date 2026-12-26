@@ -1,0 +1,113 @@
+CATALOG ch.swisstopo.swissalti3d pages=3 exact_tiles=144 native_resolution={0.5: 144}
+CATALOG ch.swisstopo.swissimage-dop10 pages=3 exact_tiles=121 native_resolution={0.1: 121}
+{
+  "kind": "official catalog coverage, not downloaded full-res source content",
+  "source": "Federal Office of Topography swisstopo / \u00a9swisstopo",
+  "license_terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "dtm_catalog": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissalti3d",
+  "photo_catalog": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10",
+  "catalog_query_bbox_wgs84": "9.72,46.78,9.91,46.91",
+  "dtm_pinned_year": 2023,
+  "photo_pinned_year": 2022,
+  "horizontal_crs": "EPSG:2056",
+  "vertical_crs": "EPSG:5728 LN02 orthometric metres for swissALTI3D",
+  "dtm_source_natural_no_exaggeration": true,
+  "bounds_lv95": [
+    2776000,
+    1185760,
+    2786240,
+    1196000
+  ],
+  "anchor_lv95": [
+    2780960,
+    1190720
+  ],
+  "world_origin_east_south": [
+    -4960,
+    -5280
+  ],
+  "world_span_m": 10240,
+  "playable_area_km2": 104.8576,
+  "physical_640m_chunk_grid": [
+    16,
+    16
+  ],
+  "microtile_grid": [
+    64,
+    64
+  ],
+  "microtile_size_m": 160,
+  "native_dtm_grid_per_microtile": [
+    321,
+    321
+  ],
+  "registration": "DTM point-vertex centers require \u00b10.25m sampling halo from genuine 0.5m source pixel centers. Photo pixel area uses half-open native coverage. World +X east/+Z south. DTM raw input not warped or exaggerated.",
+  "dtm_tile_count": 144,
+  "photo_tile_count": 121,
+  "dtm_native_resolutions": {
+    "0.5": 144
+  },
+  "photo_native_resolutions": {
+    "0.1": 121
+  },
+  "microtile_count": 4096,
+  "microtile_dtm_source_dependency_counts": {
+    "4": 169,
+    "2": 1326,
+    "1": 2601
+  },
+  "microtile_photo_source_dependency_counts": {
+    "1": 3136,
+    "2": 896,
+    "4": 64
+  },
+  "microtile_index_sha256": "ba37785ba59d5db39cde89872cd77176e9aabf351280589e58d6e8c49a36b8f8",
+  "playable_map_source_catalog_coverage_percent": 100.0,
+  "comparison_existing_source": {
+    "existing_2m_DTM_catalog_matches": 144,
+    "existing_2m_photo_catalog_matches": 121,
+    "existing_dtm_manifest_sha256": "047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8",
+    "existing_photo_manifest_sha256": "645dd92f5eda4d336f80d225ccda1d9812aabc2ead78bacd24b2f39e4c3c708e",
+    "existing_10m_base_post_sha256": "25db3d3b378398beb2842ce84d2d422135db7d5030c640b4943791522449e96b"
+  },
+  "existing_verified_native_2m": {
+    "full_archive_sha256": "0a1f98ebecd64607df762fb0d5e6d3ea6640f229a47f53ff86df13d4e33c702f",
+    "full_manifest_sha256": "2b6fef5f1e800f2f99a6f614b16b9b5abb383387e2cd3c74b930f82c965e36e3",
+    "physical_chunk_count": 256,
+    "native_source-posts": 26224641,
+    "canonical_archive_bytes": 26237764,
+    "default_pilot_chunks": 42,
+    "full_runtime_opt_in": true
+  },
+  "existing_highres_review_microtiles": [
+    [
+      50,
+      39
+    ],
+    [
+      53,
+      38
+    ]
+  ],
+  "existing_highres_review_union_km2": 0.0512,
+  "existing_highres_review_union_map_percent": 0.048828125,
+  "existing_highres_review_simultaneous_microtiles": 1,
+  "existing_highres_native_photo_source_tile": "swissimage-dop10_2022_2784-1189",
+  "existing_highres_photo_source_tile_map_percent_if_full_tile": 0.95367431640625,
+  "existing_macro_photo_source": "121 actual 2m source tiles; previously 2048px desktop macro mosaic, 1024px Web fallback; do not call render texture native 2m",
+  "bounded_extension_microtiles": [
+    [
+      55,
+      38
+    ],
+    [
+      56,
+      38
+    ],
+    [
+      57,
+      38
+    ]
+  ]
+}
+manifest_sha 7202939827508211bd3bfc5b89b091a091e559706471c4c89ea359f7a2b4c96d index_sha ba37785ba59d5db39cde89872cd77176e9aabf351280589e58d6e8c49a36b8f8
