@@ -24,4 +24,5 @@ func _initialize()->void:
   model_info.append({"kind":d.kind,"near_triangles":d.near_tris,"far_triangles":d.far_tris,"near_size":str(b.size),"far_size":str(f.size),"roots_y":[b.position.y,f.position.y]})
  print("ACTUAL HIGHLAND ECOLOGY SOURCE MODELS ",JSON.stringify({"models":model_info,"source_alpha_count":alpha_count,"rooted_and_finite":good}))
  var rc:=0 if e.models.size()==7 and alpha_count==6 and good else 2
+ print(("PASS " if rc==0 else "FAIL ")+"all seven real sourced rooted near/far models and six alpha-bearing foliage meshes")
  e.free();quit(rc)

@@ -31,5 +31,7 @@ func run()->void:
 				var evidence:=true
 				for hit in g.career_hits.hits.values():evidence=evidence and float(hit.get("evidence_ns",0.))>0. and float(hit.get("speed_mps",0.))>=1.2
 				var valid:bool=evidence and not g.run_failed and g.career_hits.hits.size()>=CareerHitLedger.HIT_GOALS[1] and g.stage_score>=CareerProgress.STAGE_GOALS[1] and g.career.progress.clean_stars[1]>0
-				print("HIGHLAND SURVEY NATURAL CLEAN ",JSON.stringify({"valid":valid,"shots":shots,"record":g.career.last_result}));quit(0 if valid else 6);return
+				print("HIGHLAND SURVEY NATURAL CLEAN ",JSON.stringify({"valid":valid,"shots":shots,"record":g.career.last_result}))
+				print(("PASS " if valid else "FAIL ")+"actual qualified naturally rested Highland clean career clear with unique physical contacts")
+				quit(0 if valid else 6);return
 	print("HIGHLAND SURVEY NATURAL NOT CLEARED ",JSON.stringify(shots));quit(7)

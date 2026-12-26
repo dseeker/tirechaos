@@ -97,6 +97,8 @@ func _apply(key:String) -> void:
 			if key=="quality":
 				for environment in get_tree().get_nodes_in_group(DesktopVisualQuality.SURVEYED_ENV_GROUP):
 					DesktopVisualQuality.apply_surveyed_environment(environment,quality)
+				for environment in get_tree().get_nodes_in_group(DesktopVisualQuality.OUTDOOR_ENV_GROUP):
+					DesktopVisualQuality.apply_outdoor_budget(environment,quality)
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			# Do not change the existing Web Compatibility tier.
 			viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]

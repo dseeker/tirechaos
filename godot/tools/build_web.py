@@ -14,15 +14,47 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSET_LIMIT = 1024
 MAX_PACK_BYTES = 160 * 1024 * 1024
 
+# These are shader data, not ordinary color photographs. The sidewall atlas
+# uses independent RGB masks in thirty exact 64px rows; the Everest map
+# encodes three measured visibility/relief channels. Lossy compression and
+# resampling change the represented data, so keep these tiny assets exact.
+EXACT_DATA_TEXTURES = (
+    "assets/career_tires/livery/sidewall_livery_masks.png",
+    "assets/elevation/everest/everest_survey_relief.png",
+)
+EXACT_DATA_PARAMS = {
+    "compress/mode": "0",
+    "mipmaps/generate": "false",
+    "process/size_limit": "0",
+    "process/fix_alpha_border": "false",
+    "process/premult_alpha": "false",
+    "process/normal_map_invert_y": "false",
+    "process/hdr_as_srgb": "false",
+    "process/channel_remap/red": "0",
+    "process/channel_remap/green": "1",
+    "process/channel_remap/blue": "2",
+    "process/channel_remap/alpha": "3",
+    "detect_3d/compress_to": "0",
+}
+
 def run(command):
     print("+", *map(str, command), flush=True)
     subprocess.run([str(x) for x in command], check=True)
 
-def adjust_import(path: Path):
+def adjust_import(path: Path, exact_data: bool = False):
     # Source files, .import files and resource UIDs in the desktop project
     # are not changed. The staged import still uses the original photogrammetry.
     s = path.read_text()
     if 'importer="texture"' not in s:
+        if exact_data:
+            raise RuntimeError(f"Exact shader data does not have a texture importer: {path}")
+        return
+    if exact_data:
+        for key, value in EXACT_DATA_PARAMS.items():
+            s, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f"{key}={value}", s)
+            if count != 1:
+                raise RuntimeError(f"Missing or ambiguous exact data parameter {key}: {path}")
+        path.write_text(s)
         return
     s = re.sub(r"(?m)^process/size_limit=.*$", f"process/size_limit={ASSET_LIMIT}", s)
     # Lossy WebP is efficient on loading and avoids reliance on optional
@@ -64,8 +96,18 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
     s = s.replace('textures/vram_compression/import_etc2_astc.web=true',
                   'textures/vram_compression/import_etc2_astc=true')
     project.write_text(s)
+    configure_texture_imports(stage)
+
+def configure_texture_imports(stage: Path):
+    # A checked-in .import sidecar is mandatory for each data texture; if a
+    # newly added one is omitted, fail before export instead of silently
+    # letting Godot auto-select GPU compression.
+    exact_sidecars = {stage / (name + ".import") for name in EXACT_DATA_TEXTURES}
+    for path in exact_sidecars:
+        if not path.is_file() or not path.with_suffix("").is_file():
+            raise RuntimeError(f"Missing exact shader data / import policy: {path}")
     for path in (stage/"assets").rglob("*.import"):
-        adjust_import(path)
+        adjust_import(path, exact_data=path in exact_sidecars)
 
 def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
@@ -75,6 +117,11 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
         raise RuntimeError(f"Choose an empty export directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
     run([godot, "--headless", "--path", stage, "--editor", "--import", "--quit"])
+    # Check the imported Texture2D bytes against the actual staged PNG
+    # bytes; checking only sidecar settings would miss importer regressions.
+    run([godot, "--headless", "--path", stage, "--script",
+         ROOT / "tests/web_exact_data_texture_qa.gd", "--",
+         *("--exact-data-texture=res://" + name for name in EXACT_DATA_TEXTURES)])
     run([godot, "--headless", "--path", stage, "--export-release", "Web", output / "index.html"])
     for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
         artifact = output / filename

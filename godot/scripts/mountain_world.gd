@@ -534,6 +534,9 @@ func _lighting(detailed: bool) -> void:
 	# separate calibration, and Compatibility always keeps its original path.
 	if not OutdoorAtmospherePilot.active(self):
 		DesktopVisualQuality.try_outdoor_contact_look(env,biome,detailed)
+	# All per-biome overrides are now authored. Capture their actual values
+	# before applying the live native quality budget; never change WebGL.
+	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
 
 func _terrain() -> void:
 	var mesh:ArrayMesh

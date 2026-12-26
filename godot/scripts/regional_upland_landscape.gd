@@ -74,6 +74,7 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	_author_scrub()
 	if not "--no-mature-upland-woodland" in OS.get_cmdline_user_args():_author_mature()
 	if WorldPreviewProfile.enabled("--regional-woodland-groves"):_author_grove_extension()
+	if PhotogrammetryDetail.allowed():_author_scan_deadwood()
 	_build_macro_batches()
 	if WorldPreviewProfile.enabled("--regional-ground-ecology") or (profile is IrishMappedTerrain and DisplayServer.get_name()!="headless" and not "--mapped-art-legacy" in OS.get_cmdline_user_args()):
 		ground_ecology=RegionalGroundEcology.new()
@@ -323,6 +324,47 @@ func _author_grove_extension()->void:
 				_append(d);added+=1;break
 			if added>=cap:return
 
+## Sparse representative deadwood at eligible woodland edges, independent
+## of player paths. All installed substantial wood has the exact streamed
+## near-mesh collision, same existing launch clearance and capacity guards.
+func _author_scan_deadwood()->void:
+	var anchors:Array[Dictionary]=[]
+	for d in plans:
+		if models[d.sku].tree:anchors.append(d)
+	if anchors.is_empty():return
+	var choices:Array[int]=[]
+	for asset in ["tree_stump_01","dry_branches_medium_01","dead_tree_trunk"]:
+		for pair in PhotogrammetryDetail.variants(asset):
+			var sku:=models.size()
+			if _model("scan_"+asset+"_"+pair.variant,pair.near,pair.far,pair.near,false):
+				models[sku]["wood"]=true
+				choices.append(sku)
+	if choices.is_empty():return
+	var added:=0
+	var cap:=18 if stage==0 else 26
+	for anchor in anchors:
+		var rng:=RandomNumberGenerator.new();rng.seed=73539+hash(anchor.id)
+		if rng.randf()>.42:continue
+		for attempt in 8:
+			var p:Vector2=anchor.p+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(5.5,15.0)
+			var n:=profile.normal_at(p.x,p.y);var h:=world.surface_fx_height(p.x,p.y)
+			var habitat:=_habitat(p,h,n);var cover:Color=habitat.cover
+			if n.y<.85 or habitat.altitude>(.72 if stage==0 else .50) or cover.a>.50 or habitat.channel<18.0:continue
+			if profile is IrishMappedTerrain and not (profile as IrishMappedTerrain).class_at(p) in [5,6,7,8,9,10,11]:continue
+			var local:=0
+			var local_triangles:=0
+			for old in plans:
+				if p.distance_squared_to(old.p)<128.0*128.0:
+					local+=1;local_triangles+=int(old.triangles)
+			var sku:=choices[rng.randi_range(0,choices.size()-1)]
+			if local>=18 or local_triangles+int(models[sku].near_triangles)>75000:continue
+			var factor:=rng.randf_range(.72,1.08)
+			var d:=_plan(sku,p,factor,rng.randf()*TAU,"embedded scanned deadwood",0,0,0)
+			if d.is_empty():continue
+			d.id="ScanWood_"+str(anchor.id)
+			_append(d);added+=1;break
+		if added>=cap:return
+
 func _collect_clearance()->void:
 	for t in world.targets.get_children():
 		var p:Vector3=t.position
@@ -555,7 +597,7 @@ func _activate(i:int)->void:
 	var body:=StaticBody3D.new();body.name=d.id;body.add_to_group("terrain_obstacle")
 	body.set_meta("upland_ecology_kind",d.kind)
 	body.collision_layer=1;body.collision_mask=4|8
-	var pm:=PhysicsMaterial.new();pm.friction=.81 if model.tree else .76;pm.bounce=.14;body.physics_material_override=pm
+	var pm:=PhysicsMaterial.new();pm.friction=.81 if model.tree or bool(model.get("wood",false)) else .76;pm.bounce=.14;body.physics_material_override=pm
 	add_child(body);body.position=d.origin;body.rotation.y=d.yaw
 	var verts:PackedVector3Array=model.faces.duplicate()
 	for j in verts.size():verts[j]*=float(d.factor)

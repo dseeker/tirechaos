@@ -157,6 +157,10 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	body.physics_material_override=pm
 	if preload("res://scripts/whimsical_target_sites.gd").build_rigid(body,spec,world,visual):
 		add_child(body);return body
+	# Original target identity/mass/score remain; the optional genuine PBR
+	# scan replaces the primitive sphere and gives it a matching bounded hull.
+	if PhotogrammetryDetail.allowed() and PhotogrammetryDetail.attach_target_rock(body,spec,world,visual,4):
+		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh

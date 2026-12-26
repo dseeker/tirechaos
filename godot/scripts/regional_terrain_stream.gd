@@ -608,8 +608,11 @@ func _retire(k:Vector2i)->void:
 func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	# Non-colliding small ground rock/foliage dressing; solid boulders and
 	# trees/targets are the explicit physical placements from MountainWorld.
-	if rocks_mesh==null:return
 	var ori:=_origin(k)
+	if PhotogrammetryDetail.allowed() and not PhotogrammetryDetail.provider_palette(profile.stage,10000.0).is_empty():
+		PhotogrammetryDetail.add_microclast_batches(world,profile.stage,k,ori,float(TILE),parent)
+		return
+	if rocks_mesh==null:return
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=hash(Vector3i(k.x,k.y,profile.stage+800))
 	var trs:Array[Transform3D]=[]

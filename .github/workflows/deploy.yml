@@ -16,8 +16,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  native-regression:
+    # Every registered native suite runs exactly once in the matrix. A failed
+    # shard does not cancel its peers; retain all available failure evidence.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Native gameplay registry shard
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${{ matrix.shard }}" \
+            --jobs 3 --shard "${{ matrix.shard }}/4"
+      - name: Retain raw native QA evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-native-qa-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.log
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.jsonl
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.validation
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload exact native QA manifest
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-native-qa-summary-${{ matrix.shard }}
+          # One latest successful manifest per shard in this run. Raw evidence
+          # above retains every attempt, including failed attempts.
+          overwrite: true
+          path: ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
+
   build:
     # Keep untrusted fork PRs outside the owner’s gated build pipeline.
+    needs: native-regression
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -47,10 +98,21 @@ jobs:
           key: godot-4.8-linux-df6cc1aa-b8469c09
       - name: Install verified Godot editor and templates
         run: bash godot/tools/install_godot_ci.sh
-      - name: Import desktop resources
+      - name: Test native manifest gate logic
+        run: python3 godot/tests/test_campaign_shards.py
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: godot-native-qa-summary-*
+          merge-multiple: false
+          path: ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify the entire exact native gameplay registry
+        run: |
+          python3 godot/tests/validate_campaign_shards.py \
+            --dir "$RUNNER_TEMP/tc-native-manifests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --commit "$(git rev-parse HEAD)" --shards 4 \
+            --out "$RUNNER_TEMP/tc-native-aggregate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/summary.json"
+      - name: Import desktop resources for complete Web texture staging policy
         run: godot --headless --path godot --editor --import --quit
-      - name: Full native gameplay regression
-        run: python3 godot/tests/run_campaign_qa.py --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --jobs 3
       - name: Export browser edition
         run: python3 godot/tools/build_web.py --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Install browser test dependencies in user space
@@ -63,16 +125,23 @@ jobs:
       - name: Play actual exported WebGL game at the Pages subpath
         run: |
           "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Retain raw browser attempt evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-browser-evidence-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload native and browser QA evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: godot-qa-evidence
+          overwrite: true
           path: |
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.log
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.jsonl
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.validation
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-native-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
             ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: warn
           retention-days: 7
@@ -90,7 +159,8 @@ jobs:
           rm -rf "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
   deploy:
-    needs: build
+    # Do not publish a newer browser edition after a native package gate fails.
+    needs: [native-regression, build, desktop, macos]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
@@ -171,13 +241,17 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: TireChaos-Windows-x64
+          overwrite: true
           path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Windows-x64.zip
+          if-no-files-found: error
           compression-level: 0
           retention-days: 30
       - uses: actions/upload-artifact@v6
         with:
           name: TireChaos-Linux-x64
+          overwrite: true
           path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Linux-x64.tar.gz
+          if-no-files-found: error
           compression-level: 0
           retention-days: 30
       - name: Clean native packaging temporary files
@@ -191,7 +265,7 @@ jobs:
 
   version-release:
     # Main VERSION bumps and deliberate version-tag pushes publish permanent assets.
-    needs: [build, desktop, macos]
+    needs: [native-regression, build, desktop, macos]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30

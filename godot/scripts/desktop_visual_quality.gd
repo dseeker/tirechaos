@@ -2,6 +2,10 @@ class_name DesktopVisualQuality
 extends RefCounted
 ## Forward+ desktop presets. Keep browser Compatibility on its original tier.
 const SUN_GROUP := "desktop_quality_sun"
+const OUTDOOR_ENV_GROUP := "desktop_ordinary_outdoor_environment"
+const OUTDOOR_AUTHORED_META := "ordinary_outdoor_authored_effects"
+const OUTDOOR_BIOME_META := "ordinary_outdoor_biome"
+const OUTDOOR_DYNAMIC_VOLUME_META := "ordinary_outdoor_authored_dynamic_volume"
 const SURVEYED_ENV_GROUP := "desktop_surveyed_daylight_environment"
 const SURVEYED_META := "surveyed_daylight_stage"
 const SURVEYED_FLAG := "--surveyed-cinema-lighting"
@@ -171,3 +175,51 @@ static func surveyed_report(en:WorldEnvironment)->Dictionary:
 		"physical_exposure":en.camera_attributes is CameraAttributesPhysical,
 		"sky_shader":sky_material.shader.resource_path if sky_material is ShaderMaterial else "",
 		"sky_radiance_size":env.sky.radiance_size if is_instance_valid(env.sky) else -1}
+
+# Ordinary MountainWorld lighting is already calibrated per biome, including
+# dedicated Dolomite/Caldera and opt-in sky/contact experiments. Snapshot
+# the *actual* authored effect enables only after those overrides have run;
+# never overwrite their numeric parameters or force an unauthored effect on.
+static func outdoor_budget_allowed(renderer:String,web:bool,physical:bool)->bool:
+	return renderer=="forward_plus" and not web and physical
+
+static func outdoor_effects(env:Environment)->Dictionary:
+	return {"ssao":env.ssao_enabled,"ssil":env.ssil_enabled,"volumetric_fog":env.volumetric_fog_enabled,"glow":env.glow_enabled}
+
+static func install_outdoor_budget(owner:Node,en:WorldEnvironment,biome:int)->bool:
+	var renderer:="forward_plus" if DisplayServer.get_name()=="headless" else RenderingServer.get_current_rendering_method()
+	if biome<0 or biome>5 or not outdoor_budget_allowed(renderer,OS.has_feature("web"),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))):return false
+	var env:=en.environment
+	if env==null or not en.camera_attributes is CameraAttributesPhysical:return false
+	if not en.has_meta(OUTDOOR_AUTHORED_META):
+		en.set_meta(OUTDOOR_AUTHORED_META,outdoor_effects(env))
+		en.set_meta(OUTDOOR_BIOME_META,biome)
+		# Atmospheric altitude updates must keep this authored parameter
+		# current even while the Performance/Balanced UI disables rendering.
+		env.set_meta(OUTDOOR_DYNAMIC_VOLUME_META,env.volumetric_fog_enabled)
+	en.add_to_group(OUTDOOR_ENV_GROUP)
+	var settings:=owner.get_node_or_null("/root/PlayerSettings") if owner.is_inside_tree() else null
+	var index:int=int(settings.values.get("quality",2)) if is_instance_valid(settings) else 2
+	apply_outdoor_budget(en,index)
+	return true
+
+static func apply_outdoor_budget(en:WorldEnvironment,index:int)->void:
+	if not en.has_meta(OUTDOOR_AUTHORED_META) or en.environment==null:return
+	var tier:=clampi(index,0,3)
+	var authored:Dictionary=en.get_meta(OUTDOOR_AUTHORED_META)
+	var biome:int=en.get_meta(OUTDOOR_BIOME_META)
+	var env:=en.environment
+	env.ssao_enabled=bool(authored.ssao) and tier>=1
+	env.ssil_enabled=bool(authored.ssil) and tier>=2
+	env.volumetric_fog_enabled=bool(authored.volumetric_fog) and tier>=2
+	# Keep the visual identity of the emissive volcanic lava; even
+	# Performance retains *authored* Caldera glow. Balanced keeps all
+	# authored glow. Neither tier overrides the emission itself.
+	env.glow_enabled=bool(authored.glow) and (tier>=1 or biome==3)
+	# Intentionally do not mutate sky, physical exposure, sun, extinction,
+	# effect strengths/radii, lava emission, plumes, particles or materials.
+
+static func outdoor_budget_report(en:WorldEnvironment)->Dictionary:
+	var env:=en.environment
+	return {"biome":int(en.get_meta(OUTDOOR_BIOME_META,-1)),"authored":en.get_meta(OUTDOOR_AUTHORED_META,{}),"active":outdoor_effects(env),
+		"fog_density":env.fog_density,"volumetric_fog_density":env.volumetric_fog_density,"volumetric_fog_length_m":env.volumetric_fog_length,"ssao_radius_m":env.ssao_radius,"ssil_radius_m":env.ssil_radius}

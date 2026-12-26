@@ -41,4 +41,5 @@ func _initialize()->void:
  info.merge({"unique_exact_edge_expected":seam_expected.size(),"unique_exact_edge_seen":seen.size(),"max_actual_mesh_lidar_edge_error_m":max_seam,"max_os_original_post_error_m":max_os,"max_os_grid_coordinate_error_m":max_grid*50.,"checked_mesh_vertices":checked_vertices,"unique_os_points":os_seen.size(),"actual_triangles":triangles,"degenerate_planar_triangles":degenerate,"wrong_winding_triangles":wrong_winding,"actual_collision_nodes":collider_count})
  print("ACTUAL EXTERIOR MESH ",JSON.stringify(info))
  var result:=0 if seen.size()==seam_expected.size() and max_seam<.001 and max_os<.003 and max_grid<.00005 and triangles==ex.triangles and degenerate==0 and wrong_winding==0 and collider_count==0 else 3
+ print(("PASS " if result==0 else "FAIL ")+"actual measured exterior mesh preserves source posts/seams, nondegenerate winding and no collision")
  ex.free();quit(result)

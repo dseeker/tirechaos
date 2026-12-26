@@ -109,6 +109,9 @@ func report() -> Dictionary:
 	if not lights.is_empty():
 		var sun:DirectionalLight3D=lights[0]
 		report_data["sun_shadow_state"]={"distance":sun.directional_shadow_max_distance,"splits":[sun.directional_shadow_split_1,sun.directional_shadow_split_2,sun.directional_shadow_split_3],"blended":sun.directional_shadow_blend_splits,"contact_shadows":sun.shadow_contact_shadows_allow,"contact_blur":sun.shadow_contact_shadows_blur}
+	var ordinary_environments:=get_tree().get_nodes_in_group(DesktopVisualQuality.OUTDOOR_ENV_GROUP)
+	if not ordinary_environments.is_empty():
+		report_data["ordinary_outdoor_budget"]=DesktopVisualQuality.outdoor_budget_report(ordinary_environments[0])
 	var surveyed_environments:=get_tree().get_nodes_in_group(DesktopVisualQuality.SURVEYED_ENV_GROUP)
 	if not surveyed_environments.is_empty():
 		report_data["surveyed_daylight_state"]=DesktopVisualQuality.surveyed_report(surveyed_environments[0])

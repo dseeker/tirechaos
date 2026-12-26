@@ -9,6 +9,7 @@ or audible playback. Use the individual native capture scripts for visual review
 from pathlib import Path
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -197,6 +198,11 @@ SUITES=[
  ("player_settings","player_settings_qa",[],None),
  ("desktop_quality","desktop_quality_qa",[],None),
  ("surveyed_daylight_quality","surveyed_daylight_quality_qa",["--surveyed-cinema-lighting"],None),
+ ("ordinary_outdoor_budget_resource","ordinary_outdoor_budget_resource_qa",[],None),
+ ("ordinary_outdoor_world","ordinary_outdoor_world_qa",[],None),
+ ("photogrammetry_detail","photogrammetry_detail_qa",[],None),
+ ("photogrammetry_geo_targets","photogrammetry_geo_targets_qa",["--photogrammetry-detail"],None),
+ ("photogrammetry_geo_targets_baseline","photogrammetry_geo_targets_qa",[],None),
  ("swiss_photo_macro","swiss_photo_macro_qa",["--swiss-photo-macro"],None),
  ("outdoor_atmosphere_baseline","outdoor_atmosphere_pilot_qa",[],None),
  ("outdoor_atmosphere_clouds","outdoor_atmosphere_pilot_qa",["--sky-setting=2"],None),
@@ -264,6 +270,64 @@ SUITES=[
  ("industrial_reference_natural","industrial_course_qa",["--trace-stride=60","--industrial-reference-art"],"industrial_course"),
  ("lab_smoke","smoke",[],None),
 ]
+# The manifest covers every registered argument and trace-validation policy.
+# A CI shard is always a subset of this same exact registry, never a hand-
+# curated list of suites. Round-robin disperses adjacent heavy terrain tests.
+SUMMARY_SCHEMA=2
+
+def registry_digest():
+    return hashlib.sha256(json.dumps(SUITES,separators=(",",":"),sort_keys=True).encode()).hexdigest()
+
+def select_suites(only=None,shard=None):
+    names=[s[0] for s in SUITES]
+    if not names or len(set(names))!=len(names):
+        raise ValueError("Empty suite registry or duplicate suite name")
+    if only is not None and shard is not None:
+        raise ValueError("Select either --only or --shard, not both")
+    if only is not None:
+        if not only or len(set(only))!=len(only) or set(only)-set(names):
+            raise ValueError("Unknown or duplicate QA suite")
+        return [s for s in SUITES if s[0] in only]
+    if shard is not None:
+        index,count=shard
+        if not 1<=index<=count<=len(SUITES):
+            raise ValueError("Shard must use INDEX/COUNT, 1 <= INDEX <= COUNT <= suite count")
+        return SUITES[index-1::count]
+    return SUITES.copy()
+
+def parse_shard(value):
+    match=re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)",value)
+    if not match:
+        raise argparse.ArgumentTypeError("expected 1-based INDEX/COUNT")
+    index,count=map(int,match.groups())
+    try:
+        select_suites(shard=(index,count))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+    return index,count
+
+def source_commit():
+    # A local source ZIP can still run QA; only CI aggregation requires a
+    # real checkout commit. Never treat GITHUB_SHA as observed HEAD.
+    try:
+        return subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True,stderr=subprocess.DEVNULL).strip()
+    except (OSError,subprocess.CalledProcessError):
+        return None
+
+def count_assertions(logtext):
+    # Some scripts emit a final tally; others emit a PASS witness for every
+    # assertion. A test that accidentally exits zero with a FAIL witness
+    # must fail the gate, not earn credit for the other PASS lines.
+    if re.search(r"^FAIL(?:[ :]|$)",logtext,re.M):
+        raise RuntimeError("explicit failed assertion in test output")
+    tally=re.findall(r"(\d+) assertions?, (\d+) failures?",logtext,re.I)
+    assertions=int(tally[-1][0]) if tally else len(re.findall(r"^PASS ",logtext,re.M))
+    if not assertions:
+        raise RuntimeError("no test assertions")
+    if tally and int(tally[-1][1])!=0:
+        raise RuntimeError("test tally reports failed assertions")
+    return assertions
+
 def run_logged(command,path,timeout,env=None):
     with path.open("w",encoding="utf-8") as file:
         result=subprocess.run(command,cwd=ROOT,env=env,stdout=file,stderr=subprocess.STDOUT,timeout=timeout)
@@ -421,12 +485,9 @@ def run_suite(suite,args,out):
             run_logged([sys.executable,"tests/validate_advanced_trials.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)
         elif policy=="creator":
             trace.with_suffix(".validation").write_text(validate_creator(trace));count+=1
-        tally=re.findall(r"(\d+) assertions?, (\d+) failures?",logtext,re.I)
-        assertions=int(tally[-1][0]) if tally else len(re.findall(r"^PASS ",logtext,re.M))
-        if not assertions: raise RuntimeError(f"no test assertions: {log}")
-        if tally and int(tally[-1][1])!=0: raise RuntimeError(f"test failure: {log}")
+        assertions=count_assertions(logtext)
         result={"suite":name,"status":"pass","assertions":assertions,"trace_validations":count,"seconds":round(time.monotonic()-start,2)}
-    except (RuntimeError,AssertionError,subprocess.TimeoutExpired,ValueError) as error:
+    except (RuntimeError,AssertionError,subprocess.TimeoutExpired,ValueError,OSError) as error:
         result={"suite":name,"status":"fail","error":str(error),"seconds":round(time.monotonic()-start,2)}
     print(json.dumps(result),flush=True)
     return result
@@ -436,8 +497,14 @@ def main():
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--jobs",type=int,default=1,choices=[1,2,3,4])
     parser.add_argument("--timeout",type=int,default=360)
-    parser.add_argument("--only",nargs="+",help="Run just named suites")
+    selection=parser.add_mutually_exclusive_group()
+    selection.add_argument("--only",nargs="+",help="Run just named suites (not full gate coverage)")
+    selection.add_argument("--shard",type=parse_shard,help="Complete registry partition, 1-based INDEX/COUNT")
     args=parser.parse_args()
+    try:
+        chosen=select_suites(args.only,args.shard)
+    except ValueError as error:
+        parser.error(str(error))
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     if (out/"isolated-saves").exists() or any(out.glob("*.jsonl")):
@@ -447,11 +514,13 @@ def main():
         folder.mkdir(exist_ok=True)
         os.environ[key]=str(folder)
     run_logged([args.godot,"--headless","--path",str(ROOT),"--editor","--import","--quit"],out/"import.log",args.timeout)
-    chosen=[s for s in SUITES if args.only is None or s[0] in args.only]
-    if not chosen or (args.only and len(chosen)!=len(set(args.only))): raise RuntimeError("Unknown QA suite.")
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results=list(pool.map(lambda s:run_suite(s,args,out),chosen))
-    summary={"suites":len(results),"passed":sum(r["status"]=="pass" for r in results),
+    summary={"schema":SUMMARY_SCHEMA,"source_commit":source_commit(),"registry_sha256":registry_digest(),
+             "selection":"only" if args.only is not None else ("shard" if args.shard else "full"),
+             "shard_index":args.shard[0] if args.shard else 1,
+             "shard_count":args.shard[1] if args.shard else 1,
+             "suites":len(results),"passed":sum(r["status"]=="pass" for r in results),
              "assertions":sum(r.get("assertions",0) for r in results),
              "trace_validations":sum(r.get("trace_validations",0) for r in results),
              "results":results}

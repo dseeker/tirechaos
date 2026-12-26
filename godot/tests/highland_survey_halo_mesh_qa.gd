@@ -44,4 +44,5 @@ func _initialize()->void:
  var info:=ex.snapshot();info.merge({"halo_source":ex.halo.snapshot(),"original_edges_expected":seams.size(),"original_edges_seen":seen.size(),"actual_unique_halo_measured_vertices":measured.size(),"actual_unique_halo_nodata_os_vertices":fallback.size(),"max_original_edge_error_m":max_seam,"max_original_halo_vertex_error_m":max_halo,"max_os_height_error_m":max_os,"max_os_grid_coordinate_error_m":max_grid*50.,"actual_mesh_triangles":triangles,"degenerate_planar":degenerate,"wrong_winding":wrong,"collision_nodes":collision_nodes})
  print("ACTUAL HIGHLAND HALO MESH ",JSON.stringify(info))
  var result:=0 if seen.size()==seams.size() and measured.size()>40000 and fallback.size()>10000 and max_seam<.001 and max_halo<.001 and max_os<.003 and max_grid<.00005 and triangles==ex.triangles and degenerate==0 and wrong==0 and collision_nodes==0 else 3
+ print(("PASS " if result==0 else "FAIL ")+"actual measured halo mesh and OS fallback preserve source posts/seams, winding and no collision")
  ex.free();quit(result)

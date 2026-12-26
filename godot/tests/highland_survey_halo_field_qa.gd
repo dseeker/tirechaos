@@ -15,4 +15,6 @@ func _initialize()->void:
     if is_finite(actual):push_error("NoData fabricated");quit(3);return
     fallback+=1
  print("EXACT HALO CPU ",JSON.stringify({"source":f.snapshot(),"valid_10m_samples":valid,"fallback_10m_samples":fallback,"max_identity_m":max_identity}))
- quit()
+ var exact:=valid>0 and fallback>0 and max_identity==0.
+ print(("PASS " if exact else "FAIL ")+"actual measured halo source samples match exactly and NoData remains unfilled")
+ quit(0 if exact else 4)

@@ -33,5 +33,5 @@ func _initialize()->void:
    for k in ["grass","heath","wet","mossy","scree"]:
     var n:Texture2D=m.get_shader_parameter(k+"_normal");var orm:Texture2D=m.get_shader_parameter(k+"_orm")
     if n==null or orm==null or not n.get_image().has_mipmaps() or not orm.get_image().has_mipmaps():push_error("missing mipmapped desktop physical source "+k);quit(7);return
- print("HIGHLAND SURVEY ACTUAL MASKS / SHADER SOURCE BINDINGS PASS ",JSON.stringify({"status":a.status,"map_size":str(a.size),"sample_count":count,"mean_normalized_weights":str(means/float(count)),"cells_heather_grass_scree":str(roles),"source_hash":p.field.manifest.original_float32_le_sha256}))
+ print("PASS HIGHLAND SURVEY ACTUAL MASKS / SHADER SOURCE BINDINGS ",JSON.stringify({"status":a.status,"map_size":str(a.size),"sample_count":count,"mean_normalized_weights":str(means/float(count)),"cells_heather_grass_scree":str(roles),"source_hash":p.field.manifest.original_float32_le_sha256}))
  quit()

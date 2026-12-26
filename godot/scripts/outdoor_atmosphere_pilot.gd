@@ -136,7 +136,9 @@ func set_view(altitude:float,elevation:float,cloud_phase:float,force:=false)->vo
 	environment.background_intensity=source_intensity*sky_ratio
 	if environment_profile!="volcanic":
 		environment.fog_density=clampf(float(latest.extinction_per_m),.000018,.00065)
-		if environment.volumetric_fog_enabled:
+		# A lower quality tier can suspend the volumetric render pass, but
+		# preserve the current authored altitude state for live restoration.
+		if environment.volumetric_fog_enabled or bool(environment.get_meta(DesktopVisualQuality.OUTDOOR_DYNAMIC_VOLUME_META,false)):
 			environment.volumetric_fog_density=minf(.00012,environment.fog_density*.22)
 		# A desaturated aerial perspective, rather than blanket white haze.
 		environment.fog_light_color=Color("#aebfce").lerp(Color("#9bb8d1"),clampf(h/8500.0,0.0,1.0))

@@ -139,6 +139,10 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	body.physics_material_override=pm
 	if not magnetic_mode and preload("res://scripts/whimsical_target_sites.gd").build_rigid(body,spec,world,visual):
 		add_child(body);return body
+	# Genuine photographed rock geometry, trialed only in the desktop
+	# lookdev flag. Leave the existing magnetic mastery recipe path intact.
+	if not magnetic_mode and PhotogrammetryDetail.allowed() and PhotogrammetryDetail.attach_target_rock(body,spec,world,visual,5):
+		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh

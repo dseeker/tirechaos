@@ -16,5 +16,5 @@ func _initialize()->void:
     var d:=v-lidar.absolute_height(p.x,p.y);err+=d*d;count+=1
  var rms:=sqrt(err/float(count))
  if count!=3540 or absf(rms-float(os50.manifest.overlap_rmse_m))>.002 or max_identity>.025:push_error("measured coordinate overlap mismatched");quit(3);return
- print("HIGHLAND SURVEY ACTUAL OS50 FIELD PASS ",JSON.stringify({"posts":os50.values.size(),"measured_overlap_count":count,"rmse_m":rms,"maximum_float_post_identity_error_m":max_identity,"source_hash":os50.manifest.exact_float32_le_sha256,"original_lidar_hash":lidar.manifest.original_float32_le_sha256,"datum":os50.manifest.vertical_crs}))
+ print("PASS HIGHLAND SURVEY ACTUAL OS50 FIELD ",JSON.stringify({"posts":os50.values.size(),"measured_overlap_count":count,"rmse_m":rms,"maximum_float_post_identity_error_m":max_identity,"source_hash":os50.manifest.exact_float32_le_sha256,"original_lidar_hash":lidar.manifest.original_float32_le_sha256,"datum":os50.manifest.vertical_crs}))
  quit()

@@ -214,3 +214,20 @@ Measured Scottish Public Sector LiDAR Phase I DTM source, Scottish Government, S
 ### Optional true-scale Swiss geographic aerial macro color
 
 - Federal Office of Topography SWISSIMAGE orthophotomosaic 2022, 2 m RGB Cloud Optimized GeoTIFF product. **©swisstopo**. Open government data; see [swisstopo OGD terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). All 121 official tile downloads verified against published SHA-256 STAC checksums, mosaicked to exactly the existing Swiss world LV95 extent and area-averaged to 5m/10m desktop and Compatibility texture samples. The photograph contains real photographed illumination and is used only for bounded visual-only macro color, retaining the existing seasonal materials, local PBR scans and all tested geometry/collision. See [derivation notice](elevation/swiss/photo/NOTICE.md), source manifest in that directory, and prepare_swiss_orthophoto.py to reproduce from official tiles.
+
+## Photographic ground and target detail (Last Light-inspired desktop lookdev)
+
+Five new real Poly Haven CC0 model sources: [Rock 09](https://polyhaven.com/a/rock_09),
+[Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02), [Tree Stump 01](https://polyhaven.com/a/tree_stump_01),
+[Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01), and
+[Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk). Full author credit,
+asset page, pinned public API file URL, exact source file MD5/size and derivative
+SHA-256 are in [photogrammetry_detail/SOURCE-MANIFEST.json](models/photogrammetry_detail/SOURCE-MANIFEST.json).
+All geometry and texture derivatives remain [CC0](https://polyhaven.com/license),
+not newly authored photogrammetry nor a claim of geographic rock/wood identity.
+Thirteen genuine source variants have explicitly budgeted near/far geometry and
+the provider's exact 1K color, GL normal and roughness/ARM JPEG bytes embedded
+once per GLB. The existing original terrain data, score and target identity are
+unchanged. Runtime support is desktop-only and explicitly opt-in while the
+environment-wide lookdev acceptance is pending. Web exports exclude these
+desktop experimental resources.

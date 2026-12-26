@@ -36,6 +36,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: TireChaos-macOS-arm64
+          overwrite: true
           path: ${{ runner.temp }}/tc-macos-${{ github.run_id }}-${{ github.run_attempt }}/*
           if-no-files-found: error
           compression-level: 0
