@@ -157,6 +157,14 @@ func _run()->void:
 		suns.append([v(sun.global_basis.x),v(sun.global_basis.y),v(sun.global_basis.z),sun.light_intensity_lux,sun.light_energy,[sun.light_color.r,sun.light_color.g,sun.light_color.b],sun.shadow_enabled])
 	var env:Environment=world.env
 	var manifest:Dictionary={"mode":mode,"source_sha":OS.get_environment("GITHUB_SHA"),"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"display":DisplayServer.get_name(),"woodline_active":candidate,"woodline_plan_count":field.records.size(),"woodline_plan_sha256":field.digest,"source_class_sha256":profile.manifest.files["classes.bin"].raw_sha256,"terrain_sha256":_hash_records(_terrain_records(world,profile)),"targets_sha256":_hash_records(_target_records(world)),"target_count":world.target_count,"hazard_count":world.hazard_count,"geo_count":geo.plans.size(),"geo_sha256":geo.layout_digest(),"environment":[env.tonemap_mode,env.tonemap_exposure,env.background_intensity,env.ambient_light_energy,ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units")],"suns":suns,"views":rows}
+	var plan_rows:Array=[]
+	for d in field.records:plan_rows.append({"id":d.id,"class_id":d.class_id,"pixel":[d.pixel.x,d.pixel.y],"world":[d.p.x,d.p.y],"height":d.height,"species":d.species,"support":d.support})
+	var existing_rows:Array=[]
+	for d in geo.plans:
+		if geo.models[d.sku].tree:existing_rows.append({"id":d.id,"world":[d.p.x,d.p.y],"class_id":profile.class_at(d.p)})
+	var plan_file:=FileAccess.open(out.path_join("woodline-plan.json"),FileAccess.WRITE)
+	if plan_file==null:quit(8);return
+	plan_file.store_string(JSON.stringify({"source_class_sha256":profile.manifest.files["classes.bin"].raw_sha256,"plan_sha256":field.digest,"representative_visual_roots":plan_rows,"existing_physical_tree_roots":existing_rows},"  "))
 	var file:=FileAccess.open(out.path_join("manifest.json"),FileAccess.WRITE)
 	if file==null:quit(8);return
 	file.store_string(JSON.stringify(manifest,"  "))
