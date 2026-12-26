@@ -1,0 +1,89 @@
+{
+  "license": "CC0 https://polyhaven.com/license",
+  "source": "Poly Haven provider Displacement PNG 1K, per-source MD5 verified before conversion",
+  "notes": "Relative, normalized height only; no surveyed physical height claim. Decoded scalar values clipped at p01/p99, Lanczos to 512, rounded uint8 lossless grayscale. Calibrated authored relief amplitude only for visual parallax, never geometry.",
+  "sources": [
+    {
+      "id": "leafy_grass",
+      "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_disp_1k.png",
+      "source_md5": "9c38b0ae5af703060e010f96f03a5e3d",
+      "source_sha256": "6e77cbd0c745bf02700dc235ac107083be788c23ac1d8a9d86e56863eecbc537",
+      "source_bytes": 1896460,
+      "source_mode": "I;16",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "normalized_p01": 13181,
+      "normalized_p99": 37765,
+      "out_sha256": "3d1d59b4f5d48a4c182c654ad88011861c7782a1fb7db0000f18d8dd847fcd67",
+      "out_git_sha1": "ebdd1a2769ea781f557695f4d615dde2b75c8fc5",
+      "bytes": 222326,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "mean": 114.52411270141602,
+      "std": 48.32662317570811,
+      "p05": 37,
+      "p95": 198,
+      "blob": "ebdd1a2769ea781f557695f4d615dde2b75c8fc5"
+    },
+    {
+      "id": "sparse_grass",
+      "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/sparse_grass/sparse_grass_disp_1k.png",
+      "source_md5": "1970b1a8fd8a79e80f01c00f3450ae0f",
+      "source_sha256": "5922c7018521317c5b5ba6875431baf8578d11165662acd76e718015554d5364",
+      "source_bytes": 1870802,
+      "source_mode": "I;16",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "normalized_p01": 22975,
+      "normalized_p99": 46381,
+      "out_sha256": "8d8a5a07ad132e96db1411df0a9f583640ef52b3d8b331bfd0aa9af8879e1319",
+      "out_git_sha1": "913b1d2aa297792a26a4d919cf21a4a61dcbe016",
+      "bytes": 219738,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "mean": 102.47630310058594,
+      "std": 53.56047571672036,
+      "p05": 23,
+      "p95": 201,
+      "blob": "913b1d2aa297792a26a4d919cf21a4a61dcbe016"
+    },
+    {
+      "id": "grass_path_3",
+      "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/grass_path_3/grass_path_3_disp_1k.png",
+      "source_md5": "75f2b3b0a1a3dde2a02116917bd81379",
+      "source_sha256": "78ff6802220c3c6976799b916c7a5996bf02d826a7aa4790c08b203709394fd0",
+      "source_bytes": 1992527,
+      "source_mode": "RGBA",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "channels": "equal RGB, first channel decoded from provider PNG",
+      "normalized_p01": 30,
+      "normalized_p99": 154,
+      "out_sha256": "bcbe061984380701df344c080777b0943e047f186dec706de997b844a71d1392",
+      "out_git_sha1": "0eddf17176145dbf50a92e45a871119eaec52ff2",
+      "bytes": 156075,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "mean": 116.44400405883789,
+      "std": 57.032059003906575,
+      "p05": 26,
+      "p95": 216,
+      "blob": "0eddf17176145dbf50a92e45a871119eaec52ff2"
+    }
+  ]
+}

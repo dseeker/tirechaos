@@ -1,0 +1,3 @@
+# Irish pasture source displacement (opt-in candidate)
+
+[Leafy Grass](https://polyhaven.com/a/leafy_grass), [Sparse Grass](https://polyhaven.com/a/sparse_grass), [Grass Path 3](https://polyhaven.com/a/grass_path_3) actual provider displacement maps, [CC0](https://polyhaven.com/license). These are the same material IDs as the existing corresponding albedo, normal and roughness/ORM layers. SOURCE.json records exact provider and derived hashes, conversion and distribution. They are photographed material scans, not mapped Irish geographic measurements. Derived scalar data, mipmapped and no sRGB conversion; no runtime network, geometry or collider. 
