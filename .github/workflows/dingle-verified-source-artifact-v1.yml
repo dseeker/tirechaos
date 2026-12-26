@@ -1,0 +1,37 @@
+name: Dingle verified source fixture v1 (artifact only)
+on:
+  push:
+    branches: ['godot/dingle-verified-source-artifact-v1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-source-and-publish-artifact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tests/source-fixtures/dingle-native-v1
+      - name: Verify the exact previously measured licensed source bytes
+        run: |
+          set -euo pipefail
+          p=godot/tests/source-fixtures/dingle-native-v1
+          out="$RUNNER_TEMP/irish-dingle-verified-source-v1"
+          mkdir -p "$out" "$RUNNER_TEMP/verified-dingle-source-extracted"
+          test "$(find "$p" -maxdepth 1 -name 'bundle.part*' | wc -l)" -eq 16
+          cat "$p"/bundle.part* > "$out/source-bundle.tar.gz"
+          echo "b160192a50e3153382975429d39c6c26a89faa1a443e5cbadcbf68c72d7c7fb8  $out/source-bundle.tar.gz" | sha256sum -c -
+          test "$(stat -c '%s' "$out/source-bundle.tar.gz")" -eq 7934458
+          tar -xzf "$out/source-bundle.tar.gz" -C "$RUNNER_TEMP/verified-dingle-source-extracted"
+          cd "$RUNNER_TEMP/verified-dingle-source-extracted/assets/elevation/irish_dingle_native"
+          sha256sum -c "$GITHUB_WORKSPACE/$p/source-files.sha256" | tee "$out/verified-file-sha256.log"
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 18
+          cd "$GITHUB_WORKSPACE"
+          cp "$p/source-files.sha256" "$p/README.md" "$out/"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: irish-dingle-verified-source-v1
+          path: ${{ runner.temp }}/irish-dingle-verified-source-v1/
+          if-no-files-found: error
+          retention-days: 90
