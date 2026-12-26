@@ -77,7 +77,7 @@ func _sward_stats(field:Node3D)->Dictionary:
 func _run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):out=arg.trim_prefix("--capture-dir=")
-		if arg.begins_with("--card-review-mode="):mode=arg.trim_prefix("--sward-review-mode=")
+		if arg.begins_with("--card-review-mode="):mode=arg.trim_prefix("--card-review-mode=")
 	if out.is_empty() or mode not in ["baseline","candidate"] or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
 		printerr("IRISH CARD REVIEW needs real native Forward+ display");quit(2);return
 	DirAccess.make_dir_recursive_absolute(out)
