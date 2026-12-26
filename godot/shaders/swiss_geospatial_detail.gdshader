@@ -29,7 +29,7 @@ void fragment(){
   // preserving stable mip gradients at every projected orientation.
   vec3 dx=dFdx(world_p),dy=dFdy(world_p);
   vec3 col,rest_normal;float rough,ao,spec;
-  swiss_surface_detail(world_p,n,c,dx,dy,length(VERTEX),b,col,rest_normal,rough,ao,spec);
+  swiss_surface_detail(world_p,n,c,dx,dy,normalize(CAMERA_POSITION_WORLD-world_p),length(VERTEX),b,col,rest_normal,rough,ao,spec);
   ALBEDO=col;
   NORMAL=normalize((VIEW_MATRIX*vec4(rest_normal,0.0)).xyz);
   ROUGHNESS=rough;

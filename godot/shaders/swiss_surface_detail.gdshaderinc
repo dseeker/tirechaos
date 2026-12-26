@@ -1,6 +1,7 @@
 // Explicit native Swiss PBR lookdev, existing source-verified CC0 maps only.
 // Paint local material detail without changing vertex positions or physics.
 uniform bool swiss_surface_detail_enabled=false;
+uniform bool swiss_genuine_rock_enabled=false;
 uniform sampler2D swiss_weathered_snow_albedo:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D swiss_weathered_snow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D swiss_weathered_snow_roughness:repeat_enable,filter_linear_mipmap_anisotropic;
@@ -12,6 +13,9 @@ const float SWISS_POWDER_SPAN=2.0;
 const float SWISS_WEATHERED_SPAN=2.0;
 const float SWISS_MARBLE_SPAN=5.7;
 const float SWISS_LAYERED_SPAN=4.5;
+// Rock045 official physical source width. Relief depth below is artistic
+// normalized height-field shading, not surveyed or physical displacement.
+const float SWISS_GENUINE_ROCK_SPAN=2.4;
 const float SWISS_MEADOW_SPAN=2.4;
 struct SwissPBRPlane { vec3 color; vec2 slope; float roughness; float height; float ao; };
 
@@ -43,13 +47,40 @@ SwissPBRPlane swiss_pbr_projection(sampler2D color_map,sampler2D normal_map,samp
  }
  return SwissPBRPlane(col,slope,rough,.5,1.0);
 }
-SwissPBRPlane swiss_layer_projection(vec2 p,vec2 dx,vec2 dy,float blend,float far_m,float relief){
+// Near dominant plane only: bounded 6-sample ray through authenticated
+// Rock045 height alpha, with the same two rotated UVs as the PBR input.
+// This is virtual surface shading, never a changed mesh or collider.
+float swiss_rock_relief_depth(vec2 uv,vec2 v,vec2 du,vec2 dv,vec2 eu,vec2 ev,vec2 travel,mat2 r,float blend){
+ float prev_depth=0.0;
+ float prev_delta=-(1.0-mix(textureGrad(swiss_layered_rock_color_height,uv,du,dv).a,textureGrad(swiss_layered_rock_color_height,v,eu,ev).a,blend));
+ float result=1.0;
+ for(int i=1;i<=6;i++){
+  float depth=float(i)/6.0;
+  vec2 shift=travel*depth;
+  float h=mix(textureGrad(swiss_layered_rock_color_height,uv-shift,du,dv).a,
+      textureGrad(swiss_layered_rock_color_height,v-r*shift*.83,eu,ev).a,blend);
+  float delta=depth-(1.0-h);
+  if(delta>=0.0){result=mix(prev_depth,depth,clamp(-prev_delta/max(.001,delta-prev_delta),0.0,1.0));break;}
+  prev_depth=depth;prev_delta=delta;
+ }
+ return result;
+}
+SwissPBRPlane swiss_layer_projection(vec2 p,vec2 dx,vec2 dy,float blend,float far_m,float relief,vec2 view_tangent,float view_axis,float depth_strength){
  // Orient the existing oblique source seams toward broadly bedded cliff
  // material, not as a claim about actual geographic fracture positions.
  mat2 bed=mat2(vec2(.894,-.447),vec2(.447,.894));
  mat2 r=swiss_rot();
- vec2 uv=bed*(p/SWISS_LAYERED_SPAN),du=bed*(dx/SWISS_LAYERED_SPAN),dv=bed*(dy/SWISS_LAYERED_SPAN);
+ float span=swiss_genuine_rock_enabled?SWISS_GENUINE_ROCK_SPAN:SWISS_LAYERED_SPAN;
+ vec2 uv=bed*(p/span),du=bed*(dx/span),dv=bed*(dy/span);
  vec2 v=r*uv*.83+vec2(.27,.59),eu=r*du*.83,ev=r*dv*.83;
+ if(swiss_genuine_rock_enabled && depth_strength>.005 && view_axis>.16){
+  // Artistic relief scale capped to 0.045 UV, about 10.8 cm on this
+  // documented 2.4m scan. Avoid grazing blow-up and distance shimmer.
+  vec2 travel=bed*(view_tangent/max(.30,view_axis))*(.085/span)*depth_strength;
+  travel*=min(1.0,.045/max(.001,length(travel)));
+  float depth=swiss_rock_relief_depth(uv,v,du,dv,eu,ev,travel,r,blend);
+  vec2 shift=travel*depth;uv-=shift;v-=r*shift*.83;
+ }
  float widen=1.0+2.0*far_m;
  vec4 a=textureGrad(swiss_layered_rock_color_height,uv,du*widen,dv*widen);
  vec4 b=textureGrad(swiss_layered_rock_color_height,v,eu*widen,ev*widen);
@@ -85,7 +116,7 @@ vec3 swiss_alpine_cover(vec3 p,vec3 n,vec3 c){
  float gentle=1.0-smoothstep(.15,.43,1.0-clamp(n.y,0.0,1.0));
  return vec3(c.x+transfer*gentle,c.y+transfer*(1.0-gentle),c.z-transfer);
 }
-void swiss_surface_detail(vec3 p,vec3 n,vec3 source_cover,vec3 dx,vec3 dy,float distance_m,float b,
+void swiss_surface_detail(vec3 p,vec3 n,vec3 source_cover,vec3 dx,vec3 dy,vec3 view_world,float distance_m,float b,
  out vec3 color,out vec3 surface_normal,out float roughness,out float occlusion,out float specular){
  vec3 c=swiss_alpine_cover(p,n,source_cover);
  float far_m=smoothstep(55.0,285.0,distance_m);
@@ -106,11 +137,23 @@ void swiss_surface_detail(vec3 p,vec3 n,vec3 source_cover,vec3 dx,vec3 dy,float 
   SwissPBRPlane mx=swiss_pbr_projection(rock_albedo,rock_normal,rock_roughness,px,dx_x,dy_x,SWISS_MARBLE_SPAN,b,far_m,relief);
   SwissPBRPlane my=swiss_pbr_projection(rock_albedo,rock_normal,rock_roughness,py,dx_y,dy_y,SWISS_MARBLE_SPAN,b,far_m,relief);
   SwissPBRPlane mz=swiss_pbr_projection(rock_albedo,rock_normal,rock_roughness,pz,dx_z,dy_z,SWISS_MARBLE_SPAN,b,far_m,relief);
-  SwissPBRPlane lx=swiss_layer_projection(px,dx_x,dy_x,b,far_m,relief);
-  SwissPBRPlane ly=swiss_layer_projection(py,dx_y,dy_y,b,far_m,relief);
-  SwissPBRPlane lz=swiss_layer_projection(pz,dx_z,dy_z,b,far_m,relief);
+  float depth_strength=swiss_genuine_rock_enabled?smoothstep(.35,.68,c.y)*(1.0-smoothstep(12.0,36.0,distance_m)):0.0;
+  // At most one dominant projection uses the near relief ray. Other
+  // projections use the same genuine source but their original sampling.
+  bool primary_x=w.x>=w.y && w.x>=w.z;
+  bool primary_y=!primary_x && w.y>=w.z;
+  bool primary_z=!primary_x && !primary_y;
+  SwissPBRPlane lx=swiss_layer_projection(px,dx_x,dy_x,b,far_m,relief,vec2(-sx*view_world.z,view_world.y),sx*view_world.x,primary_x?depth_strength:0.0);
+  SwissPBRPlane ly=swiss_layer_projection(py,dx_y,dy_y,b,far_m,relief,vec2(view_world.x,-sy*view_world.z),sy*view_world.y,primary_y?depth_strength:0.0);
+  SwissPBRPlane lz=swiss_layer_projection(pz,dx_z,dy_z,b,far_m,relief,vec2(sz*view_world.x,view_world.y),sz*view_world.z,primary_z?depth_strength:0.0);
   float exposed=smoothstep(.10,.45,1.0-clamp(n.y,0.0,1.0));
   float layer=mix(.22,.72,exposed)*mix(.62,1.0,patch);
+  if(swiss_genuine_rock_enabled){
+   // Favor the photographed angular cliff on exposed faces, with its
+   // measured source width, not an exaggerated scale or invented noise.
+   float near_scan=1.0-smoothstep(70.0,260.0,distance_m);
+   layer=mix(layer,mix(.55,.88,exposed)*mix(.83,1.0,patch),near_scan);
+  }
   vec3 marble=mx.color*w.x+my.color*w.y+mz.color*w.z;
   vec3 layered=lx.color*w.x+ly.color*w.y+lz.color*w.z;
   rock=mix(marble,layered,layer);
@@ -125,7 +168,7 @@ void swiss_surface_detail(vec3 p,vec3 n,vec3 source_cover,vec3 dx,vec3 dy,float 
    rock*=mix(1.0,rel,.58*macro);
   }
   vec2 rx=mix(mx.slope,lx.slope,layer),ry=mix(my.slope,ly.slope,layer),rz=mix(mz.slope,lz.slope,layer);
-  rock_slope=(vec3(0,rx.y,-sx*rx.x)*w.x+vec3(ry.x,0,-sy*ry.y)*w.y+vec3(sz*rz.x,rz.y,0)*w.z)*.72;
+  rock_slope=(vec3(0,rx.y,-sx*rx.x)*w.x+vec3(ry.x,0,-sy*ry.y)*w.y+vec3(sz*rz.x,rz.y,0)*w.z)*(swiss_genuine_rock_enabled?.88:.72);
   rock_rough=mix(dot(vec3(mx.roughness,my.roughness,mz.roughness),w),dot(vec3(lx.roughness,ly.roughness,lz.roughness),w),layer);
   rock_ao=mix(1.0,dot(vec3(lx.ao,ly.ao,lz.ao),w),layer);
   // Actual normalized scan elevations: local protrusions reveal stone and
@@ -157,7 +200,21 @@ void swiss_surface_detail(vec3 p,vec3 n,vec3 source_cover,vec3 dx,vec3 dy,float 
   grass_slope=vec3(turf.slope.x,0,-sy*turf.slope.y)*.50;
   grass_rough=turf.roughness;
  }
- color=swiss_apply_photo(swiss_palette(snow,rock,grass,c,p,n),p,n,c,far_m);
+ vec3 palette=swiss_palette(snow,rock,grass,c,p,n);
+ if(swiss_genuine_rock_enabled && c.y>.012){
+  // Replace only the original rock palette's arbitrary 86% gray mixing
+  // and .36-.66 darkening with a restrained scan reflectance correction.
+  // Snow, grass, physical exposure, sun and fog are exactly unchanged.
+  float rock_l=dot(rock,vec3(.2126,.7152,.0722));
+  float macro=swiss_noise(p.xz*.006+vec2(p.y*.002,-p.y*.003));
+  float bedding=swiss_noise(vec2(p.x*.012+p.y*.021,p.z*.011-p.y*.008));
+  float broad=mix(.82,1.04,smoothstep(.13,.88,macro));
+  vec3 old_rock=mix(rock,rock_l*vec3(.80,.86,.88),.86)*mix(.36,.66,bedding);
+  vec3 scan_rock=mix(rock,rock_l*vec3(.94,.97,.99),.24)*mix(.68,.92,bedding);
+  float strength=1.0-smoothstep(90.0,240.0,distance_m);
+  palette+=c.y*broad*strength*(scan_rock-old_rock);
+ }
+ color=swiss_apply_photo(palette,p,n,c,far_m);
  vec3 perturb=snow_slope*c.x+rock_slope*c.y+grass_slope*c.z;
  perturb-=n*dot(perturb,n);
  perturb*=min(1.0,.95/max(.001,length(perturb)));

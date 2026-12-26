@@ -238,3 +238,6 @@ desktop experimental resources.
 
 ### Optional native Swiss 40 m exterior scenic ring
 - Copernicus GLO30 WorldDEM, same two pinned official COGs as the existing 160 m outer visual ring; 40 m projected resampling over the whole 30.72 km square outside the SwissALTI3D gameplay map. See `assets/elevation/swiss/scenic_40m/NOTICE.md` and generated manifest for license and source hashes. Visual only, opt-in, no Web/runtime download.
+
+### Optional Swiss genuine cliff surface variant
+- Reuses the existing authenticated [ambientCG Rock045](https://ambientcg.com/view?id=Rock045) surface photogrammetry (Lennart Demes, CC0 1.0; documented physical span 2.4 m). Original archive SHA-256 `424386841e8fbe97879707f82fd370c74a1324a16c4a3b180aff3cee438ffa6d`; exact lossless packed maps and original raw source map hashes are already recorded in `elevation/dolomite_survey_wall/wall_scans.json`. No new textures, meshes, geographic fracture reconstruction, or physics. Rock038 historical API metadata stated height-field photogrammetry, while the current provider public page classifies it as procedural; do not rely on Rock038 as an authenticated photogrammetric face. Rock045 is confirmed by both sources. Optional bounded height-field virtual relief and restrained rock reflectance correction are artistic shading only.
