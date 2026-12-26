@@ -16,6 +16,57 @@ func launch(power:float,heading:float) -> void:
 	game.aim_slider.value=heading
 	game.launch()
 	await ticks(2)
+# The original compact landscape still has its 51 authored sites. The
+# equipment catalogue now intentionally adds exactly three unique distant
+# flank sites. Verify the real physical layout, not merely a loose count.
+func physical_side_pockets(reference:Dictionary)->Dictionary:
+	var seats:Dictionary={}
+	var recipes:Dictionary={}
+	var catalog:Dictionary={}
+	var physical:=true
+	var negative:=0
+	var positive:=0
+	for child in game.world.targets.get_children():
+		if not child is DescentTarget:continue
+		var target:=child as DescentTarget
+		var id:String=target.target_id
+		physical=physical and not seats.has(id) and (target.collision_layer&2)!=0
+		physical=physical and target.find_children("*","CollisionShape3D",true,false).any(func(n):return not n.disabled and n.shape!=null)
+		# Captured by DescentTarget._ready before grazing root animation.
+		seats[id]=target.graze_origin
+		recipes[id]=target.prop_catalog_id
+		if not target.prop_catalog_id.is_empty():catalog[target.prop_catalog_id]=true
+	var original_ok:=true
+	for i in 51:
+		var id:="B0-SITE-%02d"%i
+		if not seats.has(id):
+			original_ok=false
+			continue
+		var p:Vector3=seats[id]
+		negative+=int(p.z< -12.)
+		positive+=int(p.z>12.)
+	var expected_catalog:=RegionalTargetCatalog.ids(0)
+	var catalogue_ok:=true
+	for id in expected_catalog:catalogue_ok=catalogue_ok and catalog.has(id)
+	var extra_ok:=true
+	for i in 3:
+		var id:="B0-SITE-%02d"%(51+i)
+		if not seats.has(id):
+			extra_ok=false
+			continue
+		var p:Vector3=seats[id]
+		extra_ok=extra_ok and recipes[id]==expected_catalog[expected_catalog.size()-3+i]
+		extra_ok=extra_ok and absf(p.z)>=20. and not game.world.outside_map(p) and not game.world.in_lake(p.x,p.z) and game.world.normal_at(p.x,p.z).y>=.76
+		for j in 51+i:
+			var prior:Vector3=seats.get("B0-SITE-%02d"%j,Vector3.INF)
+			extra_ok=extra_ok and prior.is_finite() and Vector2(p.x,p.z).distance_to(Vector2(prior.x,prior.z))>=5.19
+	var witness:Dictionary={"seats":seats,"recipes":recipes}
+	var repeated:=reference.is_empty() or reference==witness
+	var count_ok:bool=game.world.target_count==54 and seats.size()==54
+	var ok:=physical and original_ok and count_ok and negative>0 and positive>0 and catalogue_ok and extra_ok and repeated
+	print("LIVING WORLD LAYOUT total=",game.world.target_count," physical_ids=",seats.size()," base_negative=",negative," base_positive=",positive," catalogue=",catalog.size()," original51=",original_ok," exact_three_extra=",extra_ok," stable=",repeated)
+	return {"ok":ok,"witness":witness}
+
 func run() -> void:
 	game=load("res://scenes/descent.tscn").instantiate()
 	root.add_child(game)
@@ -35,10 +86,13 @@ func run() -> void:
 	check(game.world.life_clock>wind,"wind clock animated in ready state")
 	var endpoints: Array[Vector3]=[]
 	var scores: Array[int]=[]
+	var layout_reference:Dictionary={}
 	for a in [-70.0,0.0,70.0]:
 		game.load_stage(0,true)
 		await ticks(3)
-		check(game.world.target_count==51,"physical side pockets available %.0f"%a)
+		var layout:=physical_side_pockets(layout_reference)
+		check(layout.ok,"physical side pockets available %.0f: original 51 plus 3 catalogue flank sites"%a)
+		if layout_reference.is_empty():layout_reference=layout.witness
 		await launch(12,a)
 		var init_z: float=game.tire.linear_velocity.z
 		check((absf(init_z)>7 and signf(init_z)==signf(a)) if a!=0 else absf(init_z)<0.6,"release respects requested heading %.0f"%a)

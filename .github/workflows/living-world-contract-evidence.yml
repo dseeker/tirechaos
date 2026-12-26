@@ -1,0 +1,46 @@
+name: Living world exact physical-layout regression
+on:
+  push:
+    branches: [godot/living-world-contract-evidence]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: living-world-contract-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  living-world:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record exact source
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/living-world-evidence"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/living-world-evidence/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Actual registered living-world native regression and traces
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/living-world-evidence/regression" --jobs 1 --only living_world
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: living-world-exact-layout-evidence
+          path: |
+            ${{ runner.temp }}/living-world-evidence/source.txt
+            ${{ runner.temp }}/living-world-evidence/regression/*.log
+            ${{ runner.temp }}/living-world-evidence/regression/*.jsonl
+            ${{ runner.temp }}/living-world-evidence/regression/*.validation
+            ${{ runner.temp }}/living-world-evidence/regression/summary.json
+          if-no-files-found: warn
+          retention-days: 7
