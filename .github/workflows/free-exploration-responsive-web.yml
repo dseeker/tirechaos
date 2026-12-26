@@ -1,0 +1,68 @@
+name: Responsive Free Exploration actual exported Web pointer review
+on:
+  push:
+    branches: [qa/free-exploration-responsive-web]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify exact candidate and install read-only diagnostic observer only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "9ad9c73f088f3d5540a091aaa5371ca7b7298232"
+          cp godot/scripts/atlas_browser_probe.gd "$RUNNER_TEMP/atlas_browser_probe.gd"
+          cp godot/tools/test_atlas_browser_input.py "$RUNNER_TEMP/test_atlas_browser_input.py"
+          git checkout --detach "9ad9c73f088f3d5540a091aaa5371ca7b7298232"
+          test "$(git rev-parse HEAD^{tree})" = "005e6b7eb347bfba5e997f2424a1d02f32412e73"
+          mkdir -p review
+          git rev-parse HEAD HEAD^{tree} > review/source.txt
+          cp "$RUNNER_TEMP/atlas_browser_probe.gd" godot/scripts/atlas_browser_probe.gd
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('godot/project.godot')
+          s=p.read_text()
+          s=s.replace('[autoload]','[autoload]\nAtlasBrowserProbe="*res://scripts/atlas_browser_probe.gd"',1)
+          p.write_text(s)
+          PY
+      - name: Prepare pinned Godot CI environment
+        run: |
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified editor/templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Import and build actual browser edition through existing pipeline
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/import.log
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/atlas-pages" --stage-dir "$RUNNER_TEMP/atlas-web-stage" 2>&1 | tee review/build.log
+      - name: Install real Chromium input test
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/atlas-venv"
+          "$RUNNER_TEMP/atlas-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/atlas-venv/bin/python" -m playwright install chromium; fi
+      - name: Actual exported WebGL mouse and wheel, no direct game mutation
+        run: |
+          "$RUNNER_TEMP/atlas-venv/bin/python" "$RUNNER_TEMP/test_atlas_browser_input.py" --dist "$RUNNER_TEMP/atlas-pages" --out "$PWD/review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-responsive-actual-web
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
