@@ -1,0 +1,55 @@
+name: Full Swiss native source and matched terrain review (artifact only)
+
+# Deliberate independent development branch, never a release/core gate.
+on:
+  push:
+    branches: [godot/swiss-full-detail-review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swiss-full-detail-native-review
+  cancel-in-progress: false
+
+jobs:
+  full-source-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tc-swiss-native-source/tiles
+          key: swissalti3d-2023-native-2m-047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8
+      - name: Install checked Godot editor and verified runner dependencies
+        run: |
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gdal python3-numpy python3-pil xvfb xauth mesa-utils zip
+      - name: Build exact source archive and real matched native camera views
+        run: |
+          bash godot/tools/run_swiss_full_detail_native_review.sh "$RUNNER_TEMP/tc-swiss-full-review-${GITHUB_RUN_ID}" "$RUNNER_TEMP/tc-swiss-full-stage-${GITHUB_RUN_ID}" "$RUNNER_TEMP/tc-swiss-native-source"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: TireChaos-Swiss-full-detail-native-review-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/native-data.zip
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/manifest.json
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/NOTICE.md
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/frames
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/logs
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/frame-manifest.json
+            ${{ runner.temp }}/tc-swiss-full-review-${{ github.run_id }}/matched-review-board.jpg
+          if-no-files-found: warn
+          retention-days: 7
