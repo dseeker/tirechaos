@@ -1,0 +1,37 @@
+name: Piton source art asset and measured illumination correction
+on:
+  push:
+    branches: [godot/caldera-piton-source-art-assets]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-art:
+    if: github.ref == 'refs/heads/godot/caldera-piton-source-art-assets'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51997944778
+          name: piton-continuous-real-source-attempt-1
+          path: ${{ runner.temp }}/piton-contiguous
+      - name: Derive bounded measured source photo illumination correction and acquire six original maps
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-numpy python3-scipy python3-pil
+          out="$RUNNER_TEMP/piton-source-art"
+          mkdir -p "$out/assets" "$out/proof"
+          git rev-parse HEAD > "$out/source.txt"
+          /usr/bin/python3 godot/tools/prepare_piton_source_art.py --source "$RUNNER_TEMP/piton-contiguous/assets" --out "$out/assets" --proof "$out/proof" 2>&1 | tee "$out/source-art.log"
+          grep -q 'PITON ART SOURCE OK' "$out/source-art.log"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: piton-source-art-evidence-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/piton-source-art/
+          if-no-files-found: warn
+          retention-days: 7
