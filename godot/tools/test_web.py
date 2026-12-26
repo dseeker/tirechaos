@@ -353,7 +353,12 @@ def main():
                 # simulation advanced 24 s in 240 wall seconds, not a stall.
                 # Allow a bounded longer real run; retain every result assertion
                 # and fail fast if the physics tick stops progressing.
-                deadline=time.monotonic()+max(args.timeout,1200)
+                # A full regional run can take >158 simulated seconds and
+                # still have substantial physical speed on shared software GL.
+                # Increase only this wall budget; the unchanged 90-second
+                # no-physics-progress guard and terminal/score/retry checks
+                # remain mandatory. Short non-regional runs keep their budget.
+                deadline=time.monotonic()+max(args.timeout,2700 if args.world_preview_full else 1200)
                 last_tick=-1
                 last_progress=time.monotonic()
                 while True:
