@@ -1,0 +1,155 @@
+name: Exact isolated native package voxel route proof
+on:
+  push:
+    branches: [qa/packaged-voxel-smoke-route-fix]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 3
+      - name: Verify exact candidate tree and base
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "37090cd88f83030166986167b15a31f67549ebdf"
+          git checkout --detach "37090cd88f83030166986167b15a31f67549ebdf"
+          test "$(git rev-parse HEAD^{tree})" = "4b59edd606cfbf455c86b67ba68d65290c7e6998"
+          test "$(git rev-parse HEAD^)" = "967c697d5792cd638bed06e6956495f02757d9a1"
+          mkdir -p review
+          git rev-parse HEAD HEAD^{tree} HEAD^ > review/source.txt
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Install pinned native Voxel Tools
+        run: python3 godot/tools/install_voxel_tools.py --project godot
+      - name: Install pinned native Terrain3D
+        run: python3 godot/tools/install_terrain3d_pinned.py
+      - name: Import original desktop assets (Forward+)
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/import.log
+      - name: Profile route policy and actual world preview stage handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 360s godot --headless --path godot --fixed-fps 120 --script tests/world_preview_profile_qa.gd -- --v04-world-preview --low-quality --capture-mode --trace="$PWD/review/profile.jsonl" 2>&1 | tee review/profile.log
+          grep -q 'PASS only eligible ordinary headless native package smoke takes compact Swiss path' review/profile.log
+          grep -q 'PASS ordinary eligible packaged Swiss remains true scale even explicit baseline' review/profile.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/profile.log
+      - name: Verify native Voxel Tools physical impact (original gate)
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --script tests/voxel_outcrop_qa.gd -- --capture-mode --capture-stage=4 --low-quality 2>&1 | tee review/voxel-outcrop.log
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality 2>&1 | tee review/voxel-arch.log
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback 2>&1 | tee review/voxel-fallback.log
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality 2>&1 | tee review/voxel-weak-contact.log
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=271 --require-native-voxel 2>&1 | tee review/voxel-natural.log
+      - name: Verify native Terrain3D visual and physical separation (original gate)
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d 2>&1 | tee review/terrain3d-swiss.log
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_terrain3d_stage_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d 2>&1 | tee review/terrain3d-caldera.log
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_lithofacies_runtime_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d --atmosphere-pilot 2>&1 | tee review/terrain3d-lithofacies.log
+      - name: Package native editions and retain actual proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$package/windows" "$package/linux"
+          godot --headless --path godot --export-release 'Windows Desktop' "$package/windows/TireChaos.exe" 2>&1 | tee review/windows-export.log
+          godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64" 2>&1 | tee review/linux-export.log
+          test -s "$package/windows/TireChaos.pck"
+          test -s "$package/linux/TireChaos.pck"
+          find "$package/windows" -name libvoxel.windows.template_release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libvoxel.linux.template_release.x86_64.so -type f | grep -q .
+          find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
+          chmod +x "$package/linux/TireChaos.x86_64"
+          "$package/linux/TireChaos.x86_64" --headless --quit-after 3 | tee review/native-world-tour.log
+          grep -q "WORLD TOUR PROFILE active=true native_export=true" review/native-world-tour.log
+          seed_profile() {
+            mkdir -p "$1/godot/app_userdata/Tire Chaos- Reforged"
+            printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$1/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
+          }
+          voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          seed_profile "$voxel_profile"
+          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa | tee review/native-voxel-original-command.log
+          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' review/native-voxel-original-command.log
+          rm -rf "$voxel_profile"
+          # Independent actual packaged default geographic route on eligible
+          # prior history; no smoke flag or override.
+          default_profile="$RUNNER_TEMP/tc-swiss-default"
+          seed_profile "$default_profile"
+          XDG_DATA_HOME="$default_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --trace="$PWD/review/default-swiss.jsonl" 2>&1 | tee review/native-default-swiss.log
+          grep -q 'WORLD TOUR PROFILE active=true native_export=true' review/native-default-swiss.log
+          grep -q 'SWISS FOREST authentic terrain habitat' review/native-default-swiss.log
+          compact_profile="$RUNNER_TEMP/tc-swiss-compact-trace"
+          seed_profile "$compact_profile"
+          XDG_DATA_HOME="$compact_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa --trace="$PWD/review/compact-swiss.jsonl" 2>&1 | tee review/native-compact-swiss.log
+          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' review/native-compact-swiss.log
+          fresh="$RUNNER_TEMP/tc-swiss-fresh"
+          mkdir -p "$fresh"
+          XDG_DATA_HOME="$fresh" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa --trace="$PWD/review/fresh-career.jsonl" 2>&1 | tee review/native-fresh-career.log
+          ! grep -q 'VOXEL_RUNTIME' review/native-fresh-career.log
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('review')
+          def read(pattern):
+              files=list(p.glob(pattern))
+              assert files, pattern
+              return [json.loads(line) for f in files for line in f.open()]
+          normal=read('default-swiss*.jsonl')
+          compact=read('compact-swiss*.jsonl')
+          fresh=read('fresh-career*.jsonl')
+          assert any(x['event']=='swiss_stage_loaded' and x['data']['stage']==4 and x['data']['true_scale'] for x in normal)
+          assert not any(x['event']=='voxel_outcrop_site' for x in normal)
+          assert any(x['event']=='stage_loaded' and x['data']['biome']==4 for x in compact)
+          assert any(x['event']=='voxel_outcrop_site' and x['data']['backend']=='voxel_tools_native' and x['data']['form']=='snow_outcrop' for x in compact)
+          assert not any(x['event']=='swiss_stage_loaded' for x in compact)
+          assert any(x['event']=='stage_loaded' and x['data']['biome']==0 for x in fresh)
+          assert not any(x['event'] in ('swiss_stage_loaded','voxel_outcrop_site') for x in fresh)
+          print('PASS actual packaged geographic Stage4 default; explicit eligible compact voxel route; unearned empty profile stays Stage0')
+          (p/'actual-route-validation.json').write_text(json.dumps({'default_geographic':True,'explicit_compact_native_voxel':True,'fresh_no_stage_bypass':True,'source':'37090cd88f83030166986167b15a31f67549ebdf'},indent=2))
+          PY
+          for os in windows linux; do
+            cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
+            cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
+            cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
+            cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
+            cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
+            cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"
+          done
+          (cd "$package"; zip -q -r TireChaos-Windows-x64.zip windows; tar -czf TireChaos-Linux-x64.tar.gz linux)
+          (cd "$package"; sha256sum TireChaos-Windows-x64.zip TireChaos-Linux-x64.tar.gz) | tee review/archives.sha256
+          unzip -tq "$package/TireChaos-Windows-x64.zip" | tee review/windows-archive-test.log
+          tar -tzf "$package/TireChaos-Linux-x64.tar.gz" > review/linux-archive-list.txt
+          test -s "$package/TireChaos-Windows-x64.zip"; test -s "$package/TireChaos-Linux-x64.tar.gz"
+          grep -q 'linux/TireChaos.x86_64' review/linux-archive-list.txt
+          echo "PASS actual Windows and Linux package archives, default startup, original voxel 3440 marker, geographic Stage4 and unchanged eligibility" | tee review/package-result.txt
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/*.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-native-package-route-proof
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Clean native packaging temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
