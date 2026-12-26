@@ -23,6 +23,12 @@ var source_contacts:=0;var peak_speed:=0.;var min_clearance:=1e6
 var output: String
 var pose_reports:Array=[]
 var flags:=OS.get_cmdline_user_args()
+var arm:="baseline"
+var compact:=false
+var active_env:WorldEnvironment
+var active_sun:DirectionalLight3D
+var meters:Array=[]
+var source_texture_witness:Dictionary={}
 var near_mat:ShaderMaterial
 var far_mat:ShaderMaterial
 func _initialize()->void:call_deferred("run")
@@ -41,10 +47,22 @@ func normal(q:Vector2)->Vector3:
 func valid(q:Vector2)->bool:return q.x>O.x+.5 and q.x<O.x+319.5 and q.y>O.y+.5 and q.y<O.y+319.5
 func texture_param(m:ShaderMaterial,key:String,path:String)->void:m.set_shader_parameter(key,load(path))
 func prepare_materials()->void:
-	near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_native_meadow.gdshader")
+	near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_native_green_source.gdshader") if arm=="source" else preload("res://shaders/irish_native_meadow.gdshader")
 	texture_param(near_mat,"roles",SOURCE+"roles.png")
-	for a in [["leafy_color","terrain/leafy_grass_albedo.jpg"],["leafy_normal","terrain/leafy_grass_normal.jpg"],["leafy_orm","irish_surface/leafy_grass_orm.jpg"],["sparse_color","irish_surface/sparse_grass_albedo.jpg"],["sparse_normal","irish_surface/sparse_grass_normal.jpg"],["sparse_orm","irish_surface/sparse_grass_orm.jpg"],["path_color","irish_surface/grass_path_3_albedo.jpg"],["path_normal","irish_surface/grass_path_3_normal.jpg"],["path_orm","irish_surface/grass_path_3_orm.jpg"]]:texture_param(near_mat,a[0],"res://assets/"+a[1])
-	far_mat=ShaderMaterial.new();far_mat.shader=preload("res://shaders/irish_native_context.gdshader");texture_param(far_mat,"grass_color","res://assets/terrain/leafy_grass_albedo.jpg")
+	for a in [["leafy_color","terrain/leafy_grass_albedo.jpg"],["leafy_normal","terrain/leafy_grass_normal.jpg"],["leafy_orm","irish_surface/leafy_grass_orm.jpg"],["sparse_color","irish_surface/sparse_grass_albedo.jpg"],["sparse_normal","irish_surface/sparse_grass_normal.jpg"],["sparse_orm","irish_surface/sparse_grass_orm.jpg"],["path_color","irish_surface/grass_path_3_albedo.jpg"],["path_normal","irish_surface/grass_path_3_normal.jpg"],["path_orm","irish_surface/grass_path_3_orm.jpg"]]:
+		if arm=="source" and str(a[0]).begins_with("sparse_"):continue
+		texture_param(near_mat,a[0],"res://assets/"+a[1])
+	if arm=="source":
+		for a in [["green_color","short_grass_albedo.jpg"],["green_normal","short_grass_normal.jpg"],["green_ao","short_grass_ao.jpg"],["green_rough","short_grass_roughness.jpg"]]:texture_param(near_mat,a[0],"res://assets/terrain/"+a[1])
+	far_mat=ShaderMaterial.new();far_mat.shader=preload("res://shaders/irish_native_context.gdshader");texture_param(far_mat,"grass_color","res://assets/terrain/short_grass_albedo.jpg" if arm=="source" else "res://assets/terrain/leafy_grass_albedo.jpg")
+	for p in ["res://assets/terrain/leafy_grass_albedo.jpg","res://assets/irish_surface/sparse_grass_albedo.jpg","res://assets/terrain/short_grass_albedo.jpg"]:
+		var texture:=load(p) as Texture2D;var im:=texture.get_image()
+		if im.is_compressed():im.decompress()
+		var red:Array[float]=[];var green:Array[float]=[];var blue:Array[float]=[]
+		for y in range(0,im.get_height(),16):
+			for x in range(0,im.get_width(),16):
+				var c:=im.get_pixel(x,y);red.append(c.r);green.append(c.g);blue.append(c.b)
+		red.sort();green.sort();blue.sort();source_texture_witness[p]={"sha256":FileAccess.get_sha256(p),"dimensions":[im.get_width(),im.get_height()],"sampled_source_rgb_median_0_1":[red[red.size()/2],green[green.size()/2],blue[blue.size()/2]],"note":"decoded source texture, shader source_color for physical conversion; not display frame"}
 func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,offset:Vector2,step:float,outer:bool)->ArrayMesh:
 	var v:=PackedVector3Array();var n:=PackedVector3Array();var tangent:=PackedFloat32Array();var idx:=PackedInt32Array();var uv:=PackedVector2Array()
 	v.resize(w*h);n.resize(w*h);tangent.resize(w*h*4);uv.resize(w*h)
@@ -143,7 +161,7 @@ func stones()->bool:
 				var shape:=ConvexPolygonShape3D.new();shape.points=pts;var cs:=CollisionShape3D.new();cs.shape=shape;wall.add_child(cs);stone_count+=1
 	return stone_count>30
 func light()->bool:
-	var env_node:=WorldEnvironment.new();var e:=Environment.new();env_node.environment=e;scene.add_child(env_node)
+	var env_node:=WorldEnvironment.new();var e:=Environment.new();env_node.environment=e;scene.add_child(env_node);active_env=env_node
 	var sky:=Sky.new();var sm:=ShaderMaterial.new();sm.shader=preload("res://shaders/swiss_last_light_photographic_sky.gdshader")
 	var photo:=load(SOURCE+"kloppenheim_03_puresky_1k.hdr") as Texture2D
 	if photo==null or photo.get_width()!=1024:return false
@@ -153,9 +171,17 @@ func light()->bool:
 	sm.set_shader_parameter("panorama",photo);sm.set_shader_parameter("source_rotation_turns",(216.0559047818-az)/360.);sm.set_shader_parameter("source_sun_direction",sun_dir);sm.set_shader_parameter("disk_adjacent_reference",Vector3(15.8125,14.40625,13.171875));sky.sky_material=sm;sky.radiance_size=Sky.RADIANCE_SIZE_256;sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
 	e.sky=sky;e.background_mode=Environment.BG_SKY;e.background_intensity=18000.;e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;e.ambient_light_sky_contribution=1.;e.reflected_light_source=Environment.REFLECTION_SOURCE_SKY;e.tonemap_mode=Environment.TONE_MAPPER_AGX;e.tonemap_exposure=1.;e.adjustment_enabled=false
 	e.fog_enabled=true;e.fog_mode=Environment.FOG_MODE_EXPONENTIAL;e.fog_density=.00011;e.fog_aerial_perspective=.68;e.fog_light_color=Color("#aebac7");e.fog_light_energy=.42;e.fog_sky_affect=0.;e.fog_sun_scatter=.13
-	var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-sun_dir,Vector3.UP);sun.light_intensity_lux=18000.*2.366510879;sun.light_temperature=6377.;sun.light_color=Color.WHITE;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110.;scene.add_child(sun)
-	lens=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=100.;lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=18000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
-	cam=Camera3D.new();cam.attributes=lens;cam.current=true;scene.add_child(cam);return true
+	var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-sun_dir,Vector3.UP);sun.light_intensity_lux=18000.*2.366510879;sun.light_temperature=6377.;sun.light_color=Color.WHITE;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110.;scene.add_child(sun);active_sun=sun
+	lens=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=100. if arm=="baseline" else 500.;lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=18000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
+	cam=Camera3D.new();cam.attributes=lens;cam.current=true;scene.add_child(cam);cam.make_current();return true
+func verified_meter(label:String)->bool:
+	var active_camera:=root.get_camera_3d();var c:=cam.attributes as CameraAttributesPhysical;var w:=active_env.camera_attributes as CameraAttributesPhysical
+	if active_camera!=cam or c==null or w==null or c!=lens or w!=lens:return false
+	var expected:=100. if arm=="baseline" else 500.
+	var ev:=log(c.exposure_aperture*c.exposure_aperture*c.exposure_shutter_speed*100./c.exposure_sensitivity)/log(2.)
+	meters.append({"label":label,"arm":arm,"actual_camera_is_current":active_camera==cam,"actual_camera_and_world_same_physical_resource":c==w,"physical_light_units":ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units"),"aperture":c.exposure_aperture,"shutter_reciprocal_s":c.exposure_shutter_speed,"sensitivity_iso":c.exposure_sensitivity,"ev100":ev,"auto_exposure":c.auto_exposure_enabled,"sky_intensity_nits_scene_scale":active_env.environment.background_intensity,"sun_intensity_lux":active_sun.light_intensity_lux,"tonemap":active_env.environment.tonemap_mode,"exposure_multiplier":c.exposure_multiplier,"source_modeled_open_horizontal_lux":18000.*(1.9622056946085782+2.3665108789905513*sin(deg_to_rad(58.6386356593)))})
+	print("IRISH_ACTUAL_PHYSICAL_METER ",JSON.stringify(meters.back()))
+	return absf(c.exposure_shutter_speed-expected)<.01 and c.exposure_aperture==8. and c.exposure_sensitivity==100. and not c.auto_exposure_enabled
 func build_tire()->void:
 	tire=TireDeformableBody.new();tire.name="ActualGameTireBody";tire.deformation.configure(spec,0);tire.mass=spec.mass;tire.linear_damp=spec.linear_damp;tire.angular_damp=spec.angular_damp;tire.can_sleep=false;tire.contact_monitor=true;tire.max_contacts_reported=24;tire.continuous_cd=true;tire.freeze=true
 	var pm:=PhysicsMaterial.new();pm.friction=spec.friction;pm.bounce=spec.bounce;tire.physics_material_override=pm
@@ -171,6 +197,10 @@ func capture(name:String)->void:
 	await RenderingServer.frame_post_draw;var image:=root.get_texture().get_image();var ok:=image.save_png(output+"/"+name+".png");if ok!=OK:fail("capture not saved")
 	pose_reports.append({"file":name,"position":str(tire.position),"velocity":str(tire.linear_velocity),"speed_mps":tire.linear_velocity.length(),"eye":str(cam.position),"source_contacts":source_contacts,"rendered_size":[image.get_width(),image.get_height()]})
 func run()->void:
+	for arg in flags:
+		if arg.begins_with("--irish-review="):arm=arg.trim_prefix("--irish-review=")
+	compact=flags.has("--compact-review")
+	if arm not in ["baseline","exposure","source"]:fail("bad review arm");return
 	output=OS.get_environment("IRISH_OUTPUT");if output.is_empty():output="user://irish_native"
 	DirAccess.make_dir_recursive_absolute(output)
 	if RenderingServer.get_current_rendering_method()!="forward_plus":fail("strict native Forward+ required");return
@@ -178,7 +208,9 @@ func run()->void:
 	if near_data.size()!=NX*NX or area_mask==null or far_data.size()!=int(info.far_dims[0])*int(info.far_dims[1]):fail("missing genuine source bytes");return
 	scene=Node3D.new();root.add_child(scene);prepare_materials();build_terrain()
 	if not plants() or not stones() or not light():fail("missing genuine source art");return
-	build_tire();camera_follow();await draw_frames(20)
+	build_tire();camera_follow()
+	if not verified_meter("scene_start_before_warmup"):fail("runtime physical camera/world meter missing at scene start");return
+	await draw_frames(20)
 	# Raycast genuine visible mesh collider at six actual route points before motion.
 	await physics_frame;var ss:=scene.get_world_3d().direct_space_state;var max_error:=0.
 	for i in 6:
@@ -186,10 +218,11 @@ func run()->void:
 		if result.is_empty() or result.collider!=ground:fail("survey collider missing");return
 		max_error=maxf(max_error,absf(result.position.y-h))
 	if max_error>.026:fail("survey mesh/collider parity");return
+	if not verified_meter("before_first_frame"):fail("runtime physical camera/world meter mismatch");return
 	await capture("01-real-meadow-launch")
 	tire.freeze=false;tire.linear_velocity=heading*7.;tire.angular_velocity=Vector3.UP.cross(heading)*7./float(spec.radius)
 	var start:=tire.position
-	for i in 360:
+	for i in (120 if compact else 360):
 		await physics_frame
 		var q:=Vector2(tire.position.x,tire.position.z)
 		if not valid(q):fail("body left source crop");return
@@ -200,9 +233,10 @@ func run()->void:
 		tire.deformation.apply(hero);peak_speed=maxf(peak_speed,tire.linear_velocity.length());camera_follow()
 		if i in [119,239,359]:await capture("%02d-actual-rolling-%ds"%[2+int(i/120),int(i/120)+1])
 	var travelled:=Vector2(tire.position.x-start.x,tire.position.z-start.z).length();var fall:=start.y-tire.position.y
-	if travelled<9. or fall<.4 or source_contacts<20:fail("natural physics witness insufficient");return
+	if travelled<(4. if compact else 9.) or fall<.4 or source_contacts<20:fail("natural physics witness insufficient");return
+	if not verified_meter("after_actual_roll"):fail("runtime physical camera/world meter changed");return
 	# Deliberate fixed overview; actual same native scene and current body, not
 	# a game menu or altered tire position. Stop camera motion only for evidence.
 	tire.freeze=true;cam.position=Vector3(13.,14.,-16.);cam.look_at(Vector3(-48.,-4.,-7.));lens.frustum_focus_distance=cam.position.distance_to(Vector3(-48.,-4.,-7.));lens.frustum_focal_length=30.;await draw_frames(8);await capture("05-source-geography-overview")
-	var report:={"renderer":RenderingServer.get_current_rendering_method(),"rendering_device":RenderingServer.get_video_adapter_name(),"strict_forward_plus":true,"actual_game_tire_mesh":"TireMesh.build_hero_carcass + TireFinish + TireDeformableBody","real_source_near_triangles":near_triangles,"far_context_triangles":far_triangles,"actual_plant_instances":grass_count,"actual_stone_scan_colliders":stone_count,"actual_ray_height_error_max_m":max_error,"actual_ground_solver_contacts":source_contacts,"actual_travel_m":travelled,"actual_fall_m":fall,"peak_speed_mps":peak_speed,"min_camera_ground_clearance_m":min_clearance,"initial_launch_mps":7.,"fixture_launch_local_xz":[0,-5],"fixture_launch_is_5m_north_of_board_route_to_clear_inferred_wall":true,"frames":pose_reports,"source":info,"scope":"isolated fixture; no full career/UI/score, no real GPU or entire map claim"}
+	var report:={"arm":arm,"compact_review":compact,"actual_runtime_meter":meters,"actual_source_texture_witness":source_texture_witness,"modeled_physical_meter_note":"relative HDR calibration scene scale, no claimed absolute source lux; original pose/real terrain source geometry unchanged","renderer":RenderingServer.get_current_rendering_method(),"rendering_device":RenderingServer.get_video_adapter_name(),"strict_forward_plus":true,"actual_game_tire_mesh":"TireMesh.build_hero_carcass + TireFinish + TireDeformableBody","real_source_near_triangles":near_triangles,"far_context_triangles":far_triangles,"actual_plant_instances":grass_count,"actual_stone_scan_colliders":stone_count,"actual_ray_height_error_max_m":max_error,"actual_ground_solver_contacts":source_contacts,"actual_travel_m":travelled,"actual_fall_m":fall,"peak_speed_mps":peak_speed,"min_camera_ground_clearance_m":min_clearance,"initial_launch_mps":7.,"fixture_launch_local_xz":[0,-5],"fixture_launch_is_5m_north_of_board_route_to_clear_inferred_wall":true,"frames":pose_reports,"source":info,"scope":"isolated fixture; no full career/UI/score, no real GPU or entire map claim"}
 	var file:=FileAccess.open(output+"/pilot-result.json",FileAccess.WRITE);file.store_string(JSON.stringify(report,"\t"));print("IRISH_NATIVE_PILOT_OK ",JSON.stringify(report));quit()

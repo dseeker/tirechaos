@@ -1,0 +1,97 @@
+name: Irish independent physical exposure and source ground review
+on:
+  push:
+    branches: ['godot/irish-meadow-source-corrected-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: irish-meadow-source-corrected-review-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [baseline, exposure, source]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      IRISH_REVIEW_ARM: ${{ matrix.arm }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "IRISH_OUTPUT=$RUNNER_TEMP/irish-native-evidence" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified engine and real native Vulkan software device
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools gdal-bin python3-gdal python3-numpy python3-scipy python3-pil
+          mkdir -p "$IRISH_OUTPUT"
+          icd=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)
+          test -s "$icd"
+          export VK_ICD_FILENAMES="$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          xvfb-run -a vulkaninfo --summary 2>&1 | tee "$IRISH_OUTPUT/device.log"
+          grep -Ei 'llvmpipe|lavapipe' "$IRISH_OUTPUT/device.log"
+      - name: Stage verified original Poly Haven full native meadow asset artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: swiss-last-light-meadow-source-attempt-1
+          run-id: 51987294771
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/irish-plant-source
+      - name: Stage exact production tire dependencies and pinned real geodata
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/irish-native-project"
+          R=godot/tests/irish_native_source_review
+          mkdir -p "$P"/{scripts,shaders,assets/tires,assets/terrain,assets/irish_surface,assets/models,assets/swiss_last_light_meadow,source}
+          cp "$R/irish_native_pilot_project.godot" "$P/project.godot"
+          cp "$R/irish_native_pilot.gd" "$P/"
+          cp "$R/"*.gdshader "$P/shaders/"
+          cp godot/shaders/{rubber,career_tire_preview,swiss_last_light_photographic_sky}.gdshader "$P/shaders/"
+          for f in tire_mesh tire_contact_deformer tire_deformable_body tire_finish tire_spec career_tire_art tire_livery_catalog lab_trace; do cp "godot/scripts/$f.gd" "$P/scripts/"; done
+          cp godot/assets/tires/* "$P/assets/tires/"
+          cp godot/assets/terrain/leafy_grass_* godot/assets/terrain/short_grass_* "$P/assets/terrain/"
+          cp godot/assets/irish_surface/{leafy_grass_orm,sparse_grass_albedo,sparse_grass_normal,sparse_grass_orm,grass_path_3_albedo,grass_path_3_normal,grass_path_3_orm}.jpg* "$P/assets/irish_surface/"
+          cp godot/assets/models/farm_wall_stones* "$P/assets/models/"
+          cp -a "$RUNNER_TEMP/irish-plant-source/assets/." "$P/assets/swiss_last_light_meadow/"
+          test -s "$P/assets/swiss_last_light_meadow/grass_medium_01/grass_medium_01_full.gltf"
+          test -s "$P/assets/swiss_last_light_meadow/grass_medium_02/grass_medium_02_full.gltf"
+          test -s "$P/assets/swiss_last_light_meadow/weed_plant_02/weed_plant_02_full.gltf"
+          /usr/bin/python3 "$R/prepare_irish_native_source.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P/source" | tee "$IRISH_OUTPUT/source-generation.log"
+          cp "$P/source/manifest.json" "$IRISH_OUTPUT/source-manifest.json"
+          cp "$P/source/roles.png" "$IRISH_OUTPUT/source-roles.png"
+          sha256sum "$P/source/"* | tee "$IRISH_OUTPUT/source-hashes.log"
+          # Import source normal textures using the repository's original import configs.
+          godot --headless --path "$P" --editor --import --quit 2>&1 | tee "$IRISH_OUTPUT/import.log"
+          godot --headless --path "$P" --script irish_native_pilot.gd --check-only 2>&1 | tee "$IRISH_OUTPUT/parser.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$IRISH_OUTPUT/parser.log"
+      - name: Strict actual 720p Forward+ framebuffer and real Jolt tire motion
+        run: |
+          set -o pipefail
+          P="$RUNNER_TEMP/irish-native-project"
+          timeout 1800 xvfb-run -a -s '-screen 0 1280x720x24' godot --path "$P" --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 30 --audio-driver Dummy --script irish_native_pilot.gd -- "--irish-review=$IRISH_REVIEW_ARM" --compact-review 2>&1 | tee "$IRISH_OUTPUT/native-physics-render.log"
+          test -s "$IRISH_OUTPUT/pilot-result.json"
+          grep -q IRISH_NATIVE_PILOT_OK "$IRISH_OUTPUT/native-physics-render.log"
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|IRISH_PILOT_FAIL' "$IRISH_OUTPUT/native-physics-render.log"
+          test "$(find "$IRISH_OUTPUT" -name '*.png' | wc -l)" -eq 4
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-meadow-source-corrected-${{ matrix.arm }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/irish-native-evidence
+          if-no-files-found: warn
+          retention-days: 7
