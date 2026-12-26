@@ -32,6 +32,13 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 51987294771
           path: ${{ runner.temp }}/meadow-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: swiss-dense-fir-native-source-review-attempt-1
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51984393085
+          path: ${{ runner.temp }}/dense-input
       - name: Verify and stage authenticated source data, same actual source art for both variants
         run: |
           set -euo pipefail
@@ -51,6 +58,9 @@ jobs:
                   assert f.stat().st_size==row['bytes'] and hashlib.sha256(f.read_bytes()).hexdigest()==row['sha256'],name
           PY
           cp -a "$RUNNER_TEMP/scan-input/assets/." godot/assets/swiss_last_light/
+          echo "ddfe5ad36295641dc1aff9499325668a0f8ededf475ea8dd14848f42043693f5  $RUNNER_TEMP/dense-input/assets/fir_tree_01/fir_tree_01_b_full_hash_mesh.res" | sha256sum -c -
+          cp "$RUNNER_TEMP/dense-input/assets/fir_tree_01/fir_tree_01_b_full_hash_mesh.res" godot/assets/swiss_last_light/fir_tree_01/
+          cp "$RUNNER_TEMP/dense-input/assets/DENSE-FIR-SOURCE.json" godot/assets/swiss_last_light/
           cp -a "$RUNNER_TEMP/meadow-input/assets/." godot/assets/swiss_last_light_meadow/
           (cd "$RUNNER_TEMP" && sha256sum -c "$RUNNER_TEMP/review-input/SHA256SUMS.txt")
           python3 godot/tools/stage_swiss_native_archive.py --project godot --archive "$RUNNER_TEMP/review-input/native-data.zip" --source-cache "$RUNNER_TEMP/unused"
