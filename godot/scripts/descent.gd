@@ -364,13 +364,28 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			world.regional_upland_landscape=habitat
 			event("dolomite_survey_habitat",habitat.snapshot())
 		else:habitat.queue_free()
-	elif world.regional_profile is DolomiteRadialTerrain and ("--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
+	elif world.regional_profile is DolomiteRadialTerrain and (world.regional_profile is DolomiteStrataTerrain or "--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")):
 		var alpine:=DolomiteAlpineLandscape.new()
 		world.add_child(alpine)
 		if alpine.configure(world,quality):
 			world.regional_upland_landscape=alpine
 			event("dolomite_alpine_layout",alpine.snapshot())
 		else:alpine.queue_free()
+	if biome==2:
+		# Observational startup proof of the actual resolved stage (including
+		# failed source/fallback). No gameplay or progression state changed.
+		var profile_name:="surveyed" if world.regional_profile is DolomiteSurveyTerrain else ("authored_strata" if world.regional_profile is DolomiteStrataTerrain else ("authored_radial" if world.regional_profile is DolomiteRadialTerrain else "compact"))
+		var material_flags:Dictionary={}
+		var mat:ShaderMaterial=world.ground_material
+		if mat!=null and mat.shader!=null:
+			for state in mat.shader.get_shader_uniform_list():
+				var flag:=str(state.name)
+				if flag.begins_with("survey_") or flag in ["alpine_art","strata_art"]:
+					var value:Variant=mat.get_shader_parameter(flag)
+					if value is bool:material_flags[flag]=value
+		var resolved:Dictionary={"actual_profile":profile_name,"named_opt_in":WorldPreviewProfile.dolomite_geographic_named(),"requested_flags":WorldPreviewProfile.dolomite_geographic_selected(),"fallback_reason":world.dolomite_survey_fallback_status,"actual_material":mat.shader.resource_path if mat!=null and mat.shader!=null else "","material_flags":material_flags,"camera_far_m":camera.far,"terrain_stream":world.regional_stream.snapshot() if is_instance_valid(world.regional_stream) else {}}
+		event("dolomite_profile_selected",resolved)
+		print("DOLOMITE PROFILE ACTIVE ",JSON.stringify(resolved))
 	if world.defer_meadow_art:
 		var prototype:=IrishMeadowArt.new()
 		world.add_child(prototype)

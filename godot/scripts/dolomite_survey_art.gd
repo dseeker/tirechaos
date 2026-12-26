@@ -7,7 +7,7 @@ const ORIGIN:=Vector2(-4213.25,-4201.25)
 const WIDTH:=8402.5
 static var atlas:Image
 static func allowed()->bool:
-	return "--dolomite-survey-art" in OS.get_cmdline_user_args() and ResourceLoader.exists(PATH+"schlern_macro.jpg") and ResourceLoader.exists(PATH+"schlern_habitat.png")
+	return WorldPreviewProfile.enabled("--dolomite-survey-art") and ResourceLoader.exists(PATH+"schlern_macro.jpg") and ResourceLoader.exists(PATH+"schlern_habitat.png")
 static func initialize()->bool:
 	if not allowed():return false
 	if atlas!=null:return not atlas.is_empty()

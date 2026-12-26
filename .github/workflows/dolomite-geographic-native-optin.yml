@@ -1,0 +1,136 @@
+name: Named native geographic Dolomite package and career evidence
+on:
+  push:
+    branches: [godot/dolomite-geographic-native-optin]
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-geographic-native-optin-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package-profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/dolomite-named-profile"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/dolomite-named-profile/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Import actual game resources
+        run: |
+          set -o pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/dolomite-named-profile/import.log"
+      - name: Actual resource readers and exact flag parity
+        run: |
+          set -o pipefail
+          godot --headless --path godot --script tests/dolomite_geographic_profile_qa.gd -- --dolomite-geographic-native \
+            2>&1 | tee "$RUNNER_TEMP/dolomite-named-profile/direct-profile.log"
+          grep -q '0 failures' "$RUNNER_TEMP/dolomite-named-profile/direct-profile.log"
+      - name: Export actual clean Linux release package, no publication
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/dolomite-release"
+          mkdir -p "$pkg"
+          godot --headless --path godot --export-release 'Linux x86_64' "$pkg/TireChaos.x86_64" \
+            2>&1 | tee "$RUNNER_TEMP/dolomite-named-profile/export.log"
+          test -s "$pkg/TireChaos.x86_64"
+          test -s "$pkg/TireChaos.pck"
+          chmod +x "$pkg/TireChaos.x86_64"
+          sha256sum "$pkg/TireChaos.x86_64" "$pkg/TireChaos.pck" > "$RUNNER_TEMP/dolomite-named-profile/package-sha256.txt"
+          ls -l "$pkg" > "$RUNNER_TEMP/dolomite-named-profile/package-files.txt"
+      - name: Actual native package startup, underlying authored default and exact explicit parity
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/dolomite-release/TireChaos.x86_64"
+          out="$RUNNER_TEMP/dolomite-named-profile"
+          seed() {
+            local dir="$1/godot/app_userdata/Tire Chaos- Reforged"
+            mkdir -p "$dir"
+            printf '[meta]\nversion=2\n[career]\nclean_stars=[2,2,0,0,0,0]\nclean_scores=[1500,2500,0,0,0,0]\nselected_tire="motorcycle"\n' > "$dir/descent_career_v2.cfg"
+          }
+          launch_case() {
+            local case="$1"; shift
+            local profile="$RUNNER_TEMP/isolated-$case"
+            mkdir -p "$profile"
+            if [ "$case" != clean ]; then seed "$profile"; fi
+            XDG_DATA_HOME="$profile" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" \
+              "$pkg" --headless --quit-after 10 -- --low-quality --trace="$out/$case.jsonl" "$@" \
+              2>&1 | tee "$out/$case.log"
+            grep -q 'WORLD TOUR PROFILE active=true native_export=true' "$out/$case.log"
+            if grep -E 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out/$case.log"; then exit 1; fi
+          }
+          launch_case clean
+          launch_case default
+          launch_case named --dolomite-geographic-native
+          launch_case explicit --no-dolomite-strata --dolomite-survey --dolomite-survey-art --dolomite-survey-cliffs --dolomite-survey-fractures --dolomite-survey-native-ortho --dolomite-survey-whole-ortho --dolomite-survey-directional-strata --dolomite-survey-forest-density --dolomite-survey-mapped-plateau --dolomite-survey-geographic-horizon --dolomite-survey-geographic-landcover
+          launch_case negative --dolomite-geographic-native --no-dolomite-survey
+      - name: Actual missing measured source fallback on isolated source project
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dolomite-named-profile"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-fallback"
+          dir="$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged"
+          mkdir -p "$dir"
+          printf '[meta]\nversion=2\n[career]\nclean_stars=[2,2,0,0,0,0]\nclean_scores=[1500,2500,0,0,0,0]\nselected_tire="motorcycle"\n' > "$dir/descent_career_v2.cfg"
+          asset="godot/assets/elevation/dolomite_survey/schlern_lossless.bin"
+          backup="$RUNNER_TEMP/source-dtm-temporarily-withheld.bin"
+          mv "$asset" "$backup"
+          trap 'mv "$backup" "$asset"' EXIT
+          godot --headless --path godot --quit-after 10 -- --low-quality --v04-world-preview --dolomite-geographic-native --trace="$out/fallback.jsonl" \
+            2>&1 | tee "$out/fallback.log"
+          grep -q 'Dolomite survey fallback: survey asset unavailable' "$out/fallback.log"
+          if grep -E 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out/fallback.log"; then exit 1; fi
+      - name: Independently verify actual stage traces and parity
+        run: python3 godot/tests/validate_dolomite_geographic_package.py "$RUNNER_TEMP/dolomite-named-profile"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dolomite-named-native-package-profile-proof
+          path: ${{ runner.temp }}/dolomite-named-profile
+          if-no-files-found: warn
+          retention-days: 7
+
+  named-natural-career:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/dolomite-named-natural"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/dolomite-named-natural/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Import actual project and exact named geographic resources
+        run: |
+          set -o pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/dolomite-named-natural/import.log"
+      - name: Actual legal named-profile natural career
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dolomite-named-natural"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-named-career"
+          mkdir -p "$XDG_DATA_HOME"
+          timeout 1200s godot --headless --path godot --fixed-fps 120 \
+            --script tests/dolomite_geographic_named_natural_qa.gd -- --capture-mode --low-quality --v04-world-preview --dolomite-geographic-native --trace="$out/natural.jsonl" \
+            2>&1 | tee "$out/natural.log"
+          grep -F 'PASS actual natural career clearance with genuine solver-ledger contacts and earned stars' "$out/natural.log"
+          if grep -E 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out/natural.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dolomite-named-natural-career-proof
+          path: ${{ runner.temp }}/dolomite-named-natural
+          if-no-files-found: warn
+          retention-days: 7

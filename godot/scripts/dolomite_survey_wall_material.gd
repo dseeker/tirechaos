@@ -8,9 +8,9 @@ const SHADER:="res://shaders/dolomite_survey_directional_wall.gdshader"
 static var cached_color:Texture2DArray
 static var cached_surface:Texture2DArray
 static func wants_whole()->bool:
-	return not OS.has_feature("web") and "--dolomite-survey-whole-ortho" in OS.get_cmdline_user_args() and ResourceLoader.exists(WHOLE+"schlern_playable_ortho_125cm_detail_luma.png") and ResourceLoader.exists(WHOLE+"schlern_playable_ortho_125cm.jpg") and ResourceLoader.exists(SHADER)
+	return not OS.has_feature("web") and WorldPreviewProfile.enabled("--dolomite-survey-whole-ortho") and ResourceLoader.exists(WHOLE+"schlern_playable_ortho_125cm_detail_luma.png") and ResourceLoader.exists(WHOLE+"schlern_playable_ortho_125cm.jpg") and ResourceLoader.exists(SHADER)
 static func wants_wall()->bool:
-	if OS.has_feature("web") or "--dolomite-survey-directional-strata" not in OS.get_cmdline_user_args() or not ResourceLoader.exists(SHADER):return false
+	if OS.has_feature("web") or not WorldPreviewProfile.enabled("--dolomite-survey-directional-strata") or not ResourceLoader.exists(SHADER):return false
 	for id in ["rock038","rock045"]:
 		for role in ["color_height","surface"]:
 			if not ResourceLoader.exists(WALL+id+"_"+role+".png"):return false
