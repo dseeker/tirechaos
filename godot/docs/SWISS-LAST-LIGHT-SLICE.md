@@ -43,7 +43,7 @@ photoreal claim until genuine runtime renders and solver witnesses exist.
 New candidate environment uses the official Poly Haven Hilly Terrain 01 Pure
 Sky (CC0) original HDR source and measured solar lobe; intentional photographic
 warm-side/backlight art direction at azimuth 120°, no claim of historical sun
-position. New foreground full/near/mid source fir tree model and angular rock
+position. New bounded foreground full original source fir tree and angular rock
 mesh substitutions use existing physical tree/target transforms, mass, shape,
 IDs and scoring. Source texture maps are actual Poly Haven forest ground and
 rock face; near physical source and orthophoto use true spatial registration.
@@ -52,3 +52,9 @@ Copernicus derived terrain, visual-only, selected only within explicit review
 profile. Whole 2m national source archive is staged at build/QA time from its
 pinned actual data, not downloaded by the game. Existing gameplay placements
 are authored, not surveyed trees or individual buildings.
+
+Visual acceptance: the imported reduced tree meshes were rejected by their
+actual native source preview (thin/bare crowns). No rejected reduced tree
+models are used. At most two full original firs and small full original pine
+understory meshes replace selected existing tree art; existing mature conifer
+geometry stays on the rest of the physical forest sites.

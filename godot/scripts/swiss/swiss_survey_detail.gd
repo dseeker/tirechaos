@@ -10,6 +10,13 @@ const SOURCE_STEP:=2.0
 const TILE_POSTS:=321
 const PACKED_BYTES:=TILE_POSTS*TILE_POSTS*2
 const FOLDER:="res://assets/elevation/swiss/detail/"
+const FULL_FOLDER:="res://assets/elevation/swiss/detail_full/"
+const FULL_MANIFEST:=FULL_FOLDER+"manifest.json"
+const FULL_MANIFEST_SHA:="2b6fef5f1e800f2f99a6f614b16b9b5abb383387e2cd3c74b930f82c965e36e3"
+const FULL_SOURCE_SHA:="047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8"
+const FULL_BASE_SHA:="25db3d3b378398beb2842ce84d2d422135db7d5030c640b4943791522449e96b"
+var full_coverage_requested:=false
+var full_coverage_enabled:=false
 const BOUNDARY_FEATHER:=8.0
 var active:Dictionary={}
 var cache:Dictionary={}
@@ -26,7 +33,39 @@ func micro_at(p:Vector2)->Vector2i:
 	return Vector2i(floori(q.x),floori(q.y))
 func micro_origin(key:Vector2i)->Vector2:return ORIGIN+Vector2(key)*MICRO_M
 func chunk_at(micro:Vector2i)->Vector2i:return Vector2i(floori(micro.x/4.0),floori(micro.y/4.0))
-func _path(k:Vector2i)->String:return FOLDER+"detail_%02d_%02d.bin"%[k.x,k.y]
+func configure_full_coverage(requested:bool)->bool:
+	# Configure only before streaming begins; never change a live collider
+	# set or source underneath an existing tire. Web always uses the pilot.
+	if not active.is_empty() or not cache.is_empty():return full_coverage_enabled
+	full_coverage_requested=requested
+	full_coverage_enabled=false
+	if not requested or OS.has_feature("web") or not FileAccess.file_exists(FULL_MANIFEST):return false
+	if FileAccess.get_sha256(FULL_MANIFEST)!=FULL_MANIFEST_SHA:return false
+	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(FULL_MANIFEST))
+	if not parsed is Dictionary:return false
+	var manifest:Dictionary=parsed
+	if not bool(manifest.get("complete",false)) or int(manifest.get("chunk_count",0))!=256 or int(manifest.get("pilot_chunk_count",0))!=42 or int(manifest.get("full_chunk_count",0))!=214:return false
+	if int(manifest.get("shared_boundaries_verified",0))!=480 or int(manifest.get("shared_boundary_error_cm",-1))!=0:return false
+	if str(manifest.get("source_manifest_sha256",""))!=FULL_SOURCE_SHA or str(manifest.get("base_10m_raw_sha256",""))!=FULL_BASE_SHA:return false
+	# Verify every packed source entry against the exact pinned manifest,
+	# before claiming complete coverage. This reads ~30MB once per opt-in
+	# world, never fetches remotely, and catches incomplete/corrupt PCK data.
+	var pilot_count:=0;var full_count:=0
+	for row:Dictionary in manifest.chunks:
+		var name:String=row.file
+		var path:String=FOLDER+name if row.location=="pilot" else FULL_FOLDER+name
+		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=str(row.packed_sha256):return false
+		if row.location=="pilot":pilot_count+=1
+		else:full_count+=1
+	if pilot_count!=42 or full_count!=214:return false
+	full_coverage_enabled=true
+	return true
+
+func _path(k:Vector2i)->String:
+	var name:="detail_%02d_%02d.bin"%[k.x,k.y]
+	var pilot:=FOLDER+name
+	if full_coverage_enabled and not FileAccess.file_exists(pilot):return FULL_FOLDER+name
+	return pilot
 func has_chunk(k:Vector2i)->bool:
 	for key in active:
 		if chunk_at(key)==k:return true
@@ -93,4 +132,4 @@ func probe_residual(p:Vector2,micro:Vector2i)->float:
 	var x:=clampi(roundi(g.x),0,TILE_POSTS-1);var z:=clampi(roundi(g.y),0,TILE_POSTS-1)
 	return float(data.decode_s16((z*TILE_POSTS+x)*2))*.01*strength
 func snapshot()->Dictionary:
-	return {"active_microtiles":active.size(),"cached_source_tiles":cache.size(),"peak_active":peak_active,"peak_cache":peak_cache,"total_source_loads":total_loads,"physical_micro_spacing_m":2,"base_post_spacing_m":10,"microtile_extent_m":160,"max_extra_triangles":active.size()*12800}
+	return {"active_microtiles":active.size(),"cached_source_tiles":cache.size(),"peak_active":peak_active,"peak_cache":peak_cache,"total_source_loads":total_loads,"physical_micro_spacing_m":2,"base_post_spacing_m":10,"microtile_extent_m":160,"max_extra_triangles":active.size()*12800,"full_coverage_requested":full_coverage_requested,"full_coverage_enabled":full_coverage_enabled}

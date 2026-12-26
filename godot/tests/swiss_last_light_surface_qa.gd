@@ -18,6 +18,7 @@ func run()->void:
 		quit(fail_count);return
 	var s:Variant=world.last_light_surface
 	check(s!=null and s.ready,"native source hash verified and 321x321 field loaded")
+	if "--swiss-survey-detail-full" in OS.get_cmdline_user_args():check(world.survey_detail!=null and world.survey_detail.full_coverage_enabled,"all 256 exact 2m national source chunks verified for broader active terrain")
 	if s==null or not s.ready:quit(1);return
 	var p:=Vector2(3140.,1020.)
 	world.request_chunks(Vector3(p.x,world.survey_height_at(p.x,p.y),p.y))

@@ -72,7 +72,9 @@ func build()->void:
 	if LAST_LIGHT.requested():
 		var slice:=LAST_LIGHT.new()
 		if slice.configure(self):last_light_surface=slice;survey_detail_enabled=true
-	if survey_detail_enabled:survey_detail=SwissSurveyDetail.new()
+	if survey_detail_enabled:
+		survey_detail=SwissSurveyDetail.new()
+		survey_detail.configure_full_coverage(not WebProfile.compatibility() and ("--swiss-survey-detail-full" in OS.get_cmdline_user_args() or LAST_LIGHT.requested()))
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/swiss_geospatial_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_geospatial.gdshader")
 	preload("res://scripts/swiss/swiss_surface_detail.gd").select_shader(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
@@ -221,6 +223,10 @@ func normal_at(x:float,z:float)->Vector3:
 	return Vector3(h01-h11,2.,h10-h11).normalized()
 func detail_snapshot()->Dictionary:
 	var result:Dictionary=survey_detail.snapshot() if survey_detail!=null else {"active_microtiles":0,"base_post_spacing_m":10}
+	result["last_light_source_slice"]=last_light_surface!=null
+	result["last_light_source_slice_resident"]=last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK)
+	result["last_light_source_slice_spacing_m"]=.5 if last_light_surface!=null else 0.
+	result["last_light_source_slice_triangles"]=204800 if last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK) else 0
 	result["patch_builds"]=detail_patch_builds;result["max_patch_build_ms"]=detail_patch_max_ms;result["total_patch_build_ms"]=detail_patch_total_ms;result["resident_patches"]=detail_patch_nodes.size();result["cached_height_grids"]=detail_height_grids.size();result["prepared_payloads"]=detail_prepared.size();result["peak_prepared"]=peak_detail_prepared;result["ready_cache_hits"]=detail_ready_hits;result["sync_builds"]=detail_sync_builds;result["join_waits"]=detail_join_waits;result["max_join_ms"]=detail_max_join_ms;result["max_ready_upload_ms"]=detail_max_ready_upload_ms;result["thread_supported"]=detail_thread_supported;return result
 func summit_position()->Vector3:
 	# Measured crest 14m from source survey anchor, with real alternate

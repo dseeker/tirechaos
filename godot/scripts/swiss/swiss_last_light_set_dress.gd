@@ -3,23 +3,20 @@ extends Node3D
 ## No creation of a new collision obstacle and no target identity/pose changes.
 const ASSET:="res://assets/swiss_last_light/"
 const FIR_FULL:=ASSET+"fir_tree_01/fir_tree_01_c_full.gltf"
-const FIR_NEAR:=ASSET+"fir_tree_01/fir_tree_01_c_near.gltf"
-const FIR_MID:=ASSET+"fir_tree_01/fir_tree_01_c_mid.gltf"
+const PINE_FULL:=ASSET+"pine_sapling_small/pine_sapling_small_b_full.gltf"
 const ROCK_FACE:=ASSET+"rock_face_02/rock_face_02_2k.gltf"
 const ROCK_MOSS:=ASSET+"rock_moss_set_01/rock_moss_set_01_2k.gltf"
 const TILE_LO:=Vector2(3040,720)
 const TILE_HI:=Vector2(4040,1720)
 const FULL_LIMIT:=2
-const NEAR_LIMIT:=3
-const MID_LIMIT:=5
 var world:SwissTerrain
 var landmarks:SwissLandmarks
 var targets:SwissTargetField
 var full:Mesh
-var near:Mesh
-var middle:Mesh
+var pine_full:Mesh
 var rocks:Array[Mesh]=[]
 var tree_nodes:Dictionary={}
+var saplings:Dictionary={}
 var tree_sites:Dictionary={}
 var rock_specs:Dictionary={}
 var replaced_rocks:Dictionary={}
@@ -46,12 +43,12 @@ func _meshes(path:String)->Array[Mesh]:
 
 func configure(w:SwissTerrain,l:SwissLandmarks,t:SwissTargetField)->bool:
 	world=w;landmarks=l;targets=t
-	var a:=_meshes(FIR_FULL);var near_source:=_meshes(FIR_NEAR);var b:=_meshes(FIR_MID)
+	var a:=_meshes(FIR_FULL);var b:=_meshes(PINE_FULL)
 	rocks=_meshes(ROCK_FACE);rocks.append_array(_meshes(ROCK_MOSS))
-	if a.size()!=1 or near_source.size()!=1 or b.size()!=1 or rocks.size()<2:
+	if a.size()!=1 or b.size()!=1 or rocks.size()<2:
 		push_warning("Last Light exact scan assets missing; preserve legacy tree/rock art")
 		return false
-	full=a[0];near=near_source[0];middle=b[0]
+	full=a[0];pine_full=b[0]
 	for k in landmarks.tree_sites:
 		for site in landmarks._all_tree_sites(k):tree_sites[site.id]=site
 	for k in landmarks.forest_fill_sites:
@@ -96,11 +93,16 @@ func sync(p:Vector3)->void:
 			for id in tree_nodes:
 				if is_instance_valid(tree_nodes[id]):tree_nodes[id].queue_free()
 			tree_nodes.clear()
+			for id in saplings:
+				if is_instance_valid(saplings[id]):saplings[id].queue_free()
+			saplings.clear()
 		active=false;last=Vector3.INF;return
 	if active and last.is_finite() and p.distance_squared_to(last)<225.0:return
 	active=true
 	# Existing near tree site placements and collision cylinders stay intact.
-	# Two closest are original full provider meshes; 3 near + 5 mid are actual source LOD.
+	# At most two closest isolated tree sites use original full provider meshes.
+	# The source preview rejected lower tree LODs (bare trunks); leave the
+	# existing genuine Swiss conifer meshes on all remaining sites.
 	# Legacy near mesh remains only at other sites, never an overlapping copy.
 	var sorted:Array[Dictionary]=[]
 	for id in landmarks.near_lookup:
@@ -111,13 +113,13 @@ func sync(p:Vector3)->void:
 		sorted.append({"id":id,"distance":Vector2(q.x-p.x,q.z-p.z).length()})
 	sorted.sort_custom(func(a,b):return a.distance<b.distance)
 	var used:Dictionary={};tree_triangles=0
-	for i in mini(sorted.size(),FULL_LIMIT+NEAR_LIMIT+MID_LIMIT):
+	for i in mini(sorted.size(),FULL_LIMIT):
 		var id:String=sorted[i].id;var site:Dictionary=tree_sites[id]
 		used[id]=true
 		var model:MeshInstance3D=tree_nodes.get(id)
 		if model==null:
 			model=MeshInstance3D.new();model.name="AuthenticFir_"+id;add_child(model);tree_nodes[id]=model
-		model.mesh=full if i<FULL_LIMIT else (near if i<FULL_LIMIT+NEAR_LIMIT else middle)
+		model.mesh=full
 		var box:=model.mesh.get_aabb()
 		var scale:float=site.height/maxf(.1,box.size.y)
 		var basis:=Basis(Vector3.UP,site.yaw).scaled(Vector3.ONE*scale)
@@ -128,10 +130,22 @@ func sync(p:Vector3)->void:
 		_hide_slot(landmarks.near_forest,index)
 		_hide_slot(landmarks.near_trunks_visual,index)
 		tree_triangles+=_faces(model.mesh)
+		# One small genuine source sapling as decorative undergrowth per
+		# selected existing tree; it is not a new scored/rigid obstacle.
+		var seedling:MeshInstance3D=saplings.get(id)
+		if seedling==null:
+			seedling=MeshInstance3D.new();seedling.name="ActualPineUnderstory_"+id;seedling.mesh=pine_full;add_child(seedling);saplings[id]=seedling
+		var sprout:=q+Vector3(cos(site.yaw),0,sin(site.yaw))*(float(site.radius)+.65)
+		sprout.y=world.height(sprout.x,sprout.z)-pine_full.get_aabb().position.y
+		seedling.transform=Transform3D(Basis(Vector3.UP,site.yaw+.8),sprout)
+		tree_triangles+=_faces(pine_full)
 	for id in tree_nodes.keys():
 		if not used.has(id):
 			if is_instance_valid(tree_nodes[id]):tree_nodes[id].queue_free()
 			tree_nodes.erase(id)
+			if saplings.has(id):
+				if is_instance_valid(saplings[id]):saplings[id].queue_free()
+				saplings.erase(id)
 	# Existing finite-mass rock body is authoritative. Only replace its mesh
 	# with the provider object constrained inside existing nominal radius.
 	rock_triangles=0
@@ -155,4 +169,4 @@ func sync(p:Vector3)->void:
 	last=p
 
 func snapshot()->Dictionary:
-	return {"source_ready":source_ready,"active":active,"near_full_mid_replacement_count":tree_nodes.size(),"rock_replaced_unique":replaced_rocks.size(),"replacement_tree_triangles":tree_triangles,"replacement_rock_triangles":rock_triangles}
+	return {"source_ready":source_ready,"active":active,"full_source_tree_count":tree_nodes.size(),"full_source_understory_count":saplings.size(),"rejected_reduced_tree_lods_used":false,"rock_replaced_unique":replaced_rocks.size(),"replacement_tree_triangles":tree_triangles,"replacement_rock_triangles":rock_triangles}
