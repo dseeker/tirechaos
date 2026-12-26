@@ -1,0 +1,63 @@
+name: Original source rock palette native review
+on:
+  push:
+    branches: [godot/source-rock-palette-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-rocks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy python3-pil xvfb mesa-vulkan-drivers libgl1
+      - name: Verify original source packages and Highland role proposal
+        run: /usr/bin/python3 godot/tools/acquire_source_rock_palette.py --out "$RUNNER_TEMP/rock-source" --game godot
+      - name: Get native Godot
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -qo "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Isolated Godot actual source fixture
+        run: |
+          cp godot/tools/source_rock_palette_review.gd "$RUNNER_TEMP/rock-source/review.gd"
+          cat >"$RUNNER_TEMP/rock-source/project.godot" <<'EOF'
+          config_version=5
+          [application]
+          config/name="Original source rock audit"
+          [display]
+          window/size/viewport_width=1280
+          window/size/viewport_height=720
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          EOF
+          mkdir -p "$RUNNER_TEMP/rock-proof"
+          "$GODOT" --headless --path "$RUNNER_TEMP/rock-source" --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/rock-proof/import.log"
+          ROCK_REVIEW_OUT="$RUNNER_TEMP/rock-proof" xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT" --path "$RUNNER_TEMP/rock-source" --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --script res://review.gd 2>&1 | tee "$RUNNER_TEMP/rock-proof/native.log"
+          /usr/bin/python3 - "$RUNNER_TEMP/rock-proof" <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import json,sys
+          p=Path(sys.argv[1]);q=json.loads((p/"GODOT-MESH-AUDIT.json").read_text());assert q["failures"]==0 and len(q["original_meshes"])>=3
+          rows=q["original_meshes"];board=Image.new("RGB",(1280,380*len(rows)),(24,28,32));d=ImageDraw.Draw(board)
+          for i,r in enumerate(rows):
+              for j in range(2):
+                  f=p/("%s-%02d-%d.png"%(r["asset"],r["variant"],j));im=Image.open(f).convert("RGB");assert im.size==(1280,720)
+                  board.paste(im.resize((640,360)),(j*640,i*380+20))
+              d.text((7,i*380+3),r["asset"]+" ["+r["original_node"]+"] "+str(r["original_triangles"])+" triangles; original metres "+str([round(v,3) for v in r["native_world_aabb_size_m"]]),fill="white")
+          board.save(p/"original-source-rock-board.jpg",quality=92)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genuine-source-rock-palette-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/rock-source/models
+            ${{ runner.temp }}/rock-source/SOURCES.json
+            ${{ runner.temp }}/rock-source/NOTICE.md
+            ${{ runner.temp }}/rock-source/highland-role-proposal.png
+            ${{ runner.temp }}/rock-proof
+          retention-days: 30
+          if-no-files-found: error
