@@ -1,0 +1,83 @@
+name: Swiss full 2m Windows and Apple Silicon cross-export (artifact only)
+on:
+  push:
+    branches: [godot/swiss-full-2m-cross-platform]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: swiss-full-2m-cross-platform-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  foreign-native-artifact:
+    if: github.ref == 'refs/heads/godot/swiss-full-2m-cross-platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x86_64
+            mac_only: '0'
+            godot_cache: godot-4.8-linux-df6cc1aa-b8469c09
+          - platform: macos-arm64
+            mac_only: '1'
+            godot_cache: godot-4.8-macos-arm64-df6cc1aa-b8469c09
+    steps:
+      - name: Checkout QA-only branch
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Checkout exact previously verified native package source
+        uses: actions/checkout@v5
+        with:
+          ref: e67d1a02510167da3845ce2ae68bd9a3cc07923c
+          path: game
+          persist-credentials: false
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: ${{ matrix.godot_cache }}
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tc-swiss-native-source/tiles
+          key: swissalti3d-2023-native-2m-047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tc-swiss-native-pinned/native-data.zip
+          key: swiss-full-2m-canonical-0a1f98ebecd64607df762fb0d5e6d3ea6640f229a47f53ff86df13d4e33c702f
+      - name: Install checked Godot editor and target export templates
+        env:
+          GODOT_CI_MACOS_ONLY: ${{ matrix.mac_only }}
+        run: |
+          bash game/godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gdal python3-numpy zip
+      - name: Build exact foreign native artifact and verify real exported data/architecture
+        run: |
+          bash godot/tools/qa/build_swiss_cross_platform.sh \
+            "$GITHUB_WORKSPACE/game" "${{ matrix.platform }}" \
+            "$RUNNER_TEMP/tc-swiss-cross-${GITHUB_RUN_ID}/package" \
+            "$RUNNER_TEMP/tc-swiss-cross-${GITHUB_RUN_ID}/evidence" \
+            "$RUNNER_TEMP/tc-swiss-native-pinned/native-data.zip" \
+            "$RUNNER_TEMP/tc-swiss-native-source"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: TireChaos-Swiss-full-2m-${{ matrix.platform }}-cross-evidence-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-swiss-cross-${{ github.run_id }}/evidence
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: success()
+        with:
+          name: TireChaos-Swiss-full-2m-${{ matrix.platform }}-preview-e67d1a0
+          path: ${{ runner.temp }}/tc-swiss-cross-${{ github.run_id }}/package
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
