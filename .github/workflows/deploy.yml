@@ -202,7 +202,7 @@ jobs:
           godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
           godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback
           godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=270
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=271 --require-native-voxel
       - name: Verify native Terrain3D visual and physical separation
         run: |
           godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
