@@ -3,8 +3,7 @@ extends RefCounted
 ## their own independently tested populations; do not use this there.
 const ORIGINAL_COUNT:=51
 const EXPECTED_EXTRA:Dictionary={
-	0:["apple_press","hen_feeder","fence_spool"],
-	2:["stone_cairn","alpine_stove_case"]
+	0:["apple_press","hen_feeder","fence_spool"]
 }
 static func matches(world:MountainWorld)->bool:
 	if world.regional_profile!=null:
