@@ -101,13 +101,14 @@ func run()->void:
 	print("POPUP OPEN ",popup.visible," position=",popup.position," size=",popup.size," focused=",popup.get_focused_item()," root_embedded=",root.gui_embed_subwindows," renderer=",RenderingServer.get_current_rendering_method())
 	check(observed.opened and popup.visible,"map dropdown popup event from real mouse click")
 	var selected_point:=Vector2.INF
-	if popup.visible and root.gui_embed_subwindows and popup.item_count==3:
-		# Three same-font, nonseparator items. The middle of the *actual
-		# measured popup* lies in row 1. Its embedded Window position is
+	if popup.visible and root.gui_embed_subwindows and popup.item_count==StormRegion.NAMES.size():
+		# Equal-height same-font, nonseparator map items. The center of row
+		# index 1 derives from the actual popup size and item count. Its position is
 		# in the root viewport coordinates (root logical==framebuffer here).
 		# Route the pointer through the root Window exactly like player input;
 		# a direct child Viewport push_input bypasses popup window routing.
-		selected_point=Vector2(popup.position)+Vector2(popup.size)*.5
+		selected_point=Vector2(popup.position)+Vector2(float(popup.size.x)*.5,float(popup.size.y)*1.5/float(popup.item_count))
+		print("POPUP POINTER row=1 count=",popup.item_count," point=",selected_point)
 		await click_at(selected_point)
 	await frames(3)
 	print("POPUP SELECT point=",selected_point," signal=",observed.id," map=",game.map_id," selected=",game.map_menu.selected," visible=",popup.visible)
