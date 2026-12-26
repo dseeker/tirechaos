@@ -106,7 +106,7 @@ SUITES=[
  ("highland_light_normal_field","highland_light_normal_field_qa",["--highland-light-normal-field"],None),
  ("highland_survey_source","highland_survey_source_qa",["--highland-survey"],None),
  ("highland_survey_stage","highland_survey_stage_qa",["--highland-survey"],None),
- ("highland_survey_natural","highland_survey_natural_qa",["--highland-survey"],None),
+ ("highland_survey_natural","highland_survey_natural_qa",["--highland-survey"],"highland_natural"),
  ("highland_survey_habitat_cpu","highland_survey_habitat_cpu_qa",["--highland-survey","--highland-survey-habitat"],None),
  ("highland_survey_ecology_models","highland_survey_ecology_models_qa",[],None),
  ("highland_survey_exterior_field","highland_survey_exterior_field_qa",[],None),
@@ -453,6 +453,8 @@ def run_suite(suite,args,out):
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="irish_mapped_terminal":
             run_logged([sys.executable,"tests/validate_irish_mapped_terminal.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="highland_natural":
+            run_logged([sys.executable,"tests/validate_highland_natural.py",str(trace),str(log)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="terminal_telemetry":
             run_logged([sys.executable,"tests/validate_terminal_telemetry.py",str(trace),str(log)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="terrain_fx":
