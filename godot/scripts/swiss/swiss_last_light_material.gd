@@ -5,16 +5,37 @@ const ROOT:="res://assets/terrain/"
 const WHOLE:="res://assets/elevation/swiss/photo/swiss_photo_macro_2048.jpg"
 const TILE:=SOURCE+"swissimage_tile_50cm.jpg"
 const CROP:=SOURCE+"swissimage_native_10cm.jpg"
-const TILE_SHA:="f07e926e3579cf5665b9d45e614d2c794984d7d9e8f849278e080807f84eabec"
-const CROP_SHA:="ace382bf0a67bc0c16092c91c4d721d7ef1d95dbcad4f936f8eaa7a10b7dd2e3"
+const MANIFEST:=SOURCE+"swiss_last_light_survey.json"
+const PHOTO_RAW_SHA:="ba3aa0a209c2a137123bcf55a548c0359cdd771acdff16a40b889566e75a3a03"
+const DTM_RAW_SHA:="968eaac42a8d909cd73ee4a35d5b0883e6889c677fc7a6621c65f4ea95948068"
+
+static func _verified_photo_inputs()->bool:
+	if not FileAccess.file_exists(MANIFEST):return false
+	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if not parsed is Dictionary:return false
+	var m:Dictionary=parsed
+	var sources:Array=m.get("sources",[])
+	if sources.size()!=2 or str(sources[0].get("sha256",""))!=PHOTO_RAW_SHA or str(sources[1].get("sha256",""))!=DTM_RAW_SHA:return false
+	if str(sources[0].get("item_id",""))!="swissimage-dop10_2022_2784-1189" or str(sources[1].get("item_id",""))!="swissalti3d_2023_2784-1189":return false
+	if m.get("photo_world_bounds",[])!=[3040.,720.,4040.,1720.] or not is_equal_approx(float(m.get("photo_native_gsd_m",0.)),.1):return false
+	var crop:Dictionary=m.get("photo_native_crop",{})
+	if int(crop.get("x0",-1))!=0 or int(crop.get("y0",-1))!=1600 or int(crop.get("w",-1))!=2560 or int(crop.get("h",-1))!=2560:return false
+	var outputs:Dictionary=m.get("outputs",{})
+	for path in [TILE,CROP]:
+		var expected:Dictionary=outputs.get(path.get_file(),{})
+		var digest:String=str(expected.get("sha256",""))
+		if digest.length()!=64:return false
+		# Build/source render: exact generated file digest matches manifest.
+		# JPEG bits can legitimately vary with encoder; original source bytes,
+		# native dimensions, crop and registration above cannot vary.
+		if FileAccess.file_exists(path) and FileAccess.get_sha256(path)!=digest:return false
+		if not OS.has_feature("template") and not FileAccess.file_exists(path):return false
+	return true
 
 static func create()->ShaderMaterial:
 	if WebProfile.compatibility():return null
 	if not ResourceLoader.exists(TILE) or not ResourceLoader.exists(CROP) or not ResourceLoader.exists(WHOLE):return null
-	# Source file SHA is checked in editor/review and builds. Exported images
-	# resolve through compressed ResourceLoader remap; do not expect source JPG.
-	if not OS.has_feature("template"):
-		if FileAccess.get_sha256(TILE)!=TILE_SHA or FileAccess.get_sha256(CROP)!=CROP_SHA:return null
+	if not _verified_photo_inputs():return null
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/swiss_last_light_terrain.gdshader")
 	var tile:Texture2D=load(TILE);var crop:Texture2D=load(CROP)

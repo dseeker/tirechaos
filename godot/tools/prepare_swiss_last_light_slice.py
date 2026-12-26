@@ -6,7 +6,7 @@ from pathlib import Path
 import argparse,hashlib,json,urllib.request
 import numpy as np
 from osgeo import gdal
-from PIL import Image
+from PIL import Image,features,__version__ as PILLOW_VERSION
 gdal.UseExceptions()
 ROOT='https://data.geo.admin.ch'
 ITEMS={
@@ -57,6 +57,6 @@ def main():
  output={}
  for file in ('swissimage_native_10cm.jpg','swissimage_tile_50cm.jpg','swissalti3d_50cm_grid.bin'):
   f=args.out/file;output[file]={'sha256':sha(f),'bytes':f.stat().st_size}
- manifest=dict(attribution='©swisstopo',terms='https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices',reference='same official source library as Last Light; not the unknown exact author location',horizontal_crs='EPSG:2056',vertical_crs='EPSG:5728 LN02 orthometric metres',anchor_lv95=ANCHOR,datum_m=DATUM,photo_lv95_bounds=PHOTO_BOUNDS,photo_world_bounds=[3040,720,4040,1720],photo_native_crop=CROP,photo_native_gsd_m=.1,photo_tile_gsd_m=.5,photo_contains_baked_illumination_and_landcover=True,physical_microtile=MICRO,physical_world_origin=ORIGIN,physical_spacing_m=STEP,physical_shape=[N,N],physical_raw_altitude_min_max_m=[float(z.min()),float(z.max())],physical_raw_altitude_quantiles_m=[float(q) for q in np.quantile(z,[0,.1,.5,.9,1])],physical_registration='bilinear interpolation from true native pixel-centers to exact 0.5m Godot vertex grid; no invented noise or exaggeration; runtime seam feather into prior 10m physical base',sources=[p,d],outputs=output)
+ manifest=dict(attribution='©swisstopo',terms='https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices',reference='same official source library as Last Light; not the unknown exact author location',horizontal_crs='EPSG:2056',vertical_crs='EPSG:5728 LN02 orthometric metres',anchor_lv95=ANCHOR,datum_m=DATUM,photo_lv95_bounds=PHOTO_BOUNDS,photo_world_bounds=[3040,720,4040,1720],photo_native_crop=CROP,photo_native_gsd_m=.1,photo_tile_gsd_m=.5,photo_contains_baked_illumination_and_landcover=True,encoder={"pillow":PILLOW_VERSION,"jpeg":features.version("jpg"),"gdal":gdal.VersionInfo()},physical_microtile=MICRO,physical_world_origin=ORIGIN,physical_spacing_m=STEP,physical_shape=[N,N],physical_raw_altitude_min_max_m=[float(z.min()),float(z.max())],physical_raw_altitude_quantiles_m=[float(q) for q in np.quantile(z,[0,.1,.5,.9,1])],physical_registration='bilinear interpolation from true native pixel-centers to exact 0.5m Godot vertex grid; no invented noise or exaggeration; runtime seam feather into prior 10m physical base',sources=[p,d],outputs=output)
  (args.out/'swiss_last_light_survey.json').write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps(manifest,indent=2))
 if __name__=='__main__':main()
