@@ -26,7 +26,7 @@ static func _source_art(mat:ShaderMaterial)->bool:
 		var data:Dictionary=doc.source_rock_materials[role].files
 		for channel in data:
 			var item:Dictionary=data[channel]
-			var path:=ART_ROOT+role+"/"+str(item.file)
+			var path:String=ART_ROOT+str(role)+"/"+str(item.file)
 			if FileAccess.get_sha256(path)!=str(item.sha256):return false
 			var tex:=load(path) as Texture2D
 			if tex==null:return false
