@@ -191,7 +191,13 @@ func _seat_slice(started:int)->void:
 	while int(pending.index)<rows.size() and n<SLICE_POINTS and Time.get_ticks_usec()-started<SLICE_USEC:
 		var i:int=pending.index;pending.index+=1;n+=1
 		var row:Array=rows[i];var p:Vector2=row[0];var medium:bool=int(row[1])>=6;var h:float=row[2];var idx:int=pending.variant
-		var scale:=h/float(info[idx].height);var basis:=Basis(Vector3.UP,float(row[3])).scaled(Vector3.ONE*scale)
+		var scale:=h/float(info[idx].height)
+		# Keep the measured source-derived tuft footprint plausible as the
+		# longer role reaches .29m: no oversized radial grass bundles and
+		# no reintroducing giant verge obstacles. Same source seat and height.
+		var width_limit:=lerpf(.20,.30,clampf((h-.06)/.23,0.,1.))
+		var horizontal:=minf(scale,width_limit/maxf(.001,float(info[idx].width)))
+		var basis:=Basis(Vector3.UP,float(row[3])).scaled(Vector3(horizontal,scale,horizontal))
 		var y:=world.height(p.x,p.y)
 		if not is_finite(y):continue
 		var rootp:=Vector3(p.x,y,p.y);var transform:=Transform3D(basis,rootp-basis*info[idx].anchor)
@@ -199,8 +205,8 @@ func _seat_slice(started:int)->void:
 		var is_far:=i<int(pending.far_count)
 		if is_far:pending.far_transforms.append(transform)
 		var road:=role(p).r>.07
-		_add_summary(pending.near_summary,rootp,h,float(info[idx].width)*scale,bool(row[4]),medium,int(info[idx].tris),road)
-		if is_far:_add_summary(pending.far_summary,rootp,float(info[idx].far_height)*scale,float(info[idx].far_width)*scale,bool(row[4]),medium,int(info[idx].far_tris),road)
+		_add_summary(pending.near_summary,rootp,h,float(info[idx].width)*horizontal,bool(row[4]),medium,int(info[idx].tris),road)
+		if is_far:_add_summary(pending.far_summary,rootp,float(info[idx].far_height)*scale,float(info[idx].far_width)*horizontal,bool(row[4]),medium,int(info[idx].far_tris),road)
 	if int(pending.index)<rows.size():return
 	# Only two cached buffers per whole spatial cell (near or far visible).
 	# Upload bounded chunks, never sync-write thousands of transforms in one frame.
