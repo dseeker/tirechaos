@@ -27,6 +27,9 @@ uniform bool survey_native_ortho=false;
 uniform bool survey_whole_ortho=false;
 uniform bool survey_mapped_plateau_turf=false;
 uniform bool survey_directional_strata=false;
+// Diagnostic native-only option: do not drape top-down geographic color
+// into steep rock walls. Material only; terrain geometry untouched.
+uniform bool survey_wall_aerial_separation=false;
 uniform sampler2D survey_whole_detail : filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_whole_rgb : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2DArray wall_color_height : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -56,6 +59,9 @@ void fragment(){
   n=normalize(mix(n,source_n,source_weight));
  }
  float slope=1.0-abs(n.y);
+ // Both actual emitted slope and source normal block nadir color on steep
+ // surfaces. Soft continuous gate avoids painted slope boundaries.
+ float wall_sep=survey_wall_aerial_separation&&survey_art&&survey_cliffs?smoothstep(.22,.62,max(slope,1.0-abs(normalize(world_n).y))):0.0;
  // No tightly regular sinusoidal stripes. Coherent talus and vegetation mosaics over metres and hundreds of metres.
  float field=noise(p*.009)*.60+noise(p*.026+vec2(8.7,12.4))*.40;
  float grain=noise(p*.12)*.64+noise(p*.32+vec2(1.9,6.1))*.36;
@@ -183,19 +189,25 @@ void fragment(){
   float far_mix=smoothstep(30.0,260.0,length(VERTEX));
   float geo_l=max(.045,dot(geo_color,vec3(.2126,.7152,.0722)));
   vec3 chroma=clamp(geo_color/geo_l,vec3(.63),vec3(1.5));
-  col*=mix(vec3(1.0),chroma,.32);
-  col=mix(col,geo_color,far_mix*(survey_cliffs?(survey_whole_ortho?mix(.94,.72,cliff):.72):.89));
+  col*=mix(vec3(1.0),chroma,.32*(1.0-wall_sep*.94));
+  col=mix(col,geo_color,far_mix*(survey_cliffs?(survey_whole_ortho?mix(.94,.72,cliff):.72):.89)*(1.0-wall_sep*.98));
   if(survey_cliffs){
    // On actual steep limestone faces, retain the photographed mineral
    // scan and high-contrast ground-source tint rather than replacing it
    // with flat far atlas average. Deep dark vegetation remains geometric.
    vec3 cliff_macro=limestone(texture(cliff_albedo,world_p.zy/27.0).rgb*w.x+texture(cliff_albedo,world_p.xz/27.0).rgb*w.y+texture(cliff_albedo,world_p.xy/27.0).rgb*w.z);
-   col=mix(col,mix(geo_color,cliff_macro,.55),cliff*far_mix*.58);
+   // Preserve real mapped carbonate category as a broad mineral tint, not
+   // the per-pixel overhead photograph pattern at steep angles. Existing
+   // real world-XYZ scan remains the lateral surface at every angle.
+   float geo_carbonate=1.0-smoothstep(.045,.19,abs(habitat.b-.25));
+   vec3 class_tint=mix(vec3(.90,.86,.81),vec3(.98,1.0,1.035),geo_carbonate);
+   vec3 macro_source=mix(mix(geo_color,cliff_macro,.55),cliff_macro*class_tint,wall_sep);
+   col=mix(col,macro_source,cliff*far_mix*.58);
    // Calibrated against actual reference appearance, retain neutral grey
    // carbonate and darker mapped woodland instead of washed chalk.
    col*=mix(1.0,.65,cliff*far_mix*.9);
    col*=mix(vec3(1.0),vec3(.94,.97,1.04),cliff*.35);
-   col*=mix(1.0,.52,smoothstep(.15,.55,habitat.r));
+   col*=mix(1.0,.52,smoothstep(.15,.55,habitat.r)*(1.0-wall_sep*.92));
   }
   // No geometric displacement or fake sun-direction color.
  }
@@ -229,7 +241,7 @@ void fragment(){
   // exposed side projections. Avoid averaging a cliff with horizontal
   // ground projection. Strictly measured steep faces and mapped geology.
   float steep=smoothstep(.22,.62,1.0-abs(n.y));
-  wall_weight=steep*(1.0-habitat.g*.70);
+  wall_weight=steep*(1.0-habitat.g*.70*(1.0-wall_sep*.85));
   float carbonate=1.0-smoothstep(.045,.19,abs(habitat.b-.25));
   vec2 side=pow(abs(n.xz),vec2(8.0));side/=max(.001,side.x+side.y);
   float far_wall=smoothstep(35.0,230.0,length(VERTEX));
