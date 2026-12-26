@@ -2,23 +2,31 @@ extends Node
 ## Ship a small OFL symbol fallback so the same visible lock, star, play,
 ## menu and navigation icons work in desktop and the exported Web build.
 ## No system font, network access, font replacement, or per-frame shaping.
-const ARROWS:Font=preload("res://assets/fonts/UI-Arrows.ttf")
-const SYMBOLS:Font=preload("res://assets/fonts/UI-Symbols.ttf")
-const DISPLAY:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
+var arrows:Font
+var symbols:Font
+var display:Font
 const ICONS:Array[String]=["←","↑","→","↓","▦","▶","★","☆","☰","✓","🔒"]
 var _coverage:Dictionary={}
 func _enter_tree()->void:
+	# First editor import has not created the font resources yet. Runtime
+	# loads the imported local resources after Godot completes scanning.
+	arrows=load("res://assets/fonts/UI-Arrows.ttf") as Font
+	symbols=load("res://assets/fonts/UI-Symbols.ttf") as Font
+	display=load("res://assets/fonts/BebasNeue-Regular.ttf") as Font
+	if arrows==null or symbols==null or display==null:
+		push_error("Bundled UI symbol fonts missing")
+		return
 	var fallback:Font=ThemeDB.fallback_font
 	var default_theme:Theme=ThemeDB.get_default_theme()
-	var extras:Array[Font]=[ARROWS,SYMBOLS]
+	var extras:Array[Font]=[arrows,symbols]
 	_add(fallback,extras)
 	if default_theme!=null:_add(default_theme.default_font,extras)
 	var project_theme:Theme=ThemeDB.get_project_theme()
 	if project_theme!=null:_add(project_theme.default_font,extras)
 	# Keep Bébas for heading letters. The base UI text face is last fallback.
-	var display_extras:Array[Font]=[ARROWS,SYMBOLS]
-	if fallback!=null and fallback!=DISPLAY:display_extras.append(fallback)
-	_add(DISPLAY,display_extras)
+	var display_extras:Array[Font]=[arrows,symbols]
+	if fallback!=null and fallback!=display:display_extras.append(fallback)
+	_add(display,display_extras)
 func _add(font:Font,extras:Array[Font])->void:
 	if font==null:return
 	var fallbacks:Array[Font]=font.fallbacks
@@ -40,13 +48,17 @@ func coverage()->Dictionary:
 	var label:=Label.new()
 	add_child(label)
 	var normals:Font=label.get_theme_font("font")
-	var faces:Dictionary={"control":normals,"fallback":ThemeDB.fallback_font,"display":DISPLAY}
+	var faces:Dictionary={"control":normals,"fallback":ThemeDB.fallback_font,"display":display}
 	var missing:Array[String]=[]
 	var shaped:=0
 	for key in faces:
 		for icon in ICONS:
 			if _shape(faces[key],icon):shaped+=1
 			else:missing.append(str(key)+":"+icon)
+	var bundled:=0
+	for i in ICONS.size():
+		if _shape(arrows if i<4 else symbols,ICONS[i]):bundled+=1
+		else:missing.append("bundled:"+ICONS[i])
 	label.queue_free()
-	_coverage={"complete":missing.is_empty(),"shaped":shaped,"expected":faces.size()*ICONS.size(),"missing":missing}
+	_coverage={"complete":missing.is_empty(),"shaped":shaped,"expected":faces.size()*ICONS.size(),"bundled":bundled,"missing":missing}
 	return _coverage
