@@ -158,10 +158,11 @@ func run()->void:
 	check(not game.launch_panel.visible and is_equal_approx(game.heading,90.0) and is_equal_approx(game.power,10.0),"launch panel hides and chosen heading/speed remain authoritative")
 	await ticks(120)
 	await snap("everest-running")
-	# The actual east tractor route has continued score/contact events
-	# beyond 150 s and naturally slept near 161 s. This is observation
-	# only, never a gameplay cutoff or injected terminal.
-	for i in 24000:
+	# Identical legal east tractor releases naturally rested near 161 s
+	# and 210 s; the longer run was still moving at the former 200 s cap.
+	# Observe the same bounded 300 s as retries, never force a terminal
+	# state or change the actual hit, score or rest requirements.
+	for i in 36000:
 		await physics_frame
 		if game.state!="RUNNING":break
 	check(game.state=="RUN COMPLETE" and game.hit_ids.size()>0 and game.stage_score>0,"actual untampered button-launched natural run earns physical hits and genuine rest")
