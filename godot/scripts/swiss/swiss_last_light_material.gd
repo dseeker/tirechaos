@@ -28,4 +28,17 @@ static func create()->ShaderMaterial:
 			var tex:Texture2D=load(ROOT+id+"_"+channel+".jpg")
 			if tex==null:return null
 			mat.set_shader_parameter(role+"_"+("color" if channel=="albedo" else channel),tex)
+	var ground:="res://assets/swiss_last_light/forrest_ground_03/"
+	if ResourceLoader.exists(ground+"albedo.jpg") and ResourceLoader.exists(ground+"normal.jpg") and ResourceLoader.exists(ground+"arm.jpg"):
+		mat.set_shader_parameter("soil_color",load(ground+"albedo.jpg"))
+		mat.set_shader_parameter("soil_normal",load(ground+"normal.jpg"))
+		mat.set_shader_parameter("soil_roughness",load(ground+"arm.jpg"))
+		mat.set_shader_parameter("soil_roughness_is_arm",true)
+		mat.set_shader_parameter("soil_span_m",2.0)
+	var rock:="res://assets/swiss_last_light/rock_face_02/textures/"
+	if ResourceLoader.exists(rock+"rock_face_02_diff_2k.jpg") and ResourceLoader.exists(rock+"rock_face_02_nor_gl_2k.jpg") and ResourceLoader.exists(rock+"rock_face_02_arm_2k.jpg"):
+		mat.set_shader_parameter("rock_color",load(rock+"rock_face_02_diff_2k.jpg"))
+		mat.set_shader_parameter("rock_normal",load(rock+"rock_face_02_nor_gl_2k.jpg"))
+		mat.set_shader_parameter("rock_roughness",load(rock+"rock_face_02_arm_2k.jpg"))
+		mat.set_shader_parameter("rock_roughness_is_arm",true)
 	return mat

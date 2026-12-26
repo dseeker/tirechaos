@@ -19,6 +19,8 @@ uniform sampler2D snow_color:source_color,repeat_enable,filter_linear_mipmap_ani
 uniform sampler2D snow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D snow_roughness:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform float soil_span_m=2.0;
+uniform bool soil_roughness_is_arm=false;
+uniform bool rock_roughness_is_arm=false;
 uniform float grass_span_m=1.6;
 uniform float rock_span_m=3.0;
 varying vec3 world_p;
@@ -78,7 +80,7 @@ void fragment(){
  // at medium/far scale. No synthetic texture tiling in the distant hills.
  float far_photo=geographic*mix(.68,.90,tile_w)*smoothstep(22.0,135.0,dist);
  ALBEDO=mix(surface,photo*1.12,far_photo);
- float rough=texture(grass_roughness,p/grass_span_m).r*w.x+texture(soil_roughness,p/soil_span_m).r*w.y+triplanar_r(rock_roughness,world_p,tri,rock_span_m)*w.z+texture(snow_roughness,p/3.0).r*w.w;
+ float rough=texture(grass_roughness,p/grass_span_m).r*w.x+(soil_roughness_is_arm?texture(soil_roughness,p/soil_span_m).g:texture(soil_roughness,p/soil_span_m).r)*w.y+(rock_roughness_is_arm?triplanar_rgb(rock_roughness,world_p,tri,rock_span_m).g:triplanar_r(rock_roughness,world_p,tri,rock_span_m))*w.z+texture(snow_roughness,p/3.0).r*w.w;
  ROUGHNESS=mix(clamp(rough,.54,.99),.88,smoothstep(50.0,180.0,dist));
  SPECULAR=.24;
  vec2 gn=texture(grass_normal,p/grass_span_m).rg*2.0-1.0;

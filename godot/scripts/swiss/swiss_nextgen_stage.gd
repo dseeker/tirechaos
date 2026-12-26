@@ -16,6 +16,8 @@ var release_index:=1
 var director:EverestScaleDirector
 var hud:EverestTelemetryHUD
 var targets:SwissTargetField
+const LAST_LIGHT_DRESS=preload("res://scripts/swiss/swiss_last_light_set_dress.gd")
+var last_light_dress:Node3D
 var tire:TireDeformableBody
 var rubber:ShaderMaterial
 var career:=CareerRuntime.new()
@@ -117,6 +119,11 @@ func _setup_stage()->void:
 	targets=SwissTargetField.new();add_child(targets);targets.configure(world,visual)
 	targets.enabled=target_patches_enabled
 	landmarks.configure_forest_fill(targets)
+	if is_instance_valid(last_light_dress):last_light_dress.queue_free();last_light_dress=null
+	if visual and LAST_LIGHT_DRESS.requested() and world.last_light_surface!=null:
+		var dress:=LAST_LIGHT_DRESS.new()
+		if dress.configure(world,landmarks,targets):add_child(dress);last_light_dress=dress
+		else:dress.free()
 	_event("swiss_stage_loaded",{"stage":STAGE,"true_scale":true,"elevation_datum_m":world.altitude_m(0.0),"authored_targets":targets.source_count,"mode":career.mode,"selected_tire":career.selected_id})
 	if not career.progress.stage_available(STAGE,career.mode):
 		state="LOCKED";_locked_preview();_refresh_picker();return
@@ -175,6 +182,7 @@ func _reset_tire()->void:
 	world.request_chunks(tire.position)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(tire.position)
 	targets.sync(tire.position);landmarks.sync(tire.position)
+	if is_instance_valid(last_light_dress):last_light_dress.sync(tire.position)
 	director.configure(world,radius,exposure)
 	if WebProfile.compatibility():director.attributes=null
 	var range_mps:=CareerLaunchProfile.speed_range(spec)
@@ -279,6 +287,7 @@ func _physics_process(delta:float)->void:
 	# clipmap mask, not the previous tile. Physical terrain/target order
 	# remains unchanged; optional renderer owns no physics.
 	targets.sync(p);landmarks.sync(p)
+	if is_instance_valid(last_light_dress):last_light_dress.sync(p)
 	for m in tire.surface_manifolds:
 		if is_instance_valid(m.collider) and m.collider.is_in_group(SwissTerrain.COLLISION_GROUP):
 			snow.observe(m.point,m.velocity,m.incoming,m.impulse,tire.mass,radius,float(spec.width),m.slip,m.dt)
@@ -450,6 +459,9 @@ func _lighting()->void:
 	if "--baseline-swiss-visual" not in OS.get_cmdline_user_args():
 		SwissVisualCalibration.apply(en,sun,exposure,WebProfile.compatibility(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
 		DesktopVisualQuality.install_surveyed(self,en,sun,STAGE)
+	if LAST_LIGHT_DRESS.requested() and world.last_light_surface!=null and ResourceLoader.exists("res://scripts/swiss/swiss_last_light_environment.gd"):
+		var fresh_sky:Variant=load("res://scripts/swiss/swiss_last_light_environment.gd")
+		if not fresh_sky.apply(en,sun,exposure,120.0):push_warning("Last Light environment unavailable; retain prior sky")
 	if WebProfile.compatibility() and not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):exposure=null
 
 func _exploration_start()->Vector3:

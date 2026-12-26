@@ -1,0 +1,15 @@
+# Swiss Last Light physical environment – isolated native art resource
+
+**Source:** [Hilly Terrain 01 (Pure Sky)](https://polyhaven.com/a/hilly_terrain_01_puresky), Sergej Majboroda (original), Jarod Guest (pure-sky edit), Poly Haven, CC0. Raw [original 1K Radiance HDR](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/hilly_terrain_01_puresky_1k.hdr), 1,216,388 bytes, official MD5 `c2663d360bfc98605bf0226f568a3429`, independently checked SHA256 `47b997cf6e4f48b93ddf7f81fbc06c43a50d80b822996e899d04c8e4f340a535`. Sky-only; photographed landscapes from a different location are NOT substituted for Swiss geography. Gradual source cloud and haze only, no procedural fake sky.
+
+Actual reference used for composition, not copied game assets: [Last Light creator screenshot](https://github.com/mromidev/opus-5.6-workflow/blob/cd50ff199/img/last-light.jpg). Low warm back/sidelight, soft distance veil, dark foreground with material response, no color-filter trick. The selected source HDR has measured RGBE solar centroid azimuth 215.9156°, elevation 11.3896°; source-angle convention north `-Z`, east `+X`. Direct solar radiance integral 2.333996 relative, diffuse horizontal 2.090414 relative (raw upper hemisphere excluding measured 1° solar disc). Source RGB integration gives approx 4119 K CCT, not instrument-calibrated. Solar-lobe adjacent sampled RGB `(38.75,25.25,10.375)` in annulus 1.3–2.4°. IBL-only pass replaces measured solar lobe (and mirrored lower sky duplicate) with that measured adjacent source value; the actual background uses original unaltered radiance. DirectionalLight supplies the physical key, avoiding double sunlight. Remaining sky uses genuine captured radiance. Sky scale 8000 nits is artistic scene calibration, not absolute measured source luminance. Direct lux ≈18,672 from source-relative integral multiplied by chosen scale. Source photo rotated to authored azimuth 120°, not historical Swiss solar position. Actual local SwissALTI source q=(3140,1020), az120° terrain horizon +2.25° within ~1km, thus local source elevation 11.39° is clear; full-stage horizon needs measured engine verification.
+
+Use:
+
+```gdscript
+# Native art opt-in in SwissNextgenStage._lighting() *after* existing default setup,
+# *before* director.configure() copies the world exposure.
+SwissLastLightEnvironment.apply(en,sun,exposure,120.0)
+```
+
+This does not touch any shared gameplay camera. Optional `capture_lens(exposure,focus_m,35.0,8.0)` returns a new physical camera resource solely for opt-in still capture; to retain matched comparison, reuse exact same focal length, pose and focus. World fixed f/8, 1/200, ISO100; AgX; no adjustment filter; metric extinction 0.00032/m, near 30m transmission 99%, 4km transmission ~28%. Actual aerial perspective uses photographed sky. No Web/default changes; missing native resources safely return false. Keep enabled only on the explicit clean Swiss replacement profile, never apply to old terrain by default. This is a separate physical art resource, not visual acceptance of the game; review actual same-geometry native A/B.
