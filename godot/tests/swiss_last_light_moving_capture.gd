@@ -7,7 +7,11 @@ const Runtime=preload("res://scripts/career_runtime.gd")
 const Track=preload("res://tests/swiss_last_light_track_camera.gd")
 const CAPTURE_FPS:=24
 const DEFAULT_FRAMES:=72
-const HEADING_DEG:=95.0
+const DEFAULT_HEADING_DEG:=95.0
+var capture_heading_deg:=DEFAULT_HEADING_DEG
+var explicit_start:=Vector2(INF,INF)
+var explicit_power:float=-1.0
+var road_composition:=false
 const TIRE_ID:="suv"
 const SURVEY_SHA:="3d054024a6e3a86cd013fb4266f9ae43efd667db4e1226388790f8f7401d7d46"
 const SURVEY_PATH:="res://assets/swiss_last_light/survey/swissalti3d_50cm_grid.bin"
@@ -31,7 +35,7 @@ func ticks(n:int)->void:
 func _site_art_score(q:Vector2,trees:Array[Vector2],rocks:Array[Vector2])->Dictionary:
 	# Same authored source positions in both arms. Prefer a legal clear
 	# corridor with visible existing tree/rock sites, never add new props.
-	var a:=deg_to_rad(HEADING_DEG)
+	var a:=deg_to_rad(capture_heading_deg)
 	var dir:=Vector2(sin(a),-cos(a))
 	var view:=dir.rotated(deg_to_rad(50.))
 	var score:=0.
@@ -57,6 +61,11 @@ func _site_art_score(q:Vector2,trees:Array[Vector2],rocks:Array[Vector2])->Dicti
 	score-=near_corridor*5.
 	return {"score":score,"potential_tree_views":visible_trees,"potential_rock_views":visible_rocks,"close_path_sites":near_corridor}
 func _select_placement()->Dictionary:
+	if explicit_start.is_finite():
+		var checked:Dictionary=await game.explore_place(explicit_start,TIRE_ID)
+		print("LAST LIGHT EXPLICIT SURVEY ROAD PLACEMENT ",JSON.stringify({"site":[explicit_start.x,explicit_start.y],"heading_deg":capture_heading_deg,"accepted":checked.get("ok",false),"reason":checked.get("reason","")}))
+		if checked.get("ok",false):return {"site":explicit_start,"index":-1,"art_probe":{"actual_explicit_survey_site":true},"placement":checked}
+		return {}
 	var trees:Array[Vector2]=[];var rocks:Array[Vector2]=[]
 	for k in game.landmarks.tree_sites:
 		for site in game.landmarks.tree_sites[k]:
@@ -113,6 +122,22 @@ func run()->void:
 		if arg.begins_with("--capture-source-sha="):source_sha=arg.trim_prefix("--capture-source-sha=")
 		if arg.begins_with("--capture-frames="):frame_count=clampi(arg.trim_prefix("--capture-frames=").to_int(),12,120)
 		if arg.begins_with("--capture-site="):site_choice=clampi(arg.trim_prefix("--capture-site=").to_int(),0,SITES.size()-1)
+		if arg.begins_with("--capture-start="):
+			var q:=arg.trim_prefix("--capture-start=").split(",")
+			if q.size()!=2 or not q[0].is_valid_float() or not q[1].is_valid_float():quit(2);return
+			explicit_start=Vector2(q[0].to_float(),q[1].to_float())
+		if arg.begins_with("--capture-heading="):
+			var h:=arg.trim_prefix("--capture-heading=")
+			if not h.is_valid_float():quit(2);return
+			capture_heading_deg=fposmod(h.to_float(),360.)
+		if arg.begins_with("--capture-power="):
+			var power_arg:=arg.trim_prefix("--capture-power=")
+			if not power_arg.is_valid_float():quit(2);return
+			explicit_power=power_arg.to_float()
+		if arg=="--capture-road-composition":road_composition=true
+		if arg=="--capture-road-camera-right":track.camera_side=1.0
+	if road_composition and not explicit_start.is_finite():printerr("Road composition requires an explicitly verified survey site");quit(2);return
+	track.road_composition=road_composition
 	candidate="--swiss-last-light-slice" in OS.get_cmdline_user_args()
 	var rd:=RenderingServer.get_rendering_device()
 	var driver:=RenderingServer.get_current_rendering_driver_name()
@@ -134,7 +159,7 @@ func run()->void:
 	await ticks(6)
 	world=game.world as SwissTerrain
 	if world==null or not world.is_true_scale_swiss() or world.last_light_surface==null or not runtime.exploring() or not runtime.read_only or game.state!="READY":quit(4);return
-	game.heading=HEADING_DEG
+	game.heading=capture_heading_deg
 	var chosen:Dictionary=await _select_placement()
 	if chosen.is_empty():printerr("No legal surveyed source placement");quit(5);return
 	if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
@@ -161,7 +186,7 @@ func run()->void:
 	camera.attributes=camera_attributes;camera.make_current()
 	camera.near=camera_attributes.frustum_near;camera.far=camera_attributes.frustum_far
 	camera.fov=camera_attributes.get_fov()
-	var direction:=Vector3(sin(deg_to_rad(HEADING_DEG)),0.,-cos(deg_to_rad(HEADING_DEG)))
+	var direction:=Vector3(sin(deg_to_rad(capture_heading_deg)),0.,-cos(deg_to_rad(capture_heading_deg)))
 	track.reset(direction)
 	var ready_pose:Transform3D=game.tire.global_transform
 	# Only for this review: hide HUD and detach the automatic player
@@ -182,9 +207,12 @@ func run()->void:
 	if game.tire.global_transform!=ready_pose or game.state!="READY":quit(7);return
 	paused=false
 	Engine.time_scale=1.0
-	var power:float=CareerLaunchProfile.speed_range(game.spec).y
+	var legal_speeds:=CareerLaunchProfile.speed_range(game.spec)
+	var power:float=legal_speeds.y if explicit_power<0. else explicit_power
+	if not is_finite(power) or power<legal_speeds.x or power>legal_speeds.y:
+		printerr("Requested physical legal power outside allowed tire range");quit(8);return
 	# Real public legal launch, including actual Jolt inertia and spin cap.
-	if not game.launch(power,HEADING_DEG):printerr("Actual legal Explore launch rejected");quit(8);return
+	if not game.launch(power,capture_heading_deg):printerr("Actual legal Explore launch rejected");quit(8);return
 	camera.make_current()
 	var start:Vector3=game.tire.global_position
 	var initial_velocity:Vector3=game.tire.linear_velocity
@@ -210,6 +238,9 @@ func run()->void:
 		for m in game.tire.surface_manifolds:
 			if is_instance_valid(m.collider) and m.collider.is_in_group(SwissTerrain.COLLISION_GROUP):grounded=true;break
 		if grounded:contact_frames+=1
+		var b:Basis=game.tire.global_basis.orthonormalized()
+		var vertical_extent:=radius*sqrt(b.x.y*b.x.y+b.y.y*b.y.y)+width*.5*absf(b.z.y)
+		var surface_gap:=p.y-vertical_extent-world.height(p.x,p.z)
 		await RenderingServer.frame_post_draw
 		var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var prims:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
@@ -218,13 +249,13 @@ func run()->void:
 		var path:=output.path_join(name)
 		if im==null or im.is_empty() or im.get_size()!=Vector2i(1280,720) or im.save_png(path)!=OK or draws<=0 or prims<=0:
 			printerr("Invalid actual 720p framebuffer ",i);quit(10);return
-		var row:={"name":name,"index":i,"simulation_s":sim,"physics_tick":Engine.get_physics_frames()-start_physics_tick,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"angular_velocity":LabTrace.vec(game.tire.angular_velocity),"basis":[LabTrace.vec(game.tire.global_basis.x),LabTrace.vec(game.tire.global_basis.y),LabTrace.vec(game.tire.global_basis.z)],"speed_mps":v.length(),"path_m":game.path_length,"actual_surface_contact":grounded,"surface":world.surface_kind(p.x,p.z),"camera":view,"art":art,"score":game.stage_score,"hits":game.hit_ids.keys(),"draws":draws,"primitives":prims,"sha256":FileAccess.get_sha256(path)}
+		var row:={"name":name,"index":i,"simulation_s":sim,"physics_tick":Engine.get_physics_frames()-start_physics_tick,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"angular_velocity":LabTrace.vec(game.tire.angular_velocity),"basis":[LabTrace.vec(game.tire.global_basis.x),LabTrace.vec(game.tire.global_basis.y),LabTrace.vec(game.tire.global_basis.z)],"speed_mps":v.length(),"path_m":game.path_length,"actual_surface_contact":grounded,"estimated_physical_surface_gap_m":surface_gap,"surface":world.surface_kind(p.x,p.z),"camera":view,"art":art,"score":game.stage_score,"hits":game.hit_ids.keys(),"draws":draws,"primitives":prims,"sha256":FileAccess.get_sha256(path)}
 		frames.append(row)
 		print("LAST LIGHT ACTUAL FRAME ",i," sim=",sim," speed=",v.length()," draws=",draws," envelope=",view.envelope," art=",art.get("in_camera_frustum_count",0))
 		if not view.terrain_clear or not view.envelope.full:failures+=1
 	RenderingServer.render_loop_enabled=false
 	var final_state:String=game.state
-	var doc:={"source_sha":source_sha,"renderer":"forward_plus","driver":driver,"device":device,"software":("llvmpipe" in device.to_lower() or "lavapipe" in device.to_lower()),"physical_units":true,"capture_fps":CAPTURE_FPS,"width":1280,"height":720,"candidate":candidate,"actual_free_explore_no_record":runtime.exploring() and runtime.read_only,"actual_legal_launch":true,"staged_start_site_index":chosen.index,"start_xz_m":[chosen.site.x,chosen.site.y],"art_probe":chosen.art_probe,"start_position":LabTrace.vec(start),"initial_velocity":LabTrace.vec(initial_velocity),"heading_deg":HEADING_DEG,"requested_legal_power_mps":power,"tire_id":TIRE_ID,"mass_kg":mass,"radius_m":radius,"width_m":width,"survey_sha256":FileAccess.get_sha256(SURVEY_PATH),"asset_manifest_sha256":FileAccess.get_sha256("res://assets/swiss_last_light/SOURCES.json"),"actual_source_detail":world.detail_snapshot(),"material_shader":shader,"lighting":lighting,"base_ev100":base_ev,"camera_ev100":log(camera_attributes.exposure_aperture*camera_attributes.exposure_aperture*camera_attributes.exposure_shutter_speed*100./camera_attributes.exposure_sensitivity)/log(2.),"camera_focal_mm":camera_attributes.frustum_focal_length,"camera_aperture":camera_attributes.exposure_aperture,"final_state":final_state,"source_art_active_max":max_art_active,"source_art_in_frustum_max":max_art_visible,"actual_contact_frames":contact_frames,"artificial_motion_blur":false,"frame_interpolation":false,"args":OS.get_cmdline_user_args(),"frames":frames}
+	var doc:={"source_sha":source_sha,"renderer":"forward_plus","driver":driver,"device":device,"software":("llvmpipe" in device.to_lower() or "lavapipe" in device.to_lower()),"physical_units":true,"capture_fps":CAPTURE_FPS,"width":1280,"height":720,"candidate":candidate,"actual_free_explore_no_record":runtime.exploring() and runtime.read_only,"actual_legal_launch":true,"road_composition":road_composition,"staged_start_site_index":chosen.index,"start_xz_m":[chosen.site.x,chosen.site.y],"art_probe":chosen.art_probe,"start_position":LabTrace.vec(start),"initial_velocity":LabTrace.vec(initial_velocity),"heading_deg":capture_heading_deg,"requested_legal_power_mps":power,"tire_id":TIRE_ID,"mass_kg":mass,"radius_m":radius,"width_m":width,"survey_sha256":FileAccess.get_sha256(SURVEY_PATH),"asset_manifest_sha256":FileAccess.get_sha256("res://assets/swiss_last_light/SOURCES.json"),"actual_source_detail":world.detail_snapshot(),"material_shader":shader,"lighting":lighting,"base_ev100":base_ev,"camera_ev100":log(camera_attributes.exposure_aperture*camera_attributes.exposure_aperture*camera_attributes.exposure_shutter_speed*100./camera_attributes.exposure_sensitivity)/log(2.),"camera_focal_mm":camera_attributes.frustum_focal_length,"camera_aperture":camera_attributes.exposure_aperture,"final_state":final_state,"source_art_active_max":max_art_active,"source_art_in_frustum_max":max_art_visible,"actual_contact_frames":contact_frames,"artificial_motion_blur":false,"frame_interpolation":false,"args":OS.get_cmdline_user_args(),"frames":frames}
 	var out:=FileAccess.open(output.path_join("last-light-moving-review.json"),FileAccess.WRITE)
 	if out==null:quit(10);return
 	out.store_string(JSON.stringify(doc,"\t")+"\n");out.close()
