@@ -55,6 +55,7 @@ jobs:
           (cd "$RUNNER_TEMP" && sha256sum -c "$RUNNER_TEMP/review-input/SHA256SUMS.txt")
           python3 godot/tools/stage_swiss_native_archive.py --project godot --archive "$RUNNER_TEMP/review-input/native-data.zip" --source-cache "$RUNNER_TEMP/unused"
           cp -a "$RUNNER_TEMP/review-input/scenic_40m/." godot/assets/elevation/swiss/scenic_40m/
+          mkdir -p "$RUNNER_TEMP/road/raw" "$RUNNER_TEMP/road/generated"
           timeout 900s /usr/bin/python3 godot/tools/prepare_swiss_last_light_road.py --cache "$RUNNER_TEMP/road/raw" --out "$RUNNER_TEMP/road/generated" 2>&1 | tee review/road-source.log
           cp "$RUNNER_TEMP/road/generated/road_dtm_50cm.bin" "$RUNNER_TEMP/road/generated/road_landcover_10cm.png" godot/assets/swiss_last_light/road/
           echo "0fb41610bbcd2ee24f82c51ad37e43a17d74c792879b3e142d4c87ce876ff4bb  godot/assets/swiss_last_light/road/road_source_layout.json" | sha256sum -c -
