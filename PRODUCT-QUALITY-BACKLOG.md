@@ -19,7 +19,7 @@ No version increase merely because source exists or an isolated fixture passes. 
 
 | Train | Deliverable and release gate |
 |---|---|
-| **v0.3.1** corrective preview | Remove chunky rolling debris, stabilize Web shadows, read-only developer unlock. Candidate staging CI running; exact full native, browser, desktop + arm64 build required before deployment. |
+| **v0.3.1** corrective preview | Remove chunky rolling debris, stabilize Web shadows, read-only developer unlock. Published after exact native, exported browser, desktop + arm64 gate and verified public deployment. |
 | **v0.4.x** world & player control | Full geography and free exploration; scale-correct tires; long Avalanche; branching routes; skill-based launch UI; collectible rings; mode tire selection. Release a coherent tested increment as ready, not one enormous unverified merge. |
 | **v0.5.x** visual quality | Photo-led whole-map compositions, terrain detail and material quality, life/atmosphere, native GPU visual/temporal evidence; optimized Web fallback. |
 | **v0.6.x** physics & progression | Persistent and movable targets; material-specific response; per-tire 3×3 customization; validated fittings, earned unlocks, mastery and all applicable powers. |
@@ -29,6 +29,8 @@ No version increase merely because source exists or an isolated fixture passes. 
 | **v1.0** launch | No known critical defects, versioned Web and desktop releases, actual desktop acceptance, compelling press kit and clear controls. |
 
 ## P0: immediate player-facing fixes (parallel lanes)
+
+**26 December actual follow-up:** see [core v0.4 release checkpoint](ROADMAP.md) and [seven-area visual evidence](godot/docs/PHOTOREAL-ITERATION-2026-12-26.md). The real exported Web screenshot audit found missing font glyphs, an outdated eleven-mode start caption (actual hub has 12), and an opaque carton impact dust cloud obscuring the tire; isolated fixes and exact actual UI/cinematic review are underway. Keep hardware performance separate from software screenshots. An independently verified exact 271° natural arch launch preserves actual solver excavation, fragments and score; full unified gate now reruns 259 suites.
 
 | ID | Task | Current evidence / acceptance gate |
 |---|---|---|
