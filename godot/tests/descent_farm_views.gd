@@ -17,20 +17,7 @@ func snap(label:String,at:Vector3,focus:Vector3,fov:float)->void:
 	RenderingServer.render_loop_enabled=false
 func ticks(n:int)->void:
 	for i in n:await physics_frame
-func launch_local(id:String,heading:Vector3)->void:
-	game.power_slider.value=12
-	game.aim_slider.value=rad_to_deg(atan2(heading.z,heading.x))
-	game.launch()
-	await ticks(3)
-	var rec:Dictionary=game.world.farm_props.sections[id]
-	var body:StaticBody3D=rec.base if rec.kind=="dry_stone" else rec.breakable
-	var p:Vector3=body.global_position-heading*2.6
-	p.y=game.world.height(p.x,p.z)+game.effective_spec().radius+0.12
-	game.tire.global_position=p
-	game.last_position=p
-	game.last_x=p.x
-	game.tire.linear_velocity=heading*12.0
-	game.tire.angular_velocity=Vector3.UP.cross(heading)*12.0/game.effective_spec().radius
+const ContactFixture=preload("res://tests/farm_contact_fixture.gd")
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):path=arg.trim_prefix("--capture-dir=")
@@ -45,10 +32,13 @@ func run()->void:
 	var shelter:Node3D=props.get_node("FarmShelter_00")
 	var p:=shelter.global_position
 	await snap("01-Irish-weathered-farm-shelter",p+Vector3(-4.8,1.8,5.7),p+Vector3(0,1.4,0),58)
-	var rec:Dictionary=props.sections["Wall_32_01"]
+	var approach:Dictionary=ContactFixture.choose_section(game,"Wall_32_01",Vector3.BACK)
+	if approach.is_empty():quit(1);return
+	var wall_id:String=approach.section
+	var rec:Dictionary=props.sections[wall_id]
 	p=rec.base.global_position
 	await snap("02-scanned-dry-stone-wall",p+Vector3(-3.3,1.4,-3.0),p+Vector3(0,0.42,0.7),53)
-	await launch_local("Wall_32_01",Vector3.BACK)
+	if (await ContactFixture.launch_local(game,wall_id,Vector3.BACK,approach)).is_empty():quit(1);return
 	for i in 650:
 		await physics_frame
 		if rec.released:break
@@ -65,7 +55,7 @@ func run()->void:
 	props=game.world.farm_props
 	rec=props.sections["Fence_00_01"]
 	p=rec.breakable.global_position
-	await launch_local("Fence_00_01",Vector3.BACK)
+	if (await ContactFixture.launch_local(game,"Fence_00_01",Vector3.BACK)).is_empty():quit(1);return
 	for i in 650:
 		await physics_frame
 		if rec.released:break
