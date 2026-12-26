@@ -7,6 +7,10 @@ const SUN_AZIMUTH:=214.1
 const SUN_ELEVATION:=48.0
 const SOURCE_SKY:="res://assets/skies/kloofendal_48d_partly_cloudy_puresky.hdr"
 const SUN_LUX:=58000.0
+const CLEAR_SKY:="res://assets/skies/kloofendal_43d_clear_puresky.hdr"
+const CLEAR_SUN_AZIMUTH:=216.165
+const CLEAR_SUN_ELEVATION:=42.929
+const CLEAR_SUN_LUX:=79000.0
 const SKY_NITS:=12500.0
 const DATUM_PROXY:=350.0 # fictional landscape, not surveyed absolute elevation
 const PLUME_SHADER=preload("res://shaders/caldera_atmosphere_plume.gdshader")
@@ -43,7 +47,7 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 	visual=DisplayServer.get_name()!="headless"
 	desktop=not WebProfile.compatibility() and (not visual or RenderingServer.get_current_rendering_method()=="forward_plus") and bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
 	style=OutdoorAtmospherePilot.profile_mode(self)
-	var photo:Texture2D=load(SOURCE_SKY)
+	var photo:Texture2D=load(selected_sky_path())
 	if desktop:
 		var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/outdoor_sky.gdshader");mat.set_shader_parameter("panorama",photo);environment.sky.sky_material=mat
 		environment.background_intensity=SKY_NITS;environment.background_energy_multiplier=1.0
@@ -76,11 +80,11 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 		corrected.set_shader_parameter("lower_radiance",Vector3(.145,.160,.215))
 		environment.sky.sky_material=corrected
 	# Actual measured sun peak of source photo rather than arbitrary red light.
-	sunlight.global_basis=Basis.looking_at(-sun_direction(),Vector3.UP)
-	sunlight.light_intensity_lux=SUN_LUX;sunlight.light_temperature=6050.0
-	sunlight.light_angular_distance=1.35 # slightly softened by atmospheric particles
+	sunlight.global_basis=Basis.looking_at(-selected_sun_direction(),Vector3.UP)
+	sunlight.light_intensity_lux=CLEAR_SUN_LUX if clear_day() else SUN_LUX;sunlight.light_temperature=6250.0 if clear_day() else 6050.0
+	sunlight.light_angular_distance=.53 if clear_day() else 1.35 # clear solar disk vs softened haze
 	sunlight.shadow_enabled=true
-	terrain.sky_sun_direction=sun_direction()
+	terrain.sky_sun_direction=selected_sun_direction()
 	environment.fog_mode=Environment.FOG_MODE_EXPONENTIAL;environment.fog_enabled=true
 	# Compatibility treats display-referred fog more brightly; match its
 	# real photographed horizon RGB rather than bleaching distant basalt.
@@ -192,7 +196,7 @@ func _apply_haze(altitude:float,force:=false)->void:
 		# stage-scale optical art profile, not measured volcanic gas.
 		density=.00012+.00024*exp(-h/1600.0)
 	environment.fog_density=density
-	latest={"altitude_proxy_m":h,"fog_density_per_m":density,"transmission_20m":transmission(20.0,density),"transmission_1000m":transmission(1000.0,density),"visibility_proxy_m":3.912/density,"sun_lux":sunlight.light_intensity_lux,"physical":desktop,"volumetric":environment.volumetric_fog_enabled,"sky_source":SOURCE_SKY}
+	latest={"altitude_proxy_m":h,"fog_density_per_m":density,"transmission_20m":transmission(20.0,density),"transmission_1000m":transmission(1000.0,density),"visibility_proxy_m":3.912/density,"sun_lux":sunlight.light_intensity_lux,"physical":desktop,"volumetric":environment.volumetric_fog_enabled,"sky_source":selected_sky_path()}
 func _process(delta:float)->void:
 	if not is_instance_valid(terrain):return
 	var dt:=delta/maxf(Engine.time_scale,.01);clock+=dt;update_accum+=dt
@@ -212,3 +216,12 @@ func cooled_margin()->bool:
 	return refined_plume() and WorldPreviewProfile.enabled("--kilauea-cooled-margin")
 func altitude_for_world_y(y:float)->float:
 	return y+(KilaueaSurveyRegion.DATUM if cooled_margin() else DATUM_PROXY)
+
+# Art-directed clear day under explicitly measured panorama solar direction.
+# Isolated surveyed native pilot; original cloudy physical/Web profile intact.
+func clear_day()->bool:
+	return cooled_margin() and WorldPreviewProfile.enabled("--kilauea-clear-day")
+func selected_sky_path()->String:
+	return CLEAR_SKY if clear_day() else SOURCE_SKY
+func selected_sun_direction()->Vector3:
+	return OutdoorAtmospherePilot.direction(deg_to_rad(CLEAR_SUN_AZIMUTH),CLEAR_SUN_ELEVATION) if clear_day() else sun_direction()
