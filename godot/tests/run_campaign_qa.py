@@ -270,6 +270,7 @@ SUITES=[
  ("compact_trial_hud_layout","compact_trial_hud_layout_qa",[],None),
  ("long_trials","long_trials_course_qa",[],"advanced_trials"),
  ("creator","chaos_creator",[],"creator"),
+ ("creator_editor_reachability","creator_editor_reachability_qa",[],None),
  ("industrial_course","industrial_course_qa",["--trace-stride=60"],"industrial_course"),
  ("industrial_art","industrial_art_qa",[],"industrial_art"),
  ("industrial_reference_kit","industrial_reference_kit_unit",[],None),
