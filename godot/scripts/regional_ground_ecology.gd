@@ -42,9 +42,15 @@ var max_build_ms:=0.
 var role_counts:Dictionary={}
 var habitat_noise:=FastNoiseLite.new()
 var fine_noise:=FastNoiseLite.new()
+# Web visual-only batching: combine identical mesh/LOD submissions from
+# four neighbouring metric cells; retain the exact cell ledger and cap.
+var web_batching:=false
+var web_batches:Dictionary={}
+var web_dirty:Dictionary={}
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
+	web_batching=(OS.has_feature("web") or (DisplayServer.get_name()=="headless" and "--web-ecology-batch-qa" in OS.get_cmdline_user_args())) and not "--web-unbatched-ecology" in OS.get_cmdline_user_args()
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
@@ -226,12 +232,58 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 		groups.resize(280 if low else 360)
 	return groups
 
+func _web_mark(key:Vector2i,close:bool)->void:
+	if web_batching:
+		web_dirty[Vector3i(floori(float(key.x)/2.),floori(float(key.y)/2.),int(close))]=true
+
+func _web_flush()->void:
+	if not web_batching:return
+	for cell:Vector3i in web_dirty:
+		for old:MultiMeshInstance3D in web_batches.get(cell,[]):
+			remove_child(old);old.queue_free()
+		web_batches.erase(cell)
+		var is_close:bool=cell.z==1
+		var ledger:Dictionary=close_live if is_close else live
+		var grouped:Dictionary={}
+		for dx in 2:
+			for dz in 2:
+				var key:=Vector2i(cell.x*2+dx,cell.y*2+dz)
+				if not ledger.has(key):continue
+				var d:Dictionary=ledger[key]
+				for index in d.groups:
+					# Keep near/far and cast-shadow policy distinct. No
+					# new/random placement, LOD selection or plant budget.
+					var id:=Vector3i(int(index) if is_close else index.x,1 if is_close else index.y,0 if is_close else int(d.tier))
+					if not grouped.has(id):grouped[id]=[]
+					grouped[id].append_array(d.groups[index])
+		var nodes:Array[MultiMeshInstance3D]=[]
+		var edge:float=(CLOSE_CELL if is_close else CELL)*2.
+		var origin:=Vector3(cell.x*edge,0.,cell.y*edge)
+		for index:Vector3i in grouped:
+			var arr:Array=grouped[index];var model:Dictionary=models[index.x]
+			var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
+			mm.mesh=model.near if index.y>0 else model.far
+			mm.instance_count=arr.size()
+			for i in arr.size():
+				var pose:Transform3D=arr[i].pose;pose.origin-=origin
+				mm.set_instance_transform(i,pose);mm.set_instance_custom_data(i,arr[i].color)
+			var node:=MultiMeshInstance3D.new();node.name="WebEcology_%d_%d_%d_%d_%d_%d"%[cell.x,cell.y,cell.z,index.x,index.y,index.z]
+			node.multimesh=mm
+			var cast:bool=not low if is_close else (index.z==2 and index.y>0 and (not low or index.x in [5,6]))
+			node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.visibility_range_end=(23. if low else 32.) if is_close else (70. if low else 105.)
+			node.visibility_range_end_margin=4. if is_close else 8.
+			add_child(node);node.position=origin;nodes.append(node)
+		if not nodes.is_empty():web_batches[cell]=nodes
+	web_dirty.clear()
+
 func _remove(key:Vector2i)->void:
 	var d:Dictionary=live[key]
 	for node in d.nodes:remove_child(node);node.queue_free()
 	instances-=int(d.count);triangles-=int(d.tris)
 	for role in d.roles:role_counts[role]=int(role_counts.get(role,0))-int(d.roles[role])
 	live.erase(key)
+	_web_mark(key,false)
 
 func _fits_coarse(count:int,tris:int)->bool:
 	return instances+count<=(2900 if low else 7000) and triangles+tris+close_triangles<=(590000 if low else 1450000)
@@ -260,7 +312,7 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 			if _fits_coarse(plants.size(),tris):break
 	if not _fits_coarse(plants.size(),tris):return false
 	var nodes:Array[MultiMeshInstance3D]=[]
-	for index in by_role:
+	for index in ([] if web_batching else by_role.keys()):
 		var arr:Array=by_role[index];var model:Dictionary=models[index.x]
 		var mesh:Mesh=model.near if index.y>0 else model.far
 		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true;mm.mesh=mesh;mm.instance_count=arr.size()
@@ -275,7 +327,8 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tier==2 and index.y>0 and (not low or index.x in [5,6]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.visibility_range_end=70.0 if low else 105.0;node.visibility_range_end_margin=8.
 		add_child(node);node.position=origin;nodes.append(node)
-	live[key]={"tier":tier,"nodes":nodes,"count":plants.size(),"tris":tris,"roles":roles,"records":plants}
+	live[key]={"tier":tier,"nodes":nodes,"count":plants.size(),"tris":tris,"roles":roles,"records":plants,"groups":by_role if web_batching else {}}
+	_web_mark(key,false)
 	instances+=plants.size();triangles+=tris
 	for role in roles:role_counts[role]=int(role_counts.get(role,0))+int(roles[role])
 	rebuilds+=1;return true
@@ -319,6 +372,7 @@ func sync(pos:Vector3,force:=false)->void:
 		if not _create(key,tier,data):
 			budget_blocked[key]=tier;budget_rejections+=1;continue
 		builds+=1
+	_web_flush()
 	peak_cells=maxi(peak_cells,live.size());peak_instances=maxi(peak_instances,instances);peak_triangles=maxi(peak_triangles,triangles)
 	peak_total_instances=maxi(peak_total_instances,instances+close_instances);peak_total_triangles=maxi(peak_total_triangles,triangles+close_triangles)
 	max_build_ms=maxf(max_build_ms,float(Time.get_ticks_usec()-start)/1000.)
@@ -372,6 +426,7 @@ func _remove_close(key:Vector2i)->void:
 	var d:Dictionary=close_live[key]
 	for node in d.nodes:remove_child(node);node.queue_free()
 	close_instances-=int(d.count);close_triangles-=int(d.tris);close_live.erase(key)
+	_web_mark(key,true)
 
 func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 	var by:Dictionary={};var tris:=0;var count:=0
@@ -383,7 +438,7 @@ func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 		if not by.has(d.role):by[d.role]=[]
 		by[d.role].append(d);tris+=cost;count+=1
 	var nodes:Array[MultiMeshInstance3D]=[]
-	for role in by:
+	for role in ([] if web_batching else by.keys()):
 		var arr:Array=by[role];var model:Dictionary=models[role]
 		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true;mm.mesh=model.near;mm.instance_count=arr.size()
 		var origin:=Vector3(key.x*CLOSE_CELL,0,key.y*CLOSE_CELL)
@@ -394,7 +449,8 @@ func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if low else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		node.visibility_range_end=23.0 if low else 32.0;node.visibility_range_end_margin=4.
 		add_child(node);node.position=origin;nodes.append(node)
-	close_live[key]={"nodes":nodes,"count":count,"tris":tris}
+	close_live[key]={"nodes":nodes,"count":count,"tris":tris,"groups":by if web_batching else {}}
+	_web_mark(key,true)
 	close_instances+=count;close_triangles+=tris
 	return true
 
@@ -432,4 +488,4 @@ func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
 		if tier==2:blocked_near+=1
-	return {"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	return {"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms,"web_batching":web_batching,"submitted_draw_nodes":get_child_count()}

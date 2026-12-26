@@ -101,6 +101,10 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		var upland:RegionalUplandLandscape=scene.world.regional_upland_landscape
+		if is_instance_valid(upland):
+			status["upland_layout"]={"base_layout_digest":upland.base_layout_digest,"macro":upland.plans.size(),"macro_batches":upland.batches.size(),"active":upland.active.size(),"active_triangles":upland.physical_triangles}
+			if is_instance_valid(upland.ground_ecology):status["ground_ecology"]=upland.ground_ecology.snapshot()
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
 		# Read-only current active map, independently matched against terminal
 		# event captured before auto-ready. Never use hardcoded compact extents.
