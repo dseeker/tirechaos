@@ -482,6 +482,31 @@ void fragment() {
         if(flow>0.008&&kilauea_survey&&kilauea_lava_surface){
             float sdf=kilauea_lava_distance(p);
             float bed=(1.-smoothstep(-.40,0.,sdf));
+            if(kilauea_lava_refined){
+                KilaueaCrustDetail detail=kilauea_refined_crust(p,sdf,wind_clock,lava_pixel_footprint);
+                vec4 field=detail.field;
+                vec2 skin_uv=p/2.421;
+                vec3 scan=texture(rock_albedo,skin_uv).rgb;
+                vec3 scan_n=texture(rock_normal,skin_uv).xyz*2.-1.;
+                float rough_scan=texture(rock_rough,skin_uv).r;
+                // Dark Rock source linear median .0114. Fresh glassy crust
+                // is a calibrated visual analogue, not measured Kilauea BRDF:
+                // lift scan-preserved reflectance to bounded charcoal/silver
+                // gray while retaining the actual texture contrast.
+                vec3 calibrated=mix(clamp(scan*5.2,vec3(.016),vec3(.17)),vec3(.075,.079,.084),.28);
+                calibrated*=mix(.72,1.26,detail.plate)*mix(.83,1.16,field.z)*mix(1.,.77,detail.shell);
+                col=mix(col,mix(calibrated,vec3(.12,.024,.004),field.x),bed);
+                float flatness=smoothstep(.44,.84,abs(n.y));
+                // Keep authored hazardous slopes visible; localize the
+                // strongest emission to the basin's flatter crusted floor.
+                EMISSION=kilauea_crust_radiance(field)*bed*mix(.18,1.,flatness);
+                float cold_rough=mix(.40,.81,clamp(rough_scan*.55+detail.shell*.35,0.,1.));
+                ROUGHNESS=mix(ROUGHNESS,mix(cold_rough,.34,field.x),bed);
+                vec3 crest_n=normalize(vec3(scan_n.xy*.62-detail.slope,max(.16,scan_n.z)));
+                NORMAL_MAP=mix(NORMAL_MAP,normalize(mix(crest_n,vec3(0.,0.,1.),field.x*.9))*.5+.5,bed);
+                NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.98*(1.-smoothstep(.16,.85,lava_pixel_footprint)),bed);
+                SPECULAR=mix(SPECULAR,mix(.44,.28,field.x),bed);
+            }else{
             vec4 field=kilauea_crust_field(p,sdf,wind_clock,lava_pixel_footprint);
             // Existing actual CC0 rock scan, sampled coherently at its 2.421m
             // source scale rather than artificial repeating flat noise.
@@ -496,6 +521,7 @@ void fragment() {
             NORMAL_MAP=mix(NORMAL_MAP,normalize(mix(scan_n,vec3(0.,0.,1.),field.x*.9))*.5+.5,bed);
             NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.74*(1.-smoothstep(.16,.85,lava_pixel_footprint)),bed);
             SPECULAR=mix(SPECULAR,.24,bed);
+            }
         }else if(flow>0.008&&kilauea_survey&&kilauea_basin_heat&&kilauea_basin_distance(p)<.38){
             float bed=(1.0-smoothstep(-.40,.38,kilauea_basin_distance(p)));
             vec2 dir=normalize(n.xz+vec2(.0001,.0002));

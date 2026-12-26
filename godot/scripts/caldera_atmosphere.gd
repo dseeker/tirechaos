@@ -132,7 +132,7 @@ func _build_plume_visual()->void:
 	var mult:=MultiMesh.new();mult.transform_format=MultiMesh.TRANSFORM_3D;mult.use_colors=true;mult.use_custom_data=true
 	var quad:=QuadMesh.new();quad.size=Vector2.ONE;mult.mesh=quad;mult.instance_count=vents.size()*puff_count
 	plume_batch=MultiMeshInstance3D.new();plume_batch.name="GroundedVolcanicPlumes";plume_batch.multimesh=mult;plume_batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	plume_material=ShaderMaterial.new();plume_material.shader=PLUME_SHADER;plume_material.render_priority=1;plume_material.set_shader_parameter("scene_luminance",7200.0 if desktop else 1.0)
+	plume_material=ShaderMaterial.new();plume_material.shader=PLUME_SHADER;plume_material.render_priority=1;plume_material.set_shader_parameter("scene_luminance",1.0 if refined_plume() else (7200.0 if desktop else 1.0))
 	plume_batch.material_override=plume_material;add_child(plume_batch)
 	# Actual lit participating-medium volume close to main crater, with
 	# world-space far plume impostors across terrain beyond the fog range.
@@ -197,3 +197,9 @@ func _process(delta:float)->void:
 	var cam:=get_viewport().get_camera_3d()
 	if is_instance_valid(cam):_apply_haze(cam.global_position.y+DATUM_PROXY)
 	if visual:_upload_plumes(20 if desktop and detailed else 15,clock)
+
+# Godot's unshaded billboard output is normalized display material color,
+# not a physically lit surface. Native evidence showed a 7200 multiplier
+# clips it to a luminous white spike. Normalize only the surveyed opt-in.
+func refined_plume()->bool:
+	return desktop and terrain.regional_profile is KilaueaSurveyRegion and WorldPreviewProfile.enabled("--kilauea-lava-surface") and WorldPreviewProfile.enabled("--kilauea-crust-refinement")

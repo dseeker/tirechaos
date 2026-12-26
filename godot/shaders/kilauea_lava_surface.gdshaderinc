@@ -36,3 +36,53 @@ vec3 kilauea_crust_radiance(vec4 field){
     vec3 hue=mix(vec3(1.,.064,.004),vec3(1.,.34,.036),smoothstep(.49,.94,field.y));
     return hue*field.x*mix(1050.,2600.,field.y);
 }
+
+// Refined after actual first Forward+ review: coherent irregular plates,
+// restrained hot rinds and visible cooled charcoal/silver-gray crust.
+uniform bool kilauea_lava_refined=false;
+struct KilaueaCrustDetail { vec4 field; vec2 slope; float plate; float shell; };
+vec2 kilauea_plate_edge(vec2 p){
+    vec2 cell=floor(p),f=fract(p);
+    float a=100.,b=100.,plate=0.;
+    for(int j=-1;j<=1;j++){
+        for(int i=-1;i<=1;i++){
+            vec2 k=cell+vec2(float(i),float(j));
+            vec2 v=vec2(float(i),float(j))+vec2(.12)+vec2(hash(k),hash(k+vec2(71.,37.)))*.76-f;
+            float d=dot(v,v);
+            if(d<a){b=a;a=d;plate=hash(k+vec2(43.,89.));}
+            else if(d<b){b=d;}
+        }
+    }
+    return vec2(sqrt(b)-sqrt(a),plate);
+}
+KilaueaCrustDetail kilauea_refined_crust(vec2 p,float signed_distance,float clock,float footprint){
+    vec2 axis=normalize(vec2(.86,.51)),side=vec2(-axis.y,axis.x);
+    vec2 chart=vec2(dot(p,axis),dot(p,side));chart.x-=clock*.16;
+    float broad=noise(chart/vec2(15.,9.)+vec2(11.9,37.1));
+    float lobe=noise(chart/vec2(3.9,1.9)+vec2(41.8,13.3));
+    vec2 warp=vec2(noise(chart/vec2(4.4,2.1)+vec2(61.5,9.7)),noise(chart/vec2(3.2,1.8)+vec2(17.5,39.7)))-.5;
+    vec2 plate=kilauea_plate_edge((chart+warp*1.35)/vec2(3.9,2.6));
+    float heat=broad*.66+lobe*.34;
+    float width=mix(.018,.055,smoothstep(.42,.82,heat));
+    float aa=clamp(footprint*.065,.006,.15);
+    float seam=(1.-smoothstep(max(.001,width-aa),width+aa,plate.x))*min(1.,width/max(aa,.001));
+    float fissure=seam*smoothstep(.42,.72,heat+plate.y*.09);
+    // Rare overturns, strongly localized by both the broad heat field
+    // and independent metre-scale lobe structure.
+    float opening=smoothstep(.69,.88,heat)*smoothstep(.59,.82,lobe);
+    float inside=smoothstep(.02,1.0,max(0.,-signed_distance));
+    float exposed=clamp(fissure*.92+opening*.75,0.,1.)*inside;
+    float temp=clamp(.46+.49*heat+.12*opening,0.,1.);
+    float shell=(1.-smoothstep(.035,.22,plate.x));
+    float curved=chart.y*1.9+plate.y*6.28+lobe*2.7;
+    float phase=chart.x*4.1+warp.x*5.4+sin(curved)*1.5+plate.y*6.28;
+    float crest=.5+.5*cos(phase);
+    float relief=1.-smoothstep(.11,.88,footprint);
+    float fade_plate=smoothstep(.05,.24,plate.x);
+    float fold=mix(.5,pow(crest,2.25),relief*fade_plate);
+    // Bounded analytic tangent derivative of the visible folded height:
+    // shading-only 7.5cm crest, not collision or new mesh geometry.
+    float deriv=-1.125*sin(phase)*pow(max(crest,.001),1.25);
+    vec2 slope=(axis*4.1+side*(2.85*cos(curved)))*deriv*.075*relief*fade_plate;
+    return KilaueaCrustDetail(vec4(exposed,temp,fold,0.),slope,plate.y,shell);
+}
