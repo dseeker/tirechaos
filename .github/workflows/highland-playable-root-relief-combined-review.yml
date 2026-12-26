@@ -1,0 +1,146 @@
+name: Highland combined source tree physics and root relief review (native software)
+on:
+  push:
+    branches: ['godot/highland-playable-root-relief-combined-review']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-observed-verified-inputs
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52005106265
+          path: ${{ runner.temp }}/observed
+      - uses: actions/download-artifact@v4
+        with:
+          name: swiss-last-light-meadow-source-attempt-1
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51987294771
+          path: ${{ runner.temp }}/plant-input
+      - name: Verify and stage sources
+        run: |
+          set -euo pipefail
+          mkdir -p review godot/assets/elevation/highland_observed_art godot/assets/highland_observed_vegetation
+          echo "bd7dd7798a4050ab446f97a9c0fe3eb9656690d20ac42721ef31ff3999178a5d  $RUNNER_TEMP/plant-input/assets/SOURCES.json" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/plant-input/assets" <<'PY'
+          from pathlib import Path
+          import sys,json,hashlib
+          p=Path(sys.argv[1])
+          for name,row in json.loads((p/'SOURCES.json').read_text())['files'].items():
+              f=p/name
+              assert f.stat().st_size==row['bytes'] and hashlib.sha256(f.read_bytes()).hexdigest()==row['sha256'],name
+          PY
+          cp "$RUNNER_TEMP/plant-input/assets/SOURCES.json" godot/assets/highland_observed_vegetation/
+          cp -a "$RUNNER_TEMP/plant-input/assets/grass_medium_01" "$RUNNER_TEMP/plant-input/assets/grass_medium_02" godot/assets/highland_observed_vegetation/
+          cp -a "$RUNNER_TEMP/observed/generated/." godot/assets/elevation/highland_observed_art/
+          cp "$RUNNER_TEMP/observed/source.log" review/
+      - name: Decode and verify original botanical source
+        run: |
+          set -euo pipefail
+          mkdir -p godot/assets/highland_playable_forest
+          cp godot/assets/elevation/highland_playable_tree_native_sources.json godot/assets/highland_playable_forest/NATIVE-SOURCES.json
+          echo "77179d39482b93da7e06dc3e2a26bcdf5eecec99251e175186c22c07fb74d088  godot/assets/highland_playable_forest/NATIVE-SOURCES.json" | sha256sum -c -
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/zeux/meshoptimizer/v0.22/js/meshopt_decoder.module.js -o godot/tools/meshopt_decoder.mjs
+          echo "784315b6959c85459eab77f51776158cc381d7e7d77b919ff7c4935f088a7c5c  godot/tools/meshopt_decoder.mjs" | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib,urllib.request,subprocess
+          p=Path("godot/assets/highland_playable_forest");m=json.loads((p/"NATIVE-SOURCES.json").read_text())
+          for r in m["files"]:
+              f=p/r["path"];f.parent.mkdir(parents=True,exist_ok=True)
+              raw=f.with_suffix(".source")
+              data=urllib.request.urlopen(urllib.request.Request(r["source_url"],headers={"User-Agent":"TireChaos licensed source model research"}),timeout=90).read()
+              assert len(data)==r["bytes"] and hashlib.sha256(data).hexdigest()==r["sha256"]
+              raw.write_bytes(data)
+              subprocess.run(["node","godot/tools/decode_highland_forest_meshopt.mjs",str(raw),str(f)],check=True)
+              assert f.stat().st_size==r["decoded_bytes"] and hashlib.sha256(f.read_bytes()).hexdigest()==r["decoded_sha256"]
+              raw.unlink()
+          PY
+      - name: Set up actual native renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-numpy
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Import and actual source legal headless run
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          /usr/bin/python3 godot/tools/prepare_highland_adaptive_cliff_lod.py --project godot --out "$RUNNER_TEMP/highland-lod-plan.json" 2>&1 | tee review/lod-plan.log
+          cmp "$RUNNER_TEMP/highland-lod-plan.json" godot/assets/elevation/highland_observed_cliff_lod.json
+          echo "465dbfd93b877e24ce5181926db397958e715b799f5b5f81c3e103854a9a2daa  $RUNNER_TEMP/highland-lod-plan.json" | sha256sum -c -
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals)
+          args+=(--highland-playable-source-trees)
+          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-source-canopy-root-relief); fi
+          if [[ '${{ matrix.arm }}' == candidate ]]; then
+            timeout 180s "$GODOT" --headless --path godot --script tests/highland_canopy_root_relief_qa.gd 2>&1 | tee review/source-root-relief-qa.log
+            ! grep -E 'SCRIPT ERROR:|FAIL ' review/source-root-relief-qa.log
+            timeout 180s "$GODOT" --headless --path godot --script tests/highland_measured_normals_qa.gd -- --highland-observed-habitat --highland-observed-cliff-lod --highland-adaptive-source-normals 2>&1 | tee review/source-normal-qa.log
+            ! grep -E 'SCRIPT ERROR:|FAIL ' review/source-normal-qa.log
+          fi
+          for replicate in 1 2; do
+            XDG_DATA_HOME="$RUNNER_TEMP/headless-data-$replicate" XDG_CONFIG_HOME="$RUNNER_TEMP/headless-config-$replicate" timeout 480s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_playable_tree_career_qa.gd -- "${args[@]}" 2>&1 | tee "review/headless-$replicate.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' "review/headless-$replicate.log"
+          done
+          if [[ '${{ matrix.arm }}' == candidate || '${{ matrix.arm }}' == baseline ]]; then
+            XDG_DATA_HOME="$RUNNER_TEMP/natural-data" XDG_CONFIG_HOME="$RUNNER_TEMP/natural-config" timeout 240s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_combined_tree_root_natural_qa.gd -- "${args[@]}" 2>&1 | tee review/natural-headless.log
+            ! grep -E 'SCRIPT ERROR:|FAIL ' review/natural-headless.log
+            python3 - <<'PY' > "$RUNNER_TEMP/target-index"
+          import json
+          r=[json.loads(l.split("HIGHLAND TREE NATURAL RESULT ",1)[1]) for l in open("review/natural-headless.log") if "HIGHLAND TREE NATURAL RESULT " in l][0]
+          assert r["ok"] and r["actual_contact"]
+          print(r["route_index"])
+          PY
+          fi
+      - name: Genuine native Forward+ actual legal contact and source root seat witness
+        run: |
+          set -euo pipefail
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees)
+          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-source-canopy-root-relief); fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" HIGHLAND_TREE_TARGET_INDEX="$(cat "$RUNNER_TEMP/target-index")" HIGHLAND_TREE_OUT="$PWD/review" timeout 1200s xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 960x540 --fixed-fps 30 --script tests/highland_combined_tree_root_natural_qa.gd -- "${args[@]}" 2>&1 | tee review/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/render.log
+          test -s review/01-legal-ready.png && test -s review/02-actual-source-trunk-impact.png && test -s review/03-source-root-seat-inspection.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highland-combined-root-${{ matrix.arm }}
+          path: review/
+
+  compare:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: highland-combined-root-*
+          path: arms
+      - uses: actions/checkout@v4
+      - run: python3 godot/tools/compare_highland_combined_root_evidence.py --arms arms --out matched-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highland-combined-root-matched-metrics
+          path: matched-review.json
