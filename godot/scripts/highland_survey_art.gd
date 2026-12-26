@@ -9,6 +9,7 @@ var span:=Vector2.ONE
 var size:=Vector2i.ZERO
 var status:="unloaded"
 var observed:=false
+var regional_scan:HighlandRegionalScanArt
 var observed_images:Dictionary={}
 var observed_textures:Dictionary={}
 var bng_launch:=Vector2.ZERO
@@ -48,6 +49,10 @@ func configure(p:Variant)->bool:
 		size=img.get_size();images[key]=img
 		var mip:Image=img.duplicate();mip.generate_mipmaps();textures[key]=ImageTexture.create_from_image(mip)
 	if observed and observed_images.size()!=3:status="missing observed source maps";return false
+	if observed and HighlandRegionalScanArt.allowed():
+		var scan:=HighlandRegionalScanArt.new()
+		if not scan.configure():status=scan.status;return false
+		regional_scan=scan
 	status="verified NatureScot observed-classification habitat" if observed else "verified exact-source habitat data"
 	return true
 func class_at(p:Vector2)->int:
@@ -72,6 +77,12 @@ func _source_texture(path:String)->Texture2D:
 	return null
 func material(web:bool)->ShaderMaterial:
 	if textures.size()!=4:return null
+	if regional_scan!=null and not OS.has_feature("web"):
+		var source_mat:=regional_scan.material(false)
+		if source_mat==null:return null
+		for k in textures:source_mat.set_shader_parameter(k,textures[k])
+		source_mat.set_shader_parameter("source_min",lower);source_mat.set_shader_parameter("source_span",span);source_mat.set_shader_parameter("source_size",Vector2(size))
+		return source_mat
 	var m:=ShaderMaterial.new()
 	m.shader=preload("res://shaders/highland_observed_habitat.gdshader") if observed and not web else (preload("res://shaders/highland_survey_habitat_web.gdshader") if web else preload("res://shaders/highland_survey_habitat.gdshader"))
 	if observed and not web:m.set_shader_parameter("measured_cliff_normals",false)

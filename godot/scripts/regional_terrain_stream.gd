@@ -101,7 +101,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				var patch:=HighlandCanopyRootRelief.new()
 				if patch.configure(profile,survey_cliff_spacings):highland_root_relief=patch
 				else:push_warning("Original source root relief not activated: "+patch.status)
-			if "--highland-adaptive-source-normals" in OS.get_cmdline_user_args() and material.shader.resource_path=="res://shaders/highland_observed_habitat.gdshader":
+			if "--highland-adaptive-source-normals" in OS.get_cmdline_user_args() and material.shader.resource_path in ["res://shaders/highland_observed_habitat.gdshader","res://shaders/highland_regional_scan.gdshader"]:
 				highland_measured_normal_material=material.duplicate() as ShaderMaterial
 				highland_measured_normal_material.set_shader_parameter("measured_cliff_normals",true)
 	if profile is DolomiteSurveyTerrain and not survey_cliff_spacings.is_empty() and DolomiteCliffFacetPilot.allowed():

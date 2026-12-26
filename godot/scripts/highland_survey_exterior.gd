@@ -29,9 +29,9 @@ func setup(p:RegionalTerrainScale,art:Variant,use_halo:=false)->bool:
 	if art==null:
 		art=HighlandSurveyArt.new()
 		if not art.configure(p):return false
-	material=art.material(true)
+	material=art.regional_scan.material(true) if art.regional_scan!=null else art.material(true)
 	if material==null:return false
-	material.shader=preload("res://shaders/highland_observed_exterior.gdshader") if art.observed else preload("res://shaders/highland_survey_exterior.gdshader")
+	if art.regional_scan==null:material.shader=preload("res://shaders/highland_observed_exterior.gdshader") if art.observed else preload("res://shaders/highland_survey_exterior.gdshader")
 	if art.observed:
 		material.set_shader_parameter("exterior_habitat_weights",art.observed_textures["exterior_habitat_weights"])
 		material.set_shader_parameter("exterior_validity",art.observed_textures["exterior_validity"])
@@ -40,8 +40,9 @@ func setup(p:RegionalTerrainScale,art:Variant,use_halo:=false)->bool:
 	for k in art.textures:material.set_shader_parameter(k,art.textures[k])
 	material.set_shader_parameter("source_min",art.lower);material.set_shader_parameter("source_span",art.span);material.set_shader_parameter("source_size",Vector2(art.size))
 	# Keep all original scan bindings after shader replacement.
-	var src:ShaderMaterial=art.material(true)
-	for k in ["grass","heath","sparse","wet","mossy","dark_rock","scree"]:material.set_shader_parameter(k+"_color",src.get_shader_parameter(k+"_color"))
+	if art.regional_scan==null:
+		var src:ShaderMaterial=art.material(true)
+		for k in ["grass","heath","sparse","wet","mossy","dark_rock","scree"]:material.set_shader_parameter(k+"_color",src.get_shader_parameter(k+"_color"))
 	var coarse_join:=source_bounds
 	if halo!=null:coarse_join=Rect2(halo.point(0,0),halo.point(3980,3980)-halo.point(0,0))
 	var lo:=Vector2i(((coarse_join.position-field.origin)/50.).floor())-Vector2i.ONE
@@ -171,3 +172,4 @@ func _ring(inner:Rect2i,outer:Rect2i,stride:int,label:String,halo_grid:=false)->
 		_finish(st,label+"_"+str(side),(xs.size()-1)*(zs.size()-1)*2)
 func snapshot()->Dictionary:
 	return {"status":field.status,"halo_enabled":halo!=null,"halo_valid_mesh_vertex_samples":halo_valid_vertices,"halo_nodata_os_fallback_mesh_vertex_samples":halo_fallback_vertices,"original_os_posts":field.values.size(),"original_lidar_edge_vertices":exact_edge_vertices,"visual_triangles":triangles,"transition_triangles":seam_triangles,"visual_nodes":exterior_nodes,"collision_nodes":0,"original_lidar_bounds":str(source_bounds),"source_hash":field.manifest.get("exact_float32_le_sha256","")}
+

@@ -38,4 +38,5 @@ static func apply(world:WorldEnvironment,sun:DirectionalLight3D,camera:CameraAtt
 	camera.exposure_sensitivity=100.
 	camera.auto_exposure_enabled=false
 	world.camera_attributes=camera
+	if HighlandRegionalPhotoSky.allowed() and not HighlandRegionalPhotoSky.apply(world,sun,camera):push_warning("Verified Highland photo sky unavailable")
 	return true
