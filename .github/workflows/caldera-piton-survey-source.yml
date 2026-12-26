@@ -1,0 +1,54 @@
+name: Caldera genuine Piton volcanic survey source review
+on:
+  push:
+    branches: [godot/caldera-piton-survey-source]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-survey:
+    if: github.ref == 'refs/heads/godot/caldera-piton-survey-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Acquire bounded original official LiDAR terrain and aligned RGB GeoTIFF
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/piton-source-review"
+          mkdir -p "$out/originals" "$out/preview"
+          git rev-parse HEAD > "$out/source.txt"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy python3-gdal
+          /usr/bin/python3 godot/tools/acquire_caldera_piton_source.py --out godot/assets/caldera_piton_source --originals "$out/originals" 2>&1 | tee "$out/acquire.log"
+          grep -q 'PITON SOURCE ACQUISITION OK' "$out/acquire.log"
+          cp -a godot/assets/caldera_piton_source "$out/assets"
+      - name: Actual native source mesh and photo registration views
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/piton-source-review"
+          timeout 900 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|Error importing res://assets/caldera_piton_source/' "$out/import.log"
+          timeout 120 godot --headless --path godot --check-only --script res://tests/caldera_piton_native_source_views.gd 2>&1 | tee "$out/parse.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/parse.log"
+          export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -s "$VK_ICD_FILENAMES"
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 timeout 800 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --windowed --fixed-fps 30 --script res://tests/caldera_piton_native_source_views.gd -- --capture-dir="$out/preview" 2>&1 | tee "$out/native.log"
+          grep -q 'PITON NATIVE SOURCE 4/4 grids, 12/12 actual views' "$out/native.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' "$out/native.log"
+          /usr/bin/python3 godot/tests/validate_piton_source_review.py "$out"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: caldera-piton-genuine-survey-native-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/piton-source-review/
+          if-no-files-found: warn
+          retention-days: 7
