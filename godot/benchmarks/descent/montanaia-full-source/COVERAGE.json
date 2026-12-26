@@ -1,0 +1,36 @@
+{
+  "source_sha": "171f65afed87d91614a71d8013411dcf07534c0759217c4941e5eab2d6ed8638",
+  "bbox_world": [
+    -153,
+    -263,
+    178,
+    134
+  ],
+  "sample_spacing_m": 0.25,
+  "supported_samples": 1351459,
+  "connected_components": 1,
+  "largest_component_samples": 1351459,
+  "largest_fraction": 1.0,
+  "interior_hole_samples": 0,
+  "conservative_1m_cells": 83745,
+  "all_1m_cells_supported": 83745,
+  "max_fully_supported_axis_rectangle_area_and_bounds": [
+    52052,
+    -72,
+    -218,
+    97,
+    90
+  ],
+  "prior_covered_cells": 32832,
+  "prior_inner_area": 32832,
+  "safe_cell_area_increase_ratio": 2.5507127192982457,
+  "safe_mask_edge_cell_count": 1439,
+  "edge_residual_abs_p50_p90_p99_max_m": [
+    0.27996826171875,
+    1.2953613281250003,
+    4.3543957519531125,
+    8.7109375
+  ],
+  "full_supported_area_m2_estimate": 84466.1875,
+  "note": "Measured source upper ray coverage only; conservative 1m cells checked at 25 quarter-metre sample points; not continuous exact topology claim. Runtime collar and source boundary require separate audit."
+}
