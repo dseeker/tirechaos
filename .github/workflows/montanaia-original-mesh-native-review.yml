@@ -1,0 +1,98 @@
+name: Montanaia original measured mesh native comparison
+# Isolated review branch only; no release or Pages permissions.
+on:
+  push:
+    branches:
+      - godot/montanaia-original-mesh-native-render
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/native-import/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/native-import/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/native-import/cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/montanaia-evidence"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact Godot editor and software-native render dependencies
+        run: |
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libgl1-mesa-dri
+      - name: Verify native source data and original survey assets before import
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/source-verification.log"
+          import pathlib,json,hashlib,zlib
+          p=pathlib.Path("godot/assets/elevation/dolomite_montanaia")
+          q=p/"registered_mesh"
+          def sha(f): return hashlib.sha256(f.read_bytes()).hexdigest()
+          def check(f,d): assert sha(f)==d,(f,sha(f),d); print(f,sha(f),f.stat().st_size)
+          m=q/"REGISTERED-MESH.json"
+          check(m,"d9154cb1a1843bd44583467ec99f18381e924637de037fa0cbd11f3dad4193c5")
+          j=json.loads(m.read_text())
+          check(q/"original-photo.jpg",j["source_texture_sha256"])
+          for lod in ("near","far"):
+              r=j["lods"][lod]
+              check(q/(lod+".gltf"),r["gltf_sha256"])
+              for b in r["buffers"]: check(q/b["uri"],b["sha256"])
+          for key in ("collar","surface_query"):
+              r=j[key]["geometry"]; f=q/r["name"]
+              check(f,r["sha256"]); raw=zlib.decompress(f.read_bytes())
+              assert len(raw)==r["raw_bytes"] and hashlib.sha256(raw).hexdigest()==r["raw_sha256"]
+          old=json.loads((p/"manifest.json").read_text())
+          check(p/"montanaia_1m_f32.bin",old["compressed_sha256"])
+          art=json.loads((p/"montanaia-art-manifest.json").read_text())
+          for n in ("montanaia-material-palette.jpg","montanaia-material-mask.png","montanaia-near-detail.png","montanaia-vegetation-plan.json"):check(p/n,art[n]["sha256"])
+          h=json.loads((p/"montanaia-horizon.json").read_text())
+          check(p/"montanaia_horizon_50m.bin",h["encoded_sha256"])
+          check(p/"montanaia-horizon-optical.png",h["optical"]["processed_sha256"])
+          for lod in ("near","far"):
+              settings=(q/(lod+".gltf.import")).read_text()
+              assert "meshes/generate_lods=false" in settings and "meshes/force_disable_compression=true" in settings and "meshes/create_shadow_meshes=false" in settings
+          print("PASS exact native source, survey base and authored join hashes")
+          PY
+      - name: Exact source native import and parser
+        run: |
+          set -o pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/import.log"
+          godot --headless --path godot --script res://tests/montanaia_registered_mesh_game_qa.gd --check-only 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/parser.log"
+      - name: Actual baseline and source legal game proof plus matched Forward+ frames
+        run: |
+          set -o pipefail
+          ICD="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
+          test -f "$ICD"
+          export VK_ICD_FILENAMES="$ICD"
+          vulkaninfo --summary 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/vulkan-software.log"
+          for variant in baseline candidate; do
+            export XDG_DATA_HOME="$RUNNER_TEMP/$variant/data" XDG_CONFIG_HOME="$RUNNER_TEMP/$variant/config" XDG_CACHE_HOME="$RUNNER_TEMP/$variant/cache"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$RUNNER_TEMP/montanaia-evidence/$variant"
+            flags=(--dolomite-montanaia-pilot)
+            if [ "$variant" = candidate ]; then flags+=(--dolomite-montanaia-original-mesh); fi
+            timeout 480 godot --headless --path godot --fixed-fps 60 --script res://tests/montanaia_registered_mesh_game_qa.gd -- "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/$variant-headless.log"
+            export MONTANAIA_REGISTERED_NATIVE_OUT="$RUNNER_TEMP/montanaia-evidence/$variant"
+            timeout 600 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/montanaia_registered_mesh_game_qa.gd -- "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/$variant-native.log"
+            unset MONTANAIA_REGISTERED_NATIVE_OUT
+            test "$(find "$RUNNER_TEMP/montanaia-evidence/$variant" -name '*.png' | wc -l)" -eq 3
+            grep -q '"renderer":"forward_plus"' "$RUNNER_TEMP/montanaia-evidence/$variant-native.log"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: montanaia-exact-native-software-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/montanaia-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 1
