@@ -15,7 +15,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y python3-gdal python3-numpy python3-pil python3-scipy
-          mkdir -p "$RUNNER_TEMP/survey/generated"
+          mkdir -p "$RUNNER_TEMP/survey/raw" "$RUNNER_TEMP/survey/generated"
           timeout 900s /usr/bin/python3 godot/tools/prepare_swiss_last_light_road.py --cache "$RUNNER_TEMP/survey/raw" --out "$RUNNER_TEMP/survey/generated" 2>&1 | tee "$RUNNER_TEMP/survey/source.log"
           echo "2b2c17abe35eba809662383042a3d800ca01f8545d80cab5070e626edb8de34c  $RUNNER_TEMP/survey/generated/road_dtm_50cm.bin" | sha256sum -c -
           echo "0fb41610bbcd2ee24f82c51ad37e43a17d74c792879b3e142d4c87ce876ff4bb  godot/assets/swiss_last_light/road/road_source_layout.json" | sha256sum -c -
