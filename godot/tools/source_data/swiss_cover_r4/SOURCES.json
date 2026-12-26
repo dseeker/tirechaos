@@ -1,0 +1,69 @@
+{
+  "attribution": "\u00a9 swisstopo; swissSURFACE3D 2020, SWISSIMAGE 2022, swissALTI3D 2023",
+  "region_world": [
+    3520,
+    800,
+    3680,
+    960
+  ],
+  "aerial_source_sha256": "ba3aa0a209c2a137123bcf55a548c0359cdd771acdff16a40b889566e75a3a03",
+  "aerial_crop_sha256": "ed15b326ddb05957a6579e334e41689ccf346316b996beadcef17f8dd17a1e0b",
+  "source_class3_subset_sha256": "3fe7d1533a44b73ed99b54d2957face91888c2647b0e99fbfd2ea2c62d3f71db",
+  "same_source_class2_subset_sha256": "1bda7077b0b7ef93e8c9a63be094edf803af84abd62b8a3aade5695f42941c35",
+  "source_dtm_sha256": "2b2c17abe35eba809662383042a3d800ca01f8545d80cab5070e626edb8de34c",
+  "old_role_mask_sha256": "576be23b131f1cfb4573c69700a92f4bb4e08d09f431a6b888764fa1f888dfb3",
+  "experimental_mask_sha256": "d84d977eeee4424995e1787633917190a877524404b2c45508270f61565f1f77",
+  "class3_points": 439227,
+  "class3_above2m_points": 399666,
+  "class3_08_to_80cm_points": 15711,
+  "canopy_presence_3x3_cell_fraction": 0.82912109375,
+  "ground_support_3x3_cell_fraction": 0.99771484375,
+  "source_visible_green_fraction": 0.0509765625,
+  "source_low_returns_fraction": 0.516591796875,
+  "original_role_dominant_area_m2": {
+    "road": 718.97,
+    "grass": 1059.39,
+    "woodland": 23821.64
+  },
+  "experimental_role_dominant_area_m2": {
+    "road": 718.97,
+    "grass": 745.8100000000001,
+    "woodland": 24135.22
+  },
+  "original_green_channel_area_weighted_m2": 1020.2056078431373,
+  "experimental_green_channel_area_weighted_m2": 4279.574705882353,
+  "exact_same_red_bytes": true,
+  "exact_same_road_dominant_pixels": true,
+  "exact_same_per_pixel_total": true,
+  "old_role_source_rgb_median": {
+    "road": [
+      157.14,
+      162.68,
+      154.68
+    ],
+    "grass": [
+      84.36,
+      101.92,
+      72.56
+    ],
+    "woodland": [
+      60.04,
+      68.76,
+      53.56
+    ]
+  },
+  "visible_green_confident_source_rgb_median": [
+    90.96,
+    106.86,
+    75.28
+  ],
+  "method": "0.5m class3 heights relative exact source DTM; upper measured vegetation >=2m in 1.5m footprint, low measured .08\u2013.8m; ground support 3 returns in 1.5m neighborhood. Actual RGB excess green 2G-R-B and brightness calibrated to measured role data; only visible open ground used. Low measured vegetation contributes modest mask weight under canopy, actual leaves/species/ground appearance not claimed. Source role road channel byte-identical, original road dominance and all road-dominant RGB identical; only green/blue art blend outside actual road. 0.25m local smooth, no noise or arbitrary continuous shoulder. Not surveyed vegetation cover; dates differ, low class3 uncertain. No game/default changes.",
+  "las_source_url": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d/swisssurface3d_2020_2784-1189/swisssurface3d_2020_2784-1189_2056_5728.las.zip",
+  "las_source_archive_sha256": "43d64280ede86d66470353ebd6e24b355f3593571b38481db6ffe53c000a10a4",
+  "las_source_raw_sha256": "60a16a432a685b1086d63a9f1697a505741db8db7e0bc521b9b4e22b51720753",
+  "aerial_source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1189/swissimage-dop10_2022_2784-1189_0.1_2056.tif",
+  "canonical_dtm_source_url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1189/swissalti3d_2023_2784-1189_0.5_2056_5728.tif",
+  "official_source_license_document": "https://www.swisstopo.admin.ch/en/height-model-swisssurface3d",
+  "official_source_attribution": "\u00a9 swisstopo",
+  "native_visual_raw_sha256": "595da1b77ade5f095cc10bf0bfcc78f234918adf1441355adbf8ca7fde8db5ec"
+}

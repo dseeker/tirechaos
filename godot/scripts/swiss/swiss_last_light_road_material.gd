@@ -1,5 +1,6 @@
 extends RefCounted
 const ROAD=preload("res://scripts/swiss/swiss_last_light_road_layout.gd")
+const COVER=preload("res://scripts/swiss/swiss_last_light_measured_cover.gd")
 const SOURCE:="res://assets/swiss_last_light/"
 const TERRAIN:="res://assets/terrain/"
 const GROUND:="res://assets/swiss_last_light_ground/"
@@ -22,6 +23,10 @@ static func create(layout:Dictionary)->ShaderMaterial:
 		var resource:=load(paths[parameter]) as Texture2D
 		if resource==null:return null
 		material.set_shader_parameter(parameter,resource)
+	if COVER.enabled():
+		var measured:=COVER.verified_texture()
+		if measured==null:return null
+		material.set_shader_parameter("source_road_mask",measured)
 	if upgraded():
 		# Every role uses the same original 2m provider footprint and actual
 		# 4K diffuse/GL normal/ARM/height. No synthesized surface or elevation.

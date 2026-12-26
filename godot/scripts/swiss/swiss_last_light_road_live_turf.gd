@@ -2,6 +2,7 @@ extends Node3D
 ## Native visual-only source-mask botanical streaming. Immutable worker
 ## placement, authoritative main-thread terrain seats, reusable cell buffers.
 const ROAD=preload("res://scripts/swiss/swiss_last_light_road_layout.gd")
+const COVER=preload("res://scripts/swiss/swiss_last_light_measured_cover.gd")
 const BLADES=preload("res://scripts/swiss/swiss_last_light_live_blades.gd")
 const SHADOW_ENTER:=5.5
 const SHADOW_EXIT:=8.5
@@ -25,6 +26,9 @@ var info:Array[Dictionary]=[]
 var world:SwissTerrain
 var source_mask:Image
 var mask_rgb:PackedByteArray
+var reference_mask_rgb:=PackedByteArray()
+var measured_cover:=false
+var visual_mask_sha:=ROAD.MASK_RAW_SHA
 var source_revision:=""
 var anchor:=Vector2.INF
 var subject:=Vector2.INF
@@ -59,7 +63,7 @@ var active_cells:=0
 var snapshot_dirty:=false
 var max_snapshot_slice_ms:=0.
 
-func configure(w:SwissTerrain)->bool:
+func configure(w:SwissTerrain,force_reference:bool=false)->bool:
 	world=w
 	if not ROAD.mask_verified():return false
 	if FileAccess.file_exists(ROAD.MASK):
@@ -71,7 +75,13 @@ func configure(w:SwissTerrain)->bool:
 		source_mask=tex.get_image()
 		if source_mask.is_compressed() and source_mask.decompress()!=OK:return false
 	if source_mask.get_size()!=Vector2i(1600,1600):return false
-	source_mask.convert(Image.FORMAT_RGB8);mask_rgb=source_mask.get_data();source_revision=_revision()
+	source_mask.convert(Image.FORMAT_RGB8);mask_rgb=source_mask.get_data()
+	if COVER.enabled() and not force_reference:
+		reference_mask_rgb=mask_rgb
+		var measured:=COVER.verified_image()
+		if measured==null:return false
+		source_mask=measured;mask_rgb=source_mask.get_data();measured_cover=true;visual_mask_sha=COVER.RAW_SHA
+	source_revision=_revision()
 	blade_source=BLADES.new()
 	if not blade_source.configure():return false
 	variants=blade_source.near;far_variants=blade_source.far
@@ -84,7 +94,8 @@ func configure(w:SwissTerrain)->bool:
 	set_process(source_ready);return source_ready
 
 func _revision()->String:
-	return ROAD.MASK_RAW_SHA+":"+str(world.last_light_surface.data_sha) if world.last_light_surface!=null else ROAD.MASK_RAW_SHA+":base"
+	var physical:=ROAD.MASK_RAW_SHA+":"+str(world.last_light_surface.data_sha) if world.last_light_surface!=null else ROAD.MASK_RAW_SHA+":base"
+	return physical+":"+visual_mask_sha if measured_cover else physical
 func role(p:Vector2)->Color:
 	var pixel:=Vector2i(floori((p.x-ROAD.ORIGIN.x)*10.),floori((p.y-ROAD.ORIGIN.y)*10.))
 	if not ROAD.contains(p):return Color(1.,0.,0.)
@@ -93,11 +104,15 @@ static func _jitter(x:int,z:int,salt:int)->float:
 	var h:=posmod(x*73856093+z*19349663+salt*83492791,2147483647)
 	h=((h^(h>>16))*0x45d9f3b)&0x7fffffff;h=((h^(h>>16))*0x45d9f3b)&0x7fffffff;h=(h^(h>>16))&0x7fffffff
 	return float(h)/2147483647.
-static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:String)->Dictionary:
+static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:String,reference:PackedByteArray=PackedByteArray())->Dictionary:
 	# Pure immutable byte/grid work; no scene, world or server dependencies.
 	var started:=Time.get_ticks_usec();var output:Array[Dictionary]=[]
+	var measured:=not reference.is_empty()
 	for key in keys:
 		var near:Array[Array]=[];var far:Array[Array]=[]
+		var ranked_near:Array[Array]=[];var ranked_far:Array[Array]=[]
+		var near_keys:=PackedInt64Array();var far_keys:=PackedInt64Array()
+		var quota_near:=0;var quota_far:=0
 		for z in range(key.y*CELL_STEPS,(key.y+1)*CELL_STEPS):
 			for x in range(key.x*CELL_STEPS,(key.x+1)*CELL_STEPS):
 				var p:=Vector2(float(x)+.13+.74*_jitter(x,z,1),float(z)+.13+.74*_jitter(x,z,2))*STEP
@@ -105,15 +120,47 @@ static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:Stri
 				var ix:=floori((p.x-ROAD.ORIGIN.x)*10.);var iz:=floori((p.y-ROAD.ORIGIN.y)*10.);var offset:=(iz*1600+ix)*3
 				if offset<0 or offset+2>=rgb.size():continue
 				var red:=float(rgb[offset])/255.;var green:=float(rgb[offset+1])/255.;var blue:=float(rgb[offset+2])/255.
-				if red>.07 or _jitter(x,z,3)>clampf(green*.91+blue*.105,0.,.94):continue
-				var grass:=green>.35;var medium:=_jitter(x,z,7)<(.28 if grass else .055)
-				var species:=6+mini(2,floori(_jitter(x,z,4)*3.)) if medium else mini(5,floori(_jitter(x,z,4)*6.))
-				var h:=lerpf(.16,.29,_jitter(x,z,5)) if medium else (lerpf(.075,.16,_jitter(x,z,5)) if grass else lerpf(.045,.11,_jitter(x,z,5)))
-				var row:Array=[p,species,h,_jitter(x,z,6)*TAU,grass]
-				if posmod(x,3)==0 and posmod(z,3)==0:far.append(row)
-				else:near.append(row)
+				if red>.07:continue
+				var draw:=_jitter(x,z,3);var probability:=clampf(green*.91+blue*.105,0.,.94)
+				var far_row:=posmod(x,3)==0 and posmod(z,3)==0
+				if measured:
+					# Retain the former exact per-cell, per-LOD seat budget. Only
+					# the within-cell source-evidence ranking changes; no new
+					# road seats, geometry, objects or physical surface.
+					var old_probability:=clampf(float(reference[offset+1])/255.*.91+float(reference[offset+2])/255.*.105,0.,.94)
+					if draw<=old_probability:
+						if far_row:quota_far+=1
+						else:quota_near+=1
+				else:
+					if draw>probability:continue
+				if measured:
+					# Rank pure source placement only; expensive shape/height row
+					# construction occurs only for selected budgeted winners.
+					# Native packed integer sort instead of GDScript callbacks per
+					# comparison. 12-bit stable within-cell tie index (3600 seats).
+					var score:=floori(draw/maxf(.000001,probability)*1000000000.)*4096
+					var ranked:Array=[x,z,p,green]
+					if far_row:
+						far_keys.append(score+ranked_far.size());ranked_far.append(ranked)
+					else:
+						near_keys.append(score+ranked_near.size());ranked_near.append(ranked)
+				else:
+					var row:=_placement_row(x,z,p,green)
+					if far_row:far.append(row)
+					else:near.append(row)
+		if measured:
+			far_keys.sort();near_keys.sort()
+			for i in mini(quota_far,far_keys.size()):
+				var winner:Array=ranked_far[far_keys[i]&4095];far.append(_placement_row(winner[0],winner[1],winner[2],winner[3]))
+			for i in mini(quota_near,near_keys.size()):
+				var winner:Array=ranked_near[near_keys[i]&4095];near.append(_placement_row(winner[0],winner[1],winner[2],winner[3]))
 		far.append_array(near);output.append({"key":key,"rows":far,"far_count":far.size()-near.size(),"revision":revision})
 	return {"rows":output,"revision":revision,"worker_ms":float(Time.get_ticks_usec()-started)/1000.}
+static func _placement_row(x:int,z:int,p:Vector2,green:float)->Array:
+	var grass:=green>.35;var medium:=_jitter(x,z,7)<(.28 if grass else .055)
+	var species:=6+mini(2,floori(_jitter(x,z,4)*3.)) if medium else mini(5,floori(_jitter(x,z,4)*6.))
+	var h:=lerpf(.16,.29,_jitter(x,z,5)) if medium else (lerpf(.075,.16,_jitter(x,z,5)) if grass else lerpf(.045,.11,_jitter(x,z,5)))
+	return [p,species,h,_jitter(x,z,6)*TAU,grass]
 func _cell_distance(p:Vector2,key:Vector2i)->float:
 	var origin:=Vector2(key)*CELL;return p.distance_to(p.clamp(origin,origin+Vector2.ONE*CELL))
 func _cell_center(key:Vector2i)->Vector2:return (Vector2(key)+Vector2.ONE*.5)*CELL
@@ -151,7 +198,7 @@ func _request_missing()->void:
 	missing.sort_custom(func(a,b):return _cell_center(a).distance_squared_to(subject)<_cell_center(b).distance_squared_to(subject))
 	if missing.is_empty():return
 	requested_keys=missing.duplicate()
-	var err:=worker.start(_worker_cells.bind(missing,mask_rgb,source_revision))
+	var err:=worker.start(_worker_cells.bind(missing,mask_rgb,source_revision,reference_mask_rgb))
 	if err!=OK:requested_keys.clear();push_error("Source turf placement worker could not start")
 func _take_worker()->void:
 	if not worker.is_started() or worker.is_alive():return
@@ -304,6 +351,6 @@ func _process(_delta:float)->void:
 func settled()->bool:return source_ready and up_to_date
 func snapshot()->Dictionary:
 	if snapshot_dirty:_snapshot_active()
-	return {"ready":source_ready,"source_variants":variants.size()+far_variants.size(),"source_photo_blades":7,"source_alpha_lod":true,"triangles_per_leaf":8,"source_lost_opaque_pixels":int(blade_source.lod_manifest.lost_original_opaque_pixels) if blade_source!=null else -1,"source_foreign_opaque_pixels":int(blade_source.lod_manifest.foreign_opaque_pixels) if blade_source!=null else -1,"near_blades_per_tuft":BLADES.NEAR_BLADES,"far_blades_per_tuft":BLADES.FAR_BLADES,"authored_curved_source_blades":true,"source_3d_scan":false,"source_zip_sha":str(blade_source.manifest.source_zip_sha256) if blade_source!=null else "","active_batches":active_batches,"near_shadow_batches":near_shadow_batches,"far_shadow_batches":far_shadow_batches,"instances":active_count,"triangles":triangles,"near_instances":near_count,"grass_role_instances":grass_count,"woodland_role_instances":woodland_count,"road_role_instances":road_count,"medium_source_instances":medium_count,"min_height_m":min_height if is_finite(min_height) else 0.,"max_height_m":max_height,"max_width_m":max_width,"bounds_m":[coverage_bounds.position.x,coverage_bounds.position.y,coverage_bounds.size.x,coverage_bounds.size.y],"grid_m":STEP,"cell_m":CELL,"source_mask_sha":ROAD.MASK_RAW_SHA,"source_revision":source_revision,"physical_colliders":0,"up_to_date":up_to_date,"resident_cells":resident.size(),"active_cells":active_cells,"desired_cells":desired.size(),"cells_built":cells_built,"cells_reused":cells_reused,"cached_rows_reused":cached_rows_reused,"cell_activations":cell_activations,"cell_retirements":cell_retirements,"worker_peak_ms":max_worker_ms,"main_build_slice_peak_ms":max_build_slice_ms,"main_snapshot_slice_peak_ms":max_snapshot_slice_ms}
+	return {"ready":source_ready,"source_variants":variants.size()+far_variants.size(),"source_photo_blades":7,"source_alpha_lod":true,"triangles_per_leaf":8,"source_lost_opaque_pixels":int(blade_source.lod_manifest.lost_original_opaque_pixels) if blade_source!=null else -1,"source_foreign_opaque_pixels":int(blade_source.lod_manifest.foreign_opaque_pixels) if blade_source!=null else -1,"near_blades_per_tuft":BLADES.NEAR_BLADES,"far_blades_per_tuft":BLADES.FAR_BLADES,"authored_curved_source_blades":true,"source_3d_scan":false,"source_zip_sha":str(blade_source.manifest.source_zip_sha256) if blade_source!=null else "","active_batches":active_batches,"near_shadow_batches":near_shadow_batches,"far_shadow_batches":far_shadow_batches,"instances":active_count,"triangles":triangles,"near_instances":near_count,"grass_role_instances":grass_count,"woodland_role_instances":woodland_count,"road_role_instances":road_count,"medium_source_instances":medium_count,"min_height_m":min_height if is_finite(min_height) else 0.,"max_height_m":max_height,"max_width_m":max_width,"bounds_m":[coverage_bounds.position.x,coverage_bounds.position.y,coverage_bounds.size.x,coverage_bounds.size.y],"grid_m":STEP,"cell_m":CELL,"source_mask_sha":ROAD.MASK_RAW_SHA,"visual_mask_sha":visual_mask_sha,"measured_cover_enabled":measured_cover,"source_revision":source_revision,"physical_colliders":0,"up_to_date":up_to_date,"resident_cells":resident.size(),"active_cells":active_cells,"desired_cells":desired.size(),"cells_built":cells_built,"cells_reused":cells_reused,"cached_rows_reused":cached_rows_reused,"cell_activations":cell_activations,"cell_retirements":cell_retirements,"worker_peak_ms":max_worker_ms,"main_build_slice_peak_ms":max_build_slice_ms,"main_snapshot_slice_peak_ms":max_snapshot_slice_ms}
 func _exit_tree()->void:
 	if worker.is_started():worker.wait_to_finish()
