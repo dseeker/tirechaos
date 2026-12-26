@@ -1,0 +1,227 @@
+{
+  "source": "Existing exact fe03ac9 photographic Poly Haven Grass Medium 01 color alpha / normal / ORM maps, CC0 https://polyhaven.com/a/grass_medium_01 and https://polyhaven.com/license",
+  "operation": "Three exact decoded pixel rectangular crops of dense lower alpha clumps, matching 1:1 source PBR UV coordinates, placed 1:1 in 512² atlas with 12 pixel source-edge RGB gutters; no alpha outside source rectangles; no hue change, no source pixel resampling; each decoded crop equality checked.",
+  "prior_mesh_uv_evidence": {
+    "tiny_a": [
+      0.17735714,
+      0.6288498
+    ],
+    "tiny_e": [
+      0.26687062,
+      0.6172788
+    ],
+    "tiny_f": [
+      0.04011786,
+      0.49350178
+    ]
+  },
+  "maps": [
+    {
+      "role": "color",
+      "source_repo_path": "assets/models/upland_ground/grass_medium_01_padded_color.png",
+      "source_url": "https://raw.githubusercontent.com/dseeker/tirechaos/fe03ac99437d3e0a0bebb65716b7901d42f9e8bf/godot/assets/models/upland_ground/grass_medium_01_padded_color.png",
+      "source_sha256": "f74e78b671c51762f1672e586f848ccae35c9bcd86d3eb5f3e2f8c18094c2f17",
+      "source_bytes": 867433,
+      "output_sha256": "ef903988bcea10ac98830289a75db9c60240996f32282b754b6e3f01dafd5a2e",
+      "output_git_sha1": "3047aa110a96dbea2cfaca317b42e095414ddf3d",
+      "bytes": 158916,
+      "size": [
+        512,
+        512
+      ],
+      "crop_rects": [
+        {
+          "source_rect": [
+            193,
+            769,
+            516,
+            912
+          ],
+          "atlas_xy": [
+            12,
+            12
+          ],
+          "size": [
+            323,
+            143
+          ],
+          "decoded_sha256": "5f13d4758bcf8f03ba544138f9aeab5259a16ef5e12e7024d159f90a92f1e797",
+          "alpha_coverage_gt_89": 0.43923877979605536
+        },
+        {
+          "source_rect": [
+            595,
+            769,
+            855,
+            883
+          ],
+          "atlas_xy": [
+            12,
+            180
+          ],
+          "size": [
+            260,
+            114
+          ],
+          "decoded_sha256": "40a2698d22972cfca502f1ea55e8b9d595997c6c1e50bf89b67fc9624d24aa45",
+          "alpha_coverage_gt_89": 0.3967948717948718
+        },
+        {
+          "source_rect": [
+            592,
+            886,
+            814,
+            1024
+          ],
+          "atlas_xy": [
+            12,
+            318
+          ],
+          "size": [
+            222,
+            138
+          ],
+          "decoded_sha256": "b1b23782c7d8d79e21e8d58e6f5f0e842a655b76ad08cc812550df2b01983069",
+          "alpha_coverage_gt_89": 0.30346650998824914
+        }
+      ],
+      "blob": "3047aa110a96dbea2cfaca317b42e095414ddf3d"
+    },
+    {
+      "role": "normal",
+      "source_repo_path": "assets/irish_surface/grass_medium_01_normal.jpg",
+      "source_url": "https://raw.githubusercontent.com/dseeker/tirechaos/fe03ac99437d3e0a0bebb65716b7901d42f9e8bf/godot/assets/irish_surface/grass_medium_01_normal.jpg",
+      "source_sha256": "54337a5d6afd01c19b3b9dfef5295895c0e08b947cdd3b4e366fc95c2f852f9f",
+      "source_bytes": 673427,
+      "output_sha256": "ce4305fadccc2ce38cae5c3ddcce53bb5b38271e6b85273f7eec13e692760451",
+      "output_git_sha1": "ea0455c722d916b3e07f0cdc6d3866fefbb01401",
+      "bytes": 215365,
+      "size": [
+        512,
+        512
+      ],
+      "crop_rects": [
+        {
+          "source_rect": [
+            193,
+            769,
+            516,
+            912
+          ],
+          "atlas_xy": [
+            12,
+            12
+          ],
+          "size": [
+            323,
+            143
+          ],
+          "decoded_sha256": "662e825f738aec1f7a6214fa79caddd6cfab3513aeb7f2a4d790259c3a7bfea4"
+        },
+        {
+          "source_rect": [
+            595,
+            769,
+            855,
+            883
+          ],
+          "atlas_xy": [
+            12,
+            180
+          ],
+          "size": [
+            260,
+            114
+          ],
+          "decoded_sha256": "e0ce16b903fa627bc5fbf8820581a94c7831b5177a7f71f7659681bbf92effe8"
+        },
+        {
+          "source_rect": [
+            592,
+            886,
+            814,
+            1024
+          ],
+          "atlas_xy": [
+            12,
+            318
+          ],
+          "size": [
+            222,
+            138
+          ],
+          "decoded_sha256": "bad49e571e569efe15b4a1b3ccb66bc6f2f9138511e16de0b9d374bf95a3d67e"
+        }
+      ],
+      "blob": "ea0455c722d916b3e07f0cdc6d3866fefbb01401"
+    },
+    {
+      "role": "orm",
+      "source_repo_path": "assets/irish_surface/grass_medium_01_orm.jpg",
+      "source_url": "https://raw.githubusercontent.com/dseeker/tirechaos/fe03ac99437d3e0a0bebb65716b7901d42f9e8bf/godot/assets/irish_surface/grass_medium_01_orm.jpg",
+      "source_sha256": "f0604bcc743d5d05e8904f9c001b1d290c24684f08299f62f722c78786251043",
+      "source_bytes": 453757,
+      "output_sha256": "f19d45ef78fb01f52cb43c95dbd6e78c4006d5956fe6ed79a0d2bc1a2f6c8439",
+      "output_git_sha1": "41061ec187cadd81831d86f76e54db5cea9874a5",
+      "bytes": 184665,
+      "size": [
+        512,
+        512
+      ],
+      "crop_rects": [
+        {
+          "source_rect": [
+            193,
+            769,
+            516,
+            912
+          ],
+          "atlas_xy": [
+            12,
+            12
+          ],
+          "size": [
+            323,
+            143
+          ],
+          "decoded_sha256": "1fa441edd6a4c88f07d1c1d83802eec11185f28eded4ff695228571be22073ab"
+        },
+        {
+          "source_rect": [
+            595,
+            769,
+            855,
+            883
+          ],
+          "atlas_xy": [
+            12,
+            180
+          ],
+          "size": [
+            260,
+            114
+          ],
+          "decoded_sha256": "41a7fb2f69374645848e82afddecd919ce16437a12f16b752feb05aa15b6e78b"
+        },
+        {
+          "source_rect": [
+            592,
+            886,
+            814,
+            1024
+          ],
+          "atlas_xy": [
+            12,
+            318
+          ],
+          "size": [
+            222,
+            138
+          ],
+          "decoded_sha256": "034365aa15d6255ee20ea80fb71cbb5b9bedf6991e94d5a735cf768ba19572e0"
+        }
+      ],
+      "blob": "41061ec187cadd81831d86f76e54db5cea9874a5"
+    }
+  ]
+}

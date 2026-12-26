@@ -1,0 +1,3 @@
+# Dense Irish sward photographic cutouts
+
+Three genuinely dense, original lower-atlas alpha silhouettes from existing licensed [Grass Medium 01](https://polyhaven.com/a/grass_medium_01), [CC0](https://polyhaven.com/license). Matched exact decoded RGB(A) crop pixels, matching normal+ORM maps, 12px source-edge gutters; no generated vegetation photograph or color filter. See [SOURCE.json](SOURCE.json) for exact repository source commit, source/output SHA, crop rectangles, original tiny mesh V ranges and alpha coverage. Derived atlas is for opt-in authored crossed-card geometry only, not a geographical source or physical geometry.
