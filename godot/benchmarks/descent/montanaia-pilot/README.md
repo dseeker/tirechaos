@@ -59,3 +59,41 @@ it, the installer can download official pinned raw URLs, verify SHA256, and
 recreate the exact package using compatible GDAL/Numpy/Pillow. It fails on
 any source or derivative checksum mismatch rather than substituting data.
 A missing optional binary leaves the pre-existing default terrain unchanged.
+
+## Exterior and material refinement
+Sources: original 1m regional DTM unchanged; wider actual 24x24km Copernicus
+GLO30 DSM reprojected to 50m (231361 valid grid posts, elev 473.020–2625.025m);
+same-extent actual FVG ortho WMS output 20m/pixel, 54.8824% coverage. Inferred
+terrain-based pigment in unobserved external pixels. The render-only
+200m edge transition matches original regional geography, then independent
+actual DSM. Max boundary difference 233.612m on very steep ridges from
+source resolution/datum/surface disparities; not a new measured surface.
+Actual 2604 perimeter samples had zero displacement and exact normal parity;
+far source parity zero error. No physics or terrain heights altered.
+Stochastic continuous translated texture-lattice blend uses the existing
+official Poly Haven original scans, same lattice offset for equivalent
+albedo/normal/roughness UV, preserving correlated PBR sampling. Macro palette
+is strongly optical-guided, with reduced baked color/cast on mineral slopes.
+No false extrapolation of source photographic relief.
+
+Archive installer exact:
+`/usr/bin/python3 godot/tools/install_montanaia_source.py --archive <prior-source-archive> --horizon-archive <montanaia-geographic-horizon-raw.tar.gz>`.
+Original raw archive Library libfile_fde3_f-ce55ebf85eb08191a30038cb9b74b03d_2fb4c53a91ec8191ac0fe20eb96c2f9d.
+Actual full game rerun: parsed shot dictionary exactly equal to previous
+real normal release (469.598797m path, 319.653015m drop, 1518 score,
+12.513595Ns actual unique rigid impact, 29.741667s, 2.008333s supported
+rest, zero stars), no engine ERROR in corrected headless trace.
+
+Actual 960x540 native software Compatibility rerender, same two game
+camera states/positions, plus separate geographic camera inspection.
+Actual exterior 16 meshes, 172152 triangles, no colliders. Source
+material tiling and absent horizon visibly improved; matte near limestone,
+smooth steep faces, limited forest and distant texture blending remain.
+No photoreal or physical GPU-performance acceptance. Temporary software
+profile disabled physical light units exactly like previous render and
+restored project settings. Existing GLES3 teardown reports two small
+GL textures not freed on exit; no shader compilation error.
+New native Library screenshot references:
+- READY: libfile_fde3_f-e5dc3101095c819181d3ebed958f645b_2fb4c53a91ec8191ac0fe20eb96c2f9d
+- motion: libfile_fde3_f-a246d2a34754819181915005b0c0a5e7_2fb4c53a91ec8191ac0fe20eb96c2f9d
+- separate framing: libfile_fde3_f-af8f0d5f0fac81919becff3380b4bcb6_2fb4c53a91ec8191ac0fe20eb96c2f9d

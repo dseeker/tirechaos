@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E012_00_DEM/Copernicus_DSM_COG_10_N46_00_E012_00_DEM.tif",
+  "source_sha256": "46b61212f5850f75b5878ea1e14daaa53d3f734820adcb73f2f4f345c1130f33",
+  "source_bytes": 43246901,
+  "source_grid": "Copernicus GLO30 actual DSM 1arc-second source, heights EGM2008",
+  "projection": "EPSG:6708",
+  "extent_e_n": [
+    294300,
+    5128200,
+    318300,
+    5152200
+  ],
+  "center_e_n": [
+    306300,
+    5140200
+  ],
+  "sample_spacing_m": 50,
+  "width": 481,
+  "source_grid_valid": 231361,
+  "source_elevation_min_max_m": [
+    473.01953125,
+    2625.025390625
+  ],
+  "raw_sha256": "87733e5271512e833da9759cd471c60fa2109bca3c59acc62151ad636d1ca953",
+  "encoded_sha256": "955d7ba387a221a77784a0dbd96eeb1b72404067571adece5bd74dd523531a09",
+  "encoded_bytes": 795675,
+  "seam": "render-only 200m exterior transition from exact regional DTM to GLO30 DSM, vertical datum residual not a global offset",
+  "license": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+  "optical": {
+    "url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=trueorto_FVG_1720&styles=raster&srs=EPSG%3A3045&bbox=294300%2C5128200%2C318300%2C5152200&width=1200&height=1200&format=image%2Fpng&transparent=TRUE",
+    "source_sha256": "85b80230c6526b6b306062969afc23d5da1a9d61ee74387b6cc74cf1ab382dd9",
+    "processed_sha256": "2ff8e0769990e5f471ff1babfca2c84b9c7ee254e6fa204ffcee46784228b475",
+    "actual_coverage_fraction": 0.5488243055555555,
+    "output_spacing_m": 20,
+    "native_gsd_claim": false,
+    "license": "Regione Autonoma Friuli Venezia Giulia / IRDAT \u2013 True ortofoto RAFVG 2017\u20132020; regional open-data default IODL2.0; modified registered source hue and coverage."
+  }
+}
+PASS exact verified optional Montanaia assets

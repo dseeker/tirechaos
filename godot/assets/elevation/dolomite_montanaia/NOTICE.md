@@ -43,3 +43,23 @@ A separate real georeferenced 3D Campanile study is available under CC BY 4.0:
 https://doi.org/10.6092/unibo/amsacta/7377
 It is not bundled or fitted into this pilot. Heightfields do not reproduce
 overhangs, narrow vertical walls or unsurveyed fine cliff fractures.
+
+## Genuine exterior source
+Copernicus GLO30 DSM, source tile N46E012, the actual publicly downloadable
+geocell (WGS84 / EGM2008). Reprojected to 50 m posts in EPSG:6708 over a
+24 × 24 km square, not claimed native 50 m data. The official 2017–2020
+RAFVG WMS 20 m/pixel request is aligned to the same 24km square. Actual
+optical coverage is 54.8824%; missing regions retain a clearly inferred
+terrain-altitude/slope material palette, not alleged source imagery.
+Source raw and processed SHA256s in montanaia-horizon.json. The render-only
+200m seam blends the actual original regional DTM edge to the EGM2008 DSM
+because the coarser DSM and local regional data differ (including survey,
+surface return, footprint and datum). This blend is visual registration,
+not surveyed ground. The measured 1m playable area, collision triangulation
+and target placements are unchanged. Outside the seam displayed height
+is the reprojected DSM with common world datum subtraction.
+
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS
+by the European Union and ESA; all rights reserved.
+Official data licensing: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM

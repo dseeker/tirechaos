@@ -327,6 +327,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		var to_refuge:Vector2=(world.regional_profile as MontanaiaPilotTerrain).refuge-Vector2(-12,0)
 		aim=atan2(to_refuge.y,to_refuge.x)
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
+	if MontanaiaGeographicHorizon.active(world.regional_profile):camera.far=MontanaiaGeographicHorizon.FAR_PLANE
 	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteStrataTerrain or world.regional_profile is DolomiteSurveyTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteSurveyTerrain:event("dolomite_survey_source",world.regional_profile.survey_snapshot())

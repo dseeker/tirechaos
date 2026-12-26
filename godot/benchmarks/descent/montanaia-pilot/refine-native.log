@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+WORLD TOUR PROFILE active=false native_export=false flags=[]
+MONTANAIA TRUE EXTERIOR {"actual_coverage_m":24000,"collision_added":false,"mesh_count":16,"optical_coverage":0.548824305555556,"source_posts":231361,"source_spacing_m":50,"triangles":172152}
+DOLOMITE PROFILE ACTIVE {"actual_material":"res://shaders/montanaia_pilot.gdshader","actual_profile":"montanaia_pilot","camera_far_m":18500.0,"fallback_reason":"","material_flags":{},"named_opt_in":false,"requested_flags":[],"terrain_stream":{"coarse_spacing_m":4,"coarse_tiles":256,"fine_builds":4,"fine_spacing_m":1,"fine_tiles":4,"geographic_horizon":{"actual_coverage_m":24000,"collision_added":false,"mesh_count":16,"optical_coverage":0.548824305555556,"source_posts":231361,"source_spacing_m":50,"triangles":172152},"peak_array_cache":0,"peak_cached_upload_ms":0.0,"peak_collision_triangles":204800,"peak_fine_tiles":4,"peak_join_wait_ms":0.0,"peak_medium_build_ms":0.0,"peak_medium_tiles":0,"peak_mesh_build_ms":57.335,"peak_prefetch_ms":0.0,"peak_ready_upload_ms":0.0,"peak_visual_lod_seam_build_ms":1.612,"peak_visual_lod_seams":8,"physical_bounds":[-1350.0,1210.0,-447.0,2113.0],"prefetch_hits":0,"prefetch_waits":0,"ready_cache_hits":0,"survey_adaptive_tiles":0,"survey_facet_active_tiles":0,"survey_facet_discards":0,"survey_facet_eligible_tiles":0,"survey_facet_mapwide":false,"survey_facet_peak":0,"survey_facet_peak_upload_ms":0.0,"survey_facet_retires":0,"survey_facet_uploads":0,"survey_static_edges":0,"sync_misses":4,"tile_m":160,"visual_lod_seam_builds":8,"visual_lod_seams":8}}
+MONTANAIA NATIVE 01-ready save=0 renderer=gl_compatibility tire=(-12.0, 1073.235, 0.0) state=READY path_m=0.0 score=0
+MONTANAIA NATIVE 02-motion save=0 renderer=gl_compatibility tire=(-1.269029, 1008.666, 34.84473) state=RUNNING path_m=76.5982242226601 score=0
+MONTANAIA NATIVE 03-geographic-inspection save=0 renderer=gl_compatibility tire=(-0.958655, 1004.586, 35.85255) state=RUNNING path_m=76.5982242226601 score=0
+ERROR: Texture with GL ID of 73: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 99: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)

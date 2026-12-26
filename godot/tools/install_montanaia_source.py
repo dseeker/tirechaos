@@ -23,6 +23,8 @@ def fetch(url, name, sha):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=pathlib.Path, help="exact source archive; avoids network")
+    parser.add_argument("--horizon-archive",type=pathlib.Path,help="verified optional exterior raw archive")
+    parser.add_argument("--horizon",action="store_true",help="retrieve and verify official exterior raw data")
     parser.add_argument("--raw-dir", type=pathlib.Path, help="verified original DTM ZIP and WMS PNG source files")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="montanaia-source-") as directory:
@@ -62,6 +64,23 @@ def main():
             for n, digest in FILES.items(): check(tmp / n, digest)
         # All files validated before installing any. No changes to production.
         for n in FILES: shutil.copyfile(tmp / n, ASSETS / n)
+    if args.horizon or args.horizon_archive:
+        H=json.loads((ASSETS / "montanaia-horizon.json").read_text())
+        with tempfile.TemporaryDirectory(prefix="montanaia-exterior-") as directory:
+            tmp=pathlib.Path(directory)
+            sources=[("N46E012.tif",H["url"],H["source_sha256"]),("far-ortho.png",H["optical"]["url"],H["optical"]["source_sha256"])]
+            for name,url,sha in sources:
+                if args.horizon_archive:
+                    with tarfile.open(args.horizon_archive) as source:
+                        member=source.getmember(name)
+                        if not member.isfile(): raise ValueError(name)
+                        with source.extractfile(member) as f,(tmp/name).open("wb") as out: shutil.copyfileobj(f,out)
+                    check(tmp/name,sha)
+                else:fetch(url,tmp/name,sha)
+            subprocess.run([sys.executable,str(ROOT/"tools/prepare_montanaia_horizon.py"),str(tmp),str(tmp)],check=True)
+            generated={"montanaia_horizon_50m.bin":H["encoded_sha256"],"montanaia-horizon-optical.png":H["optical"]["processed_sha256"]}
+            for n,sha in generated.items():check(tmp/n,sha)
+            for n in generated:shutil.copyfile(tmp/n,ASSETS/n)
     print("PASS exact verified optional Montanaia assets")
 
 if __name__ == "__main__": main()

@@ -165,6 +165,11 @@ func _build_far_landscape()->void:
 		add_child(m)
 	# Existing 8.32km regional survey apron remains untouched. New actual
 	# geographic exterior starts on the exact same displayed outer axis.
+	if MontanaiaGeographicHorizon.active(profile):
+		var horizon:=MontanaiaGeographicHorizon.new()
+		if horizon.configure(profile as MontanaiaPilotTerrain):
+			horizon.install(self,axes_x.full,far_mat)
+			geographic_horizon_metrics=horizon.metrics.duplicate()
 	if DolomiteGeographicHorizon.active(profile):
 		var horizon:=DolomiteGeographicHorizon.new()
 		if horizon.configure(profile as DolomiteSurveyTerrain):
