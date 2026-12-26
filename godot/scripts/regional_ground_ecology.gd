@@ -1,6 +1,8 @@
 class_name RegionalGroundEcology
 extends Node3D
 const SourceRelief=preload("res://scripts/irish_source_relief.gd")
+const SourceSward=preload("res://scripts/irish_source_sward.gd")
+var source_sward:Node3D
 ## Deterministic, metric-cell near botanical geometry. Terrain-wide
 ## habitat sampling; camera changes choose the LOD of a fixed cell, not
 ## the plant positions. Entire field is cosmetic, no generated collider.
@@ -50,6 +52,11 @@ func configure(owner:RegionalUplandLandscape)->bool:
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
 	_build_clearance()
+	if stage==0 and SourceSward.allowed(WebProfile.compatibility()):
+		var candidate:=SourceSward.new()
+		if candidate.configure(self):
+			source_sward=candidate;add_child(source_sward)
+		else:candidate.free()
 	return true
 
 func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)->ShaderMaterial:
@@ -285,6 +292,7 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 func sync(pos:Vector3,force:=false)->void:
 	if models.is_empty():return
 	center=Vector2(pos.x,pos.z)
+	if is_instance_valid(source_sward):source_sward.sync(center,force)
 	if not force and last_center.is_finite() and center.distance_to(last_center)<4.0 and pending==0 and close_pending==0:return
 	last_center=center
 	if force or not budget_anchor.is_finite() or center.distance_to(budget_anchor)>=4.0:
@@ -423,6 +431,7 @@ func _sync_close(at:Vector2,force:bool)->int:
 
 func step(delta:float,tire:Vector3,motion:float)->void:
 	clock+=delta;next_sync+=delta
+	if is_instance_valid(source_sward):source_sward.step(clock,tire,motion)
 	for m in mats:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 	if next_sync<.15:return
