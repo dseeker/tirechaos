@@ -47,6 +47,7 @@ SUITES=[
  ("irish_mapped_natural","irish_mapped_foothills_qa",["--irish-mapped-foothills","--mapped-single-run"],"irish_mapped_terminal"),
  ("career_garage_visual","career_garage_visual_qa",[],None),
  ("career_garage_showroom","career_garage_showroom_qa",[],None),
+ ("ux_initial_layout","ux_initial_layout_qa",[],None),
  ("impact_cinematic","impact_cinematic_qa",[],None),
  ("impact_cinematic_manual","impact_cinematic_qa",["--manual"],None),
  ("impact_cinematic_comfort","impact_cinematic_qa",["--comfort"],None),
@@ -370,7 +371,7 @@ def run_suite(suite,args,out):
     env["XDG_DATA_HOME"]=str(out/"isolated-saves"/name)
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
-    impact_cadence=name in ("moving_crate_camera","impact_whole_tire_framing")
+    impact_cadence=name in ("moving_crate_camera","impact_whole_tire_framing","ux_initial_layout")
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","60" if impact_cadence else "120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
     if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
