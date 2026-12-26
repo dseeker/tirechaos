@@ -41,7 +41,7 @@ func configure(base_res:Resource,dir:String,m:Dictionary,mat:ShaderMaterial)->bo
 	visual_material=mat
 	base=base_res;directory=dir;manifest=m
 	if str(m.get("source_catalog_sha256",""))!=CATALOG_SHA:return false
-	var pinned:={"55,38":"4792d767ad74ba9f7d6aee3da67c80ca3527b33466557617dbca8298a1965f6a","56,38":"4a76e9d92e21423905602c598fb080f5eac5994aa4761a48a8a6f15b0db00849","57,38":"954ef06b9f80b9b335335f327706a3e37cdc20763041ee"}
+	var pinned:={"55,38":"4792d767ad74ba9f7d6aee3da67c80ca3527b33466557617dbca8298a1965f6a","56,38":"4a76e9d92e21423905602c598fb080f5eac5994aa4761a48a8a6f15b0db00849","57,38":"954ef06b9f80b9b335335f327706a3a47f658d33974523c3e37cdc20763041ee"}
 	var seen:Dictionary={}
 	for row in m.get("microtile_results",[]):
 		var key:="%d,%d"%[int(row.micro[0]),int(row.micro[1])]
