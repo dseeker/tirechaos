@@ -47,7 +47,7 @@ func _physics_process(delta:float)->void:
 			total_path+=p.distance_to(last_position)
 			last_position=p;top_speed=maxf(top_speed,v.length())
 			if run_rest.observe(tire,effective_spec().radius,delta):_finish("RUN COMPLETE")
-func _highlight(_hit:Vector3,_impact_speed:float,_target:Node3D=null)->void:pass
+func _highlight(_hit:Vector3,_impact_speed:float,_target:Node3D=null,_id_override:String="")->void:pass
 func _update_hud()->void:pass
 func _record_sample()->void:pass
 func start_approach(mps:float)->void:
