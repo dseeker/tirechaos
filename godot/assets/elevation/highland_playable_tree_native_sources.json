@@ -1,0 +1,292 @@
+{
+  "source_manifest_sha256": "b2b3fc5739f9a624dfe3ea754b1d483016027cc6515a060121c8cee8082a6cec",
+  "decoder_source": "https://raw.githubusercontent.com/zeux/meshoptimizer/v0.22/js/meshopt_decoder.module.js",
+  "decoder_sha256": "784315b6959c85459eab77f51776158cc381d7e7d77b919ff7c4935f088a7c5c",
+  "files": [
+    {
+      "model": "silver-birch",
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/silver-birch/v1/lod0.glb",
+      "page": "https://tevy.dev/models/silver-birch",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "silver-birch/silver-birch_lod0.glb",
+      "bytes": 4651496,
+      "sha256": "e12466d3c07083acdbb248b252b8129fb72808d4d2bf9d08580ff646ab34e44b",
+      "triangles_raw": 34726,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "605495aa34a7562c3a1fd82ab4b781f5257c7485d9377c3298a23a83fe6267f3",
+      "decoded_bytes": 7257120
+    },
+    {
+      "model": "silver-birch",
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/silver-birch/v1/lod1.glb",
+      "page": "https://tevy.dev/models/silver-birch",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "silver-birch/silver-birch_lod1.glb",
+      "bytes": 1303800,
+      "sha256": "ba9ccd03ba2d0ad21f82eb6fd9934712822946b6c869069a17f3d5580b7ddedc",
+      "triangles_raw": 11108,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "00dea92e686dd36bcfc07ccd2c469f75d54a94fa3373bcba98fad52564e30883",
+      "decoded_bytes": 2267292
+    },
+    {
+      "model": "silver-birch",
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/silver-birch/v1/lod2.glb",
+      "page": "https://tevy.dev/models/silver-birch",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "silver-birch/silver-birch_lod2.glb",
+      "bytes": 567360,
+      "sha256": "a6ae6b4384feeb955fdd5e23d21fa5d1feb821ddda1dd1d95892b82a1728bb92",
+      "triangles_raw": 5446,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "cff2a54de57da1a183babba6f4d2b2d8994997326f6a15bd1ac1980ce3d7167b",
+      "decoded_bytes": 984424
+    },
+    {
+      "model": "grey-alder",
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/grey-alder/v1/lod0.glb",
+      "page": "https://tevy.dev/models/grey-alder",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "grey-alder/grey-alder_lod0.glb",
+      "bytes": 1457660,
+      "sha256": "f671adcce0a062eda7e4abf54a35fda5ca426a6698d944d62059042ae284fbb4",
+      "triangles_raw": 29144,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "f87ab95e2a891881e76ad4e9fb146b80a60ef24aa697a5e58674aa1f69a7d20f",
+      "decoded_bytes": 3649112
+    },
+    {
+      "model": "grey-alder",
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/grey-alder/v1/lod1.glb",
+      "page": "https://tevy.dev/models/grey-alder",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "grey-alder/grey-alder_lod1.glb",
+      "bytes": 555484,
+      "sha256": "4a8b6b642fecb5b949791838caa4168b85105588260aec7d638fb534845f5903",
+      "triangles_raw": 7770,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "74f7de1885e9a215aac5fab644f0197a689b69e5cb69ccede71424b260b7d127",
+      "decoded_bytes": 1334920
+    },
+    {
+      "model": "grey-alder",
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/grey-alder/v1/lod2.glb",
+      "page": "https://tevy.dev/models/grey-alder",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "grey-alder/grey-alder_lod2.glb",
+      "bytes": 139808,
+      "sha256": "22410fa40b92158cb49cc7558e4114211626c02141ca3d4f58980093e0159422",
+      "triangles_raw": 1980,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "af7c4e56206e4e90db23331a6c150f407afaa56f0e2b819b67a03bef21533ab0",
+      "decoded_bytes": 290048
+    },
+    {
+      "model": "rowan",
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/rowan/v1/lod0.glb",
+      "page": "https://tevy.dev/models/rowan",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "rowan/rowan_lod0.glb",
+      "bytes": 1145464,
+      "sha256": "c336865012797f9c59f0455704f6f562fd19d2313334c44e8b923c1892133ca7",
+      "triangles_raw": 18988,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "a14f56e864c9902d89b48c0e86daba13bc7e94ad76d1dcdfed2936f469739cad",
+      "decoded_bytes": 2587120
+    },
+    {
+      "model": "rowan",
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/rowan/v1/lod1.glb",
+      "page": "https://tevy.dev/models/rowan",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "rowan/rowan_lod1.glb",
+      "bytes": 439056,
+      "sha256": "10d82e6161a3e4986936f596965e7de3dd5dc009cb2472dd7792e872997c953a",
+      "triangles_raw": 5598,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "fd6a1e611a866b3673ef09221b05f9e527b809a1edd4693727c492340e5a6aa2",
+      "decoded_bytes": 945836
+    },
+    {
+      "model": "rowan",
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/rowan/v1/lod2.glb",
+      "page": "https://tevy.dev/models/rowan",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "rowan/rowan_lod2.glb",
+      "bytes": 134604,
+      "sha256": "2c7294a3d3303253f1e73d5f4f4af898f0c49bd3145fe97804f7870a50a2eed4",
+      "triangles_raw": 2064,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "d912983dde560a10b08ad7bbd30bcbf580f70b7d2f685402801c4bf62a826326",
+      "decoded_bytes": 284168
+    },
+    {
+      "model": "norway-spruce",
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/norway-spruce/v1/lod0.glb",
+      "page": "https://tevy.dev/models/norway-spruce",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "norway-spruce/norway-spruce_lod0.glb",
+      "bytes": 4735960,
+      "sha256": "63d364cdec9bbcef366c25ed0397d17f3cff57d3e62cf8aff2ce06fc987fbbf7",
+      "triangles_raw": 41432,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "8c84ee1a3533371fab492706cc53c9cdbd1f1280be22a14c2fd1cb51f6e46d9e",
+      "decoded_bytes": 8105952
+    },
+    {
+      "model": "norway-spruce",
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/norway-spruce/v1/lod1.glb",
+      "page": "https://tevy.dev/models/norway-spruce",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "norway-spruce/norway-spruce_lod1.glb",
+      "bytes": 1837856,
+      "sha256": "1a99b9b1d8c5307337c204e4db26cecaf6493e4c2e11f51f6254d822dd1e6d07",
+      "triangles_raw": 14282,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "8fc8df96157654e6e378d04f1c0a6fb3084e634de46c2a1e667bf69458e56801",
+      "decoded_bytes": 2944156
+    },
+    {
+      "model": "norway-spruce",
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/norway-spruce/v1/lod2.glb",
+      "page": "https://tevy.dev/models/norway-spruce",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "norway-spruce/norway-spruce_lod2.glb",
+      "bytes": 507592,
+      "sha256": "2dbb026f880470e94924e9eb99acba144a7486ecc27908487235a1558b91285f",
+      "triangles_raw": 2520,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "585905dd90089d03cfdbaf68b74befa6b60c1577d745aedf5325686200ad91e1",
+      "decoded_bytes": 736308
+    },
+    {
+      "model": "scots-pine",
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/scots-pine/v1/lod0.glb",
+      "page": "https://tevy.dev/models/scots-pine",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "scots-pine/scots-pine_lod0.glb",
+      "bytes": 4342348,
+      "sha256": "937d65ec30f47b72800e684d9cb1c1b4524bcfbb1bcd65bd4532c1e28dd47f7b",
+      "triangles_raw": 46910,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "f60f78f22f1f616b8db168e59e15f353477448910faace6ea35af3de2e8078d8",
+      "decoded_bytes": 8112344
+    },
+    {
+      "model": "scots-pine",
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/scots-pine/v1/lod1.glb",
+      "page": "https://tevy.dev/models/scots-pine",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "scots-pine/scots-pine_lod1.glb",
+      "bytes": 1901988,
+      "sha256": "9b6b04bd8c42f94abb5f6553106642eec808439ae2309846583b915c9b1c8d90",
+      "triangles_raw": 11450,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "720479bb3266d49b3208cbab3f9517ea50eb68096c574dcd9df48aa9b7571733",
+      "decoded_bytes": 2774180
+    },
+    {
+      "model": "scots-pine",
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/scots-pine/v1/lod2.glb",
+      "page": "https://tevy.dev/models/scots-pine",
+      "license": "CC0 1.0",
+      "version": "v1",
+      "path": "scots-pine/scots-pine_lod2.glb",
+      "bytes": 317720,
+      "sha256": "56a64a57948d13d22ed859bcee0ce5e284159a069942d2ea0e3f0d2169a41a8b",
+      "triangles_raw": 1942,
+      "extensions_required": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "decoded_sha256": "3d3fd4a4463ec28c0991a724103a1aad036c6c9225e5afde02c8c9e38fa5abf3",
+      "decoded_bytes": 450168
+    }
+  ]
+}

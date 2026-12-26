@@ -704,14 +704,16 @@ func _tire_contact(body: Node) -> void:
 		fixed_hit_count+=1
 		var incoming: Vector3=pre_contact_dir*pre_contact_speed
 		var impulse: float=tire.mass*(incoming-tire.linear_velocity).length()
-		var impact_name:="TIMBER STRUCTURE DEFLECTION" if body.is_in_group("farm_structure") else ("STONE WALL DEFLECTION" if body.is_in_group("field_wall") else "BOULDER DEFLECTION")
+		var impact_name:="TREE TRUNK DEFLECTION" if body.is_in_group("highland_source_tree") else ("TIMBER STRUCTURE DEFLECTION" if body.is_in_group("farm_structure") else ("STONE WALL DEFLECTION" if body.is_in_group("field_wall") else "BOULDER DEFLECTION"))
 		_record_impact(impact_name,incoming.length(),impulse,body.global_position)
 		event("terrain_deflection",{"body":str(body.name),"speed":pre_contact_speed,"delta_v":LabTrace.vec(tire.linear_velocity-incoming),"position":LabTrace.vec(tire.global_position)})
+		if body.is_in_group("highland_source_tree"):
+			event("historical_tree_contact",{"source_canopy_id":str(body.get_meta("source_canopy_id")),"observed_class":int(body.get_meta("source_canopy_role")),"incoming":LabTrace.vec(incoming),"outgoing":LabTrace.vec(tire.linear_velocity),"solver_delta_impulse_ns":impulse,"position":LabTrace.vec(tire.global_position)})
 		challenges.ricochet(self,body,incoming,tire.linear_velocity)
 		if pre_contact_speed>7.5:
 			_highlight(body.global_position,pre_contact_speed,body)
 			_dust_cloud.call_deferred(tire.position,true)
-			foley.impact.call_deferred(tire.position,2,pre_contact_speed)
+			foley.impact.call_deferred(tire.position,0 if body.is_in_group("highland_source_tree") else 2,pre_contact_speed)
 	if body.is_in_group("inert_wildlife"):
 		event("wildlife_inert_contact",{"body":str(body.name),"target":str(body.get_meta("wildlife_target_id","")),"position":LabTrace.vec(tire.global_position),"incoming_speed":pre_contact_speed,"tire_speed":tire.linear_velocity.length(),"animal_mass":body.mass if body is RigidBody3D else 0.0,"score":stage_score})
 		return

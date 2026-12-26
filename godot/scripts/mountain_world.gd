@@ -61,6 +61,7 @@ var dolomite_survey_fallback_status:=""
 var highland_survey_art:RefCounted
 var highland_survey_ecology:Node3D
 var highland_survey_exterior:Node3D
+var highland_playable_canopy:HighlandPlayableCanopy
 var regional_landcover_art:RegionalLandcoverArt
 var caldera_rock_landscape:CalderaRockLandscape
 var regional_stream:RegionalTerrainStream
@@ -345,6 +346,16 @@ func build(index: int, detailed: bool = true) -> void:
 	elif not regional_profile:_scatter(detailed)
 	if biome!=0 and not regional_profile is KilaueaSurveyRegion:_fixed_obstacles()
 	spawn_targets()
+	if HighlandPlayableCanopy.allowed(self):
+		var actual_trees:=HighlandPlayableCanopy.new()
+		actual_trees.name="HistoricalPlayableCanopy"
+		if actual_trees.setup(self):
+			highland_playable_canopy=actual_trees
+			add_child(actual_trees)
+			print("HIGHLAND PLAYABLE CANOPY ",JSON.stringify(actual_trees.snapshot()))
+		else:
+			push_warning("Playable source canopy not activated: "+actual_trees.status)
+			actual_trees.free()
 	if highland_survey_art!=null:
 		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
 		if habitat_plants.setup(self,highland_survey_art,WebProfile.compatibility()):
@@ -699,6 +710,7 @@ func _terrain() -> void:
 		surface.add_child(shape)
 
 func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
+	if is_instance_valid(highland_playable_canopy):highland_playable_canopy.sync(p)
 	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.sync_focus(p)
 	if is_instance_valid(regional_stream):regional_stream.sync(p,v)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.sync(p,v)

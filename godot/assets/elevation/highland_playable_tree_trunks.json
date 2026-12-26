@@ -1,0 +1,525 @@
+{
+  "schema": 1,
+  "method": "Actual source bark triangle cross-sections at 25 heights per segment in all three original authored LODs, center line from original source triangles. Point-inside parity and minimum line-to-edge clearance; radius 78 percent conservative bound corrected for segment slope. Original trunk remains same source-root coordinates across LOD. Leaves and small branches non-solid. Only measured lower stem intervals used; no canopy hull. Ground root location source historic canopy proxy, not surveyed individual trunk census.",
+  "models": {
+    "grey-alder": {
+      "source_height_above_ground_m": 11.040826652274035,
+      "source_width_equivalent_m": 9.475008015268429,
+      "source_lod_sha256": [
+        "f87ab95e2a891881e76ad4e9fb146b80a60ef24aa697a5e58674aa1f69a7d20f",
+        "74f7de1885e9a215aac5fab644f0197a689b69e5cb69ccede71424b260b7d127",
+        "af7c4e56206e4e90db23331a6c150f407afaa56f0e2b819b67a03bef21533ab0"
+      ],
+      "solid_segments": [
+        {
+          "a": [
+            0.016795014371995598,
+            0.006,
+            0.01596854878623072
+          ],
+          "b": [
+            0.02067960729969326,
+            0.08,
+            0.018669194522318133
+          ],
+          "source_radius_m": 0.15548656217344067,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.19974874286093544,
+          "slope": 0.06393412996221891,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.04889632919819442,
+            0.09,
+            0.06410642679417863
+          ],
+          "b": [
+            0.11389475915193825,
+            0.55,
+            0.1513109820957732
+          ],
+          "source_radius_m": 0.034552061533726294,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.045518895890904444,
+          "slope": 0.23644170602661055,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.11113222112193939,
+            0.53,
+            0.14745099745111728
+          ],
+          "b": [
+            0.21140861179177828,
+            1.25,
+            0.2867250379818433
+          ],
+          "source_radius_m": 0.03380183919188917,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04454973251949885,
+          "slope": 0.2383578273945614,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.208550116719733,
+            1.23,
+            0.2828216711988088
+          ],
+          "b": [
+            0.3070204990550109,
+            1.9,
+            0.41924800716454513
+          ],
+          "source_radius_m": 0.033474997828380995,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04424918390825274,
+          "slope": 0.2511216155778056,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.3040709068712385,
+            1.88,
+            0.41498539688375047
+          ],
+          "b": [
+            0.37778588823950376,
+            2.4,
+            0.5275473374557252
+          ],
+          "source_radius_m": 0.032605173640782185,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.043178202368823006,
+          "slope": 0.25875276163701105,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.000511380869132147,
+            0.09,
+            -0.12062118211148967
+          ],
+          "b": [
+            0.00019221807470651275,
+            0.55,
+            -0.2055661163233876
+          ],
+          "source_radius_m": 0.035168237802909216,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.045849801107726455,
+          "slope": 0.18466420392054272,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.00019221807470651275,
+            0.53,
+            -0.2019212550549715
+          ],
+          "b": [
+            -0.0007474942900346435,
+            1.25,
+            -0.3342414069522568
+          ],
+          "source_radius_m": 0.03523604317429112,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04593098557752215,
+          "slope": 0.1837826231719306,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.0007101285576348107,
+            1.23,
+            -0.3305795668472776
+          ],
+          "b": [
+            -0.00356098547916495,
+            1.9,
+            -0.4554180654196913
+          ],
+          "source_radius_m": 0.034070609215921865,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.044432420945854006,
+          "slope": 0.18637469541402238,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.0033737196685792656,
+            1.88,
+            -0.4515229211265505
+          ],
+          "b": [
+            -0.0071696927740883196,
+            2.4,
+            -0.5569860186781153
+          ],
+          "source_radius_m": 0.03392202437457942,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04437633770941057,
+          "slope": 0.2029449815132357,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.19827907385245094,
+            0.09,
+            -0.025130007379986444
+          ],
+          "b": [
+            0.3453157639064237,
+            0.55,
+            -0.04334727181527765
+          ],
+          "source_radius_m": 0.033641932571926866,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04531270388594197,
+          "slope": 0.3220889472067127,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.33892184848523166,
+            0.53,
+            -0.042491758026396195
+          ],
+          "b": [
+            0.5722510902828222,
+            1.25,
+            -0.07076718184897207
+          ],
+          "source_radius_m": 0.033671141504058276,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04540997099994683,
+          "slope": 0.3264392238674979,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.5656955829501936,
+            1.23,
+            -0.06994696208492318
+          ],
+          "b": [
+            0.7902379825133743,
+            1.9,
+            -0.09526829971991703
+          ],
+          "source_radius_m": 0.032514128777719656,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04399167976919826,
+          "slope": 0.3372621125310905,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.7834311011340549,
+            1.88,
+            -0.09456014701363244
+          ],
+          "b": [
+            0.9610716118867766,
+            2.4,
+            -0.11611319221856618
+          ],
+          "source_radius_m": 0.03108409592716638,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04214499828219164,
+          "slope": 0.3441216243926078,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.1539920370913764,
+            0.09,
+            0.13454341322705393
+          ],
+          "b": [
+            -0.2754144937330906,
+            0.55,
+            0.2403438830766577
+          ],
+          "source_radius_m": 0.03389823457012428,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04604584202246321,
+          "slope": 0.35010903241824626,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.2701220651862723,
+            0.53,
+            0.23576534120596218
+          ],
+          "b": [
+            -0.46208437427978694,
+            1.25,
+            0.40229311986697097
+          ],
+          "source_radius_m": 0.03374107788869825,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04587320296602337,
+          "slope": 0.35295552493418536,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.45670750626847967,
+            1.23,
+            0.39760756345486686
+          ],
+          "b": [
+            -0.6408727630791689,
+            1.9,
+            0.5580682185108572
+          ],
+          "source_radius_m": 0.032484046784279255,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.04432754986406546,
+          "slope": 0.36457179598053124,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.6352743046056029,
+            1.88,
+            0.553145440926376
+          ],
+          "b": [
+            -0.7825983738163795,
+            2.4,
+            0.6815944446156258
+          ],
+          "source_radius_m": 0.028341814404264146,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.03881773105111083,
+          "slope": 0.37587928432090073,
+          "verified_cross_sections": 75
+        }
+      ]
+    },
+    "rowan": {
+      "source_height_above_ground_m": 7.904116361944062,
+      "source_width_equivalent_m": 6.645151426342235,
+      "source_lod_sha256": [
+        "a14f56e864c9902d89b48c0e86daba13bc7e94ad76d1dcdfed2936f469739cad",
+        "fd6a1e611a866b3673ef09221b05f9e527b809a1edd4693727c492340e5a6aa2",
+        "d912983dde560a10b08ad7bbd30bcbf580f70b7d2f685402801c4bf62a826326"
+      ],
+      "solid_segments": [
+        {
+          "a": [
+            -0.019031504505745173,
+            0.005,
+            0.01831011426247156
+          ],
+          "b": [
+            -0.031743908742643184,
+            0.6,
+            0.02196661583751295
+          ],
+          "source_radius_m": 0.07485098891348782,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.0959865179573164,
+          "slope": 0.02223163046162759,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.0313336524821945,
+            0.58,
+            0.021812769739844695
+          ],
+          "b": [
+            -0.04456343623085595,
+            1.4,
+            0.02777799756537458
+          ],
+          "source_radius_m": 0.06623841680929546,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.08493434576118859,
+          "slope": 0.01769810622860969,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.04439249605099865,
+            1.38,
+            0.027692527475445927
+          ],
+          "b": [
+            -0.04881119651112993,
+            1.8969879268665748,
+            0.02990187770551156
+          ],
+          "source_radius_m": 0.061320210495276084,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.07861924376211901,
+          "slope": 0.009555846556174136,
+          "verified_cross_sections": 75
+        }
+      ]
+    },
+    "silver-birch": {
+      "source_height_above_ground_m": 18.004405975341797,
+      "source_width_equivalent_m": 10.730954485371372,
+      "source_lod_sha256": [
+        "605495aa34a7562c3a1fd82ab4b781f5257c7485d9377c3298a23a83fe6267f3",
+        "00dea92e686dd36bcfc07ccd2c469f75d54a94fa3373bcba98fad52564e30883",
+        "cff2a54de57da1a183babba6f4d2b2d8994997326f6a15bd1ac1980ce3d7167b"
+      ],
+      "solid_segments": [
+        {
+          "a": [
+            0.041076955968088066,
+            0.005,
+            -0.023875280026477652
+          ],
+          "b": [
+            0.044564428562898335,
+            0.6,
+            -0.05250003558660632
+          ],
+          "source_radius_m": 0.10746026871034481,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.13793127796926544,
+          "slope": 0.04846457077464433,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.04433507044366711,
+            0.58,
+            -0.0517660896050664
+          ],
+          "b": [
+            0.050919299898895216,
+            1.4,
+            -0.07429480602593092
+          ],
+          "source_radius_m": 0.09964454623186221,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.12780173987363508,
+          "slope": 0.02862336038106807,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            0.050888664205212895,
+            1.38,
+            -0.07397823719121352
+          ],
+          "b": [
+            0.04876202919961691,
+            4.0,
+            -0.09580377940391341
+          ],
+          "source_radius_m": 0.08710960463527712,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.11168289199806462,
+          "slope": 0.008369811023677764,
+          "verified_cross_sections": 75
+        }
+      ]
+    },
+    "norway-spruce": {
+      "source_height_above_ground_m": 20.12713623046875,
+      "source_width_equivalent_m": 9.522844542472376,
+      "source_lod_sha256": [
+        "8c84ee1a3533371fab492706cc53c9cdbd1f1280be22a14c2fd1cb51f6e46d9e",
+        "8fc8df96157654e6e378d04f1c0a6fb3084e634de46c2a1e667bf69458e56801",
+        "585905dd90089d03cfdbaf68b74befa6b60c1577d745aedf5325686200ad91e1"
+      ],
+      "solid_segments": [
+        {
+          "a": [
+            -0.04631074339052452,
+            0.005,
+            0.03816912667316097
+          ],
+          "b": [
+            -0.0384478955859357,
+            0.6,
+            0.03038765551091166
+          ],
+          "source_radius_m": 0.16137579078796768,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.2069277945231844,
+          "slope": 0.018592191066847966,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.03850940227383809,
+            0.58,
+            0.030447409997515676
+          ],
+          "b": [
+            -0.036630704501004974,
+            1.4,
+            0.02837564675670813
+          ],
+          "source_radius_m": 0.1460929498500063,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.18729974302860414,
+          "slope": 0.003410648424625033,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.036688928661446296,
+            1.38,
+            0.028637655478694096
+          ],
+          "b": [
+            -0.023652438144933285,
+            4.0,
+            -0.030829437369246496
+          ],
+          "source_radius_m": 0.12466351357230476,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.15986815861908568,
+          "slope": 0.023236361658262247,
+          "verified_cross_sections": 75
+        }
+      ]
+    },
+    "scots-pine": {
+      "source_height_above_ground_m": 20.52877312728876,
+      "source_width_equivalent_m": 10.910983025691628,
+      "source_lod_sha256": [
+        "f60f78f22f1f616b8db168e59e15f353477448910faace6ea35af3de2e8078d8",
+        "720479bb3266d49b3208cbab3f9517ea50eb68096c574dcd9df48aa9b7571733",
+        "3d3fd4a4463ec28c0991a724103a1aad036c6c9225e5afde02c8c9e38fa5abf3"
+      ],
+      "solid_segments": [
+        {
+          "a": [
+            -0.03479816570494024,
+            0.005,
+            -0.0374250025720633
+          ],
+          "b": [
+            -0.037217096317421955,
+            0.6,
+            0.013295415137364625
+          ],
+          "source_radius_m": 0.16107150764546424,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.2072525593949074,
+          "slope": 0.08534128758074745,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.036866507074829705,
+            0.58,
+            0.012243838054574976
+          ],
+          "b": [
+            -0.04537408845951685,
+            1.4,
+            0.026611975399805213
+          ],
+          "source_radius_m": 0.1434860720961275,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.1839946391100497,
+          "slope": 0.020363382053486808,
+          "verified_cross_sections": 75
+        },
+        {
+          "a": [
+            -0.04531885890181847,
+            1.38,
+            0.026625782789229793
+          ],
+          "b": [
+            -0.02519703960303364,
+            4.0,
+            -0.007705836046004999
+          ],
+          "source_radius_m": 0.12915912731815474,
+          "minimum_sampled_horizontal_bark_clearance_m": 0.165607723476068,
+          "slope": 0.01518847877497714,
+          "verified_cross_sections": 75
+        }
+      ]
+    }
+  }
+}
