@@ -65,7 +65,10 @@ def main():
         info=json.loads(get("https://api.polyhaven.com/info/"+asset));files=json.loads(get("https://api.polyhaven.com/files/"+asset))
         maps={};folder=out/asset;folder.mkdir(exist_ok=True)
         for channel in channels:
-            entry=files[channel]["2k"];ext="png" if channel=="disp" and "png" in entry else "jpg" if "jpg" in entry else "png"
+            names={"disp":["displacement","disp"],"diff":["diffuse","diff","albedo"],"nor_gl":["nor_gl","normal_gl"],"rough":["rough","roughness"],"ao":["ao","ambient_occlusion","ambient occlusion"]}
+            key=next((k for k in files if k.lower() in names[channel]),None)
+            assert key is not None,(asset,channel,list(files))
+            entry=files[key]["2k"];ext="png" if channel=="disp" and "png" in entry else "jpg" if "jpg" in entry else "png"
             spec=entry[ext];b=get(spec["url"])
             assert MD5(b)==spec["md5"],(asset,channel,MD5(b),spec["md5"])
             name=channel+"."+ext;(folder/name).write_bytes(b)
