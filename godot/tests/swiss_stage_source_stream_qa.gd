@@ -10,6 +10,18 @@ func check(ok:bool,label:String)->void:
 	if not ok:failures+=1
 func run()->void:
 	Engine.max_fps=100
+	# Distinguish legitimately absent optional data from explicit zero-byte
+	# corruption without feeding an empty buffer to the engine decompressor.
+	var worker:=SwissSurveyPatchBuilder.new()
+	var probe_job:Dictionary={"base":SwissTerrain.DEM.elevation_m,"ponds":[],"key":Vector2i(1,1),"residual":PackedByteArray(),"source_path":"user://missing-swiss-source-fixture-20261226.bin"}
+	var absent:Dictionary=worker.build(probe_job)
+	check(not absent.valid and absent.status=="unavailable","missing optional file is distinct and never decompressed")
+	var empty_path:="user://empty-swiss-source-fixture.bin"
+	var empty:=FileAccess.open(empty_path,FileAccess.WRITE);empty.close()
+	probe_job.source_path=empty_path
+	var corrupt:Dictionary=worker.build(probe_job)
+	check(not corrupt.valid and corrupt.status=="corrupt_empty","explicit empty corruption distinguished and never decompressed")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(empty_path))
 	var runtime:CareerRuntime=Runtime.new();runtime.setup_exploration()
 	set_meta("swiss_stage_runtime",runtime)
 	var game:Node3D=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(game)

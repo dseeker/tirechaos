@@ -27,6 +27,7 @@ var peak_active:=0
 var peak_cache:=0
 var probe_tile:=Vector2i(-999,-999)
 var probe_data:=PackedByteArray()
+var rejected_chunks:Dictionary={}
 
 func micro_at(p:Vector2)->Vector2i:
 	var q:Vector2=(p-ORIGIN)/MICRO_M
@@ -71,12 +72,27 @@ func has_chunk(k:Vector2i)->bool:
 		if chunk_at(key)==k:return true
 	return false
 func _has_source(micro:Vector2i)->bool:
-	return micro.x>=0 and micro.x<64 and micro.y>=0 and micro.y<64 and FileAccess.file_exists(_path(chunk_at(micro)))
+	return micro.x>=0 and micro.x<64 and micro.y>=0 and micro.y<64 and not rejected_chunks.has(chunk_at(micro)) and FileAccess.file_exists(_path(chunk_at(micro)))
+func _reject(k:Vector2i,status:String)->void:
+	if rejected_chunks.has(k):return
+	rejected_chunks[k]=status
+	if status.begins_with("corrupt"):push_warning("Swiss survey source rejected "+str(k)+": "+status)
+func _read_optional(k:Vector2i)->PackedByteArray:
+	var path:=_path(k)
+	if not FileAccess.file_exists(path):
+		_reject(k,"unavailable");return PackedByteArray()
+	var packed:=FileAccess.get_file_as_bytes(path)
+	if packed.is_empty():
+		_reject(k,"corrupt_empty");return PackedByteArray()
+	var data:=packed.decompress(PACKED_BYTES,FileAccess.COMPRESSION_DEFLATE)
+	if data.size()!=PACKED_BYTES:
+		_reject(k,"corrupt_decode");return PackedByteArray()
+	return data
 func _load(k:Vector2i)->bool:
 	if cache.has(k):return true
-	var packed:=FileAccess.get_file_as_bytes(_path(k));var data:=packed.decompress(PACKED_BYTES,FileAccess.COMPRESSION_DEFLATE)
-	if data.size()!=PACKED_BYTES:
-		push_error("Survey detail decode failed: "+str(k));return false
+	if rejected_chunks.has(k):return false
+	var data:=_read_optional(k)
+	if data.size()!=PACKED_BYTES:return false
 	cache[k]=data;total_loads+=1;return true
 # Actual 3x3 160m microtile ring plus one predictive tile. At 2m this
 # bounds extra triangles to 128,000, not 1.8 million in nine640m tiles.
@@ -125,7 +141,7 @@ func probe_residual(p:Vector2,micro:Vector2i)->float:
 	if cache.has(k):data=cache[k]
 	else:
 		if probe_tile!=k:
-			probe_data=FileAccess.get_file_as_bytes(_path(k)).decompress(PACKED_BYTES,FileAccess.COMPRESSION_DEFLATE);probe_tile=k
+			probe_data=_read_optional(k);probe_tile=k
 		data=probe_data
 	if data.size()!=PACKED_BYTES:return 0.0
 	var g:Vector2=(p-ORIGIN-Vector2(k)*TILE_M)/SOURCE_STEP

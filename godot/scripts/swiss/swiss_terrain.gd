@@ -39,6 +39,7 @@ var detail_worker:SwissSurveyPatchBuilder
 var detail_thread_supported:=true
 var detail_thread_key:=Vector2i(-999,-999)
 var detail_prepared:Dictionary={}
+var detail_rejected:Dictionary={}
 var detail_ready_hits:=0
 var detail_sync_builds:=0
 var detail_join_waits:=0
@@ -254,6 +255,7 @@ func detail_snapshot()->Dictionary:
 	result["last_light_source_slice_spacing_m"]=.5 if last_light_surface!=null else 0.
 	result["last_light_source_slice_triangles"]=204800 if last_light_surface!=null and fine.has(last_light_surface.chunk) else 0
 	result["source_stream_owner"]=source_stream_owner
+	result["detail_rejected"]=detail_rejected.duplicate()
 	if source_stream!=null:
 		result["source_stream"]=source_stream.snapshot()
 		result["source_stream_ownership_events"]=source_ownership_events.duplicate(true)
@@ -398,15 +400,16 @@ func _service_source_stream(p:Vector3,v:Vector3)->void:
 			if fine.has(chunk):_add_patch(fine[chunk],chunk,k)
 		source_ownership_events.append({"enabled":false,"actual_clearance_m":actual_clear})
 	if not source_stream_owner and near<=110. and actual_clear>SOURCE_STREAM.SAFE_CLEARANCE:
-		var all_ready:=true
+		var all_ready:=true;var previous_high:=0
 		for k in SOURCE_STREAM.KEYS:
-			if not detail_patch_nodes.has(k) or not survey_detail.active.has(k):all_ready=false
+			if survey_detail.active.has(k):previous_high+=1
+			if not detail_patch_nodes.has(k):all_ready=false
 		if all_ready:
 			for k in SOURCE_STREAM.KEYS:
 				var previous:Node3D=detail_patch_nodes[k]
 				_disable_tree(previous);previous.visible=false;previous.queue_free();detail_patch_nodes.erase(k)
 			source_stream.set_stream_owner(true);source_stream_owner=true
-			source_ownership_events.append({"enabled":true,"actual_clearance_m":actual_clear})
+			source_ownership_events.append({"enabled":true,"actual_clearance_m":actual_clear,"legacy_active_2m_count":previous_high})
 	if source_stream_owner and near<240.:
 		var k:Vector2i=source_stream.key_at(q)
 		k=Vector2i(clampi(k.x,55,57),38)
@@ -429,12 +432,21 @@ func _finish_detail_prefetch(block:=false)->void:
 	detail_worker=null
 	if joining:
 		detail_join_waits+=1;detail_max_join_ms=maxf(detail_max_join_ms,(Time.get_ticks_usec()-start)/1000.)
-	if returned is Dictionary and bool(returned.get("valid",false)):detail_prepared[returned.key]=returned
+	if returned is Dictionary:
+		if bool(returned.get("valid",false)):detail_prepared[returned.key]=returned
+		else:_record_detail_rejection(returned)
 	while detail_prepared.size()>12:detail_prepared.erase(detail_prepared.keys()[0])
 	peak_detail_prepared=maxi(peak_detail_prepared,detail_prepared.size())
+func _record_detail_rejection(result:Dictionary)->void:
+	var key:Vector2i=result.key
+	var status:String=result.get("status","corrupt_unknown")
+	if detail_rejected.has(key):return
+	detail_rejected[key]=status
+	if status.begins_with("corrupt"):push_warning("Swiss survey patch rejected "+str(key)+": "+status)
+
 func _detail_job(micro:Vector2i)->Dictionary:
 	var k:=survey_detail.chunk_at(micro)
-	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray())}
+	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray()),"source_path":survey_detail._path(k)}
 func prefetch_near(p:Vector3,v:=Vector3.ZERO)->void:
 	if survey_detail!=null:_schedule_detail_prefetch(p,v)
 	_advance_source_stream()
@@ -451,7 +463,7 @@ func _schedule_detail_prefetch(p:Vector3,v:Vector3)->void:
 	for dz in range(-ring,ring+1):
 		for dx in range(-ring,ring+1):
 			var k:=center+Vector2i(dx,dz)
-			if not survey_detail.active.has(k) and not detail_prepared.has(k) and survey_detail._has_source(k):candidates.append(k)
+			if not survey_detail.active.has(k) and not detail_prepared.has(k) and not detail_rejected.has(k) and survey_detail._has_source(k):candidates.append(k)
 	if candidates.is_empty():return
 	var predicted:=Vector2(future.x,future.z)
 	candidates.sort_custom(func(a,b):return survey_detail.micro_origin(a).distance_squared_to(predicted)<survey_detail.micro_origin(b).distance_squared_to(predicted))
@@ -465,7 +477,9 @@ func _take_detail_payload(micro:Vector2i)->Dictionary:
 	if detail_prepared.has(micro):
 		var result:Dictionary=detail_prepared[micro];detail_prepared.erase(micro);detail_ready_hits+=1;return result
 	detail_sync_builds+=1
-	return SwissSurveyPatchBuilder.new().build(_detail_job(micro))
+	var result:Dictionary=SwissSurveyPatchBuilder.new().build(_detail_job(micro))
+	if not bool(result.get("valid",false)):_record_detail_rejection(result)
+	return result
 func _exit_tree()->void:
 	if detail_thread.is_started():detail_thread.wait_to_finish()
 	detail_worker=null

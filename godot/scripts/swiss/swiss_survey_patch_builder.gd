@@ -17,8 +17,14 @@ func build(job:Dictionary)->Dictionary:
 	var t:=Time.get_ticks_usec()
 	base=job.base;ponds=job.ponds;micro=job.key;origin=ORIGIN+Vector2(micro)*MICRO;coarse=Vector2i(floori(micro.x/4.),floori(micro.y/4.))
 	residual=job.get("residual",PackedByteArray())
-	if residual.is_empty():residual=FileAccess.get_file_as_bytes("res://assets/elevation/swiss/detail/detail_%02d_%02d.bin"%[coarse.x,coarse.y]).decompress(TILE_POSTS*TILE_POSTS*2,FileAccess.COMPRESSION_DEFLATE)
-	if residual.size()!=TILE_POSTS*TILE_POSTS*2:return {"key":micro,"valid":false}
+	if residual.is_empty():
+		var path:String=job.get("source_path","")
+		if path.is_empty() or not FileAccess.file_exists(path):return {"key":micro,"valid":false,"status":"unavailable"}
+		var packed:=FileAccess.get_file_as_bytes(path)
+		if packed.is_empty():return {"key":micro,"valid":false,"status":"corrupt_empty"}
+		# The caller supplies the path from the authoritative pilot/full policy.
+		residual=packed.decompress(TILE_POSTS*TILE_POSTS*2,FileAccess.COMPRESSION_DEFLATE)
+	if residual.size()!=TILE_POSTS*TILE_POSTS*2:return {"key":micro,"valid":false,"status":"corrupt_decode"}
 	var heights:=PackedFloat32Array();heights.resize(W*W)
 	for z in W:
 		for x in W:heights[z*W+x]=_post(origin+Vector2(x-1,z-1)*2.0)
