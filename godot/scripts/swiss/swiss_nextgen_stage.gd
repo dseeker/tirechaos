@@ -45,7 +45,7 @@ var sample_tick:=0
 var score_claims:Dictionary={}
 var stage_result:Dictionary={}
 var elapsed:=0.0
-var still:=0.0
+var run_rest:=preload("res://scripts/run_rest_detector.gd").new()
 var top_speed:=0.0
 var path_length:=0.0
 var last_position:=Vector3.ZERO
@@ -180,7 +180,7 @@ func _reset_tire()->void:
 	var range_mps:=CareerLaunchProfile.speed_range(spec)
 	power=clampf(power,range_mps.x,range_mps.y)
 	if is_instance_valid(route_rings):route_rings.bind_tire(tire)
-	state="READY";elapsed=0.0;still=0.0;path_length=0.0;top_speed=0.0;last_position=tire.position;pending_hits.clear();auto_return_remaining=-1.0
+	state="READY";elapsed=0.0;run_rest.reset();path_length=0.0;top_speed=0.0;last_position=tire.position;pending_hits.clear();auto_return_remaining=-1.0
 func select_release(index:int)->bool:
 	if state!="READY" or career.exploring():return false
 	release_index=posmod(index,RELEASES.size());world.release_m=RELEASES[release_index]
@@ -261,9 +261,17 @@ func _event(kind:String,data:Dictionary)->void:
 	if events.size()<4096:events.append({"event":kind,"time":elapsed,"data":data.duplicate(true)})
 	if kind in ["physical_target_hit","ledger_reward"]:
 		score_events.append({"event":kind,"time":elapsed,"data":data.duplicate(true)})
+func _motion_failure(p:Vector3,v:Vector3,angular:Vector3)->String:
+	# Never stream tiles, sample terrain, or score a nonfinite solver state.
+	if not p.is_finite() or not v.is_finite() or not angular.is_finite():return "UNSTABLE"
+	if world.outside_map(p):return "OFF MAP"
+	return ""
 func _physics_process(delta:float)->void:
 	if state!="RUNNING":return
 	var p:=tire.position;var v:=tire.linear_velocity
+	var failure:=_motion_failure(p,v,tire.angular_velocity)
+	if not failure.is_empty():
+		run_rest.reset();_finish_run(failure);return
 	if career.resolved_fitting_id()!="stock":career.update_rolling_fitting_grip(tire,world.surface_kind(p.x,p.z),float(spec.friction))
 	world.request_chunks(p,v)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(p)
@@ -287,22 +295,29 @@ func _physics_process(delta:float)->void:
 		director.track(world,tire,radius,delta,true)
 		_sample_camera()
 	if visual and rubber!=null:tire.deformation.apply(rubber)
-	if not p.is_finite() or not v.is_finite() or world.outside_map(p):_finish_run("OFF MAP")
-	else:
-		still=still+delta if v.length()<0.45 and tire.angular_velocity.length()<1.0 else 0.0
-		if still>5.0:_finish_run("RUN COMPLETE")
+	if run_rest.observe(tire,radius,delta,tarns.supports_rest(tire,radius)):_finish_run("RUN COMPLETE")
 func _finish_run(reason:String)->void:
 	geographic_foley.update_roll(0.0,false,STAGE)
+	# Record unfrozen motion, not the zeroed velocity of a frozen result.
+	var final_motion:=run_rest.snapshot()
+	var p:=tire.position
+	var v:=tire.linear_velocity
+	var angular:=tire.angular_velocity
+	final_motion["linear_mps"]=v.length() if v.is_finite() else null
+	final_motion["rim_mps"]=angular.length()*radius if angular.is_finite() else null
+	final_motion["position"]=LabTrace.vec(p) if p.is_finite() else null
+	final_motion["fluid_supported"]=p.is_finite() and tarns.supports_rest(tire,radius)
+	var valley:=world.valley_tag(p) if p.is_finite() else ""
 	_apply_target_hits();_claim();tire.freeze=true;state=reason
 	var status:Dictionary=ledger.call("snapshot")
 	var hits:int=int(status.get("hit_count",0));var hit_goal:int=int(status.get("hit_goal",CareerHitLedger.hit_goal_for(STAGE)))
-	_event("run_complete",{"reason":reason,"path_m":path_length,"score":stage_score,"hits":hits,"altitude":world.altitude_m(tire.position.y),"valley":world.valley_tag(tire.position),"ponds":tarns.visited.keys()})
+	_event("run_complete",{"reason":reason,"path_m":path_length,"score":stage_score,"hits":hits,"altitude":world.altitude_m(p.y) if p.is_finite() else null,"valley":valley,"ponds":tarns.visited.keys(),"final_motion":final_motion})
 	# User's career rule: score + distinct genuine hits + valid normal end.
 	# Reaching the physical valley is an optional additional objective/medal,
 	# not a prerequisite for passing. Off-map or timeout cannot pass.
-	stage_result=career.call("finish",stage_score,not world.valley_tag(tire.position).is_empty(),reason,false,status)
+	stage_result=career.call("finish",stage_score,not valley.is_empty(),reason,false,status)
 	_event("career_attempt_result",stage_result)
-	if not career.exploring():auto_return_remaining=3.0
+	if not career.exploring() and reason in ["RUN COMPLETE","OFF MAP"]:auto_return_remaining=3.0
 func retry()->bool:
 	if career.exploring():return explore_ready()
 	if state in ["READY","RUNNING","LOCKED","EQUIP UNAVAILABLE"] or bool(stage_result.get("passed",false)):return false

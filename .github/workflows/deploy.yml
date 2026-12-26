@@ -114,7 +114,7 @@ jobs:
       - name: Import desktop resources for complete Web texture staging policy
         run: godot --headless --path godot --editor --import --quit
       - name: Export browser edition
-        run: python3 godot/tools/build_web.py --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+        run: python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Install browser test dependencies in user space
         run: |
           python3 -m venv "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -124,7 +124,7 @@ jobs:
           fi
       - name: Play actual exported WebGL game at the Pages subpath
         run: |
-          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Retain raw browser attempt evidence
         if: always()
         uses: actions/upload-artifact@v6
@@ -222,11 +222,12 @@ jobs:
           find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
           find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
           chmod +x "$package/linux/TireChaos.x86_64"
-          "$package/linux/TireChaos.x86_64" --headless --quit-after 3
+          "$package/linux/TireChaos.x86_64" --headless --quit-after 3 | tee "$package/native-world-tour.log"
+          grep -q "WORLD TOUR PROFILE active=true native_export=true" "$package/native-world-tour.log"
           voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged"
           printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
-          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
+          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
           grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' "$voxel_profile/runtime.log"
           rm -rf "$voxel_profile"
           for os in windows linux; do

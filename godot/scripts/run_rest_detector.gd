@@ -1,6 +1,6 @@
 class_name RunRestDetector
 extends RefCounted
-## Physical settle detector shared by authored mountains and geographic Everest.
+## Physical settle detector shared by authored mountains and geographic Swiss Alps/Everest.
 ## No position/elapsed-run threshold. Requires supported body or Jolt sleep,
 ## low translational AND rim speed, and bounded position drift over two seconds.
 ## A tire creeping slowly, still rotating, bouncing or passing its apex is not rest.

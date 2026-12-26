@@ -26,6 +26,9 @@ const EVEREST_IN_RUNTIME="everest_stage_runtime"
 const EVEREST_OUT_RUNTIME="everest_return_runtime"
 const EVEREST_OUT_STAGE="everest_return_stage"
 var everest_handoff_pending:=false
+# A geographic return deliberately loads an ordinary terrain backdrop to
+# keep the garage alive. That backdrop is not the recommended next route.
+var garage_route_hint:=-1
 const CareerTargets=preload("res://scripts/career_stage_targets.gd")
 const MAX_SHOTS:=5
 const RunRest=preload("res://scripts/run_rest_detector.gd")
@@ -161,6 +164,7 @@ var hud_art: DescentHUDArt
 var launch_controls: PanelContainer
 
 func _ready() -> void:
+	print("WORLD TOUR PROFILE active=",WorldPreviewProfile.active()," native_export=",OS.has_feature(WorldPreviewProfile.NATIVE_RELEASE_FEATURE)," flags=",WorldPreviewProfile.selected())
 	if DeveloperSandboxSession.enabled:next_gen_career=true
 	var capture_stage:=-1
 	for arg in OS.get_cmdline_user_args():
@@ -241,6 +245,7 @@ func _ready() -> void:
 		initial_stage=int(get_tree().get_meta(FreeExplorePlacement.STAGE_META,0))
 		if get_tree().has_meta(FreeExplorePlacement.STAGE_META):get_tree().remove_meta(FreeExplorePlacement.STAGE_META)
 	if everest_returning:
+		garage_route_hint=career.progress.recommended_stage(career.mode)
 		initial_stage=everest_return_stage
 		# The geographic scene returns to the ordinary garage. Stage 4 is
 		# itself a scene handoff whenever actual Swiss is enabled; immediately
@@ -619,6 +624,7 @@ func launch() -> void:
 		if not career.install_ready_fitting(tire,tire_visual,fit_spec,world.surface_kind(tire.position.x,tire.position.z)):
 			career.cancel();event_label.text="INVALID FITTING LOADOUT";return
 		event("career_mechanical_fitting_launch",{"fitting_id":career.resolved_fitting_id(),"recordless":career.fitting_recordless(),"mass_kg":tire.mass,"inertia":LabTrace.vec(tire.inertia),"bounce":tire.physics_material_override.bounce,"friction":tire.physics_material_override.friction})
+	garage_route_hint=-1
 	run_id+=1
 	shots-=1
 	state="RUNNING"
@@ -1809,7 +1815,10 @@ func advance(automatic:bool=false) -> void:
 			var unlock_message:=newly_unlocked
 			var mastery_earned:bool=career.last_result.get("mastery_unlocked",false)
 			var next_stage:=career.progress.recommended_stage(career.mode)
-			if career.progress.stage_available(biome+1,career.mode): next_stage=biome+1
+			# Career/mastery follows the actual progression recommendation,
+			# including weaker medals after the tour is complete. Practice
+			# retains casual sequential mountain traversal.
+			if career.mode==CareerRuntimeProfile.Progress.Mode.PRACTICE and career.progress.stage_available(biome+1,career.mode):next_stage=biome+1
 			load_stage(next_stage,false)
 			if mastery_earned:event_label.text="MASTERY UNLOCKED  •  CHOOSE TOUR IN GARAGE"
 			elif not unlock_message.is_empty():event_label.text="UNLOCKED  "+unlock_message.to_upper().replace("_"," ")+"  •  NEXT MOUNTAIN READY"
@@ -2082,7 +2091,7 @@ func _select_tire(index: int) -> void:
 			return
 		campaign_powerups.configure_career(self)
 		prepare()
-		if is_instance_valid(career_panel): career_panel.refresh()
+		if is_instance_valid(career_panel):career_panel.refresh(career_panel.visible)
 		return
 	if state!="READY" or index<0 or index>=TireSpec.SPECS.size(): return
 	if not _tire_available(index):
@@ -2401,10 +2410,15 @@ func _career_equip(index:int)->bool:
 	prepare()
 	return true
 
+func garage_route_selection()->int:
+	if next_gen_career and career.progress.stage_available(garage_route_hint,career.mode):return garage_route_hint
+	return biome
+
 func _career_set_stage(stage:int,mode:int)->bool:
 	if exploration_mode:return false
 	if not next_gen_career or state=="RUNNING" or not career.progress.stage_available(stage,mode):return false
 	if not career.set_mode(mode):return false
+	garage_route_hint=-1
 	practice_mode=mode==CareerRuntimeProfile.Progress.Mode.PRACTICE
 	stage_stars=(career.progress.mastery_stars if mode==CareerRuntimeProfile.Progress.Mode.MASTERY else career.progress.clean_stars).duplicate()
 	load_stage(stage,true)

@@ -96,6 +96,15 @@ oscillation at measured amplitudes/speeds, rejected continuing rolls,
 coherent creep/spin, unsupported/interrupted and giant rim motion, actual
 sloped collider support vs elevated body, awake rigid-body physical
 settlement without forced sleep and real impulse invalidating rest.
-This is not a full actual Avalanche result. Matched real 100/300/500
-benchmarks pending exclusive lane. Add `--supported-rest` to benchmark
-runner to enable candidate and include terminal witness in raw JSONL.
+This focused fixture was followed by actual matched and selected-class/region runs. Add `--supported-rest` to the benchmark runner to enable the candidate and include terminal witness in raw JSONL.
+
+| Actual scenario | Natural physical settlement | Unique hits | Result score |
+|---|---:|---:|---:|
+| Factory 100 stock | 74.833 s | 26 | 1,394 |
+| Factory 300 stock | 108.900 s | 30 | 3,212 |
+| Factory 500 stock | 177.392 s | 28 | 3,091 |
+| Summit 100 earned child-bike | 191.600 s | 25 | 1,520 |
+| Summit 100 developer ultra-mining | 104.008 s | 49 | 2,580 (recordless) |
+| Urban 300 mixed stock | 126.725 s | 22 | 1,530 |
+
+Actual Jolt causal traces passed; normal class-specific records saved, developer ultra recordless. No artificial stops or body deactivation. Factory compared source c1ed626; Summit/Urban exact 366bdcf. Remaining Beach/Cosmic/legacy Mountain and alternate release patterns are not yet validated. This candidate stays opt-in, not blanket default, until the broader mode gate passes. Headless measurements are not render FPS.

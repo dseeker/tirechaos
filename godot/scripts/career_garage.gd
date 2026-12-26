@@ -277,12 +277,16 @@ func _ready()->void:
 	mode_picker=OptionButton.new()
 	for n in Runtime.MODES.slice(0,3):mode_picker.add_item(n)
 	button_skin(mode_picker)
-	mode_picker.item_selected.connect(func(_i:int):_refresh_stages())
+	mode_picker.item_selected.connect(func(_i:int):
+		var recommended:int=game.career.progress.recommended_stage(mode_picker.selected)
+		if recommended>=0:stage_picker.select(recommended)
+		_refresh_stages();_refresh_fitting())
 	controls.add_child(mode_picker)
 	stage_picker=OptionButton.new()
 	stage_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	stage_picker.fit_to_longest_item=false
 	for n in Progress.STAGE_NAMES:stage_picker.add_item(n)
+	stage_picker.item_selected.connect(func(_i:int):_refresh_fitting())
 	button_skin(stage_picker)
 	controls.add_child(stage_picker)
 	var load_button:=Button.new()
@@ -438,7 +442,7 @@ func _refresh_fitting()->void:
 	fitting_apply.disabled=fitting_preview==saved or not _can_save_fitting(id,fitting_preview)
 	_update_fitting_stats(id,detail)
 func _update_fitting_stats(id:String,detail:Dictionary)->void:
-	var s:=Art.lookup(id);var mass:=float(s.mass)*(1.+float(detail.mass_fraction));var surface:String=["GRASS","GRASS","BASALT","BASALT","POWDER","ICE"][clampi(int(game.biome),0,5)]
+	var s:=Art.lookup(id);var mass:=float(s.mass)*(1.+float(detail.mass_fraction));var surface:String=["GRASS","GRASS","BASALT","BASALT","POWDER","ICE"][clampi(stage_picker.selected if stage_picker.selected>=0 else int(game.biome),0,5)]
 	var grip:float=Runtime.FRICTION[inspected]*float(detail.grip.get(surface,1.))
 	hero_metric_tags[0].text="MASS  /  "+("FITTING PREVIEW" if fitting_preview!=0 else "LOG SCALE")
 	hero_metric_tags[2].text="GRIP  /  %s%s"%[surface," PREVIEW" if fitting_preview!=0 else ""]
@@ -458,6 +462,7 @@ func _refresh_stages()->void:
 	var mode:=mode_picker.selected
 	var p:Runtime.Progress=game.career.progress
 	var first:=-1
+	var recommended:int=p.recommended_stage(mode)
 	for i in Progress.STAGE_IDS.size():
 		var available:bool=p.stage_available(i,mode)
 		stage_picker.set_item_disabled(i,not available)
@@ -476,12 +481,18 @@ func _refresh_stages()->void:
 			ten=ten or bool(saved.get("ten_hit_badge",false))
 		if hits>0 or speed>0:row+="  ·  %d HITS / %d KM/H"%[hits,speed]
 		if ten:row+="  ·  10-HIT ✓"
+		if available and i==recommended:row+="  ·  RECOMMENDED"
 		stage_picker.set_item_text(i,row)
-	if first>=0 and stage_picker.is_item_disabled(stage_picker.selected):
-		stage_picker.select(p.recommended_stage(mode))
-func refresh()->void:
+	if first>=0 and (stage_picker.selected<0 or stage_picker.is_item_disabled(stage_picker.selected)):
+		stage_picker.select(recommended if recommended>=0 else first)
+func refresh(preserve_route:=false)->void:
 	var p:Runtime.Progress=game.career.progress
 	var mode:int=game.career.mode
+	var route:int=game.garage_route_selection() if game.has_method("garage_route_selection") else int(game.biome)
+	# Tire inspection/equip refreshes the collection but must not overwrite
+	# a player's already chosen route/mode before pressing LOAD MOUNTAIN.
+	if preserve_route and mode_picker.selected>=0 and p.stage_available(stage_picker.selected,mode_picker.selected):
+		mode=mode_picker.selected;route=stage_picker.selected
 	overview.text="%02d / 15 EARNED   ·   %02d / 18 CLEAN MEDALS"%[p.available_tires().size(),p.clean_stars.reduce(func(a,b):return a+b,0)]
 	mode_note.text="CLEAN TOUR • Complete all six at 2+ clean stars to earn mastery."
 	if p.mastery_unlocked():
@@ -493,7 +504,7 @@ func refresh()->void:
 	mode_picker.set_item_disabled(Progress.Mode.MASTERY,p.developer_sandbox or not p.mastery_unlocked())
 	mode_picker.set_item_text(Progress.Mode.PRACTICE,"DEV SANDBOX (no records)" if p.developer_sandbox else Runtime.MODES[Progress.Mode.PRACTICE])
 	mode_picker.select(mode)
-	stage_picker.select(game.biome)
+	stage_picker.select(route)
 	_refresh_stages()
 	if inspected<0 or _last_selected!=game.career.selected_id:
 		inspected=Progress.TIRE_IDS.find(game.career.selected_id);preview_tire_id=""

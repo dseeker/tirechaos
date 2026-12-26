@@ -78,9 +78,12 @@ SUITES=[
  ("swiss_woodland","swiss_woodland_qa",["--swiss-survey-detail"],None),
  ("swiss_open_terrain","swiss_open_terrain_qa",["--swiss-survey-detail"],None),
  ("swiss_radial_career_routes","swiss_radial_career_routes",[],None),
+ ("swiss_physical_rest","swiss_physical_rest_qa",[],"swiss_physical_rest"),
+ ("swiss_campaign_bridge","swiss_campaign_bridge",["--true-scale-swiss"],None),
  ("swiss_village_realist","swiss_village_realist_qa",["--swiss-survey-detail","--swiss-village-realist"],None),
  ("swiss_village_craft_mesh","swiss_village_craft_mesh_qa",[],None),
  ("swiss_adaptive_crag_lod","swiss_adaptive_crag_lod_qa",[],None),
+ ("swiss_surface_detail","swiss_surface_detail_qa",[],None),
  ("swiss_surveyed_skyline","swiss_surveyed_skyline_qa",["--swiss-survey-detail","--swiss-surveyed-skyline"],None),
  ("swiss_exterior_survey","swiss_exterior_survey_qa",["--swiss-survey-detail","--swiss-exterior-dtm"],None),
  ("swiss_valley_art","swiss_valley_art_qa",["--swiss-survey-detail"],None),
@@ -457,6 +460,8 @@ def run_suite(suite,args,out):
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="irish_mapped_terminal":
             run_logged([sys.executable,"tests/validate_irish_mapped_terminal.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="swiss_physical_rest":
+            run_logged([sys.executable,"tests/validate_swiss_physical_rest.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="highland_natural":
             run_logged([sys.executable,"tests/validate_highland_natural.py",str(trace),str(log)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="terminal_telemetry":

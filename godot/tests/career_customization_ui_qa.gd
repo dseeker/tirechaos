@@ -8,6 +8,8 @@ class FixtureGame extends Node3D:
 	var shots:=5
 	const MAX_SHOTS:=5
 	var biome:=0
+	var route_hint:=-1
+	func garage_route_selection()->int:return route_hint if route_hint>=0 else biome
 	var livery_calls:=0
 	func _select_tire(i:int)->void:career.select(i)
 	func _career_set_stage(_s:int,_m:int)->bool:return true
@@ -25,6 +27,14 @@ func run()->void:
 	var garage=load("res://scripts/career_garage.gd").new();garage.game=g;g.add_child(garage);garage.toggle();await process_frame
 	check(garage.rows.size()==15 and garage.livery_buttons.size()==3 and garage.fitting_buttons.size()==3,"actual garage has 15 tire cards and exactly three independent choices each")
 	check(garage.preview_design==0 and garage.fitting_preview==0,"fresh selected stock and stock fitting")
+	# In-memory earlier-stage qualification, no actual career awards or file.
+	for stage in 5:g.career.progress.clean_stars[stage]=2
+	g.route_hint=5;garage.refresh()
+	check(garage.stage_picker.selected==5 and garage.stage_picker.get_item_text(5).contains("RECOMMENDED") and garage.hero_metric_tags[2].text.contains("ICE"),"actual garage advertises authorized geographic route and correct fitting surface independent of backdrop")
+	garage.stage_picker.select(2);garage.stage_picker.item_selected.emit(2);garage.refresh(true)
+	check(garage.stage_picker.selected==2 and garage.hero_metric_tags[2].text.contains("BASALT"),"explicit selected route persists through tire refresh and updates fitting preview")
+	g.career.progress.clean_stars.fill(0);g.route_hint=-1;garage.refresh()
+
 	garage.livery_buttons[2].pressed.emit();garage.fitting_buttons[2].pressed.emit();await process_frame
 	check(garage.preview_design==2 and garage.fitting_preview==2 and garage.livery_apply.disabled and garage.fitting_apply.disabled,"locked cosmetic and fitting inspect independently, no apply")
 	garage.rows[14].pressed.emit();await process_frame

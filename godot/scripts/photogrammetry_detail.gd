@@ -6,8 +6,10 @@ extends RefCounted
 const FLAG:="--photogrammetry-detail"
 const DIRECTORY:="res://assets/models/photogrammetry_detail/"
 const MAX_SCATTER_PER_TILE:=54
+const MAX_SCATTER_TRIANGLES_PER_TILE:=18000
 static var _cache:Dictionary={}
 static var _hulls:Dictionary={}
+static var _reused_pairs:Dictionary={}
 
 static func allowed(args:PackedStringArray=OS.get_cmdline_user_args())->bool:
 	return not OS.has_feature("web") and FLAG in args and "--no-photogrammetry-detail" not in args
@@ -34,14 +36,15 @@ static func variants(asset:String)->Array[Dictionary]:
 		var pair:Dictionary=pairs[key]
 		if not pair.has("near") or not pair.has("far"):continue
 		pair["far"]=_match_far_bounds(pair.far,pair.near.get_aabb())
+		pair["far_triangles"]=pair.far.get_faces().size()/3
 		pair["asset"]=asset;pair["variant"]=key;result.append(pair)
 	root.free()
 	_cache[asset]=result
 	return result
 
-## Godot may drop a degenerate border triangle on a thin source twig
-## during import. Match actual imported near bounds (measured sub-2mm
-## mismatch), including pivot, without adding any fabricated geometry.
+## Reduced source LODs may shrink slightly, or Godot may drop a degenerate
+## border triangle on an imported twig. Match the actual near silhouette
+## bounds, including pivot, without adding any fabricated geometry.
 static func _match_far_bounds(source:Mesh,target:AABB)->Mesh:
 	var old:=source.get_aabb()
 	if old.position.distance_to(target.position)<.00025 and old.size.distance_to(target.size)<.00025:return source
@@ -65,12 +68,49 @@ static func _match_far_bounds(source:Mesh,target:AABB)->Mesh:
 		result.surface_set_material(i,source.surface_get_material(i))
 	return result
 
+## Existing optimized source variants kept their measured scan UV geometry
+## but not duplicate textures. Reuse their original licensed PBR resources;
+## duplicate only the mesh resource so no existing stage material is mutated.
+static func _existing_mesh(id:String)->Mesh:
+	var path:="res://assets/models/"+id+".glb"
+	if not ResourceLoader.exists(path):return null
+	var packed:=load(path) as PackedScene
+	if packed==null:return null
+	var root:=packed.instantiate();var mesh:Mesh
+	for n:MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+		if n.mesh!=null:mesh=n.mesh.duplicate() as Mesh;break
+	root.free()
+	return mesh
+
+static func _existing_pair(asset:String,near_id:String,far_id:String,material_source_id:String)->Dictionary:
+	if _reused_pairs.has(asset):return _reused_pairs[asset]
+	var near:=_existing_mesh(near_id);var far:=_existing_mesh(far_id)
+	var source:=near if material_source_id==near_id else _existing_mesh(material_source_id)
+	if near==null or far==null or source==null:return {}
+	if near.get_surface_count()!=1 or far.get_surface_count()!=1 or source.get_surface_count()!=1:return {}
+	var source_material:=source.surface_get_material(0) as StandardMaterial3D
+	if source_material==null or source_material.albedo_texture==null or source_material.normal_texture==null or source_material.roughness_texture==null:return {}
+	near.surface_set_material(0,source_material);far.surface_set_material(0,source_material)
+	far=_match_far_bounds(far,near.get_aabb())
+	var result:Dictionary={"asset":asset,"variant":"variant_00","near":near,"far":far,"far_triangles":far.get_faces().size()/3}
+	_reused_pairs[asset]=result
+	return result
+
 static func provider_palette(stage:int,altitude:float)->Array[Dictionary]:
-	# Mossy stones belong in vegetated lowlands, not bare Himalayan summits.
-	var scans:=variants("rock_09")
+	# Moss belongs in vegetated lowlands, not bare exposed Himalayan terrain.
 	if stage<=1 or (stage==4 and altitude<1750.0):
 		var lowland:=variants("rock_moss_set_02")
 		if not lowland.is_empty():return lowland
+	var scans:Array[Dictionary]=variants("rock_09").duplicate()
+	# These two already licensed Poly Haven sources exist in the game.
+	# Rock09 (small weathered slab), Boulder01 (large irregular, rounded
+	# silhouette), Rock07 (angular fractured profile) remain distinct when
+	# normalized to the exact previous target radius. No repeated assets.
+	for pair in [
+		_existing_pair("boulder_01","boulder_upland_near","boulder_upland_far","boulder"),
+		_existing_pair("rock_07","caldera_angular_stone","caldera_angular_stone_lod120","caldera_angular_stone")
+	]:
+		if not pair.is_empty():scans.append(pair)
 	return scans
 
 static func _height(terrain:Node,x:float,z:float)->float:
@@ -137,6 +177,7 @@ static func microclast_records(terrain:Node,stage:int,key:Vector2i,origin:Vector
 	if palette.is_empty():return records
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=hash(Vector3i(key.x,key.y,stage+78291))
+	var triangles:=0
 	for cluster in 9:
 		var home:=Vector2(rng.randf_range(3.,tile-3.),rng.randf_range(3.,tile-3.))
 		for _member in 6:
@@ -150,6 +191,9 @@ static func microclast_records(terrain:Node,stage:int,key:Vector2i,origin:Vector
 			if normal.y<.67:continue
 			var selected:=palette[rng.randi_range(0,palette.size()-1)]
 			var mesh:Mesh=selected.far
+			var cost:int=selected.far_triangles
+			if triangles+cost>MAX_SCATTER_TRIANGLES_PER_TILE:continue
+			triangles+=cost
 			var bounds:=mesh.get_aabb()
 			var target_h:=rng.randf_range(.018,.040)
 			var factor:=target_h/maxf(.001,bounds.size.y)

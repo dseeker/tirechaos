@@ -23,8 +23,10 @@ func run()->void:
 	await scene_changed
 	await frames(3)
 	var descent=current_scene
+	check(descent.career_panel.visible and descent.career_panel.stage_picker.selected==4 and descent.career_panel.stage_picker.get_item_text(4).contains("RECOMMENDED"),"actual garage recommends geographic route rather than ordinary backdrop")
+	check(descent.career_panel.hero_metric_tags[2].text.contains("POWDER"),"actual fitting preview uses selected geographic surface rather than backdrop")
 	check(descent.next_gen_career and descent.biome==3 and descent.career==runtime,"actual next-generation campaign retains authoritative runtime on return scene")
-	check(descent._career_set_stage(4,CareerProgress.Mode.CAREER),"earned garage Stage5 selection requests true-scale scene")
+	check(descent._career_set_stage(descent.career_panel.stage_picker.selected,CareerProgress.Mode.CAREER),"earned garage Stage5 selection requests true-scale scene")
 	await scene_changed
 	await frames(3)
 	var stage=current_scene
@@ -54,6 +56,7 @@ func run()->void:
 		await frames(3)
 		descent=current_scene
 		check(descent.career==runtime and descent.career_panel.visible,"G return restores same runtime in existing garage")
+	check(descent.career_panel.stage_picker.selected==4 and descent.career_panel.stage_picker.get_item_text(4).contains("RECOMMENDED"),"return through actual menu preserves authoritative geographic recommendation")
 	check(runtime.progress.clean_stars[4]==0 and runtime.attempt_serial==-1,"scene transitions never record an unfinished attempt or grant unsolved stage")
 	change_scene_to_file("res://scenes/descent.tscn")
 	await scene_changed

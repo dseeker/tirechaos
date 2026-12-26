@@ -69,7 +69,7 @@ func _process(delta:float) -> void:
 		"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		"qa_descent_events":descent_events,
-		"world_preview_active":WorldPreviewProfile.FLAG in OS.get_cmdline_user_args(),
+		"world_preview_active":WorldPreviewProfile.active(),
 		"world_preview_flags":WorldPreviewProfile.selected()
 	}
 	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused","time","tick","rest_time","auto_return_remaining"]:

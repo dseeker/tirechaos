@@ -182,7 +182,9 @@ def main():
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
+    p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
+    if args.world_preview_full and not args.world_preview: p.error("--world-preview-full requires --world-preview")
     expected=f'const WORLD_PREVIEW_EXPORT = {str(args.world_preview).lower()};'
     assert (args.dist/'index.html').read_text().count(expected)==1, 'Wrong explicit export profile'
     events=[]; failures=[]; samples={}
@@ -284,7 +286,7 @@ def main():
                 dust=impact['rolling_ground_dust']
                 assert dust['backend']=='dust_billboard_only' and dust['solid_clumps']==0 and dust['capacity']==22 and dust['contact_frames']>0 and dust['cast_shadow'] is False,dust
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
-                if args.world_preview:
+                if args.world_preview and not args.world_preview_full:
                     # A regional kilometre-scale natural run is a separate
                     # full-career gate. This deliberately does not pretend a
                     # first hit is a terminal result or weaken stable QA.
@@ -341,7 +343,7 @@ def main():
                 page.screenshot(path=str(args.out/'06-auto-ready.png'), timeout=120000)
                 invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                 assert not failures and not invalid,(failures,invalid)
-                print('WEB SMOKE PASSED',flush=True)
+                print('WEB WORLD TOUR FULL TERMINAL PASSED' if args.world_preview_full else 'WEB SMOKE PASSED',flush=True)
             except BaseException:
                 try:
                     samples['last_observed']=page.evaluate('window.__tireChaosStatus')

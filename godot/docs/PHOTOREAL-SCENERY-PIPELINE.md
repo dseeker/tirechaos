@@ -27,3 +27,11 @@
 
 ## Review protocol
 For each material/lighting pass capture same exact world position, orientation, time of day, tire, render resolution and settings before/after. Record hardware/renderer and commit. Add multiple locations per map, not a handpicked hero spot. Real screenshots are not concept art. First solve geometry and materials, then optical polish. A harsh visual review is a release gate, not a substitute for automated physics, UI, save and performance tests.
+
+## Release profile boundary
+The v0.4 export candidate enables only the previously vetted `WorldPreviewProfile.DEFAULTS` as the native export feature `tc_v04_world_preview` and the browser build profile. New photo, adaptive crag, scan, village, surface and lighting experiments remain explicit opt-ins until visual/integrated acceptance. The production CI must now complete the **actual regional WebGL natural run and automatic retry**, not just the earlier world-preview launch/navigation smoke. The native packaged Linux executable must emit the profile-active witness; the editor retains the direct-flag baseline. `--baseline-world-preview` permits controlled baseline comparison without changing saves.
+
+### Verified intermediate evidence (December 26)
+- Official Swiss orthophoto macro: 121 source tiles, exact measured map alignment, 25/25 focused checks; 5 matched native Compatibility scene pairs in artifact-only Actions run 51961964765. Valleys improved, but near geometry and low-detail structures still need art development. Software GL cannot certify Forward+ quality.
+- Adaptive distant crag meshes use real DTM posts; native measured map RMS1.397→1.088m, worst40.77→21.80m; optional Web budget separately measured. Same fine physical terrain and seams; genuine Jolt probe verified. The full 2m source archive is a different workstream.
+- Village craft and native material detail preserve gameplay and Web fallback. Their respective actual resource/mesh QA is not a rendered quality guarantee; same-camera actual scene review remains required.

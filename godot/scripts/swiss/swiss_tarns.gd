@@ -65,6 +65,16 @@ func observe(tire:RigidBody3D,radius:float,dt:float)->void:
 	var fraction:=penetration/(radius*2.0)
 	tire.apply_central_force(Vector3.UP*tire.mass*clampf(penetration*45.0-v.y*8.0,0.0,35.0))
 	tire.apply_central_force(-Vector3(v.x,0,v.z)*tire.mass*lerpf(.12,.30,fraction))
+# A skim alone is not support. Only count actual immersed water capable
+# of carrying the body weight under the same buoyancy law used above.
+func supports_rest(tire:RigidBody3D,radius:float)->bool:
+	if active_site<0 or not tire.position.is_finite():return false
+	var p:=tire.position
+	if world.water_site_at(p.x,p.z)!=active_site:return false
+	var penetration:=clampf(world.water_surface_at(p.x,p.z)-(p.y-radius),0,radius*2.)
+	var gravity:=float(ProjectSettings.get_setting("physics/3d/default_gravity"))*tire.gravity_scale
+	return penetration>0.0 and clampf(penetration*45.0,0.0,35.0)>=gravity
+
 func _process(dt:float)->void:
 	clock+=dt
 	while not impacts.is_empty() and clock-impacts[0].z>4.0:impacts.pop_front()

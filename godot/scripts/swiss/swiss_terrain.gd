@@ -70,6 +70,7 @@ func build()->void:
 		ponds.append({"center":p,"radius":22.0 if i==3 else 24.0,"depth":.38,"level":DEM.height(p.x,p.y)-.30})
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/swiss_geospatial_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_geospatial.gdshader")
+	preload("res://scripts/swiss/swiss_surface_detail.gd").select_shader(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
 	visual_material.set_shader_parameter("leafy_meadow",preload("res://assets/terrain/leafy_grass_albedo.jpg"))
 	visual_material.set_shader_parameter("swiss_village_realist",WorldPreviewProfile.enabled("--swiss-village-realist"))
 	visual_material.set_shader_parameter("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
@@ -80,6 +81,7 @@ func build()->void:
 		var id:String={"snow":"snow_02","rock":"marble_cliff_03","grass":"short_grass"}[role]
 		var channels:=["albedo","normal","roughness"] if not WebProfile.compatibility() else ["albedo","normal"]
 		for channel in channels:visual_material.set_shader_parameter(role+"_"+channel,load("res://assets/terrain/%s_%s.jpg"%[id,channel]))
+	preload("res://scripts/swiss/swiss_surface_detail.gd").configure(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
