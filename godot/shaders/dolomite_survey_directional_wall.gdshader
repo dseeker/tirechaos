@@ -27,6 +27,9 @@ uniform bool survey_native_ortho=false;
 uniform bool survey_whole_ortho=false;
 uniform bool survey_mapped_plateau_turf=false;
 uniform bool survey_directional_strata=false;
+// Opt-in: slope-local surface frame + metric side-projected detail.
+// Rock045 official span 2.4m; Rock038 4.5m remains an authored analog.
+uniform bool survey_metric_wall_projection=false;
 uniform sampler2D survey_whole_detail : filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_whole_rgb : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2DArray wall_color_height : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -42,6 +45,13 @@ varying vec3 world_p;
 varying vec3 world_n;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec3 surface_frame_delta(vec3 n,vec3 tangent_axis,vec2 normal_xy){
+ vec3 t=tangent_axis-n*dot(tangent_axis,n);
+ float tl=length(t);if(tl<.001)return vec3(0.0);
+ t/=tl;vec3 b=normalize(cross(n,t));
+ // The two orthogonal unit tangents remain in the actual surface plane.
+ return t*normal_xy.x+b*normal_xy.y;
+}
 vec3 limestone(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));return mix(c,l*vec3(1.02,1.00,.96),.68);}
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
@@ -52,6 +62,12 @@ void fragment(){
   vec2 source_uv=((p-vec2(-4212.0,-4200.0))/2.5+vec2(.5))/3361.0;
   vec3 source_n=normalize(texture(survey_source_normals,source_uv).rgb*2.0-1.0);
   float source_weight=mix(.32,.84,smoothstep(12.0,65.0,length(VERTEX)));
+  // Use actual emitted mesh normals for close slope detail; preserve
+  // the measured slope atlas as a long-range stabilizer only.
+  if(survey_metric_wall_projection){
+   float steep_geo=smoothstep(.15,.55,1.0-abs(n.y));
+   source_weight=mix(source_weight,mix(.035,.68,smoothstep(35.0,180.0,length(VERTEX))),steep_geo);
+  }
   if(survey_facet_normals)source_weight*=clamp(COLOR.r,.35,1.0);
   n=normalize(mix(n,source_n,source_weight));
  }
@@ -224,11 +240,11 @@ void fragment(){
   strength=mix(strength,.38,far_surface);
  }
  float wall_ao=1.0;float wall_weight=0.0;
- if(survey_directional_strata&&abs(n.y)<.80){
+ if(survey_directional_strata&&abs(n.y)<(survey_metric_wall_projection?.91:.80)){
   // Directional wall material: vertical world y is bedding axis for both
   // exposed side projections. Avoid averaging a cliff with horizontal
   // ground projection. Strictly measured steep faces and mapped geology.
-  float steep=smoothstep(.22,.62,1.0-abs(n.y));
+  float steep=survey_metric_wall_projection?smoothstep(.12,.49,1.0-abs(n.y)):smoothstep(.22,.62,1.0-abs(n.y));
   wall_weight=steep*(1.0-habitat.g*.70);
   float carbonate=1.0-smoothstep(.045,.19,abs(habitat.b-.25));
   vec2 side=pow(abs(n.xz),vec2(8.0));side/=max(.001,side.x+side.y);
@@ -248,6 +264,10 @@ void fragment(){
   // packed GL normal/roughness/AO arrays; separate independent mip chains.
   float sx=n.x>=0.0?1.0:-1.0;float sz=n.z>=0.0?1.0:-1.0;
   vec2 wall_x=vec2(-sx*world_p.z,yy);vec2 wall_z=vec2(sz*world_p.x,yy);
+  if(survey_metric_wall_projection){
+   // Metric wall surface samples unwarped vertical world coordinate.
+   wall_x.y=world_p.y;wall_z.y=world_p.y;
+  }
   vec2 warp2=vec2(noise(p*.021+vec2(8,3))-.5,noise(vec2(yy*.018,p.x*.009))-.5);
   // Align scanned dominant oblique mineral seam broadly subhorizontal;
   // nonperiodic horizontal offsets, unequal source scales and broad
@@ -262,18 +282,42 @@ void fragment(){
   // not a claim of actual 20m individual geological fractures.
   vec2 un0=rotate_bed*(wall_x/4.5);vec2 vn0=rotate_bed*(wall_z/4.5);
   vec2 un1=wall_x/2.4;vec2 vn1=wall_z/2.4;
+  if(survey_metric_wall_projection){
+   // No 15.7×30.1m or 24×17m scratch stretching. Broad color scale
+   // remains only 3x source-scale isotropic artistic tint; normal/roughness
+   // use true metric samples below, never the macro texture.
+   u0=rotate_bed*(wall_x/13.5+warp2*.18);v0=rotate_bed*(wall_z/13.5+warp2*.18);
+   u1=wall_x/7.2+warp2*.21+vec2(.31,.77);v1=wall_z/7.2+warp2*.21+vec2(.67,.19);
+  }
   vec4 c0=mix(texture(wall_color_height,vec3(u0,0.0)),texture(wall_color_height,vec3(v0,0.0)),side.y);
   vec4 c1=mix(texture(wall_color_height,vec3(u1,1.0)),texture(wall_color_height,vec3(v1,1.0)),side.y);
   vec4 cn0=mix(texture(wall_color_height,vec3(un0,0.0)),texture(wall_color_height,vec3(vn0,0.0)),side.y);
   vec4 cn1=mix(texture(wall_color_height,vec3(un1,1.0)),texture(wall_color_height,vec3(vn1,1.0)),side.y);
   vec4 scan=mix(mix(cn0,cn1,material_switch),mix(c0,c1,material_switch),far_wall);
+  if(survey_metric_wall_projection){
+   vec4 exact_scan=mix(cn0,cn1,material_switch);
+   vec3 base_rgb=exact_scan.rgb;vec3 macro_rgb=mix(c0,c1,material_switch).rgb;
+   // Low contrast broad color only; photographed physical joints/height
+   // and local normal detail remain source-scale at every distance.
+   float ratio=dot(macro_rgb,vec3(.2126,.7152,.0722))/max(.05,dot(base_rgb,vec3(.2126,.7152,.0722)));
+   scan=vec4(base_rgb*mix(1.0,clamp(ratio,.84,1.16),far_wall*.50),exact_scan.a);
+  }
   vec4 sx0=mix(texture(wall_surface,vec3(un0,0.0)),texture(wall_surface,vec3(u0,0.0)),far_wall);
   vec4 sz0=mix(texture(wall_surface,vec3(vn0,0.0)),texture(wall_surface,vec3(v0,0.0)),far_wall);
   vec4 sx1=mix(texture(wall_surface,vec3(un1,1.0)),texture(wall_surface,vec3(u1,1.0)),far_wall);
   vec4 sz1=mix(texture(wall_surface,vec3(vn1,1.0)),texture(wall_surface,vec3(v1,1.0)),far_wall);
+  if(survey_metric_wall_projection){
+   sx0=texture(wall_surface,vec3(un0,0.0));sz0=texture(wall_surface,vec3(vn0,0.0));
+   sx1=texture(wall_surface,vec3(un1,1.0));sz1=texture(wall_surface,vec3(vn1,1.0));
+  }
   vec2 nx0=transpose(rotate_bed)*(sx0.rg*2.0-1.0);vec2 nz0=transpose(rotate_bed)*(sz0.rg*2.0-1.0);
   vec2 wx=mix(nx0,sx1.rg*2.0-1.0,material_switch);vec2 wz=mix(nz0,sz1.rg*2.0-1.0,material_switch);
   vec3 wall_normal=vec3(0,wx.y,-sx*wx.x)*side.x+vec3(sz*wz.x,wz.y,0)*side.y;
+  if(survey_metric_wall_projection){
+   wall_normal=surface_frame_delta(n,vec3(0.0,0.0,-sx),wx)*side.x+surface_frame_delta(n,vec3(sz,0.0,0.0),wz)*side.y;
+   // Distant normals mip down naturally; no invented huge scratches.
+   wall_normal*=mix(1.0,.38,smoothstep(90.0,350.0,length(VERTEX)));
+  }
   vec4 surface=mix(mix(sx0,sz0,side.y),mix(sx1,sz1,side.y),material_switch);
   float stone_l=dot(scan.rgb,vec3(.2126,.7152,.0722));
   vec3 stone=mix(scan.rgb,stone_l*vec3(.97,1.0,1.035),.76);
