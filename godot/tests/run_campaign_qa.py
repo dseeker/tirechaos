@@ -166,7 +166,7 @@ SUITES=[
  ("career_movable_prop","career_movable_prop_qa",[],None),
  ("regional_whimsical_targets","whimsical_target_qa",["--whimsical-targets"],None),
  ("golf_timing_hud","golf_timing_hud_qa",[],None),
- ("golf_heading_recovery","golf_heading_recovery_qa",[],None),
+ ("golf_heading_recovery","golf_heading_recovery_qa",[],"advanced_trials"),
  ("standalone_mode_tire_selection","selectable_mode_tires_qa",["--dev-trial-tires"],None),
  ("standalone_mode_tire_records","mode_tire_record_qa",[],None),
  ("standalone_mode_timing_integration","mode_timing_integration_qa",[],None),
