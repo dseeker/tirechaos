@@ -462,6 +462,9 @@ func _lighting()->void:
 	if LAST_LIGHT_DRESS.requested() and world.last_light_surface!=null and ResourceLoader.exists("res://scripts/swiss/swiss_last_light_environment.gd"):
 		var fresh_sky:Variant=load("res://scripts/swiss/swiss_last_light_environment.gd")
 		if not fresh_sky.apply(en,sun,exposure,120.0):push_warning("Last Light environment unavailable; retain prior sky")
+	if world.last_light_surface!=null and world.last_light_surface.road_mode and "--swiss-last-light-grazing" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://scripts/swiss/swiss_last_light_grazing_environment.gd"):
+		var road_sky:Variant=load("res://scripts/swiss/swiss_last_light_grazing_environment.gd")
+		if not road_sky.apply(en,sun,exposure,72.0):push_warning("Grazing source environment unavailable")
 	if WebProfile.compatibility() and not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):exposure=null
 
 func _exploration_start()->Vector3:

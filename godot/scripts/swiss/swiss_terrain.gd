@@ -89,7 +89,11 @@ func build()->void:
 		var channels:=["albedo","normal","roughness"] if not WebProfile.compatibility() else ["albedo","normal"]
 		for channel in channels:visual_material.set_shader_parameter(role+"_"+channel,load("res://assets/terrain/%s_%s.jpg"%[id,channel]))
 	preload("res://scripts/swiss/swiss_surface_detail.gd").configure(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
-	if last_light_surface!=null and "--swiss-last-light-slice" in OS.get_cmdline_user_args():
+	if last_light_surface!=null and last_light_surface.road_mode and preload("res://scripts/swiss/swiss_last_light_road_layout.gd").art():
+		var fresh_road:=preload("res://scripts/swiss/swiss_last_light_road_material.gd").create(last_light_surface.road_layout)
+		if fresh_road!=null:visual_material=fresh_road
+		else:push_warning("Verified road art assets unavailable; original material retained")
+	elif last_light_surface!=null and "--swiss-last-light-slice" in OS.get_cmdline_user_args():
 		var replacement:=preload("res://scripts/swiss/swiss_last_light_material.gd").create()
 		if replacement!=null:visual_material=replacement
 		else:push_warning("Last Light Swiss native art unavailable; retain original material")
@@ -176,7 +180,7 @@ func _detail_cell(p:Vector2,micro:Vector2i)->Vector4:
 	var ix:=clampi(floori(uv.x),0,79);var iz:=clampi(floori(uv.y),0,79)
 	return Vector4(ix,iz,uv.x-float(ix),uv.y-float(iz))
 func height(x:float,z:float)->float:
-	if last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
+	if last_light_surface!=null and fine.has(last_light_surface.chunk) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
 	if not survey_detail.active.has(micro):return _base_height(x,z)
@@ -212,7 +216,7 @@ func _base_normal(x:float,z:float)->Vector3:
 	var h11:=_sample_vertex(ix+1,iz+1)
 	return Vector3(h01-h11,DEM.spacing_m,h10-h11).normalized()
 func normal_at(x:float,z:float)->Vector3:
-	if last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.normal(Vector2(x,z))
+	if last_light_surface!=null and fine.has(last_light_surface.chunk) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.normal(Vector2(x,z))
 	if survey_detail==null:return _base_normal(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
 	if not survey_detail.active.has(micro):return _base_normal(x,z)
@@ -224,9 +228,11 @@ func normal_at(x:float,z:float)->Vector3:
 func detail_snapshot()->Dictionary:
 	var result:Dictionary=survey_detail.snapshot() if survey_detail!=null else {"active_microtiles":0,"base_post_spacing_m":10}
 	result["last_light_source_slice"]=last_light_surface!=null
-	result["last_light_source_slice_resident"]=last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK)
+	result["last_light_road_mode"]=last_light_surface!=null and last_light_surface.road_mode
+	result["last_light_slice_source_sha"]=last_light_surface.data_sha if last_light_surface!=null else ""
+	result["last_light_source_slice_resident"]=last_light_surface!=null and fine.has(last_light_surface.chunk)
 	result["last_light_source_slice_spacing_m"]=.5 if last_light_surface!=null else 0.
-	result["last_light_source_slice_triangles"]=204800 if last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK) else 0
+	result["last_light_source_slice_triangles"]=204800 if last_light_surface!=null and fine.has(last_light_surface.chunk) else 0
 	result["patch_builds"]=detail_patch_builds;result["max_patch_build_ms"]=detail_patch_max_ms;result["total_patch_build_ms"]=detail_patch_total_ms;result["resident_patches"]=detail_patch_nodes.size();result["cached_height_grids"]=detail_height_grids.size();result["prepared_payloads"]=detail_prepared.size();result["peak_prepared"]=peak_detail_prepared;result["ready_cache_hits"]=detail_ready_hits;result["sync_builds"]=detail_sync_builds;result["join_waits"]=detail_join_waits;result["max_join_ms"]=detail_max_join_ms;result["max_ready_upload_ms"]=detail_max_ready_upload_ms;result["thread_supported"]=detail_thread_supported;return result
 func summit_position()->Vector3:
 	# Measured crest 14m from source survey anchor, with real alternate
@@ -398,7 +404,7 @@ func _add_patch(parent:Node3D,k:Vector2i,micro:Vector2i)->void:
 	var o:=survey_detail.micro_origin(micro);var chunk:=_chunk_origin(k)
 	patch.position=Vector3(o.x-chunk.x,0,o.y-chunk.z)
 	var high:=survey_detail.active.has(micro)
-	if last_light_surface!=null and micro==LAST_LIGHT.MICRO:
+	if last_light_surface!=null and micro==last_light_surface.micro:
 		_build_surface(patch,last_light_surface.build_mesh(self),Vector3(o.x,0,o.y))
 	elif high:
 		var before_hits:=detail_ready_hits

@@ -26,7 +26,7 @@ func configure(w:Node3D,render:=true,exterior:=false)->void:
 		exterior_patch=SwissExteriorSurveyPatch.new();add_child(exterior_patch)
 		if not exterior_patch.configure(self,render):
 			exterior_patch.queue_free();exterior_patch=null
-	if (WorldPreviewProfile.enabled("--swiss-scenic-40m") or "--swiss-last-light-slice" in OS.get_cmdline_user_args() or "--swiss-last-light-surface" in OS.get_cmdline_user_args()) and not WebProfile.compatibility():
+	if (WorldPreviewProfile.enabled("--swiss-scenic-40m") or "--swiss-last-light-slice" in OS.get_cmdline_user_args() or "--swiss-last-light-surface" in OS.get_cmdline_user_args() or preload("res://scripts/swiss/swiss_last_light_road_layout.gd").requested()) and not WebProfile.compatibility():
 		refined_ring=REFINED.new();add_child(refined_ring)
 		if refined_ring.configure(self,render):return
 		refined_ring.queue_free();refined_ring=null

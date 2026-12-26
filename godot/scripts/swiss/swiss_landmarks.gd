@@ -9,6 +9,13 @@ var active_trunks:Dictionary={}
 var forest_fill_sites:Dictionary={}
 var fill_far_forest:Dictionary={}
 var forest_fill_count:=0
+const ROAD_LAYOUT=preload("res://scripts/swiss/swiss_last_light_road_layout.gd")
+const ROAD_FOREST=preload("res://scripts/swiss/swiss_last_light_road_forest.gd")
+var road_forest:Variant
+var road_mode:=false
+var road_removed_old_sites:Dictionary={}
+var road_removed_old_tree_count:=0
+var road_removed_old_fill_count:=0
 var fill_generated:=false
 var tree_count:=0
 var last_sync:=Vector3.INF
@@ -77,6 +84,7 @@ func material(c:Color,rough:=.85)->StandardMaterial3D:
 	var m:=StandardMaterial3D.new();m.albedo_color=c;m.roughness=rough;return m
 func configure(terrain:SwissTerrain,visual:bool)->void:
 	world=terrain;show_visual=visual;rng.seed=451852
+	road_mode=world.last_light_surface!=null and world.last_light_surface.road_mode
 	enhanced_visual="--baseline-swiss-valley" not in OS.get_cmdline_user_args()
 	mature_visual=enhanced_visual and "--baseline-swiss-mature" not in OS.get_cmdline_user_args()
 	plaster=material(Color("#e9dfc7"));timber=material(Color("#67482f"));slate=material(Color("#514e4b"));stone=material(Color("#8d9297"));dark=material(Color("#283746"),.4);red=material(Color("#a84236"));yellow=material(Color("#a99d76"))
@@ -230,7 +238,14 @@ func _woods()->void:
 				if not clear:continue
 				var ht:=rng.randf_range(9,18);var width:=rng.randf_range(.65,1.0);var p:=Vector3(q.x,world.height(q.x,q.y),q.y)
 				var yaw:=rng.randf()*TAU
-				sites.append({"p":p,"height":ht,"radius":ht*.019,"id":"%s-%s-%s"%[x,z,i],"yaw":yaw,"width":width,"tile":k});tree_count+=1
+				var site:Dictionary={"p":p,"height":ht,"radius":ht*.019,"id":"%s-%s-%s"%[x,z,i],"yaw":yaw,"width":width,"tile":k}
+				# Consume original random sequence first, so all unaffected
+				# authored sites outside this explicit source area stay exact.
+				if road_mode and ROAD_LAYOUT.contains(q):
+					if not road_removed_old_sites.has(k):road_removed_old_sites[k]=[]
+					road_removed_old_sites[k].append(site);road_removed_old_tree_count+=1
+					continue
+				sites.append(site);tree_count+=1
 				if show_visual:
 					if enhanced_visual:p.y=_visible_height(Vector2(q.x,q.y),k)
 					far.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(ht*width,ht,ht*width)),p-o))
@@ -242,11 +257,19 @@ func _woods()->void:
 func configure_forest_fill(targets:SwissTargetField)->void:
 	# Cohesive woodland stands in surveyed foothills, not another uniform
 	# scatter. Original route/target/tree IDs and positions stay immutable.
-	if not mature_visual or fill_generated:return
+	if fill_generated:
+		if road_forest!=null:road_forest.rebind_targets(targets)
+		return
 	fill_generated=true
+	if not mature_visual:
+		_configure_road_forest(targets);return
 	var occupied:Dictionary={}
-	for k in tree_sites:
-		for site in tree_sites[k]:
+	var old_sites:Dictionary=tree_sites.duplicate()
+	# Keep removed original sites in the occupancy generator solely to
+	# preserve all original fill candidates outside the bounded source area.
+	for k in road_removed_old_sites:old_sites[k]=old_sites.get(k,[])+road_removed_old_sites[k]
+	for k in old_sites:
+		for site in old_sites[k]:
 			var q:Vector3=site.p;var cell:=Vector2i(floori(q.x/8.),floori(q.z/8.))
 			if not occupied.has(cell):occupied[cell]=[]
 			occupied[cell].append(Vector2(q.x,q.z))
@@ -280,6 +303,8 @@ func configure_forest_fill(targets:SwissTargetField)->void:
 					if not clear:continue
 					if not occupied.has(cell):occupied[cell]=[]
 					occupied[cell].append(q)
+					if road_mode and ROAD_LAYOUT.contains(q):
+						road_removed_old_fill_count+=1;continue
 					var pos:=Vector3(q.x,world.height(q.x,q.y),q.y)
 					sites.append({"p":pos,"height":ht,"radius":ht*.019,"id":"SWISS-FOREST-%d-%d-%d-%d"%[x,z,stand,i],"yaw":yaw,"width":width,"tile":k})
 					forest_fill_count+=1
@@ -290,6 +315,20 @@ func configure_forest_fill(targets:SwissTargetField)->void:
 			forest_fill_sites[k]=sites
 			if show_visual:fill_far_forest[k]=_instances(far_mesh,far,o,0,0)
 	print("SWISS FOREST authentic terrain habitat additional physical tree sites=",forest_fill_count)
+	_configure_road_forest(targets)
+func _configure_road_forest(targets:SwissTargetField)->void:
+	if not road_mode or road_forest!=null:return
+	var profile:=ROAD_FOREST.new();add_child(profile)
+	var ready:bool=profile.configure(world,world.last_light_surface.road_layout,targets,show_visual)
+	# Both art arms use exact same real source-derived tree/collider sites.
+	# Rendering is wholly owned by the new profile, never old far billboards.
+	for site in profile.sites:
+		var k:Vector2i=site.tile
+		if not tree_sites.has(k):tree_sites[k]=[]
+		tree_sites[k].append(site);tree_count+=1
+	road_forest=profile
+	if not ready:push_warning("Swiss road artwork incomplete; fixture must not claim visual acceptance")
+	print("ROAD SHARED PHYSICAL SITES removed_old=",road_removed_old_tree_count,"/",road_removed_old_fill_count," new=",profile.sites.size())
 func _all_tree_sites(k:Vector2i)->Array:
 	return tree_sites.get(k,[])+forest_fill_sites.get(k,[])
 
@@ -314,6 +353,7 @@ func _instances(mesh:Mesh,transforms:Array[Transform3D],origin:Vector3,range_beg
 	var n:=MultiMeshInstance3D.new();n.multimesh=m;n.position=origin;n.visibility_range_begin=range_begin;n.visibility_range_end=range_end;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if range_begin>0 or WebProfile.compatibility() else GeometryInstance3D.SHADOW_CASTING_SETTING_ON;add_child(n);return n
 func sync(p:Vector3)->void:
 	grass_subject=p
+	if road_forest!=null:road_forest.sync(p)
 	if last_sync.is_finite() and p.distance_squared_to(last_sync)<225.0:return
 	last_sync=p
 	for b in buildings:b.collision_layer=1 if b.position.distance_squared_to(p)<350.0*350.0 else 0
@@ -337,7 +377,11 @@ func sync(p:Vector3)->void:
 			var body:StaticBody3D=active_trunks[id];body.position.y=world.height(body.position.x,body.position.z)
 		if show_visual:
 			_sync_visual_forest(p)
-			_sync_grass(p)
+			if ROAD_LAYOUT.art() and road_mode and ROAD_LAYOUT.contains(Vector2(p.x,p.z)):
+				if is_instance_valid(grass_batch):grass_batch.visible=false
+			else:
+				if is_instance_valid(grass_batch):grass_batch.visible=true
+				_sync_grass(p)
 			if is_instance_valid(local_paths):local_paths.sync(p)
 			if is_instance_valid(local_ground):local_ground.sync(p)
 
@@ -392,6 +436,7 @@ func _sync_visual_forest(p:Vector3)->void:
 	for k in world.fine:
 		tiles[k]=true
 		for site in _all_tree_sites(k):
+			if bool(site.get("road_source",false)):continue
 			var q:Vector3=site.p
 			var distance:=Vector2(q.x-p.x,q.z-p.z).length()
 			if distance<360.:candidates.append({"site":site,"distance":distance})
@@ -428,7 +473,7 @@ func _update_far_trees(k:Vector2i,batches:Dictionary,sites:Dictionary)->void:
 	if not batches.has(k):return
 	var node:MultiMeshInstance3D=batches[k];var m:=node.multimesh;var count:=0;var o:=world._chunk_origin(k)
 	for site in sites[k]:
-		if near_ids.has(site.id):continue
+		if bool(site.get("road_source",false)) or near_ids.has(site.id):continue
 		var q:Vector3=site.p;q.y=_visible_height(Vector2(q.x,q.z),k)
 		m.set_instance_transform(count,Transform3D(Basis(Vector3.UP,site.yaw).scaled(Vector3(site.height*site.width,site.height,site.height*site.width)),q-o));count+=1
 	m.visible_instance_count=count
