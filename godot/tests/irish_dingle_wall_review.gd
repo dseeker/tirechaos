@@ -104,7 +104,7 @@ func ordinary_wall_contact(g,profile:IrishDingleSourcePilot)->void:
     var source_q:=Vector2(point.x,point.z)
     var along:Vector2=(wall.b-wall.a).normalized()
     var longitudinal:=along.dot(source_q-wall.a)
-    var lateral:=wall.side.dot(source_q-wall.a)
+    var lateral:float=wall.side.dot(source_q-wall.a)
     var row:Dictionary={"actual_contact_shape_index":c.collider_shape,"actual_wall_source_shape":true,"actual_solver_normal_impulse_ns":c.impulse,"actual_tire_mass_kg":g.tire.mass,"actual_incoming_mps":[c.incoming.x,c.incoming.y,c.incoming.z],"actual_solver_after_mps":[c.velocity.x,c.velocity.y,c.velocity.z],"actual_contact_xyz":[point.x,point.y,point.z],"actual_contact_wall_longitudinal_m":longitudinal,"actual_contact_wall_lateral_m":lateral,"actual_legal_heading_deg":g.aim_slider.value,"actual_legal_power_mps":g.power_slider.value,"actual_time_s":g.time,"actual_path_m":g.total_path,"scope":"ordinary public player tire hitting exact visual source mesh; diagnostic stops after real contact, not a career clear"}
     print("DINGLE WALL ACTUAL ORDINARY CONTACT ",JSON.stringify(row))
     check(longitudinal>=-.12 and longitudinal<=wall.a.distance_to(wall.b)+.12 and absf(lateral)<=.30 and g.time>0. and g.total_path>1.,"actual positive Jolt contact lies inside exact source wall mesh footprint")
