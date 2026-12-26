@@ -5,6 +5,9 @@ const SOURCE:="res://assets/swiss_last_light/"
 const TERRAIN:="res://assets/terrain/"
 const GROUND:="res://assets/swiss_last_light_ground/"
 const GROUND_FLAG:="--swiss-last-light-ground-cover"
+const NEUTRAL_FLAG:="--swiss-last-light-neutral-gravel"
+const NEUTRAL_ID:="gravel_floor_02"
+static func neutral_gravel()->bool:return COVER.enabled() and NEUTRAL_FLAG in OS.get_cmdline_user_args()
 static func upgraded()->bool:return ROAD.art() and GROUND_FLAG in OS.get_cmdline_user_args()
 static func create(layout:Dictionary)->ShaderMaterial:
 	if not ROAD.art() or layout.is_empty() or not ROAD.mask_verified():return null
@@ -17,6 +20,13 @@ static func create(layout:Dictionary)->ShaderMaterial:
 		"rock_color":SOURCE+"rock_face_02/textures/rock_face_02_diff_2k.jpg","rock_normal":SOURCE+"rock_face_02/textures/rock_face_02_nor_gl_2k.jpg",
 		"snow_color":TERRAIN+"snow_02_albedo.jpg","snow_normal":TERRAIN+"snow_02_normal.jpg"
 	}
+	# The original road material remains the default. Native measured-cover
+	# R5 replaces only these original gray aggregate source samplers, with
+	# the same material projection, shaders, pipeline and physical geometry.
+	if neutral_gravel():
+		paths["gravel_color"]=GROUND+NEUTRAL_ID+"/diff.jpg"
+		paths["gravel_normal"]=GROUND+NEUTRAL_ID+"/nor_gl.jpg"
+		paths["gravel_arm"]=GROUND+NEUTRAL_ID+"/arm.jpg"
 	var material:=ShaderMaterial.new();material.shader=load("res://shaders/swiss_last_light_road_ground_pbr.gdshader") if upgraded() else preload("res://shaders/swiss_last_light_road_terrain.gdshader")
 	for parameter in paths:
 		if not ResourceLoader.exists(paths[parameter]):return null
@@ -31,7 +41,7 @@ static func create(layout:Dictionary)->ShaderMaterial:
 		# Every role uses the same original 2m provider footprint and actual
 		# 4K diffuse/GL normal/ARM/height. No synthesized surface or elevation.
 		for role in ["gravel","forest","grass"]:
-			var id:String={"gravel":"gravel_road","forest":"forrest_ground_03","grass":"leafy_grass"}[role]
+			var id:String={"gravel":NEUTRAL_ID if neutral_gravel() else "gravel_road","forest":"forrest_ground_03","grass":"leafy_grass"}[role]
 			for channel in ["color","normal","arm","height","roughness"]:
 				var file:String={"color":"diff.jpg","normal":"nor_gl.jpg","arm":"arm.jpg","height":"disp.png","roughness":"rough.jpg"}[channel]
 				var path:=GROUND+id+"/"+file
