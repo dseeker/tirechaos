@@ -17,7 +17,11 @@ func build(job:Dictionary)->Dictionary:
 	var t:=Time.get_ticks_usec()
 	base=job.base;ponds=job.ponds;micro=job.key;origin=ORIGIN+Vector2(micro)*MICRO;coarse=Vector2i(floori(micro.x/4.),floori(micro.y/4.))
 	residual=job.get("residual",PackedByteArray())
-	if residual.is_empty():residual=FileAccess.get_file_as_bytes("res://assets/elevation/swiss/detail/detail_%02d_%02d.bin"%[coarse.x,coarse.y]).decompress(TILE_POSTS*TILE_POSTS*2,FileAccess.COMPRESSION_DEFLATE)
+	if residual.is_empty():
+		# Frozen source path supplied by the existing subject-based streamer.
+		# Old callers still read the exact original pilot path by default.
+		var path:String=job.get("source_path","res://assets/elevation/swiss/detail/detail_%02d_%02d.bin"%[coarse.x,coarse.y])
+		residual=FileAccess.get_file_as_bytes(path).decompress(TILE_POSTS*TILE_POSTS*2,FileAccess.COMPRESSION_DEFLATE)
 	if residual.size()!=TILE_POSTS*TILE_POSTS*2:return {"key":micro,"valid":false}
 	var heights:=PackedFloat32Array();heights.resize(W*W)
 	for z in W:

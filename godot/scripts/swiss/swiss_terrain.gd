@@ -64,7 +64,11 @@ func build()->void:
 	# Bounded real-source render LOD only; contact chunks still use the
 	# original authoritative exact height mesh and Jolt collision.
 	crag_lod_enabled=WorldPreviewProfile.enabled("--swiss-survey-crags")
-	if survey_detail_enabled:survey_detail=SwissSurveyDetail.new()
+	if survey_detail_enabled:
+		survey_detail=SwissSurveyDetail.new()
+		var full_requested:=WorldPreviewProfile.enabled("--swiss-survey-detail-full")
+		if full_requested and not survey_detail.configure_full_coverage(true) and not OS.has_feature("web"):
+			push_warning("Swiss full 2m archive unavailable/incomplete; using original 42-tile survey pilot.")
 	for i in POND_LOCS.size():
 		var p:Vector2=POND_LOCS[i]
 		ponds.append({"center":p,"radius":22.0 if i==3 else 24.0,"depth":.38,"level":DEM.height(p.x,p.y)-.30})
@@ -328,7 +332,7 @@ func _finish_detail_prefetch(block:=false)->void:
 	peak_detail_prepared=maxi(peak_detail_prepared,detail_prepared.size())
 func _detail_job(micro:Vector2i)->Dictionary:
 	var k:=survey_detail.chunk_at(micro)
-	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray())}
+	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray()),"source_path":survey_detail._path(k)}
 func prefetch_near(p:Vector3,v:=Vector3.ZERO)->void:
 	if survey_detail!=null:_schedule_detail_prefetch(p,v)
 func _schedule_detail_prefetch(p:Vector3,v:Vector3)->void:
