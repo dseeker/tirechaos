@@ -1,0 +1,46 @@
+name: Avalanche pointer HUD focused review
+on:
+  push:
+    branches: [godot/v04-avalanche-hud-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    if: github.ref == 'refs/heads/godot/v04-avalanche-hud-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Import and run independent actual pointer tests
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/avalanche-pointer"
+          mkdir -p "$out/native"
+          git rev-parse HEAD > "$out/source.txt"
+          sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-utils libgl1-mesa-dri || exit 1
+          timeout 900 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log" || exit 1
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/import.log"; then exit 1; fi
+          status=0
+          XDG_DATA_HOME="$RUNNER_TEMP/aval-headless" timeout 900 godot --headless --path godot --fixed-fps 120 --script res://tests/avalanche_hud_qa.gd -- --low-quality --trace="$out/headless.jsonl" 2>&1 | tee "$out/headless.log" || status=1
+          if grep -E 'SCRIPT ERROR:|Parse Error:|^FAIL |Failed to load script' "$out/headless.log"; then status=1; fi
+          export LIBGL_ALWAYS_SOFTWARE=1
+          XDG_DATA_HOME="$RUNNER_TEMP/aval-native" timeout 900 xvfb-run -a -s '-screen 0 1920x1080x24' godot --path godot --rendering-method gl_compatibility --resolution 1600x900 --windowed --script res://tests/avalanche_hud_qa.gd -- --low-quality --planning-only --trace="$out/native.jsonl" --capture-dir="$out/native" 2>&1 | tee "$out/native.log" || status=1
+          if grep -E 'SCRIPT ERROR:|Parse Error:|^FAIL |Failed to load script' "$out/native.log"; then status=1; fi
+          grep -q 'AVALANCHE HUD QA .* 0 failures' "$out/headless.log" || status=1
+          grep -q 'AVALANCHE PLANNING POINTER QA .* 0 failures' "$out/native.log" || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: avalanche-pointer-focused-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/avalanche-pointer/
+          retention-days: 7
