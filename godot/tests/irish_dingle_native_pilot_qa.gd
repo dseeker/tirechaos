@@ -40,13 +40,13 @@ func run()->void:
  check(int(art.real_near_triangles)==819200 and int(art.visual_collar_triangles)==460800 and int(art.actual_physical_stone_colliders)==260,"actual original four physical mesh chunks and optical source context")
  check(int(art.offshore.actual_old_far_vertex_count_copied)==122576 and float(art.offshore.actual_old_far_exact_copy_max_error_m)==0. and int(art.offshore.actual_classified_coast_seal.actual_source_classified_boundary_edges)==2964,"verified source offshore, original far copy and exact class seal")
  check(g.world.surface.find_children("*","CollisionShape3D",true,false).size()==4,"exactly four genuine near source collision meshes")
- var ss:=g.world.get_world_3d().direct_space_state
+ var ss:PhysicsDirectSpaceState3D=g.world.get_world_3d().direct_space_state
  var maxerr:=0.
  for q in [Vector2(-1.,-2.),Vector2(-18.,-3.),Vector2(-46.,-25.),Vector2(-75.,-24.),Vector2(-130.,-20.),Vector2(-180.,-8.)]:
   var h:=profile.height(q.x,q.y)
   var ray:=PhysicsRayQueryParameters3D.create(Vector3(q.x,h+2.,q.y),Vector3(q.x,h-2.,q.y),1)
   ray.exclude=[g.tire.get_rid()]
-  var result:=ss.intersect_ray(ray)
+  var result:Dictionary=ss.intersect_ray(ray)
   if result.is_empty() or result.collider!=g.world.surface:check(false,"actual ground collision ray source point "+str(q));continue
   maxerr=maxf(maxerr,absf(result.position.y-h))
  check(maxerr<.0002,"actual real source height and physical collider parity, max "+str(maxerr))
