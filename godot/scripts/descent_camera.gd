@@ -37,6 +37,7 @@ var gopro_cooldown:=0.0
 var visibility_corrections:=0
 var visibility_unresolved:=0
 var visibility_last:Dictionary={}
+var dingle_close_active:=false
 
 # Final eye repair after smoothing, not just the pre-smoothing destination.
 # Camera/intended lens only; visibility details included in actual traces.
@@ -133,6 +134,10 @@ func impact(point: Vector3) -> void:
 
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	var real_dt:=minf(delta,0.12)
+	if world.regional_profile is IrishDingleSourcePilot and "--irish-dingle-close-view" in OS.get_cmdline_user_args() and "--no-irish-dingle-close-view" not in OS.get_cmdline_user_args() and manual in [Shot.DIRECTOR,Shot.CHASE] and hit_time<=0.0:
+		_dingle_close(real_dt,p,v,running,world)
+		return
+	dingle_close_active=false
 	if manual==Shot.FORMATION:
 		shot=Shot.FORMATION
 		hit_time=0.0
@@ -338,6 +343,40 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	# the player tire immediately. No invisible target teleport or path rail.
 	if running and manual==0:
 		ensure_framed(p)
+
+# Dingle explicit native close practical camera. Actual subject radius and
+# measured physical source/stone ray are used without moving gameplay bodies.
+# Both source-art A/B arms use this exact camera; all other stages unchanged.
+func _dingle_close(dt:float,p:Vector3,v:Vector3,running:bool,world:MountainWorld)->void:
+	var horizontal:=Vector3(v.x,0.,v.z)
+	if horizontal.length()>.5:
+		var target:=horizontal.normalized()
+		last_forward=target if not dingle_close_active else last_forward.slerp(target,1.-exp(-dt*8.)).normalized()
+	var forward:=last_forward.normalized()
+	var side:=forward.cross(Vector3.UP).normalized()
+	var radius:=maxf(.1,subject_radius)
+	var chase_dist:=maxf(1.48,radius*6.)
+	var lead:=radius*.85
+	var eye:=p-forward*chase_dist+side*chase_dist*.80
+	eye.y=maxf(p.y+radius*.55,world.height(eye.x,eye.z)+maxf(.22,radius*.55))
+	var focus:=p+forward*lead
+	var start:=p+Vector3.UP*maxf(.1,radius*.40)
+	var query:=PhysicsRayQueryParameters3D.create(start,eye,1)
+	var collision:=get_world_3d().direct_space_state.intersect_ray(query)
+	if not collision.is_empty():
+		eye=collision.position+(start-eye).normalized()*.13+Vector3.UP*.14
+	eye.y=maxf(eye.y,world.height(eye.x,eye.z)+maxf(.18,radius*.48))
+	var snap:=not dingle_close_active or not initialized or position.distance_to(p)>15.
+	var smooth:=1.-exp(-dt*15.)
+	position=eye if snap else position.lerp(eye,smooth)
+	position.y=maxf(position.y,world.height(position.x,position.z)+maxf(.18,radius*.48))
+	focal=focus if snap else focal.lerp(focus,smooth)
+	if position.distance_to(focal)>.08:look_at(focal,Vector3.UP)
+	shot=Shot.CHASE if running else Shot.LAUNCH
+	last_clearance=maxf(0.,p.y-world.height(p.x,p.z))
+	apply_cinematic_lens(dt,world,36.,8.,p,true,"DINGLE_CLOSE_CHASE",snap)
+	initialized=true
+	dingle_close_active=true
 
 func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25)->void:
 	var real_dt:=minf(dt,.12)

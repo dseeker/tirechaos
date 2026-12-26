@@ -5,10 +5,21 @@ const SOURCE=IrishDingleSourcePilot.ROOT
 const TILE=8.
 const VARIANTS=6
 const BLADE_COUNT=14
-var material:StandardMaterial3D
+var material
+var detailed:=false
+var detail_nodes:Dictionary={}
+var detail_counts:Dictionary={}
+var detail_last:=Vector2(INF,INF)
+var source_mip_report:Dictionary={}
+const DETAIL_TILE=2.
+const DETAIL_STEP=.10
+const DETAIL_RANGE=8.
+const SCATTER_SHA="bc2aa7c148ffbadff1e073f281de87659e0bb864cc82e947100aef69dda817c8"
 var strips:Array
 var variants:Array[ArrayMesh]=[]
 func make_material()->bool:
+ detailed="--irish-dingle-sward-detail" in OS.get_cmdline_user_args() and "--no-irish-dingle-sward-detail" not in OS.get_cmdline_user_args()
+ if detailed:return make_source_detail_material()
  material=StandardMaterial3D.new()
  material.albedo_texture=load(SOURCE+"sward_rgba.png") as Texture2D
  material.normal_texture=load(SOURCE+"sward_normal.png") as Texture2D
@@ -23,6 +34,55 @@ func make_material()->bool:
  material.normal_scale=.65
  material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
  return true
+# Preserve real source level-zero RGBA and alpha-test areal coverage in
+# lower mips. Histogram search only adjusts derived alpha, not source RGB.
+func source_texture(path:String,coverage:bool=false)->Texture2D:
+ var texture:=load(path) as Texture2D
+ if texture==null:return null
+ var image:=texture.get_image()
+ if image==null:return null
+ if image.is_compressed():image.decompress()
+ image.convert(Image.FORMAT_RGBA8)
+ image.clear_mipmaps()
+ var width:=image.get_width()
+ var height:=image.get_height()
+ var base:=image.get_data()
+ var covered:=0
+ if coverage:
+  for i in range(3,base.size(),4):
+   if base[i]>=110:covered+=1
+ var target:=float(covered)/float(width*height)
+ image.generate_mipmaps()
+ if coverage:
+  var data:=image.get_data()
+  for level in range(1,image.get_mipmap_count()+1):
+   var start:=image.get_mipmap_offset(level)
+   var end:=image.get_mipmap_offset(level+1) if level<image.get_mipmap_count() else data.size()
+   var histogram:=PackedInt32Array()
+   histogram.resize(256)
+   for i in range(start+3,end,4):histogram[data[i]]+=1
+   var total:=float((end-start)/4)
+   var goal:=roundi(target*total)
+   var acc:=0
+   var cutoff:=110
+   for a in range(255,0,-1):
+    acc+=histogram[a]
+    if acc>=goal:cutoff=a;break
+   var gain:=clampf(110./float(maxi(1,cutoff)),.65,4.)
+   for i in range(start+3,end,4):data[i]=clampi(roundi(float(data[i])*gain),0,255)
+  source_mip_report={"source_mip_levels":image.get_mipmap_count(),"source_base_coverage":target,"original_level_zero_preserved":data.slice(0,base.size())==base}
+  image=Image.create_from_data(width,height,true,Image.FORMAT_RGBA8,data)
+ return ImageTexture.create_from_image(image)
+func make_source_detail_material()->bool:
+ if FileAccess.get_sha256(SOURCE+"sward_scattering.png")!=SCATTER_SHA:return false
+ var sm:=ShaderMaterial.new()
+ sm.shader=preload("res://shaders/irish_dingle_source_blades.gdshader")
+ for entry in [["source_rgba","sward_rgba.png",true],["source_normal","sward_normal.png",false],["source_rough","sward_rough.png",false],["source_scattering","sward_scattering.png",false]]:
+  var t:=source_texture(SOURCE+str(entry[1]),bool(entry[2]))
+  if t==null:return false
+  sm.set_shader_parameter(entry[0],t)
+ material=sm
+ return bool(source_mip_report.get("original_level_zero_preserved",false)) and int(source_mip_report.get("source_mip_levels",0))>=8
 func make_variant(seed:int)->ArrayMesh:
  var rng:=RandomNumberGenerator.new()
  rng.seed=seed
@@ -205,6 +265,7 @@ func add_stream_tier(tx:int,tz:int,tier:int,groups:Array)->void:
  stream_created+=1
 func update_stream(camera_position:Vector3)->void:
  var q:=Vector2(camera_position.x,camera_position.z)
+ if detailed:update_detail(q)
  if q.distance_to(stream_last)<4.:return
  stream_last=q
  stream_refreshes+=1
@@ -236,10 +297,68 @@ func update_stream(camera_position:Vector3)->void:
  for key in stream_points.keys():
   var center:=Vector2((key.x+.5)*TILE,(key.y+.5)*TILE)
   if q.distance_to(center)>RANGE_CREATE[0]+TILE:stream_points.erase(key)
+# Additional densely spaced individual source tufts in small 2m streaming
+# cells. Geometry, source width, role exclusions, and natural heights are
+# preserved. No collision, no texture masks painted around the capture.
+func build_detail_cell(tx:int,tz:int)->void:
+ var key:=Vector2i(tx,tz)
+ if detail_nodes.has(key):return
+ var rng:=RandomNumberGenerator.new()
+ rng.seed=187641+tx*7213+tz*17389
+ var points:Array[Transform3D]=[]
+ var id:=absi(tx*73856093+tz*19349663)%VARIANTS
+ for j in 20:
+  for i in 20:
+   var q:=Vector2(tx*DETAIL_TILE+(i+.5)*DETAIL_STEP+rng.randf_range(-.032,.032),tz*DETAIL_TILE+(j+.5)*DETAIL_STEP+rng.randf_range(-.032,.032))
+   if not bool(stream_valid.call(q)):continue
+   var r:Color=stream_role.call(q)
+   if r.g>.25 or r.b>.32:continue
+   var mown:=smoothstep(.57,.77,r.r)
+   if rng.randf()<lerpf(.035,.22,mown):continue
+   var sy:=rng.randf_range(.72,1.22)*lerpf(1.,.72,mown)
+   var sx:=rng.randf_range(.92,1.12)
+   var b:=Basis(Vector3.UP,rng.randf_range(0.,TAU))*Basis.from_scale(Vector3(sx,sy,sx))
+   points.append(Transform3D(b,Vector3(q.x-tx*DETAIL_TILE,float(stream_height.call(q))-.002,q.y-tz*DETAIL_TILE)))
+ if points.is_empty():return
+ var mm:=MultiMesh.new()
+ mm.transform_format=MultiMesh.TRANSFORM_3D
+ mm.mesh=variants[id]
+ mm.instance_count=points.size()
+ for i in points.size():mm.set_instance_transform(i,points[i])
+ var node:=MultiMeshInstance3D.new()
+ node.multimesh=mm
+ node.position=Vector3(tx*DETAIL_TILE,0.,tz*DETAIL_TILE)
+ node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ node.visibility_range_end=6.
+ node.visibility_range_end_margin=2.
+ node.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+ stream_scene.add_child(node)
+ detail_nodes[key]=node
+ detail_counts[key]=points.size()
+func update_detail(q:Vector2)->void:
+ if q.distance_to(detail_last)<1.:return
+ detail_last=q
+ var base:=Vector2i(floori(q.x/DETAIL_TILE),floori(q.y/DETAIL_TILE))
+ var keep:Dictionary={}
+ for z in range(base.y-4,base.y+5):
+  for x in range(base.x-4,base.x+5):
+   if q.distance_to(Vector2((x+.5)*DETAIL_TILE,(z+.5)*DETAIL_TILE))>DETAIL_RANGE:continue
+   var key:=Vector2i(x,z)
+   keep[key]=true
+   build_detail_cell(x,z)
+ for key in detail_nodes.keys():
+  if keep.has(key):continue
+  detail_nodes[key].queue_free()
+  detail_nodes.erase(key)
+  detail_counts.erase(key)
+func detail_report()->Dictionary:
+ var count:=0
+ for n in detail_counts.values():count+=int(n)
+ return {"enabled":detailed,"source_scattering_sha256":SCATTER_SHA if detailed else "","source_mips":source_mip_report,"extra_near_cells":detail_nodes.size(),"extra_near_tufts":count,"extra_near_blades":count*BLADE_COUNT,"extra_grid_spacing_m":DETAIL_STEP,"visual_only":true}
 func stream_report()->Dictionary:
  var counts=[0,0,0]
  var batches:=0
  for key in stream_specs:
   counts[key.z]+=int(stream_specs[key].tufts)
   batches+=int(stream_specs[key].batches)
- return {"actual_source":JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"sward-manifest.json")),"source_role_mask_preserved":true,"visual_only":true,"tile_size_m":TILE,"source_tile_population_domain":"any valid measured 320x320m source crop","rank_ranges":[.045,.18,1.],"actual_range_end_m":RANGE_END,"actual_range_fade_margin_m":RANGE_MARGIN,"actual_created_tiers":stream_created,"actual_retired_tiers":stream_retired,"actual_refreshes":stream_refreshes,"actual_active_tiers":stream_nodes.size(),"actual_cached_source_tiles":stream_points.size(),"actual_batch_nodes":batches,"actual_tier_tuft_counts":counts,"tufts":counts[0]+counts[1]+counts[2],"blades_per_tuft":BLADE_COUNT,"blade_count":(counts[0]+counts[1]+counts[2])*BLADE_COUNT,"visual_scope":"source-role deterministic overlapping fade bins. Whole map streaming and GPU load still need actual stage proof."}
+ return {"actual_source":JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"sward-manifest.json")),"source_role_mask_preserved":true,"source_detail":detail_report(),"visual_only":true,"tile_size_m":TILE,"source_tile_population_domain":"any valid measured 320x320m source crop","rank_ranges":[.045,.18,1.],"actual_range_end_m":RANGE_END,"actual_range_fade_margin_m":RANGE_MARGIN,"actual_created_tiers":stream_created,"actual_retired_tiers":stream_retired,"actual_refreshes":stream_refreshes,"actual_active_tiers":stream_nodes.size(),"actual_cached_source_tiles":stream_points.size(),"actual_batch_nodes":batches,"actual_tier_tuft_counts":counts,"tufts":counts[0]+counts[1]+counts[2],"blades_per_tuft":BLADE_COUNT,"blade_count":(counts[0]+counts[1]+counts[2])*BLADE_COUNT,"visual_scope":"source-role deterministic overlapping fade bins. Whole map streaming and GPU load still need actual stage proof."}
