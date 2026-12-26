@@ -1,0 +1,82 @@
+name: v0.4 actual six-region Forward+ coverage review
+on:
+  push:
+    branches: [godot/v04-scenery-coverage-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install pinned editor and CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json')
+          test "${#icds[@]}" = 1
+          echo "VK_DRIVER_FILES=${icds[0]}" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=${icds[0]}" >> "$GITHUB_ENV"
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$RUNNER_TEMP/$editor"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/$editor" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import and verify actual CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          vulkaninfo --summary 2>&1 | tee review/vulkaninfo.txt
+          grep -q 'PHYSICAL_DEVICE_TYPE_CPU' review/vulkaninfo.txt
+          grep -Eiq 'llvmpipe|lavapipe' review/vulkaninfo.txt
+          Godot_v4.8-stable_linux.x86_64 --version | tee review/godot-version.txt
+          timeout 600s Godot_v4.8-stable_linux.x86_64 --headless --path godot --editor --import 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed|Parse Error:' review/import.log
+      - name: Actual world-profile coverage, four poses per region
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          export XDG_DATA_HOME="$RUNNER_TEMP/profile-data"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR" "$XDG_DATA_HOME"
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$GITHUB_SHA"
+          timeout --signal=TERM --kill-after=20s 1800s xvfb-run -a -s '-screen 0 640x480x24 -nolisten tcp' Godot_v4.8-stable_linux.x86_64 --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --resolution 480x270 --script tools/capture_world_profile_review.gd -- --v04-world-preview --audit-stage=${{ matrix.stage }} --capture-dir="$PWD/review" --capture-source-sha="$sha" 2>&1 | tee review/render.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed' review/render.log
+          /usr/bin/python3 godot/tools/validate_world_profile_review.py --commit "$sha" --dir review --stage ${{ matrix.stage }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-profile-stage-${{ matrix.stage }}
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
+  contact-sheet:
+    needs: review
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: world-profile-stage-*
+          path: review
+      - run: /usr/bin/python3 godot/tools/validate_world_profile_review.py --commit "$GITHUB_SHA" --dir review --combine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-profile-review
+          path: |
+            review/world-profile-review.jpg
+            review/world-profile-review.json
+          retention-days: 7
