@@ -1,4 +1,5 @@
 extends SceneTree
+const Settings=preload("res://scripts/player_settings.gd")
 var checks:=0
 var failures:=0
 func _initialize() -> void: call_deferred("run")
@@ -12,6 +13,14 @@ func run() -> void:
 	if settings==null: quit(1);return
 	check(settings.values==settings.DEFAULTS,"new isolated profile has default values")
 	check(not settings.panel.visible and not paused,"menu is initially invisible and gameplay unpaused")
+	var probe:=SubViewport.new();root.add_child(probe)
+	for i in 3:
+		Settings.apply_compatibility_viewport(probe,i,true)
+		check(is_equal_approx(probe.scaling_3d_scale,[.60,.70,.80][i]) and probe.msaa_3d==Viewport.MSAA_DISABLED and not probe.use_taa,"Web budget tier %d distinct, at most 80 percent and no MSAA/TAA"%i)
+		Settings.apply_compatibility_viewport(probe,i,false)
+		check(is_equal_approx(probe.scaling_3d_scale,[.60,.80,1.0][i]) and probe.msaa_3d==i and not probe.use_taa,"native Compatibility tier %d applies scale and real supported MSAA policy"%i)
+	probe.queue_free()
+
 	var event:=InputEventKey.new()
 	event.keycode=KEY_F12
 	event.pressed=true

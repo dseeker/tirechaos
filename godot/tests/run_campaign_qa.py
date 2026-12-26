@@ -258,6 +258,7 @@ SUITES=[
  ("everest_snow","everest_snow_qa",[],None),
  ("everest_director","everest_scale_director",[],None),
  ("storm100","avalanche_qa",["--storm-count=100","--storm-pattern=1"],"avalanche"),
+ ("storm_legacy100","avalanche_qa",["--storm-count=100","--storm-pattern=1","--storm-legacy-rest"],"avalanche"),
  ("stormwave","avalanche_qa",["--storm-count=100","--storm-pattern=0"],"avalanche"),
  ("storm300","avalanche_qa",["--storm-count=300","--storm-pattern=2"],"avalanche"),
  ("storm500","avalanche_qa",["--storm-count=500","--storm-pattern=1"],"avalanche"),
@@ -500,7 +501,7 @@ def run_suite(suite,args,out):
                 run_logged([sys.executable,"tests/validate_farm_trace.py",str(t)],t.with_suffix(".validation"),60);count+=1
         elif policy=="avalanche":
             for t in traces:
-                run_logged([sys.executable,"tests/validate_avalanche_trace.py",str(t)],t.with_suffix(".validation"),60)
+                run_logged([sys.executable,"tests/validate_avalanche_trace.py",str(t),"--rest-policy","legacy" if "--storm-legacy-rest" in extra else "supported"],t.with_suffix(".validation"),60)
                 count+=1
         elif policy=="trials":
             run_logged([sys.executable,"tests/validate_tire_trials_trace.py",*[str(t) for t in traces]],trace.with_suffix(".validation"),60);count+=len(traces)

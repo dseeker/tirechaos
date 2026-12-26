@@ -50,6 +50,10 @@ func trajectory(kind:String)->bool:
 	return result
 
 func run()->void:
+	check(Rest.enabled_for_args(PackedStringArray()),"supported physical rest is the normal default")
+	check(Rest.enabled_for_args(PackedStringArray(["--storm-supported-rest"])),"previous explicit supported-rest flag remains compatible")
+	check(not Rest.enabled_for_args(PackedStringArray(["--storm-legacy-rest"])),"explicit legacy matched-run fallback")
+	check(not Rest.enabled_for_args(PackedStringArray(["--storm-supported-rest","--storm-legacy-rest"])),"legacy comparison flag wins when both supplied")
 	check(trajectory("jitter"),"bounded support jitter at measured high-count angular/linear range settles")
 	for kind in ["rolling","creep","slow spin","air","interruption","large rim"]:
 		check(not trajectory(kind),"reject "+kind)

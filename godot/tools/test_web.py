@@ -180,6 +180,7 @@ def main():
     p.add_argument('--chromium', default=shutil.which('google-chrome') or shutil.which('chromium'))
     p.add_argument('--timeout', type=int, default=240)
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
+    p.add_argument('--settings-smoke-only',action='store_true',help='Focused actual Web settings UI/budget smoke; not full campaign gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
     p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
@@ -211,6 +212,9 @@ def main():
                 page.locator('#play').click(timeout=15000)
                 data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.world_targets > 0','ready')
                 assert data['renderer']=='gl_compatibility',data
+                # Fresh actual WebGL default remains inside the agreed cap.
+                assert data['settings_quality']==2 and math.isclose(data['render_scale'],.80,abs_tol=1e-5),data
+                assert data['render_msaa']==0 and data['render_taa'] is False,data
                 assert data['physics_engine']=='Jolt Physics',data
                 assert data['physical_units'] is False,data
                 assert data['physics_hz']==120,data
@@ -236,6 +240,42 @@ def main():
                 else:
                     data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shadow_projection?.hero_visible === true','shadow_ready')
                     ready_shadow=validate_shadow_projection(data,require_hero=True)
+                # Actual browser UI only: use a real canvas pointer to open
+                # settings and the native dropdown keyboard focus to select
+                # each tier. QA status reports only actual UI/viewport state.
+                def click_settings_point(point):
+                    rect=page.locator('#canvas').bounding_box()
+                    u,v=point
+                    assert 0<u<1 and 0<v<1,point
+                    page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                click_settings_point(data['settings_button_center'])
+                setting=wait('()=>window.__tireChaosStatus?.settings_visible===true','settings_open')
+                assert setting['settings_tree_paused'] is True,setting
+                for index,scale in enumerate((.60,.70,.80)):
+                    click_settings_point(setting['settings_quality_center'])
+                    selected=wait('()=>window.__tireChaosStatus?.settings_quality_popup===true',f'quality_popup_{index}')
+                    # PopupMenu starts at the selected row or no row. Use
+                    # actual arrows until the reported focused row matches.
+                    for _ in range(5):
+                        focus=selected['settings_quality_focus']
+                        if focus==index:break
+                        direction='ArrowDown' if focus<0 or focus<index else 'ArrowUp'
+                        page.keyboard.press(direction)
+                        selected=wait(f'()=>window.__tireChaosStatus?.settings_quality_focus!=={focus}',f'quality_focus_{index}_{_}')
+                    assert selected['settings_quality_focus']==index,selected
+                    page.keyboard.press('Enter')
+                    setting=wait(f'()=>window.__tireChaosStatus?.settings_quality_popup===false && window.__tireChaosStatus?.settings_quality==={index}',f'quality_applied_{index}')
+                    assert math.isclose(setting['render_scale'],scale,abs_tol=1e-5) and setting['render_msaa']==0 and setting['render_taa'] is False,setting
+                    if index==1:page.screenshot(path=str(args.out/'02-settings-balanced.png'),timeout=120000)
+                page.keyboard.press('Escape')
+                resumed=wait('()=>window.__tireChaosStatus?.settings_visible===false && window.__tireChaosStatus?.settings_tree_paused===false','settings_restored')
+                assert resumed['world_instance_id']==data['world_instance_id'] and resumed['shots']==data['shots'] and resumed['stage_score']==data['stage_score'],resumed
+                assert resumed['settings_quality']==2 and math.isclose(resumed['render_scale'],.80,abs_tol=1e-5),resumed
+                if args.settings_smoke_only:
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('WEB SETTINGS FOCUSED SMOKE PASSED',flush=True)
+                    return
                 page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
                 page.locator('#canvas').focus(); page.keyboard.press('F8')
                 wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards >= 11','mode_hub')
