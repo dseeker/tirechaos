@@ -4,6 +4,8 @@ extends Node3D
 ## Separate fixed world-space core and supplemental strata; no moving score
 ## targets, no collision objects, no camera-seeded random placement.
 const FLAG:="--irish-source-sward"
+const CardSource=preload("res://scripts/irish_sward_card_source.gd")
+const CARD_TRI_CAP:=1500000
 const CELL:=8.0
 const GRID:=56
 const CORE_FADE:=Vector2(19.,32.)
@@ -31,6 +33,7 @@ var budget_rejections:=0
 var max_sync_ms:=0.
 var previous:=Vector2.INF
 var active:=false
+var card_active:=false
 var broad_noise:=FastNoiseLite.new()
 var fine_noise:=FastNoiseLite.new()
 var last_motion:=0.0
@@ -40,25 +43,33 @@ static func allowed(web:bool,args:PackedStringArray=OS.get_cmdline_user_args())-
 func configure(owner:Node3D)->bool:
 	ground=owner;world=ground.world;profile=ground.profile
 	if not allowed(WebProfile.compatibility()) or ground.stage!=0 or ground.models.size()!=10:return false
-	var color:=load("res://assets/models/upland_ground/grass_medium_01_padded_color.png") as Texture2D
-	var normal:=load("res://assets/irish_surface/grass_medium_01_normal.jpg") as Texture2D
-	var orm:=load("res://assets/irish_surface/grass_medium_01_orm.jpg") as Texture2D
+	card_active=CardSource.allowed(WebProfile.compatibility())
+	var color:=load(CardSource.ROOT+"grass_clump_color.png" if card_active else "res://assets/models/upland_ground/grass_medium_01_padded_color.png") as Texture2D
+	var normal:=load(CardSource.ROOT+"grass_clump_normal.png" if card_active else "res://assets/irish_surface/grass_medium_01_normal.jpg") as Texture2D
+	var orm:=load(CardSource.ROOT+"grass_clump_orm.png" if card_active else "res://assets/irish_surface/grass_medium_01_orm.jpg") as Texture2D
 	var shader:=load("res://shaders/irish_source_sward.gdshader") as Shader
 	if color==null or normal==null or orm==null or shader==null:return false
 	var expected:=[79,62,60]
 	for i in 3:
 		var mesh:Mesh=ground.models[7+i].near
 		if mesh==null or mesh.get_faces().size()/3!=expected[i]:return false
-		var b:=mesh.get_aabb()
+		var meshes:Array[Mesh]=[]
+		if card_active:
+			meshes.append(CardSource.mesh(i,0));meshes.append(CardSource.mesh(i,1))
+		else:
+			meshes.append(mesh);meshes.append(mesh)
+		var costs:=[int(meshes[0].get_faces().size()/3),int(meshes[1].get_faces().size()/3)]
+		if card_active and costs!=[6,16]:return false
+		var b:=meshes[0].get_aabb()
 		if b.size.y<.035 or b.size.y>.14 or absf(b.position.y)>.008:return false
 		var pair:Array[ShaderMaterial]=[]
 		for tier in 2:
 			var m:=ShaderMaterial.new();m.shader=shader
 			m.set_shader_parameter("plant_color",color);m.set_shader_parameter("plant_normal",normal);m.set_shader_parameter("plant_orm",orm)
-			m.set_shader_parameter("height_m",b.size.y)
+			m.set_shader_parameter("height_m",meshes[tier].get_aabb().size.y)
 			m.set_shader_parameter("fade_range",CORE_FADE if tier==0 else EXTRA_FADE)
 			mats.append(m);pair.append(m)
-		palette.append({"mesh":mesh,"tris":expected[i],"bounds":b,"mats":pair})
+		palette.append({"mesh":meshes[0],"meshes":meshes,"tris":costs[0],"tier_tris":costs,"bounds":b,"mats":pair})
 	broad_noise.seed=239711;broad_noise.frequency=.075;broad_noise.fractal_octaves=2
 	fine_noise.seed=701337;fine_noise.frequency=.26;fine_noise.fractal_octaves=2
 	active=true
@@ -129,8 +140,8 @@ func _create(table:Dictionary,key:Vector2i,tier:int)->bool:
 	# of contiguous clipped grass cells. Normal operating radius fits cap.
 	candidates.sort_custom(func(a,b):return a.rank<b.rank)
 	for d in candidates:
-		var c:int=palette[d.role].tris
-		if count[tier]+accepted>=cap or triangles+tris+c>TRI_CAP:break
+		var c:int=palette[d.role].tier_tris[tier]
+		if count[tier]+accepted>=cap or triangles+tris+c>(CARD_TRI_CAP if card_active else TRI_CAP):break
 		if not by.has(d.role):
 			if batches+by.size()>=BATCH_CAP:continue
 			by[d.role]=[]
@@ -140,7 +151,7 @@ func _create(table:Dictionary,key:Vector2i,tier:int)->bool:
 	for role in by:
 		var model:Dictionary=palette[role];var arr:Array=by[role]
 		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
-		mm.mesh=model.mesh;mm.instance_count=arr.size()
+		mm.mesh=model.meshes[tier];mm.instance_count=arr.size()
 		var origin:=Vector3(key.x*CELL,0,key.y*CELL)
 		for i in arr.size():
 			var pose:Transform3D=arr[i].pose;pose.origin-=origin
@@ -189,4 +200,4 @@ func step(clock:float,tire:Vector3,motion:float)->void:
 	for m in mats:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 func snapshot()->Dictionary:
-	return {"active":active,"core_cells":core.size(),"supplement_cells":extra.size(),"core_instances":count[0],"supplement_instances":count[1],"instances":count[0]+count[1],"triangles":triangles,"batches":batches,"peak_instances":peak_count,"peak_triangles":peak_triangles,"peak_batches":peak_batches,"budget_rejections":budget_rejections,"pending":pending,"max_sync_ms":max_sync_ms}
+	return {"active":active,"card_active":card_active,"triangle_cap":CARD_TRI_CAP if card_active else TRI_CAP,"core_cells":core.size(),"supplement_cells":extra.size(),"core_instances":count[0],"supplement_instances":count[1],"instances":count[0]+count[1],"triangles":triangles,"batches":batches,"peak_instances":peak_count,"peak_triangles":peak_triangles,"peak_batches":peak_batches,"budget_rejections":budget_rejections,"pending":pending,"max_sync_ms":max_sync_ms}
