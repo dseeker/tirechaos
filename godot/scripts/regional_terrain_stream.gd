@@ -70,6 +70,7 @@ var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
 # Native Highland source detail is a visual-only profile, not a physical LOD.
 var highland_visual_plan:Dictionary={}
+var highland_root_relief:HighlandCanopyRootRelief
 var highland_measured_normal_material:ShaderMaterial
 var base_visual_build_ms:=0.0
 var base_visual_peak_ms:=0.0
@@ -96,6 +97,10 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 		highland_visual_plan=HighlandSurveyCliffDetail.plan(profile)
 		if not highland_visual_plan.is_empty():
 			survey_cliff_spacings=highland_visual_plan.spacings
+			if HighlandCanopyRootRelief.allowed():
+				var patch:=HighlandCanopyRootRelief.new()
+				if patch.configure(profile,survey_cliff_spacings):highland_root_relief=patch
+				else:push_warning("Original source root relief not activated: "+patch.status)
 			if "--highland-adaptive-source-normals" in OS.get_cmdline_user_args() and material.shader.resource_path=="res://shaders/highland_observed_habitat.gdshader":
 				highland_measured_normal_material=material.duplicate() as ShaderMaterial
 				highland_measured_normal_material.set_shader_parameter("measured_cliff_normals",true)
@@ -139,6 +144,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 		_build_far_landscape()
 	sync(Vector3(-12.0,profile.height(-12,0),0),Vector3.ZERO)
 	visual_configure_ms=float(Time.get_ticks_usec()-configure_start)/1000.
+	if highland_root_relief!=null and DisplayServer.get_name()!="headless":print("HIGHLAND CANOPY ROOT VISUAL RELIEF ",JSON.stringify(highland_root_relief.snapshot()))
 # Nonphysical scenic ring: exact inside-boundary elevations and matched
 # coarse edge tessellation, then restrained distant landforms. Never
 # extrapolate the playable quadratic basin outside its designed bounds.
@@ -215,6 +221,10 @@ func _key(p:Vector3)->Vector2i:
 # Static measured adaptive survey visual mesh. Packed arrays avoid millions
 # of SurfaceTool calls; exact original field positions, no collision changes.
 func _survey_visual_mesh(k:Vector2i,spacing:int)->ArrayMesh:
+	if highland_root_relief!=null and highland_root_relief.tiles.has(k) and spacing==int(survey_cliff_spacings.get(k,0)):
+		var patched:=highland_root_relief.build(k,spacing)
+		if patched!=null:return patched
+		push_warning("Original source root relief mesh not activated for "+str(k))
 	if not survey_facet_mapwide and survey_facet_keys.has(k) and spacing==int(survey_cliff_spacings.get(k,0)):
 		var pilot:DolomiteCliffFacetPilot=DolomiteCliffLedgePilot.new() if DolomiteCliffLedgePilot.ledges_allowed() else DolomiteCliffFacetPilot.new()
 		var relief:=pilot.build(profile as DolomiteSurveyTerrain,k,spacing)
@@ -501,7 +511,10 @@ func _update_highland_shadows(delta:float)->void:
 	for row in eligible:
 		if wanted.size()>=HighlandSurveyCliffDetail.MAX_SHADOW_TILES:break
 		var k:Vector2i=row.key
-		wanted[k]=true;tris+=2*int(pow(TILE/int(row.spacing),2))
+		wanted[k]=true
+		var caster:=coarse.get(k) as MeshInstance3D
+		if highland_root_relief!=null and caster!=null and caster.mesh is ArrayMesh:tris+=int((caster.mesh as ArrayMesh).surface_get_array_index_len(0)/3)
+		else:tris+=2*int(pow(TILE/int(row.spacing),2))
 	for k:Vector2i in highland_shadow_tiles:
 		if wanted.has(k):continue
 		var node:=coarse.get(k) as MeshInstance3D
