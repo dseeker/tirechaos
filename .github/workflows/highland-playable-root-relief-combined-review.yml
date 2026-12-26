@@ -134,11 +134,11 @@ jobs:
     needs: render
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: highland-combined-root-*
           path: arms
-      - uses: actions/checkout@v4
       - run: python3 godot/tools/compare_highland_combined_root_evidence.py --arms arms --out matched-review.json
       - uses: actions/upload-artifact@v4
         with:

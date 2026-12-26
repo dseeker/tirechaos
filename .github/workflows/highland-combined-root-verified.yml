@@ -1,0 +1,51 @@
+name: Highland actual combined source-root immutable verification
+on:
+  push:
+    branches: ['godot/highland-combined-root-verified']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-combined-root-baseline
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52017971644
+          path: arms/highland-combined-root-baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-combined-root-candidate
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52017971644
+          path: arms/highland-combined-root-candidate
+      - name: Verify raw exact actual physics and image evidence
+        run: |
+          set -euo pipefail
+          cat <<'SHA' | sha256sum -c -
+          5b6cdf5f3006c7129db8c67a9513ee8051904c56373653b04b5cbf2e20efb91a  arms/highland-combined-root-baseline/headless-1.log
+          0dd2a8dbf2c715cb122d6f58ec3dc403913f85ca3092873b95cce53eac49475f  arms/highland-combined-root-baseline/headless-2.log
+          8dcfdd7417ce2afbea2725805b6ef4699d3ab1412bb62055f8c9c6263ae33c77  arms/highland-combined-root-baseline/natural-headless.log
+          834c5513f8a31deedd8b2821a7249541bd3cb8a6f56ce719e58c07886142b8da  arms/highland-combined-root-baseline/render.log
+          29a2fc0823c09b312e7ed7dd719c81747d31399326463438dd1ba0994786f4bf  arms/highland-combined-root-candidate/headless-1.log
+          0957a528929d8f8b4f59406e4993c927a0bcdbdca2234b777aafb5469e175c2f  arms/highland-combined-root-candidate/headless-2.log
+          789b6e86d2a538d1ecf07a669d86db86a035340df3fbabd3125d0fe8086c71e3  arms/highland-combined-root-candidate/natural-headless.log
+          897312e19f7c7381e73e855f821a81c2659f8517fc81177fb1ca1ed67b21453e  arms/highland-combined-root-candidate/render.log
+          cc821ff8dff41018e6df342499f2a91524bc387c87148332b4e3ea3363cbfeca  arms/highland-combined-root-baseline/01-legal-ready.png
+          36110cba67fe7a86c713f8ab2d6328513bb2db18304b5cf24e15b7e2f359c7d9  arms/highland-combined-root-baseline/02-actual-source-trunk-impact.png
+          5d86c868100f05327b62dd0d0dea25519b532158f20cb0f8023b3111af111ab4  arms/highland-combined-root-baseline/03-source-root-seat-inspection.png
+          cc821ff8dff41018e6df342499f2a91524bc387c87148332b4e3ea3363cbfeca  arms/highland-combined-root-candidate/01-legal-ready.png
+          36110cba67fe7a86c713f8ab2d6328513bb2db18304b5cf24e15b7e2f359c7d9  arms/highland-combined-root-candidate/02-actual-source-trunk-impact.png
+          67912aeffd3100b39684feeaabef5f5c86c1e01c3f58b0206e7933865203b146  arms/highland-combined-root-candidate/03-source-root-seat-inspection.png
+          SHA
+          python3 godot/tools/compare_highland_combined_root_evidence.py --arms arms --out matched-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highland-combined-root-verified-metrics
+          path: matched-review.json
