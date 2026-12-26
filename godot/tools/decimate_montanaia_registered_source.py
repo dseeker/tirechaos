@@ -5,6 +5,12 @@ from mathutils.bvhtree import BVHTree
 base=pathlib.Path(sys.argv[sys.argv.index("--")+1])
 data=np.load(base/"clipped-source.npz")
 P=data["positions"];F=data["faces"];T=data["uvs"];TF=data["texfaces"];border=data["border"];samples=data["source_samples"];steep=data["source_sample_steep"]
+# Weld EXACT coincident local Float32 geometry only. Original UV coordinates remain per corner.
+# Actual preflight: 20 exact duplicates, zero collapsed triangles, no area loss, same 7610 open edges/4 nonmanifold edges.
+original_count=len(P);P,remap=np.unique(P,axis=0,return_inverse=True);F=remap[F].astype(np.int32);border=np.unique(remap[border]).astype(np.int32)
+assert not ((F[:,0]==F[:,1])|(F[:,1]==F[:,2])|(F[:,0]==F[:,2])).any(),"exact weld would remove real source faces"
+assert original_count-len(P)==20 and len(border)==7610
+print("EXACT SOURCE WELD",original_count,len(P),"triangles",len(F),"per-corner UV unchanged",flush=True)
 assert len(F)>350000 and len(border)>100 and samples.shape[1]==3
 bpy.ops.wm.read_factory_settings(use_empty=True)
 m=bpy.data.meshes.new("CVM original clipped mesh")
@@ -25,7 +31,7 @@ def open_edges(v,f,uvcorner):
  idx=idx[count==1];row=idx%n;typ=idx//n;corner=np.array([[0,1],[1,2],[2,0]],dtype=int)[typ]
  result={}
  for a,b,i,j in zip(e[idx],corner,row,typ):
-  p0=tuple(np.round(v[a[0]].astype(float),5));p1=tuple(np.round(v[a[1]].astype(float),5));q0=uvcorner[i,b[0]];q1=uvcorner[i,b[1]]
+  p0=tuple(v[a[0]].astype(float));p1=tuple(v[a[1]].astype(float));q0=uvcorner[i,b[0]];q1=uvcorner[i,b[1]]
   if p0<=p1:key=(p0,p1);coords=(q0.copy(),q1.copy());loop=(i,int(b[0]),int(b[1]))
   else:key=(p1,p0);coords=(q1.copy(),q0.copy());loop=(i,int(b[1]),int(b[0]))
   assert key not in result,("multiple open edges share same geometry",key)
@@ -41,7 +47,7 @@ interior=np.setdiff1d(np.arange(len(P),dtype=np.int32),np.union1d(border,source_
 for a in range(0,len(interior),100000):group.add(interior[a:a+100000].tolist(),1.,"REPLACE")
 # Provide source normal continuity from genuine geometry. Avoid fabricated normal maps.
 m.polygons.foreach_set('use_smooth',np.ones(len(F),dtype=np.bool_))
-manifest=json.loads((base/"CLIPPED-SOURCE.json").read_text());manifest["lods"]={}
+manifest=json.loads((base/"CLIPPED-SOURCE.json").read_text());manifest["lods"]={};manifest["exact_float32_weld"]={"before_vertices":original_count,"after_vertices":len(P),"exact_coincident_vertices_removed":20,"collapsed_triangles":0,"surface_area_removed_m2":0.0,"per_corner_uvs_preserved":True}
 def select(o):
  bpy.ops.object.select_all(action="DESELECT");o.select_set(True);bpy.context.view_layer.objects.active=o
 def gather(mesh):
@@ -75,7 +81,7 @@ for label,target in (("near",420000),("far",115000)):
  boxes=[(-70.,0),(82.,0),(-85.,1),(131.,1)]
  on=np.zeros(len(v),bool)
  for limit,axis in boxes:on|=np.abs(v[:,axis]-limit)<1e-4
- b0={tuple(np.round(a.astype(float),5)) for a in original_border};b1={tuple(np.round(a.astype(float),5)) for a in v[on]}
+ b0={tuple(a.astype(float)) for a in original_border};b1={tuple(a.astype(float)) for a in v[on]}
  near_plane_new=len(b1-b0)
  assert not b0-b1
  assert len(mesh.uv_layers)>0 and mesh.uv_layers.active is not None
