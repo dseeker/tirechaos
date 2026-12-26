@@ -5,7 +5,11 @@ extends RefCounted
 static func apply(en:WorldEnvironment,sun:DirectionalLight3D,camera:CameraAttributesPhysical,compatibility:bool,physical_units:bool)->void:
 	var env:=en.environment
 	camera.exposure_aperture=8.0
-	camera.exposure_shutter_speed=640.0
+	# Isolated opt-in camera exposure bracket: +1 stop at fixed aperture and ISO.
+	# No gamma, ambient, sun, fog, material or gameplay changes.
+	var exposure_candidate:=physical_units and not compatibility and DesktopVisualQuality.surveyed_enabled() and "--swiss-daylight-exposure" in OS.get_cmdline_user_args()
+	camera.exposure_shutter_speed=320.0 if exposure_candidate else 640.0
+	en.set_meta("swiss_daylight_exposure_candidate",exposure_candidate)
 	camera.exposure_sensitivity=100.0
 	camera.auto_exposure_enabled=false
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC if compatibility else Environment.TONE_MAPPER_AGX
