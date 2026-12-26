@@ -568,6 +568,33 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 		if want!=current and Engine.get_physics_frames()-regional_last_commit_tick>=120:source_stream.prewarm(want)
 	_advance_source_stream()
 
+func prepare_regional_exploration_destination(q:Vector2,heading_deg:float)->Dictionary:
+	# User's actual public destination selection; keep the old tire frozen
+	# while optional high-resolution source is safely prepared. No source
+	# readiness wait on Web, regular scenes, protected tarns or outside pack.
+	var started:=Time.get_ticks_msec()
+	if not regional_source or source_stream==null:return {"ready":false,"status":"disabled","wait_ms":0}
+	var key:Vector2i=source_stream.key_at(q)
+	if not source_stream.eligible(key):return {"ready":false,"status":"not_in_optional_region","wait_ms":0}
+	if source_stream.owns(q):return {"ready":true,"status":"resident","wait_ms":0}
+	var probe:=_source_probe()
+	if probe==null or not probe.freeze or source_stream.distance_to_tile(Vector2(probe.position.x,probe.position.z),key)<=REGIONAL_STREAM.SAFE_CLEARANCE:
+		return {"ready":false,"status":"safe_legacy_fallback","wait_ms":0}
+	var direction:=Vector3(sin(deg_to_rad(heading_deg)),0,-cos(deg_to_rad(heading_deg)))
+	# Heading only prioritizes optional geographic data, never moves body.
+	var focus:=Vector3(q.x,world_height_for_placement(q),q.y)
+	var stage:=get_parent()
+	for tick in range(Engine.physics_ticks_per_second*4):
+		if not is_instance_valid(probe) or not probe.freeze or stage.get("state")!="READY":break
+		if Time.get_ticks_msec()-started>=4000:break
+		if source_stream.is_prepared() and key not in source_stream.pending_keys:source_stream.discard_prepared()
+		request_chunks(focus,direction*14.)
+		if source_stream.owns(q):return {"ready":true,"status":"prepared","wait_ms":Time.get_ticks_msec()-started}
+		await get_tree().physics_frame
+	return {"ready":source_stream.owns(q),"status":"bounded_legacy_fallback","wait_ms":Time.get_ticks_msec()-started}
+
+func world_height_for_placement(q:Vector2)->float:return height(q.x,q.y)
+
 func _finish_detail_prefetch(block:=false)->void:
 	if not detail_thread.is_started() or (detail_thread.is_alive() and not block):return
 	var start:=Time.get_ticks_usec();var joining:=detail_thread.is_alive()

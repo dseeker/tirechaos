@@ -28,6 +28,7 @@ var exploration_launch_panel:EverestLaunchPanel
 var ledger:RefCounted
 var spec:Dictionary={}
 var state:="LOCKED"
+var regional_placement_pending:=false
 var selected_tire_id:=""
 var heading:=90.0
 var power:=10.0
@@ -206,7 +207,7 @@ func _seat_height(aim:float)->float:
 			top=maxf(top,world.height(q.x,q.y)+radius*cos(t))
 	return top+0.12
 func launch(requested_speed:float,aim_deg:float)->bool:
-	if state!="READY" or shots_left<=0 or not is_instance_valid(tire) or (career.exploring() and is_instance_valid(exploration_panel) and exploration_panel.visible):return false
+	if regional_placement_pending or state!="READY" or shots_left<=0 or not is_instance_valid(tire) or (career.exploring() and is_instance_valid(exploration_panel) and exploration_panel.visible):return false
 	if career.exploring() and exploration_origin.is_finite():
 		var reason:=FreeExplorePlacement.release_safe(self,world,exploration_origin,spec,deg_to_rad(aim_deg-90.0))
 		if not reason.is_empty():
@@ -481,9 +482,21 @@ func explore_switch_stage(index:int)->void:
 	handoff_pending=true;career.cancel();get_tree().set_meta(FreeExplorePlacement.RUNTIME_META,career);get_tree().set_meta(FreeExplorePlacement.STAGE_META,index)
 	get_tree().call_deferred("change_scene_to_file",FreeExplorePlacement.SCENE)
 func explore_place(point:Vector2,id:String)->Dictionary:
-	if not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	if regional_placement_pending or not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	var regional_ready:Dictionary={}
+	var previous:Vector3=tire.global_position
+	if world.regional_source:
+		var preliminary:=FreeExplorePlacement.unsafe(world,point,CareerTireArt.lookup(id))
+		if not preliminary.is_empty():return {"ok":false,"reason":preliminary}
+		regional_placement_pending=true
+		regional_ready=await world.prepare_regional_exploration_destination(point,heading)
+		regional_placement_pending=false
+		if state!="READY" or not career.exploring():return {"ok":false,"reason":"Launch changed while preparing source terrain."}
 	var checked:=await FreeExplorePlacement.validate(self,world,point,CareerTireArt.lookup(id),deg_to_rad(heading-90.0))
-	if not checked.get("ok",false):return checked
+	if not checked.get("ok",false):
+		if world.regional_source:FreeExplorePlacement.sync_site(self,world,Vector2(previous.x,previous.z))
+		return checked
+	if world.regional_source:checked["regional_source"]=regional_ready
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return {"ok":false,"reason":"Unable to select this tire."}
 	selected_tire_id=id;exploration_origin=point;exploration_seat=checked.position;_reset_tire();_refresh_picker()
 	if is_instance_valid(exploration_launch_panel):exploration_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)
