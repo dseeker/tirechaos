@@ -21,12 +21,13 @@ func run()->void:
 	var old:Variant=OLD.new();var live:Variant=LIVE.new();root.add_child(old);root.add_child(live)
 	if not old.configure(world) or not live.configure(world):check(false,"both actual source ecology assets loaded");quit(1);return
 	check(true,"both actual source vegetation variants loaded")
+	check(int(live.blade_source.lod_manifest.original_covered_opaque_pixels)==121224 and int(live.blade_source.lod_manifest.lost_original_opaque_pixels)==0 and int(live.blade_source.lod_manifest.foreign_opaque_pixels)==0,"actual original opacity silhouette coverage audit pinned, 8 triangles per leaf")
 	for param in ["blade_color","blade_normal","blade_roughness","blade_scattering"]:
 		var tex:Texture2D=live.blade_source.source_material.get_shader_parameter(param)
 		check(tex!=null and tex.get_width()==1024 and tex.get_height()==1024 and tex.get_image().has_mipmaps(),"actual original source texture mip chain: "+param)
 	for i in live.variants.size():
 		var near_faces:PackedVector3Array=live.variants[i].get_faces();var far_faces:PackedVector3Array=live.far_variants[i].get_faces()
-		check(near_faces.size()==300 and far_faces.size()==150 and near_faces.slice(0,far_faces.size())==far_faces,"actual far authored leaf subset use same original scanned blade shapes and source UV: "+str(i))
+		check(near_faces.size()==240 and far_faces.size()==120 and near_faces.slice(0,far_faces.size())==far_faces,"actual far authored leaf subset use same original scanned blade shapes and source UV: "+str(i))
 	var witnesses:Array[Dictionary]=[];var first_hash:=""
 	for q in [Vector2(3547.,811.),Vector2(3570.4,850.),Vector2(3618.6,893.),Vector2(3621.5,895.),Vector2(3655.6,920.),Vector2(3668.,875.),Vector2(3618.6,893.)]:
 		var p:=Vector3(q.x,world.height(q.x,q.y),q.y)
