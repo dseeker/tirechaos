@@ -4,6 +4,7 @@ extends RefCounted
 ## arrangement is authored, NOT a measured Dingle wall scan. No game surface,
 ## unrelated targets, route start, progression or map bounds are changed.
 const FLAG="--irish-dingle-coursed-wall"
+const SOURCE_AO_FLAG="--irish-dingle-coursed-wall-open-ao"
 const ASSET="res://assets/elevation/irish_dingle_native/actual-atlantic-wall-palette-v1.glb"
 const SHA="efd716d8ffb28108ad3f26eb381d2c45860cf520d04ea68639123db47221bbc1"
 const FIRST_SEGMENT=2
@@ -26,6 +27,8 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
  var scene:=load(ASSET) as PackedScene
  if scene==null:return false
  var node:=scene.instantiate()
+ var source_ao_override:bool=SOURCE_AO_FLAG in OS.get_cmdline_user_args() and "--no-irish-dingle-coursed-wall-open-ao" not in OS.get_cmdline_user_args()
+ var ao_witness:Dictionary={}
  for c in node.find_children("*","MeshInstance3D",true,false):
   var mi:=c as MeshInstance3D
   if mi.mesh==null or mi.mesh.get_surface_count()!=1:node.free();return false
@@ -39,9 +42,23 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
   if tan.size()!=pos.size()*4:
    var st:=SurfaceTool.new();st.create_from(m,0);st.generate_tangents();tan=st.commit_to_arrays()[Mesh.ARRAY_TANGENT]
   if tan.size()!=pos.size()*4:node.free();return false
+  if str(mi.name)=="namaqualand_boulder_05":
+   var mat_original:=mat
+   var original_ao:=mat.ao_enabled and mat.ao_texture!=null
+   if not original_ao or mat.ao_texture.get_width()!=2048:node.free();return false
+   if source_ao_override:
+    mat=mat_original.duplicate() as StandardMaterial3D
+    # The source ambient map baked near-zero AO over >27% of the real
+    # stone's surface, not black photographic albedo. In the actual lit
+    # course this creates black nonphysical patches. Preserve original
+    # diffuse, normal, mapped roughness, metallic and actual source
+    # world occlusion; suppress only this one asset's offline AO.
+    mat.ao_enabled=false
+   ao_witness={"actual_override_requested":source_ao_override,"actual_original_source_ao_enabled":original_ao,"actual_current_source_ao_enabled":mat.ao_enabled,"actual_original_source_ao_texture_px":mat_original.ao_texture.get_width(),"actual_same_original_diffuse":mat.albedo_texture==mat_original.albedo_texture,"actual_same_original_normal":mat.normal_texture==mat_original.normal_texture,"actual_same_original_roughness":mat.roughness_texture==mat_original.roughness_texture,"actual_same_original_metallic":mat.metallic==mat_original.metallic,"actual_unchanged_source_normal_enabled":mat.normal_enabled==mat_original.normal_enabled,"actual_original_source_ao_arm_sha256":"ee4c689c7e2f33942b2bccd8a231f300236a30eb4b465ccf1bc73c5bd8a2bdff","actual_source_encoded_arm_sha256":"524d2fd43ec3690df0be331b37491306eb20593653688dc85212beb9d8a7c1f6","scope":"single source baked AO suppression; original diffuse, OpenGL normal, roughness, source geometry, world ambient/SSAO/SSIL and camera unchanged"}
   source_meshes.append({"name":str(mi.name),"mesh":m,"material":mat,"pos":pos,"nor":nor,"uv":uv,"idx":idx,"tan":tan,"bounds":m.get_aabb()})
  node.free()
- if source_meshes.size()!=10:return false
+ if source_meshes.size()!=10 or ao_witness.is_empty():return false
+ if bool(ao_witness.actual_current_source_ao_enabled)==source_ao_override or not bool(ao_witness.actual_same_original_diffuse) or not bool(ao_witness.actual_same_original_normal) or not bool(ao_witness.actual_same_original_roughness) or not bool(ao_witness.actual_same_original_metallic):return false
  source_meshes.sort_custom(func(x,y):return str(x.name)<str(y.name))
  # Existing two actual authored photo-interpreted physical wall lines. Both
  # now form one continuous course at the original surveyed source positions.
@@ -112,7 +129,7 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
    if mesh.get_surface_count()!=1:return false
    baked.append({"segment":sp.segment,"name":str(source_meshes[v].name),"mesh":mesh})
  if instance_count<650 or triangle_count>1250000 or max_top>.44 or max_half_width>.255 or min_base>-.02 or uses.size()!=source_meshes.size():return false
- report={"status":"verified course source ready","requested":true,"source_palette_sha256":SHA,"source_title":"Poly Haven CC0 real individual scans namaqualand_boulder_05, rock_07, rock_09, rock_moss_set_02 7 actual variants; no local wall scan claim","site_truth":"both existing actual source photo-interpreted boundary segments replaced; arrangement authored using sandstone/field-wall reference, not measured individual stone layout","actual_source_variants":source_meshes.size(),"actual_source_variant_usage":uses,"actual_stone_instances":instance_count,"actual_total_length_m":total_length,"actual_previous_wall_colliders":old_count,"actual_legacy_wall_removed":old_count,"actual_render_triangles_expected":triangle_count,"actual_max_height_from_surveyed_ground_m":max_top,"actual_min_foundation_seating_m":min_base,"actual_max_half_width_m":max_half_width,"actual_previous_segments":[2,3],"actual_pbr_maps_per_variant":3,"actual_pbr_dim_px":2048,"source_material_note":"actual original photographic diffuse and OpenGL normal plus original mapped roughness/ARM, native 2K; source geometry decimated and texture JPEG encoded only; no fabricated PBR or local source claim"}
+ report={"status":"verified course source ready","requested":true,"source_palette_sha256":SHA,"source_title":"Poly Haven CC0 real individual scans namaqualand_boulder_05, rock_07, rock_09, rock_moss_set_02 7 actual variants; no local wall scan claim","site_truth":"both existing actual source photo-interpreted boundary segments replaced; arrangement authored using sandstone/field-wall reference, not measured individual stone layout","actual_source_variants":source_meshes.size(),"actual_source_variant_usage":uses,"actual_stone_instances":instance_count,"actual_total_length_m":total_length,"actual_previous_wall_colliders":old_count,"actual_legacy_wall_removed":old_count,"actual_render_triangles_expected":triangle_count,"actual_max_height_from_surveyed_ground_m":max_top,"actual_min_foundation_seating_m":min_base,"actual_max_half_width_m":max_half_width,"actual_previous_segments":[2,3],"actual_source_ao_witness":ao_witness,"actual_pbr_maps_per_variant":3,"actual_pbr_dim_px":2048,"source_material_note":"actual original photographic diffuse and OpenGL normal plus original mapped roughness/ARM, native 2K; source geometry decimated and texture JPEG encoded only; no fabricated PBR or local source claim"}
  return true
 func append_stone(profile:IrishDingleSourcePilot,d:Dictionary,m:Dictionary,q:Vector2,along:Vector2,across:Vector2,scale:Vector3,base_y:float,wall_side:Vector2,path_start:Vector2)->Dictionary:
  var pv:PackedVector3Array=m.pos;var pn:PackedVector3Array=m.nor;var pu:PackedVector2Array=m.uv;var pi:PackedInt32Array=m.idx;var pt:PackedFloat32Array=m.tan

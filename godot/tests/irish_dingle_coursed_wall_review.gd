@@ -137,6 +137,10 @@ func run()->void:
  if wall_requested:
   var ws:Dictionary=art.actual_source_wall
   check(int(ws.get("actual_legacy_wall_removed",0))==260 and int(ws.get("actual_new_colliders",0))==20 and int(ws.get("actual_stone_instances",0))==738 and bool(ws.get("exact_render_collision_vertex_array",false)) and int(ws.get("actual_render_faces",0))==885530 and int(ws.get("actual_collision_faces",0))==885530 and int(ws.get("actual_source_variants",0))==10,"exact real source course render/collision triangles across both old continuous paths")
+  var ao:Dictionary=ws.get("actual_source_ao_witness",{})
+  var expected_ao:bool="--irish-dingle-coursed-wall-open-ao" in OS.get_cmdline_user_args() and "--no-irish-dingle-coursed-wall-open-ao" not in OS.get_cmdline_user_args()
+  check(bool(ao.get("actual_override_requested",false))==expected_ao and bool(ao.get("actual_original_source_ao_enabled",false)) and bool(ao.get("actual_current_source_ao_enabled",false))!=expected_ao and bool(ao.get("actual_same_original_diffuse",false)) and bool(ao.get("actual_same_original_normal",false)) and bool(ao.get("actual_same_original_roughness",false)) and bool(ao.get("actual_same_original_metallic",false)),"actual source-specific baked AO change only; original diffuse/normal/roughness and geometry unchanged")
+  print("DINGLE COURSE ACTUAL SOURCE AO ",JSON.stringify(ao))
   if failures>0:quit(2);return
   var rays:Dictionary=g.world.dingle_pilot_art.source_wall.actual_ray_witness(profile,g.world.get_world_3d())
   print("DINGLE SOURCE WALL RAY PARITY ",JSON.stringify(rays))
