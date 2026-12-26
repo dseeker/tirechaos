@@ -1,0 +1,22 @@
+name: Swiss real source extra material channel diagnostics
+on:
+  push:
+    branches: ['qa/swiss-source-ground-r2-inputs']
+permissions:
+  contents: read
+jobs:
+  originals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 godot/tools/fetch_swiss_last_light_ground_r2_inputs.py --out source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swiss-ground-r2-original-extra-channels
+          path: source/
+          retention-days: 30
