@@ -518,7 +518,7 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 		var speed:=direction.length()
 		# When the exact current/nearest source tile is safe and very slow,
 		# retain its existing neighbor instead of chasing noisy spin/heading.
-		if current.size()>=2 and key in current and speed<2.0:
+		if not current.is_empty() and speed<2.0:
 			_advance_source_stream();return
 		if speed<.5:direction=Vector2(-1,0)
 		direction=direction.normalized()
@@ -540,6 +540,12 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 					primary=candidate;selected=true;break
 			if not selected:
 				_advance_source_stream();return
+		# Do not evict the already prepared second neighbor before the real
+		# tire reaches its first native source tile. A late heading change on
+		# legacy ground can otherwise destroy the only safe contiguous
+		# source pair immediately before the approaching seam.
+		if current.size()==2 and primary in current and key not in current:
+			_advance_source_stream();return
 		want.append(primary)
 		var exit:=_regional_exit_step(q,direction,primary)
 		var next:=primary+exit
