@@ -15,6 +15,7 @@ var seam_triangles:=0
 var source_bounds:=Rect2()
 var exact_edge_vertices:=0
 var exterior_nodes:=0
+var observed_forest:HighlandObservedForest
 static func active(p:Variant)->bool:
 	return not OS.has_feature("web") and p!=null and p.has_method("highland_survey_snapshot") and "--highland-survey-exterior" in OS.get_cmdline_user_args()
 func setup(p:RegionalTerrainScale,art:Variant,use_halo:=false)->bool:
@@ -62,6 +63,15 @@ func setup(p:RegionalTerrainScale,art:Variant,use_halo:=false)->bool:
 	_ring(inner,high,1,"OS50Near")
 	_seam(_os_edges(high,1),_os_edges(wide,2),"Measured50To100Join")
 	_ring(wide,end,2,"OS50Far")
+	if HighlandObservedForest.allowed(p,art):
+		var forest:=HighlandObservedForest.new()
+		forest.name="HistoricalObservedExteriorCanopy"
+		if forest.setup(p,art):
+			observed_forest=forest
+			add_child(forest)
+		else:
+			push_warning("Observed exterior forest not activated: "+forest.status)
+			forest.free()
 	print("HIGHLAND SURVEY EXTERIOR ",JSON.stringify(snapshot()))
 	return exterior_nodes==(24 if halo!=null else 16)
 func _axis(lo:int,hi:int,stride:int)->PackedInt32Array:
