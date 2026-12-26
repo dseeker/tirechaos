@@ -1,0 +1,316 @@
+{
+  "source_archive_sha256": "171f65afed87d91614a71d8013411dcf07534c0759217c4941e5eab2d6ed8638",
+  "source_texture_sha256": "67f2fca564cc319059d46c20530df2cde075fb97f94a4c9d343bd956419ecbf0",
+  "source_texture_size": [
+    8192,
+    8192
+  ],
+  "license": "CC BY 4.0",
+  "attribution": "Tavasci, L.; Lambertini, A.; Donati, D.; Girelli, V.A. (2023), University of Bologna, DOI 10.6092/unibo/amsacta/7377",
+  "source_horizontal_crs": "EPSG:32633 -> EPSG:6708, published ITRF2014 source",
+  "empirical_vertical_offset_m": 50.36181640625,
+  "datum_m": 1100.0,
+  "origin_E_N": [
+    306370.0,
+    5141033.0
+  ],
+  "inner_world_xz": [
+    -150.73760566549035,
+    -260.92334078090875,
+    176.14772394596162,
+    132.6327102228962
+  ],
+  "outer_world_xz": [
+    -181,
+    -292,
+    207,
+    163
+  ],
+  "rotated_inner_angle_rad": 0.27207336632636103,
+  "rotated_inner_uv_bounds": [
+    -127.2,
+    -235.4,
+    117.2,
+    105.0
+  ],
+  "rotated_inner_xz_corners": [
+    [
+      -59.26221591984026,
+      -260.92334078090875
+    ],
+    [
+      176.14772394596162,
+      -195.24594579313882
+    ],
+    [
+      84.67233420031152,
+      132.6327102228962
+    ],
+    [
+      -150.73760566549035,
+      66.95531523512628
+    ]
+  ],
+  "rotated_inner_area_m2": 83193.76,
+  "coverage_audit": "quarter-metre all support independently measured; 1m inset of min-area oriented hull, rounded inward",
+  "clipped_original_triangles": 5289314,
+  "clipped_original_vertices": 2651332,
+  "clipped_original_uvs": 2842478,
+  "added_boundary_clipped_triangles": 18630,
+  "clipped_border_vertices": 12437,
+  "boundary_sides": [
+    {
+      "axis": 0,
+      "limit": -127.2,
+      "edge_count": 3462,
+      "bounds_along": [
+        -235.4,
+        105.0
+      ],
+      "gap_max_m": 0,
+      "point_count": 3463
+    },
+    {
+      "axis": 0,
+      "limit": 117.2,
+      "edge_count": 3423,
+      "bounds_along": [
+        -235.4,
+        105.0
+      ],
+      "gap_max_m": 0,
+      "point_count": 3424
+    },
+    {
+      "axis": 1,
+      "limit": -235.4,
+      "edge_count": 2165,
+      "bounds_along": [
+        -127.2,
+        117.2
+      ],
+      "gap_max_m": 0,
+      "point_count": 2166
+    },
+    {
+      "axis": 1,
+      "limit": 105.0,
+      "edge_count": 3387,
+      "bounds_along": [
+        -127.2,
+        117.2
+      ],
+      "gap_max_m": 0,
+      "point_count": 3388
+    }
+  ],
+  "geometry_note": "Original source triangles retained inside conservative rotated inset; crossings linearly clipped and original UV interpolated. The separate authored radial cross-survey join extends to the convex rectangle expanded 22m in local rotated axes. Its remaining 2.5m digital-mask band consists of exact original 1m DTM triangles clipped to that convex boundary. Outside the verified digital grid-cell mask, old DTM remains unchanged. No new surveyed geometry is claimed.",
+  "lods": {
+    "near": {
+      "target_triangles": 780000,
+      "actual_triangles": 780000,
+      "actual_vertices": 396548,
+      "original_locked_perimeter_vertex_count": 12437,
+      "lost_perimeter_vertices": 0,
+      "new_perimeter_vertices": 0,
+      "actual_open_boundary_edges": 12443,
+      "actual_lost_open_edges": 0,
+      "actual_new_open_edges": 0,
+      "new_interior_near_plane_vertices": 2,
+      "source_boundary_UV_max_error_before_restore": 0.0,
+      "exact_boundary_UV_corners_restored": 0,
+      "sample_count": 30000,
+      "steep_original_face_sample_count": 11569,
+      "nearest_surface_error_median_p90_p95_p99_max_m": [
+        0.006733126938343048,
+        0.01799417529255153,
+        0.022235042601823806,
+        0.031952544786036007,
+        0.08237060159444809
+      ],
+      "steep_nearest_surface_error_median_p90_p95_p99_max_m": [
+        0.007076741196215153,
+        0.018315050005912784,
+        0.02234094068408013,
+        0.032394960522651665,
+        0.06246473640203476
+      ],
+      "uv_layer": "Original texture UV",
+      "coincident_source_LOD_triangle_pairs": 271,
+      "coincident_source_LOD_extra_triangles_retained": 271,
+      "cancelled_area_weighted_normal_vertices": 773,
+      "actual_oriented_face_normal_fallback_corners": 1550,
+      "normal_finite_unit_max_error": 5.960464477539063e-08,
+      "gltf_actual_exact_triangles": 780000,
+      "gltf_exact_triangle_positions_verified": true,
+      "gltf_exact_original_uv_per_corner_verified": true,
+      "gltf_exact_actual_normal_per_corner_verified": true,
+      "gltf_split_uv_vertices": 469434,
+      "gltf_sha256": "385ed1a5d3ef0cae259fc992c446aad494a3f9748d6dc0d981d9e8c8cd4bc4c0",
+      "gltf_bytes": 1507,
+      "buffers": [
+        {
+          "uri": "near.bin",
+          "bytes": 24381888,
+          "sha256": "4dc088ac4f55b7362d9888e128b873fc01357918850533acd023a10f59133fb9"
+        }
+      ]
+    },
+    "far": {
+      "target_triangles": 215000,
+      "actual_triangles": 215000,
+      "actual_vertices": 114048,
+      "original_locked_perimeter_vertex_count": 12437,
+      "lost_perimeter_vertices": 0,
+      "new_perimeter_vertices": 0,
+      "actual_open_boundary_edges": 12443,
+      "actual_lost_open_edges": 0,
+      "actual_new_open_edges": 0,
+      "new_interior_near_plane_vertices": 2,
+      "source_boundary_UV_max_error_before_restore": 0.0,
+      "exact_boundary_UV_corners_restored": 0,
+      "sample_count": 30000,
+      "steep_original_face_sample_count": 11569,
+      "nearest_surface_error_median_p90_p95_p99_max_m": [
+        0.0222031706944108,
+        0.05980813764035703,
+        0.07400570027530193,
+        0.10286719404160966,
+        0.4259317219257355
+      ],
+      "steep_nearest_surface_error_median_p90_p95_p99_max_m": [
+        0.023055382072925568,
+        0.06112747564911843,
+        0.07559471130371094,
+        0.10382106006145474,
+        0.23740319907665253
+      ],
+      "uv_layer": "Original texture UV",
+      "coincident_source_LOD_triangle_pairs": 596,
+      "coincident_source_LOD_extra_triangles_retained": 596,
+      "cancelled_area_weighted_normal_vertices": 1733,
+      "actual_oriented_face_normal_fallback_corners": 3476,
+      "normal_finite_unit_max_error": 5.960464477539063e-08,
+      "gltf_actual_exact_triangles": 215000,
+      "gltf_exact_triangle_positions_verified": true,
+      "gltf_exact_original_uv_per_corner_verified": true,
+      "gltf_exact_actual_normal_per_corner_verified": true,
+      "gltf_split_uv_vertices": 151591,
+      "gltf_sha256": "8239446a5138a9707a316c63310516f7e53c5bab42ddfa31f4a5c8cb4b0027c4",
+      "gltf_bytes": 1496,
+      "buffers": [
+        {
+          "uri": "far.bin",
+          "bytes": 7430912,
+          "sha256": "35ae4fb811fdc5739008db2c1216bc9b607bdeee46bc3b1e2f31815c88ff4665"
+        }
+      ],
+      "source_tier": "nested from independently verified exact 780000-triangle near LOD; tested against unchanged full original source sample set"
+    }
+  },
+  "exact_float32_weld": {
+    "before_vertices": 2651332,
+    "after_vertices": 2651205,
+    "exact_coincident_vertices_removed": 127,
+    "collapsed_triangles": 0,
+    "surface_area_removed_m2": 0.0,
+    "per_corner_uvs_preserved": true
+  },
+  "collar": {
+    "geometry": {
+      "name": "transition-collar.bin",
+      "sha256": "8807c55a8266422f539277a00b60807ef9a41100384f39da5ffaee83719689a4",
+      "raw_sha256": "af6318018bafc9e3d3f46bda0a2f491a98e5eee49cec0c7a3d1f79180fc660f9",
+      "raw_bytes": 4409908,
+      "compressed_bytes": 2343543
+    },
+    "source_policy": "authored radial cross-survey join to convex 22m rotated boundary; exact old-DTM clipped original 1m terrain triangles in outer digital 24.5m band; exact original source edges, exact old-DTM grid exterior. Original boundary photo tint vanishes in six metres, local existing PBR outside. Not new survey.",
+    "vertices": 71564,
+    "triangles": 128945,
+    "source_area_m2": 83193.76,
+    "digital_footprint_area_m2": 114250,
+    "exact_old_DTM_band_triangles": 9692,
+    "exact_old_DTM_band_inner_edges": 2910,
+    "exact_old_DTM_band_center_rays": 3388,
+    "exact_old_DTM_band_height_error_m": 2.971749188418471e-05,
+    "old_DTM_band_zero_area_clipped_faces_omitted": 0,
+    "old_DTM_band_existing_vertex_tjunction_splits": 4,
+    "old_DTM_band_tjunction_interpolation_max_error_m": 1.730124358195177e-05,
+    "authored_collar_area_m2": 31056.240000000005,
+    "exact_source_perimeter_edges_joined": 12437,
+    "authored_minimal_planar_loop_caps": 32,
+    "authored_planar_cap_triangles": 917,
+    "authored_planar_cap_area_m2": 16.329708395964488,
+    "topology": {
+      "original_open_edges": 12443,
+      "exact_original_cut_edges_joined": 12437,
+      "original_internal_open_edges_retained": 6,
+      "combined_open_edges": 1688,
+      "exact_DTM_outer_edges": 1682,
+      "unmatched_edges": 0,
+      "original_nonmanifold_edges": 36,
+      "combined_nonmanifold_edges": 36,
+      "new_nonmanifold_edges": 0,
+      "coincident_collar_vertices_welded": 2910,
+      "zero_area_coincident_collar_faces_removed": 0
+    },
+    "actual_source_outer_angular_backtrack_rad": [
+      0.0072398916411707025,
+      0.0015538440603711158
+    ],
+    "radial_join_width_min_max_m": [
+      21.999994107040926,
+      42.61981387545812
+    ],
+    "source_boundary_residual_abs_p90_max_m": [
+      2.066321578249335,
+      8.347739337012172
+    ],
+    "added_grade_bound_deg": 20.197111962403408,
+    "exact_outer_height_error_m": 0.0,
+    "dense_seam_025m_triangle_rays": 46800,
+    "dense_seam_holes": 0,
+    "dense_seam_multisurface_beyond_3m": 0,
+    "dense_outer_triangle_rays": 30276,
+    "dense_outer_holes": 0,
+    "dense_outer_ghost_hits": 0,
+    "collar_multisurface_center_cells_within_3m_source_edge": 13,
+    "collar_multisurface_center_cells_beyond_3m": 0,
+    "authored_radial_loft_projected_area_m2": 27667.199999999997,
+    "exact_old_DTM_outer_band_projected_area_m2": 3389.040000000008,
+    "authored_collar_area_note": "Total replacement footprint outside original photo source; includes authored radial loft and separately exact old-DTM outer band."
+  },
+  "surface_query": {
+    "geometry": {
+      "name": "surface-query.bin",
+      "sha256": "9245b778629af5bc875d8a9c0397fa00f5238ff1c24265b7a37d897460ea0f20",
+      "raw_sha256": "09651037d562d27f1f740e7d6190893eb88a295430d3682d1f05486e5cfbb534",
+      "raw_bytes": 26941364,
+      "compressed_bytes": 11559905
+    },
+    "coverage_mask": {
+      "name": "surface-mask.bin",
+      "sha256": "91562c6c9bbf012b0cc1953224231dac61630052ade0a514c00ad56cbf4024a0",
+      "raw_sha256": "7b74fff3dadb335b89f1e10d645667a7c4ff38f5eac9ccc5d1be84d6369f3cf5",
+      "raw_bytes": 176540,
+      "compressed_bytes": 1004
+    },
+    "source_near_vertices": 396548,
+    "source_near_triangles": 780000,
+    "all_triangles": 908945,
+    "grid_world_xz": [
+      -181,
+      -292,
+      207,
+      163
+    ],
+    "grid_width": 388,
+    "grid_height": 455,
+    "candidate_triangle_count": 2427625,
+    "max_candidates_per_cell": 601,
+    "validated_cell_center_holes": 0,
+    "validated_outside_cell_center_ghost_hits": 0,
+    "launch_actual_mesh_upper_y": 1072.5849609375
+  },
+  "inner_world_xz_note": "This axis-aligned bounding box only locates the rotated original source inset; actual footprint is rotated_inner_xz_corners and rotated_inner_uv_bounds."
+}

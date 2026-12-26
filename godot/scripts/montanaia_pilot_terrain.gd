@@ -15,8 +15,10 @@ func configure(index:int=2)->void:
 	# streamer needs exactly 16x16 tiles. All 2601² source posts retained.
 	minimum=field.origin+Vector2(20,20);maximum=minimum+Vector2(2560,2560)
 	coarse_spacing_m=4;enable_dense_geometry();fine_spacing_m=1
-	if not OS.has_feature("web") and "--dolomite-montanaia-original-mesh" in OS.get_cmdline_user_args():
-		var candidate:RefCounted=load("res://scripts/montanaia_original_mesh_source.gd").new()
+	if not OS.has_feature("web") and ("--dolomite-montanaia-original-mesh" in OS.get_cmdline_user_args() or "--dolomite-montanaia-expanded-mesh" in OS.get_cmdline_user_args()):
+		var expanded:bool="--dolomite-montanaia-expanded-mesh" in OS.get_cmdline_user_args()
+		var source_script:="res://scripts/montanaia_expanded_mesh_source.gd" if expanded else "res://scripts/montanaia_original_mesh_source.gd"
+		var candidate:RefCounted=load(source_script).new()
 		if candidate.initialize(self):original_mesh=candidate
 		else:push_warning("Original Montanaia mesh disabled; exact prior terrain retained: "+str(candidate.status))
 	var q:Array=field.manifest.refuge_world_xz;refuge=Vector2(q[0],q[1])
@@ -47,7 +49,9 @@ func surveyed_apron_spacing()->float:return 4.0
 func outside(p:Vector3)->bool:
 	if p.x<minimum.x or p.x>maximum.x or p.z<minimum.y or p.z>maximum.y:return true
 	# Actual 3D source can contain accessible overhangs below its upper height query.
-	if original_mesh!=null and original_mesh.inner.has_point(Vector2(p.x,p.z)):return p.y<float(original_mesh.source_min_y)-10.0
+	if original_mesh!=null:
+		var in_source:bool=original_mesh.inside_original(p.x,p.z) if original_mesh.has_method("inside_original") else original_mesh.inner.has_point(Vector2(p.x,p.z))
+		if in_source:return p.y<float(original_mesh.source_min_y)-10.0
 	return p.y<height(p.x,p.z)-10.0
 func inside(p:Vector2,margin:=0.0)->bool:return p.x>=minimum.x+margin and p.x<=maximum.x-margin and p.y>=minimum.y+margin and p.y<=maximum.y-margin
 func radius_at(a:float)->float:

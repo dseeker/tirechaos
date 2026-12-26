@@ -59,10 +59,15 @@ assert tier in ("near","far")
 partial=base/"LOD-MANIFEST.partial.json"
 if partial.exists():
  prior=json.loads(partial.read_text());assert prior["source_archive_sha256"]==manifest["source_archive_sha256"] and prior["rotated_inner_uv_bounds"]==manifest["rotated_inner_uv_bounds"];manifest["lods"]=prior["lods"]
+source_triangles=len(F)
+# Single tier owns source object: avoid a second full 5.29M-face Blender mesh copy.
+# All original UV and open-edge proof is already captured above.
+del P,F,T,TF,border,source_open_vertices,interior,remap,m,data
+import gc;gc.collect()
 for label,target in ((tier,780000 if tier=="near" else 215000),):
- o=source.copy();o.data=source.data.copy();o.name="MontanaiaOriginal_"+label;bpy.context.collection.objects.link(o);select(o)
+ o=source;o.name="MontanaiaOriginal_"+label;select(o)
  mod=o.modifiers.new("Audited geometric simplification with locked perimeter","DECIMATE")
- mod.decimate_type="COLLAPSE";mod.ratio=min(1.,target/len(F));mod.vertex_group=group.name;mod.vertex_group_factor=1000.;mod.use_collapse_triangulate=True
+ mod.decimate_type="COLLAPSE";mod.ratio=min(1.,target/source_triangles);mod.vertex_group=group.name;mod.vertex_group_factor=1000.;mod.use_collapse_triangulate=True
  bpy.ops.object.modifier_apply(modifier=mod.name);mesh=o.data;v,f=gather(mesh)
  # Verify exact original true mesh topology boundary edges; any new near-plane interior points
  # are not an open cut edge and are reported separately, not silently counted as a seam change.
@@ -167,4 +172,6 @@ for label,target in ((tier,780000 if tier=="near" else 215000),):
 (base/"LOD-MANIFEST.partial.json").write_text(json.dumps(manifest,indent=2)+"\n")
 if set(manifest["lods"])=={"near","far"}:(base/"LOD-MANIFEST.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("ACTUAL SOURCE LODS COMPLETE",json.dumps(manifest["lods"]),flush=True)
+
+
 
