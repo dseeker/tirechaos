@@ -1,0 +1,70 @@
+extends SceneTree
+# Actual unmodified public Free Exploration placement and legal tire launch.
+# No transforms or forces after release. Source stream candidate is explicit.
+const Runtime=preload("res://scripts/career_runtime.gd")
+var failures:=0
+var trace:Array[Dictionary]=[]
+func _initialize()->void:call_deferred("run")
+func check(ok:bool,label:String)->void:
+	print(("PASS " if ok else "FAIL ")+label)
+	if not ok:failures+=1
+func run()->void:
+	Engine.max_fps=100
+	var runtime:CareerRuntime=Runtime.new();runtime.setup_exploration()
+	set_meta("swiss_stage_runtime",runtime)
+	var game:Node3D=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(game)
+	for i in 12:await physics_frame
+	var world:SwissTerrain=game.world
+	check(game.state=="READY" and world.source_stream!=null,"real Swiss stage ready with exact staged native source owner")
+	if world.source_stream==null:quit(1);return
+	var q:=Vector2(4060,920);var heading:=270.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--source-start="):
+			var parts:=arg.trim_prefix("--source-start=").split(",")
+			q=Vector2(parts[0].to_float(),parts[1].to_float())
+		if arg.begins_with("--source-heading="):heading=arg.trim_prefix("--source-heading=").to_float()
+	# Exercise normal destination chunk/prefetch API while actual tire still
+	# rests at its original start. The public placement itself follows later.
+	for i in 1200:
+		world.request_chunks(Vector3(q.x,world.survey_height_at(q.x,q.y),q.y),Vector3(-14,0,0))
+		if world.source_stream_owner and world.source_stream.active!=null and world.source_stream.active.source.size()==2:break
+		await physics_frame
+	check(world.source_stream_owner and world.source_stream.active!=null and world.source_stream.active.source.size()==2,"actual original 2m stage ownership and two source microtiles ready")
+	if not world.source_stream_owner or world.source_stream.active==null:quit(1);return
+	var prepared:Dictionary=world.source_stream.snapshot()
+	check(prepared.bad_enabled_blocks==0 and prepared.live_source_triangles==409600,"actual matching render/collision source triangles, no missing block")
+	var placed:Dictionary=await game.explore_place(q,"suv")
+	print("STAGE SOURCE PLACEMENT ",JSON.stringify(placed))
+	check(placed.get("ok",false),"actual public legal exploration placement")
+	if not placed.get("ok",false):quit(1);return
+	for i in 5:await physics_frame
+	check(game.launch(14.,heading),"actual public legal capped SUV launch")
+	if game.state!="RUNNING":quit(1);return
+	var last:Vector3=game.tire.position;var crossed:Dictionary={}
+	var contacts:=0;var rays:=0;var misses:=0;var error:=0.;var peak_speed:=0.
+	for i in 7200:
+		await physics_frame
+		var p:Vector3=game.tire.position
+		peak_speed=maxf(peak_speed,game.tire.linear_velocity.length())
+		if game.tire.get_colliding_bodies().size()>0:contacts+=1
+		for border in [4040.,4000.,4160.]:
+			if signf(last.x-border)!=signf(p.x-border) and p.z>=800. and p.z<=960. and not crossed.has(str(border)):
+				crossed[str(border)]={"tick":i,"p":[p.x,p.y,p.z],"source_active":world.source_stream.active.source.keys()}
+		last=p
+		if i%30==0:
+			var height:=world.height(p.x,p.z);var ray:=PhysicsRayQueryParameters3D.create(Vector3(p.x,height+2.,p.z),Vector3(p.x,height-2.,p.z),1)
+			var hit:=root.world_3d.direct_space_state.intersect_ray(ray)
+			if not hit.is_empty() and hit.collider.is_in_group("swiss_snow_surface"):
+				rays+=1;error=maxf(error,absf(height-hit.position.y))
+			else:misses+=1
+			trace.append({"tick":i,"p":[p.x,p.y,p.z],"speed":game.tire.linear_velocity.length(),"score":game.stage_score,"hits":game.hit_ids.size(),"owner":world.source_stream_owner})
+		if game.state!="RUNNING":break
+	check(contacts>0 and rays>0 and error<.002,"actual tire contacts and ground ray/query agreement")
+	check(crossed.has("4040.0") or crossed.has("4040"),"actual legal release crosses official provider-file seam")
+	check(game.state=="RUN COMPLETE","actual stage reached supported natural rest")
+	var result:Dictionary={"state":game.state,"path_m":game.path_length,"peak_speed_mps":peak_speed,"score":game.stage_score,"hits":game.hit_ids.size(),"contact_ticks":contacts,"ground_rays":rays,"other_or_missed_rays":misses,"max_ground_error_m":error,"crossed":crossed,"stream":world.source_stream.snapshot(),"handoffs":world.source_stream.commit_history,"ownership":world.source_ownership_events,"trace":trace,"failures":failures}
+	print("STAGE SOURCE STREAM WITNESS ",JSON.stringify(result))
+	var f:=FileAccess.open("user://stage-source-stream-witness.json",FileAccess.WRITE);f.store_string(JSON.stringify(result))
+	game.queue_free()
+	for i in 3:await process_frame
+	quit(0 if failures==0 else 1)

@@ -1,0 +1,45 @@
+name: Swiss real stage source stream review
+on:
+  push:
+    branches: ['godot/swiss-source-stage-stream-review']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: swiss-scenic-40m-exact-inputs
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51974691635
+          path: ${{ runner.temp }}/review-input
+      - name: Stage bounded official source data
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-gdal python3-numpy python3-pil python3-scipy
+          mkdir -p review "$RUNNER_TEMP/survey/raw" godot/assets/elevation/swiss/source_coverage/extension
+          echo "0a1f98ebecd64607df762fb0d5e6d3ea6640f229a47f53ff86df13d4e33c702f  $RUNNER_TEMP/review-input/native-data.zip" | sha256sum -c -
+          python3 godot/tools/stage_swiss_native_archive.py --project godot --archive "$RUNNER_TEMP/review-input/native-data.zip" --source-cache "$RUNNER_TEMP/unused"
+          /usr/bin/python3 godot/tools/build_swiss_source_neighborhood.py --catalog godot/assets/elevation/swiss/source_coverage/swiss_source_coverage.json --cache "$RUNNER_TEMP/survey/raw" --out godot/assets/elevation/swiss/source_coverage/extension 2>&1 | tee review/source.log
+          python3 godot/tools/stage_swiss_neighborhood_fallback.py --archive "$RUNNER_TEMP/review-input/native-data.zip" --out godot/assets/elevation/swiss/source_coverage/extension/fallback
+      - name: Actual Godot Jolt stage
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+          timeout 420 "$G" --headless --path godot --script res://tests/swiss_stage_source_stream_qa.gd -- --swiss-survey-detail --swiss-survey-detail-full --swiss-source-neighborhood-stream 2>&1 | tee review/stage.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swiss-stage-source-stream-review
+          path: review/

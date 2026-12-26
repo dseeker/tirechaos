@@ -22,6 +22,12 @@ var survey_detail_enabled:=false
 var survey_detail:SwissSurveyDetail
 const LAST_LIGHT=preload("res://scripts/swiss/swiss_last_light_survey_slice.gd")
 var last_light_surface:Variant
+const SOURCE_STREAM=preload("res://scripts/swiss/swiss_stage_source_neighborhood_streamer.gd")
+var source_stream:Variant
+var source_stream_owner:=false
+var source_stream_tick:=-1
+var source_ownership_events:Array[Dictionary]=[]
+
 var detail_patch_nodes:Dictionary={}
 var detail_height_grids:Dictionary={}
 const DETAIL_GRID_WIDTH:=83 # 81 source posts + one neighbor border each side
@@ -72,6 +78,8 @@ func build()->void:
 	if LAST_LIGHT.requested():
 		var slice:=LAST_LIGHT.new()
 		if slice.configure(self):last_light_surface=slice;survey_detail_enabled=true
+	var source_requested:=not WebProfile.compatibility() and "--swiss-source-neighborhood-stream" in OS.get_cmdline_user_args() and "--swiss-survey-detail-full" in OS.get_cmdline_user_args()
+	if source_requested:survey_detail_enabled=true
 	if survey_detail_enabled:
 		survey_detail=SwissSurveyDetail.new()
 		survey_detail.configure_full_coverage(not WebProfile.compatibility() and ("--swiss-survey-detail-full" in OS.get_cmdline_user_args() or LAST_LIGHT.requested()))
@@ -97,6 +105,15 @@ func build()->void:
 		var replacement:=preload("res://scripts/swiss/swiss_last_light_material.gd").create()
 		if replacement!=null:visual_material=replacement
 		else:push_warning("Last Light Swiss native art unavailable; retain original material")
+	if source_requested:
+		var dir:="res://assets/elevation/swiss/source_coverage/extension"
+		var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("neighborhood_manifest.json")))
+		if manifest is Dictionary:
+			var candidate:=SOURCE_STREAM.new()
+			if candidate.configure(DEM,dir,manifest,visual_material):
+				source_stream=candidate;add_child(candidate)
+			else:candidate.free()
+		if source_stream==null:push_warning("Swiss source stream disabled: exact staged data unavailable")
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
@@ -180,6 +197,7 @@ func _detail_cell(p:Vector2,micro:Vector2i)->Vector4:
 	var ix:=clampi(floori(uv.x),0,79);var iz:=clampi(floori(uv.y),0,79)
 	return Vector4(ix,iz,uv.x-float(ix),uv.y-float(iz))
 func height(x:float,z:float)->float:
+	if source_stream_owner and source_stream.owns(Vector2(x,z)):return source_stream.height(Vector2(x,z))
 	if last_light_surface!=null and fine.has(last_light_surface.chunk) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
@@ -198,6 +216,7 @@ func _survey_probe_post(p:Vector2,micro:Vector2i)->float:
 	if edge<=0:return base
 	return base+survey_detail.probe_residual(p,micro)*(_detail_weight(p,micro)/edge)
 func survey_height_at(x:float,z:float)->float:
+	if source_stream_owner and source_stream.owns(Vector2(x,z)):return source_stream.height(Vector2(x,z))
 	if last_light_surface!=null and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
@@ -216,6 +235,7 @@ func _base_normal(x:float,z:float)->Vector3:
 	var h11:=_sample_vertex(ix+1,iz+1)
 	return Vector3(h01-h11,DEM.spacing_m,h10-h11).normalized()
 func normal_at(x:float,z:float)->Vector3:
+	if source_stream_owner and source_stream.owns(Vector2(x,z)):return source_stream.normal(Vector2(x,z))
 	if last_light_surface!=null and fine.has(last_light_surface.chunk) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.normal(Vector2(x,z))
 	if survey_detail==null:return _base_normal(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
@@ -233,6 +253,10 @@ func detail_snapshot()->Dictionary:
 	result["last_light_source_slice_resident"]=last_light_surface!=null and fine.has(last_light_surface.chunk)
 	result["last_light_source_slice_spacing_m"]=.5 if last_light_surface!=null else 0.
 	result["last_light_source_slice_triangles"]=204800 if last_light_surface!=null and fine.has(last_light_surface.chunk) else 0
+	result["source_stream_owner"]=source_stream_owner
+	if source_stream!=null:
+		result["source_stream"]=source_stream.snapshot()
+		result["source_stream_ownership_events"]=source_ownership_events.duplicate(true)
 	result["patch_builds"]=detail_patch_builds;result["max_patch_build_ms"]=detail_patch_max_ms;result["total_patch_build_ms"]=detail_patch_total_ms;result["resident_patches"]=detail_patch_nodes.size();result["cached_height_grids"]=detail_height_grids.size();result["prepared_payloads"]=detail_prepared.size();result["peak_prepared"]=peak_detail_prepared;result["ready_cache_hits"]=detail_ready_hits;result["sync_builds"]=detail_sync_builds;result["join_waits"]=detail_join_waits;result["max_join_ms"]=detail_max_join_ms;result["max_ready_upload_ms"]=detail_max_ready_upload_ms;result["thread_supported"]=detail_thread_supported;return result
 func summit_position()->Vector3:
 	# Measured crest 14m from source survey anchor, with real alternate
@@ -305,7 +329,8 @@ func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Ar
 	if survey_detail!=null:
 		detail_changed=survey_detail.update(position_m,velocity_mps)
 		_schedule_detail_prefetch(position_m,velocity_mps)
-	if center==current_key and ahead==predicted_key and front_keys==snow_front_keys and detail_changed.is_empty():return
+	if center==current_key and ahead==predicted_key and front_keys==snow_front_keys and detail_changed.is_empty():
+		_service_source_stream(position_m,velocity_mps);return
 	snow_front_keys=front_keys
 	current_key=center
 	predicted_key=ahead
@@ -341,6 +366,61 @@ func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Ar
 		for micro in detail_height_grids.keys():
 			if not survey_detail.active.has(micro):detail_height_grids.erase(micro)
 	max_resident=maxi(max_resident,fine.size())
+	_service_source_stream(position_m,velocity_mps)
+
+func _source_probe()->RigidBody3D:
+	var stage:=get_parent()
+	if stage!=null:
+		var item:Variant=stage.get("tire")
+		if is_instance_valid(item) and item is RigidBody3D and item.is_inside_tree():return item
+	return null
+
+func _source_distance(p:Vector2)->float:
+	return p.distance_to(p.clamp(Vector2(3840,800),Vector2(4320,960)))
+
+func _advance_source_stream()->void:
+	if source_stream==null:return
+	var tick:=Engine.get_physics_frames()
+	if tick==source_stream_tick:return
+	source_stream_tick=tick
+	source_stream.advance_prewarm(1)
+	if source_stream.is_prepared():source_stream.commit(_source_probe())
+
+func _service_source_stream(p:Vector3,v:Vector3)->void:
+	if source_stream==null:return
+	var q:=Vector2(p.x,p.z);var probe:=_source_probe()
+	var actual_clear:=INF if probe==null else _source_distance(Vector2(probe.position.x,probe.position.z))
+	var near:=_source_distance(q)
+	if source_stream_owner and near>400. and actual_clear>SOURCE_STREAM.SAFE_CLEARANCE:
+		source_stream.set_stream_owner(false);source_stream_owner=false
+		for k in SOURCE_STREAM.KEYS:
+			var chunk:=survey_detail.chunk_at(k)
+			if fine.has(chunk):_add_patch(fine[chunk],chunk,k)
+		source_ownership_events.append({"enabled":false,"actual_clearance_m":actual_clear})
+	if not source_stream_owner and near<=110. and actual_clear>SOURCE_STREAM.SAFE_CLEARANCE:
+		var all_ready:=true
+		for k in SOURCE_STREAM.KEYS:
+			if not detail_patch_nodes.has(k) or not survey_detail.active.has(k):all_ready=false
+		if all_ready:
+			for k in SOURCE_STREAM.KEYS:
+				var previous:Node3D=detail_patch_nodes[k]
+				_disable_tree(previous);previous.visible=false;previous.queue_free();detail_patch_nodes.erase(k)
+			source_stream.set_stream_owner(true);source_stream_owner=true
+			source_ownership_events.append({"enabled":true,"actual_clearance_m":actual_clear})
+	if source_stream_owner and near<240.:
+		var k:Vector2i=source_stream.key_at(q)
+		k=Vector2i(clampi(k.x,55,57),38)
+		var heading:=signf(v.x)
+		if absf(v.x)<.5:heading=-1. if q.x<4080. else 1.
+		var neighbor:=Vector2i(clampi(k.x+int(heading),55,57),38)
+		if neighbor==k:neighbor=Vector2i(k.x-int(heading),38)
+		var want:Array[Vector2i]=[k,neighbor];want.sort()
+		var current:Array[Vector2i]=[]
+		if source_stream.active!=null:
+			for active_key in source_stream.active.source:current.append(active_key)
+			current.sort()
+		if current!=want:source_stream.prewarm(want)
+	_advance_source_stream()
 
 func _finish_detail_prefetch(block:=false)->void:
 	if not detail_thread.is_started() or (detail_thread.is_alive() and not block):return
@@ -357,6 +437,7 @@ func _detail_job(micro:Vector2i)->Dictionary:
 	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray())}
 func prefetch_near(p:Vector3,v:=Vector3.ZERO)->void:
 	if survey_detail!=null:_schedule_detail_prefetch(p,v)
+	_advance_source_stream()
 func _schedule_detail_prefetch(p:Vector3,v:Vector3)->void:
 	_finish_detail_prefetch()
 	detail_prefetch_tick+=1
@@ -399,6 +480,7 @@ func _activate(k:Vector2i)->void:
 	else:_build_surface(body,_fine_mesh(k),body.position)
 	add_child(body);fine[k]=body;coarse[k].visible=false;total_builds+=1
 func _add_patch(parent:Node3D,k:Vector2i,micro:Vector2i)->void:
+	if source_stream_owner and micro in SOURCE_STREAM.KEYS:return
 	var begin:=Time.get_ticks_usec()
 	var patch:=StaticBody3D.new();patch.name="Patch_%d_%d"%[micro.x,micro.y];patch.collision_layer=0;patch.collision_mask=0
 	var o:=survey_detail.micro_origin(micro);var chunk:=_chunk_origin(k)
