@@ -63,7 +63,11 @@ func run()->void:
  var shots:Array=[]
  var captured:=false
  var qualified:=false
- for plan in [["B0-SITE-00",0.],["B0-SITE-01",1.25],["B0-SITE-02",-1.25],["B0-SITE-00",2.],["B0-SITE-01",-2.]]:
+ var plans:Array=[["B0-SITE-00",0.],["B0-SITE-01",1.25],["B0-SITE-02",-1.25],["B0-SITE-00",2.],["B0-SITE-01",-2.]]
+ # Native first-shot capture uses the tiny manual heading correction from
+ # the actual observed legal headless trajectory at the original carton.
+ if visual:plans=[["B0-SITE-00",.97]]
+ for plan in plans:
   if g.state=="RESULTS":g.advance();await ticks(4)
   if g.state!="READY" or g.biome!=0:break
   var id:String=plan[0]

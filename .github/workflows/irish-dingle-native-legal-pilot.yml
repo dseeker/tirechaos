@@ -80,6 +80,7 @@ jobs:
           grep -q 'DINGLE ACTUAL NATIVE PLAY' "$DINGLE_NATIVE_OUTPUT/native-career.log"
           test -s "$DINGLE_NATIVE_OUTPUT/01-real-career-ready.png"
           test -s "$DINGLE_NATIVE_OUTPUT/02-real-career-physical-hit.png"
+          python3 godot/tests/validate_dingle_native_pilot.py "$DINGLE_NATIVE_OUTPUT/native-career.jsonl" --capture-only | tee "$DINGLE_NATIVE_OUTPUT/native-career.validation"
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' "$DINGLE_NATIVE_OUTPUT/native-career.log"
       - name: Preserve actual legal play/trace/native evidence
         if: always()
