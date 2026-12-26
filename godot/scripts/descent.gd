@@ -1119,6 +1119,7 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	measured.fracture_gate=gate
 	event("career_moving_prop_impact",measured)
 	if gate.stud_assisted:event("fitting_stud_moving_crate_yield",{"target":target.target_id,"original_yield_j":24.0,"yield_j":gate.threshold_j,"relative_energy_j":gate.relative_energy_j,"impulse_ns":gate.impulse_ns,"measured_tread_work_j":gate.measured_tread_work_j,"score_boost":false})
+	var cinematic_fragments:Array[RigidBody3D]=[]
 	if fractured:
 		var result:Dictionary=body.fracture(data,world.debris,career)
 		if not result.is_empty():
@@ -1129,13 +1130,17 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 				powers.ignite(self,chunk,point)
 			var report:=result.duplicate();report.erase("fragments");report.target=target.target_id;report.pieces=fragments.size()
 			event("career_moving_crate_release",report)
-			if data.direct:impact_cinematic.attach_fragments(point,fragments)
+			if data.direct:cinematic_fragments=fragments
 			while world.debris.get_child_count()>144:
 				var oldest:=world.debris.get_child(0);world.debris.remove_child(oldest);oldest.queue_free()
 	foley.impact(point,1 if body.is_barrel else 0,data.relative_speed)
 	if data.direct:
 		_record_impact(DescentTarget.KINDS[target.kind],data.relative_speed,data.impulse_ns,point)
-		if new_hit:_highlight(point,data.relative_speed,body)
+		if new_hit:_highlight(point,data.relative_speed,body,target.target_id)
+		# Begin the newly accepted shot before registering its actual panels.
+		# Its physical shell is retired; no unrelated nearby hit may steal focus.
+		if not cinematic_fragments.is_empty() and impact_cinematic.active and impact_cinematic.trigger_id==target.target_id:
+			impact_cinematic.attach_fragments(point,cinematic_fragments)
 	_emit_impact_spectacle(point,data.body_after,1 if body.is_barrel else 0,data.relative_energy_j,data.impulse_ns)
 	_update_hud()
 
@@ -1209,7 +1214,7 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality)
+	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius))
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
@@ -1338,7 +1343,7 @@ func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector
 	Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
 	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
 
-func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null) -> void:
+func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null,id_override:String="") -> void:
 	if state!="RUNNING" or wildlife_orbit.active or camera.manual!=0 or camera.reduce_motion or not slow_enabled:return
 	# Strong accepted hits merit spectacle regardless of tire mass. A
 	# cooldown prevents repeated contacts or fragment chains cutting rapidly.
@@ -1350,6 +1355,7 @@ func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null) -> void:
 		if target is DescentTarget:
 			id=target.target_id
 			span=.22 if target.career_light_mass>0 else (DescentTarget.ANIMAL_SIZES[target.kind-3].length()*.45 if target.kind>=3 else .55)
+	if not id_override.is_empty():id=id_override
 	if impact_cinematic.begin(camera,tire.global_position,hit,pre_contact_dir*impact_speed,target,span,id):
 		camera.water_shot=false
 		camera.hit_time=0.0

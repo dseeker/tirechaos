@@ -11,7 +11,7 @@ var ring:MeshInstance3D
 var ring_material:ShaderMaterial
 var scale_peak:=1.0
 
-static func profile(energy:float,impulse:float,low_cost:bool)->Dictionary:
+static func profile(energy:float,impulse:float,low_cost:bool,radius_m:float=.4)->Dictionary:
 	var e:=maxf(0.0,energy)
 	var j:=maxf(0.0,impulse)
 	# Soft logarithmic escalation; every genuine seam break is satisfying
@@ -22,7 +22,14 @@ static func profile(energy:float,impulse:float,low_cost:bool)->Dictionary:
 	var streaks:=clampi(roundi(8*intensity),10,28)
 	if low_cost:
 		dust=mini(dust,25);chips=mini(chips,32);streaks=mini(streaks,12)
-	return {"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
+	# Individual alpha is extinction, not opaque cardboard color. Scale the
+	# translucent dust to the actual tyre, preserving all dramatic chips,
+	# streaks, ring and physical panels. Avoid dozens of layered opaque quads.
+	var radius:=clampf(radius_m,.08,2.1)
+	var optical_depth:=clampf(.55+.16*log(1.0+e)+.04*log(1.0+j),.65,1.35)
+	var dust_alpha:=1.0-exp(-optical_depth/sqrt(float(dust))*.78)
+	var dust_quad_m:=clampf(radius*.92*lerpf(1.,1.30,smoothstep(1.5,3.8,intensity)),.14,.60)
+	return {"dust_alpha":dust_alpha,"dust_quad_m":dust_quad_m,"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
 
 static func create(world:Node3D,p:Vector3,direction:Vector3,material_kind:int,settings:Dictionary)->void:
 	if DisplayServer.get_name()=="headless":return
@@ -59,13 +66,14 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->void:
 	if dir.length_squared()<.1:dir=Vector3.RIGHT
 	var strength:float=s.intensity
 	var tint:=Color(.67,.52,.33,.72) if kind==0 else (Color(.50,.54,.56,.63) if kind==1 else Color(.59,.55,.49,.67))
+	tint.a=s.dust_alpha
 	var dust:=emitter(s.dust,(dir*.6+Vector3.UP).normalized(),1.1,75,Vector2(.6,2.6+strength*2.0),Vector3(0,.35,0))
 	dust.scale_amount_min=.65
 	dust.scale_amount_max=1.5+strength*.35
 	var fade:=Gradient.new()
 	fade.set_color(0,Color(1,1,1,.95));fade.set_color(1,Color(1,1,1,0))
 	dust.color_ramp=fade
-	var quad:=QuadMesh.new();quad.size=Vector2(.68,.68)
+	var quad:=QuadMesh.new();quad.size=Vector2.ONE*float(s.dust_quad_m)
 	var cloud:=ShaderMaterial.new();cloud.shader=preload("res://shaders/impact_dust.gdshader");cloud.set_shader_parameter("tint",tint)
 	quad.material=cloud;dust.mesh=quad;dust.emitting=true
 	var chips:=emitter(s.chips,(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
