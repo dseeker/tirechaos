@@ -1,0 +1,193 @@
+class_name IrishDinglePilotArt
+extends RefCounted
+## Actual source surfaces and visual context lifted from independent matched
+## native review. Native explicit pilot only; no runtime network.
+const SOURCE=IrishDingleSourcePilot.ROOT
+const NX=641
+const STEP=.5
+const O=Vector2(-230.,-70.)
+var near_data:PackedFloat32Array
+var far_data:PackedFloat32Array
+var info:Dictionary
+var profile:IrishDingleSourcePilot
+var scene:Node3D
+var world
+var ground:StaticBody3D
+var near_mat:ShaderMaterial
+var far_mat:ShaderMaterial
+var near_triangles:=0
+var far_triangles:=0
+var stone_count:=0
+var collar_triangles:=0
+var collar_data:PackedFloat32Array
+var collar_info:Dictionary={}
+var ocean_context_report:Dictionary={}
+var stream_system
+var status:="unconfigured"
+func configure(w:Node3D,p:IrishDingleSourcePilot)->void:
+ scene=w;world=w;profile=p
+ near_data=p.near_data;far_data=p.far_data;info=p.source_info
+ collar_data=FileAccess.get_file_as_bytes(SOURCE+"visual_collar.bin").to_float32_array()
+ collar_info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"collar-manifest.json"))
+func height(q:Vector2)->float:return profile.source_height(q)
+func valid(q:Vector2)->bool:return profile.valid(q)
+func texture_param(m:ShaderMaterial,key:String,path:String)->void:m.set_shader_parameter(key,load(path))
+func prepare_materials()->void:
+ near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_dingle_source_surface.gdshader")
+ texture_param(near_mat,"roles",SOURCE+"roles.png")
+ texture_param(near_mat,"measured_relative_field",SOURCE+"near_field_variation.png")
+ texture_param(near_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
+ for a in [["leafy_color","terrain/leafy_grass_albedo.jpg"],["leafy_normal","terrain/leafy_grass_normal.jpg"],["leafy_orm","irish_surface/leafy_grass_orm.jpg"],["path_color","irish_surface/grass_path_3_albedo.jpg"],["path_normal","irish_surface/grass_path_3_normal.jpg"],["path_orm","irish_surface/grass_path_3_orm.jpg"]]:
+  texture_param(near_mat,a[0],"res://assets/"+a[1])
+ for a in [["green_color","short_grass_albedo.jpg"],["green_normal","short_grass_normal.jpg"],["green_ao","short_grass_ao.jpg"],["green_rough","short_grass_roughness.jpg"]]:
+  texture_param(near_mat,a[0],"res://assets/terrain/"+a[1])
+ far_mat=ShaderMaterial.new();far_mat.shader=preload("res://shaders/irish_dingle_ocean_land.gdshader")
+ texture_param(far_mat,"green_color","res://assets/terrain/short_grass_albedo.jpg")
+ texture_param(far_mat,"leafy_color","res://assets/terrain/leafy_grass_albedo.jpg")
+ texture_param(far_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
+ texture_param(far_mat,"ocean_source_mask",SOURCE+"ocean_source_mask.png")
+func build_geometry()->bool:
+ prepare_materials()
+ if not build_terrain() or not actual_collar() or not stones():
+  status="source geometry/collar/stone failure";return false
+ world.surface=ground;world.ground_material=near_mat
+ stream_system=preload("res://scripts/irish_dingle_sward_stream.gd").new()
+ if not stream_system.init_stream(scene,Callable(profile,"source_height"),Callable(profile,"role"),Callable(profile,"valid")):
+  status="actual source sward init failure";return false
+ stream_system.update_stream(Vector3(profile.LAUNCH_Q.x,height(profile.LAUNCH_Q)+.5,profile.LAUNCH_Q.y))
+ status="actual native source terrain, offshore and sward built"
+ return true
+func sync(p:Vector3)->void:
+ if stream_system==null:return
+ var cam:=scene.get_viewport().get_camera_3d()
+ var focus:=cam.global_position if is_instance_valid(cam) and cam.global_position.is_finite() else p
+ stream_system.update_stream(focus)
+func snapshot()->Dictionary:
+ var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
+ stats.erase("actual_source")
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+func lighting()->bool:
+ var env_node:=WorldEnvironment.new()
+ var e:=Environment.new()
+ env_node.environment=e;scene.add_child(env_node)
+ var sky:=Sky.new()
+ var sm:=ShaderMaterial.new();sm.shader=preload("res://shaders/swiss_last_light_photographic_sky.gdshader")
+ var photo:=load(SOURCE+"kloppenheim_03_puresky_1k.hdr") as Texture2D
+ if photo==null or photo.get_width()!=1024:return false
+ var az:=120.
+ var a:=deg_to_rad(az);var elev:=deg_to_rad(58.6386356593)
+ var sun_dir:=Vector3(sin(a)*cos(elev),sin(elev),-cos(a)*cos(elev))
+ sm.set_shader_parameter("panorama",photo);sm.set_shader_parameter("source_rotation_turns",(216.0559047818-az)/360.)
+ sm.set_shader_parameter("source_sun_direction",sun_dir);sm.set_shader_parameter("disk_adjacent_reference",Vector3(15.8125,14.40625,13.171875))
+ sky.sky_material=sm;sky.radiance_size=Sky.RADIANCE_SIZE_256;sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
+ e.sky=sky;e.background_mode=Environment.BG_SKY;e.background_intensity=18000.;e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;e.ambient_light_sky_contribution=1.;e.reflected_light_source=Environment.REFLECTION_SOURCE_SKY;e.tonemap_mode=Environment.TONE_MAPPER_AGX;e.tonemap_exposure=1.;e.adjustment_enabled=false
+ e.fog_enabled=true;e.fog_mode=Environment.FOG_MODE_EXPONENTIAL;e.fog_density=.00011;e.fog_aerial_perspective=.68;e.fog_light_color=Color("#aebac7");e.fog_light_energy=.42;e.fog_sky_affect=0.;e.fog_sun_scatter=.13
+ var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-sun_dir,Vector3.UP);sun.light_intensity_lux=18000.*2.366510879;sun.light_temperature=6377.;sun.light_color=Color.WHITE;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110.;scene.add_child(sun)
+ var lens:=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=250.;lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=40000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
+ world.env=e;world.exposure=lens;world.sky_sun_direction=sun_dir
+ return true
+func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,offset:Vector2,step:float,outer:bool)->ArrayMesh:
+ var v:=PackedVector3Array();var n:=PackedVector3Array();var tangent:=PackedFloat32Array();var idx:=PackedInt32Array();var uv:=PackedVector2Array()
+ v.resize(w*h);n.resize(w*h);tangent.resize(w*h*4);uv.resize(w*h)
+ for j in h:
+  for i in w:
+   var xi:=i+x0;var zi:=j+z0;var p:=j*w+i;var k:=zi*nx+xi
+   var x:=offset.x+xi*step;var z:=offset.y+zi*step;v[p]=Vector3(x,data[k],z);uv[p]=Vector2(x,z)
+   var dx:float=(data[zi*nx+mini(nx-1,xi+1)]-data[zi*nx+maxi(0,xi-1)])/(step*2.)
+   var dz:float=(data[mini(nz-1,zi+1)*nx+xi]-data[maxi(0,zi-1)*nx+xi])/(step*2.)
+   n[p]=Vector3(-dx,1.,-dz).normalized();var t:=Vector3(1.,dx,0.).normalized();tangent[p*4]=t.x;tangent[p*4+1]=t.y;tangent[p*4+2]=t.z;tangent[p*4+3]=1.
+ for j in h-1:
+  for i in w-1:
+   if outer:
+    var q:=offset+Vector2(i+x0,j+z0)*step
+    var ring:=40.
+    if q.x>=O.x-ring and q.x<O.x+320.+ring and q.y>=O.y-ring and q.y<O.y+320.+ring:continue
+   var a:=j*w+i;var b:=a+1;var c:=a+w;var d:=c+1
+   idx.append_array(PackedInt32Array([a,b,c,b,d,c]))
+ var arrays:Array=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=v;arrays[Mesh.ARRAY_NORMAL]=n;arrays[Mesh.ARRAY_TANGENT]=tangent;arrays[Mesh.ARRAY_TEX_UV]=uv;arrays[Mesh.ARRAY_INDEX]=idx
+ var m:=ArrayMesh.new();m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ if outer:far_triangles+=idx.size()/3
+ else:near_triangles+=idx.size()/3
+ return m
+func far_height(q:Vector2)->float:
+ var dims:Array=info.far_dims;var nx:int=int(dims[1]);var nz:int=int(dims[0]);var o:=Vector2(info.far_origin_xz[0],info.far_origin_xz[1]);var fu:float=(float(q.x)-float(o.x))/float(info.far_step_m);var fv:float=(float(q.y)-float(o.y))/float(info.far_step_m);var i:=clampi(floori(fu),0,nx-2);var j:=clampi(floori(fv),0,nz-2);var u:=clampf(fu-i,0.,1.);var v:=clampf(fv-j,0.,1.);var a:=far_data[j*nx+i];var b:=far_data[j*nx+i+1];var c:=far_data[(j+1)*nx+i];var d:=far_data[(j+1)*nx+i+1]
+ if u+v<=1.:return a+(b-a)*u+(c-a)*v
+ return d+(c-d)*(1.-u)+(b-d)*(1.-v)
+func actual_collar()->bool:
+ if collar_data.size()!=801*801:return false
+ var inner_error:=0.;var outer_error:=0.;var co:=Vector2(-270.,-110.)
+ for i in 641:
+  inner_error=maxf(inner_error,absf(collar_data[80*801+80+i]-near_data[i]));inner_error=maxf(inner_error,absf(collar_data[720*801+80+i]-near_data[640*641+i]));inner_error=maxf(inner_error,absf(collar_data[(80+i)*801+80]-near_data[i*641]));inner_error=maxf(inner_error,absf(collar_data[(80+i)*801+720]-near_data[i*641+640]))
+ for i in 801:
+  outer_error=maxf(outer_error,absf(collar_data[i]-far_height(co+Vector2(i*.5,0))));outer_error=maxf(outer_error,absf(collar_data[800*801+i]-far_height(co+Vector2(i*.5,400.))));outer_error=maxf(outer_error,absf(collar_data[i*801]-far_height(co+Vector2(0,i*.5))));outer_error=maxf(outer_error,absf(collar_data[i*801+800]-far_height(co+Vector2(400.,i*.5))))
+ collar_info["runtime_inner_border_error_m"]=inner_error;collar_info["runtime_outer_border_error_m"]=outer_error
+ print("IRISH_VISUAL_COLLAR_EDGE ",inner_error," / ",outer_error)
+ if inner_error>0.00001 or outer_error>.00003:return false
+ for strip in [Vector4i(0,0,81,801),Vector4i(720,0,81,801),Vector4i(80,0,641,81),Vector4i(80,720,641,81)]:
+  var saved:=near_triangles;var m:=mesh_grid(collar_data,801,801,strip.x,strip.y,strip.z,strip.w,co,.5,false);collar_triangles+=near_triangles-saved;near_triangles=saved;var mi:=MeshInstance3D.new();mi.mesh=m;mi.material_override=near_mat;scene.add_child(mi)
+ return collar_triangles==460800
+func build_terrain()->bool:
+ ground=StaticBody3D.new();ground.name="OPW_ActualBareEarthCollision";ground.collision_layer=1;ground.collision_mask=6;var pm:=PhysicsMaterial.new();pm.friction=.91;pm.bounce=.06;ground.physics_material_override=pm;scene.add_child(ground)
+ for j in 2:
+  for i in 2:
+   var mesh:=mesh_grid(near_data,NX,NX,i*320,j*320,321,321,O,STEP,false)
+   var mi:=MeshInstance3D.new();mi.mesh=mesh;mi.material_override=near_mat;ground.add_child(mi)
+   var col:=CollisionShape3D.new();col.shape=mesh.create_trimesh_shape();ground.add_child(col)
+ return build_geographic_ocean_context()
+func build_geographic_ocean_context()->bool:
+ ocean_context_report=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"ocean-context-manifest.json"))
+ var dims:Array=ocean_context_report.dimensions;var nx:int=int(dims[1]);var nz:int=int(dims[0]);var data:=FileAccess.get_file_as_bytes(SOURCE+"ocean_context_dsm.bin").to_float32_array()
+ var mask:=load(SOURCE+"ocean_source_mask.png") as Texture2D
+ if nx!=926 or nz!=806 or data.size()!=nx*nz or mask==null or mask.get_width()!=nx or mask.get_height()!=nz or int(ocean_context_report.nw_camera_cone_unknown)!=0:return false
+ var image:=mask.get_image()
+ if image.is_compressed():image.decompress()
+ var actual_ocean:=0;var actual_unknown:=0;var actual_land:=0
+ for y in range(0,nz,7):
+  for x in range(0,nx,7):
+   var p:=image.get_pixel(x,y)
+   if p.g<.5:actual_unknown+=1
+   elif p.r>.5:actual_ocean+=1
+   else:actual_land+=1
+ if actual_ocean<5000 or actual_land<100 or actual_unknown==0:return false
+ var a:Array=ocean_context_report.original_far_offset_xy;var ox:=int(a[0]);var oz:=int(a[1]);var source_nx:=int(info.far_dims[1]);var source_nz:=int(info.far_dims[0]);var copied:=0
+ for z in source_nz:
+  for x in source_nx:
+   data[(oz+z)*nx+ox+x]=far_data[z*source_nx+x];copied+=1
+ var maxerr:=0.
+ for z in source_nz:
+  for x in source_nx:maxerr=maxf(maxerr,absf(data[(oz+z)*nx+ox+x]-far_data[z*source_nx+x]))
+ if copied!=source_nx*source_nz or maxerr!=0.:return false
+ var o:=Vector2(ocean_context_report.origin_xz[0],ocean_context_report.origin_xz[1]);var end:=Vector2(ocean_context_report.end_xz[0],ocean_context_report.end_xz[1]);var far:=MeshInstance3D.new()
+ far.mesh=mesh_grid(data,nx,nz,0,0,nx,nz,o,40.,true);far.material_override=far_mat;far.extra_cull_margin=180.;far.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;scene.add_child(far)
+ var ocean:=MeshInstance3D.new();var plane:=PlaneMesh.new();plane.size=end-o;plane.subdivide_width=92;plane.subdivide_depth=80;ocean.mesh=plane;ocean.position=Vector3((o.x+end.x)*.5,0.,(o.y+end.y)*.5);ocean.extra_cull_margin=180.;ocean.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var m:=ShaderMaterial.new();m.shader=preload("res://shaders/irish_dingle_ocean_water.gdshader");m.set_shader_parameter("ocean_source_mask",mask);m.set_shader_parameter("sea_level",float(ocean_context_report.scene_mean_sea_level_m));ocean.material_override=m;scene.add_child(ocean)
+ var seal:=preload("res://scripts/irish_dingle_coast_seal.gd").build(scene,data,nx,nz,image,o,40.,float(ocean_context_report.scene_mean_sea_level_m))
+ if int(seal.get("actual_source_classified_boundary_edges",0))<50:return false
+ ocean_context_report["actual_classified_coast_seal"]=seal
+ ocean_context_report["actual_old_far_vertex_count_copied"]=copied;ocean_context_report["actual_old_far_exact_copy_max_error_m"]=maxerr;ocean_context_report["actual_imported_mask_every_seventh_sample"]={"ocean":actual_ocean,"land_or_lake":actual_land,"unknown":actual_unknown};ocean_context_report["actual_water_collision_added"]=false;ocean_context_report["actual_scene_far_triangles"]=far_triangles
+ return true
+func stones()->bool:
+ var packed:=load("res://assets/models/farm_wall_stones.glb") as PackedScene
+ if packed==null:return false
+ var node:=packed.instantiate();var meshes:Array[Mesh]=[]
+ for child in node.find_children("*","MeshInstance3D",true,false):
+  if child.mesh!=null:meshes.append(child.mesh)
+ node.free()
+ if meshes.is_empty():return false
+ var line:Array=info.interpreted_stone_path_local_xz;var rng:=RandomNumberGenerator.new();rng.seed=1223
+ # Actual visible mapped wall segment, with deliberately small varied physical
+ # scan pieces, not a blocking artificial wall across the launch field.
+ var wall:=StaticBody3D.new();wall.name="InterpretedPhotoBoundaryScannedStones";scene.add_child(wall)
+ for k in range(2,line.size()-1):
+  var a:=Vector2(line[k][0],line[k][1]);var b:=Vector2(line[k+1][0],line[k+1][1]);var v:=b-a;var count:=ceili(v.length()/.58)
+  for i in count:
+   var q:=a.lerp(b,(i+.5)/count)
+   if not valid(q):continue
+   for row in 2:
+    var m:=meshes[rng.randi_range(0,meshes.size()-1)];var box:=m.get_aabb();var scale:=Vector3(.58,.24,.46) / box.size;var basis:=Basis(Vector3.UP,-atan2(v.y,v.x)+rng.randf_range(-.1,.1)).scaled(scale)
+    var center:=Vector3(q.x,height(q)+.12+row*.21,q.y);var pos:=center-basis*box.get_center()
+    var mi:=MeshInstance3D.new();mi.mesh=m;mi.transform=Transform3D(basis,pos);wall.add_child(mi)
+    var hull:=m.create_convex_shape(true,true);var pts:=PackedVector3Array()
+    for p in hull.points:pts.append(basis*p+pos)
+    var shape:=ConvexPolygonShape3D.new();shape.points=pts;var cs:=CollisionShape3D.new();cs.shape=shape;wall.add_child(cs);stone_count+=1
+ return stone_count>30

@@ -38,6 +38,7 @@ var birds: Array[LivingBird]=[]
 var wildlife: Array[DescentTarget]=[]
 var life_clock:=0.0
 var irish_meadow: IrishMeadowArt
+var dingle_pilot_art:IrishDinglePilotArt
 var regional_upland_landscape:RegionalUplandLandscape
 var defer_meadow_art:=false
 var irish_rock_field: Node3D
@@ -234,7 +235,7 @@ func height(x: float,z: float) -> float:
 	return value
 
 func surface_kind(x: float,z: float) -> String:
-	if regional_profile is IrishMappedTerrain:return regional_profile.surface_kind(x,z)
+	if regional_profile is IrishMappedTerrain or regional_profile is IrishDingleSourcePilot:return regional_profile.surface_kind(x,z)
 	if regional_profile is CalderaRegion:return "LAVA" if regional_profile.is_lava(x,z) else "BASALT"
 	if biome==3 and absf(z-8.0-2.0*sin(x*0.14))<1.6:
 		return "LAVA"
@@ -267,14 +268,19 @@ func normal_at(x: float,z: float) -> Vector3:
 func build(index: int, detailed: bool = true) -> void:
 	biome=index
 	finish_x=float(BIOMES[biome].finish)
-	if biome==0 and "--irish-mapped-foothills" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
+	if biome==0 and IrishDingleSourcePilot.requested():
+		var dingle:=IrishDingleSourcePilot.new();dingle.configure(0)
+		if dingle.loaded:
+			regional_profile=dingle;finish_x=dingle.finish_x;dingle_pilot_art=IrishDinglePilotArt.new();dingle_pilot_art.configure(self,dingle)
+		else:push_warning("Dingle native pilot unavailable, original Irish profile retained: "+dingle.status)
+	if biome==0 and regional_profile==null and "--irish-mapped-foothills" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
 		var mapped:=IrishMappedTerrain.new();mapped.configure(0)
 		if mapped.loaded:regional_profile=mapped
 		else:
 			push_warning("Mapped Irish source missing or invalid; using authored Irish regional terrain")
 			regional_profile=IrishRegionalTerrain.new();regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
-	elif biome==0 and WorldPreviewProfile.enabled("--irish-scale"):
+	elif biome==0 and regional_profile==null and WorldPreviewProfile.enabled("--irish-scale"):
 		regional_profile=IrishRegionalTerrain.new()
 		regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
@@ -336,7 +342,7 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery=SceneryPhysics.new()
 	add_child(scenery)
 	scenery.setup(self)
-	if regional_profile is IrishMappedTerrain:pass
+	if regional_profile is IrishMappedTerrain or regional_profile is IrishDingleSourcePilot:pass
 	elif regional_profile and biome==0:_irish_regional_scatter(detailed)
 	elif regional_profile is CalderaRegion and not regional_profile is KilaueaSurveyRegion:_landmarks()
 	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
@@ -366,15 +372,18 @@ func build(index: int, detailed: bool = true) -> void:
 
 	# Irish-only geology is seated once actual target sites exist, avoiding
 	# overlap with props. Other regions retain their original placements.
-	if biome==0 and not regional_profile is IrishMappedTerrain:
+	if biome==0 and not regional_profile is IrishMappedTerrain and not regional_profile is IrishDingleSourcePilot:
 		irish_rock_field=IrishRegionalRockField.new() if regional_profile else load("res://scripts/irish_rock_field.gd").new()
 		add_child(irish_rock_field)
 		irish_rock_field.configure(self)
 		irish_rock_field.build()
-	preload("res://scripts/whimsical_target_sites.gd").augment(self)
+	if not regional_profile is IrishDingleSourcePilot:preload("res://scripts/whimsical_target_sites.gd").augment(self)
 	_spawn_birds()
 
 func _lighting(detailed: bool) -> void:
+	if dingle_pilot_art!=null:
+		if not dingle_pilot_art.lighting():push_error("Dingle source lighting guard failed")
+		return
 	var profile: Dictionary = BIOMES[biome]
 	var world := WorldEnvironment.new()
 	env=Environment.new()
@@ -544,6 +553,9 @@ func _lighting(detailed: bool) -> void:
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
 
 func _terrain() -> void:
+	if dingle_pilot_art!=null:
+		if not dingle_pilot_art.build_geometry():push_error("Dingle exact source geometry guard failed: "+dingle_pilot_art.status)
+		return
 	var mesh:ArrayMesh
 	if not regional_profile:
 		var st:=SurfaceTool.new()
@@ -696,6 +708,7 @@ func _terrain() -> void:
 		surface.add_child(shape)
 
 func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
+	if dingle_pilot_art!=null:dingle_pilot_art.sync(p)
 	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.sync_focus(p)
 	if is_instance_valid(regional_stream):regional_stream.sync(p,v)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.sync(p,v)
@@ -716,7 +729,7 @@ func physical_bounds()->Array:
 # the horizontal extent remains strict regional in both cases.
 func map_boundary_policy()->String:
 	if not regional_profile:return "legacy_local_floor"
-	return "regional_local_floor" if regional_profile is CalderaRegion else "regional_absolute_floor"
+	return "regional_local_floor" if regional_profile is CalderaRegion or regional_profile is IrishDingleSourcePilot else "regional_absolute_floor"
 
 func caldera_near_lava(p:Vector3,radius:float=24.0)->Vector3:
 	if regional_profile is CalderaRegion:return regional_profile.nearest_lava(p,radius)
@@ -1529,6 +1542,11 @@ func spawn_targets() -> void:
 	regional_prop_cursor=0
 	regional_cartons.clear()
 	wildlife.clear()
+	if regional_profile is IrishDingleSourcePilot:
+		for spec in regional_profile.seats():
+			var site:Vector2=spec.site
+			_add_site(site.x,site.y,int(spec.kind),float(spec.light_mass))
+		return
 	if regional_profile is KilaueaSurveyRegion:
 		caldera_expedition_sites=CalderaExpeditionTargets.build_survey(self,regional_profile)
 		return
@@ -1727,7 +1745,10 @@ func _spawn_birds() -> void:
 		if biome==5: x=finish_x*0.6
 		var z: float=([3.5,-21.0,22.0][flock] if biome!=3 else -22.0)
 		if biome==0 and flock==0: z=-3.5
-		if regional_profile is IrishMappedTerrain:
+		if regional_profile is IrishDingleSourcePilot:
+			var location:Vector2=[Vector2(-25.,-25.),Vector2(-80.,30.),Vector2(-140.,50.)][flock]
+			x=location.x;z=location.y
+		elif regional_profile is IrishMappedTerrain:
 			var location:=IrishMappedTerrain.START+Vector2.from_angle(IrishMappedTerrain.LAUNCH_AIM)*float(35+flock*140)
 			x=location.x;z=location.y
 		if regional_profile is CalderaRadialRegion:

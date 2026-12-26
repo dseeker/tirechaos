@@ -1,0 +1,38 @@
+shader_type spatial;
+render_mode diffuse_burley,specular_schlick_ggx;
+uniform float wind_clock=0.;
+uniform sampler2D roles:filter_linear_mipmap,repeat_disable;
+uniform sampler2D measured_relative_field:filter_linear_mipmap,repeat_disable;
+uniform sampler2D observed_medium_roles:filter_linear_mipmap,repeat_disable;
+uniform sampler2D green_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D green_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D green_ao:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D green_rough:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D leafy_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D leafy_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D leafy_orm:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D path_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D path_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D path_orm:filter_linear_mipmap_anisotropic,repeat_enable;
+varying vec3 world_p;
+void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void fragment(){
+ vec2 uv=world_p.xz/1.6;vec2 leaf_uv=world_p.xz/2.;vec2 map_uv=(world_p.xz-vec2(-230.,-70.))/320.;
+ vec3 role=texture(roles,map_uv).rgb;
+ float mown=smoothstep(.57,.77,role.r);float drier=mix(.055,.27,mown);
+ float relative_field=mix(.85,1.15,texture(measured_relative_field,map_uv).r)*mix(1.,1.16,mown);
+ float road=max(smoothstep(.20,.80,role.g),smoothstep(.3,.85,role.b)*.35);
+ vec3 a=mix(texture(green_color,uv).rgb,texture(leafy_color,leaf_uv).rgb,drier)*relative_field;
+ vec3 n=mix(texture(green_normal,uv).rgb,texture(leafy_normal,leaf_uv).rgb,drier);
+ vec3 ar=mix(vec3(texture(green_ao,uv).r,texture(green_rough,uv).r,0.),texture(leafy_orm,leaf_uv).rgb,drier);
+ vec2 puv=world_p.xz;vec3 near_color=mix(a,texture(path_color,puv).rgb,road);vec3 near_n=mix(n,texture(path_normal,puv).rgb,road);vec3 arm=mix(ar,texture(path_orm,puv).rgb,road);
+ // The separate visual collar has the same source-ground physical material
+ // by its near edge, and exact same observed medium role source as far context
+ // by its outer edge. No direct ortho image used as close diffuse.
+ vec2 outside=max(max(-map_uv,map_uv-vec2(1.)),vec2(0.))*320.;float t=smoothstep(0.,40.,max(outside.x,outside.y));
+ vec2 mu=(world_p.xz-vec2(-1230.,-1470.))/vec2(2000.,3000.);float inside=step(0.,mu.x)*step(0.,mu.y)*step(mu.x,1.)*step(mu.y,1.);
+ vec3 mr=texture(observed_medium_roles,mu).rgb;float valid=inside*smoothstep(.25,.95,mr.b);float dry=mix(.055,mix(.055,.37,mr.r),valid);float brightness=mix(1.,mix(.65,1.35,mr.g),valid);
+ vec3 far_color=mix(textureLod(green_color,uv,6.).rgb,textureLod(leafy_color,leaf_uv,6.).rgb,dry)*brightness;
+ float sea=1.-smoothstep(-42.45,-41.,world_p.y);far_color=mix(far_color,vec3(.035,.095,.13),sea);
+ ALBEDO=mix(near_color,far_color,t);NORMAL_MAP=mix(near_n,vec3(.5,.5,1.),t);NORMAL_MAP_DEPTH=1.;AO=mix(arm.r,1.,t);ROUGHNESS=mix(clamp(arm.g,.65,1.),mix(.96,.27,sea),t);METALLIC=0.;SPECULAR=mix(.35,mix(.2,.52,sea),t);
+}

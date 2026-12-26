@@ -1,0 +1,91 @@
+name: Irish Dingle real legal career source pilot
+on:
+  push:
+    branches: ['godot/irish-dingle-native-legal-pilot']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: irish-dingle-real-career-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  legal-career:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "DINGLE_NATIVE_OUTPUT=$RUNNER_TEMP/dingle-real-ui" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified engine, source tools and actual native renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools gdal-bin python3-gdal python3-numpy python3-scipy python3-pil
+          mkdir -p "$DINGLE_NATIVE_OUTPUT"
+          icd=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)
+          test -s "$icd"
+          export VK_ICD_FILENAMES="$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          for attempt in 1 2 3; do
+            if xvfb-run -a vulkaninfo --summary > "$DINGLE_NATIVE_OUTPUT/device-attempt-$attempt.log" 2>&1; then
+              cp "$DINGLE_NATIVE_OUTPUT/device-attempt-$attempt.log" "$DINGLE_NATIVE_OUTPUT/device.log"
+              break
+            fi
+            sleep 2
+          done
+          test -s "$DINGLE_NATIVE_OUTPUT/device.log"
+          grep -Ei 'llvmpipe|lavapipe' "$DINGLE_NATIVE_OUTPUT/device.log"
+      - name: Stage exact verified actual Dingle sources locally, no runtime downloads
+        run: |
+          set -euo pipefail
+          P=godot/assets/elevation/irish_dingle_native
+          R=godot/tests/irish_native_source_review
+          mkdir -p "$P"
+          /usr/bin/python3 "$R/prepare_irish_native_source.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/source-generation.log"
+          /usr/bin/python3 "$R/prepare_irish_art_palette.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/art-palette-generation.log"
+          /usr/bin/python3 "$R/prepare_irish_ecology_collar.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/collar-generation.log"
+          /usr/bin/python3 "$R/prepare_irish_sward.py" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/sward-generation.log"
+          /usr/bin/python3 "$R/prepare_irish_ocean_context.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/ocean-context-generation.log"
+          cp "$P/"*manifest.json "$DINGLE_NATIVE_OUTPUT/"
+          sha256sum "$P/"* | tee "$DINGLE_NATIVE_OUTPUT/source-hashes.log"
+      - name: Existing native QA registry, fresh read-only capture profile, actual legal terminal
+        run: |
+          set -euo pipefail
+          python3 godot/tests/run_campaign_qa.py --out "$RUNNER_TEMP/dingle-career-qa" --jobs 1 --timeout 1200 --only irish_dingle_native_pilot
+          test -s "$RUNNER_TEMP/dingle-career-qa/irish_dingle_native_pilot.validation"
+          grep -q 'PASS actual legal Dingle clean starter' "$RUNNER_TEMP/dingle-career-qa/irish_dingle_native_pilot.validation"
+      - name: Actual public career scene native 720p UI and real scored hit
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/dingle-native-visual-fresh-profile"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/dingle-native-visual-config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/dingle-native-visual-cache"
+          timeout 1800 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy --script tests/irish_dingle_native_pilot_qa.gd -- --capture-mode --irish-dingle-source-pilot --dingle-native-capture-only "--trace=$DINGLE_NATIVE_OUTPUT/native-career.jsonl" 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/native-career.log"
+          grep -q 'DINGLE ACTUAL NATIVE PLAY' "$DINGLE_NATIVE_OUTPUT/native-career.log"
+          test -s "$DINGLE_NATIVE_OUTPUT/01-real-career-ready.png"
+          test -s "$DINGLE_NATIVE_OUTPUT/02-real-career-physical-hit.png"
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' "$DINGLE_NATIVE_OUTPUT/native-career.log"
+      - name: Preserve actual legal play/trace/native evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: irish-dingle-legal-pilot-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/dingle-career-qa/*.log
+            ${{ runner.temp }}/dingle-career-qa/*.jsonl
+            ${{ runner.temp }}/dingle-career-qa/*.validation
+            ${{ runner.temp }}/dingle-career-qa/summary.json
+            ${{ runner.temp }}/dingle-real-ui/
+          if-no-files-found: warn
+          retention-days: 7

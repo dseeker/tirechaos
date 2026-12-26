@@ -286,6 +286,9 @@ SUITES=[
  ("industrial_reference_natural","industrial_course_qa",["--trace-stride=60","--industrial-reference-art"],"industrial_course"),
  ("lab_smoke","smoke",[],None),
 ]
+# Explicit artifact-only source QA; production/default registry remains unchanged.
+if os.environ.get("TC_DINGLE_SOURCE_QA")=="1":
+    SUITES.append(("irish_dingle_native_pilot","irish_dingle_native_pilot_qa",["--irish-dingle-source-pilot"],"dingle_native_pilot"))
 # The manifest covers every registered argument and trace-validation policy.
 # A CI shard is always a subset of this same exact registry, never a hand-
 # curated list of suites. Round-robin disperses adjacent heavy terrain tests.
@@ -371,7 +374,7 @@ def run_suite(suite,args,out):
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
     impact_cadence=name in ("moving_crate_camera","impact_whole_tire_framing")
-    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","60" if impact_cadence else "120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
+    cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","60" if impact_cadence or name=="irish_dingle_native_pilot" else "120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
     if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
     if name=="regional_ground_ecology_desktop" or impact_cadence: cmd.remove("--low-quality")
@@ -474,6 +477,8 @@ def run_suite(suite,args,out):
             count+=1
         elif policy=="caldera_expedition":
             run_logged([sys.executable,"tests/validate_caldera_expedition_trace.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
+        elif policy=="dingle_native_pilot":
+            run_logged([sys.executable,"tests/validate_dingle_native_pilot.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="irish_mapped_terminal":
             run_logged([sys.executable,"tests/validate_irish_mapped_terminal.py",str(trace)],trace.with_suffix(".validation"),60);count+=1
         elif policy=="swiss_optional_routes":
