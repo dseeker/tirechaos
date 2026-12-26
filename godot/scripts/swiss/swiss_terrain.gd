@@ -587,7 +587,9 @@ func _activate(k:Vector2i)->void:
 	else:_build_surface(body,_fine_mesh(k),body.position)
 	add_child(body);fine[k]=body;coarse[k].visible=false;total_builds+=1
 func _add_patch(parent:Node3D,k:Vector2i,micro:Vector2i)->void:
-	if not regional_restore_bypass and source_stream_owner:\n		if regional_source and source_stream.owns_key(micro):return\n		if not regional_source and micro in SOURCE_STREAM.KEYS:return
+	if not regional_restore_bypass and source_stream_owner:
+		if regional_source and source_stream.owns_key(micro):return
+		if not regional_source and micro in SOURCE_STREAM.KEYS:return
 	var begin:=Time.get_ticks_usec()
 	var patch:=StaticBody3D.new();patch.name="Patch_%d_%d"%[micro.x,micro.y];patch.collision_layer=0;patch.collision_mask=0
 	var o:=survey_detail.micro_origin(micro);var chunk:=_chunk_origin(k)
