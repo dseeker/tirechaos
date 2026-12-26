@@ -18,7 +18,13 @@ jobs:
           run-id: 51997944778
           name: piton-continuous-real-source-attempt-1
           path: ${{ runner.temp }}/piton-contiguous
-      - name: Derive bounded measured source photo illumination correction and acquire six original maps
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52001306068
+          name: piton-source-art-evidence-attempt-1
+          path: ${{ runner.temp }}/piton-original-art
+      - name: Derive actual RGB constrained correction and reuse six byte-verified original maps
         run: |
           set -euo pipefail
           sudo apt-get update -qq
@@ -26,7 +32,7 @@ jobs:
           out="$RUNNER_TEMP/piton-source-art"
           mkdir -p "$out/assets" "$out/proof"
           git rev-parse HEAD > "$out/source.txt"
-          /usr/bin/python3 godot/tools/prepare_piton_source_art.py --source "$RUNNER_TEMP/piton-contiguous/assets" --out "$out/assets" --proof "$out/proof" 2>&1 | tee "$out/source-art.log"
+          /usr/bin/python3 godot/tools/prepare_piton_source_art.py --source "$RUNNER_TEMP/piton-contiguous/assets" --out "$out/assets" --proof "$out/proof" --reuse-rocks "$RUNNER_TEMP/piton-original-art/assets" 2>&1 | tee "$out/source-art.log"
           grep -q 'PITON ART SOURCE OK' "$out/source-art.log"
       - uses: actions/upload-artifact@v6
         if: always()
