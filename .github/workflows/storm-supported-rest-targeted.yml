@@ -1,0 +1,50 @@
+name: Storm supported physical rest targeted followup QA
+on:
+  push:
+    branches: [qa/storm-supported-rest-targeted]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: fa998a2546bba3d5c9f75cd8292cd78cf1ccd248
+          fetch-depth: 2
+      - name: Verify the exact rebased followup source
+        run: |
+          test "$(git rev-parse HEAD)" = "fa998a2546bba3d5c9f75cd8292cd78cf1ccd248"
+          test "$(git rev-parse HEAD^)" = "fe03ac99437d3e0a0bebb65716b7901d42f9e8bf"
+          test "$(git rev-parse HEAD^{tree})" = "0fce237f0899a59ce31077988a2b961ef73e727a"
+        shell: bash
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Actual supported/legacy rest, profile persistence and tire selector
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/tc-storm-followup-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --jobs 1 --only storm_supported_rest storm100 storm_legacy100 storm_records avalanche_tire_selector
+      - name: Preserve exact raw focused QA evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: storm-supported-rest-rebased-targeted
+          path: |
+            ${{ runner.temp }}/tc-storm-followup-${{ github.run_id }}-${{ github.run_attempt }}/*.log
+            ${{ runner.temp }}/tc-storm-followup-${{ github.run_id }}-${{ github.run_attempt }}/*.jsonl
+            ${{ runner.temp }}/tc-storm-followup-${{ github.run_id }}-${{ github.run_attempt }}/*.validation
+            ${{ runner.temp }}/tc-storm-followup-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-storm-followup-${{ github.run_id }}-${{ github.run_attempt }}/isolated-saves/
+          if-no-files-found: warn
+          retention-days: 7
