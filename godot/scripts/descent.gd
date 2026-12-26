@@ -280,7 +280,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		# Legacy and existing capture-mode tests retain their old scene.
 		# Actual next-generation Stage 6 uses full-scale terrain. Capture
 		# bridge QA can explicitly opt in without rewriting unrelated tests.
-		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and (exploration_mode or not capture_mode or WorldPreviewProfile.enabled("--true-scale-swiss")):
+		if index==4 and ResourceLoader.exists(SWISS_SCALE_STAGE) and WorldPreviewProfile.swiss_true_scale_route(exploration_mode,capture_mode,career.mode==CareerRuntimeProfile.Progress.Mode.CAREER):
 			_enter_true_scale_swiss()
 			return
 		if index==5 and ResourceLoader.exists(TRUE_SCALE_STAGE) and (exploration_mode or not capture_mode or WorldPreviewProfile.enabled("--true-scale-everest")):
