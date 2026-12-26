@@ -2,7 +2,7 @@
 
 **Updated:** 26 December 2026 · Desktop-first Godot 4.8 · Product owner: Dan Seeker
 
-**Current public release:** [v0.3.0-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.3.0-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
+**Current public release:** [v0.3.1-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.3.1-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
 
 The version numbers below are **feature milestones, not dates**. We increment the version when the promised scope and its measurable gates pass on the same integrated commit. A prototype on an independent branch does not count as shipped. The desktop edition is the visual reference; the lighter Web edition remains playable. No artificial timers end a moving career tire or storm; distance is a challenge/milestone, not the win condition.
 
@@ -17,8 +17,8 @@ The version numbers below are **feature milestones, not dates**. We increment th
 | v0.1 | Godot foundation | First playable native/web preview and base physics | Released, historical |
 | v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | Released, historical |
 | v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging and release/deploy all passed |
-| v0.3.1 | Current playtest hotfix | Remove oversized rolling clumps (retain fine dust and genuine impacts), Web stable contact shadows, session-only developer unlock; exact-source native/Web QA and packaged release | Staging gates passed; exact commit merged to main; public build pending |
-| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated experimental branch; full release gates still pending |
+| v0.3.1 | Current playtest hotfix | Remove oversized rolling clumps (retain fine dust and genuine impacts), Web stable contact shadows, session-only developer unlock; exact-source native/Web QA and packaged release | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging, Pages and tagged release all passed |
+| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated preview candidate; complete four-shard native gate, WebGL and package acceptance pending |
 | v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
 | v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
 | v0.7 | Every mode and cinematic experience | All seven Trials, five Avalanche arenas, Creator, stable camera/replay/export and complete polished UX | Planned |

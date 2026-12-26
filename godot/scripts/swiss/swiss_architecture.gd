@@ -4,7 +4,10 @@ extends RefCounted
 ## remain authoritative, authentic licensed exterior PBR scan materials.
 const BASE:="res://assets/terrain/alpine_architecture/"
 var materials:Dictionary={}
-var realist:bool=WorldPreviewProfile.enabled("--swiss-village-realist")
+# Separate opt-in lookdev; do not make a visual change the default.
+var craft:bool=WorldPreviewProfile.enabled("--swiss-village-craft")
+var craft_web_budget:bool=WebProfile.compatibility()
+var realist:bool=WorldPreviewProfile.enabled("--swiss-village-realist") or craft
 var facade_profiles:Dictionary={}
 var profile_counts:Dictionary={}
 var builders:Dictionary={}
@@ -57,6 +60,19 @@ func _realist_profiles()->void:
 		variant.window.albedo_color=Color("#1a262b");variant.window.roughness=.32
 		variant.trim.albedo_color=Color("#574638") if i%2==0 else Color("#7d6a53")
 		variant.stone.albedo_color=Color("#aeb0a4")
+		if craft:
+			# Retain the genuine scanned maps, but keep the photo-derived
+			# color readable instead of multiplying almost-black roof tint.
+			variant.slate.albedo_color=[Color("#d7d4ca"),Color("#a2a3a3"),Color("#b7b0a7"),Color("#c6cbc8")][i]
+			variant.terracotta.albedo_color=[Color("#c6aa91"),Color("#bc8d78"),Color("#ccb39d"),Color("#d0b38b")][i]
+			variant.plaster.albedo_color=[Color("#ede9de"),Color("#ddd9cf"),Color("#e4d8c6"),Color("#e8ded3")][i]
+			variant.stone.albedo_color=Color("#b8b6a9")
+			variant.timber.albedo_color=[Color("#b99d83"),Color("#817267"),Color("#a49183"),Color("#c6b5a3")][i]
+			variant.reveal=flat(Color("#35332e"),.92)
+			variant.glass_cool=flat(Color("#465766"),.46);variant.glass_cool.metallic=0.0
+			variant.glass_gray=flat(Color("#5e676a"),.55);variant.glass_gray.metallic=0.0
+			variant.glass_warm=flat(Color("#56564b"),.60);variant.glass_warm.metallic=0.0
+			variant.soffit=variant.trim.duplicate();variant.soffit.albedo_color=Color("#786653");variant.soffit.cull_mode=BaseMaterial3D.CULL_DISABLED
 		facade_profiles[i]=variant
 func _use_profile(label:String,church:bool)->int:
 	_realist_profiles()
@@ -107,7 +123,53 @@ func _roof(w:float,l:float,h:float,rise:float,roof:String,gable:String)->void:
 	_tri(gable,Vector3(-a,h,-b),Vector3(0,h+rise,-b),Vector3(a,h,-b),Vector3.FORWARD,Vector2(-a,-h)/1.6 if realist else Vector2.ZERO,Vector2(0,-h-rise)/1.6 if realist else Vector2.RIGHT,Vector2(a,-h)/1.6 if realist else Vector2.DOWN)
 	_tri(gable,Vector3(a,h,b),Vector3(0,h+rise,b),Vector3(-a,h,b),Vector3.BACK,Vector2(a,-h)/1.6 if realist else Vector2.ZERO,Vector2(0,-h-rise)/1.6 if realist else Vector2.RIGHT,Vector2(-a,-h)/1.6 if realist else Vector2.DOWN)
 	_box("trim",Vector3(0,h-.05,0),Vector3(w,.11,l))
+# Local facade coordinates are measured in metres; the perimeter frame,
+# pane and sill are separate surfaces, with the glass physically behind
+# the outer sash face. No new collision or fake interior mesh.
+func _facade_box(role:String,p:Vector3,n:Vector3,r:Vector3,x:float,y:float,z:float,size:Vector3)->void:
+	var dims:=size if absf(n.z)>.5 else Vector3(size.z,size.y,size.x)
+	_box(role,p+r*x+Vector3.UP*y+n*z,dims)
+func _craft_window(p:Vector3,w:float,h:float,n:Vector3,shutters:bool)->void:
+	var right:=Vector3.RIGHT if absf(n.z)>.5 else Vector3.BACK
+	var variant:=posmod(int(round(absf(p.x)*31.+absf(p.z)*23.+p.y*17.)),3)
+	var glass: String=["glass_cool","glass_gray","glass_warm"][variant]
+	var bar:=.065;var outer:=.080
+	_facade_box("reveal",p,n,right,0,0,.005,Vector3(w+.18,h+.18,.045))
+	_facade_box(glass,p,n,right,0,0,.039,Vector3(w,h,.026))
+	for sign_side in [-1,1]:
+		_facade_box("frame",p,n,right,sign_side*(w*.5+bar*.5),0,outer,Vector3(bar,h+2.*bar,.09))
+		_facade_box("frame",p,n,right,0,sign_side*(h*.5+bar*.5),outer,Vector3(w,bar,.09))
+	_facade_box("frame",p,n,right,0,0,outer-.012,Vector3(.038,h,.06))
+	_facade_box("frame",p,n,right,0,0,outer-.012,Vector3(w,.042,.06))
+	_facade_box("stone",p,n,right,0,-h*.5-.09,.055,Vector3(w+.26,.12,.19))
+	if shutters:
+		for side in [-1,1]:
+			var sx:float=side*(w*.76+.08)
+			_facade_box("shutter",p,n,right,sx,0,.027,Vector3(w*.42,h+.05,.065))
+			for slat in [-.31,-.10,.10,.31]:
+				_facade_box("trim",p,n,right,sx,h*slat,.061,Vector3(w*.37,.032,.024))
+func _craft_eaves(w:float,l:float,h:float,rise:float)->void:
+	# Thin soffits only occupy the actual authored overhang, not the
+	# wall/roof collision volume. Exposed ends remain under roof plane.
+	var a:float=(w+1.1)*.5;var b:float=(l+.85)*.5
+	for side in [-1.,1.]:
+		var outside:float=side*(a-.07);var inside:float=side*w*.5
+		_quad("soffit",Vector3(inside,h-.075,-b+.025),Vector3(outside,h-.075,-b+.025),Vector3(outside,h-.075,b-.025),Vector3(inside,h-.075,b-.025),Vector3.DOWN,.55,l/1.2)
+		_box("soffit",Vector3(outside,h-.045,0),Vector3(.13,.15,l+.80))
+	for e in [-1.,1.]:
+		var z:float=e*(b-.065)
+		var ridge:=Vector3(0,h+rise-.09,z)
+		_beam("soffit",Vector3(-a+.065,h-.018,z),ridge,.16,.12)
+		_beam("soffit",Vector3(a-.065,h-.018,z),ridge,.16,.12)
+func _craft_rafters(w:float,l:float,h:float)->void:
+	# Only the desktop close-detail batch. Web keeps original geometry.
+	for side in [-1.,1.]:
+		for i in range(-3,4):
+			_box("soffit",Vector3(side*(w*.5+.20),h-.15,float(i)*l*.13),Vector3(.48,.16,.12))
 func _front_window(p:Vector3,w:float,h:float,sign_z:float,shutters:=true)->void:
+	if craft and not craft_web_budget:
+		_craft_window(p,w,h,Vector3(0,0,sign_z),shutters)
+		return
 	_box("frame",p,Vector3(w+.12,h+.12,.10))
 	var f:=p+Vector3(0,0,sign_z*.056)
 	_box("window",f,Vector3(w,h,.028))
@@ -118,6 +180,9 @@ func _front_window(p:Vector3,w:float,h:float,sign_z:float,shutters:=true)->void:
 		for side in [-1,1]:
 			_box("shutter",p+Vector3(side*(w*.76+.08),0,sign_z*.03),Vector3(w*.42,h+.05,.10))
 func _side_window(p:Vector3,w:float,h:float,sign_x:float)->void:
+	if craft and not craft_web_budget:
+		_craft_window(p,w,h,Vector3(sign_x,0,0),false)
+		return
 	_box("frame",p,Vector3(.10,h+.12,w+.12))
 	var f:=p+Vector3(sign_x*.056,0,0)
 	_box("window",f,Vector3(.028,h,w))
@@ -132,9 +197,17 @@ func build(body:StaticBody3D,w:float,l:float,h:float,scale:float,church:bool,woo
 	if realist and not church:lower=h*[.44,.55,.37,.49][profile]
 	var roof:="terracotta" if red_roof else "slate"
 	if realist and not church:roof="terracotta" if profile==2 else ("slate" if profile in [0,1] else roof)
-	_box("plaster" if church or not wood_upper else "stone",Vector3(0,lower*.5,0),Vector3(w,lower,l))
+	var lower_role:="plaster" if church or not wood_upper else "stone"
+	if craft and lower_role=="plaster":
+		# Real masonry rain-splash plinth within the unchanged wall hull.
+		var plinth:=minf(lower*.35,.46*scale)
+		_box("stone",Vector3(0,plinth*.5,0),Vector3(w,plinth,l))
+		_box(lower_role,Vector3(0,(lower+plinth)*.5,0),Vector3(w,lower-plinth,l))
+	else:
+		_box(lower_role,Vector3(0,lower*.5,0),Vector3(w,lower,l))
 	if lower<h:_box("timber" if wood_upper else "plaster",Vector3(0,lower+(h-lower)*.5,0),Vector3(w,h-lower,l))
 	_roof(w+1.1,l+.85,h,2.7*scale,roof,"plaster" if church else "timber")
+	if craft:_craft_eaves(w,l,h,2.7*scale)
 	if realist:
 		# Eave fascia/rake and ridge capping sit inside the existing roof hull;
 		# the actual roof profile and collision remain untouched.
@@ -155,6 +228,7 @@ func build(body:StaticBody3D,w:float,l:float,h:float,scale:float,church:bool,woo
 			var n:=Vector3(cos((a+b)*.5),.32,sin((a+b)*.5)).normalized()
 			_tri("slate",p,q,apex,n,Vector2.ZERO,Vector2(p.distance_to(q),0),Vector2(p.distance_to(q)*.5,p.distance_to(apex)))
 	base_triangles+=_finish(body,"AlpineStructureBase")
+	if craft and not craft_web_budget:_craft_rafters(w,l,h)
 	for side in [-1,1]:
 		_box("trim",Vector3(0,lower,side*(l*.5+.035)),Vector3(w,.12,.08))
 		_box("trim",Vector3(side*(w*.5+.035),lower,0),Vector3(.08,.12,l))
@@ -167,8 +241,16 @@ func build(body:StaticBody3D,w:float,l:float,h:float,scale:float,church:bool,woo
 					window_width*= [1.12,.83,1.25,1.0][profile]
 					window_height*= [1.06,1.17,.92,1.0][profile]
 					spacing=[.31,.24,.29,.26][profile]
+				var side_width:=window_width;var side_height:=window_height
+				if craft and not church:
+					# Gables remain the formal faces; side elevations have
+					# smaller utility/storage openings instead of clone panes.
+					if f<h*.5 and profile in [0,2]:
+						side_width*=.64;side_height*=.82
+					elif profile==3:
+						side_width*=.83
 				_front_window(Vector3(i*w*spacing,f,side*(l*.5+.035)),window_width,window_height,float(side),not church and (not realist or profile!=1))
-				_side_window(Vector3(side*(w*.5+.035),f,i*l*.29),window_width,window_height,float(side))
+				_side_window(Vector3(side*(w*.5+.035),f,i*l*.29),side_width,side_height,float(side))
 		if realist and not church:
 			# Building-scale shadow articulation, inset color, and small visible
 			# weathered wood lintels. These are attached to pre-existing wall.

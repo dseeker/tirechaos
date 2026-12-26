@@ -240,19 +240,28 @@ func stage_available(stage:int,mode:int) -> bool:
 		Mode.MASTERY: return mastery_unlocked() and stage<=mini(_contiguous(mastery_stars),STAGE_IDS.size()-1)
 	return false
 
+static func _weakest_medal_stage(stars:Array[int])->int:
+	# Once the entire tour is available, improve bronze (or missing clean
+	# migration proof) before silver, and use the earliest route on ties.
+	# All gold falls back to the gentle first stage for optional tire goals.
+	var weakest:=0
+	for i in range(1,stars.size()):
+		if stars[i]<stars[weakest]:weakest=i
+	return weakest
+
 func recommended_stage(mode:int) -> int:
 	if developer_sandbox:return 0 if mode==Mode.PRACTICE else -1
 	if mode==Mode.EXPLORE:return 0
 	if mode==Mode.MASTERY:
-		return mini(_contiguous(mastery_stars),STAGE_IDS.size()-1) if mastery_unlocked() else -1
+		if not mastery_unlocked():return -1
+		var next:=_contiguous(mastery_stars)
+		return next if next<STAGE_IDS.size() else _weakest_medal_stage(mastery_stars)
 	if mode not in [Mode.CAREER,Mode.PRACTICE]: return -1
-	# Continue an incomplete tour, otherwise return the first clean medal
-	# needing improvement. Migrated players can freely revisit cleared maps.
+	# Continue an incomplete tour, otherwise guide the weakest clean medal,
+	# including silver-to-gold improvements after mastery unlocks.
 	var next:=cleared_count()
 	if next<STAGE_IDS.size(): return next
-	for i in clean_stars.size():
-		if clean_stars[i]<2: return i
-	return 0
+	return _weakest_medal_stage(clean_stars)
 
 func earned_abilities() -> Array[String]:
 	var result:Array[String]=[]

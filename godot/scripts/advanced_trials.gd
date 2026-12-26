@@ -3,6 +3,7 @@ extends Node3D
 ## Five physics-driven standalone Trials. All launch mechanics use physical
 ## bodies and actual contact/placement events. No score injection or mid-flight
 ## steering. The Dizzy Derby passenger is a cartoon articulated crash dummy.
+const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 enum Mode { DERBY, RING, GOLF, ARTIST, SPEED }
 enum State { AIM, RUNNING, RESULT, COMPLETE }
 @export var mode:Mode=Mode.RING
@@ -1054,7 +1055,7 @@ func _setup_lights() -> void:
 	panorama.panorama=load("res://assets/skies/table_mountain_1_puresky.hdr")
 	sky.sky_material=panorama;e.sky=sky;e.background_mode=Environment.BG_SKY;e.background_energy_multiplier=0.58
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY;e.ambient_light_sky_contribution=0.80;e.ambient_light_energy=0.57;e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	e.ssao_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility();e.ssil_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
+	e.ssao_enabled=DesktopVisualQuality.active() and not WebProfile.compatibility();e.ssil_enabled=DesktopVisualQuality.active() and not WebProfile.compatibility()
 	var attr:=CameraAttributesPhysical.new();attr.exposure_aperture=8.0;attr.exposure_shutter_speed=400;attr.exposure_sensitivity=100.0;w.camera_attributes=attr
 	add_child(w)
 	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-42,-130,0);sun.light_intensity_lux=70000;sun.light_temperature=5500;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110
@@ -1079,6 +1080,7 @@ func _setup_lights() -> void:
 	else:
 		WebProfile.apply_environment(w,Color("#dce4ef"),.34)
 		WebProfile.apply_sun(sun,Color("#fff6e2"),.82)
+	StandaloneLighting.install(self,w,sun,str(Mode.keys()[mode]).to_lower())
 
 func _process(delta:float) -> void:
 	if drone_enabled:

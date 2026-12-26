@@ -2,6 +2,7 @@ class_name TireTrials
 extends Node3D
 ## Physically simulated mini-games: bowling and local hot-seat curling.
 ## No path-follow or scripted target hits. Aim and power affect initial impulse only.
+const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 enum Mode { BOWLING, CURLING }
 enum State { AIM, ROLLING, RESULT, COMPLETE }
 @export var mode: Mode=Mode.BOWLING
@@ -373,10 +374,7 @@ func _unhandled_key_input(event:InputEvent) -> void:
 		KEY_E:
 			if state==State.AIM: offset_slider.value+=0.1
 
-func _build_arena() -> void:
-	entities=Node3D.new()
-	entities.name="PhysicsArena"
-	add_child(entities)
+func _setup_lights() -> void:
 	var env_node:=WorldEnvironment.new()
 	var env:=Environment.new()
 	env_node.environment=env
@@ -386,9 +384,9 @@ func _build_arena() -> void:
 	env.ambient_light_color=Color("#c1dcf0")
 	env.ambient_light_energy=0.40
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
-	env.ssil_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
-	env.glow_enabled=DisplayServer.get_name()!="headless" and not WebProfile.compatibility()
+	env.ssao_enabled=DesktopVisualQuality.active() and not WebProfile.compatibility()
+	env.ssil_enabled=DesktopVisualQuality.active() and not WebProfile.compatibility()
+	env.glow_enabled=DesktopVisualQuality.active() and not WebProfile.compatibility()
 	env.glow_intensity=0.16
 	var exposure:=CameraAttributesPhysical.new()
 	exposure.exposure_aperture=5.6
@@ -405,6 +403,13 @@ func _build_arena() -> void:
 	add_child(key)
 	WebProfile.apply_environment(env_node,Color("#c1dcf0"),.34)
 	WebProfile.apply_sun(key,Color("#fff1da"),.65)
+	StandaloneLighting.install(self,env_node,key,str(Mode.keys()[mode]).to_lower())
+
+func _build_arena() -> void:
+	entities=Node3D.new()
+	entities.name="PhysicsArena"
+	add_child(entities)
+	_setup_lights()
 	var lane:=ShaderMaterial.new()
 	lane.shader=preload("res://shaders/trials_lane.gdshader")
 	lane.set_shader_parameter("ice",mode==Mode.CURLING)

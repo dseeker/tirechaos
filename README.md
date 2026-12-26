@@ -6,7 +6,7 @@ Aim for the perfect collision, release your tire into the wild and watch gravity
 
 **[▶ Play in your browser](https://dseeker.github.io/tirechaos/)** · **[↓ Download desktop editions](https://github.com/dseeker/tirechaos/releases)** · [Roadmap](ROADMAP.md)
 
-*Desktop-first · Godot 4.8 · Single-player & local play · In development (v0.3.0 Preview published; v0.4 terrain art in progress)*
+*Desktop-first · Godot 4.8 · Single-player & local play · In development (v0.3.1 Preview published; v0.4 world tour and terrain art in progress)*
 
 ![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 

@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
+const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
@@ -99,6 +100,8 @@ func _apply(key:String) -> void:
 					DesktopVisualQuality.apply_surveyed_environment(environment,quality)
 				for environment in get_tree().get_nodes_in_group(DesktopVisualQuality.OUTDOOR_ENV_GROUP):
 					DesktopVisualQuality.apply_outdoor_budget(environment,quality)
+				for environment in get_tree().get_nodes_in_group(StandaloneLighting.ENV_GROUP):
+					StandaloneLighting.apply_budget(environment,quality)
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			# Do not change the existing Web Compatibility tier.
 			viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]

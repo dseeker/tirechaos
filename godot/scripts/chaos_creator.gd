@@ -2,6 +2,7 @@ class_name ChaosCreator
 extends Node3D
 ## Bounded local terrain and layout editor. No account, external service, or
 ## online sharing; base64 JSON layout codes can be copied to another player.
+const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const KINDS=["Crate","Barrel","Boulder","Launch ramp"]
 const MAX_OBJECTS=100
 const START_X=-8.0
@@ -94,7 +95,7 @@ func _setup_light() -> void:
 	env.ambient_light_energy=0.65
 	env.background_energy_multiplier=0.65
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled=DisplayServer.get_name()!="headless"
+	env.ssao_enabled=DesktopVisualQuality.active() and not WebProfile.compatibility()
 	world.environment=env
 	var exposure:=CameraAttributesPhysical.new()
 	exposure.exposure_aperture=8.0
@@ -111,6 +112,7 @@ func _setup_light() -> void:
 	add_child(sun)
 	WebProfile.apply_environment(world)
 	WebProfile.apply_sun(sun)
+	StandaloneLighting.install(self,world,sun,"creator")
 
 func _clear_node(node:Node3D) -> void:
 	for child in node.get_children():

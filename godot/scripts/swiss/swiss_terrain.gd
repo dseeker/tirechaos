@@ -10,6 +10,10 @@ const COARSE_STRIDE:=8
 const DESKTOP_COARSE_STRIDE:=4
 func visual_coarse_stride()->int:
 	return COARSE_STRIDE if OS.has_feature("web") or "--baseline-swiss-mature" in OS.get_cmdline_user_args() else DESKTOP_COARSE_STRIDE
+const CRAG_LOD=preload("res://scripts/swiss/swiss_crag_lod_policy.gd")
+var crag_lod_enabled:=false
+func visual_coarse_stride_for_chunk(k:Vector2i)->int:
+	return CRAG_LOD.stride(k,visual_coarse_stride(),crag_lod_enabled)
 const COLLISION_GROUP:="swiss_snow_surface"
 const TRUE_SUMMIT_M:=Vector2(-1280,900)
 const SOUTHWEST_RIDGE_M:=Vector2(-400,460)
@@ -57,6 +61,9 @@ var total_builds:=0
 var max_resident:=0
 
 func build()->void:
+	# Bounded real-source render LOD only; contact chunks still use the
+	# original authoritative exact height mesh and Jolt collision.
+	crag_lod_enabled=WorldPreviewProfile.enabled("--swiss-survey-crags")
 	if survey_detail_enabled:survey_detail=SwissSurveyDetail.new()
 	for i in POND_LOCS.size():
 		var p:Vector2=POND_LOCS[i]
@@ -491,7 +498,8 @@ func _fine_mesh(k:Vector2i)->ArrayMesh:
 # a tile edge has *all* full-resolution edge vertices, making neighboring
 # near/far tile perimeters geometrically identical (no skirts or holes).
 func _coarse_mesh(k:Vector2i)->ArrayMesh:
-	var step:=visual_coarse_stride()
+	return _coarse_mesh_at_stride(k,visual_coarse_stride_for_chunk(k))
+func _coarse_mesh_at_stride(k:Vector2i,step:int)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var n:=PackedVector3Array()
 	var idx:=PackedInt32Array()

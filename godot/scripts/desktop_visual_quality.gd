@@ -2,6 +2,7 @@ class_name DesktopVisualQuality
 extends RefCounted
 ## Forward+ desktop presets. Keep browser Compatibility on its original tier.
 const SUN_GROUP := "desktop_quality_sun"
+const STANDALONE_SHADOW_META := "standalone_authored_shadow_range_m"
 const OUTDOOR_ENV_GROUP := "desktop_ordinary_outdoor_environment"
 const OUTDOOR_AUTHORED_META := "ordinary_outdoor_authored_effects"
 const OUTDOOR_BIOME_META := "ordinary_outdoor_biome"
@@ -52,6 +53,10 @@ static func apply_sun(sun:DirectionalLight3D,index:int,contact:bool)->void:
 	var surveyed:=sun.has_meta(SURVEYED_META)
 	var span:=1.5 if surveyed else 1.0
 	sun.directional_shadow_max_distance=float(p.shadow_distance)*span
+	# Small standalone arenas do not need a longer shadow map than their
+	# original stage; a short cap keeps raster precision concentrated on it.
+	if sun.has_meta(STANDALONE_SHADOW_META):
+		sun.directional_shadow_max_distance=minf(sun.directional_shadow_max_distance,float(sun.get_meta(STANDALONE_SHADOW_META)))
 	sun.directional_shadow_split_1=0.075/span
 	sun.directional_shadow_split_2=0.22/span
 	sun.directional_shadow_split_3=0.48/span
