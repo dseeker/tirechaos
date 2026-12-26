@@ -2,6 +2,7 @@ class_name IrishMappedHabitat
 extends RegionalUplandLandscape
 ## Map-constrained representative plants/rocks; not individual surveyed plants.
 var hedge_art:IrishMappedHedgeArt
+var woodline_art:IrishMappedWoodlineArt
 func configure(land:MountainWorld,detailed:bool)->bool:
 	if not super.configure(land,detailed):return false
 	if not "--mapped-art-legacy" in OS.get_cmdline_user_args():
@@ -10,7 +11,21 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 		add_child(hedge_art)
 		if not hedge_art.configure(self):
 			remove_child(hedge_art);hedge_art.queue_free();hedge_art=null
+	if IrishMappedWoodlineArt.allowed(WebProfile.compatibility()):
+		var candidate:=IrishMappedWoodlineArt.new()
+		candidate.name="MappedWoodlineArt"
+		add_child(candidate)
+		if candidate.configure(self):woodline_art=candidate
+		else:remove_child(candidate);candidate.queue_free()
 	return true
+func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
+	super.sync(position,velocity,force)
+	if is_instance_valid(woodline_art):woodline_art.sync(Vector2(position.x,position.z),force)
+func step(delta:float,tire:Vector3,motion:float)->void:
+	super.step(delta,tire,motion)
+	if is_instance_valid(woodline_art):
+		var camera:=get_viewport().get_camera_3d()
+		if is_instance_valid(camera):woodline_art.sync(Vector2(camera.global_position.x,camera.global_position.z))
 func _author_macro()->void:
 	var mapped:=profile as IrishMappedTerrain
 	var r:=RandomNumberGenerator.new();r.seed=151009
@@ -48,4 +63,5 @@ func _author_grove_extension()->void:pass
 func snapshot()->Dictionary:
 	var data:=super.snapshot()
 	data["mapped_hedges"]=hedge_art.snapshot() if is_instance_valid(hedge_art) else {}
+	if is_instance_valid(woodline_art):data["mapped_woodlines"]=woodline_art.snapshot()
 	return data
