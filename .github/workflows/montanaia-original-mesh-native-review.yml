@@ -115,6 +115,24 @@ jobs:
             test "$(find "$RUNNER_TEMP/montanaia-evidence/$variant" -name '*.png' | wc -l)" -eq 3
             grep -q '"renderer":"forward_plus"' "$RUNNER_TEMP/montanaia-evidence/$variant-native.log"
           done
+      - name: Compare exact stable authored target seats and reject runtime errors
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/target-parity.log"
+          import pathlib,json,os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"montanaia-evidence"
+          def deck(variant):
+              lines=(p/(variant+"-headless.log")).read_text().splitlines()
+              prefix="MONTANAIA TARGET DECK "
+              assert not any("ERROR:" in l or l.startswith("FAIL ") for l in lines)
+              return json.loads(next(l[len(prefix):] for l in lines if l.startswith(prefix)))
+          a,b=deck("baseline"),deck("candidate")
+          assert a["outside"]==b["outside"],"off-source original authored seats changed"
+          assert a["inside"].keys()==b["inside"].keys()
+          for k in a["inside"]:
+              assert a["inside"][k]["kind"]==b["inside"][k]["kind"] and a["inside"][k]["target_id"]==b["inside"][k]["target_id"]
+          changed=[k for k in a["inside"] if a["inside"][k]!=b["inside"][k]]
+          print("PASS exact anchored off-source seats",len(a["outside"]),"preserved; in-source ids/kinds",len(a["inside"]),"preserved; reseated",changed)
+          PY
       - uses: actions/upload-artifact@v6
         if: always()
         with:

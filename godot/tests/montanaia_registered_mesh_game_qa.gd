@@ -37,6 +37,14 @@ func ray(q:Vector2)->Dictionary:
     return {"abs_error_m":absf(float(hit.position.y)-y),"source_shape":patch!=null and owner==patch.near_shape,"collar_shape":patch!=null and owner==patch.collar_shape,"owner":str(owner.name)}
 func physical_witness()->void:
     if patch==null:return
+    var full_tiles:=0;var hidden:=0
+    var stream:=w.regional_stream
+    for key in stream.fine:
+        if not stream._source_full_cut_tile(key):continue
+        full_tiles+=1
+        var item:Dictionary=stream.fine[key]
+        if is_instance_valid(item.shape) or item.visual.mesh.get_surface_count()!=0:hidden+=1
+    check(full_tiles>0 and hidden==0,"fully replaced streamed terrain tile has no old visual or collision mesh")
     var n:=0;var max_err:=0.;var source_hit:=0;var collar_hit:=0;var wrong:=0
     var rng:=RandomNumberGenerator.new();rng.seed=221208
     for i in 84:
@@ -99,7 +107,8 @@ func inspect()->void:
 func target_snapshot()->Dictionary:
     var outside:Dictionary={};var inside:Dictionary={}
     for t in w.targets.get_children():
-        var q:=Vector2(t.position.x,t.position.z)
+        # Stable authored seat for all kinds; active animals may graze during prior physics ticks.
+        var q:=Vector2(t.graze_origin.x,t.graze_origin.z)
         var row:={"site":str(q),"kind":str(t.kind),"target_id":str(t.target_id)}
         if Rect2(Vector2(-94.,-155.),Vector2(200.,264.)).has_point(q):inside[str(t.name)]=row
         else:outside[str(t.name)]=row
