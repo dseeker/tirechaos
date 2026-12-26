@@ -2,7 +2,7 @@ import sys,io,hashlib,json,numpy as np,math,cv2
 from pathlib import Path
 from scipy.ndimage import map_coordinates,minimum_filter
 from PIL import Image,ImageOps,ImageDraw
-from scipy.optimize import differential_evolution
+from scipy.optimize import differential_evolution,least_squares
 from scipy.ndimage import median_filter,gaussian_filter
 class Folder:
     def __init__(self,path):self.path=Path(path)
@@ -93,6 +93,83 @@ def mask(a):
     blue=(a[:,:,2].astype(float)>135)&(a[:,:,2].astype(float)>a[:,:,0].astype(float)+40)&(a[:,:,2].astype(float)>a[:,:,1].astype(float)+10)
     sky=median_filter(np.argmax(~blue,axis=0),size=9)
     yy,xx=np.indices((H,W));return ((yy>sky[None,:]+30)&(yy<H*.87)&(xx>W*.05)&(xx<W*.95)).astype(np.uint8)*255
+
+# Corrective registration: retain best absolute skyline anchor 06 unchanged,
+# estimate orientation/focal of 01 and then 02 from spatially held-out chains.
+# Independent third pairing 06 -> 02 is never used in either fit.
+metrics["prior_rejected_artifact"]={"run":52006817476,"artifact":17934633176,"sha256":"8303c84834792c56f69e8705a8d7e62eacce94226c6fb26c05ebb2a65864e12a","crossview_median_p90_px":[61.997473,117.550071],"luma_corr":.49612,"role_map_approved":False}
+def matches(k0,k1):
+    a=photo(k0);b=photo(k1)
+    sift=cv2.SIFT_create(nfeatures=6500)
+    ka,da=sift.detectAndCompute(cv2.cvtColor(a,cv2.COLOR_RGB2GRAY),mask(a));kb,db=sift.detectAndCompute(cv2.cvtColor(b,cv2.COLOR_RGB2GRAY),mask(b))
+    m=cv2.BFMatcher();f=m.knnMatch(da,db,k=2);r=m.knnMatch(db,da,k=2)
+    rev={x.queryIdx:x.trainIdx for x,y in r if x.distance<.75*y.distance}
+    pairs=[(ka[x.queryIdx].pt,kb[x.trainIdx].pt) for x,y in f if x.distance<.75*y.distance and rev.get(x.trainIdx)==x.queryIdx]
+    if len(pairs)<20:return np.empty((0,3)),np.empty((0,2)),np.empty((0,2))
+    p1,p2=np.array(pairs,float).transpose(1,0,2)
+    # No RANSAC rejection of independent held-out match errors. 
+    p,c=fits[k0];world=[];actual=[];observed=[]
+    for u,v,ray in zip(p1,p2,rays(p,p1[:,0],p1[:,1],W,H)):
+        hit=first_hit(c,ray)
+        if hit is not None:world.append(hit);actual.append(v);observed.append(u)
+    return np.array(world),np.array(actual),np.array(observed)
+def observed_sky(key):
+    a=photo(key).astype(float);blue=(a[:,:,2]>135)&(a[:,:,2]>a[:,:,0]+40)&(a[:,:,2]>a[:,:,1]+10)
+    y=median_filter(np.argmax(~blue,axis=0),size=11).astype(float);x=np.arange(W,dtype=float)
+    valid=(x>W*.055)&(x<W*.945)&(y>10)&(y<H*.75)&(blue[:5].mean(0)>.8)
+    train=valid&((x.astype(int)//64)%3!=1)
+    return x,y,train,valid&~train
+def correction(k0,k1):
+    world,actual,observed=matches(k0,k1)
+    if len(world)<40:return {"from":k0,"to":k1,"eligible":len(world),"passed":False,"reason":"insufficient reciprocal matches"}
+    initial,c=fits[k1];skyx,skyy,skytrain,skytest=observed_sky(k1);hor=horizon(c)
+    # spatial grouping target coordinates fixed BEFORE fitting; hold out entire cells.
+    grp=(np.floor(actual[:,0]/96).astype(int)*3+np.floor(actual[:,1]/96).astype(int))%5
+    train=grp!=1;test=~train
+    # Above grouping overlaps only boundaries, no random point split.
+    if train.sum()<30 or test.sum()<12:return {"from":k0,"to":k1,"eligible":len(world),"passed":False,"reason":"insufficient heldout spatial groups","train":int(train.sum()),"heldout":int(test.sum())}
+    def skyres(p,which):
+        ray=rays(p,skyx[which],skyy[which],W,H);az=np.degrees(np.arctan2(ray[:,0],ray[:,1]))%360;el=np.degrees(np.arctan2(ray[:,2],np.hypot(ray[:,0],ray[:,1])))
+        return el-np.interp(az,angles,hor,period=360)
+    # Fit training real 3D correspondences; measured skyline retained as a physical prior.
+    # Convert angular skyline residual to approximate image pixels, equal aggregate source terms.
+    def objective(p):
+        pred,_=proj(p,c,world[train],W,H)
+        return np.r_[(pred-actual[train]).ravel(),skyres(p,skytrain)*12*np.sqrt(2*train.sum()/skytrain.sum())]
+    bound=np.array([15.,12.,8.,.3])
+    lo=np.maximum(initial-bound,[190,-48,-15,.74]);hi=np.minimum(initial+bound,[340,20,15,1.30])
+    opt=least_squares(objective,initial,bounds=(lo,hi),loss="soft_l1",f_scale=4,max_nfev=100)
+    p=opt.x;pred,dep=proj(p,c,world,W,H);e=np.linalg.norm(pred-actual,axis=1);ss=np.abs(skyres(p,skytest))
+    qa={"from":k0,"to":k1,"eligible":len(world),"training_n":int(train.sum()),"heldout_n":int(test.sum()),"params_initial":initial.tolist(),"params_corrected":p.tolist(),"training_pixel_median_p90":np.percentile(e[train],[50,90]).tolist(),"heldout_pixel_median_p90":np.percentile(e[test],[50,90]).tolist(),"heldout_skyline_deg":np.percentile(ss,[50,90]).tolist()}
+    qa["passed"]=bool(qa["heldout_pixel_median_p90"][0]<=8 and qa["heldout_pixel_median_p90"][1]<=20 and qa["heldout_skyline_deg"][0]<=.25 and qa["heldout_skyline_deg"][1]<=1.2)
+    fits[k1]=(p,c)
+    # Independent spatial groups shown cyan actual / amber projection errors.
+    im=Image.fromarray(photo(k1));d=ImageDraw.Draw(im)
+    for k in np.flatnonzero(test):
+        u,v=actual[k],pred[k];d.line((tuple(u),tuple(v)),fill=(255,155,0),width=2);d.ellipse((u[0]-2,u[1]-2,u[0]+2,u[1]+2),fill=(0,240,240))
+    im.save(out/f"corrected-heldout-{k0}-{k1}.jpg",quality=92)
+    print("FIT_CORRECTION",json.dumps(qa),flush=True);return qa
+q61=correction("06","01")
+q12=correction("01","02")
+points62,actual62,observed62=matches("06","02")
+q62={"eligible":len(points62),"passed":False}
+if len(points62)>=20:
+    # Third pair only uses target groups excluded from 01->02 corrective training.
+    holdout=(np.floor(actual62[:,0]/96).astype(int)*3+np.floor(actual62[:,1]/96).astype(int))%5==1
+    points62=points62[holdout];actual62=actual62[holdout]
+    q62["heldout_spatial_n"]=len(points62)
+if len(points62)>=12 and q62.get("heldout_spatial_n",0)>=12:
+    pp,cc=fits["02"];pred62,dep=proj(pp,cc,points62,W,H);er=np.linalg.norm(pred62-actual62,axis=1)
+    q62["heldout_pixel_median_p90"]=np.percentile(er,[50,90]).tolist()
+    q62["passed"]=bool(q62["heldout_pixel_median_p90"][0]<=8 and q62["heldout_pixel_median_p90"][1]<=20)
+    im=Image.fromarray(photo("02"));d=ImageDraw.Draw(im)
+    for u,v in zip(actual62,pred62):
+        d.line((tuple(u),tuple(v)),fill=(255,155,0),width=2);d.ellipse((u[0]-2,u[1]-2,u[0]+2,u[1]+2),fill=(0,240,240))
+    im.save(out/"third-view-independent-06-02.jpg",quality=93)
+metrics["corrective_multiview"]={"anchor":"06 (best heldout measured skyline), unchanged","06_to_01":q61,"01_to_02":q12,"third_pair_06_to_02_never_fitted":q62}
+print("CORRECTION_SUMMARY",json.dumps(metrics["corrective_multiview"]),flush=True)
+correction_ok=all(q["passed"] for q in (q61,q12,q62))
+
 sift=cv2.SIFT_create(nfeatures=4000)
 a,b=photo("01"),photo("02");ka,da=sift.detectAndCompute(cv2.cvtColor(a,cv2.COLOR_RGB2GRAY),mask(a));kb,db=sift.detectAndCompute(cv2.cvtColor(b,cv2.COLOR_RGB2GRAY),mask(b))
 matcher=cv2.BFMatcher();forward=matcher.knnMatch(da,db,k=2);reverse=matcher.knnMatch(db,da,k=2)
@@ -106,9 +183,9 @@ for u,v,ray in zip(p1,p2,rays(pa,p1[:,0],p1[:,1],W,H)):
 world=np.array(world);actual=np.array(actual);observed=np.array(observed)
 assert len(world)>=20,"Too few independent natural interior matches"
 pred,depth=proj(pb,cb,world,W,H);errors=np.linalg.norm(pred-actual,axis=1)
-# Cross-view interior features are wholly independent of both skyline fits; no refit here.
+# Diagnostic only: this pair includes correction training points. Decision uses independent group tests and third pairing.
 q={"reciprocal_sift":len(pairs),"actual_first_source_hits_80m_plus":len(world),"heldout_pixel_median_p90":np.percentile(errors,[50,90]).tolist(),"within_10px":int((errors<=10).sum()),"p90_range_m":float(np.percentile(np.linalg.norm(world-ca,axis=1),90)),"resolution":[W,H]}
-metrics["heldout_crossview"]=q
+metrics["diagnostic_01_02_all_including_fit"]=q
 print("CROSSVIEW",json.dumps(q),flush=True)
 ims=Image.fromarray(b);d=ImageDraw.Draw(ims)
 for k in np.linspace(0,len(world)-1,min(len(world),120),dtype=int):
@@ -134,7 +211,7 @@ agree=np.abs(la-lb*gain)<22
 valid=both&agree
 metrics["coverage_before_gate"]={"seen_steep_both_west_cells":count,"luma_corr":r,"luma_gain_for_agreement_only":gain,"same_luma_22_count":int(valid.sum())}
 # Raster output requires independent geometry gate, not smooth-looking art.
-approved=(len(world)>=50 and q["heldout_pixel_median_p90"][0]<=8 and q["heldout_pixel_median_p90"][1]<=20 and count>500 and r>.6)
+approved=(correction_ok and len(world)>=50 and count>500 and r>.6)
 witness=[]
 if approved:
     ix=np.flatnonzero(valid)
