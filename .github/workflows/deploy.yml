@@ -1,309 +1,211 @@
-name: Godot QA and GitHub Pages
-
+name: Actual Web ecology batching parity and natural launch
 on:
   push:
-    branches: [main, godot/tire-lab, godot/versioned-release, godot/next-preview-integration]
-    tags: ['v*']
-  pull_request:
-    branches: [main]
+    branches: [qa/web-ecology-batch-geometry-evidence]
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: godot-pages-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  native-regression:
-    # Every registered native suite runs exactly once in the matrix. A failed
-    # shard does not cancel its peers; retain all available failure evidence.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+  compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        profile: [headless]
     steps:
       - uses: actions/checkout@v5
-      - name: Set runner-local tool paths
-        run: |
+        with:
+          ref: 21062f4affcdc545da839175505263cbab4dee33
+      - run: |
           echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
           echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-ci
           key: godot-4.8-linux-df6cc1aa-b8469c09
-      - name: Install verified Godot editor and templates
-        run: bash godot/tools/install_godot_ci.sh
-      - name: Native gameplay registry shard
-        run: |
-          python3 godot/tests/run_campaign_qa.py \
-            --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${{ matrix.shard }}" \
-            --jobs 3 --shard "${{ matrix.shard }}/4"
-      - name: Retain raw native QA evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-native-qa-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.log
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.jsonl
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.validation
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload exact native QA manifest
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-native-qa-summary-${{ matrix.shard }}
-          # One latest successful manifest per shard in this run. Raw evidence
-          # above retains every attempt, including failed attempts.
-          overwrite: true
-          path: ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
-          if-no-files-found: error
-          retention-days: 7
-
-  build:
-    # Keep untrusted fork PRs outside the owner’s gated build pipeline.
-    needs: native-regression
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    permissions:
-      contents: read
-      pages: write
-    steps:
-      - uses: actions/checkout@v5
-      - name: Verify the version tag points to main history
-        if: startsWith(github.ref, 'refs/tags/')
+      - run: |
+          for attempt in 1 2 3; do bash godot/tools/install_godot_ci.sh && exit 0; sleep 4; done
+          exit 1
+      - name: Exact source and actual import
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]
-          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-            git fetch --unshallow --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          else
-            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          fi
-          git merge-base --is-ancestor HEAD origin/main
-      - name: Set runner-local tool paths
-        run: |
-          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
-          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-ci
-          key: godot-4.8-linux-df6cc1aa-b8469c09
-      - name: Install verified Godot editor and templates
-        run: bash godot/tools/install_godot_ci.sh
-      - name: Test native manifest gate logic
-        run: python3 godot/tests/test_campaign_shards.py
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: godot-native-qa-summary-*
-          merge-multiple: false
-          path: ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Verify the entire exact native gameplay registry
-        run: |
-          python3 godot/tests/validate_campaign_shards.py \
-            --dir "$RUNNER_TEMP/tc-native-manifests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --commit "$(git rev-parse HEAD)" --shards 4 \
-            --out "$RUNNER_TEMP/tc-native-aggregate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/summary.json"
-      - name: Import desktop resources for complete Web texture staging policy
-        run: godot --headless --path godot --editor --import --quit
-      - name: Export browser edition
-        run: python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-      - name: Install browser test dependencies in user space
-        run: |
-          python3 -m venv "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/pip" install playwright==1.62.0
-          if ! command -v google-chrome && ! command -v chromium; then
-            "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m playwright install chromium
-          fi
-      - name: Play actual exported WebGL game at the Pages subpath
-        run: |
-          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-      - name: Retain raw browser attempt evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-browser-evidence-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload native and browser QA evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-qa-evidence
-          overwrite: true
-          path: |
-            ${{ runner.temp }}/tc-native-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
-            ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
-            ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Configure existing GitHub Pages site
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/configure-pages@v4
-      - name: Upload only tested release web files
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/tc-pages-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Clean transient build files
-        if: always()
-        run: |
-          rm -rf "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-  deploy:
-    # Do not publish a newer browser edition after a native package gate fails.
-    needs: [native-regression, build, desktop, macos]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy QA-approved browser edition
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-  desktop:
-    needs: build
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab' || github.ref == 'refs/heads/godot/versioned-release' || github.ref == 'refs/heads/godot/next-preview-integration' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - name: Set runner-local tool paths
-        run: |
-          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
-          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-ci
-          key: godot-4.8-linux-df6cc1aa-b8469c09
-      - run: bash godot/tools/install_godot_ci.sh
-      - name: Install pinned native Voxel Tools
-        run: python3 godot/tools/install_voxel_tools.py --project godot
-      - name: Install pinned native Terrain3D
-        run: python3 godot/tools/install_terrain3d_pinned.py
-      - name: Import original desktop assets (Forward+)
-        run: godot --headless --path godot --editor --import --quit
-      - name: Verify native Voxel Tools physical impact
-        run: |
-          godot --headless --path godot --script tests/voxel_outcrop_qa.gd -- --capture-mode --capture-stage=4 --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=271 --require-native-voxel
-      - name: Verify native Terrain3D visual and physical separation
-        run: |
-          godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
-          godot --headless --fixed-fps 120 --path godot --script tests/caldera_terrain3d_stage_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d
-          godot --headless --fixed-fps 120 --path godot --script tests/caldera_lithofacies_runtime_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d --atmosphere-pilot
-      - name: Package native editions
+          mkdir -p "$RUNNER_TEMP/batch"
+          git rev-parse HEAD HEAD^{tree} | tee "$RUNNER_TEMP/batch/source.txt"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/batch/import.log"
+          ! grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/batch/import.log"
+      - name: Same source mesh and instance geometry checks
+        if: matrix.profile == 'headless'
         run: |
           set -euo pipefail
-          package="$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          mkdir -p "$package/windows" "$package/linux"
-          godot --headless --path godot --export-release 'Windows Desktop' "$package/windows/TireChaos.exe"
-          godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64"
-          test -s "$package/windows/TireChaos.pck"
-          test -s "$package/linux/TireChaos.pck"
-          find "$package/windows" -name libvoxel.windows.template_release.x86_64.dll -type f | grep -q .
-          find "$package/linux" -name libvoxel.linux.template_release.x86_64.so -type f | grep -q .
-          find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
-          find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
-          chmod +x "$package/linux/TireChaos.x86_64"
-          "$package/linux/TireChaos.x86_64" --headless --quit-after 3 | tee "$package/native-world-tour.log"
-          grep -q "WORLD TOUR PROFILE active=true native_export=true" "$package/native-world-tour.log"
-          voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          mkdir -p "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged"
-          printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
-          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
-          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' "$voxel_profile/runtime.log"
-          rm -rf "$voxel_profile"
-          for os in windows linux; do
-            cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
-            cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
-            cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
-            cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
-            cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
-            cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"
-          done
-          (cd "$package"; zip -q -r TireChaos-Windows-x64.zip windows; tar -czf TireChaos-Linux-x64.tar.gz linux)
+          cat > godot/tests/web_ecology_batch_compare.gd <<'GDSCRIPT'
+          extends SceneTree
+          # Diagnostic-only actual production scene comparison. No profile/layout edits
+          # except the existing legal prior-stage medal to enter Highland.
+          var errors:=0
+          func _initialize()->void:call_deferred("run")
+          func check(ok:bool,msg:String)->void:
+          	errors+=int(not ok);print(("PASS " if ok else "FAIL ")+msg)
+          func reset(e:RegionalGroundEcology,batched:bool)->void:
+          	for key in e.live.keys():e._remove(key)
+          	for key in e.close_live.keys():e._remove_close(key)
+          	e._web_flush()
+          	e.web_batching=batched
+          	e.last_center=Vector2.INF;e.budget_anchor=Vector2.INF;e.budget_blocked.clear()
+          func submitted(e:RegionalGroundEcology)->Dictionary:
+          	var list:Array[String]=[]
+          	var count:=0
+          	for n in e.get_children():
+          		if not n is MultiMeshInstance3D:continue
+          		var m:MultiMesh=n.multimesh
+          		for i in m.instance_count:
+          			var t:Transform3D=n.global_transform*m.get_instance_transform(i)
+          			var c:Color=m.get_instance_custom_data(i)
+          			var values:PackedFloat32Array=PackedFloat32Array([t.origin.x,t.origin.y,t.origin.z,t.basis.x.x,t.basis.x.y,t.basis.x.z,t.basis.y.x,t.basis.y.y,t.basis.y.z,t.basis.z.x,t.basis.z.y,t.basis.z.z,c.r,c.g,c.b,c.a])
+          			var q:PackedInt32Array=[]
+          			for v in values:q.append(roundi(v*1000.))
+          			list.append(str(m.mesh.get_instance_id())+":"+str(q))
+          			count+=1
+          	list.sort()
+          	return {"list":list,"count":count,"nodes":e.get_child_count(),"stats":e.snapshot()}
+          func run()->void:
+          	var g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g)
+          	for i in 4:await physics_frame
+          	g.career.progress.clean_stars[0]=2;g.career.progress.clean_scores[0]=1265
+          	for stage in [0,1]:
+          		if stage>0:
+          			if not g._career_set_stage(stage,CareerProgress.Mode.CAREER):quit(2);return
+          			for i in 4:await physics_frame
+          		var geo:RegionalUplandLandscape=g.world.regional_upland_landscape
+          		var e:RegionalGroundEcology=geo.ground_ecology
+          		if e==null:quit(3);return
+          		var layout:=geo.layout_digest()
+          		var target_count:int=g.world.targets.get_child_count()
+          		var profile:RegionalTerrainScale=geo.profile
+          		for q:Vector2 in [Vector2(-12,0),profile.minimum+profile.dimensions()*Vector2(.44,.55),profile.minimum+profile.dimensions()*Vector2(.76,.19)]:
+          			var pos:=Vector3(q.x,g.world.surface_fx_height(q.x,q.y)+2.,q.y)
+          			reset(e,false);e.sync(pos,true);var baseline:=submitted(e)
+          			reset(e,true);e.sync(pos,true);var candidate:=submitted(e)
+          			check(candidate.count==baseline.count and candidate.count==e.instances+e.close_instances and candidate.list==baseline.list,"exact submitted botanical mesh/LOD, transforms and custom values at millimetre precision")
+          			check(candidate.nodes<baseline.nodes and candidate.stats.total_triangles==baseline.stats.total_triangles and candidate.stats.total_instances==baseline.stats.total_instances,"same instance and triangle budget with fewer submitted MultiMesh batches")
+          			check(e.find_children("*","CollisionObject3D",true,false).is_empty() and geo.layout_digest()==layout and g.world.targets.get_child_count()==target_count,"actual macro layout and targets untouched; no new collider")
+          			print("ECOLOGY BATCH COMPARE ",JSON.stringify({"stage":stage,"site":str(q),"base_nodes":baseline.nodes,"candidate_nodes":candidate.nodes,"instances":candidate.count,"triangles":candidate.stats.total_triangles,"layout":layout,"target_count":target_count}))
+          		# Actual incremental movement over cell boundaries; no orphaned instance.
+          		for i in 20:
+          			var q:=profile.minimum+profile.dimensions()*Vector2(.44,.55)+Vector2(i*6,0)
+          			e.sync(Vector3(q.x,g.world.surface_fx_height(q.x,q.y)+2.,q.y))
+          		var final:=submitted(e)
+          		check(final.count==e.instances+e.close_instances and e.web_dirty.is_empty(),"incremental retire/build batches match live ledger")
+          		reset(e,false)
+          		check(e.get_child_count()==0 and e.web_batches.is_empty(),"retiring geometry leaves no orphaned batches")
+          		print("ECOLOGY BATCH STAGE ",stage)
+          	quit(errors)
+          
+          GDSCRIPT
+          godot --headless --fixed-fps 120 --path godot --script tests/web_ecology_batch_compare.gd -- --capture-mode --low-quality --v04-world-preview --web-ecology-batch-qa 2>&1 | tee "$RUNNER_TEMP/batch/geometry.log"
+          ! grep -E "SCRIPT ERROR|Parse Error|^FAIL " "$RUNNER_TEMP/batch/geometry.log"
+      - name: Build actual WebGL edition
+        if: matrix.profile != 'headless'
+        run: |
+          set -euo pipefail
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/web" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee "$RUNNER_TEMP/batch/export.log"
+          if [[ "${{ matrix.profile }}" == unbatched ]]; then
+            python3 -c 'from pathlib import Path; p=Path("'"$RUNNER_TEMP"'/web/index.html"); s=p.read_text(); assert s.count("\"--v04-world-preview\"")==1; p.write_text(s.replace("\"--v04-world-preview\"","\"--v04-world-preview\", \"--web-unbatched-ecology\""))'
+          fi
+          sha256sum "$RUNNER_TEMP/web/index.wasm" "$RUNNER_TEMP/web/index.pck" | tee "$RUNNER_TEMP/batch/export-hash.txt"
+      - name: Actual software WebGL benchmark and natural gameplay
+        if: matrix.profile != 'headless'
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/venv/bin/python" -m playwright install chromium; fi
+          cat > godot/tools/web_ecology_batch_bench.py <<'PYTHON'
+          import json, math, pathlib, sys, tempfile, functools, http.server, threading, time, shutil, statistics
+          from playwright.sync_api import sync_playwright
+          sys.path.insert(0,str(pathlib.Path(__file__).parent))
+          from test_web import validate_terminal, validate_shadow_projection
+          dist=pathlib.Path(sys.argv[1]).resolve();out=pathlib.Path(sys.argv[2]).resolve();mode=sys.argv[3]
+          out.mkdir(parents=True,exist_ok=True)
+          events=[];errors=[];samples={};all_data=[]
+          def persist():
+           (out/'status.json').write_text(json.dumps(samples,indent=2))
+           (out/'samples.json').write_text(json.dumps(all_data,indent=2))
+           (out/'runtime.log').write_text('\n'.join(events+errors))
+          def subset(data):
+           return {k:data.get(k) for k in ('frame','tick','time','state','draw_calls','primitives','fps','distance','stage_score','career_unique_hits','ground_ecology','upland_layout','world_targets','physical_bounds','tire_position','shadow_projection')}
+          with tempfile.TemporaryDirectory() as tmp:
+           pathlib.Path(tmp,'tirechaos').symlink_to(dist,target_is_directory=True)
+           handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp)
+           server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler)
+           threading.Thread(target=server.serve_forever,daemon=True).start()
+           base=f'http://127.0.0.1:{server.server_port}/tirechaos/'
+           with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+            page=browser.new_page(viewport={'width':960,'height':540},device_scale_factor=1)
+            page.on('console',lambda msg:events.append(f'{msg.type}: {msg.text}'))
+            page.on('pageerror',lambda err:errors.append(str(err)))
+            page.on('requestfailed',lambda req:errors.append(f'{req.url}: {req.failure}'))
+            page.on('response',lambda res:errors.append(f'{res.status} {res.url}') if res.status>=400 else None)
+            def wait(pred,label):
+             page.wait_for_function(pred,timeout=360000)
+             data=page.evaluate('window.__tireChaosStatus');samples[label]=data;persist()
+             print(label,json.dumps(subset(data)),flush=True);return data
+            try:
+             page.goto(base+'?qa=1',wait_until='domcontentloaded',timeout=60000)
+             assert page.request.head(base+'index.wasm').headers['content-type'].startswith('application/wasm')
+             page.locator('#play').click(timeout=15000)
+             ready=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.ground_ecology?.pending===0 && window.__tireChaosStatus?.ground_ecology?.close_pending===0 && window.__tireChaosStatus?.shadow_projection?.hero_visible===true','ready')
+             assert ready['renderer']=='gl_compatibility' and ready['physics_engine']=='Jolt Physics' and ready['physics_hz']==120
+             assert ready['terrain_variant']=='res://scripts/irish_regional_terrain.gd' and ready['physical_bounds']==[-160,1280,-480,480] and ready['world_targets']==105
+             assert ready['ground_ecology']['web_batching']==(mode=='batched')
+             shadow=validate_shadow_projection(ready,require_hero=True)
+             last=ready['frame'];ready_frames=[]
+             for i in range(8):
+              data=wait(f'()=>window.__tireChaosStatus?.frame>{last} && window.__tireChaosStatus?.state==="READY"',f'ready_{i}')
+              last=data['frame'];ready_frames.append(subset(data))
+             samples['ready_summary']={k:statistics.median(d[k] for d in ready_frames) for k in ('draw_calls','primitives','fps')}
+             samples['ready_summary']['nodes']=statistics.median(d['ground_ecology']['submitted_draw_nodes'] for d in ready_frames)
+             page.screenshot(path=str(out/'01-ready.png'),timeout=120000)
+             page.locator('#canvas').focus();page.keyboard.press('Space')
+             moving=wait('()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4','moving')
+             moving_shadow=validate_shadow_projection(moving)
+             assert moving_shadow['total_projected']>shadow['total_projected']
+             page.screenshot(path=str(out/'02-rolling.png'),timeout=120000)
+             impact=wait('()=>window.__tireChaosStatus?.stage_score>0 && window.__tireChaosStatus?.audio_events>0 && window.__tireChaosStatus?.career_unique_hits>0','impact')
+             assert impact['run_id']==1 and impact['shots']==4 and impact['distance']>4
+             assert impact['rolling_ground_dust']['backend']=='dust_billboard_only' and impact['rolling_ground_dust']['solid_clumps']==0
+             validate_shadow_projection(impact)
+             page.screenshot(path=str(out/'03-impact.png'),timeout=120000)
+             deadline=time.monotonic()+1200;progress=time.monotonic();last_tick=-1
+             while True:
+              state=page.evaluate('window.__tireChaosStatus')
+              if state:
+               if state.get('qa_descent_events',{}).get('career_auto_countdown',{}).get('run_id')==1:
+                samples['result_event']=state;persist();break
+               tick=state.get('tick',-1)
+               if tick>last_tick:
+                last_tick=tick;progress=time.monotonic();all_data.append(subset(state));persist()
+                print('progress',json.dumps(subset(state)),flush=True)
+              if time.monotonic()>deadline or time.monotonic()-progress>90:raise TimeoutError(f'Natural run stalled at {state}')
+              page.wait_for_timeout(3000)
+             result=samples['result_event'];validate_terminal(result['qa_descent_events']['run_complete'],result['qa_descent_events']['career_auto_countdown'],ready)
+             if result['state']=='RESULTS':page.screenshot(path=str(out/'04-result.png'),timeout=120000)
+             auto=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1','auto_ready')
+             assert auto['stage_score']==result['qa_descent_events']['career_auto_countdown']['data']['score']
+             page.screenshot(path=str(out/'05-auto-ready.png'),timeout=120000)
+             invalid=[x for x in events if any(b in x.lower() for b in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+             assert not errors and not invalid,(errors,invalid)
+             print('ACTUAL WEB BATCH NATURAL TERMINAL PASS',mode,samples['ready_summary'],flush=True)
+            finally:
+             persist();browser.close();server.shutdown()
+          
+          PYTHON
+          "$RUNNER_TEMP/venv/bin/python" godot/tools/web_ecology_batch_bench.py "$RUNNER_TEMP/web" "$RUNNER_TEMP/batch" "${{ matrix.profile }}" 2>&1 | tee "$RUNNER_TEMP/batch/benchmark.log"
       - uses: actions/upload-artifact@v6
-        with:
-          name: TireChaos-Windows-x64
-          overwrite: true
-          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Windows-x64.zip
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
-      - uses: actions/upload-artifact@v6
-        with:
-          name: TireChaos-Linux-x64
-          overwrite: true
-          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Linux-x64.tar.gz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
-      - name: Clean native packaging temporary files
         if: always()
-        run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-  macos:
-    needs: build
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/next-preview-integration' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
-    uses: ./.github/workflows/macos-preview.yml
-
-  version-release:
-    # Main VERSION bumps and deliberate version-tag pushes publish permanent assets.
-    needs: [native-regression, build, desktop, macos]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v5
         with:
-          persist-credentials: false
-      - name: Resolve version and reserve immutable tag
-        id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash godot/tools/resolve_native_release.sh
-      - uses: actions/download-artifact@v5
-        if: steps.version.outputs.publish == 'true'
-        with:
-          name: TireChaos-Windows-x64
-          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/download-artifact@v5
-        if: steps.version.outputs.publish == 'true'
-        with:
-          name: TireChaos-Linux-x64
-          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/download-artifact@v5
-        if: steps.version.outputs.publish == 'true'
-        with:
-          name: TireChaos-macOS-arm64
-          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Publish verified builds as versioned release assets
-        if: steps.version.outputs.publish == 'true'
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-          PACKAGE_DIR: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-        run: bash godot/tools/publish_native_release.sh
-      - name: Clean transient version assets
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/tc-version-assets-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          name: web-ecology-batch-${{ matrix.profile }}
+          path: ${{ runner.temp }}/batch
+          retention-days: 7
+          if-no-files-found: warn
