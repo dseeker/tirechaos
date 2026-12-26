@@ -22,6 +22,9 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	if DolomiteSurveyDenseForest.allowed():
 		dense_forest=DolomiteSurveyDenseForest.new();dense_forest.name="SchlernSurveyDenseForest";add_child(dense_forest)
 		if not dense_forest.configure(self,detailed):remove_child(dense_forest);dense_forest.queue_free();dense_forest=null
+	if DolomiteObliqueAnalogue.allowed():
+		var analogue:=DolomiteObliqueAnalogue.new();analogue.name="CampanileObliqueAnalogue";land.add_child(analogue)
+		if not analogue.configure(land):land.remove_child(analogue);analogue.queue_free()
 	return true
 
 static func add_survey_sites(w:MountainWorld)->int:
