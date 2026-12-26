@@ -17,18 +17,54 @@ func run()->void:
 	var expected_cover: Array[String]=["","damp_field","rock_ground_02","volcanic_smooth","snow_02","snow_02"]
 	var sun_elev: Array[float]=[43.1,7.6,58.7,13.0,48.0,43.1]
 	var sky_seen: Dictionary={}
+	var atmosphere_seen: Dictionary={}
+	var caldera_daylight:=CalderaAtmosphere.allowed()
+	var expected_sky: Array[String]=["","snow_field_2_puresky","kloppenheim_03_puresky","kloofendal_48d_partly_cloudy_puresky" if caldera_daylight else "table_mountain_1_puresky","kloofendal_48d_partly_cloudy_puresky","kloofendal_43d_clear_puresky"]
+	var sun_azimuth: Array[float]=[216.0,221.8,216.0,214.1 if caldera_daylight else 229.2,214.1,216.0]
+	if caldera_daylight:sun_elev[3]=48.0
 	for stage in range(1,6):
 		var world:=MountainWorld.new()
 		root.add_child(world)
 		world.build(stage,stage>=2)
 		await process_frame
-		var cover:=world.ground_material.get_shader_parameter("cover_albedo") as Texture2D
-		check(cover!=null and cover.resource_path.ends_with(expected_cover[stage]+"_albedo.jpg"),"stage %d real regional cover map"%stage)
+		if stage==2 and DolomiteVisuals.allowed():
+			# Default Dolomite shader uses three actual material classes, not
+			# the deprecated generic cover uniform. Preserve and deepen check.
+			var expected:Dictionary={"scree":"rock_ground_02","cliff":"marble_cliff_03","meadow":"leafy_grass"}
+			check(world.ground_material.shader.resource_path=="res://shaders/dolomite_landscape.gdshader","stage 2 real Dolomite material shader")
+			for role in expected:
+				for channel in ["albedo","normal","roughness"]:
+					var uniform_name:String=role+"_"+("rough" if channel=="roughness" else channel)
+					var texture:=world.ground_material.get_shader_parameter(uniform_name) as Texture2D
+					check(texture!=null and texture.resource_path=="res://assets/terrain/%s_%s.jpg"%[expected[role],channel],"stage 2 real %s %s scan"%[role,channel])
+		else:
+			var cover:=world.ground_material.get_shader_parameter("cover_albedo") as Texture2D
+			check(cover!=null and cover.resource_path=="res://assets/terrain/"+expected_cover[stage]+"_albedo.jpg","stage %d real regional cover map"%stage)
 		var sky:=world.env.sky.sky_material as ShaderMaterial
 		var pano:=sky.get_shader_parameter("panorama") as Texture2D
-		check(pano!=null and not sky_seen.has(pano.resource_path),"stage %d distinct weather panorama"%stage)
-		if pano!=null: sky_seen[pano.resource_path]=true
-		check(absf(world.sky_sun_direction.y-sin(deg_to_rad(sun_elev[stage])))<0.015,"stage %d measured sky light elevation"%stage)
+		var source: String=pano.resource_path if pano!=null else ""
+		check(source=="res://assets/skies/"+expected_sky[stage]+".hdr","stage %d exact licensed weather panorama"%stage)
+		# Caldera's authored neutral daylight intentionally uses the same
+		# 48-degree source as the legacy Swiss MountainWorld fallback. The
+		# stages still have independently calibrated physical atmosphere.
+		# No other source reuse is permitted, and original sunset mode stays
+		# unique. Actual surveyed Swiss is verified by its separate suite.
+		var shared_expected:=stage==4 and caldera_daylight
+		check((sky_seen.get(source,-1)==3 if shared_expected else not sky_seen.has(source)) and not source.is_empty(),"stage %d explicit weather source reuse policy"%stage)
+		sky_seen[source]=stage
+		var az:=deg_to_rad(sun_azimuth[stage]);var el:=deg_to_rad(sun_elev[stage])
+		var expected_direction:=Vector3(sin(az)*cos(el),sin(el),-cos(az)*cos(el))
+		var sun:DirectionalLight3D
+		for child in world.get_children():
+			if child is DirectionalLight3D:sun=child
+		check(world.sky_sun_direction.distance_to(expected_direction)<.015 and sun!=null and sun.global_basis.z.distance_to(expected_direction)<.015,"stage %d measured HDRI light direction matches actual sun"%stage)
+		var signature:Variant=[sun.light_intensity_lux,sun.light_temperature,world.env.fog_density,world.env.background_intensity] if sun!=null else []
+		check(not signature.is_empty() and not atmosphere_seen.has(str(signature)),"stage %d distinct physical atmosphere calibration"%stage)
+		atmosphere_seen[str(signature)]=true
+		if stage==3:
+			check(is_instance_valid(world.caldera_atmosphere)==caldera_daylight,"stage 3 authored Caldera atmosphere selection")
+			if caldera_daylight:
+				check(world.caldera_atmosphere.latest.sky_source==source and sun!=null and absf(sun.light_intensity_lux-58000.0)<1.0 and absf(sun.light_temperature-6050.0)<1.0,"stage 3 actual neutral calibrated volcanic daylight")
 		check(world.env.fog_density>0.0 and world.env.background_intensity>6000.0 and world.env.tonemap_mode==Environment.TONE_MAPPER_AGX,"stage %d physical light/atmosphere profile"%stage)
 		check(world.target_count==51 and world.hazard_count==3+stage*7,"stage %d same target and hazard count"%stage)
 		check(world.outside_map(Vector3(MountainWorld.MAP_MAX_X+2,0,0)),"stage %d open-map boundary unchanged"%stage)
