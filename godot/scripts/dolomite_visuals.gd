@@ -23,6 +23,7 @@ static func material(region:bool,surveyed:=false)->ShaderMaterial:
 				m.set_shader_parameter("survey_whole_rgb",load(DolomiteSurveyWallMaterial.WHOLE+"schlern_playable_ortho_125cm.jpg"))
 			var bound:=wall and DolomiteSurveyWallMaterial.bind_wall(m)
 			m.set_shader_parameter("survey_directional_strata",bound)
+			m.set_shader_parameter("survey_stochastic_wall_projection",bound and "--dolomite-survey-stochastic-wall-projection" in OS.get_cmdline_user_args())
 		else:whole=false;wall=false
 	m.set_shader_parameter("regional_scale",region)
 	m.set_shader_parameter("alpine_art",region and (surveyed or "--dolomite-alpine-art" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata")))

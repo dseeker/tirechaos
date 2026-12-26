@@ -27,6 +27,9 @@ uniform bool survey_native_ortho=false;
 uniform bool survey_whole_ortho=false;
 uniform bool survey_mapped_plateau_turf=false;
 uniform bool survey_directional_strata=false;
+// Native evidence-only: metric side-wall stochastic source patch sampling.
+// Stable translated triangle patches; no arbitrary bedding rotation.
+uniform bool survey_stochastic_wall_projection=false;
 uniform sampler2D survey_whole_detail : filter_linear_mipmap, repeat_disable;
 uniform sampler2D survey_whole_rgb : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2DArray wall_color_height : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -42,16 +45,79 @@ varying vec3 world_p;
 varying vec3 world_n;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec3 surface_frame_delta(vec3 n,vec3 tangent_axis,vec2 normal_xy){
+ vec3 t=tangent_axis-n*dot(tangent_axis,n);
+ float tl=length(t);if(tl<.001)return vec3(0.0);
+ t/=tl;vec3 b=normalize(cross(n,t));
+ return t*normal_xy.x+b*normal_xy.y;
+}
+// Same deterministic patch translation for every packed PBR map, and
+// constant orientation: source bed direction and normal basis preserved.
+vec2 wall_patch_offset(vec2 id,float layer){
+ vec2 salt=vec2(23.17,71.39)*layer;
+ return vec2(hash(id+salt+vec2(1.17,37.19)),hash(id+salt+vec2(91.23,7.53)));
+}
+void stochastic_wall_sample(vec2 uv,vec2 uv_dx,vec2 uv_dy,float layer,out vec4 color,out vec4 surface){
+ // Equilateral triangular lattice in source metric-period coordinates.
+ // Barycentric patches share the same vertex translations on both sides
+ // of every edge, so no discontinuity or camera-relative pattern.
+ vec2 q=vec2(uv.x-uv.y*.577350269,uv.y*1.154700538)/.92;
+ vec2 cell=floor(q),f=fract(q);
+ vec2 id0,id1,id2;vec3 bw;
+ if(f.x+f.y<=1.0){
+  id0=cell;id1=cell+vec2(1.0,0.0);id2=cell+vec2(0.0,1.0);
+  bw=vec3(1.0-f.x-f.y,f.x,f.y);
+ }else{
+  id0=cell+vec2(1.0);id1=cell+vec2(0.0,1.0);id2=cell+vec2(1.0,0.0);
+  bw=vec3(f.x+f.y-1.0,1.0-f.x,1.0-f.y);
+ }
+ vec3 weight=bw*bw;weight/=max(.001,weight.x+weight.y+weight.z);
+ float footprint=max(length(uv_dx),length(uv_dy));
+ // When one output pixel spans multiple patches, fade to the real scan
+ // average. Prevent random patch interpolation from becoming shimmer.
+ vec4 mean_color=textureLod(wall_color_height,vec3(.5,.5,layer),16.0);
+ vec4 mean_surface=textureLod(wall_surface,vec3(.5,.5,layer),16.0);
+ mean_surface.rg=vec2(.5);
+ if(footprint>1.25){color=mean_color;surface=mean_surface;return;}
+ vec2 a=uv+wall_patch_offset(id0,layer);
+ vec2 b=uv+wall_patch_offset(id1,layer);
+ vec2 c=uv+wall_patch_offset(id2,layer);
+ // Explicit derivatives of original metric UV, never differentiating
+ // discontinuous randomized offsets. All maps sample the same patches.
+ vec4 ca=textureGrad(wall_color_height,vec3(a,layer),uv_dx,uv_dy);
+ vec4 cb=textureGrad(wall_color_height,vec3(b,layer),uv_dx,uv_dy);
+ vec4 cc=textureGrad(wall_color_height,vec3(c,layer),uv_dx,uv_dy);
+ vec4 sa=textureGrad(wall_surface,vec3(a,layer),uv_dx,uv_dy);
+ vec4 sb=textureGrad(wall_surface,vec3(b,layer),uv_dx,uv_dy);
+ vec4 sc=textureGrad(wall_surface,vec3(c,layer),uv_dx,uv_dy);
+ color=ca*weight.x+cb*weight.y+cc*weight.z;
+ surface=sa*weight.x+sb*weight.y+sc*weight.z;
+ // Bounded variance compensation on luminance only, preserving source
+ // chroma. Not a full histogram transport or transformed normal maps.
+ vec3 luminance=vec3(.2126,.7152,.0722);
+ float lum=dot(color.rgb,luminance);float avg=dot(mean_color.rgb,luminance);
+ float contrast=min(1.30,inversesqrt(max(.001,dot(weight,weight))));
+ float compensated=clamp(avg+(lum-avg)*contrast,0.025,1.0);
+ color.rgb*=clamp(mix(lum,compensated,.70)/max(.025,lum),.82,1.18);
+ float filter_out=smoothstep(.32,1.25,footprint);
+ color=mix(color,mean_color,filter_out);surface=mix(surface,mean_surface,filter_out);
+}
 vec3 limestone(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));return mix(c,l*vec3(1.02,1.00,.96),.68);}
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
  vec2 p=world_p.xz;vec3 n=normalize(world_n);
+ // Screen-space world derivatives before slope-dependent branching.
+ vec3 dpdx=dFdx(world_p),dpdy=dFdy(world_p);
  if(survey_cliffs){
   // Original measured 2.5m post directional slopes, not a displacement
   // or invented fracture normal. Preserve actual coarse geometry too.
   vec2 source_uv=((p-vec2(-4212.0,-4200.0))/2.5+vec2(.5))/3361.0;
   vec3 source_n=normalize(texture(survey_source_normals,source_uv).rgb*2.0-1.0);
   float source_weight=mix(.32,.84,smoothstep(12.0,65.0,length(VERTEX)));
+  if(survey_stochastic_wall_projection){
+   float steep_geo=smoothstep(.15,.55,1.0-abs(n.y));
+   source_weight=mix(source_weight,mix(.035,.68,smoothstep(35.0,180.0,length(VERTEX))),steep_geo);
+  }
   if(survey_facet_normals)source_weight*=clamp(COLOR.r,.35,1.0);
   n=normalize(mix(n,source_n,source_weight));
  }
@@ -224,11 +290,11 @@ void fragment(){
   strength=mix(strength,.38,far_surface);
  }
  float wall_ao=1.0;float wall_weight=0.0;
- if(survey_directional_strata&&abs(n.y)<.80){
+ if(survey_directional_strata&&abs(n.y)<(survey_stochastic_wall_projection?.91:.80)){
   // Directional wall material: vertical world y is bedding axis for both
   // exposed side projections. Avoid averaging a cliff with horizontal
   // ground projection. Strictly measured steep faces and mapped geology.
-  float steep=smoothstep(.22,.62,1.0-abs(n.y));
+  float steep=survey_stochastic_wall_projection?smoothstep(.12,.49,1.0-abs(n.y)):smoothstep(.22,.62,1.0-abs(n.y));
   wall_weight=steep*(1.0-habitat.g*.70);
   float carbonate=1.0-smoothstep(.045,.19,abs(habitat.b-.25));
   vec2 side=pow(abs(n.xz),vec2(8.0));side/=max(.001,side.x+side.y);
@@ -262,19 +328,41 @@ void fragment(){
   // not a claim of actual 20m individual geological fractures.
   vec2 un0=rotate_bed*(wall_x/4.5);vec2 vn0=rotate_bed*(wall_z/4.5);
   vec2 un1=wall_x/2.4;vec2 vn1=wall_z/2.4;
+  vec4 scan,surface;vec3 wall_normal;
+  if(survey_stochastic_wall_projection){
+   // Rock045 official 2.4m span. Rock038 source size undocumented;
+   // retain its existing 4.5m authored wall-scale analogue. No anisotropic
+   // 15-30m scratch inflation. Fixed bed rotation only on source0.
+   vec2 px=vec2(-sx*world_p.z,world_p.y),pz=vec2(sz*world_p.x,world_p.y);
+   vec2 dxx=vec2(-sx*dpdx.z,dpdx.y),dxy=vec2(-sx*dpdy.z,dpdy.y);
+   vec2 dzx=vec2(sz*dpdx.x,dpdx.y),dzy=vec2(sz*dpdy.x,dpdy.y);
+   vec4 cx0,cz0,cx1,cz1,sx0,sz0,sx1,sz1;
+   stochastic_wall_sample(rotate_bed*(px/4.5),rotate_bed*(dxx/4.5),rotate_bed*(dxy/4.5),0.0,cx0,sx0);
+   stochastic_wall_sample(rotate_bed*(pz/4.5),rotate_bed*(dzx/4.5),rotate_bed*(dzy/4.5),0.0,cz0,sz0);
+   stochastic_wall_sample(px/2.4,dxx/2.4,dxy/2.4,1.0,cx1,sx1);
+   stochastic_wall_sample(pz/2.4,dzx/2.4,dzy/2.4,1.0,cz1,sz1);
+   scan=mix(mix(cx0,cz0,side.y),mix(cx1,cz1,side.y),material_switch);
+   surface=mix(mix(sx0,sz0,side.y),mix(sx1,sz1,side.y),material_switch);
+   vec2 nx0=transpose(rotate_bed)*(sx0.rg*2.0-1.0);vec2 nz0=transpose(rotate_bed)*(sz0.rg*2.0-1.0);
+   vec2 wx=mix(nx0,sx1.rg*2.0-1.0,material_switch);vec2 wz=mix(nz0,sz1.rg*2.0-1.0,material_switch);
+   wall_normal=surface_frame_delta(n,vec3(0.0,0.0,-sx),wx)*side.x+surface_frame_delta(n,vec3(sz,0.0,0.0),wz)*side.y;
+   wall_normal*=mix(1.0,.38,smoothstep(90.0,350.0,length(VERTEX)));
+  }else{
   vec4 c0=mix(texture(wall_color_height,vec3(u0,0.0)),texture(wall_color_height,vec3(v0,0.0)),side.y);
   vec4 c1=mix(texture(wall_color_height,vec3(u1,1.0)),texture(wall_color_height,vec3(v1,1.0)),side.y);
   vec4 cn0=mix(texture(wall_color_height,vec3(un0,0.0)),texture(wall_color_height,vec3(vn0,0.0)),side.y);
   vec4 cn1=mix(texture(wall_color_height,vec3(un1,1.0)),texture(wall_color_height,vec3(vn1,1.0)),side.y);
-  vec4 scan=mix(mix(cn0,cn1,material_switch),mix(c0,c1,material_switch),far_wall);
+  scan=mix(mix(cn0,cn1,material_switch),mix(c0,c1,material_switch),far_wall);
   vec4 sx0=mix(texture(wall_surface,vec3(un0,0.0)),texture(wall_surface,vec3(u0,0.0)),far_wall);
   vec4 sz0=mix(texture(wall_surface,vec3(vn0,0.0)),texture(wall_surface,vec3(v0,0.0)),far_wall);
   vec4 sx1=mix(texture(wall_surface,vec3(un1,1.0)),texture(wall_surface,vec3(u1,1.0)),far_wall);
   vec4 sz1=mix(texture(wall_surface,vec3(vn1,1.0)),texture(wall_surface,vec3(v1,1.0)),far_wall);
   vec2 nx0=transpose(rotate_bed)*(sx0.rg*2.0-1.0);vec2 nz0=transpose(rotate_bed)*(sz0.rg*2.0-1.0);
   vec2 wx=mix(nx0,sx1.rg*2.0-1.0,material_switch);vec2 wz=mix(nz0,sz1.rg*2.0-1.0,material_switch);
-  vec3 wall_normal=vec3(0,wx.y,-sx*wx.x)*side.x+vec3(sz*wz.x,wz.y,0)*side.y;
-  vec4 surface=mix(mix(sx0,sz0,side.y),mix(sx1,sz1,side.y),material_switch);
+  wall_normal=vec3(0,wx.y,-sx*wx.x)*side.x+vec3(sz*wz.x,wz.y,0)*side.y;
+  surface=mix(mix(sx0,sz0,side.y),mix(sx1,sz1,side.y),material_switch);
+
+  }
   float stone_l=dot(scan.rgb,vec3(.2126,.7152,.0722));
   vec3 stone=mix(scan.rgb,stone_l*vec3(.97,1.0,1.035),.76);
   // Local source displacement troughs and measured photographic albedo
