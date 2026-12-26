@@ -60,6 +60,11 @@ func _visual_dress()->Dictionary:
 		var center:Vector3=n.multimesh.mesh.get_aabb().get_center()
 		for i in n.multimesh.instance_count:
 			if camera.is_position_in_frustum(n.global_transform*n.multimesh.get_instance_transform(i)*center):visible+=1
+	if is_instance_valid(profile.turf):
+		var turf_visible_sample:=0
+		for i in range(0,profile.turf.positions.size(),8):
+			if camera.is_position_in_frustum(profile.turf.positions[i]+Vector3.UP*.04):turf_visible_sample+=1
+		data["source_turf_frustum_sample_count"]=turf_visible_sample
 	data["in_camera_frustum_count"]=visible;data["in_camera_frustum_names"]=ids
 	return data
 func _lighting()->Dictionary:
@@ -127,7 +132,8 @@ func run()->void:
 		printerr("Shared verified source forest unavailable");quit(6);return
 	var road_art:Dictionary=profile.snapshot()
 	if candidate:
-		if shader!="res://shaders/swiss_last_light_road_terrain.gdshader" or world.visual_material.get_shader_parameter("gravel_arm")==null or world.visual_material.get_shader_parameter("forest_arm")==null or not bool(road_art.get("native_complete_plants",false)) or str(road_art.get("full_dense_fir_hero","")).is_empty():
+		var expected_shader:="res://shaders/swiss_last_light_road_ground_pbr.gdshader" if "--swiss-last-light-ground-cover" in OS.get_cmdline_user_args() else "res://shaders/swiss_last_light_road_terrain.gdshader"
+		if shader!=expected_shader or world.visual_material.get_shader_parameter("gravel_arm")==null or world.visual_material.get_shader_parameter("forest_arm")==null or not bool(road_art.get("native_complete_plants",false)) or str(road_art.get("full_dense_fir_hero","")).is_empty():
 			printerr("Candidate scanned road terrain/dense forest/complete flora unavailable; no fallback capture");quit(6);return
 	elif shader=="res://shaders/swiss_last_light_road_terrain.gdshader" or bool(road_art.get("native_complete_plants",false)) or not str(road_art.get("full_dense_fir_hero","")).is_empty():
 		printerr("Baseline unexpectedly contains replacement road art");quit(6);return

@@ -7,6 +7,8 @@ const HERO:="res://assets/swiss_last_light/fir_tree_01/fir_tree_01_b_full_hash_m
 const YOUNG:="res://assets/swiss_last_light_meadow/fir_sapling_medium/fir_sapling_medium_c_full.gltf"
 const YOUNG_PREF:=["SWISS-ROAD-CROWN-018","SWISS-ROAD-CROWN-131","SWISS-ROAD-CROWN-090"]
 const HERO_PREF:=["SWISS-ROAD-CROWN-082","SWISS-ROAD-CROWN-014","SWISS-ROAD-CROWN-120","SWISS-ROAD-CROWN-069"]
+const FULL_GROUND=preload("res://scripts/swiss/swiss_last_light_road_material.gd")
+const TURF=preload("res://scripts/swiss/swiss_last_light_road_turf.gd")
 const MEADOW:="res://assets/swiss_last_light_meadow/"
 const GRASS_MAX:=850
 const FERN_MAX:=70
@@ -43,6 +45,7 @@ var weed_count:=0
 var anchor:=Vector3.INF
 var rejected_for_target:=0
 var source_mask:Image
+var turf:Variant
 var _face_cache:Dictionary={}
 
 func configure(w:SwissTerrain,rows:Dictionary,targets:SwissTargetField,show_visual:bool)->bool:
@@ -118,6 +121,9 @@ func configure(w:SwissTerrain,rows:Dictionary,targets:SwissTargetField,show_visu
 	if native_art:
 		_prepare_meadow()
 		_prepare_rocks()
+		if FULL_GROUND.upgraded():
+			turf=TURF.new();add_child(turf)
+			if not turf.configure(world):push_error("Authentic native turf source unavailable")
 	print("LAST LIGHT ROAD SOURCE FOREST ",JSON.stringify(snapshot()))
 	return actual_forest_source_ready and (not native_art or (meadow_source_ready and rock_meshes.size()>=2))
 
@@ -190,7 +196,13 @@ func _prepare_meadow()->void:
 					var exact:=ROAD.distance(p,layout)
 					if exact.x<exact.y+.12:continue
 					var index:=posmod(seed,grass_variants.size())
-					grass_points.append({"p":p,"kind":0,"variant":index,"yaw":float(posmod(seed*17,991))/991.*TAU,"scale":.82+float(posmod(seed*31,101))/101.*.48})
+					var scale:=.82+float(posmod(seed*31,101))/101.*.48
+					if FULL_GROUND.upgraded():
+						# Occasional taller source accents only; dense short cover
+						# below is owned by the independent metric turf field.
+						if seed%7!=0:continue
+						scale=minf(scale,.22/grass_variants[index].get_aabb().size.y)
+					grass_points.append({"p":p,"kind":0,"variant":index,"yaw":float(posmod(seed*17,991))/991.*TAU,"scale":scale})
 	# Actual source-canopy positions, not a random 3D ground scatter.
 	# Two small native foliage clumps per selected woodland crown.
 	for i in sites.size():
@@ -255,6 +267,7 @@ func _plant_transform(row:Dictionary,mesh:Mesh)->Transform3D:
 
 func sync(p:Vector3)->void:
 	if not visual or not native_art or not meadow_source_ready:return
+	if is_instance_valid(turf):turf.sync(p)
 	if ROAD.contains(Vector2(p.x,p.z)):_replace_rocks()
 	if not ROAD.contains(Vector2(p.x,p.z)):
 		for b in batches.values():b.visible=false
@@ -296,4 +309,4 @@ func sync(p:Vector3)->void:
 	plant_count=grass_count+fern_count+weed_count
 
 func snapshot()->Dictionary:
-	return {"source_sites":tree_count,"source_tree_triangles":source_tree_triangles,"source_forest_ready":actual_forest_source_ready,"full_dense_fir_hero":hero_id,"full_young_source_fir":young_id,"rejected_non_tree_target_overlap":rejected_for_target,"native_complete_plants":meadow_source_ready,"native_grass_variants":grass_variants.size(),"native_fern_variants":fern_variants.size(),"native_weed_variants":weed_variants.size(),"actual_grass_instances":grass_count,"actual_fern_instances":fern_count,"actual_weed_instances":weed_count,"actual_plant_triangles":plant_triangles,"source_rock_mesh_variants":rock_meshes.size(),"actual_existing_rock_replacements":replaced_rocks.size(),"reduced_failed_tree_lods_used":false,"actual_source_layout_sha":ROAD.SHA}
+	return {"source_turf":turf.snapshot() if is_instance_valid(turf) else {},"source_sites":tree_count,"source_tree_triangles":source_tree_triangles,"source_forest_ready":actual_forest_source_ready,"full_dense_fir_hero":hero_id,"full_young_source_fir":young_id,"rejected_non_tree_target_overlap":rejected_for_target,"native_complete_plants":meadow_source_ready,"native_grass_variants":grass_variants.size(),"native_fern_variants":fern_variants.size(),"native_weed_variants":weed_variants.size(),"actual_grass_instances":grass_count,"actual_fern_instances":fern_count,"actual_weed_instances":weed_count,"actual_plant_triangles":plant_triangles,"source_rock_mesh_variants":rock_meshes.size(),"actual_existing_rock_replacements":replaced_rocks.size(),"reduced_failed_tree_lods_used":false,"actual_source_layout_sha":ROAD.SHA}

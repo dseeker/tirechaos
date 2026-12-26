@@ -68,7 +68,9 @@ func run()->void:
 	check(collider_count>100 and bad_collider==0,"actual existing SwissLandmarks cylinder physics at source-derived tree sites")
 	var signature:=JSON.stringify(site_rows).sha256_text()
 	check(world.height(3618.6,893.)>world.height(3580.6,860.),"actual surveyed road naturally descends NW without reshaping")
-	if ROAD.art():check(world.visual_material.shader.resource_path=="res://shaders/swiss_last_light_road_terrain.gdshader","native new road PBR and registered cover mask selected")
+	if ROAD.art():
+		var expected_shader:="res://shaders/swiss_last_light_road_ground_pbr.gdshader" if "--swiss-last-light-ground-cover" in OS.get_cmdline_user_args() else "res://shaders/swiss_last_light_road_terrain.gdshader"
+		check(world.visual_material.shader.resource_path==expected_shader,"native new road PBR and registered cover mask selected")
 	else:check(world.visual_material.shader.resource_path!="res://shaders/swiss_last_light_road_terrain.gdshader","shared original art uses same new physical road and forest sites")
 	print("ROAD SHARED SOURCE WITNESS ",JSON.stringify({"source_sha":surface.data_sha,"layout_sha":ROAD.SHA,"road_tree_count":road_tree_count,"legacy_tree_in_region":old_tree_in_region,"existing_physical_cylinders":collider_count,"min_road_edge_clearance_m":clearance,"tree_site_signature":signature,"ray_error_m":ray_error,"ray_normal_dot":normal_dot,"seam_error":seam,"source_error":direct,"direct_posts":direct_posts,"raw_dtm_triangles":face_count,"non_tree_target_count":targets.source_count,"road_grade_nw_m":world.height(3618.6,893.)-world.height(3580.6,860.)}))
 	print("SWISS LAST LIGHT ROAD SOURCE QA ",passes,"/",passes+failures)

@@ -2,6 +2,9 @@ extends RefCounted
 const ROAD=preload("res://scripts/swiss/swiss_last_light_road_layout.gd")
 const SOURCE:="res://assets/swiss_last_light/"
 const TERRAIN:="res://assets/terrain/"
+const GROUND:="res://assets/swiss_last_light_ground/"
+const GROUND_FLAG:="--swiss-last-light-ground-cover"
+static func upgraded()->bool:return ROAD.art() and GROUND_FLAG in OS.get_cmdline_user_args()
 static func create(layout:Dictionary)->ShaderMaterial:
 	if not ROAD.art() or layout.is_empty() or not ROAD.mask_verified():return null
 	var paths:Dictionary={
@@ -13,10 +16,23 @@ static func create(layout:Dictionary)->ShaderMaterial:
 		"rock_color":SOURCE+"rock_face_02/textures/rock_face_02_diff_2k.jpg","rock_normal":SOURCE+"rock_face_02/textures/rock_face_02_nor_gl_2k.jpg",
 		"snow_color":TERRAIN+"snow_02_albedo.jpg","snow_normal":TERRAIN+"snow_02_normal.jpg"
 	}
-	var material:=ShaderMaterial.new();material.shader=preload("res://shaders/swiss_last_light_road_terrain.gdshader")
+	var material:=ShaderMaterial.new();material.shader=load("res://shaders/swiss_last_light_road_ground_pbr.gdshader") if upgraded() else preload("res://shaders/swiss_last_light_road_terrain.gdshader")
 	for parameter in paths:
 		if not ResourceLoader.exists(paths[parameter]):return null
 		var resource:=load(paths[parameter]) as Texture2D
 		if resource==null:return null
 		material.set_shader_parameter(parameter,resource)
+	if upgraded():
+		# Every role uses the same original 2m provider footprint and actual
+		# 4K diffuse/GL normal/ARM/height. No synthesized surface or elevation.
+		for role in ["gravel","forest","grass"]:
+			var id:String={"gravel":"gravel_road","forest":"forrest_ground_03","grass":"leafy_grass"}[role]
+			for channel in ["color","normal","arm","height"]:
+				var file:String={"color":"diff.jpg","normal":"nor_gl.jpg","arm":"arm.jpg","height":"disp.png"}[channel]
+				var path:=GROUND+id+"/"+file
+				if not ResourceLoader.exists(path):return null
+				var tex:=load(path) as Texture2D
+				if tex==null or tex.get_width()!=4096 or tex.get_height()!=4096:return null
+				material.set_shader_parameter("full_"+role+"_"+channel,tex)
+		material.set_shader_parameter("near_full_pbr",true)
 	return material
