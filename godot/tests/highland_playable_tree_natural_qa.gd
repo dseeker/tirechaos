@@ -32,12 +32,11 @@ func attempt(index:int,native:bool)->Dictionary:
 	var forest:HighlandPlayableCanopy=w.highland_playable_canopy
 	var route:Dictionary=ROUTES[index]
 	var id:=str(route.id)
-	if forest==null or not forest.bodies.has(id):
+	if forest==null:
 		var why:="source tree not legally activated"
 		g.queue_free()
 		await process_frame
 		return {"ok":false,"id":id,"reason":why}
-	var body:StaticBody3D=forest.bodies[id]
 	var site_index:=-1
 	var site:Dictionary={}
 	for i in forest.sites.size():
@@ -45,6 +44,17 @@ func attempt(index:int,native:bool)->Dictionary:
 			site_index=i
 			site=forest.sites[i]
 	var q:Vector2=route.q
+	if site.is_empty():
+		g.queue_free()
+		await process_frame
+		return {"ok":false,"id":id,"reason":"source crown missing or unresolved"}
+	FreeExplorePlacement.sync_site(g,w,q)
+	for i in 3:await physics_frame
+	if not forest.bodies.has(id):
+		g.queue_free()
+		await process_frame
+		return {"ok":false,"id":id,"reason":"predictive source trunk not resident at legal approach"}
+	var body:StaticBody3D=forest.bodies[id]
 	var target:=Vector2(body.position.x,body.position.z)
 	var heading:Vector2=(target-q).normalized()
 	g.exploration_panel.close()
@@ -63,11 +73,11 @@ func attempt(index:int,native:bool)->Dictionary:
 	forest.sync(g.tire.global_position)
 	forest._rebuild(g.tire.global_position)
 	var key:=forest._key(site,0)
-	var same_root:=forest.groups.has(key) and forest.groups[key].ids.has(site_index) and body.position.is_equal_approx(site.pose.origin)
-	var world_alignment:=same_root
+	var same_root:bool=forest.groups.has(key) and forest.groups[key].ids.has(site_index) and body.position.is_equal_approx(site.pose.origin)
+	var world_alignment:bool=same_root
 	if native and same_root:
 		var group:Dictionary=forest.groups[key]
-		var at:=group.ids.find(site_index)
+		var at:int=group.ids.find(site_index)
 		var m:=group.nodes[0] as MultiMeshInstance3D
 		var part:Dictionary=forest.models[site.model].lods[0].parts[0]
 		world_alignment=world_alignment and m.multimesh.get_instance_transform(at).is_equal_approx(site.pose*part.pose)
@@ -75,9 +85,19 @@ func attempt(index:int,native:bool)->Dictionary:
 	var radius:float=site.segments[1].radius
 	var ray:=PhysicsRayQueryParameters3D.create(center-Vector3.RIGHT*(radius+.25),center+Vector3.RIGHT*(radius+.25),1,[w.surface.get_rid()])
 	var witness:=w.get_world_3d().direct_space_state.intersect_ray(ray)
-	var jolt_aligned:=not witness.is_empty() and witness.get("collider")==body and Vector3(witness.position).distance_to(center)<=radius*1.14+.012
-	var verified:=same_root and world_alignment and jolt_aligned
-	print("HIGHLAND TREE ALIGNMENT ",JSON.stringify({"id":id,"source_model":site.model,"source_role":site.role,"physical_root":str(body.position),"visual_root":str(site.pose.origin),"native_near_original_source_lod":same_root,"actual_native_multimesh_transform":world_alignment,"jolt_actual_trunk_ray":jolt_aligned,"ray_collider_position":str(witness.get("position",Vector3.ZERO)),"measured_collider_radius_m":radius,"source_height_m":site.source_height,"source_width_m":site.source_width,"source_seat_delta_m":absf(float(site.physical_seat)-float(site.source_seat))}))
+	var jolt_aligned:bool=not witness.is_empty() and witness.get("collider")==body and Vector3(witness.position).distance_to(center)<=radius*1.14+.012
+	var resident_shape_alignment:=true
+	for actual in forest.sites:
+		if not forest.bodies.has(actual.id):continue
+		var physical:StaticBody3D=forest.bodies[actual.id]
+		resident_shape_alignment=resident_shape_alignment and physical.position.is_equal_approx(actual.pose.origin) and physical.get_child_count()==actual.segments.size()
+		for k in physical.get_child_count():
+			var shape:=physical.get_child(k) as CollisionShape3D
+			var cylinder:=shape.shape as CylinderShape3D
+			var seg:Dictionary=actual.segments[k]
+			resident_shape_alignment=resident_shape_alignment and cylinder!=null and shape.position.is_equal_approx((seg.a+seg.b)*.5) and shape.basis.y.is_equal_approx((Vector3(seg.b)-Vector3(seg.a)).normalized()) and absf(cylinder.radius-float(seg.radius))<.0001 and absf(cylinder.height-Vector3(seg.a).distance_to(seg.b))<.0001
+	var verified:bool=same_root and world_alignment and jolt_aligned and resident_shape_alignment
+	print("HIGHLAND TREE ALIGNMENT ",JSON.stringify({"id":id,"source_model":site.model,"source_role":site.role,"physical_root":str(body.position),"visual_root":str(site.pose.origin),"native_near_original_source_lod":same_root,"actual_native_multimesh_transform":world_alignment,"jolt_actual_trunk_ray":jolt_aligned,"all_resident_shapes_match_source_pose":resident_shape_alignment,"ray_collider_position":str(witness.get("position",Vector3.ZERO)),"measured_collider_radius_m":radius,"source_height_m":site.source_height,"source_width_m":site.source_width,"source_seat_delta_m":absf(float(site.physical_seat)-float(site.source_seat))}))
 	if not verified:
 		g.queue_free()
 		await process_frame
@@ -95,7 +115,7 @@ func attempt(index:int,native:bool)->Dictionary:
 		lens.frustum_focal_length=35.
 		lens.frustum_near=.08
 		lens.frustum_far=18000.
-		var look:=g.tire.global_position.lerp(body.position+Vector3.UP*.8,.58)
+		var look:Vector3=g.tire.global_position.lerp(body.position+Vector3.UP*.8,.58)
 		lens.frustum_focus_distance=eye.distance_to(look)
 		cam.attributes=lens
 		cam.global_position=eye
@@ -119,7 +139,7 @@ func attempt(index:int,native:bool)->Dictionary:
 	var actual_contact:=false
 	for c in contacts:
 		if c.id==id and float(c.solver_delta_impulse_ns)>0.:actual_contact=true
-	var passed:=actual_contact and float(hit.get("evidence_ns",0.))>0. and g.total_path>0. and g.tire.global_position.distance_to(initial)>.1 and g.stage_score>=45
+	var passed:bool=actual_contact and float(hit.get("evidence_ns",0.))>0. and g.total_path>0. and g.tire.global_position.distance_to(initial)>.1 and g.stage_score>=45
 	var result:Dictionary={"ok":passed,"route_index":index,"id":id,"start":str(q),"source_tree_root":str(body.position),"chosen_tire":g.career.selected_id,"actual_legal_placement":checked.ok,"stage":g.biome,"frames":frames,"path_m":g.total_path,"score":g.stage_score,"actual_contact":actual_contact,"solver_hit":hit,"actual_contact_signals":contacts.duplicate(true),"initial":str(initial),"tire_end":str(g.tire.global_position),"forest":forest.snapshot(),"reason":"" if passed else "no positive solver hit of selected real source tree"}
 	print("HIGHLAND TREE NATURAL ATTEMPT ",JSON.stringify(result))
 	if native and passed:

@@ -710,9 +710,9 @@ func _terrain() -> void:
 		surface.add_child(shape)
 
 func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
-	if is_instance_valid(highland_playable_canopy):highland_playable_canopy.sync(p)
 	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.sync_focus(p)
 	if is_instance_valid(regional_stream):regional_stream.sync(p,v)
+	if is_instance_valid(highland_playable_canopy):highland_playable_canopy.sync(p,v)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.sync(p,v)
 	if is_instance_valid(caldera_rock_landscape) and is_instance_valid(caldera_rock_landscape.distributed):caldera_rock_landscape.distributed.sync(p,v)
 	if is_instance_valid(caldera_clipmap):

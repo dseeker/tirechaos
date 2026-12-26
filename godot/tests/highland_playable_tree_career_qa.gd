@@ -4,11 +4,14 @@ extends SceneTree
 var bad:=0
 var checks:=0
 var tree_contacts:Array=[]
+var contact_history:Array=[]
+var trajectory:Array=[]
 func _initialize()->void:call_deferred("run")
 func check(v:bool,msg:String)->void:
 	checks+=1;bad+=int(not v)
 	print(("PASS " if v else "FAIL ")+msg)
 func _contact(body:Node,g:Node)->void:
+	if contact_history.size()<2500:contact_history.append({"body":str(body.name),"time":g.time,"position":str(g.tire.global_position),"velocity":str(g.tire.linear_velocity)})
 	if not body.is_in_group("highland_source_tree"):return
 	tree_contacts.append({"body":str(body.name),"time":g.time,"tire_position":str(g.tire.global_position),"incoming":str(g.pre_contact_dir*g.pre_contact_speed),"outgoing":str(g.tire.linear_velocity),"delta_impulse_ns":g.tire.mass*(g.pre_contact_dir*g.pre_contact_speed-g.tire.linear_velocity).length()})
 func run()->void:
@@ -28,17 +31,13 @@ func run()->void:
 	if candidate:
 		if forest==null:quit(3);return
 		var m:=forest.snapshot()
-		check(m.active and m.actual_playable_physical_tree_proxies>=360 and m.actual_collision_bodies==m.actual_playable_physical_tree_proxies and m.actual_trunk_collision_shapes>=m.actual_collision_bodies and m.unmatched_source_shape_ids.size()==10 and m.actual_playable_physical_tree_proxies+m.unmatched_source_shape_ids.size()+m.source_conflict_ids.size()==398,"actual complete source accounting; matched trees every physical; unresolved not visually faked")
+		check(m.active and m.actual_playable_physical_tree_proxies>=360 and m.source_physical_collider_recipes==m.actual_playable_physical_tree_proxies and m.source_trunk_collision_shape_recipes>=m.source_physical_collider_recipes and m.actual_live_collision_bodies==0 and m.unmatched_source_shape_ids.size()==10 and m.actual_playable_physical_tree_proxies+m.unmatched_source_shape_ids.size()+m.source_conflict_ids.size()==398,"actual complete source accounting; matched trees every physical; unresolved not visually faked")
 		var aligned:=true
 		for site in forest.sites:
-			var body:StaticBody3D=forest.bodies[site.id]
-			aligned=aligned and body.position.is_equal_approx(site.pose.origin) and body.get_child_count()==site.segments.size() and body.is_in_group("terrain_obstacle") and body.collision_layer==1
-			for i in body.get_child_count():
-				var shape:=body.get_child(i) as CollisionShape3D
-				var seg:Dictionary=site.segments[i]
-				var cylinder:=shape.shape as CylinderShape3D
-				aligned=aligned and cylinder!=null and shape.position.is_equal_approx((seg.a+seg.b)*.5) and shape.basis.y.is_equal_approx((Vector3(seg.b)-Vector3(seg.a)).normalized()) and absf(cylinder.radius-float(seg.radius))<.0001 and absf(cylinder.height-Vector3(seg.a).distance_to(seg.b))<.0001
-		check(aligned and m.max_physical_source_seat_delta_m<=.025,"actual all physical source body root, shape offset/radius/axis and original visual source pose alignment")
+			aligned=aligned and site.segments.size()>0 and absf(float(site.physical_seat)-float(site.source_seat))<=.025 and absf(site.pose.origin.y-float(site.physical_seat))<.001
+			for seg in site.segments:
+				aligned=aligned and float(seg.radius)>0. and Vector3(seg.a).distance_to(seg.b)>.001
+		check(aligned and m.max_physical_source_seat_delta_m<=.025,"actual all source collider recipes and original visual pose aligned; no unrelated Jolt bodies before launch")
 		print("HIGHLAND PLAYABLE ACTUAL ",JSON.stringify(m))
 	g._select_tire(2)
 	g.slow_enabled=false
@@ -55,10 +54,13 @@ func run()->void:
 	while g.state=="RUNNING" and observed<36000:
 		await physics_frame
 		observed+=1
+		if observed<=30 or observed%60==0:
+			trajectory.append({"frame":observed,"position":str(g.tire.global_position),"velocity":str(g.tire.linear_velocity),"spin":str(g.tire.angular_velocity),"score":g.stage_score,"resident_source_bodies":forest.bodies.size() if forest!=null else 0})
 		if observed%600==0:print("HIGHLAND CAREER PROGRESS ",observed," time=",g.time," path=",g.total_path," speed=",g.tire.linear_velocity.length())
 	var hit_evidence:=true
 	for hit in g.career_hits.hits.values():hit_evidence=hit_evidence and float(hit.get("evidence_ns",0.))>0.
 	check(g.state=="RESULTS" and g.total_path>0. and g.tire.global_position.distance_to(initial)>.1 and hit_evidence,"actual original legal physical career terminal and actual positive solver contact evidence")
 	print("HIGHLAND PLAYABLE CAREER ",JSON.stringify({"candidate":candidate,"physics_frames":observed,"state":g.state,"path_m":g.total_path,"drop_m":initial.y-g.tire.global_position.y,"score":g.stage_score,"hits":g.career_hits.hits,"target":target.target_id,"tire":g.career.selected_id,"aim":g.aim_slider.value,"power":g.power_slider.value,"actual_source_tree_contacts":tree_contacts}))
+	print("HIGHLAND CAREER TRACE ",JSON.stringify({"trajectory":trajectory,"contact_history":contact_history,"final_forest":forest.snapshot() if forest!=null else {}}))
 	print("HIGHLAND PLAYABLE CAREER QA ",checks-bad,"/",checks)
 	quit(bad)

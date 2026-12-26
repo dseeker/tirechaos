@@ -14,6 +14,9 @@ const MAX_FULL=12
 const MAX_MEDIUM=40
 const MAX_TRIANGLES=2100000
 const CELL=128.
+const PHYSICS_RADIUS=180.
+const PHYSICS_FORECAST_SEC=2.0
+const PHYSICS_RETIRE_MARGIN=60.
 var status:="uninitialized"
 var models:Dictionary={}
 var sites:Array=[]
@@ -24,6 +27,14 @@ var rejected_conflict:Array=[]
 var model_counts:Dictionary={}
 var role_counts:Dictionary={}
 var shape_count:=0
+var active_shapes:=0
+var peak_bodies:=0
+var peak_active_shapes:=0
+var activations:=0
+var retirements:=0
+var protected_radius:=PHYSICS_RADIUS
+var source_physics_ids:Dictionary={}
+var physics_material:PhysicsMaterial
 var max_seat_error:=0.
 var min_radius:=INF
 var max_radius:=0.
@@ -165,55 +176,82 @@ func setup(w:Variant)->bool:
 		if overlap:
 			rejected_conflict.append(row.id)
 			continue
+		for seg in segments:
+			shape_count+=1
+			min_radius=minf(min_radius,float(seg.radius))
+			max_radius=maxf(max_radius,float(seg.radius))
 		var cell:=Vector2i((q/CELL).floor())
 		sites.append({"id":row.id,"model":best,"role":role,"pose":pose,"cell":cell,"source_height":h,"source_width":width,"source_seat":y,"physical_seat":seat,"fit":fit,"segments":segments})
 		max_seat_error=maxf(max_seat_error,absf(seat-y))
 		model_counts[best]=int(model_counts.get(best,0))+1
 		role_counts[str(role)]=int(role_counts.get(str(role),0))+1
 	if seen!=398 or rejected_shape.size()!=10 or sites.size()+rejected_shape.size()+rejected_conflict.size()!=398 or sites.size()<360:return _fail("source site accounting")
-	# Static branch shapes and render transforms are rooted in exactly same pose.
-	# Caps and axes lie inside sampled original bark in all LODs. No scaled
-	# collision object: bake conservative radius/height in real world units.
-	var pm:=PhysicsMaterial.new()
-	pm.friction=.82
-	pm.bounce=.12
-	for site in sites:
-		var body:=StaticBody3D.new()
-		body.name=str(site.id)
-		body.add_to_group("terrain_obstacle")
-		body.add_to_group("highland_source_tree")
-		body.set_meta("scenery_kind","tree")
-		body.set_meta("source_canopy_id",site.id)
-		body.set_meta("source_canopy_role",site.role)
-		body.collision_layer=1
-		body.collision_mask=4|8
-		body.physics_material_override=pm
-		body.position=site.pose.origin
-		for seg in site.segments:
-			var a:Vector3=seg.a
-			var b:Vector3=seg.b
-			var axis:Vector3=(b-a).normalized()
-			var shape:=CylinderShape3D.new()
-			shape.radius=float(seg.radius)
-			shape.height=a.distance_to(b)
-			var node:=CollisionShape3D.new()
-			node.shape=shape
-			node.transform=Transform3D(Basis(Quaternion(Vector3.UP,axis)),(a+b)*.5)
-			body.add_child(node)
-			shape_count+=1
-			min_radius=minf(min_radius,shape.radius)
-			max_radius=maxf(max_radius,shape.radius)
-		add_child(body)
-		bodies[site.id]=body
+	# Source descriptors persist for all trees; physical StaticBody3D nodes
+	# resident wherever an actual tire/debris can reach in the streamed world.
+	# Do not preallocate hundreds of unrelated Jolt bodies before tire creation:
+	# preserve existing solver ordering in unvisited terrain.
+	physics_material=PhysicsMaterial.new()
+	physics_material.friction=.82
+	physics_material.bounce=.12
 	active=true
-	status="verified physical historical source crown proxies"
+	status="verified predictive resident physical historical source crown proxies"
 	focus=Vector3(-12.,p.height(-12.,0.),0.)
 	_rebuild(focus)
+	sync(focus,Vector3.ZERO)
 	setup_ms=float(Time.get_ticks_usec()-start)/1000.
 	return true
 
-func sync(p:Vector3)->void:
+func _activate(site:Dictionary)->void:
+	var body:=StaticBody3D.new()
+	body.name=str(site.id)
+	body.add_to_group("terrain_obstacle")
+	body.add_to_group("highland_source_tree")
+	body.set_meta("scenery_kind","tree")
+	body.set_meta("source_canopy_id",site.id)
+	body.set_meta("source_canopy_role",site.role)
+	body.collision_layer=1
+	body.collision_mask=4|8
+	body.physics_material_override=physics_material
+	body.position=site.pose.origin
+	for seg in site.segments:
+		var a:Vector3=seg.a
+		var b:Vector3=seg.b
+		var axis:Vector3=(b-a).normalized()
+		var shape:=CylinderShape3D.new()
+		shape.radius=float(seg.radius)
+		shape.height=a.distance_to(b)
+		var node:=CollisionShape3D.new()
+		node.shape=shape
+		node.transform=Transform3D(Basis(Quaternion(Vector3.UP,axis)),(a+b)*.5)
+		body.add_child(node)
+		active_shapes+=1
+	add_child(body)
+	bodies[site.id]=body
+	source_physics_ids[site.id]=true
+	activations+=1
+	peak_bodies=maxi(peak_bodies,bodies.size())
+	peak_active_shapes=maxi(peak_active_shapes,active_shapes)
+
+func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 	focus=p
+	if not active:return
+	var a:=Vector2(p.x,p.z)
+	var vel:=Vector2(v.x,v.z)
+	var b:=a+vel*PHYSICS_FORECAST_SEC
+	protected_radius=PHYSICS_RADIUS+minf(180.,vel.length())
+	for site in sites:
+		var origin:Vector3=site.pose.origin
+		var q:=Vector2(origin.x,origin.z)
+		var distance:=q.distance_to(Geometry2D.get_closest_point_to_segment(q,a,b)) if a.distance_squared_to(b)>.0001 else q.distance_to(a)
+		if distance<=protected_radius and not bodies.has(site.id):
+			_activate(site)
+		elif distance>protected_radius+PHYSICS_RETIRE_MARGIN and bodies.has(site.id):
+			var old:StaticBody3D=bodies[site.id]
+			active_shapes-=old.get_child_count()
+			remove_child(old)
+			old.queue_free()
+			bodies.erase(site.id)
+			retirements+=1
 
 func _process(delta:float)->void:
 	if not active:return
@@ -288,4 +326,4 @@ func _remove_group(key:String)->void:
 	groups.erase(key)
 
 func snapshot()->Dictionary:
-	return {"status":status,"active":active,"source_plan_hash":PLAN_HASH,"trunk_proof_hash":TRUNK_HASH,"playable_source_records":398,"actual_playable_physical_tree_proxies":sites.size(),"actual_collision_bodies":bodies.size(),"actual_trunk_collision_shapes":shape_count,"unmatched_source_shape_ids":rejected_shape,"source_conflict_ids":rejected_conflict,"source_role_counts":role_counts,"original_model_counts":model_counts,"max_physical_source_seat_delta_m":max_seat_error,"min_trunk_radius_m":min_radius,"max_trunk_radius_m":max_radius,"current_source_triangles":current_triangles,"peak_source_triangles":peak_triangles,"lod_counts":lod_count,"visual_cell_groups":groups.size(),"max_rebuild_ms":max_rebuild_ms,"setup_ms":setup_ms}
+	return {"status":status,"active":active,"source_plan_hash":PLAN_HASH,"trunk_proof_hash":TRUNK_HASH,"playable_source_records":398,"actual_playable_physical_tree_proxies":sites.size(),"source_physical_collider_recipes":sites.size(),"actual_live_collision_bodies":bodies.size(),"source_trunk_collision_shape_recipes":shape_count,"actual_live_trunk_collision_shapes":active_shapes,"peak_live_collision_bodies":peak_bodies,"peak_live_collision_shapes":peak_active_shapes,"unique_source_resident_ids":source_physics_ids.size(),"activations":activations,"retirements":retirements,"current_protected_radius_m":protected_radius,"predictive_forecast_seconds":PHYSICS_FORECAST_SEC,"unmatched_source_shape_ids":rejected_shape,"source_conflict_ids":rejected_conflict,"source_role_counts":role_counts,"original_model_counts":model_counts,"max_physical_source_seat_delta_m":max_seat_error,"min_trunk_radius_m":min_radius,"max_trunk_radius_m":max_radius,"current_source_triangles":current_triangles,"peak_source_triangles":peak_triangles,"lod_counts":lod_count,"visual_cell_groups":groups.size(),"max_rebuild_ms":max_rebuild_ms,"setup_ms":setup_ms}
