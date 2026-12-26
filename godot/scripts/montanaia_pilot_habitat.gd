@@ -15,6 +15,8 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	var rng:=RandomNumberGenerator.new();rng.seed=745830
 	for i in input.trees.size():
 		var q:Array=input.trees[i];var p:=Vector2(q[0],q[1])
+		var source_mesh:RefCounted=(profile as MontanaiaPilotTerrain).original_mesh
+		if source_mesh!=null and source_mesh.covers(p.x,p.y):continue # actual scan includes real surface, avoid duplicated source vegetation
 		if profile.normal_at(p.x,p.y).y<.83:continue
 		# Existing genuine Poly Haven alpine fir scan plus its audited
 		# near/far/wood-collision surfaces, not a billboard tripwire.

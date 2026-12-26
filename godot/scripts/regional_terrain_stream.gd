@@ -68,9 +68,19 @@ var survey_facet_retires:=0
 var survey_facet_discards:=0
 var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
+var original_montanaia:RefCounted
+func _dtm(x:float,z:float)->float:
+	return float(profile.call("base_dtm_height",x,z)) if original_montanaia!=null else profile.height(x,z)
+func _source_cut_tile(k:Vector2i)->bool:
+	if original_montanaia==null:return false
+	var o:=_origin(k)
+	return original_montanaia.affects_tile(Vector2(o.x,o.z),float(TILE))
+func _source_cut_cell(p:Vector2,size:int)->bool:
+	return original_montanaia!=null and original_montanaia.cut_cell(p,float(size))
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
 	world=land
 	profile=info
+	if profile is MontanaiaPilotTerrain:original_montanaia=(profile as MontanaiaPilotTerrain).original_mesh
 	collider=body
 	material=mat
 	dense_visuals=DisplayServer.get_name()!="headless"
@@ -94,13 +104,17 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				coarse[k]=null
 			else:
 				var m:=MeshInstance3D.new()
-				m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
+				m.mesh=_mesh(k,1 if _source_cut_tile(k) else int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
 				m.material_override=material
 				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() or profile is MontanaiaPilotTerrain else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
 				add_child(m)
 				coarse[k]=m
 				if profile.dense_geometry:base_meshes[k]=m.mesh
+	if original_montanaia!=null:
+		for k in coarse:
+			if _source_cut_tile(k):_add_edges(k,survey_static_edges)
+		original_montanaia.mount(self,collider,material)
 	if not survey_cliff_spacings.is_empty():
 		for k in survey_cliff_spacings:
 			if int(survey_cliff_spacings[k])!=profile.coarse_spacing_m:_add_edges(k,survey_static_edges)
@@ -218,7 +232,7 @@ func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
 	if profile.dense_geometry:
 		heights.resize((cells+1)*(cells+1))
 		for ix in cells+1:
-			for iz in cells+1:heights[ix*(cells+1)+iz]=profile.height(ori.x+ix*spacing,ori.z+iz*spacing)
+			for iz in cells+1:heights[ix*(cells+1)+iz]=_dtm(ori.x+ix*spacing,ori.z+iz*spacing)
 	for ix in cells+1:
 		for iz in cells+1:
 			var x:=float(ix*spacing)
@@ -228,17 +242,18 @@ func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
 			var normal:=Vector3.UP
 			if DisplayServer.get_name()!="headless":
 				if profile.dense_geometry:
-					var west:=heights[(ix-1)*(cells+1)+iz] if ix>0 else profile.height(wx-spacing,wz)
-					var east:=heights[(ix+1)*(cells+1)+iz] if ix<cells else profile.height(wx+spacing,wz)
-					var north:=heights[ix*(cells+1)+iz-1] if iz>0 else profile.height(wx,wz-spacing)
-					var south:=heights[ix*(cells+1)+iz+1] if iz<cells else profile.height(wx,wz+spacing)
+					var west:=heights[(ix-1)*(cells+1)+iz] if ix>0 else _dtm(wx-spacing,wz)
+					var east:=heights[(ix+1)*(cells+1)+iz] if ix<cells else _dtm(wx+spacing,wz)
+					var north:=heights[ix*(cells+1)+iz-1] if iz>0 else _dtm(wx,wz-spacing)
+					var south:=heights[ix*(cells+1)+iz+1] if iz<cells else _dtm(wx,wz+spacing)
 					normal=Vector3(west-east,spacing*2.0,north-south).normalized()
 				else:normal=profile.normal_at(wx,wz)
 			s.set_normal(normal)
 			s.set_uv(Vector2(wx,wz)/3.2)
-			s.add_vertex(Vector3(x,heights[ix*(cells+1)+iz] if profile.dense_geometry else profile.height(wx,wz),z))
+			s.add_vertex(Vector3(x,heights[ix*(cells+1)+iz] if profile.dense_geometry else _dtm(wx,wz),z))
 	for ix in cells:
 		for iz in cells:
+			if _source_cut_cell(Vector2(ori.x+ix*spacing,ori.z+iz*spacing),spacing):continue
 			var a:=ix*(cells+1)+iz
 			var b:=a+cells+1
 			for i in [a,b,a+1,b,b+1,a+1]:s.add_index(i)
@@ -297,7 +312,7 @@ func _prepare_dense_arrays(k:Vector2i)->Dictionary:
 	heightmap.resize(count)
 	for ix in stride:
 		for iz in stride:
-			var h:=profile.height(ori.x+ix*spacing,ori.z+iz*spacing)
+			var h:=_dtm(ori.x+ix*spacing,ori.z+iz*spacing)
 			heights[ix*stride+iz]=h
 			heightmap[iz*stride+ix]=h
 	var vertices:=PackedVector3Array()
@@ -313,10 +328,10 @@ func _prepare_dense_arrays(k:Vector2i)->Dictionary:
 			var wx:=ori.x+x;var wz:=ori.z+z
 			var n:=Vector3.UP
 			if dense_visuals:
-				var west:=heights[i-stride] if ix>0 else profile.height(wx-spacing,wz)
-				var east:=heights[i+stride] if ix<cells else profile.height(wx+spacing,wz)
-				var north:=heights[i-1] if iz>0 else profile.height(wx,wz-spacing)
-				var south:=heights[i+1] if iz<cells else profile.height(wx,wz+spacing)
+				var west:=heights[i-stride] if ix>0 else _dtm(wx-spacing,wz)
+				var east:=heights[i+stride] if ix<cells else _dtm(wx+spacing,wz)
+				var north:=heights[i-1] if iz>0 else _dtm(wx,wz-spacing)
+				var south:=heights[i+1] if iz<cells else _dtm(wx,wz+spacing)
 				n=Vector3(west-east,spacing*2.0,north-south).normalized()
 				var t:=(Vector3.RIGHT-n*n.x).normalized()
 				if t.length_squared()<.5:t=Vector3.FORWARD
@@ -329,7 +344,15 @@ func _prepare_dense_arrays(k:Vector2i)->Dictionary:
 	arrays[Mesh.ARRAY_VERTEX]=vertices
 	arrays[Mesh.ARRAY_NORMAL]=normals
 	arrays[Mesh.ARRAY_TEX_UV]=uvs
-	arrays[Mesh.ARRAY_INDEX]=dense_indices
+	if _source_cut_tile(k):
+		var cut:=PackedInt32Array()
+		for ix in cells:
+			for iz in cells:
+				if _source_cut_cell(Vector2(ori.x+ix*spacing,ori.z+iz*spacing),spacing):continue
+				var a:=ix*stride+iz;var b:=a+stride
+				cut.append_array(PackedInt32Array([a,b,a+1,b,b+1,a+1]))
+		arrays[Mesh.ARRAY_INDEX]=cut
+	else:arrays[Mesh.ARRAY_INDEX]=dense_indices
 	if dense_visuals:arrays[Mesh.ARRAY_TANGENT]=tangents
 	return {"arrays":arrays,"heightmap":heightmap,"ms":float(Time.get_ticks_usec()-started)/1000.0}
 func _finish_prefetch()->void:
@@ -479,6 +502,9 @@ func _update_facet_lod(dt:float)->void:
 		survey_facet_worker.start(_prepare_facet_arrays.bind(k,int(survey_cliff_spacings[k])))
 		break
 func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
+	if original_montanaia!=null:
+		var cam:=get_viewport().get_camera_3d()
+		original_montanaia.sync_lod(cam.global_position if cam!=null else p)
 	_predict_prefetch(p,v)
 	var k:=_key(p)
 	if coarse.has(center_key):
@@ -520,7 +546,7 @@ func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 # Edge key (lower x/y tile index, axis 0 east or 1 south). A boundary
 # beyond the playable map uses exact scenic apron coarse inner-edge samples.
 func _visual_spacing(k:Vector2i)->int:
-	if fine.has(k):return profile.fine_spacing_m
+	if fine.has(k) or _source_cut_tile(k):return profile.fine_spacing_m
 	if medium_tiles.has(k):return maxi(4,profile.coarse_spacing_m/4)
 	return int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))
 func _add_edges(k:Vector2i,wanted:Dictionary)->void:
@@ -579,7 +605,7 @@ func _activate(k:Vector2i)->void:
 		visual.add_child(skirt)
 	var shape:=CollisionShape3D.new()
 	shape.position=origin
-	if profile.dense_geometry and not profile is KilaueaSurveyRegion:
+	if profile.dense_geometry and not profile is KilaueaSurveyRegion and not _source_cut_tile(k):
 		# Godot's regular-grid HeightMapShape uses matching triangle diagonal
 		# and takes native float32 posts. No redundant concave mesh BVH.
 		var terrain_shape:=HeightMapShape3D.new()
@@ -611,6 +637,8 @@ func _retire(k:Vector2i)->void:
 	fine.erase(k)
 	if is_instance_valid(coarse[k]):coarse[k].show()
 func _local_scatter(k:Vector2i,parent:Node3D)->void:
+	# Actual photographed scan already contains its rocky surface; no duplicate procedural microclasts on cut tiles.
+	if _source_cut_tile(k):return
 	# Non-colliding small ground rock/foliage dressing; solid boulders and
 	# trees/targets are the explicit physical placements from MountainWorld.
 	var ori:=_origin(k)
@@ -638,4 +666,4 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(inst)
 func snapshot()->Dictionary:
-	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	return {"original_montanaia":original_montanaia.snapshot() if original_montanaia!=null else {},"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}

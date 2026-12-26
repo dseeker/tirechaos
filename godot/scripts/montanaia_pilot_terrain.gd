@@ -6,6 +6,7 @@ const FLAG:="--dolomite-montanaia-pilot"
 var field:=MontanaiaPilotField.new()
 var loaded:=false
 var refuge:=Vector2.ZERO
+var original_mesh:RefCounted
 func configure(index:int=2)->void:
 	super.configure(index)
 	loaded=field.initialize()
@@ -14,17 +15,35 @@ func configure(index:int=2)->void:
 	# streamer needs exactly 16x16 tiles. All 2601² source posts retained.
 	minimum=field.origin+Vector2(20,20);maximum=minimum+Vector2(2560,2560)
 	coarse_spacing_m=4;enable_dense_geometry();fine_spacing_m=1
+	if not OS.has_feature("web") and "--dolomite-montanaia-original-mesh" in OS.get_cmdline_user_args():
+		var candidate:RefCounted=load("res://scripts/montanaia_original_mesh_source.gd").new()
+		if candidate.initialize(self):original_mesh=candidate
+		else:push_warning("Original Montanaia mesh disabled; exact prior terrain retained: "+str(candidate.status))
 	var q:Array=field.manifest.refuge_world_xz;refuge=Vector2(q[0],q[1])
 	finish_x=refuge.distance_to(ORIGIN);valley_y=float(field.manifest.terrain_elevation_range_m[0])-field.datum
 	drop=height(ORIGIN.x,ORIGIN.y)-valley_y
-func height(x:float,z:float)->float:return field.height(x,z) if loaded else super.height(x,z)
+func base_dtm_height(x:float,z:float)->float:return field.height(x,z) if loaded else super.height(x,z)
+func height(x:float,z:float)->float:
+	if original_mesh!=null and original_mesh.covers(x,z):
+		var source_y:float=original_mesh.height_at(x,z)
+		if is_finite(source_y):return source_y
+	return base_dtm_height(x,z)
+func collision_height(x:float,z:float)->float:
+	if original_mesh!=null and original_mesh.covers(x,z):
+		var source_y:float=original_mesh.height_at(x,z)
+		if is_finite(source_y):return source_y
+	# The old 1m terrain triangulation is retained exactly outside the cut.
+	return super.collision_height(x,z)
 func absolute_elevation(x:float,z:float)->float:return field.absolute_height(x,z)
 func surveyed_apron_bounds()->Rect2:return Rect2(field.origin,Vector2(2600,2600))
 func surveyed_apron_height(p:Vector2)->float:return height(p.x,p.y)
 func surveyed_apron_normal(p:Vector2)->Vector3:return normal_at(p.x,p.y)
 func surveyed_apron_spacing()->float:return 4.0
 func outside(p:Vector3)->bool:
-	return p.x<minimum.x or p.x>maximum.x or p.z<minimum.y or p.z>maximum.y or p.y<height(p.x,p.z)-10.0
+	if p.x<minimum.x or p.x>maximum.x or p.z<minimum.y or p.z>maximum.y:return true
+	# Actual 3D source can contain accessible overhangs below its upper height query.
+	if original_mesh!=null and original_mesh.inner.has_point(Vector2(p.x,p.z)):return p.y<float(original_mesh.source_min_y)-10.0
+	return p.y<height(p.x,p.z)-10.0
 func inside(p:Vector2,margin:=0.0)->bool:return p.x>=minimum.x+margin and p.x<=maximum.x-margin and p.y>=minimum.y+margin and p.y<=maximum.y-margin
 func radius_at(a:float)->float:
 	var v:=Vector2(sin(a),-cos(a));var r:=INF
@@ -61,4 +80,4 @@ func target_layout()->Array[Dictionary]:
 			out.append({"site":accept,"kind":kind,"light_mass":.18 if kind==0 else 0.0})
 	return out
 func survey_snapshot()->Dictionary:
-	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":true}
+	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":original_mesh==null,"original_registered_mesh":original_mesh.snapshot() if original_mesh!=null else {}}

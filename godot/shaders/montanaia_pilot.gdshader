@@ -17,6 +17,7 @@ uniform sampler2D meadow_albedo:source_color,repeat_enable,filter_linear_mipmap_
 uniform sampler2D meadow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D meadow_rough:repeat_enable,filter_linear_mipmap;
 uniform bool distant_backdrop=false;
+uniform bool registered_source_collar=false; // only actual source join; ordinary terrain unchanged
 varying vec3 world_p;
 varying vec3 world_n;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -95,5 +96,6 @@ void fragment(){
  vec2 duv=(p-detail_origin)/400.;float edge=clamp(min(min(duv.x,duv.y),min(1.-duv.x,1.-duv.y))/.045,0.,1.);
  float source_residual=(texture(geo_detail,duv).r-.5)*2.;col*=exp(source_residual*.10*edge*(1.-cliff)*smoothstep(4.,60.,distance_m));
  ALBEDO=clamp(col,vec3(.025),vec3(.65));ROUGHNESS=clamp(rough,.63,.95);SPECULAR=.22;
+ if(registered_source_collar){ALBEDO=mix(ALBEDO,COLOR.rgb,COLOR.a);ROUGHNESS=mix(ROUGHNESS,.95,COLOR.a);perturb*=1.-COLOR.a;}
  perturb-=n*dot(perturb,n);NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*.27*(1.-smoothstep(110.,850.,distance_m))),0.)).xyz);
 }
