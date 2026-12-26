@@ -35,8 +35,16 @@ for path in map(Path,sys.argv[1:]):
             contact=set()
             cascades={}
             cascade_score=0
-            assert -35.0<=d["aim"]<=35.0 and 2.0<=d["power"]<=14.0
+            assert d["mode"]==mode
+            # Golf must recover from any actual lie, including beside or
+            # behind its green. Other forward precision trials keep +/-35.
+            aim_limit=180.0 if mode=="TIRE GOLF" else 35.0
+            assert -aim_limit<=d["aim"]<=aim_limit and 2.0<=d["power"]<=14.0
             assert all(map(math.isfinite,d["position"]+d["velocity"]))
+            vx,_,vz=d["velocity"]
+            assert math.hypot(vx,vz)>0
+            measured_heading=math.degrees(math.atan2(vz,vx))
+            assert abs((measured_heading-d["aim"]+180.0)%360.0-180.0)<0.01
         elif event=="advanced_sample":
             assert all(map(math.isfinite,d["position"]+d["velocity"]))
             assert d["time"]>=0
