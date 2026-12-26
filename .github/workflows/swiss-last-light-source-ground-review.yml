@@ -99,7 +99,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y python3-numpy python3-pil
-          /usr/bin/python3 godot/tools/fetch_swiss_last_light_ground.py --out godot/assets/swiss_last_light_ground --source-chroma godot/assets/swiss_last_light/road/grass_source_chromaticity.json | tee review/full-ground-source.log
+          /usr/bin/python3 godot/tools/fetch_swiss_last_light_ground.py --out godot/assets/swiss_last_light_ground --source-chroma godot/assets/swiss_last_light/road/grass_source_chromaticity.json --pin godot/assets/swiss_last_light/road/ground_material_source_pinned.json | tee review/full-ground-source.log
           cp godot/assets/swiss_last_light_ground/SOURCE-MATERIALS.json review/ground-source-manifest.json
       - name: Set up actual native renderer
         run: |
@@ -140,6 +140,7 @@ jobs:
           args+=(--suv-full-scan-hero)
           if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--swiss-last-light-ground-cover); fi
           timeout 2400s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 24 --script tests/swiss_last_light_authentic_suv_motion.gd -- "${args[@]}" --capture-start=3618.6,893 --capture-heading=313.3 --capture-power=14 --capture-frames=24 --capture-road-composition --capture-road-camera-right --capture-dir="$PWD/review" --capture-source-sha="$GITHUB_SHA" --trace="$PWD/review/trace.jsonl" --trace-stride=5 2>&1 | tee review/render.log
+          ! grep -Ei "SCRIPT ERROR|SHADER ERROR|Shader compilation failed" review/render.log
           ffmpeg -v error -framerate 24 -i review/frame%04d.png -frames:v 24 -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -an review/moving.mp4
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of json review/moving.mp4 >review/video.json
           /usr/bin/python3 godot/tools/validate_swiss_last_light_authentic_suv_motion.py review
@@ -148,6 +149,12 @@ jobs:
         with:
           name: last-light-source-ground-${{ matrix.arm }}
           path: review/
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && matrix.arm == 'candidate' }}
+        with:
+          name: last-light-ground-original-source-bytes
+          path: godot/assets/swiss_last_light_ground/
+          retention-days: 30
   compare:
     needs: render
     runs-on: ubuntu-latest

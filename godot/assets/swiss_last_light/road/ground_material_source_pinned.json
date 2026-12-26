@@ -1,0 +1,313 @@
+{
+  "assets": {
+    "forrest_ground_03": {
+      "api_info": {
+        "attributes": {
+          "condition": [
+            "weathered"
+          ],
+          "origin": "natural",
+          "setting": "outdoor",
+          "surface_use": "ground"
+        },
+        "authors": {
+          "Rob Tuytel": "All"
+        },
+        "categories": [
+          "terrain",
+          "outdoor",
+          "natural"
+        ],
+        "category": "Ground & Terrain/Forest Floor/Pine Needle Litter",
+        "category_id": "8f7b5218-24b6-53f1-9298-0d51d2d0764e",
+        "date_published": 1544764483,
+        "description": "Free 8K texture of a dry forest floor with compact soil, fallen pine needles, leaf litter and twigs; rough, fibrous surface and muted brown tones.",
+        "dimensions": [
+          2000,
+          2000
+        ],
+        "download_count": 42348,
+        "files_hash": "c49b32586b5ba1abda47c1180d540d91aa18102d",
+        "img_version": "af1d852b",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "name": "Forest Ground 03",
+        "old_id": 180,
+        "tags": [
+          "pine",
+          "needles",
+          "forest",
+          "plant debris",
+          "dirt soil",
+          "leaf litter",
+          "twigs",
+          "fallen leaves",
+          "ground cover",
+          "fallen pine needles",
+          "dry grass"
+        ],
+        "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/forrest_ground_03.png?width=256&height=256&format=webp&v=af1d852b",
+        "type": 1
+      },
+      "asset_url": "https://polyhaven.com/a/forrest_ground_03",
+      "maps": {
+        "arm": {
+          "bytes": 5529535,
+          "file": "forrest_ground_03/arm.jpg",
+          "md5": "0d0ccaf7169317a1ae9fb5c973f44268",
+          "provider_api_field": "arm",
+          "sha256": "69d2a26ba0545d8e7e6b0ae87e2521199613d0a065923b076904d866225ea8dc",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_arm_4k.jpg"
+        },
+        "diff": {
+          "bytes": 13090351,
+          "file": "forrest_ground_03/diff.jpg",
+          "md5": "7626e0e4001c4e34cdd62c81d86408fd",
+          "provider_api_field": "Diffuse",
+          "sha256": "404cc658c5ba6c6e6a8f74e74b4dc5a93f2363984204c9ed88c045659659cc21",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_diff_4k.jpg"
+        },
+        "disp": {
+          "bytes": 32676629,
+          "file": "forrest_ground_03/disp.png",
+          "md5": "c59c6770a70f896188c53f2fe3f8c8b3",
+          "provider_api_field": "Displacement",
+          "sha256": "95ec5746ba2a3e427d65ec4cdf6b8514cbe6c22366b3bdac614711b6d5e38f85",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/forrest_ground_03/forrest_ground_03_disp_4k.png"
+        },
+        "nor_gl": {
+          "bytes": 24158462,
+          "file": "forrest_ground_03/nor_gl.jpg",
+          "md5": "ffc3d380d3f996fe60914166d93826fd",
+          "provider_api_field": "nor_gl",
+          "sha256": "30b8f5529eb0373dcef295cb7794b7be676e4447590ace5aff94b336e61c21a3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_nor_gl_4k.jpg"
+        }
+      }
+    },
+    "gravel_road": {
+      "api_info": {
+        "attributes": {
+          "condition": [
+            "worn",
+            "weathered"
+          ],
+          "origin": "natural",
+          "setting": "outdoor",
+          "surface_use": "ground"
+        },
+        "authors": {
+          "Amal Kumar": "All"
+        },
+        "categories": [
+          "outdoor",
+          "natural",
+          "terrain",
+          "rock",
+          "road",
+          "asphalt",
+          "dirty",
+          "man made"
+        ],
+        "category": "Asphalt & Bitumen/Tracks/Tarred Gravel",
+        "category_id": "8167177c-621a-5b81-897b-c7e011cf60fa",
+        "date_published": 1712793600,
+        "description": "Free 16K gravel road texture featuring worn, rough surface with compacted dirt and scattered stones, gritty and earthy brown tones.",
+        "dimensions": [
+          2000,
+          2000
+        ],
+        "download_count": 19441,
+        "files_hash": "2469981773c3ad687ef7e5d78e20354d5a5fa180",
+        "img_version": "b694ced6",
+        "max_resolution": [
+          16384,
+          16384
+        ],
+        "name": "Gravel Road",
+        "staging": null,
+        "tags": [
+          "old",
+          "worn",
+          "rough",
+          "aged",
+          "stone",
+          "gravel",
+          "gravelly",
+          "gravelly texture",
+          "road",
+          "gravelly ground",
+          "driveway",
+          "driveway gravel",
+          "pebbly",
+          "gritty texture"
+        ],
+        "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/gravel_road.png?width=256&height=256&format=webp&v=b694ced6",
+        "type": 1
+      },
+      "asset_url": "https://polyhaven.com/a/gravel_road",
+      "maps": {
+        "arm": {
+          "bytes": 4247831,
+          "file": "gravel_road/arm.jpg",
+          "md5": "9438c075903243d57db36ab0c2c5aae7",
+          "provider_api_field": "arm",
+          "sha256": "73c435cc55decca07eb62535df3ed8efdc83e087bc8a9397b49c56467c82b83d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_road/gravel_road_arm_4k.jpg"
+        },
+        "diff": {
+          "bytes": 12057363,
+          "file": "gravel_road/diff.jpg",
+          "md5": "11bfc535b86a7b6fa1d1f393a2fafbc5",
+          "provider_api_field": "Diffuse",
+          "sha256": "0d75cdf01701f0edd29f15b8e3f0e09fc3c837bf35bb41b0ff5bdf985c6de400",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_road/gravel_road_diff_4k.jpg"
+        },
+        "disp": {
+          "bytes": 24733709,
+          "file": "gravel_road/disp.png",
+          "md5": "cc79fb4e2f28a046cd8a06bd0fbbb2fa",
+          "provider_api_field": "Displacement",
+          "sha256": "6346f2ecaf5518ae12c6cc91c3e4f4c31f60660c7932d8add91ddde7170b99d1",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/gravel_road/gravel_road_disp_4k.png"
+        },
+        "nor_gl": {
+          "bytes": 12897917,
+          "file": "gravel_road/nor_gl.jpg",
+          "md5": "58c1efd3e7ca0f47d1446108425fe4ba",
+          "provider_api_field": "nor_gl",
+          "sha256": "6d7fb78e0888b06b31bcf7982f404fd430086132eef377bc54daa5e0b6bf33da",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_road/gravel_road_nor_gl_4k.jpg"
+        }
+      }
+    },
+    "leafy_grass": {
+      "api_info": {
+        "attributes": {
+          "origin": "natural",
+          "setting": "outdoor",
+          "surface_use": "ground"
+        },
+        "authors": {
+          "Charlotte Baglioni": "All"
+        },
+        "categories": [
+          "outdoor",
+          "floor"
+        ],
+        "category": "Ground & Terrain/Grass & Vegetation/Lush & Green Grass",
+        "category_id": "21e06d88-2ab6-5bdd-ad11-869b7ff0b573",
+        "date_published": 1685145600,
+        "description": "Free 8K leafy grass texture: trampled green blades with scattered brown leaves and twigs, low-relief rough soil surface with a natural matte finish.",
+        "dimensions": [
+          2000,
+          2000
+        ],
+        "download_count": 105460,
+        "files_hash": "90fd49a21ddface404d32d9956c3a9f3ca8e0679",
+        "img_version": "8866acdc",
+        "info": null,
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "name": "Leafy Grass",
+        "staging": null,
+        "tags": [
+          "grass",
+          "green",
+          "nature",
+          "ground",
+          "foliage",
+          "leaves",
+          "plants",
+          "outdoors",
+          "twigs",
+          "sticks",
+          "trampled"
+        ],
+        "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/leafy_grass.png?width=256&height=256&format=webp&v=8866acdc",
+        "type": 1
+      },
+      "asset_url": "https://polyhaven.com/a/leafy_grass",
+      "maps": {
+        "arm": {
+          "bytes": 15718493,
+          "file": "leafy_grass/arm.jpg",
+          "md5": "916b87840bd6f53fe78c99ce8370162b",
+          "provider_api_field": "arm",
+          "sha256": "964fe9cc359d1b16c28bc92d0b877be35acff6bd028d5125955675d0583642ed",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leafy_grass/leafy_grass_arm_4k.jpg"
+        },
+        "diff": {
+          "bytes": 18554565,
+          "file": "leafy_grass/diff.jpg",
+          "md5": "d991caaf9c2e333a5a684faab488cbb9",
+          "provider_api_field": "Diffuse",
+          "sha256": "0e57a28949211e2f4a728b094598a4470cce25bc07e138b9bae295f97c5d67f1",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leafy_grass/leafy_grass_diff_4k.jpg"
+        },
+        "disp": {
+          "bytes": 26063196,
+          "file": "leafy_grass/disp.png",
+          "md5": "d022cc706990988638bee6b415dfdd29",
+          "provider_api_field": "Displacement",
+          "sha256": "dc9d5fd32f78c18a131cb102a142e2cdf5fd9c7b8307841d14d403217fdb01de",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/leafy_grass/leafy_grass_disp_4k.png"
+        },
+        "nor_gl": {
+          "bytes": 23240822,
+          "file": "leafy_grass/nor_gl.jpg",
+          "md5": "de86cbc9e3fad8674b007b3c5d0c34cb",
+          "provider_api_field": "nor_gl",
+          "sha256": "c496fed0def70f9ad1238d93851709f36ca644b705a94eb3b7b50ad6805298fc",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leafy_grass/leafy_grass_nor_gl_4k.jpg"
+        }
+      }
+    }
+  },
+  "grass_chromaticity": {
+    "applies_only_to_grass_role": true,
+    "channel_gain_normalized_green": [
+      0.5050087289263041,
+      1.0,
+      1.2033692435210845
+    ],
+    "provider_diffuse_rgb_median_linear": [
+      0.2961382707983211,
+      0.2195261997292692,
+      0.09084171118340768
+    ],
+    "source_diffuse_luminance_preserved": true,
+    "source_reference": {
+      "interpretation": "source-region vegetation chromaticity proxy only, aerial image is not absolute ground material reflectance; no source aerial shadows or canopy pixels are painted into the ground.",
+      "mask_decoded_rgb_sha256": "ee23af0eec67667873cca1ce626f40028bd9364cf7031f1c92dc6eb91d3385cf",
+      "median_linear_srgb": [
+        0.08865558628577294,
+        0.1301364766903643,
+        0.06480326669290577
+      ],
+      "median_srgb_8bit": [
+        84.0,
+        101.0,
+        72.0
+      ],
+      "patch_pixel_xyxy": [
+        4800,
+        800,
+        6400,
+        2400
+      ],
+      "selection": "grass role G>127, gravel role R<16; trim lowest/highest 20% sRGB luminance to exclude extremes",
+      "source": "\u00a9swisstopo swissimage-dop10_2022_2784-1189",
+      "source_samples": 59498,
+      "tiff_sha256": "ba3aa0a209c2a137123bcf55a548c0359cdd771acdff16a40b889566e75a3a03"
+    }
+  },
+  "license": "CC0 1.0",
+  "license_url": "https://polyhaven.com/license",
+  "resolution": "4k",
+  "width_m": 2.0
+}
