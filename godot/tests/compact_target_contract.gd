@@ -3,8 +3,7 @@ extends RefCounted
 ## their own independently tested populations; do not use this there.
 const ORIGINAL_COUNT:=51
 const EXPECTED_EXTRA:Dictionary={
-	0:["apple_press","hen_feeder","fence_spool"],
-	2:["stone_cairn","alpine_stove_case"]
+	0:["apple_press","hen_feeder","fence_spool"]
 }
 static func matches(world:MountainWorld)->bool:
 	if world.regional_profile!=null:
@@ -30,10 +29,10 @@ static func matches(world:MountainWorld)->bool:
 			ok=false
 			continue
 		var t:DescentTarget=actual[id]
-		var p:=Vector2(t.position.x,t.position.z)
+		var p:=Vector2(t.graze_origin.x,t.graze_origin.z)
 		observed.append({"id":id,"catalog":t.prop_catalog_id,"position":[p.x,p.y]})
 		ok=ok and t.prop_catalog_id==extra[i] and t.kind==2 and t.career_light_mass<=0.0
-		ok=ok and p.x>=28.0 and absf(p.y)>=20.0 and not world.outside_map(t.position)
+		ok=ok and p.x>=28.0 and absf(p.y)>=20.0 and not world.outside_map(t.graze_origin)
 		ok=ok and not world.in_lake(p.x,p.y) and world.surface_kind(p.x,p.y) not in ["LAVA","WATER","ICE"] and world.normal_at(p.x,p.y).y>=.76
 		for j in range(ORIGINAL_COUNT+i):
 			var other_id:="B%d-SITE-%02d"%[stage,j]
@@ -41,6 +40,6 @@ static func matches(world:MountainWorld)->bool:
 				ok=false
 				continue
 			var other:DescentTarget=actual[other_id]
-			ok=ok and p.distance_to(Vector2(other.position.x,other.position.z))>=5.199
+			ok=ok and p.distance_to(Vector2(other.graze_origin.x,other.graze_origin.z))>=5.199
 	print("COMPACT TARGET CONTRACT stage=",stage," original=",ORIGINAL_COUNT," expected=",expected," actual=",world.target_count," extra=",JSON.stringify(observed)," verified=",ok)
 	return ok
