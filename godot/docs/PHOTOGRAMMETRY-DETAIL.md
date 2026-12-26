@@ -93,3 +93,40 @@ godot --headless --path godot --fixed-fps 120 --script tests/photogrammetry_geo_
   10/10 baseline off. No complete gameplay scene, native screenshot
   comparison, GPU throughput, broad-stage reachability or Web export was
   tested in this focused pass; full release gates are still required.
+
+### Bare-rock palette follow-up
+
+High-altitude Swiss and Everest no longer repeat one slab: Rock 09 plus the
+existing licensed [Boulder 01](https://polyhaven.com/a/boulder_01) irregular
+boulder and [Rock 07](https://polyhaven.com/a/rock_07) angular weathered stone
+are selected deterministically by target ID. Boulder uses its existing
+2,200/330-triangle upland near/far derivative; Rock 07 uses its existing
+4,000/120-triangle volcanic near/far derivative. The new helper rebinds the
+actual existing source PBR resource to the derivative (validated identical
+albedo/normal/roughness texture resource identity), never duplicates or
+downloads these source model files. Actual far bounds are re-fit to the near
+source as needed. The lowland seven-piece moss palette and prior opt-out
+behavior are unchanged.
+
+The same hull fit confines each selected shape inside the original sphere;
+all use the exact previous target ID, mass, category, points, and physical
+stream state. The actual regional bare clast batch includes all three source
+silhouettes under a second explicit 18,000-triangle cap in addition to the
+54-instance cap, using cached per-variant triangle counts.
+
+Focused follow-up results on the actual independent project:
+
+- 82/82 source and physical assertions. The controlled 30kg moving probe
+  genuinely contacted each 18kg source rock; target displacement 2.092m
+  (Rock 09), 3.625m (Boulder 01), 4.277m (Rock 07).
+- A real emitted deterministic bare clast cell: 54 instances, 10,480 source
+  triangles across all three bare variants, below both caps.
+- 69/69 opt-in production geographic/terrain-stream checks; 10/10 baseline off.
+  Actual Swiss high-altitude source site 2,102.169m uses the Boulder 01
+  hull with 0.900000m maximum radius and 22.120mm minimum initial seat gap.
+  All three actual Everest target-field bodies at 6,774.180m have their
+  original 1.500000m radius and 22mm initial actual terrain seat gap; distinct
+  hull point counts 117 / 119 / 303. Rendered bound and actual collision
+  hull bound match within 4mm QA tolerance.
+- Source-only parser succeeds for updated helper and both test suites. Still
+  no full native world visual review or run-balance acceptance claim.
