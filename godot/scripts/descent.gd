@@ -323,10 +323,14 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
 	if world.regional_profile is IrishMappedTerrain:aim=IrishMappedTerrain.LAUNCH_AIM
+	if world.regional_profile is MontanaiaPilotTerrain:
+		var to_refuge:Vector2=(world.regional_profile as MontanaiaPilotTerrain).refuge-Vector2(-12,0)
+		aim=atan2(to_refuge.y,to_refuge.x)
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
 	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteStrataTerrain or world.regional_profile is DolomiteSurveyTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteSurveyTerrain:event("dolomite_survey_source",world.regional_profile.survey_snapshot())
+	if world.regional_profile is MontanaiaPilotTerrain:event("montanaia_source",(world.regional_profile as MontanaiaPilotTerrain).survey_snapshot())
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):
 		var bounds:Rect2=world.regional_profile.call("surveyed_apron_bounds")
 		camera.far=bounds.size.length()+200.
@@ -343,9 +347,9 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world.add_child(terrain_fx)
 	terrain_fx.initialize(WebProfile.compatibility() or not quality)
 	if next_gen_career:
-		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain else CareerTargets.build(world)
+		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain or world.regional_profile is MontanaiaPilotTerrain else CareerTargets.build(world)
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
-		if world.regional_profile is IrishMappedTerrain:
+		if world.regional_profile is IrishMappedTerrain or world.regional_profile is MontanaiaPilotTerrain:
 			event("career_wildlife_sites",{"count":world.wildlife.size(),"mapped_grass_seats":true,"authored_gameplay":true})
 		else:event("career_wildlife_sites",CareerWildlifeSites.build(world))
 		for animal in world.wildlife:animal.set_career_physical_scale()
@@ -356,7 +360,12 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			world.regional_upland_landscape=landscape
 			event("regional_upland_layout",landscape.snapshot())
 		else:landscape.queue_free()
-	if world.regional_profile is DolomiteSurveyTerrain and DolomiteSurveyArt.allowed():
+	if world.regional_profile is MontanaiaPilotTerrain:
+		var habitat:=MontanaiaPilotHabitat.new();world.add_child(habitat)
+		if habitat.configure(world,quality):
+			world.regional_upland_landscape=habitat;event("montanaia_habitat",habitat.snapshot())
+		else:habitat.queue_free()
+	elif world.regional_profile is DolomiteSurveyTerrain and DolomiteSurveyArt.allowed():
 		var sites:=DolomiteSurveyHabitat.add_survey_sites(world)
 		var habitat:=DolomiteSurveyHabitat.new();habitat.surveyed_targets=sites
 		world.add_child(habitat)
@@ -374,7 +383,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if biome==2:
 		# Observational startup proof of the actual resolved stage (including
 		# failed source/fallback). No gameplay or progression state changed.
-		var profile_name:="surveyed" if world.regional_profile is DolomiteSurveyTerrain else ("authored_strata" if world.regional_profile is DolomiteStrataTerrain else ("authored_radial" if world.regional_profile is DolomiteRadialTerrain else "compact"))
+		var profile_name:="montanaia_pilot" if world.regional_profile is MontanaiaPilotTerrain else ("surveyed" if world.regional_profile is DolomiteSurveyTerrain else ("authored_strata" if world.regional_profile is DolomiteStrataTerrain else ("authored_radial" if world.regional_profile is DolomiteRadialTerrain else "compact")))
 		var material_flags:Dictionary={}
 		var mat:ShaderMaterial=world.ground_material
 		if mat!=null and mat.shader!=null:

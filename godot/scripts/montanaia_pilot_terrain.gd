@@ -1,0 +1,64 @@
+class_name MontanaiaPilotTerrain
+extends DolomiteRadialTerrain
+## Optional authentic new native region. Exact RDN2008 source metres.
+## Pilot has a deliberately bounded 2.56km map, not the existing 5.12km Schlern.
+const FLAG:="--dolomite-montanaia-pilot"
+var field:=MontanaiaPilotField.new()
+var loaded:=false
+var refuge:=Vector2.ZERO
+func configure(index:int=2)->void:
+	super.configure(index)
+	loaded=field.initialize()
+	if not loaded:return
+	# Retain a true 20m measured exterior apron on every side; fixed 160m tile
+	# streamer needs exactly 16x16 tiles. All 2601² source posts retained.
+	minimum=field.origin+Vector2(20,20);maximum=minimum+Vector2(2560,2560)
+	coarse_spacing_m=4;enable_dense_geometry();fine_spacing_m=1
+	var q:Array=field.manifest.refuge_world_xz;refuge=Vector2(q[0],q[1])
+	finish_x=refuge.distance_to(ORIGIN);valley_y=float(field.manifest.terrain_elevation_range_m[0])-field.datum
+	drop=height(ORIGIN.x,ORIGIN.y)-valley_y
+func height(x:float,z:float)->float:return field.height(x,z) if loaded else super.height(x,z)
+func absolute_elevation(x:float,z:float)->float:return field.absolute_height(x,z)
+func surveyed_apron_bounds()->Rect2:return Rect2(field.origin,Vector2(2600,2600))
+func surveyed_apron_height(p:Vector2)->float:return height(p.x,p.y)
+func surveyed_apron_normal(p:Vector2)->Vector3:return normal_at(p.x,p.y)
+func surveyed_apron_spacing()->float:return 4.0
+func outside(p:Vector3)->bool:
+	return p.x<minimum.x or p.x>maximum.x or p.z<minimum.y or p.z>maximum.y or p.y<height(p.x,p.z)-10.0
+func inside(p:Vector2,margin:=0.0)->bool:return p.x>=minimum.x+margin and p.x<=maximum.x-margin and p.y>=minimum.y+margin and p.y<=maximum.y-margin
+func radius_at(a:float)->float:
+	var v:=Vector2(sin(a),-cos(a));var r:=INF
+	if absf(v.x)>0.0001:r=minf(r,((maximum.x-ORIGIN.x) if v.x>0 else (minimum.x-ORIGIN.x))/v.x)
+	if absf(v.y)>0.0001:r=minf(r,((maximum.y-ORIGIN.y) if v.y>0 else (minimum.y-ORIGIN.y))/v.y)
+	return maxf(0.0,r-24.0)
+func destination(p:Vector3)->int:
+	# Actual mapped lower refuge area is an optional milestone, never an
+	# endpoint, automatic win, magnetic attractor or terrain constraint.
+	if outside(p) or p.y>height(p.x,p.z)+3.0:return -1
+	return 0 if Vector2(p.x,p.z).distance_to(refuge)<90.0 else -1
+func destination_positions()->Array[Vector3]:return [Vector3(refuge.x,height(refuge.x,refuge.y),refuge.y)]
+func safe_site(p:Vector2,normal_y:=.82)->bool:
+	return inside(p,12.0) and normal_at(p.x,p.y).y>=normal_y
+func target_layout()->Array[Dictionary]:
+	# Fixed, dispersed world sites from the actual source geometry only, not
+	# a rehearsed tire path. No site or score moves after release.
+	var out:Array[Dictionary]=[];var used:Array[Vector2]=[]
+	var rng:=RandomNumberGenerator.new();rng.seed=982031
+	for sector in 8:
+		var bearing:=TAU*float(sector)/8.0
+		for ring in 12:
+			var r:float=[22,48,88,150,245,380,550,760,1010,1290,1590,1850][ring]
+			if r+10.0>radius_at(bearing):continue
+			var accept:=Vector2.INF
+			for attempt in 16:
+				var q:=radial_site(bearing+rng.randf_range(-.24,.24),r+rng.randf_range(-14.0,14.0))
+				if not safe_site(q):continue
+				if used.any(func(old):return old.distance_to(q)<12.0):continue
+				accept=q;break
+			if not accept.is_finite():continue
+			used.append(accept)
+			var kind:int=0 if ring<4 or ring%3==0 else [1,2,4,7][rng.randi_range(0,3)]
+			out.append({"site":accept,"kind":kind,"light_mass":.18 if kind==0 else 0.0})
+	return out
+func survey_snapshot()->Dictionary:
+	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":true}

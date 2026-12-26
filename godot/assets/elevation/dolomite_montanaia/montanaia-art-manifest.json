@@ -1,0 +1,149 @@
+{
+  "source_tile_records": [
+    {
+      "name": "whole-0-0",
+      "source_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=trueorto_FVG_1720&styles=raster&srs=EPSG%3A3045&bbox=305000%2C5140200%2C306300%2C5141500&width=1300&height=1300&format=image%2Fpng&transparent=TRUE",
+      "request_bbox_epsg3045": [
+        305000,
+        5140200,
+        306300,
+        5141500
+      ],
+      "size_px": [
+        1300,
+        1300
+      ],
+      "request_output_m_per_px": 1.0,
+      "http": 200,
+      "content_type": "image/png",
+      "sha256": "fc768a9c7da928318381c3bdc13bea43d6ff4cf15e672b583d81e9a789b4724b",
+      "bytes": 2840154,
+      "valid_alpha_fraction": 1.0,
+      "source_note": "Rendered WMS at requested pixel spacing, not claimed native optical GSD."
+    },
+    {
+      "name": "whole-1-0",
+      "source_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=trueorto_FVG_1720&styles=raster&srs=EPSG%3A3045&bbox=306300%2C5140200%2C307600%2C5141500&width=1300&height=1300&format=image%2Fpng&transparent=TRUE",
+      "request_bbox_epsg3045": [
+        306300,
+        5140200,
+        307600,
+        5141500
+      ],
+      "size_px": [
+        1300,
+        1300
+      ],
+      "request_output_m_per_px": 1.0,
+      "http": 200,
+      "content_type": "image/png",
+      "sha256": "b8ab685db09aee4a55d35d97a1f1e9df9c4a821aeee2aecfbe5524cc6c21a12f",
+      "bytes": 4059321,
+      "valid_alpha_fraction": 1.0,
+      "source_note": "Rendered WMS at requested pixel spacing, not claimed native optical GSD."
+    },
+    {
+      "name": "whole-1-1",
+      "source_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=trueorto_FVG_1720&styles=raster&srs=EPSG%3A3045&bbox=306300%2C5138900%2C307600%2C5140200&width=1300&height=1300&format=image%2Fpng&transparent=TRUE",
+      "request_bbox_epsg3045": [
+        306300,
+        5138900,
+        307600,
+        5140200
+      ],
+      "size_px": [
+        1300,
+        1300
+      ],
+      "request_output_m_per_px": 1.0,
+      "http": 200,
+      "content_type": "image/png",
+      "sha256": "ad6197688d6dd66522f4f1dfdae11a72e9bf3a11052f9147d921d0022f68ccee",
+      "bytes": 4324601,
+      "valid_alpha_fraction": 1.0,
+      "source_note": "Rendered WMS at requested pixel spacing, not claimed native optical GSD."
+    },
+    {
+      "name": "whole-0-1",
+      "source_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=trueorto_FVG_1720&styles=raster&srs=EPSG%3A3045&bbox=305000%2C5138900%2C306300%2C5140200&width=1300&height=1300&format=image%2Fpng&transparent=TRUE",
+      "request_bbox_epsg3045": [
+        305000,
+        5138900,
+        306300,
+        5140200
+      ],
+      "size_px": [
+        1300,
+        1300
+      ],
+      "request_output_m_per_px": 1.0,
+      "http": 200,
+      "content_type": "image/png",
+      "sha256": "0affce9a9e43fb88ac1904cbe0ee629b955de2739ccfc713d0969ecf83aeb1bf",
+      "bytes": 4546664,
+      "valid_alpha_fraction": 1.0,
+      "source_note": "Rendered WMS at requested pixel spacing, not claimed native optical GSD."
+    },
+    {
+      "name": "campanile-detail-20cm",
+      "source_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=trueorto_FVG_1720&styles=raster&srs=EPSG%3A3045&bbox=306160%2C5140834%2C306560%2C5141234&width=2000&height=2000&format=image%2Fpng&transparent=TRUE",
+      "request_bbox_epsg3045": [
+        306160,
+        5140834,
+        306560,
+        5141234
+      ],
+      "size_px": [
+        2000,
+        2000
+      ],
+      "request_output_m_per_px": 0.2,
+      "http": 200,
+      "content_type": "image/png",
+      "sha256": "dfd4113466f17c7fcd1c17170e95d40c61f5a36d1ef4335bfee3f12acb0981bd",
+      "bytes": 8966948,
+      "valid_alpha_fraction": 1.0,
+      "source_note": "Rendered WMS at requested pixel spacing, not claimed native optical GSD."
+    }
+  ],
+  "fallback_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WMS&version=1.1.1&request=GetMap&layers=ortofoto2012&styles=raster&srs=EPSG%3A3045&bbox=305000%2C5140200%2C306300%2C5141500&width=1300&height=1300&format=image%2Fpng&transparent=TRUE",
+  "fallback_sha256": "7e63238b550f8b626a4a68847f8d1fa23012cc468220e6299f35c0e414758536",
+  "actual_rgb_primary_pixels": 6008068,
+  "actual_rgb_fallback_pixels": 751480,
+  "remaining_unknown_pixels": 452,
+  "total_pixels": 6760000,
+  "coverage_fraction": 0.9999331360946746,
+  "material_vegetation_confidence_avg": 0.23622570931911469,
+  "tree_candidate_count": 495,
+  "extent_e_n": [
+    305000,
+    5138900,
+    307600,
+    5141500
+  ],
+  "native_ortho_caveat": "WMS raster output spacing not confirmed native GSD",
+  "runtime_palette_output_m_per_px": 2,
+  "raw_ortho_mosaic_1m": "8b802f1d1699363430aa46e16b18bb733c8b38e02d8dc2644bf58fba70adb37c",
+  "detail_world_e_n": [
+    306160,
+    5140834,
+    306560,
+    5141234
+  ],
+  "montanaia-material-palette.jpg": {
+    "sha256": "4d40753cfb6d66c9ebc85c51290d080316bd449dddfe167bdd51a083e772d8dc",
+    "bytes": 1235183
+  },
+  "montanaia-material-mask.png": {
+    "sha256": "e67f0b09db44430d457656e003466ee9aec67acc3ceda527231c9f8d23958de2",
+    "bytes": 2926414
+  },
+  "montanaia-near-detail.png": {
+    "sha256": "49dbde79de037871364d29cbe9ff59364eabd027b231683cf69506f2ffcdd8d4",
+    "bytes": 3742342
+  },
+  "montanaia-vegetation-plan.json": {
+    "sha256": "b17133ae397823fdb0a92cb17a4784a279b4f732506d5f336e174d91a3d56292",
+    "bytes": 14486
+  }
+}

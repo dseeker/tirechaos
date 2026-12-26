@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual full source checksum and decoded Float32: exact decoded documented common 1m source grid
+PASS all 2601² source-derived posts present
+PASS actual open square 16×16 full original terrain tiles
+PASS actual mapped Campanile near-crest launch elevation
+PASS legal original downhill support candidate, no flattening
+PASS actual lower refuge source elevation
+PASS actual geographic transect >1.79km
+PASS optional source refuge milestone
+PASS open geographic bounds in all eight compass directions
+PASS existing target kinds, physically safe immutable independent source placements
+PASS 40 actual Jolt terrain collision rays match original triangle height, <5mm
+MONTANAIA SOURCE QA {"actual_jolt_rays":40,"checks":11,"failures":0,"layout_sites":62,"max_error_m":0.000175707507878542,"source":{"actual_grid_height_hash":"cbf7a91a925e2c163ea7497ab37bc0fba983757bb796e42000e7bfa62972d5d8","bounds_world":[-1350.0,-447.0,1210.0,2113.0],"launch_elevation_m":2172.81518554688,"no_authored_elevation":true,"profile":"montanaia_pilot","refuge_elevation_m":1204.54476273894,"source_sha256":"6c015aa53a5d3804603b63816351fe3b9044ea9045124e1cd5109c5dbe506e9e","source_spacing_m":1.0,"verified_source_posts":6765201}}

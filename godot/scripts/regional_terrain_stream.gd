@@ -96,7 +96,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				var m:=MeshInstance3D.new()
 				m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
 				m.material_override=material
-				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() or profile is MontanaiaPilotTerrain else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
 				add_child(m)
 				coarse[k]=m
@@ -161,7 +161,7 @@ func _build_far_landscape()->void:
 		st.generate_tangents()
 		var m:=MeshInstance3D.new();m.name="ScenicApron_%d"%ai
 		m.mesh=st.commit();m.material_override=far_mat
-		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() or profile is MontanaiaPilotTerrain else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 	# Existing 8.32km regional survey apron remains untouched. New actual
 	# geographic exterior starts on the exact same displayed outer axis.

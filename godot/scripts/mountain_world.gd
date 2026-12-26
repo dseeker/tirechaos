@@ -286,7 +286,12 @@ func build(index: int, detailed: bool = true) -> void:
 		if regional_profile==null:
 			regional_profile=RegionalTerrainScale.new();regional_profile.configure(1)
 		finish_x=regional_profile.finish_x
-	if biome==2 and ("--dolomite-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata") or WorldPreviewProfile.enabled("--dolomite-survey")):
+	if biome==2 and not OS.has_feature("web") and MontanaiaPilotTerrain.FLAG in OS.get_cmdline_user_args():
+		var montanaia:=MontanaiaPilotTerrain.new();montanaia.configure(2)
+		if montanaia.loaded:
+			regional_profile=montanaia;finish_x=montanaia.finish_x
+		else:push_warning("Montanaia source unavailable: "+montanaia.field.status)
+	if biome==2 and regional_profile==null and ("--dolomite-radial" in OS.get_cmdline_user_args() or WorldPreviewProfile.enabled("--dolomite-strata") or WorldPreviewProfile.enabled("--dolomite-survey")):
 		if WorldPreviewProfile.enabled("--dolomite-survey"):
 			var survey:=DolomiteSurveyTerrain.new();survey.configure(2)
 			if survey.loaded:regional_profile=survey
@@ -388,7 +393,7 @@ func _lighting(detailed: bool) -> void:
 	atm.sun_curve=0.16
 	sky.sky_material=atm
 	var sky_path: String="res://assets/skies/"+str(profile.sky_id)+".hdr"
-	if ResourceLoader.exists(sky_path) and (regional_profile is DolomiteStrataTerrain or regional_profile is DolomiteSurveyTerrain):
+	if ResourceLoader.exists(sky_path) and (regional_profile is DolomiteStrataTerrain or regional_profile is DolomiteSurveyTerrain or regional_profile is MontanaiaPilotTerrain):
 		sky.sky_material=DolomiteVisuals.horizon_material(load(sky_path))
 	elif ResourceLoader.exists(sky_path) and IrishRegionalHorizon.active(regional_profile):
 		sky.sky_material=IrishRegionalHorizon.material(load(sky_path))
@@ -504,6 +509,9 @@ func _lighting(detailed: bool) -> void:
 	# Dolomite-specific physical exposure and restrained photographed daylight.
 	if biome==2 and DolomiteVisuals.allowed():
 		DolomiteVisuals.daylight(env,sun,exposure,regional_profile!=null,detailed,regional_profile is DolomiteSurveyTerrain,regional_profile is DolomiteStrataTerrain)
+		if regional_profile is MontanaiaPilotTerrain:
+			# Preserve measured HDRI/sun direction, physical exposure and local renderer calibration.
+			if not WebProfile.compatibility():sun.directional_shadow_max_distance=maxf(sun.directional_shadow_max_distance,1800.0)
 		if regional_profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():sky_sun_direction=sun.basis.z
 	# Actual Caldera daylight, haze and plume composition on both renderer
 	# profiles. Explicit baseline flag used only by matched visual/physics QA.
@@ -582,6 +590,9 @@ func _terrain() -> void:
 		ground_material=mat
 	elif biome==0:
 		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
+		ground_material=mat
+	elif regional_profile is MontanaiaPilotTerrain:
+		mat=MontanaiaPilotArt.make_material(regional_profile as MontanaiaPilotTerrain)
 		ground_material=mat
 	elif biome==2 and DolomiteVisuals.allowed():
 		mat=DolomiteVisuals.material(regional_profile!=null,regional_profile is DolomiteSurveyTerrain,regional_profile is DolomiteStrataTerrain)
@@ -1157,6 +1168,7 @@ func _fixed_obstacles() -> void:
 			x=lerpf(75.0,finish_x+60.0,float(i)/float(hazard_count))+local_rng.randf_range(-10,10)
 			z=regional_profile.catchment(x,i%3)+sign_z*local_rng.randf_range(18.0,65.0)
 			if surface_kind(x,z)=="LAVA":z+=12.0
+		if regional_profile is MontanaiaPilotTerrain and not (regional_profile as MontanaiaPilotTerrain).safe_site(Vector2(x,z),.75):continue
 		# Keep the lake clear; natural shore stones sit outside the water.
 		if biome==4 and lake_distance(x,z)<1.07: z=sign_z*19.0
 		var radius: float=float(actual_highland_fixed[i].radius) if measured_highland else local_rng.randf_range(0.65,1.05+biome*0.34)
@@ -1547,6 +1559,7 @@ func spawn_targets() -> void:
 			for body in find_children("*","StaticBody3D",true,false):
 				if body.has_meta("highland_survey_radius"):fixed.append(Vector3(body.position.x,body.position.z,float(body.get_meta("highland_survey_radius"))))
 			layout=HighlandSurveyTargets.generate(regional_profile,fixed)
+		elif regional_profile is MontanaiaPilotTerrain:layout=(regional_profile as MontanaiaPilotTerrain).target_layout()
 		elif regional_profile is DolomiteRadialTerrain:layout=DolomiteRadialTargetLayout.generate(regional_profile as DolomiteRadialTerrain)
 		elif regional_profile is IrishMappedTerrain:layout=IrishMappedTargetLayout.generate(regional_profile)
 		elif biome==1:layout=RegionalTargetLayout.generate(regional_profile)
@@ -1738,6 +1751,7 @@ func _spawn_birds() -> void:
 			var site:Vector2=regional_profile.call("safe_radial_site",theta,130.+float(flock)*200.,.50,15.,20.)
 			if not site.is_finite():continue
 			x=site.x;z=site.y
+		if regional_profile is MontanaiaPilotTerrain and not (regional_profile as MontanaiaPilotTerrain).inside(Vector2(x,z),40.):continue
 		var y: float=height(x,z)
 		for i in 4:
 			var bird:=LivingBird.new()

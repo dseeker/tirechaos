@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "name": "Val Montanaia, Friulian Dolomites actual measured terrain pilot",
+  "source_dataset": "DTM_01_PCRFVG first regional Civil Protection LiDAR 2006-2010, actual source tiles named 2007_09",
+  "source_url": "https://irdat.regione.fvg.it/cartogdownload/DTM_PCR/1M/6708/DTM01_PCR_047021_RDN2008_TM33.zip",
+  "source_sha256": "6c015aa53a5d3804603b63816351fe3b9044ea9045124e1cd5109c5dbe506e9e",
+  "source_bytes": 29106544,
+  "source_native_tiles": [
+    {
+      "name": "047021_NE_2007_09.asc",
+      "sha256": "35fc0fb536b7fe6bb980b2584a8e1a3cb060ddb58a6b7111c24cad46d9d45737",
+      "transform": [
+        306078.155,
+        1.0,
+        0.0,
+        5141505.777,
+        0.0,
+        -1.0
+      ],
+      "size": [
+        1480,
+        1685
+      ],
+      "valid_fraction": 1.0,
+      "elev_min_max": [
+        1209.1700439453125,
+        2399.489990234375
+      ]
+    },
+    {
+      "name": "047021_NO_2007_09.asc",
+      "sha256": "6e8e8b27f098e6cfa86428c475b0a47625cb8d1dc4ea82bb9644b7ef66474c32",
+      "transform": [
+        304277.779,
+        1.0,
+        0.0,
+        5141563.052,
+        0.0,
+        -1.0
+      ],
+      "size": [
+        1486,
+        1884
+      ],
+      "valid_fraction": 0.9466549793829457,
+      "elev_min_max": [
+        1626.47998046875,
+        2419.22998046875
+      ]
+    },
+    {
+      "name": "047021_SE_2007_09.asc",
+      "sha256": "9908e6366782b680cbd13006c4a457c6bc9ddb9d21991a395021d39285b30948",
+      "transform": [
+        306033.881,
+        1.0,
+        0.0,
+        5140116.309,
+        0.0,
+        -1.0
+      ],
+      "size": [
+        1480,
+        1686
+      ],
+      "valid_fraction": 1.0,
+      "elev_min_max": [
+        1103.8299560546875,
+        1872.050048828125
+      ]
+    },
+    {
+      "name": "047021_SO_2007_09.asc",
+      "sha256": "c33e242a50f4a79c3ddd758f4039b11d751bb1307a2338e414615b64862404d1",
+      "transform": [
+        304310.422,
+        1.0,
+        0.0,
+        5140171.832,
+        0.0,
+        -1.0
+      ],
+      "size": [
+        1484,
+        1807
+      ],
+      "valid_fraction": 0.9639784336743751,
+      "elev_min_max": [
+        1104.56005859375,
+        2252.570068359375
+      ]
+    }
+  ],
+  "source_crs": "EPSG:6708 RDN2008/TM33",
+  "source_pixel_registration": "ASCII xllcenter/yllcenter original source, bilinear reprojection onto shared integer-metre output posts",
+  "grid_shape": [
+    2601,
+    2601
+  ],
+  "spacing_m": 1.0,
+  "source_extent_e_n": [
+    305000,
+    5138900,
+    307600,
+    5141500
+  ],
+  "game_world_bounds_xz": [
+    [
+      -1370,
+      -467
+    ],
+    [
+      1230,
+      2133
+    ]
+  ],
+  "datum_m": 1100.0,
+  "launch_absolute_e_n": [
+    306358,
+    5141033
+  ],
+  "launch_absolute_elevation_m": 2172.815185546875,
+  "launch_slope_deg": 17.00446128845215,
+  "launch_world_xz": [
+    -12,
+    0
+  ],
+  "refuge_absolute_e_n": [
+    306897.453,
+    5139317.1455
+  ],
+  "refuge_absolute_elevation_m": 1204.544677734375,
+  "refuge_world_xz": [
+    527.4529999999795,
+    1715.854500000365
+  ],
+  "terrain_elevation_range_m": [
+    1128.169921875,
+    2419.0859375
+  ],
+  "number_valid_posts": 6765201,
+  "nodata_count": 0,
+  "raw_float32_sha256": "cbf7a91a925e2c163ea7497ab37bc0fba983757bb796e42000e7bfa62972d5d8",
+  "compressed_sha256": "a3606f35f90496621c4bf5cd01a93dcf318bcbfd7b848aa29bb28a64d1a78dd9",
+  "compressed_bytes": 22494361,
+  "source_metrics": {
+    "source_grid_slope_over_60_deg_fraction": 0.20456953163697575,
+    "source_grid_slope_over_75_deg_fraction": 0.06544624468659542,
+    "straight_transect_horizontal_m": 1798.6567778151787,
+    "straight_transect_drop_m": 968.2705078125,
+    "straight_transect_min_max_m": [
+      1204.5447626304267,
+      2172.815185546875
+    ]
+  },
+  "license": "Source region default IODL v2.0 per official regional policy Art.7 DGR2626/2014; public dataset (RND metadata). Preserve attribution, modification notice, no warranty and regional source ownership."
+}
