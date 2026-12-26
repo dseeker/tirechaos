@@ -101,21 +101,14 @@ func run()->void:
 	print("POPUP OPEN ",popup.visible," position=",popup.position," size=",popup.size," focused=",popup.get_focused_item()," root_embedded=",root.gui_embed_subwindows," renderer=",RenderingServer.get_current_rendering_method())
 	check(observed.opened and popup.visible,"map dropdown popup event from real mouse click")
 	var selected_point:=Vector2.INF
-	if popup.visible:
-		# Discover second visible row by real pointer hover in the popup's
-		# own logical coordinates, not fixed pixels, font size or UI state.
-		var size:=popup.get_visible_rect().size
-		for py in range(3,int(size.y)-2,3):
-			var pos:=Vector2(size.x*.5,float(py))
-			var motion:=InputEventMouseMotion.new()
-			motion.position=pos;motion.global_position=pos
-			popup.push_input(motion,true)
-			await process_frame
-			if popup.get_focused_item()==1:
-				selected_point=pos
-				break
-		if selected_point.is_finite():
-			await click_at(selected_point,MOUSE_BUTTON_LEFT,popup)
+	if popup.visible and root.gui_embed_subwindows and popup.item_count==3:
+		# Three same-font, nonseparator items. The middle of the *actual
+		# measured popup* lies in row 1. Its embedded Window position is
+		# in the root viewport coordinates (root logical==framebuffer here).
+		# Route the pointer through the root Window exactly like player input;
+		# a direct child Viewport push_input bypasses popup window routing.
+		selected_point=Vector2(popup.position)+Vector2(popup.size)*.5
+		await click_at(selected_point)
 	await frames(3)
 	print("POPUP SELECT point=",selected_point," signal=",observed.id," map=",game.map_id," selected=",game.map_menu.selected," visible=",popup.visible)
 	check(selected_point.is_finite() and observed.id==1 and game.map_id==1 and game.map_menu.selected==1 and not popup.visible,"real map popup selection changes map and closes popup")
