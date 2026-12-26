@@ -52,7 +52,7 @@ func _ux_box(control:Control)->Dictionary:
 	return {"rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"clip":[shown.position.x,shown.position.y,shown.size.x,shown.size.y],"visible":control.is_visible_in_tree(),"full":control.is_visible_in_tree() and shown.grow(.5).encloses(rect),"center":[(rect.get_center().x-viewport.position.x)/viewport.size.x,(rect.get_center().y-viewport.position.y)/viewport.size.y],"minimum":[control.get_combined_minimum_size().x,control.get_combined_minimum_size().y]}
 func _ux_review(scene:Node,navigation:Node)->Dictionary:
 	var vr:=get_viewport().get_visible_rect()
-	var result:Dictionary={"logical_viewport":[vr.size.x,vr.size.y]}
+	var result:Dictionary={"logical_viewport":[vr.size.x,vr.size.y],"tree_paused":get_tree().paused}
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub) and navigation.hub.visible:
 		var hub:TireModeHub=navigation.hub
 		var copy:Label

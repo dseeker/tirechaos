@@ -124,11 +124,16 @@ func _ready()->void:
 	var top:=HBoxContainer.new()
 	contents.add_child(top)
 	var heading:=VBoxContainer.new()
-	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.size_flags_stretch_ratio=1.1
 	top.add_child(heading)
-	heading.add_child(label("TIRE CHAOS    /    CAREER COLLECTION",15,COPPER))
+	var breadcrumb:=label("TIRE CHAOS    /    CAREER COLLECTION",15,COPPER)
+	breadcrumb.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	heading.add_child(breadcrumb)
 	heading.add_child(display_label("THE GARAGE",49,WHITE))
 	overview=label("",19,ICE)
+	overview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	overview.size_flags_horizontal=Control.SIZE_EXPAND_FILL;overview.size_flags_stretch_ratio=.9
+	overview.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	overview.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	top.add_child(overview)
 	var back:=Button.new()
@@ -214,8 +219,9 @@ func _ready()->void:
 	body_layout.add_child(hero_column)
 	hero_header=VBoxContainer.new();hero_header.add_theme_constant_override("separation",1)
 	hero_column.add_child(hero_header)
-	hero_rank=display_label("",20,COPPER);hero_header.add_child(hero_rank)
-	hero_name=display_label("",42,WHITE);hero_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_header.add_child(hero_name)
+	var title_row:=HBoxContainer.new();title_row.add_theme_constant_override("separation",10);hero_header.add_child(title_row)
+	hero_name=display_label("",42,WHITE);hero_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_name.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title_row.add_child(hero_name)
+	hero_rank=display_label("",20,COPPER);hero_rank.size_flags_vertical=Control.SIZE_SHRINK_CENTER;title_row.add_child(hero_rank)
 	hero_size=label("",15,MUTED);hero_size.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_header.add_child(hero_size)
 	hero_tabs=HBoxContainer.new();hero_tabs.name="GarageCustomizationTabs";hero_tabs.add_theme_constant_override("separation",6);hero_column.add_child(hero_tabs)
 	for idx in 3:
@@ -237,6 +243,7 @@ func _ready()->void:
 	showroom_panel=PanelContainer.new();showroom_panel.name="GarageShowroomBackdrop"
 	showroom_panel.add_theme_stylebox_override("panel",style(Color("#243541"),Color("#425968"),1,8))
 	showroom_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;showroom_panel.size_flags_stretch_ratio=1.1
+	showroom_panel.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	showroom_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	showroom_split.add_child(showroom_panel)
 	if DisplayServer.get_name()=="headless":
@@ -310,6 +317,7 @@ func _ready()->void:
 	contents.add_child(controls)
 	controls.add_child(display_label("NEXT DESCENT",22,COPPER))
 	mode_picker=OptionButton.new()
+	mode_picker.fit_to_longest_item=false
 	for n in Runtime.MODES.slice(0,3):mode_picker.add_item(n)
 	button_skin(mode_picker)
 	mode_picker.item_selected.connect(func(_i:int):
@@ -331,6 +339,7 @@ func _ready()->void:
 		if game._career_set_stage(stage_picker.selected,mode_picker.selected):hide())
 	controls.add_child(load_button)
 	mode_note=label("",14,MUTED)
+	mode_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	contents.add_child(mode_note)
 	resized.connect(_responsive_layout);_responsive_layout();hide()
 func _select_preview_tab(index:int)->void:
@@ -345,6 +354,7 @@ func _select_preview_tab(index:int)->void:
 func _responsive_layout()->void:
 	if not is_instance_valid(tire_grid) or not is_instance_valid(hero_scroll):return
 	var w:=size.x if size.x>10. else 1600.;var h:=size.y if size.y>10. else 900.
+	overview.add_theme_font_size_override("font_size",19 if w>=1200. else 17)
 	var columns:=3 if w>=1860. else (2 if w>=980. else 1)
 	tire_grid.columns=columns
 	hero_scroll.custom_minimum_size.x=clampf(w*.34,350.,540.)
@@ -359,9 +369,10 @@ func _responsive_layout()->void:
 		rows[i].focus_neighbor_right=rows[i+1].get_path() if i%columns<columns-1 and i+1<rows.size() else preview_tabs[0].get_path()
 		rows[i].focus_neighbor_top=rows[i-columns].get_path() if i>=columns else NodePath()
 		rows[i].focus_neighbor_bottom=rows[i+columns].get_path() if i+columns<rows.size() else NodePath()
-	var studio_height:=clampf(h*.375,330.,390.)
-	if hero_studio:hero_studio.custom_minimum_size.y=studio_height
-	if hero_image:hero_image.custom_minimum_size.y=studio_height
+	# Actual available scroll height is measured after header/tab layout.
+	# Maintain the generous standard studio but avoid cropped pedestal on
+	# short wide canvases; narrow stacks keep the full scrollable studio.
+	if not is_instance_valid(showroom_split):return
 	if footer_controls:footer_controls.vertical=w<900.
 	for tab in preview_tabs:
 		if inspected>=0 and inspected<rows.size():tab.focus_neighbor_left=rows[inspected].get_path()
@@ -386,6 +397,12 @@ func _measure_inspection()->void:
 	if showroom_split.vertical==side_by_side:showroom_split.vertical=not side_by_side
 	var studio_index:=0 if side_by_side else 1
 	if showroom_panel.get_index()!=studio_index:showroom_split.move_child(showroom_panel,studio_index)
+	var preferred:=clampf(size.y*.375,330.,390.)
+	var style_box:StyleBox=showroom_panel.get_theme_stylebox("panel")
+	var padding:=style_box.get_margin(SIDE_TOP)+style_box.get_margin(SIDE_BOTTOM)
+	var wanted:=minf(preferred,maxf(210.,hero_scroll.size.y-padding-2.)) if side_by_side else preferred
+	if hero_studio and absf(hero_studio.custom_minimum_size.y-wanted)>.5:hero_studio.custom_minimum_size.y=wanted
+	if hero_image and absf(hero_image.custom_minimum_size.y-wanted)>.5:hero_image.custom_minimum_size.y=wanted
 
 func toggle()->void:
 	if visible:hide()

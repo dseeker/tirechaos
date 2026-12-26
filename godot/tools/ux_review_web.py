@@ -51,7 +51,7 @@ def main():
                     page.set_viewport_size({"width":w,"height":h})
                     key("F8")
                     hub=wait('()=>window.__tireChaosStatus?.mode_hub_visible===true && !!window.__tireChaosStatus?.layout_review?.hub',tag+"-hub")
-                    need(hub["mode_cards"]==12 and hub["paused"] and hub["career_selected_tire"]=="child_bike","actual hub and state")
+                    need(hub["mode_cards"]==12 and hub["layout_review"]["tree_paused"] and hub["career_selected_tire"]=="child_bike","actual hub and state")
                     geom=hub["layout_review"]["hub"]
                     # Wait after real viewport resize and container update.
                     previous=hub["frame"]
@@ -66,7 +66,7 @@ def main():
                         click(geom["cta"]["center"])
                     else:key("Escape")
                     back=wait('()=>window.__tireChaosStatus?.mode_hub_visible===false && window.__tireChaosStatus?.state==="READY"',tag+"-hub-close")
-                    need(back["scene"]=="res://scenes/descent_next_gen.tscn" and not back["paused"] and back["career_selected_tire"]=="child_bike","actual career route/return")
+                    need(back["scene"]=="res://scenes/descent_next_gen.tscn" and not back["layout_review"]["tree_paused"] and back["career_selected_tire"]=="child_bike","actual career route/return")
                     key("g")
                     g=wait('()=>window.__tireChaosStatus?.garage_visible===true && !!window.__tireChaosStatus?.layout_review?.garage',tag+"-garage")
                     previous=g["frame"]
@@ -76,6 +76,7 @@ def main():
                     if a.variant=="candidate":
                         need(all(box_inside(t) for t in geom["tabs"]),"all initial actual customization tabs visible")
                         need(box_inside(geom["route"]),"actual route stays visible")
+                        need(box_inside(geom["studio"]),"actual initial showroom completely visible")
                         need(not any(geom["metrics_visible"]),"spec metrics only in SPECS")
                     shot(tag+"-02-garage",w,h)
                     if a.variant=="candidate":

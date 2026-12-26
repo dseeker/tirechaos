@@ -44,12 +44,12 @@ func garage_layout(dim:Vector2i)->void:
 	garage.hero_scroll.scroll_vertical=0;await frames()
 	var studio:Control=garage.hero_studio if is_instance_valid(garage.hero_studio) else garage.hero_image
 	check(garage.preview_tabs.all(func(t):return full(t)),"all three actual customization tabs initially visible at "+str(dim))
-	check(full(garage.stage_picker) and not garage.catalog_scroll.get_global_rect().intersects(garage.hero_scroll.get_global_rect()),"route and separate nonoverlapping scroll panes at "+str(dim))
+	check(full(garage.stage_picker) and garage.get_global_rect().grow(.5).encloses(garage.hero_column.get_global_rect()) and not garage.catalog_scroll.get_global_rect().intersects(garage.hero_scroll.get_global_rect()),"route and separate nonoverlapping scroll panes at "+str(dim))
 	check(garage.rows.size()==15 and garage.inspected==0 and g.career.selected_id=="child_bike" and garage.hero_action.disabled,"initial collection and locked authorization at "+str(dim))
 	check(garage.preview_panels[garage.active_preview_tab].is_visible_in_tree() and garage.preview_panels.filter(func(p):return p.visible).size()==1,"only active tab contents at "+str(dim))
 	if dim.x>=1500 and dim.y>=800:
 		check(full(garage.livery_buttons[0]) and full(garage.livery_buttons[1]) and full(garage.livery_buttons[2]) and full(garage.livery_apply),"stock/custom/elite and apply affordances first-fold reachable at "+str(dim))
-		check(not garage.showroom_split.vertical and studio.size.x>=330 and studio.size.y>=330 and full(studio),"actual full side-by-side showroom at "+str(dim))
+		check(not garage.showroom_split.vertical and studio.size.x>=330 and studio.size.y>=(330. if dim.y>=850 else 240.) and full(studio),"actual full side-by-side showroom at "+str(dim))
 	print("GARAGE ACTUAL GEOMETRY ",dim," tabs=",garage.hero_tabs.get_global_rect()," inspection viewport=",garage.hero_scroll.get_global_rect()," studio=",studio.get_global_rect()," panel=",garage.detail_column.get_global_rect()," split vertical=",garage.showroom_split.vertical)
 func run()->void:
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
