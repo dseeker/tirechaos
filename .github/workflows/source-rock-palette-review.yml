@@ -13,6 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dependencies
         run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy python3-pil xvfb mesa-vulkan-drivers libgl1
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52007693231
+          name: genuine-source-rock-palette-attempt-1
+          path: ${{ runner.temp }}
       - name: Verify original source packages and Highland role proposal
         run: /usr/bin/python3 godot/tools/acquire_source_rock_palette.py --out "$RUNNER_TEMP/rock-source" --game godot
       - name: Get native Godot

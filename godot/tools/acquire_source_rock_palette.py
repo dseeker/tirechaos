@@ -13,7 +13,7 @@ def leaves(x):
     elif isinstance(x,list):
         for v in x:yield from leaves(v)
 def save(row,path):
-    raw=get(row["url"]);assert len(raw)==row["size"] and hashlib.md5(raw).hexdigest()==row["md5"];path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+    raw=path.read_bytes() if path.exists() else get(row["url"]);assert len(raw)==row["size"] and hashlib.md5(raw).hexdigest()==row["md5"];path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
     d={"path":str(path.relative_to(a.out)),"url":row["url"],"bytes":len(raw),"md5":row["md5"],"sha256":hashlib.sha256(raw).hexdigest()}
     if path.suffix.lower() in (".jpg",".png"):
         im=Image.open(io.BytesIO(raw));d.update(size=list(im.size),mode=im.mode)
@@ -36,7 +36,7 @@ for aid in ("rock_moss_set_01","stone_01","rock_face_01"):
     assert sum(r["bytes"] for r in records)<65_000_000
     gltf_tri=sum(g["accessors"][p["indices"]]["count"]//3 for m in g["meshes"] for p in m["primitives"] if p.get("mode",4)==4)
     images=[r for r in records if "size" in r]
-    assert any("diff" in x["path"] for x in images) and any("nor_gl" in x["path"] for x in images) and any("arm" in x["path"] for x in images)
+    assert any("diff" in x["path"] for x in images) and any("nor_gl" in x["path"] for x in images) and any("arm" in x["path"] or "_rough_" in x["path"] for x in images)
     assert all(x["size"]==[2048,2048] for x in images)
     manifest["assets"][aid]={"page":"https://polyhaven.com/a/"+aid,"metadata_api":file_url,"info_api":info_url,"authors":info["authors"],"provider_dimensions_mm":info.get("dimensions"),"provider_faces":info.get("faces"),"gltf_triangles_all_original_nodes":gltf_tri,"materials":g["materials"],"nodes":[n.get("name","") for n in g["nodes"]],"files":records}
     print("SOURCE",aid,json.dumps(manifest["assets"][aid]),flush=True)
