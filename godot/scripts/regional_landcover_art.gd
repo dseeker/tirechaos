@@ -1,6 +1,7 @@
 class_name RegionalLandcoverArt
 extends RefCounted
 const SourceRelief=preload("res://scripts/irish_source_relief.gd")
+const SwardUnified=preload("res://scripts/irish_sward_unified.gd")
 ## Continuous land-cover field for the full physically authored map and far apron.
 ## Cosmetic only: no terrain/collider/route mutation. GPU samples this exact image.
 const GRID_M:=32.0
@@ -67,6 +68,7 @@ func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	w/=w.x+w.y+w.z+w.w
 	return Color(w.x,w.y,w.z,w.w)
 func _shader(web:bool)->Shader:
+	if profile.stage==0 and SwardUnified.allowed(web):return load("res://shaders/regional_landcover_source_sward_unified.gdshader")
 	if profile.stage==0 and SourceRelief.allowed(web):return load("res://shaders/regional_landcover_source_relief.gdshader")
 	return preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:

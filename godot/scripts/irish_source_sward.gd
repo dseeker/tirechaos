@@ -5,6 +5,7 @@ extends Node3D
 ## targets, no collision objects, no camera-seeded random placement.
 const FLAG:="--irish-source-sward"
 const CardSource=preload("res://scripts/irish_sward_card_source.gd")
+const Unified=preload("res://scripts/irish_sward_unified.gd")
 const CARD_TRI_CAP:=1500000
 const CELL:=8.0
 const GRID:=56
@@ -34,6 +35,7 @@ var max_sync_ms:=0.
 var previous:=Vector2.INF
 var active:=false
 var card_active:=false
+var unified_active:=false
 var broad_noise:=FastNoiseLite.new()
 var fine_noise:=FastNoiseLite.new()
 var last_motion:=0.0
@@ -44,10 +46,11 @@ func configure(owner:Node3D)->bool:
 	ground=owner;world=ground.world;profile=ground.profile
 	if not allowed(WebProfile.compatibility()) or ground.stage!=0 or ground.models.size()!=10:return false
 	card_active=CardSource.allowed(WebProfile.compatibility())
+	unified_active=card_active and Unified.allowed(WebProfile.compatibility())
 	var color:=load(CardSource.ROOT+"grass_clump_color.png" if card_active else "res://assets/models/upland_ground/grass_medium_01_padded_color.png") as Texture2D
 	var normal:=load(CardSource.ROOT+"grass_clump_normal.png" if card_active else "res://assets/irish_surface/grass_medium_01_normal.jpg") as Texture2D
 	var orm:=load(CardSource.ROOT+"grass_clump_orm.png" if card_active else "res://assets/irish_surface/grass_medium_01_orm.jpg") as Texture2D
-	var shader:=load("res://shaders/irish_source_sward.gdshader") as Shader
+	var shader:=load("res://shaders/irish_source_sward_unified.gdshader" if unified_active else "res://shaders/irish_source_sward.gdshader") as Shader
 	if color==null or normal==null or orm==null or shader==null:return false
 	var expected:=[79,62,60]
 	for i in 3:
@@ -67,7 +70,7 @@ func configure(owner:Node3D)->bool:
 			var m:=ShaderMaterial.new();m.shader=shader
 			m.set_shader_parameter("plant_color",color);m.set_shader_parameter("plant_normal",normal);m.set_shader_parameter("plant_orm",orm)
 			m.set_shader_parameter("height_m",meshes[tier].get_aabb().size.y)
-			m.set_shader_parameter("fade_range",CORE_FADE if tier==0 else EXTRA_FADE)
+			m.set_shader_parameter("fade_range",(Vector2(12.,CORE_FADE.y) if tier==0 else Vector2(5.,EXTRA_FADE.y)) if unified_active else (CORE_FADE if tier==0 else EXTRA_FADE))
 			mats.append(m);pair.append(m)
 		palette.append({"mesh":meshes[0],"meshes":meshes,"tris":costs[0],"tier_tris":costs,"bounds":b,"mats":pair})
 	broad_noise.seed=239711;broad_noise.frequency=.075;broad_noise.fractal_octaves=2
@@ -124,7 +127,8 @@ func records(key:Vector2i,tier:int)->Array[Dictionary]:
 			var basis:=Basis(axis,up,axis.cross(up))*Basis(Vector3.UP,yaw)
 			basis=basis*Basis.from_scale(Vector3(sx*lerpf(.87,1.12,anisotropy),ht/box.size.y,sx))
 			var pose:=Transform3D(basis,Vector3(p.x,h-SEAT,p.y))
-			list.append({"p":p,"role":role,"pose":pose,"color":Color(hue,moisture,selector,1.),"rank":rank,"height":ht})
+			var reflectance:float=Unified.leaf_gain(w,role)/Unified.MAX_GAIN if unified_active else 1.
+			list.append({"p":p,"role":role,"pose":pose,"color":Color(hue,moisture,selector,reflectance),"rank":rank,"height":ht})
 	return list
 func _remove(table:Dictionary,key:Vector2i,tier:int)->void:
 	var data:Dictionary=table[key]
@@ -160,6 +164,7 @@ func _create(table:Dictionary,key:Vector2i,tier:int)->bool:
 		node.name="SourceSward_%d_%d_%d_%d"%[tier,key.x,key.y,role]
 		node.multimesh=mm;node.material_override=model.mats[tier]
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.extra_cull_margin=.25 if unified_active else 0.0
 		node.visibility_range_end=(CORE_FADE.y if tier==0 else EXTRA_FADE.y)+10.
 		node.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		add_child(node);node.position=origin;nodes.append(node)
@@ -200,4 +205,4 @@ func step(clock:float,tire:Vector3,motion:float)->void:
 	for m in mats:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 func snapshot()->Dictionary:
-	return {"active":active,"card_active":card_active,"triangle_cap":CARD_TRI_CAP if card_active else TRI_CAP,"core_cells":core.size(),"supplement_cells":extra.size(),"core_instances":count[0],"supplement_instances":count[1],"instances":count[0]+count[1],"triangles":triangles,"batches":batches,"peak_instances":peak_count,"peak_triangles":peak_triangles,"peak_batches":peak_batches,"budget_rejections":budget_rejections,"pending":pending,"max_sync_ms":max_sync_ms}
+	return {"active":active,"card_active":card_active,"unified_active":unified_active,"triangle_cap":CARD_TRI_CAP if card_active else TRI_CAP,"core_cells":core.size(),"supplement_cells":extra.size(),"core_instances":count[0],"supplement_instances":count[1],"instances":count[0]+count[1],"triangles":triangles,"batches":batches,"peak_instances":peak_count,"peak_triangles":peak_triangles,"peak_batches":peak_batches,"budget_rejections":budget_rejections,"pending":pending,"max_sync_ms":max_sync_ms}

@@ -1,0 +1,270 @@
+{
+  "method": "exact 8-bit source image RGB decoded to standard sRGB linear, luma Rec709 .2126/.7152/.0722; card crop stats alpha>89/255. These are texture-relative values, not laboratory reflectance calibration. Per-root gain = clamp(.90*local source-weighted ground luma/card crop luma, .90, 2.50); preserve actual source pixel chroma. No camera/photo exposure mapping.",
+  "source_stats": {
+    "short": {
+      "path": "assets/terrain/short_grass_albedo.jpg",
+      "sha256": "5fd8edc1a04e2b9b093229dd0ec41f29668dda9fc698f6610b12cdd83b7690cb",
+      "size": [
+        1024,
+        1024
+      ],
+      "mean_rgb": [
+        0.13523821532726288,
+        0.23609283566474915,
+        0.02651454322040081
+      ],
+      "median_rgb": [
+        0.13013648986816406,
+        0.23074007034301758,
+        0.022173883393406868
+      ],
+      "mean_luma": 0.19927595192684816,
+      "luma_percentiles": [
+        0.13055504672266544,
+        0.1592596569996327,
+        0.19450021502971648,
+        0.23318204096108675,
+        0.2720742703825235
+      ],
+      "count": 1048576
+    },
+    "leaf": {
+      "path": "assets/terrain/leafy_grass_albedo.jpg",
+      "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113",
+      "size": [
+        2048,
+        2048
+      ],
+      "mean_rgb": [
+        0.3241115212440491,
+        0.23871028423309326,
+        0.10887420177459717
+      ],
+      "median_rgb": [
+        0.3005438446998596,
+        0.2195262312889099,
+        0.0930589810013771
+      ],
+      "mean_luma": 0.24735904905420333,
+      "luma_percentiles": [
+        0.14577648181021213,
+        0.18003845673799515,
+        0.22946344041526318,
+        0.2943024741947651,
+        0.37253121071755885
+      ],
+      "count": 4194304
+    },
+    "sparse": {
+      "path": "assets/irish_surface/sparse_grass_albedo.jpg",
+      "sha256": "3b655de96161164bf2324e136b3409ad8417c9f94750bc008e9c93ee507c2fac",
+      "size": [
+        2048,
+        2048
+      ],
+      "mean_rgb": [
+        0.08276694267988205,
+        0.049733106046915054,
+        0.0089328084141016
+      ],
+      "median_rgb": [
+        0.07618539035320282,
+        0.04373503103852272,
+        0.006512091029435396
+      ],
+      "mean_luma": 0.053751931551867,
+      "luma_percentiles": [
+        0.033607663569413124,
+        0.039463188105449076,
+        0.047857286834716795,
+        0.06106191618763841,
+        0.08100413659874368
+      ],
+      "count": 4194304
+    },
+    "gravel": {
+      "path": "assets/irish_surface/grass_path_3_albedo.jpg",
+      "sha256": "5b2cdd95e744e90981c9a2d0e172d72495aeb9a00bfe0cfcfdd53c244c487b26",
+      "size": [
+        2048,
+        2048
+      ],
+      "mean_rgb": [
+        0.18301716446876526,
+        0.14651353657245636,
+        0.0808476060628891
+      ],
+      "median_rgb": [
+        0.16202940046787262,
+        0.12743769586086273,
+        0.06847818195819855
+      ],
+      "mean_luma": 0.14932465173239512,
+      "luma_percentiles": [
+        0.07517482976019382,
+        0.0982701135635376,
+        0.13092211114019156,
+        0.17810959890931843,
+        0.24154098192602397
+      ],
+      "count": 4194304
+    },
+    "macro15": {
+      "path": "assets/terrain/regional_aerial_15m_albedo.jpg",
+      "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+      "size": [
+        1024,
+        1024
+      ],
+      "mean_rgb": [
+        0.1707366704940796,
+        0.12280836701393127,
+        0.028133772313594818
+      ],
+      "median_rgb": [
+        0.16513222455978394,
+        0.11697067320346832,
+        0.015996292233467102
+      ],
+      "mean_luma": 0.12615854935396834,
+      "luma_percentiles": [
+        0.0872054697960615,
+        0.10171976142176427,
+        0.1208201453183312,
+        0.1437513158619404,
+        0.16927356241494415
+      ],
+      "count": 1048576
+    },
+    "macro90": {
+      "path": "assets/terrain/regional_aerial_90m_albedo.jpg",
+      "sha256": "9b042fe0618ffbc3650592456d7d8d265ba9a1cb5ce802f5f1d86b7ee79508a1",
+      "size": [
+        2048,
+        2048
+      ],
+      "mean_rgb": [
+        0.08391590416431427,
+        0.07879190146923065,
+        0.014089815318584442
+      ],
+      "median_rgb": [
+        0.07421357184648514,
+        0.07421357184648514,
+        0.009134056977927685
+      ],
+      "mean_luma": 0.07493544830593629,
+      "luma_percentiles": [
+        0.05423734019706025,
+        0.061350387439318,
+        0.06989485713187604,
+        0.08114221659805626,
+        0.09866994401626289
+      ],
+      "count": 4194304
+    },
+    "atlas": {
+      "path": "assets/models/upland_ground/grass_medium_01_padded_color.png",
+      "sha256": "f74e78b671c51762f1672e586f848ccae35c9bcd86d3eb5f3e2f8c18094c2f17",
+      "size": [
+        1024,
+        1024
+      ],
+      "crops": [
+        {
+          "mean_rgb": [
+            0.07137715071439743,
+            0.08461397141218185,
+            0.02007606439292431
+          ],
+          "median_rgb": [
+            0.05951124057173729,
+            0.0802198275923729,
+            0.015208514407277107
+          ],
+          "mean_luma": 0.07714167765983693,
+          "luma_percentiles": [
+            0.018014483955590986,
+            0.04014705844690324,
+            0.07109672890044749,
+            0.10013801523251459,
+            0.1444271803624928
+          ],
+          "count": 20288
+        },
+        {
+          "mean_rgb": [
+            0.0801524966955185,
+            0.08568710088729858,
+            0.024633798748254776
+          ],
+          "median_rgb": [
+            0.06124607101082802,
+            0.07618539035320282,
+            0.017641952261328697
+          ],
+          "mean_luma": 0.08010299374274615,
+          "luma_percentiles": [
+            0.01752346384264529,
+            0.03870860942825675,
+            0.06821894337758422,
+            0.10443447889052332,
+            0.15707440683096643
+          ],
+          "count": 11761
+        },
+        {
+          "mean_rgb": [
+            0.08770381659269333,
+            0.0929165780544281,
+            0.032098181545734406
+          ],
+          "median_rgb": [
+            0.07618539035320282,
+            0.0930589810013771,
+            0.023153364658355713
+          ],
+          "mean_luma": 0.08741780061106265,
+          "luma_percentiles": [
+            0.01880818460535258,
+            0.050159045962616805,
+            0.08430212888121605,
+            0.11554213873147964,
+            0.15553043119579552
+          ],
+          "count": 9297
+        }
+      ]
+    }
+  },
+  "reference_photos": [
+    {
+      "title": "A green Irish field",
+      "author": "Neville Goodman",
+      "commons": "https://commons.wikimedia.org/wiki/File:A_green_Irish_field_-_geograph.org.uk_-_3551641.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/A_green_Irish_field_-_geograph.org.uk_-_3551641.jpg",
+      "sha256": "64e9c6a9e8459833ee33a68695be58b4c5c3ee075a5ef7c133081983d2a2d6ca",
+      "bytes": 220151,
+      "size": [
+        800,
+        600
+      ],
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    {
+      "title": "Sheep pasture near Cloyne",
+      "author": "Jonathan Thacker",
+      "commons": "https://commons.wikimedia.org/wiki/File:Sheep_pasture_near_Cloyne_-_geograph.org.uk_-_5482332.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Sheep_pasture_near_Cloyne_-_geograph.org.uk_-_5482332.jpg",
+      "sha256": "36662e7ce6efbf273bd3c5e4ec22d1ccd18e822eda6ad2a2023b2c4fd33fc5d1",
+      "bytes": 244137,
+      "size": [
+        1024,
+        768
+      ],
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ]
+}
