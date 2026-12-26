@@ -22,6 +22,14 @@ var queries:=0
 var peak_queries:=0
 var peak_active:=0
 var total_projected:=0
+# Web-only allocation/upload optimization. We still intersect every exact
+# receiver ray at the original cadence; no cached receiver or stale caster.
+var reuse_resources:=false
+var reusable_ray:PhysicsRayQueryParameters3D
+var total_ray_queries:=0
+var ray_parameter_allocations:=0
+var mesh_uploads:=0
+var mesh_reuses:=0
 static func enabled()->bool:
 	return (OS.has_feature("web") or "--web-stable-shadows" in OS.get_cmdline_user_args()) and not "--web-shadowmaps" in OS.get_cmdline_user_args()
 static func install(light:DirectionalLight3D)->void:
@@ -33,6 +41,9 @@ static func install(light:DirectionalLight3D)->void:
 	light.add_child(system)
 func _ready()->void:
 	add_to_group("web_projected_ground_shadows")
+	reuse_resources=(OS.has_feature("web") or "--web-shadow-reuse-qa" in OS.get_cmdline_user_args()) and not "--web-shadow-legacy-rebuild" in OS.get_cmdline_user_args()
+	if reuse_resources:
+		reusable_ray=PhysicsRayQueryParameters3D.new();ray_parameter_allocations+=1
 	top_level=true;global_transform=Transform3D.IDENTITY
 	scope=sun
 	while scope.get_parent()!=null and not scope.get_parent() is Viewport:scope=scope.get_parent()
@@ -41,7 +52,7 @@ func _ready()->void:
 		visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;visual.visible=false
 		var mesh:=ImmediateMesh.new();visual.mesh=mesh
 		var mat:=ShaderMaterial.new();mat.shader=SHADER;visual.material_override=mat
-		add_child(visual);slots.append({"mesh":mesh,"visual":visual,"mat":mat,"id":0,"updated":-100.0})
+		add_child(visual);slots.append({"mesh":mesh,"visual":visual,"mat":mat,"id":0,"updated":-100.0,"relative":PackedVector3Array(),"strength":0.0})
 	get_tree().node_added.connect(_added);get_tree().node_removed.connect(_removed)
 	_scan(scope)
 func _exit_tree()->void:
@@ -92,7 +103,7 @@ func _body_aabb(body:PhysicsBody3D)->AABB:
 func _priority(body:PhysicsBody3D)->bool:
 	return (body.collision_layer & 4)!=0 or "Tire" in str(body.name)
 func _hide_slot(slot:Dictionary)->void:
-	slot.visual.hide();slot.id=0;slot.updated=-100.0
+	slot.visual.hide();slot.id=0;slot.updated=-100.0;slot.relative=PackedVector3Array();slot.strength=0.0
 func _select(camera:Camera3D)->void:
 	var hits:Array[Dictionary]=[]
 	for id in registry.keys():
@@ -117,8 +128,16 @@ func _select(camera:Camera3D)->void:
 			if slots[i].id==0:slots[i].id=id;active[id]=i;break
 	peak_active=maxi(peak_active,active.size())
 func _ray(space:PhysicsDirectSpaceState3D,p:Vector2,top:float,bottom:float,exclude:Array[RID])->Dictionary:
-	queries+=1
-	var q:=PhysicsRayQueryParameters3D.create(Vector3(p.x,top,p.y),Vector3(p.x,bottom,p.y),GROUND_MASK,exclude)
+	queries+=1;total_ray_queries+=1
+	var q:PhysicsRayQueryParameters3D=reusable_ray
+	if reuse_resources:
+		# intersect_ray is synchronous; every argument is overwritten before
+		# each request, with the original defaults and exact caster exclusion.
+		q.from=Vector3(p.x,top,p.y);q.to=Vector3(p.x,bottom,p.y)
+		q.collision_mask=GROUND_MASK;q.exclude=exclude
+	else:
+		q=PhysicsRayQueryParameters3D.create(Vector3(p.x,top,p.y),Vector3(p.x,bottom,p.y),GROUND_MASK,exclude)
+		ray_parameter_allocations+=1
 	q.collide_with_bodies=true;q.collide_with_areas=false
 	return space.intersect_ray(q)
 func footprint(center:Vector3,extent:Vector3,ground_y:float,to_sun:Vector3)->Dictionary:
@@ -150,12 +169,24 @@ func _project(body:PhysicsBody3D,slot:Dictionary,space:PhysicsDirectSpaceState3D
 		if h.is_empty() or h.normal.y<.18 or absf(h.position.y-anchor.y)>maxf(r.length()*1.7,.45):slot.visual.hide();return
 		points.append(h.position+h.normal*.035);coords.append(uv*.5+Vector2(.5,.5))
 	var visual:MeshInstance3D=slot.visual;visual.global_position=anchor
-	var mesh:ImmediateMesh=slot.mesh;mesh.clear_surfaces();mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in RIM:
-		for k in [0,i+1,(i+1)%RIM+1]:mesh.surface_set_uv(coords[k]);mesh.surface_add_vertex(points[k]-anchor)
-	mesh.surface_end()
+	var mesh:ImmediateMesh=slot.mesh
+	var relative:=PackedVector3Array()
+	for point in points:relative.append(point-anchor)
+	# Exact relative vertex equality, not approximate world-space
+	# movement or a time interval. Dynamic receiver/caster changes still
+	# hit every ray and trigger the original fresh mesh upload.
+	if reuse_resources and slot.relative==relative and mesh.get_surface_count()==1:
+		mesh_reuses+=1
+	else:
+		mesh.clear_surfaces();mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in RIM:
+			for k in [0,i+1,(i+1)%RIM+1]:mesh.surface_set_uv(coords[k]);mesh.surface_add_vertex(relative[k])
+		mesh.surface_end()
+		mesh_uploads+=1
+	slot.relative=relative
 	var fade:=1.0-smoothstep(SEARCH_M-8.0,SEARCH_M,center.distance_to(camera.global_position))
-	slot.mat.set_shader_parameter("strength",footprint_data.strength*fade)
+	slot.strength=footprint_data.strength*fade
+	slot.mat.set_shader_parameter("strength",slot.strength)
 	visual.visible=fade>.005;total_projected+=int(visual.visible)
 func _physics_process(delta:float)->void:
 	if not is_instance_valid(sun):return
@@ -182,10 +213,14 @@ func _physics_process(delta:float)->void:
 	peak_queries=maxi(peak_queries,queries)
 func snapshot()->Dictionary:
 	var hero_visible:=false;var hero_center:=Vector3.ZERO;var body_center:=Vector3.ZERO
+	var hero_vertices:Array=[]
+	var hero_strength:=0.0
 	for id in active:
 		var body=registry.get(id)
 		if is_instance_valid(body) and _priority(body):
 			var visual:MeshInstance3D=slots[active[id]].visual
 			if visual.visible:
-				hero_visible=true;hero_center=visual.global_position;body_center=body.global_position;break
-	return {"hero_visible":hero_visible,"hero_shadow_center":[hero_center.x,hero_center.y,hero_center.z],"hero_body_position":[body_center.x,body_center.y,body_center.z],"backend":"world_ground_projected_mesh","shadow_map_enabled":sun.shadow_enabled if is_instance_valid(sun) else false,"capacity":CAPACITY,"query_budget_per_tick":MAX_QUERIES_PER_TICK,"registered":registry.size(),"active":active.size(),"peak_active":peak_active,"peak_queries_per_tick":peak_queries,"total_projected":total_projected,"visible":slots.filter(func(s:Dictionary)->bool:return s.visual.visible).size()}
+				hero_visible=true;hero_center=visual.global_position;body_center=body.global_position
+				for v:Vector3 in slots[active[id]].relative:hero_vertices.append([v.x,v.y,v.z])
+				hero_strength=slots[active[id]].strength;break
+	return {"resource_reuse":reuse_resources,"total_ray_queries":total_ray_queries,"ray_parameter_allocations":ray_parameter_allocations,"mesh_uploads":mesh_uploads,"mesh_reuses":mesh_reuses,"hero_relative_vertices":hero_vertices,"hero_strength":hero_strength,"hero_visible":hero_visible,"hero_shadow_center":[hero_center.x,hero_center.y,hero_center.z],"hero_body_position":[body_center.x,body_center.y,body_center.z],"backend":"world_ground_projected_mesh","shadow_map_enabled":sun.shadow_enabled if is_instance_valid(sun) else false,"capacity":CAPACITY,"query_budget_per_tick":MAX_QUERIES_PER_TICK,"registered":registry.size(),"active":active.size(),"peak_active":peak_active,"peak_queries_per_tick":peak_queries,"total_projected":total_projected,"visible":slots.filter(func(s:Dictionary)->bool:return s.visual.visible).size()}
