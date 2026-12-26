@@ -1,0 +1,503 @@
+{
+  "fir_tree_01": {
+    "asset": "fir_tree_01",
+    "info": {
+      "name": "Fir Tree 01",
+      "authors": {
+        "Rob Tuytel": "photography",
+        "Rico Cilliers": "modeling"
+      },
+      "dimensions": [
+        26732.96093940735,
+        6541.954040527344,
+        19267.957717180252
+      ],
+      "tags": [
+        "fir",
+        "tree",
+        "geometry nodes",
+        "woodland",
+        "needles",
+        "branches",
+        "environment",
+        "coniferous",
+        "plants",
+        "forest",
+        "tall",
+        "trunk",
+        "bark",
+        "foliage",
+        "twig"
+      ],
+      "categories": [
+        "nature",
+        "plants",
+        "trees",
+        "collection: pine_forest"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fir_tree_01/fir_tree_01_2k.gltf",
+        "size": 30279,
+        "md5": "937cc3176a17f40d47d655c54571dbd7"
+      },
+      "bark_diff": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+        "size": 2839282,
+        "md5": "e9375177560503904ece137474cfde0b"
+      },
+      "bark_nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+        "size": 3920997,
+        "md5": "5fa93c73d145cacdb258a29e3860a1ae"
+      },
+      "bark_arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+        "size": 2783615,
+        "md5": "1ffec60c862633f2bb5c47f2102651cf"
+      },
+      "trunk_b_diff": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+        "size": 2548347,
+        "md5": "cba156ed09519ca12bea8c7ff90585ee"
+      },
+      "trunk_b_nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+        "size": 3269280,
+        "md5": "007dee669d056d81043ed0d171a731c2"
+      },
+      "trunk_b_arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+        "size": 2718246,
+        "md5": "3d0e1b965f2ac48b894d259e4ec5f10c"
+      },
+      "trunk_c_diff": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_c_diff_2k.jpg",
+        "size": 2946273,
+        "md5": "d3b48fba7c02c8a962e8848716293937"
+      },
+      "trunk_c_nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_c_nor_gl_2k.jpg",
+        "size": 3837350,
+        "md5": "84612b5efe7fb059c4cc74d75b6f519f"
+      },
+      "trunk_c_arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_c_arm_2k.jpg",
+        "size": 3179364,
+        "md5": "dc245badb3d2d389e41f2780861a069b"
+      },
+      "twig_diff": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_diff_2k.jpg",
+        "size": 1141996,
+        "md5": "6d023f52dab632b031a2ab8e5a27541f"
+      },
+      "twig_nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_nor_gl_2k.jpg",
+        "size": 1611490,
+        "md5": "2072f6b164184f0ca9b41f8623bfec06"
+      },
+      "twig_arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_arm_2k.jpg",
+        "size": 1271524,
+        "md5": "2fcac76cebb4f5fdc7fba2f31e02a490"
+      },
+      "twig_alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_tree_01/fir_tree_01_twig_alpha_2k.png",
+        "size": 996187,
+        "md5": "1d93929d869e5539ec245ae3eddb7243"
+      }
+    },
+    "includes": {
+      "textures/fir_tree_01_bark_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+        "size": 3920997,
+        "md5": "5fa93c73d145cacdb258a29e3860a1ae"
+      },
+      "textures/fir_tree_01_bark_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+        "size": 2839282,
+        "md5": "e9375177560503904ece137474cfde0b"
+      },
+      "textures/fir_tree_01_bark_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+        "size": 2783615,
+        "md5": "1ffec60c862633f2bb5c47f2102651cf"
+      },
+      "textures/fir_tree_01_trunk_a_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+        "size": 3642074,
+        "md5": "97ce92fcba67201ace1c4ed3d6e154f6"
+      },
+      "textures/fir_tree_01_trunk_a_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+        "size": 3028704,
+        "md5": "44fd71883c0e29551243c8937c47b65c"
+      },
+      "textures/fir_tree_01_trunk_a_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+        "size": 2974686,
+        "md5": "7f6bfdfd4987848b09b119cc1294e177"
+      },
+      "textures/fir_tree_01_twig_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_nor_gl_2k.jpg",
+        "size": 1611490,
+        "md5": "2072f6b164184f0ca9b41f8623bfec06"
+      },
+      "textures/fir_tree_01_twig_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_diff_2k.jpg",
+        "size": 1141996,
+        "md5": "6d023f52dab632b031a2ab8e5a27541f"
+      },
+      "textures/fir_tree_01_twig_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_arm_2k.jpg",
+        "size": 1271524,
+        "md5": "2fcac76cebb4f5fdc7fba2f31e02a490"
+      },
+      "textures/fir_tree_01_trunk_b_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+        "size": 3269280,
+        "md5": "007dee669d056d81043ed0d171a731c2"
+      },
+      "textures/fir_tree_01_trunk_b_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+        "size": 2548347,
+        "md5": "cba156ed09519ca12bea8c7ff90585ee"
+      },
+      "textures/fir_tree_01_trunk_b_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+        "size": 2718246,
+        "md5": "3d0e1b965f2ac48b894d259e4ec5f10c"
+      },
+      "fir_tree_01.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_tree_01/fir_tree_01.bin",
+        "size": 478462204,
+        "md5": "26d2bf6d4d2e32d3524e8fa3760f643f"
+      }
+    }
+  },
+  "pine_sapling_small": {
+    "asset": "pine_sapling_small",
+    "info": {
+      "name": "Pine Sapling Small",
+      "authors": {
+        "Rob Tuytel": "photography",
+        "Rico Cilliers": "modeling"
+      },
+      "dimensions": [
+        2642.0599818229675,
+        770.349532365799,
+        1298.9574084058404
+      ],
+      "tags": [
+        "needles",
+        "tree",
+        "pine",
+        "woodland",
+        "branches",
+        "environment",
+        "coniferous",
+        "plants",
+        "sapling",
+        "trunk",
+        "bark",
+        "foliage",
+        "natural",
+        "forest",
+        "vegetation",
+        "evergreen",
+        "forest floor"
+      ],
+      "categories": [
+        "nature",
+        "plants",
+        "trees",
+        "collection: pine_forest"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/pine_sapling_small/pine_sapling_small_2k.gltf",
+        "size": 11442,
+        "md5": "adfea6822fe6b16db26a1036530b7555"
+      },
+      "twig_alpha": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/pine_sapling_small/pine_sapling_small_twig_alpha_2k.png",
+        "size": 334535,
+        "md5": "90189603eb9fb879a097d726cfff43e1"
+      }
+    },
+    "includes": {
+      "textures/pine_sapling_small_bark_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_sapling_small/pine_sapling_small_bark_arm_2k.jpg",
+        "size": 2941366,
+        "md5": "218f22567f42e7918afc25c7e3450be8"
+      },
+      "textures/pine_sapling_small_twig_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_sapling_small/pine_sapling_small_twig_nor_gl_2k.jpg",
+        "size": 2557993,
+        "md5": "07d9fbb7a95f16a0d733f06efbca56a7"
+      },
+      "textures/pine_sapling_small_bark_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_sapling_small/pine_sapling_small_bark_diff_2k.jpg",
+        "size": 2700448,
+        "md5": "f420cb9ca2e845cd988f3bcf03c41a85"
+      },
+      "textures/pine_sapling_small_twig_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_sapling_small/pine_sapling_small_twig_diff_2k.jpg",
+        "size": 1542464,
+        "md5": "acb5a3388d67a8cfcdcfcf9c66539fd0"
+      },
+      "pine_sapling_small.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pine_sapling_small/pine_sapling_small.bin",
+        "size": 17771796,
+        "md5": "76dd1802d8de128c812f2e124a258b35"
+      },
+      "textures/pine_sapling_small_bark_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_sapling_small/pine_sapling_small_bark_nor_gl_2k.jpg",
+        "size": 3373886,
+        "md5": "da6eb7bc3c4eafea4e8ed696f7891a73"
+      },
+      "textures/pine_sapling_small_twig_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_sapling_small/pine_sapling_small_twig_arm_2k.jpg",
+        "size": 1251644,
+        "md5": "20b41bc76f1e40e11d1847b39779c015"
+      }
+    }
+  },
+  "rock_face_02": {
+    "asset": "rock_face_02",
+    "info": {
+      "name": "Rock Face 02",
+      "authors": {
+        "Dario Barresi": "All",
+        "Rico Cilliers": "processing"
+      },
+      "dimensions": [
+        4870.411515235901,
+        3472.859501838684,
+        4734.235167503357
+      ],
+      "tags": [
+        "cliff",
+        "landscape",
+        "rock face",
+        "rock",
+        "formation",
+        "geology",
+        "rocks",
+        "weathered",
+        "lichen",
+        "rugged",
+        "outdoors",
+        "natural",
+        "environment",
+        "rocky surface"
+      ],
+      "categories": [
+        "rocks",
+        "nature",
+        "collection: verdant_trail"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_face_02/rock_face_02_2k.gltf",
+        "size": 2794,
+        "md5": "7b1b847ea6973314a45fb4ff2c392a03"
+      }
+    },
+    "includes": {
+      "textures/rock_face_02_arm_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_02/rock_face_02_arm_2k.jpg",
+        "size": 2973304,
+        "md5": "f97d2c8c50734f828cd3e2d5c1d70f85"
+      },
+      "textures/rock_face_02_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_02/rock_face_02_diff_2k.jpg",
+        "size": 3399918,
+        "md5": "263a22b1df5710561739ab3fe891df1d"
+      },
+      "textures/rock_face_02_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_02/rock_face_02_nor_gl_2k.jpg",
+        "size": 4023813,
+        "md5": "75fefd78ed2907afe5226b2e135e3a3d"
+      },
+      "rock_face_02.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_face_02/rock_face_02.bin",
+        "size": 702068,
+        "md5": "add01c9b573fdddd688acb6378c78c3b"
+      }
+    }
+  },
+  "rock_moss_set_01": {
+    "asset": "rock_moss_set_01",
+    "info": {
+      "name": "Rock Moss Set 01",
+      "authors": {
+        "Kless Gyzen": "All"
+      },
+      "dimensions": [
+        8004.603862762451,
+        6948.764801025391,
+        1768.319845199585
+      ],
+      "tags": [
+        "rocks",
+        "outdoor",
+        "stones",
+        "pebbles",
+        "rock",
+        "dirt"
+      ],
+      "categories": [
+        "rocks",
+        "nature",
+        "collection: pine_forest"
+      ]
+    },
+    "files": {
+      "gltf": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_moss_set_01/rock_moss_set_01_2k.gltf",
+        "size": 9987,
+        "md5": "c45cebb55c848a11233126f691557ca0"
+      }
+    },
+    "includes": {
+      "rock_moss_set_01.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_01/rock_moss_set_01.bin",
+        "size": 1466380,
+        "md5": "207a51c9f56d34732e9814bbf9cc07b1"
+      },
+      "textures/rock_moss_set_01_diff_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+        "size": 649415,
+        "md5": "d3e1292c9e34bd6b4a236698a1b41290"
+      },
+      "textures/rock_moss_set_01_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+        "size": 840957,
+        "md5": "88be6d9cf2927a09182e2bfccc9b8b56"
+      },
+      "textures/rock_moss_set_01_rough_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_rough_2k.jpg",
+        "size": 293827,
+        "md5": "f7b3045b503fbde038598f8586ac25ef"
+      }
+    }
+  },
+  "forrest_ground_03": {
+    "asset": "forrest_ground_03",
+    "info": {
+      "name": "Forest Ground 03",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensions": [
+        2000,
+        2000
+      ],
+      "tags": [
+        "pine",
+        "needles",
+        "forest",
+        "plant debris",
+        "dirt soil",
+        "leaf litter",
+        "twigs",
+        "fallen leaves",
+        "ground cover",
+        "fallen pine needles",
+        "dry grass"
+      ],
+      "categories": [
+        "terrain",
+        "outdoor",
+        "natural"
+      ]
+    },
+    "files": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_diff_2k.jpg",
+        "size": 3522953,
+        "md5": "605bfa541b0d406bcf88a16a8c82b821"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_nor_gl_2k.jpg",
+        "size": 6812765,
+        "md5": "104ecda19a7dce8f7b809b332cb41d37"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_arm_2k.jpg",
+        "size": 1249511,
+        "md5": "905e52f65336525f23a64529d42b5018"
+      },
+      "Displacement": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_disp_2k.jpg",
+        "size": 1220484,
+        "md5": "9f4313598fa4a11a988607cd7c2b34f5"
+      }
+    }
+  },
+  "gravel_road": {
+    "asset": "gravel_road",
+    "info": {
+      "name": "Gravel Road",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "dimensions": [
+        2000,
+        2000
+      ],
+      "tags": [
+        "old",
+        "worn",
+        "rough",
+        "aged",
+        "stone",
+        "gravel",
+        "gravelly",
+        "gravelly texture",
+        "road",
+        "gravelly ground",
+        "driveway",
+        "driveway gravel",
+        "pebbly",
+        "gritty texture"
+      ],
+      "categories": [
+        "outdoor",
+        "natural",
+        "terrain",
+        "rock",
+        "road",
+        "asphalt",
+        "dirty",
+        "man made"
+      ]
+    },
+    "files": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_diff_2k.jpg",
+        "size": 2871851,
+        "md5": "5d024d27bc8ffa9decad93e4743de749"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_nor_gl_2k.jpg",
+        "size": 3613956,
+        "md5": "7c25211b3cf395df072ffad97c6c2550"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_arm_2k.jpg",
+        "size": 1184014,
+        "md5": "afb7736abaf96c1ae54b856d0624f4de"
+      },
+      "Displacement": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_disp_2k.jpg",
+        "size": 1122273,
+        "md5": "32c59027b713715190ca19dc73c9c0fe"
+      }
+    }
+  }
+}
