@@ -14,7 +14,7 @@ const PINNED={
  "far.bin":"4837a31d4606a89979f70785ce71d5f7f08ec939d8799d51876d219f107859e2",
  "roles.png":"9bcd81a9f27dbd1df0baabbf96ce4d4127b60bcccb3ec69116b2782700247b5b",
  "visual_collar.bin":"abad3367dc21614e7f87351b3df2905c0d78cdfb82a08e351a2c69b02f3c2b95",
- "near_field_variation.png":"12eacf7f80dea9073cc7bbb92b8d0b8f63cb19a9873040cdc35e22494f5d",
+ "near_field_variation.png":"12eacf7f80dea9073cc7bbb92b8d0b8c1b8f63cb19a9873040cdc35e22494f5d",
  "medium_field_roles.png":"261c86f067c486091329d29981201a204900748dc68127433b1b88418a47e487",
  "ocean_context_dsm.bin":"d4b4794360afb1a5dc0b63eb671bef12191ffc4587881f4e8b3228f4608207bc",
  "ocean_source_mask.png":"ae71e8c23eabfd1200d8de11d9987666a59ded0414874dc3e9b5f7b119e6497e",

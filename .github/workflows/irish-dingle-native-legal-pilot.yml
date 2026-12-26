@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: irish-dingle-real-career-${{ github.ref }}
   cancel-in-progress: false
@@ -46,17 +47,21 @@ jobs:
           done
           test -s "$DINGLE_NATIVE_OUTPUT/device.log"
           grep -Ei 'llvmpipe|lavapipe' "$DINGLE_NATIVE_OUTPUT/device.log"
+      - name: Stage authenticated verified prior source role and visual grids
+        uses: actions/download-artifact@v4
+        with:
+          name: irish-meadow-ocean-seal-ocean-sealed-attempt-1
+          run-id: 52005506323
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-dingle-source
       - name: Stage exact verified actual Dingle sources locally, no runtime downloads
         run: |
           set -euo pipefail
           P=godot/assets/elevation/irish_dingle_native
           R=godot/tests/irish_native_source_review
           mkdir -p "$P"
-          /usr/bin/python3 "$R/prepare_irish_native_source.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/source-generation.log"
-          /usr/bin/python3 "$R/prepare_irish_art_palette.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/art-palette-generation.log"
-          /usr/bin/python3 "$R/prepare_irish_ecology_collar.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/collar-generation.log"
+          /usr/bin/python3 "$R/restage_verified_dingle_sources.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" --artifact "$RUNNER_TEMP/verified-dingle-source" | tee "$DINGLE_NATIVE_OUTPUT/source-generation.log"
           /usr/bin/python3 "$R/prepare_irish_sward.py" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/sward-generation.log"
-          /usr/bin/python3 "$R/prepare_irish_ocean_context.py" --cache "$RUNNER_TEMP/irish-geodata" --out "$P" | tee "$DINGLE_NATIVE_OUTPUT/ocean-context-generation.log"
           cp "$P/"*manifest.json "$DINGLE_NATIVE_OUTPUT/"
           sha256sum "$P/"* | tee "$DINGLE_NATIVE_OUTPUT/source-hashes.log"
       - name: Existing native QA registry, fresh read-only capture profile, actual legal terminal
