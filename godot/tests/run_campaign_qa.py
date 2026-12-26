@@ -67,6 +67,7 @@ SUITES=[
  ("caldera_fullmap_material","caldera_fullmap_material_qa",["--caldera-radial","--caldera-rugged"],None),
  ("caldera_distributed_geology","caldera_distributed_geology_qa",["--caldera-radial","--caldera-rugged"],None),
  ("caldera_distributed_impact","caldera_distributed_impact_qa",["--caldera-radial","--caldera-rugged"],None),
+ ("caldera_voxel_natural_visibility","caldera_voxel_natural_visibility_qa",["--caldera-radial","--bearing=271","--voxel-fallback"],None),
  ("caldera_voxel_family_layout","caldera_voxel_family_layout_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged"],None),
  ("caldera_voxel_family_contact_1","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--variant=1"],None),
  ("caldera_voxel_family_contact_2","caldera_voxel_family_contact_qa",["--capture-stage=3","--caldera-radial","--caldera-rugged","--variant=2"],None),
