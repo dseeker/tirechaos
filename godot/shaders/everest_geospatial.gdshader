@@ -15,6 +15,8 @@ uniform float rock_renderer_gain=1.0;
 // Native opt-in: existing 30m elevation sampled in exact registered UVs.
 // This is an analytical terrain visibility proxy, not aerial/satellite colour.
 uniform bool survey_relief_visual=false;
+uniform bool scenic_vista_material=false;
+uniform bool scenic_vista_inner=false;
 uniform sampler2D survey_relief_map:repeat_disable,filter_linear,hint_default_white;
 uniform bool survey_sun_occlusion=false;
 uniform float survey_shadow_end_m=420.0;
@@ -74,6 +76,13 @@ void fragment(){
   ridge_rock*=1.0-0.34*valley*(1.0-steep);
   exposed=clamp(max(exposed,ridge_rock*(0.78+0.22*regional)),0.0,0.97);
  }
+ if (scenic_vista_material) {
+  // Clear high-alpine snow/rock breakup. Real slope and source shape
+  // guide exposed faces; retain snow in sheltered gullies.
+  float cliff_face=smoothstep(0.055,0.32,slope)*(0.86+0.12*rough);
+  cliff_face*=1.0-0.42*valley*(1.0-steep);
+  exposed=clamp(max(exposed,cliff_face*(0.83+0.17*regional)),0.0,0.985);
+ }
  float drift=clamp(valley*(1.0-steep)*(0.60+0.25*regional)+(1.0-wind)*0.16,0.0,0.95);
  float crust=high*wind*(0.35+0.65*ridge)*(1.0-exposed);
  float scree=clamp(0.12+0.26*weather+0.43*moraine+0.20*valley*(1.0-steep)-0.16*ridge,0.0,0.88);
@@ -101,6 +110,12 @@ void fragment(){
  float rock_luma=dot(rock_photo,vec3(0.2126,0.7152,0.0722));
  vec3 stone=mix(rock_photo,rock_luma*vec3(0.91,0.98,1.05),0.83)*0.82;
  stone*=0.76+0.34*regional;
+ if (scenic_vista_material) {
+  // Art-direction grade only: whiter powder and darker granite without
+  // emissive snow. Lower moraine carries warm lithic material.
+  snow=clamp(snow*1.32*vec3(0.98,1.0,1.035),vec3(0.09),vec3(0.88));
+  stone=mix(stone,rock_luma*vec3(0.86,0.83,0.78)*0.46,0.52);
+ }
  // Real concave glacier morphology guides artistic blue ice foliation.
  // Fine crevasse traces are colour/roughness only, no false survey trench.
  float glacial=smoothstep(5350.0,5900.0,altitude)*(1.0-smoothstep(7250.0,8050.0,altitude));
@@ -125,7 +140,7 @@ void fragment(){
   ROUGHNESS=mix(ROUGHNESS,clamp(project_color(ice_roughness,ice_p,w,0.19).r,0.28,0.60),ice);
  }
  ALBEDO=mix(snow*snow_renderer_gain,stone*rock_renderer_gain,exposed);
- if (survey_relief_visual) {
+ if (survey_relief_visual || scenic_vista_inner) {
   // Match source post centers: 257 samples across exactly 7680 metres.
   vec2 relief_uv=((xz-vec2(-3840.0,-1920.0))/30.0+vec2(0.5))/257.0;
   vec3 horizon=texture(survey_relief_map,relief_uv).rgb;

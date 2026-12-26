@@ -23,9 +23,10 @@ var geology_colors:=PackedColorArray()
 ## Opt-in native appearance, never used for collision or geographic height.
 const SURVEY_RELIEF_FLAG:="--everest-survey-relief"
 var survey_relief_visual:=false
+var scenic_vista:EverestScenicVista
 
 func set_survey_sun_occlusion(enabled:bool)->void:
-	if is_instance_valid(visual_material) and survey_relief_visual:
+	if is_instance_valid(visual_material) and (survey_relief_visual or is_instance_valid(scenic_vista)):
 		visual_material.set_shader_parameter("survey_sun_occlusion",enabled)
 
 func _scenic_mesh(k:Vector2i)->ArrayMesh:
@@ -74,6 +75,19 @@ func build()->void:
 			m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(m)
 			coarse[key]=m
+	if EverestScenicVista.enabled():
+		var vista:=EverestScenicVista.new()
+		visual_material.set_shader_parameter("scenic_vista_material",true)
+		visual_material.set_shader_parameter("scenic_vista_inner",true)
+		visual_material.set_shader_parameter("survey_relief_map",load("res://assets/elevation/everest/everest_survey_relief.png"))
+		visual_material.set_shader_parameter("survey_sun_occlusion",true)
+		if vista.build(DEM,visual_material):
+			add_child(vista)
+			scenic_vista=vista
+		else:
+			vista.free()
+			visual_material.set_shader_parameter("scenic_vista_material",false)
+			visual_material.set_shader_parameter("scenic_vista_inner",false)
 	request_chunks(summit_position())
 
 func is_true_scale_everest()->bool:return true

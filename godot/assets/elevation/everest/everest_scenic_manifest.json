@@ -1,0 +1,60 @@
+{
+  "source_dataset": "Copernicus GLO-30 public 2021 release",
+  "source_tiles": [
+    {
+      "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E086_00_DEM/Copernicus_DSM_COG_10_N28_00_E086_00_DEM.tif",
+      "sha256": "c13a224161a9fb9de14ea259a9f5dfa3c9d39f975c78c53b87e497c04b3c4b9c"
+    },
+    {
+      "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E087_00_DEM/Copernicus_DSM_COG_10_N28_00_E087_00_DEM.tif",
+      "sha256": "121a2baa9d5554ae1dda86d56d29a42a07ff75937040b37017266965aaeac6c3"
+    },
+    {
+      "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+      "sha256": "4dfc87a0dec44a8a037164ddade45dd24bb53187176b5a14175c265bd6d20e76"
+    },
+    {
+      "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E087_00_DEM/Copernicus_DSM_COG_10_N27_00_E087_00_DEM.tif",
+      "sha256": "66e9fb86f48e82b4d4338a130fcc170e282814f5f454ad1f6c0de88ea2fdc6a4"
+    }
+  ],
+  "access_date": "2026-12-26",
+  "source_pixel_registration": "RasterPixelIsPoint; no half-pixel offset",
+  "coordinate_system": "WGS84 local tangent approximation at summit, east X, south Z, Y source altitude - 5000m",
+  "vertical_source_datum": "EGM2008 geoid heights; no vertical exaggeration",
+  "center_lat_lon": [
+    27.988,
+    86.925
+  ],
+  "meters_per_degree_lon_lat": [
+    98372.76223844873,
+    110819.25720041711
+  ],
+  "origin_m": [
+    -20640,
+    -18720
+  ],
+  "dimensions": [
+    345,
+    345
+  ],
+  "spacing_m": 120,
+  "sample_unit_m": 0.2,
+  "absolute_elevation_min_max_m": [
+    2854.659423828125,
+    8722.5546875
+  ],
+  "max_quantization_error_m": 0.1004882812494543,
+  "encoding": "zlib little endian uint16, row-major",
+  "inner_bounds_m": [
+    -3840,
+    3840,
+    -1920,
+    5760
+  ],
+  "exterior_min_margin_m": 16800,
+  "raw_sha256": "f0d3171cadbcac8736f3e5c51be6fd210a80361ac74c1182eedafd0d46d9e745",
+  "packed_sha256": "742691e8cdb547b92df8ff027e526cc45c6214ee96786cf23b34e709eeb6e020",
+  "inner_reference_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "limits": "Scenic only; inner boundary uses exact original 30m mesh posts. Local tangent approximation extended over a 41.28km square; not navigation-grade. No geological, photographic, or collision detail inferred."
+}
