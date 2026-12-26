@@ -1,0 +1,136 @@
+name: Highland actual observed habitat review (native software)
+on:
+  push:
+    branches: ['godot/highland-observed-source-review']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-gdal python3-numpy python3-pil python3-scipy
+          mkdir -p "$RUNNER_TEMP/highland/raw" "$RUNNER_TEMP/highland/generated"
+          timeout 600s /usr/bin/python3 godot/tools/prepare_highland_observed_source.py --project godot --cache "$RUNNER_TEMP/highland/raw" --out "$RUNNER_TEMP/highland/generated" 2>&1 | tee "$RUNNER_TEMP/highland/source.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highland-observed-verified-inputs
+          path: |
+            ${{ runner.temp }}/highland/generated/
+            ${{ runner.temp }}/highland/source.log
+  render:
+    needs: survey
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-observed-verified-inputs
+          path: ${{ runner.temp }}/observed
+      - uses: actions/download-artifact@v4
+        with:
+          name: swiss-last-light-meadow-source-attempt-1
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51987294771
+          path: ${{ runner.temp }}/plant-input
+      - name: Verify and stage sources
+        run: |
+          set -euo pipefail
+          mkdir -p review godot/assets/elevation/highland_observed_art godot/assets/highland_observed_vegetation
+          echo "bd7dd7798a4050ab446f97a9c0fe3eb9656690d20ac42721ef31ff3999178a5d  $RUNNER_TEMP/plant-input/assets/SOURCES.json" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/plant-input/assets" <<'PY'
+          from pathlib import Path
+          import sys,json,hashlib
+          p=Path(sys.argv[1])
+          for name,row in json.loads((p/'SOURCES.json').read_text())['files'].items():
+              f=p/name
+              assert f.stat().st_size==row['bytes'] and hashlib.sha256(f.read_bytes()).hexdigest()==row['sha256'],name
+          PY
+          cp "$RUNNER_TEMP/plant-input/assets/SOURCES.json" godot/assets/highland_observed_vegetation/
+          cp -a "$RUNNER_TEMP/plant-input/assets/grass_medium_01" "$RUNNER_TEMP/plant-input/assets/grass_medium_02" godot/assets/highland_observed_vegetation/
+          cp -a "$RUNNER_TEMP/observed/generated/." godot/assets/elevation/highland_observed_art/
+          cp "$RUNNER_TEMP/observed/source.log" review/
+      - name: Set up actual native renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Import and actual source legal headless run
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          args=(--highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light)
+          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-observed-habitat --highland-observed-full-plants); fi
+          timeout 300s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_observed_source_qa.gd -- "${args[@]}" 2>&1 | tee review/headless.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/headless.log
+      - name: Genuine native Forward+ frames, same physical source and controls
+        run: |
+          set -euo pipefail
+          args=(--highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light)
+          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-observed-habitat --highland-observed-full-plants); fi
+          HIGHLAND_REVIEW_OUT="$PWD/review" timeout 900s xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 960x540 --fixed-fps 30 --script tests/highland_observed_source_qa.gd -- "${args[@]}" 2>&1 | tee review/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/render.log
+          test -s review/01-ready.png && test -s review/02-motion.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highland-actual-${{ matrix.arm }}
+          path: review/
+
+  compare:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: highland-actual-*
+          path: arms
+      - run: |
+          python3 - <<'PY'
+          import json,pathlib
+          def rows(arm,file,marker):
+              p=pathlib.Path('arms')/('highland-actual-'+arm)/file
+              return [json.loads(l.split(marker,1)[1]) for l in p.read_text().splitlines() if marker in l]
+          baseline=rows('baseline','headless.log','HIGHLAND OBSERVED ACTUAL ')[0]
+          candidate=rows('candidate','headless.log','HIGHLAND OBSERVED ACTUAL ')[0]
+          for k in ('target','tire','aim','power','state','score'):
+              assert baseline[k]==candidate[k], (k,baseline[k],candidate[k])
+          assert set(baseline['hits'])==set(candidate['hits'])
+          assert abs(baseline['path_m']-candidate['path_m'])<.1
+          assert abs(baseline['drop_m']-candidate['drop_m'])<.1
+          a=rows('baseline','render.log','HIGHLAND FRAME ')
+          b=rows('candidate','render.log','HIGHLAND FRAME ')
+          assert len(a)==len(b)==2
+          for x,y in zip(a,b):
+              for k in ('label','camera','tire','velocity','score','time'):
+                  assert x[k]==y[k], (k,x[k],y[k])
+          pathlib.Path('matched-review.json').write_text(json.dumps({'actual_same_source_legal_terminal':True,'exact_frame_pose_match':True,'baseline':baseline,'candidate':candidate,'baseline_frames':a,'candidate_frames':b},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highland-actual-matched-metrics
+          path: matched-review.json

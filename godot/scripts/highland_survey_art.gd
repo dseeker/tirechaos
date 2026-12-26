@@ -8,15 +8,25 @@ var lower:=Vector2.ZERO
 var span:=Vector2.ONE
 var size:=Vector2i.ZERO
 var status:="unloaded"
+var observed:=false
+var observed_images:Dictionary={}
+var observed_textures:Dictionary={}
+var bng_launch:=Vector2.ZERO
+const OBSERVED_ROOT:="res://assets/elevation/highland_observed_art/"
 static func active(p:Variant)->bool:
-	return p!=null and p.has_method("highland_survey_snapshot") and "--highland-survey-habitat" in OS.get_cmdline_user_args()
+	return p!=null and p.has_method("highland_survey_snapshot") and ("--highland-survey-habitat" in OS.get_cmdline_user_args() or (not OS.has_feature("web") and "--highland-observed-habitat" in OS.get_cmdline_user_args()))
 func configure(p:Variant)->bool:
-	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(ROOT+"habitat_manifest.json"))
+	observed=not OS.has_feature("web") and "--highland-observed-habitat" in OS.get_cmdline_user_args()
+	var root:=OBSERVED_ROOT if observed else ROOT
+	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(root+"habitat_manifest.json"))
 	if not manifest is Dictionary or manifest.get("exact_float32_source_sha256","")!=p.get("field").manifest.get("original_float32_le_sha256",""):status="source hash mismatch";return false
+	if observed:
+		if manifest.schema!=2 or manifest.local.pixel_sha256!="04e8ab14cf21f235e8b80df283268e80c993832ca625559f44db4e42482ba10e" or manifest.exterior.pixel_sha256!="b0f37e3e83828d3a89e6f47a112f93c3675afb6dd909d2133132d69c051d1757":status="observed source mismatch";return false
+		bng_launch=Vector2(manifest.launch_easting_northing[0],manifest.launch_easting_northing[1])
 	var bounds:Rect2=p.call("surveyed_apron_bounds")
 	lower=bounds.position;span=bounds.size
 	for row in manifest.maps:
-		var path:String=ROOT+row.file
+		var path:String=root+row.file
 		# Imported lossless raw data is the normal path, also on exported
 		# builds. Unimported PNG fallback is only for isolated source QA.
 		var img:Image
@@ -27,14 +37,25 @@ func configure(p:Variant)->bool:
 		if img==null:status="missing habitat data "+path;return false
 		if img.is_compressed() and img.decompress()!=OK:status="bad compressed habitat image";return false
 		img.clear_mipmaps()
-		img.convert(Image.FORMAT_RGBA8 if row.mode=="RGBA" else Image.FORMAT_RGB8)
+		img.convert(Image.FORMAT_RGBA8 if row.mode=="RGBA" else (Image.FORMAT_L8 if row.mode=="L" else Image.FORMAT_RGB8))
 		var checksum:=HashingContext.new();checksum.start(HashingContext.HASH_SHA256);checksum.update(img.get_data())
 		if img.get_width()!=int(row.size[0]) or img.get_height()!=int(row.size[1]) or checksum.finish().hex_encode()!=row.pixel_sha256:status="habitat pixel checksum mismatch "+path;return false
 		var key:String=row.file.get_basename()
+		if key in ["eunis_classes","exterior_habitat_weights","exterior_validity"]:
+			observed_images[key]=img
+			var outer:Image=img.duplicate();outer.generate_mipmaps();observed_textures[key]=ImageTexture.create_from_image(outer)
+			continue
 		size=img.get_size();images[key]=img
 		var mip:Image=img.duplicate();mip.generate_mipmaps();textures[key]=ImageTexture.create_from_image(mip)
-	status="verified exact-source habitat data"
+	if observed and observed_images.size()!=3:status="missing observed source maps";return false
+	status="verified NatureScot observed-classification habitat" if observed else "verified exact-source habitat data"
 	return true
+func class_at(p:Vector2)->int:
+	if not observed or not observed_images.has("eunis_classes"):return -1
+	var cell:=Vector2i(floori((p.x+bng_launch.x+12.-213470.)/10.),floori((758010.-bng_launch.y+p.y)/10.))
+	var img:Image=observed_images["eunis_classes"]
+	if not Rect2i(Vector2i.ZERO,img.get_size()).has_point(cell):return -1
+	return roundi(img.get_pixelv(cell).r*255.)
 func sample(key:String,p:Vector2)->Color:
 	if not images.has(key):return Color()
 	var img:Image=images[key]
@@ -52,7 +73,7 @@ func _source_texture(path:String)->Texture2D:
 func material(web:bool)->ShaderMaterial:
 	if textures.size()!=4:return null
 	var m:=ShaderMaterial.new()
-	m.shader=preload("res://shaders/highland_survey_habitat_web.gdshader") if web else preload("res://shaders/highland_survey_habitat.gdshader")
+	m.shader=preload("res://shaders/highland_observed_habitat.gdshader") if observed and not web else (preload("res://shaders/highland_survey_habitat_web.gdshader") if web else preload("res://shaders/highland_survey_habitat.gdshader"))
 	for k in textures:m.set_shader_parameter(k,textures[k])
 	m.set_shader_parameter("source_min",lower);m.set_shader_parameter("source_span",span);m.set_shader_parameter("source_size",Vector2(size))
 	var t:="res://assets/terrain/";var i:="res://assets/irish_surface/"

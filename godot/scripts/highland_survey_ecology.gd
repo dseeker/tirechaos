@@ -3,6 +3,8 @@ extends RegionalGroundEcology
 ## Shared exact-source mask, deterministic botanical placement and real authored source LODs.
 ## Plants and partially embedded microclasts are cosmetic; existing measured-rock bodies are unchanged.
 var art:HighlandSurveyArt
+var native_full_grass_count:=0
+const FULL_SOURCE:="res://assets/highland_observed_vegetation/"
 const MICRO_ROCK:="res://assets/models/caldera_angular_stone_lod120.glb"
 func setup(owner:MountainWorld,habitat:HighlandSurveyArt,low_budget:bool)->bool:
 	world=owner;profile=world.regional_profile;art=habitat;low=low_budget;stage=1
@@ -17,12 +19,31 @@ func _matched_far(near:Mesh,far:Mesh)->Mesh:
 	var n:=near.get_aabb().size;var f:=far.get_aabb().size
 	var scale:=Vector3(n.x/maxf(.001,f.x),n.y/maxf(.001,f.y),n.z/maxf(.001,f.z))
 	return _root_mesh(far,Transform3D(Basis.from_scale(scale),Vector3.ZERO))
+func _full_grass_assets(id:String)->Dictionary:
+	var path:=FULL_SOURCE+id+"/"+id+"_full.gltf"
+	if not ResourceLoader.exists(path):return {}
+	var scene:PackedScene=load(path)
+	if scene==null:return {}
+	var source:=scene.instantiate();var out:Dictionary={}
+	for mi:MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
+		if mi.mesh==null:continue
+		var key:=str(mi.name).trim_prefix(id+"_").trim_suffix("_LOD0")
+		out[key]=_root_mesh(mi.mesh,mi.transform)
+	source.free()
+	return out
 func _load_survey_assets()->bool:
+	var full:=art.observed and not OS.has_feature("web") and "--highland-observed-full-plants" in OS.get_cmdline_user_args()
+	if full and FileAccess.get_sha256(FULL_SOURCE+"SOURCES.json")!="bd7dd7798a4050ab446f97a9c0fe3eb9656690d20ac42721ef31ff3999178a5d":return false
 	for id in ["grass_medium_01","grass_medium_02"]:
 		var near:=_grass_assets(id,"near");var far:=_grass_assets(id,"far")
+		var authored:=_full_grass_assets(id) if full else {}
 		var keys:=near.keys();keys.sort()
 		for variant in keys:
 			if not far.has(variant):return false
+			if full:
+				if not authored.has(variant):return false
+				near[variant]=authored[variant]
+				native_full_grass_count+=1
 			if not _register("grass",near[variant],_matched_far(near[variant],far[variant]),load("res://assets/models/upland_ground/"+id+"_padded_color.png"),load("res://assets/irish_surface/"+id+"_normal.jpg")):return false
 	if models.size()!=5:return false
 	var heath_near:=_botanical("heather-clump",1);var heath_far:=_botanical("heather-clump",2)
@@ -64,6 +85,7 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 			var hue:=rng.randf();var rank:=rng.randf()
 			if tier==1 and (x%3!=0 or z%3!=0):continue
 			if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not _is_clear(p):continue
+			if art.observed and art.class_at(p) in [-1,0,1,21,22,25,26,27,28,29]:continue
 			var n:=profile.normal_at(p.x,p.y)
 			var plant:=art.sample("plant_likelihood",p);var cover:=art.sample("habitat_weights",p)
 			var e:=art.sample("geom_exposure",p)
