@@ -1,0 +1,88 @@
+name: Swiss source forest focused review
+on:
+  push:
+    branches: [godot/swiss-forest-visual-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: swiss-source-forest-review-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  focused-and-matched-native:
+    if: github.ref == 'refs/heads/godot/swiss-forest-visual-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Setup native software GL and evidence location
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-utils libgl1-mesa-dri python3-pil
+          mkdir -p "$RUNNER_TEMP/forest-review"
+          git rev-parse HEAD > "$RUNNER_TEMP/forest-review/source-commit.txt"
+          # Match the explicit nonphysical Compatibility lighting normalization of
+          # the earlier actual Swiss software review. This is a runner-only edit.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("godot/project.godot")
+          s=p.read_text()
+          old="lights_and_shadows/use_physical_light_units=true"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,"lights_and_shadows/use_physical_light_units=false"))
+          PY
+      - name: Import actual licensed source assets and parse scripts
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/forest-review"
+          timeout 900 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/import.log"
+          for test in swiss_source_forest_qa swiss_forest_fixed_views; do
+            timeout 180 godot --headless --path godot --check-only --script "res://tests/$test.gd" 2>&1 | tee "$out/$test-parse.log"
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/$test-parse.log"
+          done
+      - name: Focused native source geometry and Jolt QA
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/forest-review"
+          timeout 600 godot --headless --path godot --fixed-fps 120 --script res://tests/swiss_source_forest_qa.gd -- --swiss-forest-lookdev 2>&1 | tee "$out/focused.log"
+          python3 - "$out/focused.log" <<'PY'
+          import re,sys
+          s=open(sys.argv[1]).read()
+          m=re.search(r"SOURCE FOREST QA (\d+)/(\d+)",s)
+          assert m and int(m[1])==int(m[2]) and int(m[2])>0,s[-3000:]
+          assert not re.search(r"SCRIPT ERROR:|Parse Error:|Failed to load script",s),s[-3000:]
+          PY
+      - name: Capture independent actual baseline and candidate game scenes
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
+          out="$RUNNER_TEMP/forest-review"
+          for mode in baseline candidate; do
+            mkdir -p "$out/$mode" "$RUNNER_TEMP/forest-profile-$mode"
+            flag=()
+            if [[ "$mode" == candidate ]]; then flag+=(--swiss-forest-lookdev); fi
+            XDG_DATA_HOME="$RUNNER_TEMP/forest-profile-$mode" timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method gl_compatibility --resolution 1280x720 --windowed --script res://tests/swiss_forest_fixed_views.gd -- --capture-dir="$out/$mode" --forest-review-mode="$mode" "${flag[@]}" 2>&1 | tee "$out/$mode.log"
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' "$out/$mode.log"
+            test -s "$out/$mode/manifest.json"
+          done
+      - name: Validate exact camera and collision identity, build raw-frame board
+        run: /usr/bin/python3 godot/tests/validate_swiss_forest_review.py "$RUNNER_TEMP/forest-review"
+      - name: Retain raw evidence only (no release, Pages, or deployment)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: swiss-source-forest-native-software-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/forest-review/
+          if-no-files-found: warn
+          retention-days: 7
