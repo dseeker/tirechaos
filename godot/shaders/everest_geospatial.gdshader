@@ -79,9 +79,11 @@ void fragment(){
  if (scenic_vista_material) {
   // Clear high-alpine snow/rock breakup. Real slope and source shape
   // guide exposed faces; retain snow in sheltered gullies.
-  float cliff_face=smoothstep(0.055,0.32,slope)*(0.86+0.12*rough);
-  cliff_face*=1.0-0.42*valley*(1.0-steep);
-  exposed=clamp(max(exposed,cliff_face*(0.83+0.17*regional)),0.0,0.985);
+  float cliff_face=smoothstep(0.10,0.39,slope)*(0.88+0.12*rough);
+  // Keep genuine gentler snow aprons bright; concentrate dark rock on
+  // source-steep faces and convex ridges rather than a blanket grey mix.
+  float rock_zone=cliff_face*(0.92+0.08*regional)+ridge*smoothstep(0.16,0.40,slope)*0.18+moraine*(0.42+0.12*ridge)-valley*(1.0-steep)*0.16;
+  exposed=clamp(smoothstep(0.20,0.76,rock_zone),0.0,0.985);
  }
  float drift=clamp(valley*(1.0-steep)*(0.60+0.25*regional)+(1.0-wind)*0.16,0.0,0.95);
  float crust=high*wind*(0.35+0.65*ridge)*(1.0-exposed);
@@ -113,7 +115,7 @@ void fragment(){
  if (scenic_vista_material) {
   // Art-direction grade only: whiter powder and darker granite without
   // emissive snow. Lower moraine carries warm lithic material.
-  snow=clamp(snow*1.32*vec3(0.98,1.0,1.035),vec3(0.09),vec3(0.88));
+  snow=clamp(snow*1.57*vec3(0.99,1.0,1.025)+vec3(0.045,0.048,0.052),vec3(0.16),vec3(0.90));
   stone=mix(stone,rock_luma*vec3(0.86,0.83,0.78)*0.46,0.52);
  }
  // Real concave glacier morphology guides artistic blue ice foliation.

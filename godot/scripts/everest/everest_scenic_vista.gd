@@ -134,8 +134,8 @@ static func apply_sky(env:Environment)->void:
 	# atmospheric model. A clear zenith and lighter hazy horizon, with the
 	# original manual photometric exposure and directional sunlight retained.
 	var sky:=ProceduralSkyMaterial.new()
-	sky.sky_top_color=Color("#2868a8")
-	sky.sky_horizon_color=Color("#b7d7f0")
+	sky.sky_top_color=Color("#174a9b")
+	sky.sky_horizon_color=Color("#497ebd")
 	sky.ground_horizon_color=sky.sky_horizon_color
 	sky.ground_bottom_color=Color("#53667a")
 	sky.sky_curve=.24

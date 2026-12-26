@@ -41,3 +41,15 @@ parked tire; screenshot aesthetics must be reviewed, not reduced to luminance.
 Actual natural UI launch regression is separate from visual capture; no
 forced settlement or timeout-result mutation. CPU Vulkan is not a native GPU
 performance benchmark.
+
+## Second material-only opt-in review
+The first matched native Forward+ review (Actions run 51973225949, source
+`e4827dc5e1fd564127c02861c3b92fbd9ac334e3`) demonstrated actual removal of
+visible map cutoffs in both flank views. Its sky and foreground snow remained
+muted relative to the reference photos. This narrow follow-up changes only
+the opt-in sky tint and terrain albedo/morphology mask: clearer blue, brighter
+snow on genuinely gentler slopes, sharper exposed rock boundaries. Original
+photometric exposure, directional light, terrain geometry/data, playable
+bounds, physics and default/Web behavior are unchanged. Matched actual native
+poses determine aesthetic acceptance; no claim of photorealism or measured
+native GPU performance.
