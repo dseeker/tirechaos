@@ -32,6 +32,33 @@ jobs:
           bash godot/tools/install_godot_ci.sh
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libgl1-mesa-dri
+      - name: Reassemble exact isolated review-only chunk package
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/chunk-package.log"
+          import pathlib,json,hashlib,tarfile,os
+          src=pathlib.Path("qa-assets/montanaia")
+          m=json.loads((src/"PACKAGE.json").read_text())
+          archive=pathlib.Path(os.environ["RUNNER_TEMP"])/"montanaia-runtime-assets.tar.gz"
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          with archive.open("wb") as out:
+              for i,row in enumerate(m["parts"]):
+                  assert row["name"]==f"part-{i:05d}"
+                  b=(src/row["name"]).read_bytes()
+                  assert len(b)==row["bytes"] and sha(b)==row["sha256"]
+                  out.write(b)
+          assert archive.stat().st_size==m["archive_bytes"] and sha(archive.read_bytes())==m["archive_sha256"]
+          p="godot/assets/elevation/dolomite_montanaia/"
+          near=("montanaia_1m_f32.bin","montanaia-material-palette.jpg","montanaia-material-mask.png","montanaia-near-detail.png","montanaia-vegetation-plan.json","montanaia_horizon_50m.bin","montanaia-horizon-optical.png")
+          source=("REGISTERED-MESH.json","near.gltf","near.bin","far.gltf","far.bin","original-photo.jpg","surface-query.bin","transition-collar.bin")
+          expected={p+n for n in near}|{p+"registered_mesh/"+n for n in source}
+          with tarfile.open(archive,"r:gz") as t:
+              members=t.getmembers()
+              assert len(members)==len(expected) and {r.name for r in members}==expected and all(r.isfile() for r in members)
+              for r in members:
+                  dst=pathlib.Path(r.name);dst.parent.mkdir(parents=True,exist_ok=True)
+                  dst.write_bytes(t.extractfile(r).read())
+          print("PASS exact review package",m["archive_sha256"],archive.stat().st_size,"bytes",len(m["parts"]),"chunks")
+          PY
       - name: Verify native source data and original survey assets before import
         run: |
           python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/source-verification.log"
