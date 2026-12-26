@@ -24,6 +24,7 @@ SUITES=[
  ("web_stable_ground_shadows_fallback","web_stable_ground_shadows_qa",["--web-stable-shadows","--web-shadowmaps"],None),
  ("world_preview_profile","world_preview_profile_qa",["--v04-world-preview"],None),
  ("free_exploration_foundation","free_exploration_foundation_qa",[],None),
+ ("free_exploration_layout","free_exploration_layout_qa",[],None),
  ("free_exploration_irish","free_exploration_live_qa",["--explore-stage=0","--explore-seeded-save"],None),
  ("free_exploration_preview_irish","free_exploration_live_qa",["--v04-world-preview","--explore-stage=0","--explore-seeded-save"],None),
  ("free_exploration_highland","free_exploration_live_qa",["--explore-stage=1","--explore-seeded-save","--explore-stage-picker"],None),
