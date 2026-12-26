@@ -9,6 +9,7 @@ const YOUNG_PREF:=["SWISS-ROAD-CROWN-018","SWISS-ROAD-CROWN-131","SWISS-ROAD-CRO
 const HERO_PREF:=["SWISS-ROAD-CROWN-082","SWISS-ROAD-CROWN-014","SWISS-ROAD-CROWN-120","SWISS-ROAD-CROWN-069"]
 const FULL_GROUND=preload("res://scripts/swiss/swiss_last_light_road_material.gd")
 const TURF=preload("res://scripts/swiss/swiss_last_light_road_turf.gd")
+const LIVE_TURF=preload("res://scripts/swiss/swiss_last_light_road_live_turf.gd")
 const MEADOW:="res://assets/swiss_last_light_meadow/"
 const GRASS_MAX:=850
 const FERN_MAX:=70
@@ -122,7 +123,7 @@ func configure(w:SwissTerrain,rows:Dictionary,targets:SwissTargetField,show_visu
 		_prepare_meadow()
 		_prepare_rocks()
 		if FULL_GROUND.upgraded():
-			turf=TURF.new();add_child(turf)
+			turf=LIVE_TURF.new() if "--swiss-last-light-live-blades" in OS.get_cmdline_user_args() else TURF.new();add_child(turf)
 			if not turf.configure(world):push_error("Authentic native turf source unavailable")
 	print("LAST LIGHT ROAD SOURCE FOREST ",JSON.stringify(snapshot()))
 	return actual_forest_source_ready and (not native_art or (meadow_source_ready and rock_meshes.size()>=2))
