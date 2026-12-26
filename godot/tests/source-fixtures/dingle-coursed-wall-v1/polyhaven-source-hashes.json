@@ -1,0 +1,177 @@
+[
+  {
+    "source_relative": "namaqualand_boulder_02/namaqualand_boulder_02_2k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/namaqualand_boulder_02/namaqualand_boulder_02_2k.gltf",
+    "size": 2818,
+    "md5": "9193646b820fdbc76cb9c3c77f0c5c38",
+    "sha256": "e181b722c8c8bd56f98ab8883b283b3cb3c437c372af3b831aec2f94c22fe0f2"
+  },
+  {
+    "source_relative": "namaqualand_boulder_02/namaqualand_boulder_02.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_02/namaqualand_boulder_02.bin",
+    "size": 2297768,
+    "md5": "aa8f2212633a07a7e9a805e90977f4fd",
+    "sha256": "0f6daa7ec9b1a92207c0b09b737ff1eec904aebc1c1eada778afa6e5eacd55c0"
+  },
+  {
+    "source_relative": "namaqualand_boulder_02/textures/namaqualand_boulder_02_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_02/namaqualand_boulder_02_diff_2k.jpg",
+    "size": 3867934,
+    "md5": "0f37f02ceb397383a0d0bddfaef4441d",
+    "sha256": "0f81c51224deb025079f10dad21530e77e42baad541eb766922fe8fc6e46a88e"
+  },
+  {
+    "source_relative": "namaqualand_boulder_02/textures/namaqualand_boulder_02_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_02/namaqualand_boulder_02_arm_2k.jpg",
+    "size": 2914937,
+    "md5": "732a68f2aeb07223278987dfcafe83ac",
+    "sha256": "2314bc882e140adba4ee2eae2873f11458b359208b59240a04ae85f2e5766014"
+  },
+  {
+    "source_relative": "namaqualand_boulder_02/textures/namaqualand_boulder_02_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_02/namaqualand_boulder_02_nor_gl_2k.jpg",
+    "size": 3919158,
+    "md5": "9591cab5cf9658a9eb23da834856a661",
+    "sha256": "3067767374241dec6612ad60cc806cb9e30594f784d74f19a7cda4cdc2d28cc0"
+  },
+  {
+    "source_relative": "namaqualand_boulder_05/namaqualand_boulder_05_2k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/namaqualand_boulder_05/namaqualand_boulder_05_2k.gltf",
+    "size": 2872,
+    "md5": "988e318ea252f5a4cb80ec1c98551b96",
+    "sha256": "d2e1f687c01176703e76b6c6d9ff7a98c868a3c6402c7d97bc17a613e9c64fcc"
+  },
+  {
+    "source_relative": "namaqualand_boulder_05/textures/namaqualand_boulder_05_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_05/namaqualand_boulder_05_arm_2k.jpg",
+    "size": 2657942,
+    "md5": "32c6fa3dd92d2090968b1f6cd6cad05e",
+    "sha256": "ee4c689c7e2f33942b2bccd8a231f300236a30eb4b465ccf1bc73c5bd8a2bdff"
+  },
+  {
+    "source_relative": "namaqualand_boulder_05/textures/namaqualand_boulder_05_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_05/namaqualand_boulder_05_nor_gl_2k.jpg",
+    "size": 4038861,
+    "md5": "04a861f1481d0bc6f77d03d65d5ca79e",
+    "sha256": "c06189c42343caf3985cda8e123423414e6f7f777c46363c6a39e8164158cf2e"
+  },
+  {
+    "source_relative": "namaqualand_boulder_05/namaqualand_boulder_05.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+    "size": 2015628,
+    "md5": "64bca194605dee7e361d43beabb3d4b7",
+    "sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c"
+  },
+  {
+    "source_relative": "namaqualand_boulder_05/textures/namaqualand_boulder_05_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_05/namaqualand_boulder_05_diff_2k.jpg",
+    "size": 3222354,
+    "md5": "741f6992b52e91007470d76eccf9465d",
+    "sha256": "2645ed1fb098c26edd1e578cf21168f35ae99dfb91125cc0984bb48290741cd1"
+  },
+  {
+    "source_relative": "rock_07/rock_07_2k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_07/rock_07_2k.gltf",
+    "size": 2979,
+    "md5": "903924785f3c43703b77ffd692897814",
+    "sha256": "b0ff2386f1225784707df0a07b8bfb0e35e220a42b89a2be5e9e6ac035aa2a85"
+  },
+  {
+    "source_relative": "rock_07/rock_07.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+    "size": 468936,
+    "md5": "817b2cfd1626cb06f18a825f87f58ec3",
+    "sha256": "e4a532a6d6cf4a08c288f501b790f32cba0528136a29959ce774c3cd39369e7e"
+  },
+  {
+    "source_relative": "rock_07/textures/rock_07_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_arm_2k.jpg",
+    "size": 829879,
+    "md5": "b61dd56e72420bd1e08cc8f63c5e7e0e",
+    "sha256": "d083f995ad460c53f436b335493e66d08d911df67a3106293a62521f49131fa6"
+  },
+  {
+    "source_relative": "rock_07/textures/rock_07_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_diff_2k.jpg",
+    "size": 2227207,
+    "md5": "21dec6e230e78a4a3758a93f1963e6a1",
+    "sha256": "f83d8439faccbda1c74a37421ef9bada9719eff790db000d87ba34c21bce6f72"
+  },
+  {
+    "source_relative": "rock_07/textures/rock_07_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_nor_gl_2k.jpg",
+    "size": 2781907,
+    "md5": "a0842c476bfbb004d6e1a1f479f4512c",
+    "sha256": "9d5c4dc97891ceb04861ae1194caad64b99b0b486e59572d84537e4e0df4183f"
+  },
+  {
+    "source_relative": "rock_09/rock_09_2k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_09/rock_09_2k.gltf",
+    "size": 2745,
+    "md5": "8b5710ab01c1e4425b898757e5cdbcf2",
+    "sha256": "f5f430215ad93e3d95755aa78c1c84a619497dfdc1ee297f8ac35df607ee03a3"
+  },
+  {
+    "source_relative": "rock_09/textures/rock_09_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_nor_gl_2k.jpg",
+    "size": 2565303,
+    "md5": "3af48ac431dd3a8ea323772a51553f63",
+    "sha256": "944b7763b6431671e07b4e7ebe082cf747e791513e27c830a3bb2dbee0246614"
+  },
+  {
+    "source_relative": "rock_09/textures/rock_09_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_diff_2k.jpg",
+    "size": 2102702,
+    "md5": "7e40809bf4257cc23795d18b349fbfe9",
+    "sha256": "657406a77530db692061b475681f98cbf1c67be81a5c422830dbe6eb36df813a"
+  },
+  {
+    "source_relative": "rock_09/rock_09.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_09/rock_09.bin",
+    "size": 286592,
+    "md5": "6f2f71c9ca594566c1a3b29da27293a1",
+    "sha256": "780c37d6fc11ca3a01c3763535ef883908b6007271a46bd446d2289ded820751"
+  },
+  {
+    "source_relative": "rock_09/textures/rock_09_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_arm_2k.jpg",
+    "size": 863180,
+    "md5": "4c994d22563b80849454e86bd4dfb6e4",
+    "sha256": "eaedeb8428079a27bc5e290a61375454035b5fcfb1e9c7d16ce4bc85313789da"
+  },
+  {
+    "source_relative": "rock_moss_set_02/rock_moss_set_02_2k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_moss_set_02/rock_moss_set_02_2k.gltf",
+    "size": 11608,
+    "md5": "6161594df6870389d65b7d95fa6461b0",
+    "sha256": "d17cf3d4ea94bdc5007b249cdc2f42c8525cf312043a90c6762361ef5c03fd4a"
+  },
+  {
+    "source_relative": "rock_moss_set_02/textures/rock_moss_set_02_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+    "size": 750955,
+    "md5": "338ebc76d5472e04b93c603dccc10bdc",
+    "sha256": "796cbab6ee2708f443f5a57e9081ac8747c703ab035e9cf3a438147bcde187f0"
+  },
+  {
+    "source_relative": "rock_moss_set_02/rock_moss_set_02.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_02/rock_moss_set_02.bin",
+    "size": 1316572,
+    "md5": "a63878339f14feceab7347cc28110eaa",
+    "sha256": "2df9d8eaaca4207529b0f613d4886d3962d0b9ffc0cdfd2bc4bf35dbcd391cb5"
+  },
+  {
+    "source_relative": "rock_moss_set_02/textures/rock_moss_set_02_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg",
+    "size": 1000512,
+    "md5": "18014eba605072a91ac27b2ba0ebc77a",
+    "sha256": "5d2d7095a4ad459b40d3da2c5d9083e0735484a7df6033ac696e4379fb2e86f3"
+  },
+  {
+    "source_relative": "rock_moss_set_02/textures/rock_moss_set_02_rough_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_02/rock_moss_set_02_rough_2k.jpg",
+    "size": 501755,
+    "md5": "802ec244c86d10888efad97737adc938",
+    "sha256": "89a178fc23de0c3df2f316a869bcd74a3c17bc646405a3ba66e4c6c51230a9e6"
+  }
+]

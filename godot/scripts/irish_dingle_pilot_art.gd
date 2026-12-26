@@ -180,6 +180,14 @@ func stones()->bool:
  # Actual visible mapped wall segment, with deliberately small varied physical
  # scan pieces, not a blocking artificial wall across the launch field.
  var wall:=StaticBody3D.new();wall.name="InterpretedPhotoBoundaryScannedStones";scene.add_child(wall)
+ var courses_type=preload("res://scripts/irish_dingle_coursed_wall.gd")
+ if courses_type.requested():
+  var courses=courses_type.new()
+  if courses.prepare(profile,line):
+   source_wall=courses
+   if not courses.attach(wall):return false
+   stone_count=courses.shapes.size()
+   return stone_count==20
  var source_wall_type=preload("res://scripts/irish_dingle_source_wall.gd")
  if source_wall_type.requested():
   source_wall=source_wall_type.new()
