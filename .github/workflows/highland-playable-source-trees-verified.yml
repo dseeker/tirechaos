@@ -1,0 +1,45 @@
+name: Highland actual source-tree immutable contact evidence verification
+on:
+  push:
+    branches: ['godot/highland-playable-source-trees-verified']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-playable-trees-baseline
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52016261496
+          path: arms/highland-playable-trees-baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-playable-trees-candidate
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52016261496
+          path: arms/highland-playable-trees-candidate
+      - name: Verify the exact raw witness bytes and timed physical contact evidence
+        run: |
+          set -euo pipefail
+          cat <<'SHA' | sha256sum -c -
+          8ec361eb18822a012e32adeb76bb854987eeadc0af52fe77c21e2b5c4d0ea4e0  arms/highland-playable-trees-baseline/headless-1.log
+          0fb725064e274a3308b47f02b5f6cb7ac04cd5c9638985b1546e6036531a8f25  arms/highland-playable-trees-baseline/headless-2.log
+          ca27cb14b0c6e4e2f026cc24274e8f0e75de7031013d9e3e1ee8a9247cb530e3  arms/highland-playable-trees-candidate/headless-1.log
+          a234995f2413dab610f864bd1960cdbac3f1ae26b7ec4df9af57077467d673f7  arms/highland-playable-trees-candidate/headless-2.log
+          193d8780dde25c5bd0ac5b174f9c3bd57550665a27769f4ab02a6cf6a14483a8  arms/highland-playable-trees-candidate/natural-headless.log
+          2a74e3fe9d589a1372db259b757cb4fced3757aef6449a396dd5ed9885bac965  arms/highland-playable-trees-candidate/render.log
+          cc821ff8dff41018e6df342499f2a91524bc387c87148332b4e3ea3363cbfeca  arms/highland-playable-trees-candidate/01-legal-ready.png
+          36110cba67fe7a86c713f8ab2d6328513bb2db18304b5cf24e15b7e2f359c7d9  arms/highland-playable-trees-candidate/02-actual-source-trunk-impact.png
+          SHA
+          python3 godot/tools/compare_highland_playable_tree_evidence.py --arms arms --out matched-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highland-playable-source-tree-verified-metrics
+          path: matched-review.json

@@ -135,43 +135,8 @@ jobs:
         with:
           pattern: highland-playable-trees-*
           path: arms
-      - run: |
-          python3 - <<'PY'
-          import json,pathlib
-          def rows(arm,file,marker):
-              p=pathlib.Path('arms')/('highland-playable-trees-'+arm)/file
-              return [json.loads(l.split(marker,1)[1]) for l in p.read_text().splitlines() if marker in l and l.split(marker,1)[1].startswith('{')]
-          baseline=rows('baseline','headless-1.log','HIGHLAND PLAYABLE CAREER ')[0]
-          candidate=rows('candidate','headless-1.log','HIGHLAND PLAYABLE CAREER ')[0]
-          trace_a=rows('baseline','headless-1.log','HIGHLAND CAREER TRACE ')[0]
-          trace_b=rows('candidate','headless-1.log','HIGHLAND CAREER TRACE ')[0]
-          for arm,terminal,trace in [('baseline',baseline,trace_a),('candidate',candidate,trace_b)]:
-              assert rows(arm,'headless-2.log','HIGHLAND PLAYABLE CAREER ')[0]==terminal, (arm,'replicate terminal differed')
-              replicate=rows(arm,'headless-2.log','HIGHLAND CAREER TRACE ')[0]
-              assert replicate['trajectory']==trace['trajectory'] and replicate['contact_history']==trace['contact_history'], (arm,'replicate actual physical trajectory or contact history differed')
-          assert baseline['state']==candidate['state']=='RESULTS'
-          assert baseline['physics_frames']==8424 and abs(baseline['path_m']-642.651789253141)<1e-6 and baseline['score']==3133
-          for k in ('target','tire','aim','power'):assert baseline[k]==candidate[k]
-          equality={k:v for k,v in baseline.items() if k!='candidate'}=={k:v for k,v in candidate.items() if k!='candidate'}
-          first_diff=None
-          for x,y in zip(trace_a['trajectory'],trace_b['trajectory']):
-              if {k:v for k,v in x.items() if k!='resident_source_bodies'}!={k:v for k,v in y.items() if k!='resident_source_bodies'}:
-                  first_diff=(x,y)
-                  break
-          if not equality or first_diff:
-              source_hits=[c for c in candidate['actual_source_tree_contacts'] if c['delta_impulse_ns']>0]
-              assert source_hits, ('unexplained trajectory change without actual tree solver contact',first_diff)
-              if first_diff:assert min(c['time'] for c in source_hits)*120<=first_diff[1]['frame']+1,('divergence preceded actual source hit',first_diff,source_hits[0])
-          native=rows('candidate','render.log','HIGHLAND TREE NATURAL RESULT ')[0]
-          headless=rows('candidate','natural-headless.log','HIGHLAND TREE NATURAL RESULT ')[0]
-          frames=rows('candidate','render.log','HIGHLAND SOURCE TREE FRAME ')
-          alignment=rows('candidate','render.log','HIGHLAND TREE ALIGNMENT ')[0]
-          assert native['ok'] and headless['ok'] and native['id']==headless['id'] and native['actual_contact'] and native['solver_hit']['evidence_ns']>0
-          assert alignment['native_near_original_source_lod'] and alignment['actual_native_multimesh_transform'] and alignment['jolt_actual_trunk_ray'] and alignment['all_resident_shapes_match_source_pose']
-          assert len(frames)==2 and frames[0]['tire']!=frames[1]['tire'] and frames[0]['camera']==frames[1]['camera'] and frames[1]['renderer']=='forward_plus'
-          assert native['forest']['source_physical_collider_recipes']==native['forest']['actual_playable_physical_tree_proxies'] and native['forest']['actual_live_collision_bodies']>0 and native['forest']['peak_source_triangles']<=2100000
-          pathlib.Path('matched-review.json').write_text(json.dumps({'original_career_terminal_equal':equality,'actual_same_arm_replicates':True,'first_trajectory_difference':first_diff,'baseline_trace':trace_a,'candidate_trace':trace_b,'baseline':baseline,'candidate':candidate,'actual_natural_native':native,'actual_natural_headless':headless,'native_alignment':alignment,'native_frames':frames},indent=2))
-          PY
+      - uses: actions/checkout@v4
+      - run: python3 godot/tools/compare_highland_playable_tree_evidence.py --arms arms --out matched-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: highland-playable-trees-matched-metrics
