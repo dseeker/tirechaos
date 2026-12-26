@@ -1,0 +1,43 @@
+name: Piton oblique measured source registration
+on:
+  push:
+    branches: [godot/piton-oblique-registration-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-registration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52006005434
+          name: piton-oblique-source-review-attempt-1
+          path: ${{ runner.temp }}/oblique
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51997944778
+          name: piton-continuous-real-source-attempt-1
+          path: ${{ runner.temp }}/west
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51993389609
+          name: caldera-piton-genuine-survey-native-review-attempt-1
+          path: ${{ runner.temp }}/overview
+      - name: Install source analysis dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy python3-scipy python3-pil python3-opencv
+      - name: Actual measured registration and independent validation
+        run: /usr/bin/python3 godot/tools/register_piton_oblique_source.py "$RUNNER_TEMP/oblique" "$RUNNER_TEMP/west" "$RUNNER_TEMP/overview" "$RUNNER_TEMP/piton-oblique-registration"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piton-oblique-registration-proof-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/piton-oblique-registration
+          if-no-files-found: error
+          retention-days: 30
