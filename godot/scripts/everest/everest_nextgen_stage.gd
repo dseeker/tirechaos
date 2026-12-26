@@ -773,6 +773,7 @@ func _lighting()->void:
 	add_child(sun)
 	var physical_units:=bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
 	EverestVisualCalibration.apply(en,sun,exposure,WebProfile.compatibility(),physical_units)
+	DesktopVisualQuality.install_surveyed(self,en,sun,STAGE)
 	print("EVEREST LIGHTING renderer=",RenderingServer.get_current_rendering_method()," physical_units=",physical_units," world_exposure=",is_instance_valid(en.camera_attributes)," sun_lux=",sun.light_intensity_lux," sun_energy=",sun.light_energy," sky_intensity=",environment.background_intensity," ambient=",environment.ambient_light_energy," sky_class=",environment.sky.sky_material.get_class())
 	# Director Compatibility cameras use the WorldEnvironment's fixed,
 	# calibrated exposure; only their lens/FOV changes, never auto-exposure.

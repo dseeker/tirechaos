@@ -4,6 +4,7 @@ extends Node3D
 ## are never culled by the active camera. All objects are real Jolt bodies.
 const Selection=preload("res://scripts/mode_tire_selection.gd")
 const LaunchGrid=preload("res://scripts/storm_launch_grid.gd")
+const SupportedRest=preload("res://scripts/storm_supported_rest.gd")
 const BUDGET:=100
 const FIELD_X:=87.0
 const FIELD_Z:=33.0
@@ -74,6 +75,10 @@ var preview_mode:=false
 var countdown:=0.0
 var elapsed:=0.0
 var idle_time:=0.0
+# Experimental until full matched 100/300/500 natural terminal proof.
+var supported_rest_enabled:bool=OS.get_cmdline_user_args().has("--storm-supported-rest")
+var rest_witnesses:Dictionary={}
+var supported_quiet_bodies:=0
 var tick:=0
 var old_cap_logged:=false
 var stopped_by_player:=false
@@ -407,6 +412,7 @@ func _ensure_pool(count:int) -> void:
 	event("pool_ready",{"capacity":pool.size()})
 
 func _return_tire(tire:RigidBody3D) -> void:
+	rest_witnesses.erase(tire)
 	contact_positions.erase(tire)
 	contact_velocities.erase(tire)
 	tire.freeze=true
@@ -796,6 +802,8 @@ func begin(preview:=false) -> bool:
 	elapsed=0.0
 	tick=0
 	idle_time=0.0
+	rest_witnesses.clear()
+	supported_quiet_bodies=0
 	old_cap_logged=false
 	stopped_by_player=false
 	stopped_at_motion=0
@@ -1069,6 +1077,25 @@ func _resolve_contacts() -> void:
 		var barrel:RigidBody3D=burst_queue.pop_front()
 		if is_instance_valid(barrel):_burst_barrel(barrel)
 
+func _body_still_moving(body:RigidBody3D,delta:float)->bool:
+	if not supported_rest_enabled:return not body.sleeping and (body.linear_velocity.length()>.25 or body.angular_velocity.length()>1.0)
+	if body.sleeping:
+		rest_witnesses.erase(body)
+		return false
+	var collider:=body.get_child(0) as CollisionShape3D
+	if collider==null or collider.shape==null:return true
+	var radius:=SupportedRest.rim_radius(collider.shape)
+	if radius<=0. or not SupportedRest.slow_enough(body.linear_velocity,body.angular_velocity,radius):
+		rest_witnesses.erase(body)
+		return true
+	var witness:StormSupportedRest=rest_witnesses.get(body)
+	if witness==null:
+		witness=SupportedRest.new()
+		rest_witnesses[body]=witness
+	if not witness.observe(body,collider,WORLD_LAYER|OBJ_LAYER|TIRE_LAYER,delta):return true
+	supported_quiet_bodies+=1
+	return false
+
 func _physics_process(delta:float) -> void:
 	if phase=="COUNTDOWN":
 		countdown-=delta
@@ -1087,6 +1114,7 @@ func _physics_process(delta:float) -> void:
 	while released<desired:_release_tire(released,total)
 	_resolve_contacts()
 	var moving:=0
+	supported_quiet_bodies=0
 	var is_summit:=summit_active()
 	for i in range(active.size()-1,-1,-1):
 		var tire:=active[i]
@@ -1139,12 +1167,14 @@ func _physics_process(delta:float) -> void:
 			_return_tire(tire)
 			active.remove_at(i)
 			recycled+=1
-		elif not tire.sleeping and (tire.linear_velocity.length()>.25 or tire.angular_velocity.length()>1.0):moving+=1
+		elif _body_still_moving(tire,delta):moving+=1
 	# End only after the actual released storm, including potential chain
 	# debris, is physically quiet or has left the reachable arena.
 	non_tire_motion=0
 	for b in targets+fragments:
-		if not b.visible or b.freeze:continue
+		if not b.visible or b.freeze:
+			rest_witnesses.erase(b)
+			continue
 		if not b.position.is_finite() or not b.linear_velocity.is_finite():
 			event("invalid_prop_body",{"body":str(b.name)})
 			b.freeze=true;b.collision_layer=0;b.collision_mask=0;b.hide()
@@ -1152,7 +1182,7 @@ func _physics_process(delta:float) -> void:
 		if _out_of_region(b.position):
 			b.freeze=true;b.collision_layer=0;b.collision_mask=0;b.hide()
 			continue
-		if not b.sleeping and (b.linear_velocity.length()>.25 or b.angular_velocity.length()>1.0):non_tire_motion+=1
+		if _body_still_moving(b,delta):non_tire_motion+=1
 	if released==total and moving==0 and non_tire_motion==0:idle_time+=delta
 	else:idle_time=0.0
 	stopped_at_motion=moving+non_tire_motion
@@ -1183,6 +1213,8 @@ func _physics_process(delta:float) -> void:
 	# No elapsed-time cutoff. Counts and fragments are bounded by the
 	# existing pool and placement budget. The player can explicitly stop.
 	if released==total and idle_time>5.0:
+		if supported_rest_enabled:
+			event("storm_supported_rest",{"supported_quiet_bodies":supported_quiet_bodies,"global_quiet_s":idle_time,"pose_hold_s":SupportedRest.HOLD_SECONDS,"active_tires":active.size(),"active_witnesses":rest_witnesses.size()})
 		finish_reason="OUT OF MAP" if active.is_empty() else "SETTLED"
 		_finish()
 
@@ -1234,6 +1266,7 @@ func reset_planning() -> void:
 	for tire in active:_return_tire(tire)
 	active.clear()
 	phase="PLANNING"
+	rest_witnesses.clear()
 	tire_selection.reset_run()
 	replaying=false
 	grid_node.show()

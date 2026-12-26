@@ -56,6 +56,8 @@ SUITES=[
  ("snow_contact_fx","snow_contact_fx_qa",["--capture-stage=4"],None),
  ("everest_snow_contact_fx","everest_snow_contact_fx_qa",[],None),
  ("living_world","descent_living_world",[],["--require-hero-return","--require-aerial"]),
+ ("bird_motion","bird_motion_qa",[],None),
+ ("animal_startle_gait","animal_startle_gait_qa",[],None),
  ("extreme","descent_extreme",[],[]),
  ("caldera_vfx","caldera_vfx_qa",[],["--allow-no-impacts"]),
  ("caldera_atmosphere_baseline","caldera_atmosphere_qa",["--caldera-radial","--baseline-caldera-atmosphere"],None),
@@ -158,7 +160,7 @@ SUITES=[
  ("career_movable_prop","career_movable_prop_qa",[],None),
  ("regional_whimsical_targets","whimsical_target_qa",["--whimsical-targets"],None),
  ("golf_timing_hud","golf_timing_hud_qa",[],None),
- ("standalone_mode_tire_selection","selectable_mode_tires_qa",[],None),
+ ("standalone_mode_tire_selection","selectable_mode_tires_qa",["--dev-trial-tires"],None),
  ("standalone_mode_tire_records","mode_tire_record_qa",[],None),
  ("standalone_mode_timing_integration","mode_timing_integration_qa",[],None),
  ("standalone_mode_intentional_aim","minigame_manual_defaults_qa",[],None),
@@ -168,6 +170,7 @@ SUITES=[
  ("minigame_viewport_pointer_launch","minigame_pointer_launch_qa",[],None),
  ("career_moving_crate_studs","career_moving_crate_studs_qa",[],None),
  ("storm_height_cache","storm_height_cache_qa",[],None),
+ ("storm_supported_rest","storm_supported_rest_qa",[],None),
  ("avalanche_summit_probe","avalanche_summit_probe",["--avalanche-summit-run"],None),
  ("avalanche_summit_full","avalanche_summit_qa",["--avalanche-summit-run"],None),
  ("playtest","descent_playtest",[],["--require-hero-return"]),
@@ -193,6 +196,7 @@ SUITES=[
  ("elevation_reference","descent_elevation_reference",[],None),
  ("player_settings","player_settings_qa",[],None),
  ("desktop_quality","desktop_quality_qa",[],None),
+ ("surveyed_daylight_quality","surveyed_daylight_quality_qa",["--surveyed-cinema-lighting"],None),
  ("outdoor_atmosphere_baseline","outdoor_atmosphere_pilot_qa",[],None),
  ("outdoor_atmosphere_clouds","outdoor_atmosphere_pilot_qa",["--sky-setting=2"],None),
  ("gpu_capture","gpu_capture_qa",[],None),
@@ -286,8 +290,8 @@ def run_suite(suite,args,out):
     trace=out/f"{name}.jsonl"
     log=out/f"{name}.log"
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
-    # The sandbox flow verifies actual saved-profile loading and restoration.
-    if name not in ("persistence","developer_sandbox_flow","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
+    # The sandbox flow and ordinary standalone records verify actual saved profiles.
+    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
     if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:

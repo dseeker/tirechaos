@@ -30,7 +30,7 @@ def quantiles(xs):
     return {"samples":n,"min":xs[0],"median":xs[max(0,math.ceil(n*.5)-1)],"p95":xs[max(0,math.ceil(n*.95)-1)],"max":xs[-1]}
 
 def trace_summary(path):
-    hits=[]; times=[]; barrels=[]; sample_count=0; invalid=[]; malformed=0
+    hits=[]; times=[]; barrels=[]; sample_count=0; invalid=[]; malformed=0; rest=None
     if not path.is_file():return {"missing_trace":True}
     with path.open() as f:
         for line in f:
@@ -41,6 +41,7 @@ def trace_summary(path):
                 hits.append(data);times.append(row.get("physics_tick",0))
             elif event=="barrel_impact_verified":barrels.append(data)
             elif event=="storm_sample":sample_count+=1
+            elif event=="storm_supported_rest":rest=data
             elif event in ["invalid_body","invalid_prop_body"]:invalid.append(row)
     return {"target_hit_events":len(hits),"unique_target_ids":len({x.get("target") for x in hits}),
             "direct_hits":sum(bool(x.get("direct")) for x in hits),
@@ -48,7 +49,7 @@ def trace_summary(path):
             "hit_speed_mps":quantiles([float(x["speed"]) for x in hits if "speed" in x]),
             "barrel_approach_speed_mps":quantiles([float(x["approach_speed"]) for x in barrels if "approach_speed" in x]),
             "target_points_total":sum(int(x.get("points",0)) for x in hits),
-            "storm_samples":sample_count,"invalid_bodies":len(invalid),"malformed_trace_lines":malformed}
+            "storm_samples":sample_count,"invalid_bodies":len(invalid),"malformed_trace_lines":malformed,"supported_rest_terminal_witness":rest}
 
 def run_case(name,args,out):
     d=out/name; d.mkdir(parents=True,exist_ok=False)
@@ -58,6 +59,7 @@ def run_case(name,args,out):
     env["XDG_CONFIG_HOME"]=str(d/"config");env["XDG_CACHE_HOME"]=str(d/"cache")
     Path(env["XDG_CONFIG_HOME"]).mkdir();Path(env["XDG_CACHE_HOME"]).mkdir()
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","120","--disable-render-loop","--script","tests/avalanche_benchmark_qa.gd","--",f"--trace={trace}",*CASES[name]]
+    if args.supported_rest:cmd.append("--storm-supported-rest")
     start=time.monotonic();timed_out=False
     with log.open("w") as f:
         try: rc=subprocess.run(cmd,cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=args.timeout).returncode
@@ -90,6 +92,7 @@ def main():
     p.add_argument("--out",required=True,type=Path)
     p.add_argument("--case",nargs="+",choices=CASES,default=["factory100","factory300","factory500","summit_ultra100","summit_child100"])
     p.add_argument("--timeout",type=int,default=360,help="wall seconds per isolated game run")
+    p.add_argument("--supported-rest",action="store_true",help="candidate real supported pose witness; default is stock for matched comparisons")
     args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     summaries=[]
     for name in args.case:summaries.append(run_case(name,args,out))

@@ -300,6 +300,7 @@ func startle_from_contact(incoming:Vector3,impulse:float)->void:
 func graze(t: float) -> void:
 	if knocked_down or (broken and not recovered): return
 	if startle_time>=0.0:
+		var old_position:=global_position
 		var dt:=maxf(0.0,t-gait_last_time) if gait_last_time>=0.0 else 0.0
 		gait_last_time=t
 		startle_time+=minf(dt,.10)
@@ -311,7 +312,14 @@ func graze(t: float) -> void:
 			var f:=startle_away.slide(n).normalized()
 			if f.length_squared()>.1:basis=Basis(n.cross(f).normalized(),n,f)
 			position=Vector3(p.x,mountain.height(p.x,p.z),p.z)+n*.53
-		if is_instance_valid(animal_animation):_animate_gait(ANIMAL_MOVE[kind-3],t,mountain,true)
+		if is_instance_valid(animal_animation):
+			# The already-cleared weak-contact proxy has its own authored
+			# avoidance motion. Match the visual stride to its *actual*
+			# displacement (including terrain/blocked moves), not the
+			# stale pre-contact grazing velocity. Do not alter the route,
+			# score, mask, or collision solver's gait_velocity witness.
+			var motion_speed:=global_position.distance_to(old_position)/dt if dt>0.0001 else 0.0
+			_animate_gait(ANIMAL_MOVE[kind-3],t,mountain,true,motion_speed)
 		if startle_time>=.95:
 			startle_time=-1.0
 			graze_origin=position
@@ -513,7 +521,7 @@ func _ground_pose(mountain: MountainWorld) -> void:
 		sk.force_update_all_bone_transforms()
 		hoof_ground_max_error=maxf(hoof_ground_max_error,(adjusted.origin-desired).length())
 
-func _animate_gait(clip: String,t: float,mountain: MountainWorld,walk: bool) -> void:
+func _animate_gait(clip: String,t: float,mountain: MountainWorld,walk: bool,motion_speed:float=-1.0) -> void:
 	var dt:=clampf(t-gait_animation_time,0.0,0.10) if gait_animation_time>=0.0 else 0.0
 	gait_animation_time=t
 	var changed:=animal_clip!=clip
@@ -525,7 +533,11 @@ func _animate_gait(clip: String,t: float,mountain: MountainWorld,walk: bool) -> 
 		# Calibrate one animation cycle to the approximate stride of each
 		# source rig, so hooves do not march rapidly while the animal creeps.
 		var stride: float=[0.78,0.26,0.52,0.42,0.53,0.36][kind-3]
-		rate=clampf(gait_velocity.length()*animal_animation.get_animation(clip).length/stride,0.25,1.85)
+		var speed:=motion_speed if motion_speed>=0.0 else gait_velocity.length()
+		# Zero measured displacement during an avoidance step is truly
+		# stationary: keep the pose rather than marching in place.
+		# Ordinary locomotion retains its original playback-rate floor.
+		rate=clampf(speed*animal_animation.get_animation(clip).length/stride,0.0 if motion_speed>=0.0 else 0.25,1.85)
 	_set_animal_clip(clip,0.0 if changed else clip_time+dt*rate)
 	if gait_blend_elapsed<0.42 and not gait_blend_from.is_empty():
 		gait_blend_elapsed+=dt

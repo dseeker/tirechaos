@@ -27,7 +27,17 @@ var bird_model: Node3D
 var bird_skeleton: Skeleton3D
 var bird_animation: AnimationPlayer
 var bird_clip_time:=0.0
+var bird_glide_weight:=0.0
+var glide_positions: Array[Vector3]=[]
+var glide_rotations: Array[Quaternion]=[]
+var glide_scales: Array[Vector3]=[]
 var web_visual_tick:=-1
+
+# Pure visual controls; collision envelope, heading/flight path and scoring
+# remain driven by the existing authored trajectory and measured velocity.
+const GRAVITY:=9.81
+const MAX_BANK:=0.46
+const GLIDE_POSE_TIME:=0.12
 
 func configure(id: String, origin: Vector3, offset: float, radii: Vector2, height: float, model: int, parent_world: Node3D) -> void:
 	bird_id=id
@@ -81,13 +91,13 @@ func _animate(t: float, extra_roll: float) -> void:
 	if flat.length()>0.05:
 		rotation.y=-atan2(velocity.z,velocity.x)
 	rotation.z=clampf(atan2(velocity.y,maxf(flat.length(),0.05)),-0.5,0.6)*0.7
-	var gliding:=smoothstep(-0.15,0.45,sin(t*0.75+phase*1.8)) if not struck else 0.0
-	var flap:=sin(t*TAU*(3.25 if palette==2 else 4.2)+phase*1.2)*(1.0-0.84*gliding)
-	rotation.x=0.18*sin(phase+t*angular_speed)+extra_roll
+	var gliding:=_glide_weight(t)
+	var flap:=sin(t*TAU*(3.25 if palette==2 else 4.2)+phase*1.2)*(1.0-0.94*gliding)
+	rotation.x=_flight_bank(t)+extra_roll
 	for i in 2:
 		var s:=1.0 if i==0 else -1.0
 		wings[i].rotation.x=-s*(flap*0.68+0.16)
-		tips[i].rotation.x=-s*(flap*0.35-0.16+sin(t*TAU*4.2+phase-0.5)*0.13)
+		tips[i].rotation.x=-s*(flap*0.35-0.16+sin(t*TAU*4.2+phase-0.5)*0.13*(1.0-gliding*0.90))
 		tips[i].rotation.y=s*0.12*(flap+1.0)
 	tail.rotation.z=0.07*sin(t*4.1+phase)
 	if is_instance_valid(bird_animation):
@@ -95,15 +105,34 @@ func _animate(t: float, extra_roll: float) -> void:
 		# using a steady wing beat and short glides, not oval meshes.
 		var duration:=bird_animation.get_animation("fly").length
 		var cycle:=fposmod(t*2.7+phase*0.18,1.0)
-		var extended:=0.12/duration
-		cycle=fposmod(extended+wrapf(cycle-extended,-0.5,0.5)*(1.0-gliding*0.94),1.0)
+		# Keep phase monotonic across clip wrap. Blending sampled bone
+		# poses, not compressed cyclic time, avoids a discontinuity in
+		# partially gliding wing motion whenever the phase wraps.
 		if not WebProfile.compatibility() or int(t*15.0)!=web_visual_tick:
 			web_visual_tick=int(t*15.0)
-			_seek_bird(cycle*duration)
+			_seek_bird(cycle*duration,gliding)
+
+func _glide_weight(t:float) -> float:
+	# Longer extended glides for the high-altitude raptor silhouette.
+	# Corvids return frequently to their measured wing-beat cycle.
+	if struck: return 0.0
+	var wave:=sin(t*(0.62 if palette==2 else 0.75)+phase*1.8)
+	return smoothstep(-0.35 if palette==2 else -0.15,0.35 if palette==2 else 0.45,wave)
+
+func _flight_bank(t:float) -> float:
+	if struck or escaped: return 0.0
+	# X/Z ellipse tangent and acceleration. v × a / |v| gives
+	# signed lateral acceleration, so the turn leans into the
+	# actual flight path rather than rolling about with a sine.
+	var a:=phase+t*angular_speed
+	var v:=Vector2(-orbit.x*sin(a),orbit.y*cos(a))*angular_speed
+	var accel:=Vector2(-orbit.x*cos(a),-orbit.y*sin(a))*angular_speed*angular_speed
+	var lateral:=v.cross(accel)/maxf(v.length(),0.05)
+	return clampf(atan2(lateral,GRAVITY),-MAX_BANK,MAX_BANK)
 
 func snapshot() -> Dictionary:
 	return {"transform":transform,"pose":pose_time,"velocity":velocity,"visible":visible,
-		"wings":[wings[0].rotation,wings[1].rotation,tips[0].rotation,tips[1].rotation],"tail":tail.rotation,"bird_clip":bird_clip_time}
+		"wings":[wings[0].rotation,wings[1].rotation,tips[0].rotation,tips[1].rotation],"tail":tail.rotation,"bird_clip":bird_clip_time,"bird_glide":bird_glide_weight}
 func apply_snapshot(s: Dictionary) -> void:
 	transform=s.transform
 	pose_time=s.pose
@@ -114,7 +143,9 @@ func apply_snapshot(s: Dictionary) -> void:
 	tips[0].rotation=s.wings[2]
 	tips[1].rotation=s.wings[3]
 	tail.rotation=s.tail
-	if is_instance_valid(bird_animation): _seek_bird(float(s.get("bird_clip",0.0)))
+	if is_instance_valid(bird_animation): _seek_bird(float(s.get("bird_clip",0.0)),float(s.get("bird_glide",0.0)))
+	# A replay snapshot may apply a pose within the same nominal web tick.
+	web_visual_tick=-1
 
 func _build_imported_bird() -> bool:
 	# Irish / Highland corvids have a real skinned, textured wing rig.
@@ -148,13 +179,31 @@ func _build_imported_bird() -> bool:
 		tips.append(tip)
 	tail=Node3D.new()
 	add_child(tail)
+	_cache_glide_pose()
 	_seek_bird(0.0)
 	return true
 
-func _seek_bird(t:float) -> void:
+func _cache_glide_pose() -> void:
+	glide_positions.clear()
+	glide_rotations.clear()
+	glide_scales.clear()
+	bird_skeleton.reset_bone_poses()
+	bird_animation.seek(minf(GLIDE_POSE_TIME,bird_animation.get_animation("fly").length),true)
+	for i in bird_skeleton.get_bone_count():
+		glide_positions.append(bird_skeleton.get_bone_pose_position(i))
+		glide_rotations.append(bird_skeleton.get_bone_pose_rotation(i))
+		glide_scales.append(bird_skeleton.get_bone_pose_scale(i))
+
+func _seek_bird(t:float,glide:float=0.0) -> void:
 	bird_clip_time=t
+	bird_glide_weight=clampf(glide,0.0,1.0)
 	bird_skeleton.reset_bone_poses()
 	bird_animation.seek(t,true)
+	if bird_glide_weight>0.0 and glide_rotations.size()==bird_skeleton.get_bone_count():
+		for i in bird_skeleton.get_bone_count():
+			bird_skeleton.set_bone_pose_position(i,bird_skeleton.get_bone_pose_position(i).lerp(glide_positions[i],bird_glide_weight))
+			bird_skeleton.set_bone_pose_rotation(i,bird_skeleton.get_bone_pose_rotation(i).slerp(glide_rotations[i],bird_glide_weight))
+			bird_skeleton.set_bone_pose_scale(i,bird_skeleton.get_bone_pose_scale(i).lerp(glide_scales[i],bird_glide_weight))
 	bird_skeleton.force_update_all_bone_transforms()
 
 func _material(c: Color,tip: Color) -> ShaderMaterial:

@@ -434,6 +434,7 @@ func _lighting()->void:
 		environment.tonemap_exposure=.82;environment.background_energy_multiplier=1.0
 	if "--baseline-swiss-visual" not in OS.get_cmdline_user_args():
 		SwissVisualCalibration.apply(en,sun,exposure,WebProfile.compatibility(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
+		DesktopVisualQuality.install_surveyed(self,en,sun,STAGE)
 	if WebProfile.compatibility() and not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):exposure=null
 
 func _exploration_start()->Vector3:

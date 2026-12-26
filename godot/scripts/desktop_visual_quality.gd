@@ -2,6 +2,10 @@ class_name DesktopVisualQuality
 extends RefCounted
 ## Forward+ desktop presets. Keep browser Compatibility on its original tier.
 const SUN_GROUP := "desktop_quality_sun"
+const SURVEYED_ENV_GROUP := "desktop_surveyed_daylight_environment"
+const SURVEYED_META := "surveyed_daylight_stage"
+const SURVEYED_FLAG := "--surveyed-cinema-lighting"
+const SOLAR_IBL_SHADER := preload("res://shaders/outdoor_sky.gdshader")
 const PROFILES := [
 	{"label":"Performance", "scale":0.75, "msaa":Viewport.MSAA_DISABLED, "taa":false, "screen_aa":Viewport.SCREEN_SPACE_AA_SMAA, "anisotropy":Viewport.ANISOTROPY_8X, "shadow_atlas":2048, "shadow_filter":RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "shadow_distance":72.0},
 	{"label":"Balanced", "scale":0.90, "msaa":Viewport.MSAA_DISABLED, "taa":true, "screen_aa":Viewport.SCREEN_SPACE_AA_DISABLED, "anisotropy":Viewport.ANISOTROPY_16X, "shadow_atlas":4096, "shadow_filter":RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "shadow_distance":88.0},
@@ -38,14 +42,19 @@ static func apply_sun(sun:DirectionalLight3D,index:int,contact:bool)->void:
 	# shadow distance starves the nearest cascade. Godot stabilizes PSSM via
 	# texel quantization; blended splits keep the cascade transition gradual.
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance=p.shadow_distance
-	sun.directional_shadow_split_1=0.075
-	sun.directional_shadow_split_2=0.22
-	sun.directional_shadow_split_3=0.48
+	# Surveyed mountains need a little more distant terrain coverage; keep
+	# the first three cascade end distances identical to their ordinary-world
+	# quality preset, allowing only the farthest split to extend 50%.
+	var surveyed:=sun.has_meta(SURVEYED_META)
+	var span:=1.5 if surveyed else 1.0
+	sun.directional_shadow_max_distance=float(p.shadow_distance)*span
+	sun.directional_shadow_split_1=0.075/span
+	sun.directional_shadow_split_2=0.22/span
+	sun.directional_shadow_split_3=0.48/span
 	sun.directional_shadow_blend_splits=true
 	sun.directional_shadow_fade_start=0.80
 	sun.shadow_bias=0.045
-	sun.shadow_normal_bias=0.50
+	sun.shadow_normal_bias=0.43 if surveyed else 0.50
 	# Screen-space contact shadows see opaque grass even when its hardware
 	# casting is disabled. Start without that second noisy pass, retaining
 	# terrain/macro occlusion and real stable shadows, and expose an A/B switch.
@@ -81,3 +90,84 @@ static func try_outdoor_contact_look(environment:Environment,biome:int,detailed:
 	# Headless reports dummy renderer: allow source QA to call the pure resource
 	# policy directly, not pretend a rendered Forward+ frame was produced.
 	return apply_outdoor_contact_look(environment,biome,detailed,RenderingServer.get_current_rendering_method(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)),OUTDOOR_CONTACT_FLAG in OS.get_cmdline_user_args())
+
+# Deliberate A/B pilot: do not touch the previous WebGL/Compatibility scene,
+# physical camera EV, authored terrain, physics, or records.
+static func surveyed_allowed(requested:bool,renderer:String,web:bool,physical:bool)->bool:
+	return requested and renderer=="forward_plus" and not web and physical
+
+static func surveyed_enabled()->bool:
+	var renderer:="forward_plus" if DisplayServer.get_name()=="headless" else RenderingServer.get_current_rendering_method()
+	return surveyed_allowed(SURVEYED_FLAG in OS.get_cmdline_user_args(),renderer,OS.has_feature("web"),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
+
+static func install_surveyed(owner:Node,en:WorldEnvironment,sun:DirectionalLight3D,stage:int)->bool:
+	if not surveyed_enabled() or stage not in [4,5]:return false
+	var env:=en.environment
+	if env==null or env.sky==null or not en.camera_attributes is CameraAttributesPhysical:return false
+	en.set_meta(SURVEYED_META,stage)
+	sun.set_meta(SURVEYED_META,stage)
+	# The photographed sun remains visible but must not be added as diffuse
+	# illumination on top of the explicit photometric DirectionalLight3D.
+	# Swiss already uses this calibrated shader; Everest used raw Panorama.
+	if env.sky.sky_material is PanoramaSkyMaterial:
+		var photo:Texture2D=env.sky.sky_material.panorama
+		if photo!=null:
+			var calibrated:=ShaderMaterial.new()
+			calibrated.shader=SOLAR_IBL_SHADER
+			calibrated.set_shader_parameter("panorama",photo)
+			env.sky.sky_material=calibrated
+	# Ground/horizon haze remains tied to the original stage extinction.
+	# Only reduce the additional layer over the photographed sky itself.
+	env.fog_sky_affect=minf(env.fog_sky_affect,.04)
+	env.fog_aerial_perspective=maxf(env.fog_aerial_perspective,.20)
+	en.add_to_group(SURVEYED_ENV_GROUP)
+	sun.add_to_group(SUN_GROUP)
+	var settings:=owner.get_node_or_null("/root/PlayerSettings") if owner.is_inside_tree() else null
+	var index:int=int(settings.values.get("quality",2)) if is_instance_valid(settings) else 2
+	var contact:bool=bool(settings.values.get("contact_shadows",false)) if is_instance_valid(settings) else false
+	apply_sun(sun,index,contact)
+	apply_surveyed_environment(en,index)
+	return true
+
+static func apply_surveyed_environment(en:WorldEnvironment,index:int)->void:
+	if not en.has_meta(SURVEYED_META) or en.environment==null:return
+	var tier:=clampi(index,0,3)
+	var stage:int=en.get_meta(SURVEYED_META)
+	var env:=en.environment
+	# Small contact radii show rock/snow shape without painting meter-wide
+	# dark halos. Indirect screen-space bounce remains subtle; no screen-space
+	# GI claims are made for distant terrain outside the camera.
+	env.ssao_enabled=tier>=1
+	env.ssao_radius=[.9,1.1,1.35,1.5][tier]
+	env.ssao_intensity=[0.0,.62,.88,1.0][tier]
+	env.ssao_sharpness=.66
+	env.ssil_enabled=tier>=2
+	env.ssil_radius=2.4
+	env.ssil_intensity=[0.0,0.0,.35,.48][tier]
+	# Keep the long-range distance-fog shader's authored altitude profile
+	# rather than replacing it with a dense blanket. A small near-field
+	# volumetric contribution only on desktop High/Ultra gives sun separation
+	# and self-shadowed moist air, not another opaque layer of white haze.
+	env.volumetric_fog_enabled=tier>=2
+	env.volumetric_fog_density=.000045 if stage==4 else .000018
+	env.volumetric_fog_albedo=env.fog_light_color
+	env.volumetric_fog_length=115.0 if tier==2 else 150.0
+	env.volumetric_fog_anisotropy=.35
+	env.volumetric_fog_temporal_reprojection_amount=.65
+	# Avoid replacing the sky or changing its calibrated exposure. If an
+	# atmosphere experiment is already running a realtime cubemap, preserve
+	# its renderer-specific size/mode contract.
+	if env.sky!=null and env.sky.process_mode!=Sky.PROCESS_MODE_REALTIME:
+		env.sky.radiance_size=Sky.RADIANCE_SIZE_256 if tier>=2 else Sky.RADIANCE_SIZE_128
+		env.sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
+
+static func surveyed_report(en:WorldEnvironment)->Dictionary:
+	var env:=en.environment
+	var sky_material:=env.sky.sky_material if is_instance_valid(env.sky) else null
+	return {"stage":int(en.get_meta(SURVEYED_META,-1)),"tonemap":env.tonemap_mode,"fog_density":env.fog_density,
+		"fog_sky_affect":env.fog_sky_affect,"ssao":env.ssao_enabled,"ssao_radius_m":env.ssao_radius,
+		"ssil":env.ssil_enabled,"ssil_radius_m":env.ssil_radius,"volumetric_fog":env.volumetric_fog_enabled,
+		"volumetric_fog_density":env.volumetric_fog_density,"volumetric_fog_length_m":env.volumetric_fog_length,
+		"physical_exposure":en.camera_attributes is CameraAttributesPhysical,
+		"sky_shader":sky_material.shader.resource_path if sky_material is ShaderMaterial else "",
+		"sky_radiance_size":env.sky.radiance_size if is_instance_valid(env.sky) else -1}

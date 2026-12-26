@@ -16,6 +16,31 @@ func stats(values:PackedFloat64Array)->Dictionary:
 	for value in sorted:total+=value
 	var n:=sorted.size()
 	return {"samples":n,"mean_us":total/n,"p50_us":sorted[mini(n-1,ceili(n*.50)-1)],"p95_us":sorted[mini(n-1,ceili(n*.95)-1)],"p99_us":sorted[mini(n-1,ceili(n*.99)-1)],"max_us":sorted[n-1]}
+func rest_observations(g:AvalancheGame)->Dictionary:
+	# Bounded diagnostic readback only, no physics writes and no extra
+	# queries at game tick frequency. Include witness state for actual
+	# blockers at the test horizon; never infer finished from a sample.
+	var awake:=0
+	var rows:Array[Dictionary]=[]
+	var eligible:=0
+	var supported:=0
+	for body in g.active+g.targets+g.fragments:
+		if body.sleeping or body.freeze or not body.visible:continue
+		awake+=1
+		var witness= g.rest_witnesses.get(body)
+		if witness!=null:
+			eligible+=1
+			if witness.supported:supported+=1
+		if rows.size()>=12:continue
+		var row:Dictionary={"name":str(body.name),"position":[body.position.x,body.position.y,body.position.z],"linear_mps":body.linear_velocity.length(),"angular_radps":body.angular_velocity.length()}
+		if witness!=null:
+			row["supported"]=witness.supported
+			row["duration"]=witness.duration
+			row["max_drift_m"]=witness.max_drift
+			row["max_rotation_rad"]=witness.max_rotation
+		rows.append(row)
+	return {"awake":awake,"eligible_witness":eligible,"supported":supported,"quiet_witnesses":g.supported_quiet_bodies,"global_idle_s":g.idle_time,"awake_samples":rows}
+
 func run()->void:
 	var region:=0
 	var count:=100
@@ -77,12 +102,12 @@ func run()->void:
 			var progress:=floori(g.elapsed/10.)
 			if progress>last_progress:
 				last_progress=progress
-				print("BENCH LIVE "+JSON.stringify({"seconds":g.elapsed,"released":g.released,"moving":g.stopped_at_motion,"hits":g.hits,"furthest_x":g.furthest_x,"active":g.active.size(),"engine_physics_us":engine_us[-1],"script_us":script_us[-1]}))
+				print("BENCH LIVE "+JSON.stringify({"seconds":g.elapsed,"released":g.released,"moving":g.stopped_at_motion,"hits":g.hits,"furthest_x":g.furthest_x,"active":g.active.size(),"engine_physics_us":engine_us[-1],"script_us":script_us[-1],"rest":rest_observations(g)}))
 		last_clock=clock
 		if g.phase=="RESULTS" or g.elapsed>=max_seconds:break
 	var natural:=g.phase=="RESULTS"
 	var result:Dictionary=g.result.duplicate(true) if natural else {"released":g.released,"hits":g.hits,"score_so_far":g.score_base,"seconds":g.elapsed,"motion":g.stopped_at_motion,"furthest_x":g.furthest_x,"finish_reason":"BENCHMARK HORIZON (not game result)"}
-	var summary:Dictionary={"map":region,"tire_id":tire_id,"count":count,"summit":g.summit_active(),"legacy_height":StormRegion.Summit.legacy_queries(),"renderer":RenderingServer.get_current_rendering_method(),"headless":DisplayServer.get_name()=="headless","simulation_hz":Engine.physics_ticks_per_second,"natural_terminal":natural,"result":result,"script_tick":stats(script_us),"engine_physics_tick":stats(engine_us),"wall_tick":stats(wall_us),"sampled_peak_collision_pairs":peak_pairs,"sampled_peak_active_physics":peak_active,"sampled_peak_islands":peak_islands,"sampled_peak_engine_static_memory_bytes":peak_memory,"sampled_peak_nodes":peak_nodes,"wall_observation_s":(Time.get_ticks_usec()-start)/1e6,"class_solver_readback":first_class_mass_checked}
+	var summary:Dictionary={"map":region,"tire_id":tire_id,"count":count,"summit":g.summit_active(),"legacy_height":StormRegion.Summit.legacy_queries(),"renderer":RenderingServer.get_current_rendering_method(),"headless":DisplayServer.get_name()=="headless","simulation_hz":Engine.physics_ticks_per_second,"natural_terminal":natural,"result":result,"script_tick":stats(script_us),"engine_physics_tick":stats(engine_us),"wall_tick":stats(wall_us),"sampled_peak_collision_pairs":peak_pairs,"sampled_peak_active_physics":peak_active,"sampled_peak_islands":peak_islands,"sampled_peak_engine_static_memory_bytes":peak_memory,"sampled_peak_nodes":peak_nodes,"wall_observation_s":(Time.get_ticks_usec()-start)/1e6,"class_solver_readback":first_class_mass_checked,"supported_rest_enabled":g.supported_rest_enabled,"rest_at_observation_end":rest_observations(g)}
 	print("STORM BENCHMARK "+JSON.stringify(summary))
 	check(natural,"genuine natural terminal before benchmark horizon (never forced stop)")
 	if natural:

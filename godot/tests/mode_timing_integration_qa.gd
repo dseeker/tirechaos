@@ -26,7 +26,14 @@ func run()->void:
 	hud.charge_button.button_up.emit()
 	await ticks(8)
 	check(bowling.state==TireTrials.State.ROLLING and is_instance_valid(bowling.active_tire) and absf(bowling.active_tire.mass-.36)<.001 and bowling.active_tire.linear_velocity.length()>0.,"actual explicit release drives selected child tire and real physics")
-	check(not hud.visible and bowling.shot_button.visible and bowling.choice.picker.disabled,"live shot switches to results/advance UI, no tire or power changes")
+	check(not hud.visible and not bowling.shot_button.visible and bowling.shot_button.disabled and bowling.choice.picker.disabled and not bowling.power_slider.editable,"actual live shot hides dormant Next and disables tire/power changes")
+	for i in 2000:
+		await physics_frame
+		if bowling.state==TireTrials.State.RESULT:break
+	check(bowling.state==TireTrials.State.RESULT and bowling.calm_clock>.6 and bowling.shot_clock<=16.0 and bowling.last_result.has("pins"),"actual physical shot settles naturally without a test-injected result")
+	check(not hud.visible and bowling.shot_button.visible and not bowling.shot_button.disabled and bowling.shot_button.text.begins_with("NEXT") and bowling.choice.picker.disabled and not bowling.power_slider.editable,"actual settled shot enables Next without tire/power changes")
+	bowling.shot_button.pressed.emit();await ticks(2)
+	check(bowling.state==TireTrials.State.AIM and hud.visible and not bowling.choice.picker.disabled and bowling.power==bowling.power_slider.min_value and bowling.aim==0. and bowling.offset==0.,"actual Next returns to fresh neutral aim and unlocked controls")
 	root.remove_child(bowling);bowling.queue_free();await process_frame
 	var ring:AdvancedTireTrials=load("res://scenes/ring_toss.tscn").instantiate();root.add_child(ring);await ticks(3)
 	hud=ring.timing_hud

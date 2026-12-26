@@ -29,5 +29,5 @@ func run()->void:
 			print("RING LATE ",stage+1," attempt=",attempts," actual settings=",g.power,",",g.aim,",",g.pitch,", clock=",release_clock," result=",JSON.stringify(g.last_result))
 			if g.last_result.landed:
 				success=true;break
-		clears+=int(success);print("RING LATE STAGE ",stage+1," ","PASS" if success else "UNPROVEN"," after ",attempts," legitimate shots")
+		clears+=int(success);print(("PASS " if success else "FAIL ")+"RING LATE STAGE ",stage+1," after ",attempts," legitimate shots")
 	print("RING LATE SOLVABILITY ",clears,"/5");quit(0 if clears==5 else 1)

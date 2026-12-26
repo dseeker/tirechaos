@@ -69,3 +69,33 @@ real throughput. Never derive render FPS from fixed-fps headless.
 Actual full workloads pending exclusive lane. Earliest source checkpoint
 only proves pure height parity and query cost above, not actual in-game
 speedup/settlement. Benchmark source parser and Python validation clean.
+
+## Supported-body settle candidate (Dec 26)
+
+The previous real Factory 300/500 benchmark hit its 180s fixture horizon;
+one body was not truly rolling but intermittently exceeded the old 1 rad/s
+angular threshold (observed ~.016–.021m centre drift over 5s, max .129m/s,
+angular max 1.37rad/s and orientation excursion .16–.21rad on real support).
+Other bodies still travelling 9–18m per 5s were genuinely rolling.
+
+`--storm-supported-rest` is a candidate (not default yet), using a complete
+five-second real supported pose witness on awake tires and visible props.
+Jolt sleeping bodies remain naturally quiet. Require finite linear speed
+<=.18m/s, angular <=1.5rad/s and actual shape rim speed <=.72m/s, a bounded
+.04m spatial/.25rad orientation envelope, plus no coherent net translational
+or rotational creep. The actual shape extent measured along the actual
+collision ray normal must remain within 4cm of a supporting plane; query
+20Hz only on low-speed awake bodies, with velocity/pose checks each tick.
+The existing independent global 5-second quiet hold still applies. Any
+body can wake/roll after it has a witness; it is never frozen/slept until
+the existing whole-run final result. No score, hits, physics, launch,
+cutoff or out-of-region changes.
+
+Focused isolated exact Godot 4.8/Jolt witness QA: 11/11, including bounded
+oscillation at measured amplitudes/speeds, rejected continuing rolls,
+coherent creep/spin, unsupported/interrupted and giant rim motion, actual
+sloped collider support vs elevated body, awake rigid-body physical
+settlement without forced sleep and real impulse invalidating rest.
+This is not a full actual Avalanche result. Matched real 100/300/500
+benchmarks pending exclusive lane. Add `--supported-rest` to benchmark
+runner to enable candidate and include terminal witness in raw JSONL.

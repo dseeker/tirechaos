@@ -19,5 +19,5 @@ func run()->void:
 	await click(h.set_button.get_global_rect().get_center())
 	print("AFTER CLICK ",g.state," hovered=",root.gui_get_hovered_control()," focus=",root.gui_get_focus_owner()," shot=",g.shot)
 	var good:=g.state==TireTrials.State.ROLLING and g.shot==1
-	print("POINTER LAUNCH ","PASS" if good else "FAIL")
+	print(("PASS " if good else "FAIL ")+"actual viewport pointer launch transitions exactly one shot")
 	quit(0 if good else 1)

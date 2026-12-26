@@ -94,6 +94,9 @@ func _apply(key:String) -> void:
 			if key=="quality": DesktopVisualQuality.apply_viewport(viewport,quality)
 			for light in get_tree().get_nodes_in_group(DesktopVisualQuality.SUN_GROUP):
 				DesktopVisualQuality.apply_sun(light,quality,values["contact_shadows"])
+			if key=="quality":
+				for environment in get_tree().get_nodes_in_group(DesktopVisualQuality.SURVEYED_ENV_GROUP):
+					DesktopVisualQuality.apply_surveyed_environment(environment,quality)
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			# Do not change the existing Web Compatibility tier.
 			viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]
