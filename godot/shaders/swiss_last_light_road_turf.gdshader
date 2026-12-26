@@ -9,7 +9,9 @@ void fragment(){
  ALPHA=col.a;ALPHA_SCISSOR_THRESHOLD=.34;
  ALBEDO=col.rgb;
  AO=arm.r;ROUGHNESS=clamp(arm.g,.5,1.);METALLIC=arm.b;
- NORMAL_MAP=texture(plant_normal,UV).rgb;NORMAL_MAP_DEPTH=.65;
+ NORMAL_MAP=texture(plant_normal,UV).rgb;NORMAL_MAP_DEPTH=.45;
  if(!FRONT_FACING){NORMAL=-NORMAL;}
- BACKLIGHT=ALBEDO*.07;
+ // Broad diffuse/transmitted light for original leaf sheets.
+ NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz,.30));
+ SPECULAR=.28;BACKLIGHT=ALBEDO*.13;
 }

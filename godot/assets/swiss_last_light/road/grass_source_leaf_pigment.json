@@ -1,0 +1,21 @@
+{
+  "blue_green_ratio": 0.17251559120727178,
+  "green_red_ratio": 1.4663114193095648,
+  "interpretation": "Intrinsic leaf pigment from genuine source vegetation mask; aerial color includes illumination so its blue is not transferred into reflectance. Ground under meadow uses source leaf chroma as canopy proxy and original source diffuse luminance / spatial relief; original true leaf texels retained and soil role remains source brown.",
+  "median_linear_srgb": [
+    0.184474994500441,
+    0.2704977910130658,
+    0.046665086336880095
+  ],
+  "median_srgb_8bit": [
+    119.0,
+    142.0,
+    61.0
+  ],
+  "sample_stride_texels": 4,
+  "selection": "provider Mask > .8, source genuine live foliage",
+  "source_asset": "Poly Haven Leafy Grass, CC0 Charlotte Baglioni",
+  "source_diffuse_sha256": "0e57a28949211e2f4a728b094598a4470cce25bc07e138b9bae295f97c5d67f1",
+  "source_mask_sha256": "129c0eece4b9ee750beae671a15a1a4d477b2e50c8327336b3f18d30dafd8bc3",
+  "valid_samples": 58019
+}

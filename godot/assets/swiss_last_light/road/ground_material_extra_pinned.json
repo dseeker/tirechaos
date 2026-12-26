@@ -1,0 +1,133 @@
+{
+  "assets": {
+    "forrest_ground_03": {
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "maps": {
+        "Rough": {
+          "bytes": 6773147,
+          "extrema": [
+            164,
+            255
+          ],
+          "file": "forrest_ground_03/rough.jpg",
+          "md5": "4c4c109406798ad16993f4660cbcdfb4",
+          "median": [
+            224
+          ],
+          "mode": "L",
+          "sha256": "ec44f54dc67b45a554d6c9999e75826eb84cd48673189b0ae2bcc0db0605ea17",
+          "size": [
+            4096,
+            4096
+          ],
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_rough_4k.jpg"
+        }
+      },
+      "source": "https://polyhaven.com/a/forrest_ground_03"
+    },
+    "gravel_road": {
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "maps": {
+        "Rough": {
+          "bytes": 4134395,
+          "extrema": [
+            184,
+            255
+          ],
+          "file": "gravel_road/rough.jpg",
+          "md5": "ba5f5134d88aa12a7a877f7659d4d4cb",
+          "median": [
+            246
+          ],
+          "mode": "L",
+          "sha256": "c4a6024b6fcdc85a733a4e0f1e8d2219e7118406a9124e48863157e786a6ddca",
+          "size": [
+            4096,
+            4096
+          ],
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_road/gravel_road_rough_4k.jpg"
+        }
+      },
+      "source": "https://polyhaven.com/a/gravel_road"
+    },
+    "leafy_grass": {
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "maps": {
+        "Mask": {
+          "bytes": 33065271,
+          "extrema": [
+            [
+              0,
+              255
+            ],
+            [
+              0,
+              255
+            ],
+            [
+              0,
+              255
+            ]
+          ],
+          "file": "leafy_grass/mask.png",
+          "md5": "81822da2c0a4c653912dcb4e51d733e1",
+          "median": [
+            35,
+            35,
+            35
+          ],
+          "mode": "RGB",
+          "sha256": "129c0eece4b9ee750beae671a15a1a4d477b2e50c8327336b3f18d30dafd8bc3",
+          "size": [
+            4096,
+            4096
+          ],
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/leafy_grass/leafy_grass_mask_4k.png"
+        },
+        "Rough": {
+          "bytes": 9394969,
+          "extrema": [
+            [
+              146,
+              224
+            ],
+            [
+              146,
+              224
+            ],
+            [
+              146,
+              224
+            ]
+          ],
+          "file": "leafy_grass/rough.jpg",
+          "md5": "f7c7fe697d852cee2d5086a8136192fa",
+          "median": [
+            175,
+            175,
+            175
+          ],
+          "mode": "RGB",
+          "sha256": "1b6345d2518392965f80d18c5bbe3d5db0e32c6693321f6e17f1d007b1093351",
+          "size": [
+            4096,
+            4096
+          ],
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leafy_grass/leafy_grass_rough_4k.jpg"
+        }
+      },
+      "source": "https://polyhaven.com/a/leafy_grass"
+    }
+  },
+  "license": "CC0 1.0",
+  "license_url": "https://polyhaven.com/license"
+}

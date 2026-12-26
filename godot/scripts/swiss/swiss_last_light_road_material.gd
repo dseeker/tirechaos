@@ -27,20 +27,22 @@ static func create(layout:Dictionary)->ShaderMaterial:
 		# 4K diffuse/GL normal/ARM/height. No synthesized surface or elevation.
 		for role in ["gravel","forest","grass"]:
 			var id:String={"gravel":"gravel_road","forest":"forrest_ground_03","grass":"leafy_grass"}[role]
-			for channel in ["color","normal","arm","height"]:
-				var file:String={"color":"diff.jpg","normal":"nor_gl.jpg","arm":"arm.jpg","height":"disp.png"}[channel]
+			for channel in ["color","normal","arm","height","roughness"]:
+				var file:String={"color":"diff.jpg","normal":"nor_gl.jpg","arm":"arm.jpg","height":"disp.png","roughness":"rough.jpg"}[channel]
 				var path:=GROUND+id+"/"+file
 				if not ResourceLoader.exists(path):return null
 				var tex:=load(path) as Texture2D
 				if tex==null or tex.get_width()!=4096 or tex.get_height()!=4096:return null
 				material.set_shader_parameter("full_"+role+"_"+channel,tex)
-		var source_doc:Variant=JSON.parse_string(FileAccess.get_file_as_string(GROUND+"SOURCE-MATERIALS.json"))
-		if not source_doc is Dictionary:return null
-		var chroma:Dictionary=source_doc.get("grass_chromaticity",{})
-		var gain:Array=chroma.get("channel_gain_normalized_green",[])
-		if gain.size()!=3 or not bool(chroma.get("source_diffuse_luminance_preserved",false)):return null
-		var gain_v:=Vector3(float(gain[0]),float(gain[1]),float(gain[2]))
-		if not gain_v.is_finite() or gain_v.x<.2 or gain_v.z>2.:return null
-		material.set_shader_parameter("grass_source_chroma_gain",gain_v)
+		var leaf_mask:=load(GROUND+"leafy_grass/mask.png") as Texture2D
+		if leaf_mask==null or leaf_mask.get_width()!=4096 or leaf_mask.get_height()!=4096:return null
+		material.set_shader_parameter("full_grass_leaf_mask",leaf_mask)
+		var leaf_doc:Variant=JSON.parse_string(FileAccess.get_file_as_string(ROAD.FOLDER+"grass_source_leaf_pigment.json"))
+		if not leaf_doc is Dictionary or int(leaf_doc.get("valid_samples",0))!=58019:return null
+		var ref:Array=leaf_doc.get("median_linear_srgb",[])
+		if ref.size()!=3:return null
+		var leaf_rgb:=Vector3(float(ref[0]),float(ref[1]),float(ref[2]))
+		if not leaf_rgb.is_finite() or leaf_rgb.y<=leaf_rgb.x or leaf_rgb.z>=leaf_rgb.y:return null
+		material.set_shader_parameter("source_leaf_pigment",leaf_rgb)
 		material.set_shader_parameter("near_full_pbr",true)
 	return material

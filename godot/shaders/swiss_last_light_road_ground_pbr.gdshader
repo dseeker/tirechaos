@@ -19,27 +19,34 @@ uniform sampler2D snow_color:source_color,repeat_enable,filter_linear_mipmap_ani
 uniform sampler2D snow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 // Optional native 4K originals, width 2m at each provider source page.
 uniform bool near_full_pbr=false;
-// Gain derived by comparing exact measured swisstopo grass-role chroma with
-// the original 4K provider median, not a fictional green tint. Preserve the
-// original source's per-texel linear luminance; never bake aerial shadows.
-uniform vec3 grass_source_chroma_gain=vec3(1.);
-vec3 grass_chroma(vec3 src){
+// Genuine original live-leaf pigment sampled from provider's own high
+// vegetation mask, not aerial illumination or a made-up green.
+uniform vec3 source_leaf_pigment=vec3(.18447499,.27049779,.04666509);
+vec3 grass_canopy_color(vec3 src,float live_mask,float grass_role,float dist){
  vec3 weights=vec3(.2126,.7152,.0722);
- vec3 calibrated=src*grass_source_chroma_gain;
- return calibrated*(dot(src,weights)/max(.0001,dot(calibrated,weights)));
+ vec3 live=source_leaf_pigment*(dot(src,weights)/max(.0001,dot(source_leaf_pigment,weights)));
+ // Retain original green leaf texels; source-color canopy proxy only in
+ // actual grassy site roles. Close gaps retain genuine brown litter.
+ float vegetation=1.-smoothstep(.2,.8,live_mask);
+ float cover=clamp(grass_role*1.25,0.,1.)*mix(.68,.92,smoothstep(4.,18.,dist));
+ return mix(src,live,vegetation*cover);
 }
 uniform sampler2D full_gravel_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_gravel_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_gravel_arm:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_gravel_height:repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D full_gravel_roughness:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_forest_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_forest_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_forest_arm:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_forest_height:repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D full_forest_roughness:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_grass_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_grass_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_grass_arm:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_grass_height:repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D full_grass_roughness:repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D full_grass_leaf_mask:repeat_enable,filter_linear_mipmap_anisotropic;
 // Optical ray through the genuine normalized displacement field only. Keep
 // separate from physical geometry, never alter WORLD_VERTEX / tire contact.
 vec2 source_uv(sampler2D height_tex,vec2 origin,vec2 max_shift){
@@ -119,14 +126,17 @@ void fragment(){
    if(ground>.005)fq=source_uv(full_forest_height,base,clamp(slope*.016*relief,vec2(-.02),vec2(.02)));
    if(grass>.005)tq=source_uv(full_grass_height,base,clamp(slope*.009*relief,vec2(-.02),vec2(.02)));
   }
-  vec3 fc=texture(full_gravel_color,gq).rgb*road+texture(full_forest_color,fq).rgb*ground+grass_chroma(texture(full_grass_color,tq).rgb)*grass+r*rk+s*sn;
+  vec3 fc=texture(full_gravel_color,gq).rgb*road+texture(full_forest_color,fq).rgb*ground+grass_canopy_color(texture(full_grass_color,tq).rgb,texture(full_grass_leaf_mask,tq).r,grass,dist)*grass+r*rk+s*sn;
   vec3 packed_map=texture(full_gravel_arm,gq).rgb*road+texture(full_forest_arm,fq).rgb*ground+texture(full_grass_arm,tq).rgb*grass+vec3(1.,.86,0.)*rk+vec3(1.,.87,0.)*sn;
-  vec2 nr=(texture(full_gravel_normal,gq).rg*2.-1.)*road+(texture(full_forest_normal,fq).rg*2.-1.)*ground+(texture(full_grass_normal,tq).rg*2.-1.)*grass+(texture(rock_normal,p/2.71).rg*2.-1.)*rk+(texture(snow_normal,p/3.).rg*2.-1.)*sn;
+  vec2 nr=(texture(full_gravel_normal,gq).rg*2.-1.)*road+(texture(full_forest_normal,fq).rg*2.-1.)*ground*.85+(texture(full_grass_normal,tq).rg*2.-1.)*grass*.72+(texture(rock_normal,p/2.71).rg*2.-1.)*rk+(texture(snow_normal,p/3.).rg*2.-1.)*sn;
   float nz=sqrt(max(.012,1.-dot(nr,nr)));
   vec3 detail_n=normalize(tangent*nr.x+bitangent*nr.y+n*nz);
   float far_weight=smoothstep(45.,140.,dist);
   ALBEDO=mix(ALBEDO,fc,area*(1.-macro*.86));
-  ROUGHNESS=mix(ROUGHNESS,clamp(packed_map.g,.35,1.),area);METALLIC=clamp(packed_map.b,0.,.04)*area;SPECULAR=mix(SPECULAR,.5,area);
+  // Source Gravel Road ARM incorrectly carries near-zero green data;
+  // standalone official original roughness is dry and strongly rough.
+  float source_rough=texture(full_gravel_roughness,gq).r*road+texture(full_forest_roughness,fq).r*ground+texture(full_grass_roughness,tq).r*grass+.86*rk+.87*sn;
+  ROUGHNESS=mix(ROUGHNESS,clamp(source_rough,.55,1.),area);METALLIC=0.;SPECULAR=mix(SPECULAR,.28,area);
   AO=mix(AO,packed_map.r,area*(1.-far_weight));
   NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(detail_n,0.)).xyz,area*(1.-far_weight)));
  }
