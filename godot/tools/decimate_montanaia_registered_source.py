@@ -102,22 +102,40 @@ for label,target in (("near",420000),("far",115000)):
  # and per-corner UVs here; no renderer-specific topology filtering.
  corner=uvdata[loops].reshape(-1,2).astype("<f4")
  vertex_ids=f.reshape(-1).astype("<u4")
- vn=np.empty(len(v)*3,np.float32);mesh.vertices.foreach_get("normal",vn);vn=vn.reshape(-1,3)
- length=np.linalg.norm(vn,axis=1)
- assert np.all(np.isfinite(vn)) and float(length.min())>.01
- vn/=length[:,None]
- keys=np.c_[vertex_ids,corner.view("<u4").reshape(-1,2)]
+ # Source actual triangulated geometry normals, not Blender's cancelled sums on exact
+ # coincident opposing QEM face pairs. Use deterministic area-weighted incident normals;
+ # at a cancelled vertex each original corner takes its actual oriented incident face normal.
+ pp=v[f].astype(np.float64);cross=np.cross(pp[:,1]-pp[:,0],pp[:,2]-pp[:,0]);face_len=np.linalg.norm(cross,axis=1)
+ assert np.all(np.isfinite(cross)) and np.all(face_len>0)
+ sums=np.zeros((len(v),3),np.float64)
+ for j in range(3):np.add.at(sums,f[:,j],cross)
+ lens=np.linalg.norm(sums,axis=1);used=np.zeros(len(v),bool);used[f.reshape(-1)]=True
+ bad=(lens<=1.e-14)&used
+ vn=np.zeros((len(v),3),dtype=np.float64);valid=lens>1.e-14;vn[valid]=sums[valid]/lens[valid,None]
+ corner_norm=vn[f].copy()
+ for j in range(3):
+  b=bad[f[:,j]];corner_norm[b,j]=cross[b]/face_len[b,None]
+ corner_norm=corner_norm.reshape(-1,3).astype("<f4")
+ assert np.isfinite(corner_norm).all() and np.max(np.abs(np.linalg.norm(corner_norm,axis=1)-1.))<1.e-6
+ # Split at original UV seams and at genuinely opposed per-corner geometric normals.
+ keys=np.c_[vertex_ids,corner.view("<u4").reshape(-1,2),corner_norm.view("<u4").reshape(-1,3)]
  uk,first,inverse=np.unique(keys,axis=0,return_index=True,return_inverse=True)
  vi=vertex_ids[first]
  gp=v[vi][:,[0,2,1]].copy().astype("<f4");gp[:,2]*=-1
- gn=vn[vi][:,[0,2,1]].copy().astype("<f4");gn[:,2]*=-1
+ gn=corner_norm[first][:,[0,2,1]].copy().astype("<f4");gn[:,2]*=-1
+ identical,index,counts=np.unique(np.sort(f,axis=1),axis=0,return_index=True,return_counts=True)
+ stats["coincident_source_LOD_triangle_pairs"]=int((counts==2).sum())
+ stats["coincident_source_LOD_extra_triangles_retained"]=int((counts-1).sum())
+ stats["cancelled_area_weighted_normal_vertices"]=int(bad.sum())
+ stats["actual_oriented_face_normal_fallback_corners"]=int(bad[f].sum())
+ stats["normal_finite_unit_max_error"]=float(np.max(np.abs(np.linalg.norm(corner_norm,axis=1)-1.)))
  gu=corner[first].copy();gu[:,1]=1.-gu[:,1]
  gi=inverse.astype("<u4").reshape(-1,3)
  # Actual exported triangle positions exactly match audited geometry after Y-up rotation.
  expected=v[f][:,:,[0,2,1]].copy();expected[:,:,2]*=-1
  assert np.array_equal(gp[gi],expected) and len(gi)==len(f)
  assert np.array_equal(gu[gi].reshape(-1,2)[:,0],corner[:,0]) and np.max(np.abs(gu[gi].reshape(-1,2)[:,1]-(1.-corner[:,1])))==0
- np.savez(base/(label+"-geometry.npz"),positions=v,faces=f,source_uv_per_corner=corner,vertex_normals=vn)
+ np.savez(base/(label+"-geometry.npz"),positions=v,faces=f,source_uv_per_corner=corner,source_normal_per_corner=corner_norm)
  arrays=[gp,gn,gu,gi];offset=0;views=[];accessors=[];chunks=[]
  for i,arr in enumerate(arrays):
   raw=np.ascontiguousarray(arr).tobytes();views.append({"buffer":0,"byteOffset":offset,"byteLength":len(raw),"target":34963 if i==3 else 34962});offset+=len(raw);chunks.append(raw)
@@ -130,6 +148,8 @@ for label,target in (("near",420000),("far",115000)):
  stats["gltf_actual_exact_triangles"]=len(gi)
  stats["gltf_exact_triangle_positions_verified"]=True
  stats["gltf_exact_original_uv_per_corner_verified"]=True
+ stats["gltf_exact_actual_normal_per_corner_verified"]=bool(np.array_equal(gn[gi].reshape(-1,3)[:,0],corner_norm[:,0]) and np.array_equal(gn[gi].reshape(-1,3)[:,1],corner_norm[:,2]) and np.array_equal(gn[gi].reshape(-1,3)[:,2],-corner_norm[:,1]))
+ assert stats["gltf_exact_actual_normal_per_corner_verified"]
  stats["gltf_split_uv_vertices"]=len(gp)
  stats["gltf_sha256"]=hashlib.sha256(gl.read_bytes()).hexdigest()
  stats["gltf_bytes"]=gl.stat().st_size
