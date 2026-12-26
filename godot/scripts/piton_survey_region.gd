@@ -10,6 +10,8 @@ const CONTINUOUS_FLAG:="--piton-continuous"
 const CONTINUOUS_ROOT:="res://assets/caldera_piton_continuous/"
 const CONTINUOUS_HASH:="c40e40fc139256305a69fb7f448ccf669ff2a68185ef96dd959892ce41400807"
 var continuous:=false
+var source_art:=false
+const ART_FLAG:="--piton-source-art"
 var origin_e:=SOURCE_ORIGIN_E
 var origin_n:=SOURCE_ORIGIN_N
 var launch_aim:=LAUNCH_AIM
@@ -40,6 +42,7 @@ var source_hashes:Dictionary={}
 func configure(index:int=3)->void:
 	super.configure(index)
 	continuous=WorldPreviewProfile.enabled(CONTINUOUS_FLAG)
+	source_art=continuous and WorldPreviewProfile.enabled(ART_FLAG)
 	if continuous:
 		origin_e=366042.0;origin_n=7650055.0;launch_aim=deg_to_rad(-15.0)
 	var shift:=Vector2(SOURCE_ORIGIN_E-origin_e,origin_n-SOURCE_ORIGIN_N)
@@ -155,4 +158,4 @@ func source_snapshot()->Dictionary:
 	var areas:Array=[]
 	for a in fields:
 		var r:Rect2=a.rect;areas.append({"id":a.id,"source_grid_m":a.step,"world_rect":[r.position.x,r.position.y,r.size.x,r.size.y],"source_posts":a.heights.size()})
-	return {"status":status,"manifest_sha256":MANIFEST_SHA,"source_hashes":source_hashes,"real_extent_m":[4480,4480],"origin_easting_northing":[origin_e,origin_n],"continuous_source":continuous,"continuous_manifest_sha256":CONTINUOUS_HASH if continuous else "","synthetic_horizon":not continuous,"launch_easting_northing":geographic(START),"launch_absolute_elevation_m":absolute_elevation(START.x,START.y),"datum_offset_m":DATUM,"physical_grid_m":fine_spacing_m,"source_patch_inside_seam_m":PATCH_BLEND_M,"areas":areas,"authored_heat_not_survey":true,"fictional_game_on_real_source_analogue":true}
+	return {"status":status,"manifest_sha256":MANIFEST_SHA,"source_hashes":source_hashes,"real_extent_m":[4480,4480],"origin_easting_northing":[origin_e,origin_n],"continuous_source":continuous,"source_art":source_art,"continuous_manifest_sha256":CONTINUOUS_HASH if continuous else "","synthetic_horizon":not continuous,"launch_easting_northing":geographic(START),"launch_absolute_elevation_m":absolute_elevation(START.x,START.y),"datum_offset_m":DATUM,"physical_grid_m":fine_spacing_m,"source_patch_inside_seam_m":PATCH_BLEND_M,"areas":areas,"authored_heat_not_survey":true,"fictional_game_on_real_source_analogue":true}

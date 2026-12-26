@@ -28,7 +28,7 @@ static func air_plan(height:Callable,safe:Callable,site:Vector2,dir:Vector2)->Ar
 		if centers.size()==5:return centers
 	return []
 
-static func layout(height:Callable,safe:Callable,origin:Vector2)->Dictionary:
+static func layout(height:Callable,safe:Callable,origin:Vector2,ramp_support:Callable=Callable())->Dictionary:
 	var ground_candidates:Array[Dictionary]=[]
 	var air_candidates:Array[Dictionary]=[]
 	# All 16 bearings, broad distance bands, no selected aim input.
@@ -69,6 +69,7 @@ static func layout(height:Callable,safe:Callable,origin:Vector2)->Dictionary:
 						var q:Vector2=site+direction*along+side*lateral
 						if not safe.call(q) or terrain_grade(height,q,direction)<-.65 or terrain_grade(height,q,direction)>.08 or absf(terrain_grade(height,q,side))>.26:valid=false
 				if not valid:continue
+				if ramp_support.is_valid() and not ramp_support.call(site,direction):continue
 				var air:=air_plan(height,safe,site,direction)
 				if air.size()==5:
 					air_candidates.append({"site":site,"heading":angle,"points":air,"score":float(radius)*.02+crossfall*5.0+absf(grade+.20)*3.0})

@@ -5,6 +5,10 @@ extends RefCounted
 const MISSIONS=["CLEAN ROLL — 3 target hits without power-ups","FREESTYLE — 1 hoop, ramp or ricochet","AIRLINE — 2 landed jumps","COOL UNDER FIRE — no lava exposure, travel 65 m","WATER DANCER — 2 lake skips","SUMMIT EXPRESS — 80 km/h and 95 m downhill"]
 const RING_RADIUS:=2.05
 const RingSweep=preload("res://scripts/route_ring_sweep.gd")
+const SourcePlanner=preload("res://scripts/geographic_route_ring_plan.gd")
+var source_art_plan:Dictionary={}
+static func _source_art_active(game:Node3D)->bool:
+	return "regional_profile" in game.world and game.world.regional_profile is PitonSurveyRegion and game.world.regional_profile.source_art
 var sequence_progress:Dictionary={}
 var sequence_awards:Dictionary={}
 var air_centers:Array[Vector3]=[]
@@ -50,6 +54,19 @@ func build(game:Node3D) -> void:
 		course_heading=IrishMappedTerrain.LAUNCH_AIM
 	elif game.world.regional_profile!=null and game.world.regional_profile.radial_launch:
 		course_heading=game.aim
+	source_art_plan.clear()
+	if _source_art_active(game):
+		var occupied:Array[Vector2]=[]
+		for t in game.world.targets.get_children():occupied.append(Vector2(t.position.x,t.position.z))
+		var height:=func(x:float,z:float):return _ground_y(game,x,z)
+		var safe:=func(q:Vector2):
+			if not _safe_site(game,q):return false
+			if occupied.any(func(other):return q.distance_squared_to(other)<9.):return false
+			return true
+		var support:=func(q:Vector2,dir:Vector2):return source_ramp_supported(game,q,dir)
+		source_art_plan=SourcePlanner.layout(height,safe,Vector2(-12.,0.),support)
+		build_geographic(game,source_art_plan)
+		return
 	var direction:=Vector2.from_angle(course_heading)
 	var side_dir:=direction.orthogonal()
 	var side:=(-1.0 if game.biome%2==0 else 1.0)
@@ -93,6 +110,23 @@ func build(game:Node3D) -> void:
 	_make_ground_route(game,1,ground_centers.size())
 	_make_air_route(game,1,air_centers.size())
 	game.event("route_ring_layout",{"ground":ground_centers.size(),"air":air_centers.size(),"heading_rad":course_heading,"ramp":is_instance_valid(ramp)})
+
+# A genuine crossfall/footprint witness for optional fictional ramp on
+# measured rocky source. No source elevation changes or buried/hovering ramp.
+func source_ramp_supported(game:Node3D,site:Vector2,dir:Vector2)->bool:
+	var side:=dir.orthogonal()
+	var start:=site-dir*2.4;var end:=site+dir*2.4
+	var a:=_ground_y(game,start.x,start.y);var b:=_ground_y(game,end.x,end.y)-a
+	var crest:=maxf(b+1.65,1.45)
+	for along in [-2.4,-1.2,0.,1.2,2.4]:
+		var t:float=(along+2.4)/4.8
+		for lateral in [-1.4,0.,1.4]:
+			var q:Vector2=site+dir*along+side*lateral
+			var h:=_ground_y(game,q.x,q.y)
+			var bottom:=a+lerpf(0.,b,t)-.38
+			var top:=a+lerpf(.04,crest,t)
+			if bottom-h>.06 or h-top>.12:return false
+	return true
 
 func build_geographic(game:Node3D,plan:Dictionary)->void:
 	rings.clear();sequence_progress.clear();sequence_awards.clear()
@@ -187,10 +221,17 @@ func _make_ring(game:Node3D,p:Vector3,sequence:String,index:int,count:int,headin
 	torus.ring_segments=12
 	visual.mesh=torus
 	visual.rotation.z=PI*0.5
+	var source_art:bool=_source_art_active(game)
 	var mat:=LabArena.material(Color("#eac64f"),0.55,0.34)
 	mat.emission_enabled=true
 	mat.emission=Color("#efb92c")
 	mat.emission_energy_multiplier=0.65
+	if source_art:
+		# Ground hoops read as planted survey-course arches; airborne
+		# pickups are explicitly ephemeral, not heavy floating objects.
+		mat.albedo_color=Color("#b7c8c0") if sequence=="GROUND" else Color(.70,.92,1.,.52)
+		mat.emission=Color("#d7ac42") if sequence=="GROUND" else Color("#81c7ef")
+		mat.emission_energy_multiplier=.23
 	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	visual.material_override=mat
 	body.add_child(visual)
@@ -205,6 +246,18 @@ func _make_ring(game:Node3D,p:Vector3,sequence:String,index:int,count:int,headin
 	game.world.add_child(body)
 	body.global_position=p
 	body.rotation.y=-angle
+	if source_art and sequence=="GROUND":
+		# Two short visual arch feet rooted in actual source ground.
+		# Nonphysical pickup has no new collision or barrier.
+		var side:=Vector2.from_angle(angle).orthogonal()
+		for sign_value in [-1.,1.]:
+			var q:Vector2=Vector2(p.x,p.z)+side*RING_RADIUS*sign_value
+			var h:=_ground_y(game,q.x,q.y)
+			var height:=maxf(.08,p.y-h)
+			var foot:=MeshInstance3D.new();var cylinder:=CylinderMesh.new()
+			cylinder.top_radius=.065;cylinder.bottom_radius=.11;cylinder.height=height
+			foot.mesh=cylinder;foot.material_override=LabArena.material(Color("#777f83"),.62,.45)
+			body.add_child(foot);foot.global_position=Vector3(q.x,h+height*.5,q.y)
 	rings.append({"id":"B%d-%s-%d"%[game.biome,sequence,index],"center":p,"body":body,"passed":false,"label":sequence+" HOOP","visual":visual,"sequence":sequence,"index":index,"count":count,"normal":Vector3(cos(angle),0,sin(angle))})
 
 func _make_ramp(game:Node3D,x:float,z:float) -> void:
@@ -239,7 +292,8 @@ func _make_ramp(game:Node3D,x:float,z:float) -> void:
 	surface.generate_normals()
 	var visual:=MeshInstance3D.new()
 	visual.mesh=surface.commit()
-	var mat:=LabArena.material(Color("#677785"),0.65,0.60)
+	var source_art:bool=_source_art_active(game)
+	var mat:=LabArena.material(Color("#454e51") if source_art else Color("#677785"),0.65,0.60)
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	visual.material_override=mat
 	ramp.add_child(visual)
@@ -249,7 +303,7 @@ func _make_ramp(game:Node3D,x:float,z:float) -> void:
 		var box:=BoxMesh.new()
 		box.size=Vector3(0.13,0.025,width*0.90)
 		stripe.mesh=box
-		stripe.material_override=LabArena.material(Color("#d4a833"),0.15,0.75)
+		stripe.material_override=LabArena.material(Color("#9c8542") if source_art else Color("#d4a833"),0.15,0.75)
 		var t:=float(i+1)/7.0
 		stripe.position=Vector3(lerpf(-length*0.5,length*0.5,t),lerpf(0.04,crest,t)+0.02,0)
 		stripe.rotation.z=atan2(crest-0.04,length)

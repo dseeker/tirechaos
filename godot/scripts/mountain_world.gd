@@ -381,6 +381,13 @@ func build(index: int, detailed: bool = true) -> void:
 
 func _lighting(detailed: bool) -> void:
 	var profile: Dictionary = BIOMES[biome]
+	var piton_daylight:bool=regional_profile is PitonSurveyRegion and regional_profile.source_art
+	var lighting_index:=5 if piton_daylight else biome
+	if piton_daylight:
+		# Existing licensed physically calibrated Kloofendal 43d clear sky and
+		# its measured luminance peak/paired photometric daylight. A sky proxy,
+		# not a claimed original Piton aerial survey timestamp or HDR image.
+		profile=profile.duplicate();profile.sky_id=BIOMES[5].sky_id;profile.fog="#aabbcc";profile.horizon="#d3dde6"
 	var world := WorldEnvironment.new()
 	env=Environment.new()
 	var sky := Sky.new()
@@ -413,10 +420,10 @@ func _lighting(detailed: bool) -> void:
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
 	# Photometric sun + independently calibrated hemispherical HDR sky.
 	# Avoid the unbounded solar disk contributing a second diffuse sun.
-	env.background_intensity=[14500.0,7200.0,12500.0,8500.0,13500.0,17000.0][biome]
+	env.background_intensity=[14500.0,7200.0,12500.0,8500.0,13500.0,17000.0][lighting_index]
 	env.background_energy_multiplier=1.0
 	env.ambient_light_sky_contribution=1.0
-	env.ambient_light_energy=[0.94,1.08,0.88,0.82,0.90,0.94][biome]
+	env.ambient_light_energy=[0.94,1.08,0.88,0.82,0.90,0.94][lighting_index]
 	env.tonemap_mode=Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure=1.05
 	# Air perspective makes the scale legible without washing the near field.
@@ -448,9 +455,9 @@ func _lighting(detailed: bool) -> void:
 		env.volumetric_fog_length=280.0
 	world.environment=env
 	exposure = CameraAttributesPhysical.new()
-	exposure.exposure_aperture=8.0 if theme!=2 else 5.6
-	exposure.exposure_shutter_speed=[250.0,250.0,320.0,400.0,400.0,500.0][biome]
-	exposure.exposure_sensitivity=[125.0,125.0,125.0,160.0,100.0,125.0][biome]
+	exposure.exposure_aperture=8.0 if theme!=2 or piton_daylight else 5.6
+	exposure.exposure_shutter_speed=[250.0,250.0,320.0,400.0,400.0,500.0][lighting_index]
+	exposure.exposure_sensitivity=[125.0,125.0,125.0,160.0,100.0,125.0][lighting_index]
 	world.camera_attributes=exposure
 	add_child(world)
 	var sun := DirectionalLight3D.new()
@@ -458,14 +465,14 @@ func _lighting(detailed: bool) -> void:
 	# Godot's spherical mapping uses atan(x,-z), acos(y).
 	# Highland's overcast source has no direct solar disk: aim the broad
 	# fill at its brightest opening rather than inventing a hard sun.
-	var sunlight_azimuth:=deg_to_rad([216.0,221.8,216.0,229.2,214.1,216.0][biome])
-	var sunlight_elevation:=deg_to_rad([43.1,7.6,58.7,13.0,48.0,43.1][biome])
+	var sunlight_azimuth:=deg_to_rad([216.0,221.8,216.0,229.2,214.1,216.0][lighting_index])
+	var sunlight_elevation:=deg_to_rad([43.1,7.6,58.7,13.0,48.0,43.1][lighting_index])
 	var to_sun:=Vector3(sin(sunlight_azimuth)*cos(sunlight_elevation),sin(sunlight_elevation),-cos(sunlight_azimuth)*cos(sunlight_elevation))
 	sky_sun_direction=to_sun
 	sun.basis=Basis.looking_at(-to_sun,Vector3.UP)
-	sun.light_intensity_lux=[72000.0,31000.0,81000.0,19000.0,82500.0,95000.0][biome]
-	sun.light_temperature=[5550.0,6800.0,5650.0,3500.0,6600.0,6500.0][biome]
-	sun.light_angular_distance=[0.86,5.3,0.60,1.35,0.64,0.53][biome]
+	sun.light_intensity_lux=[72000.0,31000.0,81000.0,19000.0,82500.0,95000.0][lighting_index]
+	sun.light_temperature=[5550.0,6800.0,5650.0,3500.0,6600.0,6500.0][lighting_index]
+	sun.light_angular_distance=[0.86,5.3,0.60,1.35,0.64,0.53][lighting_index]
 	sun.shadow_enabled=true
 	sun.shadow_bias=0.043
 	sun.shadow_normal_bias=0.42
