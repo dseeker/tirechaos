@@ -38,6 +38,41 @@ func _ready() -> void:
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
 
+# Review-branch read-only geometry, evaluated solely after the existing
+# ?qa=1 guard. No browser JS or gameplay methods write controls.
+func _ux_box(control:Control)->Dictionary:
+	if not is_instance_valid(control):return {}
+	var viewport:=control.get_viewport().get_visible_rect()
+	var rect:=control.get_global_rect()
+	var shown:=rect.intersection(viewport)
+	var parent:=control.get_parent()
+	while is_instance_valid(parent):
+		if parent is Control and (parent.clip_contents or parent is ScrollContainer):shown=shown.intersection(parent.get_global_rect())
+		parent=parent.get_parent()
+	return {"rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"clip":[shown.position.x,shown.position.y,shown.size.x,shown.size.y],"visible":control.is_visible_in_tree(),"full":control.is_visible_in_tree() and shown.grow(.5).encloses(rect),"center":[(rect.get_center().x-viewport.position.x)/viewport.size.x,(rect.get_center().y-viewport.position.y)/viewport.size.y],"minimum":[control.get_combined_minimum_size().x,control.get_combined_minimum_size().y]}
+func _ux_review(scene:Node,navigation:Node)->Dictionary:
+	var vr:=get_viewport().get_visible_rect()
+	var result:Dictionary={"logical_viewport":[vr.size.x,vr.size.y]}
+	if is_instance_valid(navigation) and is_instance_valid(navigation.hub) and navigation.hub.visible:
+		var hub:TireModeHub=navigation.hub
+		var copy:Label
+		var cta:Control
+		for label in hub.hero.find_children("*","Label",true,false):
+			if label.text.begins_with("Choose your line."):copy=label
+			if label.text.begins_with("PLAY CAREER"):cta=label.get_parent()
+		result["hub"]={"hero":_ux_box(hub.hero),"description":_ux_box(copy),"cta":_ux_box(cta),"scroll":_ux_box(hub.scroll),"copy":copy.text if is_instance_valid(copy) else ""}
+	if "career_panel" in scene and is_instance_valid(scene.career_panel) and scene.career_panel.visible:
+		var garage:Control=scene.career_panel
+		var tabs:Array=[]
+		for tab in garage.preview_tabs:tabs.append(_ux_box(tab))
+		var panels:Array=[]
+		for panel in garage.preview_panels:panels.append(_ux_box(panel))
+		var studio:Control=garage.hero_studio if is_instance_valid(garage.hero_studio) else garage.hero_image
+		var metrics:Array=[]
+		for tag in garage.hero_metric_tags:metrics.append(tag.is_visible_in_tree())
+		result["garage"]={"tabs":tabs,"panels":panels,"active_tab":garage.active_preview_tab,"studio":_ux_box(studio),"action":_ux_box(garage.hero_action),"catalog":_ux_box(garage.catalog_scroll),"scroll":_ux_box(garage.hero_scroll),"route":_ux_box(garage.stage_picker),"metrics_visible":metrics,"selected_tire":scene.career.selected_id,"inspected":garage.inspected}
+	return result
+
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
@@ -157,4 +192,5 @@ func _process(delta:float) -> void:
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
+	status["layout_review"]=_ux_review(scene,navigation)
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))

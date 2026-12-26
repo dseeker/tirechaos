@@ -45,6 +45,12 @@ var masthead:Label
 var hero:Button
 var hero_art:TextureRect
 var hero_title:Label
+var hero_inner:VBoxContainer
+var hero_desc:Label
+var hero_cta:PanelContainer
+var hero_shade:TextureRect
+var hero_measure_pending:=false
+var hero_base_height:=290.0
 var back_button:Button
 var open_usec:=0
 var art_refresh_pending:=false
@@ -134,34 +140,42 @@ func _build_hero()->void:
 	hero.name="CareerHero"
 	content.add_child(hero)
 	hero_art=_attach_art(hero,0,true)
-	var left:=_gradient_rect(hero,true)
-	left.name="CareerShade"
-	var inner:=VBoxContainer.new()
+	hero_shade=_gradient_rect(hero,true)
+	hero_shade.name="CareerShade"
+	hero_inner=VBoxContainer.new()
+	var inner:=hero_inner
+	inner.name="CareerHeroContent"
 	inner.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	inner.add_theme_constant_override("separation",6)
+	inner.add_theme_constant_override("separation",4)
 	hero.add_child(inner)
-	inner.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	inner.anchor_right=.57
-	inner.offset_left=34;inner.offset_top=23;inner.offset_right=-18;inner.offset_bottom=-23
-	var eyebrow:=_label("01  /  CAREER CAMPAIGN",20,COPPER,true)
+	inner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	inner.anchor_right=.62
+	inner.offset_left=32;inner.offset_top=16;inner.offset_right=-18;inner.offset_bottom=274
+	var eyebrow:=_label("01  /  CAREER CAMPAIGN",19,COPPER,true)
 	inner.add_child(eyebrow)
-	hero_title=_label("OWN THE DESCENT",65,Color("#fff7e9"),true)
+	hero_title=_label("OWN THE DESCENT",62,Color("#fff7e9"),true)
 	inner.add_child(hero_title)
-	var line:=_label("6 MOUNTAINS    /    15 EARNABLE TIRES",20,ICE,true)
+	var line:=_label("6 MOUNTAINS    /    15 EARNABLE TIRES",19,ICE,true)
 	inner.add_child(line)
-	var desc:=_label("Choose your line. Unleash the tire. Conquer the world's wildest terrain, from rolling hills to Everest.",19,Color("#e0e6e9"))
-	desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	inner.add_child(desc)
+	hero_desc=_label("Choose your line. Unleash the tire. Conquer the world's wildest terrain, from rolling hills to Everest.",19,Color("#e0e6e9"))
+	hero_desc.name="CareerDescription"
+	hero_desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	inner.add_child(hero_desc)
 	var gap:=Control.new();gap.mouse_filter=Control.MOUSE_FILTER_IGNORE;gap.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	inner.add_child(gap)
-	var cta:=PanelContainer.new()
+	hero_cta=PanelContainer.new()
+	var cta:=hero_cta
+	cta.name="PlayCareerCTA"
 	cta.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	cta.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	var box:=StyleBoxFlat.new();box.bg_color=COPPER;box.set_corner_radius_all(4)
-	box.content_margin_left=24;box.content_margin_right=24;box.content_margin_top=9;box.content_margin_bottom=9
+	box.content_margin_left=24;box.content_margin_right=24;box.content_margin_top=6;box.content_margin_bottom=6
 	cta.add_theme_stylebox_override("panel",box)
 	inner.add_child(cta)
-	cta.add_child(_label("PLAY CAREER   ▶",26,INK,true))
+	cta.add_child(_label("PLAY CAREER   ▶",25,INK,true))
+	inner.minimum_size_changed.connect(_schedule_hero_measure)
+	inner.resized.connect(_schedule_hero_measure)
+	hero_desc.minimum_size_changed.connect(_schedule_hero_measure)
 	_focus_outline(hero,ICE)
 
 func _build_group(group:Array)->void:
@@ -310,8 +324,17 @@ func _responsive_layout()->void:
 	for edge in ["left","right"]:shell.add_theme_constant_override("margin_"+edge,margin)
 	for edge in ["top","bottom"]:shell.add_theme_constant_override("margin_"+edge,18)
 	masthead.add_theme_font_size_override("font_size",50 if width>=1200.0 else 39)
-	hero_title.add_theme_font_size_override("font_size",65 if width>=1300.0 else (53 if width>=1000.0 else 42))
-	hero.custom_minimum_size.y=290 if width>=1200.0 else 265
+	hero_title.add_theme_font_size_override("font_size",62 if width>=1300.0 else (53 if width>=1000.0 else 44))
+	hero_base_height=290.0 if width>=1200.0 else 265.0
+	hero_inner.anchor_right=.62 if width>=1250.0 else (.73 if width>=900.0 else .94)
+	var shade:GradientTexture2D=hero_shade.texture
+	if width<900.0:
+		shade.gradient.offsets=PackedFloat32Array([0.0,.62,.91,1.0])
+		shade.gradient.colors=PackedColorArray([Color(.025,.045,.065,.98),Color(.025,.045,.065,.93),Color(.04,.065,.08,.80),Color(.04,.065,.08,.45)])
+	else:
+		shade.gradient.offsets=PackedFloat32Array([0.0,.40,.73,1.0])
+		shade.gradient.colors=PackedColorArray([Color(.025,.045,.065,.98),Color(.025,.045,.065,.91),Color(.04,.065,.08,.37),Color(.04,.065,.08,.03)])
+	_schedule_hero_measure()
 	for i in section_grids.size():
 		var preferred:int=GROUPS[i][2].size()
 		section_grids[i].columns=preferred if width>=1250.0 else (mini(2,preferred) if width>=760.0 else 1)
@@ -320,6 +343,22 @@ func _responsive_layout()->void:
 	_link_focus()
 	_schedule_artwork()
 
+# The hero is a Button with independently anchored art and copy. A VBox
+# inside a Button does not propagate its combined minimum to its parent.
+# Measure the real wrapped copy and CTA once container layout has settled.
+func _schedule_hero_measure()->void:
+	if hero_measure_pending or not is_inside_tree() or not is_instance_valid(hero_inner):return
+	hero_measure_pending=true
+	call_deferred("_measure_hero_content")
+func _measure_hero_content()->void:
+	hero_measure_pending=false
+	if not is_inside_tree() or not is_instance_valid(hero_inner):return
+	var wanted:=maxf(hero_base_height,ceilf(hero_inner.get_combined_minimum_size().y+34.))
+	if absf(hero.custom_minimum_size.y-wanted)>.5:hero.custom_minimum_size.y=wanted
+	# Top-anchored content uses the measured card budget, never stale offsets
+	# from a minimum larger than the prior fixed Button height.
+	if absf(hero_inner.offset_bottom-(wanted-16.))>.5:hero_inner.offset_bottom=wanted-16.
+
 func _visibility()->void:
 	if not is_inside_tree() or not is_instance_valid(scroll):return
 	set_process(visible)
@@ -327,6 +366,7 @@ func _visibility()->void:
 		hero.grab_focus()
 		open_usec=Time.get_ticks_usec()
 		scroll.scroll_vertical=0
+		_schedule_hero_measure()
 		_schedule_artwork()
 	else:content.modulate=Color.WHITE
 

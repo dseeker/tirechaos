@@ -1,0 +1,91 @@
+name: Responsive Hub and Garage actual UI review
+on:
+  push:
+    branches: [godot/ux-initial-layout-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual focused responsive geometry and pointer paths
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ux-native"
+          timeout 600s godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/ux-native/import.log"
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' "$RUNNER_TEMP/ux-native/import.log"
+          timeout 100s godot --headless --path godot --fixed-fps 60 --script tests/ux_initial_layout_qa.gd -- --capture-mode 2>&1 | tee "$RUNNER_TEMP/ux-native/initial-layout.log"
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:|^FAIL ' "$RUNNER_TEMP/ux-native/initial-layout.log"
+          grep -q 'RESPONSIVE INITIAL UI QA ' "$RUNNER_TEMP/ux-native/initial-layout.log"
+      - name: Existing actual route focus authorization and symbol regression suites
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/ux-regression"
+          python3 godot/tests/run_campaign_qa.py --out "$RUNNER_TEMP/ux-regression" --jobs 2 --only ui_symbol_fallback player_settings mode_hub premium_mode_hub career_garage_visual career_garage_showroom
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ux-native-evidence
+          path: |
+            ${{ runner.temp }}/ux-native
+            ${{ runner.temp }}/ux-regression
+          if-no-files-found: warn
+          retention-days: 7
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual exported browser with read-only layout evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ux-web-evidence"
+          sha=$(git rev-parse HEAD)
+          if [[ "${{ matrix.variant }}" = baseline ]]; then
+            sha=dd76f4121261e32e9ca0272b3d9e6f3c9b9577ba
+            for f in mode_hub.gd career_garage.gd; do
+              git show "$sha:godot/scripts/$f" > "godot/scripts/$f"
+            done
+          fi
+          timeout 600s godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/ux-web-evidence/import.log"
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' "$RUNNER_TEMP/ux-web-evidence/import.log"
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/ux-web-dist" --stage-dir "$RUNNER_TEMP/ux-web-stage" 2>&1 | tee "$RUNNER_TEMP/ux-web-evidence/export.log"
+          test -s "$RUNNER_TEMP/ux-web-dist/FONT-UI-SYMBOLS-OFL.txt"
+          python3 -m venv "$RUNNER_TEMP/ux-venv"
+          "$RUNNER_TEMP/ux-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/ux-venv/bin/python" -m playwright install chromium
+          fi
+          "$RUNNER_TEMP/ux-venv/bin/python" godot/tools/ux_review_web.py --dist "$RUNNER_TEMP/ux-web-dist" --out "$RUNNER_TEMP/ux-web-evidence" --variant "${{ matrix.variant }}" --commit "$sha"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ux-web-${{ matrix.variant }}
+          path: ${{ runner.temp }}/ux-web-evidence
+          if-no-files-found: warn
+          retention-days: 7

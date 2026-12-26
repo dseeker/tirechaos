@@ -15,6 +15,15 @@ var body_layout:HBoxContainer
 var collection_column:VBoxContainer
 var hero_scroll:ScrollContainer
 var hero_content:VBoxContainer
+var hero_column:VBoxContainer
+var hero_header:VBoxContainer
+var hero_tabs:HBoxContainer
+var showroom_split:BoxContainer
+var showroom_panel:PanelContainer
+var detail_column:VBoxContainer
+var layout_pending:=false
+var card_insets:Array[MarginContainer]=[]
+var card_height_floor:=270.0
 var preview_tabs:Array[Button]=[]
 var preview_panels:Array[VBoxContainer]=[]
 var active_preview_tab:=0
@@ -161,10 +170,12 @@ func _ready()->void:
 		b.tooltip_text=spec.name
 		button_skin(b)
 		b.custom_minimum_size=Vector2(250,278)
+		b.clip_contents=true
 		b.pressed.connect(func():_inspect(i,true))
 		tire_grid.add_child(b)
 		rows.append(b)
 		var inset:=MarginContainer.new()
+		card_insets.append(inset)
 		inset.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		b.add_child(inset)
 		inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -193,53 +204,77 @@ func _ready()->void:
 		art_note.add_child(representative);representative_labels.append(representative)
 		var title:=display_label(spec.name.to_upper(),24,WHITE);title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;card.add_child(title)
 		card.add_child(label("%s  ·  %.2f kg"%[spec.size,float(spec.mass)],13,MUTED))
+		inset.minimum_size_changed.connect(_schedule_measured_layout)
+	# Identity and customization tabs are fixed at the top of the right
+	# column, outside its independently scrolling studio/customization body.
+	hero_column=VBoxContainer.new()
+	hero_column.name="GarageInspectionColumn"
+	hero_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hero_column.size_flags_stretch_ratio=1.12
+	hero_column.add_theme_constant_override("separation",7)
+	body_layout.add_child(hero_column)
+	hero_header=VBoxContainer.new();hero_header.add_theme_constant_override("separation",1)
+	hero_column.add_child(hero_header)
+	hero_rank=display_label("",20,COPPER);hero_header.add_child(hero_rank)
+	hero_name=display_label("",42,WHITE);hero_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_header.add_child(hero_name)
+	hero_size=label("",15,MUTED);hero_size.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_header.add_child(hero_size)
+	hero_tabs=HBoxContainer.new();hero_tabs.name="GarageCustomizationTabs";hero_tabs.add_theme_constant_override("separation",6);hero_column.add_child(hero_tabs)
+	for idx in 3:
+		var tab:=Button.new();tab.text=["01  STYLE","02  FITTING","03  SPECS"][idx];button_skin(tab);tab.add_theme_font_override("font",DISPLAY_FONT);tab.add_theme_font_size_override("font_size",22);tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tab.pressed.connect(func():_select_preview_tab(idx));hero_tabs.add_child(tab);preview_tabs.append(tab)
+		var panel:=VBoxContainer.new();panel.add_theme_constant_override("separation",6);preview_panels.append(panel)
 	hero_scroll=ScrollContainer.new()
+	hero_scroll.name="GarageInspectionScroll"
 	hero_scroll.custom_minimum_size.x=520;hero_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	hero_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hero_scroll.size_flags_stretch_ratio=1.12
-	hero_scroll.follow_focus=true;body_layout.add_child(hero_scroll)
+	hero_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hero_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	hero_scroll.follow_focus=true;hero_column.add_child(hero_scroll)
 	hero_content=VBoxContainer.new();var hero:=hero_content
 	hero.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hero.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	hero.add_theme_constant_override("separation",7)
 	hero_scroll.add_child(hero)
-	hero_rank=display_label("",21,COPPER);hero.add_child(hero_rank)
-	hero_name=display_label("",45,WHITE);hero_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero.add_child(hero_name)
-	hero_size=label("",15,MUTED);hero_size.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero.add_child(hero_size)
+	showroom_split=BoxContainer.new();showroom_split.name="GarageStudioDetailSplit";showroom_split.vertical=true
+	showroom_split.add_theme_constant_override("separation",12)
+	showroom_split.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	hero.add_child(showroom_split)
+	showroom_panel=PanelContainer.new();showroom_panel.name="GarageShowroomBackdrop"
+	showroom_panel.add_theme_stylebox_override("panel",style(Color("#243541"),Color("#425968"),1,8))
+	showroom_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;showroom_panel.size_flags_stretch_ratio=1.1
+	showroom_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	showroom_split.add_child(showroom_panel)
 	if DisplayServer.get_name()=="headless":
 		hero_image=TextureRect.new()
 		hero_image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		hero_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hero_image.custom_minimum_size.y=350
+		hero_image.custom_minimum_size=Vector2(330,350)
 		hero_image.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		hero.add_child(hero_image)
+		showroom_panel.add_child(hero_image)
 	else:
 		hero_studio=Studio.new()
 		hero_studio.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		hero.add_child(hero_studio)
-	# Large persistent showroom above a single visible customization tab.
-	# Style/fitting/specs remain independent and keep their chosen preview.
-	var tabs:=HBoxContainer.new();tabs.add_theme_constant_override("separation",6);hero.add_child(tabs)
-	for idx in 3:
-		var tab:=Button.new();tab.text=["01  STYLE","02  FITTING","03  SPECS"][idx];button_skin(tab);tab.add_theme_font_override("font",DISPLAY_FONT);tab.add_theme_font_size_override("font_size",22);tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tab.pressed.connect(func():_select_preview_tab(idx));tabs.add_child(tab);preview_tabs.append(tab)
-		var panel:=VBoxContainer.new();panel.add_theme_constant_override("separation",6);preview_panels.append(panel)
-	for panel in preview_panels:hero.add_child(panel)
+		showroom_panel.add_child(hero_studio)
+	detail_column=VBoxContainer.new();detail_column.name="GarageActiveCustomization"
+	detail_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;detail_column.size_flags_stretch_ratio=.9
+	detail_column.add_theme_constant_override("separation",8)
+	showroom_split.add_child(detail_column)
+	for panel in preview_panels:detail_column.add_child(panel)
+	hero_scroll.resized.connect(_schedule_measured_layout)
+	detail_column.minimum_size_changed.connect(_schedule_measured_layout)
 	var style_panel:VBoxContainer=preview_panels[0]
 	var fitting_panel:VBoxContainer=preview_panels[1]
 	var stats_panel:VBoxContainer=preview_panels[2]
 	var livery_header:=HBoxContainer.new();style_panel.add_child(livery_header)
-	var livery_label:=label("LIVERY  /  COSMETIC ONLY",14,COPPER);livery_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;livery_header.add_child(livery_label)
-	livery_title=label("STOCK",14,ICE);livery_header.add_child(livery_title)
+	var livery_label:=label("LIVERY  /  COSMETIC ONLY",15,COPPER);livery_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;livery_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;livery_header.add_child(livery_label)
+	livery_title=label("STOCK",15,ICE);livery_title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;livery_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;livery_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;livery_header.add_child(livery_title)
 	var livery_row:=HBoxContainer.new();livery_row.add_theme_constant_override("separation",6);style_panel.add_child(livery_row)
 	for design in [0,1,2]:
-		var pick:=Button.new();pick.text=["STOCK","CUSTOM","ELITE"][design];button_skin(pick);pick.add_theme_font_size_override("font_size",14);pick.custom_minimum_size.y=32;pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL;pick.pressed.connect(func():_preview_livery(design));livery_row.add_child(pick);livery_buttons.append(pick)
-	livery_gate=label("",13,MUTED);livery_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;livery_gate.custom_minimum_size.y=30;style_panel.add_child(livery_gate)
+		var pick:=Button.new();pick.text=["STOCK","CUSTOM","ELITE"][design];button_skin(pick);pick.add_theme_font_size_override("font_size",16);pick.custom_minimum_size.y=38;pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL;pick.pressed.connect(func():_preview_livery(design));livery_row.add_child(pick);livery_buttons.append(pick)
+	livery_gate=label("",15,MUTED);livery_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;livery_gate.custom_minimum_size.y=30;style_panel.add_child(livery_gate)
 	livery_apply=Button.new();button_skin(livery_apply,true);livery_apply.custom_minimum_size.y=32;livery_apply.add_theme_font_size_override("font_size",15);livery_apply.pressed.connect(_apply_livery);style_panel.add_child(livery_apply)
 	var fit_header:=HBoxContainer.new();fitting_panel.add_child(fit_header)
-	var fit_label:=label("FITTING  /  RECORDLESS PRACTICE",14,COPPER);fit_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;fit_header.add_child(fit_label)
-	fitting_title=label("STOCK",14,ICE);fit_header.add_child(fitting_title)
+	var fit_label:=label("FITTING  /  RECORDLESS PRACTICE",15,COPPER);fit_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fit_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;fit_header.add_child(fit_label)
+	fitting_title=label("STOCK",15,ICE);fitting_title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fitting_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;fitting_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;fit_header.add_child(fitting_title)
 	var fit_row:=HBoxContainer.new();fit_row.add_theme_constant_override("separation",6);fitting_panel.add_child(fit_row)
 	for level in [0,1,2]:
-		var pick:=Button.new();pick.text=["STOCK","FITTING 01","FITTING 02"][level];button_skin(pick);pick.add_theme_font_size_override("font_size",14);pick.custom_minimum_size.y=32;pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL;pick.pressed.connect(func():_preview_fitting(level));fit_row.add_child(pick);fitting_buttons.append(pick)
-	fitting_gate=label("",13,MUTED);fitting_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fitting_gate.custom_minimum_size.y=42;fitting_panel.add_child(fitting_gate)
+		var pick:=Button.new();pick.text=["STOCK","FITTING 01","FITTING 02"][level];button_skin(pick);pick.add_theme_font_size_override("font_size",16);pick.custom_minimum_size.y=38;pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL;pick.pressed.connect(func():_preview_fitting(level));fit_row.add_child(pick);fitting_buttons.append(pick)
+	fitting_gate=label("",15,MUTED);fitting_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fitting_gate.custom_minimum_size.y=42;fitting_panel.add_child(fitting_gate)
 	fitting_apply=Button.new();button_skin(fitting_apply,true);fitting_apply.custom_minimum_size.y=32;fitting_apply.add_theme_font_size_override("font_size",15);fitting_apply.pressed.connect(_apply_fitting);fitting_panel.add_child(fitting_apply)
 	for metric in ["MASS  /  LOG SCALE","DIAMETER","GRIP  /  GAME COMPOUND"]:
 		var line:=HBoxContainer.new()
@@ -249,7 +284,7 @@ func _ready()->void:
 		var number:=label("",16,WHITE)
 		line.add_child(number)
 		hero_numbers.append(number)
-		hero.add_child(line)
+		stats_panel.add_child(line)
 		var gauge:=ProgressBar.new()
 		gauge.max_value=1
 		gauge.show_percentage=false
@@ -259,14 +294,14 @@ func _ready()->void:
 		stats_panel.add_child(gauge)
 		hero_gauges.append(gauge)
 	_select_preview_tab(0)
-	hero_gate=label("",14,MUTED)
+	hero_gate=label("",15,MUTED)
 	hero_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	hero_gate.custom_minimum_size.y=28
-	hero.add_child(hero_gate)
+	detail_column.add_child(hero_gate)
 	hero_action=Button.new()
 	button_skin(hero_action,true)
 	hero_action.pressed.connect(func():_inspect(inspected,true))
-	hero.add_child(hero_action)
+	detail_column.add_child(hero_action)
 	var line:=HSeparator.new()
 	contents.add_child(line)
 	footer_controls=BoxContainer.new();footer_controls.vertical=false
@@ -300,38 +335,66 @@ func _ready()->void:
 	resized.connect(_responsive_layout);_responsive_layout();hide()
 func _select_preview_tab(index:int)->void:
 	if index<0 or index>=preview_panels.size():return
+	var changed:=active_preview_tab!=index
 	active_preview_tab=index
 	for i in preview_panels.size():
 		preview_panels[i].visible=i==index
 		preview_tabs[i].add_theme_stylebox_override("normal",style(Color("#40505b") if i==index else Color("#202b35"),COPPER if i==index else Color("#3d515f"),2 if i==index else 1,7))
+	if changed and is_instance_valid(hero_scroll):hero_scroll.scroll_vertical=0
+	_schedule_measured_layout()
 func _responsive_layout()->void:
 	if not is_instance_valid(tire_grid) or not is_instance_valid(hero_scroll):return
 	var w:=size.x if size.x>10. else 1600.;var h:=size.y if size.y>10. else 900.
 	var columns:=3 if w>=1860. else (2 if w>=980. else 1)
 	tire_grid.columns=columns
 	hero_scroll.custom_minimum_size.x=clampf(w*.34,350.,540.)
+	hero_column.custom_minimum_size.x=hero_scroll.custom_minimum_size.x
 	var available:=maxf(190.,w-60.-20.-hero_scroll.custom_minimum_size.x)
 	var card_width:=clampf((available-10.*float(columns-1)-18.)/float(columns),175.,292.)
-	var card_height:=270. if h>=760. else 232.
+	card_height_floor=270. if h>=760. else 232.
 	for i in rows.size():
-		rows[i].custom_minimum_size=Vector2(card_width,card_height)
+		rows[i].custom_minimum_size=Vector2(card_width,card_height_floor)
 		thumbnails[i].custom_minimum_size.y=170. if h>=760. else 136.
 		rows[i].focus_neighbor_left=rows[i-1].get_path() if i%columns>0 else NodePath()
 		rows[i].focus_neighbor_right=rows[i+1].get_path() if i%columns<columns-1 and i+1<rows.size() else preview_tabs[0].get_path()
 		rows[i].focus_neighbor_top=rows[i-columns].get_path() if i>=columns else NodePath()
 		rows[i].focus_neighbor_bottom=rows[i+columns].get_path() if i+columns<rows.size() else NodePath()
-	var studio_height:=clampf(h*.415,270.,425.)
+	var studio_height:=clampf(h*.375,330.,390.)
 	if hero_studio:hero_studio.custom_minimum_size.y=studio_height
 	if hero_image:hero_image.custom_minimum_size.y=studio_height
 	if footer_controls:footer_controls.vertical=w<900.
 	for tab in preview_tabs:
 		if inspected>=0 and inspected<rows.size():tab.focus_neighbor_left=rows[inspected].get_path()
+	_schedule_measured_layout()
+
+# The card's anchored MarginContainer does not size its Button ancestor.
+# Measure actual typography/art minimums; never hide the tire name/spec.
+# The wide detail panel also measures its real controls before choosing
+# a side-by-side studio. Narrow canvases keep tabs fixed and scroll.
+func _schedule_measured_layout()->void:
+	if layout_pending or not is_inside_tree() or not is_instance_valid(showroom_split):return
+	layout_pending=true
+	call_deferred("_measure_inspection")
+func _measure_inspection()->void:
+	layout_pending=false
+	if not is_inside_tree() or not is_instance_valid(showroom_split):return
+	for i in rows.size():
+		var h:=maxf(card_height_floor,ceilf(card_insets[i].get_combined_minimum_size().y+2.))
+		if absf(rows[i].custom_minimum_size.y-h)>.5:rows[i].custom_minimum_size.y=h
+	var needed:=showroom_panel.get_combined_minimum_size().x+detail_column.get_combined_minimum_size().x+float(showroom_split.get_theme_constant("separation"))+18.
+	var side_by_side:=hero_scroll.size.x>=maxf(690.,needed)
+	if showroom_split.vertical==side_by_side:showroom_split.vertical=not side_by_side
+	var studio_index:=0 if side_by_side else 1
+	if showroom_panel.get_index()!=studio_index:showroom_split.move_child(showroom_panel,studio_index)
+
 func toggle()->void:
 	if visible:hide()
 	else:
 		inspected=-1;preview_tire_id="";_select_preview_tab(0)
 		show()
 		refresh()
+		hero_scroll.scroll_vertical=0
+		_schedule_measured_layout()
 		rows[inspected].grab_focus()
 		catalog_scroll.ensure_control_visible(rows[inspected])
 func _can_equip(id:String)->bool:
