@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""DRAFT, unexecuted after executor reset. Compact real source forest impostors.
+"""Compact real source forest impostors (CPU raster validated in memory).
 
 Rasterize existing licensed converted mature LOD2 glTF triangles with their
 original base texture, vertex colors, baseColorFactor, alpha mask, and real
 normal map. Preserve object-space source normals rather than baking a fake
 sun into the color. Output mip-safe albedo/alpha and object normals.
-Do not promote before running the source, import, placement and visual gates
-in docs/SWISS-SOURCE-FOREST-LOOKDEV-DRAFT.md.
+Raster functions exercised against pinned sources in read-only cloud memory; disk-writing entrypoint remains to be reproduced in a writable checkout.
+Do not promote before import, placement and visual gates in docs/SWISS-SOURCE-FOREST-LOOKDEV-DRAFT.md.
 """
 from pathlib import Path
 import argparse, struct, json, io, hashlib, math
@@ -166,6 +166,17 @@ def bake(meshes,az,elev,width,height):
             dst[mask,:3]=alb[mask];dst[mask,3]=1
             dn[mask,:3]=mapped[mask]*.5+.5;dn[mask,3]=1
     color=pad_downsample(result);normal_map=pad_downsample(normals)
+    # Downsampling several real leaf cards can cancel averaged normals.
+    # Normalize the surviving source direction; if an averaged direction
+    # nearly cancels, fill from the nearest non-cancelled source witness.
+    nv=normal_map[...,:3].astype(np.float32)/127.5-1.
+    lens=np.linalg.norm(nv,axis=-1)
+    valid=(normal_map[...,3]>0)&(lens>.2)
+    assert valid.any()
+    _,ii=distance_transform_edt(~valid,return_indices=True)
+    nv=normal(nv)
+    nv[~valid]=nv[ii[0][~valid],ii[1][~valid]]
+    normal_map[...,:3]=np.uint8(np.clip((nv*.5+.5)*255+.5,0,255))
     visible=color[:,:,3]>=128
     lum=linear(color[visible,:3]/255)@np.array([.2126,.7152,.0722])
     return color,normal_map,{'alpha_coverage':float(visible.mean()),'median_linear_albedo_luma':float(np.median(lum))}
@@ -181,12 +192,23 @@ def main():
           'atlas_tiles':[len(AZIMUTHS),len(ELEVATIONS)],'species':{}}
     for species,(relative,lic,tint,cutoff) in SPECIES.items():
         path=ROOT/'assets/models'/relative
+        licmeta=json.loads((ROOT/'assets/models'/lic).read_text())
+        pin=[x for x in licmeta['lods'] if x['lod']==2][0]
+        assert sha(path)==pin['converted_sha256'],f'Unpinned converted source: {relative}'
         meshes,anchor,source_height,width,view_height=source(path,tint,cutoff)
         color_atlas=np.zeros((TILE_H*len(ELEVATIONS),TILE_W*len(AZIMUTHS),4),np.uint8)
         normal_atlas=np.zeros_like(color_atlas);view_stats=[]
         for row,elev in enumerate(ELEVATIONS):
             for col,az in enumerate(AZIMUTHS):
                 c,n,stats=bake(meshes,az,elev,width,view_height)
+                assert np.array_equal(c[...,3],n[...,3]),'normal alpha mismatch'
+                assert .015<stats['alpha_coverage']<.85,(species,az,elev,stats)
+                solid=c[...,3]>=245
+                assert np.count_nonzero(solid)>10
+                lengths=np.linalg.norm(n[solid,:3]/127.5-1.,axis=-1)
+                assert np.percentile(lengths,5)>.985 and np.percentile(lengths,95)<1.015
+                stats['normal_length_p05_solid']=float(np.percentile(lengths,5))
+                stats['normal_length_median_solid']=float(np.median(lengths))
                 color_atlas[row*TILE_H:(row+1)*TILE_H,col*TILE_W:(col+1)*TILE_W]=c
                 normal_atlas[row*TILE_H:(row+1)*TILE_H,col*TILE_W:(col+1)*TILE_W]=n
                 view_stats.append({'azimuth_deg':az,'elevation_deg':elev,**stats})
@@ -194,12 +216,15 @@ def main():
         cp=out/f'{species}_source_albedo_alpha.png';npth=out/f'{species}_source_object_normal.png'
         Image.fromarray(color_atlas,'RGBA').save(cp,optimize=True)
         Image.fromarray(normal_atlas,'RGBA').save(npth,optimize=True)
+        assert cp.stat().st_size+npth.stat().st_size<=1600000
+        assert np.array_equal(np.asarray(Image.open(cp).convert('RGBA')),color_atlas)
+        assert np.array_equal(np.asarray(Image.open(npth).convert('RGBA')),normal_atlas)
         info={'source':relative,'source_sha256':sha(path),'source_license_manifest':lic,
               'source_triangles':sum(len(m['inds']) for m in meshes),'source_anchor_m':anchor.tolist(),
               'source_height_m':float(source_height),'root_normalized_height':1.0,'center_y':.5,
               'quad_width_ratio':width,'quad_height_ratio':view_height,'foliage_tint_srgb':list(tint),'alpha_cutoff':cutoff,
               'albedo_file':cp.name,'albedo_sha256':sha(cp),'normal_file':npth.name,'normal_sha256':sha(npth),
-              'views':view_stats}
+              'albedo_bytes':cp.stat().st_size,'normal_bytes':npth.stat().st_size,'views':view_stats}
         meta['species'][species]=info
         print(species,'source height',source_height,'anchor',anchor.tolist(),'quad',width,view_height,'files',cp.stat().st_size,npth.stat().st_size,flush=True)
     (out/'SOURCE-VIEWS.json').write_text(json.dumps(meta,indent=2)+'\n')

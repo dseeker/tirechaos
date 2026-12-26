@@ -1,0 +1,603 @@
+{
+  "method": "actual source triangles and texture/vertex albedo, object-space normal map, mip-safe transparent padding; no baked sun or generated art",
+  "license": "CC0-1.0 (Tevy Norway spruce and Scots pine); see original manifests",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "azimuths_deg": [
+    0,
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315
+  ],
+  "elevations_deg": [
+    0,
+    28,
+    55,
+    78
+  ],
+  "tile_pixels": [
+    96,
+    192
+  ],
+  "atlas_tiles": [
+    8,
+    4
+  ],
+  "species": {
+    "spruce": {
+      "source": "mature_spruce/alpine_spruce_lod2.glb",
+      "source_sha256": "8a26d403e38da133f835c466687a98adeafc7c8ef887e1640f92801c6b83335c",
+      "source_license_manifest": "mature_spruce/SOURCES.json",
+      "source_triangles": 2520,
+      "source_anchor_m": [
+        -0.02427041530609131,
+        -0.15000000596046448,
+        0.07836444675922394
+      ],
+      "source_height_m": 20.272289663553238,
+      "root_normalized_height": 1.0,
+      "center_y": 0.5,
+      "quad_width_ratio": 0.6180452630785861,
+      "quad_height_ratio": 1.183285101815257,
+      "foliage_tint_srgb": [
+        0.88,
+        0.9,
+        0.84
+      ],
+      "alpha_cutoff": 0.43,
+      "albedo_file": "spruce_source_albedo_alpha.png",
+      "albedo_sha256": "a1ba2928c64ea47723d9d88c13573afa221a66e30977f4fc2c337612ab661ad1",
+      "normal_file": "spruce_source_object_normal.png",
+      "normal_sha256": "451ae3f05579f9f54a6043f1c8ea2f2167ac78f2e962c017c942964260568d36",
+      "albedo_bytes": 544576,
+      "normal_bytes": 629104,
+      "views": [
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.23448350694444445,
+          "median_linear_albedo_luma": 0.01689854386582743,
+          "normal_length_p05_solid": 0.9961324672698387,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.2319878472222222,
+          "median_linear_albedo_luma": 0.017174839708575064,
+          "normal_length_p05_solid": 0.9961324672698387,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.2290581597222222,
+          "median_linear_albedo_luma": 0.016736673079786765,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.2358940972222222,
+          "median_linear_albedo_luma": 0.016434330248180695,
+          "normal_length_p05_solid": 0.9962405299129288,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.23448350694444445,
+          "median_linear_albedo_luma": 0.016299560075890816,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.2319878472222222,
+          "median_linear_albedo_luma": 0.016736673079786765,
+          "normal_length_p05_solid": 0.9960707117193528,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.2290581597222222,
+          "median_linear_albedo_luma": 0.017149432918163048,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.2358940972222222,
+          "median_linear_albedo_luma": 0.016800722721994767,
+          "normal_length_p05_solid": 0.9962559668865694,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.2513020833333333,
+          "median_linear_albedo_luma": 0.016997032467673603,
+          "normal_length_p05_solid": 0.9962559668865694,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.2487521701388889,
+          "median_linear_albedo_luma": 0.017111209949483917,
+          "normal_length_p05_solid": 0.9961942189920071,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.2467990451388889,
+          "median_linear_albedo_luma": 0.01685699045347737,
+          "normal_length_p05_solid": 0.996194218992007,
+          "normal_length_median_solid": 0.9999846207082155
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.24571397569444445,
+          "median_linear_albedo_luma": 0.016736673079786765,
+          "normal_length_p05_solid": 0.9960089523398369,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.24886067708333334,
+          "median_linear_albedo_luma": 0.016402313779197854,
+          "normal_length_p05_solid": 0.996194218992007,
+          "normal_length_median_solid": 0.9999538628341816
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.2458767361111111,
+          "median_linear_albedo_luma": 0.016737758704191738,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.24696180555555555,
+          "median_linear_albedo_luma": 0.01701383684465064,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.25390625,
+          "median_linear_albedo_luma": 0.01709978617098064,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.21988932291666666,
+          "median_linear_albedo_luma": 0.017111209949483917,
+          "normal_length_p05_solid": 0.996132467269839,
+          "normal_length_median_solid": 0.9999538628341814
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.21761067708333334,
+          "median_linear_albedo_luma": 0.017206856177557905,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.2195095486111111,
+          "median_linear_albedo_luma": 0.01709978617098064,
+          "normal_length_p05_solid": 0.9961324672698387,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.21278211805555555,
+          "median_linear_albedo_luma": 0.017111209949483917,
+          "normal_length_p05_solid": 0.9962559668865697,
+          "normal_length_median_solid": 1.0000768905464208
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.20670572916666666,
+          "median_linear_albedo_luma": 0.0170677697019978,
+          "normal_length_p05_solid": 0.9961262917147901,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.20865885416666666,
+          "median_linear_albedo_luma": 0.017210728983681964,
+          "normal_length_p05_solid": 0.996194218992007,
+          "normal_length_median_solid": 1.0000768905464208
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.20643446180555555,
+          "median_linear_albedo_luma": 0.01740212900258671,
+          "normal_length_p05_solid": 0.9961818686475734,
+          "normal_length_median_solid": 1.0000768905464208
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.21446397569444445,
+          "median_linear_albedo_luma": 0.01714322641846676,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.15928819444444445,
+          "median_linear_albedo_luma": 0.01771307292019359,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1589626736111111,
+          "median_linear_albedo_luma": 0.017782712354293555,
+          "normal_length_p05_solid": 0.9962559668865696,
+          "normal_length_median_solid": 1.0001999031258677
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1620551215277778,
+          "median_linear_albedo_luma": 0.017816159565268597,
+          "normal_length_p05_solid": 0.9961942189920069,
+          "normal_length_median_solid": 0.9999846207082155
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1628689236111111,
+          "median_linear_albedo_luma": 0.017782712354293555,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.15478515625,
+          "median_linear_albedo_luma": 0.017647942182003676,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.15315755208333334,
+          "median_linear_albedo_luma": 0.017816159565268597,
+          "normal_length_p05_solid": 0.9960707117193527,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.15494791666666666,
+          "median_linear_albedo_luma": 0.017679292767450585,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 1.0000461345643352
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1569552951388889,
+          "median_linear_albedo_luma": 0.017750695885310714,
+          "normal_length_p05_solid": 0.9962559668865694,
+          "normal_length_median_solid": 1.000076890546421
+        }
+      ]
+    },
+    "pine": {
+      "source": "upland_mature/scots-pine/scots-pine_lod2.glb",
+      "source_sha256": "9c53b0493b529f873f232e40e70e9a1668acb50be82ab1b8ff689fb0c24c40ab",
+      "source_license_manifest": "upland_mature/scots-pine/SOURCES.json",
+      "source_triangles": 1942,
+      "source_anchor_m": [
+        0.0017628693004624052,
+        -0.15000000596046448,
+        -0.03918990560504701
+      ],
+      "source_height_m": 20.950319297706585,
+      "root_normalized_height": 1.0,
+      "center_y": 0.5,
+      "quad_width_ratio": 0.6724969342422337,
+      "quad_height_ratio": 1.0816880491981955,
+      "foliage_tint_srgb": [
+        0.9,
+        0.89,
+        0.82
+      ],
+      "alpha_cutoff": 0.42,
+      "albedo_file": "pine_source_albedo_alpha.png",
+      "albedo_sha256": "bf19cae9a1e7de7a1ce2ba838d3a6d7c8a8bf04e7f2a2ee8d4bbc6d5192adace",
+      "normal_file": "pine_source_object_normal.png",
+      "normal_sha256": "e69bb822531a15b1a50133d40ad8c2717dc3b25f36f2612ae645e2ebdd309c1e",
+      "albedo_bytes": 525624,
+      "normal_bytes": 537848,
+      "views": [
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.0703125,
+          "median_linear_albedo_luma": 0.0449973792063576,
+          "normal_length_p05_solid": 0.9966263739140582,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.07568359375,
+          "median_linear_albedo_luma": 0.04564949682227089,
+          "normal_length_p05_solid": 0.9960954127908384,
+          "normal_length_median_solid": 1.0001383987273946
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.07454427083333333,
+          "median_linear_albedo_luma": 0.045876627684229836,
+          "normal_length_p05_solid": 0.9962559668865694,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.0715603298611111,
+          "median_linear_albedo_luma": 0.04507585085594041,
+          "normal_length_p05_solid": 0.9962189181498321,
+          "normal_length_median_solid": 1.0001999031258675
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.0703125,
+          "median_linear_albedo_luma": 0.04473882594743209,
+          "normal_length_p05_solid": 0.9963177109542377,
+          "normal_length_median_solid": 1.0001999031258675
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.07568359375,
+          "median_linear_albedo_luma": 0.04504884906713802,
+          "normal_length_p05_solid": 0.9962189170015503,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.07454427083333333,
+          "median_linear_albedo_luma": 0.04419586814483211,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 0,
+          "alpha_coverage": 0.0715603298611111,
+          "median_linear_albedo_luma": 0.04484631585140204,
+          "normal_length_p05_solid": 0.9961324672698388,
+          "normal_length_median_solid": 0.999892343301519
+        },
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.09271918402777778,
+          "median_linear_albedo_luma": 0.041019200228859076,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001999031258677
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.09337022569444445,
+          "median_linear_albedo_luma": 0.042013897603189375,
+          "normal_length_p05_solid": 0.9963362330266833,
+          "normal_length_median_solid": 0.9997692928796152
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.09483506944444445,
+          "median_linear_albedo_luma": 0.04173998000620403,
+          "normal_length_p05_solid": 0.9960861506069743,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.0920681423611111,
+          "median_linear_albedo_luma": 0.04182763941751847,
+          "normal_length_p05_solid": 0.9964411856993567,
+          "normal_length_median_solid": 1.0001999031258675
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.08924696180555555,
+          "median_linear_albedo_luma": 0.04133032578767437,
+          "normal_length_p05_solid": 0.9963516680870547,
+          "normal_length_median_solid": 0.9999231030678501
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.09586588541666667,
+          "median_linear_albedo_luma": 0.04116242680955855,
+          "normal_length_p05_solid": 0.9961355548559473,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.0983615451388889,
+          "median_linear_albedo_luma": 0.041061272814953635,
+          "normal_length_p05_solid": 0.9963177109542377,
+          "normal_length_median_solid": 0.999830819983563
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 28,
+          "alpha_coverage": 0.09711371527777778,
+          "median_linear_albedo_luma": 0.04092747237338601,
+          "normal_length_p05_solid": 0.9963794511957231,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.10655381944444445,
+          "median_linear_albedo_luma": 0.03922577041558296,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001999031258677
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.11344401041666667,
+          "median_linear_albedo_luma": 0.0399153828263212,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0000768905464208
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.10557725694444445,
+          "median_linear_albedo_luma": 0.040465741570413036,
+          "normal_length_p05_solid": 0.9961849562336819,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.10904947916666667,
+          "median_linear_albedo_luma": 0.03997630115584073,
+          "normal_length_p05_solid": 0.996289926123787,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.11187065972222222,
+          "median_linear_albedo_luma": 0.03984937884670504,
+          "normal_length_p05_solid": 0.9963177109542377,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.10953776041666667,
+          "median_linear_albedo_luma": 0.039882143025194945,
+          "normal_length_p05_solid": 0.9962868389204036,
+          "normal_length_median_solid": 1.0000768905464208
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.11409505208333333,
+          "median_linear_albedo_luma": 0.03955472138838001,
+          "normal_length_p05_solid": 0.996379451195723,
+          "normal_length_median_solid": 1.000076890546421
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 55,
+          "alpha_coverage": 0.1125217013888889,
+          "median_linear_albedo_luma": 0.03942071947279359,
+          "normal_length_p05_solid": 0.9961479052003809,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 0,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.11138237847222222,
+          "median_linear_albedo_luma": 0.03876402850166354,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0001383987273944
+        },
+        {
+          "azimuth_deg": 45,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.11127387152777778,
+          "median_linear_albedo_luma": 0.03899434196128686,
+          "normal_length_p05_solid": 0.9960707117193528,
+          "normal_length_median_solid": 0.9998308199835633
+        },
+        {
+          "azimuth_deg": 90,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.11219618055555555,
+          "median_linear_albedo_luma": 0.03929479467112271,
+          "normal_length_p05_solid": 0.9963177109542376,
+          "normal_length_median_solid": 1.0001999031258675
+        },
+        {
+          "azimuth_deg": 135,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.10872395833333333,
+          "median_linear_albedo_luma": 0.038962482387156334,
+          "normal_length_p05_solid": 0.996194218992007,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 180,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1130099826388889,
+          "median_linear_albedo_luma": 0.03885468147237474,
+          "normal_length_p05_solid": 0.9962189181498321,
+          "normal_length_median_solid": 0.9999538628341814
+        },
+        {
+          "azimuth_deg": 225,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1120876736111111,
+          "median_linear_albedo_luma": 0.03876781003845621,
+          "normal_length_p05_solid": 0.9962559668865695,
+          "normal_length_median_solid": 1.0000153785822494
+        },
+        {
+          "azimuth_deg": 270,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1145290798611111,
+          "median_linear_albedo_luma": 0.038784204690042824,
+          "normal_length_p05_solid": 0.9961324672698387,
+          "normal_length_median_solid": 0.9999538628341815
+        },
+        {
+          "azimuth_deg": 315,
+          "elevation_deg": 78,
+          "alpha_coverage": 0.1162109375,
+          "median_linear_albedo_luma": 0.03892362340530985,
+          "normal_length_p05_solid": 0.9962559668865696,
+          "normal_length_median_solid": 1.0001999031258677
+        }
+      ]
+    }
+  }
+}
