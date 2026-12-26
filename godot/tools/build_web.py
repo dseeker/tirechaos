@@ -83,6 +83,9 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
     full_swiss = stage / "assets/elevation/swiss/detail_full"
     if full_swiss.exists():
         shutil.rmtree(full_swiss)
+    scenic_swiss = stage / "assets/elevation/swiss/scenic_40m"
+    if scenic_swiss.exists():
+        shutil.rmtree(scenic_swiss)
     marker.write_text("Browser build only; source is preserved.\n")
     shell = stage / "web/shell.html"
     shell_text = shell.read_text()

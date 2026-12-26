@@ -1,0 +1,134 @@
+name: Swiss real exterior 40m and physical exposure review (artifact only)
+on:
+  push:
+    branches: [godot/swiss-scenic-40m-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-data:
+    if: github.ref == 'refs/heads/godot/swiss-scenic-40m-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 51966523800
+          name: TireChaos-Swiss-full-detail-native-review-ceb20d4cf15a3118dcdd0628c9311be339d32861
+          path: approved-native-source
+      - name: Install source-only GDAL and NumPy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gdal python3-numpy
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/swiss-glo30
+          key: swiss-glo30-adjacent-6a7eccb6-d24d707f-pinned
+      - name: Re-verify exact full national archive and derive same-source projected 40m scenic ring
+        run: |
+          set -euo pipefail
+          mkdir -p review-input
+          python3 godot/tools/stage_swiss_native_archive.py --project godot --archive "$PWD/review-input/native-data.zip" --source-cache "$RUNNER_TEMP/national-unused" --from-verified-review-zip approved-native-source/native-data.zip | tee review-input/national-source.log
+          /usr/bin/python3 godot/tools/prepare_swiss_scenic_40m.py --cache "$RUNNER_TEMP/swiss-glo30" --out review-input/scenic_40m | tee review-input/scenic-source.log
+          sha256sum review-input/native-data.zip review-input/scenic_40m/* | tee review-input/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: swiss-scenic-40m-exact-inputs
+          path: review-input/
+          if-no-files-found: error
+          retention-days: 7
+  render:
+    needs: source-data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, exposure, refined]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: swiss-scenic-40m-exact-inputs
+          path: review-input
+      - name: Install pinned Godot editor and CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil
+          dpkg-query -W mesa-vulkan-drivers vulkan-tools libvulkan1 | tee review/packages.txt
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json')
+          test "${#icds[@]}" = 1
+          echo "VK_DRIVER_FILES=${icds[0]}" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=${icds[0]}" >> "$GITHUB_ENV"
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$RUNNER_TEMP/$editor"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/$editor" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Stage same exact data for all arms, import actual CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          sha256sum -c review-input/SHA256SUMS.txt
+          python3 godot/tools/stage_swiss_native_archive.py --project godot --archive review-input/native-data.zip --source-cache "$RUNNER_TEMP/unused" | tee review/national-source.log
+          mkdir -p godot/assets/elevation/swiss/scenic_40m
+          cp review-input/scenic_40m/* godot/assets/elevation/swiss/scenic_40m/
+          cp review-input/scenic_40m/manifest.json review/scenic-source-manifest.json
+          vulkaninfo --summary 2>&1 | tee review/vulkaninfo.txt
+          grep -q 'PHYSICAL_DEVICE_TYPE_CPU' review/vulkaninfo.txt
+          grep -Eiq 'llvmpipe|lavapipe' review/vulkaninfo.txt
+          Godot_v4.8-stable_linux.x86_64 --version | tee review/godot-version.txt
+          timeout 600s Godot_v4.8-stable_linux.x86_64 --headless --path godot --editor --import 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed|Parse Error:' review/import.log
+      - name: Actual focused exterior mesh and unchanged full-survey Jolt witness
+        if: matrix.variant == 'refined'
+        run: |
+          set -euo pipefail
+          timeout 300s Godot_v4.8-stable_linux.x86_64 --headless --path godot --fixed-fps 120 --script tests/swiss_scenic_40m_qa.gd -- --swiss-survey-detail --swiss-survey-detail-full --swiss-scenic-40m --swiss-exterior-dtm --low-quality 2>&1 | tee review/scenic-physical-qa.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/scenic-physical-qa.log
+      - name: Render seven exact matched actual scenes, no renderer fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$GITHUB_SHA"
+          args=()
+          if [[ "${{ matrix.variant }}" != baseline ]]; then args+=(--swiss-daylight-exposure); fi
+          if [[ "${{ matrix.variant }}" = refined ]]; then args+=(--swiss-scenic-40m); fi
+          timeout --signal=TERM --kill-after=20s 2100s xvfb-run -a -s '-screen 0 640x480x24 -nolisten tcp' Godot_v4.8-stable_linux.x86_64 --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --resolution 480x270 --script tests/swiss_scenic_hosted_views.gd -- --swiss-survey-detail --swiss-survey-detail-full --swiss-photo-macro --swiss-surface-detail --surveyed-cinema-lighting --swiss-exterior-dtm --swiss-surveyed-skyline --capture-dir="$PWD/review" --capture-source-sha="$sha" --capture-warmup-frames=4 --capture-first-warmup-frames=14 --capture-expected-size=480x270 --software-forward-plus-review "${args[@]}" 2>&1 | tee review/render.log
+          /usr/bin/python3 godot/tools/validate_swiss_scenic_review.py --dir review --variant "${{ matrix.variant }}" --commit "$sha"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: swiss-scenic-40m-view-${{ matrix.variant }}
+          path: review/
+          retention-days: 7
+          if-no-files-found: warn
+  compare:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: swiss-scenic-40m-view-*
+          path: review
+      - run: |
+          /usr/bin/python3 godot/tools/validate_swiss_scenic_review.py --baseline review/swiss-scenic-40m-view-baseline --exposure review/swiss-scenic-40m-view-exposure --refined review/swiss-scenic-40m-view-refined --commit "$GITHUB_SHA" --output review/scenic-metrics.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: swiss-scenic-40m-matched-metrics
+          path: review/scenic-metrics.json
+          retention-days: 7

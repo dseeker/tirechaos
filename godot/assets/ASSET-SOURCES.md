@@ -235,3 +235,6 @@ desktop experimental resources.
 ### Optional native Swiss full 2 m archive
 - Source: ©swisstopo, swissALTI3D 2023 native 2 m, 144 checksum-pinned official COGs. See `assets/elevation/swiss/detail_full/NOTICE.md` for exact alignment, derivation and terms.
 - Generated at build time; 214 new residual chunks supplement the byte-identical original 42-tile pilot. The whole archive is opt-in and excluded from Web.
+
+### Optional native Swiss 40 m exterior scenic ring
+- Copernicus GLO30 WorldDEM, same two pinned official COGs as the existing 160 m outer visual ring; 40 m projected resampling over the whole 30.72 km square outside the SwissALTI3D gameplay map. See `assets/elevation/swiss/scenic_40m/NOTICE.md` and generated manifest for license and source hashes. Visual only, opt-in, no Web/runtime download.

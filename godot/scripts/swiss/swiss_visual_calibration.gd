@@ -5,7 +5,10 @@ extends RefCounted
 static func apply(en:WorldEnvironment,sun:DirectionalLight3D,camera:CameraAttributesPhysical,compatibility:bool,physical_units:bool)->void:
 	var env:=en.environment
 	camera.exposure_aperture=8.0
-	camera.exposure_shutter_speed=640.0
+	# Measured same-pose one-stop recovery; physical native only, opt-in.
+	var daylight_candidate:=physical_units and not compatibility and DesktopVisualQuality.surveyed_enabled() and WorldPreviewProfile.enabled("--swiss-daylight-exposure")
+	camera.exposure_shutter_speed=320.0 if daylight_candidate else 640.0
+	en.set_meta("swiss_daylight_exposure_candidate",daylight_candidate)
 	camera.exposure_sensitivity=100.0
 	camera.auto_exposure_enabled=false
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC if compatibility else Environment.TONE_MAPPER_AGX

@@ -11,6 +11,8 @@ const MIN_WORLD:=Vector2(-4960,-5280)
 const MAX_WORLD:=Vector2(5280,4960)
 var source:Node3D
 var exterior_patch:SwissExteriorSurveyPatch
+var refined_ring:Node3D
+const REFINED=preload("res://scripts/swiss/swiss_scenic_refinement.gd")
 var exterior_replaced_cells:=0
 var exterior_transition_cells:=0
 var exterior_seam_vertices:Array[Vector3]=[]
@@ -24,6 +26,11 @@ func configure(w:Node3D,render:=true,exterior:=false)->void:
 		exterior_patch=SwissExteriorSurveyPatch.new();add_child(exterior_patch)
 		if not exterior_patch.configure(self,render):
 			exterior_patch.queue_free();exterior_patch=null
+	if WorldPreviewProfile.enabled("--swiss-scenic-40m") and not OS.has_feature("web"):
+		refined_ring=REFINED.new();add_child(refined_ring)
+		if refined_ring.configure(self,render):return
+		refined_ring.queue_free();refined_ring=null
+		push_warning("Swiss scenic 40m source unavailable/invalid; preserving existing 160m ring")
 	if not render:return
 	for rect in [Rect2i(0,0,GRID,INNER_LO),Rect2i(0,INNER_HI,GRID,GRID-INNER_HI),Rect2i(0,INNER_LO,INNER_LO,INNER_HI-INNER_LO),Rect2i(INNER_HI,INNER_LO,GRID-INNER_HI,INNER_HI-INNER_LO)]:
 		var mesh:=_section(rect)
@@ -64,6 +71,7 @@ func legacy_rendered_normal(p:Vector2)->Vector3:
 	return (a+(b-a)*u+(c-a)*v if u+v<=1. else d+(c-d)*(1.-u)+(b-d)*(1.-v)).normalized()
 func exterior_rendered_ground(p:Vector2)->float:
 	if is_instance_valid(exterior_patch) and exterior_patch.data_ready and exterior_patch.contains(p):return exterior_patch.height_at(p)
+	if is_instance_valid(refined_ring) and refined_ring.data_ready:return refined_ring.rendered_ground(p)
 	return legacy_rendered_ground(p)
 func _legacy_triangle(v:Array[Vector3],n:Array[Vector3],idx:PackedInt32Array,a:Vector2,b:Vector2,c:Vector2)->void:
 	for p in [a,b,c]:
