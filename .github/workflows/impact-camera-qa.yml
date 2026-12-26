@@ -1,0 +1,51 @@
+name: Actual moving crate camera regression
+on:
+  push:
+    branches: [godot/impact-camera-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+      - name: Pinned Godot and exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$RUNNER_TEMP/$editor"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/$editor" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          if [[ "${{ matrix.variant }}" = baseline ]]; then
+            git show fe03ac99437d3e0a0bebb65716b7901d42f9e8bf:godot/scripts/descent.gd > godot/scripts/descent.gd
+            git show fe03ac99437d3e0a0bebb65716b7901d42f9e8bf:godot/scripts/impact_spectacle.gd > godot/scripts/impact_spectacle.gd
+          fi
+      - name: Actual headless integrated regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot_bin=Godot_v4.8-stable_linux.x86_64
+          timeout 600s "$godot_bin" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:' review/import.log
+          args=()
+          if [[ "${{ matrix.variant }}" = baseline ]]; then args+=(--expect-before); fi
+          timeout 90s "$godot_bin" --headless --path godot --fixed-fps 60 --script tests/moving_crate_camera_qa.gd -- --capture-mode --career-moving-props --trace="$PWD/review/trace.jsonl" --trace-stride=4 "${args[@]}" 2>&1 | tee review/regression.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:|^FAIL ' review/regression.log
+          grep -q 'MOVING CRATE CAMERA QA ' review/regression.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moving-crate-camera-${{ matrix.variant }}
+          path: review/
+          retention-days: 7
