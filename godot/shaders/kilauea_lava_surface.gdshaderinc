@@ -86,3 +86,41 @@ KilaueaCrustDetail kilauea_refined_crust(vec2 p,float signed_distance,float cloc
     vec2 slope=(axis*4.1+side*(2.85*cos(curved)))*deriv*.075*relief*fade_plate;
     return KilaueaCrustDetail(vec4(exposed,temp,fold,0.),slope,plate.y,shell);
 }
+
+// Matched review: organic, nonperiodic flow bands and mixed cooled crust,
+// using the prior cellular field only as a subordinate fracture cue.
+uniform bool kilauea_cooled_margin=false;
+KilaueaCrustDetail kilauea_cooled_lobes(vec2 p,float signed_distance,float clock,float footprint){
+    vec2 axis=normalize(vec2(.86,.51)),side=vec2(-axis.y,axis.x);
+    vec2 chart=vec2(dot(p,axis),dot(p,side));chart.x-=clock*.16;
+    float broad=noise(chart/vec2(17.,8.)+vec2(11.9,37.1));
+    float lobe=noise(chart/vec2(4.2,1.35)+vec2(41.8,13.3));
+    vec2 warp=vec2(noise(chart/vec2(4.4,2.1)+vec2(61.5,9.7)),noise(chart/vec2(3.2,1.8)+vec2(17.5,39.7)))-.5;
+    vec2 warped=chart+warp*4.6;
+    float flow_band=noise(warped/vec2(4.4,1.25)+vec2(27.5,49.7));
+    float broken=noise(warped/vec2(1.7,.66)+vec2(91.4,15.2));
+    float heat=broad*.56+lobe*.29+flow_band*.15;
+    vec2 plate=kilauea_plate_edge((warped+vec2(flow_band*2.,lobe*.7))/vec2(4.8,2.5));
+    float width=mix(.018,.047,smoothstep(.42,.82,heat));
+    float aa=clamp(footprint*.066,.006,.15);
+    float segment=smoothstep(.36,.74,broken+heat*.10);
+    // Discontinuous bent lobe contours dominate; the cellular cue is
+    // weaker and only sporadic, not a closed repeating cracked-tile grid.
+    float lobe_edge=(1.-smoothstep(.018,.046+aa,abs(flow_band-.56)))*min(1.,.04/max(aa,.001));
+    float split_edge=(1.-smoothstep(max(.001,width-aa),width+aa,plate.x))*min(1.,width/max(aa,.001));
+    float fissure=(lobe_edge*.75+split_edge*.34)*segment*smoothstep(.40,.70,heat+broken*.08);
+    float opening=smoothstep(.71,.89,heat)*smoothstep(.61,.84,lobe)*smoothstep(.47,.80,broken);
+    float inside=smoothstep(.02,1.0,max(0.,-signed_distance));
+    float exposed=clamp(fissure*.92+opening*.95,0.,1.)*inside;
+    float temp=clamp(.46+.50*heat+.13*opening,0.,1.);
+    float shell=1.-smoothstep(.025,.16,abs(flow_band-.56));
+    float curve=warped.y*1.6+flow_band*4.8+lobe*2.7;
+    float phase=warped.x*3.2+sin(curve)*2.1+noise(warped/vec2(2.6,.83)+vec2(34.,71.))*7.5;
+    float crest=.5+.5*cos(phase);
+    float relief=1.-smoothstep(.11,.88,footprint);
+    float fold_gate=smoothstep(.20,.75,lobe)*smoothstep(.05,.20,abs(flow_band-.56))*relief;
+    float fold=mix(.5,pow(crest,2.25),fold_gate);
+    float deriv=-1.125*sin(phase)*pow(max(crest,.001),1.25);
+    vec2 slope=(axis*3.2+side*(3.36*cos(curve)))*deriv*.09*fold_gate;
+    return KilaueaCrustDetail(vec4(exposed,temp,fold,0.),slope,flow_band,shell);
+}

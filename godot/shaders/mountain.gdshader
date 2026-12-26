@@ -462,6 +462,12 @@ void fragment() {
             else {ROUGHNESS=mix(ROUGHNESS,.92,lith.w*.20);SPECULAR=mix(.25,.15,lith.w);}
         }else if(kilauea_basalt){
             col=kilauea_basalt_grade(col,survey_grade);
+            if(kilauea_cooled_margin){
+                // Recover a modest plausible older-basalt reflectance from
+                // the dark scan without flattening lighter scoria contrast.
+                float luminance=dot(col,vec3(.2126,.7152,.0722));
+                col*=mix(2.15,1.05,smoothstep(.025,.16,luminance));
+            }
             NORMAL_MAP_DEPTH*=mix(.35,1.0,1.0-smoothstep(15.0,80.0,length(VERTEX)));
             ROUGHNESS=clamp(ROUGHNESS,.67,.98);SPECULAR=.21;
         }else{col*=vec3(0.74,0.66,0.59);}
@@ -484,6 +490,7 @@ void fragment() {
             float bed=(1.-smoothstep(-.40,0.,sdf));
             if(kilauea_lava_refined){
                 KilaueaCrustDetail detail=kilauea_refined_crust(p,sdf,wind_clock,lava_pixel_footprint);
+                if(kilauea_cooled_margin){detail=kilauea_cooled_lobes(p,sdf,wind_clock,lava_pixel_footprint);}
                 vec4 field=detail.field;
                 vec2 skin_uv=p/2.421;
                 vec3 scan=texture(rock_albedo,skin_uv).rgb;
@@ -495,17 +502,31 @@ void fragment() {
                 // gray while retaining the actual texture contrast.
                 vec3 calibrated=mix(clamp(scan*5.2,vec3(.016),vec3(.17)),vec3(.075,.079,.084),.28);
                 calibrated*=mix(.72,1.26,detail.plate)*mix(.83,1.16,field.z)*mix(1.,.77,detail.shell);
-                col=mix(col,mix(calibrated,vec3(.12,.024,.004),field.x),bed);
                 float flatness=smoothstep(.44,.84,abs(n.y));
+                float skin_blend=bed;
+                if(kilauea_cooled_margin){
+                    // Organic cooling boundary inside the exact authored
+                    // hazard SDF. No new heat or collision outside it.
+                    float margin_width=mix(1.5,6.0,noise(p/4.5+vec2(52.4,11.9)));
+                    skin_blend*=smoothstep(0.,margin_width,max(0.,-sdf));
+                    // Mixed old dark crust and fresh silver-grey lobes;
+                    // retain actual scan variation and broad volcanic
+                    // material changes rather than one grey painted field.
+                    float macro=noise(p/65.+vec2(17.,23.))*.61+noise(p/19.+vec2(71.,36.))*.39;
+                    float fresh=mix(.18,.95,smoothstep(.26,.76,macro+(field.y-.6)*.24))*mix(.48,1.,flatness);
+                    vec3 cooled=clamp(scan*1.9,vec3(.012),vec3(.10))*mix(.80,1.20,field.z);
+                    calibrated=mix(cooled,calibrated,fresh);
+                }
+                col=mix(col,mix(calibrated,vec3(.12,.024,.004),field.x),max(skin_blend,bed*field.x));
                 // Keep authored hazardous slopes visible; localize the
                 // strongest emission to the basin's flatter crusted floor.
-                EMISSION=kilauea_crust_radiance(field)*bed*mix(.18,1.,flatness);
+                EMISSION=kilauea_crust_radiance(field)*bed*mix(.18,1.,flatness)*(kilauea_cooled_margin?1.8:1.);
                 float cold_rough=mix(.40,.81,clamp(rough_scan*.55+detail.shell*.35,0.,1.));
-                ROUGHNESS=mix(ROUGHNESS,mix(cold_rough,.34,field.x),bed);
+                ROUGHNESS=mix(ROUGHNESS,mix(cold_rough,.34,field.x),skin_blend);
                 vec3 crest_n=normalize(vec3(scan_n.xy*.62-detail.slope,max(.16,scan_n.z)));
-                NORMAL_MAP=mix(NORMAL_MAP,normalize(mix(crest_n,vec3(0.,0.,1.),field.x*.9))*.5+.5,bed);
-                NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.98*(1.-smoothstep(.16,.85,lava_pixel_footprint)),bed);
-                SPECULAR=mix(SPECULAR,mix(.44,.28,field.x),bed);
+                NORMAL_MAP=mix(NORMAL_MAP,normalize(mix(crest_n,vec3(0.,0.,1.),field.x*.9))*.5+.5,skin_blend);
+                NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.98*(1.-smoothstep(.16,.85,lava_pixel_footprint)),skin_blend);
+                SPECULAR=mix(SPECULAR,mix(.44,.28,field.x),skin_blend);
             }else{
             vec4 field=kilauea_crust_field(p,sdf,wind_clock,lava_pixel_footprint);
             // Existing actual CC0 rock scan, sampled coherently at its 2.421m

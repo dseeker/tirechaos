@@ -99,7 +99,7 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 	environment.glow_enabled=desktop and quality
 	environment.glow_intensity=.18;environment.glow_bloom=.018
 	# Preserve physical emissive lava lighting, no blanket orange ambiance.
-	var start_alt:float=w.height(MountainWorld.START,0)+DATUM_PROXY
+	var start_alt:float=altitude_for_world_y(w.height(MountainWorld.START,0))
 	_apply_haze(start_alt,true)
 	_select_vents()
 	if visual:_build_plume_visual()
@@ -107,7 +107,7 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 	# sunlight. Native compute stays opt-in; production GL never uses it.
 	if desktop and OutdoorAtmospherePilot.active(self):
 		var pilot:=OutdoorAtmospherePilot.new();pilot.name="CalderaSkyPilot";add_child(pilot)
-		pilot.configure(environment,sunlight,photo,start_alt,DATUM_PROXY,true,false,.38 if style==2 else 0.0,"volcanic")
+		pilot.configure(environment,sunlight,photo,start_alt,altitude_for_world_y(0.0),true,false,.38 if style==2 else 0.0,"volcanic")
 
 func _select_vents()->void:
 	var candidates:Array[Vector3]=[]
@@ -187,6 +187,10 @@ func _apply_haze(altitude:float,force:=false)->void:
 	if not force and h==last_altitude:return
 	last_altitude=h
 	var density:=density_at(h,has_region)
+	if cooled_margin():
+		# Plausible clear volcanic air, with concentrated steam at vents;
+		# stage-scale optical art profile, not measured volcanic gas.
+		density=.00012+.00024*exp(-h/1600.0)
 	environment.fog_density=density
 	latest={"altitude_proxy_m":h,"fog_density_per_m":density,"transmission_20m":transmission(20.0,density),"transmission_1000m":transmission(1000.0,density),"visibility_proxy_m":3.912/density,"sun_lux":sunlight.light_intensity_lux,"physical":desktop,"volumetric":environment.volumetric_fog_enabled,"sky_source":SOURCE_SKY}
 func _process(delta:float)->void:
@@ -195,7 +199,7 @@ func _process(delta:float)->void:
 	if update_accum<.10:return
 	update_accum=0.0
 	var cam:=get_viewport().get_camera_3d()
-	if is_instance_valid(cam):_apply_haze(cam.global_position.y+DATUM_PROXY)
+	if is_instance_valid(cam):_apply_haze(altitude_for_world_y(cam.global_position.y))
 	if visual:_upload_plumes(20 if desktop and detailed else 15,clock)
 
 # Godot's unshaded billboard output is normalized display material color,
@@ -203,3 +207,8 @@ func _process(delta:float)->void:
 # clips it to a luminous white spike. Normalize only the surveyed opt-in.
 func refined_plume()->bool:
 	return desktop and terrain.regional_profile is KilaueaSurveyRegion and WorldPreviewProfile.enabled("--kilauea-lava-surface") and WorldPreviewProfile.enabled("--kilauea-crust-refinement")
+
+func cooled_margin()->bool:
+	return refined_plume() and WorldPreviewProfile.enabled("--kilauea-cooled-margin")
+func altitude_for_world_y(y:float)->float:
+	return y+(KilaueaSurveyRegion.DATUM if cooled_margin() else DATUM_PROXY)

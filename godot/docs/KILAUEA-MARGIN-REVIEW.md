@@ -1,0 +1,9 @@
+# Kilauea organic crust transition / clear-air review
+
+Third opt-in lookdev iteration, `--kilauea-cooled-margin` additionally requires native surveyed Kilauea + `--kilauea-lava-surface --kilauea-crust-refinement`. Prior actual render 51970138900 fixed clipped plumes and near darkness but visually exhibited uniform hexagonal orange plates, gray basin material edge, heavily desaturated distant relief and near-black dry land compared with separately credited USGS reference photos.
+
+Candidate changes no terrain, collision, authored hazard SDF, scoring, tire, camera exposure, source sun or source sky. It uses bounded source-relative old basalt reflectance recovery, spatially mixed cooled-dark vs fresh-silver crust, organic 1.5–6m fading material margin **inside** the exact SDF (no additional heat), warped lobe flow normals with intermittent cell fractures as subordinate detail, stronger thin seams only. No added samplers. Shader art, not measured Kilauea BRDF or new mesh relief.
+
+Clear-air optical art profile uses actual Kilauea elevation datum500m and calibrated extinction .00012+.00024 exp(-altitude/1600) instead of fictional datum350 and generic dense haze. Local vapor remains unchanged. This improves visibility over the measured multi-km stage while retaining physically meaningful distance atmosphere. Not measured gas density. Both variants sample their actual camera altitude per shot; actual extinction and altitude logged and checked. No gamma/contrast/saturation filter.
+
+All prior six camera poses retained, plus matched seventh actual rim-horizon view to check source sky and crater silhouette. Both variants use same geometry, physical EV14, source sunlight/color calibration, exact source LiDAR/SDF, true software Vulkan Forward+ renderer. Actual imagery + logs and clipping metrics; not GPU performance or final visual acceptance. Artifact-only dedicated branch.

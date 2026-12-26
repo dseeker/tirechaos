@@ -6,5 +6,7 @@ static func configure(material:ShaderMaterial,survey:bool,requested:bool)->bool:
 	if material.shader.resource_path!=NATIVE_SHADER:return false
 	var enabled:=survey and requested and not WebProfile.compatibility()
 	material.set_shader_parameter("kilauea_lava_surface",enabled)
-	material.set_shader_parameter("kilauea_lava_refined",enabled and WorldPreviewProfile.enabled("--kilauea-crust-refinement"))
+	var refined:=enabled and WorldPreviewProfile.enabled("--kilauea-crust-refinement")
+	material.set_shader_parameter("kilauea_lava_refined",refined)
+	material.set_shader_parameter("kilauea_cooled_margin",refined and WorldPreviewProfile.enabled("--kilauea-cooled-margin"))
 	return enabled
