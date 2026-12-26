@@ -1,0 +1,43 @@
+name: Dolomite natural career full terminal evidence
+on:
+  push:
+    branches: [godot/dolomite-natural-career-evidence]
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-natural-career-evidence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  natural-career:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record exact source
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/dolomite-natural-career-evidence"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/dolomite-natural-career-evidence/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Actual unchanged natural career registry gate
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/dolomite-natural-career-evidence/regression" --jobs 1 --only dolomite_survey_natural_career
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dolomite-natural-career-full-terminal-evidence
+          path: |
+            ${{ runner.temp }}/dolomite-natural-career-evidence/source.txt
+            ${{ runner.temp }}/dolomite-natural-career-evidence/regression/*.log
+            ${{ runner.temp }}/dolomite-natural-career-evidence/regression/*.jsonl
+            ${{ runner.temp }}/dolomite-natural-career-evidence/regression/*.validation
+            ${{ runner.temp }}/dolomite-natural-career-evidence/regression/summary.json
+          if-no-files-found: warn
+          retention-days: 7

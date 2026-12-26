@@ -367,7 +367,12 @@ def run_suite(suite,args,out):
     if name=="regional_ground_ecology_desktop": cmd.remove("--low-quality")
     start=time.monotonic()
     try:
-        logtext=run_logged(cmd,log,args.timeout,env)
+        # The surveyed natural-career gate can require ten independent
+        # physically settled launches (~894 simulated seconds observed).
+        # Allow slower shared CI hosts to finish that same unmodified gate.
+        # All other suites retain their existing requested wall budget.
+        suite_timeout=max(args.timeout,720) if name=="dolomite_survey_natural_career" else args.timeout
+        logtext=run_logged(cmd,log,suite_timeout,env)
         traces=sorted(out.glob(f"{name}*.jsonl"))
         # Prefix match should not include e.g. storm100 artifacts from other scripts.
         traces=[x for x in traces if x.name==trace.name or x.name.startswith(name+".session")]
