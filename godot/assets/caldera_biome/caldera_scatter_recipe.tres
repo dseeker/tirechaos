@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ProtonScatterModifierStack" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://addons/proton_scatter/src/stack/modifier_stack.gd" id="1_stack"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/modifiers/create_inside_random.gd" id="2_create"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/modifiers/randomize_transforms.gd" id="3_transform"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/modifiers/base_modifier.gd" id="4_base"]
+
+[sub_resource type="Resource" id="Create"]
+script = ExtResource("2_create")
+amount = 32
+restrict_height = true
+
+[sub_resource type="Resource" id="Transform"]
+script = ExtResource("3_transform")
+rotation = Vector3(0,180,0)
+scale = Vector3(0.6,0.6,0.6)
+
+[resource]
+script = ExtResource("1_stack")
+stack = Array[ExtResource("4_base")]([SubResource("Create"),SubResource("Transform")])

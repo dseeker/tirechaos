@@ -46,6 +46,11 @@ func start_stage(game:Node3D) -> void:
 	for i in 4:
 		var x: float=16.0+float(i)*7.5
 		var z: float=10.5 if i%2==0 else -12.0
+		if game.world.regional_profile is IrishMappedTerrain:
+			var f:=Vector2.from_angle(IrishMappedTerrain.LAUNCH_AIM)
+			var q:=IrishMappedTerrain.START+f*x+f.orthogonal()*(15.0 if i%2==0 else -15.0)
+			if not game.world.regional_profile.open_site(q):continue
+			x=q.x;z=q.y
 		if game.world.outside_map(Vector3(x,game.world.height(x,z),z)): continue
 		_spawn_magnetic_prop(game,x,z,i)
 	if game.next_gen_career:configure_career(game)
@@ -222,6 +227,9 @@ func _spawn_cluster(game:Node3D,direction:Vector3,spec:Dictionary,sign_value:int
 	mesh.material_override=game.rubber.duplicate()
 	mesh.material_override.set_shader_parameter("contact_deformation",false)
 	actor.add_child(mesh)
+	if game.next_gen_career:
+		game.career.mount_fitting_visual(mesh,spec)
+		actor.set_meta("mechanical_fitting_id",game.career.resolved_fitting_id())
 	game.world.debris.add_child(actor)
 	var dir:=direction.rotated(Vector3.UP,deg_to_rad(3.0*sign_value))
 	var side:=direction.cross(Vector3.UP).normalized()
@@ -278,6 +286,10 @@ func step(game:Node3D,previous:Vector3,p:Vector3,v:Vector3,delta:float) -> void:
 			actor.collision_layer=0
 			actor.collision_mask=0
 			actor.hide()
+		elif game.next_gen_career and game.career.resolved_fitting_id()!="stock":
+			var kind:String=game.world.surface_kind(actor.global_position.x,actor.global_position.z)
+			var base:float=game.base_tire_spec().friction*TireSpec.traction_multiplier(game.special_effect_type(),kind,game.world.traction(actor.global_position.x,actor.global_position.z))
+			game.career.update_rolling_fitting_grip(actor,kind,base)
 	if ghost_armed or is_instance_valid(ghost_passed): _ghost_step(game,previous,p,v)
 	if magnet_remaining>0.0:
 		magnet_remaining=maxf(0.0,magnet_remaining-delta)

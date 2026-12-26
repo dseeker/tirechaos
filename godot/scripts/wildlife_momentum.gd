@@ -5,7 +5,7 @@ extends RefCounted
 ## the static proxy's solver response must be replaced, not added a second time.
 static func contact(tire_center: Vector3, target: DescentTarget, relative: Vector3) -> Dictionary:
 	var size: Vector3=DescentTarget.ANIMAL_SIZES[target.kind-3]
-	var local_center:=Vector3(0,size.y*0.5-0.53,0)
+	var local_center:=target.animal_proxy_center()
 	var local_tire:=target.to_local(tire_center)-local_center
 	var half:=size*0.5
 	var closest:=Vector3(clampf(local_tire.x,-half.x,half.x),clampf(local_tire.y,-half.y,half.y),clampf(local_tire.z,-half.z,half.z))

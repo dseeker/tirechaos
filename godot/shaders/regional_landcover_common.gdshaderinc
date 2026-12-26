@@ -1,0 +1,65 @@
+uniform sampler2D landcover_weights:filter_linear,repeat_disable;
+uniform sampler2D landcover_light_normals:filter_linear,repeat_disable;
+uniform bool use_highland_light_field=false;
+uniform vec2 landcover_min;
+uniform vec2 landcover_span;
+uniform vec2 landcover_size;
+uniform bool highland=false;
+uniform bool distant_backdrop=false;
+uniform float wind_clock=0.0;
+uniform vec4 metric_scale=vec4(1.35,2.0,2.0,1.0);
+uniform sampler2D color_0:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D color_1:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D color_2:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D color_3:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D macro_15:source_color,repeat_enable,filter_linear_mipmap;
+uniform sampler2D macro_90:source_color,repeat_enable,filter_linear_mipmap;
+varying vec3 world_p;
+varying vec3 world_n;
+vec2 cover_field_uv(vec3 p){
+ vec2 uv=clamp((p.xz-landcover_min)/landcover_span,vec2(0),vec2(1));
+ return (uv*(landcover_size-1.0)+.5)/landcover_size;
+}
+vec4 cover_weights(vec3 p){
+ vec4 w=texture(landcover_weights,cover_field_uv(p));
+ return w/max(.01,dot(w,vec4(1.0)));
+}
+vec3 cover_light_normal(vec3 p,vec3 source_normal,float distance_m){
+ if(!use_highland_light_field)return normalize(source_normal);
+ // The global footprint normal is sampled identically on every visible
+ // tile and seam; retain original physical detail at close tire range.
+ vec3 broad=normalize(texture(landcover_light_normals,cover_field_uv(p)).rgb*2.0-1.0);
+ return normalize(mix(normalize(source_normal),broad,smoothstep(22.0,115.0,distance_m)));
+}
+mat2 cover_rotation(float angle){return mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));}
+vec2 terrain_uv(vec2 p,float scale,float angle){return cover_rotation(angle)*p/scale;}
+float cover_hash(vec2 p){return fract(sin(dot(p,vec2(123.31,251.17)))*43758.5453);}
+float cover_noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(cover_hash(i),cover_hash(i+vec2(1,0)),f.x),mix(cover_hash(i+vec2(0,1)),cover_hash(i+vec2(1,1)),f.x),f.y);}
+vec2 cover_domain(vec2 p){
+ // Continuous world-space warp shared by every PBR channel. Large low
+ // frequency warp breaks visible tile rows; near texel scale is preserved.
+ return p+2.6*(vec2(cover_noise(p*.12),cover_noise(p*.12+19.7))-.5);
+}
+vec3 scan_sample(sampler2D tex,vec2 uv,float foot){return textureGrad(tex,uv,dFdx(uv)*foot,dFdy(uv)*foot).rgb;}
+vec3 scan_color(vec4 w,vec2 a,vec2 b,vec2 c,vec2 d,float foot){
+ return scan_sample(color_0,a,foot)*w.x+scan_sample(color_1,b,foot)*w.y+scan_sample(color_2,c,foot)*w.z+scan_sample(color_3,d,foot)*w.w;
+}
+vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
+ // Real source aerial scans. Center modulation on actual measured source
+ // mean luminance in each renderer color space (no global brightness lift).
+ vec2 macro_p=p.xz+12.0*(vec2(cover_noise(p.xz*.014),cover_noise(p.xz*.014+7.13))-.5);
+ float l15=dot(texture(macro_15,terrain_uv(macro_p,15.0,.38)).rgb,vec3(.2126,.7152,.0722));
+ float l90=dot(texture(macro_90,terrain_uv(macro_p,90.0,-.66)).rgb,vec3(.2126,.7152,.0722));
+ float small=clamp(l15/(web?.380:.126)-1.0,-.55,.55);
+ float broad=clamp(l90/(web?.295:.074)-1.0,-.55,.55);
+ float influence=mix(.17,.43,smoothstep(12.0,160.0,distance_m));
+ vec3 c=base*(1.0+(.50*small+.50*broad)*influence);
+ float lum=dot(c,vec3(.2126,.7152,.0722));
+ // Irish low sunlight irradiance is still too strong in Compatibility;
+ // retain neutral existing turf calibration, with no separate far-ring hue.
+ if(web){
+  vec3 tone=highland?vec3(.91,.93,.97):vec3(.82,.93,.90);
+  return mix(c,vec3(lum),highland?.24:.35)*tone*(highland?.94:.76);
+ }
+ return mix(c,vec3(lum),.18)*(highland?vec3(.96,.98,1.0):vec3(.91,1.0,.94));
+}

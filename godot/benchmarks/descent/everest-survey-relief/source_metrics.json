@@ -1,0 +1,88 @@
+{
+  "source_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "image_sha256": "930db4ec9e2fe7a8dc7c0ade10c31cbba0fffbdf38b1efb1ab48cb2f7509f2f0",
+  "posts": 66049,
+  "spacing_m": 30,
+  "sun_world": [
+    -0.43,
+    0.68,
+    0.59
+  ],
+  "sun_elevation_deg": 42.966404851530086,
+  "old_coarse_post_error_m": {
+    "p50": 1.98974609375,
+    "p95": 14.43994140625,
+    "max": 125.93017578125,
+    "rms": 6.815581123122106
+  },
+  "full_source_post_error_m": 0,
+  "old_coarse_triangles_per_tile": 352,
+  "full_source_triangles_per_tile": 2048,
+  "full_map_triangles": 131072,
+  "coverage": {
+    "all": {
+      "posts": 66049,
+      "blocked_direct_fraction": 0.15123620342473013,
+      "remote_420m_blocked_fraction": 0.08632984602340686,
+      "sky_mean": 0.7818152904510498,
+      "sky_min": 0.4056021273136139,
+      "slope_gt_35deg_fraction": 0.714000211963845
+    },
+    "northern_half": {
+      "posts": 32896,
+      "blocked_direct_fraction": 0.15165977626459143,
+      "remote_420m_blocked_fraction": 0.08426556420233464,
+      "sky_mean": 0.7968539595603943,
+      "sky_min": 0.5371944904327393,
+      "slope_gt_35deg_fraction": 0.6938229571984436
+    },
+    "high>7500m": {
+      "posts": 15393,
+      "blocked_direct_fraction": 0.09777171441564347,
+      "remote_420m_blocked_fraction": 0.015656467225362177,
+      "sky_mean": 0.8261216282844543,
+      "sky_min": 0.5598961710929871,
+      "slope_gt_35deg_fraction": 0.760215682453063
+    },
+    "middle6500-7500m": {
+      "posts": 30644,
+      "blocked_direct_fraction": 0.17641300091371884,
+      "remote_420m_blocked_fraction": 0.10021537658269156,
+      "sky_mean": 0.7813342809677124,
+      "sky_min": 0.5020819306373596,
+      "slope_gt_35deg_fraction": 0.76550058739068
+    },
+    "lower<6500m": {
+      "posts": 20012,
+      "blocked_direct_fraction": 0.15380771537077753,
+      "remote_420m_blocked_fraction": 0.11942834299420348,
+      "sky_mean": 0.7484720349311829,
+      "sky_min": 0.4056021273136139,
+      "slope_gt_35deg_fraction": 0.5995902458524885
+    },
+    "quadrant_0_0": {
+      "posts": 16641,
+      "blocked_direct_fraction": 0.10528213448711014,
+      "remote_420m_blocked_fraction": 0.060152635057989304,
+      "sky_mean": 0.8060738444328308
+    },
+    "quadrant_1_0": {
+      "posts": 16641,
+      "blocked_direct_fraction": 0.20191094285199207,
+      "remote_420m_blocked_fraction": 0.11243314704645153,
+      "sky_mean": 0.7874553799629211
+    },
+    "quadrant_0_1": {
+      "posts": 16641,
+      "blocked_direct_fraction": 0.09789075175770687,
+      "remote_420m_blocked_fraction": 0.038579412294934196,
+      "sky_mean": 0.7683324813842773
+    },
+    "quadrant_1_1": {
+      "posts": 16641,
+      "blocked_direct_fraction": 0.20257196081966228,
+      "remote_420m_blocked_fraction": 0.13749173727540412,
+      "sky_mean": 0.765467643737793
+    }
+  }
+}

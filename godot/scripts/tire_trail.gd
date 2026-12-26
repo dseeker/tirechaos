@@ -31,17 +31,9 @@ func reset_run() -> void:
 	previous_velocity=Vector3.ZERO
 	previous_grounded=false
 func grid_height(world: MountainWorld,x:float,z:float) -> float:
-	# Barycentric interpolation of the exact 2 m terrain collision triangles.
-	var gx:=floorf((x+58.0)/2.0)*2.0-58.0
-	var gz:=floorf((z+120.0)/2.0)*2.0-120.0
-	var u:=(x-gx)/2.0
-	var v:=(z-gz)/2.0
-	var h00:=world.height(gx,gz)
-	var h10:=world.height(gx+2.0,gz)
-	var h01:=world.height(gx,gz+2.0)
-	if u+v<=1.0: return h00+(h10-h00)*u+(h01-h00)*v
-	var h11:=world.height(gx+2.0,gz+2.0)
-	return h11+(h01-h11)*(1.0-u)+(h10-h11)*(1.0-v)
+	# Use the actual collision triangulation for both ordinary and dense
+	# regional tiles. Hardcoded legacy 2m interpolation cuts through 1m relief.
+	return world.surface_fx_height(x,z)
 func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Dictionary:
 	var p:=tire.position
 	var v:=tire.linear_velocity

@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual shared surveyed material enables deterministic calibrated surface grade
+PASS all 129x129 sampled points cover entire actual 10.24km square, finite normalized material weights
+PASS all eight real geographic bearings and four altitude bands sampled
+BAND 0 count=1769 snow/rock/grass=(0.0, 0.041226, 0.958773)
+BAND 1 count=6726 snow/rock/grass=(0.010625, 0.045555, 0.94382)
+BAND 2 count=6417 snow/rock/grass=(0.545565, 0.099312, 0.355124)
+BAND 3 count=1729 snow/rock/grass=(0.760503, 0.191098, 0.048399)
+PASS actual highest band remains snow-dominated; low valleys remain vegetation-dominated
+BEARING 0 count=2504 cover=(0.214295, 0.030854, 0.754851)
+BEARING 45 count=3753 cover=(0.234681, 0.075149, 0.690171)
+BEARING 90 count=2819 cover=(0.19632, 0.071587, 0.732094)
+BEARING 135 count=2274 cover=(0.219199, 0.084317, 0.696485)
+BEARING 180 count=1089 cover=(0.609864, 0.155652, 0.234484)
+BEARING 225 count=1391 cover=(0.329913, 0.128825, 0.541263)
+BEARING 270 count=895 cover=(0.500802, 0.151486, 0.347712)
+BEARING 315 count=1916 cover=(0.44194, 0.057366, 0.500694)
+PASS native GL with physical units retains actual calibrated camera exposure
+PASS Web/normalized light path bounded and physically independent
+SWISS VISUAL COVERAGE QA 6 checks, 0 failures. CSV /tmp/swiss-visual-coverage/godot/app_userdata/Tire Chaos- Reforged/swiss-visual-coverage.csv

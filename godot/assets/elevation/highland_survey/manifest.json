@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "source": "Scottish Public Sector LiDAR, Phase I (DTM), Scottish Government / SEPA / Scottish Water; captured March 2011-May 2012",
+  "source_url": "https://srsp-open-data.s3.amazonaws.com/lidar/phase-1/dtm/27700/gridded/NN15_1M_DTM_PHASE1.tif",
+  "source_sha256": "8a4559a961f3fa2e33d8568a15c58aff2a44c3557f788a4e16478533dceb21c1",
+  "source_bytes": 123795225,
+  "crop_sha256": "8fc3f407c3967207c71958f3e4a1366836a3e2f46acd0974d70faa33e19934da",
+  "source_crs": "EPSG:27700",
+  "license": "Open Government Licence v3",
+  "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "original_srcwin": [
+    3480,
+    2000,
+    2981,
+    2981
+  ],
+  "crop_geotransform_pixel_edges": [
+    213479.98431200004,
+    0.999994399999996,
+    0.0,
+    758000.0131000009,
+    0.0,
+    -0.9999943999999669
+  ],
+  "sample_coordinates": "actual pixel centers; x=E-launchE-12, z=launchN-N; y=original absolute altitude minus datum; no resampling or fill",
+  "width": 2981,
+  "height": 2981,
+  "spacing_m": 0.999994399999996,
+  "source_world_origin_xz": [
+    -1675.9906815999932,
+    -2005.9887663999918
+  ],
+  "source_world_max_xz": [
+    1303.9926303999948,
+    973.9945455999962
+  ],
+  "datum_offset_m": 70.0,
+  "exact_float32_reconstruction": true,
+  "float32_exceptions": 0,
+  "original_float32_le_sha256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "compressed_sha256": "a9366c1bfce682503e4bc38da69cd69f398e65433d4ee365a24e1bfe3e3f972c",
+  "valid_posts": 8886361,
+  "all_source_valid": true,
+  "absolute_source_elevation_range_m": [
+    76.16999816894531,
+    1050.5699462890625
+  ],
+  "play_min_xz": [
+    -1280.0,
+    -1600.0
+  ],
+  "play_max_xz": [
+    960.0,
+    640.0
+  ],
+  "playable_post_elevation_range_m": [
+    86.02999877929688,
+    968.9500122070312
+  ],
+  "launch_rc": [
+    2006,
+    1664
+  ],
+  "launch_easting_northing": [
+    215144.47499080002,
+    755993.524336401
+  ],
+  "launch_world_xz": [
+    -12.0,
+    0.0
+  ],
+  "launch_absolute_elevation_m": 877.5900268554688,
+  "survey_basin_candidates": [
+    {
+      "sector": 0,
+      "world_xz": [
+        -262.99859439999886,
+        -936.9947527999961
+      ],
+      "source_rc": [
+        1069,
+        1413
+      ],
+      "absolute_elevation_m": 90.1500015258789,
+      "radius_m": 970.0306496010841,
+      "gradient6m": 0.020345177500152405
+    },
+    {
+      "sector": 1,
+      "world_xz": [
+        506.9970935999979,
+        -897.9949711999964
+      ],
+      "source_rc": [
+        1108,
+        2183
+      ],
+      "absolute_elevation_m": 98.51000213623047,
+      "radius_m": 1037.1851095468578,
+      "gradient6m": 0.006666856588954217
+    },
+    {
+      "sector": 2,
+      "world_xz": [
+        817.9953519999965,
+        0.0
+      ],
+      "source_rc": [
+        2006,
+        2494
+      ],
+      "absolute_elevation_m": 377.739990234375,
+      "radius_m": 829.9953519999965,
+      "gradient6m": 0.5206033033903216
+    },
+    {
+      "sector": 3,
+      "world_xz": [
+        579.9966847999979,
+        341.9980847999989
+      ],
+      "source_rc": [
+        2348,
+        2256
+      ],
+      "absolute_elevation_m": 511.4599914550781,
+      "radius_m": 683.6832342693912,
+      "gradient6m": 0.5255924251553861
+    },
+    {
+      "sector": 4,
+      "world_xz": [
+        103.99935039999968,
+        522.9970711999979
+      ],
+      "source_rc": [
+        2529,
+        1780
+      ],
+      "absolute_elevation_m": 740.0700073242188,
+      "radius_m": 535.7068095301735,
+      "gradient6m": 0.14633410045253645
+    },
+    {
+      "sector": 5,
+      "world_xz": [
+        -590.9967575999976,
+        333.9981295999985
+      ],
+      "source_rc": [
+        2340,
+        1085
+      ],
+      "absolute_elevation_m": 745.1099853515625,
+      "radius_m": 668.4250114168439,
+      "gradient6m": 0.5315089273578788
+    },
+    {
+      "sector": 6,
+      "world_xz": [
+        -1077.9940303999956,
+        -285.9983983999989
+      ],
+      "source_rc": [
+        1720,
+        598
+      ],
+      "absolute_elevation_m": 150.5,
+      "radius_m": 1103.6930536774214,
+      "gradient6m": 0.4583360017407585
+    },
+    {
+      "sector": 7,
+      "world_xz": [
+        -1157.9935823999954,
+        -661.9962927999973
+      ],
+      "source_rc": [
+        1344,
+        518
+      ],
+      "absolute_elevation_m": 86.6500015258789,
+      "radius_m": 1323.4577373618376,
+      "gradient6m": 0.0016670320404575582
+    }
+  ],
+  "source_limit": "Glen Coe vicinity, no verified named summit. Actual measured rectangle only; no source terrain beyond this coverage. Chosen launch and target/landmark locations are game design, not surveyed structures."
+}

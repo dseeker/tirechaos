@@ -1,0 +1,38 @@
+{
+  "source": "Copernicus GLO-30 WorldDEM, surface model, visual-only surrounding geography",
+  "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+  "notice": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "source_cog": [
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif",
+      "sha256": "6a7eccb6d198f01a1fdfcca0e1cef837ef294456fb7243ec4d0966e089b1e7fc"
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E010_00_DEM/Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif",
+      "sha256": "d24d707f394668ef429b28b22d1afc51f7ac5047293de177e46d9dc186c6b448"
+    }
+  ],
+  "grid_lv95_bounds": [
+    2765760,
+    1175520,
+    2796480,
+    1206240
+  ],
+  "sample_spacing_m": 160,
+  "sample_dimensions": [
+    193,
+    193
+  ],
+  "origin_m": [
+    -15200,
+    -15520
+  ],
+  "absolute_datum_m": 1000,
+  "minimum_maximum_m": [
+    592.9181518554688,
+    3052.546630859375
+  ],
+  "raw_sha256": "75401115028001cf5fd4c3713e4f61d7829d422b937821871fd416045c7c0040",
+  "seam": "Visual ring only outside SwissALTI3D interior. Survey boundary exactly retained; local GLO/LN02 datum difference blended over 640m outside edge. No physical collision, boundary remains actual playable map.",
+  "godot_resource_sha256": "e36937ac27b7a0d4a894cd98a65078725f94df4107ddcee345d435481d52a331"
+}

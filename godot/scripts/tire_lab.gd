@@ -3,7 +3,19 @@ extends Node3D
 const TIRE_LAYER := 4
 const SPEED_MIN := 2.0
 const SPEED_MAX := 16.0
+@export var full_course:=true
 var arena: LabArena
+var select_course:OptionButton
+var section_label:Label
+var advanced_toggle:CheckButton
+var advanced_panel:VBoxContainer
+var path_m:=0.0
+var rest_time:=0.0
+var section:=0
+var run_reason:=""
+const REST_SPEED:=.22
+const REST_RIM_SPEED:=.30
+const REST_SECONDS:=1.15
 var camera: LabCamera
 var tire: Node3D
 var rubber: ShaderMaterial
@@ -19,6 +31,7 @@ var slow := false
 var active := false
 var score := 0
 var knocked := 0
+var contact_count:=0
 var elapsed := 0.0
 var max_speed := 0.0
 var current_speed := 0.0
@@ -51,14 +64,13 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):
 			offline_capture = true
-	arena = LabArena.new()
-	add_child(arena)
-	arena.build()
+		if arg=="--compact-lab":full_course=false
+	_build_arena()
 	camera = LabCamera.new()
 	add_child(camera)
 	camera.current = true
 	camera.near = 0.08
-	camera.far = 100.0
+	camera.far = 600.0 if full_course else 100.0
 	_build_hud()
 	debug_mesh = MeshInstance3D.new()
 	debug_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -78,8 +90,13 @@ func reset_trial() -> void:
 	active = false
 	outcome = "READY"
 	elapsed = 0.0
+	path_m=0.0
+	rest_time=0.0
+	section=0
+	run_reason=""
 	score = 0
 	knocked = 0
+	contact_count=0
 	max_speed = 0.0
 	current_speed = 0.0
 	soft_point_count = 0
@@ -91,6 +108,7 @@ func reset_trial() -> void:
 	arena.spawn_targets()
 	for target in arena.targets:
 		target.toppled.connect(_on_toppled.bind(target))
+		if target is IndustrialTarget:target.course_contact.connect(_industrial_contact)
 		if trace.file != null:
 			target.contact_monitor = true
 			target.max_contacts_reported = 32
@@ -107,12 +125,37 @@ func reset_trial() -> void:
 	center = preview.position
 	last_center = center
 	camera.impact_shot = 0.0
-	_event("trial_ready",{"tire":spec.name,"soft":use_soft,"targets":arena.targets.size()})
+	_event("trial_ready",{"tire":spec.name,"soft":use_soft,"targets":arena.targets.size(),"course":"industrial" if full_course else "compact"})
 	_update_hud()
+
+func _build_arena()->void:
+	arena=IndustrialCourse.new() if full_course else LabArena.new()
+	add_child(arena)
+	arena.build()
+
+func _set_course(index:int)->void:
+	var desired:=index==0
+	if desired==full_course:return
+	_event("course_changed",{"course":"industrial" if desired else "compact"})
+	if is_instance_valid(tire):remove_child(tire);tire.queue_free();tire=null
+	if is_instance_valid(arena):remove_child(arena);arena.queue_free()
+	full_course=desired
+	_build_arena()
+	arena.set_quality(quality)
+	camera.far=600.0 if full_course else 100.0
+	camera.initialized=false
+	select_course.select(index)
+	advanced_toggle.set_pressed_no_signal(not full_course)
+	advanced_panel.visible=not full_course
+	var slider:HSlider=sliders["Aim (degrees)"]
+	slider.min_value=-35.0 if full_course else -12.0
+	slider.max_value=35.0 if full_course else 12.0
+	slider.value=clampf(rad_to_deg(aim),slider.min_value,slider.max_value)
+	reset_trial()
 
 func _spawn_position(radius: float) -> Vector3:
 	var x := LabArena.SPAWN_X
-	return Vector3(x,arena.surface_y(x)+radius/cos(LabArena.RAMP_ANGLE)+0.06,0.0)
+	return Vector3(x,arena.surface_height(x,0)+radius/maxf(.75,arena.surface_gradient(x,0).y)+0.06,0.0)
 
 func _rubber_material(spec: Dictionary, hybrid: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
@@ -133,8 +176,10 @@ func launch() -> void:
 	shot_speed = speed
 	shot_aim = aim
 	var launch_direction := Vector3(cos(shot_aim),0.0,sin(shot_aim))
-	launch_direction.y = tan(LabArena.RAMP_ANGLE)*launch_direction.x
-	launch_direction = launch_direction.normalized()
+	if full_course:launch_direction=launch_direction.slide(arena.surface_gradient(LabArena.SPAWN_X,0)).normalized()
+	else:
+		launch_direction.y = tan(LabArena.RAMP_ANGLE)*launch_direction.x
+		launch_direction = launch_direction.normalized()
 	var position_start := _spawn_position(spec.radius)
 	var yaw := -aim
 	if use_soft:
@@ -149,6 +194,7 @@ func launch() -> void:
 		body.simulation_precision = 8
 		body.collision_layer = TIRE_LAYER
 		body.collision_mask = 3
+		if full_course:body.add_to_group("industrial_lab_tire")
 		# Bake launch orientation into mesh vertices via the node transform
 		# before entering the physics world.
 		body.position = position_start
@@ -163,6 +209,13 @@ func launch() -> void:
 		body.mass = spec.mass
 		body.linear_damp = spec.linear_damp
 		body.angular_damp = spec.angular_damp
+		if full_course:
+			# Open concrete course uses explicit rolling resistance rather
+			# than stacking the compact cell damping on the engine default.
+			body.linear_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+			body.angular_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+			body.linear_damp=spec.linear_damp*.70
+			body.angular_damp=spec.angular_damp*.90
 		body.continuous_cd = true
 		body.can_sleep = true
 		if trace.file != null:
@@ -172,6 +225,7 @@ func launch() -> void:
 			body.body_exited.connect(_contact.bind(false))
 		body.collision_layer = TIRE_LAYER
 		body.collision_mask = 3
+		if full_course:body.add_to_group("industrial_lab_tire")
 		var physics_mat := PhysicsMaterial.new()
 		physics_mat.friction = spec.friction
 		physics_mat.bounce = spec.bounce
@@ -239,6 +293,7 @@ func _physics_process(delta: float) -> void:
 			# Equal translational + rolling velocity at each point, using a
 			# uniform per-vertex mass approximation. Only applied once.
 			var direction := Vector3(cos(shot_aim),tan(LabArena.RAMP_ANGLE)*cos(shot_aim),sin(shot_aim)).normalized()
+			if full_course:direction=Vector3(cos(shot_aim),0,sin(shot_aim)).slide(arena.surface_gradient(LabArena.SPAWN_X,0)).normalized()
 			var axle := Vector3.BACK.rotated(Vector3.UP,-shot_aim)
 			var angular: Vector3 = axle * (-shot_speed/float(spec.radius))
 			var point_mass: float = spec.mass / float(soft_point_count)
@@ -252,17 +307,24 @@ func _physics_process(delta: float) -> void:
 	else:
 		var rigid := tire as RigidBody3D
 		center = rigid.global_position
-		var normal := arena.surface_normal(center.x)
-		var distance := (center.y-arena.surface_y(center.x))*normal.y
+		var normal := arena.surface_gradient(center.x,center.z)
+		var distance := (center.y-arena.surface_height(center.x,center.z))*normal.y
 		var amount := compression * (1.0-smoothstep(float(spec.radius)*0.98,float(spec.radius)*1.24,distance))
 		rubber.set_shader_parameter("contact_normal",normal)
 		rubber.set_shader_parameter("compression",amount)
-	current_speed = (center-last_center).length()/maxf(delta,0.0001)
+	var segment:=center.distance_to(last_center)
+	current_speed = tire.linear_velocity.length() if tire is RigidBody3D else segment/maxf(delta,0.0001)
+	if segment<3.0:path_m+=segment
 	max_speed = maxf(max_speed,current_speed)
 	last_center = center
 	elapsed += delta
+	if full_course:
+		var current_section:=IndustrialCourse.section_at(center.x)
+		if current_section!=section:
+			section=current_section
+			_event("industrial_section",{"section":section,"name":IndustrialCourse.SECTION_NAMES[section],"center":LabTrace.vec(center),"path_m":path_m})
 	if trace.file != null and sim_tick % trace.stride == 0:
-		var state := {"center":LabTrace.vec(center),"speed":current_speed,"peak_speed":max_speed,"soft_extent":LabTrace.vec(soft_extent),"vertices":soft_point_count,"camera_position":LabTrace.vec(camera.global_position),"camera_view":camera.view,"camera_impact_seconds":camera.impact_shot,"fps":-1 if offline_capture else Engine.get_frames_per_second()}
+		var state := {"center":LabTrace.vec(center),"speed":current_speed,"peak_speed":max_speed,"soft_extent":LabTrace.vec(soft_extent),"vertices":soft_point_count,"camera_position":LabTrace.vec(camera.global_position),"camera_view":camera.view,"camera_impact_seconds":camera.impact_shot,"fps":-1 if offline_capture else Engine.get_frames_per_second(),"path_m":path_m,"section":section}
 		if tire is RigidBody3D:
 			state["linear_velocity"] = LabTrace.vec(tire.linear_velocity)
 			state["angular_velocity"] = LabTrace.vec(tire.angular_velocity)
@@ -277,11 +339,29 @@ func _physics_process(delta: float) -> void:
 			target_states.append({"id":str(target.name),"position":LabTrace.vec(target.position),"rotation":LabTrace.vec(target.rotation),"velocity":LabTrace.vec(target.linear_velocity),"counted":target.counted})
 		state["targets"] = target_states
 		_event("sample",state)
-	if center.y < -3.0 or absf(center.x)>25.0 or absf(center.z)>14.0 or elapsed>25.0:
-		active = false
-		outcome = "TRIAL COMPLETE"
-		_event("trial_complete",{"reason":"time_limit" if elapsed>25.0 else "out_of_bounds","center":LabTrace.vec(center),"peak_speed":max_speed})
-		_update_hud()
+	# A legitimate result is physical rest (linear and rim speed), or a
+	# real boundary exit failure. No timer or hidden finish gate.
+	if arena.outside(center):
+		_finish_trial("out_of_bounds")
+		return
+	var rim_speed:float=tire.angular_velocity.length()*float(spec.radius) if tire is RigidBody3D else current_speed
+	var linear_speed:float=tire.linear_velocity.length() if tire is RigidBody3D else current_speed
+	if linear_speed<REST_SPEED and rim_speed<REST_RIM_SPEED and not pending_impulse:rest_time+=delta
+	else:rest_time=0.0
+	if rest_time>=REST_SECONDS:_finish_trial("physical_rest")
+
+func _finish_trial(reason:String)->void:
+	active=false
+	run_reason=reason
+	outcome="TRIAL COMPLETE" if reason=="physical_rest" else "OUT OF COURSE"
+	if tire is RigidBody3D:tire.freeze=true
+	_event("trial_complete",{"reason":reason,"center":LabTrace.vec(center),"peak_speed":max_speed,"final_speed":current_speed,"path_m":path_m,"section":section,"rest_seconds":rest_time,"physical_contacts":contact_count})
+	_update_hud()
+
+func _industrial_contact(target:IndustrialTarget,actor:Node,direct:bool)->void:
+	if active:
+		contact_count+=1
+		_event("industrial_target_contact",{"id":str(target.name),"kind":target.target_kind,"actor":str(actor.name),"direct":direct,"center":LabTrace.vec(target.global_position)})
 
 func _abort_soft(reason: String) -> void:
 	active = false
@@ -297,11 +377,16 @@ func _abort_soft(reason: String) -> void:
 
 func _process(delta: float) -> void:
 	var velocity:Vector3=tire.linear_velocity if tire is RigidBody3D else Vector3.RIGHT*current_speed
-	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity)
+	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity,full_course)
 	if is_instance_valid(metrics_label):
-		metrics_label.text = "%05d  SCORE    %02d / 27  TARGETS\n%4.1f s   %4.1f m/s   PEAK %4.1f m/s   %s" % [score,knocked,elapsed,current_speed,max_speed,"OFFLINE CAPTURE" if offline_capture else "%d FPS"%Engine.get_frames_per_second()]
+		metrics_label.text = "%05d  SCORE    %02d / %02d  TARGETS\n%4.1f s   %4.1f km/h   PEAK %4.1f km/h\nTRAVEL %.1f m   %s" % [score,knocked,arena.targets.size(),elapsed,current_speed*3.6,max_speed*3.6,path_m,"OFFLINE CAPTURE" if offline_capture else "%d FPS"%Engine.get_frames_per_second()]
+		if full_course:
+			metrics_label.text=metrics_label.text.replace("   %d FPS"%Engine.get_frames_per_second(),"")
+			metrics_label.text += "\n%02d PHYSICAL CONTACTS"%contact_count
 		if use_soft and soft_point_count>0:
 			metrics_label.text += "\n%d vertices   extent %.2f × %.2f × %.2f m" % [soft_point_count,soft_extent.x,soft_extent.y,soft_extent.z]
+	if is_instance_valid(section_label):
+		section_label.text=("%02d / 05   %s"%[section+1,IndustrialCourse.SECTION_NAMES[section]]) if full_course else "COMPACT LESSON · 27 TARGETS"
 	if debug_on:
 		_update_debug()
 
@@ -312,7 +397,7 @@ func _on_toppled(points: int,target: LabTarget) -> void:
 	score += points
 	knocked += 1
 	camera.on_impact()
-	_event("target_scored",{"id":str(target.name),"points":points,"position":LabTrace.vec(target.global_position),"tilt_cos":target.global_basis.y.dot(Vector3.UP)})
+	_event("target_scored",{"id":str(target.name),"points":points,"position":LabTrace.vec(target.global_position),"tilt_cos":target.global_basis.y.dot(Vector3.UP),"course_kind":target.target_kind if target is IndustrialTarget else "crate"})
 	if camera.view!=LabCamera.View.FORMATION:_event("camera_impact",{"seconds":camera.impact_shot})
 
 func _event(event: String,data: Dictionary = {}) -> void:
@@ -335,11 +420,11 @@ func _update_debug() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color("#38eeed")
 	mesh.surface_begin(Mesh.PRIMITIVE_LINES,mat)
-	var ground := Vector3(center.x,arena.surface_y(center.x),center.z)
+	var ground := Vector3(center.x,arena.surface_height(center.x,center.z),center.z)
 	mesh.surface_add_vertex(center)
 	mesh.surface_add_vertex(ground)
 	mesh.surface_add_vertex(ground)
-	mesh.surface_add_vertex(ground+arena.surface_normal(center.x)*0.7)
+	mesh.surface_add_vertex(ground+arena.surface_gradient(center.x,center.z)*0.7)
 	var heading := Vector3(cos(aim),0,sin(aim))
 	mesh.surface_add_vertex(center)
 	mesh.surface_add_vertex(center+heading*1.5)
@@ -359,11 +444,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
-		KEY_ESCAPE:
-			_event("key_action",{"key":"Escape"})
-			get_viewport().set_input_as_handled()
-			get_tree().change_scene_to_file("res://scenes/descent.tscn")
-			return
+		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_SPACE: launch()
 		KEY_R: reset_trial()
 		KEY_C: camera.cycle(); _event("camera_changed",{"view":camera.view}); _update_hud()
@@ -428,7 +509,7 @@ func _build_hud() -> void:
 	var header := VBoxContainer.new()
 	top.add_child(header)
 	var title := Label.new()
-	title.text = "TIRE CHAOS  /  REFORGED"
+	title.text = "TIRE CHAOS  /  INDUSTRIAL TRAINING"
 	title.add_theme_font_size_override("font_size",32)
 	title.add_theme_constant_override("outline_size",5)
 	title.add_theme_color_override("font_color",Color("#f5b765"))
@@ -437,6 +518,11 @@ func _build_hud() -> void:
 	status_label.add_theme_font_size_override("font_size",17)
 	status_label.add_theme_constant_override("outline_size",5)
 	header.add_child(status_label)
+	section_label=Label.new()
+	section_label.add_theme_font_size_override("font_size",20)
+	section_label.add_theme_color_override("font_color",Color("#f5b765"))
+	section_label.add_theme_constant_override("outline_size",4)
+	header.add_child(section_label)
 	metrics_label = Label.new()
 	metrics_label.add_theme_font_size_override("font_size",22)
 	metrics_label.add_theme_constant_override("outline_size",5)
@@ -468,9 +554,16 @@ func _build_hud() -> void:
 	controls.add_theme_constant_override("separation",7)
 	panel.add_child(controls)
 	var heading := Label.new()
-	heading.text = "01  /  PHYSICS TEST CELL"
+	heading.text = "LAB REFERENCE TIRES · TECHNICAL TEST"
 	heading.add_theme_color_override("font_color",Color("#f5b765"))
 	controls.add_child(heading)
+	select_course=OptionButton.new()
+	select_course.add_item("Industrial descent · 340 m")
+	select_course.add_item("Compact practice · 27 targets")
+	select_course.select(0 if full_course else 1)
+	select_course.item_selected.connect(_set_course)
+	select_course.focus_mode=Control.FOCUS_NONE
+	controls.add_child(select_course)
 	select_tire = OptionButton.new()
 	for spec in TireSpec.SPECS.slice(0,5):
 		select_tire.add_item("%s · %.0f kg" % [spec.name,spec.mass])
@@ -484,10 +577,19 @@ func _build_hud() -> void:
 	select_mode.focus_mode = Control.FOCUS_NONE
 	controls.add_child(select_mode)
 	_slider(controls,"Launch speed (m/s)",SPEED_MIN,SPEED_MAX,0.5,speed,func(v: float): speed=v)
-	_slider(controls,"Aim (degrees)",-12.0,12.0,1.0,0.0,func(v: float): aim=deg_to_rad(v))
-	_slider(controls,"Hybrid compression",0.0,0.20,0.01,compression,func(v: float): compression=v)
-	_slider(controls,"Soft stiffness",0.2,1.0,0.05,stiffness,func(v: float): stiffness=v)
-	_slider(controls,"Soft pressure (trial coefficient)",0.0,1.5,0.05,pressure,func(v: float): pressure=v)
+	_slider(controls,"Aim (degrees)",-35.0 if full_course else -12.0,35.0 if full_course else 12.0,1.0,0.0,func(v: float): aim=deg_to_rad(v))
+	advanced_toggle=CheckButton.new()
+	advanced_toggle.text="Advanced tire physics"
+	advanced_toggle.focus_mode=Control.FOCUS_NONE
+	advanced_toggle.set_pressed_no_signal(not full_course)
+	controls.add_child(advanced_toggle)
+	advanced_panel=VBoxContainer.new()
+	controls.add_child(advanced_panel)
+	advanced_panel.visible=not full_course
+	advanced_toggle.toggled.connect(func(value:bool):advanced_panel.visible=value)
+	_slider(advanced_panel,"Hybrid compression",0.0,0.20,0.01,compression,func(v: float): compression=v)
+	_slider(advanced_panel,"Soft stiffness",0.2,1.0,0.05,stiffness,func(v: float): stiffness=v)
+	_slider(advanced_panel,"Soft pressure (trial coefficient)",0.0,1.5,0.05,pressure,func(v: float): pressure=v)
 	launch_button = Button.new()
 	launch_button.focus_mode = Control.FOCUS_NONE
 	launch_button.custom_minimum_size.y = 42
@@ -500,7 +602,7 @@ func _build_hud() -> void:
 	reset.pressed.connect(func(): _event("button",{"action":"reset"}); reset_trial())
 	controls.add_child(reset)
 	var hints := Label.new()
-	hints.text = "C Camera  ·  T Tire model  ·  1–5 Type\nP Slow-mo  ·  Q Quality  ·  D Debug"
+	hints.text = "Release, then let gravity roll the tire.\nEsc Pause · F8 Main Menu · C Camera\nT Soft experiment · P Slow-mo · Q Quality · D Debug"
 	hints.add_theme_font_size_override("font_size",14)
 	hints.add_theme_color_override("font_color",Color("#a8b8c5"))
 	controls.add_child(hints)

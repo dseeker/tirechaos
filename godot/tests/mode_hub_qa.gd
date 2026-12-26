@@ -15,7 +15,7 @@ func run() -> void:
 	var hub:TireModeHub=game.mode_hub
 	check(is_instance_valid(hub) and not hub.visible,"Mode hub integrated into campaign and closed by default")
 	hub.toggle()
-	check(hub.visible and hub.cards.size()==11,"Eleven modes presented in scrollable actual menu")
+	check(hub.visible and hub.cards.size()==12,"Twelve modes presented in scrollable actual menu")
 	for i in hub.cards.size():
 		var path:String=TireModeHub.MODES[i][4]
 		var available:bool=ResourceLoader.exists(path)

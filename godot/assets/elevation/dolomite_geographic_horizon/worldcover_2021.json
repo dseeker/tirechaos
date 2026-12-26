@@ -1,0 +1,113 @@
+{
+  "title": "ESA WorldCover 2021 v200 Schlern geographic horizon fractional classification",
+  "license": "CC BY 4.0",
+  "attribution": "\u00a9 ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+  "source_page": "https://esa-worldcover.org/en/data-access",
+  "dataset_doi": "https://doi.org/10.5281/zenodo.7254221",
+  "original_source": [
+    {
+      "tile": "N45E009",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E009_Map.tif",
+      "sha256": "88702b9b5641a9d72d0f53cbc19afe1ae52786355b23757ef0f7fcc59276b552",
+      "bytes": 106906572
+    },
+    {
+      "tile": "N45E012",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E012_Map.tif",
+      "sha256": "80f665ce258f470e3d18facf5842f3451c5d66e7010d130bc2d3b1e387f8b7b4",
+      "bytes": 85040674
+    }
+  ],
+  "native_grid": "EPSG:4326, 0.000083333333333 deg, nominal 10m",
+  "grid": {
+    "crs": "EPSG:25832",
+    "world_origin_e_n": [
+      697539.5000008999,
+      5154144.999878633
+    ],
+    "bounds_e_s_n_w_order": "minE,minN,maxE,maxN",
+    "bounds_e_n": [
+      657539.5000008999,
+      5114144.999878633,
+      737539.5000008999,
+      5194144.999878633
+    ],
+    "size": [
+      1000,
+      1000
+    ],
+    "cell_m": 80,
+    "sample_m": 20,
+    "sample_size": [
+      4000,
+      4000
+    ],
+    "pixel_centers_world_xz_first": [
+      -39960,
+      -39960
+    ],
+    "pixel_centers_world_xz_last": [
+      39960,
+      39960
+    ],
+    "axes": "+x east,+z south, row0 north"
+  },
+  "resampling": "GDAL nearest from full native source (-ovr NONE), 4x4 20m categorical sample counts per 80m cell rounded independently to byte fractions; not exact 10m area aggregation",
+  "crop_sha256": "94b576460ed36a75be4b538afb876a4bb74234222f2f40e0eb3a01436919c75f",
+  "class_histogram_20m": {
+    "10": 9869749,
+    "20": 111,
+    "30": 4653622,
+    "40": 83340,
+    "50": 300607,
+    "60": 601198,
+    "70": 100648,
+    "80": 66517,
+    "90": 21,
+    "100": 324187
+  },
+  "group_samples": {
+    "forest": 9869749,
+    "grass_shrub_moss": 4977920,
+    "cropland": 83340,
+    "built": 300607,
+    "bare_sparse": 601198,
+    "snow_ice": 100648,
+    "water": 66517,
+    "wetland": 21
+  },
+  "valid_sample_fraction": 1.0,
+  "quantized_sum_range": [
+    255,
+    256
+  ],
+  "output": [
+    {
+      "file": "worldcover_2021_0_rgba.bin",
+      "channels": [
+        "forest",
+        "grass_shrub_moss",
+        "cropland",
+        "built"
+      ],
+      "encoded_sha256": "73e86635a68ce05f004d0d538a5a1ee1a3b71f6c228f2736368a29cd5504a22b",
+      "raw_sha256": "e34781830eb97cfdd388935e03de030d63cfb32871c2a472d89c4b7cad80b646",
+      "encoded_bytes": 605963,
+      "raw_bytes": 4000000
+    },
+    {
+      "file": "worldcover_2021_1_rgba.bin",
+      "channels": [
+        "bare_sparse",
+        "snow_ice",
+        "water",
+        "wetland"
+      ],
+      "encoded_sha256": "e9e712842add2c0ba6057ad5e93b570ff36d0064ba87c3c6973150f2dbfa6bc6",
+      "raw_sha256": "f431e02e28cf0015b5ed7302f3b2c18704e38d4ae744a87ae2e4594649daf88f",
+      "encoded_bytes": 131498,
+      "raw_bytes": 4000000
+    }
+  ],
+  "limitation": "2021 satellite-derived classified surface types, not photographic texture, current seasonal snow, individual buildings, trees, water geometry or exact ground truth; ESA validates 76.7% global overall accuracy; palette authored."
+}

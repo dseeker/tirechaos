@@ -1,0 +1,45 @@
+{
+  "source": "Federal Office of Topography swisstopo",
+  "dataset": "swissALTI3D 2023 release 2m COG",
+  "source_terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "source_dataset_url": "https://www.swisstopo.admin.ch/en/height-model-swissalti3d",
+  "catalog": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissalti3d",
+  "source_tile_manifest": "swissalti3d_2023_sources.json",
+  "source_tile_manifest_sha256": "047b07dcf11e3d859cc2843fbbfc9f0e69b4ea0aecbc72a8796c4572e008cdb8",
+  "source_tile_count": 144,
+  "downloaded_source_bytes": 162769384,
+  "horizontal_source_crs": "EPSG:2056 Swiss LV95",
+  "vertical_source_crs": "EPSG:5728 LN02 orthometric metres",
+  "raw_post_registration": "exact 10m post centers, bilinear resampled from 2m native source cells, source geography unexaggerated",
+  "source_extent_lv95_m": [
+    2776000,
+    1185760,
+    2786240,
+    1196000
+  ],
+  "anchor_lv95_m": [
+    2780960,
+    1190720
+  ],
+  "world_origin_east_south_m": [
+    -4960,
+    -5280
+  ],
+  "world_extent_m": [
+    10240,
+    10240
+  ],
+  "sample_dimensions": [
+    1025,
+    1025
+  ],
+  "sample_spacing_m": 10,
+  "absolute_datum_m": 1000,
+  "altitude_min_max_m": [
+    962.061767578125,
+    2840.79150390625
+  ],
+  "launch_altitude_m": 2656.92578125,
+  "raw_post_sha256": "25db3d3b378398beb2842ce84d2d422135db7d5030c640b4943791522449e96b",
+  "godot_resource_sha256": "630ff63bc31849228eadef15acab8bcd447392e7c9b23d49a30ca79db4185f70"
+}

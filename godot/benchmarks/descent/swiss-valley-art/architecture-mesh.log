@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ARCHITECTURE TRIANGLES base=88 detail=3336 chalet bounds=[P: (-4.05, 0.0, -5.425), S: (8.1, 7.7, 10.85)] church bounds=[P: (-4.925, 0.0, -6.675), S: (9.85, 21.0, 13.35)]
+PASS actual batched chalet/church, genuine CC0 material channels and bounded detail

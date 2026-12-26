@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+GROVE PREFIX stage=0 enabled=true prior_digest=8072d1e52887c73e6ddf97cc1cfd098af09cd98bb4843b68257206a09fe4be61 count=326 added=100
+PASS exact original mature source near/medium/trunk and actual two-triangle alpha source-raster far mesh
+PASS three actual newly added grove source trunk Jolt rays across lateral sectors stage 0
+PASS new physical groves remain correctly guarded and bounded
+PASS legal Highland stage
+GROVE PREFIX stage=1 enabled=true prior_digest=9ced46b6a1b00a35f5c140745abfc23b2e14d30b670cf7cd1dc220a52d57cfe0 count=612 added=156
+PASS exact original mature source near/medium/trunk and actual two-triangle alpha source-raster far mesh
+PASS three actual newly added grove source trunk Jolt rays across lateral sectors stage 1
+PASS new physical groves remain correctly guarded and bounded
+REGIONAL GROVE QA 7 checks, 0 failures

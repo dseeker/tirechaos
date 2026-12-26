@@ -1,0 +1,30 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+UPLAND CAPTURE /tmp/upland-combined-native/canopy-corrected/irish-upper-weathered-rock-after.png result=0 draws=51 primitives=45640 camera=[69.4608154296875, 143.993911743164, -409.700927734375] focus=[107.460815429688, 133.793914794922, -432.700927734375]
+PASS actual native MultiMesh getter and matching scaled source Jolt transform stage0 weathered rock
+UPLAND NATIVE stage0 weathered rock live=3 max_world_error_m=0.0 renderer=gl_compatibility
+PASS actual Jolt ray hits selected native visible weathered rock
+UPLAND CAPTURE /tmp/upland-combined-native/canopy-corrected/irish-mid-woodland-after.png result=0 draws=172 primitives=124755 camera=[419.886291503906, 94.7229843139648, 235.515731811523] focus=[457.886291503906, 82.2318954467773, 212.515731811523]
+PASS actual native MultiMesh getter and matching scaled source Jolt transform stage0 woodland
+UPLAND NATIVE stage0 woodland live=8 max_world_error_m=0.0 renderer=gl_compatibility
+PASS actual Jolt ray hits selected native visible woodland
+UPLAND CAPTURE /tmp/upland-combined-native/canopy-corrected/irish-lower-woodland-after.png result=0 draws=90 primitives=113516 camera=[834.260131835938, 29.0602130889893, 155.701751708984] focus=[872.260131835938, 18.8602123260498, 132.701751708984]
+PASS actual native MultiMesh getter and matching scaled source Jolt transform stage0 woodland
+UPLAND NATIVE stage0 woodland live=5 max_world_error_m=0.0 renderer=gl_compatibility
+PASS actual Jolt ray hits selected native visible woodland
+UPLAND CAPTURE /tmp/upland-combined-native/canopy-corrected/highland-upper-weathered-rock-after.png result=0 draws=117 primitives=239748 camera=[358.681457519531, 421.638122558594, -834.665893554688] focus=[396.681457519531, 411.25146484375, -857.665893554688]
+PASS actual native MultiMesh getter and matching scaled source Jolt transform stage1 weathered rock
+UPLAND NATIVE stage1 weathered rock live=3 max_world_error_m=0.0 renderer=gl_compatibility
+PASS actual Jolt ray hits selected native visible weathered rock
+UPLAND CAPTURE /tmp/upland-combined-native/canopy-corrected/highland-mid-woodland-after.png result=0 draws=131 primitives=226978 camera=[1016.10180664062, 250.556716918945, -650.330810546875] focus=[1054.10180664062, 240.356719970703, -673.330810546875]
+PASS actual native MultiMesh getter and matching scaled source Jolt transform stage1 woodland
+UPLAND NATIVE stage1 woodland live=6 max_world_error_m=0.0 renderer=gl_compatibility
+PASS actual Jolt ray hits selected native visible woodland
+UPLAND CAPTURE /tmp/upland-combined-native/canopy-corrected/highland-lower-woodland-after.png result=0 draws=77 primitives=259280 camera=[1769.43872070312, 85.3448791503906, -796.989318847656] focus=[1807.43872070312, 73.0226898193359, -819.989318847656]
+PASS actual native MultiMesh getter and matching scaled source Jolt transform stage1 woodland
+UPLAND NATIVE stage1 woodland live=8 max_world_error_m=0.0 renderer=gl_compatibility
+PASS actual Jolt ray hits selected native visible woodland
+UPLAND NATIVE QA 12 checks, 0 failures

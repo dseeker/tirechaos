@@ -1,0 +1,12 @@
+{
+  "provider": "TokisanGames/Terrain3D official upstream",
+  "version": "v1.1.0-stable",
+  "official_release_published": "2026-10-30",
+  "archive_url": "https://github.com/TokisanGames/Terrain3D/releases/download/v1.1.0-stable/Terrain3D_v1.1.0-stable.zip",
+  "archive_sha256": "51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243",
+  "archive_bytes": 45665295,
+  "license": "MIT; included LICENSE.txt",
+  "engine_verified": "Godot 4.8.stable.official.6b1d9928d Linux x86_64 native runtime ClassDB and data import",
+  "installation_docs": "https://terrain3d.readthedocs.io/en/1.1/docs/installation.html",
+  "scope": "Optional desktop visual-only clipmap; near actual collision geometry remains authoritative SwissTerrain. Install explicitly in isolated dev checkout; no default/browser dependency."
+}

@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "name": "Schlern/Petz South Tyrol real survey terrain",
+  "license": "CC0 1.0 Universal",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "metadata_url": "https://geonetwork1.civis.bz.it/geonetwork/geonetwork/api/records/p_bz%3AElevation%3ADigitalTerrainModel-2.5m",
+  "source_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28693326.25%2C701728.75%29&subset=N%285149943.75%2C5158346.25%29",
+  "source_sha256": "eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09",
+  "source_filename": "schlern-centered-2p5m.tif",
+  "source_bytes": 51381020,
+  "access_date": "2026-12-25",
+  "source_crs": "EPSG:25832 ETRS89 / UTM zone 32N",
+  "source_vert_datum": "South Tyrol regional orthometric height (official source metadata)",
+  "axes": "world +x east, +z south; 1 world unit=1m",
+  "geo_transform": [
+    693326.2500008999,
+    2.5,
+    0.0,
+    5158346.249878633,
+    0.0,
+    -2.5
+  ],
+  "width": 3361,
+  "height": 3361,
+  "spacing_m": 2.5,
+  "source_valid_count": 11296321,
+  "nodata": -9999.0,
+  "launch_source_index": [
+    1680,
+    1680
+  ],
+  "launch_source_e_n_m": [
+    697527.5000008999,
+    5154144.999878633
+  ],
+  "launch_absolute_elevation_m": 2564.3701171875,
+  "launch_world_xz": [
+    -12.0,
+    0.0
+  ],
+  "source_world_origin_xz": [
+    -4212.0,
+    -4200.0
+  ],
+  "datum_offset_m": 900.0,
+  "actual_source_elevation_range_m": [
+    532.3400268554688,
+    2747.199951171875
+  ],
+  "actual_playable_elevation_range_m": [
+    909.7100219726562,
+    2564.3701171875
+  ],
+  "playable_world_bounds_m": [
+    -2560,
+    2560,
+    -2560,
+    2560
+  ],
+  "scenic_apron_extent_m": 1600,
+  "eight_bearing_drops_m": {
+    "5": [
+      0.2302,
+      0.4202,
+      1.5,
+      0.4802,
+      1.27,
+      1.1101,
+      1.77,
+      0.2402
+    ],
+    "10": [
+      2.1902,
+      2.9202,
+      5.0901,
+      2.8101,
+      1.9902,
+      2.8101,
+      3.4202,
+      4.05
+    ],
+    "25": [
+      8.5,
+      10.75,
+      14.1702,
+      14.3101,
+      7.4502,
+      6.26,
+      9.6201,
+      11.53
+    ],
+    "50": [
+      21.4402,
+      22.9802,
+      29.9102,
+      30.4402,
+      15.7202,
+      9.6602,
+      25.4902,
+      30.4202
+    ],
+    "100": [
+      25.75,
+      36.7302,
+      50.3201,
+      39.9702,
+      28.25,
+      17.4202,
+      55.3101,
+      60.7402
+    ],
+    "200": [
+      41.8401,
+      53.4001,
+      68.8201,
+      72.4702,
+      74.1802,
+      31.5,
+      78.8601,
+      83.7102
+    ],
+    "500": [
+      90.0,
+      116.1001,
+      154.28,
+      131.9702,
+      112.01,
+      103.1001,
+      100.9102,
+      225.54
+    ],
+    "1000": [
+      378.1101,
+      749.9102,
+      331.4402,
+      216.0801,
+      232.01,
+      325.4402,
+      128.1001,
+      709.7301
+    ],
+    "1800": [
+      787.2101,
+      1076.8101,
+      607.9001,
+      182.26,
+      389.7102,
+      433.6602,
+      550.0901,
+      697.4601
+    ],
+    "2500": [
+      1300.0801,
+      666.5901,
+      733.1901,
+      557.2902,
+      624.1901,
+      619.3201,
+      1192.1802,
+      1162.0502
+    ]
+  },
+  "survey_basin_candidates": [
+    {
+      "sector": 0,
+      "source_index": [
+        1912,
+        731
+      ],
+      "world_xz": [
+        568.0,
+        -2372.5
+      ],
+      "radius_m": 2442.366935986483,
+      "absolute_elevation_m": 1194.699951171875,
+      "actual_slope_m_per_m": 0.004476503003388643,
+      "drop_m": 1369.670166015625
+    },
+    {
+      "sector": 1,
+      "source_index": [
+        2009,
+        904
+      ],
+      "world_xz": [
+        810.5,
+        -1940.0
+      ],
+      "radius_m": 2107.15596242898,
+      "absolute_elevation_m": 1235.31005859375,
+      "actual_slope_m_per_m": 0.03417796269059181,
+      "drop_m": 1329.06005859375
+    },
+    {
+      "sector": 2,
+      "source_index": [
+        2376,
+        1392
+      ],
+      "world_xz": [
+        1728.0,
+        -720.0
+      ],
+      "radius_m": 1883.082579177026,
+      "absolute_elevation_m": 1582.4599609375,
+      "actual_slope_m_per_m": 0.2015244960784912,
+      "drop_m": 981.91015625
+    },
+    {
+      "sector": 3,
+      "source_index": [
+        2026,
+        2514
+      ],
+      "world_xz": [
+        853.0,
+        2085.0
+      ],
+      "radius_m": 2257.310346407866,
+      "absolute_elevation_m": 1913.3900146484375,
+      "actual_slope_m_per_m": 0.2029915601015091,
+      "drop_m": 650.9801025390625
+    },
+    {
+      "sector": 4,
+      "source_index": [
+        1903,
+        2634
+      ],
+      "world_xz": [
+        545.5,
+        2385.0
+      ],
+      "radius_m": 2449.291989534935,
+      "absolute_elevation_m": 1605.949951171875,
+      "actual_slope_m_per_m": 0.35209915041923523,
+      "drop_m": 958.420166015625
+    },
+    {
+      "sector": 5,
+      "source_index": [
+        850,
+        2187
+      ],
+      "world_xz": [
+        -2087.0,
+        1267.5
+      ],
+      "radius_m": 2431.497738020745,
+      "absolute_elevation_m": 1468.6600341796875,
+      "actual_slope_m_per_m": 0.14042319357395172,
+      "drop_m": 1095.7100830078125
+    },
+    {
+      "sector": 6,
+      "source_index": [
+        717,
+        1621
+      ],
+      "world_xz": [
+        -2419.5,
+        -147.5
+      ],
+      "radius_m": 2412.0141997923643,
+      "absolute_elevation_m": 1360.77001953125,
+      "actual_slope_m_per_m": 0.10928721725940704,
+      "drop_m": 1203.60009765625
+    },
+    {
+      "sector": 7,
+      "source_index": [
+        1260,
+        798
+      ],
+      "world_xz": [
+        -1062.0,
+        -2205.0
+      ],
+      "radius_m": 2442.2377034187316,
+      "absolute_elevation_m": 1224.0799560546875,
+      "actual_slope_m_per_m": 0.1988048404455185,
+      "drop_m": 1340.2901611328125
+    }
+  ],
+  "basin_selection": "Within independent 45deg sector, radial1400..2450m actual source samples, local measured slope<0.52; minimize actual elevation+120*slope+0.025*abs(radius-2050). Optional geographic milestones, no guaranteed paths.",
+  "encoding": "zlib-deflate, little-endian signed int32 centimeter 2D prediction raster then [uint32 row-major index,uint32 original float32 bits] exception pairs",
+  "float32_exceptions": 83,
+  "uncompressed_bytes": 45185948,
+  "compressed_bytes": 13228592,
+  "compressed_sha256": "271c0d32488626eb73fd4b66a69d3979bc2404318c16c435c3fbe0bf1870fb04",
+  "original_float32_le_sha256": "f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28",
+  "exact_float32_reconstruction": true,
+  "interpolation": "Bilinear between actual 2.5m measured posts; existing runtime 1m collision/near mesh sample grid is interpolation, not new surveyed detail. No synthetic relief or height compression."
+}

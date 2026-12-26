@@ -1,0 +1,37 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS soft mesh vertex/triangle counts
+PASS closed manifold: every edge shared by two triangles
+PASS 27 destructible targets instantiated
+PASS main camera active
+PASS Jolt physics selected
+PASS targets remain stable before launch
+PASS Space starts hybrid run
+HYBRID center=(4.95426, 0.399987, 0.03818) speed=9.08375930786133 score=600
+PASS hybrid traverses ramp
+PASS launch knocks targets and scores
+PASS one score per displaced target
+PASS reset restores trial
+PASS tire 0 creates expected rigid mass
+PASS tire 1 creates expected rigid mass
+PASS tire 2 creates expected rigid mass
+PASS tire 3 creates expected rigid mass
+PASS tire 4 creates expected rigid mass
+SOFT early center=(-11.72683, 3.006206, -0.0) extent=(0.809029, 0.808796, 0.247039) position=(0.0, 0.0, 0.0)
+PASS soft model initializes 480 simulated vertices
+SOFT center=(3.913599, 0.07816, -0.252928) extent=(0.770601, 0.189602, 0.723185) speed=9.38453614711761 score=300
+PASS soft simulation finite
+PASS soft model responds to impulse
+PASS soft mesh remains bounded
+unstable trial: SOFT TRIAL ABORTED: EXCESSIVE DEFORMATION extent=(1.005552, 3.673455, 1.198717) active=false
+PASS unstable soft trial aborts and removes physics body
+PASS relaunch after aborted soft trial recovers
+PASS low quality disables costly effects
+PASS high quality restores SSR
+PASS camera cycle
+PASS slow motion
+PASS debug overlay enabled
+HUD panel=[P: (24.0, 267.0), S: (374.0, 609.0)] viewport=[P: (0.0, 0.0), S: (1600.0, 900.0)]
+PASS controls fit viewport at configured size
+PASS metrics fit viewport at configured size
+RESULT: 0 failures

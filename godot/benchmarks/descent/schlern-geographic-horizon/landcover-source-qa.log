@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS both actual source hashes and dimensions verified
+PASS two RGBA8 1000x1000 raw grids
+PASS all 1,000,000 cells complete normalized class weights
+PASS real extracted coverage ordering and nonzero eight mapped class groups
+PASS raw unconverted linear byte data with valid mip pyramid
+PASS raw unconverted linear byte data with valid mip pyramid
+LANDCOVER QA 6/6 sums=[157300411, 79355148, 1329571, 4795637, 9585396, 1605208, 1061590, 336] raw cell sum range=255..256

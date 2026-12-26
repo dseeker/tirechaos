@@ -1,0 +1,92 @@
+{
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_provider": "ambientCG by Lennart Demes, verified official asset metadata and exact archive byte sizes",
+  "packing": "RGBA color source sRGB preserved plus actual displacement grayscale alpha; RG actual GL normal x,y, B roughness, A ambient occlusion, all second map channels linear. Original JPEG decoded bytes packed losslessly. No actual terrain displacement or physical reconstruction.",
+  "layer_order": [
+    "Rock038",
+    "Rock045"
+  ],
+  "materials": [
+    {
+      "id": "Rock038",
+      "source_url": "https://ambientcg.com/view?id=Rock038",
+      "source_api": "https://ambientcg.com/api/v2/full_json?id=Rock038&include=downloadData",
+      "source_download": "https://ambientcg.com/get?file=Rock038_1K-JPG.zip",
+      "archive_bytes": 9616837,
+      "archive_sha256": "ea1b93305a6add8844be464fab37fac18e342321196efa5ebcd94e728d855eb1",
+      "source_method": "Height field photogrammetry",
+      "source_dimensions_cm": [
+        0,
+        0
+      ],
+      "source_maps": {
+        "Color": {
+          "sha256": "4bde870d8101757aceb24088e2a00086e32d7eab9976383b8871b04f936f7b4b",
+          "bytes": 1569039
+        },
+        "Displacement": {
+          "sha256": "05af7b775be4753326c9b895b855d27930e31aca339d4c73e23c191a81615d1e",
+          "bytes": 325486
+        },
+        "NormalGL": {
+          "sha256": "55dbf7ae91214f1b8968b67d5287f82b4c6b5deff415e9844a8cbe3d8d13aa16",
+          "bytes": 2486854
+        },
+        "Roughness": {
+          "sha256": "5f89adbf07400a9c9b7e7f06748b977eabc207e05805eaf36e43d8c2878c2433",
+          "bytes": 713156
+        },
+        "AmbientOcclusion": {
+          "sha256": "b94dc003191b42ab985706285989f6f5b93a3655fe521e36e36ae039bcd6e1fc",
+          "bytes": 500907
+        }
+      },
+      "derived_files": {
+        "rock038_color_height.png": "44c1b1db3979eb054994dccca7871a2e0c0dfc67c2bd11f17ec5c00d49a9838b",
+        "rock038_surface.png": "fd14007a938b2c704b5833c9008afb39135ed2847388a0d066bbe8da0661bda3"
+      },
+      "notes": "Gray layered (Rock038), dark jagged (Rock045); physically accurate source photogrammetric material analogues, not geographic Schlern rock faces. Rock038 source dimensions unspecified; macro material scale is artistic, all source heights unchanged."
+    },
+    {
+      "id": "Rock045",
+      "source_url": "https://ambientcg.com/view?id=Rock045",
+      "source_api": "https://ambientcg.com/api/v2/full_json?id=Rock045&include=downloadData",
+      "source_download": "https://ambientcg.com/get?file=Rock045_1K-JPG.zip",
+      "archive_bytes": 9339396,
+      "archive_sha256": "424386841e8fbe97879707f82fd370c74a1324a16c4a3b180aff3cee438ffa6d",
+      "source_method": "Height field photogrammetry",
+      "source_dimensions_cm": [
+        240,
+        240
+      ],
+      "source_maps": {
+        "Color": {
+          "sha256": "c39f00d0f585709cb5acfd49074651d8f30b196ec9d3ff74cf0ce2df57fe0eb6",
+          "bytes": 1797495
+        },
+        "Displacement": {
+          "sha256": "9cdd936942da83bb88fe2d6eb0ccebed847a31543be6e96916b56427f05dcc9e",
+          "bytes": 332574
+        },
+        "NormalGL": {
+          "sha256": "520fd38a935a4c89cc72f530052fdb288a18685068572fb7ab1d7159949cfd80",
+          "bytes": 2160578
+        },
+        "Roughness": {
+          "sha256": "2097f38f7d4133fab14086fee19ccb385428a55131e9cf4390686c961fdb0439",
+          "bytes": 650516
+        },
+        "AmbientOcclusion": {
+          "sha256": "7ad1006b855f0dac5a71d04947eb7b91a01e6647a31d23d8af10760958614440",
+          "bytes": 644523
+        }
+      },
+      "derived_files": {
+        "rock045_color_height.png": "5856be47cf5591ff3ebe71d35b91cf782e38b035a0b3a2b2084dbb6e20fdb9eb",
+        "rock045_surface.png": "527f38324b97c31aff9c32a1aae89e1eced05448af42d04fae6ad1b2802968ef"
+      },
+      "notes": "Gray layered (Rock038), dark jagged (Rock045); physically accurate source photogrammetric material analogues, not geographic Schlern rock faces. Rock038 source dimensions unspecified; macro material scale is artistic, all source heights unchanged."
+    }
+  ]
+}

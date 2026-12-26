@@ -123,6 +123,26 @@ func run() -> void:
 	var win:=finish(weak,5,Career.Mode.CAREER,2,"","tractor")
 	check(win.mastery_unlocked and win.tires==["monster_truck"] and weak.earned_abilities().has("rocket")==false,"one corrected medal unlocks mastery and monster, not unearned rocket")
 	check("ice_studs" in weak.earned_abilities() and "sticky" in weak.earned_abilities(),"clean third-star missions earn optional variants after mastery")
+	# Recommendations are read-only guidance, not awards. Drive a separate
+	# deterministic progression fixture through the real qualification API.
+	var routing:=Career.new()
+	check(routing.recommended_stage(Career.Mode.MASTERY)==-1,"locked mastery has no recommended mountain")
+	for i in 6:finish(routing,i,Career.Mode.CAREER,2)
+	finish(routing,0,Career.Mode.CAREER,3)
+	check(routing.recommended_stage(Career.Mode.CAREER)==1,"full clean silver tour recommends next non-gold stage")
+	finish(routing,0,Career.Mode.MASTERY,1)
+	check(routing.recommended_stage(Career.Mode.MASTERY)==1,"incomplete mastery tour still recommends next unlocked mountain")
+	for i in range(1,6):finish(routing,i,Career.Mode.MASTERY,1)
+	check(routing.recommended_stage(Career.Mode.MASTERY)==0,"completed bronze mastery tour recommends first weak stage not Everest")
+	finish(routing,0,Career.Mode.MASTERY,2)
+	check(routing.recommended_stage(Career.Mode.MASTERY)==1,"mastery guides other bronze before repeating silver")
+	for i in range(1,5):finish(routing,i,Career.Mode.MASTERY,2)
+	check(routing.recommended_stage(Career.Mode.MASTERY)==5,"last bronze is recommended rather than premature gold replay")
+	finish(routing,5,Career.Mode.MASTERY,2)
+	finish(routing,0,Career.Mode.MASTERY,3)
+	check(routing.recommended_stage(Career.Mode.MASTERY)==1,"all silver mastery guides weakest silver for gold")
+	for i in range(1,6):finish(routing,i,Career.Mode.MASTERY,3)
+	check(routing.recommended_stage(Career.Mode.MASTERY)==0 and routing.available_tires().size()==13,"perfect mastery returns optional first stage with legendary per-tire gates intact")
 	# Isolated fixture files: migration never modifies the previous release
 	# save or trace logs. Separate V2 file can coexist until branch ships.
 	folder="user://career-unit-%s"%str(Time.get_ticks_usec())

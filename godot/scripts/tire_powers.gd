@@ -101,6 +101,7 @@ func attach_scrap(game:Node3D,target:DescentTarget,velocity:Vector3) -> bool:
 	if game.state!="RUNNING" or game.special_effect_type()!=TireSpec.Type.STICKY or target.kind>=3 or collected_mass>=STICKY_CAP: return false
 	var mass:=minf(STICKY_CAP-collected_mass,[1.8,2.4,3.4][target.kind])
 	if game.next_gen_career and target.career_light_mass>0.0:mass=minf(mass,target.career_light_mass*.25)
+	if target.prop_mass>0.0:mass=minf(mass,target.prop_mass*.20)
 	collected_mass+=mass
 	game.tire.mass+=mass
 	if game.next_gen_career:

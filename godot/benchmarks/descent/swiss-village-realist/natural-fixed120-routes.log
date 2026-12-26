@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=8976
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+TARGET FIELD authored placements=8976
+PASS actual optional ridge selected in earned career
+PASS actual optional seat releases legal SUV at world compass bearing
+OPTIONAL NATURAL CAREER {"bearing":225.0,"bearing_end_deg":238.149489199488,"camera_frames":10938,"drop_m":429.564697265625,"end_xyz":[-1930.89575195312,1411.74926757812,1304.36730957031],"framed":10938,"hits":1,"path_m":966.003137177744,"pond_entries":0,"radial_m":766.275512695312,"score":765,"seat":3,"state":"RUN COMPLETE","target_peak":48,"tiles":9,"valley":""}
+PASS actual optional route physically ends after meaningful natural descent
+PASS actual path vs radial measurement, framed camera and bounded terrain
+PASS optional route score exactly conserved from actual events
+TARGET FIELD authored placements=8976
+PASS actual optional ridge selected in earned career
+PASS actual optional seat releases legal SUV at world compass bearing
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+OPTIONAL NATURAL CAREER {"bearing":135.0,"bearing_end_deg":107.275327045729,"camera_frames":48878,"drop_m":561.898803710938,"end_xyz":[1789.35888671875,1009.57397460938,1140.87524414062],"framed":48878,"hits":7,"path_m":2626.5109054049,"pond_entries":0,"radial_m":2292.78955078125,"score":3191,"seat":4,"state":"RUN COMPLETE","target_peak":28,"tiles":9,"valley":""}
+PASS actual optional route physically ends after meaningful natural descent
+PASS actual path vs radial measurement, framed camera and bounded terrain
+PASS optional route score exactly conserved from actual events
+PASS actual selected radial optional stations reach genuinely distinct endpoints
+SWISS OPTIONAL RADIAL CAREER QA 11 assertions, 0 failures

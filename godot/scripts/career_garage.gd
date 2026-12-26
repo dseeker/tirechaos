@@ -9,7 +9,19 @@ const COPPER=Color("#efb276")
 const ICE=Color("#9dd8ed")
 const WHITE=Color("#f3f5f5")
 const MUTED=Color("#9caab6")
+const DISPLAY_FONT:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var game:Node3D
+var body_layout:HBoxContainer
+var collection_column:VBoxContainer
+var hero_scroll:ScrollContainer
+var hero_content:VBoxContainer
+var preview_tabs:Array[Button]=[]
+var preview_panels:Array[VBoxContainer]=[]
+var active_preview_tab:=0
+var tier_labels:Array[Label]=[]
+var image_notes:Array[HBoxContainer]=[]
+var color_chips:Array[Array]=[]
+var footer_controls:BoxContainer
 var tire_grid:GridContainer
 var stage_picker:OptionButton
 var mode_picker:OptionButton
@@ -17,6 +29,19 @@ var overview:Label
 var mode_note:Label
 var rows:Array[Button]=[]
 var thumbnails:Array[TextureRect]=[]
+var representative_labels:Array[Label]=[]
+var livery_buttons:Array[Button]=[]
+var livery_title:Label
+var livery_gate:Label
+var livery_apply:Button
+var preview_design:=0
+var preview_tire_id:=""
+var fitting_buttons:Array[Button]=[]
+var fitting_title:Label
+var fitting_gate:Label
+var fitting_apply:Button
+var fitting_preview:=0
+var hero_metric_tags:Array[Label]=[]
 var statuses:Array[Label]=[]
 var hero_studio:SubViewportContainer
 var hero_image:TextureRect
@@ -38,6 +63,13 @@ func label(s:String,size:int,c:Color)->Label:
 	l.add_theme_font_size_override("font_size",size)
 	l.add_theme_color_override("font_color",c)
 	return l
+func display_label(s:String,size:int,c:Color)->Label:
+	var l:=label(s,size,c);l.add_theme_font_override("font",DISPLAY_FONT);return l
+func tier_for(i:int)->Dictionary:
+	if i<4:return {"name":"LIGHT CLASS","color":Color("#92cee0")}
+	if i<7:return {"name":"ROAD CLASS","color":Color("#8fd2a1")}
+	if i<12:return {"name":"HEAVY CLASS","color":Color("#edb372")}
+	return {"name":"LEGENDARY","color":Color("#c9a9ed")}
 func style(bg:Color,border:=Color.TRANSPARENT,thick:=0,radius:=9)->StyleBoxFlat:
 	var box:=StyleBoxFlat.new()
 	box.bg_color=bg
@@ -60,9 +92,16 @@ func button_skin(b:Button,primary:=false)->void:
 	if primary:
 		b.add_theme_color_override("font_color",Color("#111820"))
 		b.add_theme_color_override("font_hover_color",Color("#111820"))
-func texture(id:String)->Texture2D:
-	var path:="res://assets/career_tires/garage/"+id+".png"
+func texture(id:String,design_id:int=0)->Texture2D:
+	var path:=Runtime.livery_thumbnail(id,design_id)
+	if path.is_empty() or not ResourceLoader.exists(path):path="res://assets/career_tires/garage/"+id+".png"
 	return load(path) if ResourceLoader.exists(path) else null
+func has_design_thumbnail(id:String,design_id:int)->bool:
+	var path:=Runtime.livery_thumbnail(id,design_id)
+	return not path.is_empty() and ResourceLoader.exists(path)
+func accent_for(id:String,design_id:int)->Color:
+	var info:=Runtime.livery_preset(id,design_id)
+	var c:Color=info.get("accent",Color("#a6afb7"));return c
 func _ready()->void:
 	color=Color("#101820")
 	mouse_filter=Control.MOUSE_FILTER_STOP
@@ -79,7 +118,7 @@ func _ready()->void:
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(heading)
 	heading.add_child(label("TIRE CHAOS    /    CAREER COLLECTION",15,COPPER))
-	heading.add_child(label("THE GARAGE",40,WHITE))
+	heading.add_child(display_label("THE GARAGE",49,WHITE))
 	overview=label("",19,ICE)
 	overview.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	top.add_child(overview)
@@ -93,21 +132,23 @@ func _ready()->void:
 	stripe.color=Color("#ae784e")
 	stripe.custom_minimum_size.y=2
 	contents.add_child(stripe)
-	var body:=HBoxContainer.new()
-	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation",22)
-	contents.add_child(body)
-	var collection:=VBoxContainer.new()
-	collection.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	body.add_child(collection)
-	collection.add_child(label("01   /   COLLECTION   ·   SELECT OR INSPECT",18,MUTED))
+	body_layout=HBoxContainer.new()
+	body_layout.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	body_layout.add_theme_constant_override("separation",20)
+	contents.add_child(body_layout)
+	collection_column=VBoxContainer.new()
+	var collection:=collection_column
+	collection.size_flags_horizontal=Control.SIZE_EXPAND_FILL;collection.size_flags_stretch_ratio=.88
+	body_layout.add_child(collection)
+	collection.add_child(display_label("01   /   TIRE COLLECTION",23,ICE))
+	collection.add_child(label("Select an earned tire or inspect any locked class.",13,MUTED))
 	catalog_scroll=ScrollContainer.new()
 	catalog_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	catalog_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	catalog_scroll.follow_focus=true
 	collection.add_child(catalog_scroll)
 	tire_grid=GridContainer.new()
-	tire_grid.columns=3
+	tire_grid.columns=2
 	tire_grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tire_grid.add_theme_constant_override("h_separation",10)
 	tire_grid.add_theme_constant_override("v_separation",10)
@@ -115,11 +156,11 @@ func _ready()->void:
 	for i in Progress.TIRE_IDS.size():
 		var spec:=Art.lookup(Progress.TIRE_IDS[i])
 		var b:=Button.new()
-		b.custom_minimum_size=Vector2(265,208)
+		b.custom_minimum_size=Vector2(250,278)
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.tooltip_text=spec.name
 		button_skin(b)
-		b.custom_minimum_size=Vector2(265,208)
+		b.custom_minimum_size=Vector2(250,278)
 		b.pressed.connect(func():_inspect(i,true))
 		tire_grid.add_child(b)
 		rows.append(b)
@@ -132,50 +173,79 @@ func _ready()->void:
 		card.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		card.add_theme_constant_override("separation",0)
 		inset.add_child(card)
-		var status:=label("",13,ICE)
-		card.add_child(status)
-		statuses.append(status)
+		var rank_line:=HBoxContainer.new();card.add_child(rank_line)
+		var status:=label("",12,ICE);status.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rank_line.add_child(status);statuses.append(status)
+		var tier:=tier_for(i);var tier_label:=display_label(str(tier.name),15,tier.color);rank_line.add_child(tier_label);tier_labels.append(tier_label)
 		var pic:=TextureRect.new()
 		pic.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		pic.texture=texture(Progress.TIRE_IDS[i])
+		pic.texture=texture(Progress.TIRE_IDS[i],1)
 		pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		pic.size_flags_vertical=Control.SIZE_EXPAND_FILL;pic.custom_minimum_size.y=175
 		card.add_child(pic)
 		thumbnails.append(pic)
-		card.add_child(label(spec.name.to_upper(),18,WHITE))
-		card.add_child(label("%s   ·   %.2f kg"%[spec.size,float(spec.mass)],13,MUTED))
-	for i in rows.size():
-		if i>=3:rows[i].focus_neighbor_top=rows[i-3].get_path()
-		if i+3<rows.size():rows[i].focus_neighbor_bottom=rows[i+3].get_path()
-		if i%3>0:rows[i].focus_neighbor_left=rows[i-1].get_path()
-		if i%3<2:rows[i].focus_neighbor_right=rows[i+1].get_path()
-	var hero:=VBoxContainer.new()
-	hero.custom_minimum_size.x=455
-	hero.add_theme_constant_override("separation",6)
-	body.add_child(hero)
-	hero_rank=label("",16,COPPER)
-	hero.add_child(hero_rank)
-	hero_name=label("",29,WHITE)
-	hero.add_child(hero_name)
-	hero_size=label("",15,MUTED)
-	hero.add_child(hero_size)
-	if OS.has_feature("web") or DisplayServer.get_name()=="headless":
+		var art_note:=HBoxContainer.new();art_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(art_note);image_notes.append(art_note)
+		var palette:=Runtime.livery_preset(Progress.TIRE_IDS[i],1);var chips:Array[ColorRect]=[]
+		for role in ["primary","secondary"]:
+			var swatch:=ColorRect.new();swatch.color=palette.get(role,palette.get("accent",MUTED));swatch.custom_minimum_size=Vector2(13,12);swatch.size_flags_vertical=Control.SIZE_SHRINK_CENTER;swatch.mouse_filter=Control.MOUSE_FILTER_IGNORE;art_note.add_child(swatch);chips.append(swatch)
+		color_chips.append(chips)
+		var representative:=label("CUSTOM PREVIEW",11,accent_for(Progress.TIRE_IDS[i],1));representative.size_flags_horizontal=Control.SIZE_EXPAND_FILL;representative.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		art_note.add_child(representative);representative_labels.append(representative)
+		var title:=display_label(spec.name.to_upper(),24,WHITE);title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;card.add_child(title)
+		card.add_child(label("%s  ·  %.2f kg"%[spec.size,float(spec.mass)],13,MUTED))
+	hero_scroll=ScrollContainer.new()
+	hero_scroll.custom_minimum_size.x=520;hero_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	hero_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hero_scroll.size_flags_stretch_ratio=1.12
+	hero_scroll.follow_focus=true;body_layout.add_child(hero_scroll)
+	hero_content=VBoxContainer.new();var hero:=hero_content
+	hero.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hero.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	hero.add_theme_constant_override("separation",7)
+	hero_scroll.add_child(hero)
+	hero_rank=display_label("",21,COPPER);hero.add_child(hero_rank)
+	hero_name=display_label("",45,WHITE);hero_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero.add_child(hero_name)
+	hero_size=label("",15,MUTED);hero_size.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero.add_child(hero_size)
+	if DisplayServer.get_name()=="headless":
 		hero_image=TextureRect.new()
 		hero_image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		hero_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hero_image.custom_minimum_size.y=280
+		hero_image.custom_minimum_size.y=350
 		hero_image.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		hero.add_child(hero_image)
 	else:
 		hero_studio=Studio.new()
 		hero_studio.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		hero.add_child(hero_studio)
+	# Large persistent showroom above a single visible customization tab.
+	# Style/fitting/specs remain independent and keep their chosen preview.
+	var tabs:=HBoxContainer.new();tabs.add_theme_constant_override("separation",6);hero.add_child(tabs)
+	for idx in 3:
+		var tab:=Button.new();tab.text=["01  STYLE","02  FITTING","03  SPECS"][idx];button_skin(tab);tab.add_theme_font_override("font",DISPLAY_FONT);tab.add_theme_font_size_override("font_size",22);tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tab.pressed.connect(func():_select_preview_tab(idx));tabs.add_child(tab);preview_tabs.append(tab)
+		var panel:=VBoxContainer.new();panel.add_theme_constant_override("separation",6);preview_panels.append(panel)
+	for panel in preview_panels:hero.add_child(panel)
+	var style_panel:VBoxContainer=preview_panels[0]
+	var fitting_panel:VBoxContainer=preview_panels[1]
+	var stats_panel:VBoxContainer=preview_panels[2]
+	var livery_header:=HBoxContainer.new();style_panel.add_child(livery_header)
+	var livery_label:=label("LIVERY  /  COSMETIC ONLY",14,COPPER);livery_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;livery_header.add_child(livery_label)
+	livery_title=label("STOCK",14,ICE);livery_header.add_child(livery_title)
+	var livery_row:=HBoxContainer.new();livery_row.add_theme_constant_override("separation",6);style_panel.add_child(livery_row)
+	for design in [0,1,2]:
+		var pick:=Button.new();pick.text=["STOCK","CUSTOM","ELITE"][design];button_skin(pick);pick.add_theme_font_size_override("font_size",14);pick.custom_minimum_size.y=32;pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL;pick.pressed.connect(func():_preview_livery(design));livery_row.add_child(pick);livery_buttons.append(pick)
+	livery_gate=label("",13,MUTED);livery_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;livery_gate.custom_minimum_size.y=30;style_panel.add_child(livery_gate)
+	livery_apply=Button.new();button_skin(livery_apply,true);livery_apply.custom_minimum_size.y=32;livery_apply.add_theme_font_size_override("font_size",15);livery_apply.pressed.connect(_apply_livery);style_panel.add_child(livery_apply)
+	var fit_header:=HBoxContainer.new();fitting_panel.add_child(fit_header)
+	var fit_label:=label("FITTING  /  RECORDLESS PRACTICE",14,COPPER);fit_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;fit_header.add_child(fit_label)
+	fitting_title=label("STOCK",14,ICE);fit_header.add_child(fitting_title)
+	var fit_row:=HBoxContainer.new();fit_row.add_theme_constant_override("separation",6);fitting_panel.add_child(fit_row)
+	for level in [0,1,2]:
+		var pick:=Button.new();pick.text=["STOCK","FITTING 01","FITTING 02"][level];button_skin(pick);pick.add_theme_font_size_override("font_size",14);pick.custom_minimum_size.y=32;pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL;pick.pressed.connect(func():_preview_fitting(level));fit_row.add_child(pick);fitting_buttons.append(pick)
+	fitting_gate=label("",13,MUTED);fitting_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fitting_gate.custom_minimum_size.y=42;fitting_panel.add_child(fitting_gate)
+	fitting_apply=Button.new();button_skin(fitting_apply,true);fitting_apply.custom_minimum_size.y=32;fitting_apply.add_theme_font_size_override("font_size",15);fitting_apply.pressed.connect(_apply_fitting);fitting_panel.add_child(fitting_apply)
 	for metric in ["MASS  /  LOG SCALE","DIAMETER","GRIP  /  GAME COMPOUND"]:
 		var line:=HBoxContainer.new()
 		var tag:=label(metric,13,MUTED)
 		tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		line.add_child(tag)
+		line.add_child(tag);hero_metric_tags.append(tag)
 		var number:=label("",16,WHITE)
 		line.add_child(number)
 		hero_numbers.append(number)
@@ -186,11 +256,12 @@ func _ready()->void:
 		gauge.custom_minimum_size.y=7
 		gauge.add_theme_stylebox_override("background",style(Color("#293743"),Color.TRANSPARENT,0,3))
 		gauge.add_theme_stylebox_override("fill",style(COPPER if metric.begins_with("MASS") else ICE,Color.TRANSPARENT,0,3))
-		hero.add_child(gauge)
+		stats_panel.add_child(gauge)
 		hero_gauges.append(gauge)
-	hero_gate=label("",15,MUTED)
+	_select_preview_tab(0)
+	hero_gate=label("",14,MUTED)
 	hero_gate.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	hero_gate.custom_minimum_size.y=42
+	hero_gate.custom_minimum_size.y=28
 	hero.add_child(hero_gate)
 	hero_action=Button.new()
 	button_skin(hero_action,true)
@@ -198,19 +269,24 @@ func _ready()->void:
 	hero.add_child(hero_action)
 	var line:=HSeparator.new()
 	contents.add_child(line)
-	var controls:=HBoxContainer.new()
+	footer_controls=BoxContainer.new();footer_controls.vertical=false
+	var controls:=footer_controls
 	controls.add_theme_constant_override("separation",12)
 	contents.add_child(controls)
-	controls.add_child(label("02   /   NEXT DESCENT",18,COPPER))
+	controls.add_child(display_label("NEXT DESCENT",22,COPPER))
 	mode_picker=OptionButton.new()
-	for n in Runtime.MODES:mode_picker.add_item(n)
+	for n in Runtime.MODES.slice(0,3):mode_picker.add_item(n)
 	button_skin(mode_picker)
-	mode_picker.item_selected.connect(func(_i:int):_refresh_stages())
+	mode_picker.item_selected.connect(func(_i:int):
+		var recommended:int=game.career.progress.recommended_stage(mode_picker.selected)
+		if recommended>=0:stage_picker.select(recommended)
+		_refresh_stages();_refresh_fitting())
 	controls.add_child(mode_picker)
 	stage_picker=OptionButton.new()
 	stage_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	stage_picker.fit_to_longest_item=false
 	for n in Progress.STAGE_NAMES:stage_picker.add_item(n)
+	stage_picker.item_selected.connect(func(_i:int):_refresh_fitting())
 	button_skin(stage_picker)
 	controls.add_child(stage_picker)
 	var load_button:=Button.new()
@@ -221,11 +297,39 @@ func _ready()->void:
 	controls.add_child(load_button)
 	mode_note=label("",14,MUTED)
 	contents.add_child(mode_note)
-	hide()
+	resized.connect(_responsive_layout);_responsive_layout();hide()
+func _select_preview_tab(index:int)->void:
+	if index<0 or index>=preview_panels.size():return
+	active_preview_tab=index
+	for i in preview_panels.size():
+		preview_panels[i].visible=i==index
+		preview_tabs[i].add_theme_stylebox_override("normal",style(Color("#40505b") if i==index else Color("#202b35"),COPPER if i==index else Color("#3d515f"),2 if i==index else 1,7))
+func _responsive_layout()->void:
+	if not is_instance_valid(tire_grid) or not is_instance_valid(hero_scroll):return
+	var w:=size.x if size.x>10. else 1600.;var h:=size.y if size.y>10. else 900.
+	var columns:=3 if w>=1860. else (2 if w>=980. else 1)
+	tire_grid.columns=columns
+	hero_scroll.custom_minimum_size.x=clampf(w*.34,350.,540.)
+	var available:=maxf(190.,w-60.-20.-hero_scroll.custom_minimum_size.x)
+	var card_width:=clampf((available-10.*float(columns-1)-18.)/float(columns),175.,292.)
+	var card_height:=270. if h>=760. else 232.
+	for i in rows.size():
+		rows[i].custom_minimum_size=Vector2(card_width,card_height)
+		thumbnails[i].custom_minimum_size.y=170. if h>=760. else 136.
+		rows[i].focus_neighbor_left=rows[i-1].get_path() if i%columns>0 else NodePath()
+		rows[i].focus_neighbor_right=rows[i+1].get_path() if i%columns<columns-1 and i+1<rows.size() else preview_tabs[0].get_path()
+		rows[i].focus_neighbor_top=rows[i-columns].get_path() if i>=columns else NodePath()
+		rows[i].focus_neighbor_bottom=rows[i+columns].get_path() if i+columns<rows.size() else NodePath()
+	var studio_height:=clampf(h*.415,270.,425.)
+	if hero_studio:hero_studio.custom_minimum_size.y=studio_height
+	if hero_image:hero_image.custom_minimum_size.y=studio_height
+	if footer_controls:footer_controls.vertical=w<900.
+	for tab in preview_tabs:
+		if inspected>=0 and inspected<rows.size():tab.focus_neighbor_left=rows[inspected].get_path()
 func toggle()->void:
 	if visible:hide()
 	else:
-		inspected=-1
+		inspected=-1;preview_tire_id="";_select_preview_tab(0)
 		show()
 		refresh()
 		rows[inspected].grab_focus()
@@ -235,7 +339,9 @@ func _can_equip(id:String)->bool:
 func _inspect(index:int,equip:bool)->void:
 	if index<0 or index>=rows.size():return
 	inspected=index
+	for tab in preview_tabs:tab.focus_neighbor_left=rows[index].get_path()
 	var id:String=Progress.TIRE_IDS[index]
+	if preview_tire_id!=id:preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
 	if equip and _can_equip(id) and id!=game.career.selected_id:game._select_tire(index)
 	_refresh_cards()
 func _refresh_cards()->void:
@@ -250,20 +356,100 @@ func _refresh_cards()->void:
 		statuses[i].text="%02d   /   %s"%[i+1,"EQUIPPED" if equipped else ("TEST UNLOCKED" if p.developer_sandbox and earned else ("EARNED" if earned else "LOCKED"))]
 		statuses[i].add_theme_color_override("font_color",tint)
 		b.add_theme_stylebox_override("normal",style(Color("#303644") if inspected==i else Color("#202b35"),tint if inspected==i or equipped else Color("#354550"),2 if inspected==i or equipped else 1,9))
-		thumbnails[i].modulate=Color.WHITE if earned else Color(.76,.80,.85,.96)
+		thumbnails[i].texture=texture(id,1)
+		thumbnails[i].modulate=Color.WHITE
+		representative_labels[i].text=(str(Runtime.livery_preset(id,1).get("name","CUSTOM")).to_upper()+" • CUSTOM PREVIEW") if has_design_thumbnail(id,1) else "STOCK IMAGE • COLOR SWATCH"
+		representative_labels[i].add_theme_color_override("font_color",accent_for(id,1))
 		b.tooltip_text=p.tire_gate_text(id)
 	if inspected<0:inspected=Progress.TIRE_IDS.find(selected)
 	var id:String=Progress.TIRE_IDS[inspected]
 	var s:=Art.lookup(id)
 	hero_name.text=s.name.to_upper()
-	hero_rank.text="%02d  /  %s"%[inspected+1,"LEGENDARY MASTERY" if inspected>=12 else ("HEAVY CAREER" if inspected>=6 else "EARLY CAREER")]
-	hero_size.text="%s   ·   %.3f m width"%[s.size,float(s.width)]
-	if hero_studio and is_visible_in_tree():hero_studio.display_tire(id)
-	if hero_image:hero_image.texture=texture(id)
-	hero_numbers[0].text="%.2f kg"%float(s.mass)
-	hero_numbers[1].text="%.3f m"% (float(s.radius)*2.0)
-	hero_numbers[2].text="%.2f μ"%Runtime.FRICTION[inspected]
-	var targets:=[log(float(s.mass)/.36+1.0)/log(4700.0/.36+1.0),float(s.radius)*2.0/4.0,Runtime.FRICTION[inspected]/1.1]
+	var tier:=tier_for(inspected)
+	hero_rank.text="%02d  /  %s"%[inspected+1,tier.name];hero_rank.add_theme_color_override("font_color",tier.color)
+	hero_size.text="%s  •  %.3f m diameter  •  %.2f kg  •  %.3f m width"%[s.size,2.*float(s.radius),float(s.mass),float(s.width)]
+	if preview_tire_id!=id:preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
+	_refresh_livery()
+	_refresh_fitting()
+	var equipped:=id==selected
+	var earned:=p.can_select_tire(id)
+	hero_gate.text=p.tire_gate_text(id)
+	if earned and not _can_equip(id) and not equipped:hero_gate.text="Available between runs in eligible modes" if p.developer_sandbox else "Earned • available between runs in eligible modes"
+	hero_action.text="✓  EQUIPPED" if equipped else ("EQUIP TIRE" if _can_equip(id) else ("UNAVAILABLE IN THIS MODE" if earned else "LOCKED  /  EARN TO EQUIP"))
+	hero_action.disabled=equipped or not _can_equip(id)
+func _preview_livery(design_id:int)->void:
+	if inspected<0 or design_id not in [0,1,2]:return
+	preview_design=design_id;_select_preview_tab(0);_refresh_livery()
+func _can_apply_livery(id:String,design_id:int)->bool:
+	return game.state=="READY" and game.career.attempt_serial<0 and (game.career.progress.can_select_tire_for_mode(id,game.career.mode) or (game.career.developer_livery_preview and game.career.read_only)) and game.career.livery_available(id,design_id)
+func _apply_livery()->void:
+	if inspected<0:return
+	var id:String=Progress.TIRE_IDS[inspected]
+	if not _can_apply_livery(id,preview_design):return
+	if game.career.choose_livery(id,preview_design):
+		if id==game.career.selected_id and game.has_method("_apply_career_livery"):game._apply_career_livery()
+		_refresh_livery()
+func _refresh_livery()->void:
+	if inspected<0:return
+	var id:String=Progress.TIRE_IDS[inspected];var selected_design:int=game.career.livery_for(id)
+	var info:=Runtime.livery_preset(id,preview_design)
+	if hero_studio and is_visible_in_tree():hero_studio.display_tire(id,preview_design,fitting_preview)
+	if hero_image:hero_image.texture=texture(id,preview_design)
+	livery_title.text=str(info.get("name","STOCK")).to_upper()
+	livery_title.add_theme_color_override("font_color",accent_for(id,preview_design))
+	for i in livery_buttons.size():
+		var available:bool=game.career.livery_available(id,i)
+		var pick:=livery_buttons[i];pick.text=["STOCK","CUSTOM","ELITE"][i]+(" ✓" if i==selected_design else ("  🔒" if not available else ""))
+		var color_t:=accent_for(id,i)
+		pick.add_theme_stylebox_override("normal",style(Color("#30414c") if i==preview_design else Color("#202b35"),color_t if i==preview_design else Color("#3d515f"),2 if i==preview_design else 1,7))
+		pick.tooltip_text=game.career.progress.livery_gate_text(id,i)+"  •  Click to inspect"
+	livery_gate.text=game.career.progress.livery_gate_text(id,preview_design)
+	if game.career.developer_livery_preview and game.career.read_only:livery_gate.text="DEV PREVIEW • no saved record or unlock"
+	if not game.career.progress.can_select_tire_for_mode(id,game.career.mode):livery_gate.text+="  •  Tire locked"
+	livery_apply.text="✓  LIVERY EQUIPPED" if preview_design==selected_design else ("APPLY LIVERY" if _can_apply_livery(id,preview_design) else "PREVIEW ONLY  /  LOCKED")
+	livery_apply.disabled=preview_design==selected_design or not _can_apply_livery(id,preview_design)
+
+func _preview_fitting(level:int)->void:
+	if inspected<0 or level not in [0,1,2]:return
+	fitting_preview=level;_select_preview_tab(1);_refresh_fitting()
+func _can_save_fitting(id:String,level:int)->bool:
+	return game.state=="READY" and game.career.attempt_serial<0 and (game.career.progress.can_select_tire_for_mode(id,game.career.mode) or (game.career.developer_livery_preview and game.career.read_only)) and game.career.fitting_preference_available(id,level)
+func _apply_fitting()->void:
+	if inspected<0:return
+	var id:String=Progress.TIRE_IDS[inspected]
+	if _can_save_fitting(id,fitting_preview) and game.career.choose_fitting_preference(id,fitting_preview):
+		if id==game.career.selected_id and game.has_method("_apply_career_fitting"):game._apply_career_fitting()
+		_refresh_fitting()
+func _refresh_fitting()->void:
+	if inspected<0:return
+	var id:String=Progress.TIRE_IDS[inspected];var saved:int=game.career.fitting_preference_for(id)
+	var choices:Array=Runtime.Fittings.level_catalog(id)
+	if choices.size()!=3:return
+	var detail:Dictionary=choices[fitting_preview]
+	if hero_studio and is_visible_in_tree():hero_studio.display_tire(id,preview_design,fitting_preview)
+	fitting_title.text=str(detail.label).to_upper()
+	for i in fitting_buttons.size():
+		var allowed:bool=game.career.fitting_preference_available(id,i);var pick:=fitting_buttons[i]
+		pick.text=["STOCK","FITTING 01","FITTING 02"][i]+(" ✓" if i==saved else ("  🔒" if not allowed else ""))
+		pick.tooltip_text=str(choices[i].label)+" • "+str(choices[i].desc)+" • Click to inspect"
+		pick.add_theme_stylebox_override("normal",style(Color("#30414c") if i==fitting_preview else Color("#202b35"),COPPER if i==fitting_preview else Color("#3d515f"),2 if i==fitting_preview else 1,7))
+	var gate:="Stock • factory neutral" if fitting_preview==0 else ("Earned • recordless practice only" if game.career.fitting_preference_available(id,fitting_preview) else "Locked • earn 2+ clean stars on all six mountains")
+	if game.career.developer_livery_preview and game.career.read_only:gate="DEV PREVIEW • read-only, no career grant"
+	var grip_text:=PackedStringArray()
+	for surface in detail.grip:grip_text.append("%s ×%.2f"%[surface,float(detail.grip[surface])])
+	fitting_gate.text=gate+"  •  "+str(detail.desc)+( "\n"+"  ·  ".join(grip_text) if not grip_text.is_empty() else "")
+	fitting_apply.text=("✓  PREFERENCE SAVED" if fitting_preview==saved else ("SAVE FITTING CHOICE" if _can_save_fitting(id,fitting_preview) else "PREVIEW ONLY  /  LOCKED"))
+	fitting_apply.disabled=fitting_preview==saved or not _can_save_fitting(id,fitting_preview)
+	_update_fitting_stats(id,detail)
+func _update_fitting_stats(id:String,detail:Dictionary)->void:
+	var s:=Art.lookup(id);var mass:=float(s.mass)*(1.+float(detail.mass_fraction));var surface:String=["GRASS","GRASS","BASALT","BASALT","POWDER","ICE"][clampi(stage_picker.selected if stage_picker.selected>=0 else int(game.biome),0,5)]
+	var grip:float=Runtime.FRICTION[inspected]*float(detail.grip.get(surface,1.))
+	hero_metric_tags[0].text="MASS  /  "+("FITTING PREVIEW" if fitting_preview!=0 else "LOG SCALE")
+	hero_metric_tags[2].text="GRIP  /  %s%s"%[surface," PREVIEW" if fitting_preview!=0 else ""]
+	hero_numbers[0].text="%.2f kg"%mass
+	hero_numbers[1].text="%.3f m"%(float(s.radius)*2.0)
+	hero_numbers[2].text="%.2f μ"%grip
+	var targets:=[log(mass/.36+1.0)/log(4700.0/.36+1.0),float(s.radius)*2.0/4.0,grip/1.1]
 	if _gauge_tween:_gauge_tween.kill()
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	if settings and bool(settings.values.get("reduce_motion",false)):
@@ -271,16 +457,12 @@ func _refresh_cards()->void:
 	else:
 		_gauge_tween=create_tween().set_parallel(true)
 		for i in targets.size():_gauge_tween.tween_property(hero_gauges[i],"value",clampf(targets[i],0,1),.23).set_trans(Tween.TRANS_CUBIC)
-	var equipped:=id==selected
-	var earned:=p.can_select_tire(id)
-	hero_gate.text=p.tire_gate_text(id)
-	if earned and not _can_equip(id) and not equipped:hero_gate.text="Available between runs in eligible modes" if p.developer_sandbox else "Earned • available between runs in eligible modes"
-	hero_action.text="✓  EQUIPPED" if equipped else ("EQUIP TIRE" if _can_equip(id) else ("UNAVAILABLE IN THIS MODE" if earned else "LOCKED  /  EARN TO EQUIP"))
-	hero_action.disabled=equipped or not _can_equip(id)
+
 func _refresh_stages()->void:
 	var mode:=mode_picker.selected
 	var p:Runtime.Progress=game.career.progress
 	var first:=-1
+	var recommended:int=p.recommended_stage(mode)
 	for i in Progress.STAGE_IDS.size():
 		var available:bool=p.stage_available(i,mode)
 		stage_picker.set_item_disabled(i,not available)
@@ -299,12 +481,18 @@ func _refresh_stages()->void:
 			ten=ten or bool(saved.get("ten_hit_badge",false))
 		if hits>0 or speed>0:row+="  ·  %d HITS / %d KM/H"%[hits,speed]
 		if ten:row+="  ·  10-HIT ✓"
+		if available and i==recommended:row+="  ·  RECOMMENDED"
 		stage_picker.set_item_text(i,row)
-	if first>=0 and stage_picker.is_item_disabled(stage_picker.selected):
-		stage_picker.select(p.recommended_stage(mode))
-func refresh()->void:
+	if first>=0 and (stage_picker.selected<0 or stage_picker.is_item_disabled(stage_picker.selected)):
+		stage_picker.select(recommended if recommended>=0 else first)
+func refresh(preserve_route:=false)->void:
 	var p:Runtime.Progress=game.career.progress
 	var mode:int=game.career.mode
+	var route:int=game.garage_route_selection() if game.has_method("garage_route_selection") else int(game.biome)
+	# Tire inspection/equip refreshes the collection but must not overwrite
+	# a player's already chosen route/mode before pressing LOAD MOUNTAIN.
+	if preserve_route and mode_picker.selected>=0 and p.stage_available(stage_picker.selected,mode_picker.selected):
+		mode=mode_picker.selected;route=stage_picker.selected
 	overview.text="%02d / 15 EARNED   ·   %02d / 18 CLEAN MEDALS"%[p.available_tires().size(),p.clean_stars.reduce(func(a,b):return a+b,0)]
 	mode_note.text="CLEAN TOUR • Complete all six at 2+ clean stars to earn mastery."
 	if p.mastery_unlocked():
@@ -316,8 +504,9 @@ func refresh()->void:
 	mode_picker.set_item_disabled(Progress.Mode.MASTERY,p.developer_sandbox or not p.mastery_unlocked())
 	mode_picker.set_item_text(Progress.Mode.PRACTICE,"DEV SANDBOX (no records)" if p.developer_sandbox else Runtime.MODES[Progress.Mode.PRACTICE])
 	mode_picker.select(mode)
-	stage_picker.select(game.biome)
+	stage_picker.select(route)
 	_refresh_stages()
-	if inspected<0 or _last_selected!=game.career.selected_id:inspected=Progress.TIRE_IDS.find(game.career.selected_id)
+	if inspected<0 or _last_selected!=game.career.selected_id:
+		inspected=Progress.TIRE_IDS.find(game.career.selected_id);preview_tire_id=""
 	_last_selected=game.career.selected_id
 	_refresh_cards()

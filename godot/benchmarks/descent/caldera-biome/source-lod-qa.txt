@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CALDERA MESH caldera_angular_stone_lod300 triangles=299 uvs=284 geometric bounds=[P: (-0.087991, -0.001737, -0.176978), S: (0.172572, 0.143881, 0.317966)] valid=true
+CALDERA MESH caldera_angular_stone_lod120 triangles=120 uvs=128 geometric bounds=[P: (-0.08674, -0.000116, -0.177886), S: (0.171321, 0.142341, 0.318375)] valid=true

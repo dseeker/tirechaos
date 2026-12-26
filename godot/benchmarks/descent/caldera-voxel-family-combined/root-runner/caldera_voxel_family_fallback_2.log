@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual volcanic stage contains true voxel arch
+PASS actual radial stage and existing obstacle count
+PASS existing rigid obstacle ID and actual family arch
+PASS dry traversable site and actual terrain seating
+PASS expected backend baked_voxel_tools_fallback
+PASS base exact native/baked geometry parity
+PASS real open through-arch and solid roof rays
+BASALT SITE FixedBoulder_25 (606.1669, 528.5115, -538.3822) basis [X: (-0.645522, -0.369302, -0.668518), Y: (0.019869, 0.866904, -0.498079), Z: (0.763483, -0.334804, -0.552268)] clearance 62.0282870166124 radius 3.8 before (603.9611, 526.2742, -540.0754)
+APPROACH (603.2833, 525.8865, -540.7773) velocity (9.682837, 5.53953, 10.02778) mass 20.0 radius 0.4
+BASALT CONTACT { "id": "FixedBoulder_25", "backend": "baked_voxel_tools_fallback", "sector": 2, "impulse_ns": 332.379180908203, "approach_mps": 14.8150482177734, "tire_mass_kg": 20.0, "point": [603.7333984375, 526.394653320312, -540.221069335938], "removed_cells": 72, "initial_solid_cells": 1415, "before_triangles": 2892, "after_triangles": 3008, "face_sha256": "fa74bb7e0b7ce64ab80763ab826e06e9de3b485f77630133f855f8ea1c2c86d0", "remesh_ms": 8.883, "debris_count": 7, "basalt_variant": 2, "debris_initial_energy_j": 17.847393811135, "form": "basalt_arch" } tire (603.5933, 525.8469, -540.5125) fixed_hits 1
+PASS actual Jolt tire impact chips out part of the arch
+PASS changed geometry equals deterministic Web fallback
+BASALT RAY AFTER (607.141, 528.0934, -536.7821)
+PASS physical contact ray changes with actual sculpted mesh
+PASS regional ground unchanged
+PASS existing rigid hit pathway remains active
+PASS seven bounded non-scoring physical spall fragments, energy <=2.5% tire KE
+PASS at most one bounded excavation per arch
+CALDERA FAMILY CONTACT variant=2 14/14

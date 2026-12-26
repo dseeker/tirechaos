@@ -1,0 +1,20 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS real regional terrain selected 0
+PASS all17 actual regional recipe IDs, intact original light/animal IDs 0
+PASS all original layout IDs and authored carton mass retained 0
+PASS parked cartons remain separate from regional catalog 0
+STREAMED CATALOG stage=0 sites=99 unique=17 cartons=49 original=99
+PASS actual unlocked radial region 2
+PASS real regional terrain selected 2
+PASS all17 actual regional recipe IDs, intact original light/animal IDs 2
+PASS all original layout IDs and authored carton mass retained 2
+PASS parked cartons remain separate from regional catalog 2
+STREAMED CATALOG stage=2 sites=93 unique=17 cartons=47 original=93
+PASS actual unlocked radial region 3
+PASS real regional terrain selected 3
+PASS all17 actual regional recipe IDs, intact original light/animal IDs 3
+PASS all original layout IDs and authored carton mass retained 3
+PASS parked cartons remain separate from regional catalog 3
+STREAMED CATALOG stage=3 sites=208 unique=17 cartons=98 original=0
+STREAMED CATALOG QA 14 checks, 0 failures

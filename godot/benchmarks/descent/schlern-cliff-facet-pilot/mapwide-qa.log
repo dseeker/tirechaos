@@ -1,0 +1,27 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":2712.363,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+PASS all measured 45-degree source tiles (including 660 with >=60 and 222 intermediate only), all eight compass sectors
+PASS all 4 pre-existing adaptive LOD edge spacings included: { 2: 57, 4: 496, 8: 307, 16: 22 }
+PASS every eligible map tile selected from its actual locality, strict max24 resident: [882, 882, 24]
+PASS exact external 20-degree panorama prioritizes measured main cliff and Santner: [21, 5, [(16, 10), (16, 9), (17, 12), (13, 9), (15, 9), (15, 8), (15, 7), (16, 8), (12, 10), (14, 6), (13, 10), (12, 13), (15, 6), (14, 7), (16, 11), (26, 4), (14, 8), (12, 11), (13, 8), (13, 7), (14, 9), (12, 12), (19, 12), (26, 5)]]
+PASS representative camera selections across all 8 geographic sectors, exclusions respected: { 0: 24, 1: 24, 2: 24, 3: 24, 4: 24, 5: 24, 6: 24, 7: 24 }
+PASS actual asynchronously built tile (15, 2) native core and 8m original boundary
+PASS actual asynchronously built tile (25, 6) native core and 4m original boundary
+PASS actual asynchronously built tile (29, 16) native core and 8m original boundary
+PASS actual asynchronously built tile (25, 25) native core and 4m original boundary
+PASS actual asynchronously built tile (15, 29) native core and 4m original boundary
+PASS actual asynchronously built tile (6, 25) native core and 4m original boundary
+PASS actual asynchronously built tile (2, 16) native core and 4m original boundary
+PASS actual asynchronously built tile (6, 6) native core and 4m original boundary
+PASS actual asynchronously built tile (5, 11) native core and 2m original boundary
+PASS actual asynchronously built tile (4, 12) native core and 4m original boundary
+PASS actual asynchronously built tile (19, 11) native core and 8m original boundary
+PASS actual asynchronously built tile (8, 16) native core and 16m original boundary
+PASS actual all four adaptive edge grids preserve measured boundaries and noncrossing XZ coverage
+PASS actual exact same boundary normal and white marker as baseline, no abrupt source-normal blend edge: [0.0, 0.0]
+PASS bounded visual triangle and conservative resident mesh attribute budget: [16344, 22160, 102113280]
+PASS actual worker uploaded real geometry and restored old base upon fine-tile exclusion
+PASS actual camera-local stream retires old tiles and uploads new distant region, max24 cap
+FACET_RUNTIME_STREAM {"discards":1,"peak_main_thread_mesh_upload_ms":3.761,"peak_resident":3,"retires":3,"uploads":6}
+FACET_MAPWIDE_QA 22/22 {"actual_async_meshes":12,"actual_emitted_triangles":113608,"at_least_60deg":660,"bearing_selections":{"0":24,"1":24,"2":24,"3":24,"4":24,"5":24,"6":24,"7":24},"eligible_tiles":882,"every_local_pose_reachable":882,"intermediate_45deg_only":222,"main_cliff_tiles":21,"max_active":24,"max_actual_tile_triangles":16344,"max_actual_worker_ms":257,"max_boundary_marker_error":0.0,"max_boundary_normal_vector_error":0.0,"max_projected_area_error_m2":0.0,"max_shared_edge_error_m":0.0000585937507366907,"max_tile_vertices":49032,"santner_tiles":5,"sector_counts":{"0":111,"1":103,"2":104,"3":106,"4":125,"5":106,"6":106,"7":121},"seiser_alm_exact_external_selection":["(16, 10)","(16, 9)","(17, 12)","(13, 9)","(15, 9)","(15, 8)","(15, 7)","(16, 8)","(12, 10)","(14, 6)","(13, 10)","(12, 13)","(15, 6)","(14, 7)","(16, 11)","(26, 4)","(14, 8)","(12, 11)","(13, 8)","(13, 7)","(14, 9)","(12, 12)","(19, 12)","(26, 5)"],"theoretical_resident_vertex_attribute_bytes_upper":102113280,"tier_counts":{"2":57,"4":496,"8":307,"16":22}}

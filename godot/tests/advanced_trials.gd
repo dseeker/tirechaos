@@ -17,7 +17,7 @@ func fire(p:float,h:float=0.0,loft:float=45.0,off:float=0.0):
 	game.power_slider.value=p;game.angle_slider.value=h;game.extra_slider.value=loft;game.offset_slider.value=off
 	check(game.launch(),"real launch accepted")
 	await ticks(1)
-	for i in 23000:
+	for i in ceili(game.course_limit*120)+1200:
 		await physics_frame
 		if game.state!=AdvancedTireTrials.State.RUNNING:break
 	check(game.state==AdvancedTireTrials.State.RESULT,"real run terminates")
@@ -34,7 +34,7 @@ func _run():
 	var before:Vector3=arm.position-game.passenger[0].position
 	await ticks(75)
 	check((arm.position-game.passenger[0].position).distance_to(before)>0.015,"dummy limb physically articulates relative to torso")
-	for i in 23000:
+	for i in ceili(game.course_limit*120)+1200:
 		await physics_frame
 		if game.state==AdvancedTireTrials.State.RESULT:break
 	check(game.state==AdvancedTireTrials.State.RESULT and game.last_result.spins>=3,"axle rotation produces real spin score")
@@ -69,7 +69,7 @@ func _run():
 	check(game.state==AdvancedTireTrials.State.COMPLETE,"eight progressive ring attempts finish")
 	await load_mode("tire_golf")
 	check(game.state==AdvancedTireTrials.State.AIM and game.goal_radius>0,"Golf ready with physical green")
-	await fire(9.0)
+	await fire(9.0,rad_to_deg(atan2(game.goal.z-game.lie.z,game.goal.x-game.lie.x)))
 	check(game.last_result.reached and game.hole_strokes==1 and game.score==125,"natural one-shot green earns under-par bonus")
 	game.advance();await ticks(3)
 	var before_lie:=game.lie
@@ -90,12 +90,12 @@ func _run():
 	check(completed==18 and game.state==AdvancedTireTrials.State.COMPLETE,"all 18 real golf holes complete")
 	check(game.total_strokes>=18 and game.total_par>=36,"stroke/par totals conserved")
 	await load_mode("avalanche_artist")
-	await fire(9.0)
+	await fire(9.0,0.,45.,game.chain_bodies[0].position.z)
 	check(game.last_result.objects>=8 and game.last_result.chain_depth>=4,"real domino cascade grows beyond tire contact")
 	check(game.last_result.direct<game.last_result.objects,"indirect chain reactions count separately")
 	check(game.shot==1,"one launch drives chain")
 	for i in AdvancedTireTrials.STAGES[AdvancedTireTrials.Mode.ARTIST]-1:
-		game.advance();await ticks(3);await fire(9.0)
+		game.advance();await ticks(3);await fire(9.0,0.,45.,game.chain_bodies[0].position.z)
 		check(game.last_result.chain_depth>=4,"advanced actual cascade chain")
 	game.advance()
 	check(game.state==AdvancedTireTrials.State.COMPLETE,"five Artist levels complete")
@@ -109,7 +109,7 @@ func _run():
 		for p in [9.0,10.0,12.0,13.0] if i==0 else [10.0,12.0,13.0,9.0]:
 			await fire(p)
 			if game.last_result.finished and game.last_result.checkpoints==game.last_result.required:
-				check(game.last_result.distance_m>=[300.0,600.0,900.0][i] and game.last_result.duration_s>=20.0,"long physical route measured across escalating stage")
+				check(game.last_result.distance_m>=[1200.0,1950.0,2800.0][i] and game.last_result.duration_s>=20.0,"long physical route measured across escalating stage")
 				cleared=true
 				game.advance();await ticks(3)
 				break
@@ -117,6 +117,6 @@ func _run():
 		check(cleared,"all ordered physical checkpoint gates cleared")
 	check(game.state==AdvancedTireTrials.State.COMPLETE and game.speed_total_time>0,"three timed descents finish")
 	var cfg:=ConfigFile.new()
-	check(cfg.load(AdvancedTireTrials.RECORD_PATH)==OK and cfg.get_value("SPEED DEMON / LONG COURSE","time_1",0.0)>0,"local measured course best persists")
+	check(cfg.load(AdvancedTireTrials.RECORD_PATH)==OK and cfg.get_value("SPEED DEMON / EXPEDITION","time_1",0.0)>0,"local measured course best persists")
 	print("ADVANCED TRIALS QA %d assertions, %d failures"%[checks,failures])
 	quit(1 if failures>0 else 0)

@@ -1,0 +1,1 @@
+https://geoservices8.civis.bz.it/geoserver/p_bz-Inspire/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-Inspire%3ABU.Building&srsName=EPSG%3A25832&bbox=694979.5000009%2C5151584.9998786%2C700099.5000009%2C5156704.9998786%2CEPSG%3A25832&outputFormat=application%2Fjson&count=4000

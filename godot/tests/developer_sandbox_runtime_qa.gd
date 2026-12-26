@@ -50,7 +50,7 @@ func run()->void:
  await process_frame
  check(not nav._developer_code_surface() and not nav._developer_key(key("C")),"actual gameplay/empty scene never recognizes code")
  nav.open_modes();await process_frame
- check(nav._developer_code_surface() and nav.hub.cards.size()==11 and nav.hub.cards.all(func(card):return not card.disabled),"actual in-game menu supports code and all 11 pre-existing modes")
+ check(nav._developer_code_surface() and nav.hub.cards.size()==12 and nav.hub.cards.all(func(card):return not card.disabled) and TireModeHub.MODES[11][4]==FreeExplorePlacement.SCENE,"actual in-game menu supports code and all 12 modes including Free Exploration")
  var input_box:=LineEdit.new();nav.hub.add_child(input_box);input_box.grab_focus();await process_frame
  check(not nav._developer_code_surface() and not nav._developer_key(key("C")) and nav.developer_code.prefix.is_empty(),"focused real text field never captures the code")
  input_box.free();nav.hub.cards[0].grab_focus();await process_frame

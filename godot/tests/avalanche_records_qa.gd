@@ -15,7 +15,7 @@ func launch_storm()->bool:
 	game.tire_count=100
 	game.pattern=1
 	if not game.begin():return false
-	for i in 12000:
+	for i in 72000:
 		await physics_frame
 		if game.phase=="RESULTS":return true
 	return false

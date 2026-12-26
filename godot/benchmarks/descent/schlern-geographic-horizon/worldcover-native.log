@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":1744.068,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+DOLOMITE GEOGRAPHIC HORIZON {"bridge_triangles":8544,"camera_far_m":65000.0,"inner_exact_m":4160.0,"landcover_source":"ESA WorldCover 2021 v200, 80m sampled class fractions","mesh_count":32,"seam_fade_m":480.0,"source_coverage_m":[80000,80000],"source_loaded":true,"triangles":502280,"vertices":260300}
+GEOGRAPHIC HORIZON NATIVE inferred 01-actual-ready-horizon status=0 renderer=gl_compatibility eye=(-19.05, 1668.82, 2.7) look=(-10.06796, 1665.505, -0.187084) fov=53.1301002502441 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32 mapped_landcover=false
+GEOGRAPHIC HORIZON NATIVE worldcover 01-actual-ready-horizon status=0 renderer=gl_compatibility eye=(-19.05, 1668.82, 2.7) look=(-10.06796, 1665.505, -0.187084) fov=53.1301002502441 camera_far=65000.0 fog=0.00005500000043 rendered_exterior_count=32 mapped_landcover=true
+GEOGRAPHIC_HORIZON_NATIVE 2 images failures=0
+ERROR: Texture with GL ID of 72: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 73: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)

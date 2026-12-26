@@ -1,9 +1,9 @@
 class_name WildlifeRagdoll
 extends Node3D
-## Short-lived, articulated Jolt ragdoll. The source rig remains the rendered
-## skinned mesh: dynamic bodies supply each bone's world pose, never separate
-## meshes or tweened flight. Only the terrain layer collides with these bodies;
-## the original scored target collider is disabled before activation.
+## Articulated finite-mass Jolt impact. The original source rig supplies the
+## skinned mesh. The initial paired impulse drives real bone bodies; after
+## actual terrain contact and settling their exact poses can become one
+## passive finite-mass collision compound (not a standing recovery).
 const BONE_CHILDREN := {
 	"hips":"spine", "spine":"spine1", "spine1":"chest", "chest":"neck",
 	"neck":"neck1", "neck1":"head", "head":"",
@@ -24,8 +24,14 @@ var elapsed:=0.0
 var active:=false
 var frozen:=false
 var scale_reference:=1.0
+var rested_for:=0.0
+var grounded:=false
+var damping_applied:=false
+var course_contact_enabled:=false
+var initial_torque:=Vector3.ZERO
+var local_impulse_energy:=0.0
 
-func initialize(rig: Skeleton3D, size: Vector3, mass: float, impact_velocity: Vector3, impulse: float, impact_point: Vector3=Vector3.INF, base_velocity: Vector3=Vector3.ZERO, coupled_impulse: Vector3=Vector3.INF) -> bool:
+func initialize(rig: Skeleton3D, size: Vector3, mass: float, impact_velocity: Vector3, impulse: float, impact_point: Vector3=Vector3.INF, base_velocity: Vector3=Vector3.ZERO, coupled_impulse: Vector3=Vector3.INF,internal_energy_budget:float=INF) -> bool:
 	skeleton=rig
 	scale_reference=size.y
 	skeleton.force_update_all_bone_transforms()
@@ -46,13 +52,19 @@ func initialize(rig: Skeleton3D, size: Vector3, mass: float, impact_velocity: Ve
 		if length<0.015: continue
 		var body:=RigidBody3D.new()
 		body.name="Bone_"+key
+		body.add_to_group("wildlife_passive_bone")
 		body.freeze=true
 		body.collision_layer=0
 		body.collision_mask=1
 		body.mass=mass*0.10 if key in ["hips","spine","spine1","chest"] else mass*0.018
-		body.linear_damp=2.2
-		body.angular_damp=3.0
+		# First airborne phase retains the real transferred momentum; terrain
+		# friction and later damping settle the articulation.
+		body.linear_damp=.18
+		body.angular_damp=.40
 		body.can_sleep=false
+		body.contact_monitor=true
+		body.max_contacts_reported=2
+		var pm:=PhysicsMaterial.new();pm.friction=.88;pm.bounce=.06;body.physics_material_override=pm
 		var capsule:=CapsuleShape3D.new()
 		var thick: bool=key in ["hips","spine","spine1","chest"]
 		capsule.radius=maxf(0.018,minf(size.x*(0.32 if thick else (0.25 if key=="head" else 0.13)),length*0.65))
@@ -123,6 +135,12 @@ func initialize(rig: Skeleton3D, size: Vector3, mass: float, impact_velocity: Ve
 	# and a localized impact. Noncentral force contributes a real angular impulse.
 	var local_push:=initial_impulse*0.28
 	local_push=local_push.limit_length(nearest.mass*4.5)
+	# A localized impulse causes relative bone motion. Bound its added
+	# internal energy by the dissipated energy from the same two-body hit.
+	var inverse_relative:=maxf(0.0,1.0/nearest.mass-1.0/mass)
+	if is_finite(internal_energy_budget) and inverse_relative>0.0:
+		local_push=local_push.limit_length(sqrt(maxf(0.0,internal_energy_budget*.60)*2.0/inverse_relative))
+	local_impulse_energy=.5*local_push.length_squared()*inverse_relative
 	var shared: Vector3=(initial_impulse-local_push)/mass
 	for index in bodies:
 		var body: RigidBody3D=bodies[index]
@@ -130,7 +148,15 @@ func initialize(rig: Skeleton3D, size: Vector3, mass: float, impact_velocity: Ve
 		body.linear_velocity=base_velocity+shared
 		body.angular_velocity=Vector3.ZERO
 	nearest.linear_velocity+=local_push/nearest.mass
-	nearest.apply_torque_impulse((impact_point-nearest.global_position).limit_length(size.x*0.22).cross(local_push))
+	var arm:Vector3=(impact_point-nearest.global_position).limit_length(maxf(size.x,size.y)*.65)
+	initial_torque=arm.cross(local_push)
+	if is_finite(internal_energy_budget):
+		var cap_shape:=nearest.get_child(0).shape as CapsuleShape3D
+		# Conservative lower capsule principal inertia; the joint solver can
+		# only dissipate/redistribute this bounded rotational contribution.
+		var i_min:float=.4*nearest.mass*cap_shape.radius*cap_shape.radius
+		initial_torque=initial_torque.limit_length(sqrt(2.0*i_min*maxf(0.0,internal_energy_budget-local_impulse_energy)))
+	nearest.apply_torque_impulse(initial_torque)
 	active=true
 	return true
 
@@ -168,14 +194,70 @@ func center_world() -> Vector3:
 	return root.global_position
 
 func step(delta: float) -> bool:
-	if not active or frozen: return false
+	if not active or frozen:return false
 	elapsed+=delta
+	var max_speed:=0.0;var max_spin:=0.0;grounded=false
 	for body in bodies.values():
-		if not body.global_position.is_finite() or not body.linear_velocity.is_finite(): return true
-		if body.linear_velocity.length()>40.0: body.linear_velocity=body.linear_velocity.limit_length(40.0)
-		if body.angular_velocity.length()>14.0: body.angular_velocity=body.angular_velocity.limit_length(14.0)
+		if not body.global_position.is_finite() or not body.linear_velocity.is_finite():return false
+		if body.linear_velocity.length()>40.0:body.linear_velocity=body.linear_velocity.limit_length(40.0)
+		if body.angular_velocity.length()>14.0:body.angular_velocity=body.angular_velocity.limit_length(14.0)
+		max_speed=maxf(max_speed,body.linear_velocity.length());max_spin=maxf(max_spin,body.angular_velocity.length())
+		if body.get_contact_count()>0:
+			for receiver in body.get_colliding_bodies():
+				if receiver is StaticBody3D and (receiver.collision_layer&1)!=0:grounded=true;break
+	# Initial paired response already accounted for the scored proxy. After
+	# a brief separation window, the passive articulated bodies themselves
+	# participate in real later tire/debris contacts, with no score callback.
+	if elapsed>=.35 and not course_contact_enabled:
+		course_contact_enabled=true
+		for body in bodies.values():body.collision_layer=2;body.collision_mask=1|4|8
+	# Let the hit visibly travel/tumble. Only actual contact, not time alone,
+	# enables settling; a valid airborne ragdoll never stands up or snaps.
+	if elapsed>.35 and grounded and not damping_applied:
+		damping_applied=true
+		for body in bodies.values():
+			body.linear_damp=1.6;body.angular_damp=2.4
+	if grounded and max_speed<.65 and max_spin<1.6:rested_for+=delta
+	else:rested_for=0.0
 	sync_skeleton()
-	return elapsed>=1.55
+	return elapsed>=1.55 and grounded and (rested_for>=.25 or elapsed>=5.0)
+
+func compound(parent:Node3D)->RigidBody3D:
+	# Preserve actual solver pose at handoff. No new guessed standing box,
+	# teleport, or active controller. One compound replaces all joints.
+	if not active or bodies.is_empty():return null
+	var center:=Vector3.ZERO;var momentum:=Vector3.ZERO
+	for b in bodies.values():
+		if not b.global_position.is_finite() or not b.linear_velocity.is_finite():return null
+		center+=b.global_position*b.mass;momentum+=b.linear_velocity*b.mass
+	center/=total_mass
+	var v:=momentum/total_mass
+	var compound_body:=RigidBody3D.new();compound_body.name="InertAnimalBody"
+	compound_body.top_level=true;compound_body.freeze=true;compound_body.mass=total_mass
+	compound_body.collision_layer=0;compound_body.collision_mask=0;compound_body.can_sleep=true;compound_body.continuous_cd=true
+	compound_body.linear_damp=1.8;compound_body.angular_damp=2.6
+	var pm:=PhysicsMaterial.new();pm.friction=.94;pm.bounce=.04;compound_body.physics_material_override=pm
+	compound_body.add_to_group("inert_wildlife")
+	parent.add_child(compound_body);compound_body.global_transform=Transform3D(Basis.IDENTITY,center)
+	var inertia_diag:=Vector3.ZERO;var angular_momentum:=Vector3.ZERO
+	for b in bodies.values():
+		var child:=b.get_child(0) as CollisionShape3D;var capsule:=child.shape as CapsuleShape3D
+		var shape:=CollisionShape3D.new();shape.shape=capsule;compound_body.add_child(shape)
+		shape.global_transform=child.global_transform
+		# Approximate capsule mass inertia in the frozen compound frame.
+		var r:Vector3=b.global_position-center;var ax:Vector3=b.global_basis.y.normalized()
+		var i_long:float=.5*b.mass*capsule.radius*capsule.radius
+		var i_cross:float=b.mass*(capsule.height*capsule.height+3.0*capsule.radius*capsule.radius)/12.0
+		inertia_diag+=Vector3.ONE*i_cross+(i_long-i_cross)*ax*ax+b.mass*(Vector3.ONE*r.length_squared()-r*r)
+		angular_momentum+=r.cross((b.linear_velocity-v)*b.mass)+i_cross*b.angular_velocity+(i_long-i_cross)*ax.dot(b.angular_velocity)*ax
+	compound_body.inertia=Vector3(maxf(.0001,inertia_diag.x),maxf(.0001,inertia_diag.y),maxf(.0001,inertia_diag.z))
+	var w:=angular_momentum/compound_body.inertia
+	# Remove the terrain-only bone bodies before enabling the equivalent
+	# persistent collider, never two active copies of the animal.
+	release()
+	compound_body.collision_layer=2;compound_body.collision_mask=1|4|8
+	compound_body.freeze=false;compound_body.linear_velocity=v;compound_body.angular_velocity=w.limit_length(14.0)
+	return compound_body
 
 func freeze_motion(enable: bool) -> void:
 	if not active or enable==frozen: return
@@ -200,5 +282,5 @@ func release() -> void:
 		joint.node_b=NodePath()
 	for body in bodies.values():
 		body.freeze=true
-		body.collision_mask=0
+		body.collision_layer=0;body.collision_mask=0
 	queue_free()

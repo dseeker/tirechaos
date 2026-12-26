@@ -1,14 +1,17 @@
 extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
+const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
-const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"lens_strength":1.0,"reduce_motion":false}
+const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var panel:ColorRect
 var was_paused:=false
+var prior_focus:WeakRef
+var return_button:Button
 var controls:Dictionary={}
 var status:Label
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
@@ -54,6 +57,7 @@ func save_settings() -> Error:
 
 func _validated(key:String,v:Variant) -> Variant:
 	if key in ["reduce_motion","contact_shadows"]: return v if v is bool else DEFAULTS[key]
+	if key=="outdoor_atmosphere":return clampi(int(v),0,2) if v is int else DEFAULTS[key]
 	if key=="quality":
 		return clampi(int(v),0,max_quality_index()) if v is int else DEFAULTS[key]
 	if v is float or v is int:
@@ -71,7 +75,7 @@ func set_value(key:String,value:Variant,save:=true) -> bool:
 	settings_changed.emit(key,values[key])
 	if save:
 		var err:=save_settings()
-		if is_instance_valid(status): status.text="SAVED  •  Applies immediately" if err==OK else "Could not save settings. Changes still apply."
+		if is_instance_valid(status): status.text=("SAVED  •  Applies when next Irish/Caldera/Everest map loads" if key=="outdoor_atmosphere" else "SAVED  •  Applies immediately") if err==OK else "Could not save settings."
 		return err==OK
 	return true
 
@@ -91,6 +95,13 @@ func _apply(key:String) -> void:
 			if key=="quality": DesktopVisualQuality.apply_viewport(viewport,quality)
 			for light in get_tree().get_nodes_in_group(DesktopVisualQuality.SUN_GROUP):
 				DesktopVisualQuality.apply_sun(light,quality,values["contact_shadows"])
+			if key=="quality":
+				for environment in get_tree().get_nodes_in_group(DesktopVisualQuality.SURVEYED_ENV_GROUP):
+					DesktopVisualQuality.apply_surveyed_environment(environment,quality)
+				for environment in get_tree().get_nodes_in_group(DesktopVisualQuality.OUTDOOR_ENV_GROUP):
+					DesktopVisualQuality.apply_outdoor_budget(environment,quality)
+				for environment in get_tree().get_nodes_in_group(StandaloneLighting.ENV_GROUP):
+					StandaloneLighting.apply_budget(environment,quality)
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			# Do not change the existing Web Compatibility tier.
 			viewport.scaling_3d_scale=QUALITY_SCALES[mini(quality,1)] if OS.has_feature("web") else QUALITY_SCALES[quality]
@@ -109,18 +120,39 @@ func _input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_F12 or (is_instance_valid(panel) and panel.visible and event.keycode==KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
+		if event.keycode==KEY_ESCAPE and _close_dropdowns():return
 		toggle_menu()
+
+func _close_dropdowns()->bool:
+	var found:=false
+	for control in controls.values():
+		if control is OptionButton and control.get_popup().visible:
+			control.get_popup().hide()
+			found=true
+	return found
 
 func toggle_menu() -> void:
 	if not is_instance_valid(panel): return
 	if panel.visible:
+		_close_dropdowns()
 		panel.hide()
 		get_tree().paused=was_paused
+		var previous:Variant=prior_focus.get_ref() if prior_focus!=null else null
+		prior_focus=null
+		if is_instance_valid(previous) and previous is Control and previous.is_visible_in_tree() and previous.focus_mode!=Control.FOCUS_NONE:
+			previous.grab_focus()
+		else:
+			var owner:=get_viewport().gui_get_focus_owner()
+			if is_instance_valid(owner):owner.release_focus()
 	else:
+		var owner:=get_viewport().gui_get_focus_owner()
+		prior_focus=weakref(owner) if owner!=null else null
 		was_paused=get_tree().paused
 		get_tree().paused=true
 		_sync_controls()
 		panel.show()
+		var nav:=get_node_or_null("/root/ModeNavigation")
+		return_button.text="BACK TO MODE SELECTION" if is_instance_valid(nav) and nav.hub.visible else ("BACK TO PAUSE MENU" if is_instance_valid(nav) and nav.pause_panel.visible else "RETURN TO GAME")
 		controls["master"].grab_focus()
 
 func _build_menu() -> void:
@@ -172,6 +204,13 @@ func _build_menu() -> void:
 		contact_toggle.toggled.connect(func(on:bool):set_value("contact_shadows",on))
 		shadow_row.add_child(contact_toggle)
 		controls["contact_shadows"]=contact_toggle
+		var sky_row:=_row(col,"Outdoor sky • next outdoor map")
+		var skies:=OptionButton.new()
+		skies.add_theme_font_size_override("font_size",17)
+		for text in ["Original HDRI","Atmospheric HDRI","Volumetric clouds (experimental)"]:skies.add_item(text)
+		skies.item_selected.connect(func(index:int):set_value("outdoor_atmosphere",index))
+		sky_row.add_child(skies)
+		controls["outdoor_atmosphere"]=skies
 	_slider_row(col,"lens_strength","Lens effects intensity")
 	var row:=_row(col,"Reduce cinematic motion")
 	var toggle:=CheckButton.new()
@@ -188,6 +227,7 @@ func _build_menu() -> void:
 	var reset:=Button.new()
 	reset.text="RESTORE DEFAULTS"
 	var back:=Button.new()
+	return_button=back
 	back.text="RETURN TO GAME"
 	for b in [reset,back]:
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -201,6 +241,21 @@ func _build_menu() -> void:
 		actions.add_child(b)
 	reset.pressed.connect(restore_defaults)
 	back.pressed.connect(toggle_menu)
+	# Tab and vertical focus cannot escape into the paused mode or Hub.
+	# Left/right remain native for sliders and dropdowns.
+	var items:Array[Control]=[]
+	for control in controls.values():
+		if control is Control and control.focus_mode!=Control.FOCUS_NONE:items.append(control)
+	items.append(reset);items.append(back)
+	for i in items.size():
+		var item:=items[i]
+		item.focus_next=item.get_path_to(items[(i+1)%items.size()])
+		item.focus_previous=item.get_path_to(items[posmod(i-1,items.size())])
+		item.focus_neighbor_top=item.focus_previous
+		item.focus_neighbor_bottom=item.focus_next
+		if not item is Slider and not item is OptionButton:
+			item.focus_neighbor_left=item.get_path_to(item)
+			item.focus_neighbor_right=item.get_path_to(item)
 	panel.hide()
 	_sync_controls()
 
@@ -237,6 +292,7 @@ func _sync_controls() -> void:
 		controls[key+"_label"].text="%d%%"%roundi(float(values[key])*100)
 	controls["quality"].select(values["quality"])
 	if controls.has("contact_shadows"): controls["contact_shadows"].set_pressed_no_signal(values["contact_shadows"])
+	if controls.has("outdoor_atmosphere"):controls["outdoor_atmosphere"].select(values["outdoor_atmosphere"])
 	controls["reduce_motion"].set_pressed_no_signal(values["reduce_motion"])
 
 func _label(text:String,pts:int,col:Color,heading:=false) -> Label:

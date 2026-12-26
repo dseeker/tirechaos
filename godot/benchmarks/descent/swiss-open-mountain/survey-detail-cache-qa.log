@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INITIAL BUILD ms=3359 stats={ "active_microtiles": 9, "cached_source_tiles": 2, "peak_active": 9, "peak_cache": 2, "total_source_loads": 2, "physical_micro_spacing_m": 2, "base_post_spacing_m": 10, "microtile_extent_m": 160, "max_extra_triangles": 115200, "patch_builds": 144, "max_patch_build_ms": 95.459, "total_patch_build_ms": 1306.148, "resident_patches": 144, "cached_height_grids": 9 }
+PASS true2m detail ring bounded to9 160m microtiles near actual summit
+PASS actual source detail materially differs from 10m interpolation: maximum 9.853m
+PASS 225 actual Jolt rays align to exact adaptive 2m rendered triangle height 225/225
+PASS nine actual rendered 80x80-cell microtiles use2m source detail (115,200 tris)
+PASS all 2m perimeter samples register exact coarse triangle surface, no height discontinuity
+PASS bounded adaptive streaming after kilometer-scale actual subject relocation
+PASS new actual terrain tile uses exact streamed Jolt collision
+PASS author shallow tarn bed remains exact with true survey residual disabled locally
+PASS explicit outside-pilot fallback to original actual10m surveyed detail
+SWISS SURVEY DETAIL QA 9 assertions, 0 failures; maxdelta=9.853 seam=0.0000 stats={ "active_microtiles": 0, "cached_source_tiles": 0, "peak_active": 9, "peak_cache": 2, "total_source_loads": 6, "physical_micro_spacing_m": 2, "base_post_spacing_m": 10, "microtile_extent_m": 160, "max_extra_triangles": 0, "patch_builds": 547, "max_patch_build_ms": 141.483, "total_patch_build_ms": 4915.531, "resident_patches": 144, "cached_height_grids": 0 }

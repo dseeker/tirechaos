@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":3022.355,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+PASS unchanged exact source height field and mapwide prior candidate selection
+PASS tile (14, 6) native core exact original source posts; old scratch fan removed; exact 2m border
+PASS actual coherent second surface, bounded triangles (14, 6)
+LEDGE_TILE (14, 6) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":324,"budget_base_only":false,"max_depth_m":3.76988691711426,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":42603.0205080425,"overlay_triangles":10970,"qualifying_source_triangles":5426,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7280,"visible_relief_area_m2":17605.678752346}
+PASS tile (16, 10) native core exact original source posts; old scratch fan removed; exact 2m border
+PASS actual coherent second surface, bounded triangles (16, 10)
+LEDGE_TILE (16, 10) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":324,"budget_base_only":false,"max_depth_m":3.8118558921814,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":42745.1567054419,"overlay_triangles":10170,"qualifying_source_triangles":5496,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7280,"visible_relief_area_m2":12727.8176455498}
+PASS tile (19, 30) native core exact original source posts; old scratch fan removed; exact 2m border
+PASS actual coherent second surface, bounded triangles (19, 30)
+LEDGE_TILE (19, 30) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":324,"budget_base_only":false,"max_depth_m":4.17510313440193,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":58222.2777708396,"overlay_triangles":14599,"qualifying_source_triangles":5420,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7280,"visible_relief_area_m2":28029.9693530863}
+PASS tile (5, 11) native core exact original source posts; old scratch fan removed; exact 2m border
+PASS actual coherent second surface, bounded triangles (5, 11)
+LEDGE_TILE (5, 11) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":324,"budget_base_only":false,"max_depth_m":3.58468983325211,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":55470.3973064944,"overlay_triangles":13792,"qualifying_source_triangles":6061,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7280,"visible_relief_area_m2":16443.4479170395}
+PASS tile (25, 6) native core exact original source posts; old scratch fan removed; exact 4m border
+PASS actual coherent second surface, bounded triangles (25, 6)
+LEDGE_TILE (25, 6) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":164,"budget_base_only":false,"max_depth_m":1.42762973472086,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":1807.42607889557,"overlay_triangles":616,"qualifying_source_triangles":747,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7120,"visible_relief_area_m2":220.71793730557}
+PASS tile (8, 16) native core exact original source posts; old scratch fan removed; exact 16m border
+PASS low slope remains base-only, no gratuitous jagged meadow
+LEDGE_TILE (8, 16) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":44,"budget_base_only":false,"max_depth_m":0.0,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":0.0,"overlay_triangles":0,"qualifying_source_triangles":8,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7000,"visible_relief_area_m2":0.0}
+PASS tile (19, 11) native core exact original source posts; old scratch fan removed; exact 8m border
+PASS actual coherent second surface, bounded triangles (19, 11)
+LEDGE_TILE (19, 11) {"authored_centers":0,"base_triangles":6728,"boundary_vertices":84,"budget_base_only":false,"max_depth_m":1.56267614341335,"max_lateral":0.0,"max_normal_offset":0.0,"max_source_post_error":0.0,"max_vertical":0.0,"overlay_area_m2":2052.74362417962,"overlay_triangles":536,"qualifying_source_triangles":509,"rejected_fold_triangles":0,"simplification_level":0,"source_posts":3481,"triangles":7040,"visible_relief_area_m2":184.378032386303}
+PASS authored strata depth continuous across adjacent nonperiodic bands, not independently offset triangle fans
+PASS exact underlying source, original tile edge and marker unchanged; normals normalized
+PASS overlay never touches original tile boundary, hard resident geometry cap and authored depth bound
+PASS coherent relief actual substantial surface coverage on independent steep bearings
+PASS identical repeated coherent geometry bytes from same source
+LEDGE_QA 20/20 {"base_triangles":50280,"budget_base_only_tiles":0,"fold_rejections":0,"max_authored_depth_m":4.17510313440193,"max_band_depth_continuity_error_m":0.0,"max_behind_boundary_m":9.307373046875,"max_border_error_m":0.0000585937507366907,"max_normal_length_error":0.000000178813934326172,"max_resident_vertex_attribute_bytes_upper":103680000,"max_source_post_error_m":0.0,"max_tile_triangles":21879,"max_worker_ms":469,"overlay_geometry_sha256":"ec52b2f04486d6917281e33282876774a5c6ce7d10e4bb38028b8380b32948a2","overlay_surface_area_m2":202901.021993894,"overlay_tiles":6,"overlay_triangles":50683,"relief_area_over1m_m2":75212.0096377134,"sample_tiles":7,"source_posts":24367}

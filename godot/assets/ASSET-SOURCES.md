@@ -145,3 +145,89 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 Source: https://registry.opendata.aws/copernicus-dem/ (accessed 2026-12-25); license: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf. The derived relief figure is in `benchmarks/descent/everest-full-scale/`.
 
 The mode hub illustration tiles are cropped, small WebP encodings of actual Godot viewport capture frames, with source-capture IDs and checksums recorded in `mode_hub/provenance.json`. The Career hero is a deliberately posed native Forward+ offline product/scene render of the existing Everest DEM and actual generated CareerTireArt tractor mesh, not a live gameplay screenshot or player unlock claim. See `mode_hub/README.md`. No external or synthesized concept art is used.
+
+## Radial Caldera natural rock material pass (CC0)
+- [Dark Rock](https://polyhaven.com/a/dark_rock), Amal Kumar, natural fractured dark
+  rock photographed PBR material, not a claim of literal volcanic basalt. Source
+  API reports 2421.20mm × 2421.20mm. Original 2048² JPEG color, GL normal,
+  roughness and AO downloaded from the public provider API and checked against
+  provider MD5: color `980167324d1d407197227619a80cfb71`, GL normal
+  `498cbe6f8ba1a5e08c3ea2f0ace3843c`, roughness
+  `375269be32375407880ab60ac0154ea5`, AO `4b177914921e1330f99ca37dc1de4510`.
+  Local filenames `terrain/caldera_dark_rock_*.jpg`.
+- Existing documented CC0 [Rock Ground](https://polyhaven.com/a/rock_ground)
+  (1.5m scan) and [Rocks Ground 01](https://polyhaven.com/a/rocks_ground_01)
+  (2m scan), Rob Tuytel, provide compact weathered grains and angular talus
+  in an authored charcoal/oxide volcanic palette. No additional downloads.
+  Their real-world near material scale is preserved. Distant cliff color
+  uses separate rotated and enlarged macro samples rather than repeating
+  the near periodic strata. Native AO uses the new exact rock AO map; ground
+  AO is neutral when no corresponding source AO map is available.
+- Existing legacy volcanic files retained unmodified for the axial stage.
+  This radial pass uses the explicitly documented natural CC0 materials only.
+
+## Industrial yard photographic PBR pass (CC0)
+- [Damaged Concrete Floor](https://polyhaven.com/a/damaged_concrete_floor), Rob Tuytel: 4.5 × 4.5 m photographed concrete, original provider 2K JPEG albedo, GL normals and linear AO/rough/metal packed ARM. Actual cracks, chipped slab surface and fine grain.
+- [Rusty Metal 03](https://polyhaven.com/a/rusty_metal_03), Amal Kumar: 1.35 × 1.35 m yellow-painted weathered metal, original 1K JPEG albedo, GL normals and ARM.
+- [Rusty Iron](https://polyhaven.com/a/rusty_iron), Amal Kumar: approximately 1.4955 × 1.4955 m worn oxidized iron, original 1K JPEG albedo, GL normals and ARM. Shared physical-scale triplanar material for structural work, fasteners, containers and industrial hardware.
+- Exact provider URLs, byte sizes, MD5 values, original dimensions and authors are recorded in `industrial/SOURCES.json`. All nine actual downloads verified before import. Existing documented CC0 Rock Ground and Kloofendal 48d HDR panorama reused without duplicating assets.
+
+### Swiss valley architecture and forest (v0.4 development)
+Original fictional alpine chalet/church meshes authored to preserve the existing game's 80 exact structure foundations and collision hulls, not scanned or mapped actual real buildings. New small PBR material inputs from official Poly Haven CC0 assets [Roof Slates 03](https://polyhaven.com/a/roof_slates_03), [Roof Tiles](https://polyhaven.com/a/roof_tiles), [White Plaster Rough 01](https://polyhaven.com/a/white_plaster_rough_01), [Stone Wall](https://polyhaven.com/a/stone_wall). Twelve unchanged 1K JPG diffuse/GL-normal/roughness files, 8,281,374 bytes, official API MD5 and byte size verified; per-file SHA256/source URLs in [manifest](terrain/alpine_architecture/SOURCES.json), reproducible via tools/prepare_swiss_architecture_textures.py. Same existing credited farm wood scan for timber; same licensed Fir Sapling Medium variant B and Grass Medium 02 assets for actual bounded near/mid conifer and low alpine meadow. Original colliders retained; minor facade trim/shutters are visual only.
+
+### Mature Swiss spruce (development)
+Official [Tevy Norway Spruce](https://tevy.dev/models/norway-spruce), CC0 1.0, pinned v1 dated 2026-10-26, mature original ~20.59m height. Official pinned source LOD1 and LOD2 (14,282 / 2,520 triangles) imported after exact local glTF Transform4.5.1 Meshopt0.25 decode/dequantize and Three.js r180 Basis Universal RGBA32 KTX2 decode; alpha retained and invisible alpha-zero RGB padded to nearest source color only. No fictional scan claim; originally authored mature natural tree asset. Exact source and converted SHA256, source URLs, image data and original alpha coverage in [SOURCES.json](models/mature_spruce/SOURCES.json); no unlicensed content. Reproducible conversion script needs official packages and Basis WASM as documented in its manifest. Original source geometry/materials preserved, except compatible format conversion; explicit runtime alpha scissor and mip coverage for foliage.
+
+### Mature regional woodland (development)
+- **Mature upland birch and pine** — [Silver Birch](https://tevy.dev/models/silver-birch) and [Scots Pine](https://tevy.dev/models/scots-pine), Tevy v1, CC0 1.0, official source LOD1/2 and original KTX2 texture data decoded via glTF Transform and Basis Universal; exact source and derivative SHA-256, license and data provenance in `models/upland_mature/*/SOURCES.json`. Mesh source intact; padding only transparent source atlas RGB. Runtime physical trunk source geometry retains exact parent node transforms.
+
+### Optional Alpine village weathered surfaces
+- Poly Haven CC0 [Weathered Plank Siding](https://polyhaven.com/a/weathered_plank_siding), actual original 1K JPG diffuse, GL-normal and roughness photographs, and [Grassy Cobblestone](https://polyhaven.com/a/grassy_cobblestone), actual stone/moss paving scan with the same maps. Exact original URLs, official size+MD5 and computed SHA256 recorded in `assets/terrain/swiss_village_realist/SOURCES.json`. These support original fictional Swiss architecture within its existing physical hulls and visual-only terrain-conforming footpath aprons.
+
+- **Regional ground ecological geometry** — original Poly Haven CC0 Grass Medium 01/02 source reused, deterministic complete source blade island geometry-only LODs. [Tevy Heather Clump](https://tevy.dev/models/heather-clump) and [Bracken Fern](https://tevy.dev/models/bracken-fern), official pinned v1 CC0 source LOD1/2 and original KTX2 textures decoded with glTF Transform/Basis Universal; exact source and derivative hashes in `models/upland_ground/*/SOURCES.json`. Original mesh geometry and source atlas alpha intact, transparent RGB edge padding only for botanical sources.
+
+### Schlern/Petz optional survey art
+- Provincia Autonoma di Bolzano, 2023 RGB/CIR orthophotos, CC BY 4.0; modified into survey-aligned gameplay macro-color/habitat probabilities. Official WFS Geologic Unit and ForestTypes classifications are CC0. See `assets/elevation/dolomite_survey_art/NOTICE.md` and `art_manifest.json` for attribution, URLs, source hashes and derivation limits.
+
+- Official Provincia Autonoma di Bolzano 2023 native20cm RGB orthophoto Petz and Santner landmark patches, CC BY4.0; exact WMTS tile mosaics and local luminance highpass derivatives used as bounded geographic material detail (not actual vertical-face geometry). `assets/elevation/dolomite_survey_native_ortho/NOTICE.md` and `schlern_ortho_20cm.json`.
+
+- Optional whole 5.12km Schlern aerial atlas: Autonomous Province of Bolzano Ortofoto 2023 official WMS, 1.25m rendered output, CC BY 4.0; exact coordinates, attribution and raw source hashes in [NOTICE](elevation/dolomite_survey_whole_ortho/NOTICE.md). No source heights inferred.
+- Optional directional Schlern wall materials: genuine ambientCG Rock038 and Rock045 scanned PBR, CC0; [source and packing notice](elevation/dolomite_survey_wall/NOTICE.md). Artistic material analogy only, no elevation changes.
+
+- Optional mapped Schlern plateau: official South Tyrol INSPIRE actual CC0 building footprint sources, authored facades using existing CC0 alpine architecture scans; [source notice](elevation/dolomite_survey_settlement/NOTICE.md). Separate mapped path centerlines are OpenStreetMap ODbL data, see [attribution and derivation notice](elevation/dolomite_survey_trails_osm/NOTICE.md).
+
+### Industrial photo-reference steel and raw timber correction (development opt-in)
+
+- Poly Haven CC0 [Galvanized Sheet Metal](https://polyhaven.com/a/galvanized_sheet_metal) (Amal Kumar, measured 0.870457 m), [Rusty Metal Sheet](https://polyhaven.com/a/rusty_metal_sheet) (Amal Kumar, measured 2 m), [Raw Plank Wall](https://polyhaven.com/a/raw_plank_wall) (Dimitrios Savva, measured 1.87 m). Original 1K JPG diffuse / GL normal / ARM (steel), diffuse / GL normal / roughness (wood), verified against the official API byte size and MD5; full hashes and exact source URLs in `industrial/SOURCES.json`. True neutral grey galvanization and blue-grey rust patina replace the visibly inappropriate yellow-painted metal used in the first actual native warehouse candidate; warmer light raw timber replaces overly dark aged board material on actual pallet geometry. No reference photograph is packed.
+### Optional genuine Highland / Glen Coe vicinity terrain pilot
+Measured Scottish Public Sector LiDAR Phase I DTM source, Scottish Government, SEPA and Scottish Water collaborative commissioning, March 2011–May 2012. Contains public sector information licensed under the [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). [Official open data registry](https://registry.opendata.aws/scottish-lidar/), [source GeoTIFF NN15](https://srsp-open-data.s3.amazonaws.com/lidar/phase-1/dtm/27700/gridded/NN15_1M_DTM_PHASE1.tif). All 8,886,361 exact original Float32 measured posts in a validated no-holes cropped 2981² rectangle, original nominal 1m (actual .9999944m) pixel-center spacing in EPSG:27700; no resampling, no synthetic elevation, no NoData fill. Exact raw/crop/runtime source hashes, crop window and attribution in `elevation/highland_survey/NOTICE.md` and `manifest.json`. The chosen high shoulder and game prop positions are authored gameplay, not surveyed structures or a claim to a verified named summit.
+
+- Highland measured survey habitat: Poly Haven **Mossy Rock** and **Brown Mud Rocks 01**, Rob Tuytel, CC0, original 2K photographic diffuse/normal/ARM scans. Exact official API sizes and MD5s in `terrain/highland_survey/SOURCES.json`. Habitat masks derived from measured topography and authored ecological probabilities (not actual mapped flora or satellite photography).
+- Optional geographic Highland exterior: actual [Ordnance Survey Terrain 50](https://www.ordnancesurvey.co.uk/products/os-terrain-50) July 2026 nine tiles; contains OS data © Crown copyright and database right 2026, Open Government Licence v3. Full file checksums and EPSG:27700 / vertical EPSG:5701 provenance in `elevation/highland_survey_exterior/manifest.json`. Geometry is render-only and does not change the original LiDAR physical map.
+
+### Optional real geographic Schlern exterior
+
+- Official [TINITALY 1.1](https://doi.org/10.13127/tinitaly/1.1) INGV 10 m terrain product, CC BY 4.0, used through numeric official WCS resampling at 20 m and 80 m; genuine Copernicus GLO30 data fill actual national coverage gaps. Original dimensions, hashes, full attribution and license notices are preserved in [source notice](elevation/dolomite_geographic_horizon/NOTICE.md). Render-only; no changes to physical terrain.
+
+- Optional geographic skyline mapped landcover: ESA WorldCover 2021 v200 CC BY 4.0, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Exact source data and derivation in [notice](elevation/dolomite_geographic_horizon/NOTICE.md).
+
+### Optional true-scale Swiss geographic aerial macro color
+
+- Federal Office of Topography SWISSIMAGE orthophotomosaic 2022, 2 m RGB Cloud Optimized GeoTIFF product. **©swisstopo**. Open government data; see [swisstopo OGD terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). All 121 official tile downloads verified against published SHA-256 STAC checksums, mosaicked to exactly the existing Swiss world LV95 extent and area-averaged to 5m/10m desktop and Compatibility texture samples. The photograph contains real photographed illumination and is used only for bounded visual-only macro color, retaining the existing seasonal materials, local PBR scans and all tested geometry/collision. See [derivation notice](elevation/swiss/photo/NOTICE.md), source manifest in that directory, and prepare_swiss_orthophoto.py to reproduce from official tiles.
+
+## Photographic ground and target detail (Last Light-inspired desktop lookdev)
+
+Five new real Poly Haven CC0 model sources: [Rock 09](https://polyhaven.com/a/rock_09),
+[Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02), [Tree Stump 01](https://polyhaven.com/a/tree_stump_01),
+[Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01), and
+[Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk). Full author credit,
+asset page, pinned public API file URL, exact source file MD5/size and derivative
+SHA-256 are in [photogrammetry_detail/SOURCE-MANIFEST.json](models/photogrammetry_detail/SOURCE-MANIFEST.json).
+All geometry and texture derivatives remain [CC0](https://polyhaven.com/license),
+not newly authored photogrammetry nor a claim of geographic rock/wood identity.
+Thirteen genuine source variants have explicitly budgeted near/far geometry and
+the provider's exact 1K color, GL normal and roughness/ARM JPEG bytes embedded
+once per GLB. The existing original terrain data, score and target identity are
+unchanged. Runtime support is desktop-only and explicitly opt-in while the
+environment-wide lookdev acceptance is pending. Web exports exclude these
+desktop experimental resources.

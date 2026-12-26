@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":2317.174,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+PASS actual exact source terrain and geographic habitat loaded
+PASS actual complete 55 official CC0 footprints and matching source part records loaded
+PASS all three verified Schlernhaus actual footprint IDs instantiated
+PASS full map footprint accounting: no silently fabricated or missing source buildings
+PASS all actual footprint ground-wall vertices match current measured physical ground and source polygon positions; max error 0.000060m
+PASS all physical building collision triangles are exact visible shell vertices; no score group or unseen wall
+PASS verified real Schlernhaus footprint area and Alpenverein independent geographic location
+PASS main landmark actual detailed window, facade, pitched roof geometry built
+PASS authored joined roofs, projecting bay and landmark belfry geometry enabled
+PASS bounded dark rough weathered zinc material parameters, not native visual claim
+PASS all three original actual CC0 rubble scan resources bound to weathered shader
+PASS material and decorative reveals preserve exact structural mesh and collider triangle counts
+PASS existing fictional target overlap guards mapped building placement without moving target
+PASS actual Jolt ray contacts exact mapped Schlernhaus wall, not a blocking proxy
+SCHLERN WHEEL STEP 0 pos=(-6.195893, 1554.529, 488.7169) to_wall=2.63337922096252 vel=(-3.959979, 0.0, 6.943482) contacts=0
+SCHLERN WHEEL STEP 12 pos=(-6.589753, 1554.529, 489.4075) to_wall=1.83837652206421 vel=(-3.92056, 0.0, 6.874365) contacts=0
+SCHLERN WHEEL STEP 24 pos=(-6.979692, 1554.529, 490.0912) to_wall=1.05128049850464 vel=(-3.881533, 0.0, 6.805935) contacts=0
+SCHLERN WHEEL STEP 36 pos=(-7.349703, 1554.529, 490.7125) to_wall=0.32829546928406 vel=(-1.917303, -0.0, 0.059919) contacts=1
+SCHLERN WHEEL STEP 48 pos=(-7.530814, 1554.529, 490.6833) to_wall=0.26386144757271 vel=(-1.802808, -0.0, -0.289876) contacts=0
+SCHLERN WHEEL STEP 60 pos=(-7.710121, 1554.529, 490.6545) to_wall=0.20008206367493 vel=(-1.784863, -0.0, -0.28699) contacts=0
+PASS actual Jolt rigid wheel-like body hits and decelerates at real mapped physical wall; no fabricated score
+SCHLERN MAPPED SOLVER {"contact":true,"engine":"Jolt Physics","incoming_mps":8.0,"point":"(-7.500501, 1554.529, 491.0044)","remaining_mps":0.805941462516785,"wall_source":1015228}
+PASS actual separately ODbL 167 clipped trail pieces / 5,639 source segments /58.35 km
+PASS actual runtime OpenStreetMap attribution displayed with mapped route source
+PASS actual source mapped routes near both Petz and Schlernhaus, not invented straight line
+PASS actual emitted trail mesh vertices conform original measured ground with 3.4cm visual clearance, multiple map sectors
+PASS bounded streamed trail geometry and zero extra trail colliders
+PASS actual CC0 tiny source grass geometry bounded on high-cover plateau regions
+SCHLERN MAPPED PLATEAU SNAPSHOT {"built":55,"facade_triangles":56712,"grass_instances":0,"grass_peak_instances":3173,"grass_peak_triangles":155135,"grass_triangles":0,"main_hut_present":true,"physical_collider_triangles":1509,"shell_triangles":1979,"skipped":[],"source_count":55,"source_grass_variants":3,"trails":{"active_cells":19,"active_triangles":6940,"map_cells":622,"peak_cells":19,"peak_triangles":6940,"physical_colliders":0,"source_hash":"460c75f40a06f0b3a8173e7bcc539e4e1c9fb097fcbab34eedc5b1f9e7308b67","source_length_m":58351.044,"source_pieces":167,"source_segments":5639,"transformed_segments":7468},"windows":671}
+SCHLERN MAPPED PLATEAU QA 21/21

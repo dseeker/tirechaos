@@ -47,6 +47,7 @@ func choose(option: OptionButton, index: int) -> void:
 
 func _run() -> void:
 	lab = (load("res://scenes/tire_lab.tscn") as PackedScene).instantiate()
+	lab.full_course=false # explicitly test the preserved compact physics lesson
 	root.add_child(lab)
 	for _i in 10:
 		await process_frame

@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS surveyed 10.24x10.24km native metre-scale terrain
+PASS measured elevation extremes independently sampled
+PASS source ridge launch at 2666.47m absolute altitude
+PASS 256 scenic chunks and 9 exact collision chunks at launch
+PASS 121 actual Jolt ray heights align to triangulated source posts: 121/121
+PASS exact LOD perimeter registration without skirts
+EAST VIEW distance=4725.6845703125 church_altitude=1514.81774902344 minimum_clearance=9.26370609977903
+PASS clear real source line of sight toward east settlement church tower
+SLOPE COUNTS mellow/moderate/steep=(2445, 6277, 687)
+PASS real survey contains flat benches, moderate descents, steep relief
+PASS streamed exact collision at Steinbach
+PASS streamed exact collision at Schneedorf
+PASS streamed exact collision at Alpenfeld
+PASS streamed exact collision at Talwiese
+PASS authored bounded shallow pond 0 exact physical bed at 2075.18 m absolute
+PASS authored bounded shallow pond 1 exact physical bed at 2185.86 m absolute
+PASS authored bounded shallow pond 2 exact physical bed at 1500.88 m absolute
+PASS authored bounded shallow pond 3 exact physical bed at 1543.89 m absolute
+PASS bounded collision residence across opposite valleys
+PASS actual source edge is failure boundary; valley is not forced endpoint
+SWISS OPEN TERRAIN QA 18 assertions, 0 failures; chunk builds=72

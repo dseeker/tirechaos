@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DOLOMITE SURVEY SOURCE {"decode_verify_ms":2229.74,"float32_source_memory_bytes":45185284,"full_source_hash":"eb4204b722fef9f5bcb7f21fef1b1f79af898de6e1b4564a617e02bfa36d4f09","original_float32_hash":"f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28","posts":11296321,"source_max_xz":[4188.0,4200.0],"source_origin_xz":[-4212.0,-4200.0],"source_spacing_m":2.5,"status":"all original measured Float32 posts verified"}
+PASS actual original source plus both checksummed official geographic exterior rasters loaded
+PASS all exact registered 80m and 20m source posts decoded
+PASS true geographic source coverage for every bearing; 359/360 potential farther horizon angles, not visibility guarantee
+PASS old exact mixed-resolution apron perimeter unchanged at all 1924 emitted edge posts
+PASS actual local seam height continuous over 5mm probe: 0.01562499453939, unresolved national-vs-regional edge residual max 140.368017578125m locally blended
+PASS no global or arbitrary vertical shift: exactly independent national/EGM2008 terrain beyond480m seam
+PASS actual geographic ring 0 exact projected area / finite 40.0m LOD
+PASS actual unequal-spacing seam ring 0 exact area, no wall/skirt
+PASS actual geographic ring 1 exact projected area / finite 80.0m LOD
+PASS actual unequal-spacing seam ring 1 exact area, no wall/skirt
+PASS actual geographic ring 2 exact projected area / finite 160.0m LOD
+PASS actual unequal-spacing seam ring 2 exact area, no wall/skirt
+PASS actual geographic ring 3 exact projected area / finite 320.0m LOD
+PASS all emitted triangles positive and complete 80km exterior projected coverage without overlaps: 320.0
+PASS actual mesh heights match geographic renderer function <1mm and normalized actual vertex normals
+PASS bounded 32 render meshes / actual finite exterior triangle budget: 502280
+PASS original gameplay bounds / measured summit / collision spacing unchanged
+GEOGRAPHIC_HORIZON_QA 17/17 {"max_5mm_continuity_m":0.0156249945393938,"max_edge_error_m":0.0,"max_edge_normal_difference":0.0,"max_mesh_source_error_m":0.00006103515625,"max_normal_length_error":0.000000119209289550781,"max_regional_vs_national_edge_residual_m":140.368017578125,"mesh":{"bridge_triangles":8544,"camera_far_m":65000.0,"inner_exact_m":4160.0,"mesh_count":32,"seam_fade_m":480.0,"source_coverage_m":[80000,80000],"source_loaded":true,"triangles":502280,"vertices":260300},"mesh_cpu_ms":1878,"minimum_triangle_area_m2":320.0,"original_perimeter_posts":1924,"projected_area_m2":6330777600.0}

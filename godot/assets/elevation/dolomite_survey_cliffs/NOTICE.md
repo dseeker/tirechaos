@@ -1,0 +1,3 @@
+# Actual Schlern/Petz source-gradient field
+
+Derived solely from the original Provincia Autonoma di Bolzano CC0 2.5m LiDAR survey posts in `../dolomite_survey` (same actual source bytes and exact original Float32 hash). `tools/analyze_dolomite_survey_cliffs.py` computes actual native central-difference geometric normal at every 2.5m post; RGB encodes normalized world XYZ components, not albedo, artificial fracture detail, or a new source height. No new displacement, collision or overhang data. Actual source survey metadata and full license are in the adjacent original survey asset notice. See `cliff_manifest.json` for exact sample errors against game visual grid triangle interpolation and map-wide steep slope counts.

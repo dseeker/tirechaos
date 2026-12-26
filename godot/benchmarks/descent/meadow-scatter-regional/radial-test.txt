@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual 1.44 × .96 km Irish region loaded
+PASS default regional runtime automatically consumes official template data
+PASS authored compact templates cover full grid with source provenance
+PASS actual physical grid geometry fingerprint accepted
+PASS all launch-area roots follow exact collision triangles and marked site clearances
+PASS bounded per-update cell creation at far branch 0
+PASS actual far branch habitat detail and physical grounding 0
+PASS independent reactivation deterministic branch 0
+PASS bounded per-update cell creation at far branch 1
+PASS actual far branch habitat detail and physical grounding 1
+PASS independent reactivation deterministic branch 1
+PASS bounded per-update cell creation at far branch 2
+PASS actual far branch habitat detail and physical grounding 2
+PASS independent reactivation deterministic branch 2
+PASS actual Jolt terrain ray verifies representative distant planted roots
+PASS all original target IDs, parked carton set and physical scenery counts retained
+PASS bounded resident/cached cells independent of 9680-cell domain
+RADIAL SCATTER ms=17021 profile=low authored templates=1200 peak cells=69 peak instances=3487 per cell max generation ms=4.788 triangles=183318 targets=99 parked cartons=49 physical bodies=99
+PASS natural actual radial starter release hits without position/score injection
+RADIAL SCATTER QA 18 checks, 0 failures; score=314

@@ -19,20 +19,56 @@ var snow_front_keys:Array[Vector2i]=[]
 var companion_keys:Array[Vector2i]=[]
 var total_builds:=0
 var max_resident:=0
+var geology_colors:=PackedColorArray()
+## Opt-in native appearance, never used for collision or geographic height.
+const SURVEY_RELIEF_FLAG:="--everest-survey-relief"
+var survey_relief_visual:=false
+
+func set_survey_sun_occlusion(enabled:bool)->void:
+	if is_instance_valid(visual_material) and survey_relief_visual:
+		visual_material.set_shader_parameter("survey_sun_occlusion",enabled)
+
+func _scenic_mesh(k:Vector2i)->ArrayMesh:
+	# Reuse every actual 30m post; visual elevation and normals now match
+	# physical mesh everywhere. Still no distant collision activation.
+	return _fine_mesh(k) if survey_relief_visual else _coarse_mesh(k)
 
 func build()->void:
+	survey_relief_visual=SURVEY_RELIEF_FLAG in OS.get_cmdline_user_args() and not OS.has_feature("web")
+	# One immutable source-derived shape field used by all visual LODs.
+	# Collider vertices/indices remain exactly the surveyed mesh.
+	geology_colors.resize(DEM.dimensions.x*DEM.dimensions.y)
+	for iz in DEM.dimensions.y:
+		for ix in DEM.dimensions.x:
+			geology_colors[iz*DEM.dimensions.x+ix]=EverestMaterialCoverage.shape_at(DEM,ix,iz)
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/everest_geospatial.gdshader")
+	if survey_relief_visual:
+		visual_material.set_shader_parameter("survey_relief_visual",true)
+		visual_material.set_shader_parameter("survey_relief_map",load("res://assets/elevation/everest/everest_survey_relief.png"))
+		visual_material.set_shader_parameter("survey_sun_occlusion",true)
+		visual_material.set_shader_parameter("survey_shadow_end_m",150.0 if WebProfile.compatibility() else 420.0)
 	for role in ["snow","rock"]:
 		var id: String="snow_02" if role=="snow" else "marble_cliff_03"
 		for channel in ["albedo","normal","roughness"]:
 			visual_material.set_shader_parameter(role+"_"+channel,load("res://assets/terrain/%s_%s.jpg"%[id,channel]))
+	visual_material.set_shader_parameter("snow_patch_albedo",load("res://assets/terrain/snow_03_albedo.jpg"))
+	visual_material.set_shader_parameter("scree_albedo",load("res://assets/terrain/rock_ground_02_albedo.jpg"))
+	visual_material.set_shader_parameter("ice_albedo",load("res://assets/terrain/glacial_ice_albedo.jpg"))
+	visual_material.set_shader_parameter("ice_roughness",load("res://assets/terrain/glacial_ice_roughness.jpg"))
+	# Renderer-specific terrain reflectance compensation. The actual GL
+	# audit clips snow even with normalized nonphysical daylight; isolate
+	# compensation to terrain so tire and HUD retain their true contrast.
+	if WebProfile.compatibility():
+		var physical_units:=bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
+		visual_material.set_shader_parameter("snow_renderer_gain",.83 if physical_units else .58)
+		visual_material.set_shader_parameter("rock_renderer_gain",.90 if physical_units else .70)
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
 			var m:=MeshInstance3D.new()
 			m.name="Scenic_%d_%d"%[x,z]
-			m.mesh=_coarse_mesh(key)
+			m.mesh=_scenic_mesh(key)
 			m.material_override=visual_material
 			m.position=_chunk_origin(key)
 			m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -110,7 +146,10 @@ func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Ar
 	max_resident=maxi(max_resident,fine.size())
 
 func _activate(k:Vector2i)->void:
-	var mesh:=_fine_mesh(k)
+	# Native full-survey scenic mesh is byte-identical to the exact fine
+	# geometry; share its arrays rather than allocate a duplicate visual mesh.
+	# The same trimesh collider is still created and streamed on demand.
+	var mesh:ArrayMesh=coarse[k].mesh if survey_relief_visual else _fine_mesh(k)
 	var body:=StaticBody3D.new()
 	body.name="Physical_%d_%d"%[k.x,k.y]
 	body.position=_chunk_origin(k)
@@ -136,14 +175,19 @@ func _activate(k:Vector2i)->void:
 # Use smooth, global source-neighbor normals on render vertices. Physical
 # normal query reports the actual triangle facet, independent of LOD.
 func _vnormal(ix:int,iz:int)->Vector3:
-	return Vector3(DEM.sample_vertex(ix-1,iz)-DEM.sample_vertex(ix+1,iz),DEM.spacing_m*2.0,DEM.sample_vertex(ix,iz-1)-DEM.sample_vertex(ix,iz+1)).normalized()
+	return EverestMaterialCoverage.source_normal(DEM,ix,iz)
+func _geology(k:Vector2i,ix:int,iz:int)->Color:
+	var x:=clampi(k.x*CHUNK_CELLS+ix,0,DEM.dimensions.x-1)
+	var z:=clampi(k.y*CHUNK_CELLS+iz,0,DEM.dimensions.y-1)
+	return geology_colors[z*DEM.dimensions.x+x]
 func _vertex(k:Vector2i,ix:int,iz:int)->Vector3:
 	return Vector3(ix*DEM.spacing_m,DEM.sample_vertex(k.x*CHUNK_CELLS+ix,k.y*CHUNK_CELLS+iz),iz*DEM.spacing_m)
-func _arrays(v:PackedVector3Array,n:PackedVector3Array,idx:PackedInt32Array)->ArrayMesh:
+func _arrays(v:PackedVector3Array,n:PackedVector3Array,c:PackedColorArray,idx:PackedInt32Array)->ArrayMesh:
 	var a:=[]
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX]=v
 	a[Mesh.ARRAY_NORMAL]=n
+	a[Mesh.ARRAY_COLOR]=c
 	a[Mesh.ARRAY_INDEX]=idx
 	var result:=ArrayMesh.new()
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
@@ -151,17 +195,19 @@ func _arrays(v:PackedVector3Array,n:PackedVector3Array,idx:PackedInt32Array)->Ar
 func _fine_mesh(k:Vector2i)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var n:=PackedVector3Array()
+	var c:=PackedColorArray()
 	var idx:=PackedInt32Array()
 	var stride:=CHUNK_CELLS+1
 	for z in stride:
 		for x in stride:
 			v.append(_vertex(k,x,z))
 			n.append(_vnormal(k.x*CHUNK_CELLS+x,k.y*CHUNK_CELLS+z))
+			c.append(_geology(k,x,z))
 	for z in CHUNK_CELLS:
 		for x in CHUNK_CELLS:
 			var i:=z*stride+x
 			for j in [i,i+1,i+stride,i+1,i+stride+1,i+stride]:idx.append(j)
-	return _arrays(v,n,idx)
+	return _arrays(v,n,c,idx)
 
 # Coarse grid cells fan around their real sampled center. A cell touching
 # a tile edge has *all* full-resolution edge vertices, making neighboring
@@ -169,6 +215,7 @@ func _fine_mesh(k:Vector2i)->ArrayMesh:
 func _coarse_mesh(k:Vector2i)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var n:=PackedVector3Array()
+	var c:=PackedColorArray()
 	var idx:=PackedInt32Array()
 	for z in range(0,CHUNK_CELLS,COARSE_STRIDE):
 		for x in range(0,CHUNK_CELLS,COARSE_STRIDE):
@@ -185,9 +232,11 @@ func _coarse_mesh(k:Vector2i)->ArrayMesh:
 			var base:=v.size()
 			v.append(_vertex(k,center.x,center.y))
 			n.append(_vnormal(k.x*CHUNK_CELLS+center.x,k.y*CHUNK_CELLS+center.y))
+			c.append(_geology(k,center.x,center.y))
 			for p in perimeter:
 				v.append(_vertex(k,p.x,p.y))
 				n.append(_vnormal(k.x*CHUNK_CELLS+p.x,k.y*CHUNK_CELLS+p.y))
+				c.append(_geology(k,p.x,p.y))
 			for i in perimeter.size():
 				idx.append(base);idx.append(base+1+i);idx.append(base+1+(i+1)%perimeter.size())
-	return _arrays(v,n,idx)
+	return _arrays(v,n,c,idx)

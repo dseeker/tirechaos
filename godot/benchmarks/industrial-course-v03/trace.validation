@@ -1,0 +1,21 @@
+final-industrial_course_qa.jsonl: 1098 records, 4 launches, 13 score events; all sequence, score and sample invariants passed
+{
+  "camera_impact": 13,
+  "contact_enter": 78,
+  "contact_exit": 76,
+  "course_changed": 2,
+  "industrial_section": 9,
+  "industrial_target_contact": 9,
+  "key_action": 2,
+  "launch": 4,
+  "sample": 192,
+  "session_end": 1,
+  "session_start": 1,
+  "slider_changed": 4,
+  "target_contact_enter": 430,
+  "target_contact_exit": 252,
+  "target_scored": 13,
+  "trial_complete": 3,
+  "trial_ready": 5,
+  "trial_reset": 4
+}

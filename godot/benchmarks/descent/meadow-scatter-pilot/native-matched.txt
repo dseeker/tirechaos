@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SCATTER VIEW 01-ready-before error=0 size=(960, 540) authored=1907 nodes=299 resident=0 tri=0 draws=492 primitives=376269
+SCATTER VIEW 02-ground-before error=0 size=(960, 540) authored=1907 nodes=299 resident=0 tri=0 draws=241 primitives=195564
+SCATTER VIEW 03-ground-after error=0 size=(960, 540) authored=2591 nodes=114 resident=703 tri=57768 draws=249 primitives=200089
+SCATTER VIEW 04-ready-after error=0 size=(960, 540) authored=2591 nodes=94 resident=535 tri=45912 draws=502 primitives=383931

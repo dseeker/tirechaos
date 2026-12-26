@@ -17,6 +17,7 @@ def validate(path: Path) -> None:
     scored = collections.defaultdict(set)
     scores = collections.Counter()
     counts = collections.Counter(r["event"] for r in records)
+    target_counts = {r["trial"]:r["data"]["targets"] for r in records if r["event"]=="trial_ready"}
     for record in records:
         event, trial, data = record["event"], record["trial"], record["data"]
         if event == "target_scored":
@@ -25,12 +26,12 @@ def validate(path: Path) -> None:
             scores[trial] += data["points"]
         if "score" in data:
             assert scores[trial] == data["score"], (event, trial, scores[trial], data["score"])
-            assert 0 <= data["knocked"] <= 27
+            assert 0 <= data["knocked"] <= target_counts.get(trial,27)
             assert len(scored[trial]) == data["knocked"]
         if event == "sample":
             assert all(math.isfinite(x) for x in data["center"])
-            assert len(data["targets"]) == 27
-            assert len({t["id"] for t in data["targets"]}) == 27
+            assert len(data["targets"]) == target_counts.get(trial,27)
+            assert len({t["id"] for t in data["targets"]}) == target_counts.get(trial,27)
             if "soft_positions" in data:
                 assert len(data["soft_positions"]) == data["vertices"]
     print(f"{path.name}: {len(records)} records, {counts['launch']} launches, "

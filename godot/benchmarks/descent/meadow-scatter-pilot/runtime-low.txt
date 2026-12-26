@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual default career runtime selects correct baked/fallback path
+PASS official layout resource consumed without plugin runtime
+PASS camera-local instance residency
+PASS actual terrain/clearance fingerprint matches
+RUNTIME ART baked=true setup_ms=12911 total=4642 resident=1993 active triangles=107926 batches=195 targets=62 physical bodies=108
+PASS natural default career launch still physically hits target
+SCATTER RUNTIME QA 5 checks, 0 failures; score=315

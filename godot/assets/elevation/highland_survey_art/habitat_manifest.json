@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "exact_float32_source_sha256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "source_crop_sha256": "8fc3f407c3967207c71958f3e4a1366836a3e2f46acd0974d70faa33e19934da",
+  "source_stride_posts": 5,
+  "source_sample_spacing_m": 4.99997199999998,
+  "source_world_min_xz": [
+    -1675.99068159999,
+    -2005.98876639999
+  ],
+  "source_world_max_xz": [
+    1303.99263039999,
+    973.994545599996
+  ],
+  "source_grid": [
+    597,
+    597
+  ],
+  "source_channels": {
+    "habitat_weights": "rough grass, heather, wet peat/soil, exposed rock/scree probability normalized",
+    "plant_likelihood": "heather, wet grass/sedge proxy, scree clasts, drainage-derived wetness",
+    "geom_exposure": "steep cliff, scree slope/roughness, locally exposed ridge, north aspect",
+    "survey_light_normals": "actual smoothed terrain gradient normal encoded XYZ"
+  },
+  "source_limit": "Original measured LiDAR DTM geometry; deterministic habitat probabilities from actual slope, elevation, D8 unfilled drainage, relative terrain and aspect plus coherent authored patches; NOT a surveyed species, vegetation, water table, geology or actual aerial photo claim.",
+  "metrics": {
+    "actual_samples": 356409,
+    "flow_cells_with_downstream": 354399,
+    "flow_max_cells": 41706,
+    "slope_ge45_posts": 65834,
+    "role_mean": [
+      0.38219393470614954,
+      0.1640110914755396,
+      0.10371745082281279,
+      0.3500775229954976
+    ],
+    "heather_prob_ge30": 118929,
+    "sedge_prob_ge30": 123240,
+    "clast_prob_ge30": 145046,
+    "wet_prob_ge55": 40210,
+    "cliff_prob_ge50": 79284
+  },
+  "maps": [
+    {
+      "file": "habitat_weights.png",
+      "mode": "RGBA",
+      "size": [
+        597,
+        597
+      ],
+      "pixel_sha256": "4810d13653ad903c1eb8e6dc23e87b98852f5672a493c243a7f8f76df45da355",
+      "png_sha256": "c7257f26e6dcf1655d6177c181cd2b085517d29493a29e659021333312cdbfa3"
+    },
+    {
+      "file": "plant_likelihood.png",
+      "mode": "RGBA",
+      "size": [
+        597,
+        597
+      ],
+      "pixel_sha256": "d075d4ca77a2a181f2049a06ce9c0534ccd727e27a69ca86f93aec1e1b8f4168",
+      "png_sha256": "1c836fb319ecc37c97ecb81c6de195164ce7a497bd8fcbc8300426f6ea41a696"
+    },
+    {
+      "file": "geom_exposure.png",
+      "mode": "RGBA",
+      "size": [
+        597,
+        597
+      ],
+      "pixel_sha256": "e92694f1376656c58ec5b89e33f3c06f7b7b5bac5669cf126a8ddbc527963884",
+      "png_sha256": "64275b0d8e409534f23089568a9809dcc8643a7b64d893b342cf75d9c48db3ac"
+    },
+    {
+      "file": "survey_light_normals.png",
+      "mode": "RGB",
+      "size": [
+        597,
+        597
+      ],
+      "pixel_sha256": "59f113177921319675dfef4747fe1483d722c5e1a348801571463c351c4d5593",
+      "png_sha256": "c0203ad0f5cd222a2a8da76cf3d013d7eff28c9a16f65f1d1c142af97106319d"
+    }
+  ]
+}

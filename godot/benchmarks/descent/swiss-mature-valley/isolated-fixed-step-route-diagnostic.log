@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=8976
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+TARGET FIELD authored placements=8976
+PASS actual optional ridge selected in earned career
+PASS actual optional seat releases legal SUV at world compass bearing
+ACTUAL SECOND ROUTE progress tick=0 path=0.0 velocity=13.984489440918 state=RUNNING
+ACTUAL SECOND ROUTE progress tick=3600 path=214.778522737324 velocity=7.21164417266846 state=RUNNING
+OPTIONAL NATURAL CAREER {"bearing":135.0,"bearing_end_deg":140.859186628628,"camera_frames":6184,"drop_m":44.67578125,"end_xyz":[-235.033309936523,1526.79699707031,662.6962890625],"framed":6184,"hits":2,"path_m":272.290148375527,"pond_entries":0,"radial_m":261.34228515625,"score":1011,"seat":4,"state":"RUN COMPLETE","target_peak":48,"tiles":9,"valley":""}
+FAIL actual optional route physically ends after meaningful natural descent
+PASS actual path vs radial measurement, framed camera and bounded terrain
+PASS optional route score exactly conserved from actual events
+SWISS OPTIONAL RADIAL CAREER QA 5 assertions, 1 failures

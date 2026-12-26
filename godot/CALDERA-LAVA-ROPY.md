@@ -1,0 +1,20 @@
+# Experimental flowing pāhoehoe surface
+
+Requires all four opt-ins: `--caldera-eroded --caldera-lava-art --caldera-lava-art-refined --caldera-lava-ropy`. Previous first/refined profiles unchanged. Both terrain shader paths share continuous world-metre flow fields, no Voronoi polygons in this profile. Broad moving exposed tongues, anisotropic ribbons and unequal transverse ropy folds, centimetre-scale shading relief, smoother molten surface, cooler rough banks and sparse bubbles. Uses the existing licensed rock scan. The bounded local vent smoke/refraction system remains cosmetic; the smaller native high-quality screen-read haze is omitted on web/low budget.
+
+## Photographic references
+
+Public-domain USGS images inspected as art references, not raster textures, not game screenshots:
+- [Pāhoehoe ropes, Wahaula 1989, J.D. Griggs / USGS](https://www.usgs.gov/media/images/pahoehoe-kilauea-eruption-1989): note red exposed tongue, dark nested cooling folds.
+- [Wide lava channel, June 21 2018, Hawaiian Volcano Observatory / USGS](https://www.usgs.gov/media/images/kilauea-volcano-wide-lava-channel): note larger dark moving crust over fluid lava and restrained incandescent boundaries.
+- [Active lava flow, January 3 2025, M. Patrick / USGS](https://www.usgs.gov/media/images/january-3-2025-active-kilauea-lava-flow): layered active breakout.
+- [Sluggish pāhoehoe, June 20 2018, HVO / USGS](https://www.usgs.gov/media/images/kilauea-volcano-sluggish-pahoehoe): overflow and cooling folds.
+
+All source pages explicitly label the photographs Public Domain. Art inspiration only; no claim that authored fictional terrain is measured Kīlauea.
+
+## Verification
+
+Whole-map CPU exact shader-field mirror: 4,074 authoritative negative-SDF samples, 5 pools, 3 feeders, 3 fissure groups, all 8 bearings. 14/14 checks. Strongly exposed surface samples increased 109 to 787; 706/787 remain strong 30cm along flow. 67.84% of samples remain cool; mean near hot fraction 17.23%, far 15.88%; temporal changes at 92.12% of samples. Pool-centre 10cm coordinate metric error at most 0.052mm. Positive SDF returns zero heat. Dry bank unchanged. Actual hazard shape, collision meshes, thermal behavior, score and terminal state are unchanged by this art source.
+
+The first real native run exposed radial starburst and moiré caused by rotating absolute coordinates. Corrected with stable physical-family metre charts (affine within pools; curved arc and radial feeder coordinates) and lower-frequency, shaded micro-fold relief. The chart metric test catches the centre singularity.
+Actual natural motion QA 9/9, bit-identical to baseline/refined physical JSON: 102.410645m path, target B3-EXP-00-02, score351, 488 actual lava positions, 487 heat ticks, peak/final4.058333s, 19 splashes, 102 contact smoke, 2.008333s sustained rest, Jolt height error 0.000003624m. Prior refined field regression 12/12. The source checkpoint first prototype captured all 8 bearings + crater, but actual images exposed starburst and moiré. The corrected compact fixture (`--ropy-ab --ropy-compact`) captured 9 frames, 4 actual matched locations (crater, east, northwest, southeast) plus crater motion clock8→14. 70.27% of pixels changed >5 RGB level, mean absolute RGB error25.61. Native corrected frames show wider flowing molten tongues and dark nested ridge patterns, no exaggerated spoke/starburst or severe grid moiré. However normalized software GL warm molten pixels are clipped in crater17.94% and NW17.49% (prior2.31% and1.41%); near ribbons remain smooth/fuzzy and stylized. This is a material experiment, **not approved as photoreal or default**. Further high-temperature radiance/exposure calibration and textured liquid skin/physical-height-aware cooling lobes are needed. All captures use actual game world, same pose and READY state, no gameplay trajectory claim. This is a material pilot; actual height remains flat where the existing physical lava mesh is flat, not a shallow-fluid simulation or displaced geometry. Software GL is not real GPU acceptance.

@@ -68,6 +68,13 @@ vec3 carcass_deform(vec3 p) {
 	return p+patch_displacement(p,contact_patch_a,contact_point_a)+patch_displacement(p,contact_patch_b,contact_point_b);
 }
 
+// Explicit opt-in WIP cosmetics: 30 original masks, 2 premium per class.
+uniform bool livery_neutral=false;
+uniform int livery_index=-1;
+uniform vec3 livery_primary=vec3(.20,.04,.03);
+uniform vec3 livery_secondary=vec3(.55,.35,.08);
+uniform vec3 livery_ink=vec3(.65,.66,.68);
+uniform sampler2D livery_masks:filter_linear_mipmap,repeat_disable;
 uniform float thermal_char=0.0;
 uniform float thermal_heat=0.0;
 void vertex() {
@@ -113,9 +120,32 @@ void fragment() {
 	float liner=clamp(part.b,0.0,1.0);
 	float groove=(1.0-tread.r)*crown;
 	float marked=side.r*(1.0-crown)*(1.0-liner);
-	vec3 rubber=compound_albedo*(0.66+0.74*arm.r)+rgb*0.39;
+	vec3 base_tint=compound_albedo;
+	if(livery_neutral){
+		// The source scan is warm-tinted in the previous garage. Preserve
+		// luminance and relief while cancelling the baked chroma on rubber.
+		float gray=dot(rgb,vec3(.2126,.7152,.0722));
+		float base_gray=dot(base_tint,vec3(.2126,.7152,.0722));
+		rgb=mix(rgb,vec3(gray),.88);base_tint=mix(base_tint,vec3(base_gray),.85);
+	}
+	vec3 rubber=base_tint*(0.66+0.74*arm.r)+rgb*0.39;
 	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*.10),vec3(.014,.0145,.015),liner);
 	ROUGHNESS=mix(clamp(compound_roughness+(arm.g-.7)*.30+groove*.12-marked*.035,.42,.98),.65,liner);
+	// Decal uses original undeformed coordinates, so it remains aligned
+	// with tire flex. Explicitly exclude tread crown, inner liner and bead
+	// opening. Roughness, scan normal and wear remain those of rubber.
+	if(livery_index>=0&&livery_index<30){
+		float face=(1.0-smoothstep(.04,.18,crown))*(1.0-smoothstep(.02,.10,liner))*
+			smoothstep(.10,.15,radial)*(1.0-smoothstep(.68,.72,radial))*
+			smoothstep(.17,.24,abs(tire_pos.z)/max(width,.001));
+		vec2 lu=vec2(mix(1.0-u,u,front),(float(livery_index)*64.0+3.5+clamp(radial,0.0,1.0)*57.0)/1920.0);
+		vec3 masks=clamp(texture(livery_masks,lu).rgb*face,vec3(0.0),vec3(1.0));
+		float texture_variation=.70+.30*arm.r;
+		ALBEDO=mix(ALBEDO,livery_primary*texture_variation,masks.r*.86);
+		ALBEDO=mix(ALBEDO,livery_secondary*texture_variation,masks.g*.82);
+		ALBEDO=mix(ALBEDO,livery_ink*texture_variation,masks.b*.82);
+		ROUGHNESS=mix(ROUGHNESS,clamp(ROUGHNESS*.91,.48,.94),max(masks.r,max(masks.g,masks.b))*.45);
+	}
 	vec3 ground=texture(soil_sectors,vec2(u,.5)).rgb;
 	float dirt=clamp(ground.r*(crown+part.g*.30)*(1.0-liner),0.0,.92);
 	vec3 soil=mix(vec3(.105,.079,.050),vec3(.045,.031,.018),clamp(ground.g,0.0,1.0));

@@ -68,7 +68,9 @@ func _process(delta:float) -> void:
 		"paused":get_tree().paused,
 		"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
-		"qa_descent_events":descent_events
+		"qa_descent_events":descent_events,
+		"world_preview_active":WorldPreviewProfile.active(),
+		"world_preview_flags":WorldPreviewProfile.selected()
 	}
 	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused","time","tick","rest_time","auto_return_remaining"]:
 		if key in scene: status[key]=scene.get(key)
@@ -100,6 +102,28 @@ func _process(delta:float) -> void:
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
+		# Read-only current active map, independently matched against terminal
+		# event captured before auto-ready. Never use hardcoded compact extents.
+		status["physical_bounds"]=scene.world.physical_bounds()
+		status["regional_map"]=scene.world.regional_profile!=null
+		status["world_instance_id"]=scene.world.get_instance_id()
+		status["terrain_variant"]=scene.world.regional_profile.get_script().resource_path if scene.world.regional_profile!=null else "legacy"
+		if is_instance_valid(scene.camera):status["camera_far_m"]=scene.camera.far
+		if is_instance_valid(scene.career_panel):
+			var garage=scene.career_panel
+			status["garage_visible"]=garage.visible
+			if garage.visible and is_instance_valid(garage.stage_picker):
+				status["garage_selected_stage"]=garage.stage_picker.selected
+				var choices:Array[bool]=[]
+				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
+				status["garage_available_stages"]=choices
+				for button in garage.find_children("*","Button",true,false):
+					if button.text.begins_with("LOAD MOUNTAIN"):
+						var rect:Rect2=button.get_global_rect()
+						var visible_rect:Rect2=garage.get_viewport().get_visible_rect()
+						status["garage_load_center_normalized"]=[(rect.get_center().x-visible_rect.position.x)/visible_rect.size.x,(rect.get_center().y-visible_rect.position.y)/visible_rect.size.y]
+						break
+		status["map_boundary_policy"]=scene.world.map_boundary_policy()
 	if "mode_hub" in scene and is_instance_valid(scene.mode_hub):
 		status["mode_hub_visible"]=scene.mode_hub.visible
 		status["mode_cards"]=scene.mode_hub.cards.size()

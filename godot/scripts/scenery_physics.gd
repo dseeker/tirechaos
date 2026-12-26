@@ -135,11 +135,11 @@ func trees(mesh:Mesh,transforms:Array[Transform3D],asset:String)->void:
 		shape.set_faces(f)
 		_static(shape,Transform3D(r,tr.origin),"tree")
 
-func box(size:Vector3,pos:Vector3,kind:String="timber")->void:
-	if world.outside_map(pos):return
+func box(size:Vector3,pos:Vector3,kind:String="timber",basis:=Basis.IDENTITY)->StaticBody3D:
+	if world.outside_map(pos):return null
 	var shape:=BoxShape3D.new()
 	shape.size=size
-	_static(shape,Transform3D(Basis.IDENTITY,pos),kind)
+	return _static(shape,Transform3D(basis,pos),kind)
 
 func begin_attempt()->void:
 	contact_clock.clear()

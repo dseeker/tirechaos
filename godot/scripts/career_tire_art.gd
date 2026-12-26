@@ -110,11 +110,14 @@ static func height_sample(index:int,u:float,v:float) -> float:
 	ensure_height()
 	var w:=_height.get_width()
 	var x:=fposmod(u,1.0)*w-.5
-	var y:=float(index*256+8)+clampf(v,0,1)*239.0
+	var h:=_height.get_height()
+	# The Web export may downsample the source 3840px atlas. Sample the
+	# same normalized band as the material, not source-resolution rows.
+	var y:=clampf((float(index*256+8)+clampf(v,0,1)*239.0+0.5)*float(h)/3840.0-0.5,0.0,float(h-1))
 	var x0:=floori(x)
 	var y0:=floori(y)
 	var x1:=posmod(x0+1,w)
-	var y1:=mini(y0+1,index*256+247)
+	var y1:=mini(y0+1,h-1)
 	var tx:=fposmod(x,1)
 	var ty:=y-y0
 	x0=posmod(x0,w)
@@ -179,7 +182,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	_cache[cache_key]=mesh
 	return mesh
 
-static func material(spec:Dictionary) -> ShaderMaterial:
+static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/career_tire_preview.gdshader")
 	var clean:=Image.create(1,1,false,Image.FORMAT_RGBA8)
@@ -196,4 +199,5 @@ static func material(spec:Dictionary) -> ShaderMaterial:
 	mat.set_shader_parameter("look_index",LOOK_IDS.find(str(spec.id)))
 	mat.set_shader_parameter("compound_roughness",float(spec.roughness))
 	mat.set_shader_parameter("compound_albedo",Vector3(float(spec.tint[0]),float(spec.tint[1]),float(spec.tint[2])))
+	if design_id>=0:preload("res://scripts/tire_livery_catalog.gd").apply_material(mat,str(spec.id),design_id)
 	return mat

@@ -1,0 +1,40 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual 4.48km radial terrain and 1m true physical grid
+PASS substantial real massif relief, not centimetre noise
+PASS all sampled protected lava/crown heights and hazard geometry identical
+PASS visual exterior bowl wall replaced by lower continuous skyline; no physical boundary discontinuity
+RUGGED CALDERA HORIZON {"max_boundary_step_5cm_m":0.0426860836822698,"new_max_m":229.277090040121,"old_max_m":1302.26676885726}
+PASS actual newly eroded inner crater-wall gullies and shelves
+PASS complete actual 26m launch crown unchanged
+PASS real downhill terrain sector 0
+PASS valid physical valley sector 0
+PASS real downhill terrain sector 1
+PASS valid physical valley sector 1
+PASS real downhill terrain sector 2
+PASS valid physical valley sector 2
+PASS real downhill terrain sector 3
+PASS valid physical valley sector 3
+PASS real downhill terrain sector 4
+PASS valid physical valley sector 4
+PASS real downhill terrain sector 5
+PASS valid physical valley sector 5
+PASS real downhill terrain sector 6
+PASS valid physical valley sector 6
+PASS real downhill terrain sector 7
+PASS valid physical valley sector 7
+RUGGED CALDERA RELIEF {"crater_wall_max_m":10.6971647514893,"crater_wall_samples_over_1m":426,"hazard_protected_samples":387,"negative_m":-14.9345745527904,"positive_m":19.7352619153544,"protected_max_delta":0.0,"samples_over_2m":7137,"strongest":"(1328.0, 336.0)"}
+PASS true exact rugged Jolt grid (-12.0, 0.0)
+PASS true exact rugged Jolt grid (50.0, 0.0)
+PASS true exact rugged Jolt grid (19.34, 38.2)
+PASS true exact rugged Jolt grid (-160.2, 0.0)
+PASS true exact rugged Jolt grid (-159.8, 0.1)
+PASS true exact rugged Jolt grid (-330.37, 80.61)
+PASS true exact rugged Jolt grid (-639.82, -479.77)
+PASS true exact rugged Jolt grid (-640.18, -480.24)
+PASS true exact rugged Jolt grid (1328.0, 336.0)
+PASS true exact rugged Jolt grid (1328.23, 336.44)
+PASS true exact rugged Jolt grid (900.2, 520.4)
+PASS bounded real collision residency
+RUGGED CALDERA STREAM {"coarse_spacing_m":32,"coarse_tiles":784,"fine_builds":21,"fine_spacing_m":1,"fine_tiles":4,"peak_array_cache":1,"peak_cached_upload_ms":528.533,"peak_collision_triangles":204800,"peak_fine_tiles":4,"peak_join_wait_ms":524.754,"peak_medium_build_ms":0.0,"peak_medium_tiles":0,"peak_mesh_build_ms":959.215,"peak_prefetch_ms":693.256,"peak_ready_upload_ms":0.0,"physical_bounds":[-2240.0,2240.0,-2240.0,2240.0],"prefetch_hits":2,"prefetch_waits":2,"ready_cache_hits":0,"sync_misses":19,"tile_m":160}
+CALDERA RUGGED GEOMETRY QA 34 checks, 0 failures.

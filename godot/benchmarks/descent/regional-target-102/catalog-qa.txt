@@ -1,0 +1,142 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS milk_churn: 6 authored parts, 18.00 kg and unique geometry
+PASS straw_roll: 3 authored parts, 92.00 kg and unique geometry
+PASS livestock_trough: 7 authored parts, 66.00 kg and unique geometry
+PASS wheelbarrow: 10 authored parts, 24.00 kg and unique geometry
+PASS farm_gate: 7 authored parts, 40.00 kg and unique geometry
+PASS orchard_ladder: 8 authored parts, 14.00 kg and unique geometry
+PASS feed_sacks: 6 authored parts, 48.00 kg and unique geometry
+PASS milking_stool: 4 authored parts, 9.00 kg and unique geometry
+PASS watering_can: 12 authored parts, 2.50 kg and unique geometry
+PASS beehive_box: 5 authored parts, 17.00 kg and unique geometry
+PASS produce_basket: 5 authored parts, 3.40 kg and unique geometry
+PASS farm_boot_pull: 5 authored parts, 14.00 kg and unique geometry
+PASS garden_hose_reel: 6 authored parts, 9.00 kg and unique geometry
+PASS pitchfork_rack: 8 authored parts, 11.00 kg and unique geometry
+PASS apple_press: 8 authored parts, 52.00 kg and unique geometry
+PASS hen_feeder: 4 authored parts, 5.00 kg and unique geometry
+PASS fence_spool: 4 authored parts, 22.00 kg and unique geometry
+PASS log_bundle: 5 authored parts, 200.00 kg and unique geometry
+PASS picnic_table: 11 authored parts, 84.00 kg and unique geometry
+PASS waymarker: 4 authored parts, 17.00 kg and unique geometry
+PASS camping_chair: 8 authored parts, 6.00 kg and unique geometry
+PASS birdhouse_post: 4 authored parts, 18.00 kg and unique geometry
+PASS wagon_wheel: 13 authored parts, 35.00 kg and unique geometry
+PASS rucksack: 5 authored parts, 12.00 kg and unique geometry
+PASS woodland_stile: 8 authored parts, 68.00 kg and unique geometry
+PASS park_bench: 7 authored parts, 46.00 kg and unique geometry
+PASS trail_bin: 6 authored parts, 27.00 kg and unique geometry
+PASS fishing_bucket: 5 authored parts, 3.00 kg and unique geometry
+PASS canoe_paddles: 6 authored parts, 4.20 kg and unique geometry
+PASS woodcut_sawbuck: 6 authored parts, 25.00 kg and unique geometry
+PASS birdwatch_scope: 6 authored parts, 7.50 kg and unique geometry
+PASS trail_footbridge: 6 authored parts, 72.00 kg and unique geometry
+PASS camp_lantern: 13 authored parts, 1.40 kg and unique geometry
+PASS folding_camp_table: 6 authored parts, 12.00 kg and unique geometry
+PASS climbing_rope: 6 authored parts, 9.00 kg and unique geometry
+PASS rescue_sled: 7 authored parts, 29.00 kg and unique geometry
+PASS alpine_sawhorse: 7 authored parts, 32.00 kg and unique geometry
+PASS limestone_sample_rack: 8 authored parts, 155.00 kg and unique geometry
+PASS rockfall_barrier: 10 authored parts, 230.00 kg and unique geometry
+PASS wheel_chocks: 4 authored parts, 105.00 kg and unique geometry
+PASS mountain_bivouac: 5 authored parts, 34.00 kg and unique geometry
+PASS cable_reel: 5 authored parts, 78.00 kg and unique geometry
+PASS climbing_crashpad: 4 authored parts, 8.00 kg and unique geometry
+PASS avalanche_probe_stand: 5 authored parts, 5.00 kg and unique geometry
+PASS rock_hammer_case: 5 authored parts, 13.00 kg and unique geometry
+PASS climber_helmet: 4 authored parts, 0.55 kg and unique geometry
+PASS portable_steps: 7 authored parts, 42.00 kg and unique geometry
+PASS mountain_packframe: 6 authored parts, 8.00 kg and unique geometry
+PASS rock_sampling_sieve: 12 authored parts, 11.00 kg and unique geometry
+PASS stone_cairn: 4 authored parts, 84.00 kg and unique geometry
+PASS alpine_stove_case: 6 authored parts, 9.00 kg and unique geometry
+PASS survey_tripod: 6 authored parts, 12.00 kg and unique geometry
+PASS field_generator: 11 authored parts, 105.00 kg and unique geometry
+PASS valve_stand: 12 authored parts, 140.00 kg and unique geometry
+PASS sample_canisters: 7 authored parts, 41.00 kg and unique geometry
+PASS vent_cage: 7 authored parts, 86.00 kg and unique geometry
+PASS warning_cones: 6 authored parts, 12.00 kg and unique geometry
+PASS road_barricade: 12 authored parts, 36.00 kg and unique geometry
+PASS equipment_trolley: 9 authored parts, 46.00 kg and unique geometry
+PASS ash_sampling_bucket: 5 authored parts, 8.00 kg and unique geometry
+PASS lava_monitor_case: 5 authored parts, 18.00 kg and unique geometry
+PASS duct_elbow: 4 authored parts, 33.00 kg and unique geometry
+PASS portable_fan: 5 authored parts, 42.00 kg and unique geometry
+PASS fire_watch_cabinet: 4 authored parts, 51.00 kg and unique geometry
+PASS radiator_stack: 5 authored parts, 65.00 kg and unique geometry
+PASS survey_battery_cart: 6 authored parts, 54.00 kg and unique geometry
+PASS folding_sign: 4 authored parts, 7.00 kg and unique geometry
+PASS hose_manifold: 7 authored parts, 38.00 kg and unique geometry
+PASS ski_rack: 8 authored parts, 46.00 kg and unique geometry
+PASS snowboard_stand: 7 authored parts, 34.00 kg and unique geometry
+PASS lift_seat: 7 authored parts, 75.00 kg and unique geometry
+PASS snow_shovel_rack: 10 authored parts, 15.00 kg and unique geometry
+PASS snow_fence: 6 authored parts, 36.00 kg and unique geometry
+PASS ski_boots: 10 authored parts, 5.00 kg and unique geometry
+PASS lodge_chair: 9 authored parts, 19.00 kg and unique geometry
+PASS trail_poles: 11 authored parts, 7.00 kg and unique geometry
+PASS snowshoe_pair: 4 authored parts, 3.20 kg and unique geometry
+PASS ski_goggles_case: 4 authored parts, 1.10 kg and unique geometry
+PASS wood_toboggan: 6 authored parts, 16.00 kg and unique geometry
+PASS lodge_wood_box: 7 authored parts, 49.00 kg and unique geometry
+PASS snow_groomer_track: 5 authored parts, 51.00 kg and unique geometry
+PASS ski_tuning_bench: 7 authored parts, 32.00 kg and unique geometry
+PASS resort_map_board: 6 authored parts, 37.00 kg and unique geometry
+PASS snow_cannon_shell: 5 authored parts, 88.00 kg and unique geometry
+PASS ski_lift_sheave: 4 authored parts, 32.00 kg and unique geometry
+PASS expedition_duffel: 5 authored parts, 22.00 kg and unique geometry
+PASS oxygen_rack: 8 authored parts, 46.00 kg and unique geometry
+PASS camp_cookware: 5 authored parts, 12.00 kg and unique geometry
+PASS field_stretcher: 6 authored parts, 18.00 kg and unique geometry
+PASS survey_antenna: 6 authored parts, 24.00 kg and unique geometry
+PASS ice_axe_bundle: 10 authored parts, 7.00 kg and unique geometry
+PASS insulated_flasks: 5 authored parts, 8.00 kg and unique geometry
+PASS summit_marker: 5 authored parts, 11.00 kg and unique geometry
+PASS expedition_flag_tripod: 5 authored parts, 4.00 kg and unique geometry
+PASS insulated_food_cache: 5 authored parts, 28.00 kg and unique geometry
+PASS mountaineer_crampons: 8 authored parts, 2.20 kg and unique geometry
+PASS satellite_dish: 6 authored parts, 15.00 kg and unique geometry
+PASS portable_solar_panel: 6 authored parts, 17.00 kg and unique geometry
+PASS ice_core_carrier: 6 authored parts, 34.00 kg and unique geometry
+PASS glacier_route_ladder: 7 authored parts, 12.00 kg and unique geometry
+PASS camp_windbreak: 5 authored parts, 7.00 kg and unique geometry
+PASS snow_anchor: 11 authored parts, 3.20 kg and unique geometry
+PASS 102 unique assembled geometry signatures, not palette swaps
+PASS Biome0 actual 54 sparse placements, 17 distinct new recipes, matched mesh/hulls
+PASS Biome1 actual 51 sparse placements, 17 distinct new recipes, matched mesh/hulls
+PASS Biome2 actual 51 sparse placements, 17 distinct new recipes, matched mesh/hulls
+PASS Biome3 actual 51 sparse placements, 17 distinct new recipes, matched mesh/hulls
+PASS Biome4 actual 51 sparse placements, 17 distinct new recipes, matched mesh/hulls
+PASS Biome5 actual 51 sparse placements, 17 distinct new recipes, matched mesh/hulls
+PASS all 102 actual placed regional target types across maps
+PASS actual career target found: milk_churn
+PASS actual solver tire contact breaks regional target: milk_churn
+PASS finite-mass impact budget
+PASS released original pieces plus matched mass
+REGIONAL PHYSICS recipe=milk_churn score=611 mass=17.9999995827675 original=18.0 parts=6 budget={ "tire_mass_kg": 55.3400001525879, "fragment_mass_kg": 17.9999995827675, "tire_before": (-1.914146, 0.63828, 0.000776), "tire_after": (-1.340998, 0.447162, 0.000544), "impulse": (-31.71799, 10.5765, 0.012865), "normal": (-0.948649, 0.316331, 0.000385), "fragment_velocities": [(-1.81865, 0.418511, -0.397666), (-1.594356, 1.088937, 1.419928), (-2.14795, -0.570192, 0.557229), (-1.555838, 1.206162, 0.01189), (-1.875454, 0.245635, 1.678821), (-1.996216, -0.114194, -0.234127)], "initial_translation_j": 112.654455424031, "post_translation_j": 92.1320166295677, "momentum_error_ns": 0.00000385983958, &"source_actor": "RollingTire", &"initial_tire_mass_kg": 55.3400001525879, &"captured_payload_kg": 0.0, &"original_tire_before": (-1.914146, 0.63828, 0.000776), &"original_translation_j": 112.654455424031, &"capture_dissipation_j": 0.0 }
+PASS actual career target found: watering_can
+PASS actual solver tire contact breaks regional target: watering_can
+PASS finite-mass impact budget
+PASS released original pieces plus matched mass
+REGIONAL PHYSICS recipe=watering_can score=986 mass=2.50000005960464 original=2.5 parts=12 budget={ "tire_mass_kg": 55.3400001525879, "fragment_mass_kg": 2.50000005960464, "tire_before": (-0.374954, 6.805724, -0.202051), "tire_after": (-0.355182, 6.446847, -0.191397), "impulse": (-1.094179, 19.86027, -0.58962), "normal": (-0.054986, 0.998047, -0.02963), "fragment_velocities": [(0.113613, 7.954003, -0.925536), (-1.226621, 8.199134, 9.81838), (-7.48652, 7.592499, 1.001709), (3.085423, 8.241996, 3.260071), (-6.245522, 7.890793, 8.746251), (-3.056768, 7.759228, -1.602788), (1.571602, 8.304455, 8.17315), (-8.442784, 7.631953, 4.105243), (1.697438, 8.078489, 0.328401), (-3.242345, 8.092467, 9.966161), (-6.097682, 7.625318, -0.470165), (3.052976, 8.300262, 5.282918)], "initial_translation_j": 1286.63558185572, "post_translation_j": 1245.35782285293, "momentum_error_ns": 0.00006104260683, &"source_actor": "RollingTire", &"initial_tire_mass_kg": 55.3400001525879, &"captured_payload_kg": 0.0, &"original_tire_before": (-0.374954, 6.805724, -0.202051), &"original_translation_j": 1286.63558185572, &"capture_dissipation_j": 0.0 }
+TARGET FIELD authored placements=1521
+PASS DEM actual registered recipe expedition_duffel
+PASS DEM actual registered recipe oxygen_rack
+PASS DEM actual registered recipe camp_cookware
+PASS DEM actual registered recipe field_stretcher
+PASS DEM actual registered recipe survey_antenna
+PASS DEM actual registered recipe ice_axe_bundle
+PASS DEM actual registered recipe insulated_flasks
+PASS DEM actual registered recipe summit_marker
+PASS DEM actual registered recipe expedition_flag_tripod
+PASS DEM actual registered recipe insulated_food_cache
+PASS DEM actual registered recipe mountaineer_crampons
+PASS DEM actual registered recipe satellite_dish
+PASS DEM actual registered recipe portable_solar_panel
+PASS DEM actual registered recipe ice_core_carrier
+PASS DEM actual registered recipe glacier_route_ladder
+PASS DEM actual registered recipe camp_windbreak
+PASS DEM actual registered recipe snow_anchor
+PASS all geographic Everest expedition recipes instantiated at registered DEM sites
+REGIONAL CATALOG checks=136 failures=0

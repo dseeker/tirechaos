@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "exact_dtm_original_sha256": "f0e04ccfe62e95906a0f6c972e046a04a8847c435a381589518ffc2b25988b28",
+  "habitat_sha256": "aaab416ae0a309f665722d07d9dfd104dd7d65ff04d507a2a205829acb06d4d8",
+  "habitat_rgba_sha256": "df1e1b604e5ac65772f5032dc64cc0b2c1b6d14114780cb36899d49cd791cfdd",
+  "source_bbox": [
+    693326.25,
+    5149943.75,
+    701728.75,
+    5158346.25
+  ],
+  "step_m": 10.5,
+  "jitter_fraction": 0.27,
+  "seed": 907132,
+  "record_stride": 11,
+  "record_count": 143351,
+  "compressed_sha256": "9356c83ba5b2b27b701d08ef0515e9f1296ec5ad0d1995d0e11686abe0c1c01f",
+  "raw_sha256": "f18589419b5140290dd55f0227d29027c179610f5c4dbcd6a3c358558f61a6b2",
+  "inside_count": 54370,
+  "scenic_count": 88981,
+  "forest_groups": {
+    "1": 90181,
+    "2": 26513,
+    "3": 18100,
+    "5": 8557
+  },
+  "inside_heights_m": [
+    14.0,
+    17.0,
+    23.0
+  ],
+  "inside_min_slope_y": 0.7000349835392826,
+  "inside_canopy_min": 0.3019607961177826,
+  "record_spec": "x,z,physical_root_y,coarse_scenic_root_y,yaw,height_bin,species,tint,canopy_likelihood,forest_group,inside; little-endian float32 zlib",
+  "height_bins_m": [
+    11,
+    14,
+    17,
+    20,
+    23
+  ],
+  "source_limit": "Existing official RGB/CIR canopy likelihood + potential forest group; source DTM exact, original game placement, not observed trunks. Runtime only removes actual existing solid/target overlaps. Exterior scenic only."
+}

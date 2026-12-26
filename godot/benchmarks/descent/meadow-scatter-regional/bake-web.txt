@@ -1,0 +1,3 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MEADOW BAKE profile=web source=protonscatter@7198cc00078ebde61307578137c3f35223c6e438/cell-templates count=672 cells=9680 digest=63a4d92a070bc2f2bc06a1768ea163b837c00ed7a05aacabc7fa10ee8b01a907 ms=13906 result=0

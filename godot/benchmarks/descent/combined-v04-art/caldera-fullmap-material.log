@@ -1,0 +1,62 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS entire 4.48km square 40m grid finite normalized field (12481 dry posts)
+PASS all eight bearings and five distance bands measured
+PASS actual field reaches distinct exposed rock, coarse scoria and ash
+FULLMAP BAND 5/4 {"ash":661,"bedrock":103,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":1083,"quiet":61,"scoria":424}
+FULLMAP BAND 6/4 {"ash":236,"bedrock":106,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":502,"quiet":14,"scoria":225}
+FULLMAP BAND 7/4 {"ash":566,"bedrock":115,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":1000,"quiet":42,"scoria":443}
+FULLMAP BAND 6/3 {"ash":102,"bedrock":253,"max":[1.0,0.862687885761261,0.930000007152557],"min":[0.0,0.0,0.0],"n":348,"quiet":5,"scoria":42}
+FULLMAP BAND 7/3 {"ash":92,"bedrock":244,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":348,"quiet":8,"scoria":70}
+FULLMAP BAND 5/3 {"ash":91,"bedrock":240,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":340,"quiet":6,"scoria":57}
+FULLMAP BAND 6/2 {"ash":44,"bedrock":201,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":248,"quiet":3,"scoria":75}
+FULLMAP BAND 5/2 {"ash":61,"bedrock":186,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":250,"quiet":2,"scoria":57}
+FULLMAP BAND 7/2 {"ash":81,"bedrock":175,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":245,"quiet":8,"scoria":26}
+FULLMAP BAND 4/4 {"ash":315,"bedrock":102,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":560,"quiet":20,"scoria":199}
+FULLMAP BAND 6/1 {"ash":13,"bedrock":107,"max":[1.0,0.879999995231628,0.897496581077576],"min":[0.0,0.0,0.0],"n":144,"quiet":8,"scoria":50}
+FULLMAP BAND 0/4 {"ash":233,"bedrock":118,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":450,"quiet":13,"scoria":163}
+FULLMAP BAND 5/1 {"ash":19,"bedrock":106,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":149,"quiet":1,"scoria":59}
+FULLMAP BAND 7/1 {"ash":7,"bedrock":115,"max":[1.0,0.879999995231628,0.593987286090851],"min":[0.0,0.0,0.0],"n":145,"quiet":1,"scoria":57}
+FULLMAP BAND 4/3 {"ash":115,"bedrock":239,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":356,"quiet":3,"scoria":51}
+FULLMAP BAND 0/3 {"ash":81,"bedrock":251,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":342,"quiet":6,"scoria":51}
+FULLMAP BAND 4/2 {"ash":56,"bedrock":177,"max":[1.0,0.872293055057526,0.930000007152557],"min":[0.0,0.0,0.0],"n":242,"quiet":5,"scoria":32}
+FULLMAP BAND 0/2 {"ash":58,"bedrock":177,"max":[1.0,0.879999995231628,0.911549091339111],"min":[0.0,0.0,0.0],"n":252,"quiet":4,"scoria":67}
+FULLMAP BAND 6/0 {"ash":3,"bedrock":24,"max":[1.0,0.879999995231628,0.399548709392548],"min":[0.0,0.0,0.0],"n":48,"quiet":2,"scoria":27}
+FULLMAP BAND 5/0 {"ash":9,"bedrock":18,"max":[1.0,0.879999041557312,0.866433918476105],"min":[0.0,0.0,0.0],"n":49,"quiet":5,"scoria":26}
+FULLMAP BAND 7/0 {"ash":6,"bedrock":22,"max":[1.0,0.878082811832428,0.770286679267883],"min":[0.0,0.0,0.0],"n":50,"quiet":2,"scoria":33}
+FULLMAP BAND 4/1 {"ash":35,"bedrock":91,"max":[1.0,0.879999995231628,0.92999130487442],"min":[0.0,0.0,0.0],"n":148,"quiet":2,"scoria":39}
+FULLMAP BAND 0/1 {"ash":25,"bedrock":104,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":149,"quiet":0,"scoria":60}
+FULLMAP BAND 4/0 {"ash":2,"bedrock":22,"max":[1.0,0.879338979721069,0.422353863716125],"min":[0.0,0.0,0.0],"n":48,"quiet":5,"scoria":25}
+FULLMAP BAND 0/0 {"ash":9,"bedrock":31,"max":[1.0,0.879999995231628,0.828846514225006],"min":[0.0,0.0,0.0],"n":46,"quiet":0,"scoria":20}
+FULLMAP BAND 3/0 {"ash":8,"bedrock":29,"max":[1.0,0.879999995231628,0.533398687839508],"min":[0.0,0.0,0.0],"n":48,"quiet":0,"scoria":29}
+FULLMAP BAND 1/0 {"ash":6,"bedrock":29,"max":[1.0,0.868359327316284,0.930000007152557],"min":[0.0,0.0,0.0],"n":47,"quiet":1,"scoria":21}
+FULLMAP BAND 2/0 {"ash":10,"bedrock":18,"max":[1.0,0.879999995231628,0.722293436527252],"min":[0.0,0.0,0.0],"n":49,"quiet":8,"scoria":18}
+FULLMAP BAND 3/1 {"ash":37,"bedrock":104,"max":[1.0,0.870301961898804,0.930000007152557],"min":[0.0,0.0,0.0],"n":141,"quiet":6,"scoria":31}
+FULLMAP BAND 1/1 {"ash":42,"bedrock":100,"max":[1.0,0.879999995231628,0.925853729248047],"min":[0.0,0.0,0.0],"n":147,"quiet":1,"scoria":54}
+FULLMAP BAND 3/2 {"ash":44,"bedrock":193,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":248,"quiet":7,"scoria":43}
+FULLMAP BAND 1/2 {"ash":39,"bedrock":177,"max":[1.0,0.879492223262787,0.857886970043182],"min":[0.0,0.0,0.0],"n":242,"quiet":3,"scoria":67}
+FULLMAP BAND 2/1 {"ash":26,"bedrock":95,"max":[1.0,0.879999995231628,0.83102560043335],"min":[0.0,0.0,0.0],"n":146,"quiet":2,"scoria":54}
+FULLMAP BAND 3/3 {"ash":77,"bedrock":243,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":343,"quiet":8,"scoria":69}
+FULLMAP BAND 1/3 {"ash":96,"bedrock":265,"max":[1.0,0.818950116634369,0.930000007152557],"min":[0.0,0.0,0.0],"n":347,"quiet":13,"scoria":48}
+FULLMAP BAND 3/4 {"ash":610,"bedrock":102,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":1083,"quiet":69,"scoria":483}
+FULLMAP BAND 1/4 {"ash":597,"bedrock":118,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":1000,"quiet":49,"scoria":428}
+FULLMAP BAND 2/2 {"ash":62,"bedrock":185,"max":[1.0,0.879999995231628,0.918301582336426],"min":[0.0,0.0,0.0],"n":252,"quiet":2,"scoria":54}
+FULLMAP BAND 2/3 {"ash":82,"bedrock":254,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":344,"quiet":8,"scoria":53}
+FULLMAP BAND 2/4 {"ash":274,"bedrock":105,"max":[1.0,0.879999995231628,0.930000007152557],"min":[0.0,0.0,0.0],"n":502,"quiet":26,"scoria":172}
+PASS at least two measurable geological materials in every bearing-distance band
+PASS mountain.gdshader actual common shader include wired
+PASS mountain_web.gdshader actual common shader include wired
+PASS optional native clipmap uses same stage-wide field
+PASS actual PBR source rock_ground/albedo
+PASS actual PBR source rock_ground/normal
+PASS actual PBR source rock_ground/roughness
+PASS actual PBR source caldera_dark_rock/albedo
+PASS actual PBR source caldera_dark_rock/normal
+PASS actual PBR source caldera_dark_rock/roughness
+PASS actual PBR source rocks_ground_01/albedo
+PASS actual PBR source rocks_ground_01/normal
+PASS actual PBR source rocks_ground_01/roughness
+PASS actual PBR source rock_ground_02/albedo
+PASS actual PBR source rock_ground_02/normal
+PASS actual PBR source rock_ground_02/roughness
+FULLMAP MATERIAL QA 19 checks, 0 failures. dry=12481 actual lava=63 field min=(0.0, 0.0, 0.0) max=(1.0, 0.88, 0.93)

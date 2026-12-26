@@ -1,0 +1,136 @@
+16:04:31 | INFO: Data are loaded, start creating Blender stuff
+16:04:31 | INFO: Blender create Mesh node mesh.001
+16:04:31 | INFO: glTF import finished in 0.21s
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+16:04:32 | INFO: Starting glTF 2.0 export
+16:04:32 | INFO: Extracting primitive: mesh.001
+16:04:32 | INFO: Primitives created: 3
+16:04:32 | INFO: Finished glTF 2.0 export in 0.01881122589111328 s
+
+UPLAND TREE windswept_tree near {'island_tree_02_leaves': 5198, 'island_tree_02_branches': 2597, 'island_tree_02': 2000}
+16:04:32 | INFO: Data are loaded, start creating Blender stuff
+16:04:32 | INFO: Blender create Mesh node mesh.001
+16:04:32 | INFO: glTF import finished in 0.20s
+16:04:33 | INFO: Starting glTF 2.0 export
+16:04:33 | INFO: Extracting primitive: mesh.001
+16:04:33 | INFO: Primitives created: 3
+16:04:33 | INFO: Finished glTF 2.0 export in 0.006086111068725586 s
+
+UPLAND TREE windswept_tree far {'island_tree_02_leaves': 997, 'island_tree_02_branches': 540, 'island_tree_02': 250}
+16:04:33 | INFO: Data are loaded, start creating Blender stuff
+16:04:33 | INFO: Blender create Mesh node pine_sapling_small_a
+16:04:33 | INFO: glTF import finished in 0.02s
+16:04:33 | INFO: Starting glTF 2.0 export
+16:04:33 | INFO: Extracting primitive: pine_sapling_small_a
+16:04:33 | INFO: Primitives created: 2
+16:04:33 | INFO: Finished glTF 2.0 export in 0.007171630859375 s
+
+UPLAND TREE pine near {'pine_sapling_small_twig': 1748, 'pine_sapling_small_bark': 63}
+16:04:33 | INFO: Data are loaded, start creating Blender stuff
+16:04:33 | INFO: Blender create Mesh node pine_sapling_small_a
+16:04:33 | INFO: glTF import finished in 0.03s
+16:04:34 | INFO: Starting glTF 2.0 export
+16:04:34 | INFO: Extracting primitive: pine_sapling_small_a
+16:04:34 | INFO: Primitives created: 2
+16:04:34 | INFO: Finished glTF 2.0 export in 0.00474095344543457 s
+
+UPLAND TREE pine far {'pine_sapling_small_twig': 387, 'pine_sapling_small_bark': 63}
+16:04:34 | INFO: Data are loaded, start creating Blender stuff
+16:04:34 | INFO: Blender create Mesh node NurbsPath.005
+16:04:34 | INFO: glTF import finished in 0.12s
+16:04:35 | INFO: Starting glTF 2.0 export
+16:04:35 | INFO: Extracting primitive: NurbsPath.005
+16:04:35 | INFO: Primitives created: 3
+16:04:35 | INFO: Finished glTF 2.0 export in 0.016542911529541016 s
+
+UPLAND TREE alpine_fir near {'fir_sapling_medium_twigs': 5697, 'fir_sapling_medium_branches_dead': 420, 'fir_sapling_medium_branches': 1299}
+16:04:35 | INFO: Data are loaded, start creating Blender stuff
+16:04:35 | INFO: Blender create Mesh node NurbsPath.005
+16:04:35 | INFO: glTF import finished in 0.13s
+16:04:36 | INFO: Starting glTF 2.0 export
+16:04:36 | INFO: Extracting primitive: NurbsPath.005
+16:04:36 | INFO: Primitives created: 3
+16:04:36 | INFO: Finished glTF 2.0 export in 0.008173227310180664 s
+
+UPLAND TREE alpine_fir far {'fir_sapling_medium_twigs': 1057, 'fir_sapling_medium_branches_dead': 85, 'fir_sapling_medium_branches': 420}
+16:04:36 | INFO: Data are loaded, start creating Blender stuff
+16:04:36 | INFO: Blender create Mesh node rock_PROXY_5m.002
+16:04:36 | INFO: glTF import finished in 0.14s
+16:04:38 | INFO: Starting glTF 2.0 export
+16:04:38 | INFO: Extracting primitive: rock_PROXY_5m.002
+16:04:38 | INFO: Primitives created: 1
+16:04:38 | INFO: Finished glTF 2.0 export in 0.009134769439697266 s
+
+UPLAND BOULDER False 2200
+16:04:38 | INFO: Data are loaded, start creating Blender stuff
+16:04:38 | INFO: Blender create Mesh node rock_PROXY_5m.002
+16:04:38 | INFO: glTF import finished in 0.14s
+16:04:39 | INFO: Starting glTF 2.0 export
+16:04:39 | INFO: Extracting primitive: rock_PROXY_5m.002
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Finished glTF 2.0 export in 0.006022214889526367 s
+
+UPLAND BOULDER True 330
+16:04:39 | INFO: Data are loaded, start creating Blender stuff
+16:04:39 | INFO: Blender create Mesh node WallStone_00
+16:04:39 | INFO: Blender create Mesh node WallStone_01
+16:04:39 | INFO: Blender create Mesh node WallStone_02
+16:04:39 | INFO: Blender create Mesh node WallStone_03
+16:04:39 | INFO: Blender create Mesh node WallStone_04
+16:04:39 | INFO: Blender create Mesh node WallStone_05
+16:04:39 | INFO: glTF import finished in 0.03s
+16:04:39 | INFO: Starting glTF 2.0 export
+16:04:39 | INFO: Extracting primitive: WallStone_00
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Extracting primitive: WallStone_02
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Extracting primitive: WallStone_04
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Finished glTF 2.0 export in 0.013743400573730469 s
+
+UPLAND MOSS False [1200, 1199, 1200]
+16:04:39 | INFO: Data are loaded, start creating Blender stuff
+16:04:39 | INFO: Blender create Mesh node WallStone_00
+16:04:39 | INFO: Blender create Mesh node WallStone_01
+16:04:39 | INFO: Blender create Mesh node WallStone_02
+16:04:39 | INFO: Blender create Mesh node WallStone_03
+16:04:39 | INFO: Blender create Mesh node WallStone_04
+16:04:39 | INFO: Blender create Mesh node WallStone_05
+16:04:39 | INFO: glTF import finished in 0.03s
+16:04:39 | INFO: Starting glTF 2.0 export
+16:04:39 | INFO: Extracting primitive: WallStone_00
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Extracting primitive: WallStone_02
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Extracting primitive: WallStone_04
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Finished glTF 2.0 export in 0.0076711177825927734 s
+
+UPLAND MOSS True [220, 219, 220]
+16:04:39 | INFO: Data are loaded, start creating Blender stuff
+16:04:39 | INFO: Blender create Mesh node Plane.002
+16:04:39 | INFO: Blender create Mesh node Plane.128
+16:04:39 | INFO: glTF import finished in 0.01s
+16:04:39 | INFO: Starting glTF 2.0 export
+16:04:39 | INFO: Extracting primitive: Plane.002
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Extracting primitive: Plane.128
+16:04:39 | INFO: Primitives created: 1
+16:04:39 | INFO: Finished glTF 2.0 export in 0.006087064743041992 s
+
+UPLAND SCRUB False [450, 450]
+16:04:39 | INFO: Data are loaded, start creating Blender stuff
+16:04:39 | INFO: Blender create Mesh node Plane.002
+16:04:39 | INFO: Blender create Mesh node Plane.128
+16:04:40 | INFO: glTF import finished in 0.01s
+16:04:40 | INFO: Starting glTF 2.0 export
+16:04:40 | INFO: Extracting primitive: Plane.002
+16:04:40 | INFO: Primitives created: 1
+16:04:40 | INFO: Extracting primitive: Plane.128
+16:04:40 | INFO: Primitives created: 1
+16:04:40 | INFO: Finished glTF 2.0 export in 0.004654407501220703 s
+
+UPLAND SCRUB True [148, 144]
+Blender 4.3.2
+
+Blender quit

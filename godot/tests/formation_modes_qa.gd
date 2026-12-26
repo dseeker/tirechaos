@@ -74,6 +74,10 @@ func run()->void:
 		await ticks(5)
 		press(game)
 		check(game.drone_enabled,scene+" C enables formation")
+		# Camera test chooses explicit equivalent input; no assisted defaults.
+		if "power_slider" in game:game.power_slider.value=8.0
+		else:game.power=8.0
+		if scene=="ring_toss":game.extra_slider.value=42.0
 		check(game.launch(),scene+" actual launch")
 		var body:Node3D=game.active_tire if scene in ["tire_bowling","tire_curling"] else game.tire
 		await observe(game,body,game.formation,scene,200)

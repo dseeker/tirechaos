@@ -1,0 +1,7 @@
+# Caldera native full-map visual survey
+
+Actual Godot native Compatibility, llvmpipe 960×540, project physical lights true. No synthetic image, camera survey not a player route. Player tire remains at READY summit while normal terrain streaming is asked to load the sampled area. Sites fixed before rendering (eight compass bearings and increasing radii, plus launch site).
+
+The first run (snapshot fce2711) rendered all nine matched before/after geological material pairs, but was **rejected**: 94.21–99.43% white clipping across lower 70% of nine images. Root cause: WebProfile clears `WorldEnvironment.camera_attributes` even on desktop Compatibility with physical units; the sun is 58,000 lux. `8ebbe80` restores physical exposure and appropriate HDR sky intensity for this renderer, leaving normalized Web and actual Forward+ intact.
+
+Corrected run successfully captured four of nine matched site pairs without white clipping; then process exited137, likely resource pressure (no further pictures). White (all RGB>=250) lower70% for after: 99.13→0%, 99.36→0%, 98.92→0%, 99.43→0%, respective median luma110.93,51.51,79.70,106.49. Actual texture variety visible everywhere sampled. Still NOT photoreal: tile seam walls, coarse meshes, sparse scenery, periodic fine detail and stretched sky horizon. Full-map native coverage still incomplete, rerun remaining five after bounded memory and ongoing geometry/sky fixes. Full CPU field coverage separately passed19/19 12,544 samples. Later distributed lower rock pilot is separate, not captured here.

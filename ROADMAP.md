@@ -1,19 +1,24 @@
 # Tire Chaos: release roadmap to v1.0
 
-**Updated:** 25 December 2026 · Desktop-first Godot 4.8 · Product owner: Dan Seeker
+**Updated:** 26 December 2026 · Desktop-first Godot 4.8 · Product owner: Dan Seeker
 
-**Current public release:** [v0.2.0-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.2.0-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
+**Current public release:** [v0.3.1-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.3.1-preview) · [Play the Web edition](https://dseeker.github.io/tirechaos/)
 
 The version numbers below are **feature milestones, not dates**. We increment the version when the promised scope and its measurable gates pass on the same integrated commit. A prototype on an independent branch does not count as shipped. The desktop edition is the visual reference; the lighter Web edition remains playable. No artificial timers end a moving career tire or storm; distance is a challenge/milestone, not the win condition.
+
+**Continuous audit and implementation backlog:** [PRODUCT-QUALITY-BACKLOG.md](PRODUCT-QUALITY-BACKLOG.md) covers every actual game mode, screen, environment, task, evidence level and release acceptance gate.
+
+**Photoreal production track:** [Last Light-inspired geographic/scan workflow](godot/docs/PHOTOREAL-SCENERY-PIPELINE.md), including aligned SWISSIMAGE aerial color, real scanned scenery, calibrated lighting, living animation and matched native reference captures. Opt-in experiments remain off until actual visual and gameplay acceptance.
 
 ## Release train
 
 | Version | Milestone | What must be ready | Status |
 | --- | --- | --- | --- |
 | v0.1 | Godot foundation | First playable native/web preview and base physics | Released, historical |
-| v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | **Public** |
-| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Staging**, 66/80 first integrated suites passed; fixing remaining 14 |
-| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Independent prototypes in progress |
+| v0.2 | Playable world tour | Six career regions, 15 tire classes, scoring gates, navigation, drone camera, geographic Everest, Web and desktop releases | Released, historical |
+| v0.3 | Core playtest fix | Stable natural rest/retry, premium garage/hub, accessible early props, cinematic impacts, surface effects, Everest controls and five consumables, long Trials, release pipeline including Apple Silicon compile | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging and release/deploy all passed |
+| v0.3.1 | Current playtest hotfix | Remove oversized rolling clumps (retain fine dust and genuine impacts), Web stable contact shadows, session-only developer unlock; exact-source native/Web QA and packaged release | **Public**; exact native/Web regression, Windows/Linux/arm64 packaging, Pages and tagged release all passed |
+| v0.4 | Big open mountains and believable scale | Extended tutorial, all six terrain expansions, 360° radial late-summit launches, distant destinations, 102 regional objects, ground relief and true tire size, long Avalanche | Integrated preview candidate; complete four-shard native gate, WebGL and package acceptance pending |
 | v0.5 | Flagship visual quality | Photorealistic outdoor materials/lighting, shadow stability, living wildlife, coherent effects, art direction and actual GPU acceptance | Planned |
 | v0.6 | Physical depth and complete career | All 15 classes validated, compliant tire prototype, true mass/impulses, all 10 powers on every applicable region, earned full career and mastery | Planned |
 | v0.7 | Every mode and cinematic experience | All seven Trials, five Avalanche arenas, Creator, stable camera/replay/export and complete polished UX | Planned |
@@ -24,15 +29,18 @@ The version numbers below are **feature milestones, not dates**. We increment th
 ## Version acceptance checklists
 
 ### v0.3 — Core playtest fix
-- [ ] Exact native regression passes every suite and trace validator; actual exported WebGL game boots, accepts inputs, plays, scores, returns; no skipped failure-dependent steps.
-- [ ] Fixed natural-rest termination (including movement through valley and heat), 3-second automatic READY, no auto-launch, off-map failure, carry score/hits and volley.
-- [ ] Measured physical contact with varied buried rocks, lightweight cartons and wildlife; no invisible central walls; dramatic material-specific particles and cinematic camera with manual/comfort override.
-- [ ] Unified Everest launch and results controls, five earned consumables, actual multi-throw clearance; premium garage/hub and correct navigation throughout.
-- [ ] Seven extended Trials work through real objectives, restart and results; compile verified Windows/Linux/macOS Apple Silicon artifacts. Release notes and matching hashes. (Mac launch testing is not a requirement for this preview.)
+- [x] Exact native regression passes every suite and trace validator; actual exported WebGL game boots, accepts inputs, plays, scores, returns; no skipped failure-dependent steps.
+- [x] Fixed natural-rest termination (including movement through valley and heat), 3-second automatic READY, no auto-launch, off-map failure, carry score/hits and volley.
+- [x] Measured physical contact with varied buried rocks, lightweight cartons and wildlife; no invisible central walls; dramatic material-specific particles and cinematic camera with manual/comfort override.
+- [x] Unified Everest launch and results controls, five earned consumables, actual multi-throw clearance; premium garage/hub and correct navigation throughout.
+- [x] Seven extended Trials work through real objectives, restart and results; compile verified Windows/Linux/macOS Apple Silicon artifacts. Release notes and matching hashes. (Mac launch testing is not a requirement for this preview.)
 
 ### v0.4 — Open-world geography and visible scale
+- [ ] **Photo-led Dolomite visual acceptance:** use real Schlern/Petz photographs as the benchmark; preserve cliff silhouettes, stratification, fractures, scree, natural forest belts and aerial depth across all map sectors. [Reference and acceptance criteria](godot/docs/DOLOMITE-PHOTO-ACCEPTANCE.md). Measured geography and passing collision checks do not establish photorealism.
+- [ ] **Free exploration:** select a world and tire, inspect the playable terrain, choose and confirm a grounded pre-launch location, then aim/launch/retry normally. Keep career starts and progression fixed, no exploration rewards or score farming; validate safe placement, navigation and native/Web parity.
+- [ ] **Every-region photo benchmark:** compare genuine wide landscape and near-ground reference photographs against actual in-game frames in every environment; audit detail coverage across the entire playable area, not selected screenshot sites. [Photo-driven art quality gates](docs/PHOTO-BENCHMARKS.md).
 - [ ] Industrial optional tutorial, gentle broad Irish hill and larger Highland, Dolomite and Caldera, surveyed Swiss landscape and existing geographic Everest. Use real geographic data where available and clearly distinguish authored terrain.
-- [ ] Dolomite onward: actual 360° launch choices from mountain summits, outward/downhill physical routes across all bearings. From Swiss highlands, different descents into valleys, meltwater ponds, ski settlements, villages and open lowlands; adjacent mountains are scenery or separate route terrain, not arbitrary blocking ridges. Preserve honest geography.
+- [ ] Dolomite onward: actual 360° launch choices from mountain summits, outward/downhill physical routes across all bearings. From Swiss highlands, different descents into valleys, meltwater ponds, ski settlements, villages and open lowlands; adjacent mountains are scenery or separate route terrain, not arbitrary blocking ridges. Preserve honest geography. 
 - [ ] Multiple legitimate naturally completed runs per region (including cardinal and diagonal headings on radial stages), distinct destinations, kilometers where geography merits, no movement timeout. No one route or score injection used to fake completion.
 - [ ] True physical target density and sparse placement. 100+ distinct, recognizable, material-appropriate objects; wildlife appropriate to habitat. Distant targets remain parked until collision tiles load and near tire; then fully physical.
 - [ ] Ground PBR multi-scale normals, roughness and height/parallax detail; physical macro relief matches colliders. Snow compaction, mud trails, splashes, live lava and physical/visual distinction documented.
@@ -46,26 +54,29 @@ The version numbers below are **feature milestones, not dates**. We increment th
 - [ ] GPU shadow aliasing/grass flicker, anti-aliasing, texture crawl, post-processing, DOF/bokeh, exposure and motion checked in actual desktop gameplay; low quality fallback remains functional.
 - [ ] Real-device benchmarks on specified GPU/CPU at 1080p High: target 60 FPS average, p95 ≤20ms, p99 ≤33.3ms over ≥60s; report 1% lows, VRAM and scene settings. Separate Web target 720p/30 FPS on agreed device, p95 ≤40ms. No hardware claim from software rendering.
 - [ ] Complete representative screenshot board plus clips with owner approval of visual direction; art provenance and licenses reviewed. Test performance before adding plugins. See [AAA review](godot/AAA-QUALITY-ROADMAP.md).
+- [ ] Class-specific premium sidewall art: fifteen visual identities and two collectible liveries plus stock each, charcoal stock rubber, live neutral-lit 3D inspection with readable thumbnails; preserve PBR tread and carcass, validate native/Web art. [Tire customization](godot/docs/TIRE-CUSTOMIZATION-ROADMAP.md).
 
 ### v0.6 — Physics and career
 - [ ] Fifteen class meshes, SI dimensions, inertia, contact behavior and progression; verify different handling and physical impact. Rigid contact envelope remains until true hollow/compliant collider prototype passes actual stability, CCD, energy and performance gates.
 - [ ] Representative 120Hz tests across all classes, no unexplained bounce/stops or artificial acceleration. Surface contact, drag, material-dependent friction, tractable snow/water and destructible props; actual physical indentation only if stable/bounded, otherwise clearly visual.
-- [ ] Real finite-mass and articulated wildlife responses with dramatic non-graphic recovery; replay and impacts retain momentum and score invariants.
+- [ ] Real finite-mass and articulated non-graphic wildlife responses: after a qualifying hit the animal stays down as a physical obstacle for that stage, with no recovery/respawn across throws and no repeat points; full stage reset restores the world. Replay and impacts retain momentum and score invariants.
 - [ ] Earned clean career from fresh save across all six mountains; real hit-and-score quotas (3/4/5/6/7/8), unlock 15 tires, mastery and legendary progression; no seeded history counted as end-to-end.
 - [ ] Five consumables and five special variants actually tested on geographic Everest and other eligible content, single charge/lock behavior, clean mode cannot use powers. Balance challenges, records and medal goals; no paid power.
+- [ ] Separately earned equipment fittings (chains, studs, traction/reinforcement variants) only in post-mastery replay or developer sandbox, not clean career; actual surface handling differences, visual geometry and bounded cost tested. Cosmetic liveries never affect physics.
 
 ### v0.7 — Modes, camera and complete UX
 - [ ] All seven Trials and all five Avalanche maps have sufficient content and visual identity, distinct objectives, reliable scores, local records, results and replay/retry. Creator terrain editing/layout import/export works and handles invalid inputs.
 - [ ] Cinematic director predicted contact, clear subject framing, 4s orbit and smooth return, manual drone and C controls, stable camera/no clipping or repeated hijacks, comfort mode. Target ≥95% framing samples and meaningful camera clearance.
 - [ ] Replay scrub/speed/free cam and genuine 5–15s UI-free clips with authorized audio; no simulated substitution for recorded gameplay.
 - [ ] AAA-style main menu, visual garage with 3D tire display, HUD gauges and impact/combo icons, contextual hints, mode-specific clarity, no UI blocking world; map every screen, validate the entire click flow from launch to results and back.
+- [ ] Garage livery preview/equip, visible lock and earned states, persist per-tire selected cosmetics; conditional post-mastery fittings and session-only developer unlock badge. Verify selected visual is the one rendered during gameplay.
 - [ ] Audio mix across all materials, speed, impact, wind, weather, UI, slow motion and 500-tire effects; actual hardware listening, bounded voices and no clipping.
 
 ### v0.8 — Feature complete
 - [ ] Original brief cross-checked against later decisions, all must-have requirements implemented or explicitly superseded in [design traceability](godot/DESIGN-TRACEABILITY.md).
 - [ ] First-ten-minute tutorial test, consistent navigation, controller/keyboard/pointer, remap, focus, scalable HUD, color-independent indicators, captions, independent audio, comfort and reduced motion.
 - [ ] Profile saves, reload, recovery and local achievements; no corruption or progress loss; no forced sign-in. Test all screen layouts and input devices.
-- [ ] Optional offline daily challenges, cosmetics and extra challenge concepts only once core features are complete. Online accounts, multiplayer, public leaderboards, UGC moderation, monetization and other platforms are separate post-1.0 product decisions unless explicitly promoted.
+- [ ] Optional offline daily challenges and additional cosmetic/challenge content once core features are complete (base livery system promoted to v0.5–v0.7). Online accounts, multiplayer, public leaderboards, UGC moderation, monetization and other platforms are separate post-1.0 product decisions unless explicitly promoted.
 
 ### v0.9 — Release candidate
 - [ ] Repeat all native, actual browser and full clean-career gates on one exact frozen source. Repeated launch/reload and long-run stress, no P0/P1 crash, gameplay blocker, severe visual defect or progress loss.
@@ -78,9 +89,26 @@ The version numbers below are **feature milestones, not dates**. We increment th
 - [ ] Exact candidate CI green and all v0.9 evidence reviewed; version bumped once, permanent release with checksums, verified playable Web version, player-facing changelog and supported hardware notes.
 - [ ] Only after verification: announce release and start post-1.0 roadmap.
 
+## Rendering technology integration track
+
+Owner approved the technology work on 25 December. The detailed [technology sources and integration criteria](docs/RENDERING-TECHNOLOGY.md) are the implementation reference. Integrate the listed technologies directly in parallel development branches, with actual before/after comparisons. There is no separate evaluation-only step or owner approval gate for development integration. Preserve a playable browser fallback and verify stable physics, licensing, packaging and performance before publishing.
+
+| Target milestone | Integration | Acceptance |
+| --- | --- | --- |
+| v0.4 | Terrain3D 1.1 + native adaptive terrain | Official compatible release; surveyed/physical mesh agreement, actual natural tire trajectories, close/far LOD, displacement visual only where necessary, actual A/B and no regression; portable Web fallback. |
+| v0.4–0.5 | ProtonScatter / native MultiMesh-HLOD vegetation; Spatial Gardener alternative | Deterministic varied habitat placement with existing CC0 scanned art, actual sparse physical scenery, measurable draw count and LOD; no unlicensed demo assets. |
+| v0.5 | Physically motivated atmospheric sky and volumetric cloud implementation | Controlled Forward+ sky/exposure/haze and actual moving-camera comparative footage; credible mountains and balanced lighting; safe Compatibility fallback. |
+| v0.5 | Poly Haven / ambientCG art pipeline | Real-scale PBR normal, roughness, height, albedo and verified licensed scans/HDRIs, source register, before/after materials and model QA. |
+| v0.5 | RenderDoc + Godot Visual Profiler | Native GPU frame debugging on supported hardware, frame-cost and shadow/material/LOD diagnostics, repeatable 60-second routes and separate Web metrics. Software probe cannot pass hardware acceptance. |
+| v0.6 | Voxel Tools localized terrain integration | One bounded true overhang/deformation feature with streamed colliders, actual stable contact/score and memory comparison. No full-map replacement unless clearly beneficial, with separate web fallback. |
+| v0.5–0.7 | Godot Forward+ built-ins and camera/FX | Physical lights/cameras, TAA/FSR2 comparison, controlled SSAO/SSIL/SDFGI/SSR and fog, stable sky-to-ground lighting; validated lenses, particles, replay and comfort. |
+
+No paid plugins or commercial asset subscriptions are assumed. Pin and audit add-on versions/licenses before redistribution, preserve exact source and asset provenance, and gate all runtime changes on native and browser tests.
+
 ## Release discipline
 
 - Keep the existing public release playable while staging, and preserve old release tags/artifacts. Work in independent feature branches; integrate and test a frozen source before promotion to main.
 - Version updates are feature milestones, not arbitrary elapsed time. Patch releases (e.g. 0.3.1) fix regressions without silently changing the promised scope. Larger features wait for the next milestone; they do not hold bug fixes hostage.
 - Each item closes with an actual pass/fail, exact commit and trace or screenshot/clip. Separate fixture/seeded eligibility from a natural run. Distinguish software renderer screenshots from real GPU visual/performance evaluation. No skipped test counts as a pass.
 - Source of truth: this version plan; detailed [design traceability](godot/DESIGN-TRACEABILITY.md), [AAA quality gates](godot/AAA-QUALITY-ROADMAP.md), [build/deploy guide](DEPLOY.md), [player-facing README](README.md). Historical Babylon.js plans remain in archived Git branches.
+

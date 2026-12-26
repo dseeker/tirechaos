@@ -4,12 +4,14 @@ extends CanvasLayer
 const CAMPAIGN="res://scenes/descent.tscn"
 const NEXT_CAMPAIGN="res://scenes/descent_next_gen.tscn"
 const TRUE_SCALE_EVEREST="res://scenes/everest_nextgen_stage.tscn"
+const TRUE_SCALE_SWISS="res://scenes/swiss_nextgen_stage.tscn"
 const DevSession=preload("res://scripts/developer_sandbox_session.gd")
 var campaign_scene:=CAMPAIGN
 var main_menu_button:Button
 var pause_panel:ColorRect
 var hub:TireModeHub
 var was_paused:=false
+var prior_focus:WeakRef
 var menu_open:=false
 var pending_scene_change:=false
 var resume_button:Button
@@ -49,7 +51,7 @@ func _refresh_button()->void:
 	var scene:=get_tree().current_scene
 	if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN]:
 		campaign_scene=scene.scene_file_path
-	elif is_instance_valid(scene) and scene.scene_file_path==TRUE_SCALE_EVEREST:
+	elif is_instance_valid(scene) and scene.scene_file_path in [TRUE_SCALE_EVEREST,TRUE_SCALE_SWISS]:
 		campaign_scene=NEXT_CAMPAIGN
 	var everest:=is_instance_valid(scene) and scene.scene_file_path==TRUE_SCALE_EVEREST
 	# Stage 6 has a dedicated left status strip; reserve the right edge
@@ -59,7 +61,7 @@ func _refresh_button()->void:
 	main_menu_button.anchor_right=anchor_x
 	main_menu_button.offset_left=-230.0 if everest else -105.0
 	main_menu_button.offset_right=-20.0 if everest else 105.0
-	var menu_y:=118.0 if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN] else (12.0 if everest else 8.0)
+	var menu_y:=118.0 if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN,FreeExplorePlacement.SCENE] else (12.0 if everest else 8.0)
 	main_menu_button.offset_top=menu_y
 	main_menu_button.offset_bottom=menu_y+42.0
 	main_menu_button.visible=is_instance_valid(scene) and not menu_open and not _other_modal_visible()
@@ -73,7 +75,7 @@ func _other_modal_visible()->bool:
 	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:return true
 	var scene:=get_tree().current_scene
 	if not is_instance_valid(scene):return false
-	for key in ["mode_hub","career_panel","garage_panel"]:
+	for key in ["mode_hub","career_panel","garage_panel","exploration_panel"]:
 		if key in scene:
 			var panel:Variant=scene.get(key)
 			if is_instance_valid(panel) and panel is Control and panel.visible:return true
@@ -120,7 +122,7 @@ func _switch_developer_mode()->void:
 	if is_instance_valid(scene) and "career" in scene:
 		var runtime:Variant=scene.get("career")
 		if runtime!=null and runtime.has_method("cancel"):
-			if DevSession.enabled and not runtime.progress.developer_sandbox:
+			if DevSession.enabled and not runtime.progress.developer_sandbox and not runtime.exploring():
 				var previous_stage:int=int(scene.get("biome")) if "biome" in scene else (5 if scene.scene_file_path==TRUE_SCALE_EVEREST else (4 if scene.scene_file_path.ends_with("swiss_nextgen_stage.tscn") else -1))
 				if previous_stage>=0:DevSession.return_context={"stage":previous_stage,"mode":runtime.mode,"tire_id":runtime.selected_id,"equip_choice":runtime.selected_choice}
 			runtime.cancel()
@@ -128,7 +130,7 @@ func _switch_developer_mode()->void:
 	if not DevSession.enabled:
 		get_tree().set_meta("developer_return_context",DevSession.return_context.duplicate())
 		DevSession.return_context.clear()
-	for key in ["everest_stage_runtime","everest_return_runtime","everest_return_stage","legacy_return","swiss_stage_runtime","swiss_return_runtime","swiss_return_stage","free_explore_runtime"]:
+	for key in ["everest_stage_runtime","everest_return_runtime","everest_return_stage","legacy_return","swiss_stage_runtime","swiss_return_runtime","swiss_return_stage","free_explore_runtime","free_explore_stage"]:
 		if get_tree().has_meta(key):get_tree().remove_meta(key)
 	get_tree().paused=false;Engine.time_scale=1.0;campaign_scene=NEXT_CAMPAIGN
 	var err:=get_tree().change_scene_to_file(NEXT_CAMPAIGN)
@@ -174,9 +176,12 @@ func _input(event:InputEvent)->void:
 		open_pause()
 
 func _open()->bool:
-	if pending_scene_change or not is_instance_valid(get_tree().current_scene):return false
+	if pending_scene_change or not is_instance_valid(get_tree().current_scene) or _other_modal_visible():return false
 	if not menu_open:
 		menu_open=true
+		var owner:=get_viewport().gui_get_focus_owner()
+		# A clicked Main Menu button must not eat the next Space launch.
+		prior_focus=weakref(owner) if owner!=null and owner!=main_menu_button else null
 		was_paused=get_tree().paused
 		get_tree().paused=true
 	main_menu_button.hide()
@@ -201,6 +206,13 @@ func resume()->void:
 	hub.hide()
 	get_tree().paused=was_paused
 	main_menu_button.show()
+	var previous:Variant=prior_focus.get_ref() if prior_focus!=null else null
+	prior_focus=null
+	if is_instance_valid(previous) and previous is Control and previous.is_visible_in_tree() and previous.focus_mode!=Control.FOCUS_NONE:
+		previous.grab_focus()
+	else:
+		var owner:=get_viewport().gui_get_focus_owner()
+		if is_instance_valid(owner):owner.release_focus()
 
 func select_mode(path:String)->void:
 	if path==CAMPAIGN:path=campaign_scene
@@ -220,8 +232,8 @@ func _change(path:String,reload:bool)->void:
 	# Stage 6 retains its authoritative in-memory career profile if a
 	# user switches modes or reloads. Active abandoned run is not scored.
 	var scene:=get_tree().current_scene
-	if is_instance_valid(scene) and scene.scene_file_path==TRUE_SCALE_EVEREST and scene.has_method("prepare_navigation_departure"):
-		scene.prepare_navigation_departure(reload and path==TRUE_SCALE_EVEREST)
+	if is_instance_valid(scene) and scene.scene_file_path in [TRUE_SCALE_EVEREST,TRUE_SCALE_SWISS] and scene.has_method("prepare_navigation_departure"):
+		scene.prepare_navigation_departure(reload and path==scene.scene_file_path)
 	resume()
 	# Paused or slow-motion from the previous scene must never leak to a new one.
 	get_tree().paused=false
@@ -277,6 +289,15 @@ func _build_pause_panel()->void:
 	settings_button.pressed.connect(func():
 		var settings:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(settings):settings.toggle_menu())
+	var pause_items:Array[Control]=[resume_button,restart_button,choose_button,settings_button]
+	for i in pause_items.size():
+		var item:=pause_items[i]
+		item.focus_next=item.get_path_to(pause_items[(i+1)%pause_items.size()])
+		item.focus_previous=item.get_path_to(pause_items[posmod(i-1,pause_items.size())])
+		item.focus_neighbor_top=item.focus_previous
+		item.focus_neighbor_bottom=item.focus_next
+		item.focus_neighbor_left=item.get_path_to(item)
+		item.focus_neighbor_right=item.get_path_to(item)
 	pause_panel.hide()
 
 func _button(label:String,size:Vector2)->Button:

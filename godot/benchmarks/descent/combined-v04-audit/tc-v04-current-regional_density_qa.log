@@ -1,0 +1,177 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Dolomite radial explicit 1m opt-in, default2m
+PASS Dolomite radial actual authored height changed, not interpolation claim
+PASS Dolomite radial exact real 1m Jolt sample (-1.3, 1.7)
+PASS Dolomite radial exact real 1m Jolt sample (-1.17, 1.91)
+PASS Dolomite radial exact real 1m Jolt sample (-1.48, 1.63)
+PASS Dolomite radial exact real 1m Jolt sample (-0.83, 1.31)
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial no skirt collision; measured bounded 204800 tris
+PASS Dolomite radial exact real 1m Jolt sample (0.1, -0.1)
+PASS Dolomite radial exact real 1m Jolt sample (0.23, 0.11)
+PASS Dolomite radial exact real 1m Jolt sample (-0.08, -0.17)
+PASS Dolomite radial exact real 1m Jolt sample (0.57, -0.49)
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial no skirt collision; measured bounded 204800 tris
+PASS Dolomite radial exact real 1m Jolt sample (158.9, 159.1)
+PASS Dolomite radial exact real 1m Jolt sample (159.03, 159.31)
+PASS Dolomite radial exact real 1m Jolt sample (158.72, 159.03)
+PASS Dolomite radial exact real 1m Jolt sample (159.37, 158.71)
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial no skirt collision; measured bounded 204800 tris
+PASS Dolomite radial exact real 1m Jolt sample (160.1, 160.2)
+PASS Dolomite radial exact real 1m Jolt sample (160.23, 160.41)
+PASS Dolomite radial exact real 1m Jolt sample (159.92, 160.13)
+PASS Dolomite radial exact real 1m Jolt sample (160.57, 159.81)
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial no skirt collision; measured bounded 204800 tris
+PASS Dolomite radial exact real 1m Jolt sample (320.1, -160.3)
+PASS Dolomite radial exact real 1m Jolt sample (320.23, -160.09)
+PASS Dolomite radial exact real 1m Jolt sample (319.92, -160.37)
+PASS Dolomite radial exact real 1m Jolt sample (320.57, -160.69)
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial no skirt collision; measured bounded 204800 tris
+PASS Dolomite radial exact real 1m Jolt sample (479.6, 320.4)
+PASS Dolomite radial exact real 1m Jolt sample (479.73, 320.61)
+PASS Dolomite radial exact real 1m Jolt sample (479.42, 320.33)
+PASS Dolomite radial exact real 1m Jolt sample (480.07, 320.01)
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial exact physical 161x161 height posts
+PASS Dolomite radial no skirt collision; measured bounded 204800 tris
+PASS Dolomite radial measured final budget
+DENSE PROFILE Dolomite radial {"coarse_spacing_m":32,"coarse_tiles":1024,"fine_builds":15,"fine_spacing_m":1,"fine_tiles":4,"peak_array_cache":2,"peak_cached_upload_ms":3.727,"peak_collision_triangles":204800,"peak_fine_tiles":4,"peak_join_wait_ms":0.0,"peak_medium_build_ms":0.0,"peak_medium_tiles":0,"peak_mesh_build_ms":155.849,"peak_prefetch_ms":88.387,"peak_ready_upload_ms":3.727,"physical_bounds":[-2560.0,2560.0,-2560.0,2560.0],"prefetch_hits":2,"prefetch_waits":0,"ready_cache_hits":2,"sync_misses":13,"tile_m":160}
+PASS Highland explicit 1m opt-in, default2m
+PASS Highland actual authored height changed, not interpolation claim
+PASS Highland exact real 1m Jolt sample (-1.3, 1.7)
+PASS Highland exact real 1m Jolt sample (-1.17, 1.91)
+PASS Highland exact real 1m Jolt sample (-1.48, 1.63)
+PASS Highland exact real 1m Jolt sample (-0.83, 1.31)
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland no skirt collision; measured bounded 204800 tris
+PASS Highland exact real 1m Jolt sample (0.1, -0.1)
+PASS Highland exact real 1m Jolt sample (0.23, 0.11)
+PASS Highland exact real 1m Jolt sample (-0.08, -0.17)
+PASS Highland exact real 1m Jolt sample (0.57, -0.49)
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland no skirt collision; measured bounded 204800 tris
+PASS Highland exact real 1m Jolt sample (158.9, 159.1)
+PASS Highland exact real 1m Jolt sample (159.03, 159.31)
+PASS Highland exact real 1m Jolt sample (158.72, 159.03)
+PASS Highland exact real 1m Jolt sample (159.37, 158.71)
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland no skirt collision; measured bounded 204800 tris
+PASS Highland exact real 1m Jolt sample (160.1, 160.2)
+PASS Highland exact real 1m Jolt sample (160.23, 160.41)
+PASS Highland exact real 1m Jolt sample (159.92, 160.13)
+PASS Highland exact real 1m Jolt sample (160.57, 159.81)
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland no skirt collision; measured bounded 204800 tris
+PASS Highland exact real 1m Jolt sample (320.1, -160.3)
+PASS Highland exact real 1m Jolt sample (320.23, -160.09)
+PASS Highland exact real 1m Jolt sample (319.92, -160.37)
+PASS Highland exact real 1m Jolt sample (320.57, -160.69)
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland no skirt collision; measured bounded 204800 tris
+PASS Highland exact real 1m Jolt sample (479.6, 320.4)
+PASS Highland exact real 1m Jolt sample (479.73, 320.61)
+PASS Highland exact real 1m Jolt sample (479.42, 320.33)
+PASS Highland exact real 1m Jolt sample (480.07, 320.01)
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland exact physical 161x161 height posts
+PASS Highland no skirt collision; measured bounded 204800 tris
+PASS Highland measured final budget
+DENSE PROFILE Highland {"coarse_spacing_m":16,"coarse_tiles":252,"fine_builds":15,"fine_spacing_m":1,"fine_tiles":4,"peak_array_cache":2,"peak_cached_upload_ms":17.696,"peak_collision_triangles":204800,"peak_fine_tiles":4,"peak_join_wait_ms":0.0,"peak_medium_build_ms":0.0,"peak_medium_tiles":0,"peak_mesh_build_ms":181.598,"peak_prefetch_ms":171.829,"peak_ready_upload_ms":17.696,"physical_bounds":[-160.0,2720.0,-1120.0,1120.0],"prefetch_hits":2,"prefetch_waits":0,"ready_cache_hits":2,"sync_misses":13,"tile_m":160}
+PASS Irish explicit 1m opt-in, default2m
+PASS Irish actual authored height changed, not interpolation claim
+PASS Irish exact real 1m Jolt sample (-1.3, 1.7)
+PASS Irish exact real 1m Jolt sample (-1.17, 1.91)
+PASS Irish exact real 1m Jolt sample (-1.48, 1.63)
+PASS Irish exact real 1m Jolt sample (-0.83, 1.31)
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish no skirt collision; measured bounded 204800 tris
+PASS Irish exact real 1m Jolt sample (0.1, -0.1)
+PASS Irish exact real 1m Jolt sample (0.23, 0.11)
+PASS Irish exact real 1m Jolt sample (-0.08, -0.17)
+PASS Irish exact real 1m Jolt sample (0.57, -0.49)
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish no skirt collision; measured bounded 204800 tris
+PASS Irish exact real 1m Jolt sample (158.9, 159.1)
+PASS Irish exact real 1m Jolt sample (159.03, 159.31)
+PASS Irish exact real 1m Jolt sample (158.72, 159.03)
+PASS Irish exact real 1m Jolt sample (159.37, 158.71)
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish no skirt collision; measured bounded 204800 tris
+PASS Irish exact real 1m Jolt sample (160.1, 160.2)
+PASS Irish exact real 1m Jolt sample (160.23, 160.41)
+PASS Irish exact real 1m Jolt sample (159.92, 160.13)
+PASS Irish exact real 1m Jolt sample (160.57, 159.81)
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish no skirt collision; measured bounded 204800 tris
+PASS Irish exact real 1m Jolt sample (320.1, -160.3)
+PASS Irish exact real 1m Jolt sample (320.23, -160.09)
+PASS Irish exact real 1m Jolt sample (319.92, -160.37)
+PASS Irish exact real 1m Jolt sample (320.57, -160.69)
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish no skirt collision; measured bounded 204800 tris
+PASS Irish exact real 1m Jolt sample (479.6, 320.4)
+PASS Irish exact real 1m Jolt sample (479.73, 320.61)
+PASS Irish exact real 1m Jolt sample (479.42, 320.33)
+PASS Irish exact real 1m Jolt sample (480.07, 320.01)
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish exact physical 161x161 height posts
+PASS Irish no skirt collision; measured bounded 204800 tris
+PASS Irish measured final budget
+DENSE PROFILE Irish {"coarse_spacing_m":16,"coarse_tiles":54,"fine_builds":15,"fine_spacing_m":1,"fine_tiles":4,"peak_array_cache":2,"peak_cached_upload_ms":4.412,"peak_collision_triangles":204800,"peak_fine_tiles":4,"peak_join_wait_ms":0.0,"peak_medium_build_ms":0.0,"peak_medium_tiles":0,"peak_mesh_build_ms":176.587,"peak_prefetch_ms":173.228,"peak_ready_upload_ms":4.412,"physical_bounds":[-160.0,1280.0,-480.0,480.0],"prefetch_hits":2,"prefetch_waits":0,"ready_cache_hits":2,"sync_misses":13,"tile_m":160}
+REGIONAL DENSITY QA 171 checks, 0 failures.

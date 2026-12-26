@@ -116,29 +116,35 @@ func _draw() -> void:
 	ribbon(Rect2(24,22,TOP_IDENTITY_RIGHT-24.0,116),ORANGE)
 	tire_icon(Vector2(43,41),12,ORANGE)
 	txt(Vector2(64,49),"TIRE CHAOS",30,ORANGE,true)
-	txt(Vector2(25,82),"%02d / 06     %s"%[game.biome+1,profile.name],32,WHITE,true)
+	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
+	txt(Vector2(25,82),"%02d / 06     %s"%[game.biome+1,stage_name],32,WHITE,true)
 	txt(Vector2(25,105),game.camera_badge.text,14,BLUE)
 	txt(Vector2(25,127),game.unlock_label.text,13,muted)
 	# Opposite side: objective score, tire inventory and progress.
 	ribbon(Rect2(w-TOP_SCORE_WIDTH,22,TOP_SCORE_WIDTH-24.0,117),BLUE)
-	txt(Vector2(w-35,46),"STAGE SCORE",15,BLUE,false,2)
-	txt(Vector2(w-35,96),"%06d"%roundi(display_score),52,WHITE.lerp(ORANGE,pulse*0.35),true,2)
-	meter(Vector2(w-319,106),284,clampf(float(game.stage_score)/float(profile.target),0,1),ORANGE,18)
-	txt(Vector2(w-35,135),"/ %d    ·    BEST %d"%[profile.target,game.best_score],14,muted,false,2)
-	var stars:int=game.run_stars if game.state=="RESULTS" else game.stage_stars[game.biome]
-	for j in 3:
-		star(Vector2(w-311+j*19,128),8.0,Color("#ffbd58") if j<stars else Color(0.5,0.58,0.61,0.45))
-	if ready:
-		txt(Vector2(w-35,153),("2★ %d  ·  3★ WITH OBJECTIVE" if game.next_gen_career else "2★ %d  ·  3★ IN ≤2 TIRES")%ceili(float(profile.target)*1.15),12,muted,false,2)
+	if game.exploration_mode:
+		txt(Vector2(w-35,46),"SESSION SCORE",15,BLUE,false,2)
+		txt(Vector2(w-35,96),"%06d"%roundi(display_score),52,WHITE.lerp(ORANGE,pulse*0.35),true,2)
+		txt(Vector2(w-35,125),"FREE THROWS  •  NO CAREER RECORD",14,muted,false,2)
+	else:
+		txt(Vector2(w-35,46),"STAGE SCORE",15,BLUE,false,2)
+		txt(Vector2(w-35,96),"%06d"%roundi(display_score),52,WHITE.lerp(ORANGE,pulse*0.35),true,2)
+		meter(Vector2(w-319,106),284,clampf(float(game.stage_score)/float(profile.target),0,1),ORANGE,18)
+		txt(Vector2(w-35,135),"/ %d    ·    BEST %d"%[profile.target,game.best_score],14,muted,false,2)
+		var stars:int=game.run_stars if game.state=="RESULTS" else game.stage_stars[game.biome]
+		for j in 3:
+			star(Vector2(w-311+j*19,128),8.0,Color("#ffbd58") if j<stars else Color(0.5,0.58,0.61,0.45))
+		if ready:
+			txt(Vector2(w-35,153),("2★ %d  ·  3★ WITH OBJECTIVE" if game.next_gen_career else "2★ %d  ·  3★ IN ≤2 TIRES")%ceili(float(profile.target)*1.15),12,muted,false,2)
 	var tire_style:Color=Color(TireSpec.ACCENTS[game.tire_index])
 	if game.next_gen_career:
-		var sp:Dictionary=game.base_tire_spec()
-		txt(Vector2(28,154),sp.name.to_upper()+"  ·  %.2f KG"%float(sp.mass),13,Color("#d6e0d9"))
+		var sp:Dictionary=game.effective_spec()
+		txt(Vector2(28,154),"%s  ·  Ø %.2f M  ·  %.2f KG"%[sp.name.to_upper(),float(sp.radius)*2.0,game.tire.mass],13,Color("#d6e0d9"))
 	else:
 		txt(Vector2(28,154),TireSpec.SPECS[game.tire_index].name.to_upper()+"  ·  "+game.powers.status(game.tire_index),13,tire_style)
 	if game.tire_index==TireSpec.Type.ROCKET and running:
 		txt(Vector2(w*0.5,h-45),"PRESS B IN MID-AIR" if game.powers.boost_left else "ROCKET BOOST SPENT",19,BLUE,true,1)
-	for i in 5:
+	for i in 0 if game.exploration_mode else 5:
 		tire_icon(Vector2(w-312+i*23,49),7.3,WHITE if i<game.shots else Color(0.42,0.51,0.57,0.45))
 	# Only localized dark radial rings: no box surrounding telemetry.
 	var gy:=h-94.0 if running and not game.paused else h-226.0

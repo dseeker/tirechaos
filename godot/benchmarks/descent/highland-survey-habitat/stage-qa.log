@@ -1,0 +1,50 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+HIGHLAND SURVEY ORIGINAL SOURCE {"crop_hash":"8fc3f407c3967207c71958f3e4a1366836a3e2f46acd0974d70faa33e19934da","decode_verify_ms":1639.512,"float32_source_memory_bytes":35545444,"full_source_hash":"8a4559a961f3fa2e33d8568a15c58aff2a44c3557f788a4e16478533dceb21c1","original_float32_hash":"42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c","posts":8886361,"source_crs":"EPSG:27700","source_spacing_m":0.999994399999996,"source_world_max_xz":[1303.99263039999,973.994545599996],"source_world_min_xz":[-1675.99068159999,-2005.98876639999],"status":"all original measured Float32 posts verified"}
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/elevation/highland_survey_art/habitat_weights.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+     at: load_from_file (core/io/image.cpp:2894)
+     GDScript backtrace (most recent call first):
+         [0] configure (res://scripts/highland_survey_art.gd:20)
+         [1] _terrain (res://scripts/mountain_world.gd:547)
+         [2] build (res://scripts/mountain_world.gd:303)
+         [3] load_stage (res://scripts/descent.gd:273)
+         [4] _career_set_stage (res://scripts/descent.gd:2183)
+         [5] run (res://tests/highland_survey_habitat_stage_qa.gd:12)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/elevation/highland_survey_art/plant_likelihood.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+     at: load_from_file (core/io/image.cpp:2894)
+     GDScript backtrace (most recent call first):
+         [0] configure (res://scripts/highland_survey_art.gd:20)
+         [1] _terrain (res://scripts/mountain_world.gd:547)
+         [2] build (res://scripts/mountain_world.gd:303)
+         [3] load_stage (res://scripts/descent.gd:273)
+         [4] _career_set_stage (res://scripts/descent.gd:2183)
+         [5] run (res://tests/highland_survey_habitat_stage_qa.gd:12)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/elevation/highland_survey_art/geom_exposure.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+     at: load_from_file (core/io/image.cpp:2894)
+     GDScript backtrace (most recent call first):
+         [0] configure (res://scripts/highland_survey_art.gd:20)
+         [1] _terrain (res://scripts/mountain_world.gd:547)
+         [2] build (res://scripts/mountain_world.gd:303)
+         [3] load_stage (res://scripts/descent.gd:273)
+         [4] _career_set_stage (res://scripts/descent.gd:2183)
+         [5] run (res://tests/highland_survey_habitat_stage_qa.gd:12)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/elevation/highland_survey_art/survey_light_normals.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+     at: load_from_file (core/io/image.cpp:2894)
+     GDScript backtrace (most recent call first):
+         [0] configure (res://scripts/highland_survey_art.gd:20)
+         [1] _terrain (res://scripts/mountain_world.gd:547)
+         [2] build (res://scripts/mountain_world.gd:303)
+         [3] load_stage (res://scripts/descent.gd:273)
+         [4] _career_set_stage (res://scripts/descent.gd:2183)
+         [5] run (res://tests/highland_survey_habitat_stage_qa.gd:12)
+HIGHLAND SURVEY HABITAT verified exact-source habitat data
+HIGHLAND SURVEY EXTERIOR {"collision_nodes":0,"original_lidar_bounds":"[P: (-1675.991, -2005.989), S: (2979.983, 2979.983)]","original_lidar_edge_vertices":1372,"original_os_posts":360000,"source_hash":"2ab86505a21a2df769ddf42265f5ed05ba2c37e561a7cf2b2ee9d574af70d731","status":"all 360000 original OS Terrain 50 posts verified","transition_triangles":2790,"visual_nodes":16,"visual_triangles":230648}
+PASS actual measured Highland career stage ready
+PASS actual source-ground material and seven botanical/microclast models loaded
+PASS actual independent compass and height sites contain varied source plants and embedded microclasts
+PASS actual deterministic LOD subsets, physical terrain grounding, launch and prop clearance
+PASS bounded runtime visual MultiMesh budget and no new collision shapes
+PASS original genuine targets, tire and score preserved during streaming
+PASS native-only actual measured OS exterior, no collider
+HIGHLAND SURVEY HABITAT ACTUAL STAGE {"actual_stream_roles":{"grass":6032,"heather":1856,"microclast":853},"coverage":{"0":188,"1":215,"2":209,"3":224,"4":207,"5":250,"6":106},"ecology":{"blocked_near":0,"budget_blocked":0,"budget_rejections":0,"close_cells":0,"close_instances":0,"close_pending":0,"close_triangles":0,"instances":1919,"live_cells":86,"low":false,"max_build_ms":62.725,"peak_cells":88,"peak_instances":1919,"peak_total_instances":1919,"peak_total_triangles":342223,"peak_triangles":342223,"pending":0,"rebuilds":772,"roles":{"grass":1861,"heather":0,"microclast":58},"stage":1,"total_instances":1919,"total_triangles":181738,"triangles":181738},"max_root_error_m":0.000030514340096488,"physical_bounds":[-1280.0,960.0,-1600.0,640.0],"sample_count":1399,"sampled_cells":24,"targets":150}
+HIGHLAND SURVEY HABITAT STAGE QA 7/7

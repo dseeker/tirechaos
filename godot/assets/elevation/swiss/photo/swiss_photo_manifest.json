@@ -1,0 +1,1884 @@
+{
+  "dataset": "SWISSIMAGE digital orthophotomosaic 2022, 2m product",
+  "attribution": "\u00a9swisstopo",
+  "license_terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "catalog": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10",
+  "source_crs_epsg": 2056,
+  "source_bounds_lv95": [
+    2776000,
+    1185760,
+    2786240,
+    1196000
+  ],
+  "anchor_lv95": [
+    2780960,
+    1190720
+  ],
+  "world_min_xz_m": [
+    -4960,
+    -5280
+  ],
+  "world_span_xz_m": [
+    10240,
+    10240
+  ],
+  "source_tile_count": 121,
+  "source_bytes_total": 20585155,
+  "source_rgb_sha256": "8dde3c925908e012c317ec2ac8880496f206a0dc94560a48c48505eb08ddfe5e",
+  "source_rgb_dimensions": [
+    5120,
+    5120
+  ],
+  "source_valid_masks_all": true,
+  "registration": "Northwest corner at west/north LV95 extent. U grows east; V grows south. Godot +X east/+Z south. Outer pixel bounds, no half-pixel translation. Photo raster is pixel area; DEM is point posts.",
+  "photo_is_illumination_contaminated": true,
+  "outputs": [
+    {
+      "file": "swiss_photo_macro_2048.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "metres_per_pixel": 5.0,
+      "sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+      "bytes": 2629473,
+      "rgb_mean": [
+        95.44461703300476,
+        108.327889919281,
+        81.76635074615479
+      ]
+    },
+    {
+      "file": "swiss_photo_macro_1024.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "metres_per_pixel": 10.0,
+      "sha256": "a2004ef12865b89e94b444cdd8f322734050aaaefb4036ea82a9282f2d5bb91f",
+      "bytes": 552112,
+      "rgb_mean": [
+        95.44424819946289,
+        108.32767677307129,
+        81.76633834838867
+      ]
+    }
+  ],
+  "source_tiles": [
+    {
+      "item_id": "swissimage-dop10_2022_2776-1185",
+      "tile": [
+        2776,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1185/swissimage-dop10_2022_2776-1185_2_2056.tif",
+      "stac_multihash": "12205e753f4eb184642bb9dcac8bd63ddbf13fa03890c1a9143b3e284287a1ef2a51",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 162656,
+      "sha256_verified": "5e753f4eb184642bb9dcac8bd63ddbf13fa03890c1a9143b3e284287a1ef2a51",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1186",
+      "tile": [
+        2776,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1186/swissimage-dop10_2022_2776-1186_2_2056.tif",
+      "stac_multihash": "12202c6636cef2c36fe596ece52bba926771ef3acd899a31e0dc8018c0971a3b1332",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 119953,
+      "sha256_verified": "2c6636cef2c36fe596ece52bba926771ef3acd899a31e0dc8018c0971a3b1332",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1187",
+      "tile": [
+        2776,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1187/swissimage-dop10_2022_2776-1187_2_2056.tif",
+      "stac_multihash": "1220aaba575254b36c6b55ca2121000623e76985c9a8e4869092d33d276c67352bf6",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 177187,
+      "sha256_verified": "aaba575254b36c6b55ca2121000623e76985c9a8e4869092d33d276c67352bf6",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1188",
+      "tile": [
+        2776,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1188/swissimage-dop10_2022_2776-1188_2_2056.tif",
+      "stac_multihash": "12208144696626683d673a0616f9b12b5f57217b331b5109e20c0d3bdc631ae87cae",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 125815,
+      "sha256_verified": "8144696626683d673a0616f9b12b5f57217b331b5109e20c0d3bdc631ae87cae",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1189",
+      "tile": [
+        2776,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1189/swissimage-dop10_2022_2776-1189_2_2056.tif",
+      "stac_multihash": "12202fb5ef905908a8b1dbd9d9634c2c8524bf3f901f137a221186dd906ed56a2617",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 175141,
+      "sha256_verified": "2fb5ef905908a8b1dbd9d9634c2c8524bf3f901f137a221186dd906ed56a2617",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1190",
+      "tile": [
+        2776,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1190/swissimage-dop10_2022_2776-1190_2_2056.tif",
+      "stac_multihash": "12202462a48d3a81083225484157c3e0abf5ed4db1f08303aac5774899e3e993afa6",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 151241,
+      "sha256_verified": "2462a48d3a81083225484157c3e0abf5ed4db1f08303aac5774899e3e993afa6",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1191",
+      "tile": [
+        2776,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1191/swissimage-dop10_2022_2776-1191_2_2056.tif",
+      "stac_multihash": "12207463863e9db792721ae1bf2512882899d9dd028a011d3ce99694c093a566a183",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 121257,
+      "sha256_verified": "7463863e9db792721ae1bf2512882899d9dd028a011d3ce99694c093a566a183",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1192",
+      "tile": [
+        2776,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1192/swissimage-dop10_2022_2776-1192_2_2056.tif",
+      "stac_multihash": "1220a148a83e30b47e218ec4b2a8869f8abfe2675cab048a98d7ab53982b996a7d46",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 139156,
+      "sha256_verified": "a148a83e30b47e218ec4b2a8869f8abfe2675cab048a98d7ab53982b996a7d46",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1193",
+      "tile": [
+        2776,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1193/swissimage-dop10_2022_2776-1193_2_2056.tif",
+      "stac_multihash": "1220a0464a39fb06b2b735ff7486fdbade02b1921f4d11600e554c0457b43deb5045",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 141617,
+      "sha256_verified": "a0464a39fb06b2b735ff7486fdbade02b1921f4d11600e554c0457b43deb5045",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1194",
+      "tile": [
+        2776,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1194/swissimage-dop10_2022_2776-1194_2_2056.tif",
+      "stac_multihash": "1220b866ebc96a39505f3f3b5334a0ae1308997bfc536b05eb9bd05db490c1d87990",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 138862,
+      "sha256_verified": "b866ebc96a39505f3f3b5334a0ae1308997bfc536b05eb9bd05db490c1d87990",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2776-1195",
+      "tile": [
+        2776,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2776-1195/swissimage-dop10_2022_2776-1195_2_2056.tif",
+      "stac_multihash": "1220f7cc62ec2aa30afa2ec5c55941e56eed87952e28abd36b76de9d6f6e9c09f365",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 182751,
+      "sha256_verified": "f7cc62ec2aa30afa2ec5c55941e56eed87952e28abd36b76de9d6f6e9c09f365",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1185",
+      "tile": [
+        2777,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1185/swissimage-dop10_2022_2777-1185_2_2056.tif",
+      "stac_multihash": "1220b430d4e5dbaa4b137d0ce02e5a191abe94025a9bd37fb16b0da4d36cd8d0b338",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 161429,
+      "sha256_verified": "b430d4e5dbaa4b137d0ce02e5a191abe94025a9bd37fb16b0da4d36cd8d0b338",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1186",
+      "tile": [
+        2777,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1186/swissimage-dop10_2022_2777-1186_2_2056.tif",
+      "stac_multihash": "1220644b9fe8b46525000373d35401cbc293591a3f6cc5c3b16ba6b806c46dd8ef4a",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 166198,
+      "sha256_verified": "644b9fe8b46525000373d35401cbc293591a3f6cc5c3b16ba6b806c46dd8ef4a",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1187",
+      "tile": [
+        2777,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1187/swissimage-dop10_2022_2777-1187_2_2056.tif",
+      "stac_multihash": "122096e590e5a3cb8a7433eb625b2473bf12a5277a897ad0ef354a8f4cd9b8b2f188",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 165469,
+      "sha256_verified": "96e590e5a3cb8a7433eb625b2473bf12a5277a897ad0ef354a8f4cd9b8b2f188",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1188",
+      "tile": [
+        2777,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1188/swissimage-dop10_2022_2777-1188_2_2056.tif",
+      "stac_multihash": "12202dff877d2b04f1b0f84de9fa2b6b69e1ab8e1f334882aeb0ab62fea41d4bd1fe",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 129527,
+      "sha256_verified": "2dff877d2b04f1b0f84de9fa2b6b69e1ab8e1f334882aeb0ab62fea41d4bd1fe",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1189",
+      "tile": [
+        2777,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1189/swissimage-dop10_2022_2777-1189_2_2056.tif",
+      "stac_multihash": "1220c5219891a6151aa70444d5810f687495cab4b56e4e23f49afd8ec5014f47dea7",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 155850,
+      "sha256_verified": "c5219891a6151aa70444d5810f687495cab4b56e4e23f49afd8ec5014f47dea7",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1190",
+      "tile": [
+        2777,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1190/swissimage-dop10_2022_2777-1190_2_2056.tif",
+      "stac_multihash": "1220291d6f98c2a3d37706ca12a32ddd46a3486374ae673515b0d67429b689013d14",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 146997,
+      "sha256_verified": "291d6f98c2a3d37706ca12a32ddd46a3486374ae673515b0d67429b689013d14",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1191",
+      "tile": [
+        2777,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1191/swissimage-dop10_2022_2777-1191_2_2056.tif",
+      "stac_multihash": "12206c7c5a6b48e81041f219f260f6873c92d78d2ee5a429808cef72a52ecda7fac6",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 131257,
+      "sha256_verified": "6c7c5a6b48e81041f219f260f6873c92d78d2ee5a429808cef72a52ecda7fac6",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1192",
+      "tile": [
+        2777,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1192/swissimage-dop10_2022_2777-1192_2_2056.tif",
+      "stac_multihash": "1220ae3a5bedde5b4a7fca572d064be1502ac1e4692f53dc13ff56fe5a38f627fb90",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 136981,
+      "sha256_verified": "ae3a5bedde5b4a7fca572d064be1502ac1e4692f53dc13ff56fe5a38f627fb90",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1193",
+      "tile": [
+        2777,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1193/swissimage-dop10_2022_2777-1193_2_2056.tif",
+      "stac_multihash": "122094627eb52ed7802c116f89a95bfba008de1a4a179d29ee5e0a1179f12aaa42c9",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 158521,
+      "sha256_verified": "94627eb52ed7802c116f89a95bfba008de1a4a179d29ee5e0a1179f12aaa42c9",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1194",
+      "tile": [
+        2777,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1194/swissimage-dop10_2022_2777-1194_2_2056.tif",
+      "stac_multihash": "122081e7d158071ca1b3e9e88bc90076a0fcaa9e628614d51492fc04e084803d84a3",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 143777,
+      "sha256_verified": "81e7d158071ca1b3e9e88bc90076a0fcaa9e628614d51492fc04e084803d84a3",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2777-1195",
+      "tile": [
+        2777,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2777-1195/swissimage-dop10_2022_2777-1195_2_2056.tif",
+      "stac_multihash": "122009962ac656fda0a995f28d0310315242995e79607c761a732375625e4ad3e30c",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 169466,
+      "sha256_verified": "09962ac656fda0a995f28d0310315242995e79607c761a732375625e4ad3e30c",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1185",
+      "tile": [
+        2778,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1185/swissimage-dop10_2022_2778-1185_2_2056.tif",
+      "stac_multihash": "12202b9d3935472fe6b3a7257b7c5bcb1bb1e855110750fc22a33612f469cf8f31b7",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 139490,
+      "sha256_verified": "2b9d3935472fe6b3a7257b7c5bcb1bb1e855110750fc22a33612f469cf8f31b7",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1186",
+      "tile": [
+        2778,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1186/swissimage-dop10_2022_2778-1186_2_2056.tif",
+      "stac_multihash": "12202ec4e5162d1a17b8d63bd0857f3952f49bb0d95b38507407bf37304afebc4056",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 171018,
+      "sha256_verified": "2ec4e5162d1a17b8d63bd0857f3952f49bb0d95b38507407bf37304afebc4056",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1187",
+      "tile": [
+        2778,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1187/swissimage-dop10_2022_2778-1187_2_2056.tif",
+      "stac_multihash": "122035db3b00d94ddb4cd92b2640ec5651ab87741d831a67f53335d83d1150d69248",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 174014,
+      "sha256_verified": "35db3b00d94ddb4cd92b2640ec5651ab87741d831a67f53335d83d1150d69248",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1188",
+      "tile": [
+        2778,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1188/swissimage-dop10_2022_2778-1188_2_2056.tif",
+      "stac_multihash": "122039677436335d9c341c23424a2ea1606fd7daeb75c167c7de3f233ab7d44d5a1a",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 140873,
+      "sha256_verified": "39677436335d9c341c23424a2ea1606fd7daeb75c167c7de3f233ab7d44d5a1a",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1189",
+      "tile": [
+        2778,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1189/swissimage-dop10_2022_2778-1189_2_2056.tif",
+      "stac_multihash": "12206bbfba1b7d44b991ad4e12838ec08717859f93d815ed81f72526aefb6ae256aa",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 151968,
+      "sha256_verified": "6bbfba1b7d44b991ad4e12838ec08717859f93d815ed81f72526aefb6ae256aa",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1190",
+      "tile": [
+        2778,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1190/swissimage-dop10_2022_2778-1190_2_2056.tif",
+      "stac_multihash": "12201cd396743966a9bf163640e5d9358985801383ff2a194963ebe520d07980c33f",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 157068,
+      "sha256_verified": "1cd396743966a9bf163640e5d9358985801383ff2a194963ebe520d07980c33f",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1191",
+      "tile": [
+        2778,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1191/swissimage-dop10_2022_2778-1191_2_2056.tif",
+      "stac_multihash": "122058cb324f77d150bc86ddcf1fd7617ce9803ff5601809e5ce1eeda84bf03291eb",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 148918,
+      "sha256_verified": "58cb324f77d150bc86ddcf1fd7617ce9803ff5601809e5ce1eeda84bf03291eb",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1192",
+      "tile": [
+        2778,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1192/swissimage-dop10_2022_2778-1192_2_2056.tif",
+      "stac_multihash": "12200985b46bb00dfc2f003678ea80e1065286e4516971dc1d3b0e08412ad3cc74ed",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 121615,
+      "sha256_verified": "0985b46bb00dfc2f003678ea80e1065286e4516971dc1d3b0e08412ad3cc74ed",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1193",
+      "tile": [
+        2778,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1193/swissimage-dop10_2022_2778-1193_2_2056.tif",
+      "stac_multihash": "1220ffae3cd311e18a1b2d635312636cca489add1dfc75dc7bf68a919e8047b32f32",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 140428,
+      "sha256_verified": "ffae3cd311e18a1b2d635312636cca489add1dfc75dc7bf68a919e8047b32f32",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1194",
+      "tile": [
+        2778,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1194/swissimage-dop10_2022_2778-1194_2_2056.tif",
+      "stac_multihash": "1220e74d3d06c5d1670ff39a98468815e485786f1a188fdd222d8b10ca59b51183de",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 159932,
+      "sha256_verified": "e74d3d06c5d1670ff39a98468815e485786f1a188fdd222d8b10ca59b51183de",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2778-1195",
+      "tile": [
+        2778,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2778-1195/swissimage-dop10_2022_2778-1195_2_2056.tif",
+      "stac_multihash": "1220f658476fb6b11d521a801c13df8cccc8d41ac4d93b5def8879ee47cb9963da28",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 183013,
+      "sha256_verified": "f658476fb6b11d521a801c13df8cccc8d41ac4d93b5def8879ee47cb9963da28",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1185",
+      "tile": [
+        2779,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1185/swissimage-dop10_2022_2779-1185_2_2056.tif",
+      "stac_multihash": "122008691655e91b134d909d67018c2d41251a59c51dfdf66300aabb49f2ae06c983",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 145636,
+      "sha256_verified": "08691655e91b134d909d67018c2d41251a59c51dfdf66300aabb49f2ae06c983",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1186",
+      "tile": [
+        2779,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1186/swissimage-dop10_2022_2779-1186_2_2056.tif",
+      "stac_multihash": "1220b2baf386a15f9c01abd63fa9e2f96203006adca73c67435316869579716e4ca2",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 141297,
+      "sha256_verified": "b2baf386a15f9c01abd63fa9e2f96203006adca73c67435316869579716e4ca2",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1187",
+      "tile": [
+        2779,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1187/swissimage-dop10_2022_2779-1187_2_2056.tif",
+      "stac_multihash": "122014458b726fbc871f4cf9fbb6dc9066f60bd6fac171d2eeffb0cfb522f433ea4b",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 171054,
+      "sha256_verified": "14458b726fbc871f4cf9fbb6dc9066f60bd6fac171d2eeffb0cfb522f433ea4b",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1188",
+      "tile": [
+        2779,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1188/swissimage-dop10_2022_2779-1188_2_2056.tif",
+      "stac_multihash": "12200e7c15642cac6c4812c267815ba20d3ce75a7a0b197e01b3881f160dc8cb9472",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 174610,
+      "sha256_verified": "0e7c15642cac6c4812c267815ba20d3ce75a7a0b197e01b3881f160dc8cb9472",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1189",
+      "tile": [
+        2779,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1189/swissimage-dop10_2022_2779-1189_2_2056.tif",
+      "stac_multihash": "1220aa6fa6ee4ddeb73318190c0c8e624d621668a2b761f96e1508b56dc4910a7546",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 157351,
+      "sha256_verified": "aa6fa6ee4ddeb73318190c0c8e624d621668a2b761f96e1508b56dc4910a7546",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1190",
+      "tile": [
+        2779,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1190/swissimage-dop10_2022_2779-1190_2_2056.tif",
+      "stac_multihash": "122044a94d7034a4adb59d045234f4635c7eb44f3d45f056e2a4486fc21d146782d4",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 156181,
+      "sha256_verified": "44a94d7034a4adb59d045234f4635c7eb44f3d45f056e2a4486fc21d146782d4",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1191",
+      "tile": [
+        2779,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1191/swissimage-dop10_2022_2779-1191_2_2056.tif",
+      "stac_multihash": "1220b9e83ec6f92cfae613681768dba6d255306a8a3b4a227dbd8bd807f9f8c3919b",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 141114,
+      "sha256_verified": "b9e83ec6f92cfae613681768dba6d255306a8a3b4a227dbd8bd807f9f8c3919b",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1192",
+      "tile": [
+        2779,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1192/swissimage-dop10_2022_2779-1192_2_2056.tif",
+      "stac_multihash": "12204f323c0b4e8f089d07437695752ec36fb2806a9c8ca7ed188f16cd84d53b739b",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 126964,
+      "sha256_verified": "4f323c0b4e8f089d07437695752ec36fb2806a9c8ca7ed188f16cd84d53b739b",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1193",
+      "tile": [
+        2779,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1193/swissimage-dop10_2022_2779-1193_2_2056.tif",
+      "stac_multihash": "1220842c87922102225a0d96a0ed5ba22b6cb2344a021d24f8f539c55b62e56fbdf8",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 157463,
+      "sha256_verified": "842c87922102225a0d96a0ed5ba22b6cb2344a021d24f8f539c55b62e56fbdf8",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1194",
+      "tile": [
+        2779,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1194/swissimage-dop10_2022_2779-1194_2_2056.tif",
+      "stac_multihash": "12203aad5b2833accb5840de1602ae2a20e689b756e4354b19f127ef4246ab6d2edd",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 205987,
+      "sha256_verified": "3aad5b2833accb5840de1602ae2a20e689b756e4354b19f127ef4246ab6d2edd",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2779-1195",
+      "tile": [
+        2779,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2779-1195/swissimage-dop10_2022_2779-1195_2_2056.tif",
+      "stac_multihash": "1220a9c3ed2cd8ac3f9af8477771a3d75c91b07635298e7da6df86a8ae8aed7f6f5d",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 213284,
+      "sha256_verified": "a9c3ed2cd8ac3f9af8477771a3d75c91b07635298e7da6df86a8ae8aed7f6f5d",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1185",
+      "tile": [
+        2780,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1185/swissimage-dop10_2022_2780-1185_2_2056.tif",
+      "stac_multihash": "122060f4126007aa82a5e4bc2055085017c43842a41573af6b764c60b1792a36ed3b",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 197758,
+      "sha256_verified": "60f4126007aa82a5e4bc2055085017c43842a41573af6b764c60b1792a36ed3b",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1186",
+      "tile": [
+        2780,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1186/swissimage-dop10_2022_2780-1186_2_2056.tif",
+      "stac_multihash": "12200d0153601dc2b755714120d1279699e678592da43a2b1193af611983b9fcc8e9",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 163863,
+      "sha256_verified": "0d0153601dc2b755714120d1279699e678592da43a2b1193af611983b9fcc8e9",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1187",
+      "tile": [
+        2780,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1187/swissimage-dop10_2022_2780-1187_2_2056.tif",
+      "stac_multihash": "1220c717b55457353ab3c79619a2878a9522394b8f00ce0d78ba43f3bdb53b2ecaa2",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 159569,
+      "sha256_verified": "c717b55457353ab3c79619a2878a9522394b8f00ce0d78ba43f3bdb53b2ecaa2",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1188",
+      "tile": [
+        2780,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1188/swissimage-dop10_2022_2780-1188_2_2056.tif",
+      "stac_multihash": "122049f13ed69ace356ad2d29244863156d496e6b63fd5396b84b055c1cfe5d50cbc",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 158437,
+      "sha256_verified": "49f13ed69ace356ad2d29244863156d496e6b63fd5396b84b055c1cfe5d50cbc",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1189",
+      "tile": [
+        2780,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1189/swissimage-dop10_2022_2780-1189_2_2056.tif",
+      "stac_multihash": "1220fbf3de83c87a3285f29726cdc155ebe722b9d4b8f59b0837c69d54e6fef63577",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 131820,
+      "sha256_verified": "fbf3de83c87a3285f29726cdc155ebe722b9d4b8f59b0837c69d54e6fef63577",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1190",
+      "tile": [
+        2780,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1190/swissimage-dop10_2022_2780-1190_2_2056.tif",
+      "stac_multihash": "12208a1dcf5c9c112368acdc5e3464c0255370e4c23beb8f6a6c8742e9e69f0d7a29",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 140864,
+      "sha256_verified": "8a1dcf5c9c112368acdc5e3464c0255370e4c23beb8f6a6c8742e9e69f0d7a29",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1191",
+      "tile": [
+        2780,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1191/swissimage-dop10_2022_2780-1191_2_2056.tif",
+      "stac_multihash": "1220098f737d572bf91c7bb4ed018cfb3c29f17af15067530e60fb21236cce1c7520",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 149036,
+      "sha256_verified": "098f737d572bf91c7bb4ed018cfb3c29f17af15067530e60fb21236cce1c7520",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1192",
+      "tile": [
+        2780,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1192/swissimage-dop10_2022_2780-1192_2_2056.tif",
+      "stac_multihash": "12203bacdc9633a86965f535cb79c362fe345fdd33257083efcd79ecf1e7cdbc3feb",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 138026,
+      "sha256_verified": "3bacdc9633a86965f535cb79c362fe345fdd33257083efcd79ecf1e7cdbc3feb",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1193",
+      "tile": [
+        2780,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1193/swissimage-dop10_2022_2780-1193_2_2056.tif",
+      "stac_multihash": "1220957ae43612516df4a49a20872fe66dbbaf6c0795a27dac4e7340ea15030a7175",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 178139,
+      "sha256_verified": "957ae43612516df4a49a20872fe66dbbaf6c0795a27dac4e7340ea15030a7175",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1194",
+      "tile": [
+        2780,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1194/swissimage-dop10_2022_2780-1194_2_2056.tif",
+      "stac_multihash": "122029c465880fd9feafbcd6645925188cf0d43be8a3a282eace968d1a8a8ba9549a",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 192260,
+      "sha256_verified": "29c465880fd9feafbcd6645925188cf0d43be8a3a282eace968d1a8a8ba9549a",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2780-1195",
+      "tile": [
+        2780,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1195/swissimage-dop10_2022_2780-1195_2_2056.tif",
+      "stac_multihash": "12208cfd9f0809eba4bd5083437ac3978fb94cf0fe77df46b494c0527cc19a0633e3",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 193385,
+      "sha256_verified": "8cfd9f0809eba4bd5083437ac3978fb94cf0fe77df46b494c0527cc19a0633e3",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1185",
+      "tile": [
+        2781,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1185/swissimage-dop10_2022_2781-1185_2_2056.tif",
+      "stac_multihash": "12205e14a471580c88670b7b09928f49f66651d225d1613ab4adea89947ba605391d",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 213949,
+      "sha256_verified": "5e14a471580c88670b7b09928f49f66651d225d1613ab4adea89947ba605391d",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1186",
+      "tile": [
+        2781,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1186/swissimage-dop10_2022_2781-1186_2_2056.tif",
+      "stac_multihash": "122067edec2c8d298b3905eeeec26bc8677a7afa9bb562599448a38871fb26360140",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 189595,
+      "sha256_verified": "67edec2c8d298b3905eeeec26bc8677a7afa9bb562599448a38871fb26360140",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1187",
+      "tile": [
+        2781,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1187/swissimage-dop10_2022_2781-1187_2_2056.tif",
+      "stac_multihash": "12206504f5da7fb7e0662a4b06d4885fa3b0d552d64283eaf6d35b04dbc8b6f65a19",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 158575,
+      "sha256_verified": "6504f5da7fb7e0662a4b06d4885fa3b0d552d64283eaf6d35b04dbc8b6f65a19",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1188",
+      "tile": [
+        2781,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1188/swissimage-dop10_2022_2781-1188_2_2056.tif",
+      "stac_multihash": "1220ee946e9d95190a7929fa3261cf321c63cb7a7952e309f0d578d5115de84591df",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 150371,
+      "sha256_verified": "ee946e9d95190a7929fa3261cf321c63cb7a7952e309f0d578d5115de84591df",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1189",
+      "tile": [
+        2781,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1189/swissimage-dop10_2022_2781-1189_2_2056.tif",
+      "stac_multihash": "1220c3f7da64c7fbdaaa8222f7433c2f57ac3be0ec1c66a1fa9341995dcdd4107128",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 138703,
+      "sha256_verified": "c3f7da64c7fbdaaa8222f7433c2f57ac3be0ec1c66a1fa9341995dcdd4107128",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1190",
+      "tile": [
+        2781,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1190/swissimage-dop10_2022_2781-1190_2_2056.tif",
+      "stac_multihash": "1220e82921de848078c9f3360d4247f5418d7b61e122343144f09c4184301ff33696",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 129977,
+      "sha256_verified": "e82921de848078c9f3360d4247f5418d7b61e122343144f09c4184301ff33696",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1191",
+      "tile": [
+        2781,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1191/swissimage-dop10_2022_2781-1191_2_2056.tif",
+      "stac_multihash": "1220aba88b8329831466ed9648b5fd479154359c4e95e34f2a9b52c6d0a5f4dda171",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 153793,
+      "sha256_verified": "aba88b8329831466ed9648b5fd479154359c4e95e34f2a9b52c6d0a5f4dda171",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1192",
+      "tile": [
+        2781,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1192/swissimage-dop10_2022_2781-1192_2_2056.tif",
+      "stac_multihash": "1220a7d1dc0a6b7d78bcfbe474f1e5d99c5df95494cd3efe9c091da3578d51a06cf5",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 175058,
+      "sha256_verified": "a7d1dc0a6b7d78bcfbe474f1e5d99c5df95494cd3efe9c091da3578d51a06cf5",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1193",
+      "tile": [
+        2781,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1193/swissimage-dop10_2022_2781-1193_2_2056.tif",
+      "stac_multihash": "1220ea96a4667da0eb4b87fab6ec56e1e2c7eed5a2aebbbfd6daf471afb43fb703e5",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 162674,
+      "sha256_verified": "ea96a4667da0eb4b87fab6ec56e1e2c7eed5a2aebbbfd6daf471afb43fb703e5",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1194",
+      "tile": [
+        2781,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1194/swissimage-dop10_2022_2781-1194_2_2056.tif",
+      "stac_multihash": "12206b8a01937cab5f44fd844b420d43b14d65e8428c794fd1e0d601b555517a2e50",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 207801,
+      "sha256_verified": "6b8a01937cab5f44fd844b420d43b14d65e8428c794fd1e0d601b555517a2e50",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2781-1195",
+      "tile": [
+        2781,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2781-1195/swissimage-dop10_2022_2781-1195_2_2056.tif",
+      "stac_multihash": "1220f014f66390ea68e6e3fcc5f5ce5f33c65340a66cb1fe67ea69ad119b15aa5354",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 198257,
+      "sha256_verified": "f014f66390ea68e6e3fcc5f5ce5f33c65340a66cb1fe67ea69ad119b15aa5354",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1185",
+      "tile": [
+        2782,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1185/swissimage-dop10_2022_2782-1185_2_2056.tif",
+      "stac_multihash": "12205b40407f000694f9f564656c7c60d1d76886e45cfd51873d45c694721a4c5dce",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 202386,
+      "sha256_verified": "5b40407f000694f9f564656c7c60d1d76886e45cfd51873d45c694721a4c5dce",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1186",
+      "tile": [
+        2782,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1186/swissimage-dop10_2022_2782-1186_2_2056.tif",
+      "stac_multihash": "1220f61965c2b6f6170a7cff5cbfcd289ae8ec7c29e13f1525ff176f877fff461648",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 211644,
+      "sha256_verified": "f61965c2b6f6170a7cff5cbfcd289ae8ec7c29e13f1525ff176f877fff461648",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1187",
+      "tile": [
+        2782,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1187/swissimage-dop10_2022_2782-1187_2_2056.tif",
+      "stac_multihash": "1220713fd6ed4766edbd4defdd688d0a1614f7395360d8609f7002a93e27509924d5",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 164478,
+      "sha256_verified": "713fd6ed4766edbd4defdd688d0a1614f7395360d8609f7002a93e27509924d5",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1188",
+      "tile": [
+        2782,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1188/swissimage-dop10_2022_2782-1188_2_2056.tif",
+      "stac_multihash": "12205bf7f5b69e863b8b2609f4d4cbe89709fd6a4e0dc3d07f092d59c6b6dc012844",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 139056,
+      "sha256_verified": "5bf7f5b69e863b8b2609f4d4cbe89709fd6a4e0dc3d07f092d59c6b6dc012844",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1189",
+      "tile": [
+        2782,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1189/swissimage-dop10_2022_2782-1189_2_2056.tif",
+      "stac_multihash": "1220f165ba1996b2e2d72a97226f3e55d795fbf2880fd37c6f5f2b0317ba4caaa793",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 160658,
+      "sha256_verified": "f165ba1996b2e2d72a97226f3e55d795fbf2880fd37c6f5f2b0317ba4caaa793",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1190",
+      "tile": [
+        2782,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1190/swissimage-dop10_2022_2782-1190_2_2056.tif",
+      "stac_multihash": "12208714527538487bdd9b46fe2e5915e32fc1c6eef23785d2b8f96fdc76bc6c9366",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 164709,
+      "sha256_verified": "8714527538487bdd9b46fe2e5915e32fc1c6eef23785d2b8f96fdc76bc6c9366",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1191",
+      "tile": [
+        2782,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1191/swissimage-dop10_2022_2782-1191_2_2056.tif",
+      "stac_multihash": "122085b4346a70c9a21c0f629127e8f1001a6b127b5735deda7205cb22052256fece",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 147324,
+      "sha256_verified": "85b4346a70c9a21c0f629127e8f1001a6b127b5735deda7205cb22052256fece",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1192",
+      "tile": [
+        2782,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1192/swissimage-dop10_2022_2782-1192_2_2056.tif",
+      "stac_multihash": "122006bb214194800b4536bcd09363dbeedd39bfd8ef0398f6baa651ee365b8d613f",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 171096,
+      "sha256_verified": "06bb214194800b4536bcd09363dbeedd39bfd8ef0398f6baa651ee365b8d613f",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1193",
+      "tile": [
+        2782,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1193/swissimage-dop10_2022_2782-1193_2_2056.tif",
+      "stac_multihash": "1220c5d19414af4d2f1ba0bf2be5d5584bced4e2d9b99f1f7b4e8f8b93df37a9b68d",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 196464,
+      "sha256_verified": "c5d19414af4d2f1ba0bf2be5d5584bced4e2d9b99f1f7b4e8f8b93df37a9b68d",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1194",
+      "tile": [
+        2782,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1194/swissimage-dop10_2022_2782-1194_2_2056.tif",
+      "stac_multihash": "12202dc18db38fc2b366ab0d0a7bab4cea3a3e03a2511949743763b3a49a24bafc74",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 204652,
+      "sha256_verified": "2dc18db38fc2b366ab0d0a7bab4cea3a3e03a2511949743763b3a49a24bafc74",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2782-1195",
+      "tile": [
+        2782,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2782-1195/swissimage-dop10_2022_2782-1195_2_2056.tif",
+      "stac_multihash": "1220f744acc1b7c96ee5495859aa9ffbdc4ce0f05e09748d37e32a7d5ecb1d5ce169",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 189026,
+      "sha256_verified": "f744acc1b7c96ee5495859aa9ffbdc4ce0f05e09748d37e32a7d5ecb1d5ce169",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1185",
+      "tile": [
+        2783,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1185/swissimage-dop10_2022_2783-1185_2_2056.tif",
+      "stac_multihash": "1220d02c814fc3abb303cbafa53f98ac5b72a02f05ce570bdb62dbf7a104e100ecc1",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 198592,
+      "sha256_verified": "d02c814fc3abb303cbafa53f98ac5b72a02f05ce570bdb62dbf7a104e100ecc1",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1186",
+      "tile": [
+        2783,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1186/swissimage-dop10_2022_2783-1186_2_2056.tif",
+      "stac_multihash": "1220d886b6949b608e4142000bd3fb4f992a9c6b57886d1c5ae0a479cf8329aac789",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 179237,
+      "sha256_verified": "d886b6949b608e4142000bd3fb4f992a9c6b57886d1c5ae0a479cf8329aac789",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1187",
+      "tile": [
+        2783,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1187/swissimage-dop10_2022_2783-1187_2_2056.tif",
+      "stac_multihash": "1220666d8e062420d62cf92db13658acb0c365c0efe17fc85823e493e95cd6b3a6f9",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 164935,
+      "sha256_verified": "666d8e062420d62cf92db13658acb0c365c0efe17fc85823e493e95cd6b3a6f9",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1188",
+      "tile": [
+        2783,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1188/swissimage-dop10_2022_2783-1188_2_2056.tif",
+      "stac_multihash": "1220df6fc25ccd20ba426d516210219c1c9c997c6558eb5b75ce2a8592b295fd82bd",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 180740,
+      "sha256_verified": "df6fc25ccd20ba426d516210219c1c9c997c6558eb5b75ce2a8592b295fd82bd",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1189",
+      "tile": [
+        2783,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1189/swissimage-dop10_2022_2783-1189_2_2056.tif",
+      "stac_multihash": "1220f5ff8803bd053ceb45b0d548b01fdf34aacbf671cf73f45e314820d19b1ac8fc",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 192930,
+      "sha256_verified": "f5ff8803bd053ceb45b0d548b01fdf34aacbf671cf73f45e314820d19b1ac8fc",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1190",
+      "tile": [
+        2783,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1190/swissimage-dop10_2022_2783-1190_2_2056.tif",
+      "stac_multihash": "1220c069cfa107739f32c89a1f2d717c8968b5f08d1731fdb60f9bc300f10ba9edff",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 188357,
+      "sha256_verified": "c069cfa107739f32c89a1f2d717c8968b5f08d1731fdb60f9bc300f10ba9edff",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1191",
+      "tile": [
+        2783,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1191/swissimage-dop10_2022_2783-1191_2_2056.tif",
+      "stac_multihash": "1220e007d8da0ea4d91a2ed36e61efa506fc9e147a9edbb4b4205ce75e28f84e188d",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 125987,
+      "sha256_verified": "e007d8da0ea4d91a2ed36e61efa506fc9e147a9edbb4b4205ce75e28f84e188d",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1192",
+      "tile": [
+        2783,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1192/swissimage-dop10_2022_2783-1192_2_2056.tif",
+      "stac_multihash": "1220a2053bea8518d331cd9871aefbf65ca2a3747ae9a8fd99a0a356bccc57cd2e53",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 156515,
+      "sha256_verified": "a2053bea8518d331cd9871aefbf65ca2a3747ae9a8fd99a0a356bccc57cd2e53",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1193",
+      "tile": [
+        2783,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1193/swissimage-dop10_2022_2783-1193_2_2056.tif",
+      "stac_multihash": "1220429a0b4fc55f5a96f2bc99037446d181d235c5730fb29a35b27a1d464f9f9164",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 192927,
+      "sha256_verified": "429a0b4fc55f5a96f2bc99037446d181d235c5730fb29a35b27a1d464f9f9164",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1194",
+      "tile": [
+        2783,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1194/swissimage-dop10_2022_2783-1194_2_2056.tif",
+      "stac_multihash": "12204ca985cfcf95d8d5b80374a7901d9e77897f831894798d45a547d5d0b540fd45",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 203958,
+      "sha256_verified": "4ca985cfcf95d8d5b80374a7901d9e77897f831894798d45a547d5d0b540fd45",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2783-1195",
+      "tile": [
+        2783,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2783-1195/swissimage-dop10_2022_2783-1195_2_2056.tif",
+      "stac_multihash": "12204e4accce3d01846384f4827b3fbbb2ffaa55d1cbb7c5c2761cf490759d48611f",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 175327,
+      "sha256_verified": "4e4accce3d01846384f4827b3fbbb2ffaa55d1cbb7c5c2761cf490759d48611f",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1185",
+      "tile": [
+        2784,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1185/swissimage-dop10_2022_2784-1185_2_2056.tif",
+      "stac_multihash": "1220304865b25e1f766e986e075ef8887d92f30445ea47f92cc9becc2d5778cbf523",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 184256,
+      "sha256_verified": "304865b25e1f766e986e075ef8887d92f30445ea47f92cc9becc2d5778cbf523",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1186",
+      "tile": [
+        2784,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1186/swissimage-dop10_2022_2784-1186_2_2056.tif",
+      "stac_multihash": "12202a0c005aff4c95d4e31805026418251be16b6d8f04db41f6e892b4f2ad79238a",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 210536,
+      "sha256_verified": "2a0c005aff4c95d4e31805026418251be16b6d8f04db41f6e892b4f2ad79238a",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1187",
+      "tile": [
+        2784,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1187/swissimage-dop10_2022_2784-1187_2_2056.tif",
+      "stac_multihash": "1220c8e00e08c1f291f27729daa599c4de1222bade9b87163fc121a482da62c7fe2c",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 201688,
+      "sha256_verified": "c8e00e08c1f291f27729daa599c4de1222bade9b87163fc121a482da62c7fe2c",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1188",
+      "tile": [
+        2784,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1188/swissimage-dop10_2022_2784-1188_2_2056.tif",
+      "stac_multihash": "122071a60fa0c8a6a8fa80640f7f068bebb7c80b0f54a9f524473cf8d5d4d2ac95f5",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 156322,
+      "sha256_verified": "71a60fa0c8a6a8fa80640f7f068bebb7c80b0f54a9f524473cf8d5d4d2ac95f5",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1189",
+      "tile": [
+        2784,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1189/swissimage-dop10_2022_2784-1189_2_2056.tif",
+      "stac_multihash": "12200ecb3df12ccd0313bacfa4939291d7bfc1a72d6dd1efa5d6df67d19d89a126b3",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 204761,
+      "sha256_verified": "0ecb3df12ccd0313bacfa4939291d7bfc1a72d6dd1efa5d6df67d19d89a126b3",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1190",
+      "tile": [
+        2784,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1190/swissimage-dop10_2022_2784-1190_2_2056.tif",
+      "stac_multihash": "12200ab2a3f2a3a36550d4eea970a8d2dc81eee30fbac88947f3a8baecb3f740ca90",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 176045,
+      "sha256_verified": "0ab2a3f2a3a36550d4eea970a8d2dc81eee30fbac88947f3a8baecb3f740ca90",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1191",
+      "tile": [
+        2784,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1191/swissimage-dop10_2022_2784-1191_2_2056.tif",
+      "stac_multihash": "122017f0db4bace10b6b45c031b9de3cc76fa5d0a1d9c1ccf9f88ca9e2250f6e87b6",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 167531,
+      "sha256_verified": "17f0db4bace10b6b45c031b9de3cc76fa5d0a1d9c1ccf9f88ca9e2250f6e87b6",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1192",
+      "tile": [
+        2784,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1192/swissimage-dop10_2022_2784-1192_2_2056.tif",
+      "stac_multihash": "122058a56b9152653994de0548c58b7e8326d5f5540c9bfd0683aa4fd11d9a34aa99",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 182387,
+      "sha256_verified": "58a56b9152653994de0548c58b7e8326d5f5540c9bfd0683aa4fd11d9a34aa99",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1193",
+      "tile": [
+        2784,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1193/swissimage-dop10_2022_2784-1193_2_2056.tif",
+      "stac_multihash": "1220fe2c779c85e8803c18793c29e9d33596da969ecffd4feb383fe25db690348afc",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 207840,
+      "sha256_verified": "fe2c779c85e8803c18793c29e9d33596da969ecffd4feb383fe25db690348afc",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1194",
+      "tile": [
+        2784,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1194/swissimage-dop10_2022_2784-1194_2_2056.tif",
+      "stac_multihash": "1220287e5645b247af438d1d3dc0b7bd8b069e4598c94adb24eef6a424bef9580a47",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 187804,
+      "sha256_verified": "287e5645b247af438d1d3dc0b7bd8b069e4598c94adb24eef6a424bef9580a47",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2784-1195",
+      "tile": [
+        2784,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1195/swissimage-dop10_2022_2784-1195_2_2056.tif",
+      "stac_multihash": "12203bb50b2257e5a0a02227d4e28363f613f7e03aeaa563bc7c26ad1d4c36ceaecf",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 178027,
+      "sha256_verified": "3bb50b2257e5a0a02227d4e28363f613f7e03aeaa563bc7c26ad1d4c36ceaecf",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1185",
+      "tile": [
+        2785,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1185/swissimage-dop10_2022_2785-1185_2_2056.tif",
+      "stac_multihash": "12208037e118d2dcd07e375c4c60bd3a8df4d0821355056d38728a1e7b8ba9789def",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 203590,
+      "sha256_verified": "8037e118d2dcd07e375c4c60bd3a8df4d0821355056d38728a1e7b8ba9789def",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1186",
+      "tile": [
+        2785,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1186/swissimage-dop10_2022_2785-1186_2_2056.tif",
+      "stac_multihash": "12208f7d22f5fd426a60b8e4817cb74e08870d9dc4da1f24b533139c921afe26cb7f",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 215341,
+      "sha256_verified": "8f7d22f5fd426a60b8e4817cb74e08870d9dc4da1f24b533139c921afe26cb7f",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1187",
+      "tile": [
+        2785,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1187/swissimage-dop10_2022_2785-1187_2_2056.tif",
+      "stac_multihash": "12202c48f9956446f6150c4e0afdf3cb72081614c40574f50968d0b26f160bcb4512",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 205414,
+      "sha256_verified": "2c48f9956446f6150c4e0afdf3cb72081614c40574f50968d0b26f160bcb4512",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1188",
+      "tile": [
+        2785,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1188/swissimage-dop10_2022_2785-1188_2_2056.tif",
+      "stac_multihash": "12206d34d6aa114cfdfd88d771154ef29094ba7f9272171e6a6c0faee9771f36ce13",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 193468,
+      "sha256_verified": "6d34d6aa114cfdfd88d771154ef29094ba7f9272171e6a6c0faee9771f36ce13",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1189",
+      "tile": [
+        2785,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1189/swissimage-dop10_2022_2785-1189_2_2056.tif",
+      "stac_multihash": "12204f9d08b7fc61bef738141dac92fc32ca003cc41f98b5062b5c2bfb95da37c103",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 207788,
+      "sha256_verified": "4f9d08b7fc61bef738141dac92fc32ca003cc41f98b5062b5c2bfb95da37c103",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1190",
+      "tile": [
+        2785,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1190/swissimage-dop10_2022_2785-1190_2_2056.tif",
+      "stac_multihash": "1220f5248c942a5430aca6ee096335ccefa1236a1686cb7419f458a2644e48acd2d6",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 188675,
+      "sha256_verified": "f5248c942a5430aca6ee096335ccefa1236a1686cb7419f458a2644e48acd2d6",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1191",
+      "tile": [
+        2785,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1191/swissimage-dop10_2022_2785-1191_2_2056.tif",
+      "stac_multihash": "12202b2c3547f1199b605d490b280f6ee1f3b08c22aff377c9e02173fd9d3107306a",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 206840,
+      "sha256_verified": "2b2c3547f1199b605d490b280f6ee1f3b08c22aff377c9e02173fd9d3107306a",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1192",
+      "tile": [
+        2785,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1192/swissimage-dop10_2022_2785-1192_2_2056.tif",
+      "stac_multihash": "1220752ec22b5e17fa18266c9989847ff1ea7f1bc90d5b40b89cef5dea44f9e0e8ad",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 216812,
+      "sha256_verified": "752ec22b5e17fa18266c9989847ff1ea7f1bc90d5b40b89cef5dea44f9e0e8ad",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1193",
+      "tile": [
+        2785,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1193/swissimage-dop10_2022_2785-1193_2_2056.tif",
+      "stac_multihash": "1220ab749b18a42f08cdfcd408ea29500b6d024148da9a024f916c66ac7dcd25b734",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 204839,
+      "sha256_verified": "ab749b18a42f08cdfcd408ea29500b6d024148da9a024f916c66ac7dcd25b734",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1194",
+      "tile": [
+        2785,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1194/swissimage-dop10_2022_2785-1194_2_2056.tif",
+      "stac_multihash": "1220a204dd3a7ab3a068ddd0dd720f150d9147ae49634d9c2cc9c21c54c74cc623ed",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 164109,
+      "sha256_verified": "a204dd3a7ab3a068ddd0dd720f150d9147ae49634d9c2cc9c21c54c74cc623ed",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2785-1195",
+      "tile": [
+        2785,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2785-1195/swissimage-dop10_2022_2785-1195_2_2056.tif",
+      "stac_multihash": "12208e08de34361f49f50d6d820ccf0b2a3a8151fc01dd8298a7636444cd9833854f",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 182617,
+      "sha256_verified": "8e08de34361f49f50d6d820ccf0b2a3a8151fc01dd8298a7636444cd9833854f",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1185",
+      "tile": [
+        2786,
+        1185
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1185/swissimage-dop10_2022_2786-1185_2_2056.tif",
+      "stac_multihash": "1220d58c5ef8639e634a6b606e22c475fcb46f7046b0547cbe53e03d10614aebfca7",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 151339,
+      "sha256_verified": "d58c5ef8639e634a6b606e22c475fcb46f7046b0547cbe53e03d10614aebfca7",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1186",
+      "tile": [
+        2786,
+        1186
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1186/swissimage-dop10_2022_2786-1186_2_2056.tif",
+      "stac_multihash": "12202b77b4907506eb0780024ab154678707a36a82344668c1c6486f1858054f5219",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 184779,
+      "sha256_verified": "2b77b4907506eb0780024ab154678707a36a82344668c1c6486f1858054f5219",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1187",
+      "tile": [
+        2786,
+        1187
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1187/swissimage-dop10_2022_2786-1187_2_2056.tif",
+      "stac_multihash": "1220e7f57d8b29c5059605893701e00422cc5d5597c76fc45d284775d1e10028bc65",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 173807,
+      "sha256_verified": "e7f57d8b29c5059605893701e00422cc5d5597c76fc45d284775d1e10028bc65",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1188",
+      "tile": [
+        2786,
+        1188
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1188/swissimage-dop10_2022_2786-1188_2_2056.tif",
+      "stac_multihash": "1220f0c7611ad4e006b04b1f50b3546f02bb52f74b755bddd11c764f9700408cf5ae",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 146553,
+      "sha256_verified": "f0c7611ad4e006b04b1f50b3546f02bb52f74b755bddd11c764f9700408cf5ae",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1189",
+      "tile": [
+        2786,
+        1189
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1189/swissimage-dop10_2022_2786-1189_2_2056.tif",
+      "stac_multihash": "1220603c3ae3b0cf042511755a079cda02b66da3fdacda636c74bcc3f974d7c18050",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 158576,
+      "sha256_verified": "603c3ae3b0cf042511755a079cda02b66da3fdacda636c74bcc3f974d7c18050",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1190",
+      "tile": [
+        2786,
+        1190
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1190/swissimage-dop10_2022_2786-1190_2_2056.tif",
+      "stac_multihash": "1220f087ae1fbadaeffd9b08b9b06bac68d8c5b17dda71a0a32b3a45748fd2590a80",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 203748,
+      "sha256_verified": "f087ae1fbadaeffd9b08b9b06bac68d8c5b17dda71a0a32b3a45748fd2590a80",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1191",
+      "tile": [
+        2786,
+        1191
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1191/swissimage-dop10_2022_2786-1191_2_2056.tif",
+      "stac_multihash": "12204b47666eb140594a2b3283a9d6d97d8a7b0111cd4e40d8d83a9cdb0f30661cdb",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 199875,
+      "sha256_verified": "4b47666eb140594a2b3283a9d6d97d8a7b0111cd4e40d8d83a9cdb0f30661cdb",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1192",
+      "tile": [
+        2786,
+        1192
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1192/swissimage-dop10_2022_2786-1192_2_2056.tif",
+      "stac_multihash": "122082d9809d209216d90d3622493601277b70be519222228685f9e980ec3042ef7c",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 184447,
+      "sha256_verified": "82d9809d209216d90d3622493601277b70be519222228685f9e980ec3042ef7c",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1193",
+      "tile": [
+        2786,
+        1193
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1193/swissimage-dop10_2022_2786-1193_2_2056.tif",
+      "stac_multihash": "12206a4cf4c1eab420c16b199f3bf74c60a19c991512d0c2f7e74462a5b9179bce76",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 200895,
+      "sha256_verified": "6a4cf4c1eab420c16b199f3bf74c60a19c991512d0c2f7e74462a5b9179bce76",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1194",
+      "tile": [
+        2786,
+        1194
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1194/swissimage-dop10_2022_2786-1194_2_2056.tif",
+      "stac_multihash": "12209bd471eae970c669f6365574c9ecb829674929f705dac9d7f5aff23991d8f132",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 178504,
+      "sha256_verified": "9bd471eae970c669f6365574c9ecb829674929f705dac9d7f5aff23991d8f132",
+      "mask_all_valid": true
+    },
+    {
+      "item_id": "swissimage-dop10_2022_2786-1195",
+      "tile": [
+        2786,
+        1195
+      ],
+      "year": 2022,
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2786-1195/swissimage-dop10_2022_2786-1195_2_2056.tif",
+      "stac_multihash": "1220b42cc957663fd36127e01fe5edbe1abb9024e7c1240a8b2d3b94b4dd3830ab20",
+      "gsd_m": 2,
+      "proj_epsg": 2056,
+      "source_bytes": 182648,
+      "sha256_verified": "b42cc957663fd36127e01fe5edbe1abb9024e7c1240a8b2d3b94b4dd3830ab20",
+      "mask_all_valid": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual Swiss stage contains outcrop
+PASS existing Swiss obstacle identity and count
+PASS expected backend voxel_tools_native
+PASS initial geometry equivalent to baked Web state
+PASS native/baked exact geometry sector 1
+PASS native/baked exact geometry sector 2
+PASS native/baked exact geometry sector 3
+PASS native/baked exact geometry sector 4
+PASS true collision tunnel and solid arch
+OUTCROP (85.08101, 30.4702, 29.92827) radius 2.19349217414856 before (87.01471, 30.90889, 29.92827)
+APPROACH (88.64223, 31.12824, 29.92827) tire radius 0.4 mass 20.0
+CONTACT RESULT { "id": "FixedBoulder_16", "backend": "voxel_tools_native", "sector": 2, "impulse_ns": 380.957977294922, "approach_mps": 12.8711929321289, "tire_mass_kg": 20.0, "point": [87.0086059570312, 30.9236717224121, 29.9282741546631], "removed_cells": 223, "initial_solid_cells": 2117, "before_triangles": 3440, "after_triangles": 3364, "face_sha256": "6d7ba39884d39c7568ad36252acce25066e7d100294410ea5c386bfbc867a626", "remesh_ms": 14.871, "form": "snow_outcrop" } tire (87.45036, 31.35952, 29.94184) fixed_hits 1
+PASS real launched tire causes bounded excavation
+PASS changed geometry equals deterministic fallback
+AFTER RAY (85.77731, 30.90889, 29.92827)
+PASS physical notch changes ray contact
+PASS survey terrain untouched
+PASS existing rigid obstacle hit pathway remains active
+PASS at most one bounded excavation per outcrop
+VOXEL QA 15/15

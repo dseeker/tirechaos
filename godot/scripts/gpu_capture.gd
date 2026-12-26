@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Local desktop QA capture. No network, hardware identifiers beyond displayed
 ## adapter/driver, or automatic disk writes. F7 explicitly saves the current
 ## rendered frame and a trailing-window report.
+const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const CAPTURE_DIR := "user://gpu-captures"
 const WINDOW_US := 10_000_000
 const MAX_FRAMES := 4096
@@ -109,6 +110,15 @@ func report() -> Dictionary:
 	if not lights.is_empty():
 		var sun:DirectionalLight3D=lights[0]
 		report_data["sun_shadow_state"]={"distance":sun.directional_shadow_max_distance,"splits":[sun.directional_shadow_split_1,sun.directional_shadow_split_2,sun.directional_shadow_split_3],"blended":sun.directional_shadow_blend_splits,"contact_shadows":sun.shadow_contact_shadows_allow,"contact_blur":sun.shadow_contact_shadows_blur}
+	var standalone_environments:=get_tree().get_nodes_in_group(StandaloneLighting.ENV_GROUP)
+	if not standalone_environments.is_empty():
+		report_data["standalone_lighting"]=StandaloneLighting.report(standalone_environments[0])
+	var ordinary_environments:=get_tree().get_nodes_in_group(DesktopVisualQuality.OUTDOOR_ENV_GROUP)
+	if not ordinary_environments.is_empty():
+		report_data["ordinary_outdoor_budget"]=DesktopVisualQuality.outdoor_budget_report(ordinary_environments[0])
+	var surveyed_environments:=get_tree().get_nodes_in_group(DesktopVisualQuality.SURVEYED_ENV_GROUP)
+	if not surveyed_environments.is_empty():
+		report_data["surveyed_daylight_state"]=DesktopVisualQuality.surveyed_report(surveyed_environments[0])
 	if is_instance_valid(scene) and "world" in scene and scene.world is MountainWorld:
 		var grass:Array=scene.world.irish_meadow.cells if is_instance_valid(scene.world.irish_meadow) else scene.world.meadow_cells
 		var casters:=0

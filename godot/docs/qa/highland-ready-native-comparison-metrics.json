@@ -1,0 +1,50 @@
+{
+  "same_camera": "eye(-9.3,812.04,7.05); look(-12.18708,808.7252,-1.93204); FOV53.1301; far15000",
+  "root_commit": "227b1940a772e5b582eca65b67882f94e323734f",
+  "dimensions": [
+    800,
+    450
+  ],
+  "ridge_roi": [
+    115,
+    104,
+    650,
+    190
+  ],
+  "foreground_roi": [
+    180,
+    225,
+    560,
+    327
+  ],
+  "OS_to_halo_ridge": {
+    "mean_abs_rgb_8bit": 0.8606317467217272,
+    "changed_gt3_fraction": 0.08948054770702021
+  },
+  "halo_edge_fix_ridge": {
+    "mean_abs_rgb_8bit": 1.6831196116786207,
+    "changed_gt3_fraction": 0.19191480113018908
+  },
+  "OS_to_halo_foreground": {
+    "mean_abs_rgb_8bit": 0.0,
+    "changed_gt3_fraction": 0.0
+  },
+  "halo_edge_fix_foreground": {
+    "mean_abs_rgb_8bit": 0.0,
+    "changed_gt3_fraction": 0.0
+  },
+  "central_ridge_artifact_roi": [
+    340,
+    60,
+    590,
+    158
+  ],
+  "OS_to_halo_central_ridge": {
+    "mean_abs_rgb_8bit": 3.4206666666666665,
+    "changed_gt3_fraction": 0.37595918367346937
+  },
+  "halo_edge_fix_central_ridge": {
+    "mean_abs_rgb_8bit": 3.6610068027210882,
+    "changed_gt3_fraction": 0.4597551020408163
+  }
+}

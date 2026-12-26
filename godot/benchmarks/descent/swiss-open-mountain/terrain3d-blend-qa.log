@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS explicit deterministic fallback creates no optional renderer or terrain mask
+PASS actual official native Terrain3D clipmap imports measured survey height/control and PBR textures
+TERRAIN3D SNAPSHOT { "enabled": true, "status": "Terrain3D desktop clipmap visual-only outside actual contact block", "collision_mode": 0, "regions": 100, "near_contact_block_m": 800, "physics_authority": "SwissTerrain actual adaptive Jolt triangles", "texture_displacement": false }
+PASS 100 genuine GPU clipmap regions; no competing plugin collision
+TERRAIN3D PARITY source post mismatch 0.00005862364833 arbitrary height max mismatch 1.10601892700583
+PASS 49/49 actual matching source posts at world2m vertices
+PASS 49/49 actual tire-local Jolt rays align; mismatched plugin visual excluded near collision
+PASS real plugin arbitrary interpolation discrepancy detected; safe visual-only mask is necessary
+PASS plugin clipmap selected only on intended distant surveyed slice, custom horizon elsewhere
+PASS contact block follows real subject without changing physical source authority
+SWISS TERRAIN3D NATIVE BRIDGE QA 8 assertions, 0 failures

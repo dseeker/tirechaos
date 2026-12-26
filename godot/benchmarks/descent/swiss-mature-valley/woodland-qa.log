@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TARGET FIELD authored placements=8976
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+WOODLAND fill 10291 tiles 117 build_ms 570
+PASS cohesive habitat fill covers multiple actual traversable terrain tiles with bounded count
+PASS no original physical tree or scoring target IDs replaced
+PASS all newly generated tree sites habitat and global real scoring-target clearance
+PASS new substantial woodland tree activates actual local Jolt collision
+PASS actual lateral Jolt ray hits matching physical tree trunk
+WOODLAND QA 5 checks, 0 failures

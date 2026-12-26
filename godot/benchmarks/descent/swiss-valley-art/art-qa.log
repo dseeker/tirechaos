@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS all actual village/lodge structures use original seated hulls and real batched facade assets
+PASS actual licensed tree scan 5678/810-face importer-derived native LODs
+PASS 15 actual distant visual root sites seat exactly on existing coarse rendered source triangles
+PASS actual lower valley stand contains authored physical tree
+VALLEY ART { "architecture_base_triangles": 3090, "architecture_detail_triangles": 116184, "near_fir_faces": 5678, "mid_fir_faces": 810, "near_fir_count": 22, "mid_fir_count": 64, "peak_near": 22, "peak_mid": 64, "grass_faces": 50, "grass_count": 319, "tree_sites": 16371, "active_trunks": 20, "roof_and_house_footprints": "unchanged" }
+PASS actual licensed near scan enabled at real physical tree, not duplicate proxy
+TREE ANCHOR submitted [X: (-1.500195, 0.0, -0.035805), Y: (0.0, 1.500623, 0.0), Z: (0.035805, 0.0, -1.500195), O: (4150.099, 716.3452, 1237.744)] anchor (4142.588, 716.3452, 1237.559) body (4142.588, 716.3452, 1237.559)
+PASS measured +5m source offset corrected, actual submitted root equals exact active Jolt surface
+PASS actual Jolt terrain ray verifies physical tree root y
+PASS near/mid scan suppresses corresponding original far proxy once
+PASS bounded actual near/mid/grass draw budgets
+PASS actual submitted meadow scan instances all rooted on physical grass, no building or pond intrusion
+PASS 12 actual Jolt rays independently verify submitted grass root elevations
+HEADLESS NOTE: Godot dummy MultiMesh get_instance_transform returns identity; using exact CPU submissions for placement QA, actual Jolt rays independently verified; native readback gated.
+PASS relocation to true snowy summit clears old valley vegetation with no persistent duplicate
+SWISS VALLEY ART QA 12 checks, 0 failures

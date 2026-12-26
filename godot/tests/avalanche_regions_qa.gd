@@ -44,7 +44,7 @@ func run()->void:
 	check(game.load_layout() and game.pattern==chosen_pattern and game.tire_count==chosen_count and same_layout(game.layout,saved),"layout map, pattern, count and sites restore")
 	check(game.begin(),"confirm regional storm")
 	if game.phase!="COUNTDOWN":quit(1);return
-	for i in 12000:
+	for i in 72000:
 		await physics_frame
 		if game.phase=="RESULTS":break
 	check(game.phase=="RESULTS" and game.released==chosen_count,"full planned release reaches results")

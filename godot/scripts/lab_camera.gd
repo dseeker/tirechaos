@@ -16,7 +16,7 @@ func cycle() -> void:
 func on_impact() -> void:
 	if view != View.FORMATION:impact_shot = 2.2
 
-func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,velocity:Vector3=Vector3.ZERO) -> void:
+func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,velocity:Vector3=Vector3.ZERO,long_course:bool=false) -> void:
 	if view==View.FORMATION:
 		impact_shot=0.0
 		formation.step(self,target,velocity,radius,delta)
@@ -31,13 +31,22 @@ func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,vel
 	# Keep the preview in frame and away from the bottom-left control panel.
 	var desired_focus := target if active else target+Vector3(1.0,-0.25,0.0)
 	if view == View.OVERHEAD:
-		offset = Vector3(0.0,17.0,0.1)
+		offset = Vector3(0.0,32.0 if long_course else 17.0,0.1)
 	elif view == View.CHASE:
 		offset = Vector3(-4.2,2.4,4.2)
 	elif impact_shot > 0.0:
 		offset = Vector3(2.8,4.0,6.0)
 	elif active:
 		offset = Vector3(-3.5,2.8,6.5)
+	if long_course and not active and view==View.DIRECTOR:
+		desired_focus=target+Vector3(3.0,.2,0)
+		offset=Vector3(-8.1,5.2,9.0)
+	if long_course and view!=View.OVERHEAD:
+		var heading:=Vector3(velocity.x,0,velocity.z).normalized()
+		if heading.length_squared()<.01:heading=Vector3.RIGHT
+		var side:=heading.cross(Vector3.UP).normalized()
+		if active and view!=View.CHASE and impact_shot<=0.0:offset=-heading*5.7+Vector3.UP*3.6+side*7.5
+		elif active and view==View.CHASE:offset=-heading*6.8+Vector3.UP*3.3+side*3.6
 	var t := 1.0-exp(-delta*4.0)
 	if not initialized:
 		focal = desired_focus
@@ -47,4 +56,4 @@ func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,vel
 		focal = focal.lerp(desired_focus,t)
 		global_position = global_position.lerp(focal+offset,t)
 	look_at(focal, Vector3.UP)
-	fov = lerpf(fov, 58.0 if view == View.CHASE else 48.0, t)
+	fov = lerpf(fov, 60.0 if long_course else (58.0 if view == View.CHASE else 48.0), t)

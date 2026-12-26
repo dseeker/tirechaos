@@ -1,0 +1,45 @@
+{
+  "method": "per-pixel absolute channel difference; not a visual quality metric",
+  "frames": [
+    {
+      "pose": "01-steinbach-wide.png",
+      "mean_abs_rgb_8bit": 0.6325212962962963,
+      "pixels_max_delta_gt12_pct": 1.3041666666666667
+    },
+    {
+      "pose": "02-schneedorf-wide.png",
+      "mean_abs_rgb_8bit": 1.2620027777777778,
+      "pixels_max_delta_gt12_pct": 3.4411111111111117
+    },
+    {
+      "pose": "03-alpenfeld-close.png",
+      "mean_abs_rgb_8bit": 1.4211731481481482,
+      "pixels_max_delta_gt12_pct": 4.014166666666666
+    },
+    {
+      "pose": "03-alpenfeld-wide.png",
+      "mean_abs_rgb_8bit": 1.2454518518518518,
+      "pixels_max_delta_gt12_pct": 2.5872222222222225
+    },
+    {
+      "pose": "04-talwiese-wide.png",
+      "mean_abs_rgb_8bit": 0.7956972222222222,
+      "pixels_max_delta_gt12_pct": 2.325277777777778
+    },
+    {
+      "pose": "05-bergwinkel-close.png",
+      "mean_abs_rgb_8bit": 2.2427787037037037,
+      "pixels_max_delta_gt12_pct": 6.535555555555556
+    },
+    {
+      "pose": "05-bergwinkel-wide.png",
+      "mean_abs_rgb_8bit": 1.2658805555555555,
+      "pixels_max_delta_gt12_pct": 3.4075
+    },
+    {
+      "pose": "06-alpenwiese-wide.png",
+      "mean_abs_rgb_8bit": 1.088838888888889,
+      "pixels_max_delta_gt12_pct": 3.4366666666666665
+    }
+  ]
+}

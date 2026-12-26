@@ -1,0 +1,24 @@
+final-playtest2.jsonl: 1324 records, 10 launches, 15 score events; all sequence, score and sample invariants passed
+{
+  "button": 2,
+  "camera_changed": 4,
+  "camera_impact": 15,
+  "contact_enter": 62,
+  "contact_exit": 57,
+  "key_action": 28,
+  "launch": 10,
+  "playtest_check": 43,
+  "playtest_result": 1,
+  "sample": 108,
+  "session_end": 1,
+  "session_start": 1,
+  "setting_changed": 14,
+  "slider_changed": 10,
+  "soft_impulse": 1,
+  "target_contact_enter": 514,
+  "target_contact_exit": 412,
+  "target_scored": 15,
+  "trial_complete": 1,
+  "trial_ready": 13,
+  "trial_reset": 12
+}

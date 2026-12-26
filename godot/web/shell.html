@@ -48,7 +48,18 @@
   <script>
     const GODOT_CONFIG = $GODOT_CONFIG;
     const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+    // The export builder changes this literal only in an explicitly separate
+    // preview build. No URL parameter or arbitrary browser string becomes
+    // engine arguments; the stable product keeps its existing arguments.
+    const WORLD_PREVIEW_EXPORT = false;
     const engine = new Engine(GODOT_CONFIG);
+    const previewArgs = WORLD_PREVIEW_EXPORT
+      ? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview"]}
+      : {};
+    if (WORLD_PREVIEW_EXPORT) {
+      document.querySelector(".eyebrow").textContent = "TIRE CHAOS / V0.4 WORLD PREVIEW";
+      document.getElementById("hint").textContent = "Experimental terrain preview. WebGL 2 compatibility renderer; full effects remain desktop-only.";
+    }
     const overlay = document.getElementById("launch");
     const play = document.getElementById("play");
     const progress = document.getElementById("progress");
@@ -75,7 +86,7 @@
         progress.hidden = false;
         status.textContent = "Preparing 3D engine…";
         try {
-          await engine.startGame({onProgress(current,total) {
+          await engine.startGame({...previewArgs, onProgress(current,total) {
             if (total > 0) {
               progress.max = total;
               progress.value = current;

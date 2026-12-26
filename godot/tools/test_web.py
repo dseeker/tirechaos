@@ -7,50 +7,158 @@ import json
 import math
 import pathlib
 import shutil
+import struct
+import zlib
 import tempfile
 import threading
 import time
-from playwright.sync_api import sync_playwright
 
 
-def validate_physical_finish(data, countdown):
-    """Both legitimate physical terminal outcomes must auto-return.
+def _finite_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
-    A missed boundary is deliberately a failed attempt, not a physical rest.
-    Prove which outcome happened using the frozen pre-reset terminal trace;
-    never accept a timeout, arbitrary valley milestone or unstable state.
-    These extents are the actual v0.3 regional MountainWorld constants.
+
+def _bounds(value):
+    assert isinstance(value, (list, tuple)) and len(value) == 4, value
+    assert all(map(_finite_number, value)), value
+    xmin, xmax, zmin, zmax = value
+    assert xmin < xmax and zmin < zmax, value
+    return xmin, xmax, zmin, zmax
+
+
+def validate_physical_finish(data, countdown, active_map=None):
+    """Both legitimate terminal outcomes, using frozen *actual* map metadata.
+
+    RegionalTerrainScale.outside uses strict authored x/z extent and an
+    absolute -35m floor. Caldera specializes the vertical test to 10m
+    below its local floor while retaining strict regional x/z extent.
+    Legacy MountainWorld allows 1m x/z margin and 10m below its floor. Nothing can turn an out-of-map failure into
+    a clear. Reject unstable/timeout/valley-only and unverifiable events.
+    Score bonus retains existing regional compact-distance cap, plus
+    the next-gen stage rested-distance PB delta.
     """
+    reason = data.get("reason")
+    assert reason in ("RUN COMPLETE", "OUT OF MAP"), data
     motion = data["final_motion"]
-    x, y, z = motion["position"]
-    assert all(map(math.isfinite, (x, y, z, motion["ground_y"], motion["linear_mps"],
+    position = motion["position"]
+    assert isinstance(position, (list, tuple)) and len(position) == 3, motion
+    x, y, z = position
+    assert all(map(_finite_number, (x, y, z, motion["ground_y"], motion["linear_mps"],
                                     motion["rim_mps"], motion["rest_seconds"],
-                                    motion["rest_drift_m"]))), motion
-    outside = x < -59.0 or x > 303.0 or abs(z) > 121.0 or y < motion["ground_y"] - 10.0
+                                    motion["rest_drift_m"], motion["score_distance_m"],
+                                    data["distance"], data["bonus"]))), motion
+    assert all(motion[k] >= 0 for k in ("linear_mps", "rim_mps", "rest_seconds", "rest_drift_m", "score_distance_m")), motion
+    assert data["distance"] >= 0 and data["bonus"] >= 0 and int(data["bonus"]) == data["bonus"], data
+    xmin, xmax, zmin, zmax = _bounds(motion["physical_bounds"])
+    regional = motion["regional_map"]
+    for key in ("regional_map", "outside_map", "supported", "sleeping"):
+        assert type(motion[key]) is bool, motion
+    assert type(countdown["passed"]) is bool, countdown
+    policy = motion["map_boundary_policy"]
+    assert policy in (("regional_absolute_floor", "regional_local_floor") if regional else ("legacy_local_floor",)), motion
+    if active_map is not None:
+        assert _bounds(active_map["physical_bounds"]) == (xmin, xmax, zmin, zmax), (motion, active_map)
+        assert type(active_map["regional_map"]) is bool and active_map["regional_map"] == regional, (motion, active_map)
+        assert active_map["map_boundary_policy"] == policy, (motion, active_map)
+    margin = 0.0 if regional else 1.0
+    floor = -35.0 if policy == "regional_absolute_floor" else motion["ground_y"] - 10.0
+    outside = x < xmin - margin or x > xmax + margin or z < zmin - margin or z > zmax + margin or y < floor
     assert motion["outside_map"] == outside, motion
-    if data["reason"] == "RUN COMPLETE":
+    cap = motion["distance_bonus_cap_m"]
+    if regional:
+        assert _finite_number(cap) and cap > 0, motion
+        expected_distance = min(data["distance"], cap)
+    else:
+        assert cap is None, motion
+        expected_distance = data["distance"]
+    assert math.isclose(motion["score_distance_m"], expected_distance, rel_tol=0.0, abs_tol=1e-6), (motion, data)
+    bonus_policy = motion.get("distance_bonus_policy", "legacy_full_rest")
+    assert bonus_policy in ("legacy_full_rest", "stage_rested_pb"), motion
+    expected_bonus = int(expected_distance * 2.0) if reason == "RUN COMPLETE" else 0
+    if bonus_policy == "stage_rested_pb":
+        before = motion["distance_pb_before_points"]
+        after = motion["distance_pb_after_points"]
+        assert all(_finite_number(v) and v >= 0 and int(v) == v for v in (before, after)), motion
+        if regional: assert before <= int(cap * 2.0), motion
+        assert after == max(before, expected_bonus), motion
+        expected_bonus = after - before
+    else:
+        assert "distance_pb_before_points" not in motion and "distance_pb_after_points" not in motion, motion
+    if reason == "RUN COMPLETE":
         assert not outside, motion
         assert motion["supported"] or motion["sleeping"], motion
         assert motion["rest_seconds"] >= 1.99, motion
         assert 0.0 <= motion["linear_mps"] <= .18001, motion
         assert 0.0 <= motion["rim_mps"] <= .18001, motion
         assert 0.0 <= motion["rest_drift_m"] <= .08001, motion
-        assert data["bonus"] == int(data["distance"] * 2.0), data
-    elif data["reason"] == "OUT OF MAP":
+        assert data["bonus"] == expected_bonus, data
+    else:
         assert outside and data["bonus"] == 0, (motion, data)
         assert not countdown["passed"], countdown
-    else:
-        raise AssertionError(f"Incorrect physical terminal reason: {data}")
 
 
-def validate_terminal(complete, countdown):
+def validate_terminal(complete, countdown, active_map=None):
     assert complete["run_id"] == 1 and countdown["run_id"] == 1, (complete, countdown)
     data = complete["data"]
-    validate_physical_finish(data, countdown["data"])
+    validate_physical_finish(data, countdown["data"], active_map)
+    if data["final_motion"].get("distance_bonus_policy") == "stage_rested_pb": assert data["final_motion"]["distance_pb_before_points"] == 0, data
     assert data["stage_score"] > 0 and data["distance"] > 4, complete
     assert countdown["data"]["score"] == data["stage_score"] and countdown["data"]["hits"] > 0, countdown
     assert countdown["data"]["shots_left"] == 4 and countdown["data"]["duration_real_s"] == 3, countdown
+    if active_map is not None:
+        assert countdown["data"]["stage"] == active_map["biome"], (countdown, active_map)
 
+
+
+def preview_rolling_visual_metrics(path):
+    """Fixture-specific obstruction check on the actual original PNG.
+
+    No game readback, image generator, skipped frame or additional browser
+    dependency. In the first Irish chase view an abnormal bright lime wall
+    formerly filled 89–91% of the central ROI, or became a thin tall edge.
+    Inspect both occupied area and maximum vertical-column coverage.
+    """
+    raw = pathlib.Path(path).read_bytes()
+    assert raw[:8] == b"\x89PNG\r\n\x1a\n"
+    pos=8; chunks=[]; width=height=channels=0
+    while pos < len(raw):
+        size, tag=struct.unpack_from(">I4s",raw,pos); pos+=8
+        data=raw[pos:pos+size]; pos+=size+4
+        if tag==b'IHDR':
+            width,height,depth,kind,compression,filt,interlace=struct.unpack(">IIBBBBB",data)
+            assert depth==8 and kind in (2,6) and compression==filt==interlace==0
+            channels=3 if kind==2 else 4
+        elif tag==b'IDAT':chunks.append(data)
+        elif tag==b'IEND':break
+    decoded=zlib.decompress(b''.join(chunks)); stride=width*channels
+    assert len(decoded)==height*(stride+1)
+    x0,x1=round(width*100/960),round(width*860/960)
+    y0,y1=round(height*95/540),round(height*385/540)
+    counts=[0]*(x1-x0); prev=bytearray(stride); pos=0
+    for y in range(height):
+        filt=decoded[pos]; row=bytearray(decoded[pos+1:pos+1+stride]); pos+=stride+1
+        for i in range(stride):
+            a=row[i-channels] if i>=channels else 0
+            b=prev[i]; c=prev[i-channels] if i>=channels else 0
+            if filt==1: row[i]=(row[i]+a)&255
+            elif filt==2: row[i]=(row[i]+b)&255
+            elif filt==3: row[i]=(row[i]+((a+b)//2))&255
+            elif filt==4:
+                p=a+b-c; pa,pb,pc=abs(p-a),abs(p-b),abs(p-c)
+                row[i]=(row[i]+(a if pa<=pb and pa<=pc else b if pb<=pc else c))&255
+            else: assert filt==0
+        if y0<=y<y1:
+            for x in range(x0,x1):
+                r,g,b=row[x*channels:x*channels+3]
+                counts[x-x0]+=int(g>140 and r>100 and g>r*1.03 and b<g*.85)
+        prev=row
+    roi_height=y1-y0
+    full_fraction=sum(counts)/(len(counts)*roi_height)
+    vertical=max(counts)/roi_height
+    long_columns=sum(c>roi_height*.24 for c in counts)
+    return {"lime_fraction":full_fraction,"max_vertical_fraction":vertical,
+            "long_columns":long_columns,
+            "obstructed":full_fraction>.60 or (vertical>.25 and long_columns>=2)}
 
 def validate_shadow_projection(data, require_hero=False):
     shadows=data["shadow_projection"]
@@ -62,7 +170,10 @@ def validate_shadow_projection(data, require_hero=False):
         assert all(map(math.isfinite,shadows["hero_shadow_center"]+shadows["hero_body_position"])),shadows
     return shadows
 
+
 def main():
+    # Pure physical-event validator can also run on native trace fixtures.
+    from playwright.sync_api import sync_playwright
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dist', type=pathlib.Path, required=True)
     p.add_argument('--out', type=pathlib.Path, required=True)
@@ -70,7 +181,12 @@ def main():
     p.add_argument('--timeout', type=int, default=240)
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
+    p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
+    p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
+    if args.world_preview_full and not args.world_preview: p.error("--world-preview-full requires --world-preview")
+    expected=f'const WORLD_PREVIEW_EXPORT = {str(args.world_preview).lower()};'
+    assert (args.dist/'index.html').read_text().count(expected)==1, 'Wrong explicit export profile'
     events=[]; failures=[]; samples={}
     with tempfile.TemporaryDirectory() as tmp:
         pathlib.Path(tmp,'tirechaos').symlink_to(args.dist.resolve(),target_is_directory=True)
@@ -98,7 +214,22 @@ def main():
                 assert data['physics_engine']=='Jolt Physics',data
                 assert data['physical_units'] is False,data
                 assert data['physics_hz']==120,data
-                assert data['terrain_shader'].endswith('irish_turf_web.gdshader'),data
+                assert data['world_preview_active'] is args.world_preview,data
+                if args.world_preview:
+                    assert data['regional_map'] is True,data
+                    assert data['terrain_variant']=='res://scripts/irish_regional_terrain.gd',data
+                    assert data['terrain_shader']=='res://shaders/regional_landcover_web.gdshader',data
+                    assert data['camera_far_m']>4000 and data['physical_bounds']==[-160,1280,-480,480],data
+                    assert set(('--irish-scale','--regional-landcover-art','--regional-horizon-art','--highland-scale','--dolomite-strata','--caldera-eroded','--swiss-survey-detail')).issubset(data['world_preview_flags']),data
+                    assert '--swiss-terrain3d' not in data['world_preview_flags'],data
+                else:
+                    assert not data['world_preview_flags'],data
+                assert data['terrain_shader'] in ('res://shaders/irish_turf_web.gdshader','res://shaders/regional_landcover_web.gdshader'),data
+                assert type(data['regional_map']) is bool,data
+                _bounds(data['physical_bounds'])
+                assert data['map_boundary_policy'] in (('regional_absolute_floor','regional_local_floor') if data['regional_map'] else ('legacy_local_floor',)),data
+                if not data['regional_map']:
+                    assert data['terrain_shader']=='res://shaders/irish_turf_web.gdshader',data
                 assert data['career_active'] is True and data['career_unique_hits']==0 and data['career_hit_goal']>=3,data
                 if args.legacy_shadowmaps:
                     assert data['shadow_projection']=={'backend':'directional_shadow_map','shadow_map_enabled':True},data
@@ -120,6 +251,21 @@ def main():
                 assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored
                 page.locator('#canvas').focus(); page.keyboard.press('Escape')
                 wait('()=>window.__tireChaosStatus?.mode_hub_visible === false && window.__tireChaosStatus?.career_garage_visible === false','mode_hub_closed')
+                if args.world_preview:
+                    # Real G opens the current career garage; don't unlock a
+                    # later mountain via injected profile or fake DOM control.
+                    old_instance=restored['world_instance_id']
+                    page.locator('#canvas').focus(); page.keyboard.press('g')
+                    garage=wait('()=>window.__tireChaosStatus?.garage_visible===true && !!window.__tireChaosStatus?.garage_load_center_normalized','garage_visible')
+                    assert garage['garage_selected_stage']==0,garage
+                    assert garage['garage_available_stages']==[True,False,False,False,False,False],garage
+                    page.screenshot(path=str(args.out/'02c-garage.png'),timeout=120000)
+                    rect=page.locator('#canvas').bounding_box()
+                    u,v=garage['garage_load_center_normalized']
+                    assert 0<u<1 and 0<v<1,garage
+                    page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                    reloaded=wait(f'()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.garage_visible===false && window.__tireChaosStatus?.world_instance_id!=={old_instance}','garage_loaded_irish')
+                    assert reloaded['terrain_variant']==data['terrain_variant'] and reloaded['stage_score']==0,reloaded
                 page.locator('#canvas').focus(); page.keyboard.press('Space')
                 moving=wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
                 if args.legacy_shadowmaps:
@@ -133,10 +279,30 @@ def main():
                     assert not failures and not invalid,(failures,invalid)
                     print('WEB SHADOW FOCUSED SMOKE PASSED',flush=True)
                     return
+                if args.world_preview:
+                    samples['rolling_visual']=preview_rolling_visual_metrics(args.out/'03-rolling.png')
+                    print('rolling_visual',json.dumps(samples['rolling_visual']),flush=True)
                 impact=wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
                 dust=impact['rolling_ground_dust']
                 assert dust['backend']=='dust_billboard_only' and dust['solid_clumps']==0 and dust['capacity']==22 and dust['contact_frames']>0 and dust['cast_shadow'] is False,dust
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
+                if args.world_preview and not args.world_preview_full:
+                    # A regional kilometre-scale natural run is a separate
+                    # full-career gate. This deliberately does not pretend a
+                    # first hit is a terminal result or weaken stable QA.
+                    impact=samples['impact']
+                    assert impact['distance']>4 and impact['run_id']==1 and impact['shots']==4,impact
+                    assert impact['tire_position']!=samples['ready']['tire_position'],impact
+                    assert impact['stage_score']>0 and impact['career_unique_hits']>0,impact
+                    page.locator('#canvas').focus(); page.keyboard.press('r')
+                    reset=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.stage_score===0 && window.__tireChaosStatus?.career_unique_hits===0 && window.__tireChaosStatus?.shots===5','preview_reset')
+                    assert reset['world_instance_id']!=impact['world_instance_id'] and reset['regional_map'] is True,reset
+                    page.screenshot(path=str(args.out/'05-preview-reset.png'), timeout=120000)
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    assert not samples['rolling_visual']['obstructed'],samples['rolling_visual']
+                    print('WEB WORLD PREVIEW LAUNCH/NAVIGATION SMOKE PASSED (not terminal gate)',flush=True)
+                    return
                 # The event ledger is emitted by the actual game state machine.
                 # A three-second result may pass while a slow screenshot paints;
                 # require the terminal event plus actual countdown and READY,
@@ -165,7 +331,7 @@ def main():
                     page.wait_for_timeout(5000)
                 complete=result['qa_descent_events']['run_complete']
                 countdown=result['qa_descent_events']['career_auto_countdown']
-                validate_terminal(complete, countdown)
+                validate_terminal(complete, countdown, samples['ready'])
                 if result['state']=='RESULTS':
                     page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
                 ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id === 1','auto_ready')
@@ -177,7 +343,7 @@ def main():
                 page.screenshot(path=str(args.out/'06-auto-ready.png'), timeout=120000)
                 invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                 assert not failures and not invalid,(failures,invalid)
-                print('WEB SMOKE PASSED',flush=True)
+                print('WEB WORLD TOUR FULL TERMINAL PASSED' if args.world_preview_full else 'WEB SMOKE PASSED',flush=True)
             except BaseException:
                 try:
                     samples['last_observed']=page.evaluate('window.__tireChaosStatus')

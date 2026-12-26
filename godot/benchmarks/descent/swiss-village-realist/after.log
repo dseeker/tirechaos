@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+TARGET FIELD authored placements=8977
+SWISS FOREST authentic terrain habitat additional physical tree sites=10291
+SWISS SIX VILLAGE CAPTURE 01-steinbach-wide save=0 subject (4560.0, 496.8177, 330.0) camera (4483.808, 535.8177, 396.3006) FOV 57.0 ground roots native=560/560 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 02-schneedorf-wide save=0 subject (-240.0, 502.3492, -4710.0) camera (-182.9812, 541.3492, -4626.634) FOV 57.0 ground roots native=609/609 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 03-alpenfeld-wide save=0 subject (-2800.0, 985.0123, -1110.0) camera (-2813.721, 1024.012, -1210.064) FOV 57.0 ground roots native=172/172 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 03-alpenfeld-close save=0 subject (-2800.0, 985.0123, -1110.0) camera (-2803.26, 993.5123, -1133.777) FOV 57.0 ground roots native=172/172 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 04-talwiese-wide save=0 subject (2096.0, 549.8099, 4496.0) camera (1999.777, 588.8099, 4465.307) FOV 57.0 ground roots native=575/575 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 05-bergwinkel-wide save=0 subject (3920.0, 673.1643, 1080.0) camera (3850.0, 713.1643, 1160.0) FOV 57.0 ground roots native=540/540 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 05-bergwinkel-close save=0 subject (3920.0, 673.1643, 1080.0) camera (3905.0, 681.1643, 1098.0) FOV 57.0 ground roots native=540/540 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }
+SWISS SIX VILLAGE CAPTURE 06-alpenwiese-wide save=0 subject (-3600.0, 759.8916, 3360.0) camera (-3506.137, 798.8916, 3397.293) FOV 57.0 ground roots native=529/529 profiles={ 1: 23, 2: 18, 3: 16, 0: 16 }

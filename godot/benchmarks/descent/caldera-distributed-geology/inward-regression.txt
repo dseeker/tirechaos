@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS legal Caldera career stage
+PASS actual volcanic landscape inserted in live world
+CALDERA SCAN ROCKS {"distributed":{"activation_max_ms":0.239,"active":0,"active_triangles":0,"far_visual_triangles":70499,"layout_ms":1092.33,"peak_active":0,"peak_triangles":0,"peak_unprotected_near":0,"peak_visual_triangles":70499,"physics_activations":0,"planned":144,"radial_bands":[16,16,16,16,16,16,16,16,16],"sectors":[18,18,18,18,18,18,18,18],"visual_batches":136},"mean_exposed_sample_ratio":0.61046511627907,"mesh_types":5,"mid":25,"near":27,"solid_count":52,"talus":0,"triangles":329383,"vents":4}
+PASS substantial bounded physical outcrop population
+PASS actual crater and mid-flank geometry
+PASS bounded actual matching collision tri budget
+PASS actual transformed scan sample exposure near terrain surface
+PASS every rock intersects supporting terrain rather than floating or buried
+PASS all five actual scanned mesh types available
+PASS every substantial outcrop collider matches actual scan vertex and scale
+PASS solid outcrops excluded from active lava and immediate crown
+PASS diverse actual scan geometry
+PASS actual scanned color/normal/packed roughness/AO bindings (41)
+PASS actual Jolt hits on exposed scanned rock triangle surfaces (12)
+PASS local fumarole vents on actual SDF lava
+PASS ordinary inward real launch preserved
+PASS actual inward lava impact remains accessible
+CALDERA GEOLOGY REAL RUN pos=[39.138370513916, 749.95849609375, 1.38240694999695] path=98.3563896939158 heat=0.125
+CALDERA GEOLOGY QA 16 assertions, 0 failures

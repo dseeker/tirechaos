@@ -11,6 +11,7 @@ func ticks(n: int) -> void:
 
 func _run() -> void:
 	var lab = (load("res://scenes/tire_lab.tscn") as PackedScene).instantiate()
+	lab.full_course=false # explicitly test the preserved compact physics lesson
 	root.add_child(lab)
 	print("model,tire,speed,aim_deg,score,knocked,travel_m,vertical_extent,shape_retention,outcome,result")
 	for mode in [false,true]:

@@ -1,0 +1,50 @@
+{
+  "events": 1098,
+  "industrial_results": [
+    {
+      "trial": 1,
+      "seconds": 56.84,
+      "path_m": 405.39,
+      "peak_mps": 15.11,
+      "hits": 4,
+      "physical_contacts": 6,
+      "sections": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reason": "physical_rest"
+    },
+    {
+      "trial": 2,
+      "seconds": 36.21,
+      "path_m": 340.06,
+      "peak_mps": 16.75,
+      "hits": 3,
+      "physical_contacts": 3,
+      "sections": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reason": "out_of_bounds"
+    },
+    {
+      "trial": 3,
+      "seconds": 0.04,
+      "path_m": 0.23,
+      "peak_mps": 10.01,
+      "hits": 0,
+      "physical_contacts": 0,
+      "sections": [
+        0,
+        1
+      ],
+      "reason": "out_of_bounds"
+    }
+  ]
+}

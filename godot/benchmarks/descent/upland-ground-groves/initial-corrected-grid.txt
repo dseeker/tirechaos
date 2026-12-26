@@ -1,0 +1,42 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual five original grass + three dense source turf cards + heather/fern
+GROUND MODEL grass actual_height=0.3075088262558 tris=95/34
+GROUND MODEL grass actual_height=0.2131976634264 tris=99/36
+GROUND MODEL grass actual_height=0.23625618219376 tris=110/35
+GROUND MODEL grass actual_height=0.10944102704525 tris=123/37
+GROUND MODEL grass actual_height=0.16717371344566 tris=162/53
+GROUND MODEL heather actual_height=0.40922456979752 tris=1936/88
+GROUND MODEL fern actual_height=0.94845449924469 tris=4170/72
+GROUND MODEL turf actual_height=0.11245334148407 tris=79/79
+GROUND MODEL turf actual_height=0.08238869905472 tris=40/40
+GROUND MODEL turf actual_height=0.04707480594516 tris=60/60
+PASS real source atlas alpha and geometric near/far model dimensions
+PASS deterministic cell positions across repeated independent calls
+PASS actual source root heights match physical terrain, real obstacles/water excluded
+PASS multi-direction elevation habitat variety {"fern":254,"grass":10126,"turf":28925}
+PASS bounded Web geometry, no added collider or existing target/layout changes
+REGIONAL GROUND QA {"instances":3357,"live_cells":41,"low":true,"max_build_ms":412.903,"peak_cells":42,"peak_instances":3405,"peak_triangles":276641,"pending":0,"rebuilds":495,"roles":{"fern":3,"grass":842,"turf":2512},"stage":0,"triangles":225362} total=39305 observed_roles={"fern":254,"grass":10126,"turf":28925}
+PASS actual bounded incremental stream settles after representative moving viewpoint
+REGIONAL GROUND INCREMENTAL {"instances":3259,"live_cells":42,"low":true,"max_build_ms":33.853,"peak_cells":44,"peak_instances":3405,"peak_triangles":276641,"pending":0,"rebuilds":621,"roles":{"fern":117,"grass":811,"turf":2331},"stage":0,"triangles":221388}
+PASS legal Highland scenario
+PASS actual five original grass + three dense source turf cards + heather/fern
+GROUND MODEL grass actual_height=0.3075088262558 tris=95/34
+GROUND MODEL grass actual_height=0.2131976634264 tris=99/36
+GROUND MODEL grass actual_height=0.23625618219376 tris=110/35
+GROUND MODEL grass actual_height=0.10944102704525 tris=123/37
+GROUND MODEL grass actual_height=0.16717371344566 tris=162/53
+GROUND MODEL heather actual_height=0.40922456979752 tris=1936/88
+GROUND MODEL fern actual_height=0.94845449924469 tris=4170/72
+GROUND MODEL turf actual_height=0.11245334148407 tris=79/79
+GROUND MODEL turf actual_height=0.08238869905472 tris=40/40
+GROUND MODEL turf actual_height=0.04707480594516 tris=60/60
+PASS real source atlas alpha and geometric near/far model dimensions
+PASS deterministic cell positions across repeated independent calls
+PASS actual source root heights match physical terrain, real obstacles/water excluded
+PASS multi-direction elevation habitat variety {"fern":195,"grass":7752,"heather":2618,"turf":22323}
+PASS bounded Web geometry, no added collider or existing target/layout changes
+REGIONAL GROUND QA {"instances":3153,"live_cells":41,"low":true,"max_build_ms":301.588,"peak_cells":42,"peak_instances":3334,"peak_triangles":327670,"pending":0,"rebuilds":501,"roles":{"fern":26,"grass":701,"heather":332,"turf":2094},"stage":1,"triangles":327670} total=32888 observed_roles={"fern":195,"grass":7752,"heather":2618,"turf":22323}
+PASS actual bounded incremental stream settles after representative moving viewpoint
+REGIONAL GROUND INCREMENTAL {"instances":2941,"live_cells":42,"low":true,"max_build_ms":21.41,"peak_cells":44,"peak_instances":3334,"peak_triangles":329594,"pending":0,"rebuilds":627,"roles":{"fern":56,"grass":622,"heather":296,"turf":1967},"stage":1,"triangles":228048}
+REGIONAL GROUND ECOLOGY QA 15 checks, 0 failures

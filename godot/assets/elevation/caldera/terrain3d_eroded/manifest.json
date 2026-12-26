@@ -1,0 +1,10 @@
+{
+	"description": "Fictional authored CalderaRadialRegion, exact sampled posts, visual only; no surveyed terrain claim.",
+	"eroded": true,
+	"erosion_checksum": "5330a5772af30661dbac5f7f8c961dc4a357dcf4b948754c322bdf3394263f8d",
+	"origin_m": -2048,
+	"profile_checksum": "9882c5f5fc73a789c8754dbf827d8c0bb37a2d9f39a02de74a021b3991fcd258",
+	"rugged": true,
+	"size": 512,
+	"spacing_m": 8
+}

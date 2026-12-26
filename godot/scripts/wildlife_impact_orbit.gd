@@ -61,11 +61,14 @@ func update(dt: float,cam: DescentCamera,tire_position: Vector3,world: MountainW
 	var smooth:=1.0-exp(-dt*7.5)
 	cam.global_position=cam.global_position.lerp(dest,smooth)
 	cam.global_position.y=maxf(cam.global_position.y,world.height(cam.global_position.x,cam.global_position.z)+0.66)
+	# Resolve actual final smoothed eye against the intended live subject,
+	# not necessarily the tire when this is an intentional wildlife closeup.
+	var focus_subject:=live.lerp(tire_position,smoothstep(.71,1.0,phase)*.92)
+	cam.ensure_subject_visible(world,focus_subject,maxf(.25,size*.25))
 	cam.focal=center
 	if cam.global_position.distance_to(center)>0.1: cam.look_at(center)
 	cam.shot=DescentCamera.Shot.HERO
 	cam.initialized=true
-	var focus_subject:=live.lerp(tire_position,smoothstep(.71,1.0,phase)*.92)
 	cam.apply_cinematic_lens(dt,world,lens_mm,2.4,focus_subject,false,"WILDLIFE_ORBIT_DETAIL")
 	# Composition remains a real orbit. Prioritize the moving subject, then
 	# rack and hand off to the tire before the four-second clock expires.

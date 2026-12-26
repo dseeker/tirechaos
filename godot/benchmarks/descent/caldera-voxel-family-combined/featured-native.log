@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual volcanic stage contains true voxel arch
+PASS actual radial stage and existing obstacle count
+PASS existing rigid obstacle ID and visible 10m-scale arch
+PASS dry traversable site and actual terrain seating
+PASS expected backend voxel_tools_native
+PASS base exact native/baked geometry parity
+PASS all actual native/baked cut states sector 1
+PASS all actual native/baked cut states sector 2
+PASS all actual native/baked cut states sector 3
+PASS all actual native/baked cut states sector 4
+PASS real open through-arch and solid roof rays
+BASALT SITE FixedBoulder_22 (-656.7835, 557.3646, 6.48947) basis [X: (0.009951, 0.19316, 0.981117), Y: (-0.409066, 0.896096, -0.172272), Z: (-0.912451, -0.399627, 0.087932)] clearance 113.621310592624 radius 5.2 before (-656.095, 556.9453, 11.72837)
+APPROACH (-656.0765, 557.3041, 13.55147) velocity (-0.14926, -2.897401, -14.71675) mass 20.0 radius 0.4
+BASALT CONTACT { "id": "FixedBoulder_22", "backend": "voxel_tools_native", "sector": 2, "impulse_ns": 400.321228027344, "approach_mps": 15.014030456543, "tire_mass_kg": 20.0, "point": [-655.997741699219, 557.225463867188, 11.7970809936523], "removed_cells": 120, "initial_solid_cells": 1854, "before_triangles": 3636, "after_triangles": 3768, "face_sha256": "4f9f7f907fd7b215db0bf9b87bafa3837821c09c3848679bb3478f5765fef733", "remesh_ms": 18.298, "debris_count": 7, "basalt_variant": 0, "debris_initial_energy_j": 17.8473931914796, "form": "basalt_arch" } tire (-656.1921, 556.6746, 12.14064) fixed_hits 1
+PASS actual Jolt tire impact chips out part of the arch
+PASS changed geometry equals deterministic Web fallback
+BASALT RAY AFTER (-656.1726, 555.4378, 4.07184)
+PASS physical contact ray changes with actual sculpted mesh
+PASS regional ground unchanged
+PASS existing rigid hit pathway remains active
+PASS seven bounded non-scoring physical spall fragments, energy <=2.5% tire KE
+PASS at most one bounded excavation per arch
+CALDERA VOXEL QA 18/18

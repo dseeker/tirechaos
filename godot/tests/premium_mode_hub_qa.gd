@@ -37,7 +37,7 @@ func layout(size_:Vector2i)->void:
 	print("HUB LAYOUT requested=",size_," actual=",screen.size," hero=",hero_rect," scroll=",scroll_rect," return=",back_rect," columns=",hub.section_grids.map(func(g):return g.columns))
 	check(screen.grow(.5).encloses(scroll_rect) and screen.grow(.5).encloses(back_rect),"viewport-safe scroll and return at %s"%size_)
 	check(hero_rect.size.y>=245 and hero_rect.size.x>screen.size.x*.65,"prominent career hero at %s"%size_)
-	check(hub.cards.size()==11 and hub.scroll.get_v_scroll_bar().max_value>hub.scroll.get_v_scroll_bar().page,"all destinations accessible via real scroll at %s"%size_)
+	check(hub.cards.size()==12 and hub.scroll.get_v_scroll_bar().max_value>hub.scroll.get_v_scroll_bar().page,"all destinations accessible via real scroll at %s"%size_)
 func click_destination(index:int)->void:
 	var card:=hub.cards[index]
 	hub.scroll.ensure_control_visible(card)
@@ -65,14 +65,14 @@ func run()->void:
 	await click(nav.main_menu_button)
 	await frames(4)
 	check(nav.menu_open and paused and hub.visible and current_scene==original,"actual main-menu click pauses current career, preserves scene")
-	check(hub.hero==hub.cards[0] and hub.artwork.size()==11,"career hero and all ten independent illustrated mode cards")
+	check(hub.hero==hub.cards[0] and hub.artwork.size()==12,"career hero and all eleven independent illustrated mode cards")
 	var loaded:=0
 	var all_images:=true
 	for entry in hub.artwork:
 		if entry.rect.texture!=null:loaded+=1
 		if not ResourceLoader.exists(entry.path):all_images=false
-	print("MODE ART first open loaded=",loaded," / 11 all exist=",all_images)
-	check(all_images and loaded>0 and loaded<11,"real image resources exist and only visible artwork loads on first open")
+	print("MODE ART first open loaded=",loaded," / 12 all exist=",all_images)
+	check(all_images and loaded>0 and loaded<12,"real image resources exist and only visible artwork loads on first open")
 	for sz in [Vector2i(1600,900),Vector2i(1280,720),Vector2i(1280,800),Vector2i(1920,810)]:await layout(sz)
 	await layout(Vector2i(1600,900))
 	var settings:=root.get_node("PlayerSettings")
@@ -86,7 +86,9 @@ func run()->void:
 	await frames(3)
 	check(hub.cards[0].has_focus(),"keyboard lands on career hero")
 	await key(KEY_TAB)
-	check(hub.cards[1].has_focus(),"Tab reaches Avalanche from hero in real GUI focus order")
+	check(hub.cards[11].has_focus(),"Tab reaches Free Exploration from hero in real GUI focus order")
+	await key(KEY_TAB)
+	check(hub.cards[1].has_focus(),"Second Tab reaches Avalanche in real GUI focus order")
 	await click_destination(1)
 	var avalanche_ok:=await wait_scene("res://scenes/avalanche.tscn")
 	await frames(3)

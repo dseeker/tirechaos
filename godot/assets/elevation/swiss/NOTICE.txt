@@ -1,0 +1,30 @@
+Source: Federal Office of Topography swisstopo
+© swisstopo
+Dataset: swissALTI3D, survey release 2023; 2 m COG tiles
+Official terms of use:
+https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+Dataset:
+https://www.swisstopo.admin.ch/en/height-model-swissalti3d
+The product is an unexaggerated metre-scale bilinear 10 m post sample of the
+national DTM. Source COG files are not included. Village/road/ski and water
+gameplay objects, vegetation, snow extent, and any local carved ponds are
+artist-authored gameplay objects, not official surveyed locations or scenery.
+
+Visual-only surrounding terrain from Copernicus GLO-30, no physical extent change.
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+License: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf
+See swiss_scenic_manifest.json for source COG URLs/checksums.
+
+Optional surveyed southern skyline: Federal Office of Topography swisstopo,
+swissBUILDINGS3D 3.0 Beta, 2022 tile1197-33, © swisstopo. Official OGD terms:
+https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+Actual separated wall/roof triangles and original floor samples remain source
+geometry; only exterior buildings with conservative rendered terrain fit are
+shown. No new playable structures, collision or scores.
+
+Optional exterior national terrain: © swisstopo, swissALTI3D 2023,
+30 original 2m national survey COG tiles, exact 10m sampled derivative in
+assets/elevation/swiss/exterior/davos_exterior_10m.json. LV95/LN02, unchanged
+source altitude datum; exterior only. 320m visual-only apron transitions
+to existing coarse geographic ring. No physical map or collision changes.

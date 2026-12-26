@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cro2ilmpxpgn2"
+path="res://.godot/imported/transmittance-lut.glsl-b9bdc88f0890c62994551dba01a22658.res"
+
+[deps]
+
+source_file="res://addons/clayjohn_clouds/transmittance-lut.glsl"
+dest_files=["res://.godot/imported/transmittance-lut.glsl-b9bdc88f0890c62994551dba01a22658.res"]
+
+[params]
+

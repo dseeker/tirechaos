@@ -1,0 +1,3 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WEB PACK loaded=true web=true low=false high=false addon=false editor_recipe=false

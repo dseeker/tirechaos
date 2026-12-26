@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual unlocked clean career stage
+PASS regional geography active
+PASS actual Highland 2.88 x 2.24km geometry
+PASS actual streamed finite mass cartons tracked for proximity parking
+PASS actual eligible progression tire selected
+PASS zero actual stage score and hits before launch
+PASS legal actual launch 0.0
+REGIONAL CAREER NATURAL {"aim_deg":0.0,"duration_s":260.241666666594,"fine_peak":9,"new_hits":0,"passed":false,"path_m":2047.73135994884,"reason":"RUN COMPLETE","rest":{"linear_mps":0.0,"rest_drift_m":0.043055959045887,"rest_seconds":2.00833333333333,"rim_mps":0.0,"sleeping":true,"supported":true},"score":646,"stage":1,"tire":"wheelbarrow","top_mps":12.1072072982788,"unique_hits":0,"valley_seen":true}
+PASS real run terminates 0.0
+PASS distinct hit ledger no duplicate inflation
+PASS legal actual launch -5.0
+REGIONAL CAREER NATURAL {"aim_deg":-5.0,"duration_s":217.699999999966,"fine_peak":9,"new_hits":5,"passed":false,"path_m":1775.1397637484,"reason":"RUN COMPLETE","rest":{"linear_mps":0.0,"rest_drift_m":0.00344479037448764,"rest_seconds":2.00833333333333,"rim_mps":0.0,"sleeping":true,"supported":true},"score":1734,"stage":1,"tire":"wheelbarrow","top_mps":12.1057710647583,"unique_hits":5,"valley_seen":false}
+PASS real run terminates -5.0
+PASS distinct hit ledger no duplicate inflation
+PASS legal actual launch 5.0
+REGIONAL CAREER NATURAL {"aim_deg":5.0,"duration_s":29.174999999999,"fine_peak":9,"new_hits":2,"passed":true,"path_m":222.923629628898,"reason":"RUN COMPLETE","rest":{"linear_mps":0.0,"rest_drift_m":0.00996458064764738,"rest_seconds":2.00833333333333,"rim_mps":0.0,"sleeping":true,"supported":true},"score":2390,"stage":1,"tire":"wheelbarrow","top_mps":12.1066417694092,"unique_hits":7,"valley_seen":false}
+PASS real run terminates 5.0
+PASS distinct hit ledger no duplicate inflation
+PASS genuine earned clean stage cleared
+PASS unchanged actual point and unique hit goals reached
+REGIONAL CAREER CLEARANCE QA 17 checks, 0 failures. outcome={"abilities":[],"ability_used":false,"attempt":{"ability":"","mode":0,"serial":3,"stage":1,"tire_id":"wheelbarrow"},"challenge_metrics":{"best_combo":1,"best_distance_m":1891.51147460938,"best_speed_kmh":43.5859462738037,"combo_badge":false,"distance_badge":true,"hit_count":7,"hit_goal":4,"hit_ids":["B1-SITE-71","rigid:FixedBoulder_20","rigid:FixedBoulder_26","rigid:FixedBoulder_35","rigid:FixedBoulder_44","B1-LIGHT-08","B1-SITE-35"],"launches":3,"speed_badge":false,"speed_points":65,"ten_hit_badge":false,"volleys":1},"equip_choice":0,"hit_goal":4,"hits":7,"mastery_unlocked":false,"passed":true,"recorded":true,"score":2390,"stars":2,"tires":["motorcycle"]}

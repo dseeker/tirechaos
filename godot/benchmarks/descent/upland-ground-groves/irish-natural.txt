@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual expanded first stage selected
+PASS 1440 x 960 metre actual domain
+PASS real 360g default child bike
+PASS clean score, no prior stage grants
+PASS local fine collision bounded
+PASS gentle center meadow median grade
+IRISH REGIONAL grade median=9.19436647098604 max=14.5424550851565 destinations=[(900.0, 9.873044, -171.2467), (900.0, 6.921652, 17.79837), (900.0, 11.64572, 206.2327)]
+PASS real lightweight cartons and varied living animal species
+PASS actual scanned buried low stones and weathered outcrops
+PASS no transverse farm walls across expanded playfield
+PASS real far carton initially parked
+PASS legal actual starter launch 0.0
+PASS far carton retains authored pose without live terrain
+IRISH REGIONAL NATURAL {"aim_deg":0.0,"duration_s":187.76666666666,"end":[938.674011230469,8.83539009094238,-164.277084350586],"fine_peak":9,"hits":2,"passed":false,"path_m":1001.49900770727,"rest":{"linear_mps":0.0,"rest_drift_m":0.0411226265132427,"rest_seconds":2.00833333333333,"rim_mps":0.0,"sleeping":true,"supported":true},"score":1188,"speed_mps":13.0,"state":"RESULTS","valley":true}
+PASS legal actual starter launch -8.0
+IRISH REGIONAL NATURAL {"aim_deg":-8.0,"duration_s":106.408333333364,"end":[554.036865234375,60.5288848876953,-140.469085693359],"fine_peak":9,"hits":5,"passed":true,"path_m":593.50992986191,"rest":{"linear_mps":0.0,"rest_drift_m":0.0,"rest_seconds":2.00833333333333,"rim_mps":0.0,"sleeping":true,"supported":true},"score":1852,"speed_mps":13.0000009536743,"state":"RESULTS","valley":false}
+PASS real starter release exceeds old short stage extent
+PASS fine tile streaming bounded across genuine launches
+PASS unchanged real Irish career gate
+IRISH REGIONAL CAREER QA 16 checks, 0 failures. outcome={"abilities":[],"ability_used":false,"attempt":{"ability":"","mode":0,"serial":2,"stage":0,"tire_id":"child_bike"},"challenge_metrics":{"best_combo":2,"best_distance_m":950.678955078125,"best_speed_kmh":46.8000034332275,"combo_badge":false,"distance_badge":true,"hit_count":5,"hit_goal":3,"hit_ids":["B0-SITE-07","B0-SITE-09","B0-FAN-02","B0-FAN-00","rigid:Upland_0_4_-2_1"],"launches":2,"speed_badge":true,"speed_points":70,"ten_hit_badge":false,"volleys":1},"equip_choice":0,"hit_goal":3,"hits":5,"mastery_unlocked":false,"passed":true,"recorded":true,"score":1852,"stars":3,"tires":["adult_bike","wheelbarrow"]}

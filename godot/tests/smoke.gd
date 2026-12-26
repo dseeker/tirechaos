@@ -32,6 +32,7 @@ func _run() -> void:
 	check(edges.values().all(func(n: int): return n==2),"closed manifold: every edge shared by two triangles")
 	var scene := load("res://scenes/tire_lab.tscn") as PackedScene
 	var lab = scene.instantiate()
+	lab.full_course=false # explicitly test the preserved compact physics lesson
 	root.add_child(lab)
 	await ticks(3)
 	check(lab.arena.targets.size()==27,"27 destructible targets instantiated")

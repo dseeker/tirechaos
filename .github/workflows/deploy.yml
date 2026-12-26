@@ -16,8 +16,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  native-regression:
+    # Every registered native suite runs exactly once in the matrix. A failed
+    # shard does not cancel its peers; retain all available failure evidence.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Native gameplay registry shard
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${{ matrix.shard }}" \
+            --jobs 3 --shard "${{ matrix.shard }}/4"
+      - name: Retain raw native QA evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-native-qa-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.log
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.jsonl
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.validation
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload exact native QA manifest
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-native-qa-summary-${{ matrix.shard }}
+          # One latest successful manifest per shard in this run. Raw evidence
+          # above retains every attempt, including failed attempts.
+          overwrite: true
+          path: ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
+
   build:
     # Keep untrusted fork PRs outside the owner’s gated build pipeline.
+    needs: native-regression
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -47,12 +98,23 @@ jobs:
           key: godot-4.8-linux-df6cc1aa-b8469c09
       - name: Install verified Godot editor and templates
         run: bash godot/tools/install_godot_ci.sh
-      - name: Import desktop resources
+      - name: Test native manifest gate logic
+        run: python3 godot/tests/test_campaign_shards.py
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: godot-native-qa-summary-*
+          merge-multiple: false
+          path: ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify the entire exact native gameplay registry
+        run: |
+          python3 godot/tests/validate_campaign_shards.py \
+            --dir "$RUNNER_TEMP/tc-native-manifests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --commit "$(git rev-parse HEAD)" --shards 4 \
+            --out "$RUNNER_TEMP/tc-native-aggregate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/summary.json"
+      - name: Import desktop resources for complete Web texture staging policy
         run: godot --headless --path godot --editor --import --quit
-      - name: Full native gameplay regression
-        run: python3 godot/tests/run_campaign_qa.py --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --jobs 3
       - name: Export browser edition
-        run: python3 godot/tools/build_web.py --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+        run: python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Install browser test dependencies in user space
         run: |
           python3 -m venv "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -62,17 +124,24 @@ jobs:
           fi
       - name: Play actual exported WebGL game at the Pages subpath
         run: |
-          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Retain raw browser attempt evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-browser-evidence-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload native and browser QA evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: godot-qa-evidence
+          overwrite: true
           path: |
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.log
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.jsonl
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/*.validation
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-native-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
             ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: warn
           retention-days: 7
@@ -90,7 +159,8 @@ jobs:
           rm -rf "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
   deploy:
-    needs: build
+    # Do not publish a newer browser edition after a native package gate fails.
+    needs: [native-regression, build, desktop, macos]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
@@ -120,8 +190,24 @@ jobs:
           path: ${{ runner.temp }}/godot-ci
           key: godot-4.8-linux-df6cc1aa-b8469c09
       - run: bash godot/tools/install_godot_ci.sh
+      - name: Install pinned native Voxel Tools
+        run: python3 godot/tools/install_voxel_tools.py --project godot
+      - name: Install pinned native Terrain3D
+        run: python3 godot/tools/install_terrain3d_pinned.py
       - name: Import original desktop assets (Forward+)
         run: godot --headless --path godot --editor --import --quit
+      - name: Verify native Voxel Tools physical impact
+        run: |
+          godot --headless --path godot --script tests/voxel_outcrop_qa.gd -- --capture-mode --capture-stage=4 --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=270
+      - name: Verify native Terrain3D visual and physical separation
+        run: |
+          godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_terrain3d_stage_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_lithofacies_runtime_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d --atmosphere-pilot
       - name: Package native editions
         run: |
           set -euo pipefail
@@ -131,10 +217,22 @@ jobs:
           godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64"
           test -s "$package/windows/TireChaos.pck"
           test -s "$package/linux/TireChaos.pck"
+          find "$package/windows" -name libvoxel.windows.template_release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libvoxel.linux.template_release.x86_64.so -type f | grep -q .
+          find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
           chmod +x "$package/linux/TireChaos.x86_64"
-          "$package/linux/TireChaos.x86_64" --headless --quit-after 3
+          "$package/linux/TireChaos.x86_64" --headless --quit-after 3 | tee "$package/native-world-tour.log"
+          grep -q "WORLD TOUR PROFILE active=true native_export=true" "$package/native-world-tour.log"
+          voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged"
+          printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
+          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
+          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' "$voxel_profile/runtime.log"
+          rm -rf "$voxel_profile"
           for os in windows linux; do
             cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
+            cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
             cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
             cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
             cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
@@ -144,13 +242,17 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: TireChaos-Windows-x64
+          overwrite: true
           path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Windows-x64.zip
+          if-no-files-found: error
           compression-level: 0
           retention-days: 30
       - uses: actions/upload-artifact@v6
         with:
           name: TireChaos-Linux-x64
+          overwrite: true
           path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Linux-x64.tar.gz
+          if-no-files-found: error
           compression-level: 0
           retention-days: 30
       - name: Clean native packaging temporary files
@@ -164,7 +266,7 @@ jobs:
 
   version-release:
     # Main VERSION bumps and deliberate version-tag pushes publish permanent assets.
-    needs: [build, desktop, macos]
+    needs: [native-regression, build, desktop, macos]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30

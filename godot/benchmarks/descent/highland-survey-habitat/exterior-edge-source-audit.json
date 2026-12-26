@@ -1,0 +1,17 @@
+{
+  "transects": 100,
+  "distances_m": [
+    100,
+    7000
+  ],
+  "old_exact_constant_signal_transects": 100,
+  "old_max_variability": 0.0,
+  "geometry_proxy_varying_transects": 100,
+  "geometry_proxy_mean_range": [
+    0.05473036141246459,
+    0.9840424716543987,
+    0.3417879584600497,
+    0.979021322317114
+  ],
+  "source_limit": "Proxy signals use actual coarse geometry gradients and elevation, not real mapped exterior vegetation. Original sample geometry remains exact."
+}

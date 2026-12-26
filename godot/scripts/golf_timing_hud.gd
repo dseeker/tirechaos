@@ -1,0 +1,298 @@
+class_name GolfTimingHUD
+extends Control
+## Reusable, explicit golf-inspired controls. It owns UI state only; the
+## calling game still validates each launch and controls its actual solver.
+## Configure/sync never emit signals or launch. Holding fills and rebounds;
+## ONLY explicit release (or accessible SET & LAUNCH) requests the shot.
+signal angle_changed(value:float)
+signal power_changed(value:float)
+signal offset_changed(value:float)
+signal launch_requested
+const INK:=Color("#101820")
+const PANEL:=Color("#192633")
+const LINE:=Color("#354a58")
+const CREAM:=Color("#f9efd8")
+const CYAN:=Color("#8dd9e7")
+const ORANGE:=Color("#ffab65")
+const MUTED:=Color("#9bafbd")
+const CHARGE_SECONDS:=1.6
+const ANGLE_STEP:=.25
+const POWER_STEP:=.25
+const OFFSET_STEP:=.05
+var angle_min:float=-12.
+var angle_max:float=12.
+var power_min:float=3.
+var power_max:float=14.
+var offset_min:float=-2.1
+var offset_max:float=2.1
+var offset_enabled:=true
+var angle_value:=0.
+var power_value:=3.
+var offset_value:=0.
+var launch_enabled:=true
+var charging:=false
+var charge_elapsed:=0.
+var configured:=false
+var built:=false
+var aim_dial:AimDial
+var power_meter:PowerMeter
+var angle_readout:Label
+var power_readout:Label
+var power_min_label:Label
+var power_max_label:Label
+var offset_readout:Label
+var phase_label:Label
+var offset_row:HBoxContainer
+var offset_minus:Button
+var offset_plus:Button
+var charge_button:Button
+var set_button:Button
+var loft_box:VBoxContainer
+var loft_input:SpinBox
+var loft_minus:Button
+var loft_plus:Button
+
+class AimDial extends Control:
+	signal selected(t:float)
+	signal stepped(direction:float)
+	var fraction:=.5
+	var enabled:=true
+	var dragging:=false
+	func _ready()->void:
+		custom_minimum_size=Vector2(228,76);focus_mode=Control.FOCUS_ALL
+		mouse_filter=Control.MOUSE_FILTER_STOP;mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		tooltip_text="Aim: click/drag the arc, or focus and use left/right arrows."
+		focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw);resized.connect(queue_redraw)
+	func _geometry()->Vector3:
+		return Vector3(size.x*.5,size.y-7.,maxf(10.,minf(size.x*.43,size.y-12.)))
+	func _draw()->void:
+		var g:=_geometry();var center:=Vector2(g.x,g.y);var radius:=g.z
+		var base:=Color("#415461") if enabled else Color("#35424a")
+		draw_arc(center,radius,-PI,0.,48,base,4.0,true)
+		draw_arc(center,radius-4.,-PI,0.,48,Color("#233442"),3.0,true)
+		for i in 9:
+			var a:=lerpf(-PI,0.,float(i)/8.);var direction:=Vector2(cos(a),sin(a));var length:=8. if i%2==0 else 4.
+			draw_line(center+direction*(radius-length),center+direction*(radius+2.),Color("#91adb9") if i==4 else base,1.5,true)
+		var theta:=lerpf(-PI,0.,fraction);var needle:=Vector2(cos(theta),sin(theta));var accent:=GolfTimingHUD.ORANGE if enabled else GolfTimingHUD.MUTED
+		draw_line(center,center+needle*(radius-3.),accent,4.0,true);draw_circle(center,5.,accent,true,-1.,true)
+		var tip:=center+needle*radius
+		draw_arc(tip,5.,0.,TAU,20,accent,2.,true)
+		if has_focus():draw_rect(Rect2(Vector2(1,1),size-Vector2(2,2)),GolfTimingHUD.CYAN,false,1.5)
+	func _select(p:Vector2)->void:
+		var g:=_geometry();var center:=Vector2(g.x,g.y);var d:=p-center
+		# True semicircle pointer; the lower half clamps to its nearest end.
+		if d.length()<3.:return
+		var a:=atan2(minf(-.001,d.y),d.x)
+		selected.emit(clampf((a+PI)/PI,0.,1.))
+	func _gui_input(event:InputEvent)->void:
+		if not enabled:return
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			dragging=event.pressed
+			if dragging:grab_focus();_select(event.position)
+			accept_event()
+		elif event is InputEventMouseMotion and dragging:
+			_select(event.position);accept_event()
+		elif event is InputEventScreenTouch:
+			dragging=event.pressed
+			if dragging:_select(event.position)
+			accept_event()
+		elif event is InputEventScreenDrag and dragging:
+			_select(event.position);accept_event()
+		elif event.is_action_pressed("ui_left",true):stepped.emit(-1.);accept_event()
+		elif event.is_action_pressed("ui_right",true):stepped.emit(1.);accept_event()
+
+class PowerMeter extends Control:
+	signal selected(t:float)
+	signal stepped(direction:float)
+	var fraction:=0.
+	var enabled:=true
+	var charging:=false
+	var dragging:=false
+	func _ready()->void:
+		custom_minimum_size=Vector2(240,62);focus_mode=Control.FOCUS_ALL
+		mouse_filter=Control.MOUSE_FILTER_STOP;mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		tooltip_text="Click/drag to set exact manual power, or hold the release button to time the moving meter. Focus and use arrows for precision."
+		focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw);resized.connect(queue_redraw)
+	func _draw()->void:
+		var bar:=Rect2(Vector2(5.,14.),Vector2(maxf(2.,size.x-10.),28.))
+		draw_rect(bar,Color("#0b141c"),true)
+		var n:=14
+		for i in n:
+			var t:=float(i)/float(n);var low:=GolfTimingHUD.CYAN;var high:=GolfTimingHUD.ORANGE
+			var col:=low.lerp(high,smoothstep(.35,1.,t)) if enabled else GolfTimingHUD.MUTED
+			var filled:=clampf(fraction*float(n)-float(i),0.,1.)
+			var cell:=Rect2(bar.position+Vector2(t*bar.size.x+1,2),Vector2(maxf(1.,bar.size.x/float(n)-2),bar.size.y-4))
+			draw_rect(cell,Color("#273b46"),true)
+			if filled>0.:draw_rect(Rect2(cell.position,Vector2(cell.size.x*filled,cell.size.y)),col,true)
+		var x:=bar.position.x+bar.size.x*fraction;var caret:=PackedVector2Array([Vector2(x-5,bar.position.y-4),Vector2(x+5,bar.position.y-4),Vector2(x,bar.position.y+2)])
+		draw_colored_polygon(caret,GolfTimingHUD.CREAM if enabled else GolfTimingHUD.MUTED)
+		for i in 5:
+			var tx:=bar.position.x+bar.size.x*float(i)/4.
+			draw_line(Vector2(tx,bar.end.y+2),Vector2(tx,bar.end.y+6),GolfTimingHUD.MUTED,1.,true)
+		if charging:draw_rect(bar.grow(1.),GolfTimingHUD.ORANGE,false,1.5)
+		if has_focus():draw_rect(Rect2(Vector2(1,1),size-Vector2(2,2)),GolfTimingHUD.CYAN,false,1.5)
+	func _select(p:Vector2)->void:selected.emit(clampf((p.x-5.)/maxf(1.,size.x-10.),0.,1.))
+	func _gui_input(event:InputEvent)->void:
+		if not enabled or charging:return
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			dragging=event.pressed
+			if dragging:grab_focus();_select(event.position)
+			accept_event()
+		elif event is InputEventMouseMotion and dragging:
+			_select(event.position);accept_event()
+		elif event is InputEventScreenTouch:
+			dragging=event.pressed
+			if dragging:_select(event.position)
+			accept_event()
+		elif event is InputEventScreenDrag and dragging:
+			_select(event.position);accept_event()
+		elif event.is_action_pressed("ui_left",true) or event.is_action_pressed("ui_down",true):stepped.emit(-1.);accept_event()
+		elif event.is_action_pressed("ui_right",true) or event.is_action_pressed("ui_up",true):stepped.emit(1.);accept_event()
+
+func _style(bg:Color,border:Color,radius:=7)->StyleBoxFlat:
+	var s:=StyleBoxFlat.new();s.bg_color=bg;s.border_color=border;s.set_border_width_all(1);s.set_corner_radius_all(radius)
+	s.content_margin_left=8;s.content_margin_right=8;s.content_margin_top=3;s.content_margin_bottom=3
+	return s
+func _label(words:String,px:int,color:Color=CREAM)->Label:
+	var l:=Label.new();l.text=words;l.add_theme_font_size_override("font_size",px);l.add_theme_color_override("font_color",color);l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return l
+func _button(words:String,accent:=false)->Button:
+	var b:=Button.new();b.text=words;b.focus_mode=Control.FOCUS_ALL
+	b.add_theme_font_size_override("font_size",17 if accent else 15)
+	b.add_theme_color_override("font_color",INK if accent else CREAM)
+	b.add_theme_color_override("font_hover_color",INK if accent else CREAM)
+	b.add_theme_color_override("font_pressed_color",INK if accent else CREAM)
+	b.add_theme_color_override("font_disabled_color",MUTED)
+	b.add_theme_stylebox_override("normal",_style(ORANGE if accent else PANEL,ORANGE if accent else LINE))
+	b.add_theme_stylebox_override("hover",_style(Color("#ffd0a4") if accent else Color("#314553"),ORANGE if accent else CYAN))
+	b.add_theme_stylebox_override("pressed",_style(Color("#ffc17d") if accent else Color("#233a48"),ORANGE))
+	b.add_theme_stylebox_override("disabled",_style(PANEL,LINE))
+	var focus:=_style(Color.TRANSPARENT,CYAN);focus.set_border_width_all(2);b.add_theme_stylebox_override("focus",focus)
+	return b
+func _ready()->void:
+	custom_minimum_size=Vector2(680,166);size_flags_horizontal=Control.SIZE_EXPAND_FILL;mouse_filter=Control.MOUSE_FILTER_PASS
+	var shell:=PanelContainer.new();shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shell.add_theme_stylebox_override("panel",_style(Color("#101820ee"),LINE));add_child(shell)
+	var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);shell.add_child(body)
+	var header:=HBoxContainer.new();body.add_child(header)
+	var title:=_label("SHOT CONTROL  /  MANUAL",15,CYAN);header.add_child(title)
+	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(spacer)
+	phase_label=_label("SET YOUR LINE",14,ORANGE);header.add_child(phase_label)
+	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",14);body.add_child(row)
+	var aim_box:=VBoxContainer.new();aim_box.custom_minimum_size.x=238;aim_box.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_theme_constant_override("separation",1);row.add_child(aim_box)
+	angle_readout=_label("AIM   0.0°",20);angle_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;aim_box.add_child(angle_readout)
+	_build_aim_dial()
+	var power_box:=VBoxContainer.new();power_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_theme_constant_override("separation",1);row.add_child(power_box)
+	power_readout=_label("POWER   3.00 m/s",20);power_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;power_box.add_child(power_readout)
+	power_meter=PowerMeter.new();power_meter.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_child(power_meter)
+	power_meter.selected.connect(func(t:float):_set_power(lerpf(power_min,power_max,t)))
+	power_meter.stepped.connect(func(d:float):_set_power(power_value+d*POWER_STEP))
+	var power_range:=HBoxContainer.new();power_box.add_child(power_range)
+	power_min_label=_label("MIN",14,MUTED);power_range.add_child(power_min_label)
+	var range_space:=Control.new();range_space.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_range.add_child(range_space)
+	power_max_label=_label("MAX",14,MUTED);power_range.add_child(power_max_label)
+	loft_box=VBoxContainer.new();loft_box.custom_minimum_size.x=170;loft_box.add_theme_constant_override("separation",4);row.add_child(loft_box)
+	var loft_label:=_label("TOSS LOFT",18,CYAN);loft_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_label)
+	loft_input=SpinBox.new();loft_input.custom_minimum_size=Vector2(170,40);loft_input.suffix="°";loft_input.tooltip_text="Set toss elevation in degrees. Edit the numeric value or use the buttons.";loft_input.get_line_edit().add_theme_font_size_override("font_size",20);loft_input.get_line_edit().alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_input)
+	var loft_steps:=HBoxContainer.new();loft_steps.add_theme_constant_override("separation",6);loft_box.add_child(loft_steps)
+	loft_minus=_button("− 1°");loft_minus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_minus);loft_minus.pressed.connect(func():loft_input.value-=loft_input.step)
+	loft_plus=_button("+ 1°");loft_plus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_plus);loft_plus.pressed.connect(func():loft_input.value+=loft_input.step)
+	loft_box.hide()
+	var action_box:=VBoxContainer.new();action_box.custom_minimum_size.x=180;action_box.add_theme_constant_override("separation",4);row.add_child(action_box)
+	charge_button=_button("HOLD TO\nCHARGE",true);charge_button.custom_minimum_size=Vector2(180,58);charge_button.tooltip_text="Hold, watch the moving meter, release to launch. Max does not auto-fire.";action_box.add_child(charge_button)
+	charge_button.button_down.connect(_begin_charge);charge_button.button_up.connect(_release_charge)
+	set_button=_button("LAUNCH SET POWER");set_button.custom_minimum_size=Vector2(180,40);set_button.tooltip_text="Accessible manual launch using the exact displayed settings. No timing required.";action_box.add_child(set_button);set_button.pressed.connect(_manual_launch)
+	# Input help stays in tooltips and the mode's compact footer;
+	# the shot dock does not duplicate its own numerical readouts.
+	built=true;_refresh();set_process(false)
+func _build_aim_dial()->void:
+	# Construct in the labelled aim column, not as an ordinary HSlider.
+	var aim_box:=angle_readout.get_parent() as VBoxContainer
+	aim_dial=AimDial.new();aim_dial.size_flags_horizontal=Control.SIZE_EXPAND_FILL;aim_box.add_child(aim_dial)
+	aim_dial.selected.connect(func(t:float):_set_angle(lerpf(angle_min,angle_max,t)))
+	aim_dial.stepped.connect(func(d:float):_set_angle(angle_value+d*ANGLE_STEP))
+	offset_row=HBoxContainer.new();offset_row.add_theme_constant_override("separation",6);offset_row.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_child(offset_row)
+	offset_minus=_button("−");offset_minus.custom_minimum_size=Vector2(43,30);offset_row.add_child(offset_minus);offset_minus.tooltip_text="Move starting position left";offset_minus.pressed.connect(func():_set_offset(offset_value-OFFSET_STEP))
+	offset_readout=_label("START  0.00 m",15,CYAN);offset_readout.custom_minimum_size.x=125;offset_readout.size_flags_horizontal=Control.SIZE_EXPAND_FILL;offset_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;offset_row.add_child(offset_readout)
+	offset_plus=_button("+");offset_plus.custom_minimum_size=Vector2(43,30);offset_row.add_child(offset_plus);offset_plus.tooltip_text="Move starting position right";offset_plus.pressed.connect(func():_set_offset(offset_value+OFFSET_STEP))
+func configure_loft(lo_min:float,lo_max:float,lo_step:float)->SpinBox:
+	loft_input.min_value=lo_min;loft_input.max_value=lo_max;loft_input.step=lo_step;loft_input.value=lo_min;loft_box.show()
+	custom_minimum_size.x=870
+	_refresh();return loft_input
+func configure(a_min:float,a_max:float,p_min:float,p_max:float,o_min:float,o_max:float,allow_offset:=true)->void:
+	for x in [a_min,a_max,p_min,p_max,o_min,o_max]:
+		if not is_finite(float(x)):return
+	var new_a_min:=minf(a_min,a_max);var new_a_max:=maxf(a_min,a_max)
+	var new_p_min:=minf(p_min,p_max);var new_p_max:=maxf(p_min,p_max)
+	var new_o_min:=minf(o_min,o_max);var new_o_max:=maxf(o_min,o_max)
+	var changed:=not configured or new_a_min!=angle_min or new_a_max!=angle_max or new_p_min!=power_min or new_p_max!=power_max or new_o_min!=offset_min or new_o_max!=offset_max or offset_enabled!=allow_offset
+	if changed and charging:_cancel_charge()
+	angle_min=new_a_min;angle_max=new_a_max;power_min=new_p_min;power_max=new_p_max;offset_min=new_o_min;offset_max=new_o_max;offset_enabled=allow_offset
+	if not configured:
+		angle_value=clampf(0.,angle_min,angle_max);power_value=power_min;offset_value=clampf(0.,offset_min,offset_max)
+	configured=true;sync_values(angle_value,power_value,offset_value)
+func sync_values(angle:float,power:float,offset:float)->void:
+	if is_finite(angle):angle_value=clampf(angle,angle_min,angle_max)
+	if is_finite(power):power_value=clampf(power,power_min,power_max)
+	if is_finite(offset):offset_value=clampf(offset,offset_min,offset_max)
+	_refresh()
+func set_launch_enabled(enabled:bool)->void:
+	if launch_enabled==enabled:return
+	launch_enabled=enabled
+	if not enabled and charging:_cancel_charge()
+	_refresh()
+func _quantized(value:float,low:float,high:float,step:float)->float:
+	if value<=low:return low
+	if value>=high:return high
+	return clampf(low+roundf((value-low)/step)*step,low,high)
+func _set_angle(value:float)->void:
+	if not launch_enabled or charging:return
+	var next:=_quantized(value,angle_min,angle_max,ANGLE_STEP)
+	if not is_equal_approx(next,angle_value):angle_value=next;angle_changed.emit(next)
+	_refresh()
+func _set_power(value:float,from_charge:=false)->void:
+	if not launch_enabled or (charging and not from_charge):return
+	var next:=_quantized(value,power_min,power_max,POWER_STEP)
+	if not is_equal_approx(next,power_value):power_value=next;power_changed.emit(next)
+	_refresh()
+func _set_offset(value:float)->void:
+	if not launch_enabled or charging or not offset_enabled:return
+	var next:=_quantized(value,offset_min,offset_max,OFFSET_STEP)
+	if not is_equal_approx(next,offset_value):offset_value=next;offset_changed.emit(next)
+	_refresh()
+func _begin_charge()->void:
+	if not launch_enabled or charging:return
+	charging=true;charge_elapsed=0.;_set_power(power_min,true);set_process(true);_refresh()
+func _process(delta:float)->void:
+	if not charging:return
+	charge_elapsed+=maxf(0.,delta)
+	var phase:=fposmod(charge_elapsed/CHARGE_SECONDS,2.0);var ratio:=1.-absf(1.-phase)
+	_set_power(lerpf(power_min,power_max,ratio),true)
+func _release_charge()->void:
+	if not charging:return
+	charging=false;set_process(false);_refresh()
+	if launch_enabled:launch_requested.emit()
+func _manual_launch()->void:
+	if launch_enabled and not charging:launch_requested.emit()
+func _cancel_charge()->void:
+	charging=false;charge_elapsed=0.;set_process(false);_refresh()
+func _notification(what:int)->void:
+	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT and charging:_cancel_charge()
+func _ratio(value:float,low:float,high:float)->float:
+	return clampf((value-low)/maxf(.001,high-low),0.,1.)
+func _refresh()->void:
+	if not built:return
+	angle_readout.text="AIM   %+.1f°"%angle_value
+	power_readout.text="POWER   %.2f m/s"%power_value
+	power_min_label.text="MIN %.1f"%power_min;power_max_label.text="MAX %.1f"%power_max
+	offset_readout.text="START   %+.2f m"%offset_value
+	phase_label.text="RELEASE TO LAUNCH" if charging else ("SET YOUR LINE" if launch_enabled else "SHOT IN PROGRESS")
+	aim_dial.fraction=_ratio(angle_value,angle_min,angle_max);aim_dial.enabled=launch_enabled and not charging
+	if not aim_dial.enabled:aim_dial.dragging=false
+	aim_dial.queue_redraw()
+	power_meter.fraction=_ratio(power_value,power_min,power_max);power_meter.enabled=launch_enabled;power_meter.charging=charging
+	if not launch_enabled or charging:power_meter.dragging=false
+	power_meter.queue_redraw()
+	offset_row.visible=offset_enabled;offset_minus.disabled=not launch_enabled or charging;offset_plus.disabled=not launch_enabled or charging
+	charge_button.disabled=not launch_enabled;charge_button.text="RELEASE\nTO LAUNCH" if charging else "HOLD TO\nCHARGE"
+	set_button.disabled=not launch_enabled or charging
+	loft_input.editable=launch_enabled and not charging;loft_minus.disabled=not launch_enabled or charging;loft_plus.disabled=not launch_enabled or charging

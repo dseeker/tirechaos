@@ -1,0 +1,90 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual unlocked Dolomite stage
+PASS actual 5.12km square radial region
+PASS actual selected material baseline or upgraded
+PASS same actual material in physical and scenic streamed tiles
+PASS actual scan map bound scree albedo
+PASS actual scan map bound scree normal
+PASS actual scan map bound scree rough
+PASS actual scan map bound cliff albedo
+PASS actual scan map bound cliff normal
+PASS actual scan map bound cliff rough
+PASS actual scan map bound meadow albedo
+PASS actual scan map bound meadow normal
+PASS actual scan map bound meadow rough
+PASS actual kilometre atmosphere density
+PASS actual renderer-specific haze color
+PASS actual non-clipped ambient energy profile
+PASS actual sun matches neutral photo source direction/temperature
+PASS actual physical fixed metered EV preserved by cinematic lens
+PASS finite scan weights heading 0 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[-12.0,-84.1999969482422],"estimated_scree_cliff_turf":[0.931943595409393,0.0227819848805666,0.0452744700014591],"heading_deg":0,"height_max":819.962844345427,"height_min":800.079407211633}
+PASS finite scan weights heading 0 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[-12.0,-799.900024414062],"estimated_scree_cliff_turf":[0.923686146736145,0.0352067910134792,0.0411071330308914],"heading_deg":0,"height_max":543.274940291227,"height_min":515.48811556316}
+PASS finite scan weights heading 0 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[-12.0,-1515.59997558594],"estimated_scree_cliff_turf":[0.610854744911194,0.305667251348495,0.0834780633449554],"heading_deg":0,"height_max":275.937673538936,"height_min":224.703449107698}
+PASS finite scan weights heading 0 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[-12.0,-2062.89990234375],"estimated_scree_cliff_turf":[0.869116485118866,0.0,0.130883514881134],"heading_deg":0,"height_max":50.2873975690346,"height_min":28.0723083564853}
+PASS finite scan weights heading 45 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[49.102855682373,-61.102855682373],"estimated_scree_cliff_turf":[0.918501436710358,0.0477524511516094,0.0337460450828075],"heading_deg":45,"height_max":823.146041547171,"height_min":796.524330538512}
+PASS finite scan weights heading 45 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[568.477111816406,-580.477111816406],"estimated_scree_cliff_turf":[0.377393186092377,0.522530496120453,0.10007631778717],"heading_deg":45,"height_max":545.455089917721,"height_min":504.22697043176}
+PASS finite scan weights heading 45 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[1087.85144042969,-1099.85144042969],"estimated_scree_cliff_turf":[0.674208521842957,0.0885243639349937,0.237267091870308],"heading_deg":45,"height_max":266.309380006818,"height_min":228.988944817769}
+PASS finite scan weights heading 45 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[1485.01989746094,-1497.01989746094],"estimated_scree_cliff_turf":[0.85611754655838,0.00410333042964339,0.139779165387154],"heading_deg":45,"height_max":44.050131012955,"height_min":33.072063779884}
+PASS finite scan weights heading 90 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[66.4000015258789,-0.00000000000000480061555625474],"estimated_scree_cliff_turf":[0.999756276607513,0.0,0.000243698537815362],"heading_deg":90,"height_max":820.882051004869,"height_min":800.130830632401}
+PASS finite scan weights heading 90 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[732.799987792969,-0.0000000000000456058496902442],"estimated_scree_cliff_turf":[0.660953462123871,0.26505583524704,0.0739907324314117],"heading_deg":90,"height_max":560.299737422161,"height_min":524.36052769572}
+PASS finite scan weights heading 90 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[1399.19995117188,-0.0000000000000864110757774206],"estimated_scree_cliff_turf":[0.958828210830688,0.00240618828684092,0.0387656316161156],"heading_deg":90,"height_max":252.561811074788,"height_min":221.803158482052}
+PASS finite scan weights heading 90 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[1908.80004882812,-0.000000000000117615091927911],"estimated_scree_cliff_turf":[0.399068474769592,0.0518181696534157,0.54911333322525],"heading_deg":90,"height_max":38.0988524630215,"height_min":25.2408457660547}
+PASS finite scan weights heading 135 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[49.102855682373,61.102855682373],"estimated_scree_cliff_turf":[0.971762776374817,0.0,0.0282372739166021],"heading_deg":135,"height_max":823.146041547171,"height_min":797.302990939541}
+PASS finite scan weights heading 135 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[568.477111816406,580.477111816406],"estimated_scree_cliff_turf":[0.875109076499939,0.119943775236607,0.00494710030034184],"heading_deg":135,"height_max":547.66583665363,"height_min":508.452353158538}
+PASS finite scan weights heading 135 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[1087.85144042969,1099.85144042969],"estimated_scree_cliff_turf":[0.718548119068146,0.0813717544078827,0.20008011162281],"heading_deg":135,"height_max":251.417919666516,"height_min":220.233168377433}
+PASS finite scan weights heading 135 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[1485.01989746094,1497.01989746094],"estimated_scree_cliff_turf":[0.403651654720306,0.0473449863493443,0.54900336265564],"heading_deg":135,"height_max":42.8561700438991,"height_min":19.2418970518789}
+PASS finite scan weights heading 180 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[-12.0,84.1999969482422],"estimated_scree_cliff_turf":[0.970860064029694,0.0,0.0291398968547583],"heading_deg":180,"height_max":819.962851328231,"height_min":799.714493755735}
+PASS finite scan weights heading 180 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[-12.0,799.900024414062],"estimated_scree_cliff_turf":[0.628127634525299,0.273112505674362,0.098759837448597],"heading_deg":180,"height_max":555.466397434289,"height_min":515.552498120379}
+PASS finite scan weights heading 180 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[-12.0,1515.59997558594],"estimated_scree_cliff_turf":[0.590019404888153,0.217836737632751,0.192143887281418],"heading_deg":180,"height_max":256.23513393123,"height_min":221.191219530002}
+PASS finite scan weights heading 180 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[-12.0,2062.89990234375],"estimated_scree_cliff_turf":[0.511852264404297,0.0448369979858398,0.443310737609863],"heading_deg":180,"height_max":26.0258471172785,"height_min":20.349299714496}
+PASS finite scan weights heading 225 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[-62.9028549194336,50.9028549194336],"estimated_scree_cliff_turf":[0.988122403621674,0.0,0.0118775777518749],"heading_deg":225,"height_max":826.021173908772,"height_min":792.64906245209}
+PASS finite scan weights heading 225 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[-495.577117919922,483.577117919922],"estimated_scree_cliff_turf":[0.514611661434174,0.462003499269485,0.0233848132193089],"heading_deg":225,"height_max":563.214626231302,"height_min":510.281834673554}
+PASS finite scan weights heading 225 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[-928.251403808594,916.251403808594],"estimated_scree_cliff_turf":[0.61299455165863,0.0355824269354343,0.351423054933548],"heading_deg":225,"height_max":250.028114479665,"height_min":219.277401503385}
+PASS finite scan weights heading 225 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[-1259.11999511719,1247.11999511719],"estimated_scree_cliff_turf":[0.90500670671463,0.000859941763337702,0.0941333025693893],"heading_deg":225,"height_max":42.1061236004021,"height_min":27.2285430553417}
+PASS finite scan weights heading 270 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[-82.0,0.0000000000000128587910786415],"estimated_scree_cliff_turf":[0.960726022720337,0.00360155012458563,0.0356724597513676],"heading_deg":270,"height_max":822.426099242502,"height_min":798.573810298172}
+PASS finite scan weights heading 270 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[-677.0,0.000000000000122158508894347],"estimated_scree_cliff_turf":[0.588294744491577,0.344544053077698,0.0671611875295639],"heading_deg":270,"height_max":543.70099216646,"height_min":502.037074777878}
+PASS finite scan weights heading 270 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[-1272.0,0.000000000000231458244497745],"estimated_scree_cliff_turf":[0.834118545055389,0.1600411683321,0.00584031548351049],"heading_deg":270,"height_max":261.863294067126,"height_min":221.173354230215}
+PASS finite scan weights heading 270 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[-1727.0,0.000000000000315040392861662],"estimated_scree_cliff_turf":[0.712334096431732,0.0474119633436203,0.240253955125809],"heading_deg":270,"height_max":41.1988841505511,"height_min":24.2222285937291}
+PASS finite scan weights heading 315 band 0
+DOLOMITE COVERAGE {"band":0,"center_xz":[-62.9028549194336,-50.9028549194336],"estimated_scree_cliff_turf":[0.929203450679779,0.034882165491581,0.0359142795205116],"heading_deg":315,"height_max":826.021173908772,"height_min":793.136953763158}
+PASS finite scan weights heading 315 band 1
+DOLOMITE COVERAGE {"band":1,"center_xz":[-495.577117919922,-483.577117919922],"estimated_scree_cliff_turf":[0.876877069473267,0.11530913412571,0.00781389325857162],"heading_deg":315,"height_max":554.86471648169,"height_min":512.756767119735}
+PASS finite scan weights heading 315 band 2
+DOLOMITE COVERAGE {"band":2,"center_xz":[-928.251403808594,-916.251403808594],"estimated_scree_cliff_turf":[0.812500655651093,0.038458064198494,0.149041295051575],"heading_deg":315,"height_max":245.950218689922,"height_min":205.987805275236}
+PASS finite scan weights heading 315 band 3
+DOLOMITE COVERAGE {"band":3,"center_xz":[-1259.11999511719,-1247.11999511719],"estimated_scree_cliff_turf":[0.675196766853333,0.0249208807945251,0.299882352352142],"heading_deg":315,"height_max":52.0814338716098,"height_min":32.4842194527573}
+PASS all 288 actual geometry sample positions have material diversity
+PASS low valley turf naturally exceeds high summit
+DOLOMITE COVERAGE SUMMARY positions=288 band_avgs=[(0.95886, 0.013627, 0.027513), (0.680632, 0.267213, 0.052155), (0.726509, 0.116236, 0.157255), (0.666543, 0.027662, 0.305795)] estimated_min=(0.198299, 0.0, 0.0) estimated_max=(1.0, 0.796776, 0.738226) mean=(0.758136, 0.106185, 0.13568) (CPU mirror; actual native evidence separately)
+PASS actual normal launch finite along real terrain
+DOLOMITE ACTUAL PHYSICS {"hit_ids":[],"mass":4.5,"path_m":59.5457332730293,"position":[30.0522899627686,819.435729980469,-40.0279197692871],"score":0,"state":"RUNNING","velocity":[8.15627384185791,-3.19188976287842,-7.47210121154785]}
+DOLOMITE VISUAL QA checks=53 failures=0

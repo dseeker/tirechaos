@@ -24,7 +24,7 @@ func run()->void:
 	check(game.budget_used<=game.BUDGET,"example under real budget cap")
 	var original_cost:=game.budget_used
 	check(not game.place(0,3,-15),"overlapping site rejected")
-	check(not game.place(0,30,0),"off-grid site rejected")
+	check(not game.place(0,game.FIELD_X+3,0),"off-grid site rejected")
 	check(game.remove_near(Vector2(3,-15)),"remove placed prop")
 	check(game.place(0,3,-15),"place prop with returned budget")
 	check(game.budget_used==original_cost,"placement and removal preserve budget")
@@ -38,7 +38,7 @@ func run()->void:
 	if count==100:
 		var old_layout:=game.layout.duplicate(true)
 		check(game.begin(true),"five tire preview begins")
-		for i in 2150:
+		for i in 72000:
 			await physics_frame
 			if game.phase=="PLANNING":break
 		check(game.phase=="PLANNING" and game.released==5,"preview releases exactly five and returns to plan")
@@ -46,7 +46,7 @@ func run()->void:
 		check(game.layout==old_layout and game.budget_used==original_cost,"preview resets layout, not budget")
 	check(game.begin(),"confirm actual storm")
 	var expected:=count
-	for i in 12000:
+	for i in 72000:
 		await physics_frame
 		if game.phase=="RESULTS":break
 	check(game.phase=="RESULTS","natural storm reaches results")

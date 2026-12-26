@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS dropdown opens: Slick · 15 kg
+PASS dropdown commits item 2
+PASS tire dropdown updates model
+PASS dropdown opens: True soft body (experimental)
+PASS dropdown commits item 1
+PASS mode dropdown updates simulation
+PASS dropdown opens: Hybrid tire (rigid + deformation)
+PASS dropdown commits item 0
+PASS mode dropdown returns to hybrid
+PASS pointer drag sets launch speed
+UI RESULT: 10 passed, 0 failed

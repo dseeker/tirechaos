@@ -1,0 +1,60 @@
+{
+  "license": "CC0 1.0",
+  "license_url": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "asset": "weathered_plank_siding",
+      "page": "https://polyhaven.com/a/weathered_plank_siding",
+      "files": [
+        {
+          "filename": "weathered_plank_siding_albedo.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_plank_siding/weathered_plank_siding_diff_1k.jpg",
+          "bytes": 567956,
+          "md5": "90f818fd61602ac7268ee89857e77396",
+          "sha256": "dad0442114f1efd9a25195f2e2ac480693c2a6199f3987f4cfac4002b2820fbd"
+        },
+        {
+          "filename": "weathered_plank_siding_normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_plank_siding/weathered_plank_siding_nor_gl_1k.jpg",
+          "bytes": 609905,
+          "md5": "e2db9c3a055a85707eb453ee09624cfb",
+          "sha256": "229440bb21992d7f97bbbe03f6488e21cc061119ab3774ad0c30e352c9690a74"
+        },
+        {
+          "filename": "weathered_plank_siding_roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_plank_siding/weathered_plank_siding_rough_1k.jpg",
+          "bytes": 381425,
+          "md5": "1473bc74c994faf339fc69009d90bb94",
+          "sha256": "1f4707c748102d1faf275d35dea798e2e51dcc0d425ddd2121643b08d2b3af3e"
+        }
+      ]
+    },
+    {
+      "asset": "grassy_cobblestone",
+      "page": "https://polyhaven.com/a/grassy_cobblestone",
+      "files": [
+        {
+          "filename": "grassy_cobblestone_albedo.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_diff_1k.jpg",
+          "bytes": 742841,
+          "md5": "c0f0002775d2a64d02fdbcfb2e06ac25",
+          "sha256": "9e7ba40919fd1bb4b98397b9522de0e6e537be8ea4121344772238d63fe50fcc"
+        },
+        {
+          "filename": "grassy_cobblestone_normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_nor_gl_1k.jpg",
+          "bytes": 1040297,
+          "md5": "a95e7dede95018c974854601f4773f80",
+          "sha256": "f9721ccd828523edbb19b3f391ad706efe3f5fe142133ea9c137bfd2f7751cd9"
+        },
+        {
+          "filename": "grassy_cobblestone_roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_rough_1k.jpg",
+          "bytes": 440048,
+          "md5": "bc85dcda330f76f91b5783ee9be6e0b4",
+          "sha256": "5d7e8f179187fec6e5474cc5b2a0f702513e1eacc4087fcc2b5b57cfecb6c771"
+        }
+      ]
+    }
+  ]
+}
