@@ -76,6 +76,9 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
         shutil.copytree(ROOT / name, stage / name, dirs_exist_ok=True)
     for name in ("project.godot", "export_presets.cfg", "LICENSE"):
         shutil.copy2(ROOT / name, stage / name)
+    # Experimental native hero source maps are dynamically bound only on
+    # native Forward+. Never add 4K prototype assets to the browser package.
+    shutil.rmtree(stage / "assets/career_tires/suv_scan", ignore_errors=True)
     if (stage / "addons/zylann.voxel").exists():
         raise RuntimeError("Native Voxel Tools addon is not supported by Web exports")
     marker.write_text("Browser build only; source is preserved.\n")

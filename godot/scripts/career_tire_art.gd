@@ -10,6 +10,27 @@ const LOOK_IDS:=["child_bike","adult_bike","wheelbarrow","motorcycle","mini_car"
 static var _reference: Array[Dictionary]=[]
 static var _height: Image
 static var _cache: Dictionary={}
+const SUV_SCAN_ROOT:="res://assets/career_tires/suv_scan/"
+static var _suv_height:Image
+static func suv_scan_supported(spec:Dictionary)->bool:
+	return str(spec.get("id",""))=="suv" and not WebProfile.compatibility() and ResourceLoader.exists(SUV_SCAN_ROOT+"suv_scan_height.png") and ResourceLoader.exists(SUV_SCAN_ROOT+"suv_scan_color.jpg") and ResourceLoader.exists(SUV_SCAN_ROOT+"suv_scan_normal.png") and ResourceLoader.exists(SUV_SCAN_ROOT+"suv_scan_arm.jpg")
+static func suv_scan_requested(spec:Dictionary)->bool:
+	return "--suv-full-scan-hero" in OS.get_cmdline_user_args() and suv_scan_supported(spec)
+
+static func suv_scan_height(u:float,v:float)->float:
+	if _suv_height==null:
+		var texture:Texture2D=load(SUV_SCAN_ROOT+"suv_scan_height.png")
+		_suv_height=texture.get_image()
+		if _suv_height.is_compressed():_suv_height.decompress()
+	var w:=_suv_height.get_width()
+	var h:=_suv_height.get_height()
+	var px:=fposmod(u,1.0)*w-.5
+	var py:=clampf(v,0.,1.)*h-.5
+	var x0:=floori(px);var y0:=clampi(floori(py),0,h-1)
+	var x1:=posmod(x0+1,w);var y1:=mini(y0+1,h-1)
+	var a:=lerpf(_suv_height.get_pixel(posmod(x0,w),y0).r,_suv_height.get_pixel(x1,y0).r,fposmod(px,1.0))
+	var b:=lerpf(_suv_height.get_pixel(posmod(x0,w),y1).r,_suv_height.get_pixel(x1,y1).r,fposmod(px,1.0))
+	return lerpf(a,b,clampf(py-y0,0.,1.))
 
 static func references() -> Array[Dictionary]:
 	if _reference.is_empty():
@@ -123,11 +144,13 @@ static func height_sample(index:int,u:float,v:float) -> float:
 	x0=posmod(x0,w)
 	return lerpf(lerpf(_height.get_pixel(x0,y0).r,_height.get_pixel(x1,y0).r,tx),lerpf(_height.get_pixel(x0,y1).r,_height.get_pixel(x1,y1).r,tx),ty)
 
-static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
+static func build(spec:Dictionary,rings:int=640,authentic_suv:=false) -> ArrayMesh:
 	if spec.is_empty(): return null
 	var idx:=LOOK_IDS.find(str(spec.id))
 	if idx<0: return null
+	var use_scan:bool=authentic_suv and suv_scan_supported(spec)
 	var cache_key: String="%s/%.6f/%.6f/%d"%[spec.id,float(spec.radius),float(spec.width),rings]
+	if use_scan:cache_key+="/full-source-scan"
 	if _cache.has(cache_key): return _cache[cache_key]
 	var p:=profile(spec)
 	var profile_points:Array[Vector2]=p.points
@@ -156,7 +179,10 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 			var crown:=smoothstep(.58,.93,h) if outside else 0.0
 			var relief:=0.0
 			if crown>0.0:
-				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5))
+				# Only the visual crown is recessed. The existing actual
+				# SUV cylinder, mass, inertia, contact and bore stay unchanged.
+				var sample:=suv_scan_height(u,q.y/width+.5) if use_scan else height_sample(idx,u,q.y/width+.5)
+				relief=depth*crown*(1.0-sample)
 			var v:=i*sides+j
 			vertices[v]=radial*(q.x-relief)+Vector3.BACK*q.y
 			colors[v]=Color(crown,1.0-crown if outside else 0.0,0.0 if outside else 1.0,1)
@@ -182,7 +208,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	_cache[cache_key]=mesh
 	return mesh
 
-static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
+static func material(spec:Dictionary,design_id:int=-1,authentic_suv:=false) -> ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/career_tire_preview.gdshader")
 	var clean:=Image.create(1,1,false,Image.FORMAT_RGBA8)
@@ -193,6 +219,11 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	mat.set_shader_parameter("scan_color",load("res://assets/tires/tire_scan_color.jpg"))
 	mat.set_shader_parameter("scan_normal",load("res://assets/tires/tire_scan_normal.png"))
 	mat.set_shader_parameter("scan_arm",load("res://assets/tires/tire_scan_arm.jpg"))
+	if authentic_suv and suv_scan_supported(spec):
+		mat.set_shader_parameter("suv_full_scan_enabled",true)
+		mat.set_shader_parameter("suv_scan_color",load(SUV_SCAN_ROOT+"suv_scan_color.jpg"))
+		mat.set_shader_parameter("suv_scan_normal",load(SUV_SCAN_ROOT+"suv_scan_normal.png"))
+		mat.set_shader_parameter("suv_scan_arm",load(SUV_SCAN_ROOT+"suv_scan_arm.jpg"))
 	mat.set_shader_parameter("radius",float(spec.radius))
 	mat.set_shader_parameter("bead_radius",float(spec.bead_radius))
 	mat.set_shader_parameter("width",float(spec.width))
