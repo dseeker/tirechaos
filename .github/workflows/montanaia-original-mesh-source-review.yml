@@ -1,0 +1,56 @@
+name: Actual Montanaia published textured 3D survey source proof
+on:
+  push:
+    branches: [godot/montanaia-original-mesh-source-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive-original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Acquire three exact open licensed originals
+        run: |
+          mkdir -p "$RUNNER_TEMP/actual-source/originals"
+          cd "$RUNNER_TEMP/actual-source/originals"
+          curl -fL --retry 2 --max-time 240 'https://amsacta.unibo.it/id/eprint/7377/1/CVM_mesh_textured_20220718.zip' -o CVM_mesh_textured_20220718.zip
+          curl -fL --retry 2 --max-time 60 'https://amsacta.unibo.it/id/eprint/7377/2/CVM_mesh_textured_20220718_README.rtf' -o CVM_mesh_textured_20220718_README.rtf
+          curl -fL --retry 2 --max-time 120 'https://irdat.regione.fvg.it/cartogdownload/DTM_PCR/1M/6708/DTM01_PCR_047021_RDN2008_TM33.zip' -o DTM01_PCR_047021_RDN2008_TM33.zip
+          echo '171f65afed87d91614a71d8013411dcf07534c0759217c4941e5eab2d6ed8638  CVM_mesh_textured_20220718.zip' | sha256sum -c
+          echo '0d1beaf724f33eea5db8604635471687  CVM_mesh_textured_20220718.zip' | md5sum -c
+          echo 'a9ae99863ffcb1dd8237a0f51b39dac1f83e98d7a5cfcec398398b1b87dd7790  CVM_mesh_textured_20220718_README.rtf' | sha256sum -c
+          echo '6c015aa53a5d3804603b63816351fe3b9044ea9045124e1cd5109c5dbe506e9e  DTM01_PCR_047021_RDN2008_TM33.zip' | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: montanaia-exact-original-survey-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/actual-source
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+  measured-registration:
+    needs: archive-original
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          name: montanaia-exact-original-survey-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/actual-source
+      - name: Dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy python3-scipy python3-pil python3-pyproj python3-gdal python3-numba
+      - name: Genuine georeferenced source mesh and independent old survey registration
+        run: /usr/bin/python3 godot/tools/acquire_montanaia_original_mesh.py "$RUNNER_TEMP/actual-source" 2>&1 | tee "$RUNNER_TEMP/actual-source/analysis.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: montanaia-original-mesh-registration-proof-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/actual-source/*.jpg
+            ${{ runner.temp }}/actual-source/*.json
+            ${{ runner.temp }}/actual-source/*.md
+            ${{ runner.temp }}/actual-source/analysis.log
+          if-no-files-found: error
+          retention-days: 30
