@@ -11,6 +11,9 @@ uniform vec4 overview_rect;
 uniform vec4 rim_rect;
 uniform vec4 cones_rect;
 uniform vec4 flow_rect;
+uniform sampler2D continuous_photo:source_color,repeat_disable,filter_linear_mipmap_anisotropic;
+uniform vec4 continuous_rect;
+uniform bool continuous_source=false;
 uniform sampler2D dark_rock_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D dark_rock_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D dark_rock_rough:repeat_enable,filter_linear_mipmap_anisotropic;
@@ -36,6 +39,7 @@ vec3 surveyed_color(vec2 p){
  if(r>0.)color=mix(color,texture(rim_photo,source_uv(p,rim_rect)).rgb,r);
  if(c>0.)color=mix(color,texture(cones_photo,source_uv(p,cones_rect)).rgb,c);
  if(f>0.)color=mix(color,texture(flow_photo,source_uv(p,flow_rect)).rgb,f);
+ if(continuous_source){float t=source_weight(p,continuous_rect);if(t>0.)color=mix(color,texture(continuous_photo,source_uv(p,continuous_rect)).rgb,t);}
  return color;
 }
 vec3 tri_weights(vec3 n){vec3 w=pow(abs(n),vec3(5));return w/max(.001,dot(w,vec3(1.)));}
@@ -70,7 +74,7 @@ void fragment(){
  // The photographed macro field stays in its own real colors. Local
  // genuine scan adds normalized relief shading/detail only at close range.
  vec3 base=photo*mix(1.,ratio,.48*near_field);
- float near_cliff=smoothstep(.27,.76,1.-abs(n.y))*near_field;
+ float near_cliff=smoothstep(.27,.76,1.-abs(n.y))*(continuous_source?(1.-smoothstep(20.,180.,length(VERTEX))):near_field);
  vec3 cliff=source_rock*clamp(dot(photo,LUMA)/measured_mean,.2,2.);
  base=mix(base,cliff,.67*near_cliff);
  // Outside the declared source envelope never smear a photo edge to
@@ -87,7 +91,7 @@ void fragment(){
  float heat=heat_distance(world_p.xz);
  if(heat<0.){
   float inner=1.-smoothstep(-2.2,0.,heat);
-  float ropy=.55+.45*sin(world_p.x*.85+world_p.z*.42+sin(world_p.z*.38+wind_clock*.5)*1.8);
+  float ropy=continuous_source?clamp(dot(photo,LUMA)*3.2,.35,.85):(.55+.45*sin(world_p.x*.85+world_p.z*.42+sin(world_p.z*.38+wind_clock*.5)*1.8));
   ALBEDO=mix(ALBEDO,vec3(.075,.019,.009),.75);
   ROUGHNESS=.64;
   EMISSION=vec3(1.,.16,.025)*inner*(.45+.55*ropy)*(physical_lights?8500.:2.8);

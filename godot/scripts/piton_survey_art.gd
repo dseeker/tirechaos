@@ -4,11 +4,11 @@ extends RefCounted
 ## natural Dark Rock only provides bounded close-range material detail.
 static func material(profile:PitonSurveyRegion)->ShaderMaterial:
 	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/piton_survey_ground.gdshader")
-	var photo_ids:=["overview_photo","rim_photo","cones_photo","flow_photo"]
-	var rect_ids:=["overview_rect","rim_rect","cones_rect","flow_rect"]
+	var photo_ids:=["overview_photo","rim_photo","cones_photo","flow_photo","continuous_photo"]
+	var rect_ids:=["overview_rect","rim_rect","cones_rect","flow_rect","continuous_rect"]
 	for i in profile.fields.size():
 		var a:Dictionary=profile.fields[i];var r:Rect2=a.rect
-		var path:=PitonSurveyRegion.ROOT+str(a.id)+"/orthophoto.png"
+		var path:=str(a.photo)
 		var tex:=load(path) as Texture2D
 		if tex==null:return null
 		mat.set_shader_parameter(photo_ids[i],tex)
@@ -30,6 +30,7 @@ static func material(profile:PitonSurveyRegion)->ShaderMaterial:
 			for x in range(0,image.get_width(),step):
 				var c:=image.get_pixel(x,y).srgb_to_linear();total+=Vector3(c.r,c.g,c.b);n+=1
 		if n>0:mat.set_shader_parameter("dark_rock_mean",total/float(n))
-	mat.set_shader_parameter("heat_zones",PackedVector4Array(PitonSurveyRegion.AUTHOR_HEAT))
+	mat.set_shader_parameter("heat_zones",PackedVector4Array(profile.heat_zones))
+	mat.set_shader_parameter("continuous_source",profile.continuous)
 	mat.set_shader_parameter("physical_lights",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units")))
 	return mat

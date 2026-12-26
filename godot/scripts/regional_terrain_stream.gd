@@ -94,7 +94,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				coarse[k]=null
 			else:
 				var m:=MeshInstance3D.new()
-				m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
+				m.mesh=_mesh(k,_base_spacing(k),profile.dense_geometry and not bridges_enabled)
 				m.material_override=material
 				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
@@ -106,7 +106,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 			if int(survey_cliff_spacings[k])!=profile.coarse_spacing_m:_add_edges(k,survey_static_edges)
 	if DisplayServer.get_name()!="headless":
 		if profile.stage!=0 and not profile is PitonSurveyRegion:rocks_mesh=world._import_mesh("boulder")
-		_build_far_landscape()
+		if not (profile is PitonSurveyRegion and profile.continuous):_build_far_landscape()
 	sync(Vector3(-12.0,profile.height(-12,0),0),Vector3.ZERO)
 # Nonphysical scenic ring: exact inside-boundary elevations and matched
 # coarse edge tessellation, then restrained distant landforms. Never
@@ -514,10 +514,15 @@ func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 	_reconcile_lod_seams()
 # Edge key (lower x/y tile index, axis 0 east or 1 south). A boundary
 # beyond the playable map uses exact scenic apron coarse inner-edge samples.
+func _base_spacing(k:Vector2i)->int:
+	if profile is PitonSurveyRegion and profile.continuous:
+		var p:=_origin(k)
+		return profile.visual_spacing(Rect2(Vector2(p.x,p.z),Vector2(TILE,TILE)))
+	return int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))
 func _visual_spacing(k:Vector2i)->int:
 	if fine.has(k):return profile.fine_spacing_m
 	if medium_tiles.has(k):return maxi(4,profile.coarse_spacing_m/4)
-	return int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))
+	return _base_spacing(k)
 func _add_edges(k:Vector2i,wanted:Dictionary)->void:
 	for edge in [Vector3i(k.x,k.y,0),Vector3i(k.x-1,k.y,0),Vector3i(k.x,k.y,1),Vector3i(k.x,k.y-1,1)]:wanted[edge]=true
 func _drop_seam(edge:Vector3i)->void:

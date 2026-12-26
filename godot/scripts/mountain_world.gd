@@ -424,6 +424,7 @@ func _lighting(detailed: bool) -> void:
 	env.fog_light_color=Color(profile.fog)
 	env.fog_density=.00022 if regional_profile and regional_profile.radial_launch else [0.0008,0.0019,0.00125,0.0025,0.00075,0.0007][biome]
 	if regional_profile is CalderaRegion:env.fog_density=.00020
+	if regional_profile is PitonSurveyRegion and regional_profile.continuous:env.fog_density=.000055
 	if regional_profile and biome==1:env.fog_density=.00018
 	env.fog_sky_affect=[0.08,0.15,0.07,0.17,0.035,0.025][biome]
 	env.fog_sun_scatter=0.12
@@ -439,6 +440,7 @@ func _lighting(detailed: bool) -> void:
 	env.glow_bloom=0.055 if biome==3 else 0.02
 	env.volumetric_fog_enabled=detailed
 	env.volumetric_fog_density=[0.00015,0.00090,0.00040,0.00210,0.00048,0.00025][biome]
+	if regional_profile is PitonSurveyRegion and regional_profile.continuous:env.volumetric_fog_density=.00012
 	env.volumetric_fog_albedo=Color(profile.fog)
 	env.volumetric_fog_length=110.0
 	if regional_profile and biome==1:
@@ -512,7 +514,7 @@ func _lighting(detailed: bool) -> void:
 		if regional_profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():sky_sun_direction=sun.basis.z
 	# Actual Caldera daylight, haze and plume composition on both renderer
 	# profiles. Explicit baseline flag used only by matched visual/physics QA.
-	if biome==3 and CalderaAtmosphere.allowed():
+	if biome==3 and CalderaAtmosphere.allowed() and not (regional_profile is PitonSurveyRegion and regional_profile.continuous):
 		caldera_atmosphere=CalderaAtmosphere.new()
 		caldera_atmosphere.name="CalderaAtmosphere"
 		add_child(caldera_atmosphere)

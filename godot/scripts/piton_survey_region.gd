@@ -6,6 +6,15 @@ extends CalderaRegion
 ## Heat zones and equipment are fictional game art/rules, not seismic data.
 const FLAG:="--piton-survey"
 const ROOT:="res://assets/caldera_piton_source/"
+const CONTINUOUS_FLAG:="--piton-continuous"
+const CONTINUOUS_ROOT:="res://assets/caldera_piton_continuous/"
+const CONTINUOUS_HASH:="c40e40fc139256305a69fb7f448ccf669ff2a68185ef96dd959892ce41400807"
+var continuous:=false
+var origin_e:=SOURCE_ORIGIN_E
+var origin_n:=SOURCE_ORIGIN_N
+var launch_aim:=LAUNCH_AIM
+var heat_zones:Array[Vector4]=[]
+var milestone_points:Array[Vector2]=[]
 const MANIFEST_SHA:="7ac28529c7a32624fcd5b83219a21bdd0aecb805000399dedf07f673e66e7044"
 const SOURCE_ORIGIN_E:=365941.0
 const SOURCE_ORIGIN_N:=7650038.0
@@ -30,6 +39,12 @@ var fields:Array[Dictionary]=[]
 var source_hashes:Dictionary={}
 func configure(index:int=3)->void:
 	super.configure(index)
+	continuous=WorldPreviewProfile.enabled(CONTINUOUS_FLAG)
+	if continuous:
+		origin_e=366042.0;origin_n=7650055.0;launch_aim=deg_to_rad(-15.0)
+	var shift:=Vector2(SOURCE_ORIGIN_E-origin_e,origin_n-SOURCE_ORIGIN_N)
+	for pool in AUTHOR_HEAT:heat_zones.append(Vector4(pool.x+shift.x,pool.y+shift.y,pool.z,pool.w))
+	for p in MILESTONES:milestone_points.append(p+shift)
 	if FileAccess.get_sha256(ROOT+"SOURCES.json")!=MANIFEST_SHA:status="missing or wrong real source manifest";return
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(ROOT+"SOURCES.json"))
 	if not parsed is Dictionary or parsed.areas.size()!=4:status="source records missing";return
@@ -48,9 +63,29 @@ func configure(index:int=3)->void:
 		var b:Array=a.bbox
 		# Subtract absolute coordinates in double precision before Vector2
 		# conversion; large UTM northings must not lose quarter-metre samples.
-		var low:=Vector2(float(b[0])-SOURCE_ORIGIN_E,SOURCE_ORIGIN_N-float(b[3]))
+		var low:=Vector2(float(b[0])-origin_e,origin_n-float(b[3]))
 		var span:=Vector2(float(b[2])-float(b[0]),float(b[3])-float(b[1]))
-		fields.append({"id":a.id,"rect":Rect2(low,span),"n":n,"step":float(a.dem.source_step_m),"heights":heights})
+		fields.append({"id":a.id,"rect":Rect2(low,span),"n":n,"step":float(a.dem.source_step_m),"heights":heights,"photo":ROOT+a.id+"/orthophoto.png"})
+		source_hashes[a.id]=[a.height_raw_sha256,a.photo_png_sha256]
+	if continuous:
+		if FileAccess.get_sha256(CONTINUOUS_ROOT+"SOURCES.json")!=CONTINUOUS_HASH:status="continuous real source manifest hash mismatch";return
+		var extra:Variant=JSON.parse_string(FileAccess.get_file_as_string(CONTINUOUS_ROOT+"SOURCES.json"))
+		if not extra is Dictionary:status="invalid contiguous survey source";return
+		var a:Dictionary=extra.area
+		var n:=int(a.dem_n)
+		if a.id!="continuous-crater-1024m" or n!=2048 or float(a.dem.source_step_m)!=.5:status="unexpected contiguous survey dimensions";return
+		var raw:=FileAccess.get_file_as_bytes(CONTINUOUS_ROOT+"height.f32")
+		if raw.size()!=n*n*4 or _sha(raw)!=str(a.height_raw_sha256):status="continuous survey height hash mismatch";return
+		if FileAccess.get_sha256(CONTINUOUS_ROOT+"orthophoto.png")!=str(a.photo_png_sha256):status="continuous survey photo hash mismatch";return
+		var h:=raw.to_float32_array()
+		for value in h:
+			if not is_finite(value):status="invalid continuous elevation";return
+		var b:Array=a.bbox
+		var low:=Vector2(float(b[0])-origin_e,origin_n-float(b[3]))
+		var span:=Vector2(float(b[2])-float(b[0]),float(b[3])-float(b[1]))
+		var rect:=Rect2(low,span)
+		if span!=Vector2(1024,1024) or not rect.has_point(START):status="continuous source extent or launch invalid";return
+		fields.append({"id":a.id,"rect":rect,"n":n,"step":.5,"heights":h,"photo":CONTINUOUS_ROOT+"orthophoto.png"})
 		source_hashes[a.id]=[a.height_raw_sha256,a.photo_png_sha256]
 	var region:Rect2=fields[0].rect
 	minimum=region.position;maximum=region.end
@@ -84,7 +119,7 @@ func absolute_elevation(x:float,z:float)->float:
 	# a continuously weighted 16m *inside* patch seam to the same IGN 8m
 	# overview. Outside patch boundaries both height and slope transition
 	# are continuous. No synthetic source detail or arbitrary relief.
-	for i in range(1,fields.size()):
+	for i in range(fields.size()-1,0,-1):
 		var a:Dictionary=fields[i];var r:Rect2=a.rect
 		if r.has_point(p):
 			return lerpf(value,_sample(a,p),patch_weight(p,a))
@@ -93,11 +128,11 @@ func height(x:float,z:float)->float:return absolute_elevation(x,z)-DATUM
 func normal_at(x:float,z:float)->Vector3:
 	var h:=.5
 	return Vector3(height(x-h,z)-height(x+h,z),h*2.,height(x,z-h)-height(x,z+h)).normalized()
-func geographic(p:Vector2)->Array:return [SOURCE_ORIGIN_E+float(p.x),SOURCE_ORIGIN_N-float(p.y)]
+func geographic(p:Vector2)->Array:return [origin_e+float(p.x),origin_n-float(p.y)]
 func progress_distance(p:Vector3)->float:return Vector2(p.x,p.z).distance_to(START)
 func lava_signed_distance(x:float,z:float)->float:
 	var d:=1e6
-	for zone in AUTHOR_HEAT:
+	for zone in heat_zones:
 		var q:=(Vector2(x,z)-Vector2(zone.x,zone.y))/Vector2(zone.z,zone.w)
 		d=minf(d,(q.length()-1.)*minf(zone.z,zone.w))
 	return d
@@ -106,15 +141,18 @@ func route_point(distance:float,sector:int,offset:float=0.)->Vector2:
 	return START+axis*distance+axis.orthogonal()*offset
 func destination(p:Vector3)->int:
 	if outside(p) or p.y>height(p.x,p.z)+3.:return -1
-	for i in MILESTONES.size():
-		if Vector2(p.x,p.z).distance_to(MILESTONES[i])<75.:return i
+	for i in milestone_points.size():
+		if Vector2(p.x,p.z).distance_to(milestone_points[i])<75.:return i
 	return -1
 func destination_positions()->Array[Vector3]:
 	var out:Array[Vector3]=[]
-	for p in MILESTONES:out.append(Vector3(p.x,height(p.x,p.y),p.y))
+	for p in milestone_points:out.append(Vector3(p.x,height(p.x,p.y),p.y))
 	return out
+func visual_spacing(tile_rect:Rect2)->int:
+	if continuous and fields.size()==5 and tile_rect.intersects(fields[4].rect):return 2
+	return coarse_spacing_m
 func source_snapshot()->Dictionary:
 	var areas:Array=[]
 	for a in fields:
 		var r:Rect2=a.rect;areas.append({"id":a.id,"source_grid_m":a.step,"world_rect":[r.position.x,r.position.y,r.size.x,r.size.y],"source_posts":a.heights.size()})
-	return {"status":status,"manifest_sha256":MANIFEST_SHA,"source_hashes":source_hashes,"real_extent_m":[4480,4480],"origin_easting_northing":[SOURCE_ORIGIN_E,SOURCE_ORIGIN_N],"launch_easting_northing":geographic(START),"launch_absolute_elevation_m":absolute_elevation(START.x,START.y),"datum_offset_m":DATUM,"physical_grid_m":fine_spacing_m,"source_patch_inside_seam_m":PATCH_BLEND_M,"areas":areas,"authored_heat_not_survey":true,"fictional_game_on_real_source_analogue":true}
+	return {"status":status,"manifest_sha256":MANIFEST_SHA,"source_hashes":source_hashes,"real_extent_m":[4480,4480],"origin_easting_northing":[origin_e,origin_n],"continuous_source":continuous,"continuous_manifest_sha256":CONTINUOUS_HASH if continuous else "","synthetic_horizon":not continuous,"launch_easting_northing":geographic(START),"launch_absolute_elevation_m":absolute_elevation(START.x,START.y),"datum_offset_m":DATUM,"physical_grid_m":fine_spacing_m,"source_patch_inside_seam_m":PATCH_BLEND_M,"areas":areas,"authored_heat_not_survey":true,"fictional_game_on_real_source_analogue":true}

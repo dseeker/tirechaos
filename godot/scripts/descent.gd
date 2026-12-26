@@ -321,7 +321,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			body.edited.connect(func(info:Dictionary):event("voxel_outcrop_edit",info))
 			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
-	if world.regional_profile is PitonSurveyRegion:aim=PitonSurveyRegion.LAUNCH_AIM
+	if world.regional_profile is PitonSurveyRegion:aim=world.regional_profile.launch_aim
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
 	if world.regional_profile is IrishMappedTerrain:aim=IrishMappedTerrain.LAUNCH_AIM
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)

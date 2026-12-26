@@ -112,7 +112,7 @@ func configure(w:Node3D,env:Environment,sun:DirectionalLight3D,exposure:CameraAt
 func _select_vents()->void:
 	var candidates:Array[Vector3]=[]
 	if terrain.regional_profile is PitonSurveyRegion:
-		for pool in PitonSurveyRegion.AUTHOR_HEAT:candidates.append(Vector3(pool.x,pool.y,28.0))
+		for pool in terrain.regional_profile.heat_zones:candidates.append(Vector3(pool.x,pool.y,28.0))
 	elif terrain.regional_profile is KilaueaSurveyRegion:
 		for pool in KilaueaSurveyRegion.AUTHORED_HAZARDS:candidates.append(Vector3(pool.x,pool.y,28.0))
 	elif terrain.regional_profile is CalderaRadialRegion:
