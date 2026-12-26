@@ -1,0 +1,104 @@
+name: Swiss dense original fir source coverage review
+on:
+  push:
+    branches: [godot/swiss-last-light-dense-fir-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-coverage:
+    if: github.ref == 'refs/heads/godot/swiss-last-light-dense-fir-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Reuse exact previous verified CC0 texture and source C bytes
+        uses: actions/download-artifact@v5
+        with:
+          name: swiss-last-light-source-assets-attempt-1
+          run-id: 51982967681
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/first-swiss-source
+      - name: Actual source B selected range acquisition only
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dense-fir-review"
+          mkdir -p "$out/preview" "$out/assets/fir_tree_01"
+          git rev-parse HEAD > "$out/source.txt"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy python3-scipy
+          prior="$RUNNER_TEMP/first-swiss-source/assets"
+          echo "028b989246e5b29f28d41adc2b407fef5304d0b20ec64f0e754adb326399c619  $prior/SOURCES.json" | sha256sum -c
+          mkdir -p godot/assets/swiss_last_light
+          cp -a "$prior/fir_tree_01" godot/assets/swiss_last_light/
+          /usr/bin/python3 godot/tools/acquire_swiss_dense_fir.py --prior "$prior" --out godot/assets/swiss_last_light 2>&1 | tee "$out/acquire.log"
+          grep -q 'DENSE FIR B FULL EXACT' "$out/acquire.log"
+          cp godot/assets/swiss_last_light/DENSE-FIR-SOURCE.json "$out/assets/"
+      - name: Actual native source same-pose coverage and compressed full geometry resource
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dense-fir-review"
+          timeout 1100 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|Error importing res://assets/swiss_last_light/' "$out/import.log"
+          timeout 120 godot --headless --path godot --check-only --script res://tests/swiss_dense_fir_source_coverage.gd 2>&1 | tee "$out/parse.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/parse.log"
+          export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -s "$VK_ICD_FILENAMES"
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 timeout 1200 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --windowed --fixed-fps 30 --script res://tests/swiss_dense_fir_source_coverage.gd -- --capture-dir="$out/preview" 2>&1 | tee "$out/native.log"
+          grep -q 'DENSE FIR SOURCE COVERAGE REVIEW 8/8' "$out/native.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' "$out/native.log"
+          cp godot/assets/swiss_last_light/fir_tree_01/fir_tree_01_b_full_hash_mesh.res "$out/assets/fir_tree_01/"
+          /usr/bin/python3 - "$out" <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import sys,json,hashlib,numpy as np
+          root=Path(sys.argv[1]);p=root/'preview';m=json.loads((p/'dense-fir-native.json').read_text());rows=m['rows']
+          assert len(rows)==4 and m['renderer']=='forward_plus' and len(set(x['mesh_tris'] for x in rows))==2
+          for i in [0,1]:
+              assert all(x['views'][i]['eye']==rows[0]['views'][i]['eye'] and x['views'][i]['basis']==rows[0]['views'][i]['basis'] and x['views'][i]['fov']==rows[0]['views'][i]['fov'] for x in rows)
+          b=Image.new('RGB',(1280,1550),(21,28,33));d=ImageDraw.Draw(b)
+          d.text((16,12),"ACTUAL ORIGINAL FULL SOURCE FIR / identical native software camera/lighting, no stage gameplay",fill="white")
+          measure=[]
+          for k,view in enumerate(['whole','crown']):
+              for i,r in enumerate(rows):
+                  x=(i%2)*640;y=32+(k*2+i//2)*380
+                  file=p/(r['label']+'-'+view+'.png');im=Image.open(file).convert('RGB')
+                  a=np.asarray(im).astype(np.float32)
+                  # Same fixed crop for each matching angle; true pixel metric,
+                  # not a claim of geometric density or hardware frame rate.
+                  h,w=a.shape[:2];roi=a[int(h*.08):int(h*.61),int(w*.30):int(w*.70)]
+                  green=((roi[:,:,1]>roi[:,:,0]*1.04)&(roi[:,:,1]>roi[:,:,2]*1.04)&(roi[:,:,1]<190))
+                  measure.append({'label':r['label'],'view':view,'visible_green_pixel_fraction':float(green.mean()),'sha256':hashlib.sha256(file.read_bytes()).hexdigest()})
+                  im.thumbnail((640,360));b.paste(im,(x,y+20));d.text((x+10,y+3),r['label']+' '+view+' / '+str(r['mesh_tris'])+' exact tris',fill="white")
+          b.save(p/'dense-source-coverage-board.jpg',quality=92)
+          mesh=root/'assets/fir_tree_01/fir_tree_01_b_full_hash_mesh.res'
+          assert mesh.stat().st_size==m['compressed_native_bytes'] and mesh.stat().st_size<95000000
+          result={'native_mesh_sha256':hashlib.sha256(mesh.read_bytes()).hexdigest(),'bytes':mesh.stat().st_size,'board_sha256':hashlib.sha256((p/'dense-source-coverage-board.jpg').read_bytes()).hexdigest(),'same_camera_coverage':measure}
+          (p/'coverage-measure.json').write_text(json.dumps(result,indent=2)); print("DENSE FIR SOURCE RESULT",json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: swiss-dense-fir-native-source-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dense-fir-review/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: swiss-dense-fir-transient-verified-source-only-attempt-${{ github.run_attempt }}
+          path: |
+            godot/assets/swiss_last_light/fir_tree_01/fir_tree_01_b_source_full.gltf
+            godot/assets/swiss_last_light/fir_tree_01/fir_tree_01_b_source_full.bin
+            godot/assets/swiss_last_light/DENSE-FIR-SOURCE.json
+          if-no-files-found: warn
+          retention-days: 3
