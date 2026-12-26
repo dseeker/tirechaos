@@ -68,7 +68,22 @@ var survey_facet_retires:=0
 var survey_facet_discards:=0
 var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
+# Native Highland source detail is a visual-only profile, not a physical LOD.
+var highland_visual_plan:Dictionary={}
+var base_visual_build_ms:=0.0
+var base_visual_peak_ms:=0.0
+var base_visual_triangles:=0
+var apron_visual_triangles:=0
+var visual_configure_ms:=0.0
+var highland_shadow_tick:=0.0
+var highland_shadow_tiles:Dictionary={}
+var highland_shadow_peak:=0
+var highland_shadow_triangles_peak:=0
+var highland_shadow_update_peak_ms:=0.0
+var highland_seam_raw_gap_peak_m:=0.0
+var highland_seam_area_peak_m2:=0.0
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
+	var configure_start:=Time.get_ticks_usec()
 	world=land
 	profile=info
 	collider=body
@@ -76,7 +91,10 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	dense_visuals=DisplayServer.get_name()!="headless"
 	bridges_enabled=RegionalLodSeam.allowed()
 	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
-	if not survey_cliff_spacings.is_empty() and DolomiteCliffFacetPilot.allowed():
+	if bridges_enabled and profile is HighlandSurveyTerrain and HighlandSurveyCliffDetail.allowed():
+		highland_visual_plan=HighlandSurveyCliffDetail.plan(profile)
+		if not highland_visual_plan.is_empty():survey_cliff_spacings=highland_visual_plan.spacings
+	if profile is DolomiteSurveyTerrain and not survey_cliff_spacings.is_empty() and DolomiteCliffFacetPilot.allowed():
 		survey_facet_mapwide=DolomiteCliffFacetPilot.mapwide_allowed()
 		survey_facet_keys=DolomiteCliffFacetPilot.keys(survey_facet_mapwide)
 		if survey_facet_mapwide:
@@ -94,9 +112,16 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				coarse[k]=null
 			else:
 				var m:=MeshInstance3D.new()
+				var mesh_start:=Time.get_ticks_usec()
 				m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
+				var ms:=float(Time.get_ticks_usec()-mesh_start)/1000.
+				base_visual_build_ms+=ms;base_visual_peak_ms=maxf(base_visual_peak_ms,ms)
+				var measured_mesh:=m.mesh as ArrayMesh
+				if measured_mesh!=null:base_visual_triangles+=measured_mesh.surface_get_array_index_len(0)/3
 				m.material_override=material
-				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# Highland selectively enables a bounded actual coarse caster set
+				# after the camera exists; never cast the entire map/apron by default.
+				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() and highland_visual_plan.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
 				add_child(m)
 				coarse[k]=m
@@ -108,6 +133,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 		if profile.stage!=0:rocks_mesh=world._import_mesh("boulder")
 		_build_far_landscape()
 	sync(Vector3(-12.0,profile.height(-12,0),0),Vector3.ZERO)
+	visual_configure_ms=float(Time.get_ticks_usec()-configure_start)/1000.
 # Nonphysical scenic ring: exact inside-boundary elevations and matched
 # coarse edge tessellation, then restrained distant landforms. Never
 # extrapolate the playable quadratic basin outside its designed bounds.
@@ -161,7 +187,9 @@ func _build_far_landscape()->void:
 		st.generate_tangents()
 		var m:=MeshInstance3D.new();m.name="ScenicApron_%d"%ai
 		m.mesh=st.commit();m.material_override=far_mat
-		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var apron_mesh:=m.mesh as ArrayMesh
+		if apron_mesh!=null:apron_visual_triangles+=apron_mesh.surface_get_array_index_len(0)/3
+		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() and highland_visual_plan.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 	# Existing 8.32km regional survey apron remains untouched. New actual
 	# geographic exterior starts on the exact same displayed outer axis.
@@ -419,6 +447,7 @@ func _update_medium_lod(k:Vector2i)->void:
 # physics tick. Existing coarse mesh stays visible until replacement.
 func _process(_delta:float)->void:
 	if not profile.dense_geometry or not dense_visuals:return
+	if not highland_visual_plan.is_empty():_update_highland_shadows(_delta)
 	if survey_facet_mapwide:_update_facet_lod(_delta)
 	var chosen_spacing:=maxi(4,profile.coarse_spacing_m/4)
 	for q in medium_wanted:
@@ -430,6 +459,55 @@ func _process(_delta:float)->void:
 		peak_medium_tiles=maxi(peak_medium_tiles,medium_tiles.size())
 		peak_medium_build_ms=maxf(peak_medium_build_ms,float(Time.get_ticks_usec()-start_us)/1000.0)
 		break
+# Only actual mapped steep/error-sensitive coarse tiles within the live
+# directional shadow range qualify. Potential upstream offscreen casters
+# are retained, and a small range hysteresis prevents repeated toggles.
+func _update_highland_shadows(delta:float)->void:
+	highland_shadow_tick-=delta
+	if highland_shadow_tick>0.:return
+	highland_shadow_tick=.25
+	var camera:=get_viewport().get_camera_3d()
+	var sun:DirectionalLight3D
+	for child in world.get_children():
+		if child is DirectionalLight3D and child.shadow_enabled:sun=child;break
+	if camera==null or sun==null:return
+	var started:=Time.get_ticks_usec()
+	var eligible:Array[Dictionary]=[];var eye:=camera.global_position
+	var sunward:=sun.global_basis.z
+	var shadow_range:=sun.directional_shadow_max_distance
+	for k:Vector2i in survey_cliff_spacings:
+		var spacing:=int(survey_cliff_spacings[k])
+		if spacing>=8 or fine.has(k):continue
+		var node:=coarse.get(k) as MeshInstance3D
+		if node==null or node.mesh==null or not node.visible:continue
+		var box:AABB=node.global_transform*node.mesh.get_aabb()
+		var nearest:Vector3=eye.clamp(box.position,box.end)
+		var distance:=eye.distance_to(nearest)
+		var previous:=highland_shadow_tiles.has(k)
+		if distance>shadow_range+(HighlandSurveyCliffDetail.SHADOW_HYSTERESIS_M if previous else 0.):continue
+		var center:=box.get_center()
+		var visible:=camera.is_position_in_frustum(center)
+		var upstream:bool=(center-eye).dot(sunward)>0.
+		if not visible and not upstream and distance>shadow_range*.35:continue
+		var rank:=distance-(20. if visible else 0.)-(10. if upstream else 0.)-(5. if previous else 0.)
+		eligible.append({"key":k,"rank":rank,"spacing":spacing})
+	eligible.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return float(a.rank)<float(b.rank))
+	var wanted:Dictionary={};var tris:=0
+	for row in eligible:
+		if wanted.size()>=HighlandSurveyCliffDetail.MAX_SHADOW_TILES:break
+		var k:Vector2i=row.key
+		wanted[k]=true;tris+=2*int(pow(TILE/int(row.spacing),2))
+	for k:Vector2i in highland_shadow_tiles:
+		if wanted.has(k):continue
+		var node:=coarse.get(k) as MeshInstance3D
+		if node!=null:node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k:Vector2i in wanted:
+		if highland_shadow_tiles.has(k):continue
+		var node:=coarse.get(k) as MeshInstance3D
+		if node!=null:node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	highland_shadow_tiles=wanted
+	highland_shadow_peak=maxi(highland_shadow_peak,wanted.size());highland_shadow_triangles_peak=maxi(highland_shadow_triangles_peak,tris)
+	highland_shadow_update_peak_ms=maxf(highland_shadow_update_peak_ms,float(Time.get_ticks_usec()-started)/1000.)
 # One pure-data worker builds authored facet arrays; main thread uploads one
 # tile at most per frame. Current physical/medium/coarse seam system remains
 # authoritative: replacement has exact same base border spacing and heights.
@@ -544,6 +622,9 @@ func _reconcile_lod_seams()->void:
 		var origin:=profile.minimum+Vector2(k+axis)*TILE
 		var along:=Vector2.DOWN if edge.z==0 else Vector2.RIGHT
 		var geometry:=RegionalLodSeam.edge_geometry(profile,origin,along,spacing_a,spacing_b)
+		if not highland_visual_plan.is_empty():
+			highland_seam_raw_gap_peak_m=maxf(highland_seam_raw_gap_peak_m,float(geometry.max_gap_m))
+			highland_seam_area_peak_m2=maxf(highland_seam_area_peak_m2,float(geometry.area_m2))
 		var mesh:=RegionalLodSeam.mesh(profile,geometry)
 		if mesh!=null:
 			var node:=MeshInstance3D.new();node.name="LodSeam_%d_%d_%d"%[edge.x,edge.y,edge.z]
@@ -633,4 +714,4 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(inst)
 func snapshot()->Dictionary:
-	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"base_visual_build_ms":base_visual_build_ms,"base_visual_peak_ms":base_visual_peak_ms,"base_visual_triangles":base_visual_triangles,"apron_visual_triangles":apron_visual_triangles,"visual_configure_ms":visual_configure_ms,"highland_adaptive_source_hash":highland_visual_plan.get("source_hash",""),"highland_adaptive_plan_hash":highland_visual_plan.get("manifest_sha256",""),"highland_adaptive_tier_counts":highland_visual_plan.get("tier_counts",{}),"highland_adaptive_planned_triangles":highland_visual_plan.get("planned_triangles",0),"highland_shadow_tiles":highland_shadow_tiles.size(),"highland_shadow_peak":highland_shadow_peak,"highland_shadow_triangles_peak":highland_shadow_triangles_peak,"highland_shadow_update_peak_ms":highland_shadow_update_peak_ms,"highland_seam_raw_gap_peak_m":highland_seam_raw_gap_peak_m,"highland_seam_area_peak_m2":highland_seam_area_peak_m2,"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}

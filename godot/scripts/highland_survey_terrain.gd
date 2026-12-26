@@ -31,7 +31,7 @@ func absolute_elevation(x:float,z:float)->float:return field.absolute_height(x,z
 func surveyed_apron_height(p:Vector2)->float:return height(p.x,p.y)
 func surveyed_apron_normal(p:Vector2)->Vector3:return normal_at(p.x,p.y)
 func surveyed_apron_bounds()->Rect2:return field.bounds()
-func surveyed_apron_spacing()->float:return 12.
+func surveyed_apron_spacing()->float:return 8. if HighlandSurveyCliffDetail.allowed() else 12.
 func highland_survey_snapshot()->Dictionary:
 	var m:=field.snapshot()
 	m["playable_bounds_xz"]=[minimum.x,minimum.y,maximum.x,maximum.y]

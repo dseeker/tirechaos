@@ -1,0 +1,134 @@
+name: Highland all-map adaptive cliff geometry review (native software)
+on:
+  push:
+    branches: ['godot/highland-adaptive-cliff-review']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-observed-verified-inputs
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52005106265
+          path: ${{ runner.temp }}/observed
+      - uses: actions/download-artifact@v4
+        with:
+          name: swiss-last-light-meadow-source-attempt-1
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51987294771
+          path: ${{ runner.temp }}/plant-input
+      - name: Verify and stage sources
+        run: |
+          set -euo pipefail
+          mkdir -p review godot/assets/elevation/highland_observed_art godot/assets/highland_observed_vegetation
+          echo "bd7dd7798a4050ab446f97a9c0fe3eb9656690d20ac42721ef31ff3999178a5d  $RUNNER_TEMP/plant-input/assets/SOURCES.json" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/plant-input/assets" <<'PY'
+          from pathlib import Path
+          import sys,json,hashlib
+          p=Path(sys.argv[1])
+          for name,row in json.loads((p/'SOURCES.json').read_text())['files'].items():
+              f=p/name
+              assert f.stat().st_size==row['bytes'] and hashlib.sha256(f.read_bytes()).hexdigest()==row['sha256'],name
+          PY
+          cp "$RUNNER_TEMP/plant-input/assets/SOURCES.json" godot/assets/highland_observed_vegetation/
+          cp -a "$RUNNER_TEMP/plant-input/assets/grass_medium_01" "$RUNNER_TEMP/plant-input/assets/grass_medium_02" godot/assets/highland_observed_vegetation/
+          cp -a "$RUNNER_TEMP/observed/generated/." godot/assets/elevation/highland_observed_art/
+          cp "$RUNNER_TEMP/observed/source.log" review/
+      - name: Set up actual native renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-numpy
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Import and actual source legal headless run
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          /usr/bin/python3 godot/tools/prepare_highland_adaptive_cliff_lod.py --project godot --out "$RUNNER_TEMP/highland-lod-plan.json" 2>&1 | tee review/lod-plan.log
+          cmp "$RUNNER_TEMP/highland-lod-plan.json" godot/assets/elevation/highland_observed_cliff_lod.json
+          echo "465dbfd93b877e24ce5181926db397958e715b799f5b5f81c3e103854a9a2daa  $RUNNER_TEMP/highland-lod-plan.json" | sha256sum -c -
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants)
+          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-observed-cliff-lod); fi
+          if [[ '${{ matrix.arm }}' == candidate ]]; then
+            timeout 180s "$GODOT" --headless --path godot --script tests/highland_adaptive_cliff_qa.gd -- --highland-observed-cliff-lod 2>&1 | tee review/source-cliff-qa.log
+            ! grep -E 'SCRIPT ERROR:|FAIL ' review/source-cliff-qa.log
+          fi
+          XDG_DATA_HOME="$RUNNER_TEMP/headless-data" XDG_CONFIG_HOME="$RUNNER_TEMP/headless-config" timeout 300s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_adaptive_moving_review.gd -- "${args[@]}" 2>&1 | tee review/headless.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/headless.log
+      - name: Genuine native Forward+ frames, same physical source and controls
+        run: |
+          set -euo pipefail
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants)
+          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-observed-cliff-lod); fi
+          XDG_DATA_HOME="$RUNNER_TEMP/render-data" XDG_CONFIG_HOME="$RUNNER_TEMP/render-config" HIGHLAND_REVIEW_OUT="$PWD/review" timeout 1200s xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 960x540 --fixed-fps 30 --script tests/highland_adaptive_moving_review.gd -- "${args[@]}" 2>&1 | tee review/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/render.log
+          test -s review/02-motion.png && test -s review/03-cliff-source-inspection.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highland-adaptive-${{ matrix.arm }}
+          path: review/
+
+  compare:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: highland-adaptive-*
+          path: arms
+      - run: |
+          python3 - <<'PY'
+          import json,pathlib
+          def rows(arm,file,marker):
+              p=pathlib.Path('arms')/('highland-adaptive-'+arm)/file
+              return [json.loads(l.split(marker,1)[1]) for l in p.read_text().splitlines() if marker in l]
+          baseline=rows('baseline','headless.log','HIGHLAND OBSERVED ACTUAL ')[0]
+          candidate=rows('candidate','headless.log','HIGHLAND OBSERVED ACTUAL ')[0]
+          assert {k:v for k,v in baseline.items() if k!='candidate'}=={k:v for k,v in candidate.items() if k!='candidate'}, (baseline,candidate)
+          a=rows('baseline','render.log','HIGHLAND FRAME ')
+          b=rows('candidate','render.log','HIGHLAND FRAME ')
+          assert len(a)==len(b)==2
+          for x,y in zip(a,b):
+              for k in ('label','camera','tire','velocity','score','time'):
+                  assert x[k]==y[k], (k,x[k],y[k])
+          cost_a=rows('baseline','render.log','HIGHLAND VISUAL COST ')
+          cost_b=rows('candidate','render.log','HIGHLAND VISUAL COST ')
+          assert len(cost_a)==len(cost_b)==2
+          for x,y in zip(cost_a,cost_b):
+              assert x['label']==y['label']
+              assert x['base_visual_triangles']==156800 and y['base_visual_triangles']==984800
+              assert x['draw_calls']>0 and y['draw_calls']>0 and x['primitives']>0 and y['primitives']>0
+              assert y['highland_shadow_peak']<=12 and y['highland_adaptive_source_hash']=='42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c'
+          assert cost_b[1]['highland_shadow_tiles']>0
+          pathlib.Path('matched-review.json').write_text(json.dumps({'actual_same_source_legal_terminal':True,'exact_frame_pose_match':True,'baseline':baseline,'candidate':candidate,'baseline_frames':a,'candidate_frames':b,'baseline_native_cost':cost_a,'candidate_native_cost':cost_b},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highland-adaptive-matched-metrics
+          path: matched-review.json
+
