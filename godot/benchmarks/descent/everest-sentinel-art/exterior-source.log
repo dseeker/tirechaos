@@ -1,0 +1,88 @@
+NATIVE CROP N28E086-native-crop.tif bytes 1039648 sha 75d0b6a5d4a456c0947b47753d4474f402b54e07e1ea1921540024cb99b4bb7c
+NATIVE CROP N28E087-native-crop.tif bytes 431664 sha fc99000099aa58b29db9ad685a16386aa2f7eb9fbd038b5eb2f0878cdd82090d
+NATIVE CROP N27E086-native-crop.tif bytes 1511261 sha 8977cb862c96f372ff9828cb8368ae63bf993b6909aef0e9b118b65c3f463acb
+NATIVE CROP N27E087-native-crop.tif bytes 633352 sha fb1b95dfb972e0ed03cd1be39a1f0ac171f32913adb365b5d18a18097fcc5a68
+{
+  "schema": 1,
+  "sources": [
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E086_00_DEM/Copernicus_DSM_COG_10_N28_00_E086_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        2668,
+        3117,
+        932,
+        483
+      ],
+      "crop_file": "N28E086-native-crop.tif",
+      "crop_sha256": "75d0b6a5d4a456c0947b47753d4474f402b54e07e1ea1921540024cb99b4bb7c",
+      "crop_bytes": 1039648,
+      "no_full_source_hash_claim": true
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E087_00_DEM/Copernicus_DSM_COG_10_N28_00_E087_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        0,
+        3117,
+        393,
+        483
+      ],
+      "crop_file": "N28E087-native-crop.tif",
+      "crop_sha256": "fc99000099aa58b29db9ad685a16386aa2f7eb9fbd038b5eb2f0878cdd82090d",
+      "crop_bytes": 431664,
+      "no_full_source_hash_claim": true
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        2668,
+        0,
+        932,
+        695
+      ],
+      "crop_file": "N27E086-native-crop.tif",
+      "crop_sha256": "8977cb862c96f372ff9828cb8368ae63bf993b6909aef0e9b118b65c3f463acb",
+      "crop_bytes": 1511261,
+      "no_full_source_hash_claim": true
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E087_00_DEM/Copernicus_DSM_COG_10_N27_00_E087_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        0,
+        0,
+        393,
+        695
+      ],
+      "crop_file": "N27E087-native-crop.tif",
+      "crop_sha256": "fb1b95dfb972e0ed03cd1be39a1f0ac171f32913adb365b5d18a18097fcc5a68",
+      "crop_bytes": 633352,
+      "no_full_source_hash_claim": true
+    }
+  ],
+  "source_dataset": "Copernicus GLO30 public actual DSM",
+  "source_vertical_datum": "EGM2008",
+  "existing_game_projection": "WGS84 local tangent at 27.988,86.925 (not survey projection beyond original local footprint)",
+  "center_world_xz": [
+    0,
+    1920
+  ],
+  "extent_m": [
+    36000,
+    36000
+  ],
+  "grid_width": 601,
+  "spacing_m": 60,
+  "valid_posts": 361201,
+  "elevation_range_m": [
+    3229.530517578125,
+    8736.638671875
+  ],
+  "raw_sha256": "6723b87106bf7d6483bfb8b4d2bf341d8e4eb635724cab0297b63cccd121587f",
+  "compressed_sha256": "379512e0add6cd57f3a15f94f8bb5c463d1b66f22ce5459945764c8f656abb55",
+  "compressed_bytes": 1195617,
+  "source_no_native_resolution_claim": true,
+  "license": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+}

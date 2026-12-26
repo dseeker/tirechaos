@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "region_grid_origin_m": [
+    -3840,
+    -1920
+  ],
+  "extent_m": [
+    7680,
+    7680
+  ],
+  "registration": "existing true-scale tangent approximation, area cells 10m center, EPSG32645 source native band pixel centers, SWIR and SCL 20m evidence",
+  "width": 768,
+  "source_post_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "source_archive_sha256": "74e0bcb21ce36befadfb69d4777832bee1511f48af00f0bbafec1a67a5a47e3b",
+  "dates": [
+    {
+      "id": "S2A_T45RVM_20240421T045031_L2A",
+      "solar_az_el_deg": [
+        130.840161848209,
+        66.5835913643006
+      ],
+      "clear_fraction": 0.9541422526041666
+    },
+    {
+      "id": "S2A_T45RVM_20241008T045601_L2A",
+      "solar_az_el_deg": [
+        154.744815055477,
+        52.5413518541141
+      ],
+      "clear_fraction": 0.9467502170138888
+    }
+  ],
+  "source_clear_union": 0.9751790364583334,
+  "source_unknown_fraction": 0.025122748480902776,
+  "rock_hint_over_0_5_fraction": 0.15687391493055555,
+  "rock_hint_mean": 0.14902557223174998,
+  "confidence_mean": 0.9070784813122356,
+  "ice_band_hint_over_0_15_fraction": 0.012471516927083334,
+  "ice_band_hint_max": 1.0,
+  "output_sha256": {
+    "everest-sentinel-roles.png": "fc9fc827f46e888d1409004b6bab3f9248b5d91867c4dd7a67e2e2a960870b6b",
+    "everest-sentinel-detail.png": "01bda21fb6834244f004ce3cb834a3c3528df31a5ad063451d7b133a33c4462a"
+  },
+  "encoded_rgba8": {
+    "everest-sentinel-roles": {
+      "file": "everest-sentinel-roles.bin",
+      "encoded_sha256": "cf511d3a4f90176f3f0936382f2782f13f85b8238243e9bdd26af7f9380484ef",
+      "rgba8_sha256": "4aa89bc31741f903357120fb7f7cc2ac7846420382d10ad999604dba1677302f",
+      "encoded_bytes": 831468
+    },
+    "everest-sentinel-detail": {
+      "file": "everest-sentinel-detail.bin",
+      "encoded_sha256": "8febb7910f842542b564f54d161ba2209be6a935a196198665da4195553ba077",
+      "rgba8_sha256": "46e4e5ad30dbd3a6b530c2a66d36b52212e02b82debe26f7b531c12a69287753",
+      "encoded_bytes": 1923796
+    }
+  },
+  "limitations": "Optical cues are nonvalidated material evidence not measured land cover, glacier fractures, observed vertical heights or surveyed cracks. Primary cloud/low incidence suppressed. Artistic source registered near/far material only; original DEM and collision unchanged.",
+  "license": "Contains modified Copernicus Sentinel data 2024; https://ewds.climate.copernicus.eu/licences/ec-sentinel"
+}

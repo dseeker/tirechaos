@@ -23,6 +23,9 @@ var geology_colors:=PackedColorArray()
 ## Opt-in native appearance, never used for collision or geographic height.
 const SURVEY_RELIEF_FLAG:="--everest-survey-relief"
 var survey_relief_visual:=false
+const SENTINEL_FLAG:="--everest-sentinel-art"
+const SENTINEL_ROOT:="res://assets/elevation/everest/sentinel/"
+var sentinel_art:=false
 
 func set_survey_sun_occlusion(enabled:bool)->void:
 	if is_instance_valid(visual_material) and survey_relief_visual:
@@ -34,7 +37,9 @@ func _scenic_mesh(k:Vector2i)->ArrayMesh:
 	return _fine_mesh(k) if survey_relief_visual else _coarse_mesh(k)
 
 func build()->void:
-	survey_relief_visual=SURVEY_RELIEF_FLAG in OS.get_cmdline_user_args() and not OS.has_feature("web")
+	var sentinel_textures:=EverestSentinelArt.load_textures()
+	sentinel_art=sentinel_textures.size()==2
+	survey_relief_visual=(SURVEY_RELIEF_FLAG in OS.get_cmdline_user_args() or sentinel_art) and not OS.has_feature("web")
 	# One immutable source-derived shape field used by all visual LODs.
 	# Collider vertices/indices remain exactly the surveyed mesh.
 	geology_colors.resize(DEM.dimensions.x*DEM.dimensions.y)
@@ -56,6 +61,12 @@ func build()->void:
 	visual_material.set_shader_parameter("scree_albedo",load("res://assets/terrain/rock_ground_02_albedo.jpg"))
 	visual_material.set_shader_parameter("ice_albedo",load("res://assets/terrain/glacial_ice_albedo.jpg"))
 	visual_material.set_shader_parameter("ice_roughness",load("res://assets/terrain/glacial_ice_roughness.jpg"))
+	if sentinel_art:
+		visual_material.set_shader_parameter("sentinel_art",true)
+		visual_material.set_shader_parameter("sentinel_roles",sentinel_textures[0])
+		visual_material.set_shader_parameter("sentinel_detail",sentinel_textures[1])
+		visual_material.set_shader_parameter("ice_normal",load("res://assets/terrain/glacial_ice_normal.jpg"))
+		print("EVEREST SENTINEL SOURCE PILOT: actual registered 10m area cells, 20m SWIR/SCL; optical material only")
 	# Renderer-specific terrain reflectance compensation. The actual GL
 	# audit clips snow even with normalized nonphysical daylight; isolate
 	# compensation to terrain so tire and HUD retain their true contrast.
@@ -74,6 +85,8 @@ func build()->void:
 			m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(m)
 			coarse[key]=m
+	if sentinel_art and DisplayServer.get_name()!="headless":
+		var exterior:=EverestExterior.new();exterior.install(self,visual_material)
 	request_chunks(summit_position())
 
 func is_true_scale_everest()->bool:return true

@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+EVEREST SENTINEL SOURCE PILOT: actual registered 10m area cells, 20m SWIR/SCL; optical material only
+EVEREST TRUE EXTERIOR {"actual_extent_m":[36000,36000],"collision_added":false,"mesh_count":16,"source_posts":361201,"triangles":282304}
+EVEREST LIGHTING renderer=gl_compatibility physical_units=false world_exposure=false sun_lux=1.0 sun_energy=1.1599999666214 sky_intensity=1.0 ambient=0.41999998688698 sky_class=ProceduralSkyMaterial
+TARGET FIELD authored placements=1521
+EVEREST REGION NATIVE 01-summit-audit-exact save=0 eye=[25.9000015258789, 3768.46215820312, -104.5] look=[357.600006103516, 3415.25610351562, -120.0]
+EVEREST REGION SITE 02-real-east-route-end-7453m source altitude=7453.12670898438 terrain=[1454.05200195312, 2453.12670898438, -4.84700012207031]
+EVEREST REGION NATIVE 02-real-east-route-end-7453m save=0 eye=[1414.7744140625, 2486.72680664062, 30.6921424865723] look=[1509.09899902344, 2425.90283203125, -21.8053665161133]
+EVEREST REGION SITE 04-real-southwest-route-end-glacier-6459m source altitude=6458.36340332031 terrain=[-2237.98706054688, 1458.36340332031, 1138.95104980469]
+EVEREST REGION NATIVE 04-real-southwest-route-end-glacier-6459m save=0 eye=[-2242.68115234375, 1481.46337890625, 1175.06372070312] look=[-2216.7548828125, 1461.33715820312, 1105.52416992188]
+EVEREST REGION SITE 06-southern-moraine-5656m source altitude=5656.22021484375 terrain=[-1140.0, 656.22021484375, 5010.0]
+EVEREST REGION NATIVE 06-southern-moraine-5656m save=0 eye=[-1184.86315917969, 691.920227050781, 4976.0185546875] look=[-1111.41833496094, 597.736572265625, 5064.11572265625]
+EVEREST REGION SITE 07-khumbu-actual-optical-band source altitude=6483.31188964844 terrain=[-2045.0, 1483.31188964844, 975.0]
+EVEREST REGION NATIVE 07-khumbu-actual-optical-band save=0 eye=[-2000.14794921875, 1516.91186523438, 946.821105957031] look=[-2102.15551757812, 1484.07116699219, 982.142150878906]
+EVEREST REGION NATIVE immutable survey grid, active chunks=9

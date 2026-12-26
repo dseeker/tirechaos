@@ -1,0 +1,151 @@
+/usr/lib/python3/dist-packages/osgeo/osr.py:410: FutureWarning: Neither osr.UseExceptions() nor osr.DontUseExceptions() has been explicitly called. In GDAL 4.0, exceptions will be enabled by default.
+  warnings.warn(
+{
+  "schema": 1,
+  "region_grid_origin_m": [
+    -3840,
+    -1920
+  ],
+  "extent_m": [
+    7680,
+    7680
+  ],
+  "registration": "existing true-scale tangent approximation, area cells 10m center, EPSG32645 source native band pixel centers, SWIR and SCL 20m evidence",
+  "width": 768,
+  "source_post_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "source_archive_sha256": "74e0bcb21ce36befadfb69d4777832bee1511f48af00f0bbafec1a67a5a47e3b",
+  "dates": [
+    {
+      "id": "S2A_T45RVM_20240421T045031_L2A",
+      "solar_az_el_deg": [
+        130.840161848209,
+        66.5835913643006
+      ],
+      "clear_fraction": 0.9541422526041666
+    },
+    {
+      "id": "S2A_T45RVM_20241008T045601_L2A",
+      "solar_az_el_deg": [
+        154.744815055477,
+        52.5413518541141
+      ],
+      "clear_fraction": 0.9467502170138888
+    }
+  ],
+  "source_clear_union": 0.9751790364583334,
+  "source_unknown_fraction": 0.025122748480902776,
+  "rock_hint_over_0_5_fraction": 0.15687391493055555,
+  "rock_hint_mean": 0.14902557223174998,
+  "confidence_mean": 0.9070784813122356,
+  "ice_band_hint_over_0_15_fraction": 0.012471516927083334,
+  "ice_band_hint_max": 1.0,
+  "output_sha256": {
+    "everest-sentinel-roles.png": "fc9fc827f46e888d1409004b6bab3f9248b5d91867c4dd7a67e2e2a960870b6b",
+    "everest-sentinel-detail.png": "01bda21fb6834244f004ce3cb834a3c3528df31a5ad063451d7b133a33c4462a"
+  },
+  "encoded_rgba8": {
+    "everest-sentinel-roles": {
+      "file": "everest-sentinel-roles.bin",
+      "encoded_sha256": "cf511d3a4f90176f3f0936382f2782f13f85b8238243e9bdd26af7f9380484ef",
+      "rgba8_sha256": "4aa89bc31741f903357120fb7f7cc2ac7846420382d10ad999604dba1677302f",
+      "encoded_bytes": 831468
+    },
+    "everest-sentinel-detail": {
+      "file": "everest-sentinel-detail.bin",
+      "encoded_sha256": "8febb7910f842542b564f54d161ba2209be6a935a196198665da4195553ba077",
+      "rgba8_sha256": "46e4e5ad30dbd3a6b530c2a66d36b52212e02b82debe26f7b531c12a69287753",
+      "encoded_bytes": 1923796
+    }
+  },
+  "limitations": "Optical cues are nonvalidated material evidence not measured land cover, glacier fractures, observed vertical heights or surveyed cracks. Primary cloud/low incidence suppressed. Artistic source registered near/far material only; original DEM and collision unchanged.",
+  "license": "Contains modified Copernicus Sentinel data 2024; https://ewds.climate.copernicus.eu/licences/ec-sentinel"
+}
+NATIVE CROP N28E087-native-crop.tif bytes 431664 sha fc99000099aa58b29db9ad685a16386aa2f7eb9fbd038b5eb2f0878cdd82090d
+NATIVE CROP N28E086-native-crop.tif bytes 1039648 sha 75d0b6a5d4a456c0947b47753d4474f402b54e07e1ea1921540024cb99b4bb7c
+NATIVE CROP N27E087-native-crop.tif bytes 633352 sha fb1b95dfb972e0ed03cd1be39a1f0ac171f32913adb365b5d18a18097fcc5a68
+NATIVE CROP N27E086-native-crop.tif bytes 1511261 sha 8977cb862c96f372ff9828cb8368ae63bf993b6909aef0e9b118b65c3f463acb
+{
+  "schema": 1,
+  "sources": [
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E086_00_DEM/Copernicus_DSM_COG_10_N28_00_E086_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        2668,
+        3117,
+        932,
+        483
+      ],
+      "crop_file": "N28E086-native-crop.tif",
+      "crop_sha256": "75d0b6a5d4a456c0947b47753d4474f402b54e07e1ea1921540024cb99b4bb7c",
+      "crop_bytes": 1039648,
+      "no_full_source_hash_claim": true
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E087_00_DEM/Copernicus_DSM_COG_10_N28_00_E087_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        0,
+        3117,
+        393,
+        483
+      ],
+      "crop_file": "N28E087-native-crop.tif",
+      "crop_sha256": "fc99000099aa58b29db9ad685a16386aa2f7eb9fbd038b5eb2f0878cdd82090d",
+      "crop_bytes": 431664,
+      "no_full_source_hash_claim": true
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        2668,
+        0,
+        932,
+        695
+      ],
+      "crop_file": "N27E086-native-crop.tif",
+      "crop_sha256": "8977cb862c96f372ff9828cb8368ae63bf993b6909aef0e9b118b65c3f463acb",
+      "crop_bytes": 1511261,
+      "no_full_source_hash_claim": true
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E087_00_DEM/Copernicus_DSM_COG_10_N27_00_E087_00_DEM.tif",
+      "source_native_grid": "1 arc-second, RasterPixelIsPoint",
+      "cropped_window_px": [
+        0,
+        0,
+        393,
+        695
+      ],
+      "crop_file": "N27E087-native-crop.tif",
+      "crop_sha256": "fb1b95dfb972e0ed03cd1be39a1f0ac171f32913adb365b5d18a18097fcc5a68",
+      "crop_bytes": 633352,
+      "no_full_source_hash_claim": true
+    }
+  ],
+  "source_dataset": "Copernicus GLO30 public actual DSM",
+  "source_vertical_datum": "EGM2008",
+  "existing_game_projection": "WGS84 local tangent at 27.988,86.925 (not survey projection beyond original local footprint)",
+  "center_world_xz": [
+    0,
+    1920
+  ],
+  "extent_m": [
+    36000,
+    36000
+  ],
+  "grid_width": 601,
+  "spacing_m": 60,
+  "valid_posts": 361201,
+  "elevation_range_m": [
+    3229.530517578125,
+    8736.638671875
+  ],
+  "raw_sha256": "6723b87106bf7d6483bfb8b4d2bf341d8e4eb635724cab0297b63cccd121587f",
+  "compressed_sha256": "379512e0add6cd57f3a15f94f8bb5c463d1b66f22ce5459945764c8f656abb55",
+  "compressed_bytes": 1195617,
+  "source_no_native_resolution_claim": true,
+  "license": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+}
+PASS exact registered Sentinel source files staged
