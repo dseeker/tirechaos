@@ -178,13 +178,31 @@ func _landmark_window(p:Vector3,right:Vector3,normal:Vector3,w:float,h:float,shu
 			var pos:=p+right*float(side)*(w*.5+width*.5+.12)+normal*.074
 			_box(shutter,pos,Vector3(width,h+.06,.06),right,normal)
 			for k in [0,1]:_box("frame",pos+Vector3.UP*(-h*.32+float(k)*h*.64)+normal*.035,Vector3(width,.042,.024),right,normal)
-func build(body:StaticBody3D,poly:PackedVector2Array,base_heights:PackedFloat32Array,ridge:Vector2,id:int,use:String,area:float)->Dictionary:
+func build(body:StaticBody3D,poly:PackedVector2Array,base_heights:PackedFloat32Array,ridge:Vector2,id:int,use:String,area:float,roof_hint:Dictionary={})->Dictionary:
 	configure();builders.clear();solids.clear()
 	var main:=id==1015228;var companion:=id==1014958;var tiny:=area<45.0;var eave:=8.8 if main else (5.8 if companion else (2.9 if tiny else clampf(3.2+sqrt(area)*.13,3.8,6.6)))
 	var highest:=-INF
 	for y in base_heights:highest=maxf(highest,y)
 	eave=maxf(eave,highest+2.4)
 	var rise:=4.25 if main else (3.15 if companion else clampf(sqrt(area)*.12,.85,3.5));var role:="stone" if main or companion or use!="residential" else "plaster"
+	var roof_source:="authored"
+	var actual_ridge:=ridge
+	if not main and not companion and not roof_hint.is_empty():
+		var mode:=str(roof_hint.get("mode",""))
+		var hinted_eave:=float(roof_hint.get("eave_m",NAN))
+		var hinted_rise:=float(roof_hint.get("rise_m",NAN))
+		var hinted_axis:Vector2=roof_hint.get("axis",Vector2.ZERO)
+		var fits:=is_finite(hinted_eave) and is_finite(hinted_rise) and hinted_eave>=highest+1.85 and hinted_eave<=12. and hinted_rise>=.45 and hinted_rise<=6.5 and hinted_axis.is_finite() and absf(hinted_axis.length()-1.)<.01
+		if mode=="authored_gable_height_calibration":
+			# Source only calibrates height: preserve the entire authored
+			# roof shape/ridge. Reject a hint attempting to change it.
+			fits=fits and absf(hinted_rise-rise)<.001 and absf(hinted_axis.dot(ridge))>.999
+		elif mode!="inferred_coarse_gable":fits=false
+		if fits:
+			eave=hinted_eave
+			rise=hinted_rise
+			actual_ridge=hinted_axis.normalized()
+			roof_source=mode
 	var clockwise:=Geometry2D.is_polygon_clockwise(poly)
 	var landmark_axis:=Vector2(.52,-.854).normalized()
 	if main:role="landmark_stone"
@@ -207,7 +225,7 @@ func build(body:StaticBody3D,poly:PackedVector2Array,base_heights:PackedFloat32A
 		if not main and not companion and length>4.0:
 			var plinth:=minf(.75,eave*.22);_quad("stone",_p3(a,base_heights[i]-.21),_p3(b,base_heights[j]-.21),_p3(b,plinth),_p3(a,plinth),outward,length,plinth-minf(base_heights[i],base_heights[j]))
 	if main:_landmark_roofs(poly,landmark_axis,eave)
-	else:_gable(poly,ridge,eave,rise,role)
+	else:_gable(poly,actual_ridge,eave,rise,role)
 	# Structural chimneys on actual main roof; no building-related scoring.
 	if main:
 		_box("landmark_stone",Vector3(-3.1,eave+rise*.65,5.1),Vector3(.85,2.4,.78),Vector3.RIGHT,Vector3.BACK,true)
@@ -250,4 +268,4 @@ func build(body:StaticBody3D,poly:PackedVector2Array,base_heights:PackedFloat32A
 				_box("iron",_p3(q,(top+low)*.5)+outward*.10,Vector3(.08,maxf(.15,top-low-.22),.09),right,outward)
 				for k in 3:_box("frame",_p3(q,lerpf(low,top,float(k+1)/4.))+outward*.10,Vector3(.16,.045,.12),right,outward)
 	var detail:=_finish(body,"AuthoredFacadeWindowsTrim",330.0)
-	return {"shell_triangles":shell,"collider_triangles":solids.size()/3,"detail_triangles":detail,"windows":window_count,"authored_eave_m":eave,"authored_rise_m":rise,"landmark_joined_gables":main,"landmark_oriel":main,"landmark_belfry":main}
+	return {"shell_triangles":shell,"collider_triangles":solids.size()/3,"detail_triangles":detail,"windows":window_count,"authored_eave_m":eave,"authored_rise_m":rise,"landmark_joined_gables":main,"landmark_oriel":main,"landmark_belfry":main,"roof_source":roof_source}

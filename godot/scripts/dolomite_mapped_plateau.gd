@@ -8,6 +8,9 @@ const GRASS_CELL:=18.0
 var world:MountainWorld
 var profile:DolomiteSurveyTerrain
 var architecture:=DolomiteMappedArchitecture.new()
+var roof_dsm:=DolomiteMeasuredRoof.new()
+var roof_dsm_shape_count:=0
+var roof_dsm_height_count:=0
 var trails:DolomiteMappedTrails
 var buildings:Dictionary={}
 var skipped:Array[Dictionary]=[]
@@ -53,6 +56,7 @@ func configure(w:MountainWorld)->bool:
 	for src in m.sources:
 		if FileAccess.get_sha256(PATH+str(src.file))!=str(src.sha256):return false
 	source_count=int(m.source_footprint_count)
+	roof_dsm.configure(PATH+"schlern_buildings.json",profile.field.manifest)
 	for record in m.buildings:
 		var id:=int(record.id);var poly:=PackedVector2Array();var relative:=PackedVector2Array();var heights:=PackedFloat32Array();var center:=Vector2(record.center_xz[0],record.center_xz[1]);var base:=world.surface_fx_height(center.x,center.y)
 		var overlaps_map:=false
@@ -65,10 +69,13 @@ func configure(w:MountainWorld)->bool:
 			skipped.append({"id":id,"reason":"existing physical target or scenery overlap"});continue
 		var body:=StaticBody3D.new();body.name="MappedSchlernBuilding_%d"%id;body.position=Vector3(center.x,base,center.y);body.collision_layer=1;body.collision_mask=4|8;body.add_to_group("scenery_obstacle");body.set_meta("source_footprint_id",id);add_child(body)
 		var roof_axis:=Vector2(record.ridge_axis[0],record.ridge_axis[1]).normalized()
-		var result:=architecture.build(body,relative,heights,roof_axis,id,str(record.use),float(record.area_m2))
+		var roof_hint:=roof_dsm.hint(record,base,heights)
+		var result:=architecture.build(body,relative,heights,roof_axis,id,str(record.use),float(record.area_m2),roof_hint)
 		if int(result.collider_triangles)<3:
 			remove_child(body);body.queue_free();skipped.append({"id":id,"reason":"no valid exterior collider"});continue
 		buildings[id]={"body":body,"source":record,"poly":poly,"ground_y":base,"geometry":result}
+		roof_dsm_shape_count+=int(result.roof_source=="inferred_coarse_gable")
+		roof_dsm_height_count+=int(result.roof_source=="authored_gable_height_calibration")
 		shell_triangles+=int(result.shell_triangles);collider_triangles+=int(result.collider_triangles);detail_triangles+=int(result.detail_triangles);windows+=int(result.windows)
 	if DolomiteMappedTrails.allowed():
 		trails=DolomiteMappedTrails.new();trails.name="ActualMappedTrailsODbL";add_child(trails)
@@ -158,4 +165,4 @@ func sync(pos:Vector3,force:=false)->void:
 		if not grass_live.has(key):_build_grass(key)
 	grass_peak=maxi(grass_peak,grass_instances);grass_peak_triangles=maxi(grass_peak_triangles,grass_triangles)
 func snapshot()->Dictionary:
-	return {"source_count":source_count,"built":buildings.size(),"skipped":skipped,"main_hut_present":buildings.has(1015228),"shell_triangles":shell_triangles,"physical_collider_triangles":collider_triangles,"facade_triangles":detail_triangles,"windows":windows,"source_grass_variants":grass_meshes.size(),"grass_instances":grass_instances,"grass_peak_instances":grass_peak,"grass_triangles":grass_triangles,"grass_peak_triangles":grass_peak_triangles,"trails":trails.snapshot() if is_instance_valid(trails) else {}}
+	return {"source_count":source_count,"built":buildings.size(),"roof_dsm_requested":roof_dsm.requested,"roof_dsm_loaded":roof_dsm.loaded,"roof_dsm_inferred_shape_count":roof_dsm_shape_count,"roof_dsm_height_calibrated_count":roof_dsm_height_count,"skipped":skipped,"main_hut_present":buildings.has(1015228),"shell_triangles":shell_triangles,"physical_collider_triangles":collider_triangles,"facade_triangles":detail_triangles,"windows":windows,"source_grass_variants":grass_meshes.size(),"grass_instances":grass_instances,"grass_peak_instances":grass_peak,"grass_triangles":grass_triangles,"grass_peak_triangles":grass_peak_triangles,"trails":trails.snapshot() if is_instance_valid(trails) else {}}

@@ -1,0 +1,41 @@
+name: Dolomite measured roof source and mesh evidence
+on:
+  push:
+    branches: [godot/dolomite-measured-roof-wip]
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-measured-roof-wip-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-mesh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record exact source
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/dolomite-roof-evidence"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/dolomite-roof-evidence/source.txt"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Actual source and generated mesh/collider fixtures
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/dolomite-roof-evidence/regression" --jobs 1 --only dolomite_measured_roof_mesh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dolomite-measured-roof-source-mesh-evidence
+          path: |
+            ${{ runner.temp }}/dolomite-roof-evidence/source.txt
+            ${{ runner.temp }}/dolomite-roof-evidence/regression/*.log
+            ${{ runner.temp }}/dolomite-roof-evidence/regression/summary.json
+          if-no-files-found: warn
+          retention-days: 7

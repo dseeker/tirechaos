@@ -135,6 +135,7 @@ SUITES=[
  ("dolomite_geographic_landcover_fallback","dolomite_geographic_landcover_qa",["--dolomite-survey-geographic-horizon"],None),
  ("dolomite_survey_habitat","dolomite_survey_habitat_qa",["--dolomite-survey","--dolomite-survey-art"],None),
  ("dolomite_mapped_plateau","dolomite_mapped_plateau_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-mapped-plateau"],None),
+ ("dolomite_measured_roof_mesh","dolomite_measured_roof_mesh_qa",[],None),
  ("dolomite_mapped_plateau_stage","dolomite_survey_habitat_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-mapped-plateau","--dolomite-survey-forest-density"],None),
  ("dolomite_survey_impact","dolomite_survey_impact_qa",["--dolomite-survey","--dolomite-survey-art"],None),
  ("dolomite_survey_cliff","dolomite_survey_cliff_qa",["--dolomite-survey","--dolomite-survey-art","--dolomite-survey-cliffs"],None),
