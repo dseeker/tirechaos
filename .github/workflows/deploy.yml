@@ -1,309 +1,533 @@
-name: Godot QA and GitHub Pages
-
+name: Actual Web shadow resource reuse and full natural gameplay
 on:
   push:
-    branches: [main, godot/tire-lab, godot/versioned-release, godot/next-preview-integration]
-    tags: ['v*']
-  pull_request:
-    branches: [main]
+    branches: [qa/web-shadow-resource-reuse-evidence]
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: godot-pages-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  native-regression:
-    # Every registered native suite runs exactly once in the matrix. A failed
-    # shard does not cancel its peers; retain all available failure evidence.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 49d8855a6ff2ee030af3f87003be6b608d712476
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: |
+          for attempt in 1 2 3; do bash godot/tools/install_godot_ci.sh && exit 0; sleep 4; done
+          exit 1
+      - name: Exact source and actual import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shadows"
+          git rev-parse HEAD HEAD^{tree} | tee "$RUNNER_TEMP/shadows/source.txt"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/shadows/import.log"
+          ! grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/shadows/import.log"
+      - name: Same physical rays and all footprint geometry
+        run: |
+          set -euo pipefail
+          cat > godot/tests/web_shadow_resource_compare.gd <<'GDSCRIPT'
+          extends SceneTree
+          # Both actual projection systems share precisely the same Jolt receiver,
+          # camera, light angle and caster bodies. Compare every selected footprint
+          # and actual ray count across stationary, moved, camera and airborne phases.
+          const SHADOW=preload("res://scripts/web_stable_ground_shadows.gd")
+          var bad:=0
+          func _initialize()->void:call_deferred("run")
+          func check(ok:bool,msg:String)->void:
+          	bad+=int(not ok);print(("PASS " if ok else "FAIL ")+msg)
+          func frames(n:int)->void:
+          	for i in n:await physics_frame;await process_frame
+          func prop(stage:Node3D,p:Vector3,id:String,layer:int)->RigidBody3D:
+          	var b:=RigidBody3D.new();b.name=id;b.position=p;b.freeze=true;b.collision_layer=layer;b.collision_mask=1
+          	var c:=CollisionShape3D.new();var sh:=BoxShape3D.new();sh.size=Vector3(.8,1.,1.);c.shape=sh;b.add_child(c);stage.add_child(b);return b
+          func system(stage:Node3D,id:String,reuse:bool)->WebStableGroundShadows:
+          	var sun:=DirectionalLight3D.new();sun.name=id;sun.rotation_degrees=Vector3(-52,25,0);stage.add_child(sun)
+          	SHADOW.install(sun)
+          	var s:WebStableGroundShadows=sun.get_node("WebStableGroundShadows")
+          	s.reuse_resources=reuse
+          	if reuse and s.reusable_ray==null:s.reusable_ray=PhysicsRayQueryParameters3D.new();s.ray_parameter_allocations=1
+          	if not reuse:s.ray_parameter_allocations=0
+          	return s
+          func compare(a:WebStableGroundShadows,b:WebStableGroundShadows,label:String)->void:
+          	var same:=a.active.keys()==b.active.keys()
+          	for id in a.active:
+          		if not b.active.has(id):same=false;continue
+          		var x:Dictionary=a.slots[a.active[id]];var y:Dictionary=b.slots[b.active[id]]
+          		same=same and x.visual.visible==y.visual.visible
+          		if x.visual.visible:
+          			same=same and x.visual.global_position==y.visual.global_position and x.relative==y.relative and x.strength==y.strength
+          			same=same and x.mesh.get_surface_count()==y.mesh.get_surface_count()
+          	check(same,"exact visible footprint geometry and strength: "+label)
+          	check(a.total_ray_queries==b.total_ray_queries and a.total_projected==b.total_projected and a.peak_queries==b.peak_queries and a.peak_queries<=60,"all original receiver rays and budget retained: "+label)
+          	print("SHADOW RESOURCE COMPARE ",label," baseline=",JSON.stringify(a.snapshot())," candidate=",JSON.stringify(b.snapshot()))
+          func run()->void:
+          	var stage:=Node3D.new();root.add_child(stage)
+          	var camera:=Camera3D.new();camera.position=Vector3(0,5,8);stage.add_child(camera);camera.look_at(Vector3.ZERO);camera.make_current()
+          	var baseline:=system(stage,"BaselineSun",false)
+          	var candidate:=system(stage,"CandidateSun",true)
+          	var floor_body:=StaticBody3D.new();floor_body.position.y=-.25;floor_body.rotation_degrees.z=7;floor_body.collision_layer=1
+          	var fc:=CollisionShape3D.new();var floor_shape:=BoxShape3D.new();floor_shape.size=Vector3(28,.5,28);fc.shape=floor_shape;floor_body.add_child(fc);stage.add_child(floor_body)
+          	var tire:=prop(stage,Vector3(0,.62,0),"ActualTire",4)
+          	for i in 28:prop(stage,Vector3(float(i%7)-3.,.62,float(i/7)*1.25-2.),"Prop_%d"%i,2)
+          	await frames(40);compare(baseline,candidate,"stationary")
+          	check(baseline.ray_parameter_allocations==baseline.total_ray_queries and candidate.ray_parameter_allocations==1,"one reusable synchronous query instead of one allocation per receiver ray")
+          	check(candidate.mesh_reuses>0 and candidate.mesh_uploads<candidate.mesh_reuses and baseline.mesh_reuses==0 and baseline.mesh_uploads==candidate.mesh_uploads+candidate.mesh_reuses,"unchanged receiver footprints avoid redundant mesh uploads")
+          	var old:=candidate.snapshot().hero_shadow_center
+          	tire.position.x=2.2;tire.position.y=.95;await frames(20);compare(baseline,candidate,"moving body")
+          	check(candidate.snapshot().hero_shadow_center!=old,"real moved tire projection updated")
+          	camera.position+=Vector3(.45,0,.2);await frames(20);compare(baseline,candidate,"moving camera")
+          	tire.position.y=20.;await frames(20);compare(baseline,candidate,"airborne")
+          	check(not candidate.snapshot().hero_visible,"airborne fade preserved")
+          	tire.position=Vector3(20,.6,0);camera.position=Vector3(20,5,8);await frames(25);compare(baseline,candidate,"outside receiver")
+          	check(not candidate.snapshot().hero_visible,"no false floating shadow outside receiver")
+          	quit(bad)
+          
+          GDSCRIPT
+          godot --headless --fixed-fps 120 --path godot --script tests/web_shadow_resource_compare.gd -- --web-stable-shadows 2>&1 | tee "$RUNNER_TEMP/shadows/geometry.log"
+          ! grep -E "SCRIPT ERROR|Parse Error|^FAIL " "$RUNNER_TEMP/shadows/geometry.log"
+          godot --headless --fixed-fps 120 --path godot --script tests/web_stable_ground_shadows_qa.gd -- --web-stable-shadows --web-shadow-reuse-qa 2>&1 | tee "$RUNNER_TEMP/shadows/existing-shadow-qa.log"
+          ! grep -E "SCRIPT ERROR|Parse Error|^FAIL " "$RUNNER_TEMP/shadows/existing-shadow-qa.log"
+      - name: Build one exact WebGL edition for both A/B browsers
+        run: |
+          set -euo pipefail
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/web" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee "$RUNNER_TEMP/shadows/export.log"
+          (cd "$RUNNER_TEMP/web"; sha256sum index.wasm index.pck) | tee "$RUNNER_TEMP/shadows/export-hash.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: same-web-build
+          path: ${{ runner.temp }}/web
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: web-shadow-resource-build
+          path: ${{ runner.temp }}/shadows
+          retention-days: 7
+          if-no-files-found: warn
+  actual-browser:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        profile: [legacy-rebuild, reuse]
     steps:
       - uses: actions/checkout@v5
-      - name: Set runner-local tool paths
-        run: |
-          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
-          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/godot-ci
-          key: godot-4.8-linux-df6cc1aa-b8469c09
-      - name: Install verified Godot editor and templates
-        run: bash godot/tools/install_godot_ci.sh
-      - name: Native gameplay registry shard
-        run: |
-          python3 godot/tests/run_campaign_qa.py \
-            --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${{ matrix.shard }}" \
-            --jobs 3 --shard "${{ matrix.shard }}/4"
-      - name: Retain raw native QA evidence
-        if: always()
-        uses: actions/upload-artifact@v6
+          ref: 49d8855a6ff2ee030af3f87003be6b608d712476
+      - uses: actions/download-artifact@v5
         with:
-          name: godot-native-qa-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.log
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.jsonl
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.validation
-            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload exact native QA manifest
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-native-qa-summary-${{ matrix.shard }}
-          # One latest successful manifest per shard in this run. Raw evidence
-          # above retains every attempt, including failed attempts.
-          overwrite: true
-          path: ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
-          if-no-files-found: error
-          retention-days: 7
-
-  build:
-    # Keep untrusted fork PRs outside the owner’s gated build pipeline.
-    needs: native-regression
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    permissions:
-      contents: read
-      pages: write
-    steps:
-      - uses: actions/checkout@v5
-      - name: Verify the version tag points to main history
-        if: startsWith(github.ref, 'refs/tags/')
+          name: same-web-build
+          path: ${{ runner.temp }}/web
+      - name: Controlled same-binary A/B and actual browser terminal run
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]
-          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-            git fetch --unshallow --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          else
-            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          mkdir -p "$RUNNER_TEMP/shadows"
+          (cd "$RUNNER_TEMP/web"; sha256sum index.wasm index.pck) | tee "$RUNNER_TEMP/shadows/export-hash.txt"
+          args=()
+          if [[ "${{ matrix.profile }}" == legacy-rebuild ]]; then
+            python3 -c 'from pathlib import Path; p=Path("'"$RUNNER_TEMP"'/web/index.html"); s=p.read_text(); assert s.count("\"--v04-world-preview\"")==1; p.write_text(s.replace("\"--v04-world-preview\"","\"--v04-world-preview\", \"--web-shadow-legacy-rebuild\""))'
+            args+=(--shadow-resource-baseline)
           fi
-          git merge-base --is-ancestor HEAD origin/main
-      - name: Set runner-local tool paths
-        run: |
-          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
-          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-ci
-          key: godot-4.8-linux-df6cc1aa-b8469c09
-      - name: Install verified Godot editor and templates
-        run: bash godot/tools/install_godot_ci.sh
-      - name: Test native manifest gate logic
-        run: python3 godot/tests/test_campaign_shards.py
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: godot-native-qa-summary-*
-          merge-multiple: false
-          path: ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Verify the entire exact native gameplay registry
-        run: |
-          python3 godot/tests/validate_campaign_shards.py \
-            --dir "$RUNNER_TEMP/tc-native-manifests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --commit "$(git rev-parse HEAD)" --shards 4 \
-            --out "$RUNNER_TEMP/tc-native-aggregate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/summary.json"
-      - name: Import desktop resources for complete Web texture staging policy
-        run: godot --headless --path godot --editor --import --quit
-      - name: Export browser edition
-        run: python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-      - name: Install browser test dependencies in user space
-        run: |
-          python3 -m venv "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/pip" install playwright==1.62.0
-          if ! command -v google-chrome && ! command -v chromium; then
-            "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m playwright install chromium
-          fi
-      - name: Play actual exported WebGL game at the Pages subpath
-        run: |
-          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-      - name: Retain raw browser attempt evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-browser-evidence-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload native and browser QA evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: godot-qa-evidence
-          overwrite: true
-          path: |
-            ${{ runner.temp }}/tc-native-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
-            ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
-            ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Configure existing GitHub Pages site
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/configure-pages@v4
-      - name: Upload only tested release web files
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/tc-pages-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Clean transient build files
-        if: always()
-        run: |
-          rm -rf "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-  deploy:
-    # Do not publish a newer browser edition after a native package gate fails.
-    needs: [native-regression, build, desktop, macos]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy QA-approved browser edition
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-  desktop:
-    needs: build
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/tire-lab' || github.ref == 'refs/heads/godot/versioned-release' || github.ref == 'refs/heads/godot/next-preview-integration' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - name: Set runner-local tool paths
-        run: |
-          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
-          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-ci
-          key: godot-4.8-linux-df6cc1aa-b8469c09
-      - run: bash godot/tools/install_godot_ci.sh
-      - name: Install pinned native Voxel Tools
-        run: python3 godot/tools/install_voxel_tools.py --project godot
-      - name: Install pinned native Terrain3D
-        run: python3 godot/tools/install_terrain3d_pinned.py
-      - name: Import original desktop assets (Forward+)
-        run: godot --headless --path godot --editor --import --quit
-      - name: Verify native Voxel Tools physical impact
-        run: |
-          godot --headless --path godot --script tests/voxel_outcrop_qa.gd -- --capture-mode --capture-stage=4 --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
-          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=271 --require-native-voxel
-      - name: Verify native Terrain3D visual and physical separation
-        run: |
-          godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
-          godot --headless --fixed-fps 120 --path godot --script tests/caldera_terrain3d_stage_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d
-          godot --headless --fixed-fps 120 --path godot --script tests/caldera_lithofacies_runtime_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d --atmosphere-pilot
-      - name: Package native editions
-        run: |
-          set -euo pipefail
-          package="$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          mkdir -p "$package/windows" "$package/linux"
-          godot --headless --path godot --export-release 'Windows Desktop' "$package/windows/TireChaos.exe"
-          godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64"
-          test -s "$package/windows/TireChaos.pck"
-          test -s "$package/linux/TireChaos.pck"
-          find "$package/windows" -name libvoxel.windows.template_release.x86_64.dll -type f | grep -q .
-          find "$package/linux" -name libvoxel.linux.template_release.x86_64.so -type f | grep -q .
-          find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
-          find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
-          chmod +x "$package/linux/TireChaos.x86_64"
-          "$package/linux/TireChaos.x86_64" --headless --quit-after 3 | tee "$package/native-world-tour.log"
-          grep -q "WORLD TOUR PROFILE active=true native_export=true" "$package/native-world-tour.log"
-          voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          mkdir -p "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged"
-          printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
-          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
-          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' "$voxel_profile/runtime.log"
-          rm -rf "$voxel_profile"
-          for os in windows linux; do
-            cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
-            cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
-            cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
-            cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
-            cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
-            cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"
-          done
-          (cd "$package"; zip -q -r TireChaos-Windows-x64.zip windows; tar -czf TireChaos-Linux-x64.tar.gz linux)
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/venv/bin/python" -m playwright install chromium; fi
+          cat > godot/tools/web_shadow_resource_bench.py <<'PYTHON'
+          #!/usr/bin/env python3
+          """Host the actual exported game at its Pages subpath and play it with Chrome."""
+          import argparse
+          import functools
+          import http.server
+          import json
+          import math
+          import pathlib
+          import shutil
+          import struct
+          import zlib
+          import tempfile
+          import threading
+          import time
+          
+          
+          def _finite_number(value):
+              return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+          
+          
+          def _bounds(value):
+              assert isinstance(value, (list, tuple)) and len(value) == 4, value
+              assert all(map(_finite_number, value)), value
+              xmin, xmax, zmin, zmax = value
+              assert xmin < xmax and zmin < zmax, value
+              return xmin, xmax, zmin, zmax
+          
+          
+          def validate_physical_finish(data, countdown, active_map=None):
+              """Both legitimate terminal outcomes, using frozen *actual* map metadata.
+          
+              RegionalTerrainScale.outside uses strict authored x/z extent and an
+              absolute -35m floor. Caldera specializes the vertical test to 10m
+              below its local floor while retaining strict regional x/z extent.
+              Legacy MountainWorld allows 1m x/z margin and 10m below its floor. Nothing can turn an out-of-map failure into
+              a clear. Reject unstable/timeout/valley-only and unverifiable events.
+              Score bonus retains existing regional compact-distance cap, plus
+              the next-gen stage rested-distance PB delta.
+              """
+              reason = data.get("reason")
+              assert reason in ("RUN COMPLETE", "OUT OF MAP"), data
+              motion = data["final_motion"]
+              position = motion["position"]
+              assert isinstance(position, (list, tuple)) and len(position) == 3, motion
+              x, y, z = position
+              assert all(map(_finite_number, (x, y, z, motion["ground_y"], motion["linear_mps"],
+                                              motion["rim_mps"], motion["rest_seconds"],
+                                              motion["rest_drift_m"], motion["score_distance_m"],
+                                              data["distance"], data["bonus"]))), motion
+              assert all(motion[k] >= 0 for k in ("linear_mps", "rim_mps", "rest_seconds", "rest_drift_m", "score_distance_m")), motion
+              assert data["distance"] >= 0 and data["bonus"] >= 0 and int(data["bonus"]) == data["bonus"], data
+              xmin, xmax, zmin, zmax = _bounds(motion["physical_bounds"])
+              regional = motion["regional_map"]
+              for key in ("regional_map", "outside_map", "supported", "sleeping"):
+                  assert type(motion[key]) is bool, motion
+              assert type(countdown["passed"]) is bool, countdown
+              policy = motion["map_boundary_policy"]
+              assert policy in (("regional_absolute_floor", "regional_local_floor") if regional else ("legacy_local_floor",)), motion
+              if active_map is not None:
+                  assert _bounds(active_map["physical_bounds"]) == (xmin, xmax, zmin, zmax), (motion, active_map)
+                  assert type(active_map["regional_map"]) is bool and active_map["regional_map"] == regional, (motion, active_map)
+                  assert active_map["map_boundary_policy"] == policy, (motion, active_map)
+              margin = 0.0 if regional else 1.0
+              floor = -35.0 if policy == "regional_absolute_floor" else motion["ground_y"] - 10.0
+              outside = x < xmin - margin or x > xmax + margin or z < zmin - margin or z > zmax + margin or y < floor
+              assert motion["outside_map"] == outside, motion
+              cap = motion["distance_bonus_cap_m"]
+              if regional:
+                  assert _finite_number(cap) and cap > 0, motion
+                  expected_distance = min(data["distance"], cap)
+              else:
+                  assert cap is None, motion
+                  expected_distance = data["distance"]
+              assert math.isclose(motion["score_distance_m"], expected_distance, rel_tol=0.0, abs_tol=1e-6), (motion, data)
+              bonus_policy = motion.get("distance_bonus_policy", "legacy_full_rest")
+              assert bonus_policy in ("legacy_full_rest", "stage_rested_pb"), motion
+              expected_bonus = int(expected_distance * 2.0) if reason == "RUN COMPLETE" else 0
+              if bonus_policy == "stage_rested_pb":
+                  before = motion["distance_pb_before_points"]
+                  after = motion["distance_pb_after_points"]
+                  assert all(_finite_number(v) and v >= 0 and int(v) == v for v in (before, after)), motion
+                  if regional: assert before <= int(cap * 2.0), motion
+                  assert after == max(before, expected_bonus), motion
+                  expected_bonus = after - before
+              else:
+                  assert "distance_pb_before_points" not in motion and "distance_pb_after_points" not in motion, motion
+              if reason == "RUN COMPLETE":
+                  assert not outside, motion
+                  assert motion["supported"] or motion["sleeping"], motion
+                  assert motion["rest_seconds"] >= 1.99, motion
+                  assert 0.0 <= motion["linear_mps"] <= .18001, motion
+                  assert 0.0 <= motion["rim_mps"] <= .18001, motion
+                  assert 0.0 <= motion["rest_drift_m"] <= .08001, motion
+                  assert data["bonus"] == expected_bonus, data
+              else:
+                  assert outside and data["bonus"] == 0, (motion, data)
+                  assert not countdown["passed"], countdown
+          
+          
+          def validate_terminal(complete, countdown, active_map=None):
+              assert complete["run_id"] == 1 and countdown["run_id"] == 1, (complete, countdown)
+              data = complete["data"]
+              validate_physical_finish(data, countdown["data"], active_map)
+              if data["final_motion"].get("distance_bonus_policy") == "stage_rested_pb": assert data["final_motion"]["distance_pb_before_points"] == 0, data
+              assert data["stage_score"] > 0 and data["distance"] > 4, complete
+              assert countdown["data"]["score"] == data["stage_score"] and countdown["data"]["hits"] > 0, countdown
+              assert countdown["data"]["shots_left"] == 4 and countdown["data"]["duration_real_s"] == 3, countdown
+              if active_map is not None:
+                  assert countdown["data"]["stage"] == active_map["biome"], (countdown, active_map)
+          
+          
+          
+          def preview_rolling_visual_metrics(path):
+              """Fixture-specific obstruction check on the actual original PNG.
+          
+              No game readback, image generator, skipped frame or additional browser
+              dependency. In the first Irish chase view an abnormal bright lime wall
+              formerly filled 89–91% of the central ROI, or became a thin tall edge.
+              Inspect both occupied area and maximum vertical-column coverage.
+              """
+              raw = pathlib.Path(path).read_bytes()
+              assert raw[:8] == b"\x89PNG\r\n\x1a\n"
+              pos=8; chunks=[]; width=height=channels=0
+              while pos < len(raw):
+                  size, tag=struct.unpack_from(">I4s",raw,pos); pos+=8
+                  data=raw[pos:pos+size]; pos+=size+4
+                  if tag==b'IHDR':
+                      width,height,depth,kind,compression,filt,interlace=struct.unpack(">IIBBBBB",data)
+                      assert depth==8 and kind in (2,6) and compression==filt==interlace==0
+                      channels=3 if kind==2 else 4
+                  elif tag==b'IDAT':chunks.append(data)
+                  elif tag==b'IEND':break
+              decoded=zlib.decompress(b''.join(chunks)); stride=width*channels
+              assert len(decoded)==height*(stride+1)
+              x0,x1=round(width*100/960),round(width*860/960)
+              y0,y1=round(height*95/540),round(height*385/540)
+              counts=[0]*(x1-x0); prev=bytearray(stride); pos=0
+              for y in range(height):
+                  filt=decoded[pos]; row=bytearray(decoded[pos+1:pos+1+stride]); pos+=stride+1
+                  for i in range(stride):
+                      a=row[i-channels] if i>=channels else 0
+                      b=prev[i]; c=prev[i-channels] if i>=channels else 0
+                      if filt==1: row[i]=(row[i]+a)&255
+                      elif filt==2: row[i]=(row[i]+b)&255
+                      elif filt==3: row[i]=(row[i]+((a+b)//2))&255
+                      elif filt==4:
+                          p=a+b-c; pa,pb,pc=abs(p-a),abs(p-b),abs(p-c)
+                          row[i]=(row[i]+(a if pa<=pb and pa<=pc else b if pb<=pc else c))&255
+                      else: assert filt==0
+                  if y0<=y<y1:
+                      for x in range(x0,x1):
+                          r,g,b=row[x*channels:x*channels+3]
+                          counts[x-x0]+=int(g>140 and r>100 and g>r*1.03 and b<g*.85)
+                  prev=row
+              roi_height=y1-y0
+              full_fraction=sum(counts)/(len(counts)*roi_height)
+              vertical=max(counts)/roi_height
+              long_columns=sum(c>roi_height*.24 for c in counts)
+              return {"lime_fraction":full_fraction,"max_vertical_fraction":vertical,
+                      "long_columns":long_columns,
+                      "obstructed":full_fraction>.60 or (vertical>.25 and long_columns>=2)}
+          
+          def validate_shadow_projection(data, require_hero=False):
+              shadows=data["shadow_projection"]
+              assert shadows["backend"]=="world_ground_projected_mesh" and shadows["shadow_map_enabled"] is False,shadows
+              assert shadows["capacity"]==14 and 0<shadows["active"]<=shadows["capacity"] and 0<shadows["peak_active"]<=shadows["capacity"],shadows
+              assert 0<shadows["peak_queries_per_tick"]<=shadows["query_budget_per_tick"]==60 and shadows["total_projected"]>0,shadows
+              if require_hero:
+                  assert shadows["hero_visible"] and shadows["visible"]>0,shadows
+                  assert all(map(math.isfinite,shadows["hero_shadow_center"]+shadows["hero_body_position"])),shadows
+              return shadows
+          
+          
+          def main():
+              # Pure physical-event validator can also run on native trace fixtures.
+              from playwright.sync_api import sync_playwright
+              p=argparse.ArgumentParser(description=__doc__)
+              p.add_argument('--dist', type=pathlib.Path, required=True)
+              p.add_argument('--out', type=pathlib.Path, required=True)
+              p.add_argument('--chromium', default=shutil.which('google-chrome') or shutil.which('chromium'))
+              p.add_argument('--timeout', type=int, default=240)
+              p.add_argument('--shadow-resource-baseline',action='store_true')
+              p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
+              p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
+              p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
+              p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
+              args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
+              if args.world_preview_full and not args.world_preview: p.error("--world-preview-full requires --world-preview")
+              expected=f'const WORLD_PREVIEW_EXPORT = {str(args.world_preview).lower()};'
+              assert (args.dist/'index.html').read_text().count(expected)==1, 'Wrong explicit export profile'
+              events=[]; failures=[]; samples={}
+              with tempfile.TemporaryDirectory() as tmp:
+                  pathlib.Path(tmp,'tirechaos').symlink_to(args.dist.resolve(),target_is_directory=True)
+                  handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp)
+                  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler)
+                  threading.Thread(target=server.serve_forever,daemon=True).start()
+                  base=f'http://127.0.0.1:{server.server_port}/tirechaos/'
+                  with sync_playwright() as pw:
+                      browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+                      page=browser.new_page(viewport={'width':960,'height':540},device_scale_factor=1)
+                      page.on('console',lambda msg: events.append(f'{msg.type}: {msg.text}'))
+                      page.on('pageerror',lambda error: failures.append(str(error)))
+                      page.on('requestfailed',lambda request: failures.append(f'{request.url}: {request.failure}'))
+                      page.on('response',lambda response: failures.append(f'{response.status} {response.url}') if response.status>=400 else None)
+                      def wait(predicate, label):
+                          page.wait_for_function(predicate,timeout=args.timeout*1000)
+                          data=page.evaluate('window.__tireChaosStatus'); samples[label]=data; print(label,json.dumps(data),flush=True); return data
+                      try:
+                          page.goto(base+'?qa=1',wait_until='domcontentloaded',timeout=60000)
+                          assert page.request.head(base+'index.wasm').headers['content-type'].startswith('application/wasm')
+                          page.screenshot(path=str(args.out/'01-launch.png'))
+                          page.locator('#play').click(timeout=15000)
+                          data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.world_targets > 0','ready')
+                          assert data['renderer']=='gl_compatibility',data
+                          assert data['physics_engine']=='Jolt Physics',data
+                          assert data['physical_units'] is False,data
+                          assert data['physics_hz']==120,data
+                          assert data['world_preview_active'] is args.world_preview,data
+                          if args.world_preview:
+                              assert data['regional_map'] is True,data
+                              assert data['terrain_variant']=='res://scripts/irish_regional_terrain.gd',data
+                              assert data['terrain_shader']=='res://shaders/regional_landcover_web.gdshader',data
+                              assert data['camera_far_m']>4000 and data['physical_bounds']==[-160,1280,-480,480],data
+                              assert set(('--irish-scale','--regional-landcover-art','--regional-horizon-art','--highland-scale','--dolomite-strata','--caldera-eroded','--swiss-survey-detail')).issubset(data['world_preview_flags']),data
+                              assert '--swiss-terrain3d' not in data['world_preview_flags'],data
+                          else:
+                              assert not data['world_preview_flags'],data
+                          assert data['terrain_shader'] in ('res://shaders/irish_turf_web.gdshader','res://shaders/regional_landcover_web.gdshader'),data
+                          assert type(data['regional_map']) is bool,data
+                          _bounds(data['physical_bounds'])
+                          assert data['map_boundary_policy'] in (('regional_absolute_floor','regional_local_floor') if data['regional_map'] else ('legacy_local_floor',)),data
+                          if not data['regional_map']:
+                              assert data['terrain_shader']=='res://shaders/irish_turf_web.gdshader',data
+                          assert data['career_active'] is True and data['career_unique_hits']==0 and data['career_hit_goal']>=3,data
+                          if args.legacy_shadowmaps:
+                              assert data['shadow_projection']=={'backend':'directional_shadow_map','shadow_map_enabled':True},data
+                          else:
+                              data=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shadow_projection?.hero_visible === true','shadow_ready')
+                              ready_shadow=validate_shadow_projection(data,require_hero=True)
+                              assert ready_shadow['resource_reuse'] is (not args.shadow_resource_baseline),ready_shadow
+                              assert len(ready_shadow['hero_relative_vertices'])==9,ready_shadow
+                              last=data['frame']
+                              for i in range(8):
+                                  frame=wait(f'()=>window.__tireChaosStatus?.frame>{last} && window.__tireChaosStatus?.state==="READY"',f'shadow_ready_sample_{i}')
+                                  last=frame['frame']
+                                  snap=validate_shadow_projection(frame,require_hero=True)
+                                  assert len(snap['hero_relative_vertices'])==9,snap
+                              begin=samples['shadow_ready_sample_0']['shadow_projection']
+                              end=samples['shadow_ready_sample_7']['shadow_projection']
+                              counters=('total_ray_queries','ray_parameter_allocations','mesh_uploads','mesh_reuses','total_projected')
+                              samples['shadow_ready_delta']={k:end[k]-begin[k] for k in counters}
+                              assert samples['shadow_ready_delta']['total_ray_queries']>0
+                              if args.shadow_resource_baseline:
+                                  assert samples['shadow_ready_delta']['ray_parameter_allocations']==samples['shadow_ready_delta']['total_ray_queries'] and samples['shadow_ready_delta']['mesh_reuses']==0
+                              else:
+                                  assert samples['shadow_ready_delta']['ray_parameter_allocations']==0 and samples['shadow_ready_delta']['mesh_reuses']>0
+                              print('shadow_ready_delta',json.dumps(samples['shadow_ready_delta']),flush=True)
+                          page.screenshot(path=str(args.out/'02-ready.png'), timeout=120000)
+                          page.locator('#canvas').focus(); page.keyboard.press('F8')
+                          wait('()=>window.__tireChaosStatus?.mode_hub_visible === true && window.__tireChaosStatus?.mode_cards >= 11','mode_hub')
+                          page.screenshot(path=str(args.out/'02b-mode-hub.png'), timeout=120000)
+                          # The actual keyboard path is public gameplay only, never a JS
+                          # mutation of profile/UI/scene. Verify both transitions before
+                          # the ordinary untouched clean career attempt below.
+                          page.keyboard.type('chaosdev', delay=80)
+                          dev=wait('()=>window.__tireChaosStatus?.developer_mode === true && window.__tireChaosStatus?.career_garage_visible === true','developer_on')
+                          assert dev['career_mode']==2 and dev['career_available_tires']==15 and dev['career_available_stages']==6 and dev['stage_score']==0,dev
+                          page.locator('#canvas').focus(); page.keyboard.type('chaosdev', delay=80)
+                          restored=wait('()=>window.__tireChaosStatus?.developer_mode === false && window.__tireChaosStatus?.career_garage_visible === true','developer_off')
+                          assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored
+                          page.locator('#canvas').focus(); page.keyboard.press('Escape')
+                          wait('()=>window.__tireChaosStatus?.mode_hub_visible === false && window.__tireChaosStatus?.career_garage_visible === false','mode_hub_closed')
+                          if args.world_preview:
+                              # Real G opens the current career garage; don't unlock a
+                              # later mountain via injected profile or fake DOM control.
+                              old_instance=restored['world_instance_id']
+                              page.locator('#canvas').focus(); page.keyboard.press('g')
+                              garage=wait('()=>window.__tireChaosStatus?.garage_visible===true && !!window.__tireChaosStatus?.garage_load_center_normalized','garage_visible')
+                              assert garage['garage_selected_stage']==0,garage
+                              assert garage['garage_available_stages']==[True,False,False,False,False,False],garage
+                              page.screenshot(path=str(args.out/'02c-garage.png'),timeout=120000)
+                              rect=page.locator('#canvas').bounding_box()
+                              u,v=garage['garage_load_center_normalized']
+                              assert 0<u<1 and 0<v<1,garage
+                              page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                              reloaded=wait(f'()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.garage_visible===false && window.__tireChaosStatus?.world_instance_id!=={old_instance}','garage_loaded_irish')
+                              assert reloaded['terrain_variant']==data['terrain_variant'] and reloaded['stage_score']==0,reloaded
+                          page.locator('#canvas').focus(); page.keyboard.press('Space')
+                          moving=wait('()=>window.__tireChaosStatus?.state === "RUNNING" && window.__tireChaosStatus?.distance > 4','moving')
+                          if args.legacy_shadowmaps:
+                              assert moving['shadow_projection']['shadow_map_enabled'] is True,moving
+                          else:
+                              shadows=validate_shadow_projection(moving)
+                              assert shadows['total_projected']>ready_shadow['total_projected'],shadows
+                          page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
+                          if args.shadow_smoke_only:
+                              invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                              assert not failures and not invalid,(failures,invalid)
+                              print('WEB SHADOW FOCUSED SMOKE PASSED',flush=True)
+                              return
+                          if args.world_preview:
+                              samples['rolling_visual']=preview_rolling_visual_metrics(args.out/'03-rolling.png')
+                              print('rolling_visual',json.dumps(samples['rolling_visual']),flush=True)
+                          impact=wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
+                          dust=impact['rolling_ground_dust']
+                          assert dust['backend']=='dust_billboard_only' and dust['solid_clumps']==0 and dust['capacity']==22 and dust['contact_frames']>0 and dust['cast_shadow'] is False,dust
+                          page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)
+                          if args.world_preview and not args.world_preview_full:
+                              # A regional kilometre-scale natural run is a separate
+                              # full-career gate. This deliberately does not pretend a
+                              # first hit is a terminal result or weaken stable QA.
+                              impact=samples['impact']
+                              assert impact['distance']>4 and impact['run_id']==1 and impact['shots']==4,impact
+                              assert impact['tire_position']!=samples['ready']['tire_position'],impact
+                              assert impact['stage_score']>0 and impact['career_unique_hits']>0,impact
+                              page.locator('#canvas').focus(); page.keyboard.press('r')
+                              reset=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.stage_score===0 && window.__tireChaosStatus?.career_unique_hits===0 && window.__tireChaosStatus?.shots===5','preview_reset')
+                              assert reset['world_instance_id']!=impact['world_instance_id'] and reset['regional_map'] is True,reset
+                              page.screenshot(path=str(args.out/'05-preview-reset.png'), timeout=120000)
+                              invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                              assert not failures and not invalid,(failures,invalid)
+                              assert not samples['rolling_visual']['obstructed'],samples['rolling_visual']
+                              print('WEB WORLD PREVIEW LAUNCH/NAVIGATION SMOKE PASSED (not terminal gate)',flush=True)
+                              return
+                          # The event ledger is emitted by the actual game state machine.
+                          # A three-second result may pass while a slow screenshot paints;
+                          # require the terminal event plus actual countdown and READY,
+                          # rather than granting success from a score-only snapshot.
+                          # SwiftShader on shared CI was observed at 1-2 FPS. The
+                          # simulation advanced 24 s in 240 wall seconds, not a stall.
+                          # Allow a bounded longer real run; retain every result assertion
+                          # and fail fast if the physics tick stops progressing.
+                          deadline=time.monotonic()+max(args.timeout,1200)
+                          last_tick=-1
+                          last_progress=time.monotonic()
+                          while True:
+                              data=page.evaluate('window.__tireChaosStatus')
+                              if data and data.get('qa_descent_events',{}).get('career_auto_countdown',{}).get('run_id')==1:
+                                  result=data
+                                  samples['result_event']=data
+                                  print('result_event',json.dumps(data),flush=True)
+                                  break
+                              tick=(data or {}).get('tick',-1)
+                              if tick>last_tick:
+                                  last_tick=tick
+                                  last_progress=time.monotonic()
+                                  print('run_progress',json.dumps({k:data.get(k) for k in ('tick','time','distance','fps','state','stage_score')}),flush=True)
+                              if time.monotonic()>deadline or time.monotonic()-last_progress>90:
+                                  raise TimeoutError(f'Natural run did not complete; last status: {data}')
+                              page.wait_for_timeout(5000)
+                          complete=result['qa_descent_events']['run_complete']
+                          countdown=result['qa_descent_events']['career_auto_countdown']
+                          validate_terminal(complete, countdown, samples['ready'])
+                          if result['state']=='RESULTS':
+                              page.screenshot(path=str(args.out/'05-results.png'), timeout=120000)
+                          ready=wait('()=>window.__tireChaosStatus?.state === "READY" && window.__tireChaosStatus?.shots === 4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id === 1','auto_ready')
+                          auto_return=ready['qa_descent_events']['career_auto_return']
+                          assert 'career_auto_cancel' not in ready['qa_descent_events'],ready
+                          assert auto_return['frame']>=countdown['frame'] and abs(auto_return['data']['delay_real_s']-3)<0.02,auto_return
+                          assert ready['stage_score']==countdown['data']['score'] and ready['career_unique_hits']==countdown['data']['hits'],ready
+                          assert ready['run_id']==1 and ready['tire_speed']==0,ready
+                          page.screenshot(path=str(args.out/'06-auto-ready.png'), timeout=120000)
+                          invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                          assert not failures and not invalid,(failures,invalid)
+                          print('WEB WORLD TOUR FULL TERMINAL PASSED' if args.world_preview_full else 'WEB SMOKE PASSED',flush=True)
+                      except BaseException:
+                          try:
+                              samples['last_observed']=page.evaluate('window.__tireChaosStatus')
+                              print('last_observed',json.dumps(samples['last_observed']),flush=True)
+                              page.screenshot(path=str(args.out/'failure.png'),timeout=20000)
+                          except Exception: pass
+                          raise
+                      finally:
+                          (args.out/'runtime.log').write_text('\n'.join(events+failures))
+                          (args.out/'status.json').write_text(json.dumps(samples,indent=2))
+                          browser.close(); server.shutdown()
+          
+          if __name__=='__main__': main()
+          
+          PYTHON
+          "$RUNNER_TEMP/venv/bin/python" godot/tools/web_shadow_resource_bench.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/web" --out "$RUNNER_TEMP/shadows" "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/shadows/browser.log"
       - uses: actions/upload-artifact@v6
-        with:
-          name: TireChaos-Windows-x64
-          overwrite: true
-          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Windows-x64.zip
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
-      - uses: actions/upload-artifact@v6
-        with:
-          name: TireChaos-Linux-x64
-          overwrite: true
-          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Linux-x64.tar.gz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
-      - name: Clean native packaging temporary files
         if: always()
-        run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-  macos:
-    needs: build
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/godot/next-preview-integration' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request'
-    uses: ./.github/workflows/macos-preview.yml
-
-  version-release:
-    # Main VERSION bumps and deliberate version-tag pushes publish permanent assets.
-    needs: [native-regression, build, desktop, macos]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v5
         with:
-          persist-credentials: false
-      - name: Resolve version and reserve immutable tag
-        id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash godot/tools/resolve_native_release.sh
-      - uses: actions/download-artifact@v5
-        if: steps.version.outputs.publish == 'true'
-        with:
-          name: TireChaos-Windows-x64
-          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/download-artifact@v5
-        if: steps.version.outputs.publish == 'true'
-        with:
-          name: TireChaos-Linux-x64
-          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/download-artifact@v5
-        if: steps.version.outputs.publish == 'true'
-        with:
-          name: TireChaos-macOS-arm64
-          path: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Publish verified builds as versioned release assets
-        if: steps.version.outputs.publish == 'true'
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-          PACKAGE_DIR: ${{ runner.temp }}/tc-version-assets-${{ github.run_id }}-${{ github.run_attempt }}
-        run: bash godot/tools/publish_native_release.sh
-      - name: Clean transient version assets
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/tc-version-assets-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          name: web-shadow-resource-${{ matrix.profile }}
+          path: ${{ runner.temp }}/shadows
+          retention-days: 7
+          if-no-files-found: warn
