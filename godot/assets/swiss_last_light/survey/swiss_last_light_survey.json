@@ -1,0 +1,124 @@
+{
+  "attribution": "\u00a9swisstopo",
+  "terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "reference": "same official source library as Last Light; not the unknown exact author location",
+  "horizontal_crs": "EPSG:2056",
+  "vertical_crs": "EPSG:5728 LN02 orthometric metres",
+  "anchor_lv95": [
+    2780960,
+    1190720
+  ],
+  "datum_m": 1000.0,
+  "photo_lv95_bounds": [
+    2784000,
+    1189000,
+    2785000,
+    1190000
+  ],
+  "photo_world_bounds": [
+    3040,
+    720,
+    4040,
+    1720
+  ],
+  "photo_native_crop": {
+    "x0": 0,
+    "y0": 1600,
+    "w": 2560,
+    "h": 2560,
+    "world_bounds": [
+      3040,
+      880,
+      3296,
+      1136
+    ]
+  },
+  "photo_native_gsd_m": 0.1,
+  "photo_tile_gsd_m": 0.5,
+  "photo_contains_baked_illumination_and_landcover": true,
+  "physical_microtile": [
+    50,
+    39
+  ],
+  "physical_world_origin": [
+    3040,
+    960
+  ],
+  "physical_spacing_m": 0.5,
+  "physical_shape": [
+    321,
+    321
+  ],
+  "physical_raw_altitude_min_max_m": [
+    1633.1864929199219,
+    1664.9331665039062
+  ],
+  "physical_raw_altitude_quantiles_m": [
+    1633.1864929199219,
+    1638.21826171875,
+    1645.75390625,
+    1655.9576110839844,
+    1664.9331665039062
+  ],
+  "physical_registration": "bilinear interpolation from true native pixel-centers to exact 0.5m Godot vertex grid; no invented noise or exaggeration; runtime seam feather into prior 10m physical base",
+  "sources": [
+    {
+      "collection": "ch.swisstopo.swissimage-dop10",
+      "item_id": "swissimage-dop10_2022_2784-1189",
+      "file": "swissimage-dop10_2022_2784-1189_0.1_2056.tif",
+      "sha256": "ba3aa0a209c2a137123bcf55a548c0359cdd771acdff16a40b889566e75a3a03",
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2784-1189/swissimage-dop10_2022_2784-1189_0.1_2056.tif",
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10/items/swissimage-dop10_2022_2784-1189",
+      "gsd_m": 0.1,
+      "source_bytes": 44686714,
+      "shape": [
+        10000,
+        10000
+      ],
+      "geo_transform": [
+        2784000.0,
+        0.1,
+        0.0,
+        1190000.0,
+        0.0,
+        -0.1
+      ]
+    },
+    {
+      "collection": "ch.swisstopo.swissalti3d",
+      "item_id": "swissalti3d_2023_2784-1189",
+      "file": "swissalti3d_2023_2784-1189_0.5_2056_5728.tif",
+      "sha256": "968eaac42a8d909cd73ee4a35d5b0883e6889c677fc7a6621c65f4ea95948068",
+      "source_url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2784-1189/swissalti3d_2023_2784-1189_0.5_2056_5728.tif",
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissalti3d/items/swissalti3d_2023_2784-1189",
+      "gsd_m": 0.5,
+      "source_bytes": 16585704,
+      "shape": [
+        2000,
+        2000
+      ],
+      "geo_transform": [
+        2784000.0,
+        0.5,
+        0.0,
+        1190000.0,
+        0.0,
+        -0.5
+      ]
+    }
+  ],
+  "outputs": {
+    "swissimage_native_10cm.jpg": {
+      "sha256": "ace382bf0a67bc0c16092c91c4d721d7ef1d95dbcad4f936f8eaa7a10b7dd2e3",
+      "bytes": 2676330
+    },
+    "swissimage_tile_50cm.jpg": {
+      "sha256": "f07e926e3579cf5665b9d45e614d2c794984d7d9e8f849278e080807f84eabec",
+      "bytes": 2172855
+    },
+    "swissalti3d_50cm_grid.bin": {
+      "sha256": "3d054024a6e3a86cd013fb4266f9ae43efd667db4e1226388790f8f7401d7d46",
+      "bytes": 412164
+    }
+  }
+}

@@ -20,6 +20,8 @@ const SOUTHWEST_RIDGE_M:=Vector2(-400,460)
 var radial_launch:=true
 var survey_detail_enabled:=false
 var survey_detail:SwissSurveyDetail
+const LAST_LIGHT=preload("res://scripts/swiss/swiss_last_light_survey_slice.gd")
+var last_light_surface:Variant
 var detail_patch_nodes:Dictionary={}
 var detail_height_grids:Dictionary={}
 const DETAIL_GRID_WIDTH:=83 # 81 source posts + one neighbor border each side
@@ -64,10 +66,13 @@ func build()->void:
 	# Bounded real-source render LOD only; contact chunks still use the
 	# original authoritative exact height mesh and Jolt collision.
 	crag_lod_enabled=WorldPreviewProfile.enabled("--swiss-survey-crags")
-	if survey_detail_enabled:survey_detail=SwissSurveyDetail.new()
 	for i in POND_LOCS.size():
 		var p:Vector2=POND_LOCS[i]
 		ponds.append({"center":p,"radius":22.0 if i==3 else 24.0,"depth":.38,"level":DEM.height(p.x,p.y)-.30})
+	if LAST_LIGHT.requested():
+		var slice:=LAST_LIGHT.new()
+		if slice.configure(self):last_light_surface=slice;survey_detail_enabled=true
+	if survey_detail_enabled:survey_detail=SwissSurveyDetail.new()
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/swiss_geospatial_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_geospatial.gdshader")
 	preload("res://scripts/swiss/swiss_surface_detail.gd").select_shader(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
@@ -82,6 +87,10 @@ func build()->void:
 		var channels:=["albedo","normal","roughness"] if not WebProfile.compatibility() else ["albedo","normal"]
 		for channel in channels:visual_material.set_shader_parameter(role+"_"+channel,load("res://assets/terrain/%s_%s.jpg"%[id,channel]))
 	preload("res://scripts/swiss/swiss_surface_detail.gd").configure(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
+	if last_light_surface!=null and "--swiss-last-light-slice" in OS.get_cmdline_user_args():
+		var replacement:=preload("res://scripts/swiss/swiss_last_light_material.gd").create()
+		if replacement!=null:visual_material=replacement
+		else:push_warning("Last Light Swiss native art unavailable; retain original material")
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
@@ -165,6 +174,7 @@ func _detail_cell(p:Vector2,micro:Vector2i)->Vector4:
 	var ix:=clampi(floori(uv.x),0,79);var iz:=clampi(floori(uv.y),0,79)
 	return Vector4(ix,iz,uv.x-float(ix),uv.y-float(iz))
 func height(x:float,z:float)->float:
+	if last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
 	if not survey_detail.active.has(micro):return _base_height(x,z)
@@ -182,6 +192,7 @@ func _survey_probe_post(p:Vector2,micro:Vector2i)->float:
 	if edge<=0:return base
 	return base+survey_detail.probe_residual(p,micro)*(_detail_weight(p,micro)/edge)
 func survey_height_at(x:float,z:float)->float:
+	if last_light_surface!=null and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
 	if not survey_detail._has_source(micro):return _base_height(x,z)
@@ -199,6 +210,7 @@ func _base_normal(x:float,z:float)->Vector3:
 	var h11:=_sample_vertex(ix+1,iz+1)
 	return Vector3(h01-h11,DEM.spacing_m,h10-h11).normalized()
 func normal_at(x:float,z:float)->Vector3:
+	if last_light_surface!=null and fine.has(LAST_LIGHT.CHUNK) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.normal(Vector2(x,z))
 	if survey_detail==null:return _base_normal(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
 	if not survey_detail.active.has(micro):return _base_normal(x,z)
@@ -380,7 +392,9 @@ func _add_patch(parent:Node3D,k:Vector2i,micro:Vector2i)->void:
 	var o:=survey_detail.micro_origin(micro);var chunk:=_chunk_origin(k)
 	patch.position=Vector3(o.x-chunk.x,0,o.y-chunk.z)
 	var high:=survey_detail.active.has(micro)
-	if high:
+	if last_light_surface!=null and micro==LAST_LIGHT.MICRO:
+		_build_surface(patch,last_light_surface.build_mesh(self),Vector3(o.x,0,o.y))
+	elif high:
 		var before_hits:=detail_ready_hits
 		var payload:=_take_detail_payload(micro)
 		var ready:=detail_ready_hits>before_hits
