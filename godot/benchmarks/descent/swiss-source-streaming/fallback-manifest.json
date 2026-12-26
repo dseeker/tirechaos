@@ -1,0 +1,66 @@
+{
+  "archive_sha256": "0a1f98ebecd64607df762fb0d5e6d3ea6640f229a47f53ff86df13d4e33c702f",
+  "archive_full_manifest_sha256": "2b6fef5f1e800f2f99a6f614b16b9b5abb383387e2cd3c74b930f82c965e36e3",
+  "fallback_rows": [
+    {
+      "key": [
+        13,
+        9
+      ],
+      "file": "detail_13_09.bin",
+      "location": "full",
+      "packed_sha256": "3efb7d34a4d9b488759c952a03fed544990a5b7be5091b85f150cc312db3dd6b",
+      "raw_sha256": "35c668219757f9bd77ffe69a92723818d80070edc77733d4f5267c89285994bc",
+      "packed_bytes": 113928,
+      "source_min_max_m": [
+        1593.83203125,
+        1690.74365234375
+      ],
+      "residual_min_max_cm": [
+        -244,
+        176
+      ],
+      "absolute_residual_quantiles_m": {
+        "0.5": 0.26,
+        "0.9": 0.7,
+        "0.95": 0.86,
+        "0.99": 1.15,
+        "0.999": 1.49,
+        "1.0": 2.44
+      },
+      "quantization_max_error_m": 0.005000000000109139,
+      "valid_actual_posts": 103041
+    },
+    {
+      "key": [
+        14,
+        9
+      ],
+      "file": "detail_14_09.bin",
+      "location": "full",
+      "packed_sha256": "1eae5dcb867410639d6b894eeb7cc927510adcf8f9144b19ada9cc305624a453",
+      "raw_sha256": "097219d4c91ce42b8be1b65518d9065e48e143b3eb7522445f63fc4b7daa985b",
+      "packed_bytes": 117123,
+      "source_min_max_m": [
+        1500.9097900390625,
+        1772.0052490234375
+      ],
+      "residual_min_max_cm": [
+        -288,
+        344
+      ],
+      "absolute_residual_quantiles_m": {
+        "0.5": 0.42,
+        "0.9": 1.02,
+        "0.95": 1.18,
+        "0.99": 1.58,
+        "0.999": 2.1,
+        "1.0": 3.44
+      },
+      "quantization_max_error_m": 0.005000000000109139,
+      "valid_actual_posts": 103041
+    }
+  ],
+  "source_native_m": 2,
+  "origin": "exact existing canonical complete Swiss source archive, not modified"
+}
