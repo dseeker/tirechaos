@@ -35,8 +35,10 @@ var collar_info:Dictionary={}
 var palette_info:Dictionary={}
 var dense_count:=0;var medium_count:=0;var dense_nominal_aabb_m2:=0.
 var ecology_mesh_witness:Array=[]
-func is_green()->bool:return arm in ["source","intermediate","ecology"]
-func expected_shutter()->float:return 100. if arm=="baseline" else (250. if arm in ["intermediate","ecology"] else 500.)
+var actual_sward_report:Dictionary={}
+func ecology_arm()->bool:return arm in ["ecology","sward"]
+func is_green()->bool:return arm in ["source","intermediate","ecology","sward"]
+func expected_shutter()->float:return 100. if arm=="baseline" else (250. if arm in ["intermediate","ecology","sward"] else 500.)
 var near_mat:ShaderMaterial
 var far_mat:ShaderMaterial
 func _initialize()->void:call_deferred("run")
@@ -55,7 +57,7 @@ func normal(q:Vector2)->Vector3:
 func valid(q:Vector2)->bool:return q.x>O.x+.5 and q.x<O.x+319.5 and q.y>O.y+.5 and q.y<O.y+319.5
 func texture_param(m:ShaderMaterial,key:String,path:String)->void:m.set_shader_parameter(key,load(path))
 func prepare_materials()->void:
-	near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_native_ecology_surface.gdshader") if arm=="ecology" else (preload("res://shaders/irish_native_green_source.gdshader") if is_green() else preload("res://shaders/irish_native_meadow.gdshader"))
+	near_mat=ShaderMaterial.new();near_mat.shader=preload("res://shaders/irish_native_ecology_surface.gdshader") if ecology_arm() else (preload("res://shaders/irish_native_green_source.gdshader") if is_green() else preload("res://shaders/irish_native_meadow.gdshader"))
 	texture_param(near_mat,"roles",SOURCE+"roles.png")
 	for a in [["leafy_color","terrain/leafy_grass_albedo.jpg"],["leafy_normal","terrain/leafy_grass_normal.jpg"],["leafy_orm","irish_surface/leafy_grass_orm.jpg"],["sparse_color","irish_surface/sparse_grass_albedo.jpg"],["sparse_normal","irish_surface/sparse_grass_normal.jpg"],["sparse_orm","irish_surface/sparse_grass_orm.jpg"],["path_color","irish_surface/grass_path_3_albedo.jpg"],["path_normal","irish_surface/grass_path_3_normal.jpg"],["path_orm","irish_surface/grass_path_3_orm.jpg"]]:
 		if is_green() and str(a[0]).begins_with("sparse_"):continue
@@ -63,7 +65,7 @@ func prepare_materials()->void:
 	if is_green():
 		for a in [["green_color","short_grass_albedo.jpg"],["green_normal","short_grass_normal.jpg"],["green_ao","short_grass_ao.jpg"],["green_rough","short_grass_roughness.jpg"]]:texture_param(near_mat,a[0],"res://assets/terrain/"+a[1])
 	far_mat=ShaderMaterial.new()
-	if arm=="ecology":
+	if ecology_arm():
 		texture_param(near_mat,"measured_relative_field",SOURCE+"near_field_variation.png");texture_param(near_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
 		far_mat.shader=preload("res://shaders/irish_native_green_context.gdshader");texture_param(far_mat,"green_color","res://assets/terrain/short_grass_albedo.jpg");texture_param(far_mat,"leafy_color","res://assets/terrain/leafy_grass_albedo.jpg");texture_param(far_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
 	else:
@@ -90,7 +92,7 @@ func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,o
 		for i in w-1:
 			if outer:
 				var q:=offset+Vector2(i+x0,j+z0)*step
-				var ring:=40. if arm=="ecology" else 0.
+				var ring:=40. if ecology_arm() else 0.
 				if q.x>=O.x-ring and q.x<O.x+320.+ring and q.y>=O.y-ring and q.y<O.y+320.+ring:continue
 			var a:=j*w+i;var b:=a+1;var c:=a+w;var d:=c+1
 			idx.append_array(PackedInt32Array([a,b,c,b,d,c]))
@@ -273,16 +275,23 @@ func run()->void:
 	for arg in flags:
 		if arg.begins_with("--irish-review="):arm=arg.trim_prefix("--irish-review=")
 	compact=flags.has("--compact-review")
-	if arm not in ["baseline","exposure","source","intermediate","ecology"]:fail("bad review arm");return
+	if arm not in ["baseline","exposure","source","intermediate","ecology","sward"]:fail("bad review arm");return
 	output=OS.get_environment("IRISH_OUTPUT");if output.is_empty():output="user://irish_native"
 	DirAccess.make_dir_recursive_absolute(output)
 	if RenderingServer.get_current_rendering_method()!="forward_plus":fail("strict native Forward+ required");return
 	info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"manifest.json"));near_data=FileAccess.get_file_as_bytes(SOURCE+"near.bin").to_float32_array();far_data=FileAccess.get_file_as_bytes(SOURCE+"far.bin").to_float32_array();area_mask=Image.load_from_file(SOURCE+"roles.png")
 	if near_data.size()!=NX*NX or area_mask==null or far_data.size()!=int(info.far_dims[0])*int(info.far_dims[1]):fail("missing genuine source bytes");return
 	scene=Node3D.new();root.add_child(scene);prepare_materials();build_terrain()
-	if arm=="ecology":
+	if ecology_arm():
 		collar_data=FileAccess.get_file_as_bytes(SOURCE+"visual_collar.bin").to_float32_array();collar_info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"collar-manifest.json"));palette_info=JSON.parse_string(FileAccess.get_file_as_string(SOURCE+"art-palette-manifest.json"))
-		if not actual_collar() or not plants_ecology():fail("actual source collar/ecology missing or failed parity");return
+		if not actual_collar():fail("actual source collar missing or failed parity");return
+		if arm=="sward":
+			var sward=preload("res://irish_native_sward.gd").new()
+			actual_sward_report=sward.build(scene,Callable(self,"height"),Callable(self,"role"),Callable(self,"valid"))
+			grass_count=int(actual_sward_report.get("tufts",0));dense_count=int(actual_sward_report.get("dense_tufts",0));medium_count=int(actual_sward_report.get("medium_tufts",0))
+			if grass_count<10000 or dense_count<5000 or medium_count<1000:fail("photometric source sward missing or sparse");return
+		else:
+			if not plants_ecology():fail("actual source ecology missing");return
 	else:
 		if not plants():fail("original source plants missing");return
 	if not stones() or not light():fail("missing genuine source art");return
@@ -316,5 +325,5 @@ func run()->void:
 	# Deliberate fixed overview; actual same native scene and current body, not
 	# a game menu or altered tire position. Stop camera motion only for evidence.
 	tire.freeze=true;cam.position=Vector3(13.,14.,-16.);cam.look_at(Vector3(-48.,-4.,-7.));lens.frustum_focus_distance=cam.position.distance_to(Vector3(-48.,-4.,-7.));lens.frustum_focal_length=30.;await draw_frames(8);await capture("05-source-geography-overview")
-	var report:={"arm":arm,"compact_review":compact,"actual_runtime_meter":meters,"actual_source_texture_witness":source_texture_witness,"modeled_physical_meter_note":"relative HDR calibration scene scale, no claimed absolute source lux; original pose/real terrain source geometry unchanged","renderer":RenderingServer.get_current_rendering_method(),"rendering_device":RenderingServer.get_video_adapter_name(),"strict_forward_plus":true,"actual_game_tire_mesh":"TireMesh.build_hero_carcass + TireFinish + TireDeformableBody","real_source_near_triangles":near_triangles,"far_context_triangles":far_triangles,"actual_plant_instances":grass_count,"actual_ecology_dense_count":dense_count,"actual_ecology_medium_count":medium_count,"dense_nominal_aabb_footprint_m2":dense_nominal_aabb_m2,"dense_authored_area_m2":36.*14.1,"dense_real_mesh_dimensions":ecology_mesh_witness,"visual_collar_triangles":collar_triangles,"visual_collar_source_and_runtime_parity":collar_info,"actual_art_palette_source_manifest":palette_info,"actual_stone_scan_colliders":stone_count,"actual_ray_height_error_max_m":max_error,"actual_ground_solver_contacts":source_contacts,"actual_travel_m":travelled,"actual_fall_m":fall,"peak_speed_mps":peak_speed,"min_camera_ground_clearance_m":min_clearance,"initial_launch_mps":7.,"fixture_launch_local_xz":[0,-5],"fixture_launch_is_5m_north_of_board_route_to_clear_inferred_wall":true,"frames":pose_reports,"source":info,"scope":"isolated fixture; no full career/UI/score, no real GPU or entire map claim"}
+	var report:={"arm":arm,"compact_review":compact,"actual_runtime_meter":meters,"actual_source_texture_witness":source_texture_witness,"modeled_physical_meter_note":"relative HDR calibration scene scale, no claimed absolute source lux; original pose/real terrain source geometry unchanged","renderer":RenderingServer.get_current_rendering_method(),"rendering_device":RenderingServer.get_video_adapter_name(),"strict_forward_plus":true,"actual_game_tire_mesh":"TireMesh.build_hero_carcass + TireFinish + TireDeformableBody","real_source_near_triangles":near_triangles,"far_context_triangles":far_triangles,"actual_plant_instances":grass_count,"actual_sward_report":actual_sward_report,"actual_ecology_dense_count":dense_count,"actual_ecology_medium_count":medium_count,"dense_nominal_aabb_footprint_m2":dense_nominal_aabb_m2,"dense_authored_area_m2":36.*14.1,"dense_real_mesh_dimensions":ecology_mesh_witness,"visual_collar_triangles":collar_triangles,"visual_collar_source_and_runtime_parity":collar_info,"actual_art_palette_source_manifest":palette_info,"actual_stone_scan_colliders":stone_count,"actual_ray_height_error_max_m":max_error,"actual_ground_solver_contacts":source_contacts,"actual_travel_m":travelled,"actual_fall_m":fall,"peak_speed_mps":peak_speed,"min_camera_ground_clearance_m":min_clearance,"initial_launch_mps":7.,"fixture_launch_local_xz":[0,-5],"fixture_launch_is_5m_north_of_board_route_to_clear_inferred_wall":true,"frames":pose_reports,"source":info,"scope":"isolated fixture; no full career/UI/score, no real GPU or entire map claim"}
 	var file:=FileAccess.open(output+"/pilot-result.json",FileAccess.WRITE);file.store_string(JSON.stringify(report,"\t"));print("IRISH_NATIVE_PILOT_OK ",JSON.stringify(report));quit()
