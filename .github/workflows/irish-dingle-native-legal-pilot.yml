@@ -8,7 +8,7 @@ permissions:
   actions: read
 concurrency:
   group: irish-dingle-real-career-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   legal-career:
     runs-on: ubuntu-24.04
