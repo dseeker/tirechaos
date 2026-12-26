@@ -321,6 +321,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 			body.edited.connect(func(info:Dictionary):event("voxel_outcrop_edit",info))
 			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
+	if world.regional_profile is PitonSurveyRegion:aim=PitonSurveyRegion.LAUNCH_AIM
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
 	if world.regional_profile is IrishMappedTerrain:aim=IrishMappedTerrain.LAUNCH_AIM
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
@@ -413,8 +414,9 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	impact_count=0
 	if not _tire_available(tire_index): tire_index=0
 	prepare()
-	event("stage_loaded",{"biome":biome,"name":"KILAUEA / 2018 SURVEY" if world.regional_profile is KilaueaSurveyRegion else MountainWorld.BIOMES[biome].name,"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
+	event("stage_loaded",{"biome":biome,"name":"PITON / REAL SURVEY ANALOGUE" if world.regional_profile is PitonSurveyRegion else ("KILAUEA / 2018 SURVEY" if world.regional_profile is KilaueaSurveyRegion else MountainWorld.BIOMES[biome].name),"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
 	if world.regional_profile is KilaueaSurveyRegion:event("kilauea_survey",world.regional_profile.survey_snapshot())
+	if world.regional_profile is PitonSurveyRegion:event("piton_source_analogue",world.regional_profile.source_snapshot())
 	if is_instance_valid(world.caldera_rock_landscape) and is_instance_valid(world.caldera_rock_landscape.distributed):event("caldera_geology_layout",world.caldera_rock_landscape.distributed.snapshot())
 
 func _enter_true_scale_swiss()->void:
@@ -2508,8 +2510,8 @@ func _label(s: String,size: int,color: Color) -> Label:
 func _update_hud() -> void:
 	if not is_instance_valid(heading) or not is_instance_valid(tire): return
 	var profile: Dictionary=MountainWorld.BIOMES[biome]
-	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),"KILAUEA / 2018" if world.regional_profile is KilaueaSurveyRegion else profile.name]
-	subheading.text="Historical survey • fictional lava hazards" if world.regional_profile is KilaueaSurveyRegion else profile.subtitle
+	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),"PITON / SURVEY ANALOGUE" if world.regional_profile is PitonSurveyRegion else ("KILAUEA / 2018" if world.regional_profile is KilaueaSurveyRegion else profile.name)]
+	subheading.text="Real source analogue • fictional lava hazards" if world.regional_profile is PitonSurveyRegion else ("Historical survey • fictional lava hazards" if world.regional_profile is KilaueaSurveyRegion else profile.subtitle)
 	camera_badge.text=("EXPLORE  /  NO RECORDS  /  " if exploration_mode else ("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  "))+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION %.1f×"%cinematic_factor if slow_time>0 else "")
 	if next_gen_career:
 		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]

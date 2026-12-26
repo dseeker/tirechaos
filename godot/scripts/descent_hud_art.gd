@@ -116,7 +116,7 @@ func _draw() -> void:
 	ribbon(Rect2(24,22,TOP_IDENTITY_RIGHT-24.0,116),ORANGE)
 	tire_icon(Vector2(43,41),12,ORANGE)
 	txt(Vector2(64,49),"TIRE CHAOS",30,ORANGE,true)
-	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
+	var stage_name:String="PITON / SURVEY ANALOGUE" if is_instance_valid(game.world) and game.world.regional_profile is PitonSurveyRegion else ("KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name))
 	txt(Vector2(25,82),"%02d / 06     %s"%[game.biome+1,stage_name],32,WHITE,true)
 	txt(Vector2(25,105),game.camera_badge.text,14,BLUE)
 	txt(Vector2(25,127),game.unlock_label.text,13,muted)

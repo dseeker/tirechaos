@@ -81,7 +81,7 @@ static func _author(world:MountainWorld,profile:CalderaRegion,out:Array[Dictiona
 		var target:=DescentTarget.new()
 		target.kind=0 # same ordinary equipment classification / score rules as crate sites
 		target.prop_catalog_id=id
-		target.target_id=("B3-SURVEY-%02d-%02d" if profile is KilaueaSurveyRegion else "B3-EXP-%02d-%02d")%[band,sector]
+		target.target_id=("B3-PITON-%02d-%02d" if profile is PitonSurveyRegion else ("B3-SURVEY-%02d-%02d" if profile is KilaueaSurveyRegion else "B3-EXP-%02d-%02d"))%[band,sector]
 		target.name=target.target_id
 		target.transform=Transform3D(basis,Vector3(p.x,seat-.018,p.y))
 		world.targets.add_child(target)
@@ -96,6 +96,17 @@ static func _author(world:MountainWorld,profile:CalderaRegion,out:Array[Dictiona
 # Same ordinary finite-mass equipment and seating process, independently
 # stratified about the measured rim; invalid steep/off-map sites rejected.
 static func build_survey(world:MountainWorld,profile:KilaueaSurveyRegion)->Array[Dictionary]:
+	var occupied:Array[Vector3]=[]
+	var out:Array[Dictionary]=[]
+	for band in NEAR_BANDS.size():
+		for sector in 8:_author(world,profile,out,occupied,band,sector,NEAR_BANDS[band],true)
+	for band in OUTER_BANDS.size():
+		for sector in 8:_author(world,profile,out,occupied,band+NEAR_BANDS.size(),sector,OUTER_BANDS[band],false)
+	return out
+
+# Same ordinary finite-mass catalog and independent band/sector seating,
+# never recorded-path matching or changed score rules.
+static func build_piton(world:MountainWorld,profile:PitonSurveyRegion)->Array[Dictionary]:
 	var occupied:Array[Vector3]=[]
 	var out:Array[Dictionary]=[]
 	for band in NEAR_BANDS.size():

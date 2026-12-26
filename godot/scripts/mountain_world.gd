@@ -301,7 +301,12 @@ func build(index: int, detailed: bool = true) -> void:
 			regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
 			regional_profile.configure(2)
 		finish_x=regional_profile.finish_x
-	if biome==3 and not OS.has_feature("web") and WorldPreviewProfile.enabled(KilaueaSurveyRegion.FLAG):
+	if biome==3 and not OS.has_feature("web") and WorldPreviewProfile.enabled(PitonSurveyRegion.FLAG):
+		var piton:=PitonSurveyRegion.new();piton.configure(3)
+		if piton.loaded:
+			regional_profile=piton;finish_x=piton.finish_x
+		else:push_warning("Piton source pilot unavailable: "+piton.status)
+	if biome==3 and not regional_profile and not OS.has_feature("web") and WorldPreviewProfile.enabled(KilaueaSurveyRegion.FLAG):
 		var surveyed:=KilaueaSurveyRegion.new();surveyed.configure(3)
 		if surveyed.loaded:regional_profile=surveyed
 		else:push_warning("Kilauea survey unavailable: "+surveyed.field.status)
@@ -338,12 +343,12 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery.setup(self)
 	if regional_profile is IrishMappedTerrain:pass
 	elif regional_profile and biome==0:_irish_regional_scatter(detailed)
-	elif regional_profile is CalderaRegion and not regional_profile is KilaueaSurveyRegion:_landmarks()
+	elif regional_profile is CalderaRegion and not regional_profile is KilaueaSurveyRegion and not regional_profile is PitonSurveyRegion:_landmarks()
 	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
 		_landmarks()
 		_field_walls()
 	elif not regional_profile:_scatter(detailed)
-	if biome!=0 and not regional_profile is KilaueaSurveyRegion:_fixed_obstacles()
+	if biome!=0 and not regional_profile is KilaueaSurveyRegion and not regional_profile is PitonSurveyRegion:_fixed_obstacles()
 	spawn_targets()
 	if highland_survey_art!=null:
 		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
@@ -582,6 +587,10 @@ func _terrain() -> void:
 		ground_material=mat
 	elif biome==0:
 		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
+		ground_material=mat
+	elif regional_profile is PitonSurveyRegion:
+		mat=PitonSurveyArt.material(regional_profile as PitonSurveyRegion)
+		assert(mat!=null,"Explicit Piton pilot source material missing")
 		ground_material=mat
 	elif biome==2 and DolomiteVisuals.allowed():
 		mat=DolomiteVisuals.material(regional_profile!=null,regional_profile is DolomiteSurveyTerrain,regional_profile is DolomiteStrataTerrain)
@@ -1529,6 +1538,9 @@ func spawn_targets() -> void:
 	regional_prop_cursor=0
 	regional_cartons.clear()
 	wildlife.clear()
+	if regional_profile is PitonSurveyRegion:
+		caldera_expedition_sites=CalderaExpeditionTargets.build_piton(self,regional_profile)
+		return
 	if regional_profile is KilaueaSurveyRegion:
 		caldera_expedition_sites=CalderaExpeditionTargets.build_survey(self,regional_profile)
 		return

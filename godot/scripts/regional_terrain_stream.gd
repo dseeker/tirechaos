@@ -105,7 +105,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 		for k in survey_cliff_spacings:
 			if int(survey_cliff_spacings[k])!=profile.coarse_spacing_m:_add_edges(k,survey_static_edges)
 	if DisplayServer.get_name()!="headless":
-		if profile.stage!=0:rocks_mesh=world._import_mesh("boulder")
+		if profile.stage!=0 and not profile is PitonSurveyRegion:rocks_mesh=world._import_mesh("boulder")
 		_build_far_landscape()
 	sync(Vector3(-12.0,profile.height(-12,0),0),Vector3.ZERO)
 # Nonphysical scenic ring: exact inside-boundary elevations and matched
@@ -204,7 +204,7 @@ func _survey_visual_mesh(k:Vector2i,spacing:int)->ArrayMesh:
 	var ar:=[];ar.resize(Mesh.ARRAY_MAX);ar[Mesh.ARRAY_VERTEX]=v;ar[Mesh.ARRAY_NORMAL]=n;ar[Mesh.ARRAY_TEX_UV]=uv;ar[Mesh.ARRAY_TANGENT]=tan;ar[Mesh.ARRAY_INDEX]=survey_grid_indices[spacing]
 	var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar);return mesh
 func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
-	if not survey_cliff_spacings.is_empty() and not skirt:return _survey_visual_mesh(k,spacing)
+	if (not survey_cliff_spacings.is_empty() or profile is PitonSurveyRegion) and not skirt:return _survey_visual_mesh(k,spacing)
 	var ori:=_origin(k)
 	var cells:=TILE/spacing
 	var s:=SurfaceTool.new()
@@ -606,6 +606,8 @@ func _retire(k:Vector2i)->void:
 	fine.erase(k)
 	if is_instance_valid(coarse[k]):coarse[k].show()
 func _local_scatter(k:Vector2i,parent:Node3D)->void:
+	# Explicit real-source terrain pilot: no invented nonphysical rock field.
+	if profile is PitonSurveyRegion:return
 	# Non-colliding small ground rock/foliage dressing; solid boulders and
 	# trees/targets are the explicit physical placements from MountainWorld.
 	var ori:=_origin(k)
