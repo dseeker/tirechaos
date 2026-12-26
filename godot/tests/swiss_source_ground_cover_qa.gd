@@ -15,6 +15,8 @@ func run()->void:
 	var world:=SwissTerrain.new();root.add_child(world);world.build()
 	check(world.last_light_surface!=null and world.last_light_surface.road_mode,"exact actual source road surface loaded")
 	check(world.visual_material.shader.resource_path=="res://shaders/swiss_last_light_road_ground_pbr.gdshader" and world.visual_material.get_shader_parameter("near_full_pbr")==true,"native full ground material active")
+	var gain:Vector3=world.visual_material.get_shader_parameter("grass_source_chroma_gain")
+	check(gain.is_finite() and gain.x<.8 and absf(gain.y-1.)<.0001 and gain.z>.8,"actual measured grass-role chroma calibration active and source luminance preserved")
 	for role in ["gravel","forest","grass"]:
 		var complete:=true
 		for channel in ["color","normal","arm","height"]:

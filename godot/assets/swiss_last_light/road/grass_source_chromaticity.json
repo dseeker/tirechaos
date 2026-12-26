@@ -1,0 +1,24 @@
+{
+  "interpretation": "source-region vegetation chromaticity proxy only, aerial image is not absolute ground material reflectance; no source aerial shadows or canopy pixels are painted into the ground.",
+  "mask_decoded_rgb_sha256": "ee23af0eec67667873cca1ce626f40028bd9364cf7031f1c92dc6eb91d3385cf",
+  "median_linear_srgb": [
+    0.08865558628577294,
+    0.1301364766903643,
+    0.06480326669290577
+  ],
+  "median_srgb_8bit": [
+    84.0,
+    101.0,
+    72.0
+  ],
+  "patch_pixel_xyxy": [
+    4800,
+    800,
+    6400,
+    2400
+  ],
+  "selection": "grass role G>127, gravel role R<16; trim lowest/highest 20% sRGB luminance to exclude extremes",
+  "source": "\u00a9swisstopo swissimage-dop10_2022_2784-1189",
+  "source_samples": 59498,
+  "tiff_sha256": "ba3aa0a209c2a137123bcf55a548c0359cdd771acdff16a40b889566e75a3a03"
+}

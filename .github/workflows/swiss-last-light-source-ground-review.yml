@@ -97,7 +97,9 @@ jobs:
       - name: Acquire and verify official CC0 full ground PBR maps
         run: |
           set -euo pipefail
-          python3 godot/tools/fetch_swiss_last_light_ground.py --out godot/assets/swiss_last_light_ground | tee review/full-ground-source.log
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-numpy python3-pil
+          /usr/bin/python3 godot/tools/fetch_swiss_last_light_ground.py --out godot/assets/swiss_last_light_ground --source-chroma godot/assets/swiss_last_light/road/grass_source_chromaticity.json | tee review/full-ground-source.log
           cp godot/assets/swiss_last_light_ground/SOURCE-MATERIALS.json review/ground-source-manifest.json
       - name: Set up actual native renderer
         run: |

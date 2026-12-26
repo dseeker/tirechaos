@@ -34,5 +34,13 @@ static func create(layout:Dictionary)->ShaderMaterial:
 				var tex:=load(path) as Texture2D
 				if tex==null or tex.get_width()!=4096 or tex.get_height()!=4096:return null
 				material.set_shader_parameter("full_"+role+"_"+channel,tex)
+		var source_doc:Variant=JSON.parse_string(FileAccess.get_file_as_string(GROUND+"SOURCE-MATERIALS.json"))
+		if not source_doc is Dictionary:return null
+		var chroma:Dictionary=source_doc.get("grass_chromaticity",{})
+		var gain:Array=chroma.get("channel_gain_normalized_green",[])
+		if gain.size()!=3 or not bool(chroma.get("source_diffuse_luminance_preserved",false)):return null
+		var gain_v:=Vector3(float(gain[0]),float(gain[1]),float(gain[2]))
+		if not gain_v.is_finite() or gain_v.x<.2 or gain_v.z>2.:return null
+		material.set_shader_parameter("grass_source_chroma_gain",gain_v)
 		material.set_shader_parameter("near_full_pbr",true)
 	return material

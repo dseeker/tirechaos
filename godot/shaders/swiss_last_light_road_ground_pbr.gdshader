@@ -19,6 +19,15 @@ uniform sampler2D snow_color:source_color,repeat_enable,filter_linear_mipmap_ani
 uniform sampler2D snow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 // Optional native 4K originals, width 2m at each provider source page.
 uniform bool near_full_pbr=false;
+// Gain derived by comparing exact measured swisstopo grass-role chroma with
+// the original 4K provider median, not a fictional green tint. Preserve the
+// original source's per-texel linear luminance; never bake aerial shadows.
+uniform vec3 grass_source_chroma_gain=vec3(1.);
+vec3 grass_chroma(vec3 src){
+ vec3 weights=vec3(.2126,.7152,.0722);
+ vec3 calibrated=src*grass_source_chroma_gain;
+ return calibrated*(dot(src,weights)/max(.0001,dot(calibrated,weights)));
+}
 uniform sampler2D full_gravel_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_gravel_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D full_gravel_arm:repeat_enable,filter_linear_mipmap_anisotropic;
@@ -110,7 +119,7 @@ void fragment(){
    if(ground>.005)fq=source_uv(full_forest_height,base,clamp(slope*.016*relief,vec2(-.02),vec2(.02)));
    if(grass>.005)tq=source_uv(full_grass_height,base,clamp(slope*.009*relief,vec2(-.02),vec2(.02)));
   }
-  vec3 fc=texture(full_gravel_color,gq).rgb*road+texture(full_forest_color,fq).rgb*ground+texture(full_grass_color,tq).rgb*grass+r*rk+s*sn;
+  vec3 fc=texture(full_gravel_color,gq).rgb*road+texture(full_forest_color,fq).rgb*ground+grass_chroma(texture(full_grass_color,tq).rgb)*grass+r*rk+s*sn;
   vec3 packed_map=texture(full_gravel_arm,gq).rgb*road+texture(full_forest_arm,fq).rgb*ground+texture(full_grass_arm,tq).rgb*grass+vec3(1.,.86,0.)*rk+vec3(1.,.87,0.)*sn;
   vec2 nr=(texture(full_gravel_normal,gq).rg*2.-1.)*road+(texture(full_forest_normal,fq).rg*2.-1.)*ground+(texture(full_grass_normal,tq).rg*2.-1.)*grass+(texture(rock_normal,p/2.71).rg*2.-1.)*rk+(texture(snow_normal,p/3.).rg*2.-1.)*sn;
   float nz=sqrt(max(.012,1.-dot(nr,nr)));
