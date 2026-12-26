@@ -23,6 +23,10 @@ var survey_detail:SwissSurveyDetail
 const LAST_LIGHT=preload("res://scripts/swiss/swiss_last_light_survey_slice.gd")
 var last_light_surface:Variant
 const SOURCE_STREAM=preload("res://scripts/swiss/swiss_stage_source_neighborhood_streamer.gd")
+const REGIONAL_STREAM=preload("res://scripts/swiss/swiss_regional_source_streamer.gd")
+var regional_source:=false
+var regional_legacy_hold:Dictionary={}
+var regional_restore_bypass:=false
 var source_stream:Variant
 var source_stream_owner:=false
 var source_stream_tick:=-1
@@ -79,7 +83,8 @@ func build()->void:
 	if LAST_LIGHT.requested():
 		var slice:=LAST_LIGHT.new()
 		if slice.configure(self):last_light_surface=slice;survey_detail_enabled=true
-	var source_requested:=not WebProfile.compatibility() and "--swiss-source-neighborhood-stream" in OS.get_cmdline_user_args() and "--swiss-survey-detail-full" in OS.get_cmdline_user_args()
+	var regional_requested:=not WebProfile.compatibility() and "--swiss-source-region-stream" in OS.get_cmdline_user_args() and "--swiss-survey-detail-full" in OS.get_cmdline_user_args() and last_light_surface==null
+	var source_requested:=regional_requested or (not WebProfile.compatibility() and "--swiss-source-neighborhood-stream" in OS.get_cmdline_user_args() and "--swiss-survey-detail-full" in OS.get_cmdline_user_args())
 	if source_requested:survey_detail_enabled=true
 	if survey_detail_enabled:
 		survey_detail=SwissSurveyDetail.new()
@@ -106,7 +111,16 @@ func build()->void:
 		var replacement:=preload("res://scripts/swiss/swiss_last_light_material.gd").create()
 		if replacement!=null:visual_material=replacement
 		else:push_warning("Last Light Swiss native art unavailable; retain original material")
-	if source_requested:
+	if regional_requested and survey_detail!=null and survey_detail.full_coverage_enabled:
+		var dir:="res://assets/elevation/swiss/source_coverage/region"
+		var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("regional_source_manifest.json"))) if FileAccess.file_exists(dir.path_join("regional_source_manifest.json")) else null
+		if manifest is Dictionary:
+			var candidate:=REGIONAL_STREAM.new()
+			if candidate.configure(DEM,dir,manifest,visual_material):
+				source_stream=candidate;regional_source=true;candidate.region_world=self;add_child(candidate)
+			else:candidate.free()
+		if source_stream==null:push_warning("Swiss region stream disabled: exact staged data unavailable")
+	elif source_requested and not regional_requested:
 		var dir:="res://assets/elevation/swiss/source_coverage/extension"
 		var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("neighborhood_manifest.json")))
 		if manifest is Dictionary:
@@ -198,7 +212,7 @@ func _detail_cell(p:Vector2,micro:Vector2i)->Vector4:
 	var ix:=clampi(floori(uv.x),0,79);var iz:=clampi(floori(uv.y),0,79)
 	return Vector4(ix,iz,uv.x-float(ix),uv.y-float(iz))
 func height(x:float,z:float)->float:
-	if source_stream_owner and source_stream.owns(Vector2(x,z)):return source_stream.height(Vector2(x,z))
+	if source_stream!=null and source_stream.owns(Vector2(x,z)):return source_stream.height(Vector2(x,z))
 	if last_light_surface!=null and fine.has(last_light_surface.chunk) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
@@ -217,7 +231,7 @@ func _survey_probe_post(p:Vector2,micro:Vector2i)->float:
 	if edge<=0:return base
 	return base+survey_detail.probe_residual(p,micro)*(_detail_weight(p,micro)/edge)
 func survey_height_at(x:float,z:float)->float:
-	if source_stream_owner and source_stream.owns(Vector2(x,z)):return source_stream.height(Vector2(x,z))
+	if source_stream!=null and source_stream.owns(Vector2(x,z)):return source_stream.height(Vector2(x,z))
 	if last_light_surface!=null and last_light_surface.contains(Vector2(x,z)):return last_light_surface.height(Vector2(x,z))
 	if survey_detail==null:return _base_height(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
@@ -236,7 +250,7 @@ func _base_normal(x:float,z:float)->Vector3:
 	var h11:=_sample_vertex(ix+1,iz+1)
 	return Vector3(h01-h11,DEM.spacing_m,h10-h11).normalized()
 func normal_at(x:float,z:float)->Vector3:
-	if source_stream_owner and source_stream.owns(Vector2(x,z)):return source_stream.normal(Vector2(x,z))
+	if source_stream!=null and source_stream.owns(Vector2(x,z)):return source_stream.normal(Vector2(x,z))
 	if last_light_surface!=null and fine.has(last_light_surface.chunk) and last_light_surface.contains(Vector2(x,z)):return last_light_surface.normal(Vector2(x,z))
 	if survey_detail==null:return _base_normal(x,z)
 	var p:=Vector2(x,z);var micro:=survey_detail.micro_at(p)
@@ -255,6 +269,7 @@ func detail_snapshot()->Dictionary:
 	result["last_light_source_slice_spacing_m"]=.5 if last_light_surface!=null else 0.
 	result["last_light_source_slice_triangles"]=204800 if last_light_surface!=null and fine.has(last_light_surface.chunk) else 0
 	result["source_stream_owner"]=source_stream_owner
+	result["regional_source_stream"]=regional_source
 	result["detail_rejected"]=detail_rejected.duplicate()
 	if source_stream!=null:
 		result["source_stream"]=source_stream.snapshot()
@@ -386,10 +401,24 @@ func _advance_source_stream()->void:
 	if tick==source_stream_tick:return
 	source_stream_tick=tick
 	source_stream.advance_prewarm(1)
-	if source_stream.is_prepared():source_stream.commit(_source_probe())
+	if source_stream.is_prepared():
+		var probe:=_source_probe()
+		var result:Dictionary=source_stream.commit(probe)
+		if regional_source:
+			source_stream_owner=not source_stream.current_keys().is_empty()
+			# A human may relocate before an optional source tile finishes.
+			# Never replace the supporting legacy tile; discard only the
+			# fully prepared, disabled proposal and seek another ahead tile.
+			if not result.ok and probe!=null:
+				var p:=Vector2(probe.position.x,probe.position.z)
+				var key:Vector2i=source_stream.key_at(p)
+				if key in source_stream.pending_keys and not source_stream.owns_key(key) and source_stream.distance_to_tile(p,key)<REGIONAL_STREAM.SAFE_CLEARANCE:
+					source_stream.discard_prepared()
 
 func _service_source_stream(p:Vector3,v:Vector3)->void:
 	if source_stream==null:return
+	if regional_source:
+		_service_regional_source(p,v);return
 	var q:=Vector2(p.x,p.z);var probe:=_source_probe()
 	var actual_clear:=INF if probe==null else _source_distance(Vector2(probe.position.x,probe.position.z))
 	var near:=_source_distance(q)
@@ -423,6 +452,70 @@ func _service_source_stream(p:Vector3,v:Vector3)->void:
 			for active_key in source_stream.active.source:current.append(active_key)
 			current.sort()
 		if current!=want:source_stream.prewarm(want)
+	_advance_source_stream()
+
+func _set_legacy_surface_enabled(node:Node,on:bool)->void:
+	if node is CollisionObject3D and node.is_in_group(COLLISION_GROUP):node.collision_layer=1 if on else 0
+	for child in node.get_children():_set_legacy_surface_enabled(child,on)
+
+func _regional_legacy_ready(incoming:Array)->bool:
+	for k in incoming:
+		if not detail_patch_nodes.has(k) or not fine.has(survey_detail.chunk_at(k)):return false
+	return true
+
+func _regional_prepare_legacy_transfer(incoming:Array,outgoing:Array)->float:
+	var start:=Time.get_ticks_usec()
+	for k in outgoing:
+		var chunk:=survey_detail.chunk_at(k)
+		var saved:Dictionary=regional_legacy_hold.get(k,{})
+		var old:Variant=saved.get("node")
+		if fine.has(chunk):
+			var high:=survey_detail.active.has(k)
+			if is_instance_valid(old) and old.get_parent()==fine[chunk] and bool(saved.get("high",false))==high:
+				_set_legacy_surface_enabled(old,true);old.visible=true;detail_patch_nodes[k]=old
+			else:
+				if is_instance_valid(old):old.queue_free()
+				regional_restore_bypass=true;_add_patch(fine[chunk],chunk,k);regional_restore_bypass=false
+		elif is_instance_valid(old):old.queue_free()
+		regional_legacy_hold.erase(k)
+	for k in incoming:
+		var legacy:Node3D=detail_patch_nodes[k]
+		_disable_tree(legacy);legacy.visible=false
+		regional_legacy_hold[k]={"node":legacy,"high":survey_detail.active.has(k)}
+		detail_patch_nodes.erase(k)
+	source_ownership_events.append({"regional":true,"incoming":incoming.duplicate(),"outgoing":outgoing.duplicate()})
+	return float(Time.get_ticks_usec()-start)/1000.
+
+func _service_regional_source(p:Vector3,v:Vector3)->void:
+	var q:=Vector2(p.x,p.z);var probe:=_source_probe()
+	var actual:=q if probe==null else Vector2(probe.position.x,probe.position.z)
+	var near:=q.distance_to(q.clamp(REGIONAL_STREAM.REGION_MIN,REGIONAL_STREAM.REGION_MAX))
+	if near>350.:
+		if source_stream_owner and source_stream.retire_all(probe):source_stream_owner=false
+		return
+	if near<=130.:
+		var current:Array[Vector2i]=source_stream.current_keys()
+		var want:Array[Vector2i]=[]
+		var key:Vector2i=source_stream.key_at(q.clamp(REGIONAL_STREAM.REGION_MIN+Vector2.ONE*.1,REGIONAL_STREAM.REGION_MAX-Vector2.ONE*.1))
+		var direction:=Vector2(v.x,v.z)
+		if direction.length_squared()<.25:direction=Vector2(-1,0)
+		direction=direction.normalized()
+		# Current/source-support tile remains in the desired window whenever
+		# possible; a new tile must be outside the actual tire safety radius.
+		var candidates:Array[Vector2i]=[key]
+		var ahead:Vector2i=source_stream.key_at(q+direction*150.)
+		if ahead not in candidates:candidates.append(ahead)
+		var cardinal:Array[Vector2i]=[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
+		cardinal.sort_custom(func(a,b):return Vector2(a).dot(direction)>Vector2(b).dot(direction))
+		for step in cardinal:
+			if key+step not in candidates:candidates.append(key+step)
+		for k in candidates:
+			if not source_stream.eligible(k):continue
+			if k in current or source_stream.distance_to_tile(actual,k)>REGIONAL_STREAM.SAFE_CLEARANCE:
+				want.append(k)
+				if want.size()>=REGIONAL_STREAM.MAX_REGION_SOURCE:break
+		want.sort()
+		if not want.is_empty() and want!=current:source_stream.prewarm(want)
 	_advance_source_stream()
 
 func _finish_detail_prefetch(block:=false)->void:
@@ -494,7 +587,7 @@ func _activate(k:Vector2i)->void:
 	else:_build_surface(body,_fine_mesh(k),body.position)
 	add_child(body);fine[k]=body;coarse[k].visible=false;total_builds+=1
 func _add_patch(parent:Node3D,k:Vector2i,micro:Vector2i)->void:
-	if source_stream_owner and micro in SOURCE_STREAM.KEYS:return
+	if not regional_restore_bypass and source_stream_owner:\n		if regional_source and source_stream.owns_key(micro):return\n		if not regional_source and micro in SOURCE_STREAM.KEYS:return
 	var begin:=Time.get_ticks_usec()
 	var patch:=StaticBody3D.new();patch.name="Patch_%d_%d"%[micro.x,micro.y];patch.collision_layer=0;patch.collision_mask=0
 	var o:=survey_detail.micro_origin(micro);var chunk:=_chunk_origin(k)
