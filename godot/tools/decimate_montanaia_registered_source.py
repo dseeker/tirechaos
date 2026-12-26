@@ -97,17 +97,40 @@ for label,target in (("near",420000),("far",115000)):
  print("LOD AUDIT",label,json.dumps(stats),flush=True)
  assert len(f)<=target*1.03 and stats["steep_nearest_surface_error_median_p90_p95_p99_max_m"][1]<(.2 if label=="near" else .45)
  assert stats["nearest_surface_error_median_p90_p95_p99_max_m"][1]<(.18 if label=="near" else .4)
- np.savez(base/(label+"-geometry.npz"),positions=v,faces=f)
- # Export exactly geometry and source UV; original source JPEG later bound byte-for-byte.
- bpy.ops.export_scene.gltf(filepath=str(base/(label+".gltf")),export_format="GLTF_SEPARATE",use_selection=True,export_materials="NONE",export_normals=True,export_texcoords=True,export_apply=True,export_yup=True)
- gl=base/(label+".gltf");g=json.loads(gl.read_text());assert len(g["meshes"])==1
- for pr in g["meshes"][0]["primitives"]:
-  assert "TEXCOORD_0" in pr["attributes"] and "NORMAL" in pr["attributes"]
-  pr["material"]=0
- g["images"]=[{"uri":"original-photo.jpg","name":"University of Bologna original 8192 source photographic atlas"}]
- g["textures"]=[{"source":0,"sampler":0}];g["samplers"]=[{"magFilter":9729,"minFilter":9987,"wrapS":33071,"wrapT":33071}]
- g["materials"]=[{"name":"Original CVM photographic source; nonmetallic rock rendering","pbrMetallicRoughness":{"baseColorTexture":{"index":0},"metallicFactor":0.0,"roughnessFactor":.95}}]
- gl.write_text(json.dumps(g,separators=(",",":"))+"\n")
+ # Direct exact glTF pack: Blender exporter silently discarded 46 real nonzero-area near triangles
+ # when validating source topology. Preserve all audited original-source decimated triangles, geometry,
+ # and per-corner UVs here; no renderer-specific topology filtering.
+ corner=uvdata[loops].reshape(-1,2).astype("<f4")
+ vertex_ids=f.reshape(-1).astype("<u4")
+ vn=np.empty(len(v)*3,np.float32);mesh.vertices.foreach_get("normal",vn);vn=vn.reshape(-1,3)
+ length=np.linalg.norm(vn,axis=1)
+ assert np.all(np.isfinite(vn)) and float(length.min())>.01
+ vn/=length[:,None]
+ keys=np.c_[vertex_ids,corner.view("<u4").reshape(-1,2)]
+ uk,first,inverse=np.unique(keys,axis=0,return_index=True,return_inverse=True)
+ vi=vertex_ids[first]
+ gp=v[vi][:,[0,2,1]].copy().astype("<f4");gp[:,2]*=-1
+ gn=vn[vi][:,[0,2,1]].copy().astype("<f4");gn[:,2]*=-1
+ gu=corner[first].copy();gu[:,1]=1.-gu[:,1]
+ gi=inverse.astype("<u4").reshape(-1,3)
+ # Actual exported triangle positions exactly match audited geometry after Y-up rotation.
+ expected=v[f][:,:,[0,2,1]].copy();expected[:,:,2]*=-1
+ assert np.array_equal(gp[gi],expected) and len(gi)==len(f)
+ assert np.array_equal(gu[gi].reshape(-1,2)[:,0],corner[:,0]) and np.max(np.abs(gu[gi].reshape(-1,2)[:,1]-(1.-corner[:,1])))==0
+ np.savez(base/(label+"-geometry.npz"),positions=v,faces=f,source_uv_per_corner=corner,vertex_normals=vn)
+ arrays=[gp,gn,gu,gi];offset=0;views=[];accessors=[];chunks=[]
+ for i,arr in enumerate(arrays):
+  raw=np.ascontiguousarray(arr).tobytes();views.append({"buffer":0,"byteOffset":offset,"byteLength":len(raw),"target":34963 if i==3 else 34962});offset+=len(raw);chunks.append(raw)
+  acc={"bufferView":i,"componentType":5125 if i==3 else 5126,"count":arr.size if i==3 else len(arr),"type":"SCALAR" if i==3 else ("VEC2" if i==2 else "VEC3")}
+  if i==0:acc.update(min=gp.min(0).tolist(),max=gp.max(0).tolist())
+  accessors.append(acc)
+ buf=base/(label+".bin");buf.write_bytes(b"".join(chunks))
+ g={"asset":{"version":"2.0","generator":"Tire Chaos exact source-UV Blender-audited triangle pack"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0,"name":"MontanaiaOriginal_"+label}],"meshes":[{"name":"CVM original-source audited "+label,"primitives":[{"attributes":{"POSITION":0,"NORMAL":1,"TEXCOORD_0":2},"indices":3,"material":0}]}],"accessors":accessors,"bufferViews":views,"buffers":[{"uri":buf.name,"byteLength":offset}],"images":[{"uri":"original-photo.jpg","name":"University of Bologna original 8192 source photographic atlas"}],"textures":[{"source":0,"sampler":0}],"samplers":[{"magFilter":9729,"minFilter":9987,"wrapS":33071,"wrapT":33071}],"materials":[{"name":"Original CVM photographic source; nonmetallic rock rendering","pbrMetallicRoughness":{"baseColorTexture":{"index":0},"metallicFactor":0.0,"roughnessFactor":.95}}]}
+ gl=base/(label+".gltf");gl.write_text(json.dumps(g,separators=(",",":"))+"\n")
+ stats["gltf_actual_exact_triangles"]=len(gi)
+ stats["gltf_exact_triangle_positions_verified"]=True
+ stats["gltf_exact_original_uv_per_corner_verified"]=True
+ stats["gltf_split_uv_vertices"]=len(gp)
  stats["gltf_sha256"]=hashlib.sha256(gl.read_bytes()).hexdigest()
  stats["gltf_bytes"]=gl.stat().st_size
  stats["buffers"]=[{"uri":b["uri"],"bytes":(base/b["uri"]).stat().st_size,"sha256":hashlib.sha256((base/b["uri"]).read_bytes()).hexdigest()} for b in g["buffers"]]
