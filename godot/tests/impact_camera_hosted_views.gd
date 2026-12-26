@@ -73,15 +73,21 @@ func run()->void:
 	DirAccess.make_dir_recursive_absolute(output)
 	print("ACTUAL IMPACT DEVICE ",JSON.stringify({"renderer":method,"driver":driver,"device":device,"case":review_case,"variant":variant}))
 	RenderingServer.render_loop_enabled=false
+	# Fail closed on a fixture coroutine error rather than holding a runner.
+	create_timer(130.,true,false,true).timeout.connect(func():printerr("VISUAL REVIEW real-time watchdog");quit(9))
+	print("VISUAL REVIEW stage: instantiate")
 	var settings:=root.get_node("PlayerSettings")
 	settings.set_value("quality",2,false);settings.set_value("reduce_motion",false,false);settings.set_value("contact_shadows",false,false)
 	g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);await ticks(6)
 	g.career.read_only=true
-	g.career.progress.clean_stars=[3,3,3,3,3,3]
-	g.career.progress.clean_scores=[2000,3000,3500,4000,4500,5000]
+	for i in 6:
+		g.career.progress.clean_stars[i]=3
+		g.career.progress.clean_scores[i]=2000+i*500
+	print("VISUAL REVIEW stage: actual in-memory fixture profile")
 	if not g._career_set_stage(0,Runtime.Progress.Mode.CAREER):quit(3);return
 	g._select_tire(9 if native else 0)
 	await ticks(6)
+	print("VISUAL REVIEW stage: actual tyre selected ",g.career.selected_id)
 	var chosen:Dictionary={}
 	if native:chosen=_choose_crate()
 	else:
@@ -108,18 +114,21 @@ func run()->void:
 	g.camera.manual=DescentCamera.Shot.DIRECTOR;g.camera.shot=DescentCamera.Shot.CHASE;g.camera.shot_age=3.0;g.camera.initialized=false
 	g.camera.update_camera(.016,start,velocity,true,g.world)
 	for c in g.find_children("*","CanvasLayer",true,false):c.visible=false
+	print("VISUAL REVIEW stage: pre-impact actual camera warmup target ",target_id," start ",start)
 	paused=true
 	RenderingServer.render_loop_enabled=true
 	for i in 14:
 		await process_frame
 		await RenderingServer.frame_post_draw
-	await snap("00-staged-approach")
+	print("VISUAL REVIEW stage: framebuffer warmup complete")
+	snap("00-staged-approach")
 	paused=false
 	g.tire.freeze=false
 	g.tire.linear_velocity=velocity
 	g.tire.angular_velocity=g.tire.global_basis.z*(-CareerLaunchProfile.launch_spin(speed,spec.radius))
 	g.pre_contact_speed=speed;g.pre_contact_dir=velocity.normalized()
 	g.cinematic_clock_usec=Time.get_ticks_usec()
+	print("VISUAL REVIEW stage: physical release")
 	var was_active:=false
 	var had_actual_hit:=false
 	var i:=0
@@ -138,10 +147,10 @@ func run()->void:
 			if not g.career_hits.hits.has(target_id):printerr("Unexpected shot trigger");quit(6);return
 			had_actual_hit=true
 			if seq.elapsed-last_elapsed>=.10 or i==0:
-				await snap("impact_%02d"%i);i+=1;last_elapsed=seq.elapsed
+				snap("impact_%02d"%i);i+=1;last_elapsed=seq.elapsed
 		elif was_active:
 			if after==0:
-				await snap("99-return-follow")
+				snap("99-return-follow")
 				after+=1
 			break
 		elif g.state!="RUNNING":break
