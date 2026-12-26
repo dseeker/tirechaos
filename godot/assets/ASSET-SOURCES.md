@@ -231,3 +231,9 @@ once per GLB. The existing original terrain data, score and target identity are
 unchanged. Runtime support is desktop-only and explicitly opt-in while the
 environment-wide lookdev acceptance is pending. Web exports exclude these
 desktop experimental resources.
+
+## Industrial yard PBR visual pilot (native, opt-in only)
+
+- `--industrial-yard-pbr` uses the authentic [Asphalt 02](https://polyhaven.com/a/asphalt_02) scan by Rob Tuytel (Poly Haven [CC0](https://polyhaven.com/license)), photographed 3 m × 3 m. The existing Web/Compatibility and default shader remain unchanged; no friction, layout, collider or score edits. New shader selects correct concrete, asphalt and gravel color, tangent normals and AO/roughness with world-metre sampling and a small nonperiodic variation at material transitions. Native trial art flag is independent.
+- Original unmodified provider 1K JPEGs, 1024 × 1024 each: [albedo](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg), MD5 `fa19772d4817754c3efab708c651f5a8`; [OpenGL tangent normal](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg), MD5 `338da8de636ea36133170578cac82e8e`; [packed ARM (R ambient occlusion, G roughness, B metal)](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_arm_1k.jpg), MD5 `33820445f43af5e5ee484674b6939271`. Asphalt is dielectric; B remains unused intentionally.
+- Reference photographs: [Industrial yard at The Brook, Chatham](https://commons.wikimedia.org/wiki/File:Industrial_yard_at_The_Brook,_Chatham.jpg) (OathOn, CC0); [Warehouse Loading Dock](https://commons.wikimedia.org/wiki/File:Warehouse_Loading_Dock.JPG) (Jandrinov, PD author release); [Morehead City Container yard](https://commons.wikimedia.org/wiki/File:Morehead_City_Container_yard.jpg) (US DOT, public domain). Real reference only, not reconstructed/texture content.

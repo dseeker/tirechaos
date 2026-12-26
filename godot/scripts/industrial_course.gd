@@ -89,6 +89,7 @@ func build()->void:
 	ground_shader.set_shader_parameter("concrete_scale_m",4.5)
 	ground_shader.set_shader_parameter("gravel_scale_m",1.5)
 	ground_shader.set_shader_parameter("reference_weathering",reference_art_enabled)
+	_bind_native_yard_pbr()
 	_build_ground()
 	crate_mesh=_asset_mesh("res://assets/models/crate.glb")
 	barrel_mesh=_asset_mesh("res://assets/models/barrel.glb")
@@ -100,6 +101,25 @@ func build()->void:
 	_industrial_daylight()
 	probe.position=Vector3(4,surface_height(4,0)+3,0)
 	probe.size=Vector3(38,18,30)
+
+func _bind_native_yard_pbr()->void:
+	# The original Web/Compatibility shader remains byte-for-byte unchanged.
+	if not "--industrial-yard-pbr" in OS.get_cmdline_user_args() or not DesktopVisualQuality.active() or WebProfile.compatibility():return
+	var shader_path:="res://shaders/industrial_course_ground_detail.gdshader"
+	var paths:={"asphalt_color":"res://assets/industrial/pilot_asphalt_02_albedo.jpg","asphalt_normal":"res://assets/industrial/pilot_asphalt_02_normal.jpg","asphalt_arm":"res://assets/industrial/pilot_asphalt_02_arm.jpg"}
+	if not ResourceLoader.exists(shader_path):return
+	var measured:=ShaderMaterial.new()
+	measured.shader=load(shader_path) as Shader
+	if measured.shader==null:return
+	for parameter in paths:
+		if not ResourceLoader.exists(paths[parameter]):return
+		var map:=load(paths[parameter]) as Texture2D
+		if map==null or map.get_size()!=Vector2(1024,1024):return
+		measured.set_shader_parameter(parameter,map)
+	for parameter in ["gravel_color","gravel_normal","gravel_rough","concrete_color","concrete_normal","concrete_arm","concrete_scale_m","gravel_scale_m","reference_weathering"]:
+		measured.set_shader_parameter(parameter,ground_shader.get_shader_parameter(parameter))
+	measured.set_shader_parameter("asphalt_scale_m",3.0)
+	ground_shader=measured
 
 func _industrial_daylight()->void:
 	# Same calibrated photographic sky source used on the project's alpine stage.

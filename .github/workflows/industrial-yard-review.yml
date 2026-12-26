@@ -1,0 +1,96 @@
+name: Industrial measured yard PBR Forward+ software review
+on:
+  push:
+    branches: [godot/industrial-yard-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot editor and CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil
+          dpkg-query -W mesa-vulkan-drivers vulkan-tools libvulkan1 | tee review/packages.txt
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json')
+          test "${#icds[@]}" = 1
+          echo "VK_DRIVER_FILES=${icds[0]}" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=${icds[0]}" >> "$GITHUB_ENV"
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$RUNNER_TEMP/$editor"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/$editor" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import and verify actual CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          vulkaninfo --summary 2>&1 | tee review/vulkaninfo.txt
+          grep -q 'PHYSICAL_DEVICE_TYPE_CPU' review/vulkaninfo.txt
+          grep -Eiq 'llvmpipe|lavapipe' review/vulkaninfo.txt
+          godot_bin=Godot_v4.8-stable_linux.x86_64
+          "$godot_bin" --version | tee review/godot-version.txt
+          timeout 600s "$godot_bin" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed|Parse Error:' review/import.log
+      - name: Verify measured asset bytes and actual production physical course
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd godot/assets/industrial
+          printf '%s\n' 'fa19772d4817754c3efab708c651f5a8  pilot_asphalt_02_albedo.jpg' '338da8de636ea36133170578cac82e8e  pilot_asphalt_02_normal.jpg' '33820445f43af5e5ee484674b6939271  pilot_asphalt_02_arm.jpg' | md5sum -c -
+          cd ../../..
+          args=()
+          if [[ "${{ matrix.variant }}" = candidate ]]; then args+=(--industrial-yard-pbr); fi
+          timeout 160s Godot_v4.8-stable_linux.x86_64 --headless --path godot --fixed-fps 60 --script tests/industrial_reference_art_qa.gd -- --industrial-reference-art "${args[@]}" 2>&1 | tee review/physical-qa.log
+          ! grep -Ei 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:|^FAIL ' review/physical-qa.log
+      - name: Render five matched views, no fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$GITHUB_SHA"
+          args=()
+          if [[ "${{ matrix.variant }}" = candidate ]]; then args+=(--industrial-yard-pbr); fi
+          timeout --signal=TERM --kill-after=20s 2100s xvfb-run -a -s '-screen 0 640x480x24 -nolisten tcp' Godot_v4.8-stable_linux.x86_64 --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --resolution 480x270 --script tests/industrial_yard_hosted_views.gd -- --industrial-reference-art --capture-dir="$PWD/review" --capture-source-sha="$sha" "${args[@]}" 2>&1 | tee review/render.log
+          /usr/bin/python3 godot/tools/validate_industrial_yard_review.py --dir review --variant "${{ matrix.variant }}" --commit "$sha"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: industrial-yard-${{ matrix.variant }}
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: industrial-yard-*
+          path: review
+      - run: |
+          /usr/bin/python3 godot/tools/validate_industrial_yard_review.py --baseline review/industrial-yard-baseline --candidate review/industrial-yard-candidate --commit "$GITHUB_SHA" --output review/yard-metrics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: industrial-yard-metrics
+          path: review/yard-metrics.json
+          retention-days: 7
+
