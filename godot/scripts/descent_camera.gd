@@ -37,6 +37,7 @@ var gopro_cooldown:=0.0
 var visibility_corrections:=0
 var visibility_unresolved:=0
 var visibility_last:Dictionary={}
+var piton_cliff_view:Dictionary={}
 
 # Final eye repair after smoothing, not just the pre-smoothing destination.
 # Camera/intended lens only; visibility details included in actual traces.
@@ -156,7 +157,8 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		water_shot=false
 	var clearance:=maxf(0.0,p.y-world.height(p.x,p.z))
 	last_clearance=clearance
-	var fast_drop:=running and world.biome>=4 and clearance>2.8 and (v.length()>13.0 or v.y < -7.0)
+	var piton_drop:bool=running and manual==0 and PitonCliffCamera.active(world) and (clearance>1.5 or v.y < -5.0 or world.normal_at(p.x,p.z).y<.66)
+	var fast_drop:=running and (world.biome>=4 or piton_drop) and clearance>2.8 and (v.length()>13.0 or v.y < -7.0)
 	if fast_drop: aerial_hold=1.35
 	else: aerial_hold=maxf(0.0,aerial_hold-real_dt)
 	shot_age+=real_dt
@@ -233,7 +235,13 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			aperture=11.0
 			lens_profile="GOPRO_WIDE"
 		Shot.DRONE:
-			if world.biome==5 and running:
+			if piton_drop:
+				# Safe near front-side view of the tire in real measured cliff fall.
+				focus=p+forward*.42+Vector3.DOWN*minf(.85,clearance*.03)
+				offset=forward*5.2+side*3.8+Vector3.UP*2.7
+				focal_mm=37.0
+				focus_subject=p
+			elif world.biome==5 and running:
 				# A broad three-quarter cliff reveal shows the drop below the
 				# airborne tire; the near foreground remains identifiable.
 				var reveal:=clampf(clearance*.28+v.length()*.16,3.0,8.0)
@@ -245,7 +253,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 				offset=-forward*8.0+Vector3.UP*10.5+side*7.5
 				focal_mm=28.0
 			aperture=11.0
-			lens_profile="DRONE_WIDE"
+			lens_profile="PITON_CLIFF_REVEAL" if piton_drop else "DRONE_WIDE"
 		Shot.OVERHEAD:
 			focus=p+forward*1.6
 			offset=-forward*3.5+Vector3.UP*25.0+side*0.1
@@ -295,11 +303,16 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		if shot in [Shot.LAUNCH,Shot.CHASE,Shot.HERO]:
 			focus=p+(focus-p)*scale_factor
 		offset*=scale_factor
+	var piton_eye:bool=piton_drop and shot==Shot.DRONE
 	var dest:=focus+offset
+	if piton_eye:
+		piton_cliff_view=PitonCliffCamera.resolve(self,world,p,subject_radius,forward,side,dest)
+		dest=piton_cliff_view.position
+	else:piton_cliff_view.clear()
 	dest.y=maxf(dest.y,world.height(dest.x,dest.z)+0.85)
 	var ray:=PhysicsRayQueryParameters3D.create(ray_from,dest,1)
 	var obstruction:=get_world_3d().direct_space_state.intersect_ray(ray)
-	if not obstruction.is_empty():
+	if not obstruction.is_empty() and not piton_eye:
 		# A stationary action camera must never travel through terrain;
 		# abandon a blocked auto angle instead of dragging it along the hill.
 		if shot==Shot.GOPRO and manual==0:
@@ -330,7 +343,13 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		# the tire afterwards (only pans). A new manual mode resets it.
 		position=dest if shot==Shot.GOPRO and gopro_anchored else position.lerp(dest,smooth)
 	position.y=maxf(position.y,world.height(position.x,position.z)+0.65)
-	ensure_subject_visible(world,p)
+	if piton_eye:
+		piton_cliff_view=PitonCliffCamera.repair(self,world,p,subject_radius,forward,side,position,dest)
+		position=piton_cliff_view.position
+		# Keep actual tire in shot through a rapid vertical drop; no actor
+		# motion, simulation changes or manually posed camera screenshot.
+		focal=focus
+	else:ensure_subject_visible(world,p)
 	if position.distance_to(focal)>0.1:
 		look_at(focal,Vector3.UP)
 	apply_cinematic_lens(real_dt,world,focal_mm,aperture,focus_subject,deep_focus,lens_profile,reset_lens)

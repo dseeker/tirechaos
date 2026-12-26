@@ -423,6 +423,8 @@ func _process(_delta:float)->void:
 	var chosen_spacing:=maxi(4,profile.coarse_spacing_m/4)
 	for q in medium_wanted:
 		if medium_tiles.has(q) or fine.has(q) or survey_facet_active.has(q) or q in survey_facet_wanted:continue
+		# True 2m surveyed base must not be replaced by a 4m medium mesh.
+		if profile is PitonSurveyRegion and profile.refined_art and _base_spacing(q)<=chosen_spacing:continue
 		var start_us:=Time.get_ticks_usec()
 		coarse[q].mesh=_mesh(q,chosen_spacing,not bridges_enabled)
 		medium_tiles[q]=true
@@ -639,5 +641,13 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	inst.multimesh=mm
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(inst)
+func piton_source_lod_snapshot()->Dictionary:
+	var count:=0;var degraded:=0
+	if profile is PitonSurveyRegion and profile.refined_art:
+		for key in coarse:
+			if _base_spacing(key)<=2:
+				count+=1
+				if medium_tiles.has(key):degraded+=1
+	return {"continuous_2m_base_tiles":count,"degraded_source_medium_tiles":degraded}
 func snapshot()->Dictionary:
-	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	return {"coarse_tiles":coarse.size(),"piton_source_lod":piton_source_lod_snapshot(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}

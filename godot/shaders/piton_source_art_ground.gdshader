@@ -14,6 +14,8 @@ uniform vec4 flow_rect;
 uniform sampler2D continuous_photo:source_color,repeat_disable,filter_linear_mipmap_anisotropic;
 uniform vec4 continuous_rect;
 uniform bool continuous_source=false;
+uniform bool refined_art=false;
+uniform vec3 cliff2_mean=vec3(.11);
 // Natural photographed non-site-specific rock analogues, actual provider
 // metre dimensions. Source height texture affects only shading/parallax,
 // not rendered heightfield geometry or collisions.
@@ -57,7 +59,7 @@ vec3 surveyed_color(vec2 p){
  if(continuous_source){float t=source_weight(p,continuous_rect);if(t>0.)color=mix(color,texture(continuous_photo,source_uv(p,continuous_rect)).rgb,t);}
  return color;
 }
-vec3 tri_weights(vec3 n){vec3 w=pow(abs(n),vec3(5));return w/max(.001,dot(w,vec3(1.)));}
+vec3 tri_weights(vec3 n){vec3 w=pow(abs(n),vec3(refined_art?2.45:5.));return w/max(.001,dot(w,vec3(1.)));}
 vec3 tri_color(sampler2D tex,vec3 p,vec3 w){
  return texture(tex,p.zy/ROCK_WIDTH).rgb*w.x+texture(tex,p.xz/ROCK_WIDTH).rgb*w.y+texture(tex,p.xy/ROCK_WIDTH).rgb*w.z;
 }
@@ -78,6 +80,17 @@ float heat_distance(vec2 p){
  return d;
 }
 
+// Actual georeferenced source photocolor at roughly 16m macro scale;
+// no stretched near-vertical photo projection in steep PBR material.
+vec3 surveyed_macro(vec2 p){
+ vec3 color=textureLod(overview_photo,source_uv(p,overview_rect),3.).rgb;
+ float r=source_weight(p,rim_rect),c=source_weight(p,cones_rect),f=source_weight(p,flow_rect);
+ if(r>0.)color=mix(color,textureLod(rim_photo,source_uv(p,rim_rect),6.).rgb,r);
+ if(c>0.)color=mix(color,textureLod(cones_photo,source_uv(p,cones_rect),6.).rgb,c);
+ if(f>0.)color=mix(color,textureLod(flow_photo,source_uv(p,flow_rect),6.).rgb,f);
+ if(continuous_source){float t=source_weight(p,continuous_rect);if(t>0.)color=mix(color,textureLod(continuous_photo,source_uv(p,continuous_rect),5.).rgb,t);}
+ return color;
+}
 vec2 parallax_uv(sampler2D height_tex,vec2 uv,vec2 tangent_eye,float normal_eye,float relief){
  // One genuine height-map lookup models apparent close surface relief.
  // Never displaces a physical or rendered terrain vertex.
@@ -103,7 +116,7 @@ void fragment(){
  // 48°..73° true measured slope: replace stretched aerial imagery with
  // original physically scaled triplanar photographed rock, extending
  // across all measured steep faces, not one hero spot.
- float cliff_weight=smoothstep(.32,.68,1.-abs(n.y));
+ float cliff_weight=refined_art?smoothstep(.18,.79,1.-abs(n.y)):smoothstep(.32,.68,1.-abs(n.y));
  vec3 base=photo;
  vec3 normal_delta=vec3(0.);
  float rough=.86;float ao=1.;
@@ -135,10 +148,20 @@ void fragment(){
   vec3 r1=uv_color(dark_rock_color,a,b,c,w),r2=uv_color(cliff2_color,a2,b2,c2,w);
   // Real corrected site photocolor modulates the choice of two genuine
   // natural rock materials, but no vertical nadir projection remains.
-  float variant=smoothstep(.035,.18,dot(photo,LUMA));
+  vec3 macro_photo=refined_art?surveyed_macro(world_p.xz):photo;
+  float variant=smoothstep(.035,.18,dot(macro_photo,LUMA));
   vec3 rocky=mix(r1,r2,variant);
-  float macro=clamp(dot(photo,LUMA)/.085,.72,1.32);
-  rocky*=macro;
+  if(refined_art){
+   // Normalize both genuine PBR albedo maps to the measured source
+   // site's broad reflectance estimate; no abrupt scan-to-scan darkness jump.
+   float lm=clamp(dot(macro_photo,LUMA),.030,.22);
+   float norm1=clamp(lm/max(.004,dot(dark_rock_mean,LUMA)),.52,2.4);
+   float norm2=clamp(lm/max(.004,dot(cliff2_mean,LUMA)),.52,2.4);
+   rocky=mix(r1*norm1,r2*norm2,variant);
+  }else{
+   float macro=clamp(dot(photo,LUMA)/.085,.72,1.32);
+   rocky*=macro;
+  }
   base=mix(base,rocky,cliff_weight);
   if(near_field>.002){
    vec3 dn=mix(uv_normal(dark_rock_normal,a,b,c,w,n),uv_normal(cliff2_normal,a2,b2,c2,w,n),variant);
@@ -154,7 +177,30 @@ void fragment(){
  // solid real-photo rock crust with sparse exposed incandescent crevices
  // from the genuine displacement maps. Not a real photographed eruption.
  float heat=heat_distance(world_p.xz);
- if(heat<0.){
+ if(refined_art && heat<1.6){
+  // Irregular surface-only crust/heat detail follows the original
+  // signed thermal footprint. No blanket ellipse fill. The source
+  // displacement maps and actual slope create local feather variation.
+  vec2 q=world_p.xz;
+  float edge_a=texture(dark_rock_disp,q/11.).r;
+  float edge_b=texture(cliff2_disp,q/7.6).r;
+  float warp=(edge_a-.68)*8.+(edge_b-.60)*5.+(1.-abs(n.y))*1.8;
+  float weathered=(1.-smoothstep(.0,5.,heat+1.6-warp))*smoothstep(.48,.78,edge_a);
+  float boundary=smoothstep(-.05,3.8,-heat+warp);
+  float true_inside=smoothstep(.0,.45,-heat);
+  vec2 flow=q/ROCK_WIDTH+vec2(.021,-.014)*wind_clock;
+  float hd=texture(dark_rock_disp,flow).r;
+  float broad=texture(cliff2_disp,(q+vec2(wind_clock*.018,-wind_clock*.012))/18.).r;
+  float crack=(1.-smoothstep(.45,.55,hd))*mix(.32,1.,smoothstep(.50,.73,broad));
+  float broad_hot=(1.-smoothstep(.44,.57,broad))*smoothstep(80.,400.,distance_m)*.18;
+  float hot=max(crack,broad_hot)*boundary*true_inside;
+  float local_crust=smoothstep(.53,.79,broad)*boundary*true_inside;
+  vec3 crust=texture(dark_rock_color,flow).rgb;
+  float ratio=clamp(dot(crust,LUMA)/max(.004,dot(dark_rock_mean,LUMA)),.45,1.15);
+  ALBEDO=mix(ALBEDO,ALBEDO*ratio,.24*local_crust+.1*weathered);
+  ROUGHNESS=mix(ROUGHNESS,.55,hot);
+  EMISSION=vec3(1.,.165,.019)*hot*(physical_lights?3300.:1.65);
+ }else if(!refined_art && heat<0.){
   float core=smoothstep(.06,3.8,-heat);
   vec2 flow=world_p.xz/ROCK_WIDTH+vec2(.014,-.011)*wind_clock;
   float h=texture(dark_rock_disp,flow).r;

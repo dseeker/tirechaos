@@ -32,6 +32,7 @@ static func _source_art(mat:ShaderMaterial)->bool:
 			if tex==null:return false
 			var param:="dark_rock_disp" if role=="dark_rock" else ("cliff2_"+str({"diff":"color","nor_gl":"normal","rough":"rough","ao":"ao","disp":"disp"}[channel]))
 			mat.set_shader_parameter(param,tex)
+			if role=="dark_rock_02" and channel=="diff":mat.set_shader_parameter("cliff2_mean",_mean(tex.get_image()))
 	# Existing independently licensed original compact gravel scan 1.5m.
 	var base:="res://assets/terrain/rock_ground_"
 	for role in ["albedo","normal","roughness"]:
@@ -69,7 +70,9 @@ static func material(profile:PitonSurveyRegion)->ShaderMaterial:
 				var c:=image.get_pixel(x,y).srgb_to_linear();total+=Vector3(c.r,c.g,c.b);n+=1
 		if n>0:mat.set_shader_parameter("dark_rock_mean",total/float(n))
 	mat.set_shader_parameter("heat_zones",PackedVector4Array(profile.heat_zones))
-	if profile.source_art and not _source_art(mat):return null
+	if profile.source_art:
+		if not _source_art(mat):return null
+		mat.set_shader_parameter("refined_art",profile.refined_art)
 	mat.set_shader_parameter("continuous_source",profile.continuous)
 	mat.set_shader_parameter("physical_lights",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units")))
 	return mat

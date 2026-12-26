@@ -1,0 +1,122 @@
+name: Isolated Caldera source art refined actual gameplay QA
+on:
+  push:
+    branches: [godot/caldera-piton-source-art-refined]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-proof:
+    if: github.ref == 'refs/heads/godot/caldera-piton-source-art-refined'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51993389609
+          name: caldera-piton-genuine-survey-native-review-attempt-1
+          path: ${{ runner.temp }}/piton-original
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51997944778
+          name: piton-continuous-real-source-attempt-1
+          path: ${{ runner.temp }}/piton-contiguous
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52001547758
+          name: piton-source-art-evidence-attempt-1
+          path: ${{ runner.temp }}/piton-source-art
+      - name: Materialize exact verified source data only
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/piton-gameplay"
+          mkdir -p "$out/native" godot/assets/caldera_piton_source
+          git rev-parse HEAD > "$out/source.txt"
+          cp -a "$RUNNER_TEMP/piton-original/assets/." godot/assets/caldera_piton_source/
+          mkdir -p godot/assets/caldera_piton_continuous
+          cp -a "$RUNNER_TEMP/piton-contiguous/assets/." godot/assets/caldera_piton_continuous/
+          mkdir -p godot/assets/caldera_piton_art
+          cp -a "$RUNNER_TEMP/piton-source-art/assets/." godot/assets/caldera_piton_art/
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('godot/assets/caldera_piton_source')
+          digest=lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+          assert digest(p/'SOURCES.json')=='7ac28529c7a32624fcd5b83219a21bdd0aecb805000399dedf07f673e66e7044'
+          a=json.loads((p/'SOURCES.json').read_text())
+          for area in a['areas']:
+            d=p/area['id']
+            assert digest(d/'height.f32')==area['height_raw_sha256']
+            assert digest(d/'orthophoto.png')==area['photo_png_sha256']
+          print('VERIFIED ORIGINAL SOURCE 4/4 height and RGB hash pairs')
+          p=pathlib.Path('godot/assets/caldera_piton_continuous')
+          assert digest(p/'SOURCES.json')=='c40e40fc139256305a69fb7f448ccf669ff2a68185ef96dd959892ce41400807'
+          a=json.loads((p/'SOURCES.json').read_text())['area']
+          assert digest(p/'height.f32')==a['height_raw_sha256']
+          assert digest(p/'orthophoto.png')==a['photo_png_sha256']
+          print('VERIFIED CONTIGUOUS ORIGINAL 0.5m SOURCE')
+          p=pathlib.Path('godot/assets/caldera_piton_art')
+          assert digest(p/'SOURCES.json')=='3f99ba4eb974ef663f7e09d8b973ccc85c278f25d330c4664a09ac1e27ce6e91'
+          a=json.loads((p/'SOURCES.json').read_text())
+          assert digest(p/'continuous_delit.png')==a['derived_delit_sha256']
+          for role,asset in a['source_rock_materials'].items():
+            for f in asset['files'].values():assert digest(p/role/f['file'])==f['sha256']
+          print('VERIFIED ACTUAL SOURCE ART DE-LIT RGB AND SIX ORIGINAL PBR MAPS')
+          PY
+          cp godot/assets/caldera_piton_source/{SOURCES.json,NOTICE.md} "$out/"
+          cp godot/assets/caldera_piton_continuous/SOURCES.json "$out/CONTINUOUS-SOURCES.json"
+          cp godot/assets/caldera_piton_art/SOURCES.json "$out/ART-SOURCES.json"
+          timeout 900 godot --headless --path godot --editor --import --quit 2>&1 | tee "$out/import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/import.log"
+          timeout 120 godot --headless --path godot --check-only --script res://tests/piton_refined_art_gameplay_qa.gd 2>&1 | tee "$out/parse.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/parse.log"
+      - name: Legal native career launch and actual Jolt seam/collision QA
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/piton-gameplay"
+          XDG_DATA_HOME="$RUNNER_TEMP/piton-headless-save" timeout 900 godot --headless --path godot --fixed-fps 120 --script res://tests/piton_refined_art_gameplay_qa.gd -- --piton-survey --piton-continuous --piton-source-art --piton-source-art-refined --no-kilauea-survey 2>&1 | tee "$out/gameplay.log"
+          grep -E 'PITON GAMEPLAY QA [0-9]+ assertions, 0 failures' "$out/gameplay.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$out/gameplay.log"
+      - name: Real native Forward Plus software Vulkan moving gameplay frames
+        if: success()
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/piton-gameplay"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -s "$VK_ICD_FILENAMES"
+          XDG_DATA_HOME="$RUNNER_TEMP/piton-native-save" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 timeout 420 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --windowed --disable-vsync --fixed-fps 30 --script res://tests/piton_refined_art_gameplay_qa.gd -- --piton-survey --piton-continuous --piton-source-art --piton-source-art-refined --no-kilauea-survey --capture-dir="$out/native" 2>&1 | tee "$out/native.log"
+          grep -E 'PITON GAMEPLAY QA [0-9]+ assertions, 0 failures' "$out/native.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' "$out/native.log"
+          /usr/bin/python3 - "$out" <<'PY'
+          from PIL import Image,ImageDraw
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]); shots=sorted((p/'native').glob('*.png'))
+          assert len(shots)==2
+          board=Image.new('RGB',(1280,380*((len(shots)+1)//2)),(22,24,27)); d=ImageDraw.Draw(board)
+          for i,f in enumerate(shots):
+            im=Image.open(f).convert('RGB');assert im.size==(1280,720),im.size
+            x=(i%2)*640;y=(i//2)*380
+            board.paste(im.resize((640,360)),(x,y+20));d.text((x+10,y+3),f.stem+' / actual native software Vulkan gameplay',fill=(240,240,240))
+          board.save(p/'piton-native-gameplay-board.jpg',quality=91)
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: caldera-piton-refined-art-gameplay-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/piton-gameplay/
+          if-no-files-found: warn
+          retention-days: 7
