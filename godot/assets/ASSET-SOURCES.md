@@ -231,3 +231,17 @@ once per GLB. The existing original terrain data, score and target identity are
 unchanged. Runtime support is desktop-only and explicitly opt-in while the
 environment-wide lookdev acceptance is pending. Web exports exclude these
 desktop experimental resources.
+
+### Swiss source-derived optical forest pilot
+The existing licensed Tevy CC0 Norway spruce and Scots pine LOD2 sources (see
+original `models/mature_spruce/SOURCES.json` and
+`models/upland_mature/scots-pine/SOURCES.json`) were rasterized into 32 actual
+azimuth/elevation color/alpha and object-normal projections per species.
+The derived `models/swiss_forest_view/SOURCE-VIEWS.json` records exact pinned
+source SHA, source metric root/height, projection bounds, per-view opaque
+normal/alpha measurements and SHA-256 for each atlas; original texture and
+linear source vertex color are retained, no fake light baked into color.
+Source models and near/mid PBR remain shared. New optical source resources
+are CC0 derivatives, not a claim that the actual Swiss tree sites were scanned.
+Desktop opt-in only, excluded from Web. CPU raster executed and validated;
+Godot native visual and gameplay acceptance still pending.
