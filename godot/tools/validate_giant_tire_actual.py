@@ -1,0 +1,32 @@
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]); kind=sys.argv[2]; target={'monster_truck','mining_truck','ultra_mining_truck'}
+def read(arm,n):return json.loads((root/arm/n).read_text())
+if kind=='studio':
+ a,b=[read(x,'actual-shape-physical.json') for x in ('baseline','candidate')]
+ assert len(a)==len(b)==15
+ for x,y in zip(a,b):
+  assert x['id']==y['id']
+  for k in ('physical_spec','inertia'):assert x[k]==y[k],(x['id'],k)
+  for k in ('radius','width','bead'):assert abs(x[k]-y[k])<.001,(x['id'],k)
+  assert x['inner_vertices']>0 and y['inner_vertices']>0
+  changed=x['id'] in target
+  assert not x['active'] and not x['texture']
+  assert y['active']==changed
+  assert (x['vertex_hash']!=y['vertex_hash'])==changed
+  assert (x['normal_hash']!=y['normal_hash'])==changed
+  assert bool(y['texture'])==changed
+ for x in ('baseline','candidate'):
+  assert len(list((root/x/'studio').glob('*.png')))==15
+  assert len(list((root/x/'studio/crown').glob('*.png')))==3
+  g=read(x,'garage/actual-garage.json');assert len(g)==15
+  for y in g:assert y['source_enabled']==(x=='candidate' and y['id'] in target)
+else:
+ a,b=[read(x,'actual-game.json') for x in ('baseline','candidate')]
+ assert a['id']==b['id'] and a['id'] in target and len(a['rows'])==len(b['rows'])==80
+ assert a['actual_legal_launch'] and b['actual_legal_launch']
+ for x,y in zip([a['initial']]+a['rows'],[b['initial']]+b['rows']):
+  for k in ('position','velocity','spin','mass','inertia','camera','score','state','contact_a','contact_b'):assert x[k]==y[k],(a['id'],k,x[k],y[k])
+  assert not x['source_enabled'] and y['source_enabled'] and y['source'].endswith(a['id']+'-residual.png')
+ assert a['actual_distance']==b['actual_distance']>0
+(root/'actual-physical-parity.json').write_text(json.dumps({'actual_same_physics':True,'kind':kind},indent=2))
+print('PASS exact observed visual routing and preserved actual physics',kind)
