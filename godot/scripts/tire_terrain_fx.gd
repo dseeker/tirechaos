@@ -221,7 +221,14 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 		if node.get_parent()==self and not node.is_queued_for_deletion():active.append(node)
 	while active.size()>=ROCK_CAP:active.pop_front().queue_free()
 	var rubber:=CPUParticles3D.new()
-	rubber.amount=count
+	var medium_shards:Dictionary={}
+	if MaterialShardFX.enabled():
+		var energy:=.5*mass*incoming.length_squared()
+		var rubber_shards:=MaterialShardFX.spawn(self,p,incoming,MaterialShardFX.RUBBER,radius,energy,impulse,low_cost,floori(count*.25))
+		var mineral_shards:Dictionary={}
+		if impulse>=50.0:mineral_shards=MaterialShardFX.spawn(self,p,incoming,MaterialShardFX.MINERAL,radius*.7,energy*.35,impulse,low_cost,3 if low_cost else 6)
+		medium_shards={"rubber":rubber_shards,"mineral":mineral_shards,"count":int(rubber_shards.get("count",0))+int(mineral_shards.get("count",0))}
+	rubber.amount=maxi(1,count-int(medium_shards.get("count",0)))
 	rubber.one_shot=true
 	rubber.explosiveness=.98
 	rubber.lifetime=.65
@@ -252,6 +259,7 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	var box:=piece.get_aabb().size
 	data["actual_bound_fleck_mesh"]={"type":piece.get_class(),"aabb_m":[box.x,box.y,box.z],"actual_scale_max":rubber.scale_amount_max,"actual_max_extent_m":maxf(maxf(box.x,box.y),box.z)*rubber.scale_amount_max,"actual_particle_count":rubber.amount,"visual_only":true}
 	data["actual_bound_fleck_mesh"]["texture_only"]=textured
+	if not medium_shards.is_empty():data["actual_bound_fleck_mesh"]["medium_shards"]=medium_shards
 	if textured:
 		data["actual_bound_fleck_mesh"]["source_atlas"]=ImpactContactAtlas.SOURCE
 		data["actual_bound_fleck_mesh"]["sprite_shader"]=(piece.surface_get_material(0) as ShaderMaterial).shader.resource_path
@@ -259,3 +267,4 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	add_child(rubber);rubber.global_position=p;rubber.add_to_group(ROCK_GROUP);rubber.emitting=true
 	get_tree().create_timer(1.05,false).timeout.connect(func():if is_instance_valid(rubber):rubber.queue_free())
 	return data
+
