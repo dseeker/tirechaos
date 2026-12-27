@@ -1,0 +1,34 @@
+name: Tajogaite integrated source Web fallback acceptance
+on:
+  push:
+    branches: ['godot/tajogaite-source-integration-web-ui-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, world-preview]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          FLAGS=()
+          [[ "${{ matrix.profile }}" != world-preview ]] || FLAGS+=(--world-preview)
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" "${FLAGS[@]}" 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 godot/tools/qa_tajogaite_browser_fallback.py "$RUNNER_TEMP/web" review "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tajogaite-browser-${{ matrix.profile }}-actual
+          path: review/

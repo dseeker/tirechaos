@@ -136,6 +136,12 @@ func _process(delta:float) -> void:
 			status["garage_visible"]=garage.visible
 			if garage.visible and is_instance_valid(garage.stage_picker):
 				status["garage_selected_stage"]=garage.stage_picker.selected
+				# Independent QA child only: read-only actual stage picker layout/focus.
+				var stage_rect:Rect2=garage.stage_picker.get_global_rect()
+				var stage_view:Rect2=garage.get_viewport().get_visible_rect()
+				status["garage_stage_center_normalized"]=[(stage_rect.get_center().x-stage_view.position.x)/stage_view.size.x,(stage_rect.get_center().y-stage_view.position.y)/stage_view.size.y]
+				status["garage_stage_popup_visible"]=garage.stage_picker.get_popup().visible
+				status["garage_stage_popup_focus"]=garage.stage_picker.get_popup().get_focused_item()
 				var choices:Array[bool]=[]
 				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
 				status["garage_available_stages"]=choices
