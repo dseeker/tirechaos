@@ -30,7 +30,8 @@ func observe_body(tire:TireDeformableBody,terrain_group:String,kind_at:Callable,
 		surface="WATER";contact_seconds=0.0;airborne_seconds=0.0
 	elif grounded:
 		surface=String(kind_at.call(strongest.point))
-		if surface in ["","ROCK","WATER"]:surface="BASALT"
+		if surface in ["","ROCK","WATER","ROAD_HARD"]:surface="BASALT"
+		if surface=="ROAD_NATURAL":surface="DIRT"
 		# Suppress one-tick solver gaps and repeated resting impulses. Power
 		# represents contact impulse per kg, not arbitrary enormous truck mass.
 		var jump:=float(strongest.impulse)/maxf(tire.mass,0.01)

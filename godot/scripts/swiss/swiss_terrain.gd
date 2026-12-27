@@ -26,6 +26,7 @@ const SOURCE_STREAM=preload("res://scripts/swiss/swiss_stage_source_neighborhood
 const REGIONAL_STREAM=preload("res://scripts/swiss/swiss_regional_source_streamer.gd")
 var regional_source:=false
 var regional_photo:Variant
+var regional_road:SwissRegionalRoadMask
 var regional_legacy_hold:Dictionary={}
 var regional_restore_bypass:=false
 var regional_last_commit_tick:=-100000
@@ -135,6 +136,13 @@ func build()->void:
 		var photo:=preload("res://scripts/swiss/swiss_regional_photo_streamer.gd").new()
 		if photo.configure(visual_material,"res://assets/elevation/swiss/source_coverage/photo_macro"):regional_photo=photo
 		else:push_warning("Swiss regional photo source unavailable; original material retained")
+	if regional_source and regional_photo!=null and "--swiss-regional-road-source" in OS.get_cmdline_user_args() and not WebProfile.compatibility():
+		var road:=SwissRegionalRoadMask.new()
+		if road.configure(visual_material):
+			regional_road=road
+			source_stream.mapped_road_roles=road.roles
+		else:push_warning("Verified official regional road source or actual PBR assets unavailable; original material retained")
+
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
@@ -307,6 +315,14 @@ func surface_fx_height(x:float,z:float)->float:return height(x,z)
 func surface_kind(x:float,z:float)->String:
 	if in_lake(x,z):return "WATER"
 	return _surface_material(x,z,absolute_elevation(x,z),normal_at(x,z).y)
+# Preserve original authored placement registries: surface_kind is baseline
+# geography for scenery/targets. Actual contact role is the verified map
+# partition used by terrain face materials and rolling/fitting/foley.
+func contact_surface_kind(x:float,z:float)->String:
+	var prior:=surface_kind(x,z)
+	if prior=="WATER" or regional_road==null:return prior
+	var kind:=SwissRegionalRoadMask.kind_at(regional_road.roles,Vector2(x,z))
+	return prior if kind.is_empty() else kind
 func _surface_material(x:float,z:float,altitude:float,ny:float)->String:
 	var snowline:=2100.0+90.0*sin(x*.004+z*.003)+70.0*cos(z*.006-x*.003)
 	if altitude>snowline-45.0 and ny>.74 and (sin(x*.013+z*.011)*cos(z*.018-x*.007)>.46 or ny>.96):return "ICE"
@@ -322,7 +338,9 @@ func water_site_at(x:float,z:float)->int:
 	return -1
 func in_lake(x:float,z:float)->bool:return water_site_at(x,z)>=0
 func traction(x:float,z:float)->float:
-	match surface_kind(x,z):
+	match contact_surface_kind(x,z):
+		"ROAD_HARD":return .82
+		"ROAD_NATURAL":return .60
 		"POWDER":return .28
 		"ICE":return .09
 		"ROCK":return .68
@@ -574,6 +592,33 @@ func _service_regional_source(p:Vector3,v:Vector3)->void:
 		if want!=current and Engine.get_physics_frames()-regional_last_commit_tick>=120:source_stream.prewarm(want)
 	_advance_source_stream()
 
+func prepare_regional_exploration_destination(q:Vector2,heading_deg:float)->Dictionary:
+	# User's actual public destination selection; keep the old tire frozen
+	# while optional high-resolution source is safely prepared. No source
+	# readiness wait on Web, regular scenes, protected tarns or outside pack.
+	var started:=Time.get_ticks_msec()
+	if not regional_source or source_stream==null:return {"ready":false,"status":"disabled","wait_ms":0}
+	var key:Vector2i=source_stream.key_at(q)
+	if not source_stream.eligible(key):return {"ready":false,"status":"not_in_optional_region","wait_ms":0}
+	if source_stream.owns(q):return {"ready":true,"status":"resident","wait_ms":0}
+	var probe:=_source_probe()
+	if probe==null or not probe.freeze or source_stream.distance_to_tile(Vector2(probe.position.x,probe.position.z),key)<=REGIONAL_STREAM.SAFE_CLEARANCE:
+		return {"ready":false,"status":"safe_legacy_fallback","wait_ms":0}
+	var direction:=Vector3(sin(deg_to_rad(heading_deg)),0,-cos(deg_to_rad(heading_deg)))
+	# Heading only prioritizes optional geographic data, never moves body.
+	var focus:=Vector3(q.x,world_height_for_placement(q),q.y)
+	var stage:=get_parent()
+	for tick in range(Engine.physics_ticks_per_second*4):
+		if not is_instance_valid(probe) or not probe.freeze or stage.get("state")!="READY":break
+		if Time.get_ticks_msec()-started>=4000:break
+		if source_stream.is_prepared() and key not in source_stream.pending_keys:source_stream.discard_prepared()
+		request_chunks(focus,direction*14.)
+		if source_stream.owns(q):return {"ready":true,"status":"prepared","wait_ms":Time.get_ticks_msec()-started}
+		await get_tree().physics_frame
+	return {"ready":source_stream.owns(q),"status":"bounded_legacy_fallback","wait_ms":Time.get_ticks_msec()-started}
+
+func world_height_for_placement(q:Vector2)->float:return height(q.x,q.y)
+
 func _finish_detail_prefetch(block:=false)->void:
 	if not detail_thread.is_started() or (detail_thread.is_alive() and not block):return
 	var start:=Time.get_ticks_usec();var joining:=detail_thread.is_alive()
@@ -595,7 +640,7 @@ func _record_detail_rejection(result:Dictionary)->void:
 
 func _detail_job(micro:Vector2i)->Dictionary:
 	var k:=survey_detail.chunk_at(micro)
-	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray()),"source_path":survey_detail._path(k)}
+	return {"key":micro,"base":DEM.elevation_m,"ponds":ponds.duplicate(true),"residual":survey_detail.cache.get(k,PackedByteArray()),"source_path":survey_detail._path(k),"mapped_road_roles":regional_road.roles if regional_road!=null else PackedByteArray()}
 func prefetch_near(p:Vector3,v:=Vector3.ZERO)->void:
 	if survey_detail!=null:_schedule_detail_prefetch(p,v)
 	_advance_source_stream()
@@ -688,6 +733,9 @@ func _build_surface(body:StaticBody3D,mesh:ArrayMesh,origin:Vector3)->void:
 				if Vector2(mid.x,mid.z).distance_to(pond.center)<float(pond.radius)*1.02 and mid.y<float(pond.level):water=true;break
 			kind="WATER" if water else _surface_material(mid.x,mid.z,altitude_m(mid.y),(c-a).cross(b-a).normalized().y)
 		else:kind=surface_kind(mid.x,mid.z)
+		if kind!="WATER" and regional_road!=null:
+			var road_kind:=SwissRegionalRoadMask.kind_at(regional_road.roles,Vector2(mid.x,mid.z))
+			if not road_kind.is_empty():kind=road_kind
 		if not groups.has(kind):groups[kind]=[]
 		var faces:Array=groups[kind]
 		faces.append(a);faces.append(b);faces.append(c)
@@ -702,7 +750,7 @@ func _install_groups(body:StaticBody3D,mesh:ArrayMesh,groups:Dictionary)->void:
 		surface.add_to_group(COLLISION_GROUP);surface.add_to_group("terrain_surface")
 		surface.set_meta("surface_kind",kind)
 		var pm:=PhysicsMaterial.new()
-		pm.friction={"ICE":.09,"POWDER":.28,"ROCK":.68,"GRASS":.72,"WATER":.40}[kind]
+		pm.friction={"ICE":.09,"POWDER":.28,"ROCK":.68,"GRASS":.72,"WATER":.40,"ROAD_HARD":.82,"ROAD_NATURAL":.60}[kind]
 		pm.bounce=.025 if kind in ["ICE","POWDER"] else .04
 		surface.physics_material_override=pm
 		var c:=CollisionShape3D.new();var shape:=ConcavePolygonShape3D.new()

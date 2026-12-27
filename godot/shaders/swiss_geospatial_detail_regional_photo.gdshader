@@ -17,6 +17,7 @@ varying vec3 world_p;
 varying vec3 world_n;
 #include "res://shaders/swiss_surface_common.gdshaderinc"
 #include "res://shaders/swiss_regional_photo_chroma.gdshaderinc"
+#include "res://shaders/swiss_regional_road_surface.gdshaderinc"
 #include "res://shaders/swiss_surface_detail.gdshaderinc"
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
@@ -60,5 +61,11 @@ void fragment(){
  ROUGHNESS=mix(clamp(texture(snow_roughness,world_p.xz/4.0).r*c.x+texture(rock_roughness,world_p.xz/4.5).r*c.y+texture(grass_roughness,world_p.xz/2.4).r*c.z,.60,.99),.9,far_m);
  SPECULAR=swiss_visual_grade?.16:.24;
  AO=1.0;
+ }
+
+ if(regional_road_enabled){
+ vec3 road_col=ALBEDO;vec3 road_n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);float road_r=ROUGHNESS,road_s=SPECULAR,road_ao=AO;
+ swiss_regional_road_apply(world_p,n,far_m,road_col,road_n,road_r,road_s,road_ao);
+ ALBEDO=road_col;NORMAL=normalize((VIEW_MATRIX*vec4(road_n,0.)).xyz);ROUGHNESS=road_r;SPECULAR=road_s;AO=road_ao;
  }
 }

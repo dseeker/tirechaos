@@ -13,10 +13,12 @@ var residual:PackedByteArray
 var micro:Vector2i
 var origin:Vector2
 var coarse:Vector2i
+var mapped_road_roles:=PackedByteArray()
 func build(job:Dictionary)->Dictionary:
 	var t:=Time.get_ticks_usec()
 	base=job.base;ponds=job.ponds;micro=job.key;origin=ORIGIN+Vector2(micro)*MICRO;coarse=Vector2i(floori(micro.x/4.),floori(micro.y/4.))
 	residual=job.get("residual",PackedByteArray())
+	mapped_road_roles=job.get("mapped_road_roles",PackedByteArray())
 	if residual.is_empty():
 		var path:String=job.get("source_path","")
 		if path.is_empty() or not FileAccess.file_exists(path):return {"key":micro,"valid":false,"status":"unavailable"}
@@ -87,6 +89,8 @@ func _base_visual_normal(p:Vector2)->Vector3:
 func _kind(p:Vector3,ny:float)->String:
 	for pond in ponds:
 		if Vector2(p.x,p.z).distance_to(pond.center)<float(pond.radius)*1.02 and p.y<float(pond.level):return "WATER"
+	var road:=SwissRegionalRoadMask.kind_at(mapped_road_roles,Vector2(p.x,p.z))
+	if not road.is_empty():return road
 	var altitude:=p.y+1000.;var snowline:=2100.+90.*sin(p.x*.004+p.z*.003)+70.*cos(p.z*.006-p.x*.003)
 	if altitude>snowline-45. and ny>.74 and (sin(p.x*.013+p.z*.011)*cos(p.z*.018-p.x*.007)>.46 or ny>.96):return "ICE"
 	if altitude>snowline and ny>.66:return "POWDER"

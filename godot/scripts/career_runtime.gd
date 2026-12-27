@@ -106,7 +106,7 @@ func resolved_fitting_id(tire_id:String="")->String:
 	return requested if Fittings.allowed(requested,id,progress,mode,fitting_recordless(),developer_fitting_recordless()) else "stock"
 func fitting_grip(surface:String,tire_id:String="")->float:
 	var id:=selected_id if tire_id.is_empty() else tire_id
-	var kind:="BASALT" if surface=="ROCK" else surface
+	var kind:="BASALT" if surface in ["ROCK","ROAD_HARD"] else "DIRT" if surface=="ROAD_NATURAL" else surface
 	return Fittings.grip_multiplier(resolved_fitting_id(id),id,kind,progress,mode,fitting_recordless(),developer_fitting_recordless())
 func fitting_yield(material:String,tread_contact:bool)->float:
 	return Fittings.yield_energy_multiplier(resolved_fitting_id(),selected_id,material,tread_contact,progress,mode,fitting_recordless(),developer_fitting_recordless())

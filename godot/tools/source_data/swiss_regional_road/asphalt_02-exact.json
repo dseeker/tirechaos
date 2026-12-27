@@ -1,0 +1,37 @@
+{
+  "asset": "asphalt_02",
+  "license": "CC0",
+  "provider_api_sha256": "1249520977b7ba990db96a9b4dea2d7d5b8ff6d70c61a7d348310e92f68130d2",
+  "files": [
+    {
+      "role": "diff",
+      "file": "asphalt_02_diff.jpg",
+      "provider": {
+        "size": 3075676,
+        "md5": "336af399fd98a39ab986d8b3bf73b4ff",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg"
+      },
+      "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c"
+    },
+    {
+      "role": "nor_gl",
+      "file": "asphalt_02_nor_gl.jpg",
+      "provider": {
+        "size": 4943950,
+        "md5": "77ebd1cc0b020ccaa1c6b58f103d1f75",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg"
+      },
+      "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21"
+    },
+    {
+      "role": "rough",
+      "file": "asphalt_02_rough.jpg",
+      "provider": {
+        "size": 2230457,
+        "md5": "6fe669ab38640ef2009d6a28d1ad5ee9",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_rough_2k.jpg"
+      },
+      "sha256": "b9a516b61b7040a9245ac206642d5f767ad9589a0169c4a1668221429e8a998c"
+    }
+  ]
+}

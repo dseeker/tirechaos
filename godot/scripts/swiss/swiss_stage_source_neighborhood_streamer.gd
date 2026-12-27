@@ -36,6 +36,8 @@ var max_prepared_triangles:=0
 var source_read_count:=0
 var visual_material:ShaderMaterial
 var owner_enabled:=false
+# Immutable data only; worker reads same pinned mask as visual material.
+var mapped_road_roles:=PackedByteArray()
 
 func configure(base_res:Resource,dir:String,m:Dictionary,mat:ShaderMaterial)->bool:
 	visual_material=mat
@@ -120,6 +122,8 @@ func _block_data(id:Vector4i,n:Variant)->Dictionary:
 	return {"mode":"native_05" if use_source else "native_2m","step":step,"cells":cells,"stride":stride,"values":values,"hash":ctx.finish().hex_encode(),"faces":cells*cells*2}
 
 func _kind(p:Vector3,ny:float)->String:
+	var road:=SwissRegionalRoadMask.kind_at(mapped_road_roles,Vector2(p.x,p.z))
+	if not road.is_empty():return road
 	var altitude:=p.y+1000.
 	var snowline:=2100.+90.*sin(p.x*.004+p.z*.003)+70.*cos(p.z*.006-p.x*.003)
 	if altitude>snowline-45 and ny>.74 and (sin(p.x*.013+p.z*.011)*cos(p.z*.018-p.x*.007)>.46 or ny>.96):return "ICE"
@@ -164,7 +168,7 @@ func _make_block(id:Vector4i,desc:Dictionary)->Dictionary:
 		var surface:=StaticBody3D.new();surface.collision_layer=0;surface.collision_mask=0
 		surface.add_to_group("swiss_snow_surface");surface.add_to_group("terrain_surface")
 		surface.set_meta("surface_kind",kind)
-		var pm:=PhysicsMaterial.new();pm.friction={"ICE":.09,"POWDER":.28,"ROCK":.68,"GRASS":.72}[kind];pm.bounce=.025 if kind in ["ICE","POWDER"] else .04
+		var pm:=PhysicsMaterial.new();pm.friction={"ICE":.09,"POWDER":.28,"ROCK":.68,"GRASS":.72,"ROAD_HARD":.82,"ROAD_NATURAL":.60}[kind];pm.bounce=.025 if kind in ["ICE","POWDER"] else .04
 		surface.physics_material_override=pm
 		var c:=CollisionShape3D.new();var shape:=ConcavePolygonShape3D.new()
 		shape.set_faces(desc.groups[kind]);c.shape=shape;surface.add_child(c);body.add_child(surface)

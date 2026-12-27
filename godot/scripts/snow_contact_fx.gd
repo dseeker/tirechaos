@@ -94,6 +94,7 @@ func reset_contact()->void:
 # High, steep glazed faces get a light ice scrape, never loose powder.
 func kind_at(p:Vector3)->String:
 	if not is_instance_valid(terrain) or terrain.outside_map(p):return ""
+	if terrain.has_method("contact_surface_kind"):return String(terrain.contact_surface_kind(p.x,p.z))
 	if terrain.has_method("surface_kind"):return String(terrain.surface_kind(p.x,p.z))
 	if terrain.has_method("absolute_elevation"):
 		if float(terrain.absolute_elevation(p.x,p.z))<5700.0:return ""

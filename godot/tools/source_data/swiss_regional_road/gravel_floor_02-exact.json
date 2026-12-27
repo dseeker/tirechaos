@@ -1,0 +1,37 @@
+{
+  "asset": "gravel_floor_02",
+  "license": "CC0",
+  "provider_api_sha256": "83629de0e9ea884ee2bf57c44fd6dafe6a9e45ea3095ca057bdaf4b6eb768481",
+  "files": [
+    {
+      "role": "diff",
+      "file": "gravel_floor_02_diff.jpg",
+      "provider": {
+        "size": 4698557,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_diff_2k.jpg",
+        "md5": "db7865191e53523b2b9eabc85a7f73c3"
+      },
+      "sha256": "27c8953655dd2f289106106bb2c2c4845f77152bf1621b3d7091bd43b5083ffc"
+    },
+    {
+      "role": "nor_gl",
+      "file": "gravel_floor_02_nor_gl.jpg",
+      "provider": {
+        "size": 5894173,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_nor_gl_2k.jpg",
+        "md5": "6d1c9823f61e798fe15388e99668be7a"
+      },
+      "sha256": "90f2f22016142f5ad725f8fc5540d8c9ad347db233b7540e2ab33f25ba9298e4"
+    },
+    {
+      "role": "rough",
+      "file": "gravel_floor_02_rough.jpg",
+      "provider": {
+        "size": 2698006,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_rough_2k.jpg",
+        "md5": "e523a3ce827dc5dee008d8ff7f318246"
+      },
+      "sha256": "76f84ef27c72cffb1b1906c6a5b06cb06db664d2d6cb6c0ba2ee996c04e2607d"
+    }
+  ]
+}

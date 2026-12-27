@@ -28,6 +28,7 @@ var exploration_launch_panel:EverestLaunchPanel
 var ledger:RefCounted
 var spec:Dictionary={}
 var state:="LOCKED"
+var regional_placement_pending:=false
 var selected_tire_id:=""
 var heading:=90.0
 var power:=10.0
@@ -177,7 +178,7 @@ func _reset_tire()->void:
 		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
 	tire.everest_target_contact_sink=_solver_target_contact
 	var p:=_exploration_start();world.request_chunks(p);p=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
-	career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.surface_kind(p.x,p.z))
+	career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.contact_surface_kind(p.x,p.z))
 	if career.exploring() and exploration_origin.is_finite():tire.position.y=maxf(exploration_seat.y,_seat_height(deg_to_rad(heading)))
 	world.request_chunks(tire.position)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(tire.position)
@@ -206,7 +207,7 @@ func _seat_height(aim:float)->float:
 			top=maxf(top,world.height(q.x,q.y)+radius*cos(t))
 	return top+0.12
 func launch(requested_speed:float,aim_deg:float)->bool:
-	if state!="READY" or shots_left<=0 or not is_instance_valid(tire) or (career.exploring() and is_instance_valid(exploration_panel) and exploration_panel.visible):return false
+	if regional_placement_pending or state!="READY" or shots_left<=0 or not is_instance_valid(tire) or (career.exploring() and is_instance_valid(exploration_panel) and exploration_panel.visible):return false
 	if career.exploring() and exploration_origin.is_finite():
 		var reason:=FreeExplorePlacement.release_safe(self,world,exploration_origin,spec,deg_to_rad(aim_deg-90.0))
 		if not reason.is_empty():
@@ -216,7 +217,7 @@ func launch(requested_speed:float,aim_deg:float)->bool:
 	if career.attempt_serial<0 and not career.begin(STAGE):return false
 	if career.stage_tire_id!=career.selected_id:return false
 	spec=career.spec()
-	if not career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.surface_kind(tire.position.x,tire.position.z)):
+	if not career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.contact_surface_kind(tire.position.x,tire.position.z)):
 		career.cancel();return false
 	_event("career_mechanical_fitting_launch",{"fitting_id":career.resolved_fitting_id(),"recordless":career.fitting_recordless(),"mass_kg":tire.mass,"inertia":LabTrace.vec(tire.inertia),"bounce":tire.physics_material_override.bounce,"friction":tire.physics_material_override.friction})
 	shots_left-=1
@@ -280,7 +281,7 @@ func _physics_process(delta:float)->void:
 	var failure:=_motion_failure(p,v,tire.angular_velocity)
 	if not failure.is_empty():
 		run_rest.reset();_finish_run(failure);return
-	if career.resolved_fitting_id()!="stock":career.update_rolling_fitting_grip(tire,world.surface_kind(p.x,p.z),float(spec.friction))
+	if career.resolved_fitting_id()!="stock":career.update_rolling_fitting_grip(tire,world.contact_surface_kind(p.x,p.z),float(spec.friction))
 	world.request_chunks(p,v)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.sync(p)
 	# Forest visual roots must see this tick's actual complementary
@@ -485,9 +486,21 @@ func explore_switch_stage(index:int)->void:
 	handoff_pending=true;career.cancel();get_tree().set_meta(FreeExplorePlacement.RUNTIME_META,career);get_tree().set_meta(FreeExplorePlacement.STAGE_META,index)
 	get_tree().call_deferred("change_scene_to_file",FreeExplorePlacement.SCENE)
 func explore_place(point:Vector2,id:String)->Dictionary:
-	if not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	if regional_placement_pending or not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
+	var regional_ready:Dictionary={}
+	var previous:Vector3=tire.global_position
+	if world.regional_road!=null:
+		var preliminary:=FreeExplorePlacement.unsafe(world,point,CareerTireArt.lookup(id))
+		if not preliminary.is_empty():return {"ok":false,"reason":preliminary}
+		regional_placement_pending=true
+		regional_ready=await world.prepare_regional_exploration_destination(point,heading)
+		regional_placement_pending=false
+		if state!="READY" or not career.exploring():return {"ok":false,"reason":"Launch changed while preparing source terrain."}
 	var checked:=await FreeExplorePlacement.validate(self,world,point,CareerTireArt.lookup(id),deg_to_rad(heading-90.0))
-	if not checked.get("ok",false):return checked
+	if not checked.get("ok",false):
+		if world.regional_road!=null:FreeExplorePlacement.sync_site(self,world,Vector2(previous.x,previous.z))
+		return checked
+	if world.regional_road!=null:checked["regional_source"]=regional_ready
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return {"ok":false,"reason":"Unable to select this tire."}
 	selected_tire_id=id;exploration_origin=point;exploration_seat=checked.position;_reset_tire();_refresh_picker()
 	if is_instance_valid(exploration_launch_panel):exploration_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)

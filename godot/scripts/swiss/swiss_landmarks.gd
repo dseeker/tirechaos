@@ -636,7 +636,7 @@ func _grass_cell(k:Vector2i,cap:int)->void:
 		if q.distance_to(grass_pending_center)>37.:continue
 		var y:=world.height(q.x,q.y)
 		if world.outside_map(Vector3(q.x,y,q.y)):continue
-		if world.surface_kind(q.x,q.y)!="GRASS" or world.normal_at(q.x,q.y).y<.83 or not _building_clear(q):continue
+		if world.contact_surface_kind(q.x,q.y)!="GRASS" or world.normal_at(q.x,q.y).y<.83 or not _building_clear(q):continue
 		var alt:=world.altitude_m(y)
 		if chance>lerpf(.88,.16,smoothstep(1650.,2200.,alt)):continue
 		var basis:=Basis(Vector3.UP,yaw).scaled(Vector3.ONE*scale)
