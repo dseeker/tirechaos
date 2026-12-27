@@ -1,0 +1,117 @@
+{
+  "identity": "La Palma pre-eruption historical MDT25 exterior only, never eruption or present-day geometry",
+  "provider": "Cartogr\u00e1fica de Canarias S.A. (GRAFCAN), Gobierno de Canarias / SITCAN Open Data",
+  "dataset": "MDT 25x25 metros de la isla de La Palma",
+  "dataset_resource": "https://opendata.sitcan.es/dataset/modelo-digital-de-terreno-mdt-de-25x25-metros/resource/90d97840-9bc9-4e31-a470-3cb631806fd5",
+  "source_url": "https://opendata.sitcan.es/upload/136/MDT/tif/136_MDT25_LP.zip",
+  "source_zip_sha256": "331915203d2d120c4a9cc83a64fad4a736b3f9636c79a582e4420a2b49437350",
+  "source_tiff_sha256": "4eddb637cfa634d07e93faebe378f91af58e62d48308fac2236820aeaf6ef194",
+  "license": "CC BY 3.0 under public SITCAN terms, Fuente: Gobierno de Canarias / GRAFCAN",
+  "license_url": "https://opendata.sitcan.es/notice",
+  "source_survey_date": "not established; published/file March 2018; resource last updated 2021-02-04 before eruption",
+  "source_crs": "EPSG:32628 WGS84 / UTM28N",
+  "registered_crs": "EPSG:4083 REGCAN95 / UTM28N using PROJ via GDAL",
+  "vertical_datum": "not documented by resource or TIFF; source heights unchanged, distant scenic only, no guessed correction",
+  "source_shape": [
+    1185,
+    1883
+  ],
+  "source_spacing_m": 25.0,
+  "source_valid_posts": 1492197,
+  "source_void_posts": 739158,
+  "mesh_sample_spacing_m": 100.0,
+  "world_origin_easting_northing": [
+    219748.5,
+    3168621.5
+  ],
+  "world_height_origin_m": 700.0,
+  "excluded_2022_rectangle_plus_200m_world_xz": [
+    -890.0,
+    -1865.0,
+    6868.0,
+    2408.0
+  ],
+  "sampling_policy": "Actual 25m pixel-center posts every fourth sample, actual coordinate transformation. Every 25m original source post under each rendered coarse triangle is checked valid. Entire Jan 2022 source bounding rectangle plus \u2265200m buffer omitted; no replacement/filling of eruption surface or unknown coverage. No vertical correction or seam extrapolation.",
+  "mesh_triangles": 52615,
+  "used_source_vertices": 26811,
+  "mesh_raw_bytes": 1894140,
+  "mesh_raw_sha256": "507bd060c4c7d66a238a95619ba165cb444a92a664979927379ece595a8da945",
+  "mesh_deflate_sha256": "c14f176d57ae41c0a4961595f81c14eaa9c8ade62e1c251a3913d8d2a0c78dfb",
+  "stats": {
+    "mesh_triangles": 52615,
+    "excluded_source_void_triangles": 8145,
+    "excluded_2022_buffer_cells": 3476
+  },
+  "photo": {
+    "source_url": "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=PNOA2024&STYLES=&SRS=EPSG:4083&BBOX=210000,3159500,228500,3178000&WIDTH=3072&HEIGHT=3072&FORMAT=image/jpeg",
+    "sha256": "2f04c1d9bee9b42dc03592c815b5a8e757616f4c1d5257c933a5dab449fcd738",
+    "provider": "IGN Espa\u00f1a / PNOA annual 2024 / Sistema Cartogr\u00e1fico Nacional",
+    "license": "CC BY 4.0",
+    "year": 2024,
+    "exact_capture_day": "not established",
+    "bbox_epsg4083": [
+      210000.0,
+      3159500.0,
+      228500.0,
+      3178000.0
+    ],
+    "size": [
+      3072,
+      3072
+    ],
+    "approx_gsd_m": 6.022135416666667,
+    "chunks": [
+      {
+        "file": "island_pre2021_pnoa_00.bin",
+        "length": 450000,
+        "sha256": "254ec7aea363a72b3d22facc9b78a0daa6f7c89eeff5ad15cfade160ba70db94"
+      },
+      {
+        "file": "island_pre2021_pnoa_01.bin",
+        "length": 450000,
+        "sha256": "502198fc99b227795b1df9396b08fdc4db51c1849ac575de5e0e29b825fe46bc"
+      },
+      {
+        "file": "island_pre2021_pnoa_02.bin",
+        "length": 450000,
+        "sha256": "9e0d7ac9bdc65658786c1722589f64a2573a351c73b0ed22594540259c1757d5"
+      },
+      {
+        "file": "island_pre2021_pnoa_03.bin",
+        "length": 344506,
+        "sha256": "46f9b704546f0f32a31fda568421dd742fe9a2f04ec9d359aa9d1dca042d3ccf"
+      }
+    ]
+  },
+  "overlap_proof": {
+    "raw_sha256": "c5c992ba0e8492a3088ef728badc9ba01e5f3cc2116c2224c277d0b8239dd44e",
+    "deflate_sha256": "664567913cf110a27f927e95322a79e03c1d0ded6ada298cd9ebc297eddb4e48",
+    "raw_bytes": 247522,
+    "all": {
+      "count": 658,
+      "mean": 15.585658805575052,
+      "median": 10.2681884765625,
+      "median_abs": 10.2681884765625,
+      "p90_abs": 34.34054870605469,
+      "min_max": [
+        -9.1787109375,
+        182.0638427734375
+      ]
+    },
+    "outer_geographic_band": {
+      "count": 150,
+      "mean": 6.167221104303996,
+      "median": 4.404796600341797,
+      "median_abs": 4.558815002441406,
+      "p90_abs": 16.70816040039062,
+      "min_max": [
+        -7.571533203125,
+        35.56789016723633
+      ]
+    },
+    "no_vertical_correction": true
+  },
+  "view_only": true,
+  "collision": false,
+  "no_current_hazard_claim": true
+}

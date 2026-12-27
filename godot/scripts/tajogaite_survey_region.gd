@@ -20,6 +20,7 @@ var measured_normals:TajogaiteMeasuredNormalField
 var loaded:=false
 var apron_triangles:=0
 var scenic_halo_review:Dictionary={}
+var historical_island_exterior_review:Dictionary={}
 func configure(index:int=3)->void:
 	super.configure(index)
 	loaded=field.initialize()
@@ -69,6 +70,7 @@ func survey_snapshot()->Dictionary:
 	out["irregular_fictional_heat_art"]=irregular_heat_enabled()
 	out["thermal_skin_fictional_heat_art"]=thermal_skin_enabled()
 	if not scenic_halo_review.is_empty():out["scenic_halo_2022"]=scenic_halo_review
+	if not historical_island_exterior_review.is_empty():out["historical_island_exterior"]=historical_island_exterior_review
 	if measured_normals!=null:out["measured_normal_field"]=measured_normals.snapshot()
 	return out
 func irregular_heat_enabled()->bool:return not OS.has_feature("web") and IRREGULAR_HEAT_FLAG in OS.get_cmdline_user_args() and not "--no-tajogaite-irregular-lava" in OS.get_cmdline_user_args()
@@ -111,6 +113,8 @@ func install_measured_apron(parent:Node3D,ground:ShaderMaterial)->void:
 				apron_triangles+=1
 	if TajogaiteScenicHalo.requested():
 		scenic_halo_review=TajogaiteScenicHalo.install(parent)
+		if int(scenic_halo_review.get("triangles",0))>0 and TajogaiteHistoricalIslandExterior.requested():
+			historical_island_exterior_review=TajogaiteHistoricalIslandExterior.install(parent)
 	if apron_triangles==0:return
 	st.generate_tangents()
 	var mesh:=MeshInstance3D.new();mesh.name="TajogaiteMeasuredNonphysicalApron";mesh.mesh=st.commit()
