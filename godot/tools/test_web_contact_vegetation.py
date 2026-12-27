@@ -164,6 +164,21 @@ with tempfile.TemporaryDirectory() as tmp:
                         assert hit_eco["near_stream_removed"]==0 and hit_eco["near_stream_added"]-placed_eco["near_stream_added"]<=10 and hit_eco["blocked_near"]==0,(placed_eco,hit_eco)
                     else: assert mesh["type"]=="BoxMesh" and mesh["texture_only"] is False and mesh["actual_max_extent_m"]>.12
                     impact_path=out/"03-impact.png";page.screenshot(path=str(impact_path),timeout=120000)
+                    # Actual impact orbit and resumed play: do not end at a
+                    # timing-dependent first Web status sample. Capture the
+                    # first new near root immediately if one occurs, or wait
+                    # until actual run advanced at least 3.0 simulation s.
+                    start_t=impact["time"];start_n=placed_eco["near_stream_added"]
+                    after=[]
+                    for threshold in (.15,.45,.90,1.50,2.25,3.0):
+                        sample=wait('()=>{const s=window.__tireChaosStatus;return !!s && (s.regional_ground_ecology?.near_stream_added>'+str(start_n)+' || s.time>='+str(start_t+threshold)+' || s.state!=="RUNNING")}',"actual_post_impact_"+str(threshold))
+                        after.append(sample)
+                        if sample["regional_ground_ecology"]["near_stream_added"]>start_n or sample["state"]!="RUNNING":break
+                    (out/"actual-post-impact-root-diagnostic.json").write_text(json.dumps(after,indent=2))
+                    post=after[-1]["regional_ground_ecology"]
+                    print("ACTUAL B1 FULL POST HIT ROOT EVENTS",json.dumps(post["qa_recent_near_cells"]),flush=True)
+                    assert post["near_stream_added"]==start_n and post["near_stream_removed"]==0 and post["blocked_near"]==0,post
+
                     invalid=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
                     (out/"console.log").write_text("\n".join(events))
                     assert not errors and not invalid,(errors,invalid)
