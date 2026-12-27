@@ -18,11 +18,14 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 52020712565
           path: ${{ runner.temp }}/region-input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Acquire and audit actual classified 2020 airborne LiDAR and independent DSM
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet 'numpy==2.2.6' 'scipy==1.15.3' 'laspy==2.6.1' 'rasterio==1.4.3' 'pyproj==3.7.1' 'pillow==11.2.1'
           mkdir -p review
+          python3 -m pip install --only-binary=:all: --quiet 'numpy==2.2.6' 'scipy==1.15.3' 'laspy==2.6.1' 'rasterio==1.4.3' 'pyproj==3.7.1' 'pillow==11.2.1' 2>&1 | tee review/toolchain.log
           python3 godot/tools/build_swiss_regional_canopy.py --terrain "$RUNNER_TEMP/region-input/swiss_region_native_terrain.zip" --cache "$RUNNER_TEMP/lidar" --out review 2>&1 | tee review/acquisition.log
       - uses: actions/upload-artifact@v4
         if: always()
