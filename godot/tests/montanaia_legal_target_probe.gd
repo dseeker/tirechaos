@@ -125,7 +125,7 @@ func run()->void:
             contact_position=str(g.tire.global_position)
             if not out_dir.is_empty():await shot("02-actual-authored-target-contact-following")
             break
-    print("MONTANAIA LEGAL TARGET PROBE ",JSON.stringify({"aim":aim,"power":power,"ticks":tick,"path_m":g.total_path,"score":g.stage_score,"target_ids":ids,"tire_position":contact_position,"speed_mps":g.tire.linear_velocity.length(),"state":g.state,"injected_motion":false,"actual_power":g.power_slider.value,"closest_actual_box_surfaces":top_nearest(),"actual_solver_target_contacts":actual_body_contacts}))
+    print("MONTANAIA LEGAL TARGET PROBE ",JSON.stringify({"aim":aim,"power":power,"ticks":tick,"path_m":g.total_path,"score":g.stage_score,"target_ids":ids,"tire_position":contact_position,"speed_mps":g.tire.linear_velocity.length(),"state":g.state,"injected_motion":false,"actual_power":g.power_slider.value,"closest_actual_box_surfaces":top_nearest(),"actual_solver_target_contacts":actual_body_contacts,"actual_hit_ledger":g.career_hits.hits}))
     if not out_dir.is_empty() and not ids.is_empty():
         for i in 12:await physics_frame
         await shot("03-actual-post-impact-gameplay")
