@@ -1,0 +1,119 @@
+name: Irish Dingle exact fallback physics and actual release pack verification
+on:
+  push:
+    branches: ['godot/irish-dingle-clean-compatibility-deterministic-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-compat-and-pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "DINGLE_NATIVE_OUTPUT=$RUNNER_TEMP/dingle-clean-compat-results" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact engine and actual desktop Compatibility renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p "$DINGLE_NATIVE_OUTPUT"
+          icd=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)
+          test -s "$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Stage exact production source pack and import
+        run: |
+          set -euo pipefail
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$DINGLE_NATIVE_OUTPUT/source-stage.json"
+          python3 godot/tools/stage_irish_dingle_native.py --project godot --check
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$DINGLE_NATIVE_OUTPUT/import.log"
+      - name: Exact actual fallback physics at fixed unscaled three simulated seconds
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"; P=godot/assets/elevation/irish_dingle_native/source-pack-manifest.json
+          trap '[[ ! -e "$RUNNER_TEMP/fixed-source-manifest.hold" ]] || mv "$RUNNER_TEMP/fixed-source-manifest.hold" "$P"' EXIT
+          for mode in forward-base compat-base compat-source missing-pack; do
+            flags=(); [[ "$mode" != compat-source && "$mode" != missing-pack ]] || flags+=(--irish-dingle-source-world)
+            if [[ "$mode" == missing-pack ]]; then mv "$P" "$RUNNER_TEMP/fixed-source-manifest.hold"; fi
+            profile="$RUNNER_TEMP/irish-fixed-${mode}"; mkdir -p "$profile"
+            if [[ "$mode" == compat* ]]; then
+              XDG_DATA_HOME="$profile" xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" 2>&1 | tee "$out/fixed-$mode.log"
+              grep -q 'Compatibility - Using Device' "$out/fixed-$mode.log"
+            else
+              XDG_DATA_HOME="$profile" godot --headless --path godot --rendering-method forward_plus --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" 2>&1 | tee "$out/fixed-$mode.log"
+            fi
+            if [[ "$mode" == missing-pack ]]; then mv "$RUNNER_TEMP/fixed-source-manifest.hold" "$P"; fi
+          done
+          python3 - "$out" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]); rows={}
+          for a in ('forward-base','compat-base','compat-source','missing-pack'):
+            l=next(x for x in (root/('fixed-'+a+'.log')).read_text().splitlines() if x.startswith('DINGLE FALLBACK REAL ROUTE '));rows[a]=json.loads(l.removeprefix('DINGLE FALLBACK REAL ROUTE '))
+          for r in rows.values():
+            v=r['after'];assert abs(v['time']-3.)<1e-7 and v['actual_physics_ticks']==360 and v['actual_slow_motion_enabled']==False and v['score']==189 and 'B0-LIGHT-03' in v['hits']
+          assert rows['forward-base']==rows['missing-pack']; assert rows['compat-base']==rows['compat-source']
+          (root/'fallback-fixed-exact-parity.json').write_text(json.dumps(rows,indent=2));print('ACTUAL FALLBACK EXACT FULL PHYSICS PARITY',rows)
+          PY
+      - name: Actual exported package source verification in isolated runtime directory
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/dingle-isolated-export" "$RUNNER_TEMP/dingle-pack-profile"
+          pack="$RUNNER_TEMP/dingle-isolated-export/TireChaos.pck"
+          godot --headless --path godot --export-pack 'Linux x86_64' "$pack" 2>&1 | tee "$out/pack.log"
+          test -s "$pack"
+          (cd "$RUNNER_TEMP/dingle-isolated-export"; XDG_DATA_HOME="$RUNNER_TEMP/dingle-pack-profile" godot --headless --main-pack "$pack" --quit-after 30 -- --capture-mode --capture-stage=0 --irish-dingle-source-world --trace="$out/pack-runtime.jsonl") 2>&1 | tee "$out/pack-runtime.log"
+          grep -q 'native_export=true' "$out/pack-runtime.log"
+          grep -q 'irish_dingle_native_source' "$out/pack-runtime.jsonl"
+          grep -q '45eb92b5c9700fa0b0553706516db191ec7fdf7dccb7548f568eacaaac2f8e83' "$out/pack-runtime.jsonl"
+          grep -q 'actual native source terrain, offshore and sward built' "$out/pack-runtime.jsonl"
+          sha256sum "$pack" > "$out/pack-sha256.txt"
+      - name: Actual default cinematic first solver hit parity before wall-clock slowdown changes trajectory
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"; P=godot/assets/elevation/irish_dingle_native/source-pack-manifest.json
+          trap '[[ ! -e "$RUNNER_TEMP/default-source-manifest.hold" ]] || mv "$RUNNER_TEMP/default-source-manifest.hold" "$P"' EXIT
+          for mode in forward-base compat-base compat-source missing-pack; do
+            flags=(); [[ "$mode" != compat-source && "$mode" != missing-pack ]] || flags+=(--irish-dingle-source-world)
+            if [[ "$mode" == missing-pack ]]; then mv "$P" "$RUNNER_TEMP/default-source-manifest.hold"; fi
+            profile="$RUNNER_TEMP/irish-default-${mode}"; mkdir -p "$profile"
+            if [[ "$mode" == compat* ]]; then
+              XDG_DATA_HOME="$profile" xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode --fallback-first-hit "${flags[@]}" 2>&1 | tee "$out/default-$mode.log"
+              grep -q 'Compatibility - Using Device' "$out/default-$mode.log"
+            else
+              XDG_DATA_HOME="$profile" godot --headless --path godot --rendering-method forward_plus --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode --fallback-first-hit "${flags[@]}" 2>&1 | tee "$out/default-$mode.log"
+            fi
+            if [[ "$mode" == missing-pack ]]; then mv "$RUNNER_TEMP/default-source-manifest.hold" "$P"; fi
+          done
+          python3 - "$out" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);rows={}
+          for a in ('forward-base','compat-base','compat-source','missing-pack'):
+            l=next(x for x in (root/('default-'+a+'.log')).read_text().splitlines() if x.startswith('DINGLE FALLBACK REAL ROUTE '));rows[a]=json.loads(l.removeprefix('DINGLE FALLBACK REAL ROUTE '))
+          assert all(r['after']['actual_slow_motion_enabled'] and 'B0-LIGHT-03' in r['after']['hits'] for r in rows.values())
+          assert rows['forward-base']==rows['missing-pack']; assert rows['compat-base']==rows['compat-source']
+          (root/'fallback-default-first-hit-exact-parity.json').write_text(json.dumps(rows,indent=2));print('ACTUAL DEFAULT CINEMATIC FIRST HIT EXACT PHYSICS PARITY',rows)
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-clean-compatibility-deterministic
+          path: ${{ runner.temp }}/dingle-clean-compat-results
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
