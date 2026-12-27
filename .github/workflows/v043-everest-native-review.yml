@@ -1,7 +1,5 @@
 name: Formal v043 Everest actual readability and ordinary camera regression
 on:
-  push:
-    branches: ['godot/v043-everest-readability-qa']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [normal]
+        shot: [cliff, normal, everest_native]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder
@@ -53,7 +51,7 @@ jobs:
             ! grep -E 'FAIL |SCRIPT ERROR:' take/actual-everest-cliff.log
             exit 0
           elif [[ "$shot" == normal ]]; then
-            for script in everest_impact_cinematic_qa; do
+            for script in ground_eye_camera_qa skate_physical_ramp_qa skate_modes_qa everest_impact_cinematic_qa; do
               XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" timeout 500s "$GODOT" --headless --path godot --script "tests/$script.gd" 2>&1 | tee "take/$script.log"
               ! grep -E 'FAIL |SCRIPT ERROR:' "take/$script.log"
             done

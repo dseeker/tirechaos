@@ -3,6 +3,8 @@ name: Formal v043 actual exported Everest C semantic camera cycle
 # Deliberate artifact-only opt-in. Unlike deploy.yml, this workflow has no
 # Pages permissions, deployment, release publication, or automatic trigger.
 on:
+  push:
+    branches: ['godot/v043-everest-readability-qa']
   workflow_dispatch:
 
 permissions:

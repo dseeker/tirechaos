@@ -141,6 +141,8 @@ func _process(delta:float) -> void:
 			status["garage_visible"]=garage.visible
 			if garage.visible and is_instance_valid(garage.stage_picker):
 				status["garage_selected_stage"]=garage.stage_picker.selected
+				status["garage_stage_popup"]=garage.stage_picker.get_popup().visible
+				status["garage_stage_focus"]=garage.stage_picker.get_popup().get_focused_item()
 				var picker_rect:Rect2=garage.stage_picker.get_global_rect()
 				var picker_view:Rect2=garage.get_viewport().get_visible_rect()
 				status["garage_stage_center_normalized"]=[(picker_rect.get_center().x-picker_view.position.x)/picker_view.size.x,(picker_rect.get_center().y-picker_view.position.y)/picker_view.size.y]

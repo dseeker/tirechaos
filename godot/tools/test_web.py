@@ -307,8 +307,15 @@ def main():
                     rect=page.locator('#canvas').bounding_box()
                     u,v=garage['garage_stage_center_normalized']
                     page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
-                    page.keyboard.press('End');page.keyboard.press('Enter')
-                    selected=wait('()=>window.__tireChaosStatus?.garage_selected_stage===5 && !!window.__tireChaosStatus?.garage_load_center_normalized','everest_selected')
+                    popup=wait('()=>window.__tireChaosStatus?.garage_stage_popup===true','everest_stage_popup')
+                    for index in range(9):
+                        focus=popup['garage_stage_focus']
+                        if focus==5:break
+                        page.keyboard.press('ArrowDown' if focus<0 or focus<5 else 'ArrowUp')
+                        popup=wait(f'()=>window.__tireChaosStatus?.garage_stage_focus!=={focus} && window.__tireChaosStatus?.garage_stage_popup===true',f'everest_stage_focus_{index}')
+                    assert popup['garage_stage_focus']==5,popup
+                    page.keyboard.press('Enter')
+                    selected=wait('()=>window.__tireChaosStatus?.garage_stage_popup===false && window.__tireChaosStatus?.garage_selected_stage===5 && !!window.__tireChaosStatus?.garage_load_center_normalized','everest_selected')
                     u,v=selected['garage_load_center_normalized']
                     page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
                     ready=wait('()=>window.__tireChaosStatus?.scene?.includes("everest_nextgen_stage") && window.__tireChaosStatus?.state==="READY" && !!window.__tireChaosStatus?.everest_camera','everest_actual_ready')
