@@ -1,0 +1,43 @@
+name: Actual exported Web real carton source and true contact
+on:
+  push:
+    branches: ['qa/future-real-carton-web']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked Godot and browser test dependencies
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          "$RUNNER_TEMP/qa-python/bin/pip" install pillow numpy playwright
+          if ! command -v google-chrome &>/dev/null && ! command -v chromium &>/dev/null; then "$RUNNER_TEMP/qa-python/bin/playwright" install --with-deps chromium; fi
+      - name: Actual game export with original Web physical-light profile and exact source alpha
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/actual-web" --stage-dir "$RUNNER_TEMP/web-staging" 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/actual-web/build-manifest.json" review/
+          grep -E '^lights_and_shadows/use_physical_light_units=false$' "$RUNNER_TEMP/web-staging/project.godot"
+      - name: Public input actual exported browser source contact A/B
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_carton_source.py --dist "$RUNNER_TEMP/actual-web" --out review/browser --timeout 600 2>&1 | tee review/browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-exported-browser-carton
+          path: review/
