@@ -1,0 +1,1147 @@
+{
+  "main": "469d931805f9904c309ef8926b2c800cd1c80fb3",
+  "main_tree": "991871c9a75166d41ce2c885f98fd88cc0077b6b",
+  "garage": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d",
+  "camera": "1440fe0814ab50c28f660942ac627fe06f42d7dc",
+  "garage_paths": 124,
+  "camera_paths": 39,
+  "overlap": [
+    "godot/tools/build_web.py"
+  ],
+  "paths": [
+    {
+      "path": "docs/film-camera-roadmap.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e95410dc2c4aad5493627d7a254f27979d4b3761",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "docs/ground-eye-camera-review.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e9b1a2cc4d787fb3975792d393e0804074a15f6",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "docs/skate-camera-review.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33b783c9c1a56054a571775c30e032fc1f1b084f",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/assets/ASSET-SOURCES.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0575b79812fe8b78080f7f84ce45f4820d237b9d",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/career_sidewall.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "516ae30e05a385b14954a69917077724344df2b3",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/career_sidewall.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bab974fa4b2081947889c0a6ebbe7d03ea2f449",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/career_tread.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16d7a2c7f26f7603b11f40fe8db85a31ff4ae104",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/career_tread.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c57c234712c5a1313d546df11ff183518a9e1762",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "227406d4905a3c720fdc87824cb86e9a746ea656",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/adult_bike.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed3b7775ae373b1e307fb19af8caef11a372d230",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/child_bike.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7d1dbe3b8877d433b0f357c3330d130c39a0643",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/combined-card-provenance.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "784f7a78fd024901d406165dcb101487d1e11ff5",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/forklift.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ff2823a6b0f5976b166fb30df1b0f189e7cfea6",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/heavy_truck.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b98904b5687f059aedf4ea6697676f8d34142b53",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eaf55f05c3321edf1682c048837f21dfe979aae4",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19337e27099ff161bec6fceccb290383605a41b8",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c2da7867d2ac3310b53031689806c8df23d212c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99689e111bd04cdd195ebbd13f8855285a6ddf34",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0834953292315a040d2ed7db1e1c84ba8dc8dd31",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "351e82224f5f4928ca9e5b3b9e40accdeb4037ee",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "beff3835aa315c03d1656c3e7063d856264637a9",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f66437a6d76b1f389c5374e3c24908f723eb6a61",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b20aa4f20d5a3abd7d8bb61419724fa1c45018f8",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2dd0f8d40add975e443d7bc786df7ffa20636260",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b52f63851522a0cdc09b6af4eff85bae4da77afe",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "805c683ea234238aad13d9812730aa8c3834d6f8",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bee4a0067ba7165eeeb6033aa9d89994acdf7c49",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f14b2d40d97b4623b05b7090839fa2dc735a2f9c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0021deba281b0a6070bbd4847b1a35ba095a5177",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18fe257dd72d072dd94f93c958d304c300d8394d",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c0d4f89bd20b412a2d71dc69c8de20a3d44a49a",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1cd2f5b07b850634875fe37690d553f35e6e6750",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b41d9d6dbe323c2037826c0ffbff213a8fc10b8",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfa8ffb11c7bb99d79e6ec8b19c8aeeb141a4f71",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8500b1ad0477e9237b71bffd05c2ec0c34528a7f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88c3c64ca7d0d33e61cee1c34114668f2b3f16ff",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "feb1d84321199fa371d5283ba66815c4cea6e0d1",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "352efe189e0a9317c8eb60392d3332e9c5adf66b",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f187b228761f2fcf9f25cf19218635e322688a6",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8899d4007d9bce6282ecab860e8992bfa4c06b2a",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "050103bc3c56ce0a5e0cf34869979068fd9a5120",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e593df75ed04464ed3c6e3ad62e7737eaee3cd45",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4411ee4a731e63f6d7557eb63ee2eaf31d6dbae",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57f7b2dc2515f5a267a531c5bb9e96061735fd5c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca19dea5f98d7277cad6fad746b42ad13cc1c668",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31a9d41ec2c472e87b32e09c12bccd4846818eaf",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "653dd804ded00d9e678fa457ed7722056097d8b6",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "367a166cdcb6ce81f5702df51e3899f07fd3cbb9",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a03231dd1b62ee1c042ce98cf3ed29999a934e4e",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1cfa065c9e32467171a40f069a4c8220699d8a30",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "651691282050adcd98f0f6e47619b4677b24c930",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/native-livery-provenance.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "723f584f6d82af9ae83c424e5ab2947afd958ffa",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00eea644e48d8126d152201c154dacad2789d1a3",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cff6bf330a96e0b7670c390c5e5a5563000665e",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac687b03a3a45c2ca1d82e5b94f588c114775d59",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92e4a837d28bfd2192faab807f8a8ea35b14f04f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f607a397b47fe149bbd7f43ba814a5ecaa77460",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcf236391225f0544e3b324bb901172972a5a940",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c017dc51f879580d962dda9991ac7ae147a8c68",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e005b1eb23e9c899901779d67d3b3ff50f363900",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46b940b411559181c76eb3c93c804187b1de50ba",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7850877f9fa37e2f9dccc3494a7119a69e3fab81",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a5a9dc05f5e5cfa9ac9b088f5bd7a9b462f85c3",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a86aaf8b465634316d5ee1a9c819799826a8fb9",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1514d2229142453fe42bab0dd36d0aee31eebe1c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6eee8f550c8bad3024c02b8f32d086077dbf03c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e0b36aeb84727f673ddd4f0d561bd5952809d0f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4276cff0757217db2b2f76f7f087a72e9c96447",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "724bfadc9a23d0090888db5ed09c0c2b0390ef8e",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54130f21f269c48b69eb045dcbe56f98a1747607",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "629e8552f23439bf11ab95ddbece569ae88a9225",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d0a32818cb81d7836bc1be21342607ad370bc95",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1014a0c1e3ddb8991ce614dc31ea4351a5f51cc",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-1.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef44262f8c41dfcfd2d0654567014590c6b22c78",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72f9075b25e3b632e2e7c5b05a0cd9d2c9e0b4eb",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-2.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "838e5cae43c2458beaf890d095527dae1639642c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/luxury_car.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "90ea28d98ac7f5f48afdf2cbf64b5b8e021173c6",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mini_car.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "acc0f024eca330649e0d2f6cae942da85090bac3",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mining_truck.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ed551c1d4aa6d56473e24097d9997c0c9bc80c8",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/monster_truck.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08776dbf0dda8326babfd8b2a89f2635b8d03a67",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/motorcycle.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1042001d422cdc60bad70eaba5f95d270e341872",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/native-stock-provenance.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c241cb58a22163745725fce6f57524bb806f9bf",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/quarry_loader.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c501f07a71c5e7147b901278ca0ec0e5c9cef47",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/skid_steer.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d8edef582dae12a312787b14b03a3d3be4c380f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/suv.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a3861de89ff0910ad5d7fec565815f10f4f83b9",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/tractor.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5331cba7ec814e9965723da41bd186892c40b4f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/ultra_mining_truck.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a12ca323308f9b60881e33df1b7decfe58664f00",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/wheelbarrow.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d7d5b1694c3a27e1c527bbdd47cf425038875f0",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/NOTICE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "588f6b2b5ecd8fa28b71d4ea71d532ecab8f9ecd",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_class_photo_residual.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd4c38ab8567f6647d17d85409ade56436affb9e",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_class_photo_residual.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c298bbf770999e9a8f7ce65b9a9ea875b9d29eb",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_photo_residual.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1da57b27495a5fce3b61ac43c27794f6a92a55ac",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_photo_residual.png.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da8831860c03f003ef54565901c96595ee4094ec",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/studio_small_09_1k.hdr",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9a2d2272ceee33041dbfefaff72f510d86a164c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/studio_small_09_1k.hdr.import",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03d287c34776150de645f11bd80ef3d47d176364",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-GARAGE-HUMAN-EYE-FLOOR-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34a392cd3a4222ba41327b8f1ca1eda4aa8a9dad",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-GARAGE-HUMAN-EYE-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1257df95641609504e4f9506dc58e337b969c91c",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-PACKED-DATA-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d9f35617fba9bacf68c63022bae7537b9dd47dc",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-SOURCE-ART-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e1e5123bf57e1381f5873564d7596b07f7a4a5a1",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-SOURCE-ART-V2-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d27a7962c5e6916b9e58ab8f31b2baad121a3807",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-SOURCE-ART-V3-DETAIL-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3386852f1d38327890d5d8f63992e5d8c2a94b51",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-SOURCE-COMBINED-CARDS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11b613e31ff986b0f7961c9bc6280d663733e3a9",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-SOURCE-LARGE-SIDEWALL-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42653d7b7cd7b28cb07eb0acdd643c093c638284",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/docs/TIRE-SOURCE-STUDIO-EXPOSURE-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "109f97fd79bf7338b0395aec85c541f7f7682331",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/scripts/advanced_trials.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ee770e1d9cbfbf737a23d9c1cd2f0c32bcd5627",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/avalanche.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70d0a56d5306ecd185b8313a8138c38a745d6bcf",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/career_garage.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5e076bf9ddf77e3cf73b7ffa7091e96ef3dd417",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/scripts/career_garage_studio.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8803cf2d26f55f19e08d8144f98e42cedd7e3d7a",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/scripts/career_tire_art.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df04be240ce197cc0d9d4d7ccc504be1bb25f60b",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/scripts/career_tire_studio_lighting.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c0af0c5b55cdade72b1057e98e2d59d51d8c9f2",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/scripts/career_tire_studio_lighting.gd.uid",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3b119d64ff3c013291a959585965b8438c97f1a",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/scripts/chaos_creator.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62e94f4e40a8b80a9c746b54a0474b6389881526",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/cinematic_lens.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c67892e5c4484ff9bcd65f93d102bfb40c26f89a",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/cinematic_lens_fx.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4c8b7756f5ae2faa1fc4b61a96ddf488e87c672",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/descent.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51fc6f00e5c60e8ba9c3e2b2804c6ca7ffeb1433",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/descent_camera.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f43566ea852fd4866ebbf1be30bae393b4b492ac",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/everest/everest_nextgen_stage.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9434a94ffd11a37fce3ecfde2caa8866d9fec5b5",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/everest_scale_director.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c796570e8d3152f46c1f21e37f90f8efaa39b428",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/film_look_policy.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3935e3a1a7f75b72d09c1ad3d6a71a710ec934a7",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/film_velocity_blur.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bc3b236f9eabec3f5067fedf485581fbf2ec137",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/ground_eye_camera.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0d490f6e4704455510ad4ab769dcf1fbe814369",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/lab_camera.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f8d7fc4c89fc9ec4c01b48e44135f6245d479a6",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/player_settings.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25bee070fd02825026074d42989f080c8f1fe95f",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/skate_camera_rig.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f518ce9e1a06966ad1d949b20a5b45369f2dfa22",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/swiss/swiss_nextgen_stage.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4e1f369629a33a5574ca65a829cbff857eacbf0",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/tire_lab.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b9946c6f6fa7087f7ecc4d9c6cb52d0d3bfb8e7",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/tire_trials.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3dbf413bfd41552b144b492975b4e0585136481",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/scripts/web_status.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64a5c421c0a8020994b99bbe958635d71281b6f8",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/shaders/career_tire_preview.gdshader",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8367d39265ebfe197efa6695cd0d6ea1226eea31",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/shaders/lens_fringe.gdshader",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a9097b4afa9e59c0fc93fd20a7c2f39eb1f5d65",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/avalanche_camera_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4dbef3e61b205f7987a778f5b80a61c03d6dad14",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/career_garage_human_eye_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bff708902c6bb8aee3e91f06061eacf6e4b3afaf",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tests/career_garage_native_thumbnails_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e90277515d33d71b14012c6f63c5219a5461c6b",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tests/career_source_art_all15_views.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df0dc8fabaaf14427dba1101ec2aff30c017635b",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tests/career_source_art_all15_views.gd.uid",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54c28730e0d65ec70c952d3889b07e6945883377",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tests/film_camera_diagnostic.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a64f8455c68074a2c891daf7e384e5b3e3730445",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/film_camera_policy_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc8ad65751378e498b82302626c005701df313a1",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/film_gameplay_native_ab.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e41d9a9f4f79c3d46079788ab0c03ab90389671d",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/film_settings_native_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "858cf4e4fa2846b279cbf031031972b8d26ab399",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/ground_eye_camera_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d55acab9bb14847588b675e810076f10293b6679",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/run_campaign_qa.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9183b94b5cf21cd6f00cfde42bc3281b8d1ab700",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/skate_modes_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21a1739f8835af291042431cfb9ca53a0d219cb9",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/skate_native_geographic_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4399f021bb0626ce1f97692e5680593e569fe661",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/skate_physical_ramp_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6a2177c4b1e84cf75f1467764aae1a9bd06478c2",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/skate_same_physics_native_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "765711f1f7f01fd19300762a17ca924783f353c8",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tests/test_career_source_art_material.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb41f2d98475c66d75bb4f4d9557a675e3d59abc",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tests/test_career_source_art_material.gd.uid",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "565ebf982ff95f8910c94f78bea56078b07c9082",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tests/tire_livery_thumbnail_views.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "109c337aa90fb6ce5b3262ca3b59a493a539fbb3",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/author_career_tire_materials.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "045657c9e19616ed296e6d29665e252413022779",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/bake_livery_thumbnails.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b352a05a010b0850b5f18478d5602ae1631d613",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/build_career_class_photo_residuals.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5742cac479c8c9f0ff4698c4260723c1a5eb1035",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/build_career_source_photo_residuals.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f131c28177c5c3ed1c505bfe8a99f5ad020d01f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/build_web.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10314d004d42287a8ad9e9e6887b6e087c794751",
+      "source_commit": "verified_two_additive_hunks"
+    },
+    {
+      "path": "godot/tools/make_career_polish_board.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8144c5930f72392ff516e096f79af7ed38aeed1",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/make_career_source_art_board.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf01761fe68e6825253a8ae8fb146cf0a13d4c68",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/rebake_changed_career_cards.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2876719e8a40ed3849ad5654e5d6266f7ef5a69",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/review_film_camera_diagnostic.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a868a3e9e306db9c7610e5d9b7fa614ccade2f40",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tools/review_film_gameplay_ab.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f2a6f9b1ec8d4d1bb114fa282b080a3bcef77aa",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tools/review_skate_same_physics.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b96dfcf0f11a59bf5d08432f2a54ae8b9002311f",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tools/test_web.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d12c841d6b42c78e4e8832f4e8619582af2160e3",
+      "source_commit": "1440fe0814ab50c28f660942ac627fe06f42d7dc"
+    },
+    {
+      "path": "godot/tools/verify_garage_human_eye_floor.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ac5a79abf47427f48e2d08ad70a680ec3c69928",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    },
+    {
+      "path": "godot/tools/verify_garage_human_eye_pixels.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d8d8a8ac1ba5095008010f1f07ed627b8168d4f",
+      "source_commit": "e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+name: Composite exact source and actual all15 garage native review
+on:
+  push:
+    branches: [godot/camera-garage-v7-composite-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Exact clean production composite and original 45 actual card hashes
+        run: |
+          set -euo pipefail
+          mkdir -p review/eye review/garage review/boards
+          git fetch --depth 1 origin 469d931805f9904c309ef8926b2c800cd1c80fb3 3fb9413b5a1f5df90c1442fc4acd5ecd51c31748 e1b7ed7e37c10dd07e3f373e8df03f1c7e7b723d 1440fe0814ab50c28f660942ac627fe06f42d7dc d8b2d138bfb4498cd9ce9f2b6a5d51a4eda9f6e7
+          python - <<'PY'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          p=json.loads(Path('godot/docs/CAMERA-GARAGE-COMPOSITE-INTEGRATION.json').read_text());main=p['main'];g=p['garage'];c=p['camera'];prod='d8b2d138bfb4498cd9ce9f2b6a5d51a4eda9f6e7';assert len(p['paths'])==162 and p['overlap']==['godot/tools/build_web.py']
+          def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+          def changes(a,b):return set(git('diff','--name-only',a,b).splitlines())
+          assert len(changes(main,g))==124 and len(changes(main,c))==39 and (changes(main,g)&changes(main,c))=={'godot/tools/build_web.py'}
+          assert git('rev-parse',prod+'^{tree}')=='b34317f8e34a4ee232380dccc48e0b76ff761b7e'
+          for r in p['paths']:
+            assert git('rev-parse',prod+':'+r['path'])==r['sha']==git('rev-parse','HEAD:'+r['path']),r['path']
+            if r['source_commit'] in [g,c]:assert git('rev-parse',r['source_commit']+':'+r['path'])==r['sha']
+            else:assert r['path']=='godot/tools/build_web.py' and r['sha']=='10314d004d42287a8ad9e9e6887b6e087c794751'
+          assert changes(prod,'HEAD')=={'godot/docs/CAMERA-GARAGE-COMPOSITE-INTEGRATION.json','.github/workflows/composite-garage-native.yml','.github/workflows/composite-camera-native.yml','.github/workflows/composite-camera-web.yml'}
+          assert git('rev-parse',prod+':godot/VERSION')==git('rev-parse',main+':godot/VERSION')
+          root=Path('godot/assets/career_tires/garage');p=json.loads((root/'combined-card-provenance.json').read_text());prior=p['prior_card_commit'];assert len(p['retained'])==30 and len(p['rebaked'])==15
+          def target(r):return root/(r['id']+'.png' if r['design']==0 else f"livery/{r['id']}-{r['design']}.png")
+          for r in p['retained']:
+            q=target(r);actual=q.read_bytes();assert actual==subprocess.check_output(['git','show',f'{prior}:{q.as_posix()}']) and hashlib.sha256(actual).hexdigest()==r['sha256']
+          for r in p['rebaked']:
+            q=target(r);assert hashlib.sha256(q.read_bytes()).hexdigest()==r['sha256'] and hashlib.sha256(subprocess.check_output(['git','show',f'{prior}:{q.as_posix()}'])).hexdigest()==r['prior_sha256']
+          print('PASS 123 garage + 38 camera exact source blobs, one verified narrow two-additive-hunk Web merge; 45 real source PNG hashes and version preserved')
+          PY
+      - name: Actual all 15 hollow geometry, real catalog solver and source/livery exactness
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          godot --headless --path godot --script tests/web_exact_data_texture_qa.gd -- --exact-data-texture=res://assets/career_tires/career_tread.png --exact-data-texture=res://assets/career_tires/career_sidewall.png --exact-data-texture=res://assets/career_tires/source_art/rubber_photo_residual.png --exact-data-texture=res://assets/career_tires/source_art/rubber_class_photo_residual.png 2>&1 | tee review/data.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/data.log
+          for script in career_tire_art_qa test_career_source_art_material career_garage_native_thumbnails_qa career_garage_human_eye_qa career_fitting_physics_qa career_catalog_physics_qa career_tire_scale_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$script" timeout 480s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" -- --capture-mode 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$script.log"
+          done
+          grep '^CATALOG ' review/career_catalog_physics_qa.log > review/physical.log
+          test "$(wc -l < review/physical.log)" = 18
+      - name: Actual native all15 fixed-scale garage cameras and physical floor shadows
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers fonts-dejavu-core
+          timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_human_eye_qa.gd -- "--capture-dir=$PWD/review/eye" --capture-shadow-refs 2>&1 | tee review/human-eye-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/human-eye-native.log
+          test "$(find review/eye -name '*.png' | wc -l)" = 45
+          python -m pip install pillow numpy
+          python godot/tools/verify_garage_human_eye_pixels.py review/eye --out review/boards
+          python godot/tools/verify_garage_human_eye_floor.py review/eye --out review/boards
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_showroom_qa.gd -- "--capture-dir=$PWD/review/garage" 2>&1 | tee review/garage.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/garage.log
+          test "$(find review/garage -name '*.png' | wc -l)" = 5
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: composite-garage-native-actual-review
+          path: review/
