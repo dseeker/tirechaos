@@ -1524,11 +1524,17 @@ func _dingle_source_wall_manifold_impact()->void:
 	var source=world.dingle_pilot_art.source_wall
 	if source==null or not is_instance_valid(source.body) or not bool(source.report.get("exact_render_collision_vertex_array",false)):return
 	if time-fixed_hit_clock<=.35:return
+	var extension=world.dingle_pilot_art.source_wall_extension
 	var best:Dictionary={}
+	var contact_source=source
 	for c in tire.surface_manifolds:
-		if c.collider!=source.body or not source.is_source_shape(int(c.get("collider_shape",-1))):continue
+		var witness=source
+		var shape_index:=int(c.get("collider_shape",-1))
+		if c.collider!=source.body or not source.is_source_shape(shape_index):
+			if extension==null or not is_instance_valid(extension.body) or not bool(extension.report.get("exact_render_collision_vertex_array",false)) or c.collider!=extension.body or not extension.is_source_shape(shape_index):continue
+			witness=extension
 		if not is_finite(float(c.impulse)) or float(c.impulse)<=float(best.get("impulse",0.)):continue
-		best=c
+		best=c;contact_source=witness
 	if best.is_empty():return
 	var incoming:Vector3=best.incoming
 	var after:Vector3=best.velocity
@@ -1550,7 +1556,13 @@ func _dingle_source_wall_manifold_impact()->void:
 	var id:="rigid:dingle-source-wall"
 	if next_gen_career and _career_hit(id,"RIGID SCENERY",incoming.length(),impulse,"solver_manifold"):_bonus(45,"SCENERY IMPACT")
 	_record_impact("STONE WALL DEFLECTION",incoming.length(),impulse,point)
-	event("dingle_source_wall_impact",{"target":id,"shape_index":int(best.collider_shape),"actual_source_shape":true,"position":LabTrace.vec(point),"incoming_mps":LabTrace.vec(incoming),"after_mps":LabTrace.vec(after),"solver_impulse_ns":impulse,"actual_tire_mass_kg":tire.mass,"actual_contact_speed_mps":incoming.length(),"actual_normalized_impulse":impact_fraction,"actual_delta_v_mps":actual_delta_v,"actual_deflection_deg":deflection_deg,"score":stage_score,"evidence_type":"solver_manifold","physical_state_changed":false})
+	var wall_event:Dictionary={"target":id,"shape_index":int(best.collider_shape),"actual_source_shape":true,"position":LabTrace.vec(point),"incoming_mps":LabTrace.vec(incoming),"after_mps":LabTrace.vec(after),"solver_impulse_ns":impulse,"actual_tire_mass_kg":tire.mass,"actual_contact_speed_mps":incoming.length(),"actual_normalized_impulse":impact_fraction,"actual_delta_v_mps":actual_delta_v,"actual_deflection_deg":deflection_deg,"score":stage_score,"evidence_type":"solver_manifold","physical_state_changed":false}
+	if contact_source!=source:
+		wall_event["actual_source_wall_extension"]=true
+		wall_event["actual_source_wall_segment"]=contact_source.source_segment_for_shape(int(best.collider_shape))
+	event("dingle_source_wall_impact",wall_event)
+	# Both physically separate exact bodies represent one continuous original
+	# source-interpreted course: do not farm a second ledger or ricochet ID.
 	challenges.ricochet(self,source.body,incoming,after)
 	foley.impact.call_deferred(point,2,incoming.length())
 	event("audio_cue",{"cue":"source_stone_impact","speed":incoming.length(),"position":LabTrace.vec(point)})

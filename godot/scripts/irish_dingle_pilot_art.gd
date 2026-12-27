@@ -20,6 +20,8 @@ var far_mat:ShaderMaterial
 var near_triangles:=0
 var far_triangles:=0
 var stone_count:=0
+var source_wall_extension
+var source_wall_extension_report:Dictionary={"requested":false,"status":"off; accepted source spans 2/3 only"}
 var source_wall
 var removed_old_wall_stones:=0
 var collar_triangles:=0
@@ -138,6 +140,14 @@ func build_geometry()->bool:
  status="actual native source terrain, offshore and sward built"
  return true
 func sync(p:Vector3)->void:
+ if source_wall_extension!=null:
+  var v:=Vector3.ZERO;var radius:=.4;var game:Node=world.get_parent()
+  if is_instance_valid(game) and game.has_method("base_tire_spec"):
+   radius=float(game.base_tire_spec().get("radius",.4))
+   var actual_tire:Variant=game.get("tire")
+   if is_instance_valid(actual_tire) and game.get("state")=="RUNNING":v=actual_tire.linear_velocity
+  for row in source_wall_extension.sync_matching_collision(p,v,radius):
+   if game.has_method("event"):game.event("dingle_source_wall_chunk_active",row)
  if stream_system==null:return
  var cam:=scene.get_viewport().get_camera_3d()
  var focus:=cam.global_position if is_instance_valid(cam) and cam.global_position.is_finite() else p
@@ -145,7 +155,7 @@ func sync(p:Vector3)->void:
 func snapshot()->Dictionary:
  var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
  stats.erase("actual_source")
- return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count+(source_wall_extension.shapes.size() if source_wall_extension!=null else 0),"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"actual_source_wall_extension":source_wall_extension_report,"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
 func lighting()->bool:
  var env_node:=WorldEnvironment.new()
  var e:=Environment.new()
@@ -273,4 +283,13 @@ func stones()->bool:
  if not courses.prepare(profile,line) or not courses.attach(wall):return false
  source_wall=courses
  stone_count=courses.shapes.size()
- return stone_count==20
+ if stone_count!=20:return false
+ var extension_type=preload("res://scripts/irish_dingle_wall_extension.gd")
+ if extension_type.extension_requested():
+  var continuation=extension_type.new()
+  if continuation.prepare_extension(profile,line,courses.source_meshes) and continuation.attach_visual(scene):
+   source_wall_extension=continuation;source_wall_extension_report=continuation.report
+  else:
+   source_wall_extension_report=continuation.report
+   if is_instance_valid(continuation.visual_root):continuation.visual_root.free()
+ return true
