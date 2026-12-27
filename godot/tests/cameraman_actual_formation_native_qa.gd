@@ -1,6 +1,7 @@
 extends SceneTree
 # Actual current career source, same legal launch both arms. No body pose,
 # velocity, target, contact or scoring mutation. Camera-only C input.
+const Runtime=preload("res://scripts/career_runtime.gd")
 const N:=120
 var output:=""
 var source_sha:=""

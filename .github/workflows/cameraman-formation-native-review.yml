@@ -1,7 +1,7 @@
 name: Future Cameraman real native same launch manual formation A/B
 on:
   push:
-    branches: ['godot/future-cameraman-formation-qa']
+    branches: ['godot/future-cameraman-formation-native-qa2']
   workflow_dispatch:
 permissions:
   contents: read
