@@ -10,6 +10,8 @@ var terrain3d_visual:SwissTerrain3DBridge
 var snow:SnowContactFX
 const SOURCE_GROUND_FX=preload("res://scripts/swiss/swiss_source_ground_contact_fx.gd")
 var source_ground_fx:Node3D
+const SOURCE_BLADE_BEND=preload("res://scripts/swiss/swiss_source_blade_contact_bend.gd")
+var source_blade_bend:RefCounted
 var landmarks:SwissLandmarks
 var tarns:SwissTarns
 const RELEASES:=[Vector2(-30,-90),Vector2(-10,10),Vector2(70,50),SwissTerrain.TRUE_SUMMIT_M,SwissTerrain.SOUTHWEST_RIDGE_M]
@@ -125,6 +127,8 @@ func _setup_stage()->void:
 	targets=SwissTargetField.new();add_child(targets);targets.configure(world,visual)
 	targets.enabled=target_patches_enabled
 	landmarks.configure_forest_fill(targets)
+	if SOURCE_BLADE_BEND.requested() and visual and is_instance_valid(landmarks.road_forest) and is_instance_valid(landmarks.road_forest.turf):
+		bind_source_blade_contact_turf(landmarks.road_forest.turf)
 	if is_instance_valid(last_light_dress):last_light_dress.queue_free();last_light_dress=null
 	if visual and LAST_LIGHT_DRESS.requested() and world.last_light_surface!=null:
 		var dress:=LAST_LIGHT_DRESS.new()
@@ -142,9 +146,18 @@ func _setup_stage()->void:
 		state="EQUIP UNAVAILABLE";_locked_preview();_refresh_picker();return
 	route_rings=GeographicRings.new();add_child(route_rings);route_rings.configure(self,STAGE)
 	_reset_tire();_refresh_picker()
+## Explicit optional visual-only binding to the existing genuine source blade field.
+func bind_source_blade_contact_turf(turf:Node3D)->bool:
+	if not SOURCE_BLADE_BEND.requested() or not is_instance_valid(source_ground_fx):return false
+	var bend:=SOURCE_BLADE_BEND.new()
+	if not bend.configure(turf):return false
+	if source_blade_bend!=null:source_blade_bend.stop()
+	source_blade_bend=bend;return true
+
 func _locked_preview()->void:
 	geographic_foley.reset_contact(STAGE)
 	if is_instance_valid(source_ground_fx):source_ground_fx.reset_run()
+	if source_blade_bend!=null:source_blade_bend.reset_run()
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free();tire=null
 	if is_instance_valid(snow):snow.queue_free();snow=null
@@ -165,6 +178,7 @@ func choose_tire(id:String)->bool:
 func _reset_tire()->void:
 	geographic_foley.reset_contact(STAGE)
 	if is_instance_valid(source_ground_fx):source_ground_fx.reset_run()
+	if source_blade_bend!=null:source_blade_bend.reset_run()
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
 	if is_instance_valid(snow):snow.queue_free()
@@ -307,6 +321,7 @@ func _physics_process(delta:float)->void:
 			snow.observe(m.point,m.velocity,m.incoming,m.impulse,tire.mass,radius,float(spec.width),m.slip,m.dt)
 	if is_instance_valid(source_ground_fx):
 		var fx:Dictionary=source_ground_fx.observe_body(tire,delta,radius,float(spec.width))
+		if source_blade_bend!=null:source_blade_bend.step(fx,v,radius,float(spec.width),delta)
 		if not fx.is_empty() and int(fx.get("last_emitted",0))>0:
 			trace.write("swiss_source_ground_contact_fx",launch_serial,fx)
 	tarns.observe(tire,radius,delta)
@@ -326,6 +341,7 @@ func _physics_process(delta:float)->void:
 func _finish_run(reason:String)->void:
 	geographic_foley.update_roll(0.0,false,STAGE)
 	if is_instance_valid(source_ground_fx):source_ground_fx.stop()
+	if source_blade_bend!=null:source_blade_bend.stop()
 	# Record unfrozen motion, not the zeroed velocity of a frozen result.
 	var final_motion:=run_rest.snapshot()
 	var p:=tire.position
