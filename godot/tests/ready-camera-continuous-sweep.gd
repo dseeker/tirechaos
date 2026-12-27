@@ -10,7 +10,7 @@ func run()->void:
 		if a.begins_with("--out="):out=a.trim_prefix("--out=")
 	g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g)
 	for i in 20:await process_frame
-	var previous:=g.camera.global_position
+	var previous:Vector3=g.camera.global_position
 	var previous_aim:=0.0
 	var max_step:=0.0
 	var max_heading_delta:=0.0
