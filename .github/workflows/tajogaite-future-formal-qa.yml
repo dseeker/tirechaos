@@ -1,0 +1,89 @@
+name: Tajogaite formal source overlay and legal west-flank actual review
+on:
+  push:
+    branches: ['godot/tajogaite-future-formal-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [formal-crest-headless, formal-source-default-headless, formal-authored-default-headless, west-halo-disabled-native, west-halo-enabled-native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record exact branch and independently verify source mesh
+        run: |
+          set -euo pipefail
+          mkdir -p review/frames
+          git rev-parse HEAD | tee review/commit.txt
+          sha256sum godot/assets/elevation/tajogaite_survey/*.bin | tee review/source-sha256.txt
+          python3 godot/tools/build_tajogaite_halo_mesh.py | tee review/source-verification.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+      - name: Actual ordinary stage or legal user-accessible Free Explore map
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          TRACE=("--trace=$PWD/review/actual.jsonl" --trace-stride=120)
+          FLAGS=(--v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --tajogaite-irregular-lava --tajogaite-lava-thermal-skin-review --tajogaite-2022-scenic-halo "${TRACE[@]}")
+          if [[ "${{ matrix.arm }}" == formal-authored-default-headless ]]; then
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- --v04-world-preview --taj-proof-baseline "${TRACE[@]}" 2>&1 | tee review/run.log
+          elif [[ "${{ matrix.arm }}" == formal-source-default-headless ]]; then
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- "${FLAGS[@]}" --no-tajogaite-crest-stations-review 2>&1 | tee review/run.log
+          elif [[ "${{ matrix.arm }}" == formal-crest-headless ]]; then
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_formal_overlay_qa.gd -- "${FLAGS[@]}" --tajogaite-crest-stations-review 2>&1 | tee review/run.log
+          else
+            if [[ "${{ matrix.arm }}" == west-halo-disabled-native ]]; then FLAGS+=(--no-tajogaite-2022-scenic-halo); fi
+            sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+            timeout 4200 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/tajogaite_west_flank_explore_qa.gd -- "${FLAGS[@]}" "--capture-dir=$PWD/review/frames" 2>&1 | tee review/run.log
+          fi
+          python3 - <<'PY'
+          import json, pathlib, hashlib, struct
+          root=pathlib.Path('review');lines=(root/'run.log').read_text().splitlines()
+          def take(prefix):return next(json.loads(l[len(prefix):]) for l in lines if l.startswith(prefix))
+          def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+          arm='${{ matrix.arm }}'
+          if arm=='formal-crest-headless':
+              m=take('TAJ_CREST_SUMMARY ');rows=[json.loads(l[len('TAJ_CREST_RUN '):]) for l in lines if l.startswith('TAJ_CREST_RUN ')]
+              assert m['failures']==0 and m['clear'] and m['recorded'] and m['hits']==7 and m['score']==3025 and m['complete']==5 and m['valid_terminal_rest'] and m['volley']==1 and 'suv' in m['actual_result']['tires']
+              assert digest(rows)=='f560887b57f72b0f4c73b386b06c67eee4adfb017525a70786b09711cda0991f'
+              assert digest(take('TAJ_CREST_LAYOUT ')['sites'])=='16a27a2909ee9204a0f323c7c88b786887f017d1fde057902301153df9b87926'
+              assert digest(take('TAJ_CREST_ORIGINAL '))=='69288495b9eee3c0d3d1da7c81d4e6424cd5c96d0d9525fb68b23c2682d9d2fc'
+          elif arm=='formal-source-default-headless':
+              m=take('TAJ_SUMMARY ');rows=[json.loads(l[len('TAJ_ACTUAL '):]) for l in lines if l.startswith('TAJ_ACTUAL ')]
+              assert m['failures']==0 and len(rows)==10 and digest(rows)=='2816f56fe3fe9b60120a03a0315a0b03e0a1198a3e25ae6c21f83d188378e082'
+          elif arm=='formal-authored-default-headless':
+              m=take('TAJ_SUMMARY ');assert m['baseline'] and m['failures']==0 and m['complete']>=1 and m['hits']>0 and m['moving_heat_ticks_verified']>0
+          else:
+              m=take('TAJ_WEST_SUMMARY ');p=take('TAJ_WEST_PLACEMENT ')
+              assert m['failures']==0 and m['path']>=42 and m['save_preserved'] and not m['recorded']
+              assert p['selected']['point']==[300.0,40.0] and p['selected']['bearing']==90.0 and abs(p['ground_altitude_m']-1011.59)<.05 and p['actual_contact_error_m']<.035
+              if arm=='west-halo-enabled-native':
+                  assert p['halo']['triangles']==916 and p['halo']['collision_nodes']==0 and p['halo']['view_only']
+              else:assert not p['halo']
+              captures=[json.loads(l[len('TAJ_WEST_NATIVE '):]) for l in lines if l.startswith('TAJ_WEST_NATIVE ')]
+              by={c['label']:c for c in captures}
+              for label in ('00-west-flank-ready','01-west-flank-drone-ready','02-actual-roll-18m','02-actual-roll-42m'):
+                  assert label in by and by[label]['render']=='forward_plus' and by[label]['career_read_only']
+                  with (root/'frames'/f'{label}.png').open('rb') as f: png=f.read(24)
+                  assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(1280,720)
+              assert by['00-west-flank-ready']['tire']==by['01-west-flank-drone-ready']['tire']
+              assert by['02-actual-roll-42m']['path']>=42 and by['02-actual-roll-42m']['speed']>0
+              (root/'native_capture_records.json').write_text(json.dumps(captures,indent=2))
+              (root/'legal_placement.json').write_text(json.dumps(p,indent=2))
+          (root/'review_summary.json').write_text(json.dumps(m,indent=2))
+          PY
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/run.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tajogaite-${{ matrix.arm }}-actual
+          path: review/
