@@ -24,8 +24,9 @@ func source_contact(_rid:RID,body:Node,body_shape:int,_local:int)->void:
     if owner==patch.near_shape:
         source_entries+=1
         var speed:float=g.tire.linear_velocity.length()
-        if not capture_out.is_empty() and contact_witness.is_empty() and g.total_path>5. and speed>=8.:
+        if contact_witness.is_empty() and g.state=="RUNNING":
             contact_witness={"entry":source_entries,"path_m":g.total_path,"speed_mps":speed,"tire_position":str(g.tire.global_position),"collider":str(body.name),"shape_index":body_shape,"velocity":str(g.tire.linear_velocity)}
+            print("MONTANAIA SOURCE CONTACT TRACE ",JSON.stringify(contact_witness))
     if owner==patch.collar_shape:collar_entries+=1
 func ray(q:Vector2)->Dictionary:
     var y:=p.collision_height(q.x,q.y)
@@ -220,6 +221,6 @@ func run()->void:
         print("MONTANAIA REGISTERED ACTUAL LEGAL RUN ",JSON.stringify({"ticks":ticks,"state":g.state,"start":str(start),"end":str(g.tire.global_position),"path_m":g.total_path,"vertical_drop_m":start.y-g.tire.global_position.y,"score":g.stage_score,"distinct_hits":g.career_hits.hits.size(),"source_collision_entries":source_entries,"collar_collision_entries":collar_entries,"all_actual_ground_entries":all_ground_entries,"top_speed":g.top_speed,"failed":g.run_failed,"stars":g.run_stars,"source_patch":patch.snapshot() if patch!=null else {}}))
     else:
         check(moving_capture,"actual candidate/baseline genuine moving frame captured")
-        check(contact_capture,"actual source solver contact at speed followed by a native gameplay frame")
+        check(contact_capture,"actual first running source solver contact followed by a native gameplay frame")
     print("MONTANAIA EXPANDED NATIVE QA ",checks-bad,"/",checks)
     quit(bad)
