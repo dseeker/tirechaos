@@ -17,6 +17,7 @@ const REST_SPEED:=.22
 const REST_RIM_SPEED:=.30
 const REST_SECONDS:=1.15
 var camera: LabCamera
+var lens_fx:CinematicLensFX
 var tire: Node3D
 var rubber: ShaderMaterial
 var tire_index := 0
@@ -71,6 +72,7 @@ func _ready() -> void:
 	camera.current = true
 	camera.near = 0.08
 	camera.far = 600.0 if full_course else 100.0
+	lens_fx=CinematicLensFX.create_for_scene(self)
 	_build_hud()
 	debug_mesh = MeshInstance3D.new()
 	debug_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -378,6 +380,7 @@ func _abort_soft(reason: String) -> void:
 func _process(delta: float) -> void:
 	var velocity:Vector3=tire.linear_velocity if tire is RigidBody3D else Vector3.RIGHT*current_speed
 	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity,full_course)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),"LAB_WIDE" if active else "LAUNCH_WIDE",camera,self if full_course else null,null,3 if quality else 0)
 	if is_instance_valid(metrics_label):
 		metrics_label.text = "%05d  SCORE    %02d / %02d  TARGETS\n%4.1f s   %4.1f km/h   PEAK %4.1f km/h\nTRAVEL %.1f m   %s" % [score,knocked,arena.targets.size(),elapsed,current_speed*3.6,max_speed*3.6,path_m,"OFFLINE CAPTURE" if offline_capture else "%d FPS"%Engine.get_frames_per_second()]
 		if full_course:
@@ -448,6 +451,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_SPACE: launch()
 		KEY_R: reset_trial()
 		KEY_C: camera.cycle(); _event("camera_changed",{"view":camera.view}); _update_hud()
+		KEY_L:
+			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
 		KEY_T: _set_soft(not use_soft)
 		KEY_Q: _set_quality(not quality)
 		KEY_D: _set_debug(not debug_on)

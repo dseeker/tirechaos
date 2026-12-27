@@ -56,6 +56,8 @@ var props:Node3D
 var active:Node3D
 var tire:RigidBody3D
 var camera:Camera3D
+var lens_fx:CinematicLensFX
+var optics_light_root:Node3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var ghost:MeshInstance3D
@@ -140,6 +142,8 @@ func _ready() -> void:
 	props=Node3D.new();props.name="TrialProps";add_child(props)
 	active=Node3D.new();active.name="TrialBodies";add_child(active)
 	camera=Camera3D.new();camera.current=true;camera.fov=60;add_child(camera)
+	lens_fx=CinematicLensFX.create_for_scene(self)
+	optics_light_root=CinematicLensFX.aligned_standalone_light(self)
 	foley=DescentAudio.new();add_child(foley)
 	ground_mat=_ground_material()
 	track_mat=ShaderMaterial.new()
@@ -1091,6 +1095,7 @@ func _process(delta:float) -> void:
 		camera_pos=camera.position
 		camera_focus=p
 		foley.update_roll(v.length(),state==State.RUNNING,0,"DIRT",p,false,false)
+		_update_trial_optics(delta)
 		return
 	formation.stop()
 	if state==State.AIM:
@@ -1107,6 +1112,10 @@ func _process(delta:float) -> void:
 	camera.position=camera_pos
 	if camera.position.distance_to(camera_focus)>0.1: camera.look_at(camera_focus)
 	if is_instance_valid(tire): foley.update_roll(tire.linear_velocity.length(),state==State.RUNNING,0,"DIRT",tire.position,false,false)
+	_update_trial_optics(delta)
+
+func _update_trial_optics(dt:float)->void:
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),"TRIAL_WIDE" if state==State.RUNNING else "LAUNCH_WIDE",camera,optics_light_root)
 
 func _aim_focus()->Vector3:
 	if mode in [Mode.SPEED,Mode.DERBY]:
@@ -1177,6 +1186,9 @@ func _unhandled_key_input(ev:InputEvent) -> void:
 			advance()
 		KEY_R: _reset()
 		KEY_M: foley.muted=not foley.muted
+		KEY_L:
+			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
+			get_viewport().set_input_as_handled()
 		KEY_C:
 			drone_enabled=not drone_enabled
 			formation.stop()
