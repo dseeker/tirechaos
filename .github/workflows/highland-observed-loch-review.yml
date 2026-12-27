@@ -1,7 +1,7 @@
-name: Highland observed loch (exact source + actual native shoreline interaction)
+name: Actual measured Highland loch legal water-skip trailer take
 on:
   push:
-    branches: ['godot/highland-observed-loch-review']
+    branches: ['media/highland-loch-native-trailer']
 permissions:
   contents: read
   actions: read
@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
       - uses: actions/download-artifact@v4
         with:
           name: highland-observed-verified-inputs
@@ -72,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-numpy python3-scipy python3-matplotlib python3-pil
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-numpy python3-scipy python3-matplotlib python3-pil ffmpeg
           curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
           echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
@@ -98,49 +99,28 @@ jobs:
           grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
-      - name: Actual original legal career baseline and candidate
+      - name: Actual legal shoreline launch and 120 consecutive native frames
         run: |
           set -euo pipefail
-          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky)
-          for arm in baseline candidate; do
-            a=("${args[@]}"); if [[ "$arm" == candidate ]]; then a+=(--highland-observed-loch); fi
-            XDG_DATA_HOME="$RUNNER_TEMP/career-data-$arm" XDG_CONFIG_HOME="$RUNNER_TEMP/career-config-$arm" timeout 480s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_playable_tree_career_qa.gd -- "${a[@]}" 2>&1 | tee "review/career-$arm.log"
-            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' "review/career-$arm.log"
-          done
+          mkdir -p review/frames
           python3 - <<'PY'
-          import json,collections
-          def get(f,tag):return [json.loads(x.split(tag,1)[1]) for x in open(f) if tag+'{' in x][0]
-          p='review/career-';b=get(p+'baseline.log','HIGHLAND PLAYABLE CAREER '); c=get(p+'candidate.log','HIGHLAND PLAYABLE CAREER ');assert b==c and b['state']=='RESULTS' and b['physics_frames']==8424 and abs(b['path_m']-642.651789253141)<1e-5 and b['score']==3133
-          x=get(p+'baseline.log','HIGHLAND CAREER TRACE ');y=get(p+'candidate.log','HIGHLAND CAREER TRACE ');assert x['trajectory']==y['trajectory']
-          enc=lambda arr:collections.Counter(json.dumps(v,sort_keys=True) for v in arr)
-          assert enc(x['contact_history'])==enc(y['contact_history'])
-          print('PASS unchanged actual original career terminal/trajectory/timed contact multiset')
+          from pathlib import Path
+          p=Path('godot/scripts/impact_cinematic.gd'); s=p.read_text()
+          old='var dt:=deterministic if DisplayServer.get_name()=="headless" else measured'
+          new='var dt:=deterministic if DisplayServer.get_name()=="headless" or "--trailer-fixed-clock" in OS.get_cmdline_user_args() else measured'
+          assert s.count(old)==1;p.write_text(s.replace(old,new))
           PY
-      - name: Actual legal shoreline launch test (source candidate, then matched dry baseline)
-        run: |
-          set -euo pipefail
-          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky)
-          XDG_DATA_HOME="$RUNNER_TEMP/wet-data" XDG_CONFIG_HOME="$RUNNER_TEMP/wet-config" timeout 420s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_observed_loch_qa.gd -- "${args[@]}" --highland-observed-loch 2>&1 | tee review/wet.log
-          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/wet.log
-          python3 - <<'PY' > "$RUNNER_TEMP/route"
-          import json
-          a=[json.loads(l.split('HIGHLAND LOCH ACTUAL RESULT ',1)[1]) for l in open('review/wet.log') if 'HIGHLAND LOCH ACTUAL RESULT ' in l][0];assert a['ok'] and a['water_entries']>0 and a['continued_sixty_ticks']>a['first_wet_tick'];print(a['route']);print(a['first_wet_tick'])
-          PY
-          XDG_DATA_HOME="$RUNNER_TEMP/dry-data" XDG_CONFIG_HOME="$RUNNER_TEMP/dry-config" HIGHLAND_LOCH_ROUTE="$(head -1 "$RUNNER_TEMP/route")" timeout 420s "$GODOT" --headless --path godot --fixed-fps 60 --script tests/highland_observed_loch_qa.gd -- "${args[@]}" 2>&1 | tee review/dry.log
-          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/dry.log
-      - name: Actual native Forward+ same-site shoreline and open-water screenshots
-        run: |
-          set -euo pipefail
-          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky)
-          for arm in baseline candidate; do
-            a=("${args[@]}"); if [[ "$arm" == candidate ]]; then a+=(--highland-observed-loch); fi
-            mkdir -p "review/$arm"
-            XDG_DATA_HOME="$RUNNER_TEMP/native-data-$arm" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config-$arm" HIGHLAND_LOCH_NATIVE_OUT="$PWD/review/$arm" HIGHLAND_LOCH_ROUTE="$(head -1 "$RUNNER_TEMP/route")" HIGHLAND_LOCH_TICK="$(tail -1 "$RUNNER_TEMP/route")" timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/highland_observed_loch_qa.gd -- "${a[@]}" 2>&1 | tee "review/$arm/native.log"
-            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' "review/$arm/native.log"
-            test -s "review/$arm/01-legal-shore-ready.png" && test -s "review/$arm/02-actual-contact-or-matched-dry.png" && test -s "review/$arm/03-source-loch-overlook.png"
-          done
+          args=(--capture-mode --trailer-fixed-clock --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky --highland-observed-loch)
+          XDG_DATA_HOME="$RUNNER_TEMP/water-native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/water-native-cfg" timeout 3600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/highland_actual_water_trailer.gd -- "${args[@]}" --capture-dir="$PWD/review/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee review/water-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' review/water-native.log
+          /usr/bin/python3 godot/tools/review_highland_water_trailer.py review
+          ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i review/frames/frame_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an review/highland-actual-legal-water-skip-720p30.mp4
+          ffprobe -v error -show_streams -show_format -of json review/highland-actual-legal-water-skip-720p30.mp4 >review/encoded.json
+          ffmpeg -v error -i review/highland-actual-legal-water-skip-720p30.mp4 -f null -
+          cp review/frames/take.json review/
+          rm -rf review/frames
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: highland-observed-loch-actual-review
+          name: highland-actual-legal-water-skip-trailer
           path: review/
