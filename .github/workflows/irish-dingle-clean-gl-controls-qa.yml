@@ -1,0 +1,81 @@
+name: Irish Dingle actual GL identical-condition scheduler diagnosis
+on:
+  push:
+    branches: ['godot/irish-dingle-clean-gl-controls-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-gl-controls:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [normal, one-worker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/dingle-gl-controls" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Actual GL source import
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
+          mkdir -p "$OUT"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$OUT/source-stage.json"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$OUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$OUT/import.log"
+      - name: Actual compatibility repeated same-case and cross-case strict controls
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(); modes=(baseline-A source-A source-B baseline-B)
+          if [[ "$ARM" == one-worker ]]; then
+            ! grep -q '^\[threading\]$' godot/project.godot
+            printf '\n[threading]\nworker_pool/max_threads=1\n' >> godot/project.godot
+            flags+=(--expect-one-worker)
+            modes=(source-A baseline-A baseline-B source-B)
+          fi
+          for mode in "${modes[@]}"; do
+            source_flags=(); [[ "$mode" != source* ]] || source_flags+=(--irish-dingle-source-world)
+            profile="$RUNNER_TEMP/tc-gl-${mode}"; mkdir -p "$profile"
+            XDG_DATA_HOME="$profile" xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" "${source_flags[@]}" --qa-physical-samples="$OUT/$mode.samples.jsonl" 2>&1 | tee "$OUT/$mode.log"
+            grep -q 'Compatibility - Using Device' "$OUT/$mode.log"
+          done
+          python3 - "$OUT" <<'PY2'
+          import json,sys,itertools
+          from pathlib import Path
+          root=Path(sys.argv[1]); rows={}; samples={}
+          for a in ('baseline-A','baseline-B','source-A','source-B'):
+            l=next(x for x in (root/(a+'.log')).read_text().splitlines() if x.startswith('DINGLE FALLBACK REAL ROUTE ')); rows[a]=json.loads(l.removeprefix('DINGLE FALLBACK REAL ROUTE '))
+            v=rows[a]['after']; assert v['actual_physics_ticks']==360 and abs(v['time']-3.)<1e-7 and v['actual_slow_motion_enabled']==False and v['score']==189 and 'B0-LIGHT-03' in v['hits']
+            samples[a]=[json.loads(x) for x in (root/(a+'.samples.jsonl')).read_text().splitlines()]; assert len(samples[a])==361
+          pairs={}
+          for a,b in itertools.combinations(rows,2):
+            first=next((i for i,(l,r) in enumerate(zip(samples[a],samples[b])) if l!=r),None)
+            pairs[a+' / '+b]={'exact full row':rows[a]==rows[b],'exact all physical samples':first is None,'first divergence':first,'left':samples[a][first] if first is not None else None,'right':samples[b][first] if first is not None else None}
+          result={'pairs':pairs,'rows':rows}; (root/'actual-gl-exact.json').write_text(json.dumps(result,indent=2)); print('ACTUAL REPEATED GL CONTROLS',result)
+          assert all(x['exact full row'] and x['exact all physical samples'] for x in pairs.values())
+          PY2
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-clean-gl-controls-${{ matrix.arm }}
+          path: ${{ runner.temp }}/dingle-gl-controls
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
