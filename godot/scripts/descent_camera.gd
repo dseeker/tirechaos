@@ -383,7 +383,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	if career_scale_framing:
 		var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
 		chase=handoff.position;chase_focus=p
-	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0))
+	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0),career_scale_framing and manual==0,tire_width)
 	global_position=data.position
 	ensure_subject_visible(world,p)
 	focal=data.focus

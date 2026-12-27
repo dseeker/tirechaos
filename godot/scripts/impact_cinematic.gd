@@ -24,6 +24,11 @@ var last_mm:=28.0
 var paired:=false
 var marker_clock:=0.0
 var trigger_id:=""
+var polar_started:=false
+var polar_from_angle:=0.0
+var polar_to_angle:=0.0
+var handoff_safety:Dictionary={}
+var handoff_probe:=SphereShape3D.new()
 
 # Actual display frame wall clock, independent from Engine.time_scale.
 # Headless fixed-step tests use the deterministic unscaled engine frame;
@@ -42,6 +47,7 @@ func reset()->void:
 	tracked=null
 	bodies.clear()
 	trigger_id=""
+	polar_started=false;handoff_safety.clear()
 
 func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=null,span:float=.55,id:String="")->bool:
 	if active or cooldown>0.0 or not p.is_finite() or not point.is_finite():return false
@@ -55,6 +61,7 @@ func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=n
 	tracked=target
 	bodies.clear()
 	trigger_id=id
+	polar_started=false;handoff_safety.clear()
 	anchor_span=clampf(span,.12,3.8)
 	start_offset=cam.global_position-p
 	start_focus_offset=cam.global_position-cam.global_basis.z*maxf(1.0,start_offset.length())-p
@@ -104,9 +111,9 @@ func _live_target(p:Vector3)->Vector3:
 		if weight>.0001:t=total/weight
 	return t if t.is_finite() else last_target
 
-func terrain_safe(cam:Camera3D,terrain:Node3D,focus:Vector3,desired:Vector3,radius:float)->Vector3:
+func terrain_safe(cam:Camera3D,terrain:Node3D,focus:Vector3,desired:Vector3,radius:float,margin_override:float=-1.0)->Vector3:
 	var d:=desired
-	var margin:=maxf(.65,radius*.35)
+	var margin:=maxf(.65,radius*.35) if margin_override<0.0 else margin_override
 	d.y=maxf(d.y,float(terrain.call("height",d.x,d.z))+margin)
 	# DEM/terrain is authoritative even when collision chunks stream.
 	var ray_start:=focus+Vector3.UP*.20
@@ -127,7 +134,75 @@ func terrain_safe(cam:Camera3D,terrain:Node3D,focus:Vector3,desired:Vector3,radi
 	d.y=maxf(d.y,float(terrain.call("height",d.x,d.z))+margin)
 	return d
 
-func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float)->Dictionary:
+# In the career cinematic the normal Skate eye may be on the opposite
+# side of the tire. A Cartesian chord passes through the rolling carcass.
+# Unwrap azimuth continuously and interpolate actual offset radius instead.
+static func _polar_between(a:Vector3,b:Vector3,p:Vector3,t:float,min_radius:float=0.0)->Vector3:
+	var va:=a-p;var vb:=b-p
+	var ra:=Vector2(va.x,va.z).length();var rb:=Vector2(vb.x,vb.z).length()
+	var aa:=atan2(va.z,va.x);var ab:=atan2(vb.z,vb.x)
+	var azimuth:=lerp_angle(aa,ab,t)
+	var radial:=maxf(min_radius,lerpf(ra,rb,t))
+	return p+Vector3(cos(azimuth)*radial,lerpf(va.y,vb.y,t),sin(azimuth)*radial)
+
+func _handoff_query(p:Vector3,motion:Vector3=Vector3.ZERO)->PhysicsShapeQueryParameters3D:
+	handoff_probe.radius=.16
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=handoff_probe;query.transform=Transform3D(Basis.IDENTITY,p);query.motion=motion
+	query.collision_mask=15;query.collide_with_bodies=true;query.collide_with_areas=false
+	return query
+
+func _handoff_arc_clear(cam:Camera3D,terrain:Node3D,p:Vector3,start:Vector3,dest:Vector3,minimum:float)->Dictionary:
+	var space:=cam.get_world_3d().direct_space_state
+	var a:=start-p;var b:=dest-p
+	var turn:=absf(Vector2(a.x,a.z).angle_to(Vector2(b.x,b.z)))
+	var count:=clampi(ceili(maxf(turn/deg_to_rad(12.0),start.distance_to(dest)/.65)),1,20)
+	var previous:=start
+	for i in range(1,count+1):
+		var step:=_polar_between(start,dest,p,float(i)/float(count))
+		if Vector2(step.x-p.x,step.z-p.z).length()<minimum-.025 or step.y<float(terrain.call("height",step.x,step.z))+.17:
+			return {"clear":false,"samples":i,"reason":"subject_or_ground"}
+		if not space.intersect_shape(_handoff_query(step),1).is_empty():return {"clear":false,"samples":i,"reason":"sphere_overlap"}
+		var swept:=space.cast_motion(_handoff_query(previous,step-previous))
+		if swept.size()>=2 and swept[0]<.999:return {"clear":false,"samples":i,"reason":"swept_collision"}
+		previous=step
+	return {"clear":true,"samples":count,"reason":"clear"}
+
+func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:Vector3,target:Vector3,t:float,radius:float,width:float)->Vector3:
+	var a:=orbit-p;var b:=target-p
+	var raw_a:=atan2(a.z,a.x);var raw_b:=atan2(b.z,b.x)
+	if not polar_started:
+		polar_from_angle=raw_a;polar_to_angle=raw_a+wrapf(raw_b-raw_a,-PI,PI);polar_started=true
+	else:
+		polar_from_angle+=wrapf(raw_a-polar_from_angle,-PI,PI)
+		polar_to_angle+=wrapf(raw_b-polar_to_angle,-PI,PI)
+	var azimuth:=lerpf(polar_from_angle,polar_to_angle,t)
+	var minimum:=sqrt(radius*radius+width*width*.25)+.20
+	var radial:=maxf(minimum,lerpf(Vector2(a.x,a.z).length(),Vector2(b.x,b.z).length(),t))
+	var desired:=p+Vector3(cos(azimuth)*radial,lerpf(a.y,b.y,t),sin(azimuth)*radial)
+	# Keep normal orbit clearance until the actual .46 m Skate destination.
+	# Terrain/physical obstruction may require a documented temporary lift.
+	var margin:=lerpf(maxf(.65,radius*.35),SkateCameraRig.EYE_M,t)
+	var dest:=terrain_safe(cam,terrain,focus,desired,radius,margin)
+	var path:=_handoff_arc_clear(cam,terrain,p,cam.global_position,dest,minimum)
+	var strategy:="polar"
+	if not path.clear:
+		for lift in [.35,.70,1.4,2.4,3.8]:
+			var candidate:=terrain_safe(cam,terrain,focus,dest+Vector3.UP*float(lift),radius,margin)
+			var tested:=_handoff_arc_clear(cam,terrain,p,cam.global_position,candidate,minimum)
+			if tested.clear:dest=candidate;path=tested;strategy="polar_lift";break
+	if not path.clear:
+		# A blocked path is not a license to cut through debris. Hold the
+		# current safe eye and retry the physical arc on the next display frame.
+		var current:=cam.global_position
+		if Vector2(current.x-p.x,current.z-p.z).length()>=minimum and current.y>=float(terrain.call("height",current.x,current.z))+.17 and cam.get_world_3d().direct_space_state.intersect_shape(_handoff_query(current),1).is_empty():
+			dest=current;strategy="polar_blocked_hold"
+		else:strategy="polar_unresolved"
+	var sphere_clear:=cam.get_world_3d().direct_space_state.intersect_shape(_handoff_query(dest),1).is_empty()
+	handoff_safety={"strategy":strategy,"sphere_clear":sphere_clear,"arc_clear":path.clear,"arc_samples":path.samples,"reason":path.reason,"minimum_subject_radius_m":minimum,"horizontal_m":Vector2(dest.x-p.x,dest.z-p.z).length(),"desired_azimuth_deg":rad_to_deg(azimuth),"destination_error_m":dest.distance_to(target)}
+	return dest
+
+func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float,polar_handoff:bool=false,tire_width:float=0.0)->Dictionary:
 	last_target=last_target.lerp(_live_target(p),1.0-exp(-maxf(.001,dt)*9.0))
 	var separation:=p.distance_to(last_target)
 	var carry:=1.0-smoothstep(maxf(6.0,radius*6.0),maxf(16.0,radius*16.0),separation)
@@ -150,13 +225,17 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 	dest=(p+start_offset).lerp(dest,entrance)
 	focus=(p+start_focus_offset).lerp(focus,entrance)
 	mm=lerpf(initial_mm,mm,entrance)
-	dest=dest.lerp(chase_position,handoff)
 	focus=focus.lerp(chase_focus,handoff)
 	mm=lerpf(mm,chase_mm,handoff)
-	dest=terrain_safe(cam,terrain,focus,dest,radius)
+	if polar_handoff and handoff>0.0:
+		dest=_career_handoff(cam,terrain,p,focus,dest,chase_position,handoff,radius,tire_width)
+	else:
+		dest=terrain_safe(cam,terrain,focus,dest.lerp(chase_position,handoff),radius)
 	last_focus=focus
 	last_mm=mm
 	return {"position":dest,"focus":focus,"mm":mm,"aperture":lerpf(3.0,9.0,handoff),"wide":handoff>.77,"target":last_target}
 
 func snapshot(cam:Camera3D,p:Vector3)->Dictionary:
-	return {"id":trigger_id,"elapsed_real_s":elapsed,"active":active,"factor":time_factor(),"position":LabTrace.vec(cam.global_position),"focus":LabTrace.vec(last_focus),"target":LabTrace.vec(last_target),"tire":LabTrace.vec(p),"target_distance_m":p.distance_to(last_target),"desired_focal_mm":last_mm,"fov":cam.fov,"paired":paired,"both_framed":cam.is_position_in_frustum(p) and cam.is_position_in_frustum(last_target)}
+	var result:Dictionary={"id":trigger_id,"elapsed_real_s":elapsed,"active":active,"factor":time_factor(),"position":LabTrace.vec(cam.global_position),"focus":LabTrace.vec(last_focus),"target":LabTrace.vec(last_target),"tire":LabTrace.vec(p),"target_distance_m":p.distance_to(last_target),"desired_focal_mm":last_mm,"fov":cam.fov,"paired":paired,"both_framed":cam.is_position_in_frustum(p) and cam.is_position_in_frustum(last_target)}
+	if not handoff_safety.is_empty():result["handoff_safety"]=handoff_safety.duplicate()
+	return result

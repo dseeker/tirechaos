@@ -7,6 +7,8 @@ var g:Node3D
 var checks:=0
 var failures:=0
 var before:=false
+var capture_dir:=""
+var camera_probe:=SphereShape3D.new()
 var last_basis:=Basis.IDENTITY
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
@@ -48,8 +50,26 @@ func envelope_margin(cam:Camera3D,center:Vector3,basis:Basis,radius:float,width:
 			margin=minf(margin,minf(minf(q.x,1.-q.x),minf(q.y,1.-q.y)))
 	return margin
 
+func sphere_clear(cam:Camera3D)->bool:
+	camera_probe.radius=.16
+	var q:=PhysicsShapeQueryParameters3D.new();q.shape=camera_probe;q.transform=Transform3D(Basis.IDENTITY,cam.global_position);q.collision_mask=15
+	return cam.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
+func capture(label:String)->void:
+	if capture_dir.is_empty():return
+	RenderingServer.render_loop_enabled=true
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var image:=root.get_texture().get_image()
+	check(image.save_png(capture_dir.path_join(label+".png"))==OK,"actual native "+label)
+	RenderingServer.render_loop_enabled=false
 func run()->void:
 	before="--expect-before-framing" in OS.get_cmdline_user_args()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--capture-dir="):capture_dir=a.trim_prefix("--capture-dir=")
+	if DisplayServer.get_name()=="headless":capture_dir=""
+	if not capture_dir.is_empty():
+		DirAccess.make_dir_recursive_absolute(capture_dir)
+		RenderingServer.render_loop_enabled=false
 	g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);await ticks(6)
 	g.career.read_only=true
 	for i in 6:
@@ -88,6 +108,8 @@ func run()->void:
 	if not seq.active or not target.broken:quit(1);return
 	var cam:DescentCamera=g.camera
 	var min_margin:=1.;var max_optical_change:=0.
+	var handoff_clear:=true;var handoff_samples:=0
+	var prior_angle:=0.0;var max_angle_step:=0.0;var have_angle:=false
 	# Explicit camera cadence stress: real physics and released panels
 	# continue running; presentation only is sampled in the documented
 	# .5s clamped low-renderer cadence, no injected contact or body motion.
@@ -99,21 +121,46 @@ func run()->void:
 		last_basis=g.tire.global_basis
 		if before:cam.call("update_impact_cinematic",seq,.5,p,g.tire.linear_velocity,g.world)
 		else:cam.call("update_impact_cinematic",seq,.5,p,g.tire.linear_velocity,g.world,last_basis,width)
+		var offset:=cam.global_position-p
+		var angle:=atan2(offset.z,offset.x)
+		if have_angle:max_angle_step=maxf(max_angle_step,absf(wrapf(angle-prior_angle,-PI,PI)))
+		prior_angle=angle;have_angle=true
+		if seq.elapsed>2.9 and not before:
+			var transfer:Dictionary=seq.handoff_safety
+			handoff_samples+=1
+			handoff_clear=handoff_clear and sphere_clear(cam) and transfer.get("sphere_clear",false) and transfer.get("arc_clear",false) and float(transfer.get("horizontal_m",0.0))>=float(transfer.get("minimum_subject_radius_m",INF))
 		var margin:=envelope_margin(cam,p,last_basis,radius,width)
 		min_margin=minf(min_margin,margin)
 		var optics:Dictionary=cam.get("impact_framing_last") if not before else {}
 		if not before:
 			max_optical_change=maxf(max_optical_change,float(optics.get("focal_before_mm",cam.lens.focal_mm))-float(optics.get("focal_after_mm",cam.lens.focal_mm)))
 		Engine.time_scale=seq.time_factor()
-		print("ACTUAL COARSE CAMERA FRAME ",JSON.stringify({"elapsed":seq.elapsed,"margin_uv":margin,"focal_mm":cam.lens.focal_mm,"position":LabTrace.vec(p),"camera":LabTrace.vec(cam.global_position),"envelope":optics}))
+		print("ACTUAL COARSE CAMERA FRAME ",JSON.stringify({"elapsed":seq.elapsed,"margin_uv":margin,"focal_mm":cam.lens.focal_mm,"position":LabTrace.vec(p),"camera":LabTrace.vec(cam.global_position),"envelope":optics,"handoff_safety":seq.handoff_safety,"actual_camera_sphere_clear":sphere_clear(cam)}))
+		await capture("coarse-%02d"%i)
 	if not before:
 		check(min_margin>=.02,"whole actual rolling tire stays inside the seven low-renderer cadence frames")
 		check(max_optical_change<=8.0,"no blanket wide-angle fallback during actual camera orbit")
+		check(handoff_samples>0 and handoff_clear and max_angle_step<PI*.75,"actual polar handoff arc and camera sphere stay physically clear without an opposite-side snap")
 	g.set_process(true)
+	var continuous_clear:=true;var continuous_margin:=1.0;var continuous_angle_step:=0.0;var continuous_frames:=0
 	for i in 240:
 		await process_frame
 		if not seq.active:break
-	check(not seq.active and seq.elapsed==4. and cam.shot==DescentCamera.Shot.CHASE and is_equal_approx(Engine.time_scale,1.),"actual four-second sequence returns to normal follow")
+		if not before:
+			var p:Vector3=g.tire.global_position
+			var offset:=cam.global_position-p
+			var a:=atan2(offset.z,offset.x)
+			continuous_angle_step=maxf(continuous_angle_step,absf(wrapf(a-prior_angle,-PI,PI)))
+			prior_angle=a
+			continuous_clear=continuous_clear and sphere_clear(cam)
+			continuous_margin=minf(continuous_margin,envelope_margin(cam,p,g.tire.global_basis,radius,width))
+			continuous_frames+=1
+	if not before:
+		check(continuous_frames>0 and continuous_clear and continuous_margin>=.02 and continuous_angle_step<deg_to_rad(12.0),"actual continuous final handoff remains whole-tire framed, sphere-safe and angularly smooth")
+		print("ACTUAL CONTINUOUS HANDOFF ",JSON.stringify({"frames":continuous_frames,"min_margin_uv":continuous_margin,"max_angle_step_deg":rad_to_deg(continuous_angle_step),"sphere_clear":continuous_clear,"last_transfer":seq.handoff_safety}))
+	var follow:Dictionary=cam.skate.snapshot()
+	check(not seq.active and seq.elapsed==4. and cam.manual==DescentCamera.Shot.DIRECTOR and cam.shot==DescentCamera.Shot.SKATE and follow.get("active",false) and follow.get("framed",false) and follow.get("camera_sphere_clear",false) and sphere_clear(cam) and envelope_margin(cam,g.tire.global_position,g.tire.global_basis,radius,width)>=.02 and is_equal_approx(Engine.time_scale,1.),"actual four-second sequence returns to active framed sphere-safe default Skate follow")
+	await capture("actual-skate-return")
 	# Static camera-only regression of the actual 3.5s captured native pose
 	# from artifact17922918269. The orientation comes from the same real
 	# staged heavy-truck collision above. This is a projection fixture,
