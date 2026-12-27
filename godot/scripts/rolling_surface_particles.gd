@@ -1,0 +1,131 @@
+class_name RollingSurfaceParticles
+extends Node3D
+## Cosmetic fine granular contact sprites only. The caller must pass a
+## genuine positive ground-facing tire solver patch for every new emission.
+## Manifold hold remains an event/continuity policy; existing wisps can decay.
+const ATLAS=preload("res://scripts/surface_particle_atlas.gd")
+const NATIVE_CAPS:=[64,24,36,32,64,36]
+const WEB_CAPS:=[32,12,16,14,32,16]
+var web:=false
+var visuals:=false
+var pools:Array[MultiMeshInstance3D]=[]
+var items:Array[Array]=[[],[],[],[],[],[]]
+var budgets:=PackedFloat32Array([0.,0.,0.,0.,0.,0.])
+var emitted:=PackedInt32Array([0,0,0,0,0,0])
+var positive_ticks:=0
+var no_positive_ticks:=0
+var peak_live:=0
+var visible_particles:=0
+var projected_px2:=0.
+var peak_projected_px2:=0.
+var peak_visible:=0
+var rng:=RandomNumberGenerator.new()
+var wetness:=0.
+var last_role:=""
+func configure(low:bool,render:bool)->void:
+	web=low;visuals=render and DisplayServer.get_name()!="headless";rng.seed=712094
+	if visuals:
+		for i in 6:
+			var node:=MultiMeshInstance3D.new();node.name=["Soft source dust","Fine grass blades","Fine dry grains","Fine wet soil flecks","Fine snow powder","Fine snow grains"][i]
+			var mm:=MultiMesh.new();ATLAS.configure_pool(mm,(WEB_CAPS if web else NATIVE_CAPS)[i],ATLAS.quad([ATLAS.DUST,ATLAS.GRASS_BLADE,ATLAS.DRY_SOIL,ATLAS.WET_MUD,ATLAS.SNOW_POWDER,ATLAS.SNOW_GRAIN][i],web,1.,.07 if i!=0 else .13))
+			node.multimesh=mm;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(node);pools.append(node)
+	set_process(true)
+func note_water_contact(actual_wet:bool,dt:float)->void:
+	# Visual moisture on the tire, only from existing actual fluid contact.
+	# There is no authored ground mud classification inferred from grass.
+	wetness=1.0 if actual_wet else maxf(0.,wetness-dt*.32)
+func reset()->void:
+	for row in items:row.clear()
+	budgets.fill(0.);emitted.fill(0);positive_ticks=0;no_positive_ticks=0;peak_live=0;peak_visible=0;visible_particles=0;peak_projected_px2=0.;projected_px2=0.;wetness=0.;last_role="";rng.seed=712094
+	for node in pools:node.multimesh.visible_instance_count=0
+func no_contact()->void:
+	no_positive_ticks+=1
+	budgets.fill(0.)
+func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:float,load_ratio:float,impulse:float,radius:float,width:float,mass:float,dt:float,pres:Dictionary)->void:
+	if impulse<=0. or not p.is_finite() or not n.is_finite() or speed<.8:
+		no_contact();return
+	positive_ticks+=1;last_role=kind
+	var f:=direction.normalized();if f.length_squared()<.01:f=Vector3.RIGHT
+	var side:=n.cross(f).normalized()
+	var weight:=clampf(log(1.+maxf(.001,mass))/log(121.),.16,1.)
+	var effort:=clampf(.20+speed*.024+slip*.12+sqrt(minf(load_ratio,8.))*.19,.20,2.1)
+	var rates:=PackedFloat32Array([clampf(8.+effort*16.,8.,38.),0.,0.,0.,0.,0.])
+	if kind=="GRASS":rates[1]=clampf((effort-.22)*15.,0.,24.)
+	var damp:=wetness>.10 or kind=="MUD"
+	if damp:
+		rates[3]=clampf((effort-.14)*16.*lerpf(.5,1.,wetness if kind!="MUD" else 1.),0.,28.)
+		rates[0]*=.36
+	else:
+		rates[2]=clampf((effort-.17)*17.,0.,30.)*(.46 if kind=="GRASS" else 1.)
+	if kind in ["POWDER","ICE"]:
+		rates[0]=0.;rates[1]=0.;rates[2]=0.;rates[3]=0.
+		rates[4]=clampf(12.+effort*25.,12.,60.) if kind=="POWDER" else 0.
+		rates[5]=clampf((effort-.12)*15.,0.,28.) if kind=="POWDER" else clampf(effort*4.,1.,6.)
+	if web:for i in 6:rates[i]*=.58
+	for i in 6:
+		budgets[i]+=rates[i]*clampf(dt,.001,.05)
+		var count:=mini(8,floori(budgets[i]));budgets[i]-=count
+		for j in count:
+			emitted[i]+=1
+			var sign_side:float=-1. if rng.randf()<.5 else 1.
+			var origin:=p+n*.022+side*sign_side*width*rng.randf_range(.04,.44)
+			var lateral:=clampf(.20+speed*.07+slip*.18,.24,4.2)
+			var velocity:=(-f*rng.randf_range(.15,.55)+side*sign_side*rng.randf_range(.30,1.)+n*rng.randf_range(.35,.91))*lateral
+			var life:=rng.randf_range(.32,.68) if i in [0,4] else rng.randf_range(.22,.57)
+			var extent:=clampf(float(pres.get("quad_m",.18))*rng.randf_range(.31,.53),.035,.20) if i==0 else (clampf(radius*rng.randf_range(.08,.19),.018,.085) if i==1 else clampf(radius*rng.randf_range(.010,.050)*(.7+.4*weight),.003,.028 if i==3 else .018))
+			if i==4:extent=clampf(radius*rng.randf_range(.16,.42),.035,.16)
+			if i==5:extent=clampf(radius*rng.randf_range(.009,.055),.003,.022)
+			var alpha:=clampf(float(pres.get("alpha",.24))*.62,.07,.29) if i==0 else rng.randf_range(.68,.92)
+			var cap:int=(WEB_CAPS if web else NATIVE_CAPS)[i]
+			if items[i].size()>=cap:items[i].pop_front()
+			items[i].append({"p":origin,"v":velocity,"life":life,"age":0.,"size":extent,"alpha":alpha,"variant":rng.randi_range(0,3),"role":kind})
+	var total:=0
+	for row in items:total+=row.size()
+	peak_live=maxi(peak_live,total)
+func observe_geographic(tire:TireDeformableBody,terrain:Node3D,group:StringName,spec:Dictionary,dt:float,local_source:Callable=Callable())->void:
+	var best:Dictionary={}
+	for m in tire.surface_manifolds:
+		if not is_instance_valid(m.collider) or not m.collider.is_in_group(group) or float(m.impulse)<=0. or not m.point.is_finite():continue
+		if best.is_empty() or float(m.impulse)>float(best.impulse):best=m
+	if best.is_empty():no_contact();return
+	var p:Vector3=best.point
+	# Existing verified local source dust owns its own actual source mask.
+	# Avoid double mineral plumes; broader geographic source roles may use
+	# the same graded actual material classification when available.
+	if local_source.is_valid() and not str(local_source.call(p)).is_empty():no_contact();return
+	var role:=str(terrain.call("contact_surface_kind",p.x,p.z)) if terrain.has_method("contact_surface_kind") else str(terrain.call("surface_kind",p.x,p.z))
+	if role=="ROAD_NATURAL":role="GRAVEL"
+	if role not in ["GRASS","DIRT","GRAVEL","MUD","BASALT"]:no_contact();return
+	var n:Vector3=terrain.call("normal_at",p.x,p.z)
+	var velocity:Vector3=best.velocity;var tangent:=velocity.slide(n);var speed:=tangent.length()
+	var impulse:float=best.impulse;var slip:float=best.slip;var load:=impulse/maxf(.0001,tire.mass*9.82*dt)
+	var mass_weight:=clampf(log(1.+maxf(.001,tire.mass))/log(121.),0.,1.)
+	var pres:Dictionary={"quad_m":clampf(.075+maxf(.01,float(spec.width))*.85+maxf(.02,float(spec.radius))*.24,.115,.60),"alpha":clampf((.105 if role=="GRASS" else .19)+mass_weight*.17+clampf(slip/8.,0.,1.)*.08+clampf(sqrt(maxf(0.,load))/sqrt(8.),0.,1.)*.045+clampf(speed/25.,0.,1.)*.035,.085,.48)}
+	observe(role,p,n,tangent,speed,slip,load,impulse,float(spec.radius),float(spec.width),tire.mass,dt,pres)
+func _process(dt:float)->void:
+	var camera:=get_viewport().get_camera_3d()
+	visible_particles=0;projected_px2=0.
+	for i in 6:
+		var list:Array=items[i]
+		for k in range(list.size()-1,-1,-1):
+			var q:Dictionary=list[k];q.age+=dt
+			if float(q.age)>=float(q.life):list.remove_at(k);continue
+			q.v+=Vector3.DOWN*(.65 if i in [0,4] else (4.8 if i==1 else 9.82))*dt
+			q.v*=exp(-dt*(1.9 if i in [0,4] else .7));q.p+=Vector3(q.v)*dt
+		if not visuals:continue
+		var mm:=pools[i].multimesh;var count:=0
+		for q in list:
+			var t:=float(q.age)/float(q.life);var size:float=float(q.size)*(1.+t*1.35 if i in [0,4] else 1.)
+			var w:=size*(.65 if i==1 else 1.)
+			var h:=size*(1.7 if i in [0,4] else (1.2 if i==1 else 1.))
+			if not ATLAS.within_camera(camera,q.p,size,20. if web else 32.):continue
+			var opacity:=float(q.alpha)*(1.-smoothstep(.35,1.,t))
+			var tint:=Color(.60,.54,.42,opacity) if i==0 else Color(1.,1.,1.,opacity)
+			if q.role=="BASALT" and i==0:tint=Color(.47,.44,.40,opacity)
+			if i in [4,5]:tint=Color(.85,.91,.98,opacity*.72)
+			ATLAS.write(mm,count,q.p,q.v,w,h,tint,mini(3,floori(t*4.)) if i in [0,4] else int(q.variant))
+			count+=1;projected_px2+=ATLAS.projected_area(camera,q.p,w,h)
+		mm.visible_instance_count=count;visible_particles+=count
+	peak_visible=maxi(peak_visible,visible_particles);peak_projected_px2=maxf(peak_projected_px2,projected_px2)
+func snapshot()->Dictionary:
+	return {"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}

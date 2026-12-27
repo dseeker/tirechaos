@@ -1,0 +1,90 @@
+name: Actual native and Compatibility shared surface particle review
+on:
+  push:
+    branches: ['qa/shared-surface-particle-review']
+permissions:
+  contents: read
+jobs:
+  surfaces:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        surface: [grass, dirt, snow, water, lava]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Verify Godot editor and native Forward+ software renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy python3-scipy
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Verify authentic exact input texture hashes and authored atlas
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          /usr/bin/python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("godot/assets")
+          m=json.load(open(p/"surface_fx/SOURCES.json"))
+          assert hashlib.sha256((p/"surface_fx/contact_atlas.png").read_bytes()).hexdigest()==m["atlas_sha256"]
+          for n,h in m["inputs"].items():
+              assert hashlib.sha256((p/"terrain"/n).read_bytes()).hexdigest()==h,n
+          PY
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          godot --headless --path godot --script tests/surface_atlas_resource_qa.gd 2>&1 | tee review/resource.log
+          ! grep -E 'SCRIPT ERROR|FAIL ' review/resource.log
+      - name: Actual independently initialized public surface launches and physical/event parity
+        run: |
+          set -euo pipefail
+          args=(--surface-review=${{ matrix.surface }} --capture-mode --low-quality --v04-world-preview)
+          if [ "${{ matrix.surface }}" = lava ]; then args+=(--caldera-eroded --caldera-lithofacies --caldera-lava-art --caldera-lava-art-refined); fi
+          for arm in baseline candidate; do
+            mkdir -p "review/headless-$arm"
+            extra=()
+            if [ "$arm" = candidate ]; then extra+=(--surface-fx-textured); fi
+            timeout 900s godot --headless --path godot --fixed-fps 120 --script tests/surface_atlas_actual_routes.gd -- "${args[@]}" "${extra[@]}" --surface-output="$PWD/review/headless-$arm" 2>&1 | tee "review/headless-$arm/trace.log"
+            ! grep -E 'SCRIPT ERROR|FAIL ' "review/headless-$arm/trace.log"
+          done
+          /usr/bin/python3 godot/tools/validate_surface_atlas_route.py --baseline review/headless-baseline --candidate review/headless-candidate --out review/headless-physical-parity.json
+      - name: Actual native low-ground source A/B game framebuffer review
+        run: |
+          set -euo pipefail
+          args=(--surface-review=${{ matrix.surface }} --capture-mode --v04-world-preview --surface-review-native)
+          if [ "${{ matrix.surface }}" = lava ]; then args+=(--caldera-eroded --caldera-lithofacies --caldera-lava-art --caldera-lava-art-refined); fi
+          for arm in baseline candidate; do
+            mkdir -p "review/native-$arm"
+            extra=()
+            if [ "$arm" = candidate ]; then extra+=(--surface-fx-textured); fi
+            timeout 3300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/surface_atlas_actual_routes.gd -- "${args[@]}" "${extra[@]}" --surface-output="$PWD/review/native-$arm" 2>&1 | tee "review/native-$arm/trace.log"
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/native-$arm/trace.log"
+          done
+          /usr/bin/python3 godot/tools/validate_surface_atlas_route.py --baseline review/native-baseline --candidate review/native-candidate --out review/native-physical-parity.json --native
+      - name: Actual Compatibility low-ground Web fallback (grass)
+        if: matrix.surface == 'grass'
+        run: |
+          set -euo pipefail
+          mkdir -p review/compat
+          timeout 1500s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/surface_atlas_actual_routes.gd -- --surface-review=grass --capture-mode --v04-world-preview --surface-review-native --surface-fx-textured --surface-output="$PWD/review/compat" 2>&1 | tee review/compat/trace.log
+          ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' review/compat/trace.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-surface-actual-${{ matrix.surface }}
+          path: review/

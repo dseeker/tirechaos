@@ -8,6 +8,9 @@ var geographic_foley:Node3D
 var world:SwissTerrain
 var terrain3d_visual:SwissTerrain3DBridge
 var snow:SnowContactFX
+var shared_ground_sprites:Node3D
+const SHARED_SURFACE_SPRITES=preload("res://scripts/rolling_surface_particles.gd")
+const SHARED_SURFACE_ATLAS=preload("res://scripts/surface_particle_atlas.gd")
 var landmarks:SwissLandmarks
 var tarns:SwissTarns
 const RELEASES:=[Vector2(-30,-90),Vector2(-10,10),Vector2(70,50),SwissTerrain.TRUE_SUMMIT_M,SwissTerrain.SOUTHWEST_RIDGE_M]
@@ -156,6 +159,9 @@ func _reset_tire()->void:
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
 	if is_instance_valid(snow):snow.queue_free()
 	snow=SnowContactFX.new();add_child(snow);snow.configure(world,visual,WebProfile.compatibility())
+	if is_instance_valid(shared_ground_sprites):shared_ground_sprites.queue_free();shared_ground_sprites=null
+	if SHARED_SURFACE_ATLAS.enabled():
+		shared_ground_sprites=SHARED_SURFACE_SPRITES.new();add_child(shared_ground_sprites);shared_ground_sprites.configure(WebProfile.compatibility(),visual)
 	tarns.reset()
 	spec=career.spec()
 	if spec.is_empty():state="LOCKED";return
@@ -285,6 +291,13 @@ func _physics_process(delta:float)->void:
 		if is_instance_valid(m.collider) and m.collider.is_in_group(SwissTerrain.COLLISION_GROUP):
 			snow.observe(m.point,m.velocity,m.incoming,m.impulse,tire.mass,radius,float(spec.width),m.slip,m.dt)
 	tarns.observe(tire,radius,delta)
+	if is_instance_valid(shared_ground_sprites):
+		shared_ground_sprites.note_water_contact(tarns.active_site>=0,delta)
+		var existing_source:=Callable()
+		if "source_ground_fx" in self:
+			var local_source:Variant=get("source_ground_fx")
+			if is_instance_valid(local_source) and local_source.has_method("visual_role"):existing_source=Callable(local_source,"visual_role")
+		shared_ground_sprites.observe_geographic(tire,world,SwissTerrain.COLLISION_GROUP,spec,delta,existing_source)
 	geographic_foley.observe_body(tire,SwissTerrain.COLLISION_GROUP,snow.kind_at,tarns.active_site>=0,STAGE,delta,Engine.time_scale<0.95)
 	if is_instance_valid(route_rings):route_rings.step(last_position,p,v)
 	elapsed+=delta;path_length+=last_position.distance_to(p);last_position=p;top_speed=maxf(top_speed,v.length())

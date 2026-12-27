@@ -1233,13 +1233,14 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius))
+	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
+	var actual:=ImpactSpectacle.create(world,point,direction,material_kind,fx)
+	if not actual.is_empty():fx.actual_bound_chip_mesh=actual
 	event("impact_spectacle",fx)
-	ImpactSpectacle.create(world,point,direction,material_kind,fx)
 
 func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
 	# Two curved surfaces with dark cut edges, matching the painted cylinder
@@ -1439,6 +1440,7 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	var water_level:=world.water_surface_at(p.x,p.z) if water_site>=0 else -999.0
 	var above:=p.y-radius-water_level
 	var wet:=water_site>=0 and above<0.0
+	if is_instance_valid(terrain_fx):terrain_fx.note_water_contact(wet,delta)
 	if in_water and (water_site!=active_water_site or above>0.15):
 		in_water=false
 		event("water_exit",{"pond":active_water_site,"position":LabTrace.vec(p)})
@@ -1476,7 +1478,13 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	if surface=="LAVA" and clearance<0.28:
 		heat+=delta
 		tire.linear_velocity*=maxf(0.0,1.0-delta*1.35)
-		if is_instance_valid(world.caldera_vfx):world.caldera_vfx.observe_tire(p,radius,v.length(),heat,true,delta,rubber)
+		if is_instance_valid(world.caldera_vfx):
+			var verified_lava:=Vector3.INF;var largest:=0.
+			for m in tire.surface_manifolds:
+				if not is_instance_valid(m.collider) or m.collider!=world.surface or float(m.impulse)<=largest or not m.point.is_finite():continue
+				if world.surface_kind(m.point.x,m.point.z)!="LAVA":continue
+				verified_lava=m.point;largest=float(m.impulse)
+			world.caldera_vfx.observe_tire(p,radius,v.length(),heat,true,delta,rubber,verified_lava)
 		if heat>0.9 and not heat_warning:
 			heat_warning=true
 			event("lava_overheat",{"seconds":heat,"position":LabTrace.vec(p)})
@@ -1489,7 +1497,7 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	dust_cooldown=maxf(0.0,dust_cooldown-delta)
 	if v.length()>4.0 and clearance<0.16 and dust_cooldown<=0:
 		dust_cooldown=0.25
-		if not is_instance_valid(terrain_fx) or surface not in ["GRASS","DIRT"]:
+		if (not SurfaceParticleAtlas.enabled() or not is_instance_valid(terrain_fx)) and (not is_instance_valid(terrain_fx) or surface not in ["GRASS","DIRT"]):
 			_dust_cloud(Vector3(p.x,world.height(p.x,p.z)+0.18,p.z),false)
 
 func _scenery_impacts(after:Vector3)->void:

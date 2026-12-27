@@ -1,0 +1,38 @@
+shader_type spatial;
+render_mode cull_disabled,blend_mix,depth_draw_never,shadows_disabled;
+// GPU-instanced atlas billboard, driven by real source event CPU state.
+// Native Forward+ reverse-Z soft proximity fade, no screen color copy.
+uniform sampler2D particle_atlas:source_color,repeat_disable,filter_linear_mipmap;
+uniform sampler2D depth_tex:hint_depth_texture,repeat_disable,filter_nearest;
+uniform float proximity_m=.12;
+uniform bool soft_fade=true;
+uniform int atlas_row=0;
+uniform float opacity_scale=1.;
+varying vec4 tint;
+varying float frame_id;
+void vertex(){
+ tint=COLOR;frame_id=INSTANCE_CUSTOM.w;
+ vec3 dim=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
+ vec3 velocity=INSTANCE_CUSTOM.xyz*2.-1.;
+ vec2 along=(VIEW_MATRIX*vec4(velocity,0.)).xy;
+ if(dot(along,along)<.00001){along=vec2(0.,1.);}
+ along=normalize(along);vec2 across=vec2(along.y,-along.x);
+ MODELVIEW_MATRIX=mat4(vec4(across*dim.x,0.,0.),vec4(along*dim.y,0.,0.),vec4(0.,0.,dim.z,0.),VIEW_MATRIX*MODEL_MATRIX[3]);
+}
+void fragment(){
+ vec2 uv=(vec2(clamp(floor(frame_id*4.),0.,3.),float(atlas_row))+clamp(UV,vec2(.5/96.),vec2(95.5/96.)))/vec2(4.,10.);
+ vec4 src=texture(particle_atlas,uv);
+ float a=src.a*tint.a*opacity_scale;
+ if(soft_fade){
+  float z=texture(depth_tex,SCREEN_UV).x;
+  vec4 view_depth=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,z,1.);
+  float gap=VERTEX.z-view_depth.z/max(.000001,view_depth.w);
+  a*=smoothstep(0.,proximity_m,gap);
+ }
+ // Also avoid filling the low camera foreground with near-plane cards.
+ a*=smoothstep(.06,.22,-VERTEX.z);
+ if(a<.006){discard;}
+ ALBEDO=src.rgb*tint.rgb;ALPHA=a;
+ METALLIC=0.;SPECULAR=atlas_row==6?.7:.15;ROUGHNESS=atlas_row==6?.18:(atlas_row==3?.48:.89);
+ if(atlas_row==8){EMISSION=src.rgb*tint.rgb*.7;}
+}
