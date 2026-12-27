@@ -128,6 +128,11 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		status["sky3d_active"]=bool(scene.world.get_meta("sky3d_native_review",false))
+		var environments:=scene.world.find_children("*","WorldEnvironment",true,false)
+		if not environments.is_empty():
+			var sky:Sky=environments[0].environment.sky
+			status["sky_backend"]=sky.sky_material.shader.resource_path if sky and sky.sky_material is ShaderMaterial else sky.sky_material.get_class() if sky and sky.sky_material else "none"
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
 		# Read-only current active map, independently matched against terminal
 		# event captured before auto-ready. Never use hardcoded compact extents.
