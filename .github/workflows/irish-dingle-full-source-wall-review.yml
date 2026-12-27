@@ -1,0 +1,163 @@
+name: Irish Dingle full authentic source wall physics and native review
+on:
+  push:
+    branches: ['godot/irish-dingle-full-source-wall-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: irish-full-wall-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  physical:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/full-source-wall-physics" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Exact source and engine import
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
+          mkdir -p "$OUT"
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$OUT/source-stage.json"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$OUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$OUT/import.log"
+      - name: Actual original natural routes and three unseen legal routes
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(); [[ "$ARM" != candidate ]] || flags+=(--irish-dingle-full-source-wall)
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-natural-$ARM" godot --headless --path godot --fixed-fps 60 --script res://tests/irish_full_wall_natural_qa.gd -- --capture-mode --irish-dingle-source-world "${flags[@]}" --trace="$OUT/natural.jsonl" 2>&1 | tee "$OUT/natural.log"
+          grep -q '"path_m":246.121383650228' "$OUT/natural.log"
+          grep -q '"path_m":241.037640886381' "$OUT/natural.log"
+          grep -q '"score":522' "$OUT/natural.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-unseen-$ARM" godot --headless --path godot --fixed-fps 60 --script res://tests/irish_full_wall_unseen_routes.gd -- --capture-mode --irish-dingle-source-world "${flags[@]}" --trace="$OUT/unseen.jsonl" 2>&1 | tee "$OUT/unseen.log"
+      - name: Actual candidate source geometry footprint and old accepted solver regression
+        if: matrix.arm == 'candidate'
+        run: |
+          set -euo pipefail
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-geometry" godot --headless --path godot --fixed-fps 60 --script res://tests/irish_full_wall_geometry_qa.gd -- --capture-mode --irish-dingle-source-world --irish-dingle-full-source-wall 2>&1 | tee "$OUT/geometry.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-oldhit" godot --headless --path godot --fixed-fps 30 --script res://tests/irish_full_wall_old_contact_qa.gd -- --capture-mode --irish-dingle-source-world --irish-dingle-full-source-wall --trace="$OUT/oldhit.jsonl" 2>&1 | tee "$OUT/oldhit.log"
+          grep -q '302.191741943359' "$OUT/oldhit.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-miss" godot --headless --path godot --fixed-fps 30 --script res://tests/irish_full_source_wall_playtest.gd -- --capture-mode --irish-dingle-source-world --irish-dingle-full-source-wall --full-wall-segment=1 --full-wall-power=8 --full-wall-side=-1 --full-wall-miss --trace="$OUT/miss.jsonl" 2>&1 | tee "$OUT/miss.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-high" godot --headless --path godot --fixed-fps 30 --script res://tests/irish_full_source_wall_playtest.gd -- --capture-mode --irish-dingle-source-world --irish-dingle-full-source-wall --full-wall-segment=1 --full-wall-power=14 --full-wall-distance=12 --full-wall-side=-1 --full-wall-swept --trace="$OUT/high.jsonl" 2>&1 | tee "$OUT/high.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-reset" godot --headless --path godot --fixed-fps 30 --script res://tests/irish_full_source_wall_playtest.gd -- --capture-mode --irish-dingle-source-world --irish-dingle-full-source-wall --full-wall-segment=1 --full-wall-power=8 --full-wall-side=-1 --full-wall-reset --trace="$OUT/reset.jsonl" 2>&1 | tee "$OUT/reset.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-blocked-placement" godot --headless --path godot --fixed-fps 30 --script res://tests/irish_full_source_wall_playtest.gd -- --capture-mode --irish-dingle-source-world --irish-dingle-full-source-wall --full-wall-segment=1 --full-wall-blocked-placement --trace="$OUT/blocked-placement.jsonl" 2>&1 | tee "$OUT/blocked-placement.log"
+          python3 - "$OUT" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]); hi=[json.loads(l) for l in (root/'high.jsonl').read_text().splitlines()]
+          activation=next(r for r in hi if r['event']=='dingle_source_wall_chunk_active')
+          contact=next(r for r in hi if r['event']=='dingle_source_wall_impact' and r['data'].get('actual_source_wall_extension'))
+          assert activation['data']['actual_speed_mps']>12. and activation['data']['actual_nearest_course_distance_m']>10. and contact['physics_tick']-activation['physics_tick']>=60 and contact['data']['solver_impulse_ns']>100
+          natural=[json.loads(l) for l in (root/'natural.jsonl').read_text().splitlines()];assert not any(r['event']=='dingle_source_wall_chunk_active' for r in natural)
+          print('ACTUAL HIGH-SPEED BEFORE-CONTACT COLLISION ACTIVATION',activation['physics_tick'],contact['physics_tick'],activation['data'],contact['data'])
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-full-wall-physical-${{ matrix.arm }}
+          path: ${{ runner.temp }}/full-source-wall-physics
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline-span1, candidate-span1, candidate-span0]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "FULL_WALL_NATIVE_OUTPUT=$RUNNER_TEMP/full-source-wall-native" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Exact source and actual native renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p "$FULL_WALL_NATIVE_OUTPUT"
+          icd=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)
+          test -s "$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          VK_ICD_FILENAMES="$icd" xvfb-run -a vulkaninfo --summary > "$FULL_WALL_NATIVE_OUTPUT/device.log" 2>&1
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$FULL_WALL_NATIVE_OUTPUT/source-stage.json"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$FULL_WALL_NATIVE_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$FULL_WALL_NATIVE_OUTPUT/import.log"
+      - name: Actual public free exploration legal intended contact or same-input baseline
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(); [[ "$ARM" == baseline-span1 ]] || flags+=(--irish-dingle-full-source-wall)
+          segment=1; [[ "$ARM" != candidate-span0 ]] || segment=0
+          XDG_DATA_HOME="$RUNNER_TEMP/fullwall-native-profile-$ARM" xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 30 --script res://tests/irish_full_source_wall_playtest.gd -- --capture-mode --irish-dingle-source-world "${flags[@]}" --full-wall-segment="$segment" --full-wall-power=8 --full-wall-side=-1 --full-wall-native --trace="$FULL_WALL_NATIVE_OUTPUT/native.jsonl" 2>&1 | tee "$FULL_WALL_NATIVE_OUTPUT/native.log"
+          test -s "$FULL_WALL_NATIVE_OUTPUT/01-ready-real-source.png"
+          test -s "$FULL_WALL_NATIVE_OUTPUT/06-actual-geographic-wall-span.png"
+          if [[ "$ARM" != baseline-span1 ]]; then test -s "$FULL_WALL_NATIVE_OUTPUT/02-actual-source-contact.png"; test -s "$FULL_WALL_NATIVE_OUTPUT/03-actual-source-orbit.png"; fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-full-wall-native-${{ matrix.arm }}
+          path: ${{ runner.temp }}/full-source-wall-native
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  exact-ordinary-parity:
+    needs: physical
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: irish-full-wall-physical-baseline
+          path: ${{ runner.temp }}/baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: irish-full-wall-physical-candidate
+          path: ${{ runner.temp }}/candidate
+      - name: Exact actual original physics samples and all three unseen routes
+        run: |
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);b=root/'baseline';c=root/'candidate';fields=('position','velocity','time','distance','score','shot','combo')
+          for kind in ('natural','unseen'):
+            x=[json.loads(l) for l in (b/(kind+'.jsonl')).read_text().splitlines()];y=[json.loads(l) for l in (c/(kind+'.jsonl')).read_text().splitlines()]
+            assert not any(r['event']=='dingle_source_wall_chunk_active' for r in y)
+            bx=[r['data'] for r in x if r['event']=='sample'];cy=[r['data'] for r in y if r['event']=='sample']
+            assert len(bx)==len(cy)>0 and all(all(a.get(k)==z.get(k) for k in fields) for a,z in zip(bx,cy))
+            print('EXACT ORDINARY SAMPLE PARITY',kind,len(bx))
+          def unseen(p):return [json.loads(l.split('FULL WALL UNSEEN ORDINARY LEGAL ROUTE ',1)[1]) for l in p.read_text().splitlines() if l.startswith('FULL WALL UNSEEN ORDINARY LEGAL ROUTE ')]
+          assert len(unseen(b/'unseen.log'))==3 and unseen(b/'unseen.log')==unseen(c/'unseen.log')
+          print('EXACT THREE UNSEEN ORDINARY NATURAL RESULT ROWS',unseen(c/'unseen.log'))
+          PY
