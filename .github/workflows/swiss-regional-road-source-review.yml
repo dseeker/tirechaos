@@ -96,7 +96,7 @@ jobs:
           else
             sudo apt-get update -qq
             sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
-            timeout 1400 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/swiss_regional_road_contact_qa.gd -- "${FLAGS[@]}" --capture-dir="$PWD/review/frames" 2>&1 | tee review/road.log
+            timeout 1400 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/swiss_regional_road_contact_qa.gd -- "${FLAGS[@]}" --capture-dir="$PWD/review/frames" 2>&1 | tee review/road.log
           fi
           if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/road.log; then exit 1; fi
       - uses: actions/upload-artifact@v4

@@ -90,5 +90,14 @@ func run()->void:
  check(hits>=12 and captured and hits_native==hits and impulse>0.,"actual positive Jolt native road-role support over moving normal tire")
  check(world.source_stream.snapshot().live_source_microtiles<=2 and not game.hit_ids.keys().any(func(id):return str(id).begins_with("ROAD_")),"bounded exact source colliders and no invented road scoring")
  print("SWISS ROAD PHYSICAL ",JSON.stringify({"role":role,"contacts":hits,"native_contacts":hits_native,"impulse_ns":impulse,"point_height_error_m":ray_error,"path_m":game.path_length,"target_score":game.stage_score,"target_hits":game.hit_ids.keys(),"state":game.state}))
+ # Real mode departure cancels the observation run without granting an
+ # unearned result, releases actual transient material references, then
+ # flushes one native render after scene deletion.
+ game.prepare_navigation_departure(false)
+ mat=null;hit.clear();query=null;runtime=null
  game.queue_free();for i in 3:await process_frame
+ if not out.is_empty():
+  RenderingServer.render_loop_enabled=true
+  await RenderingServer.frame_post_draw
+  await process_frame
  quit(0 if failures==0 else 1)

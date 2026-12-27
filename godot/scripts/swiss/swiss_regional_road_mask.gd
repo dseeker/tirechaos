@@ -21,6 +21,7 @@ const PBR={
 var roles:=PackedByteArray()
 var gpu_bytes:=0
 var loaded:=false
+var bound_material:ShaderMaterial
 static func kind_at(bytes:PackedByteArray,q:Vector2)->String:
  if bytes.is_empty() or q.x<MIN.x or q.y<MIN.y or q.x>=MAX.x or q.y>=MAX.y:return ""
  var p:=Vector2i(floori((q.x-MIN.x)*2.),floori((q.y-MIN.y)*2.))
@@ -49,6 +50,7 @@ func configure(mat:ShaderMaterial)->bool:
   var row:Dictionary=PBR[key]
   if FileAccess.get_sha256(DIRECTORY.path_join(row.file))!=row.sha:return false
  if DisplayServer.get_name()!="headless":
+  bound_material=mat
   if not mat.shader.resource_path in ["res://shaders/swiss_geospatial_regional_photo.gdshader","res://shaders/swiss_geospatial_detail_regional_photo.gdshader"]:return false
   if img.generate_mipmaps()!=OK:return false
   gpu_bytes=img.get_data().size()
@@ -69,3 +71,14 @@ func configure(mat:ShaderMaterial)->bool:
   mat.set_shader_parameter("regional_road_enabled",true)
  loaded=true
  return true
+
+func shutdown()->void:
+ # Explicitly release dynamic GPU textures from the live ShaderMaterial
+ # before region/scene teardown; never leak source pack GPU resources.
+ if is_instance_valid(bound_material):
+  bound_material.set_shader_parameter("regional_road_enabled",false)
+  bound_material.set_shader_parameter("regional_road_roles",null)
+  for key in PBR:bound_material.set_shader_parameter(key,null)
+ bound_material=null
+ roles.clear()
+ loaded=false

@@ -675,6 +675,7 @@ func _take_detail_payload(micro:Vector2i)->Dictionary:
 	if not bool(result.get("valid",false)):_record_detail_rejection(result)
 	return result
 func _exit_tree()->void:
+	if regional_road!=null:regional_road.shutdown();regional_road=null
 	if regional_photo!=null:regional_photo.shutdown();regional_photo=null
 	if detail_thread.is_started():detail_thread.wait_to_finish()
 	detail_worker=null
