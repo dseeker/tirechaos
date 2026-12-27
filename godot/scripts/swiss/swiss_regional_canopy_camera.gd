@@ -174,11 +174,18 @@ func resolve(camera:Camera3D,tire:RigidBody3D,dt:float,ready:bool)->void:
  var has_source:=false
  for row in rows:
   if str(row.id).begins_with("SWISS-FOREST-SOURCE-"):has_source=true;break
- if not has_source:
-  previous_offset=Vector3.ZERO;last_clear=true;last_blocked=false;return
- var original:=_candidate(target,desired,rows,tire)
  var viewport:=camera.get_viewport().get_visible_rect();var uv:=camera.unproject_position(target)/viewport.size
  var bad_framing:=ready and (uv.y>.70 or uv.y<.22 or uv.x<.18 or uv.x>.82)
+ if not has_source:
+  # Source regional clearing is a legitimate READY launch. The normal
+  # preview look-ahead puts the stationary tire below the launcher.
+  # Reframe the actual subject center without moving the real tire.
+  previous_offset=Vector3.ZERO;last_clear=true;last_blocked=false
+  if bad_framing:
+   corrections+=1
+   camera.look_at(target+Vector3.UP*.1)
+  return
+ var original:=_candidate(target,desired,rows,tire)
  last_blocked=not original.clear
  var chosen:Dictionary=original
  if not original.clear:
@@ -190,12 +197,15 @@ func resolve(camera:Camera3D,tire:RigidBody3D,dt:float,ready:bool)->void:
   if not chosen.clear:
    var base_angle:=atan2(planar.y,planar.x)
    var attempts:=0
-   for range_m in [minf(distance,4.0),2.6,1.65,minf(distance,6.0)]:
-    if chosen.clear or attempts>=32:break
-    for rise in [1.05,1.55,2.1,3.0]:
-     if chosen.clear or attempts>=32:break
-     for degrees in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
-      if attempts>=32:break
+   # Interleave distance at every tested angle. Previously the 32-shot
+   # bound exhausted all four heights at 4m before trying nearer views.
+   # The actual solver-contact witness was still partially obstructed.
+   for rise in [.75,1.15,1.65]:
+    if chosen.clear or attempts>=64:break
+    for degrees in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
+     if chosen.clear or attempts>=64:break
+     for range_m in [2.35,1.45,minf(distance,4.0)]:
+      if attempts>=64:break
       attempts+=1
       var a:=base_angle+deg_to_rad(degrees)
       var r:=_candidate(target,target+Vector3(cos(a)*range_m,rise,sin(a)*range_m),rows,tire)

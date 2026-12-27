@@ -79,7 +79,11 @@ jobs:
           FLAGS=(--swiss-survey-detail --swiss-survey-detail-full --swiss-source-region-stream --swiss-regional-photo-chroma --swiss-regional-canopy-source --swiss-regional-neutral-exposure)
           if [ "${{ matrix.mode }}" = native-candidate ]; then FLAGS+=(--swiss-regional-camera-canopy-clearance); fi
           timeout 1600 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/swiss_regional_canopy_camera_qa.gd -- "${FLAGS[@]}" --capture-dir="$PWD/review/frames" 2>&1 | tee review/camera.log
+          if [ "${{ matrix.mode }}" = native-candidate ]; then
+            timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/swiss_regional_ready_camera_qa.gd -- "${FLAGS[@]}" --capture-dir="$PWD/review/ready" 2>&1 | tee review/ready.log
+          fi
           if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/camera.log; then exit 1; fi
+          if [ -f review/ready.log ] && grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/ready.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
