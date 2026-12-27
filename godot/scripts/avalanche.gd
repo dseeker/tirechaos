@@ -1574,6 +1574,10 @@ func _hud_card(canvas:CanvasLayer,id:String)->PanelContainer:
 	style.content_margin_bottom=7
 	if HUDMotionReview.active():
 		style=HUDMotionReview.panel_style(HUDMotionReview.CYAN if id=="StormScoreCard" else HUDMotionReview.ACCENT,.72)
+		if id!="StormControlDock":
+			# The real Web Settings button begins at y=82. Let the
+			# measured minimum corner-card height remain below that edge.
+			style.content_margin_top=3;style.content_margin_bottom=3
 		card.theme=HUDMotionReview.control_theme()
 	card.add_theme_stylebox_override("panel",style)
 	canvas.add_child(card)
