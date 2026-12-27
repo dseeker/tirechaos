@@ -60,7 +60,7 @@ func _choose_highland_legal_grass()->bool:
     var a:=heading+deg_to_rad(offset);var dir:=Vector2(cos(a),sin(a))
     var quality:=0.;var valid:=true
     for distance in [0.,2.,4.,6.,8.,12.,16.]:
-     var q:=p+dir*distance;var density:=_habitat_density(q)
+     var q:Vector2=p+dir*float(distance);var density:=_habitat_density(q)
      if density<.24 or g.world.normal_at(q.x,q.y).y<.83:valid=false;break
      quality+=density
     if valid:options.append({"p":p,"heading":a,"quality":quality})
