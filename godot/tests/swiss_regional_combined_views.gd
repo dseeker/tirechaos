@@ -12,7 +12,7 @@ func capture(game:Node3D,label:String,tick:int)->void:
  for i in 24:await RenderingServer.frame_post_draw
  var im:=root.get_texture().get_image();check(im.save_png(out.path_join(label+".png"))==OK,"actual native uncropped gameplay capture "+label)
  check(game.tire.global_transform==p and game.tire.linear_velocity==v and game.director.global_transform==camera and game.stage_score==score,"actual play contact unchanged during settled capture")
- var q:=game.director.unproject_position(game.tire.global_position);var vr:=root.get_visible_rect()
+ var q:Vector2=game.director.unproject_position(game.tire.global_position);var vr:=root.get_visible_rect()
  print("SWISS COMBINED PLAY ",JSON.stringify({"label":label,"tick":tick,"tire":str(p),"camera":str(camera),"velocity":str(v),"score":score,"hits":game.hit_ids.keys(),"framed":game.director.is_position_in_frustum(game.tire.global_position),"subject_screen":[q.x/vr.size.x,q.y/vr.size.y],"method":RenderingServer.get_current_rendering_method(),"aperture":game.director.attributes.exposure_aperture,"shutter":game.director.attributes.exposure_shutter_speed,"native":game.world.source_stream.owns(Vector2(p.origin.x,p.origin.z)),"photo":game.world.regional_photo.snapshot().verified_count}))
  RenderingServer.render_loop_enabled=false;paused=false
 func ortho(game:Node3D)->void:
@@ -60,7 +60,7 @@ func run()->void:
  for tick in 18000:
   await physics_frame
   var p:Vector3=game.tire.position
-  var live:=game.tire.get_colliding_bodies().size()>0
+  var live:bool=game.tire.get_colliding_bodies().size()>0
   if live:contacts+=1
   if live and world.source_stream.owns(Vector2(p.x,p.z)):
    source_contacts+=1

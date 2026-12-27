@@ -21,12 +21,12 @@ func capture(game:Node3D,name:String)->void:
  check(game.tire.global_transform==p and game.tire.linear_velocity==v and game.director.global_transform==c,"actual physical contact and camera unchanged for canopy screenshot")
  print("SWISS CANOPY FRAME ",JSON.stringify({"name":name,"tire":str(p),"velocity":str(v),"camera":str(c),"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name()}))
  if probe!=null:
-  var target:=game.tire.global_position;var eye:=game.director.global_position
+  var target:Vector3=game.tire.global_position;var eye:Vector3=game.director.global_position
   var rows:Array=probe._nearby(target,target.distance_to(eye)+2.)
   var witness:Dictionary=probe._candidate(target,eye,rows,game.tire)
-  var uv:=game.director.unproject_position(target)/root.get_visible_rect().size
+  var uv:Vector2=game.director.unproject_position(target)/root.get_visible_rect().size
   var corrected:bool="--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args()
-  var inside:=uv.x>.05 and uv.x<.95 and uv.y>.10 and uv.y<.85 and game.director.is_position_in_frustum(target)
+  var inside:bool=uv.x>.05 and uv.x<.95 and uv.y>.10 and uv.y<.85 and game.director.is_position_in_frustum(target)
   if corrected:
    var snapshot:Dictionary=game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}
    check(witness.clear and inside and int(snapshot.get("corrections",0))>0,"actual game camera clears source mesh envelope and actual world colliders with tire framed "+name)
