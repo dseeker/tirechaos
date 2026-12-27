@@ -10,7 +10,7 @@ var storm_bar:=false
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
 const QA_DESCENT_EVENTS: Array[String]=[
-	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel"
+	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","impact_spectacle","rubber_fleck_burst","terrain_spray"
 ]
 func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
 	if not qa or kind not in QA_DESCENT_EVENTS:return
@@ -158,6 +158,8 @@ func _process(delta:float) -> void:
 		status["lens_toggle"]=scene.lens_fx.allowed
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
+		status["source_surface_texture"]=scene.terrain_fx.textured_snapshot()
+		status["impact_contact_texture_enabled"]=ImpactContactAtlas.enabled()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))

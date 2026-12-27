@@ -233,6 +233,14 @@ func snapshot_fx()->Dictionary:
 	var q:Dictionary={"rolling":game.terrain_fx.rolling_dust_snapshot(),"rolling_texture":game.terrain_fx.textured_snapshot(),"heat":game.heat,"water_entries":game.water_entries}
 	if role=="lava" and is_instance_valid(world.caldera_vfx):q["lava_texture"]=world.caldera_vfx.textured_snapshot()
 	return q
+func actual_render_profile()->Dictionary:
+	var cam:Camera3D=root.get_camera_3d()
+	var attrs:CameraAttributesPhysical=cam.attributes as CameraAttributesPhysical if cam!=null else null
+	var lights:=game.find_children("*","DirectionalLight3D",true,false)
+	var sun:DirectionalLight3D=lights[0] as DirectionalLight3D if not lights.is_empty() else null
+	var worlds:=game.find_children("*","WorldEnvironment",true,false)
+	var we:WorldEnvironment=worlds[0] as WorldEnvironment if not worlds.is_empty() else null
+	return {"physical_units":bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)),"camera_physical_attributes":attrs!=null,"camera_iso":attrs.exposure_sensitivity if attrs!=null else 0.,"world_camera_attributes":we!=null and we.camera_attributes is CameraAttributesPhysical,"sun_lux":sun.light_intensity_lux if sun!=null else 0.,"sun_energy":sun.light_energy if sun!=null else 0.,"tonemap_exposure":we.environment.tonemap_exposure if we!=null and we.environment!=null else 0.}
 func run()->void:
 	parse()
 	if role not in ["grass","water"] or output.is_empty():quit(2);return
@@ -270,7 +278,7 @@ func run()->void:
 	check(trigger_tick>0 and actual_high_ticks>0,"actual requested high-speed and physical slip/load surface event")
 	var fx:=snapshot_fx()
 	print("HIGH ACTUAL SURFACE ",role," trigger=",trigger_tick," mud=",mud_tick," physics=",samples.size()," observations=",observations," fx=",JSON.stringify(fx))
-	var out={"role":role,"native":native,"renderer":RenderingServer.get_current_rendering_method(),"launch":launch_info,"trigger_tick":trigger_tick,"mud_tick":mud_tick,"observations":observations,"physics":samples,"fx":fx,"frames":frames,"actual_high_ticks":actual_high_ticks,"high_peak_speed":high_peak_speed,"high_peak_slip":high_peak_slip,"high_peak_load":high_peak_load}
+	var out={"role":role,"native":native,"renderer":RenderingServer.get_current_rendering_method(),"launch":launch_info,"trigger_tick":trigger_tick,"mud_tick":mud_tick,"observations":observations,"physics":samples,"fx":fx,"frames":frames,"actual_render_profile":actual_render_profile(),"actual_high_ticks":actual_high_ticks,"high_peak_speed":high_peak_speed,"high_peak_slip":high_peak_slip,"high_peak_load":high_peak_load}
 	var f:=FileAccess.open(output.path_join("actual-route.json"),FileAccess.WRITE);f.store_string(JSON.stringify(out));f.close()
 	if native:check(frames.size()>=2,"two actual 720p low terrain source frames")
 	RenderingServer.render_loop_enabled=true
