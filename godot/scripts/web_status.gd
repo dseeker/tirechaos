@@ -153,8 +153,55 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+		if navigation.hub.visible and navigation.hub.cards.size()>11:
+			var card:Control=navigation.hub.cards[11]
+			var clipped:=navigation.hub.scroll.get_global_rect().intersection(card.get_global_rect())
+			status["free_explore_card_center"]=_qa_point(card)
+			status["free_explore_card_visible"]=clipped.size.y>card.size.y*.55
+	if "exploration_panel" in scene and is_instance_valid(scene.exploration_panel):
+		var explore:FreeExplorePanel=scene.exploration_panel
+		status["exploration_visible"]=explore.visible
+		status["exploration_stage"]=scene.call("explore_stage_index")
+		status["exploration_stage_selected"]=explore.stage_picker.selected
+		if explore.visible:
+			status["exploration_stage_center"]=_qa_point(explore.stage_picker)
+			status["exploration_load_center"]=_qa_point(explore.stage_button)
+			status["exploration_cancel_center"]=_qa_point(explore.cancel_button)
+			status["exploration_confirm_center"]=_qa_point(explore.confirm_button)
+			status["exploration_confirm_disabled"]=explore.confirm_button.disabled
+			status["exploration_tire_center"]=_qa_point(explore.tire_picker)
+			status["exploration_tire_selected"]=explore.tire_picker.selected
+			status["exploration_x_center"]=_qa_point(explore.x_spin.get_line_edit())
+			status["exploration_z_center"]=_qa_point(explore.z_spin.get_line_edit())
+			status["exploration_x"]=explore.x_spin.value
+			status["exploration_z"]=explore.z_spin.value
+	if "exploration_launch_panel" in scene and is_instance_valid(scene.exploration_launch_panel) and "hud" in scene and is_instance_valid(scene.hud):
+		var hud:EverestTelemetryHUD=scene.hud
+		var launch:EverestLaunchPanel=scene.exploration_launch_panel
+		var view:=get_viewport().get_visible_rect()
+		var rect:=hud.panel.get_global_rect();var status_rect:=hud.status.get_global_rect()
+		var launch_rect:=launch.get_global_rect()
+		status["exploration_hud_fits"]=view.grow(.5).encloses(rect) and view.grow(.5).encloses(status_rect) and rect.grow(.5).encloses(status_rect)
+		status["exploration_hud_status_text"]=hud.status.text
+		status["exploration_hud_rect"]=[rect.position.x,rect.position.y,rect.size.x,rect.size.y]
+		status["exploration_status_rect"]=[status_rect.position.x,status_rect.position.y,status_rect.size.x,status_rect.size.y]
+		status["exploration_view_size"]=[view.size.x,view.size.y]
+		status["exploration_launch_visible"]=launch.visible
+		status["exploration_launch_fits"]=not launch.visible or (view.grow(.5).encloses(launch_rect) and not launch_rect.intersects(rect))
+		status["exploration_power"]=scene.power
+		status["exploration_heading"]=scene.heading
+		status["exploration_power_center"]=_qa_point(launch.power_slider)
+		status["exploration_aim_center"]=_qa_point(launch.aim_slider)
+		status["exploration_launch_center"]=_qa_point(launch.launch_button)
+		status["exploration_launch_disabled"]=launch.launch_button.disabled
+
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))
+
+func _qa_point(control:Control)->Array:
+	var vr:=get_viewport().get_visible_rect()
+	var p:=control.get_global_rect().get_center()
+	return [(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]

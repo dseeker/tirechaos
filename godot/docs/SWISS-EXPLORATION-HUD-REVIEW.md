@@ -1,0 +1,5 @@
+# Swiss Free Exploration telemetry layout
+
+Actual native 1280×720 capture in the 1600×900 logical viewport previously showed the panel at (24,750) with a 530×178 minimum size, extending to y928; the status/attribution line extended to y918. The fixed 126-pixel design was silently expanded by its labels in the wrong direction. The shared telemetry panel now grows upward by its actual combined minimum height, retains the complete telemetry text and attribution, and respects the measured bottom launcher reservation after ready/running reflection. Pointer input is still ignored by the telemetry labels and is owned by the real launcher.
+
+The separate native and actual WebGL tests check 1280×720 and 1920×1080 uncropped screenshots, actual public Swiss exploration state, complete status text, viewport fit, no launcher/telemetry overlap, and real slider/button pointer input. The Web QA status additions are read-only and available solely through the existing explicit ?qa=1 flag. No gameplay, physics, records, public export profile or camera changes are included.

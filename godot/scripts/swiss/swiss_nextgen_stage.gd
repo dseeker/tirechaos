@@ -388,8 +388,8 @@ func _process(delta:float)->void:
 	if career.exploring() and controls!=null:
 		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\nF7 MAP  •  NO CAREER RECORD"
 		if is_instance_valid(exploration_launch_panel):
-			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
 			exploration_launch_panel.reflect(state,heading,power,CareerLaunchProfile.speed_range(spec),true,stage_score,hit_ids.size(),shots_left,false)
+			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
 			exploration_launch_panel.summary.text="SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
 			exploration_launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
 			exploration_launch_panel.garage_button.text="MAP [F7]"
