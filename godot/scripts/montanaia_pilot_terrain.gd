@@ -160,7 +160,9 @@ func _append_natural_shelves(rows:Array[Dictionary])->void:
 	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary or data.get("source_dtm_sha256","")!=field.manifest.get("raw_float32_sha256",""):return
 	var accepted:=0;var rejected:=0;var kinds:=[];var old_count:=rows.size()
-	if old_count!=70:return
+	if old_count!=70:
+		print("MONTANAIA NATURAL SHELF TARGETS REJECT ",JSON.stringify({"reason":"existing final authored deck count not 70","actual_count":old_count}))
+		return
 	for proposal in data.proposals:
 		var q:=Vector2(float(proposal.x),float(proposal.z))
 		var clear:=true
@@ -217,7 +219,12 @@ func target_layout()->Array[Dictionary]:
 			else:
 				out[i]["prior_xz"]=q;out[i]["site"]=actual;out[i]["source_reseated"]=true
 	_apply_accessible_cartons(out)
-	_append_natural_shelves(out)
 	return out
+func natural_shelf_layout(existing:Array[Dictionary])->Array[Dictionary]:
+	var rows:Array[Dictionary]=existing.duplicate()
+	_append_natural_shelves(rows)
+	var extra:Array[Dictionary]=[]
+	for i in range(existing.size(),rows.size()):extra.append(rows[i])
+	return extra
 func survey_snapshot()->Dictionary:
 	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":original_mesh==null,"original_registered_mesh":original_mesh.snapshot() if original_mesh!=null else {}}

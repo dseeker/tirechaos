@@ -1573,6 +1573,23 @@ func spawn_targets() -> void:
 				visual.visibility_range_end=(260.0 if WebProfile.compatibility() else 420.0) if biome==1 else (240.0 if WebProfile.compatibility() else 380.0)
 				visual.visibility_range_end_margin=30.0
 		if not regional_profile.has_method("highland_survey_snapshot"):_ensure_regional_catalog_coverage()
+		# Preserve the complete original authored deck, including existing
+		# catalog-coverage supplemental targets and their original IDs.
+		# Only then append source-validated new entries with explicit IDs.
+		if regional_profile is MontanaiaPilotTerrain:
+			var existing:Array[Dictionary]=[]
+			for child in targets.get_children():
+				if child is DescentTarget:
+					var authored:Vector3=child.graze_origin
+					existing.append({"site":Vector2(authored.x,authored.z)})
+			var extra:=(regional_profile as MontanaiaPilotTerrain).natural_shelf_layout(existing)
+			for spec in extra:
+				var site:Vector2=spec.site
+				_add_site(site.x,site.y,spec.kind,spec.light_mass,CareerLightCarton.SIZE,spec.explicit_target_id,spec.catalog_id,spec.seat_y,spec.seat_basis)
+				var target:=targets.get_child(targets.get_child_count()-1)
+				for visual in target.find_children("*","MeshInstance3D",true,false):
+					visual.visibility_range_end=240.0 if WebProfile.compatibility() else 380.0
+					visual.visibility_range_end_margin=30.0
 		return
 	# One deliberately accessible launch target; everything else occupies
 	# individual sites, never the repeated crate/barrel/animal triplets.
