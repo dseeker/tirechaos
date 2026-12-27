@@ -1,0 +1,82 @@
+name: Irish Dingle complete measured boundary native source review
+on:
+  push:
+    branches: ['godot/irish-dingle-measured-boundary-complete-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: irish-complete-boundary-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  real-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline-native, candidate-native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "DINGLE_NATIVE_OUTPUT=$RUNNER_TEMP/dingle-boundary-results" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact engine and actual native renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p "$DINGLE_NATIVE_OUTPUT"
+          icd=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)
+          test -s "$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          VK_ICD_FILENAMES="$icd" xvfb-run -a vulkaninfo --summary > "$DINGLE_NATIVE_OUTPUT/device.log" 2>&1
+      - name: Stage exact clean production source and true measured additional geometry
+        run: |
+          set -euo pipefail
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$DINGLE_NATIVE_OUTPUT/source-stage.json"
+          P=godot/assets/elevation/irish_dingle_native
+          D=godot/tests/source-fixtures/dingle-boundary-complete-v1
+          cat "$D"/boundary.part* > "$P/scenic_complete_boundaries.bin"
+          cat "$D"/appearance.part* > "$P/observed_surface_detail_complete_1m.png"
+          cp "$D"/*manifest.json "$P/"
+          echo "dfade729f111c5aea2ada5735f3c33f0c6e883e18c0344a16ed606be9a80cf5b  $P/scenic_complete_boundaries.bin" | sha256sum -c -
+          echo "c9218f2e3bd6f4ba61cbc4d7844b57d9e8710400ebb5d49b79af73af4c857d4b  $P/scenic-complete-boundaries-manifest.json" | sha256sum -c -
+          echo "92479b27e44416cd80aa54b3c2988c0054c0e7ddee68f0a0c7aff9ef474023e8  $P/observed_surface_detail_complete_1m.png" | sha256sum -c -
+          echo "bd336164d07eef7ab7637ce48b2a4e2427311fd1826f709ed9564c9a2a95393b  $P/observed-complete-appearance-manifest.json" | sha256sum -c -
+          cp "$D"/*manifest.json "$DINGLE_NATIVE_OUTPUT/"
+          cp "$D/README.md" "$DINGLE_NATIVE_OUTPUT/source-license.md"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$DINGLE_NATIVE_OUTPUT/import.log"
+      - name: Actual legal same career shots and native screenshot comparison
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"; flags=()
+          [[ "$ARM" != candidate-native ]] || flags+=(--irish-dingle-measured-boundary-complete)
+          godot --headless --fixed-fps 60 --path godot --script res://tests/irish_complete_boundary_qa.gd -- --capture-mode --irish-dingle-source-world "${flags[@]}" --trace="$out/natural.jsonl" 2>&1 | tee "$out/natural.log"
+          grep -q '"path_m":246.121383650228' "$out/natural.log"
+          grep -q '"path_m":241.037640886381' "$out/natural.log"
+          grep -q '"score":522' "$out/natural.log"
+          xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_complete_boundary_qa.gd -- --capture-mode --irish-dingle-source-world "${flags[@]}" --dingle-native-capture-only --trace="$out/native.jsonl" 2>&1 | tee "$out/native.log"
+          test -s "$out/02-real-career-physical-hit.png"
+          for f in 07-actual-north-boundary 08-actual-east-boundary 09-actual-south-boundary 10-actual-east-wide-context; do test -s "$out/$f.png"; done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-complete-boundary-${{ matrix.arm }}
+          path: ${{ runner.temp }}/dingle-boundary-results
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

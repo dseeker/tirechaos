@@ -1,0 +1,348 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY 4.0",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157 OSGM15",
+  "actual_source_inputs": {
+    "430000_598000": {
+      "actual_original_dtm_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+      "actual_original_dsm_sha256": "067407f44f75e262a16e49f5a098068599dd1f8c5902c236fcfd5d2a2731dac3"
+    },
+    "431000_597000": {
+      "actual_original_dtm_sha256": "8f39b021822a760766ab153331482c2be73268cfa0f7d345a1d7459de9c4e852",
+      "actual_original_dsm_sha256": "ccca10c29a49881d3dbc9af5e58c0b8940ed148c9a3277653781319184746105"
+    },
+    "431000_598000": {
+      "actual_original_dtm_sha256": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+      "actual_original_dsm_sha256": "68ea2499b58ad7a46a0c3cd3a3be852980bbfa93198cdc089aab3d0d4519250a"
+    },
+    "431000_599000": {
+      "actual_original_dtm_sha256": "edc12fc416658c959be7ca4881ca7ad63a8b1ea967916c541c0ef412f274264f",
+      "actual_original_dsm_sha256": "0075042c28ca1d29627ead33488c5292017a18e889ac5abe3cce8f3e68ddcb54"
+    },
+    "complete_four_tile_classification": {
+      "actual_complete_components": 20669,
+      "actual_tall_connected_or_near_rejected": 125,
+      "actual_incomplete_source_rejected": 15,
+      "actual_non_linear_or_broad_rejected": 26,
+      "actual_accepted_complete_narrow_components": 274,
+      "actual_accepted_complete_component_source_posts": 31410
+    }
+  },
+  "existing_relief_audit_sha256": "50329aaffcea0b694a25e936add57657bf56d06d313335de7b6fc8399aaf8490",
+  "actual_primary_cells": 51,
+  "actual_continuity_cells": 5,
+  "actual_total_cells": 56,
+  "actual_unchanged_old_fine_cells": 12,
+  "actual_true_half_m_triangles": 716800,
+  "actual_retired_parent_2m_triangles": 44800,
+  "actual_new_net_triangles": 672000,
+  "actual_unique_selected_posts": 363289,
+  "actual_pure_source_posts": 306120,
+  "actual_pure_DSM_core_posts": 7750,
+  "actual_pure_DTM_posts": 292285,
+  "actual_bounded_feature_shoulder_posts": 6085,
+  "actual_unclassified_elevated_posts_excluded": 8326,
+  "actual_authored_3m_transition_posts": 57169,
+  "actual_raised_over_dtm_posts_ge_0_4m": 4939,
+  "actual_raised_over_dtm_posts_ge_0_6m": 2970,
+  "actual_residual_p50_p95_p99_max_m": [
+    0.03312110900878906,
+    0.3397076129913325,
+    2.010119495391845,
+    7.572904586791992
+  ],
+  "actual_min_clearance_m": 40.0,
+  "actual_physical_colliders": 0,
+  "actual_edge_f32_error_m": 3.814697265625e-06,
+  "actual_pure_DSM_core_f32_error_m": 3.4770507824077868e-06,
+  "actual_pure_DTM_f32_error_m": 3.4770507824077868e-06,
+  "raw_bytes": 3674628,
+  "raw_sha256": "3c2a11a3e91be4e9dab29801b79cf9b9f39de1315dcc4b2388dcc001027a8e7e",
+  "compressed_bytes": 3402351,
+  "compressed_sha256": "dfade729f111c5aea2ada5735f3c33f0c6e883e18c0344a16ed606be9a80cf5b",
+  "source_grid_cells_j_i": [
+    [
+      24,
+      38
+    ],
+    [
+      25,
+      37
+    ],
+    [
+      25,
+      38
+    ],
+    [
+      25,
+      40
+    ],
+    [
+      25,
+      41
+    ],
+    [
+      26,
+      38
+    ],
+    [
+      26,
+      39
+    ],
+    [
+      26,
+      40
+    ],
+    [
+      27,
+      38
+    ],
+    [
+      28,
+      38
+    ],
+    [
+      29,
+      38
+    ],
+    [
+      30,
+      34
+    ],
+    [
+      30,
+      35
+    ],
+    [
+      30,
+      38
+    ],
+    [
+      32,
+      31
+    ],
+    [
+      33,
+      31
+    ],
+    [
+      40,
+      35
+    ],
+    [
+      41,
+      34
+    ],
+    [
+      41,
+      35
+    ],
+    [
+      41,
+      36
+    ],
+    [
+      44,
+      28
+    ],
+    [
+      44,
+      31
+    ],
+    [
+      44,
+      37
+    ],
+    [
+      44,
+      38
+    ],
+    [
+      44,
+      40
+    ],
+    [
+      45,
+      28
+    ],
+    [
+      45,
+      32
+    ],
+    [
+      45,
+      36
+    ],
+    [
+      45,
+      37
+    ],
+    [
+      45,
+      38
+    ],
+    [
+      45,
+      39
+    ],
+    [
+      46,
+      38
+    ],
+    [
+      46,
+      39
+    ],
+    [
+      46,
+      42
+    ],
+    [
+      47,
+      34
+    ],
+    [
+      47,
+      35
+    ],
+    [
+      47,
+      36
+    ],
+    [
+      47,
+      44
+    ],
+    [
+      48,
+      36
+    ],
+    [
+      48,
+      37
+    ],
+    [
+      48,
+      38
+    ],
+    [
+      48,
+      40
+    ],
+    [
+      48,
+      41
+    ],
+    [
+      48,
+      42
+    ],
+    [
+      48,
+      43
+    ],
+    [
+      48,
+      44
+    ],
+    [
+      49,
+      36
+    ],
+    [
+      49,
+      38
+    ],
+    [
+      49,
+      39
+    ],
+    [
+      49,
+      40
+    ],
+    [
+      49,
+      41
+    ],
+    [
+      49,
+      42
+    ],
+    [
+      49,
+      43
+    ],
+    [
+      50,
+      39
+    ],
+    [
+      50,
+      41
+    ],
+    [
+      50,
+      42
+    ]
+  ],
+  "actual_per_cell_measured_raised_component_posts": {
+    "(24, 38)": 30,
+    "(25, 37)": 56,
+    "(25, 38)": 233,
+    "(25, 40)": 94,
+    "(25, 41)": 277,
+    "(26, 38)": 371,
+    "(26, 39)": 275,
+    "(26, 40)": 117,
+    "(27, 38)": 89,
+    "(28, 38)": 372,
+    "(29, 38)": 119,
+    "(30, 34)": 86,
+    "(30, 35)": 55,
+    "(30, 38)": 54,
+    "(32, 31)": 34,
+    "(33, 31)": 21,
+    "(40, 35)": 39,
+    "(41, 34)": 25,
+    "(41, 35)": 28,
+    "(41, 36)": 26,
+    "(44, 28)": 53,
+    "(44, 31)": 68,
+    "(44, 37)": 118,
+    "(44, 38)": 110,
+    "(44, 40)": 79,
+    "(45, 28)": 29,
+    "(45, 32)": 18,
+    "(45, 36)": 11,
+    "(45, 37)": 52,
+    "(45, 38)": 46,
+    "(45, 39)": 33,
+    "(46, 38)": 49,
+    "(46, 39)": 78,
+    "(46, 42)": 52,
+    "(47, 34)": 31,
+    "(47, 35)": 192,
+    "(47, 36)": 69,
+    "(47, 44)": 32,
+    "(48, 36)": 74,
+    "(48, 37)": 27,
+    "(48, 38)": 139,
+    "(48, 40)": 67,
+    "(48, 41)": 54,
+    "(48, 42)": 45,
+    "(48, 43)": 120,
+    "(48, 44)": 46,
+    "(49, 36)": 64,
+    "(49, 38)": 94,
+    "(49, 39)": 63,
+    "(49, 40)": 10,
+    "(49, 41)": 277,
+    "(49, 42)": 151,
+    "(49, 43)": 64,
+    "(50, 39)": 72,
+    "(50, 41)": 14,
+    "(50, 42)": 218
+  },
+  "scope": "Actual source DTM with complete source-connected narrow elongated measured DSM cores, true tall-neighbor exclusion and bounded one-meter shoulder; unclassified elevated masses excluded without hard clipping. No object/species labels. Prior 12 fine cells unchanged; same-owner 2m replaced, no collision reach. 3m transition at external parent edges only."
+}

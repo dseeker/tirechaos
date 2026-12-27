@@ -102,9 +102,15 @@ func bind_source_appearance()->void:
  # DSM geometry failed to bind. Physical bare-earth crop is ground-masked.
  var fine:Dictionary=ocean_context_report.get("actual_scenic_source_relief",{}).get("actual_fine_dsm",{})
  if not bool(fine.get("actual_ready",false)):return
+ var boundary:Dictionary=ocean_context_report.get("actual_scenic_source_relief",{}).get("actual_boundary_relief",{})
+ var boundary_ready:=bool(boundary.get("actual_ready",false))
  var manifest_path:String=SOURCE+"observed-surface-detail-manifest.json"
  if not FileAccess.file_exists(manifest_path) or FileAccess.get_sha256(manifest_path)!="73aac7b2fa834ba9e755fe9fc1b49c813cc33e8a5bddec7c7a489a54c69c2dea":return
  var specs:Array=[["observed_source_detail_1m","observed_surface_detail_1m.png","2ff29256abe4034ce868e1b9e91d9b539a0ecfce2e7ed15745d51a9c9e4f4813",Vector2i(2000,3000)],["observed_source_detail_near20cm","observed_surface_detail_near20cm.png","5426d749fe706d6ddb1fc72b021189c0fa559bd61810df8a8877ad6a6de68288",Vector2i(1600,1600)],["observed_source_detail_remote20cm","observed_surface_detail_remote20cm.png","3130fbcae9c24be205ff08e4a5ca89f8378b524ff6552bf84cd2a56617809e9e",Vector2i(600,1600)]]
+ if boundary_ready:
+  var mp:=SOURCE+"observed-complete-appearance-manifest.json"
+  if IrishDingleSourcePilot.asset_hash(mp)!="bd336164d07eef7ab7637ce48b2a4e2427311fd1826f709ed9564c9a2a95393b":return
+  specs[0][1]="observed_surface_detail_complete_1m.png";specs[0][2]="92479b27e44416cd80aa54b3c2988c0054c0e7ddee68f0a0c7aff9ef474023e8"
  var textures:Array[Texture2D]=[];var bytes:=0;var mip_levels:Array[int]=[]
  for spec in specs:
   var path:String=SOURCE+str(spec[1])
@@ -122,7 +128,7 @@ func bind_source_appearance()->void:
  for mat in [near_mat,far_mat]:mat.set_shader_parameter("observed_source_appearance_enabled",true)
  var same:=true
  for i in specs.size():same=same and near_mat.get_shader_parameter(specs[i][0])==textures[i] and far_mat.get_shader_parameter(specs[i][0])==textures[i]
- source_appearance={"requested":true,"bound":same,"actual_native_texture_sizes":[[2000,3000],[1600,1600],[600,1600]],"actual_mip_levels":mip_levels,"actual_total_native_texture_data_bytes":bytes,"actual_full_supported_area_m2":1574673,"actual_full_appearance_eligible_area_m2":1486028,"actual_removed_unmatched_surface_area_m2":88645,"actual_high_resolution_source_area_m2":140800,"actual_high_resolution_eligible_area_m2":139689.2,"actual_matching_DSM_verified":true,"actual_physical_crop_resolution_m":.2,"actual_remote_crop_resolution_m":.2,"actual_bounded_local_reflectance_factor":[.66,1.34],"actual_raw_absolute_rgb_not_albedo":true,"actual_source_luminance_not_absolute":true,"scope":"actual source local contrast proxy with noise/shadow confidence; current PBR preserved; native source-supported appearance only, no geometry or physics"}
+ source_appearance={"requested":true,"bound":same,"actual_native_texture_sizes":[[2000,3000],[1600,1600],[600,1600]],"actual_mip_levels":mip_levels,"actual_total_native_texture_data_bytes":bytes,"actual_full_supported_area_m2":1574673,"actual_full_appearance_eligible_area_m2":1486562 if boundary_ready else 1486028,"actual_removed_unmatched_surface_area_m2":88111 if boundary_ready else 88645,"actual_matched_boundary_source":boundary_ready,"actual_additional_eligible_area_m2":534 if boundary_ready else 0,"actual_changed_pixels_outside_matching_DSM":0,"actual_high_resolution_source_area_m2":140800,"actual_high_resolution_eligible_area_m2":139689.2,"actual_matching_DSM_verified":true,"actual_physical_crop_resolution_m":.2,"actual_remote_crop_resolution_m":.2,"actual_bounded_local_reflectance_factor":[.66,1.34],"actual_raw_absolute_rgb_not_albedo":true,"actual_source_luminance_not_absolute":true,"scope":"actual source local contrast proxy with noise/shadow confidence; current PBR preserved; native source-supported appearance only, no geometry or physics"}
 func build_geometry()->bool:
  prepare_materials()
  if not build_terrain() or not actual_collar() or not stones():
