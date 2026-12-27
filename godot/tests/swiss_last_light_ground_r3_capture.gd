@@ -34,6 +34,8 @@ var frames:Array[Dictionary]=[]
 var physical_ticks:Array[Dictionary]=[]
 const REVIEW_INDICES:=[8,20,23]
 const CONTACT_INDICES:=[8,19,20,22,23]
+const FINAL_CONTACT_INDICES:=[19,23,30,35]
+var final_contact_capture:=false
 var review_indices:Array=REVIEW_INDICES
 var settled_pair:=false
 var contact_capture:=false
@@ -102,10 +104,14 @@ func run()->void:
 		if arg=="--capture-road-composition":road_composition=true
 		if arg=="--capture-settled-pair":settled_pair=true
 		if arg=="--capture-ground-contact":contact_capture=true
+		if arg=="--capture-ground-final":final_contact_capture=true
 		if arg=="--capture-road-camera-right":track.camera_side=1.0
 	if contact_capture:
 		review_indices=CONTACT_INDICES
 		if frame_count<=23:printerr("Contact capture requires through frame 23");quit(2);return
+	if final_contact_capture:
+		review_indices=FINAL_CONTACT_INDICES
+		if frame_count<=35 or not settled_pair:printerr("Actual source contact review requires settled native capture through frame35");quit(2);return
 	if not road_composition or not explicit_start.is_finite():printerr("Road composition requires an explicitly verified survey site");quit(2);return
 	track.road_composition=road_composition
 	candidate=ROAD.art()
@@ -136,6 +142,7 @@ func run()->void:
 	if chosen.is_empty():printerr("No legal surveyed source placement");quit(5);return
 	if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
 	await ticks(4)
+	if final_contact_capture and (not is_instance_valid(game.source_ground_fx) or not is_instance_valid(game.source_ground_track)):printerr("Actual native source contact FX/tread field unavailable");quit(5);return
 	if game.state!="READY" or game.selected_tire_id!=TIRE_ID or game.stage_score!=0 or not game.hit_ids.is_empty() or not is_instance_valid(game.tire) or not world.last_light_surface.contains(chosen.site) or not world.detail_snapshot().get("last_light_source_slice_resident",false):
 		printerr("Actual source terrain or legal READY tyre mismatch");quit(5);return
 	var shader:String=world.visual_material.shader.resource_path
@@ -288,17 +295,62 @@ func run()->void:
 		var surface_gap:=p.y-vertical_extent-world.height(p.x,p.z)
 		var tick:Dictionary={"index":i,"simulation_s":sim,"physics_tick":game.sample_tick,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"angular_velocity":LabTrace.vec(game.tire.angular_velocity),"basis":[LabTrace.vec(game.tire.global_basis.x),LabTrace.vec(game.tire.global_basis.y),LabTrace.vec(game.tire.global_basis.z)],"speed_mps":v.length(),"path_m":game.path_length,"actual_surface_contact":grounded,"estimated_physical_surface_gap_m":surface_gap,"road_centerline_offset_m":_actual_road_offset(Vector2(p.x,p.z)),"road_half_width_m":ROAD.distance(Vector2(p.x,p.z),world.last_light_surface.road_layout).y,"surface":world.surface_kind(p.x,p.z),"camera":view,"art":art,"score":game.stage_score,"hits":game.hit_ids.keys()}
 		if is_instance_valid(game.source_ground_fx):tick["source_ground_contact_fx"]=game.source_ground_fx.snapshot()
+		if is_instance_valid(game.source_ground_track):tick["source_ground_track"]=game.source_ground_track.snapshot()
 		physical_ticks.append(tick)
 		if i in review_indices:
-			RenderingServer.render_loop_enabled=true
-			await RenderingServer.frame_post_draw
-			RenderingServer.render_loop_enabled=false
+			var same_pose_contact:Dictionary={}
+			if final_contact_capture:
+				# Three actual native framebuffers in the same naturally
+				# reached game pose. Only render appearance/track visibility
+				# varies: round dust, fine wisps, then fine wisps + real tracks.
+				var fixed_pose:Transform3D=game.tire.global_transform
+				var fixed_camera:Transform3D=camera.global_transform
+				var fixed_focus:float=camera_attributes.frustum_focus_distance
+				var fixed_v:Vector3=game.tire.linear_velocity
+				var fixed_spin:Vector3=game.tire.angular_velocity
+				var fixed_tick:int=game.sample_tick
+				var fixed_score:int=game.stage_score
+				var fixed_elapsed:float=game.elapsed
+				var fixed_source_sha:String=profile.turf.positions.to_byte_array().hex_encode().sha256_text()
+				var particle_count:int=game.source_ground_fx.snapshot().live_particles
+				var actual_stamps:int=game.source_ground_track.snapshot().stamps
+				paused=true;RenderingServer.render_loop_enabled=true
+				game.source_ground_track.visible=false
+				if not game.source_ground_fx.set_same_pose_review_legacy(true):quit(10);return
+				for k in 2:
+					await process_frame;await RenderingServer.frame_post_draw
+				var legacy:=root.get_texture().get_image()
+				var legacy_path:=output.path_join("frame%04d-legacy.png"%i)
+				var legacy_draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+				var legacy_primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+				if legacy==null or legacy.is_empty() or legacy.get_size()!=Vector2i(1280,720) or legacy.save_png(legacy_path)!=OK:quit(10);return
+				var legacy_shader:String=game.source_ground_fx.snapshot().actual_particle_shader
+				if not game.source_ground_fx.set_same_pose_review_legacy(false):quit(10);return
+				for k in 2:
+					await process_frame;await RenderingServer.frame_post_draw
+				var wisp:=root.get_texture().get_image()
+				var wisp_path:=output.path_join("frame%04d-wisp.png"%i)
+				var wisp_draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+				var wisp_primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+				if wisp==null or wisp.is_empty() or wisp.get_size()!=Vector2i(1280,720) or wisp.save_png(wisp_path)!=OK:quit(10);return
+				var wisp_shader:String=game.source_ground_fx.snapshot().actual_particle_shader
+				game.source_ground_track.visible=true
+				for k in 2:
+					await process_frame;await RenderingServer.frame_post_draw
+				if camera.global_transform!=fixed_camera or camera_attributes.frustum_focus_distance!=fixed_focus or game.tire.global_transform!=fixed_pose or game.tire.linear_velocity!=fixed_v or game.tire.angular_velocity!=fixed_spin or game.sample_tick!=fixed_tick or game.stage_score!=fixed_score or game.elapsed!=fixed_elapsed or profile.turf.positions.to_byte_array().hex_encode().sha256_text()!=fixed_source_sha or game.source_ground_fx.snapshot().live_particles!=particle_count or game.source_ground_track.snapshot().stamps!=actual_stamps:
+					printerr("Actual same-pose contact review altered physical state, source seats or contact particles/tracks");quit(10);return
+				same_pose_contact={"legacy_name":"frame%04d-legacy.png"%i,"legacy_sha256":FileAccess.get_sha256(legacy_path),"legacy_draws":legacy_draws,"legacy_primitives":legacy_primitives,"legacy_shader":legacy_shader,"wisp_name":"frame%04d-wisp.png"%i,"wisp_sha256":FileAccess.get_sha256(wisp_path),"wisp_draws":wisp_draws,"wisp_primitives":wisp_primitives,"wisp_shader":wisp_shader,"actual_particles":particle_count,"actual_stamps":actual_stamps,"same_body_camera_tick_score":true,"same_source_seats":fixed_source_sha}
+				RenderingServer.render_loop_enabled=false;paused=false
+			else:
+				RenderingServer.render_loop_enabled=true
+				await RenderingServer.frame_post_draw
+				RenderingServer.render_loop_enabled=false
 			var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			var prims:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 			var im:=root.get_texture().get_image()
 			var name:="frame%04d.png"%i;var path:=output.path_join(name)
 			if im==null or im.is_empty() or im.get_size()!=Vector2i(1280,720) or im.save_png(path)!=OK or draws<=0 or prims<=0:printerr("Invalid actual sparse framebuffer ",i);quit(10);return
-			var frame:Dictionary=tick.duplicate(true);frame["name"]=name;frame["draws"]=draws;frame["primitives"]=prims;frame["sha256"]=FileAccess.get_sha256(path);frames.append(frame)
+			var frame:Dictionary=tick.duplicate(true);frame["name"]=name;frame["draws"]=draws;frame["primitives"]=prims;frame["sha256"]=FileAccess.get_sha256(path);frame["same_pose_contact"]=same_pose_contact;frames.append(frame)
 			print("LAST LIGHT ACTUAL SPARSE FRAME ",i," sim=",sim," speed=",v.length()," draws=",draws," actual complete camera envelope=",view.envelope.full)
 
 		if not view.terrain_clear or not view.envelope.full:failures+=1
@@ -311,7 +363,7 @@ func run()->void:
 		for parameter in ["gravel_color","gravel_normal","gravel_arm","full_gravel_color","full_gravel_normal","full_gravel_arm","full_gravel_height","full_gravel_roughness","full_forest_color","full_grass_color"]:
 			var tex:Texture2D=world.visual_material.get_shader_parameter(parameter)
 			if tex!=null:actual_gravel_textures[parameter]=tex.resource_path
-	var doc:={"source_sha":source_sha,"renderer":"forward_plus","driver":driver,"device":device,"software":("llvmpipe" in device.to_lower() or "lavapipe" in device.to_lower()),"physical_units":true,"capture_fps":CAPTURE_FPS,"width":1280,"height":720,"candidate":scan_candidate,"road_art_both_arms":candidate,"actual_scan_requested":scan_requested,"actual_scan_enabled":bool(rubber.get_shader_parameter("suv_full_scan_enabled")),"actual_scan_texture_paths":visual_scan_paths,"physical_tire":physical_tire,"actual_free_explore_no_record":runtime.exploring() and runtime.read_only,"actual_legal_launch":true,"road_composition":road_composition,"staged_start_site_index":chosen.index,"start_xz_m":[chosen.site.x,chosen.site.y],"art_probe":chosen.art_probe,"start_position":LabTrace.vec(start),"initial_velocity":LabTrace.vec(initial_velocity),"heading_deg":capture_heading_deg,"requested_legal_power_mps":power,"tire_id":TIRE_ID,"mass_kg":mass,"radius_m":radius,"width_m":width,"survey_sha256":FileAccess.get_sha256(SURVEY_PATH),"asset_manifest_sha256":FileAccess.get_sha256("res://assets/swiss_last_light/SOURCES.json"),"actual_source_detail":world.detail_snapshot(),"actual_road_layout_sha":FileAccess.get_sha256(ROAD.FILE),"meadow_manifest_sha":FileAccess.get_sha256(MEADOW_MANIFEST_PATH),"dense_hero_sha":FileAccess.get_sha256(DENSE_HERO_PATH),"grazing_hdr_sha":FileAccess.get_sha256(QWANTANI_PATH),"shared_source_forest_sites":road_art.get("source_sites",0),"candidate_forest_profile":road_art,"material_shader":shader,"lighting":lighting,"source_authored_ev100":source_authored_ev,"base_ev100":base_ev,"camera_resource_rid":str(camera_attributes.get_rid()),"world_camera_resource_rid":str(base_exposure.get_rid()),"active_camera":str(root.get_camera_3d().name),"camera_auto_exposure":camera_attributes.auto_exposure_enabled,"camera_shutter_denominator":camera_attributes.exposure_shutter_speed,"camera_iso":camera_attributes.exposure_sensitivity,"physical_exposure_normalization_expected":1./(camera_attributes.exposure_aperture*camera_attributes.exposure_aperture*camera_attributes.exposure_shutter_speed*(100./camera_attributes.exposure_sensitivity)*1.2),"camera_ev100":log(camera_attributes.exposure_aperture*camera_attributes.exposure_aperture*camera_attributes.exposure_shutter_speed*100./camera_attributes.exposure_sensitivity)/log(2.),"camera_focal_mm":camera_attributes.frustum_focal_length,"camera_aperture":camera_attributes.exposure_aperture,"final_state":final_state,"source_art_active_max":max_art_active,"source_art_in_frustum_max":max_art_visible,"actual_contact_frames":contact_frames,"artificial_motion_blur":false,"frame_interpolation":false,"args":OS.get_cmdline_user_args(),"frames":frames,"physical_ticks":physical_ticks,"sparse_indices":review_indices,"source_readiness_witnesses":settle_witnesses,"settled_pair":settled_pair,"contact_capture":contact_capture,"ground_candidate":ground_candidate,"live_blade_candidate":live_candidate,"r2_reference_sha":"8d9a9d7e5b6285e0ec3188c8b392ef1cb0c5bb9d","cinema_reference_sha":"acb006ae0c1d161f3a16e814be1ef422a42652dd","exact_track_camera_sha256":FileAccess.get_sha256("res://tests/swiss_last_light_authentic_suv_track_camera.gd"),"actual_ground_texture_bindings":actual_gravel_textures,"neutral_gravel_requested":"--swiss-last-light-neutral-gravel" in OS.get_cmdline_user_args()}
+	var doc:={"source_sha":source_sha,"renderer":"forward_plus","driver":driver,"device":device,"software":("llvmpipe" in device.to_lower() or "lavapipe" in device.to_lower()),"physical_units":true,"capture_fps":CAPTURE_FPS,"width":1280,"height":720,"candidate":scan_candidate,"road_art_both_arms":candidate,"actual_scan_requested":scan_requested,"actual_scan_enabled":bool(rubber.get_shader_parameter("suv_full_scan_enabled")),"actual_scan_texture_paths":visual_scan_paths,"physical_tire":physical_tire,"actual_free_explore_no_record":runtime.exploring() and runtime.read_only,"actual_legal_launch":true,"road_composition":road_composition,"staged_start_site_index":chosen.index,"start_xz_m":[chosen.site.x,chosen.site.y],"art_probe":chosen.art_probe,"start_position":LabTrace.vec(start),"initial_velocity":LabTrace.vec(initial_velocity),"heading_deg":capture_heading_deg,"requested_legal_power_mps":power,"tire_id":TIRE_ID,"mass_kg":mass,"radius_m":radius,"width_m":width,"survey_sha256":FileAccess.get_sha256(SURVEY_PATH),"asset_manifest_sha256":FileAccess.get_sha256("res://assets/swiss_last_light/SOURCES.json"),"actual_source_detail":world.detail_snapshot(),"actual_road_layout_sha":FileAccess.get_sha256(ROAD.FILE),"meadow_manifest_sha":FileAccess.get_sha256(MEADOW_MANIFEST_PATH),"dense_hero_sha":FileAccess.get_sha256(DENSE_HERO_PATH),"grazing_hdr_sha":FileAccess.get_sha256(QWANTANI_PATH),"shared_source_forest_sites":road_art.get("source_sites",0),"candidate_forest_profile":road_art,"material_shader":shader,"lighting":lighting,"source_authored_ev100":source_authored_ev,"base_ev100":base_ev,"camera_resource_rid":str(camera_attributes.get_rid()),"world_camera_resource_rid":str(base_exposure.get_rid()),"active_camera":str(root.get_camera_3d().name),"camera_auto_exposure":camera_attributes.auto_exposure_enabled,"camera_shutter_denominator":camera_attributes.exposure_shutter_speed,"camera_iso":camera_attributes.exposure_sensitivity,"physical_exposure_normalization_expected":1./(camera_attributes.exposure_aperture*camera_attributes.exposure_aperture*camera_attributes.exposure_shutter_speed*(100./camera_attributes.exposure_sensitivity)*1.2),"camera_ev100":log(camera_attributes.exposure_aperture*camera_attributes.exposure_aperture*camera_attributes.exposure_shutter_speed*100./camera_attributes.exposure_sensitivity)/log(2.),"camera_focal_mm":camera_attributes.frustum_focal_length,"camera_aperture":camera_attributes.exposure_aperture,"final_state":final_state,"source_art_active_max":max_art_active,"source_art_in_frustum_max":max_art_visible,"actual_contact_frames":contact_frames,"artificial_motion_blur":false,"frame_interpolation":false,"args":OS.get_cmdline_user_args(),"frames":frames,"physical_ticks":physical_ticks,"sparse_indices":review_indices,"source_readiness_witnesses":settle_witnesses,"settled_pair":settled_pair,"contact_capture":contact_capture,"final_contact_capture":final_contact_capture,"ground_candidate":ground_candidate,"live_blade_candidate":live_candidate,"r2_reference_sha":"8d9a9d7e5b6285e0ec3188c8b392ef1cb0c5bb9d","cinema_reference_sha":"acb006ae0c1d161f3a16e814be1ef422a42652dd","exact_track_camera_sha256":FileAccess.get_sha256("res://tests/swiss_last_light_authentic_suv_track_camera.gd"),"actual_ground_texture_bindings":actual_gravel_textures,"neutral_gravel_requested":"--swiss-last-light-neutral-gravel" in OS.get_cmdline_user_args()}
 	var out:=FileAccess.open(output.path_join("last-light-moving-review.json"),FileAccess.WRITE)
 	if out==null:quit(10);return
 	out.store_string(JSON.stringify(doc,"\t")+"\n");out.close()

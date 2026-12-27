@@ -9,6 +9,7 @@ var world:SwissTerrain
 var role_image:Image
 var rng:=RandomNumberGenerator.new()
 var pool:MultiMeshInstance3D
+var dust_material:ShaderMaterial
 var particles:Array[Dictionary]=[]
 var real_contact_ticks:=0
 var airborne_ticks:=0
@@ -46,11 +47,11 @@ func configure(terrain:SwissTerrain,render:bool)->bool:
 	role_image.convert(Image.FORMAT_RGB8)
 	if render and DisplayServer.get_name()!="headless":
 		var quad:=QuadMesh.new();quad.size=Vector2.ONE
-		var material:=ShaderMaterial.new()
-		material.shader=preload("res://shaders/snow_contact_powder.gdshader")
-		quad.material=material
+		dust_material=ShaderMaterial.new()
+		dust_material.shader=preload("res://shaders/swiss_source_contact_dust_wisp.gdshader")
+		quad.material=dust_material
 		var mm:=MultiMesh.new()
-		mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true
+		mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true
 		mm.mesh=quad;mm.instance_count=CAPACITY;mm.visible_instance_count=0
 		pool=MultiMeshInstance3D.new();pool.name="SourceContactSoftBillboards"
 		pool.multimesh=mm;pool.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -142,9 +143,11 @@ func _spawn(point:Vector3,n:Vector3,heading:Vector3,radius:float,width:float,spe
 	var v:=-heading*rng.randf_range(.4,1.15)*strength+n*rng.randf_range(.28,.65)*strength+side*rng.randf_range(-.5,.5)*strength
 	# Authored subtle dry particulate palette, guided by verified neutral
 	# gravel / source ground maps; not a measured site dust reflectance.
-	var color:=Color(.60,.57,.53) if role=="GRAVEL" else Color(.43,.36,.25)
+	var color:=Color(.36,.34,.31) if role=="GRAVEL" else Color(.29,.23,.17)
+	var legacy_color:=Color(.60,.57,.53) if role=="GRAVEL" else Color(.43,.36,.25)
+	var life:=rng.randf_range(.32,.68);var size:=r*rng.randf_range(.18,.33);var alpha_u:=rng.randf()
 	if particles.size()>=CAPACITY:particles.pop_front()
-	particles.append({"p":p,"v":v,"age":0.,"life":rng.randf_range(.32,.68),"size":r*rng.randf_range(.18,.33),"opacity":rng.randf_range(.24,.42)*minf(strength,1.2),"color":color})
+	particles.append({"p":p,"v":v,"age":0.,"life":life,"size":size,"opacity":lerpf(.19,.36,alpha_u)*minf(strength,1.2),"legacy_opacity":lerpf(.24,.42,alpha_u)*minf(strength,1.2),"color":color,"legacy_color":legacy_color,"seed":fposmod(point.x*.173+point.z*.219+float(real_contact_ticks)*.137+float(particles.size())*.119,1.)})
 	max_live=maxi(max_live,particles.size())
 
 func _advance(dt:float)->void:
@@ -153,13 +156,26 @@ func _advance(dt:float)->void:
 		if float(q.age)>=float(q.life):particles.remove_at(i);continue
 		q.v+=Vector3.UP*.12*dt
 		q.v*=exp(-dt*2.7);q.p+=Vector3(q.v)*dt
+	_upload_particles(false)
+
+## Capture-only same *actual* physical pose comparison. This changes only
+## the shader/instance visual shape and tint, never particle motion.
+func set_same_pose_review_legacy(enabled:bool)->bool:
+	if not get_tree().paused or not "--capture-ground-final" in OS.get_cmdline_user_args() or dust_material==null:return false
+	dust_material.shader=preload("res://shaders/snow_contact_powder.gdshader") if enabled else preload("res://shaders/swiss_source_contact_dust_wisp.gdshader")
+	_upload_particles(enabled);return true
+
+func _upload_particles(legacy:bool)->void:
 	if not is_instance_valid(pool):return
 	var mm:=pool.multimesh;mm.visible_instance_count=particles.size()
 	for i in particles.size():
 		var q:Dictionary=particles[i];var age:=float(q.age)/float(q.life)
 		var size:=float(q.size)*(1.0+age*1.8)
-		var tint:Color=q.color;tint.a=float(q.opacity)*(1.0-smoothstep(.15,1.,age))
-		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),q.p));mm.set_instance_color(i,tint)
+		var tint:Color=q.legacy_color if legacy else q.color
+		tint.a=float(q.legacy_opacity if legacy else q.opacity)*(1.0-smoothstep(.15,1.,age))
+		var flow:Vector3=Vector3(q.v).normalized()
+		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size if legacy else Vector3(size*1.85,size*.68,size)),q.p));mm.set_instance_color(i,tint)
+		mm.set_instance_custom_data(i,Color(flow.x*.5+.5,flow.y*.5+.5,flow.z*.5+.5,float(q.seed)))
 
 func snapshot()->Dictionary:
-	return {"ready":source_ready,"visual_only":true,"physical_colliders":0,"kind":"source_contact_soft_billboards","capacity":CAPACITY,"source_mask_sha":ROAD.MASK_RAW_SHA,"contact_ticks":real_contact_ticks,"no_source_contact_ticks":airborne_ticks,"gravel_contact_ticks":gravel_contacts,"verge_contact_ticks":verge_contacts,"emitted":emissions,"airborne_emissions":airborne_emissions,"live_particles":particles.size(),"max_live_particles":max_live,"last_actual_contact":last_actual_contact,"last_role":last_role,"last_contact_point":LabTrace.vec(last_point),"last_positive_impulse_ns":last_impulse,"last_load_ratio":last_load,"last_slip_mps":last_slip,"last_emitted":last_emitted,"rendered":is_instance_valid(pool),"visible_instances":pool.multimesh.visible_instance_count if is_instance_valid(pool) else 0}
+	return {"ready":source_ready,"visual_only":true,"physical_colliders":0,"kind":"source_contact_soft_billboards","appearance":"elongated_source_toned_wisps","particle_orientation":"actual_ejection_velocity_projected_to_camera","actual_particle_shader":dust_material.shader.resource_path if dust_material!=null else "","capacity":CAPACITY,"source_mask_sha":ROAD.MASK_RAW_SHA,"contact_ticks":real_contact_ticks,"no_source_contact_ticks":airborne_ticks,"gravel_contact_ticks":gravel_contacts,"verge_contact_ticks":verge_contacts,"emitted":emissions,"airborne_emissions":airborne_emissions,"live_particles":particles.size(),"max_live_particles":max_live,"last_actual_contact":last_actual_contact,"last_role":last_role,"last_contact_point":LabTrace.vec(last_point),"last_positive_impulse_ns":last_impulse,"last_load_ratio":last_load,"last_slip_mps":last_slip,"last_emitted":last_emitted,"rendered":is_instance_valid(pool),"visible_instances":pool.multimesh.visible_instance_count if is_instance_valid(pool) else 0}

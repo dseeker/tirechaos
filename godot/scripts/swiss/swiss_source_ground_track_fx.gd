@@ -125,12 +125,13 @@ func _stamp(a:Vector3,b:Vector3,width:float,strength:float,role:String,single:bo
 		add_child(node);batches.append(node)
 		if batches.size()>MAX_BATCHES:batches.pop_front().queue_free()
 	var start:=verts.size()
-	var role_code:=1.0 if role=="GRAVEL" else (.5 if role=="GRASS_VERGE" else 0.0)
+	var gravel_flag:=1.0 if role=="GRAVEL" else 0.0
+	var grass_flag:=1.0 if role=="GRASS_VERGE" else 0.0
 	for j in 3:
 		for i in CROSS:
 			var k:=j*CROSS+i
 			verts.append(positions[k]);normals.append(ns[k]);uvs.append(Vector2(float(i)/float(CROSS-1),float(j)/2.))
-			colors.append(Color(role_code,strength,1.0 if single else 0.0,1.0))
+			colors.append(Color(gravel_flag,grass_flag,strength,1.0 if single else 0.0))
 	for j in 2:
 		for i in CROSS-1:
 			var k:=start+j*CROSS+i
@@ -142,4 +143,4 @@ func _stamp(a:Vector3,b:Vector3,width:float,strength:float,role:String,single:bo
 	if in_batch>=BATCH:in_batch=0;verts.clear();normals.clear();uvs.clear();colors.clear();indices.clear()
 
 func snapshot()->Dictionary:
-	return {"visual_only":true,"physical_colliders":0,"positive_source_contact_ticks":positive_contact_ticks,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"continuous_stamps":continuous_stamps,"single_contact_stamps":single_stamps,"bridged_airborne_gaps":bridged_airborne_gaps,"skipped_role_edges":skipped_role_edges,"last_new":last_new,"last_positive_impulse_ns":last_impulse,"tread_width_min_m":min_width if is_finite(min_width) else 0.,"tread_width_max_m":max_width,"peak_strength":peak_strength,"max_visual_seat_offset_m":max_seat_error,"rendered":rendered,"batches":batches.size(),"max_visual_batches":MAX_BATCHES,"max_visual_stamps":BATCH*MAX_BATCHES}
+	return {"visual_only":true,"physical_colliders":0,"positive_source_contact_ticks":positive_contact_ticks,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"continuous_stamps":continuous_stamps,"single_contact_stamps":single_stamps,"bridged_airborne_gaps":bridged_airborne_gaps,"skipped_role_edges":skipped_role_edges,"last_new":last_new,"last_positive_impulse_ns":last_impulse,"tread_width_min_m":min_width if is_finite(min_width) else 0.,"tread_width_max_m":max_width,"peak_strength":peak_strength,"max_visual_seat_offset_m":max_seat_error,"rendered":rendered,"actual_track_shader":material.shader.resource_path if material!=null else "","source_gravel_binding":str((material.get_shader_parameter("source_gravel_color") as Texture2D).resource_path) if material!=null else "","source_forest_binding":str((material.get_shader_parameter("source_forest_color") as Texture2D).resource_path) if material!=null else "","source_grass_binding":str((material.get_shader_parameter("source_grass_color") as Texture2D).resource_path) if material!=null else "","batches":batches.size(),"max_visual_batches":MAX_BATCHES,"max_visual_stamps":BATCH*MAX_BATCHES}
