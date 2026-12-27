@@ -220,9 +220,38 @@ func target_layout()->Array[Dictionary]:
 				out[i]["prior_xz"]=q;out[i]["site"]=actual;out[i]["source_reseated"]=true
 	_apply_accessible_cartons(out)
 	return out
+# Source-only all-bearing summit gravity fan, opt-in balance experiment.
+# Existing 160 real authored sites stay fixed; no tire route or score input.
+const CATCHMENT_FLAG:="--dolomite-montanaia-launch-catchment-targets"
+const CATCHMENT_MANIFEST_SHA:="f08316e2160834502e2fe6da49c9369b075e5be74c6fe9d8e2231b5cd19e06d8"
+func _append_summit_catchments(rows:Array[Dictionary])->void:
+	if OS.has_feature("web") or CATCHMENT_FLAG not in OS.get_cmdline_user_args() or original_mesh==null:return
+	var path:="res://assets/elevation/dolomite_montanaia/natural_shelf_review/MONTANAIA-SUMMIT-CATCHMENT-PROPOSALS.json"
+	if FileAccess.get_sha256(path)!=CATCHMENT_MANIFEST_SHA:return
+	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or data.get("source_dtm_sha256","")!=field.manifest.get("raw_float32_sha256",""):return
+	var accepted:=0;var rejected:=0;var kinds:=[];var old_count:=rows.size()
+	if old_count!=160 or int(data.existing_targets)!=160:
+		print("MONTANAIA SUMMIT CATCHMENT REJECT ",JSON.stringify({"reason":"existing final source deck count not 160","actual_count":old_count}));return
+	for proposal in data.proposals:
+		var q:=Vector2(float(proposal.x),float(proposal.z))
+		var clear:=true
+		for i in rows.size():
+			var minsep:=9.0 if i<old_count else 12.0
+			if q.distance_to(rows[i].site)<minsep-.01:clear=false;break
+		if not clear:rejected+=1;continue
+		var name:=str(proposal.catalog_id)
+		var seat:=_catalog_seat(q,name)
+		if seat.is_empty():rejected+=1;continue
+		rows.append({"site":q,"kind":seat.kind,"light_mass":0.0,"catalog_id":name,"explicit_target_id":str(proposal.proposed_target_id),"seat_y":seat.seat_y,"seat_basis":seat.seat_basis,"source_shelf_support_range_m":seat.support_range_m})
+		accepted+=1
+		if name not in kinds:kinds.append(name)
+	print("MONTANAIA SUMMIT CATCHMENT TARGETS ",JSON.stringify({"verified_manifest":CATCHMENT_MANIFEST_SHA,"original_count":old_count,"accepted":accepted,"rejected":rejected,"distinct_models":kinds,"no_player_path_input":true,"bearing_seeds":data.bearing_seeds,"viable_source_seeds":data.viable_seed_count}))
+
 func natural_shelf_layout(existing:Array[Dictionary])->Array[Dictionary]:
 	var rows:Array[Dictionary]=existing.duplicate()
 	_append_natural_shelves(rows)
+	_append_summit_catchments(rows)
 	var extra:Array[Dictionary]=[]
 	for i in range(existing.size(),rows.size()):extra.append(rows[i])
 	return extra
