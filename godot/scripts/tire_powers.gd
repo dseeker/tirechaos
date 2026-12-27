@@ -165,18 +165,22 @@ func _flare(game:Node3D,position:Vector3,direction:Vector3,colour:Color,duration
 	ramp.set_color(0,Color(1,1,0.9,1))
 	ramp.set_color(1,Color(0.8,0.13,0.0,0.0))
 	fx.color_ramp=ramp
-	var mesh:=SphereMesh.new()
-	mesh.radius=0.055
-	mesh.height=0.11
-	mesh.radial_segments=6
-	mesh.rings=3
-	var m:=StandardMaterial3D.new()
-	m.albedo_color=colour
-	m.emission_enabled=true
-	m.emission=colour
-	m.emission_energy_multiplier=2.0
-	mesh.material=m
-	fx.mesh=mesh
+	if ImpactContactAtlas.enabled():
+		fx.mesh=ImpactContactAtlas.quad(ImpactContactAtlas.EMBER,.070,.032,colour,.93)
+		fx.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		var mesh:=SphereMesh.new()
+		mesh.radius=0.055
+		mesh.height=0.11
+		mesh.radial_segments=6
+		mesh.rings=3
+		var m:=StandardMaterial3D.new()
+		m.albedo_color=colour
+		m.emission_enabled=true
+		m.emission=colour
+		m.emission_energy_multiplier=2.0
+		mesh.material=m
+		fx.mesh=mesh
 	game.world.add_child(fx)
 	fx.global_position=position
 	fx.emitting=true

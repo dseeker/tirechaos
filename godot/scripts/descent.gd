@@ -1288,13 +1288,17 @@ func _particles(p: Vector3,c: Color) -> void:
 	fx.initial_velocity_max=5.0
 	fx.scale_amount_min=0.4
 	fx.scale_amount_max=1.4
-	var mesh:=SphereMesh.new()
-	mesh.radius=0.062
-	mesh.height=0.124
-	mesh.radial_segments=5
-	mesh.rings=3
-	mesh.material=LabArena.material(c.lightened(0.25),0,1)
-	fx.mesh=mesh
+	if ImpactContactAtlas.enabled():
+		fx.mesh=ImpactContactAtlas.quad(ImpactContactAtlas.MINERAL,.035,.026,c.lightened(.12),.9)
+		fx.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		var mesh:=SphereMesh.new()
+		mesh.radius=0.062
+		mesh.height=0.124
+		mesh.radial_segments=5
+		mesh.rings=3
+		mesh.material=LabArena.material(c.lightened(0.25),0,1)
+		fx.mesh=mesh
 	world.add_child(fx)
 	fx.position=p
 	fx.emitting=true
@@ -1650,10 +1654,15 @@ func _feathers(p: Vector3,palette: int,v: Vector3) -> void:
 	fx.angular_velocity_max=165
 	fx.scale_amount_min=0.65
 	fx.scale_amount_max=1.4
-	var mesh:=BoxMesh.new()
-	mesh.size=Vector3(0.014,0.11,0.042)
-	mesh.material=LabArena.material([Color("#78818a"),Color("#3c3e42"),Color("#8b7256")][palette],0.0,0.95)
-	fx.mesh=mesh
+	var feather_tint:Color=[Color("#78818a"),Color("#3c3e42"),Color("#8b7256")][palette]
+	if ImpactContactAtlas.enabled():
+		fx.mesh=ImpactContactAtlas.quad(ImpactContactAtlas.FEATHER,.11,.045,feather_tint,.93)
+		fx.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		var mesh:=BoxMesh.new()
+		mesh.size=Vector3(0.014,0.11,0.042)
+		mesh.material=LabArena.material(feather_tint,0.0,0.95)
+		fx.mesh=mesh
 	world.add_child(fx)
 	fx.position=p
 	fx.emitting=true

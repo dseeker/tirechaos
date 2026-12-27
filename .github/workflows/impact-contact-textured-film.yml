@@ -1,0 +1,88 @@
+name: Actual decorative contact source sprites and real collision footage
+on:
+  push:
+    branches: ['qa/impact-contact-textured-film']
+permissions:
+  contents: read
+jobs:
+  contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [crate, rock]
+        renderer: [native, compat]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked renderer and encoder
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy ffmpeg
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Check exact alpha sprite resources and authenticated existing source material hashes
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          /usr/bin/python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("godot/assets")
+          m=json.load(open(p/"impact_fx/SOURCES.json"))
+          assert hashlib.sha256((p/"impact_fx/contact_chips.png").read_bytes()).hexdigest()==m["atlas_sha256"]
+          for n,h in m["inputs"].items():
+              assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h,n
+          PY
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          godot --headless --path godot --script tests/impact_contact_sprite_resource_qa.gd -- --surface-fx-textured 2>&1 | tee review/resource.log
+          ! grep -E 'SCRIPT ERROR|FAIL ' review/resource.log
+      - name: Actual same source physical collision and game camera A/B
+        run: |
+          set -euo pipefail
+          renderer=(--rendering-method forward_plus --rendering-driver vulkan --gpu-index 0)
+          if [ "${{ matrix.renderer }}" = compat ]; then renderer=(--rendering-method gl_compatibility); fi
+          for arm in baseline candidate; do
+            mkdir -p "review/$arm"
+            extra=(--surface-fx-textured --capture-mode --trailer-fixed-clock)
+            if [ "$arm" = baseline ]; then extra+=(--legacy-decorative-contact-mesh); fi
+            if [ "${{ matrix.kind }}" = crate ]; then
+              extra+=(--v04-world-preview --career-moving-props --trace-stride=4 --take=crate --film-arm="$arm" --capture-source-sha="$GITHUB_SHA")
+              if [ "$arm" = baseline ]; then extra+=(--legacy-impact-flecks); fi
+              script=tests/impact_contact_film_qa.gd
+            else
+              script=tests/impact_contact_rock_qa.gd
+            fi
+            XDG_DATA_HOME="$RUNNER_TEMP/data-$arm" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$arm" timeout 3300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot "${renderer[@]}" --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script "$script" -- "${extra[@]}" --capture-dir="$PWD/review/$arm" 2>&1 | tee "review/$arm/render.log"
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/render.log"
+          done
+          if [ "${{ matrix.kind }}" = crate ]; then validator=godot/tools/validate_impact_contact_film.py; else validator=godot/tools/validate_impact_contact_rock.py; fi
+          /usr/bin/python3 "$validator" --baseline review/baseline --candidate review/candidate --out review/actual-physical-parity.json
+      - name: Encode actual contiguous 720p30 frame sequences with no interpolation
+        run: |
+          set -euo pipefail
+          for arm in baseline candidate; do
+            ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i "review/$arm/frame_%04d.png" -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an "review/$arm/actual-contact-720p30.mp4"
+            ffmpeg -v error -i "review/$arm/actual-contact-720p30.mp4" -f null -
+          done
+          ffmpeg -hide_banner -loglevel warning -i review/baseline/actual-contact-720p30.mp4 -i review/candidate/actual-contact-720p30.mp4 -filter_complex "[0:v]scale=640:360[a];[1:v]scale=640:360[b];[a][b]hstack=inputs=2[v]" -map '[v]' -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an review/actual-contact-side-by-side.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-contact-${{ matrix.kind }}-${{ matrix.renderer }}
+          path: review/
+          compression-level: 1

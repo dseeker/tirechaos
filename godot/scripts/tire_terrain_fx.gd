@@ -216,8 +216,10 @@ func _observe_actual_surface_sprites(world:MountainWorld,tire:TireDeformableBody
 static func rubber_fleck_presentation(radius:float,strength:float,legacy:bool)->Dictionary:
 	var dims:=Vector3(.058,.012,.024)*clampf(radius/.30,.65,2.3) if legacy else Vector3(clampf(radius*.052,.006,.080),0.,0.)
 	if not legacy:dims=Vector3(dims.x,dims.x*.14,dims.x*.38)
+	var textured:=ImpactContactAtlas.enabled() and not legacy
+	if textured:dims=Vector3(dims.x,0.,dims.x*.75)
 	var scale_max:=1.0+strength*.2 if legacy else 1.12+strength*.06
-	return {"mesh_kind":"prior rectangular block" if legacy else "tiny irregular tapered rubber sliver","base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.4,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"actual_tire_radius_m":radius,"visual_only":true,"legacy":legacy}
+	return {"mesh_kind":"fine source rubber alpha sprite" if textured else ("prior rectangular block" if legacy else "tiny irregular tapered rubber sliver"),"texture_only":textured,"base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.4,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"actual_tire_radius_m":radius,"visual_only":true,"legacy":legacy}
 static func rubber_fleck_mesh(dims:Vector3,legacy:bool)->Mesh:
 	if legacy:
 		var box:=BoxMesh.new();box.size=dims;return box
@@ -268,14 +270,25 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	rubber.angular_velocity_min=-180
 	rubber.angular_velocity_max=180
 	var d:Array=presentation.base_dimensions_m
-	var piece:=rubber_fleck_mesh(Vector3(d[0],d[1],d[2]),legacy)
-	var mat:=LabArena.material(Color("#242423"),0,.86)
-	if not legacy:mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	if piece is BoxMesh:piece.material=mat
-	else:piece.surface_set_material(0,mat)
+	var textured:=bool(presentation.get("texture_only",false))
+	var piece:Mesh
+	if textured:
+		piece=ImpactContactAtlas.quad(ImpactContactAtlas.RUBBER,float(d[0]),float(d[2]),Color.WHITE,.96)
+		rubber.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		piece=rubber_fleck_mesh(Vector3(d[0],d[1],d[2]),legacy)
+		var mat:=LabArena.material(Color("#242423"),0,.86)
+		if not legacy:mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		if piece is BoxMesh:piece.material=mat
+		else:piece.surface_set_material(0,mat)
 	rubber.mesh=piece
 	var box:=piece.get_aabb().size
 	data["actual_bound_fleck_mesh"]={"type":piece.get_class(),"aabb_m":[box.x,box.y,box.z],"actual_scale_max":rubber.scale_amount_max,"actual_max_extent_m":maxf(maxf(box.x,box.y),box.z)*rubber.scale_amount_max,"actual_particle_count":rubber.amount,"visual_only":true}
+	data["actual_bound_fleck_mesh"]["texture_only"]=textured
+	if textured:
+		data["actual_bound_fleck_mesh"]["source_atlas"]=ImpactContactAtlas.SOURCE
+		data["actual_bound_fleck_mesh"]["sprite_shader"]=(piece.surface_get_material(0) as ShaderMaterial).shader.resource_path
+		data["actual_bound_fleck_mesh"]["shadow_casting"]=false
 	add_child(rubber);rubber.global_position=p;rubber.add_to_group(ROCK_GROUP);rubber.emitting=true
 	get_tree().create_timer(1.05,false).timeout.connect(func():if is_instance_valid(rubber):rubber.queue_free())
 	return data

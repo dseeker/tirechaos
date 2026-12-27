@@ -11,6 +11,7 @@ var ring:MeshInstance3D
 var ring_material:ShaderMaterial
 var scale_peak:=1.0
 var legacy_air:=false
+var actual_chip_sprite:Dictionary={}
 
 # Decorative dust/chips are not the physical broken target fragments. Keep
 # the dramatic count/energy/ring/streaks; use tiny irregular wood/metal/mineral
@@ -20,8 +21,12 @@ static func chip_presentation(kind:int,radius:float,intensity:float,legacy:bool)
 	if not legacy:
 		var length:=clampf(radius*(.085 if kind==0 else .060),.009,.095 if kind==0 else .075)
 		dims=Vector3(length,length*(.13 if kind==0 else (.12 if kind==1 else .43)),length*(.38 if kind==0 else (.50 if kind==1 else .67)))
+	var textured:=ImpactContactAtlas.enabled() and not legacy
+	if textured:
+		var length:=clampf(radius*(.075 if kind==0 else .058),.007,.068 if kind==0 else .052)
+		dims=Vector3(length,0.,length*(.70 if kind==0 else .85))
 	var scale_max:=1.0+intensity*.22 if legacy else 1.12+intensity*.06
-	return {"mesh_kind":"prior rectangular block" if legacy else "tiny irregular tapered material chip","material_kind":kind,"actual_tire_radius_m":radius,"base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.45,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"visual_only":true,"legacy":legacy}
+	return {"mesh_kind":"fine source alpha sprite" if textured else ("prior rectangular block" if legacy else "tiny irregular tapered material chip"),"texture_only":textured,"material_kind":kind,"actual_tire_radius_m":radius,"base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.45,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"visual_only":true,"legacy":legacy}
 
 static func profile(energy:float,impulse:float,low_cost:bool,radius_m:float=.4,material_kind:int=0)->Dictionary:
 	var e:=maxf(0.0,energy)
@@ -97,14 +102,26 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	chips.angular_velocity_min=-190;chips.angular_velocity_max=190
 	chips.angle_min=-180;chips.angle_max=180
 	var dimensions:Array=pres.base_dimensions_m
-	var piece:=TireTerrainFX.rubber_fleck_mesh(Vector3(dimensions[0],dimensions[1],dimensions[2]),bool(pres.legacy))
-	var mat:=LabArena.material(tint.lightened(.11),.25 if kind==1 else 0,.88)
-	if not bool(pres.legacy):mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	if piece is BoxMesh:piece.material=mat
-	else:piece.surface_set_material(0,mat)
+	var textured:=bool(pres.get("texture_only",false))
+	var piece:Mesh
+	if textured:
+		piece=ImpactContactAtlas.quad(ImpactContactAtlas.chip_row(kind),float(dimensions[0]),float(dimensions[2]),Color.WHITE,.95)
+		chips.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		piece=TireTerrainFX.rubber_fleck_mesh(Vector3(dimensions[0],dimensions[1],dimensions[2]),bool(pres.legacy))
+		var mat:=LabArena.material(tint.lightened(.11),.25 if kind==1 else 0,.88)
+		if not bool(pres.legacy):mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		if piece is BoxMesh:piece.material=mat
+		else:piece.surface_set_material(0,mat)
 	chips.mesh=piece;chips.emitting=true
 	var box:=piece.get_aabb().size
 	var actual:Dictionary={"type":piece.get_class(),"aabb_m":[box.x,box.y,box.z],"actual_scale_max":chips.scale_amount_max,"actual_max_extent_m":maxf(maxf(box.x,box.y),box.z)*chips.scale_amount_max,"actual_particle_count":chips.amount,"visual_only":true}
+	actual["texture_only"]=textured
+	if textured:
+		actual["sprite_shader"]=(piece.surface_get_material(0) as ShaderMaterial).shader.resource_path
+		actual["source_atlas"]=ImpactContactAtlas.SOURCE
+		actual["shadow_casting"]=false
+	actual_chip_sprite=actual.duplicate(true)
 	var streak:=emitter(s.streaks,(dir+Vector3.UP*.24).normalized(),.33,51,Vector2(3.0,6.0+strength*3.1),Vector3.ZERO)
 	streak.scale_amount_min=.6;streak.scale_amount_max=1.3
 	var line:=QuadMesh.new();line.size=Vector2(.23,.035)
