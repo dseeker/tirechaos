@@ -247,3 +247,8 @@ Two separately attributed, uncalibrated grayscale rubber microdetail proxies: [W
 - **Actual motorcycle tread geometry source only:** Artec Group / Artec 3D, [Motorcycle wheel HD](https://www.artec3d.com/3d-models/motorcycle-wheel-hd), provider page CC BY4.0, original embedded notice CC BY3.0. Geometry-only measured relative tread adapted with explicit authored fallback and original nominal game depth; no source color/PBR or absolute calibration. See [notice](career_tires/source_art/artec_motorcycle/NOTICE.md).
 
 - **Actual heavy-truck exterior sidewall detail only:** U.S. Air Force Senior Airman Zachary Jakel, [POL fuels the fight!](https://www.dvidshub.net/image/9515336/pol-fuels-fight), official government-duty photograph public domain in the United States. Unbranded actual crop, bounded medium-scale luminance derivative only; no source brand, PBR, measured depth or geometry. See [notice](career_tires/source_art/heavy_truck/NOTICE.md).
+
+
+### Future opt-in SUV/loader rubber photographs
+
+SUV: [CEAT CrossDrive AT Tyres](https://commons.wikimedia.org/wiki/File:CEAT_CrossDrive_AT_Tyres.jpg), Ceat-Limited, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Loader: [Caterpillar 950K Wheel Loader](https://commons.wikimedia.org/wiki/File:Caterpillar_950k_Wheel_Loader.jpg), Matthew T Rader, MatthewTRader.com, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Independent derived image luminance only, cropped and resampled; no PBR or measured geometry inference. Full [SUV/loader asset notice](career_tires/source_art/loader_suv_v1/NOTICE.md).
