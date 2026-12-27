@@ -239,3 +239,5 @@ The tiny local `fonts/UI-Arrows.ttf` and `fonts/UI-Symbols.ttf` are renamed, sub
 ### Optional Tajogaite historical survey (native only)
 
 See [Tajogaite survey NOTICE](elevation/tajogaite_survey/NOTICE.md): 2024 CC BY 4.0 OpenTopography DSM (Civico, Ortega-Ramos, Ricci) and IGN España / PNOA2024 / Sistema Cartográfico Nacional official CC BY 4.0 orthophoto. The genuine measured 1m resampled surface and exact original WMS image are used geographically; the fictional game heat/equipment are separate.
+
+- **Tajogaite optional 2022 scenic halo:** Civico et al., OpenTopography OTDS.032022.4083.1, DOI 10.5069/G96971S8 (CC BY 4.0), distinct Jan 24–28 2022 DSM at coarse measured 204.8m / near 102.4m visual-only LOD; genuine annual IGN/PNOA2024 broad orthophoto (CC BY 4.0). Bounded source range hashes, exact dates, immutable mesh and photo provenance, and coarse coverage limitations in `elevation/tajogaite_survey/halo2022-manifest.json` and `NOTICE.md`.
