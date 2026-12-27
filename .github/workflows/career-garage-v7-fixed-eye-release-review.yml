@@ -1,0 +1,142 @@
+name: Combined V7 exact garage fixed-eye and current main compatibility review
+on:
+  push:
+    branches: [godot/career-garage-v7-fixed-eye-release-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [main,integrated]
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Exact source composition and all current main changed paths protected
+        run: |
+          set -euo pipefail
+          mkdir -p review/eye review/garage review/boards
+          git fetch --depth 1 origin 469d931805f9904c309ef8926b2c800cd1c80fb3 3fb9413b5a1f5df90c1442fc4acd5ecd51c31748 76eb5dfef88976af66cb31059c33b20883078ce5
+          python - <<'PY'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          proof=json.loads(Path('godot/docs/TIRE-GARAGE-RELEASE-INTEGRATION.json').read_text());main=proof['main'];old=proof['base'];assert main=='469d931805f9904c309ef8926b2c800cd1c80fb3';assert len(proof['paths'])==124
+          def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+          def changes(a,b):return set(git('diff','--name-only',a,b).splitlines())
+          for r in proof['paths']:assert git('rev-parse','HEAD:'+r['path'])==r['sha'],r['path']
+          expected={r['path'] for r in proof['paths']}|{'godot/docs/TIRE-GARAGE-RELEASE-INTEGRATION.json','.github/workflows/career-garage-v7-fixed-eye-release-review.yml'}
+          assert changes(main,'HEAD')==expected
+          assert not (changes(old,main)&expected) and len(changes(old,main))==32
+          root=Path('godot/assets/career_tires/garage');p=json.loads((root/'combined-card-provenance.json').read_text());prior=p['prior_card_commit'];assert len(p['retained'])==30 and len(p['rebaked'])==15
+          def target(r):return root/(r['id']+'.png' if r['design']==0 else f"livery/{r['id']}-{r['design']}.png")
+          for r in p['retained']:
+            q=target(r);actual=q.read_bytes();assert actual==subprocess.check_output(['git','show',f'{prior}:{q.as_posix()}']) and hashlib.sha256(actual).hexdigest()==r['sha256']
+          for r in p['rebaked']:
+            q=target(r);assert hashlib.sha256(q.read_bytes()).hexdigest()==r['sha256'] and hashlib.sha256(subprocess.check_output(['git','show',f'{prior}:{q.as_posix()}'])).hexdigest()==r['prior_sha256']
+          print('PASS 124 explicit exact V7/fixed-eye source blobs + two new review files, all32 current-main changes protected; exact 45 source card hashes')
+          PY
+          if [[ "${{ matrix.arm }}" == main ]]; then git checkout --detach 469d931805f9904c309ef8926b2c800cd1c80fb3; fi
+      - name: Actual headless all-15 physical envelope and traces on current main vs integration
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          XDG_DATA_HOME="$RUNNER_TEMP/qa-physical" XDG_CONFIG_HOME="$RUNNER_TEMP/config-physical" timeout 480s godot --headless --path godot --fixed-fps 60 --script tests/career_catalog_physics_qa.gd -- --capture-mode 2>&1 | tee review/physical-all.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/physical-all.log
+          grep '^CATALOG ' review/physical-all.log > review/physical.log
+          test "$(wc -l < review/physical.log)" = 18
+          XDG_DATA_HOME="$RUNNER_TEMP/qa-scale" XDG_CONFIG_HOME="$RUNNER_TEMP/config-scale" timeout 480s godot --headless --path godot --fixed-fps 60 --script tests/career_tire_scale_qa.gd -- --capture-mode 2>&1 | tee review/scale.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/scale.log
+      - name: Integrated exact imported source data, all15 geometry, all45 cards and actual garage camera invariants
+        if: matrix.arm == 'integrated'
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --script tests/web_exact_data_texture_qa.gd -- --exact-data-texture=res://assets/career_tires/career_tread.png --exact-data-texture=res://assets/career_tires/career_sidewall.png --exact-data-texture=res://assets/career_tires/source_art/rubber_photo_residual.png --exact-data-texture=res://assets/career_tires/source_art/rubber_class_photo_residual.png 2>&1 | tee review/data.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/data.log
+          for script in career_tire_art_qa test_career_source_art_material career_garage_native_thumbnails_qa career_garage_human_eye_qa career_fitting_physics_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$script" timeout 480s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$script.log"
+          done
+      - name: Actual native all15 fixed-scale garage cameras and physical floor shadows
+        if: matrix.arm == 'integrated'
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers fonts-dejavu-core
+          timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_human_eye_qa.gd -- "--capture-dir=$PWD/review/eye" --capture-shadow-refs 2>&1 | tee review/human-eye-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/human-eye-native.log
+          test "$(find review/eye -name '*.png' | wc -l)" = 45
+          python -m pip install pillow numpy
+          python godot/tools/verify_garage_human_eye_pixels.py review/eye --out review/boards
+          python godot/tools/verify_garage_human_eye_floor.py review/eye --out review/boards
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_showroom_qa.gd -- "--capture-dir=$PWD/review/garage" 2>&1 | tee review/garage.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/garage.log
+          test "$(find review/garage -name '*.png' | wc -l)" = 5
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-garage-v7-fixed-eye-${{ matrix.arm }}
+          path: review/
+  compare:
+    runs-on: ubuntu-24.04
+    needs: native
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-garage-v7-fixed-eye-main
+          path: prior
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-garage-v7-fixed-eye-integrated
+          path: integrated
+      - name: Exact actual physical traces retained on current main
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          pattern=r', "launch_frame_height_px": ([0-9.]+)'
+          a=Path('prior/physical.log').read_text().splitlines();b=Path('integrated/physical.log').read_text().splitlines();assert len(a)==len(b)==18
+          for x,y in zip(a,b):
+             assert abs(float(re.search(pattern,x).group(1))-float(re.search(pattern,y).group(1)))<.01
+             assert re.sub(pattern,'',x)==re.sub(pattern,'',y)
+          print('PASS 18 exact actual current-main physical traces, same tire specs and camera framing')
+          PY
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual public WebGL compatibility export and garage/navigation/launch/impact/reset
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          python godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/pages" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/build.log
+          python -m pip install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python godot/tools/test_web.py --world-preview --dist "$RUNNER_TEMP/pages" --out "$PWD/review/browser"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-garage-v7-fixed-eye-web
+          path: review/
