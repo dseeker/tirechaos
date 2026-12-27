@@ -158,8 +158,18 @@ func run()->void:
 	if not before:
 		check(continuous_frames>0 and continuous_clear and continuous_margin>=.02 and continuous_angle_step<deg_to_rad(12.0),"actual continuous final handoff remains whole-tire framed, sphere-safe and angularly smooth")
 		print("ACTUAL CONTINUOUS HANDOFF ",JSON.stringify({"frames":continuous_frames,"min_margin_uv":continuous_margin,"max_angle_step_deg":rad_to_deg(continuous_angle_step),"sphere_clear":continuous_clear,"last_transfer":seq.handoff_safety}))
+	# Completion changes the actual shot and restores time on this exact
+	# frame; the resumed rig's first physical step is the following frame.
+	var immediate_margin:=envelope_margin(cam,g.tire.global_position,g.tire.global_basis,radius,width)
+	check(not seq.active and seq.elapsed==4. and cam.manual==DescentCamera.Shot.DIRECTOR and cam.shot==DescentCamera.Shot.SKATE and sphere_clear(cam) and immediate_margin>=.02 and is_equal_approx(Engine.time_scale,1.),"actual exact four-second sequence restores live default Skate shot with full tire and safe camera immediately")
 	var follow:Dictionary=cam.skate.snapshot()
-	check(not seq.active and seq.elapsed==4. and cam.manual==DescentCamera.Shot.DIRECTOR and cam.shot==DescentCamera.Shot.SKATE and follow.get("active",false) and follow.get("framed",false) and follow.get("camera_sphere_clear",false) and sphere_clear(cam) and envelope_margin(cam,g.tire.global_position,g.tire.global_basis,radius,width)>=.02 and is_equal_approx(Engine.time_scale,1.),"actual four-second sequence returns to active framed sphere-safe default Skate follow")
+	var resume_frames:=0
+	while not follow.get("active",false) and resume_frames<2:
+		await process_frame
+		resume_frames+=1;follow=cam.skate.snapshot()
+	var resumed_margin:=envelope_margin(cam,g.tire.global_position,g.tire.global_basis,radius,width)
+	check(cam.manual==DescentCamera.Shot.DIRECTOR and cam.shot==DescentCamera.Shot.SKATE and follow.get("active",false) and follow.get("framed",false) and follow.get("camera_sphere_clear",false) and sphere_clear(cam) and resumed_margin>=.02 and is_equal_approx(Engine.time_scale,1.),"actual active framed sphere-safe Skate rig steps within two display frames")
+	print("ACTUAL SKATE RESUMPTION ",JSON.stringify({"resume_frames":resume_frames,"immediate_margin_uv":immediate_margin,"resumed_margin_uv":resumed_margin,"time_factor":Engine.time_scale,"shot":cam.shot,"skate":follow}))
 	await capture("actual-skate-return")
 	# Static camera-only regression of the actual 3.5s captured native pose
 	# from artifact17922918269. The orientation comes from the same real
