@@ -1,0 +1,44 @@
+name: Actual default camera semantic and physical regression
+on:
+  push:
+    branches: [godot/camera-default-semantic-qa-proof]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Native import
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+      - name: Actual four-second automatic, manual control persistence, heavy physical crate, all 9 C modes
+        run: |
+          set -euo pipefail
+          for variant in auto manual comfort crate controls; do
+            args=(); script=impact_cinematic_qa
+            if [[ "$variant" == manual ]]; then args=(--manual); fi
+            if [[ "$variant" == comfort ]]; then args=(--comfort); fi
+            if [[ "$variant" == crate ]]; then script=moving_crate_camera_qa; fi
+            if [[ "$variant" == controls ]]; then script=descent_controls; fi
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$variant" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$variant" timeout 480s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" -- --capture-mode "${args[@]}" 2>&1 | tee "review/$variant.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:|^FAIL' "review/$variant.log"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: actual-camera-default-semantic-proofs
+          path: review/
