@@ -1,0 +1,31 @@
+{
+  "atlas_sha256": "7d1dd0c1eecff2d269c02db96d3e4fcec9074316ccdb09a8bb1ea71a02ffc46a",
+  "dimensions": [
+    384,
+    576
+  ],
+  "tile_size": 96,
+  "columns": 4,
+  "rows": [
+    "wood_splinter",
+    "metal_sliver",
+    "mineral_grain",
+    "rubber_flake",
+    "feather",
+    "ember"
+  ],
+  "inputs": {
+    "terrain/farm_wood_albedo.jpg": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "models/barrel_barrel_03_diff_1k.jpg": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3",
+    "terrain/rock_ground_02_albedo.jpg": "c8d35e03a2d2b2dfb39d686e44e45b9ceff3bdc5e9ed9e82393997b1d2a48880",
+    "tires/tire_scan_color.jpg": "e2fad274ee1e0a81ec0e80bc5188d927e2768d6d5c8378c438f9854d0c46cef7"
+  },
+  "sources": {
+    "terrain/farm_wood_albedo.jpg": "https://polyhaven.com/a/weathered_planks",
+    "models/barrel_barrel_03_diff_1k.jpg": "https://polyhaven.com/a/barrel_03",
+    "terrain/rock_ground_02_albedo.jpg": "https://polyhaven.com/a/rock_ground_02",
+    "tires/tire_scan_color.jpg": "https://polyhaven.com/a/old_tyre"
+  },
+  "license": "Existing documented Poly Haven CC0 materials and locally authored MIT alpha masks, feather and ember; no photographs of animated debris or proprietary assets.",
+  "method": "Fine tapered alpha sprites from actual PBR source texel crops; stable four variant silhouettes, authored feather and ember, no geometry on decorative chips."
+}
