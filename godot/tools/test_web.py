@@ -181,6 +181,7 @@ def main():
     p.add_argument('--timeout', type=int, default=240)
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
     p.add_argument('--settings-smoke-only',action='store_true',help='Focused actual Web settings UI/budget smoke; not full campaign gate')
+    p.add_argument('--film-smoke',action='store_true',help='Actual Web film preview settings and reduced grade; no unsupported temporal blur or DOF')
     p.add_argument('--lens-smoke', action='store_true', help='Exercise opt-in reduced optical pass through the real keyboard; not a terminal gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
@@ -270,6 +271,15 @@ def main():
                     setting=wait(f'()=>window.__tireChaosStatus?.settings_quality_popup===false && window.__tireChaosStatus?.settings_quality==={index}',f'quality_applied_{index}')
                     assert math.isclose(setting['render_scale'],scale,abs_tol=1e-5) and setting['render_msaa']==0 and setting['render_taa'] is False,setting
                     if index==1:page.screenshot(path=str(args.out/'02-settings-balanced.png'),timeout=120000)
+                if args.film_smoke:
+                    current=wait('()=>window.__tireChaosStatus?.settings_visible===true && !!window.__tireChaosStatus?.settings_film_center','film_setting_ready')
+                    assert current['settings_film_value'] is False,current
+                    rect=page.locator('#canvas').bounding_box();u,v=current['settings_film_center']
+                    assert 0<u<1 and 0<v<1,current
+                    page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                    film=wait('()=>window.__tireChaosStatus?.settings_film_value===true','film_opt_in')
+                    assert film['settings_quality']==2,film
+                    page.screenshot(path=str(args.out/'02-film-preview-settings.png'),timeout=120000)
                 page.keyboard.press('Escape')
                 resumed=wait('()=>window.__tireChaosStatus?.settings_visible===false && window.__tireChaosStatus?.settings_tree_paused===false','settings_restored')
                 assert resumed['world_instance_id']==data['world_instance_id'] and resumed['shots']==data['shots'] and resumed['stage_score']==data['stage_score'],resumed
@@ -323,11 +333,14 @@ def main():
                     optics=wait('()=>window.__tireChaosStatus?.lens_toggle===true && window.__tireChaosStatus?.lens_optics?.visible===true','lens_enabled')
                     optical=optics['lens_optics']
                     assert optical['reduced_backend'] is True and optical['dirt']==0 and abs(optical['distortion'])>0.0001 and optical['fringe']>0,optical
+                    if args.film_smoke:
+                        assert math.isclose(optical['film_grade_strength'],.58,abs_tol=.01) and optical['film_motion']=={},optical
                     page.screenshot(path=str(args.out/'03b-web-optics-enabled.png'),timeout=120000)
                     page.locator('#canvas').focus(); page.keyboard.press('l')
                     optics_off=wait('()=>window.__tireChaosStatus?.lens_toggle===false && window.__tireChaosStatus?.lens_optics?.visible===false','lens_disabled')
                     assert optics_off['run_id']==moving['run_id'] and optics_off['world_instance_id']==moving['world_instance_id'] and optics_off['lens_optics']['flare']==0,optics_off
                     page.screenshot(path=str(args.out/'03c-web-optics-disabled.png'),timeout=120000)
+                    if args.film_smoke:assert optics_off['lens_optics']['film_grade_strength']==0 and optics_off['lens_optics']['film_motion']=={},optics_off
                 if args.shadow_smoke_only:
                     invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                     assert not failures and not invalid,(failures,invalid)
@@ -337,6 +350,13 @@ def main():
                     samples['rolling_visual']=preview_rolling_visual_metrics(args.out/'03-rolling.png')
                     print('rolling_visual',json.dumps(samples['rolling_visual']),flush=True)
                 impact=wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
+                if args.film_smoke:
+                    assert impact['career_unique_hits']>0 and impact['stage_score']>0 and impact['settings_film_value'] is True,impact
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    page.screenshot(path=str(args.out/'04-film-web-actual-first-hit.png'),timeout=120000)
+                    print('WEB FILM PREVIEW ACTUAL OPT-IN GRADE AND LEGAL FIRST HIT PASSED',flush=True)
+                    return
                 dust=impact['rolling_ground_dust']
                 assert dust['backend']=='dust_billboard_only' and dust['solid_clumps']==0 and dust['capacity']==22 and dust['contact_frames']>0 and dust['cast_shadow'] is False,dust
                 page.screenshot(path=str(args.out/'04-impact.png'), timeout=120000)

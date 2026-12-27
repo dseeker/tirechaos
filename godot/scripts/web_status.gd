@@ -94,6 +94,11 @@ func _process(delta:float) -> void:
 			status["settings_quality_center"]=[(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
 			status["settings_quality_popup"]=option.get_popup().visible
 			status["settings_quality_focus"]=option.get_popup().get_focused_item()
+			if graphics_settings.controls.has("film_look"):
+				var film:Control=graphics_settings.controls["film_look"]
+				var fp:=film.get_global_rect().get_center()
+				status["settings_film_center"]=[(fp.x-vr.position.x)/vr.size.x,(fp.y-vr.position.y)/vr.size.y]
+		status["settings_film_value"]=bool(graphics_settings.values.get("film_look",false))
 	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused","time","tick","rest_time","auto_return_remaining"]:
 		if key in scene: status[key]=scene.get(key)
 	if "next_gen_career" in scene and scene.next_gen_career and "career_hits" in scene:
