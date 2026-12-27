@@ -76,6 +76,18 @@ jobs:
             ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/native-$arm/trace.log"
           done
           /usr/bin/python3 godot/tools/validate_surface_atlas_high_skate.py --baseline review/native-baseline --candidate review/native-candidate --out review/native-physical-parity.json --native
+      - name: Actual Compatibility high-load Skate A/B
+        run: |
+          set -euo pipefail
+          args=(--surface-review=${{ matrix.surface }} --capture-mode --v04-world-preview --surface-review-native)
+          for arm in baseline candidate; do
+            mkdir -p "review/compat-$arm"
+            extra=()
+            if [ "$arm" = candidate ]; then extra+=(--surface-fx-textured); fi
+            timeout 1500s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/surface_atlas_high_skate_qa.gd -- "${args[@]}" "${extra[@]}" --surface-output="$PWD/review/compat-$arm" 2>&1 | tee "review/compat-$arm/trace.log"
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/compat-$arm/trace.log"
+          done
+          /usr/bin/python3 godot/tools/validate_surface_atlas_high_skate.py --baseline review/compat-baseline --candidate review/compat-candidate --out review/compat-physical-parity.json --native
       - uses: actions/upload-artifact@v4
         if: always()
         with:

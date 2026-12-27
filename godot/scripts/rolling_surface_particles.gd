@@ -78,9 +78,9 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 		impact_pulse_cooldown=.14
 		actual_high_contact_pulses+=1
 		pulse[0]=mini(5,2+floori(intensity))
-		if kind=="GRASS":pulse[1]=mini(8,3+floori(intensity*3.))
+		if kind=="GRASS":pulse[1]=mini(12,5+floori(intensity*4.))
 		if damp:
-			pulse[3]=mini(10,4+floori(intensity*4.))
+			pulse[3]=mini(14,7+floori(intensity*5.))
 			pulse[0]=1
 		else:pulse[2]=mini(6,2+floori(intensity*2.))
 		if web:
@@ -94,10 +94,12 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 			var burst:=j>=regular
 			emitted[i]+=1
 			var sign_side:float=-1. if rng.randf()<.5 else 1.
-			var origin:=p+n*.022+side*sign_side*width*rng.randf_range(.04,.44)
+			var origin:=p+n*(.048 if burst else .022)+side*sign_side*width*rng.randf_range(.04,.44)
 			var lateral:=clampf(.20+speed*.07+slip*.18+(clampf(load_ratio*.20,.0,1.5) if burst else 0.),.24,5.25 if burst else 4.2)
-			var velocity:=(-f*rng.randf_range(.15,.55)+side*sign_side*rng.randf_range(.30,1.)+n*rng.randf_range(.35,.91))*lateral
-			var life:=rng.randf_range(.32,.68) if i in [0,4] else rng.randf_range(.22,.57)
+			var back:=rng.randf_range(.15,.55);var away:=rng.randf_range(.30,1.)
+			var uplift:=rng.randf_range(.75,1.30) if burst else rng.randf_range(.35,.91)
+			var velocity:=(-f*back+side*sign_side*away+n*uplift)*lateral
+			var life:=rng.randf_range(.32,.68) if i in [0,4] else (rng.randf_range(.32,.67) if burst else rng.randf_range(.22,.57))
 			var extent:=clampf(float(pres.get("quad_m",.18))*rng.randf_range(.42,.68),.05,.28) if i==0 else (clampf(radius*rng.randf_range(.08,.19),.018,.085) if i==1 else clampf(radius*rng.randf_range(.010,.050)*(.7+.4*weight),.003,.028 if i==3 else .018))
 			if burst and i==1:extent=clampf(radius*rng.randf_range(.12,.25),.035,.115)
 			if burst and i==3:extent=clampf(radius*rng.randf_range(.04,.10),.012,.045)

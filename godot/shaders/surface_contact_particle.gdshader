@@ -22,7 +22,8 @@ void vertex(){
 void fragment(){
  vec2 uv=(vec2(clamp(floor(frame_id*4.),0.,3.),float(atlas_row))+clamp(UV,vec2(.5/96.),vec2(95.5/96.)))/vec2(4.,10.);
  vec4 src=texture(particle_atlas,uv);
- float a=src.a*tint.a*opacity_scale;
+ float silhouette=(atlas_row==1||atlas_row==3)?pow(src.a,.72):src.a;
+ float a=silhouette*tint.a*opacity_scale;
  if(soft_fade){
   float z=texture(depth_tex,SCREEN_UV).x;
   vec4 view_depth=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,z,1.);
@@ -33,7 +34,11 @@ void fragment(){
  a*=smoothstep(.06,.22,-VERTEX.z);
  if(a<.006){discard;}
  ALBEDO=src.rgb*tint.rgb;ALPHA=a;
- METALLIC=0.;SPECULAR=atlas_row==6?.7:.15;ROUGHNESS=atlas_row==6?.18:(atlas_row==3?.48:.89);
+ METALLIC=0.;SPECULAR=atlas_row==6?.7:.15;ROUGHNESS=atlas_row==6?.18:.89;
+ // Material-specific PBR readability without adding artificial light.
+ // Wet source soil reflects real scene light; leaf color remains actual atlas.
+ if(atlas_row==1){ALBEDO=min(ALBEDO*1.22,vec3(1.));SPECULAR=.25;ROUGHNESS=.72;}
+ if(atlas_row==3){ALBEDO=mix(ALBEDO,vec3(.20,.135,.075),.20);SPECULAR=.78;ROUGHNESS=.25;}
  if(atlas_row==8){EMISSION=src.rgb*tint.rgb*.7;}
  if(atlas_row==6){EMISSION=src.rgb*tint.rgb*.30;ALPHA=clamp(a*1.35,0.,1.);}
 }
