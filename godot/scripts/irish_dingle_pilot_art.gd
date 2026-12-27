@@ -261,6 +261,11 @@ func build_geographic_ocean_context()->bool:
  var seal:=preload("res://scripts/irish_dingle_coast_seal.gd").build(scene,data,nx,nz,image,o,40.,float(ocean_context_report.scene_mean_sea_level_m))
  if int(seal.get("actual_source_classified_boundary_edges",0))<50:return false
  ocean_context_report["actual_classified_coast_seal"]=seal
+ var cliff_type=preload("res://scripts/irish_dingle_copc_cliff.gd")
+ var measured_cliff=cliff_type.new()
+ if cliff_type.requested() and measured_cliff.prepare(SOURCE,image,float(ocean_context_report.scene_mean_sea_level_m)):
+  measured_cliff.attach(scene)
+ ocean_context_report["actual_measured_copc_cliff"]=measured_cliff.report
  ocean_context_report["actual_old_far_vertex_count_copied"]=copied;ocean_context_report["actual_old_far_exact_copy_max_error_m"]=maxerr;ocean_context_report["actual_imported_mask_every_seventh_sample"]={"ocean":actual_ocean,"land_or_lake":actual_land,"unknown":actual_unknown};ocean_context_report["actual_water_collision_added"]=false;ocean_context_report["actual_scene_far_triangles"]=far_triangles
  return true
 func stones()->bool:

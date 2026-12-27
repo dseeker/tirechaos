@@ -1,0 +1,163 @@
+{
+  "actual_provider_source_url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/coastal_aerial_lidar_survey_2021_sw_coast/pointcloud/itm/osgm15/431000_598000.copc.laz",
+  "actual_provider_source_feature": "floodmaps_coastalsurvey2021southtowestcoast.51",
+  "actual_source_sha256": "f4f0c73fa9239957cef26e795a8397098d1e1391c31ec56b9b29f17082958f34",
+  "actual_source_points": 15575941,
+  "actual_crs": "EPSG2157 / ITM OSGM15 per source catalogue and WKT",
+  "actual_capture_date": "27 Aug 2021 \u2013 24 Nov 2021",
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY 4.0",
+  "actual_query_bounds_itm": [
+    431175,
+    598000,
+    431390,
+    598232
+  ],
+  "actual_query_points": 1202910,
+  "actual_voxel_max_m": 0.38,
+  "actual_max_supported_triangle_edge_m": 1.02,
+  "actual_source_class": "2 ground only, not claims of rock lithology",
+  "actual_class9_water_support_points": 94091,
+  "actual_group_reports": [
+    {
+      "actual_group_index": 0,
+      "actual_steep_bins": 1859,
+      "actual_raw_class2_points": 42123,
+      "actual_selected_representative_points": 17891,
+      "actual_local_planar_points": 17182,
+      "actual_supported_triangles": 29472,
+      "actual_no_overlap_old_ocean_triangles": 0,
+      "actual_true_surface_area_m2": 2281.452827846132,
+      "actual_true_old_ocean_surface_area_m2": 0.0,
+      "actual_triangle_edge_max_m": 1.0195587280292076,
+      "actual_triangle_min_vote_count": 2,
+      "actual_face_normal_y_abs_quantiles": [
+        0.0,
+        0.3630653468778625,
+        0.5424816324187403,
+        0.7276584547402786,
+        1.0
+      ],
+      "actual_no_overlap_normal_y_abs_quantiles": [],
+      "actual_xz_bounds": [
+        [
+          -31.0,
+          314.0
+        ],
+        [
+          37.78000000002794,
+          378.45999999996275
+        ]
+      ],
+      "actual_y_bounds": [
+        -41.645573,
+        -8.955573000000001
+      ]
+    },
+    {
+      "actual_group_index": 1,
+      "actual_steep_bins": 1816,
+      "actual_raw_class2_points": 37092,
+      "actual_selected_representative_points": 17198,
+      "actual_local_planar_points": 16026,
+      "actual_supported_triangles": 26109,
+      "actual_no_overlap_old_ocean_triangles": 0,
+      "actual_true_surface_area_m2": 2172.546482953895,
+      "actual_true_old_ocean_surface_area_m2": 0.0,
+      "actual_triangle_edge_max_m": 1.0199999999751141,
+      "actual_triangle_min_vote_count": 2,
+      "actual_face_normal_y_abs_quantiles": [
+        0.0,
+        0.3960578495086505,
+        0.5980891672318767,
+        0.8081220356758113,
+        1.0
+      ],
+      "actual_no_overlap_normal_y_abs_quantiles": [],
+      "actual_xz_bounds": [
+        [
+          32.51000000000931,
+          368.55999999993946
+        ],
+        [
+          101.98999999999069,
+          474.94999999995343
+        ]
+      ],
+      "actual_y_bounds": [
+        -43.185573,
+        -10.135573
+      ]
+    },
+    {
+      "actual_group_index": 2,
+      "actual_steep_bins": 877,
+      "actual_raw_class2_points": 17719,
+      "actual_selected_representative_points": 9420,
+      "actual_local_planar_points": 8711,
+      "actual_supported_triangles": 13963,
+      "actual_no_overlap_old_ocean_triangles": 1750,
+      "actual_true_surface_area_m2": 1171.4499662184637,
+      "actual_true_old_ocean_surface_area_m2": 137.34891883558578,
+      "actual_triangle_edge_max_m": 1.01990195605951,
+      "actual_triangle_min_vote_count": 2,
+      "actual_face_normal_y_abs_quantiles": [
+        0.0,
+        0.431809831557466,
+        0.6115325552371481,
+        0.8054712239260458,
+        1.0
+      ],
+      "actual_no_overlap_normal_y_abs_quantiles": [
+        0.0,
+        0.47862309411536197,
+        0.621459186813308,
+        0.7536614071116792,
+        0.9995833038065927
+      ],
+      "actual_xz_bounds": [
+        [
+          101.54999999998836,
+          459.5899999999674
+        ],
+        [
+          140.35999999998603,
+          520.9299999999348
+        ]
+      ],
+      "actual_y_bounds": [
+        -43.445572999999996,
+        -22.315572999999997
+      ]
+    }
+  ],
+  "actual_all_supported_mesh_vertices": 44509,
+  "actual_all_supported_mesh_triangles": 69544,
+  "actual_no_overlap_candidate_vertices": 1039,
+  "actual_no_overlap_candidate_triangles": 1724,
+  "scope": "Measured source class2 points only. Exact original 3D coordinates, local measured sub-meter triangle support, no interpolation beyond triangle edges, no synthesized points or hole-filled cliffs. One largest connected component: every conservative 3D triangle projected bounding rectangle with +/-2.5cm margin lies wholly inside existing old-classified-ocean cells, all actual vertices above game mean-water margin. No old terrain/seal/physics/collision changes. Other complete measured groups remain research only, no overlap with old land accepted. Material uses authentic licensed nonlocal photographic rock PBR, not a local lithology claim.",
+  "actual_raw_pack_bytes": 39406,
+  "actual_raw_pack_sha256": "a7d62ab5026f17a678972ebbba5ea87d97de313b81bdb7bdf5bbd3a549b17066",
+  "actual_pack_sha256": "0fa6e200b35dda8cf47f03b24e3af2a89fb1ce76a05b4766cd23fa12d756d62e",
+  "actual_packed_bytes": 23712,
+  "actual_strict_no_overlap_candidate_surface_area_m2": 135.75009108492526,
+  "actual_strict_candidate_connected_components": 1,
+  "actual_other_strict_candidate_micro_components_rejected": 2,
+  "actual_strict_original_vertex_membership_count": 1039,
+  "actual_strict_face_edge_max_m": 1.0184792584909848,
+  "actual_strict_candidate_world_bounds_xz": [
+    [
+      119.86999999999534,
+      510.03000000002794
+    ],
+    [
+      135.79999999998836,
+      520.4499999999534
+    ]
+  ],
+  "actual_strict_candidate_height_above_game_mean_water_m": [
+    0.04518245697021683,
+    11.335182456970216
+  ],
+  "actual_strict_old_ocean_bbox_margin_m": 0.025,
+  "actual_strict_candidate_nearest_physical_bound_m": 260.03000000002794
+}
