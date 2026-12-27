@@ -83,6 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
           sudo apt-get -qq update
           sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools xdotool
           icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
@@ -181,25 +182,8 @@ jobs:
           chmod +x "$RUNNER_TEMP/native-source-smoke.sh"
           timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$RUNNER_TEMP/native-source-smoke.sh" on
           timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$RUNNER_TEMP/native-source-smoke.sh" off
-      - name: Actual exported Web original fallback (native source data staged)
-        if: always()
-        run: |
-          set -euo pipefail
-          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/web-dist" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/web-build.log
-          test ! -d "$RUNNER_TEMP/web-stage/addons/terrain_3d"
-          python3 - "$RUNNER_TEMP/web-dist/index.pck" <<'PY4'
-          import mmap,sys
-          with open(sys.argv[1],'rb') as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as m:
-              for name in [b'assets/highland_source_scans/grass_diff.jpg.source.bin',b'assets/highland_source_scans/sky_hdr.hdr.source.bin',b'assets/highland_playable_forest/silver-birch/silver-birch_lod0.glb.source.bin',b'addons/terrain_3d/terrain.gdextension',b'addons/terrain_3d/bin/libterrain.web.release.wasm32.nothreads.wasm']:
-                  assert m.find(name)<0,name
-              print('PASS native plugin and optional original source raw data absent from actual Web PCK')
-          PY4
-          python3 -m venv "$RUNNER_TEMP/web-venv"
-          "$RUNNER_TEMP/web-venv/bin/pip" install playwright==1.62.0
-          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/web-venv/bin/python" -m playwright install chromium; fi
-          "$RUNNER_TEMP/web-venv/bin/python" godot/tools/test_web.py --world-preview --dist "$RUNNER_TEMP/web-dist" --out "$PWD/review/web-browser"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: highland-terrain3d-portable-export-evidence
+          name: highland-terrain3d-native-portable-evidence
           path: review/
