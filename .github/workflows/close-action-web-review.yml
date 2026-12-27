@@ -3,8 +3,6 @@ name: Optional close Action camera actual Web safety review
 # Deliberate artifact-only opt-in. Unlike deploy.yml, this workflow has no
 # Pages permissions, deployment, release publication, or automatic trigger.
 on:
-  push:
-    branches: ['godot/skate-action-strong-qa']
   workflow_dispatch:
 
 permissions:

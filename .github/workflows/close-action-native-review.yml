@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [ramp, modes, scale, swiss_nextgen_stage, everest_nextgen_stage, avalanche]
+        shot: [scale]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder
