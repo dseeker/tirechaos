@@ -38,6 +38,15 @@ func _ready() -> void:
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
 
+func _hud_qa_rect(c:Control)->Array:
+	var rect:=c.get_global_rect()
+	return [rect.position.x,rect.position.y,rect.size.x,rect.size.y]
+
+func _hud_qa_center(c:Control)->Array:
+	var rect:=get_viewport().get_visible_rect()
+	var point:=c.get_global_rect().get_center()
+	return [(point.x-rect.position.x)/rect.size.x,(point.y-rect.position.y)/rect.size.y]
+
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
@@ -99,6 +108,9 @@ func _process(delta:float) -> void:
 				var fp:=film.get_global_rect().get_center()
 				status["settings_film_center"]=[(fp.x-vr.position.x)/vr.size.x,(fp.y-vr.position.y)/vr.size.y]
 		status["settings_film_value"]=bool(graphics_settings.values.get("film_look",false))
+		status["settings_reduce_motion"]=bool(graphics_settings.values.get("reduce_motion",false))
+		if graphics_settings.panel.visible and graphics_settings.controls.has("reduce_motion"):
+			status["settings_reduce_center"]=_hud_qa_center(graphics_settings.controls["reduce_motion"])
 	for key in ["state","phase","biome","stage","shot","stage_score","campaign_score","bowling_score","score","distance","top_speed","run_id","shots","running","launches","hits","paused","time","tick","rest_time","auto_return_remaining"]:
 		if key in scene: status[key]=scene.get(key)
 	if "next_gen_career" in scene and scene.next_gen_career and "career_hits" in scene:
@@ -128,6 +140,26 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		if is_instance_valid(scene.get("hud_art")):
+			var art:DescentHUDArt=scene.hud_art
+			status["hud_review_active"]=art is CinematicHUDArt
+			if art is CinematicHUDArt:status["hud_visual"]=art.visual_snapshot()
+			var viewport_rect:=get_viewport().get_visible_rect()
+			status["hud_viewport"]=[viewport_rect.size.x,viewport_rect.size.y]
+			status["hud_objective_rect"]=_hud_qa_rect(scene.objective_column)
+			status["hud_launch_rect"]=_hud_qa_rect(scene.launch_controls)
+			status["hud_power_rect"]=_hud_qa_rect(scene.power_slider)
+			status["hud_aim_rect"]=_hud_qa_rect(scene.aim_slider)
+			status["hud_fire_rect"]=_hud_qa_rect(scene.launch_button)
+			status["hud_launch_enabled"]=scene.launch_button.visible and not scene.launch_button.disabled
+			status["hud_power_center"]=_hud_qa_center(scene.power_slider)
+			status["hud_aim_center"]=_hud_qa_center(scene.aim_slider)
+			status["hud_fire_center"]=_hud_qa_center(scene.launch_button)
+			status["hud_power"]=scene.power_slider.value
+			status["hud_power_min"]=scene.power_slider.min_value
+			status["hud_power_max"]=scene.power_slider.max_value
+			status["hud_aim"]=scene.aim_slider.value
+			status["hud_focus"]="aim" if scene.aim_slider.has_focus() else "power" if scene.power_slider.has_focus() else "other"
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
 		# Read-only current active map, independently matched against terminal
 		# event captured before auto-ready. Never use hardcoded compact extents.
@@ -158,6 +190,28 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+		status["mode_focus_index"]=-1
+		if navigation.hub.visible:
+			for i in navigation.hub.cards.size():
+				if navigation.hub.cards[i].has_focus():status["mode_focus_index"]=i;break
+	if scene is AvalancheGame:
+		var storm:AvalancheGame=scene
+		if is_instance_valid(storm.control_dock):
+			var viewport_rect:=get_viewport().get_visible_rect()
+			status["hud_viewport"]=[viewport_rect.size.x,viewport_rect.size.y]
+			status["hud_review_active"]=storm.control_dock.theme!=null and HUDMotionReview.active()
+			status["storm_title_rect"]=_hud_qa_rect(storm.title_card)
+			status["storm_score_rect"]=_hud_qa_rect(storm.score_card)
+			status["storm_dock_rect"]=_hud_qa_rect(storm.control_dock)
+			status["storm_center_clear"]=not storm._hud_covers(viewport_rect.position+Vector2(viewport_rect.size.x*.5,viewport_rect.size.y*.32))
+			status["storm_dock_alpha"]=storm.control_dock.modulate.a
+			status["storm_layout_items"]=storm.layout.size()
+			status["storm_released"]=storm.released
+			status["storm_preview"]=storm.preview_mode
+			status["storm_camera"]=storm.camera_mode
+			for b in storm.planning_actions.get_children():
+				if b is Button and b.text=="EXAMPLE":status["storm_example_center"]=_hud_qa_center(b)
+				if b is Button and b.text=="PREVIEW 5":status["storm_preview_center"]=_hud_qa_center(b)
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed
