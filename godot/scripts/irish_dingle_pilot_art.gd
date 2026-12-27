@@ -26,6 +26,8 @@ var collar_triangles:=0
 var collar_data:PackedFloat32Array
 var collar_info:Dictionary={}
 var ocean_context_report:Dictionary={}
+var scenic_detail_cells:Dictionary={}
+var scenic_old_cells_removed:=0
 var stream_system
 var source_macro:Dictionary={"requested":false,"bound":false}
 var status:="unconfigured"
@@ -129,6 +131,8 @@ func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,o
     var q:=offset+Vector2(i+x0,j+z0)*step
     var ring:=40.
     if q.x>=O.x-ring and q.x<O.x+320.+ring and q.y>=O.y-ring and q.y<O.y+320.+ring:continue
+    if scenic_detail_cells.has(Vector2i(i+x0,j+z0)):
+     scenic_old_cells_removed+=1;continue
    var a:=j*w+i;var b:=a+1;var c:=a+w;var d:=c+1
    idx.append_array(PackedInt32Array([a,b,c,b,d,c]))
  var arrays:Array=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=v;arrays[Mesh.ARRAY_NORMAL]=n;arrays[Mesh.ARRAY_TANGENT]=tangent;arrays[Mesh.ARRAY_TEX_UV]=uv;arrays[Mesh.ARRAY_INDEX]=idx
@@ -185,7 +189,22 @@ func build_geographic_ocean_context()->bool:
   for x in source_nx:maxerr=maxf(maxerr,absf(data[(oz+z)*nx+ox+x]-far_data[z*source_nx+x]))
  if copied!=source_nx*source_nz or maxerr!=0.:return false
  var o:=Vector2(ocean_context_report.origin_xz[0],ocean_context_report.origin_xz[1]);var end:=Vector2(ocean_context_report.end_xz[0],ocean_context_report.end_xz[1]);var far:=MeshInstance3D.new()
- far.mesh=mesh_grid(data,nx,nz,0,0,nx,nz,o,40.,true);far.material_override=far_mat;far.extra_cull_margin=180.;far.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;scene.add_child(far)
+ var detail_type=preload("res://scripts/irish_dingle_scenic_relief.gd")
+ var detail=detail_type.new()
+ scenic_detail_cells.clear();scenic_old_cells_removed=0
+ if detail_type.requested() and detail.prepare(SOURCE,data,nx,nz,o,image,far_mat):
+  scenic_detail_cells=detail.cells
+ far.mesh=mesh_grid(data,nx,nz,0,0,nx,nz,o,40.,true);far.material_override=far_mat;far.extra_cull_margin=180.;far.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ if not scenic_detail_cells.is_empty() and scenic_old_cells_removed!=scenic_detail_cells.size():
+  # Never leave holes or overlap if actual old ownership does not match.
+  scenic_detail_cells.clear();scenic_old_cells_removed=0;far_triangles=0
+  far.mesh=mesh_grid(data,nx,nz,0,0,nx,nz,o,40.,true)
+  detail.report.actual_source_ready=false;detail.report.status="actual old mesh ownership gate failed; exact coarse geometry rebuilt"
+ scene.add_child(far)
+ if not scenic_detail_cells.is_empty():
+  detail.attach(scene);far_triangles+=int(detail.report.actual_new_2m_triangles)
+ detail.report["actual_old_cells_cut"]=scenic_old_cells_removed;detail.report["actual_old_triangles_cut"]=scenic_old_cells_removed*2
+ ocean_context_report["actual_scenic_source_relief"]=detail.report
  var ocean:=MeshInstance3D.new();var plane:=PlaneMesh.new();plane.size=end-o;plane.subdivide_width=92;plane.subdivide_depth=80;ocean.mesh=plane;ocean.position=Vector3((o.x+end.x)*.5,0.,(o.y+end.y)*.5);ocean.extra_cull_margin=180.;ocean.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  var m:=ShaderMaterial.new();m.shader=preload("res://shaders/irish_dingle_ocean_water.gdshader");m.set_shader_parameter("ocean_source_mask",mask);m.set_shader_parameter("sea_level",float(ocean_context_report.scene_mean_sea_level_m));ocean.material_override=m;scene.add_child(ocean)
  var seal:=preload("res://scripts/irish_dingle_coast_seal.gd").build(scene,data,nx,nz,image,o,40.,float(ocean_context_report.scene_mean_sea_level_m))
