@@ -1,0 +1,87 @@
+name: Actual experimental settings responsive UI and focus review
+on:
+  push:
+    branches: ['godot/experimental-feature-ui-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: |
+          bash godot/tools/install_godot_ci.sh
+          python3 godot/tools/install_voxel_tools.py --project godot
+          python3 godot/tools/install_terrain3d_pinned.py
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+      - name: Real engine source import (shared once for all native sizes)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/actual-native-layout"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/actual-native-layout/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$RUNNER_TEMP/actual-native-layout/import.log"
+      - name: Actual native F12 menu and standard D-pad keyboard at three sizes
+        run: |
+          set -euo pipefail
+          for size in 960x540 1280x720 1440x540; do
+            export EXPERIMENTAL_OUTPUT="$RUNNER_TEMP/actual-native-layout/$size"
+            mkdir -p "$EXPERIMENTAL_OUTPUT"
+            XDG_DATA_HOME="$RUNNER_TEMP/ui-native-profile-$size" timeout 850 xvfb-run -a -s "-screen 0 ${size}x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution "$size" --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_features_layout_qa.gd -- --v04-world-preview 2>&1 | tee "$EXPERIMENTAL_OUTPUT/test.log"
+            ! grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/test.log"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: experimental-ui-native-actual
+          path: ${{ runner.temp }}/actual-native-layout
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  web-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual World Tour WebGL export with no native extensions
+        run: |
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-ui-web-dist" --stage-dir "$RUNNER_TEMP/tc-ui-web-stage"
+          test ! -d "$RUNNER_TEMP/tc-ui-web-stage/addons/terrain_3d"
+          test ! -d "$RUNNER_TEMP/tc-ui-web-stage/addons/zylann.voxel"
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/tc-ui-venv"
+          "$RUNNER_TEMP/tc-ui-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/tc-ui-venv/bin/python" -m playwright install chromium; fi
+      - name: Actual public browser resize and keyboard focus at three sizes
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/actual-web-layout"
+          "$RUNNER_TEMP/tc-ui-venv/bin/python" godot/tools/test_experimental_features_layout_web.py --dist "$RUNNER_TEMP/tc-ui-web-dist" --out "$RUNNER_TEMP/actual-web-layout" | tee "$RUNNER_TEMP/actual-web-layout/test.log"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: experimental-ui-web-actual
+          path: ${{ runner.temp }}/actual-web-layout
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

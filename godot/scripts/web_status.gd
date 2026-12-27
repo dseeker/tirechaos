@@ -106,6 +106,11 @@ func _process(delta:float) -> void:
 				status["experimental_control_disabled"]=disabled
 				status["experimental_back_center"]=_normalized_center(graphics_settings.experimental_back,vr)
 				status["experimental_reset_center"]=_normalized_center(graphics_settings.experimental_reset,vr)
+				# Actual current control bounds and focus for viewport QA; no inputs.
+				var page_rect:Rect2=graphics_settings.experimental_column.get_global_rect()
+				var list_rect:Rect2=graphics_settings.experimental_scroll.get_global_rect()
+				var focus:=get_viewport().gui_get_focus_owner()
+				status["experimental_layout"]={"viewport":[vr.size.x,vr.size.y],"page":[page_rect.position.x,page_rect.position.y,page_rect.size.x,page_rect.size.y],"list":[list_rect.position.x,list_rect.position.y,list_rect.size.x,list_rect.size.y],"all_in_view":vr.encloses(page_rect) and vr.encloses(list_rect) and vr.encloses(graphics_settings.experimental_back.get_global_rect()) and vr.encloses(graphics_settings.experimental_reset.get_global_rect()),"focus":str(focus.name) if is_instance_valid(focus) else "","focus_visible":is_instance_valid(focus) and vr.encloses(focus.get_global_rect()) and (not focus is CheckButton or list_rect.encloses(focus.get_global_rect())),"scroll":graphics_settings.experimental_scroll.scroll_vertical}
 			var option:OptionButton=graphics_settings.controls["quality"]
 			var p:=option.get_global_rect().get_center()
 			status["settings_quality_center"]=[(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]

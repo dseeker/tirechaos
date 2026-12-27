@@ -373,53 +373,53 @@ func _build_experimental_menu(card:PanelContainer)->void:
 	experimental_column.name="ExperimentalFeaturesPage"
 	experimental_column.add_theme_constant_override("separation",10)
 	card.add_child(experimental_column)
-	experimental_column.add_child(_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",39,Color("#f5f8ee"),true))
-	var note:=_label("Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",17,Color("#7fd0bb"))
+	experimental_column.add_child(_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",44,Color("#f5f8ee"),true))
+	var note:=_label("Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",19,Color("#7fd0bb"))
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x=700
+	note.custom_minimum_size.x=970
 	experimental_column.add_child(note)
 	experimental_scroll=ScrollContainer.new()
 	experimental_scroll.name="FeatureListScroll"
-	experimental_scroll.custom_minimum_size=Vector2(720,440)
+	experimental_scroll.custom_minimum_size=Vector2(990,480)
 	experimental_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	experimental_column.add_child(experimental_scroll)
 	var list:=VBoxContainer.new()
 	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation",6)
+	list.add_theme_constant_override("separation",8)
 	experimental_scroll.add_child(list)
 	for spec in ExperimentalFeatures.definitions():
 		var key:=String(spec.id)
-		if key=="proton_scatter_bake":list.add_child(_label("WORLD & EXPERIENCE BACKENDS",18,Color("#ffac75"),true))
-		if key=="surveyed_cinema_lighting":list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",18,Color("#ffac75"),true))
+		if key=="proton_scatter_bake":list.add_child(_label("WORLD & EXPERIENCE BACKENDS",23,Color("#ffac75"),true))
+		if key=="surveyed_cinema_lighting":list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",23,Color("#ffac75"),true))
 		var row:=PanelContainer.new()
 		var row_skin:=StyleBoxFlat.new()
 		row_skin.bg_color=Color("#1c3539");row_skin.border_color=Color("#3a5557")
-		row_skin.set_border_width_all(1);row_skin.set_corner_radius_all(7)
-		row_skin.content_margin_left=12;row_skin.content_margin_right=12
-		row_skin.content_margin_top=8;row_skin.content_margin_bottom=8
+		row_skin.set_border_width_all(1);row_skin.border_width_left=3;row_skin.set_corner_radius_all(9)
+		row_skin.content_margin_left=16;row_skin.content_margin_right=16
+		row_skin.content_margin_top=10;row_skin.content_margin_bottom=10
 		row.add_theme_stylebox_override("panel",row_skin)
 		list.add_child(row)
 		var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);row.add_child(body)
 		var header:=HBoxContainer.new();body.add_child(header)
-		var title:=_label(spec.title,22,Color("#f5f8ee"),true)
+		var title:=_label(spec.title,26,Color("#f5f8ee"),true)
 		title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
 		var toggle:=CheckButton.new();toggle.name="Feature_"+key
-		toggle.text="OFF";toggle.custom_minimum_size=Vector2(115,38)
-		toggle.add_theme_font_size_override("font_size",17);header.add_child(toggle)
-		var detail:=_label(spec.detail,16,Color("#c1d5ce"))
+		toggle.text="OFF";toggle.custom_minimum_size=Vector2(140,46)
+		toggle.add_theme_font_size_override("font_size",21);header.add_child(toggle)
+		var detail:=_label(spec.detail,20,Color("#c1d5ce"))
 		detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_child(detail)
-		var label:=_label("",15,Color("#7fd0bb"))
+		var label:=_label("",18,Color("#7fd0bb"))
 		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_child(label)
 		experimental_controls[key]=toggle;experimental_details[key]=label
 		toggle.toggled.connect(func(on:bool):set_experimental_value(key,on))
-		toggle.focus_entered.connect(func():experimental_scroll.call_deferred("ensure_control_visible",row))
-	experimental_status=_label("Safe defaults preserved. Unsupported backends are disabled.",16,Color("#b1cac6"))
+		toggle.focus_entered.connect(_reveal_experimental_toggle.bind(toggle))
+	experimental_status=_label("Safe defaults preserved. Unsupported backends are disabled.",19,Color("#b1cac6"))
 	experimental_column.add_child(experimental_status)
 	var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",12);experimental_column.add_child(footer)
 	experimental_reset=Button.new();experimental_reset.name="ResetExperimentalFeatures";experimental_reset.text="RESET EXPERIMENTS"
 	experimental_back=Button.new();experimental_back.name="BackFromExperimentalFeatures";experimental_back.text="BACK TO SETTINGS"
 	for b in [experimental_reset,experimental_back]:
-		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.custom_minimum_size.y=48
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.custom_minimum_size.y=54
 		b.add_theme_font_override("font",heading_font);b.add_theme_font_size_override("font_size",24)
 		var skin:=StyleBoxFlat.new();skin.bg_color=Color("#dc6d36") if b==experimental_back else Color("#29454a")
 		skin.set_corner_radius_all(7);b.add_theme_stylebox_override("normal",skin);footer.add_child(b)
@@ -427,6 +427,13 @@ func _build_experimental_menu(card:PanelContainer)->void:
 	experimental_back.pressed.connect(func():_show_experimental(false))
 	experimental_column.hide()
 	_sync_experimental_controls()
+
+func _reveal_experimental_toggle(toggle:Control)->void:
+	# Ensure the actual focused toggle, not a row captured on an earlier layout.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(toggle) or not toggle.has_focus():return
+	experimental_scroll.ensure_control_visible(toggle)
 
 func _show_experimental(open:bool,focus:=true)->void:
 	if not is_instance_valid(experimental_column):return
@@ -460,7 +467,7 @@ func _sync_experimental_controls()->void:
 		elif locked:label.text="Locked by the current launch / QA arguments"
 		elif d.pending_restart:label.text="RESTART REQUIRED • current session request: "+("ON" if d.session_requested else "OFF")
 		else:label.text="Available • current session request: "+("ON" if d.session_requested else "OFF")+" • default "+("ON" if d.default_on else "OFF")
-		label.modulate=Color("#e7a777") if not available or locked or d.pending_restart else Color.WHITE
+		label.add_theme_color_override("font_color",Color("#ffbc8f") if not available or locked or d.pending_restart else Color("#9fe4cf"))
 		if not toggle.disabled:items.append(toggle)
 	items.append(experimental_reset);items.append(experimental_back)
 	_link_focus(items)
