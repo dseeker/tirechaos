@@ -39,6 +39,7 @@ func setup(p:RegionalTerrainScale,art:Variant,use_halo:=false)->bool:
 	material.set_shader_parameter("exterior_source_bound_art",art.observed or "--highland-survey-exterior-edge-art" in OS.get_cmdline_user_args())
 	for k in art.textures:material.set_shader_parameter(k,art.textures[k])
 	material.set_shader_parameter("source_min",art.lower);material.set_shader_parameter("source_span",art.span);material.set_shader_parameter("source_size",Vector2(art.size))
+	if art.source_ecotones!=null:art.source_ecotones.apply(material,true)
 	# Keep all original scan bindings after shader replacement.
 	if art.regional_scan==null:
 		var src:ShaderMaterial=art.material(true)

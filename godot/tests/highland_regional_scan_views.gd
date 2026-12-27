@@ -12,7 +12,7 @@ func snap(name:String,eye:Vector3,look:Vector3,fov:float)->void:
 	RenderingServer.render_loop_enabled=true
 	for i in 4:await process_frame;await RenderingServer.frame_post_draw
 	var result:=root.get_texture().get_image().save_png(output.path_join(name+".png"))
-	print("HIGHLAND SOURCE SCAN NATIVE ",JSON.stringify({"name":name,"result":result,"eye":str(eye),"look":str(look),"fov":fov,"renderer":RenderingServer.get_current_rendering_method(),"material":w.ground_material.shader.resource_path,"exterior_material":w.highland_survey_exterior.material.shader.resource_path,"physical_source":w.regional_profile.call("highland_survey_snapshot")}))
+	print("HIGHLAND SOURCE SCAN NATIVE ",JSON.stringify({"name":name,"result":result,"eye":str(eye),"look":str(look),"fov":fov,"renderer":RenderingServer.get_current_rendering_method(),"material":w.ground_material.shader.resource_path,"exterior_material":w.highland_survey_exterior.material.shader.resource_path,"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"source_ecotones":w.highland_survey_art.source_ecotones!=null,"physical_source":w.regional_profile.call("highland_survey_snapshot")}))
 	RenderingServer.render_loop_enabled=false
 	if result!=OK:quit(8)
 func run()->void:
@@ -28,6 +28,7 @@ func run()->void:
 	var w:MountainWorld=g.world;var p:RegionalTerrainScale=w.regional_profile
 	if p==null or not p.has_method("highland_survey_snapshot") or w.highland_survey_art==null or w.highland_survey_exterior==null:quit(4);return
 	var candidate:bool="--highland-regional-scan-art" in OS.get_cmdline_user_args()
+	if (w.highland_survey_art.source_ecotones!=null)!=("--highland-source-ecotones" in OS.get_cmdline_user_args()):quit(9);return
 	if candidate and (w.highland_survey_art.regional_scan==null or w.highland_survey_exterior.material.shader.resource_path!="res://shaders/highland_regional_scan_exterior.gdshader"):quit(5);return
 	g.set_process(false);g.set_physics_process(false);g.camera.set_process(false);g.camera.set_physics_process(false)
 	var tire:Vector3=g.tire.global_position

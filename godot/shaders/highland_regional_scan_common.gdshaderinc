@@ -10,6 +10,8 @@ uniform vec2 source_min;
 uniform vec2 source_span=vec2(2980.);
 uniform vec2 source_size=vec2(597.);
 uniform bool distant_backdrop=false;
+uniform bool source_ecotones=false;
+uniform vec3 source_leaf_linear_rgb=vec3(.1290884,.1393510,.0568768);
 varying vec3 world_p;
 varying vec3 world_n;
 vec2 source_uv(vec2 p){return (clamp((p-source_min)/source_span,0.,1.)*(source_size-1.)+.5)/source_size;}
@@ -18,8 +20,29 @@ vec3 source_legacy_normal(vec3 p,vec3 n,float dist){vec3 q=normalize(texture(sur
 float scan_hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float scan_noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(scan_hash(i),scan_hash(i+vec2(1,0)),f.x),mix(scan_hash(i+vec2(0,1)),scan_hash(i+vec2(1,1)),f.x),f.y);}
 void scan_projection(vec2 q,float layer,float metric,vec3 u_axis,vec3 v_axis,out vec3 albedo,out vec3 arm,out vec3 perturb){
- vec3 uv=vec3(q/metric,layer);albedo=texture(scan_diff,uv).rgb;arm=texture(scan_arm,uv).rgb;
- vec3 n=texture(scan_normal,uv).rgb*2.-1.;perturb=(u_axis*n.x-v_axis*n.y)/max(n.z,.25);
+ vec2 uv0=q/metric;
+ if(!source_ecotones || layer<5.){
+  vec3 uv=vec3(uv0,layer);albedo=texture(scan_diff,uv).rgb;arm=texture(scan_arm,uv).rgb;
+  vec3 n=texture(scan_normal,uv).rgb*2.-1.;perturb=(u_axis*n.x-v_axis*n.y)/max(n.z,.25);return;
+ }
+ // Same original physical metric scale, independently offset/quarter-turned
+ // photographic macro patches. Four overlapping source samples with exact
+ // transformed gradients and inverse tangent-normal rotations. No UV stretch.
+ vec2 patch=uv0/2.7,cell=floor(patch),f=smoothstep(vec2(.12),vec2(.88),fract(patch));
+ vec2 dx=dFdx(uv0),dy=dFdy(uv0);albedo=vec3(0.);arm=vec3(0.);perturb=vec3(0.);
+ for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+  vec2 k=cell+vec2(float(i),float(j));float weight=(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y);
+  if(weight<.00001)continue;
+  float phase=floor(scan_hash(k+vec2(17.3,9.1))*4.)*1.570796327;
+  mat2 rot=mat2(vec2(cos(phase),sin(phase)),vec2(-sin(phase),cos(phase)));
+  vec2 offset=vec2(scan_hash(k+vec2(7.7,19.1)),scan_hash(k+vec2(9.3,47.5)));
+  vec3 uv=vec3(rot*uv0+offset,layer);
+  albedo+=textureGrad(scan_diff,uv,rot*dx,rot*dy).rgb*weight;
+  arm+=textureGrad(scan_arm,uv,rot*dx,rot*dy).rgb*weight;
+  vec3 n=textureGrad(scan_normal,uv,rot*dx,rot*dy).rgb*2.-1.;
+  vec2 d=transpose(rot)*vec2(n.x,-n.y);
+  perturb+=(u_axis*d.x+v_axis*d.y)*weight/max(n.z,.25);
+ }
 }
 void scan_terrain(vec3 p,vec3 n,float layer,float metric,out vec3 col,out vec3 arm,out vec3 perturb){
  vec3 t=pow(abs(n),vec3(5));t/=max(dot(t,vec3(1)),.0001);
@@ -30,7 +53,7 @@ void scan_terrain(vec3 p,vec3 n,float layer,float metric,out vec3 col,out vec3 a
  col=t.x*cx+t.y*cy+t.z*cz;arm=t.x*ax+t.y*ay+t.z*az;perturb=t.x*px+t.y*py+t.z*pz;
 }
 void scan_ground(vec3 p,float layer,float metric,out vec3 col,out vec3 arm,out vec3 perturb){scan_projection(p.xz,layer,metric,vec3(1,0,0),vec3(0,0,1),col,arm,perturb);}
-void scan_palette(vec3 p,vec3 n,vec4 w,vec4 e,float footprint,out vec3 col,out vec3 arm,out vec3 perturb){
+void scan_palette(vec3 p,vec3 n,vec4 w,vec4 e,vec4 plant,float footprint,out vec3 col,out vec3 arm,out vec3 perturb){
  vec3 c0,c1,c2,c3,c4,c5,c6,c7,a0,a1,a2,a3,a4,a5,a6,a7,d0,d1,d2,d3,d4,d5,d6,d7;
  // Provider spans: grass 2.51m, heath 2m, mud 1.3m, mossy rock 3m, scree 3m.
  // Wide photographic sources: grass/rock 15m; fracture slabs 50m; broken dark rock 80m.
@@ -38,7 +61,17 @@ void scan_palette(vec3 p,vec3 n,vec4 w,vec4 e,float footprint,out vec3 col,out v
  scan_terrain(p,n,3.,3.,c3,a3,d3);scan_terrain(p,n,4.,3.,c4,a4,d4);
  scan_ground(p,5.,15.,c5,a5,d5);scan_terrain(p,n,6.,50.,c6,a6,d6);scan_terrain(p,n,7.,80.,c7,a7,d7);
  float g=smoothstep(.018,.19,footprint),r=smoothstep(.035,.38,footprint),talus=clamp(e.g*(1.-e.r),0.,1.);
- col=w.x*mix(c0,c5,g)+w.y*mix(c1,c5,g*.6)+w.z*c2+w.w*mix(mix(c3,c4,talus),mix(c6,c7,talus),r);
+ vec3 grass=mix(c0,c5,g);
+ if(source_ecotones){
+  // Subpixel vegetation cover approximation from actual original leaf median
+  // and existing source-informed plant likelihood. Not a surveyed leaf colour,
+  // abundance or image of this landscape. Existing macro luminance supplies
+  // spatial variation; source role weights are unchanged in aggregate.
+  float coverage=clamp(plant.g*.74*smoothstep(.55,.91,n.y),0.,.68)*smoothstep(.08,.38,footprint);
+  float macro_luma=dot(c5,vec3(.2126,.7152,.0722));
+  grass=mix(grass,source_leaf_linear_rgb*clamp(macro_luma/.1203154,.70,1.35),coverage);
+ }
+ col=w.x*grass+w.y*mix(c1,c5,g*.6)+w.z*c2+w.w*mix(mix(c3,c4,talus),mix(c6,c7,talus),r);
  arm=w.x*mix(a0,a5,g)+w.y*mix(a1,a5,g*.6)+w.z*a2+w.w*mix(mix(a3,a4,talus),mix(a6,a7,talus),r);
  perturb=w.x*mix(d0,d5,g)+w.y*mix(d1,d5,g*.6)+w.z*d2+w.w*mix(mix(d3,d4,talus),mix(d6,d7,talus),r);
  perturb-=n*dot(n,perturb);perturb*=1.-smoothstep(.20,1.8,footprint);

@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "origin": "NatureScot / Space Intelligence Habitat and Land Cover Map Scotland 2024 EUNIS level 2 (OGL v3), exact previous habitat-role derivatives; original measured classifications untouched",
+  "source_DTM_SHA256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "source_local_class_sha256": "04e8ab14cf21f235e8b80df283268e80c993832ca625559f44db4e42482ba10e",
+  "source_exterior_class_sha256": "b0f37e3e83828d3a89e6f47a112f93c3675afb6dd909d2133132d69c051d1757",
+  "maps": [
+    {
+      "file": "habitat_weights.png",
+      "size": [
+        597,
+        597
+      ],
+      "input_pixel_sha256": "a7bdbae568ad03bd53a01798719ec33df8866ffd72241ed7b0237c18d67ed9ed",
+      "pixel_sha256": "ea0424cd6fbc17e901fd9b5f45ed815ff1911bb60ec6c3d41f99fc41840e3794",
+      "png_sha256": "445a62f5f7b2cac17e0e83439acc4c3ad991b8ed984d853dd2f5ca4ebdd6fa2c",
+      "source_spacing_m": 4.999972,
+      "sigma_m": 11.999932799999998,
+      "kernel_truncate_sigma": 3,
+      "role_mass_before": [
+        0.3956547043406358,
+        0.19278953798641096,
+        0.0833317718916834,
+        0.3282239857808711
+      ],
+      "role_mass_after": [
+        0.39561781273661994,
+        0.19281224550447582,
+        0.08333089891950728,
+        0.3282390428401058
+      ],
+      "max_role_mass_absolute_delta": 3.689160401587621e-05,
+      "mean_neighbor_role_gradient_before": 0.01832169959207862,
+      "mean_neighbor_role_gradient_after": 0.011984644677967192,
+      "valid_cells": 356409,
+      "NoData_retained_cells": 0
+    },
+    {
+      "file": "exterior_habitat_weights.png",
+      "size": [
+        600,
+        600
+      ],
+      "input_pixel_sha256": "02be3ca7565a6876bf761acf80e42f5398d90824e4b178541d5029a02094ef73",
+      "pixel_sha256": "98b15cd2f724e95f6119e325f657bcf534d36c1cb50c6aa881b366d56768ec15",
+      "png_sha256": "f09c3e6238d3dc95ffe66401dc82cab3271eb5dd9a17a30e6b0ceefff0c09b75",
+      "source_spacing_m": 50.0,
+      "sigma_m": 40.0,
+      "kernel_truncate_sigma": 3,
+      "role_mass_before": [
+        0.4151634299982513,
+        0.26295494341386766,
+        0.1966861506703004,
+        0.1251954759186765
+      ],
+      "role_mass_after": [
+        0.41516668970996606,
+        0.26296220709136825,
+        0.19669316674897844,
+        0.12517793645073688
+      ],
+      "max_role_mass_absolute_delta": 1.7539467939614584e-05,
+      "mean_neighbor_role_gradient_before": 0.064983181312726,
+      "mean_neighbor_role_gradient_after": 0.03250231239649525,
+      "valid_cells": 359391,
+      "NoData_retained_cells": 609
+    }
+  ],
+  "leaf_source": "Actual original Poly Haven CC0 botanical atlas opaque pixels; median linear RGB of two equally weighted source maps as authored subpixel vegetation proxy, not a local survey of species or canopy fraction",
+  "leaf_atlases": [
+    {
+      "file": "assets/irish_surface/grass_medium_01_color.png",
+      "sha256": "0b15017104fee94babe56cc29e7f6d3f19f41aa7517303fb12fb8a2fe870d8d5",
+      "opaque_pixels": 469028,
+      "linear_rgb_median": [
+        0.004024717018496307,
+        0.004024717018496307,
+        0.001821161901293025
+      ]
+    },
+    {
+      "file": "assets/irish_surface/grass_medium_02_color.png",
+      "sha256": "8e3cac3d23ea6103a698c1b51bb6dec2886494aa9f9030ef15392a44d68d63e2",
+      "opaque_pixels": 120772,
+      "linear_rgb_median": [
+        0.25415209433082675,
+        0.27467731206038465,
+        0.1119324278369056
+      ]
+    }
+  ],
+  "leaf_linear_rgb": [
+    0.12908840567466154,
+    0.1393510145394405,
+    0.056876794869099315
+  ],
+  "physical_change": false,
+  "placement_change": false,
+  "method": "conservative reflect-boundary Gaussian visual role transitions; no new known NoData; per-cell mass exactly 255 using stable largest remainder; source categories/plant likelihood untouched"
+}

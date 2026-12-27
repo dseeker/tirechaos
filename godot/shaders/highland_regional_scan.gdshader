@@ -8,6 +8,6 @@ void fragment(){
  vec2 tile=mod(world_p.xz-vec2(-1280.,-1600.),160.);float edge=min(min(tile.x,160.-tile.x),min(tile.y,160.-tile.y));
  float measured_mix=(measured_cliff_normals&&!distant_backdrop)?smoothstep(0.,4.,edge):0.;
  vec3 n=normalize(mix(legacy,world_n,measured_mix));float footprint=max(length(dFdx(world_p)),length(dFdy(world_p)));
- vec3 col,arm,delta;scan_palette(world_p,n,source_weights(world_p),texture(geom_exposure,source_uv(world_p.xz)),footprint,col,arm,delta);
+ vec3 col,arm,delta;scan_palette(world_p,n,source_weights(world_p),texture(geom_exposure,source_uv(world_p.xz)),texture(plant_likelihood,source_uv(world_p.xz)),footprint,col,arm,delta);
  ALBEDO=col;ROUGHNESS=clamp(arm.g,.35,1.);METALLIC=0.;SPECULAR=.5;AO=arm.r;NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(n+delta));
 }

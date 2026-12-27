@@ -10,6 +10,7 @@ var size:=Vector2i.ZERO
 var status:="unloaded"
 var observed:=false
 var regional_scan:HighlandRegionalScanArt
+var source_ecotones:HighlandSourceEcotones
 var observed_images:Dictionary={}
 var observed_textures:Dictionary={}
 var bng_launch:=Vector2.ZERO
@@ -53,6 +54,11 @@ func configure(p:Variant)->bool:
 		var scan:=HighlandRegionalScanArt.new()
 		if not scan.configure():status=scan.status;return false
 		regional_scan=scan
+		if HighlandSourceEcotones.allowed():
+			var visual:=HighlandSourceEcotones.new()
+			if not visual.configure():status=visual.status;return false
+			source_ecotones=visual
+			print("HIGHLAND SOURCE ECOTONES ",JSON.stringify(visual.snapshot()))
 	status="verified NatureScot observed-classification habitat" if observed else "verified exact-source habitat data"
 	return true
 func class_at(p:Vector2)->int:
@@ -82,6 +88,7 @@ func material(web:bool)->ShaderMaterial:
 		if source_mat==null:return null
 		for k in textures:source_mat.set_shader_parameter(k,textures[k])
 		source_mat.set_shader_parameter("source_min",lower);source_mat.set_shader_parameter("source_span",span);source_mat.set_shader_parameter("source_size",Vector2(size))
+		if source_ecotones!=null:source_ecotones.apply(source_mat,false)
 		return source_mat
 	var m:=ShaderMaterial.new()
 	m.shader=preload("res://shaders/highland_observed_habitat.gdshader") if observed and not web else (preload("res://shaders/highland_survey_habitat_web.gdshader") if web else preload("res://shaders/highland_survey_habitat.gdshader"))
