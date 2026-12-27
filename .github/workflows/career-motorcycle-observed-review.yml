@@ -58,9 +58,9 @@ jobs:
       - name: Actual matched motorcycle studio, physical contact and source-specific card captures
         run: |
           set -euo pipefail
-          timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_source_art_all15_views.gd -- "--capture-dir=$PWD/review/studio" --tire-ids=motorcycle 2>&1 | tee review/studio.log
+          timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_source_art_all15_views.gd -- "--capture-dir=$PWD/review/studio" 2>&1 | tee review/studio.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/studio.log
-          test "$(find review/studio -name '*.png' | wc -l)" = 3
+          test "$(find review/studio -name '*.png' | wc -l)" = 45
           XDG_DATA_HOME="$RUNNER_TEMP/native-game" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script tests/career_carton_impact_view.gd -- "--capture-dir=$PWD/review/gameplay" --capture-mode --motorcycle 2>&1 | tee review/gameplay.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/gameplay.log
           test "$(find review/gameplay -name '*.png' | wc -l)" = 4
@@ -99,7 +99,7 @@ jobs:
           print('PASS 18 actual physical traces exact, all classes and Everest headings')
           for tag in ['SOURCE ART STUDIO ','SOURCE ART DETAIL ','SOURCE ART MACRO ']:
              def rows(arm):
-               r=[json.loads(l.split(tag,1)[1]) for l in open(arm+'/studio.log') if tag+'{' in l]; assert len(r)==1 and r[0]['id']=='motorcycle';return [(x['id'],x['camera'],x['camera_size']) for x in r]
+               r=[json.loads(l.split(tag,1)[1]) for l in open(arm+'/studio.log') if tag+'{' in l]; assert len(r)==15 and sum(x['id']=='motorcycle' for x in r)==1;return [(x['id'],x['camera'],x['camera_size']) for x in r]
              assert rows('prior')==rows('measured')
           print('PASS matched real photographed-geometry source review camera')
           PY
