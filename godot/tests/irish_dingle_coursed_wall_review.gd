@@ -5,6 +5,7 @@ var checks:=0
 var failures:=0
 var visual_poses:Array=[]
 var wall_requested:bool="--irish-dingle-coursed-wall" in OS.get_cmdline_user_args()
+var infill_requested:bool="--irish-dingle-coursed-wall-infill" in OS.get_cmdline_user_args() and "--no-irish-dingle-coursed-wall-infill" not in OS.get_cmdline_user_args()
 var contact_only:bool="--dingle-wall-contact-only" in OS.get_cmdline_user_args()
 var visual:=OS.get_cmdline_user_args().has("--dingle-native-capture-only")
 func _initialize()->void:call_deferred("run")
@@ -117,6 +118,14 @@ func ordinary_wall_contact(g,profile:IrishDingleSourcePilot)->void:
     var row:Dictionary={"actual_contact_shape_index":c.collider_shape,"actual_wall_source_shape":true,"actual_solver_normal_impulse_ns":c.impulse,"actual_tire_mass_kg":g.tire.mass,"actual_incoming_mps":[c.incoming.x,c.incoming.y,c.incoming.z],"actual_solver_after_mps":[c.velocity.x,c.velocity.y,c.velocity.z],"actual_contact_xyz":[point.x,point.y,point.z],"actual_contact_wall_segment":source_span.get("segment",-1),"actual_contact_wall_longitudinal_m":longitudinal,"actual_contact_wall_lateral_m":lateral,"actual_legal_heading_deg":g.aim_slider.value,"actual_legal_power_mps":g.power_slider.value,"actual_time_s":g.time,"actual_path_m":g.total_path,"scope":"ordinary public player tire hitting exact visual source mesh; diagnostic stops after real contact, not a career clear"}
     print("DINGLE WALL ACTUAL ORDINARY CONTACT ",JSON.stringify(row))
     check(not source_span.is_empty() and longitudinal>=-.15 and longitudinal<=float(source_span.length)+.15 and absf(lateral)<=.30 and g.time>0. and g.total_path>1.,"actual positive Jolt contact lies inside exact source wall mesh footprint")
+    if visual:
+     camera_witness(g,"actual_source_wall_contact")
+     paused=true
+     # Capture the actual ordinary contact state using the existing gameplay
+     # camera after the physical solver event, without changing body pose.
+     await snap("04-real-source-wall-contact")
+     var camera_pos:Vector3=g.camera.global_position
+     print("DINGLE WALL NATIVE CONTACT POSE ",JSON.stringify({"body":[g.tire.global_position.x,g.tire.global_position.y,g.tire.global_position.z],"camera":[camera_pos.x,camera_pos.y,camera_pos.z],"score":g.stage_score,"contact":row,"scope":"actual ordinary legal source contact, paused only after real manifold witness"}))
     quit(0 if failures==0 else 3);return
   print("DINGLE WALL CONTACT SHOT NATURAL END ",heading," state=",g.state," path=",g.total_path," time=",g.time)
  check(false,"actual legal tire source wall contact witnessed")
@@ -136,11 +145,19 @@ func run()->void:
  check(int(art.real_near_triangles)==819200 and int(art.visual_collar_triangles)==460800 and int(art.actual_physical_stone_colliders)==(20 if wall_requested else 260),"actual unchanged physical terrain/collar and expected old/new wall collider topology")
  if wall_requested:
   var ws:Dictionary=art.actual_source_wall
-  check(int(ws.get("actual_legacy_wall_removed",0))==260 and int(ws.get("actual_new_colliders",0))==20 and int(ws.get("actual_stone_instances",0))==738 and bool(ws.get("exact_render_collision_vertex_array",false)) and int(ws.get("actual_render_faces",0))==885530 and int(ws.get("actual_collision_faces",0))==885530 and int(ws.get("actual_source_variants",0))==10,"exact real source course render/collision triangles across both old continuous paths")
+  check(int(ws.get("actual_legacy_wall_removed",0))==260 and int(ws.get("actual_new_colliders",0))==20 and int(ws.get("actual_stone_instances",0))==(752 if infill_requested else 738) and bool(ws.get("exact_render_collision_vertex_array",false)) and int(ws.get("actual_render_faces",0))==(902328 if infill_requested else 885530) and int(ws.get("actual_collision_faces",0))==(902328 if infill_requested else 885530) and int(ws.get("actual_source_variants",0))==10,"exact real source course render/collision triangles across both old continuous paths")
   var ao:Dictionary=ws.get("actual_source_ao_witness",{})
   var expected_ao:bool="--irish-dingle-coursed-wall-open-ao" in OS.get_cmdline_user_args() and "--no-irish-dingle-coursed-wall-open-ao" not in OS.get_cmdline_user_args()
   check(bool(ao.get("actual_override_requested",false))==expected_ao and bool(ao.get("actual_original_source_ao_enabled",false)) and bool(ao.get("actual_current_source_ao_enabled",false))!=expected_ao and bool(ao.get("actual_same_original_diffuse",false)) and bool(ao.get("actual_same_original_normal",false)) and bool(ao.get("actual_same_original_roughness",false)) and bool(ao.get("actual_same_original_metallic",false)),"actual source-specific baked AO change only; original diffuse/normal/roughness and geometry unchanged")
   print("DINGLE COURSE ACTUAL SOURCE AO ",JSON.stringify(ao))
+  var infill:Dictionary=ws.get("actual_source_infill",{})
+  check(bool(infill.get("requested",false))==infill_requested,"actual measured source aperture variant explicitly selected")
+  if infill_requested:
+   var parts:Array=infill.get("actual_spans",[])
+   check(parts.size()==2 and int(parts[0].actual_added_stones)==1 and int(parts[1].actual_added_stones)==13 and int(parts[0].actual_added_triangles)+int(parts[1].actual_added_triangles)==16798,"exact fourteen original authentic source wedges, not continuous blocking facade")
+  var side_report:Dictionary=g.world.dingle_pilot_art.source_wall.actual_side_apertures(profile,g.world.get_world_3d())
+  print("DINGLE ACTUAL SIDE APERTURES ",JSON.stringify(side_report))
+  check(int(side_report.actual_side_rays)==14952 and float(side_report.actual_max_body_gap_m)<=(.0801 if infill_requested else .2001),"independent native Jolt verifies true body aperture limit and original uneven crest")
   if failures>0:quit(2);return
   var rays:Dictionary=g.world.dingle_pilot_art.source_wall.actual_ray_witness(profile,g.world.get_world_3d())
   print("DINGLE SOURCE WALL RAY PARITY ",JSON.stringify(rays))

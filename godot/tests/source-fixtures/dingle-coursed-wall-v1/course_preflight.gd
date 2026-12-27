@@ -15,5 +15,8 @@ func run()->void:
  var rays:Dictionary=source.actual_ray_witness(p,root3.get_world_3d())
  print("ACTUAL_COURSE_JOLT_WITNESS ",JSON.stringify(rays))
  if int(rays.actual_matches)!=12 or float(rays.actual_max_error_m)>=.001 or float(rays.actual_source_coverage_fraction)<.98:quit(3);return
+ var side:Dictionary=source.actual_side_apertures(p,root3.get_world_3d())
+ print("ACTUAL_COURSE_SIDE_APERTURES ",JSON.stringify(side))
+ if int(side.actual_side_rays)<14900:quit(4);return
  print("PASS actual complete source course mesh and exact Jolt physical surface and center coverage")
  quit()
