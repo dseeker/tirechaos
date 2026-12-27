@@ -1,0 +1,18 @@
+{
+  "version": "2.1.0",
+  "tag_commit": "6e151bc",
+  "release_url": "https://github.com/TokisanGames/Sky3D/releases/download/v2.1.0/Sky3D_v2.1.0.zip",
+  "archive_sha256": "3d7d9f989097efab3a2eb3b5d515c4024e86130eeff2c46fe408bbf54586e990",
+  "archive_bytes": 11455928,
+  "license": "MIT; third-party assets separately attributed",
+  "addon_file_count": 43,
+  "required_sha256": {
+    "src/SkyDome.gd": "07ca59041e6ddf3a613fbe636bddf0f1a8cbb04a3a36f6bfcd12c23712e14531",
+    "shaders/SkyMaterial.gdshader": "3c50b68b3b21ff4942b907e387482db67b392e3e9ba647acbcc742911818e18c",
+    "LICENSE.txt": "9952f8e3b3c2748c3b35f147ba0e888673a8c46e23cea0ebd99c41aa162aa518",
+    "ThirdParty.md": "4011d016e162db9327966306dd1267311509b072faabb854ada1c9a25fb537b8",
+    "shaders/LICENSE": "7e43f8609882c3b10828a055a6cffdf573ca66feb463c5db26c6696523315ce7",
+    "assets/thirdparty/textures/moon/LICENSE.md": "b4766b01e92ab5d23082aea6c0221897b0157112df5db096e422c98ce939451c",
+    "assets/thirdparty/textures/milkyway/LICENSE.md": "8ac38558c09ccff1d8c286857e0d472580044ebe46a85665c62f3d9fd0643e90"
+  }
+}

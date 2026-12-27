@@ -542,6 +542,7 @@ func _lighting(detailed: bool) -> void:
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
+	Sky3DNativeReview.apply(self,env,sun,biome,OutdoorAtmospherePilot.active(self))
 
 func _terrain() -> void:
 	var mesh:ArrayMesh

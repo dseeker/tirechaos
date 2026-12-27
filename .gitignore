@@ -21,3 +21,6 @@ Thumbs.db
 
 # Explicit optional verified native terrain renderer install, not base game dependency.
 /godot/addons/terrain_3d/
+
+# Explicit optional verified native dynamic sky renderer.
+/godot/addons/sky_3d/
