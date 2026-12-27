@@ -23,13 +23,15 @@ static func apply(env:Environment,world:WorldEnvironment,physical:bool)->void:
 	if physical:
 		var exposure:=CameraAttributesPhysical.new()
 		exposure.exposure_aperture=8.
-		# V2 real native capture was underexposed: median sidewall display
-		# luminance 21–25 versus 38–48 in the same-camera old light.
-		# 125/60 * 320/200 = 3.33 (+1.74 EV); preserve HDR and fill radiance.
-		# No post-render pixel manipulation and no gameplay-camera change.
-		var v2:= "--tire-source-studio-v2-light" in OS.get_cmdline_user_args()
-		exposure.exposure_shutter_speed=125. if v2 else 60.
-		exposure.exposure_sensitivity=200. if v2 else 320.
+		# Actual bracket: V3 median display luminance 21–25 was too dark;
+		# V4 +1.74 EV gave 91–100 and washed carbon black to clay gray.
+		# Midpoint +0.81 EV: 125/100 * 280/200 = 1.75. Preserve HDR/lamps.
+		# No post-render corrections and no change to gameplay camera.
+		var args:=OS.get_cmdline_user_args()
+		var v2:= "--tire-source-studio-v2-light" in args
+		var v4:= "--tire-source-studio-v4-light" in args
+		exposure.exposure_shutter_speed=125. if v2 else (60. if v4 else 100.)
+		exposure.exposure_sensitivity=200. if v2 else (320. if v4 else 280.)
 		world.camera_attributes=exposure
 static func lamps()->Array:
 	# Softbox reflections are carried by the actual HDR; these are restrained
