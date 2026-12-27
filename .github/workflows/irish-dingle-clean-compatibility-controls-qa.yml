@@ -33,6 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
           mkdir -p "$OUT"
           if [[ "$ARM" == actual-compat* ]]; then
             sudo apt-get update -qq
