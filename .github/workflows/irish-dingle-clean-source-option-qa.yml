@@ -1,0 +1,113 @@
+name: Irish Dingle clean optional production source verification
+on:
+  push:
+    branches: ['godot/irish-dingle-clean-source-option-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: irish-clean-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [native, compatibility-and-pack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "DINGLE_NATIVE_OUTPUT=$RUNNER_TEMP/dingle-clean-results" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact engine and native software rendering
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p "$DINGLE_NATIVE_OUTPUT"
+          icd=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)
+          test -s "$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Restore exact committed portable source pack (no prior artifact or provider)
+        run: |
+          set -euo pipefail
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$DINGLE_NATIVE_OUTPUT/source-stage.json"
+          python3 godot/tools/stage_irish_dingle_native.py --project godot --check
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$DINGLE_NATIVE_OUTPUT/import.log"
+      - name: Normal actual camera, career source geometry and legal wall solver
+        if: matrix.arm == 'native'
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          godot --headless --fixed-fps 60 --path godot --script res://tests/irish_clean_native_source_qa.gd -- --capture-mode --irish-dingle-source-world --trace="$out/natural.jsonl" 2>&1 | tee "$out/natural.log"
+          grep -q '"path_m":246.121383650228' "$out/natural.log"
+          grep -q '"path_m":241.037640886381' "$out/natural.log"
+          grep -q '"score":522' "$out/natural.log"
+          for test in suv child miss; do
+            flag=''; [[ "$test" != child ]] || flag=--dingle-crash-child; [[ "$test" != miss ]] || flag=--dingle-crash-miss
+            godot --headless --fixed-fps 30 --path godot --script res://tests/irish_clean_wall_contact_qa.gd -- --capture-mode --irish-dingle-source-world "$flag" --trace="$out/$test.jsonl" 2>&1 | tee "$out/$test.log"
+          done
+          godot --headless --fixed-fps 60 --path godot --script res://tests/irish_clean_native_source_qa.gd -- --capture-mode --irish-dingle-source-world --dingle-wall-contact-only --trace="$out/glance.jsonl" 2>&1 | tee "$out/glance.log"
+          xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_native_source_qa.gd -- --capture-mode --irish-dingle-source-world --dingle-native-capture-only --trace="$out/native.jsonl" 2>&1 | tee "$out/native.log"
+          test -s "$out/02-real-career-physical-hit.png"
+          test -s "$out/04-actual-wide-source-context.png"
+      - name: Actual compatibility renderer and original legal route fallback parity
+        if: matrix.arm == 'compatibility-and-pack'
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          for mode in forward-base compat-base compat-source missing-pack; do
+            flags=(); [[ "$mode" != compat-source && "$mode" != missing-pack ]] || flags+=(--irish-dingle-source-world)
+            if [[ "$mode" == missing-pack ]]; then mv godot/assets/elevation/irish_dingle_native/source-pack-manifest.json "$RUNNER_TEMP/source-pack-manifest.json.hold"; fi
+            if [[ "$mode" == compat* ]]; then
+              xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" 2>&1 | tee "$out/$mode.log"
+            else
+              godot --headless --path godot --rendering-method forward_plus --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" 2>&1 | tee "$out/$mode.log"
+            fi
+            if [[ "$mode" == missing-pack ]]; then mv "$RUNNER_TEMP/source-pack-manifest.json.hold" godot/assets/elevation/irish_dingle_native/source-pack-manifest.json; fi
+          done
+          python3 - "$out" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]); rows={}
+          for a in ('forward-base','compat-base','compat-source','missing-pack'):
+            l=next(x for x in (root/(a+'.log')).read_text().splitlines() if x.startswith('DINGLE FALLBACK REAL ROUTE '));rows[a]=json.loads(l.removeprefix('DINGLE FALLBACK REAL ROUTE '))
+          assert rows['forward-base']==rows['missing-pack']; assert rows['compat-base']==rows['compat-source']
+          (root/'fallback-parity.json').write_text(json.dumps(rows,indent=2));print('ACTUAL FALLBACK LEGAL ROUTE PARITY',rows)
+          PY
+      - name: Actual exported package source verification, not source-tree playback
+        if: matrix.arm == 'compatibility-and-pack'
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/dingle-isolated-export"
+          pack="$RUNNER_TEMP/dingle-isolated-export/TireChaos.pck"
+          godot --headless --path godot --export-pack 'Linux x86_64' "$pack" 2>&1 | tee "$out/pack.log"
+          test -s "$pack"
+          (cd "$RUNNER_TEMP/dingle-isolated-export"; godot --headless --main-pack "$pack" --quit-after 30 -- --capture-mode --capture-stage=0 --irish-dingle-source-world --trace="$out/pack-runtime.jsonl") 2>&1 | tee "$out/pack-runtime.log"
+          test -s "$out/pack-runtime.jsonl"
+          grep -q 'irish_dingle_native_source' "$out/pack-runtime.jsonl"
+          grep -q 'irish_dingle_native_art' "$out/pack-runtime.jsonl"
+          grep -q 'actual native source terrain, offshore and sward built' "$out/pack-runtime.jsonl"
+          sha256sum "$pack" > "$out/pack-sha256.txt"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-clean-production-${{ matrix.arm }}
+          path: ${{ runner.temp }}/dingle-clean-results
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
