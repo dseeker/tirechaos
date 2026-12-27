@@ -26,6 +26,10 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/source_art/rubber_class_photo_residual.png",
     "assets/elevation/everest/everest_survey_relief.png",
 )
+EXACT_ALPHA_SPRITES = (
+    "assets/surface_fx/contact_atlas.png",
+    "assets/impact_fx/contact_chips.png",
+)
 EXACT_DATA_PARAMS = {
     "compress/mode": "0",
     "mipmaps/generate": "false",
@@ -45,16 +49,21 @@ def run(command):
     print("+", *map(str, command), flush=True)
     subprocess.run([str(x) for x in command], check=True)
 
-def adjust_import(path: Path, exact_data: bool = False):
+def adjust_import(path: Path, exact_data: bool = False, exact_alpha: bool = False):
     # Source files, .import files and resource UIDs in the desktop project
     # are not changed. The staged import still uses the original photogrammetry.
     s = path.read_text()
     if 'importer="texture"' not in s:
-        if exact_data:
+        if exact_data or exact_alpha:
             raise RuntimeError(f"Exact shader data does not have a texture importer: {path}")
         return
-    if exact_data:
-        for key, value in EXACT_DATA_PARAMS.items():
+    if exact_data or exact_alpha:
+        params = dict(EXACT_DATA_PARAMS)
+        # True source sprite alpha silhouette and mip chain are important for
+        # fine contact particles. Keep lossless source-size RGBA and mips;
+        # unlike data maps, allow RGB edge padding, never change the alpha.
+        if exact_alpha: params.update({"mipmaps/generate":"true","process/fix_alpha_border":"true"})
+        for key, value in params.items():
             s, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f"{key}={value}", s)
             if count != 1:
                 raise RuntimeError(f"Missing or ambiguous exact data parameter {key}: {path}")
@@ -126,11 +135,12 @@ def configure_texture_imports(stage: Path):
     # newly added one is omitted, fail before export instead of silently
     # letting Godot auto-select GPU compression.
     exact_sidecars = {stage / (name + ".import") for name in EXACT_DATA_TEXTURES}
-    for path in exact_sidecars:
+    alpha_sidecars = {stage / (name + ".import") for name in EXACT_ALPHA_SPRITES}
+    for path in exact_sidecars | alpha_sidecars:
         if not path.is_file() or not path.with_suffix("").is_file():
             raise RuntimeError(f"Missing exact shader data / import policy: {path}")
     for path in (stage/"assets").rglob("*.import"):
-        adjust_import(path, exact_data=path in exact_sidecars)
+        adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
 
 def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
@@ -145,6 +155,7 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
     run([godot, "--headless", "--path", stage, "--script",
          ROOT / "tests/web_exact_data_texture_qa.gd", "--",
          *("--exact-data-texture=res://" + name for name in EXACT_DATA_TEXTURES)])
+    run([godot, "--headless", "--path", stage, "--script", ROOT / "tests/web_contact_alpha_qa.gd"])
     run([godot, "--headless", "--path", stage, "--export-release", "Web", output / "index.html"])
     for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
         artifact = output / filename

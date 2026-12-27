@@ -7,6 +7,12 @@ const BATCH:=48
 const NARROW:=7
 const MAX_STAMPS_DESKTOP:=1536
 const MAX_STAMPS_WEB:=768
+const ATLAS=preload("res://scripts/surface_particle_atlas.gd")
+var textured:=false
+var atlas_visible_powder:=0
+var atlas_visible_grains:=0
+var atlas_projected_px2:=0.
+var atlas_peak_px2:=0.
 var terrain:Node3D
 var visuals:=false
 var web:=false
@@ -48,6 +54,7 @@ func configure(source:Node3D,render:bool=true,force_web:bool=false)->void:
 	terrain=source
 	visuals=render and DisplayServer.get_name()!="headless"
 	web=force_web or WebProfile.compatibility()
+	textured=ATLAS.enabled()
 	rng.seed=401279
 	if visuals:
 		rut_material=ShaderMaterial.new()
@@ -58,7 +65,7 @@ func configure(source:Node3D,render:bool=true,force_web:bool=false)->void:
 		var q:=QuadMesh.new()
 		q.size=Vector2.ONE
 		q.material=cloud_material
-		powder_instances=_pool(q,180 if web else 320)
+		powder_instances=_pool(ATLAS.quad(ATLAS.SNOW_POWDER,web,1.,.075) if textured else q,180 if web else 320)
 		var pebble:=SphereMesh.new()
 		pebble.radial_segments=5
 		pebble.rings=2
@@ -68,12 +75,13 @@ func configure(source:Node3D,render:bool=true,force_web:bool=false)->void:
 		m.vertex_color_use_as_albedo=true
 		m.roughness=.91
 		pebble.material=m
-		flake_instances=_pool(pebble,32 if web else 72)
+		flake_instances=_pool(ATLAS.quad(ATLAS.SNOW_GRAIN,web,1.,.045) if textured else pebble,32 if web else 72)
 	set_process(visuals)
 func _pool(mesh:Mesh,capacity:int)->MultiMeshInstance3D:
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.use_colors=true
+	mm.use_custom_data=textured
 	mm.mesh=mesh
 	mm.instance_count=capacity
 	mm.visible_instance_count=0
@@ -219,8 +227,10 @@ func _spawn(p:Vector3,n:Vector3,heading:Vector3,side:Vector3,radius:float,width:
 		flakes.append(item)
 	peak_particles=maxi(peak_particles,clouds.size()+flakes.size())
 func _process(delta:float)->void:
+	atlas_projected_px2=0.
 	_update_pool(clouds,powder_instances,delta,true)
 	_update_pool(flakes,flake_instances,delta,false)
+	atlas_peak_px2=maxf(atlas_peak_px2,atlas_projected_px2)
 func _update_pool(items:Array[Dictionary],node:MultiMeshInstance3D,delta:float,billboard:bool)->void:
 	if node==null:return
 	var camera:=get_viewport().get_camera_3d()
@@ -235,6 +245,25 @@ func _update_pool(items:Array[Dictionary],node:MultiMeshInstance3D,delta:float,b
 		q.v*=exp(-delta*(1.5 if billboard else .35))
 		q.p+=Vector3(q.v)*delta
 	var m:=node.multimesh
+	if textured:
+		var count:=0;var cap:= (86 if web else 170) if billboard else (24 if web else 54)
+		for q in items:
+			if count>=cap:break
+			var t:=float(q.age)/float(q.life)
+			# Actual powder grains are mm/cm, cloud particles are fine
+			# overlapping wisps, not white geometric chunks.
+			var size:=clampf(float(q.size)*.82,.065,.31)*(1.+t*1.65) if billboard else clampf(float(q.size)*.52,.003,.022)
+			var width:=size;var length:=size*(1.60 if billboard else 1.18)
+			if not ATLAS.within_camera(camera,q.p,size,20. if web else 32.):continue
+			var tint:Color=q.color
+			tint.a=float(q.opacity)*(1.-smoothstep(.26,1.,t))*(1.0 if billboard else .85)
+			var frame:=mini(3,floori(t*4.)) if billboard else posmod(int(q.life*10000.),4)
+			ATLAS.write(m,count,q.p,q.v,width,length,tint,frame)
+			count+=1;atlas_projected_px2+=ATLAS.projected_area(camera,q.p,width,length)
+		m.visible_instance_count=count
+		if billboard:atlas_visible_powder=count
+		else:atlas_visible_grains=count
+		return
 	m.visible_instance_count=items.size()
 	for i in items.size():
 		var q:Dictionary=items[i]
@@ -295,3 +324,6 @@ func _stamp(a:Vector3,b:Vector3,width:float,depth:float,compact:float,kind:Strin
 		verts.clear();normals.clear();uvs.clear();cross_uvs.clear();colors.clear();indices.clear()
 func snapshot()->Dictionary:
 	return {"powder_contacts":powder_samples,"ice_contacts":ice_samples,"rut_count":rut_count,"landing_bursts":burst_count,"powder_emitted":emitted_powder,"ice_emitted":emitted_ice,"max_visual_depth_m":peak_depth,"max_visual_shoulder_relief_m":peak_depth*.82,"collision_displacement_m":0.0,"peak_pressure_pa":peak_pressure,"peak_slip_mps":peak_slip,"peak_emission_rate":peak_rate,"max_particles":peak_particles,"batches":marks.size(),"rendered":visuals,"visual_only":true}
+
+func textured_snapshot()->Dictionary:
+	return {"visual_only":true,"physical_colliders":0,"enabled":textured,"backend":"instanced textured fine powder/grains with unchanged source solver observations","visible_powder":atlas_visible_powder,"visible_grains":atlas_visible_grains,"projected_transparent_px2_peak":atlas_peak_px2,"native_soft_depth":textured and not web,"particle_geometry":"quad atlas" if textured else "legacy"}
