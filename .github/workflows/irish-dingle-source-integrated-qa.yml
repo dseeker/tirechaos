@@ -1,0 +1,100 @@
+name: Irish Dingle narrow integration actual feature and exported browser verification
+on:
+  push:
+    branches: ['godot/dingle-source-only-main469-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-feature:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [source-native, browser-export, source-pack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "DINGLE_NATIVE_OUTPUT=$RUNNER_TEMP/dingle-integrated-results" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Prepare exact restored source and engine
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
+          mkdir -p "$DINGLE_NATIVE_OUTPUT"
+          if [[ "$ARM" == source-native ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          fi
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$DINGLE_NATIVE_OUTPUT/source-stage.json"
+          python3 godot/tools/stage_irish_dingle_native.py --project godot --check
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$DINGLE_NATIVE_OUTPUT/import.log"
+      - name: Actual source geometry and normal source gameplay through current main cinema camera
+        if: matrix.arm == 'source-native'
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          godot --headless --fixed-fps 60 --path godot --script res://tests/irish_clean_native_source_qa.gd -- --capture-mode --irish-dingle-source-world --trace="$out/natural.jsonl" 2>&1 | tee "$out/natural.log"
+          grep -q '"path_m":246.121383650228' "$out/natural.log"
+          grep -q '"path_m":241.037640886381' "$out/natural.log"
+          grep -q '"score":522' "$out/natural.log"
+          for test in suv child miss; do
+            flag=''; [[ "$test" != child ]] || flag=--dingle-crash-child; [[ "$test" != miss ]] || flag=--dingle-crash-miss
+            godot --headless --fixed-fps 30 --path godot --script res://tests/irish_clean_wall_contact_qa.gd -- --capture-mode --irish-dingle-source-world "$flag" --trace="$out/$test.jsonl" 2>&1 | tee "$out/$test.log"
+          done
+          godot --headless --fixed-fps 60 --path godot --script res://tests/irish_clean_native_source_qa.gd -- --capture-mode --irish-dingle-source-world --dingle-wall-contact-only --trace="$out/glance.jsonl" 2>&1 | tee "$out/glance.log"
+          xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_native_source_qa.gd -- --capture-mode --irish-dingle-source-world --dingle-native-capture-only --trace="$out/native.jsonl" 2>&1 | tee "$out/native.log"
+          test -s "$out/02-real-career-physical-hit.png"
+          test -s "$out/04-actual-wide-source-context.png"
+      - name: Production browser export explicitly excludes native source resource pack
+        if: matrix.arm == 'browser-export'
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-dingle-web" --stage-dir "$RUNNER_TEMP/tc-dingle-web-stage" 2>&1 | tee "$out/web-build.log"
+          test ! -d "$RUNNER_TEMP/tc-dingle-web-stage/assets/elevation/irish_dingle_native"
+          test ! -d "$RUNNER_TEMP/tc-dingle-web-stage/source-packs"
+          cp "$RUNNER_TEMP/tc-dingle-web/build-manifest.json" "$out/browser-build-manifest.json"
+          python3 -m venv "$RUNNER_TEMP/tc-dingle-browser-venv"
+          "$RUNNER_TEMP/tc-dingle-browser-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/tc-dingle-browser-venv/bin/python" -m playwright install chromium
+          fi
+          "$RUNNER_TEMP/tc-dingle-browser-venv/bin/python" godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/tc-dingle-web" --out "$out/browser" 2>&1 | tee "$out/browser.log"
+      - name: Actual isolated native exported PCK and real source pack hash
+        if: matrix.arm == 'source-pack'
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/dingle-isolated-export" "$RUNNER_TEMP/dingle-pack-profile"
+          pack="$RUNNER_TEMP/dingle-isolated-export/TireChaos.pck"
+          godot --headless --path godot --export-pack 'Linux x86_64' "$pack" 2>&1 | tee "$out/pack.log"
+          test -s "$pack"
+          (cd "$RUNNER_TEMP/dingle-isolated-export"; XDG_DATA_HOME="$RUNNER_TEMP/dingle-pack-profile" godot --headless --main-pack "$pack" --quit-after 30 -- --capture-mode --capture-stage=0 --irish-dingle-source-world --trace="$out/pack-runtime.jsonl") 2>&1 | tee "$out/pack-runtime.log"
+          grep -q 'native_export=true' "$out/pack-runtime.log"
+          grep -q 'irish_dingle_native_source' "$out/pack-runtime.jsonl"
+          grep -q '45eb92b5c9700fa0b0553706516db191ec7fdf7dccb7548f568eacaaac2f8e83' "$out/pack-runtime.jsonl"
+          grep -q 'actual native source terrain, offshore and sward built' "$out/pack-runtime.jsonl"
+          sha256sum "$pack" > "$out/pack-sha256.txt"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-clean-integrated-${{ matrix.arm }}
+          path: ${{ runner.temp }}/dingle-integrated-results
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
