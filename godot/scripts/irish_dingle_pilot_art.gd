@@ -30,6 +30,7 @@ var scenic_detail_cells:Dictionary={}
 var scenic_old_cells_removed:=0
 var stream_system
 var source_macro:Dictionary={"requested":false,"bound":false}
+var regional_macro:Dictionary={"requested":false,"bound":false}
 var scenic_pbr:Dictionary={"requested":false,"bound":false}
 var source_appearance:Dictionary={"requested":false,"bound":false}
 var status:="unconfigured"
@@ -57,6 +58,7 @@ func prepare_materials()->void:
  texture_param(far_mat,"ocean_source_mask",SOURCE+"ocean_source_mask.png")
  bind_measured_macro()
  bind_scenic_pbr()
+ bind_regional_macro()
 # Directly verified data texture, no source-colour decode. Area-averaged
 # official RGB-derived chroma is confidence-premultiplied and has its own
 # independent mip chain. Native optional only, never raw aerial albedo.
@@ -78,6 +80,22 @@ func bind_measured_macro()->void:
  for mat in [near_mat,far_mat]:
   mat.set_shader_parameter("observed_macro_chroma",source);mat.set_shader_parameter("observed_macro_enabled",true)
  source_macro={"requested":true,"bound":near_mat.get_shader_parameter("observed_macro_chroma")==source and far_mat.get_shader_parameter("observed_macro_chroma")==source,"status":"actual verified official source-derived data texture bound in both native terrain materials","sha256":MACRO_SHA,"source_size_px":[source.get_width(),source.get_height()],"actual_mip_levels":img.get_mipmap_count()+1,"actual_native_data_format":"RGBA8 no source_color sampler","actual_max_texture_data_bytes":img.get_data_size(),"actual_supported_1m_source_area_m2":1574673,"actual_source_luminance_not_applied":true,"scope":"observed confidence-weighted source chroma normalized to existing base physical PBR luminance; normal/roughness/AO terrain/colliders unchanged; no full source stage claim"}
+# Independent reversible source-only regional appearance lane; no colliders,
+# no original source luminance and absolutely no local atlas change.
+func bind_regional_macro()->void:
+ var requested:bool=IrishDingleSourcePilot.requested() and "--irish-dingle-regional-macro" in OS.get_cmdline_user_args()
+ regional_macro={"requested":requested,"bound":false,"status":"off or exact optional regional source missing; original local material unchanged"}
+ if not requested:return
+ var path:String=SOURCE+"observed_regional_chroma.png"
+ var manifest:String=SOURCE+"observed-regional-chroma-manifest.json"
+ if IrishDingleSourcePilot.asset_hash(path)!="c84d8bca4619398249fc04ca65fe45316f84b0f159c6f9b6f8a765afd1d51762" or IrishDingleSourcePilot.asset_hash(manifest)!="457802cbf62c7c97ff14f682c1e709f285880898e13e43a0bfbdd28bd204aa21":return
+ var img:=IrishDingleSourcePilot.source_image(path)
+ if img==null or img.get_size()!=Vector2i(1750,1750) or img.get_format()!=Image.FORMAT_RGBA8 or img.generate_mipmaps()!=OK:return
+ var tex:=ImageTexture.create_from_image(img)
+ if tex==null:return
+ far_mat.set_shader_parameter("observed_regional_chroma",tex)
+ far_mat.set_shader_parameter("observed_regional_chroma_enabled",true)
+ regional_macro={"requested":true,"bound":far_mat.get_shader_parameter("observed_regional_chroma")==tex,"status":"actual verified broad official imagery chroma on source-supported old land, outside exact existing local atlas only","actual_png_sha256":"c84d8bca4619398249fc04ca65fe45316f84b0f159c6f9b6f8a765afd1d51762","actual_manifest_sha256":"457802cbf62c7c97ff14f682c1e709f285880898e13e43a0bfbdd28bd204aa21","actual_source_tiles":23,"actual_confident_source_area_m2":2858304,"actual_original_local_preserved_m2":1573564,"actual_texture_mip_bytes":img.get_data_size(),"actual_source_luminance_not_applied":true,"actual_terrain_or_collision_changes":false}
 # Exact same locally authenticated material assets already used close to the
 # tire; no fabricated PBR textures, terrain displacement or physical changes.
 func bind_scenic_pbr()->void:
@@ -145,7 +163,7 @@ func sync(p:Vector3)->void:
 func snapshot()->Dictionary:
  var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
  stats.erase("actual_source")
- return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_regional_source_macro":regional_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
 func lighting()->bool:
  var env_node:=WorldEnvironment.new()
  var e:=Environment.new()

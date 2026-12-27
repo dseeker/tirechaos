@@ -1,0 +1,92 @@
+name: Actual Irish regional orthophoto chroma review
+on:
+  push:
+    branches: ['godot/dingle-regional-chroma-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "DINGLE_NATIVE_OUTPUT=$RUNNER_TEMP/regional-chroma-review" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Restore exact source and native engine
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p "$DINGLE_NATIVE_OUTPUT"
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+          python3 godot/tools/stage_irish_dingle_native.py --project godot
+          python3 godot/tools/stage_irish_dingle_native.py --project godot --check
+          python3 godot/tools/stage_irish_dingle_regional_chroma.py godot
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$DINGLE_NATIVE_OUTPUT/import.log"
+      - name: Exact actual normal legal routes and terminal
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          flags=(); [[ '${{ matrix.arm }}' != candidate ]] || flags+=(--irish-dingle-regional-macro)
+          godot --headless --fixed-fps 60 --path godot --script res://tests/irish_regional_chroma_witness.gd -- --capture-mode --irish-dingle-source-world "${flags[@]}" --trace="$out/natural.jsonl" 2>&1 | tee "$out/natural.log"
+          grep -q '"path_m":246.121383650228' "$out/natural.log"
+          grep -q '"path_m":241.037640886381' "$out/natural.log"
+          grep -q '"score":522' "$out/natural.log"
+      - name: Genuine native 720p source contact and distant regional camera views
+        run: |
+          set -euo pipefail
+          out="$DINGLE_NATIVE_OUTPUT"
+          flags=(); [[ '${{ matrix.arm }}' != candidate ]] || flags+=(--irish-dingle-regional-macro)
+          xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_regional_chroma_witness.gd -- --capture-mode --irish-dingle-source-world --dingle-native-capture-only "${flags[@]}" --trace="$out/native.jsonl" 2>&1 | tee "$out/native.log"
+          for f in "$out/02-real-career-physical-hit.png" "$out/04-actual-wide-source-context.png" "$out/07-regional-north.png" "$out/08-regional-southeast.png" "$out/09-regional-southwest.png"; do test -s "$f"; done
+          grep -q 'PASS actual requested regional source texture binding' "$out/native.log"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dingle-regional-chroma-${{ matrix.arm }}
+          path: ${{ runner.temp }}/regional-chroma-review
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  parity:
+    needs: actual
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: dingle-regional-chroma-*
+          path: actual
+      - name: Match actual legal full route samples, scoring and native camera poses
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          a=Path('actual/dingle-regional-chroma-baseline');b=Path('actual/dingle-regional-chroma-candidate')
+          def rows(p):return [json.loads(l) for l in p.read_text().splitlines() if l.startswith('{')]
+          def samples(p):return [[r['data'][k] for k in ('position','velocity','distance','time','score','combo','shot')] for r in rows(p/'natural.jsonl') if r['event']=='sample']
+          assert len(samples(a))==1569 and samples(a)==samples(b)
+          def log(p,prefix):return [json.loads(l.removeprefix(prefix)) for l in p.read_text().splitlines() if l.startswith(prefix)]
+          assert log(a/'natural.log','DINGLE ACTUAL NATURAL SHOT ')==log(b/'natural.log','DINGLE ACTUAL NATURAL SHOT ')
+          assert log(a/'native.log','DINGLE REGIONAL ACTUAL INSPECTION ')==log(b/'native.log','DINGLE REGIONAL ACTUAL INSPECTION ')
+          assert log(a/'native.log','DINGLE WIDE ACTUAL INSPECTION ')==log(b/'native.log','DINGLE WIDE ACTUAL INSPECTION ')
+          A=log(a/'native.log','DINGLE ACTUAL NATIVE PLAY ')[0];B=log(b/'native.log','DINGLE ACTUAL NATIVE PLAY ')[0]
+          for k in ('actual_career_hit_evidence','actual_score','actual_path_m','actual_duration_s','actual_tire','actual_visual_poses'):assert A[k]==B[k],k
+          assert not A['art']['actual_regional_source_macro']['bound'] and B['art']['actual_regional_source_macro']['bound']
+          print('VERIFIED 1,569 EXACT ACTUAL ORDINARY PHYSICAL SAMPLES; MATCHED ACTUAL NATIVE BODY/CAMERA/SCORING; REGIONAL SOURCE ONLY')
+          PY

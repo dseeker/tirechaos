@@ -16,6 +16,8 @@ uniform sampler2D leafy_orm:filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D observed_medium_roles:filter_linear_mipmap,repeat_disable;
 uniform sampler2D observed_macro_chroma:filter_linear_mipmap,repeat_disable;
 uniform bool observed_macro_enabled=false;
+uniform sampler2D observed_regional_chroma:filter_linear_mipmap,repeat_disable;
+uniform bool observed_regional_chroma_enabled=false;
 uniform sampler2D ocean_source_mask:filter_nearest,repeat_disable;
 uniform vec2 source_origin_xz=vec2(-30230.,-20070.);
 uniform vec2 source_size=vec2(926.,806.);
@@ -46,6 +48,19 @@ vec3 measured_chroma(vec3 base,vec2 uv,float strength){
  observed/=max(dot(observed,y),.0001);
  vec3 candidate=observed*dot(base,y);
  return mix(base,candidate,clamp(confidence*strength,0.,1.));
+}
+// Broad actual source only outside the exact original local atlas domain.
+vec3 measured_regional_chroma(vec3 base,vec2 q){
+ if(!observed_regional_chroma_enabled)return base;
+ if(all(greaterThanEqual(q,vec2(-1230.,-1470.)))&&all(lessThanEqual(q,vec2(770.,1530.))))return base;
+ vec2 uv=(q-vec2(-3230.,-4470.))/7000.;
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return base;
+ vec4 a=texture(observed_regional_chroma,uv);
+ if(a.a<.003)return base;
+ vec3 y=vec3(.2126,.7152,.0722);
+ vec3 observed=a.rgb*2./max(a.a,.003);
+ observed/=max(dot(observed,y),.0001);
+ return mix(base,observed*dot(base,y),clamp(a.a*.9,0.,1.));
 }
 // Local lighting-suppressed luminance residual from true source photo,
 // confidence-premultiplied and bounded. No direct source RGB or absolute
@@ -103,7 +118,7 @@ void fragment(){
   }
  }
  // Freshwater classification retained; no inferred lake surface geometry.
- land=measured_chroma(land,u,.82)*observed_appearance_factor(p.xz);
+ land=measured_regional_chroma(measured_chroma(land,u,.82),p.xz)*observed_appearance_factor(p.xz);
  ALBEDO=mix(land,vec3(.035,.095,.13),water_mask.b);
  ROUGHNESS=mix(roughness,.27,water_mask.b);
  SPECULAR=mix(specular,.52,water_mask.b);

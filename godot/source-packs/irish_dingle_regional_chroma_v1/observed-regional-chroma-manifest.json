@@ -1,0 +1,164 @@
+{
+  "actual_source_tiles": [
+    {
+      "tile": "428000_597000",
+      "actual_dtm_sha256": "1aa873001b5f36b58946ce8347a2d40f2633232ddca6d105e6b8a4d968c40503",
+      "actual_ortho_derivative_sha256": "6baf4e81d8068596835371179d2d84fac69499f157f6415c1036246a1798b9c2",
+      "actual_original_dtm_and_photo_supported_cells": 3432
+    },
+    {
+      "tile": "428000_598000",
+      "actual_dtm_sha256": "c9e65b0976b128b2ac84b4beb173d8105c18250a5ebc097d6dee6dcb185591ca",
+      "actual_ortho_derivative_sha256": "6dc4de730a0523876b03276c15aa447cad6cea736576a44b56f99c9a691a967a",
+      "actual_original_dtm_and_photo_supported_cells": 6907
+    },
+    {
+      "tile": "428000_599000",
+      "actual_dtm_sha256": "e516d43f6829e5ddda27d232d1a59dee25487f3bd1b22ac34bed040c216b4784",
+      "actual_ortho_derivative_sha256": "2fd119988910d2457a5d8e70b04ae7f7bb21afced9aabca14167ca56c0cce593",
+      "actual_original_dtm_and_photo_supported_cells": 4169
+    },
+    {
+      "tile": "429000_597000",
+      "actual_dtm_sha256": "46ee780ed4896a07e7577fe4bb655ca9fc4221b4023b66e0fc000e2a53c27b36",
+      "actual_ortho_derivative_sha256": "8a46e7c0ea24f532a8c01b3232bf40713468e0a54a791d5d76073ccb12cb5fde",
+      "actual_original_dtm_and_photo_supported_cells": 782
+    },
+    {
+      "tile": "429000_598000",
+      "actual_dtm_sha256": "f0688fdfda6b7974436248ad3cad17bca134eadc1977bf50e5134311bdc87881",
+      "actual_ortho_derivative_sha256": "b6d2b07f1e80b4dc7c5f4be36e1d4371374a62f621160d58e4bda25b3d695302",
+      "actual_original_dtm_and_photo_supported_cells": 10
+    },
+    {
+      "tile": "430000_597000",
+      "actual_dtm_sha256": "927c765ca1d72b458604f340d66e2d081b56bef336337daf55082c524316d3cb",
+      "actual_ortho_derivative_sha256": "cd5751c9ae587990d20767ef2f1609261303fc0ddd81de088dbb9c86232685aa",
+      "actual_original_dtm_and_photo_supported_cells": 39
+    },
+    {
+      "tile": "430000_598000",
+      "actual_dtm_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+      "actual_ortho_derivative_sha256": "3fd31e949d749b088214d9b76164b8208c989644b4e1bb27628fd702d4e07814",
+      "actual_original_dtm_and_photo_supported_cells": 21204
+    },
+    {
+      "tile": "430000_600000",
+      "actual_dtm_sha256": "384ab562b951803026714947ee5636e889854b7da05813e1f3c3305b91832163",
+      "actual_ortho_derivative_sha256": "6a921a1cbd64f1db21de46be272d907d55eecd45e491f1c2794a4670c35202dc",
+      "actual_original_dtm_and_photo_supported_cells": 527
+    },
+    {
+      "tile": "430000_601000",
+      "actual_dtm_sha256": "d9c5ff9462c38757c3ffcc46d5426bead463e3ac29a8e2f08aa1f0ecca36ef6d",
+      "actual_ortho_derivative_sha256": "d0e4ce8ffe58890a71e534aabf8a3e63e19ae1516c9c47feceec9b4e76480ab4",
+      "actual_original_dtm_and_photo_supported_cells": 867
+    },
+    {
+      "tile": "430000_602000",
+      "actual_dtm_sha256": "1df09a86788b9a59d5f64f6afeb03ea083c9082181522e5436f6ea4ba451c568",
+      "actual_ortho_derivative_sha256": "697ef196333dfbe046d9b7de511767f29186da494b265140a7f125ed20c4d33d",
+      "actual_original_dtm_and_photo_supported_cells": 19451
+    },
+    {
+      "tile": "431000_596000",
+      "actual_dtm_sha256": "3f34c591c4ab22f75246762a06de6d4e4e49df27f5cb0b28284361f5f69abe82",
+      "actual_ortho_derivative_sha256": "80244f98bfbb73032c278e766b5642c0c6f47197bfd4be2d1e3af379e2770ae3",
+      "actual_original_dtm_and_photo_supported_cells": 3705
+    },
+    {
+      "tile": "431000_597000",
+      "actual_dtm_sha256": "8f39b021822a760766ab153331482c2be73268cfa0f7d345a1d7459de9c4e852",
+      "actual_ortho_derivative_sha256": "bb88cb48bff7cde3846583ab7077b08887135c37bb0ce4b69ae67e0ce4a6e3bc",
+      "actual_original_dtm_and_photo_supported_cells": 19820
+    },
+    {
+      "tile": "431000_598000",
+      "actual_dtm_sha256": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+      "actual_ortho_derivative_sha256": "42d52f18ea959dd9255350bd8a867a4947836a11a9f943f892a8a69089b4d937",
+      "actual_original_dtm_and_photo_supported_cells": 30017
+    },
+    {
+      "tile": "431000_599000",
+      "actual_dtm_sha256": "edc12fc416658c959be7ca4881ca7ad63a8b1ea967916c541c0ef412f274264f",
+      "actual_ortho_derivative_sha256": "5de7cbd69200dd1a1eb2725adaaccae3a74e5740a2012ae513bdcc9569f02cb4",
+      "actual_original_dtm_and_photo_supported_cells": 22976
+    },
+    {
+      "tile": "431000_600000",
+      "actual_dtm_sha256": "984ff2cacc2fd0bba050efe4c6f3c1fec12bb8ccfc0830ec2667f0d3acdd9d80",
+      "actual_ortho_derivative_sha256": "8110e4f1ebe9c6c655ffc0cb542ad766dbb27d65aa71838baf2aeea63d159ef9",
+      "actual_original_dtm_and_photo_supported_cells": 24647
+    },
+    {
+      "tile": "431000_601000",
+      "actual_dtm_sha256": "96915bfde3e531469c05490fc58f9fb621562764d54c0ec27b5620fc83b1a5cd",
+      "actual_ortho_derivative_sha256": "50d98850fca427671f6dce119d7fd05d88f922c12c4bad90a2790b6efcf5058a",
+      "actual_original_dtm_and_photo_supported_cells": 20569
+    },
+    {
+      "tile": "431000_602000",
+      "actual_dtm_sha256": "d4350d84bc067cbaa1e1f77fe8118eef909921a9b79b4329db9102f7e0f2a323",
+      "actual_ortho_derivative_sha256": "5ff174ca7907dded41be0b54992374f1a32da5ee3328b8d8ebab69ad50ec4810",
+      "actual_original_dtm_and_photo_supported_cells": 26569
+    },
+    {
+      "tile": "432000_596000",
+      "actual_dtm_sha256": "51578420050d9cfa90428f16c45a5f9721be3fb811150c765d06b06825e93c74",
+      "actual_ortho_derivative_sha256": "e6d6565de639cb6c5e51ce4be48816db912dfeaf5b893b5385b33f1a45488a00",
+      "actual_original_dtm_and_photo_supported_cells": 10726
+    },
+    {
+      "tile": "432000_597000",
+      "actual_dtm_sha256": "0ffa745626c8e2215bbfa752730d5e3c7a0905e372168fb27a5adbe771627550",
+      "actual_ortho_derivative_sha256": "faab637f72e3a2f3d081686ba8df3f5a8980cc8aed558ab6855d9d3a9a7181ba",
+      "actual_original_dtm_and_photo_supported_cells": 11720
+    },
+    {
+      "tile": "433000_596000",
+      "actual_dtm_sha256": "e9e966e6870c091c2813da2e2512d938d69dcc459e28a6435cb1416437e596d1",
+      "actual_ortho_derivative_sha256": "fa4e691a3ff34487fe8a008796d8b4726f38372596bb74212ea893bbc0641ec7",
+      "actual_original_dtm_and_photo_supported_cells": 4058
+    },
+    {
+      "tile": "433000_597000",
+      "actual_dtm_sha256": "250a77499b88a8152546ad929b7f5e403bd1d05437ff1a554f98ea86f4568309",
+      "actual_ortho_derivative_sha256": "19d13c084aa3bb36e9f59065ad4162c1b0a259735975a960598636365d71e430",
+      "actual_original_dtm_and_photo_supported_cells": 19970
+    },
+    {
+      "tile": "434000_596000",
+      "actual_dtm_sha256": "e9c97106baa6e7cf29daa40d911a942278025651b604dc3667aa9131a169cba9",
+      "actual_ortho_derivative_sha256": "029b6297dc7f4b27f5f1f6b04591652cdd793e221c11ce00d1cbb9cb11a7f1fc",
+      "actual_original_dtm_and_photo_supported_cells": 639
+    },
+    {
+      "tile": "434000_597000",
+      "actual_dtm_sha256": "cb5688bbd92ba24a15a6219bb9706becb6d0d3433c368c3cfe9c178e5175e056",
+      "actual_ortho_derivative_sha256": "2aae901c58087c519d8fde94ff7bca929ecf336d014b1d77b7810092cd84814a",
+      "actual_original_dtm_and_photo_supported_cells": 23772
+    }
+  ],
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY4.0",
+  "actual_broad_source_ortho_manifest_sha256": "867ad5854f49f8da2bb94ffdec29003ee9775d5be45592d424d7b2b7d536b3f4",
+  "actual_broad_source_dtm_manifest_sha256": "335ae1659be19e3a9fe6833b7baf4d0ad99fdeccf2c5ea7dc55c24354988e42d",
+  "actual_world_xz_origin": [
+    -3230.0,
+    -4470.0
+  ],
+  "actual_size": [
+    1750,
+    1750
+  ],
+  "actual_m_per_texel": 4,
+  "actual_confident_source_cells": 178644,
+  "actual_confident_source_area_m2": 2858304,
+  "actual_source_recognized_ground_only_cells": 179128,
+  "actual_local_preserved_exact": true,
+  "actual_old_land_mask_support_only": true,
+  "actual_original_dtm_64_valid_above_mean_per_cell": true,
+  "actual_unsupported_zero_RGBA_cells": 2883372,
+  "actual_png_sha256": "c84d8bca4619398249fc04ca65fe45316f84b0f159c6f9b6f8a765afd1d51762",
+  "actual_raw_RGBA_sha256": "bb6d50556d436df10c04fa30639e8343ea34090b293096a2f0ceab54577ab3d1",
+  "actual_scope": "Official true source broad measured orthophoto chroma only; existing near/local appearance unchanged; no original source luminance, shadows, geometry, material classification, or inferred lands/water. RGBA8 linear data: RGB confidence-premultiplied .5*chroma/luminance, shader normalizes to existing PBR luminance."
+}
