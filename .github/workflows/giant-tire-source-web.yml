@@ -1,0 +1,47 @@
+name: Actual exported Web giant source garage and legal rolling
+on:
+  push:
+    branches: ['qa/future-giant-tire-source-web']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        tire: [monster_truck, mining_truck, ultra_mining_truck, heavy_truck]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked Godot and browser test dependencies
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          "$RUNNER_TEMP/qa-python/bin/pip" install playwright
+          if ! command -v google-chrome &>/dev/null && ! command -v chromium &>/dev/null; then "$RUNNER_TEMP/qa-python/bin/playwright" install --with-deps chromium; fi
+      - name: Actual game export and exact imported source data
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/actual-web" --stage-dir "$RUNNER_TEMP/web-staging" 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/actual-web/build-manifest.json" review/
+          grep -E '^lights_and_shadows/use_physical_light_units=false$' "$RUNNER_TEMP/web-staging/project.godot"
+      - name: Public pointer and keyboard actual source garage and legal rolling A/B
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_giant_tire_source.py --dist "$RUNNER_TEMP/actual-web" --out review/browser --target "${{ matrix.tire }}" 2>&1 | tee review/browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: giant-tire-web-${{ matrix.tire }}
+          path: review/
