@@ -1,0 +1,65 @@
+name: Combined camera source and actual native film regression
+on:
+  push:
+    branches: ['godot/camera-operator-film-combined-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [film-diagnostic]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install checked native renderer and encoder
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil ffmpeg
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Capture actual game engine at fixed timestep without time-lapse
+        run: |
+          set -euo pipefail
+          mkdir -p take/frames
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
+          "$GODOT" --headless --path godot --script tests/film_camera_policy_qa.gd 2>&1 | tee take/policy.log
+          ! grep -E "FAIL |SCRIPT ERROR:" take/policy.log
+          XDG_DATA_HOME="$RUNNER_TEMP/player-settings-qa" "$GODOT" --headless --path godot --script tests/player_settings_qa.gd 2>&1 | tee take/settings-regression.log
+          ! grep -E "FAIL |SCRIPT ERROR:" take/settings-regression.log
+          for script in ground_eye_camera_qa skate_physical_ramp_qa skate_modes_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" timeout 350s "$GODOT" --headless --path godot --script "tests/$script.gd" -- --v04-world-preview 2>&1 | tee "take/$script.log"
+            ! grep -E 'FAIL |SCRIPT ERROR:' "take/$script.log"
+          done
+          extra=()
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/film_camera_diagnostic.gd -- "${extra[@]}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
+          XDG_DATA_HOME="$RUNNER_TEMP/native-settings" xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --script tests/film_settings_native_qa.gd -- --capture-dir="$PWD/take/frames" 2>&1 | tee take/native-film-settings.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/native-film-settings.log
+      - name: Encode contiguous raw frames and validate decoded motion
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 godot/tools/review_film_camera_diagnostic.py take/frames
+          cp take/frames/* take/
+          rm -rf take/frames
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: staged-actual-${{ matrix.shot }}-review
+          path: take/
