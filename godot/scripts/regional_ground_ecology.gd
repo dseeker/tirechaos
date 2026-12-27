@@ -51,6 +51,7 @@ var stable_layers:Array[Dictionary]=[{}, {}, {}]
 var stable_natural_empty:Array[Dictionary]=[{}, {}, {}]
 var stable_plan_cache:Array[Dictionary]=[{}, {}, {}]
 var stable_core_cache:Dictionary={}
+var stable_reclaimed_hold:Array[Dictionary]=[{}, {}, {}]
 var stable_counts:Array[int]=[0,0,0]
 var stable_triangles:Array[int]=[0,0,0]
 var stable_builds:=0
@@ -61,6 +62,9 @@ var stable_near_added:=0
 var stable_near_removed:=0
 var stable_prime_near_added:=0
 var max_incremental_build_ms:=0.
+var stable_faded_reclaims:=0
+var stable_faded_reclaimed_roots:=0
+var stable_borrowed_builds:=0
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
@@ -472,7 +476,7 @@ func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
 		if tier==(1 if stable_stream else 2):blocked_near+=1
-	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
 
 # Stable visual streaming policy: independent deterministic root strata. The
 # sparse core never changes mesh as the camera moves. Additional detail and
@@ -551,13 +555,56 @@ func _stable_plan(key:Vector2i,layer:int)->Dictionary:
 	stable_plan_cache[layer][key]=plan
 	return plan
 
-func _stable_fits(layer:int,plan:Dictionary,dist:float)->bool:
+func _stable_global_limit()->Vector2i:return Vector2i(4200,590000) if low else Vector2i(9500,1450000)
+
+func _stable_minimum_reserve(layer:int)->Vector2i:
+	# Minimum protected capacity for another stratum's real foreground.
+	# Extra allocations may borrow only beyond these reserves and always
+	# remain under the original global instance + triangle ceilings.
+	if low:return [Vector2i(550,80000),Vector2i(900,150000),Vector2i(1300,100000)][layer]
+	return [Vector2i(1100,100000),Vector2i(2400,500000),Vector2i(2500,170000)][layer]
+
+func _stable_within_layer(layer:int,plan:Dictionary,dist:float)->bool:
 	var cap:=_stable_limits(layer)
-	# Inner cells can use the whole reserve; distant prefetch cannot use
-	# the last 23% of either independent count/triangle budget. No partial
-	# cells and no caching budget-denied cells as successfully populated.
 	var allowance:=1.0 if dist<=_stable_priority_radius(layer) else .77
 	return stable_counts[layer]+int(plan.count)<=int(cap.x*allowance) and stable_triangles[layer]+int(plan.tris)<=int(cap.y*allowance)
+
+func _stable_fits(layer:int,plan:Dictionary,dist:float)->bool:
+	var quota:=_stable_global_limit();var need_count:=instances+close_instances+int(plan.count);var need_tris:=triangles+close_triangles+int(plan.tris)
+	for other in 3:
+		if other==layer:continue
+		var reserve:=_stable_minimum_reserve(other)
+		need_count+=maxi(0,reserve.x-stable_counts[other]);need_tris+=maxi(0,reserve.y-stable_triangles[other])
+	if need_count>quota.x or need_tris>quota.y:return false
+	if _stable_within_layer(layer,plan,dist):return true
+	# Only urgent prefetch can borrow unused global capacity. Distant
+	# streaming remains in its assigned quota to protect the close field.
+	return dist<=_stable_priority_radius(layer)
+
+func _stable_reclaim_faded(layer:int,plan:Dictionary,dist:float)->void:
+	if dist>_stable_priority_radius(layer):return
+	# A blocked foreground request may reclaim a fully faded far resident
+	# even inside its normal cache shell. Validate every actual plant root,
+	# with a conservative tile diagonal and outer guard before removal.
+	for donor in [layer,(layer+1)%3,(layer+2)%3]:
+		var candidates:Array[Vector2i]=[]
+		var far_guard:=maxf(_stable_priority_radius(donor)+1.0,_stable_ranges(donor).y+_stable_size(donor)*.707107+1.0)
+		for k in stable_layers[donor]:
+			if _stable_cell_center(k,donor).distance_to(center)>far_guard:candidates.append(k)
+		candidates.sort_custom(func(a,b):return _stable_cell_center(a,donor).distance_squared_to(center)>_stable_cell_center(b,donor).distance_squared_to(center))
+		for k in candidates:
+			if _stable_fits(layer,plan,dist):return
+			var part:Dictionary=stable_layers[donor][k]
+			if donor!=layer:
+				var reserve:=_stable_minimum_reserve(donor)
+				if stable_counts[donor]-int(part.count)<reserve.x or stable_triangles[donor]-int(part.tris)<reserve.y:continue
+			var fully_faded:=true
+			for plant in part.records:
+				if center.distance_to(plant.p)<_stable_ranges(donor).y+.5:fully_faded=false;break
+			if not fully_faded:continue
+			stable_faded_reclaims+=1;stable_faded_reclaimed_roots+=int(part.count)
+			stable_reclaimed_hold[donor][k]=true
+			_stable_drop(k,donor)
 
 func _stable_reindex(key:Vector2i)->void:
 	var nodes:Array[MultiMeshInstance3D]=[];var data:Array[Dictionary]=[];var roles:Dictionary={};var count:=0;var tris:=0
@@ -620,12 +667,19 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 	_stable_set_camera(pos);center=Vector2(pos.x,pos.z)
 	var moved:=center.distance_to(last_center) if last_center.is_finite() else INF
 	if moved>14.0:prime_now=true
-	if not force and not prime_now and moved<2.0 and pending==0 and close_pending==0:return
+	var waiting_near:=budget_blocked.values().has(1)
+	if not force and not prime_now and moved<2.0 and pending==0 and close_pending==0 and not waiting_near:return
+	# Near-priority budget-denied cells are not permanently cached: retry
+	# after any changed residency or urgent prefetch, even at a settled eye.
+	if waiting_near:
+		for k in budget_blocked.keys():
+			if int(budget_blocked[k])==1:budget_blocked.erase(k)
 	last_center=center
 	stable_priming=prime_now or force
 	if force or prime_now or not budget_anchor.is_finite() or center.distance_to(budget_anchor)>=2.0:
 		budget_blocked.clear();budget_anchor=center
 	var start:=Time.get_ticks_usec()
+	var dropped_before:=stable_evictions
 	for layer in 3:
 		var exit_range:=_stable_exit_radius(layer)
 		for key in stable_layers[layer].keys():
@@ -635,8 +689,11 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_natural_empty[layer].erase(key)
 		for key in stable_plan_cache[layer].keys():
 			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_plan_cache[layer].erase(key)
+		for key in stable_reclaimed_hold[layer].keys():
+			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_reclaimed_hold[layer].erase(key)
 	for key in stable_core_cache.keys():
 		if _stable_cell_center(key,0).distance_to(center)>_stable_exit_radius(0):stable_core_cache.erase(key)
+	if stable_evictions>dropped_before:budget_blocked.clear()
 	pending=0;close_pending=0
 	# Near turf first, then close detail and sparse core. Each has a separate
 	# immutable density/triangle allocation; core can't evict detail or turf.
@@ -650,6 +707,13 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 				if pt.distance_to(center)>radius:continue
 				if not Rect2(profile.minimum-Vector2.ONE*size,profile.dimensions()+Vector2.ONE*size*2).has_point(pt):continue
 				if stable_layers[layer].has(key) or stable_natural_empty[layer].has(key):continue
+				if stable_reclaimed_hold[layer].has(key):
+					# Do not recreate an invisible reclaimed cell immediately.
+					# Re-enable before its nearest root can enter the fade band,
+					# or earlier once actual foreground guard reaches it.
+					var wake_radius:=maxf(_stable_priority_radius(layer),_stable_ranges(layer).y+size*.707107+2.0)
+					if pt.distance_to(center)>wake_radius:continue
+					stable_reclaimed_hold[layer].erase(key)
 				keys.append(key)
 		keys.sort_custom(func(a,b):return _stable_cell_center(a,layer).distance_squared_to(center)<_stable_cell_center(b,layer).distance_squared_to(center))
 		var built:=0
@@ -667,8 +731,10 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 			if int(plan.count)==0:
 				# Genuine empty habitat only. Never mark budget-denied roots.
 				stable_natural_empty[layer][key]=true;continue
+			if not _stable_fits(layer,plan,dist):_stable_reclaim_faded(layer,plan,dist)
 			if not _stable_fits(layer,plan,dist):
 				budget_blocked[blocked_id]=int(dist<=_stable_priority_radius(layer));budget_rejections+=1;continue
+			if not _stable_within_layer(layer,plan,dist):stable_borrowed_builds+=1
 			_stable_add(key,layer,plan);built+=1
 	if prime_now:stable_primes+=1
 	stable_priming=false
