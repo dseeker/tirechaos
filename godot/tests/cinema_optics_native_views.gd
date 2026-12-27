@@ -104,6 +104,22 @@ func natural()->void:
 	check(g.state=="RUNNING" and g.distance>4.0,"normal legal launch actually moving")
 	if g.state!="RUNNING" or g.camera.lens.profile=="LAUNCH_WIDE":return
 	await capture("01-natural-rolling")
+	# Prove the actual manual wide view while the ordinary tire is moving,
+	# then restore the real automatic director before the later contact.
+	# Camera-only input does not inject tire state or alter aim/power.
+	for i in 8:
+		if g.camera.manual==DescentCamera.Shot.DRONE:break
+		var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true
+		g._unhandled_input(key)
+	await ticks(40)
+	check(g.camera.manual==DescentCamera.Shot.DRONE and g.camera.shot==DescentCamera.Shot.DRONE,"real C input selects manual drone and does not change run")
+	if g.camera.shot==DescentCamera.Shot.DRONE:await capture("03-manual-drone")
+	for i in 8:
+		if g.camera.manual==DescentCamera.Shot.DIRECTOR:break
+		var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true
+		g._unhandled_input(key)
+	await ticks(15)
+	check(g.camera.manual==DescentCamera.Shot.DIRECTOR,"real C restores untouched automatic director before contact")
 	for i in 18000:
 		await physics_frame
 		if not g.career_hits.hits.is_empty() or g.state!="RUNNING":break
@@ -116,13 +132,6 @@ func natural()->void:
 		await RenderingServer.frame_post_draw
 		if g.impact_cinematic.active and g.camera.lens.profile=="IMPACT_MOVING_ORBIT" and g.impact_cinematic.elapsed>.35:break
 	if g.state=="RUNNING":await capture("02-natural-contact")
-	for i in 8:
-		if g.camera.manual==DescentCamera.Shot.DRONE:break
-		var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true
-		g._unhandled_input(key)
-	await ticks(40)
-	check(g.camera.manual==DescentCamera.Shot.DRONE and g.camera.shot==DescentCamera.Shot.DRONE,"real C input selects manual drone and does not change run")
-	if g.camera.shot==DescentCamera.Shot.DRONE:await capture("03-manual-drone")
 
 func stage_crate()->void:
 	for i in 6:
