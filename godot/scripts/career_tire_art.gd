@@ -216,6 +216,7 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	var art_index:=LOOK_IDS.find(str(spec.id))
 	if art_index>=0:
 		mat.set_shader_parameter("source_art_v1",not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
+		mat.set_shader_parameter("source_art_v2",not "--tire-source-art-v1" in OS.get_cmdline_user_args() and not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
 		mat.set_shader_parameter("source_art_profile",SOURCE_ART_PROFILES[art_index])
 		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
 

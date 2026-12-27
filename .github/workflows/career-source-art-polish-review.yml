@@ -1,0 +1,159 @@
+name: Isolated career source art polish review
+on:
+  push:
+    branches: [godot/career-source-art-polish-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline,material,studio]
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Pinned actual lossless V1 source data for baseline only
+        if: matrix.arm == 'baseline'
+        run: |
+          git fetch --depth 1 origin bbd5752bf5b421cc315b91e253a927dbd89756e1
+          git checkout bbd5752bf5b421cc315b91e253a927dbd89756e1 -- godot/assets/career_tires/career_tread.png godot/assets/career_tires/career_sidewall.png
+      - name: Verify genuine source HDR and set actual native renderer
+        run: |
+          echo "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45  godot/assets/career_tires/source_art/studio_small_09_1k.hdr" | sha256sum -c -
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p review/studio review/gameplay review/garage review/thumbnails
+          vulkaninfo --summary > review/device.log 2>&1 || true
+      - name: Actual imported source data integrity
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          godot --headless --path godot --script tests/web_exact_data_texture_qa.gd -- --exact-data-texture=res://assets/career_tires/career_tread.png --exact-data-texture=res://assets/career_tires/career_sidewall.png --exact-data-texture=res://assets/career_tires/source_art/rubber_photo_residual.png 2>&1 | tee review/actual-data.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/actual-data.log
+      - name: Actual all 15 geometry, solver, fittings, material and showroom invariants
+        run: |
+          set -euo pipefail
+          args=(--capture-mode)
+          if [[ "${{ matrix.arm }}" == baseline ]]; then args+=(--tire-source-art-v1); elif [[ "${{ matrix.arm }}" == material ]]; then args+=(--tire-source-studio-old-light); fi
+          for script in test_career_source_art_material career_tire_art_qa career_catalog_physics_qa career_fitting_physics_qa tire_livery_catalog_qa career_garage_showroom_qa selectable_mode_tires_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$script" timeout 480s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" -- "${args[@]}" 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$script.log"
+          done
+          grep "^CATALOG " review/career_catalog_physics_qa.log > review/physical.log
+          test "$(wc -l < review/physical.log)" = 18
+      - name: Genuine native 45 source tire views; same true-size geometry cameras
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "${{ matrix.arm }}" == baseline ]]; then args+=(--tire-source-art-v1); elif [[ "${{ matrix.arm }}" == material ]]; then args+=(--tire-source-studio-old-light); fi
+          timeout 1100s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_source_art_all15_views.gd -- "--capture-dir=$PWD/review/studio" "${args[@]}" 2>&1 | tee review/studio.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/studio.log
+          test "$(find review/studio -name '*.png' | wc -l)" = 45
+      - name: Actual native staged bike strike, original stage
+        if: matrix.arm != 'material'
+        run: |
+          set -euo pipefail
+          args=(--capture-mode)
+          if [[ "${{ matrix.arm }}" == baseline ]]; then args+=(--tire-source-art-v1); fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-game" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" timeout 480s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script tests/career_carton_impact_view.gd -- "--capture-dir=$PWD/review/gameplay" "${args[@]}" 2>&1 | tee review/gameplay.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/gameplay.log
+          test "$(find review/gameplay -name '*.png' | wc -l)" = 4
+      - name: Actual garage showroom pointer flow and 45 real stock/livery thumbnail candidates
+        if: matrix.arm == 'studio'
+        run: |
+          set -euo pipefail
+          timeout 480s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_showroom_qa.gd -- "--capture-dir=$PWD/review/garage" 2>&1 | tee review/garage-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/garage-native.log
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/tire_livery_thumbnail_views.gd -- "--capture-dir=$PWD/review/thumbnails" "--thumbnail-source=$GITHUB_SHA" 2>&1 | tee review/thumbnail-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/thumbnail-native.log
+          test "$(find review/thumbnails -name '*.png' | wc -l)" = 45
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-polish-native-${{ matrix.arm }}
+          path: review/
+  compare:
+    runs-on: ubuntu-24.04
+    needs: native
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-polish-native-baseline
+          path: baseline
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-polish-native-material
+          path: material
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-polish-native-studio
+          path: studio
+      - name: Exact actual physical and optical comparisons
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re,json
+          pat=r', "launch_frame_height_px": ([0-9.]+)'
+          a=Path('baseline/physical.log').read_text().splitlines();assert len(a)==18
+          for arm in ['material','studio']:
+            b=Path(arm+'/physical.log').read_text().splitlines();assert len(b)==18
+            for x,y in zip(a,b):
+              assert abs(float(re.search(pat,x).group(1))-float(re.search(pat,y).group(1)))<.01
+              assert re.sub(pat,'',x)==re.sub(pat,'',y)
+          for tag in ['SOURCE ART STUDIO ','SOURCE ART DETAIL ','SOURCE ART MACRO ']:
+            def get(arm):
+              rows=[json.loads(l.split(tag,1)[1]) for l in open(arm+'/studio.log') if tag+'{' in l]
+              assert len(rows)==15
+              return [(r['id'],r['camera'],r['camera_size']) for r in rows]
+            assert get('baseline')==get('material')==get('studio')
+          print('PASS 18 exact physical traces and all 45 actual matched camera states')
+          PY
+          python -m pip install pillow
+          python godot/tools/make_career_polish_board.py baseline material studio board
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tire-polish-actual-matched-boards
+          path: board/
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Export actual WebGL public entry without deployment
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          python godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/pages" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/build.log
+      - name: Actual exported browser gameplay
+        run: |
+          python -m pip install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/pages" --out "$PWD/review/browser"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-polish-web
+          path: review/

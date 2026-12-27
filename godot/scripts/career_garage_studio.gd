@@ -4,6 +4,7 @@ extends SubViewportContainer
 ## tire receives this 3D orbit.
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
+const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
 var view:SubViewport
 var model:MeshInstance3D
 var camera:Camera3D
@@ -45,8 +46,11 @@ func _ready()->void:
 		exposure.exposure_shutter_speed=250.0
 		exposure.exposure_sensitivity=125.0
 		world.camera_attributes=exposure
+	var observed_studio:=SourceStudio.enabled()
+	if observed_studio:SourceStudio.apply(env,world,physical)
 	scene.add_child(world)
-	for lamp in [[Vector3(-36,-44,0),Color("#f9f7f2"),3.1,52000.0],[Vector3(-22,138,0),Color("#8ec9ff"),4.4,65000.0],[Vector3(-54,70,0),Color("#fcfffa"),1.65,25000.0]]:
+	var lights:=SourceStudio.lamps() if observed_studio else [[Vector3(-36,-44,0),Color("#f9f7f2"),3.1,52000.0],[Vector3(-22,138,0),Color("#8ec9ff"),4.4,65000.0],[Vector3(-54,70,0),Color("#fcfffa"),1.65,25000.0]]
+	for lamp in lights:
 		var light:=DirectionalLight3D.new()
 		light.rotation_degrees=lamp[0]
 		light.light_color=lamp[1]
