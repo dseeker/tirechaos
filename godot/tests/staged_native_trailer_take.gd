@@ -115,6 +115,9 @@ func setup_everest()->bool:
 	g.world.request_chunks(origin,v);g.targets.sync(origin)
 	g.last_position=origin
 	g.director.start_measurement(g.tire);g.director.initialized=false
+	var source_iso:float=g.director.physical.exposure_sensitivity
+	g.exposure.exposure_sensitivity=source_iso*pow(2.0,1.25)
+	g.director.physical.exposure_sensitivity=g.exposure.exposure_sensitivity
 	g.director.formation_enabled=true
 	g.director.formation.stop()
 	g.director.global_position=origin+dir.cross(Vector3.UP)*g.radius*5.2-dir*g.radius*1.6+Vector3.UP*g.radius*2.7
@@ -123,7 +126,7 @@ func setup_everest()->bool:
 	g.tire.angular_velocity=Vector3.UP.cross(dir)*CareerLaunchProfile.launch_spin(31.0,g.radius)+dir*3.4+Vector3.UP*1.6
 	g.director.track(g.world,g.tire,g.radius,.033333,true)
 	g.cinematic_clock_usec=Time.get_ticks_usec()
-	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0,"camera_setup":"actual formation drone path, capture-only close 47mm framing; no physics changes","visual_survey_relief":true}
+	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0,"camera_setup":"actual formation drone path, capture-only close 40mm framing; no physics changes","visual_survey_relief":true,"camera_exposure_ev_boost":1.25,"source_iso":source_iso,"take_iso":g.director.physical.exposure_sensitivity,"atmosphere":"existing photographic source altitude pilot"}
 	hide_hud()
 	return true
 func snap(i:int)->bool:

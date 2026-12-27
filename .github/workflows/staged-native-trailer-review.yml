@@ -1,10 +1,11 @@
-name: Actual Everest close formation and fractured snow retake
+name: Actual Everest brighter alpine photo atmosphere and granular powder retake
 on:
   push:
-    branches: ['media/everest-snow-cinematic-retake']
+    branches: ['media/everest-exposure-powder-retake']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   take:
     runs-on: ubuntu-24.04
@@ -17,6 +18,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 2
+      - uses: actions/download-artifact@v6
+        with:
+          name: staged-actual-everest-brighter-powder-review
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52130203362
+          path: ${{ runner.temp }}/reference
       - name: Install checked native renderer and encoder
         run: |
           set -euo pipefail
@@ -40,24 +48,7 @@ jobs:
           grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
-          extra=(--everest-survey-relief --trailer-close-formation)
-          cp godot/scripts/everest_snow_avalanche.gd "$RUNNER_TEMP/snow-candidate.gd"
-          git show HEAD^:godot/scripts/everest_snow_avalanche.gd >godot/scripts/everest_snow_avalanche.gd
-          timeout 300s "$GODOT" --headless --path godot --fixed-fps 120 --script tests/everest_snow_qa.gd -- --visuals 2>&1 | tee take/snow-baseline.log
-          ! grep -E 'SCRIPT ERROR:|FAIL ' take/snow-baseline.log
-          cp "$RUNNER_TEMP/snow-candidate.gd" godot/scripts/everest_snow_avalanche.gd
-          timeout 300s "$GODOT" --headless --path godot --fixed-fps 120 --script tests/everest_snow_qa.gd -- --visuals 2>&1 | tee take/snow-candidate.log
-          ! grep -E 'SCRIPT ERROR:|FAIL ' take/snow-candidate.log
-          timeout 90s "$GODOT" --headless --path godot --script tests/everest_snow_visual_private_qa.gd 2>&1 | tee take/snow-mesh.log
-          ! grep -E 'SCRIPT ERROR:|FAIL ' take/snow-mesh.log
-          python3 - <<'PY'
-          import json
-          def records(path):
-              return [json.loads(l) for l in open(path) if l.startswith('{') and 'snow_avalanche_' in l]
-          a=records("take/snow-baseline.log");b=records("take/snow-candidate.log")
-          assert len(a)>10 and a==b,(len(a),len(b))
-          print("PASS exact visual-only unchanged Jolt release and flow events",len(a))
-          PY
+          extra=(--everest-survey-relief --trailer-close-formation --atmosphere-pilot)
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/staged_native_trailer_take.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="${{ matrix.shot }}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Encode contiguous raw frames and validate decoded motion
@@ -69,6 +60,22 @@ jobs:
           ffprobe -v error -show_streams -show_format -of json "take/${{ matrix.shot }}-staged-native-720p30.mp4" >take/encoded.json
           ffmpeg -v error -i "take/${{ matrix.shot }}-staged-native-720p30.mp4" -f null -
           cp take/frames/take.json take/
+          python3 - <<'PY'
+          import json,os,math
+          from pathlib import Path
+          old=json.loads((Path(os.environ['RUNNER_TEMP'])/'reference/take.json').read_text())
+          cur=json.loads(Path('take/take.json').read_text())
+          assert old['initial']['position']==cur['initial']['position']
+          assert old['initial']['velocity']==cur['initial']['velocity']
+          assert len(old['rows'])==len(cur['rows'])==150
+          fields=['tire','velocity','spin']
+          errors={k:max(math.dist(a[k],b[k]) for a,b in zip(old['rows'],cur['rows'])) for k in fields}
+          score_equal=all(a['score']==b['score'] and a['hits']==b['hits'] and a['snow_releases']==b['snow_releases'] and a['snow_chunks']==b['snow_chunks'] for a,b in zip(old['rows'],cur['rows']))
+          data={'physics_max_delta':errors,'score_and_slab_frames_equal':score_equal,'reference_sha':old['source_sha'],'candidate_sha':cur['source_sha']}
+          Path('take/paired-physical-trace.json').write_text(json.dumps(data,indent=2))
+          print(data)
+          assert score_equal and max(errors.values())<.005
+          PY
           rm -rf take/frames
       - uses: actions/upload-artifact@v6
         if: always()
