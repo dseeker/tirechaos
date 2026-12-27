@@ -45,7 +45,10 @@ static func apply(owner:Node3D, env:Environment, sun:DirectionalLight3D, biome:i
 	dome.set("sun_disk_color",Color("#fff5e3"))
 	dome.set("exposure",0.72 if biome==0 else 0.76)
 	dome.set("tonemap_level",0.22)
-	dome.set("ground_color",Color("#8b9b9e") if biome==0 else Color("#64636a"))
+	# Upstream multiplies lower hemisphere scattering by this color. A
+	# dark source_color creates a synthetic horizontal edge above the true
+	# terrain horizon. Neutral preserves continuous atmosphere without fake mesh.
+	dome.set("ground_color",Color.WHITE)
 	dome.set("moon_color",Color.BLACK)
 	dome.set("atm_moon_mie_intensity",0.0)
 	dome.set("atm_turbidity",0.003 if biome==0 else 0.007)
