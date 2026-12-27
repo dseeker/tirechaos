@@ -4,7 +4,12 @@ extends RefCounted
 ## primary runtime toggle. Avoid new release-default grade, blur or focus.
 static func request(kind:String)->bool:
 	var args:=OS.get_cmdline_user_args()
-	return "--film-look" in args or ("--film-"+kind) in args
+	if "--no-film-look" in args:return false
+	if "--film-look" in args or ("--film-"+kind) in args:return true
+	var tree:=Engine.get_main_loop() as SceneTree
+	if tree==null:return false
+	var settings:=tree.root.get_node_or_null("PlayerSettings")
+	return is_instance_valid(settings) and bool(settings.values.get("film_look",false))
 
 static func compatible_motion(backend:bool,tier:int,strength:float,comfort:bool,profile:String)->bool:
 	return not backend and tier>=2 and strength>.001 and not comfort and profile!="LAUNCH_WIDE"
