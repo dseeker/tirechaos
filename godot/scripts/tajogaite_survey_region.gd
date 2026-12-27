@@ -4,6 +4,7 @@ extends CalderaRegion
 ## and NOT the separate Hawaiian historical source. True metre units.
 const FLAG:="--tajogaite-survey-native"
 const IRREGULAR_HEAT_FLAG:="--tajogaite-irregular-lava"
+const THERMAL_SKIN_FLAG:="--tajogaite-lava-thermal-skin-review"
 const START:=Vector2(-12,0)
 const STAGE_NAME:="TAJOGAITE / 2024"
 # Ordinary fictional gameplay heat sites. No eruption or current hazard claim.
@@ -58,13 +59,16 @@ func survey_snapshot()->Dictionary:
 	out["launch_absolute_elevation_m"]=field.absolute_height(START.x,START.y)
 	out["measured_visual_apron_triangles"]=apron_triangles
 	out["irregular_fictional_heat_art"]=irregular_heat_enabled()
+	out["thermal_skin_fictional_heat_art"]=thermal_skin_enabled()
 	if measured_normals!=null:out["measured_normal_field"]=measured_normals.snapshot()
 	return out
 func irregular_heat_enabled()->bool:return not OS.has_feature("web") and IRREGULAR_HEAT_FLAG in OS.get_cmdline_user_args() and not "--no-tajogaite-irregular-lava" in OS.get_cmdline_user_args()
+func thermal_skin_enabled()->bool:return irregular_heat_enabled() and THERMAL_SKIN_FLAG in OS.get_cmdline_user_args() and not "--no-tajogaite-lava-thermal-skin-review" in OS.get_cmdline_user_args()
 func material()->ShaderMaterial:
 	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/tajogaite_survey.gdshader")
 	mat.set_shader_parameter("authored_heat_sites",PackedVector4Array(AUTHORED_HAZARDS))
 	mat.set_shader_parameter("irregular_heat_art",irregular_heat_enabled())
+	mat.set_shader_parameter("thermal_skin_art",thermal_skin_enabled())
 	if field.photo_texture!=null:mat.set_shader_parameter("source_ortho",field.photo_texture)
 	if measured_normals!=null and measured_normals.texture!=null:
 		mat.set_shader_parameter("measured_normal",measured_normals.texture)

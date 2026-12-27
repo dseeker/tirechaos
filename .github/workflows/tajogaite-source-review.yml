@@ -1,7 +1,7 @@
-name: Tajogaite irregular fictional lava actual native review
+name: Tajogaite thermal skin actual native review
 on:
   push:
-    branches: ['godot/tajogaite-lava-review']
+    branches: ['godot/tajogaite-lava-skin-review']
 permissions:
   contents: read
   actions: read
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [lava-base-native, lava-irregular-native, candidate-headless]
+        arm: [skin-base-native, skin-vivid-native, candidate-headless]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -33,11 +33,11 @@ jobs:
           G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
           DIR="$PWD/review/frames"
           if [[ "${{ matrix.arm }}" == candidate-headless ]]; then
-            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- --v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --tajogaite-irregular-lava "--trace=$PWD/review/actual.jsonl" --trace-stride=120 2>&1 | tee review/run.log
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- --v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --tajogaite-irregular-lava --tajogaite-lava-thermal-skin-review "--trace=$PWD/review/actual.jsonl" --trace-stride=120 2>&1 | tee review/run.log
           else
             sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
-            FLAGS=(--v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --taj-proof-target-replay "--capture-dir=$DIR" "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
-            if [[ "${{ matrix.arm }}" == lava-irregular-native ]]; then FLAGS+=(--tajogaite-irregular-lava); fi
+            FLAGS=(--v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --tajogaite-irregular-lava --taj-proof-target-replay "--capture-dir=$DIR" "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
+            if [[ "${{ matrix.arm }}" == skin-vivid-native ]]; then FLAGS+=(--tajogaite-lava-thermal-skin-review); fi
             timeout 4200 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- "${FLAGS[@]}" 2>&1 | tee review/run.log
             python3 - <<'PY'
           import json, pathlib, struct

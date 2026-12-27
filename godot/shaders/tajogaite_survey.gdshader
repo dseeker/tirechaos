@@ -7,6 +7,7 @@ uniform sampler2D source_ortho:source_color,filter_linear_mipmap_anisotropic,rep
 uniform sampler2D measured_normal:filter_linear_mipmap_anisotropic,repeat_disable;
 uniform bool use_measured_normal=false;
 uniform bool irregular_heat_art=false;
+uniform bool thermal_skin_art=false;
 uniform sampler2D rock_albedo:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D rock_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D rock_roughness:filter_linear_mipmap_anisotropic,repeat_enable;
@@ -79,6 +80,22 @@ vec4 irregular_surface(vec2 uv,float sd,float foot,float clock){
 	             *smoothstep(.88,.995,hash(cell+vec2(26.,79.)))*coverage*fine_fade;
 	float thermal=clamp(.24+.54*tongue+.19*coverage+.07*(grain-.5),0.,1.);
 	return vec4(clamp(hot+bubble*.14,0.,1.),mix(fold,.45+.15*grain,coverage),thermal,bubble);
+}
+// A second source-scope fictional liquid-skin look. Existing broad
+// continuous ribbons keep their coverage and physical hazard; finer
+// advected radiance/streaks distinguish incandescent liquid from dark crust.
+vec3 thermal_skin(vec2 chart,float foot,float clock){
+	vec2 q=chart-vec2(clock*.36,0.);
+	float bend=(heat_noise(q/vec2(2.5,.79)+vec2(39.,8.))-.5)*.51;
+	float coarse=heat_noise(q/vec2(1.65,.43)+vec2(12.,69.));
+	float fine=heat_noise(vec2(q.x/.64,(q.y+bend)/.18)+vec2(72.,21.));
+	float fine_fade=1.-smoothstep(.075,.46,foot);
+	fine=mix(.50,fine,fine_fade);
+	// Long liquid lamellae and narrow hotter torn crust edges, never
+	// tessellated polygons. Subpixel detail fades to a stable mean.
+	float streak=smoothstep(.26,.73,.53*coarse+.47*fine);
+	float ripple=(.5+.5*cos(q.x*13.0+coarse*7.7+bend*14.0))*fine_fade+.5*(1.-fine_fade);
+	return vec3(streak,clamp(.65*coarse+.35*fine,0.,1.),ripple);
 }
 void vertex(){
 	world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -179,6 +196,25 @@ void fragment(){
 			// Fine rippled crust is only shading, no physical displacement.
 			vec3 folded=vec3(axis.x,0.,axis.y)*(field.y-.5)*.24*near_weight*(1.-melt);
 			bump=bump*(1.-melt*.80)+(folded-n*dot(n,folded));
+			if(thermal_skin_art){
+				vec3 skin=thermal_skin(chart,foot,wind_clock);
+				float exposed=smoothstep(.14,.66,melt);
+				float temp=clamp(field.z*.68+skin.y*.32,0.,1.);
+				float tear=smoothstep(.30,.73,skin.x)*mix(.72,1.08,skin.z);
+				float hot_core=clamp((.36+.64*tear)*melt,0.,1.);
+				vec3 stone=crust*mix(.52,1.20,field.y);
+				vec3 vivid=mix(vec3(.20,.037,.006),vec3(.48,.12,.014),temp)
+				          *mix(.73,1.15,skin.x);
+				col=mix(col,mix(stone,vivid,exposed),mix(.52,.90,edge_in));
+				// Bounded incandescent hue, no white emissive plume. Existing
+				// glow/lighting and the exact sd<0 hazard are untouched.
+				vec3 thermal_hue=mix(vec3(1.,.075,.006),vec3(1.,.34,.026),temp);
+				float intensity=mix(380.,1180.,temp)*hot_core;
+				EMISSION=(thermal_hue*intensity+vec3(7.,.72,.05)*edge_in)*edge_in;
+				ROUGHNESS=mix(.92,.29,exposed);
+				SPECULAR=mix(.10,.29,exposed);
+				bump*=1.-exposed*.86;
+			}
 		}
 		}
 	}else if(heat>.001){

@@ -70,6 +70,7 @@ func run()->void:
 		check(p.field.values.size()==1178*933 and p.field.sample_post(-12,0)>1048.9 and p.field.sample_post(-12,0)<1049.2,"resampled measured 1m launch elevation independently pinned")
 		check(p.field.sample_post(848,470)==TajogaiteSurveyField.NODATA,"source nodata not fabricated")
 		check(bool(w.ground_material.get_shader_parameter("irregular_heat_art"))==p.irregular_heat_enabled(),"explicit irregular fictional heat material policy, no source hazard change")
+		check(bool(w.ground_material.get_shader_parameter("thermal_skin_art"))==p.thermal_skin_enabled(),"explicit bounded thermal skin policy, no source hazard change")
 		check(w.ground_material.shader.resource_path=="res://shaders/tajogaite_survey.gdshader" and w.ground_material.get_shader_parameter("authored_heat_sites")==PackedVector4Array(TajogaiteSurveyRegion.AUTHORED_HAZARDS),"native geographic photo material / exact authored heat contract")
 		if not native_dir.is_empty():
 			check(p.field.photo_texture!=null and p.field.photo_texture.get_size()==Vector2(3924,3104),"actual same-year source image loaded in rendered stage")
