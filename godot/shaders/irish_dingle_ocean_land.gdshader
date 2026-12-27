@@ -1,7 +1,13 @@
 shader_type spatial;
-render_mode diffuse_burley;
+render_mode diffuse_burley,specular_schlick_ggx;
 uniform sampler2D green_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D leafy_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform bool observed_scenic_pbr_enabled=false;
+uniform sampler2D green_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D green_ao:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D green_rough:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D leafy_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D leafy_orm:filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D observed_medium_roles:filter_linear_mipmap,repeat_disable;
 uniform sampler2D observed_macro_chroma:filter_linear_mipmap,repeat_disable;
 uniform bool observed_macro_enabled=false;
@@ -48,10 +54,28 @@ void fragment(){
  float valid=in_bounds*smoothstep(.25,.95,role.b);
  float dry=mix(.055,mix(.055,.37,role.r),valid);
  float brightness=mix(1.,mix(.65,1.35,role.g),valid);
- vec3 land=mix(textureLod(green_color,p.xz/1.6,6.).rgb,textureLod(leafy_color,p.xz/2.,6.).rgb,dry)*brightness;
+ vec2 uv=p.xz/1.6;vec2 leaf_uv=p.xz/2.;
+ vec3 land=mix(textureLod(green_color,uv,6.).rgb,textureLod(leafy_color,leaf_uv,6.).rgb,dry)*brightness;
+ // Source-supported regional ground was hard-clamped to texture mip 6 and
+ // constant roughness even for a nearby camera. Use native footprint mips,
+ // original true photographic micro maps, and the actual surveyed normal.
+ float detail=0.;float roughness=.96;float ambient=1.;float specular=.2;
+ if(observed_scenic_pbr_enabled){
+  detail=valid*(1.-smoothstep(80.,300.,distance(CAMERA_POSITION_WORLD,p)))*(1.-water_mask.b);
+  if(detail>.001){
+   vec3 refined=mix(texture(green_color,uv).rgb,texture(leafy_color,leaf_uv).rgb,dry)*brightness;
+   land=mix(land,refined,detail);
+   vec3 ar=mix(vec3(texture(green_ao,uv).r,texture(green_rough,uv).r,0.),texture(leafy_orm,leaf_uv).rgb,dry);
+   roughness=mix(.96,clamp(ar.g,.65,1.),detail);ambient=mix(1.,ar.r,detail*.5);specular=mix(.2,.35,detail);
+   vec2 xy=mix(texture(green_normal,uv).rg,texture(leafy_normal,leaf_uv).rg,dry)*2.-1.;
+   vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);vec3 perturb=vec3(xy.x,0.,xy.y);perturb-=n*dot(perturb,n);
+   NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*detail*.52),0.)).xyz);
+  }
+ }
  // Freshwater classification retained; no inferred lake surface geometry.
  land=measured_chroma(land,u,.82);
  ALBEDO=mix(land,vec3(.035,.095,.13),water_mask.b);
- ROUGHNESS=mix(.96,.27,water_mask.b);
- SPECULAR=mix(.2,.52,water_mask.b);
+ ROUGHNESS=mix(roughness,.27,water_mask.b);
+ SPECULAR=mix(specular,.52,water_mask.b);
+ AO=ambient;
 }

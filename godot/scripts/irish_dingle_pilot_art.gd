@@ -30,6 +30,7 @@ var scenic_detail_cells:Dictionary={}
 var scenic_old_cells_removed:=0
 var stream_system
 var source_macro:Dictionary={"requested":false,"bound":false}
+var scenic_pbr:Dictionary={"requested":false,"bound":false}
 var status:="unconfigured"
 func configure(w:Node3D,p:IrishDingleSourcePilot)->void:
  scene=w;world=w;profile=p
@@ -54,6 +55,7 @@ func prepare_materials()->void:
  texture_param(far_mat,"observed_medium_roles",SOURCE+"medium_field_roles.png")
  texture_param(far_mat,"ocean_source_mask",SOURCE+"ocean_source_mask.png")
  bind_measured_macro()
+ bind_scenic_pbr()
 # Directly verified data texture, no source-colour decode. Area-averaged
 # official RGB-derived chroma is confidence-premultiplied and has its own
 # independent mip chain. Native optional only, never raw aerial albedo.
@@ -75,6 +77,20 @@ func bind_measured_macro()->void:
  for mat in [near_mat,far_mat]:
   mat.set_shader_parameter("observed_macro_chroma",source);mat.set_shader_parameter("observed_macro_enabled",true)
  source_macro={"requested":true,"bound":near_mat.get_shader_parameter("observed_macro_chroma")==source and far_mat.get_shader_parameter("observed_macro_chroma")==source,"status":"actual verified official source-derived data texture bound in both native terrain materials","sha256":MACRO_SHA,"source_size_px":[source.get_width(),source.get_height()],"actual_mip_levels":img.get_mipmap_count()+1,"actual_native_data_format":"RGBA8 no source_color sampler","actual_max_texture_data_bytes":img.get_data_size(),"actual_supported_1m_source_area_m2":1574673,"actual_source_luminance_not_applied":true,"scope":"observed confidence-weighted source chroma normalized to existing base physical PBR luminance; normal/roughness/AO terrain/colliders unchanged; no full source stage claim"}
+# Exact same locally authenticated material assets already used close to the
+# tire; no fabricated PBR textures, terrain displacement or physical changes.
+func bind_scenic_pbr()->void:
+ var requested:bool=not OS.has_feature("web") and "--irish-dingle-scenic-pbr" in OS.get_cmdline_user_args()
+ scenic_pbr={"requested":requested,"bound":false}
+ if not requested:return
+ for key in ["green_normal","green_ao","green_rough","leafy_normal","leafy_orm"]:
+  var actual:Variant=near_mat.get_shader_parameter(key)
+  if not actual is Texture2D:return
+  far_mat.set_shader_parameter(key,actual)
+ near_mat.set_shader_parameter("observed_scenic_pbr_enabled",true);far_mat.set_shader_parameter("observed_scenic_pbr_enabled",true)
+ var same:=true
+ for key in ["green_normal","green_ao","green_rough","leafy_normal","leafy_orm"]:same=same and near_mat.get_shader_parameter(key)==far_mat.get_shader_parameter(key)
+ scenic_pbr={"requested":true,"bound":same,"actual_shared_authentic_maps":5,"actual_auto_footprint_mip":true,"actual_prior_fixed_mip":6.,"actual_near_full_detail_m":80.,"actual_far_end_m":300.,"scope":"actual source-supported scenic terrain and collar PBR maps only, no visual geometry or physics changes"}
 func build_geometry()->bool:
  prepare_materials()
  if not build_terrain() or not actual_collar() or not stones():
@@ -94,7 +110,7 @@ func sync(p:Vector3)->void:
 func snapshot()->Dictionary:
  var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
  stats.erase("actual_source")
- return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
 func lighting()->bool:
  var env_node:=WorldEnvironment.new()
  var e:=Environment.new()

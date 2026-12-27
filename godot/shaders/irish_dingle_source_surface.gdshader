@@ -6,6 +6,7 @@ uniform sampler2D measured_relative_field:filter_linear_mipmap,repeat_disable;
 uniform sampler2D observed_medium_roles:filter_linear_mipmap,repeat_disable;
 uniform sampler2D observed_macro_chroma:filter_linear_mipmap,repeat_disable;
 uniform bool observed_macro_enabled=false;
+uniform bool observed_scenic_pbr_enabled=false;
 uniform sampler2D green_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D green_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D green_ao:filter_linear_mipmap_anisotropic,repeat_enable;
@@ -50,7 +51,20 @@ void fragment(){
  vec2 mu=(world_p.xz-vec2(-1230.,-1470.))/vec2(2000.,3000.);float inside=step(0.,mu.x)*step(0.,mu.y)*step(mu.x,1.)*step(mu.y,1.);
  vec3 mr=texture(observed_medium_roles,mu).rgb;float valid=inside*smoothstep(.25,.95,mr.b);float dry=mix(.055,mix(.055,.37,mr.r),valid);float brightness=mix(1.,mix(.65,1.35,mr.g),valid);
  vec3 far_color=mix(textureLod(green_color,uv,6.).rgb,textureLod(leafy_color,leaf_uv,6.).rgb,dry)*brightness;
+ float detail=0.;
+ vec3 far_arm=vec3(1.,.96,0.);
+ if(observed_scenic_pbr_enabled){
+  detail=valid*(1.-smoothstep(80.,300.,distance(CAMERA_POSITION_WORLD,world_p)));
+  if(detail>.001){
+   vec3 refined=mix(texture(green_color,uv).rgb,texture(leafy_color,leaf_uv).rgb,dry)*brightness;
+   far_color=mix(far_color,refined,detail);
+   far_arm=mix(vec3(texture(green_ao,uv).r,texture(green_rough,uv).r,0.),texture(leafy_orm,leaf_uv).rgb,dry);
+   vec2 xy=mix(texture(green_normal,uv).rg,texture(leafy_normal,leaf_uv).rg,dry)*2.-1.;
+   vec3 n0=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);vec3 perturb=vec3(xy.x,0.,xy.y);perturb-=n0*dot(perturb,n0);
+   NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n0+perturb*t*detail*.52),0.)).xyz);
+  }
+ }
  float sea=1.-smoothstep(-42.45,-41.,world_p.y);far_color=mix(far_color,vec3(.035,.095,.13),sea);
  vec3 base=mix(near_color,far_color,t);
- ALBEDO=measured_chroma(base,mu,mix(.55,.82,t));NORMAL_MAP=mix(near_n,vec3(.5,.5,1.),t);NORMAL_MAP_DEPTH=1.;AO=mix(arm.r,1.,t);ROUGHNESS=mix(clamp(arm.g,.65,1.),mix(.96,.27,sea),t);METALLIC=0.;SPECULAR=mix(.35,mix(.2,.52,sea),t);
+ ALBEDO=measured_chroma(base,mu,mix(.55,.82,t));NORMAL_MAP=mix(near_n,vec3(.5,.5,1.),t);NORMAL_MAP_DEPTH=1.;AO=mix(arm.r,mix(1.,far_arm.r,detail*.5*(1.-sea)),t);ROUGHNESS=mix(clamp(arm.g,.65,1.),mix(mix(.96,clamp(far_arm.g,.65,1.),detail),.27,sea),t);METALLIC=0.;SPECULAR=mix(.35,mix(mix(.2,.35,detail),.52,sea),t);
 }
