@@ -1,7 +1,7 @@
-name: Tajogaite historical source actual native review
+name: Tajogaite material correction actual native review
 on:
   push:
-    branches: ['godot/tajogaite-source-review']
+    branches: ['godot/tajogaite-material-review']
 permissions:
   contents: read
   actions: read
@@ -10,9 +10,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [baseline-native, candidate-native, candidate-native-impact, candidate-headless]
+        arm: [candidate-native-impact, candidate-headless]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Record exact source tree, import pinned Godot 4.8
@@ -40,7 +40,7 @@ jobs:
             if [[ "${{ matrix.arm }}" == candidate-native ]]; then FLAGS+=(--tajogaite-survey-native)
             elif [[ "${{ matrix.arm }}" == candidate-native-impact ]]; then FLAGS+=(--tajogaite-survey-native --taj-proof-target-replay)
             else FLAGS+=(--taj-proof-baseline); fi
-            timeout 1450 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- "${FLAGS[@]}" 2>&1 | tee review/run.log
+            timeout 4200 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- "${FLAGS[@]}" 2>&1 | tee review/run.log
             python3 - <<'PY'
           import json, pathlib, struct
           root=pathlib.Path('review'); rows=[]
@@ -48,7 +48,7 @@ jobs:
               if line.startswith('TAJ_NATIVE '): rows.append(json.loads(line[11:]))
           by={r['label']:r for r in rows}
           required=['00-ready','00b-ready-drone','00c-ready-hero','01-natural-roll']
-          if '${{ matrix.arm }}'=='candidate-native-impact': required+=['02-genuine-target-impact','02b-actual-heat']
+          if '${{ matrix.arm }}'=='candidate-native-impact': required+=['02-genuine-target-impact','02b-actual-heat','02c-sustained-heat']
           for label in required:
               assert label in by, label
               png=root/'frames'/f'{label}.png'

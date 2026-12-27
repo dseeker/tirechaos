@@ -40,33 +40,63 @@ void fragment(){
 	vec3 photo=texture(source_ortho,uv).rgb;
 	vec3 n=normalize(world_n);
 	vec3 w=pow(abs(n),vec3(4.));w/=max(.001,w.x+w.y+w.z);
-	vec3 detail=texture(rock_albedo,world_p.zy/2.42).rgb*w.x
-	          +texture(rock_albedo,world_p.xz/2.42).rgb*w.y
-	          +texture(rock_albedo,world_p.xy/2.42).rgb*w.z;
-	float luma=dot(detail,vec3(.2126,.7152,.0722));
-	float near_weight=(1.-smoothstep(8.,95.,length(VERTEX)))*(distant_backdrop?.12:1.);
-	// Keep unique source macro color and morphology; a bounded small-scale
-	// modulator adds real close-up rock texture without a new repeating
-	// kilometer pattern. Not a claim of measured surface reflectance.
-	vec3 col=clamp(photo*1.58+vec3(.012),0.,.75)*mix(1.,clamp(.65+luma*4.,.70,1.35),near_weight);
-	vec3 nm=texture(rock_normal,world_p.xz/2.42).xyz*2.-1.;
-	NORMAL_MAP=normalize(vec3(nm.xy*.60,nm.z))*.5+.5;
-	NORMAL_MAP_DEPTH=near_weight*smoothstep(.35,.8,abs(n.y))*.96;
-	ROUGHNESS=mix(.92,clamp(texture(rock_roughness,world_p.xz/2.42).r,.65,.98),near_weight);
-	SPECULAR=.21;
+	float near_weight=(1.-smoothstep(8.,95.,length(VERTEX)))*(distant_backdrop?0.:1.);
+	float fine_weight=(1.-smoothstep(5.,40.,length(VERTEX)))*near_weight;
+	vec3 col=clamp(photo*1.24+vec3(.009),0.,.70);
+	vec3 bump=vec3(0.);
+	ROUGHNESS=.96;
+	SPECULAR=.12;
 	AO=1.;
+	if(near_weight>.001){
+		// Genuine scanned rock in world metres, two scales. Preserve the unique
+		// same-year PNOA macro color; neither blend changes source elevations.
+		vec3 tex_x=texture(rock_albedo,world_p.zy/2.42).rgb;
+		vec3 tex_y=texture(rock_albedo,world_p.xz/2.42).rgb;
+		vec3 tex_z=texture(rock_albedo,world_p.xy/2.42).rgb;
+		vec3 detail=tex_x*w.x+tex_y*w.y+tex_z*w.z;
+		float luma=dot(detail,vec3(.2126,.7152,.0722));
+		vec3 grain=texture(rock_albedo,world_p.zy/.72).rgb*w.x
+		          +texture(rock_albedo,world_p.xz/.72).rgb*w.y
+		          +texture(rock_albedo,world_p.xy/.72).rgb*w.z;
+		float fine_luma=dot(grain,vec3(.2126,.7152,.0722));
+		// Orthophoto contains baked illumination. The local scan supplies
+		// small-scale contrast, not a fictional new lithology or displacement.
+		col*=mix(1.,clamp(.65+luma*5.0,.62,1.52),near_weight)
+		         *mix(1.,clamp(.75+fine_luma*3.4,.74,1.28),fine_weight);
+		// Triplanar tangent gradients projected into world space, then onto the
+		// source normal's actual tangent plane: steep walls receive the same
+		// real micro-normal texture, without the prior horizontal-only smear.
+		vec3 nx=texture(rock_normal,world_p.zy/2.42).xyz*2.-1.;
+		vec3 ny=texture(rock_normal,world_p.xz/2.42).xyz*2.-1.;
+		vec3 nz=texture(rock_normal,world_p.xy/2.42).xyz*2.-1.;
+		vec3 nx2=texture(rock_normal,world_p.zy/.72).xyz*2.-1.;
+		vec3 ny2=texture(rock_normal,world_p.xz/.72).xyz*2.-1.;
+		vec3 nz2=texture(rock_normal,world_p.xy/.72).xyz*2.-1.;
+		vec3 p1=vec3(0.,nx.y,nx.x)*w.x+vec3(ny.x,0.,ny.y)*w.y+vec3(nz.x,nz.y,0.)*w.z;
+		vec3 p2=vec3(0.,nx2.y,nx2.x)*w.x+vec3(ny2.x,0.,ny2.y)*w.y+vec3(nz2.x,nz2.y,0.)*w.z;
+		bump=(p1-n*dot(p1,n))*near_weight*1.55+(p2-n*dot(p2,n))*fine_weight*.62;
+		float r=texture(rock_roughness,world_p.zy/2.42).r*w.x
+		       +texture(rock_roughness,world_p.xz/2.42).r*w.y
+		       +texture(rock_roughness,world_p.xy/2.42).r*w.z;
+		ROUGHNESS=mix(.96,clamp(.73+r*.24,.80,.98),near_weight);
+	}
 	// Fictional heat is a separate, clearly authored game layer, not a
 	// recorded eruption. Match the CPU's six signed-distance ellipses.
 	float sd=heat_distance(world_p.xz);
 	float heat=distant_backdrop?0.:(1.-smoothstep(-.4,.4,sd));
+	float foot=max(length(dFdx(world_p.xz)),length(dFdy(world_p.xz)));
 	if(heat>.001){
 		vec2 p=world_p.xz/1.26+vec2(wind_clock*.07,-wind_clock*.03);
 		float hot=veins(p);
+		// Retain warm visible liquid/crust; prevent a huge white HDR blob.
+		// On thin subpixel channels converge to a stable bounded mean.
+		hot=mix(hot,.20,smoothstep(.15,.80,foot));
 		col=mix(col,vec3(.065,.025,.018),heat);
 		col=mix(col,vec3(.34,.055,.006),heat*hot);
-		EMISSION=vec3(2200.,250.,15.)*heat*hot+vec3(30.,4.,.3)*heat;
-		ROUGHNESS=mix(ROUGHNESS,.55,heat);
-		NORMAL_MAP_DEPTH*=1.-heat*.55;
+		EMISSION=(vec3(200.,25.,1.5)*hot+vec3(6.,.65,.045))*heat;
+		ROUGHNESS=mix(ROUGHNESS,.70,heat);
+		bump*=1.-heat*.55;
 	}
+	NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(n+bump));
 	ALBEDO=col;
 }

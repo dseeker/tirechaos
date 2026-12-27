@@ -16,12 +16,14 @@ func snap(g:Node3D,label:String)->void:
 	if native_dir.is_empty():return
 	paused=true
 	var pose:Transform3D=g.tire.global_transform
+	RenderingServer.viewport_set_active(root.get_viewport_rid(),true)
 	RenderingServer.render_loop_enabled=true
 	for i in 12:await RenderingServer.frame_post_draw
 	var rc:=root.get_texture().get_image().save_png(native_dir.path_join(label+".png"))
 	print("TAJ_NATIVE ",JSON.stringify({"label":label,"camera":LabTrace.vec(g.camera.global_position),"tire":LabTrace.vec(g.tire.global_position),"fov":g.camera.fov,"shot":g.camera.shot,"speed":g.tire.linear_velocity.length(),"path":g.total_path,"score":g.stage_score,"state":g.state,"render":RenderingServer.get_current_rendering_method()}))
 	check(rc==OK and g.tire.global_transform==pose,"actual native unaltered subject "+label)
 	RenderingServer.render_loop_enabled=false
+	RenderingServer.viewport_set_active(root.get_viewport_rid(),false)
 	paused=false;proof_count+=1
 func ray_error(g:Node3D,p:Vector2)->float:
 	var w:MountainWorld=g.world;var y:=w.surface_fx_height(p.x,p.y)
@@ -38,6 +40,7 @@ func run()->void:
 	if not native_dir.is_empty() and DisplayServer.get_name()!="headless":
 		DirAccess.make_dir_recursive_absolute(native_dir)
 		RenderingServer.render_loop_enabled=false
+		RenderingServer.viewport_set_active(root.get_viewport_rid(),false)
 	else:native_dir=""
 	check(not WorldPreviewProfile.enabled(TajogaiteSurveyRegion.FLAG,PackedStringArray([TajogaiteSurveyRegion.FLAG]),false,true),"explicit Web fallback policy")
 	check(not WorldPreviewProfile.enabled(TajogaiteSurveyRegion.FLAG,PackedStringArray(),true,false),"native default remains authored Caldera")
@@ -146,12 +149,13 @@ func run()->void:
 					heated_moving+=1
 					if not is_finite(heat_ray):heat_ray=ray_error(g,Vector2(g.tire.global_position.x,g.tire.global_position.z))
 					if not native_dir.is_empty() and not FileAccess.file_exists(native_dir.path_join("02b-actual-heat.png")):await snap(g,"02b-actual-heat")
+					if not native_dir.is_empty() and heated_moving>=60 and not FileAccess.file_exists(native_dir.path_join("02c-sustained-heat.png")):await snap(g,"02c-sustained-heat")
 			if not native_dir.is_empty() and not captured_live and g.state=="RUNNING" and g.total_path>22.:
 				await snap(g,"01-natural-roll");captured_live=true
 			if not native_dir.is_empty() and not captured_hit and g.career_hits.hits.size()>0 and g.state=="RUNNING":
 				await snap(g,"02-genuine-target-impact");captured_hit=true
 			if g.state!="RUNNING":break
-			if not native_dir.is_empty() and (not target_replay or (captured_hit and heated_moving>0)) and g.total_path>85.:
+			if not native_dir.is_empty() and (not target_replay or (captured_hit and heated_moving>=60)) and g.total_path>85.:
 				await snap(g,"03-natural-downhill");break
 		var ending:bool=g.state=="RESULTS";var rest:Dictionary=g.run_rest.snapshot()
 		var true_rest:bool=ending and not g.run_failed and float(rest.rest_seconds)>=1.99 and bool(rest.supported)
@@ -179,8 +183,9 @@ func run()->void:
 	if not native_dir.is_empty():
 		check(proof_count>=2 and total_path>20.,"actual native ready + ordinary moving gameplay captures")
 		if target_replay:
-			check(hits.size()>0 and heated_moving_total>0,"native legal action replay has actual target impact and moving heat contact")
+			check(hits.size()>0 and heated_moving_total>=60,"native legal action replay has actual target impact and sustained moving heat contact")
 			print("TAJ_HIT_LEDGER ",JSON.stringify(hits))
 	print("TAJ_SUMMARY ",JSON.stringify({"baseline":baseline,"complete":complete,"total_path_m":total_path,"max_speed_mps":max_speed,"hits":hits.size(),"moving_heat_ticks_verified":heated_moving_total,"captures":proof_count,"shots":shot_rows,"checks":checks,"failures":failures}))
 	print("TAJOGAITE ACTUAL STAGE QA ",checks," checks, ",failures," failures")
+	if not native_dir.is_empty():RenderingServer.viewport_set_active(root.get_viewport_rid(),true)
 	quit(1 if failures>0 else 0)
