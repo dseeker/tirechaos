@@ -30,6 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
           sudo apt-get update -qq
           sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
           mkdir -p "$DINGLE_NATIVE_OUTPUT"
