@@ -59,6 +59,7 @@ var caldera_biome_scatter:CalderaBiomeScatter
 var regional_profile:RegionalTerrainScale
 var dolomite_survey_fallback_status:=""
 var highland_survey_art:RefCounted
+var highland_survey_water:HighlandSurveyWater
 var highland_survey_ecology:Node3D
 var highland_survey_exterior:Node3D
 var highland_playable_canopy:HighlandPlayableCanopy
@@ -101,6 +102,7 @@ func lake_distance(x: float,z: float) -> float:
 	return d
 
 func water_site_at(x: float,z: float) -> int:
+	if highland_survey_water!=null:return 0 if highland_survey_water.contains(x,z) else -1
 	if biome!=4: return -1
 	for i in TARN_SITES.size():
 		var site: Dictionary=TARN_SITES[i]
@@ -110,6 +112,7 @@ func water_site_at(x: float,z: float) -> int:
 
 func water_surface_at(x: float,z: float) -> float:
 	var site:=water_site_at(x,z)
+	if highland_survey_water!=null:return highland_survey_water.level if site>=0 else -999.0
 	return float(TARN_SITES[site].level) if site>=0 else -999.0
 
 func in_lake(x: float,z: float) -> bool:
@@ -235,6 +238,7 @@ func height(x: float,z: float) -> float:
 	return value
 
 func surface_kind(x: float,z: float) -> String:
+	if highland_survey_water!=null and in_lake(x,z):return "WATER"
 	if regional_profile is IrishMappedTerrain:return regional_profile.surface_kind(x,z)
 	if regional_profile is CalderaRegion:return "LAVA" if regional_profile.is_lava(x,z) else "BASALT"
 	if biome==3 and absf(z-8.0-2.0*sin(x*0.14))<1.6:
@@ -384,6 +388,14 @@ func build(index: int, detailed: bool = true) -> void:
 		irish_rock_field.build()
 	preload("res://scripts/whimsical_target_sites.gd").augment(self)
 	_spawn_birds()
+	# Install after all prior scenery/target placement; source water changes only
+	# actual localized wet contact, never the existing body/target deck.
+	if HighlandSurveyWater.allowed(regional_profile):
+		var actual_water:=HighlandSurveyWater.new()
+		if actual_water.load_source(regional_profile) and actual_water.attach_visual(self):
+			highland_survey_water=actual_water;lake_materials.append(actual_water.material)
+			print("HIGHLAND OBSERVED LOCH ",JSON.stringify(actual_water.snapshot()))
+		else:push_warning("Observed loch unavailable: "+actual_water.status)
 
 func _lighting(detailed: bool) -> void:
 	var profile: Dictionary = BIOMES[biome]
@@ -943,7 +955,7 @@ func _lake() -> void:
 	if is_instance_valid(env) and not WebProfile.compatibility(): env.ssr_enabled=true
 
 func add_lake_impulse(p: Vector3,velocity: Vector3,radius: float,skip: bool) -> void:
-	if biome!=4: return
+	if biome!=4 and highland_survey_water==null: return
 	var strength:=clampf(0.40+velocity.length()*0.035,0.45,1.15)*(1.0 if skip else 0.75)
 	lake_impacts.append(Vector4(p.x,p.z,life_clock,strength))
 	lake_records.append({"position":p,"velocity":velocity,"radius":radius,"skip":skip,"born":life_clock})
@@ -956,7 +968,7 @@ func lake_snapshot() -> Dictionary:
 	return {"clock":lake_render_clock,"impacts":lake_impacts.duplicate(),"records":lake_records.duplicate(true)}
 
 func apply_lake_snapshot(frame: Dictionary) -> void:
-	if biome!=4: return
+	if biome!=4 and highland_survey_water==null: return
 	lake_impacts.assign(frame.impacts)
 	lake_records.assign(frame.records)
 	_update_lake_material_at(float(frame.clock))

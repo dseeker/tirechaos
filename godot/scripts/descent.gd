@@ -1487,7 +1487,7 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	dust_cooldown=maxf(0.0,dust_cooldown-delta)
 	if v.length()>4.0 and clearance<0.16 and dust_cooldown<=0:
 		dust_cooldown=0.25
-		if not is_instance_valid(terrain_fx) or surface not in ["GRASS","DIRT"]:
+		if (not is_instance_valid(terrain_fx) or surface not in ["GRASS","DIRT"]) and not (world.highland_survey_water!=null and surface=="WATER"):
 			_dust_cloud(Vector3(p.x,world.height(p.x,p.z)+0.18,p.z),false)
 
 func _scenery_impacts(after:Vector3)->void:
@@ -1865,7 +1865,7 @@ func _record_sample() -> void:
 	var sample: Dictionary={"tire":tire.transform,"camera":camera.transform,"fov":camera.fov,"lens":camera.lens_snapshot(),"shot":camera.shot,"targets":{},"light_cartons":{},"fragments":{},"birds":{},"animals":{},"payload_count":powers.scraps.size(),"deformation":tire.deformation.snapshot(),"surface_transfer":tire_finish.snapshot()}
 	sample["route_rings"]=challenges.snapshot()
 	if is_instance_valid(world.scenery):sample["scenery"]=world.scenery.snapshot()
-	if biome==4: sample["lake"]=world.lake_snapshot()
+	if biome==4 or world.highland_survey_water!=null: sample["lake"]=world.lake_snapshot()
 	if is_instance_valid(world.caldera_vfx):sample["thermal"]=[world.caldera_vfx.char_damage,world.caldera_vfx.heat_level]
 	if is_instance_valid(world.farm_props): sample["farm_sections"]=world.farm_props.snapshot()
 	for target in world.targets.get_children():

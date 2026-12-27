@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "name": "Loch Achtriochtan (conservative source-derived flat component)",
+  "map_source": "Ordnance Survey OS OpenMap Local, NN_SurfaceWater_Area, file October 2026",
+  "source_url": "https://api.os.uk/downloads/v1/products/OpenMapLocal/downloads?area=NN&format=ESRI%C2%AE+Shapefile&redirect",
+  "source_archive_md5": "1fb46bce2764a0d00f24b8ba8d6b97ed",
+  "source_archive_sha256": "12eb7d810af6edd125d582fa30c142e11baa4c1a2e16c14e430c7aab552377b1",
+  "source_shp_sha256": "298f7ef76260e38e7cbd9e2ea8196342443f2d5cde1b084295ce14daff8e3097",
+  "source_dbf_sha256": "5aab730f2258867125bbb29580c64bd8ef92a584c5994db983687206a2034ec1",
+  "source_prj_sha256": "ad96eed627c47af784bec8e46b066c9ed71838479489aa4e5456bfcd8b2495cd",
+  "polygon_id": "85C49003-6F5F-4588-8925-CDC92ED6EA17",
+  "license": "Open Government Licence v3",
+  "attribution": "Contains OS data \u00a9 Crown copyright and database right 2026; Scottish Public Sector LiDAR \u00a9 Scottish Government/SEPA/Scottish Water; NatureScot / Space Intelligence Habitat and Land Cover Map Scotland 2024",
+  "crs": "EPSG:27700",
+  "dtm_float32_sha256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "nature_scot_pixel_sha256": "04e8ab14cf21f235e8b80df283268e80c993832ca625559f44db4e42482ba10e",
+  "source_polygon_posts_in_full_DTM": 184003,
+  "source_polygon_elevation_quantiles_m": [
+    86.12999725341797,
+    86.62999725341797,
+    86.66000366210938,
+    86.72000122070312,
+    92.06999969482422,
+    115.87999725341797
+  ],
+  "flat_component_center_m": 86.66000366210938,
+  "flat_component_tolerance_m": 0.2,
+  "flat_connected_posts": 144753,
+  "flat_component_class_counts": {
+    "1": 140664,
+    "6": 627,
+    "7": 1534,
+    "12": 535,
+    "22": 1393
+  },
+  "flat_component_elevation_quantiles_m": [
+    86.47000122070312,
+    86.52999877929688,
+    86.62000274658203,
+    86.6500015258789,
+    86.68000030517578,
+    86.69999694824219,
+    86.72000122070312,
+    86.7699966430664,
+    86.86000061035156
+  ],
+  "name_seed_bng": [
+    214192.0,
+    756734.0
+  ],
+  "surface_level_absolute_m": 86.86,
+  "datum_offset_m": 70.0,
+  "width": 581,
+  "height": 444,
+  "spacing_m": 0.999994399999996,
+  "world_origin_xz": [
+    -1236.9931399999768,
+    -964.9945959999459
+  ],
+  "raster_cell_index_origin_rc": [
+    1041,
+    439
+  ],
+  "mask_sha256": "4f78fbf1396aa2356c3abbefff40ccc4a7ef4dcf41189b8e2dbfc645d0a0b9d0",
+  "cell_count": 142810,
+  "row_runs": 872,
+  "covered_area_m2": 142808.40053247736,
+  "source_cell_policy": "all four original measured posts in the named connected \u00b10.20m component; all 25 quarter-step subcell witnesses inside original OS polygon; no interpolation of water presence",
+  "physical_limit": "No bathymetry in LiDAR; preserve all source terrain/collision. Surface level is upper representative skin across measured flat observations, not surveyed depth or water level gauge. Existing shallow-water interaction is game approximation. Rising river and other mapped waters remain excluded."
+}
