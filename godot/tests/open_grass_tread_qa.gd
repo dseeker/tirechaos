@@ -31,38 +31,73 @@ func check(ok:bool,label:String)->void:
  print(("PASS " if ok else "FAIL ")+label)
 func ticks(n:int)->void:
  for i in n:await physics_frame
+var route:Dictionary={}
+func _habitat_density(p:Vector2)->float:
+ var eco:RegionalGroundEcology=g.world.regional_upland_landscape.ground_ecology
+ if not eco._is_clear(p) or not Rect2(eco.profile.minimum,eco.profile.dimensions()).has_point(p) or g.world.in_lake(p.x,p.y):return 0.
+ if not g.world.surface_kind(p.x,p.y) in ["GRASS","DIRT"]:return 0.
+ if eco.profile is IrishMappedTerrain and not eco.profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:return 0.
+ var h:float=g.world.surface_fx_height(p.x,p.y);var n:Vector3=eco.profile.normal_at(p.x,p.y)
+ var cover:Color
+ if is_instance_valid(eco.geo.landcover):cover=eco.geo.landcover.weights(p,h,n)
+ else:cover=eco.geo._habitat(p,h,n).cover
+ var wet:=clampf(cover.r+cover.g*.72 if stage==0 else cover.r+cover.b*.35,0.,1.)
+ return clampf(.20+.82*wet-1.10*cover.a,0.,.98)*smoothstep(.72,.91,n.y)*(.68 if stage==1 else 1.)
+func _choose_highland_legal_grass()->bool:
+ # Search actual existing physical terrain and shared landcover, before
+ # release only; exact public FreeExplorePlacement validator checks slope,
+ # ground ray and unobstructed tire envelope. No target/body creation.
+ var spec:Dictionary=Runtime.Art.lookup("ultra_mining_truck")
+ var options:Array[Dictionary]=[]
+ for x in [220.,360.,500.,680.,860.,1040.,1220.,1420.,1640.,1840.]:
+  for z in [0.,65.,-65.,130.,-130.,250.,-250.,390.,-390.,530.,-530.]:
+   var p:=Vector2(x,z)
+   var n:Vector3=g.world.normal_at(p.x,p.y)
+   if n.y<.83 or n.y>.998 or _habitat_density(p)<.29:continue
+   if not FreeExplorePlacement.unsafe(g.world,p,spec).is_empty():continue
+   var heading:=atan2(n.z,n.x)
+   for offset in [0.,20.,-20.]:
+    var a:=heading+deg_to_rad(offset);var dir:=Vector2(cos(a),sin(a))
+    var quality:=0.;var valid:=true
+    for distance in [0.,2.,4.,6.,8.,12.,16.]:
+     var q:=p+dir*distance;var density:=_habitat_density(q)
+     if density<.24 or g.world.normal_at(q.x,q.y).y<.83:valid=false;break
+     quality+=density
+    if valid:options.append({"p":p,"heading":a,"quality":quality})
+ options.sort_custom(func(a,b):return a.quality>b.quality)
+ for option in options.slice(0,12):
+  var deg:=wrapf(rad_to_deg(float(option.heading)),-180.,180.)
+  g.aim_slider.value=clampf(deg,-180.,180.)
+  var placed:Dictionary=await g.explore_place(option.p,"ultra_mining_truck")
+  if not placed.get("ok",false):continue
+  route={"mode":"public_free_explore","point":[option.p.x,option.p.y],"heading_deg":g.aim_slider.value,"habitat_quality":option.quality,"seat":LabTrace.vec(placed.position),"ground_y":placed.ground_y,"normal_y":placed.normal_y}
+  g.exploration_panel.close()
+  return true
+ return false
 func setup()->bool:
- g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);await ticks(6)
+ if stage==1:set_meta(FreeExplorePlacement.STAGE_META,1)
+ g=load("res://scenes/descent_explore.tscn" if stage==1 else "res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);await ticks(8)
  g.career.read_only=true
- for i in 6:
-  g.career.progress.clean_stars[i]=3
-  g.career.progress.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
- # Actual practice garage selection of the largest tire through the existing
- # developer sandbox in this read-only test, not a forged physical body.
- if stage==1:g.career.progress.developer_sandbox=true
- if not g._career_set_stage(stage,Runtime.Progress.Mode.PRACTICE if stage==1 else Runtime.Progress.Mode.CAREER):return false
- g._select_tire(14 if stage==1 else 0)
+ if stage==1:
+  if not await _choose_highland_legal_grass():return false
+ else:
+  for i in 6:
+   g.career.progress.clean_stars[i]=3
+   g.career.progress.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
+  if not g._career_set_stage(0,Runtime.Progress.Mode.CAREER):return false
+  g._select_tire(0)
+  g.aim_slider.value=0.0
+  route={"mode":"ordinary_career","heading_deg":0.0}
  await ticks(8)
  if g.career.selected_id!=("ultra_mining_truck" if stage==1 else "child_bike"):return false
  g.slow_enabled=false;g.camera.manual=DescentCamera.Shot.SKATE
- g.aim_slider.value=0.0;g.power_slider.value=g.power_slider.max_value
+ g.power_slider.value=g.power_slider.max_value
  return g.state=="READY" and is_instance_valid(g.world.regional_upland_landscape) and is_instance_valid(g.world.regional_upland_landscape.ground_ecology)
 func actual_contact()->Dictionary:
  var p:=Vector3.ZERO;var v:=Vector3.ZERO;var j:=0.
- var eco:RegionalGroundEcology=g.world.regional_upland_landscape.ground_ecology
  for m in g.tire.surface_manifolds:
   if not is_instance_valid(m.collider) or m.collider!=g.world.surface or float(m.impulse)<=.00001:continue
-  if not g.world.surface_kind(m.point.x,m.point.z) in ["GRASS","DIRT"] or g.world.in_lake(m.point.x,m.point.z):continue
-  var q:=Vector2(m.point.x,m.point.z)
-  if not eco._is_clear(q) or not Rect2(eco.profile.minimum,eco.profile.dimensions()).has_point(q):continue
-  if eco.profile is IrishMappedTerrain and not eco.profile.class_at(q) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:continue
-  var h:float=g.world.surface_fx_height(q.x,q.y);var n:Vector3=eco.profile.normal_at(q.x,q.y)
-  var cover:Color
-  if is_instance_valid(eco.geo.landcover):cover=eco.geo.landcover.weights(q,h,n)
-  else:cover=eco.geo._habitat(q,h,n).cover
-  var wet:=clampf(cover.r+cover.g*.72 if stage==0 else cover.r+cover.b*.35,0.,1.)
-  var density:=clampf(.20+.82*wet-1.10*cover.a,0.,.98)*smoothstep(.72,.91,n.y)*(.68 if stage==1 else 1.)
-  if density<=.045:continue
+  if _habitat_density(Vector2(m.point.x,m.point.z))<=.045:continue
   p+=Vector3(m.point)*float(m.impulse);v+=Vector3(m.velocity)*float(m.impulse);j+=float(m.impulse)
  if j<=.00001:return {}
  return {"point":p/j,"velocity":v/j,"impulse":j}
@@ -145,7 +180,7 @@ func run()->void:
  await snap("01-ready")
  g.launch();await ticks(2)
  check(g.state=="RUNNING","actual ordinary legal launch initiated")
- for i in 240:
+ for i in (360 if stage==1 else 240):
   await physics_frame
   var contact:=actual_contact()
   var matched_contact:=prior_contact
@@ -177,7 +212,7 @@ func run()->void:
   check(shot.peak_total_instances<=limits.x and shot.peak_total_triangles<=limits.y,"bounded actual stable stream instance and triangle budgets")
   if not output.is_empty():
    check(roots_checked>30 and support_error<.002,"actual native individual blade roots exact to existing physical ground")
-   check(root_removed==0 and root_changed==0,"actual common near roots neither removed nor changed LOD")
+   check(root_added==0 and root_removed==0 and root_changed==0,"actual common near roots neither added, removed nor changed LOD")
   # Observe recovery from actual stamped point while ordinary physical
   # simulation continues; no body move/stop/force. Report if later crossed.
   if not mark.is_empty():
@@ -190,7 +225,7 @@ func run()->void:
    mark["mid_age_s"]=atlas.now-start_time;mark["mid_amount"]=atlas.amount_at(point);mark["page_present"]=atlas.pages.has(atlas._key(point));mark["before_recovery_amount"]=previous
    check(mark.mid_age_s>=OpenGrassTreadAtlas.RECOVERY*.77 and mark.page_present and mark.mid_amount<float(mark.stored),"actual sampled contacted grass recovers inside resident source page")
    if not output.is_empty():await diagnostic("04-actual-recovery-diagnostic",Vector3(mark.point[0],mark.point[1],mark.point[2]),Vector3(mark.velocity[0],mark.velocity[1],mark.velocity[2]),false)
- var final:Dictionary={"stage":stage,"candidate":candidate,"tire_id":g.career.selected_id,"spec_width_m":spec.width,"mass_kg":spec.mass,"trace":trace,"samples":samples,"mark":mark,"contact_ticks":contact_ticks,"no_contact_ticks":no_contact_ticks,"unexpected_stamps":unexpected_stamps,"roots_checked":roots_checked,"support_error_m":support_error,"common_near_added":root_added,"common_near_removed":root_removed,"common_near_lod_changed":root_changed,"checks":checks,"fails":fails}
+ var final:Dictionary={"stage":stage,"route":route,"candidate":candidate,"tire_id":g.career.selected_id,"spec_width_m":spec.width,"mass_kg":spec.mass,"trace":trace,"samples":samples,"mark":mark,"contact_ticks":contact_ticks,"no_contact_ticks":no_contact_ticks,"unexpected_stamps":unexpected_stamps,"roots_checked":roots_checked,"support_error_m":support_error,"common_near_added":root_added,"common_near_removed":root_removed,"common_near_lod_changed":root_changed,"checks":checks,"fails":fails}
  if candidate:final["source"]=eco.open_grass.snapshot()
  print("OPEN GRASS RESULT "+JSON.stringify(final))
  g.queue_free();for i in 3:await process_frame
