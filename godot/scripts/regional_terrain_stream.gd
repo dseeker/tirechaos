@@ -86,6 +86,32 @@ func _source_cut_cell(p:Vector2,size:int)->bool:
 const MONTANAIA_VISUAL_FLAG:="--dolomite-montanaia-measured-visual-lod"
 const MONTANAIA_VISUAL_MANIFEST_SHA:="cd6a19f7c1ebe0e57e0f07c7913655cc4d3271d2bada7cf07a8e8f546f8895e5"
 var montanaia_visual_spacing:Dictionary={}
+const MONTANAIA_DIAGONAL_FLAG:="--dolomite-montanaia-measured-diagonal"
+const MONTANAIA_DIAGONAL_MANIFEST_SHA:="2e91aa5ca17b14496039e6a277f0bd9ff5e34c34e767ceda2189fc42b643dc98"
+const MONTANAIA_DIAGONAL_PACKED_SHA:="b1daae1df2962079087d513d0791552696cb2830bf1510d9a9195f6e99fcd916"
+var montanaia_measured_diagonals:=PackedByteArray()
+func _load_montanaia_diagonals()->void:
+	if OS.has_feature("web") or montanaia_visual_spacing.is_empty() or MONTANAIA_DIAGONAL_FLAG not in OS.get_cmdline_user_args():return
+	var root_path:="res://assets/elevation/dolomite_montanaia/diagonal_review/"
+	var manifest_path:=root_path+"MONTANAIA-DIAGONAL-MANIFEST.json"
+	if FileAccess.get_sha256(manifest_path)!=MONTANAIA_DIAGONAL_MANIFEST_SHA:return
+	var value=JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+	if not value is Dictionary or value.get("source_decoded_sha256","")!=(profile as MontanaiaPilotTerrain).field.manifest.get("raw_float32_sha256",""):return
+	var raw:=PackedByteArray()
+	for i in 4:
+		var row=value.chunks[i];var name:="measured-diagonal-%d.bin"%i
+		if row.name!=name or row.bytes!=64000 or FileAccess.get_sha256(root_path+name)!=row.sha256:return
+		raw.append_array(FileAccess.get_file_as_bytes(root_path+name))
+	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(raw)
+	if raw.size()!=256000 or h.finish().hex_encode()!=MONTANAIA_DIAGONAL_PACKED_SHA:return
+	montanaia_measured_diagonals=raw
+	print("MONTANAIA MEASURED DIAGONALS ",JSON.stringify({"verified_manifest":MONTANAIA_DIAGONAL_MANIFEST_SHA,"source":value.source_decoded_sha256,"decoded_packed":MONTANAIA_DIAGONAL_PACKED_SHA,"actual_vertices_changed":0,"new_triangles":0,"affects_gameplay_collision":false}))
+func _use_measured_diagonal(k:Vector2i,spacing:int,ix:int,iz:int)->bool:
+	if montanaia_measured_diagonals.is_empty() or spacing not in [2,4]:return false
+	var n:=int(2560/spacing);var tile_cells:=int(TILE/spacing)
+	var cell:=(k.y*tile_cells+iz)*n+k.x*tile_cells+ix
+	var offset:=0 if spacing==4 else 51200
+	return (montanaia_measured_diagonals[offset+int(cell/8)] & (1 << (cell%8)))!=0
 func _load_montanaia_visual_spacing()->void:
 	if OS.has_feature("web") or not (profile is MontanaiaPilotTerrain) or original_montanaia==null or MONTANAIA_VISUAL_FLAG not in OS.get_cmdline_user_args():return
 	var path:="res://assets/elevation/dolomite_montanaia/visual_lod_review/MONTANAIA-LOD-MANIFEST.json"
@@ -112,6 +138,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	collider=body
 	material=mat
 	_load_montanaia_visual_spacing()
+	_load_montanaia_diagonals()
 	dense_visuals=DisplayServer.get_name()!="headless"
 	bridges_enabled=RegionalLodSeam.allowed()
 	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
@@ -289,7 +316,10 @@ func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
 			if _source_cut_cell(Vector2(ori.x+ix*spacing,ori.z+iz*spacing),spacing):continue
 			var a:=ix*(cells+1)+iz
 			var b:=a+cells+1
-			for i in [a,b,a+1,b,b+1,a+1]:s.add_index(i)
+			# Exact same surveyed vertices and boundary curves. Only 2/4m visual-only
+			# triangle diagonal selected by actual withheld 1m measurement residual.
+			var order:=[a,b,b+1,a,b+1,a+1] if _use_measured_diagonal(k,spacing,ix,iz) else [a,b,a+1,b,b+1,a+1]
+			for i in order:s.add_index(i)
 	if skirt:_append_skirt(s,k,spacing,(cells+1)*(cells+1))
 	if DisplayServer.get_name()!="headless":s.generate_tangents()
 	return s.commit()

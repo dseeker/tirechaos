@@ -1,0 +1,78 @@
+{
+  "actual_vertices_changed": 0,
+  "bit_order": "little, z-major, x-fast; 0 fixed b\u2013a+1, 1 opposite a\u2013b+1",
+  "cells": {
+    "2": {
+      "byte_length": 204800,
+      "byte_offset": 51200,
+      "cells_x_z": 1280,
+      "changed_cells": 882446,
+      "fixed_diagonal": {
+        "p95": 0.70751953125,
+        "p99": 2.3121337890625,
+        "posts_gt_5m": 15567,
+        "rmse": 0.6103121638298035
+      },
+      "optimal_measured_diagonal": {
+        "p95": 0.5338134765625,
+        "p99": 1.72412109375,
+        "posts_gt_5m": 8519,
+        "rmse": 0.4741665720939636
+      },
+      "total_cells": 1638400
+    },
+    "4": {
+      "byte_length": 51200,
+      "byte_offset": 0,
+      "cells_x_z": 640,
+      "changed_cells": 225784,
+      "fixed_diagonal": {
+        "p95": 2.334228515625,
+        "p99": 6.2677001953125,
+        "posts_gt_5m": 100395,
+        "rmse": 1.4641947746276855
+      },
+      "optimal_measured_diagonal": {
+        "p95": 1.76513671875,
+        "p99": 4.902099609375,
+        "posts_gt_5m": 63017,
+        "rmse": 1.184356689453125
+      },
+      "total_cells": 409600
+    }
+  },
+  "chunks": [
+    {
+      "bytes": 64000,
+      "name": "measured-diagonal-0.bin",
+      "sha256": "c3ff10b6351862e65aab197247dcd9d885901e7a0302ba55e203acab20aae402"
+    },
+    {
+      "bytes": 64000,
+      "name": "measured-diagonal-1.bin",
+      "sha256": "65723196a75698bfecb3d318572e84dc70757d2d05f8b37f6fe8ceac5825fd6b"
+    },
+    {
+      "bytes": 64000,
+      "name": "measured-diagonal-2.bin",
+      "sha256": "78b2f4caf497b7ce4428a884ae71ef52560c9d4d332200d95f6f6f1dcf62c982"
+    },
+    {
+      "bytes": 64000,
+      "name": "measured-diagonal-3.bin",
+      "sha256": "5329c5c8d0dc2201728f59a9c9492ca5a0e86b3ea080ee45900bd2f89f194f93"
+    }
+  ],
+  "gameplay_colliders_changed": false,
+  "grid_extent_m": 2560,
+  "new_triangles": 0,
+  "packed_bytes": 256000,
+  "packed_sha256": "b1daae1df2962079087d513d0791552696cb2830bf1510d9a9195f6e99fcd916",
+  "selection": "minimum sum squared interpolation error from exact in-cell 1m source survey posts, ties keep fixed diagonal",
+  "source_decoded_sha256": "cbf7a91a925e2c163ea7497ab37bc0fba983757bb796e42000e7bfa62972d5d8",
+  "source_post_spacing_m": 1,
+  "world_origin_xz": [
+    -1350,
+    -447
+  ]
+}

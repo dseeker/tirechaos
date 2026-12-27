@@ -193,6 +193,30 @@ func run()->void:
     check(mat!=null and (mat.get_shader_parameter("native_ortho_chroma_enabled")==true)==requested_ortho,"optional verified native orthophoto material explicit, default unchanged")
     var requested_visual_lod:bool="--dolomite-montanaia-measured-visual-lod" in OS.get_cmdline_user_args()
     check((w.regional_stream.montanaia_visual_spacing.size()==256)==requested_visual_lod,"actual measured native visual tessellation opt-in exact, no default change")
+    var requested_diagonal:bool="--dolomite-montanaia-measured-diagonal" in OS.get_cmdline_user_args()
+    check((w.regional_stream.montanaia_measured_diagonals.size()==256000)==requested_diagonal,"verified measured diagonal bitset explicit, same source geometry")
+    if DisplayServer.get_name()!="headless":
+        var stream:=w.regional_stream
+        var tested:=0;var changed:=0;var wrong:=0
+        for key in stream.montanaia_visual_spacing:
+            var k:Vector2i=key;var step:int=stream.montanaia_visual_spacing[k]
+            if step not in [2,4] or stream._source_cut_tile(k):continue
+            var mesh:=stream.base_meshes[k] as ArrayMesh
+            if mesh==null or mesh.get_surface_count()==0:continue
+            var ind:PackedInt32Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+            var cells:=int(stream.TILE/step)
+            if ind.size()!=cells*cells*6:wrong+=1;continue
+            for ix in [0,5,11]:
+                for iz in [0,2,9]:
+                    var aa:=ix*(cells+1)+iz;var bb:=aa+cells+1;var ii:=(ix*cells+iz)*6
+                    var alternate:bool=stream._use_measured_diagonal(k,step,ix,iz)
+                    var expected:=PackedInt32Array([aa,bb,bb+1,aa,bb+1,aa+1] if alternate else [aa,bb,aa+1,bb,bb+1,aa+1])
+                    if ind.slice(ii,ii+6)!=expected:wrong+=1
+                    tested+=1
+                    if alternate:changed+=1
+            if tested>=72:break
+        print("MONTANAIA ACTUAL GRID DIAGONALS ",JSON.stringify({"tested_cells":tested,"alternate":changed,"wrong":wrong}))
+        check(tested>=72 and wrong==0 and (changed>0)==requested_diagonal,"actual native coarse mesh index order matches measured diagonal bitset and unchanged vertex count")
     var t:=mat.get_shader_parameter("native_ortho_chroma") as Texture2D
     check(not requested_ortho or (t!=null and t.get_width()==2400 and t.get_height()==2400),"actual runtime native 2400x2400 source chroma texture bound")
     if requested_ortho and t!=null and DisplayServer.get_name()!="headless":
