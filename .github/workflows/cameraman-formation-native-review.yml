@@ -1,0 +1,88 @@
+name: Future Cameraman real native same launch manual formation A/B
+on:
+  push:
+    branches: ['godot/future-cameraman-formation-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [baseline,candidate]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install checked native renderer and encoder
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil ffmpeg
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Verify every exact upstream source blob and MIT notice
+        run: |
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path("godot/addons/cameraman")
+          pin=json.loads((p/"PIN.json").read_text())
+          assert pin["commit"]=="abfabd2dd07f2547b009dc0aabdbf643ecb4b6a2"
+          for item in pin["files"]:
+            f=p/"LICENSE.upstream" if item["path"]=="LICENSE" else Path("godot")/item["path"]
+            data=f.read_bytes()
+            assert len(data)==item["bytes"] and hashlib.sha256(data).hexdigest()==item["sha256"]
+            assert hashlib.sha1(("blob "+str(len(data))).encode()+bytes([0])+data).hexdigest()==item["git_blob"],f
+          print("EXACT UPSTREAM ADDON BLOBS",len(pin["files"]),"MIT",pin["commit"])
+          PY
+      - name: Actual native legal launch and selected formation camera at fixed fps
+        run: |
+          set -euo pipefail
+          mkdir -p take/frames
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
+          extra=(--v04-world-preview --capture-mode --career-moving-props)
+          if [[ '${{ matrix.shot }}' == candidate ]]; then extra+=(--camera-cameraman-formation); else extra+=(--no-camera-cameraman-formation); fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/cameraman_actual_formation_native_qa.gd -- "${extra[@]}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
+      - name: Validate actual output, real framing and reduced-motion fallback; encode
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,math
+          t=json.load(open("take/frames/actual-formation.json"));r=t["rows"]
+          assert len(r)==120 and all(x["mode"]=="FORMATION DRONE" and x["manual"]==7 and x["time_scale"]==1 and x["actual_single_output"] for x in r)
+          assert sum(x["framed"] for x in r)>=114 and sum(x["full_tire"] for x in r)>=108
+          assert min(x["diameter_px"] for x in r)>2 and min(x["ground_clearance"] for x in r)>.15
+          assert t["comfort_fallback"]["backend"]=="legacy" and not t["actual_manual_return"]["formation"]["active"]
+          samples=[x["formation"] for x in r]
+          if t["requested"]:
+            assert all(x["backend"]=="cameraman" and x["cameraman"]["source_commit"]=="abfabd2dd07f2547b009dc0aabdbf643ecb4b6a2" and x["cameraman"]["fallback_count"]==0 and x["cameraman"]["sphere_clear"] for x in samples)
+            assert all(x["sphere_clear"] for x in r) and samples[-1]["cameraman"]["orbit_samples"]>100 and samples[-1]["cameraman"]["aim_samples"]>100 and samples[-1]["cameraman"]["sweep_samples"]>100
+          else:
+            assert all(x["backend"]=="legacy" and not x["cameraman"] for x in samples)
+          print("ACTUAL FORMATION",t["requested"],"framed",sum(x["framed"] for x in r),"full",sum(x["full_tire"] for x in r),"distance range",min(x["distance_m"] for x in samples),max(x["distance_m"] for x in samples),"elevation range",min(x["elevation_deg"] for x in samples),max(x["elevation_deg"] for x in samples),"final",samples[-1])
+          PY
+          ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i take/frames/frame_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an take/actual-native-formation-720p30.mp4
+          ffmpeg -v error -i take/actual-native-formation-720p30.mp4 -f null -
+          for file in take/frames/frame_*.png; do case "$file" in *0000.png|*0018.png|*0035.png|*0059.png|*0089.png|*0119.png) ;; *) rm "$file";; esac; done
+          cp take/frames/* take/
+          rm -rf take/frames
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cameraman-actual-native-${{ matrix.shot }}
+          path: take/

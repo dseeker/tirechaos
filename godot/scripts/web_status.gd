@@ -166,6 +166,12 @@ func _process(delta:float) -> void:
 		status["camera_mode_label"]=DescentCamera.LABELS[scene.camera.shot]
 		status["camera_actual_fov"]=scene.camera.fov
 		status["camera_ground_eye"]=scene.camera.ground_eye_last
+		# QA-only actual camera backend and output; no browser JS writes.
+		status["qa_formation_backend"]=scene.camera.formation.snapshot()
+		status["qa_actual_camera_output"]=scene.get_viewport().get_camera_3d()==scene.camera
+		status["qa_actual_camera_tire_framed"]=scene.camera.is_position_in_frustum(scene.tire.global_position) if is_instance_valid(scene.tire) else false
+		status["qa_camera_manual"]=scene.camera.manual
+		status["qa_camera_time_scale"]=Engine.time_scale
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
