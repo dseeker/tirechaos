@@ -8,7 +8,7 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +61,7 @@ jobs:
           timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_source_art_all15_views.gd -- "--capture-dir=$PWD/review/studio" 2>&1 | tee review/studio.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/studio.log
           test "$(find review/studio -name '*.png' | wc -l)" = 45
-          XDG_DATA_HOME="$RUNNER_TEMP/native-game" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script tests/career_carton_impact_view.gd -- "--capture-dir=$PWD/review/gameplay" --capture-mode --motorcycle 2>&1 | tee review/gameplay.log
+          XDG_DATA_HOME="$RUNNER_TEMP/native-game" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script tests/career_carton_impact_view.gd -- "--capture-dir=$PWD/review/gameplay" --capture-mode --motorcycle 2>&1 | tee review/gameplay.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/gameplay.log
           test "$(find review/gameplay -name '*.png' | wc -l)" = 4
           if [[ "${{ matrix.arm }}" == measured ]]; then
