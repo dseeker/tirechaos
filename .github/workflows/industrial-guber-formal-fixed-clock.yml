@@ -1,0 +1,120 @@
+name: Industrial Guber formal fixed-clock diagnostic (separate real-time gate)
+on:
+  push:
+    branches: ['qa/industrial-guber-formal-fixed-clock']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52162193291
+          name: industrial-guber-verified-source
+          path: guber-source
+      - name: Verify exact original official source manifest
+        run: |
+          echo '4a43b27fac09cb510e0caf652610bb79c095a7396d49c9c0bb7ec671a3f4fa4d  guber-source/guber_source_manifest.json' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: industrial-guber-verified-source
+          path: guber-source/
+  foreground:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52162193291
+          name: industrial-guber-verified-foreground
+          path: foreground
+      - name: Verify exact original official foreground manifest
+        run: |
+          echo 'a77d215d41298bd89aead1d5302595a5f5b306a246a5eb8210626a2f68e45bf9  foreground/guber-foreground-materials.json' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: industrial-guber-verified-foreground
+          path: foreground/
+  stage:
+    needs: [source, foreground]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [native]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: industrial-guber-verified-source
+          path: godot/assets/industrial_guber_source
+      - uses: actions/download-artifact@v4
+        with:
+          name: industrial-guber-verified-foreground
+          path: godot/assets/industrial_guber_foreground
+      - name: Actual engine import, verify bounded native source pack
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          touch godot/assets/industrial_guber_source/.gdignore godot/assets/industrial_guber_foreground/.gdignore
+          echo '4a43b27fac09cb510e0caf652610bb79c095a7396d49c9c0bb7ec671a3f4fa4d  godot/assets/industrial_guber_source/guber_source_manifest.json' | sha256sum -c -
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  '"$RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+      - name: Actual same original tutorial A/B, source seat and geometry parity
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          if [[ "${{ matrix.mode }}" == native ]]; then sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers; fi
+          for ARM in baseline candidate; do
+            mkdir -p "review/$ARM/frames"
+            EXTRA=(--industrial-guber-source); if [[ "$ARM" == candidate ]]; then EXTRA+=(--industrial-guber-foreground); fi
+            if [[ "${{ matrix.mode }}" == headless ]]; then
+              timeout 650 "$G" --headless --path godot --script res://tests/industrial_guber_foreground_qa.gd -- "${EXTRA[@]}" 2>&1 | tee "review/$ARM/run.log"
+            else
+              timeout 1800 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/industrial_guber_foreground_qa.gd -- "${EXTRA[@]}" --capture-dir="$PWD/review/$ARM/frames" 2>&1 | tee "review/$ARM/run.log"
+            fi
+            if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' "review/$ARM/run.log"; then exit 1; fi
+          done
+          if [[ "${{ matrix.mode }}" == native ]]; then python3 godot/tools/verify_industrial_guber_foreground_ab.py --review review --native; else python3 godot/tools/verify_industrial_guber_foreground_ab.py --review review; fi
+      - name: Preserve exact accepted v3 physical trajectories and actual measured source across formal parent
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          mode="${{ matrix.mode }}"
+          def read(arm,prefix):
+              return [json.loads(line[len(prefix):]) for line in pathlib.Path(f'review/{arm}/run.log').read_text().splitlines() if line.startswith(prefix+'{')][-1]
+          def digest(value):
+              return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+          expected={
+              "physics":"7c60ae5fcecc32ac29303dabd9577378ce44b979c656f4b35294cb1af200a0f8",
+              "first":("458f9b2a9773fff47420ff5abd1ac608fb2af0085cda4f69ecf0212ac5c4f53c" if mode=="native" else "0b9a021a23f8147e184faee77aba3149fa965fb859cd4ae210568759105091fd"),
+              "alternate":"e99dd2e0c12a1d51c067366c4881db1e946b3f62f5a5aa6a93d06f3196427e5d"
+          }
+          r=read("baseline","INDUSTRIAL GUBER RESULT ")
+          actual={k:digest(r[k]) for k in expected}
+          source=digest(read("candidate","INDUSTRIAL GUBER ACTUAL SOURCE "))
+          assert actual==expected,(actual,expected)
+          expected_source=("df2a41c3ee2ad9fdf1754307032d313146b2064628c3bc88980617985b18a179" if mode=="native" else "05b7aa0510361c8bb994cfa64b2f4d0894b803859b119d241a5f47661dec1cb1")
+          assert source==expected_source,(source,expected_source)
+          pathlib.Path('review/formal-parent-parity.json').write_text(json.dumps({"mode":mode,"physics_default_alternate_sha256":actual,"source_measurement_sha256":source,"matches_accepted_v3":True},indent=2))
+          print("Exact accepted v3 physics and source measurements preserved",actual,source)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: industrial-guber-foreground-${{ matrix.mode }}-actual-ab
+          path: review/
