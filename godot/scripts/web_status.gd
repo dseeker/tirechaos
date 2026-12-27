@@ -155,7 +155,7 @@ func _process(delta:float) -> void:
 		status["mode_cards"]=navigation.hub.cards.size()
 		if navigation.hub.visible and navigation.hub.cards.size()>11:
 			var card:Control=navigation.hub.cards[11]
-			var clipped:=navigation.hub.scroll.get_global_rect().intersection(card.get_global_rect())
+			var clipped:Rect2=navigation.hub.scroll.get_global_rect().intersection(card.get_global_rect())
 			status["free_explore_card_center"]=_qa_point(card)
 			status["free_explore_card_visible"]=clipped.size.y>card.size.y*.55
 	if "exploration_panel" in scene and is_instance_valid(scene.exploration_panel):
