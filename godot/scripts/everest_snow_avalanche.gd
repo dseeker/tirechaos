@@ -44,6 +44,11 @@ func configure(source:Node3D, base_altitude:float=5000.0, show_visuals:bool=true
 	snow_material=StandardMaterial3D.new()
 	snow_material.albedo_color=Color(0.86,0.93,0.97)
 	snow_material.roughness=0.93
+	snow_material.vertex_color_use_as_albedo=true
+	snow_material.albedo_texture=preload("res://assets/terrain/snow_02_albedo.jpg")
+	snow_material.normal_enabled=true
+	snow_material.normal_texture=preload("res://assets/terrain/snow_02_normal.jpg")
+	snow_material.normal_scale=.82
 	scar_material=ShaderMaterial.new()
 	scar_material.shader=preload("res://shaders/everest_snow_scar.gdshader")
 	spindrift_material=ShaderMaterial.new()
@@ -198,12 +203,8 @@ func _release(patch:Dictionary,item:Dictionary,energy:float,force:float)->void:
 		b.add_child(shape)
 		if visuals:
 			var mesh:=MeshInstance3D.new()
-			var snow:=CapsuleMesh.new()
-			snow.radius=0.32
-			snow.height=0.78
-			mesh.mesh=snow
-			mesh.scale=size/Vector3(0.64,0.78,0.64)
-			mesh.rotation.z=PI/2
+			mesh.mesh=_snow_slab_visual(size,hash(key)+i*7919)
+			mesh.name="FracturedSnowGranules"
 			mesh.material_override=snow_material
 			b.add_child(mesh)
 		b.position=Vector3(pos.x,surface_y+0.55,pos.z)
@@ -224,6 +225,64 @@ func _release(patch:Dictionary,item:Dictionary,energy:float,force:float)->void:
 		_plume(p+Vector3.UP*0.4,downhill,190,3.5)
 	telemetry.emit("snow_avalanche_release",{"patch":str(key),"position":LabTrace.vec(p),"downhill":LabTrace.vec(downhill),"grade":patch.grade,"elevation":patch.altitude,"impulse_ns":item.impulse,"force_n":force,"normal_energy_j":energy,"tire_mass_kg":item.mass,"mass_kg":actual_mass,"chunks":bodies.size(),"initial_momentum_ns":initial_momentum,"initial_energy_j":initial_energy,"severity":severity})
 	cinematic_release.emit(p,downhill,severity)
+
+# Render-only irregular, porous snow slabs. The one Jolt box above stays
+# exactly the authored size and mass: the small lobes are not extra bodies,
+# collision shapes or physics fragments. Independent seed, no physical RNG.
+static func _snow_slab_visual(size:Vector3,seed_value:int)->ArrayMesh:
+	var sphere:=SphereMesh.new()
+	sphere.radius=.5;sphere.height=1.0;sphere.radial_segments=12;sphere.rings=6
+	var source:Array=sphere.surface_get_arrays(0)
+	var src_v:PackedVector3Array=source[Mesh.ARRAY_VERTEX]
+	var src_n:PackedVector3Array=source[Mesh.ARRAY_NORMAL]
+	var src_uv:PackedVector2Array=source[Mesh.ARRAY_TEX_UV]
+	var src_t:PackedFloat32Array=source[Mesh.ARRAY_TANGENT]
+	var src_i:PackedInt32Array=source[Mesh.ARRAY_INDEX]
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=seed_value
+	var vertices:=PackedVector3Array()
+	var normals:=PackedVector3Array()
+	var tangents:=PackedFloat32Array()
+	var uvs:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var indices:=PackedInt32Array()
+	# Four interlocking asymmetric grains fit within the collision envelope.
+	# Each piece is squat, fractured and textured rather than a smooth disc.
+	for part in 4:
+		var quadrant:=Vector3(-1.0 if part%2==0 else 1.0,0.0,-1.0 if part<2 else 1.0)
+		var offset:=Vector3(quadrant.x*.18+rng.randf_range(-.035,.035),rng.randf_range(-.055,.055),quadrant.z*.18+rng.randf_range(-.045,.045))
+		var stretch:=Vector3(rng.randf_range(.52,.63),rng.randf_range(.67,.89),rng.randf_range(.50,.63))
+		var phase:=rng.randf_range(0.0,TAU)
+		var base:=vertices.size()
+		for j in src_v.size():
+			var p:=src_v[j]
+			var grain:=1.0+.19*sin(p.x*19.0+phase)*cos(p.z*15.0-phase)+.10*sin((p.y+p.z)*23.0+phase)
+			var q:=Vector3(p.x*grain,clampf(p.y*grain,-.41,.44),p.z*grain)
+			var point:=(q*stretch+offset)*size
+			# Physical shape envelope remains authoritative.
+			point=point.clamp(-size*.515,size*.515)
+			vertices.append(point)
+			var n:=src_n[j]/(stretch*size)
+			n=n.normalized()
+			normals.append(n)
+			var tangent:=Vector3(src_t[4*j],src_t[4*j+1],src_t[4*j+2])*(stretch*size)
+			tangent=(tangent-n*tangent.dot(n)).normalized()
+			tangents.append_array(PackedFloat32Array([tangent.x,tangent.y,tangent.z,src_t[4*j+3]]))
+			uvs.append(src_uv[j]*1.8+Vector2(float(part)*.19,phase*.07))
+			var tint:=clampf(.78+.18*(p.y+.5)+.07*sin(p.x*11.+p.z*17.+phase),.72,1.0)
+			colors.append(Color(tint,tint,minf(1.0,tint+.035),1.0))
+		for j in src_i:indices.append(base+j)
+	var arrays:Array=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	arrays[Mesh.ARRAY_NORMAL]=normals
+	arrays[Mesh.ARRAY_TANGENT]=tangents
+	arrays[Mesh.ARRAY_TEX_UV]=uvs
+	arrays[Mesh.ARRAY_COLOR]=colors
+	arrays[Mesh.ARRAY_INDEX]=indices
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
 
 func _mark(point:Vector3,normal:Vector3,width:float,intensity:float)->void:
 	while marks.size()>=MAX_MARKS:marks.pop_front().queue_free()
@@ -255,22 +314,22 @@ func _mark(point:Vector3,normal:Vector3,width:float,intensity:float)->void:
 func _plume(point:Vector3,direction:Vector3,count:int,scale:float)->void:
 	while powder.size()>=MAX_POWDER:powder.pop_front().queue_free()
 	var plume:=GPUParticles3D.new()
-	plume.amount=count
+	plume.amount=count if WebProfile.compatibility() else mini(512,ceili(float(count)*2.5))
 	plume.one_shot=true
 	plume.lifetime=2.8
 	plume.explosiveness=0.8
 	var pm:=ParticleProcessMaterial.new()
 	pm.direction=(direction+Vector3.UP*0.5).normalized()
 	pm.spread=52.0
-	pm.initial_velocity_min=0.6*scale
-	pm.initial_velocity_max=2.5*scale
+	pm.initial_velocity_min=0.8*scale
+	pm.initial_velocity_max=2.8*scale
 	pm.gravity=Vector3(0,-1.8,0)
-	pm.scale_min=0.20*scale
-	pm.scale_max=0.70*scale
+	pm.scale_min=0.045*scale
+	pm.scale_max=0.22*scale
 	plume.process_material=pm
 	var opacity:=Gradient.new()
-	opacity.set_color(0,Color(1,1,1,0.9))
-	opacity.add_point(0.35,Color(1,1,1,0.65))
+	opacity.set_color(0,Color(1,1,1,0.78))
+	opacity.add_point(0.35,Color(1,1,1,0.5))
 	opacity.set_color(2,Color(1,1,1,0.0))
 	var ramp:=GradientTexture1D.new()
 	ramp.gradient=opacity
