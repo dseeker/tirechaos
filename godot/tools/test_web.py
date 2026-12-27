@@ -182,6 +182,7 @@ def main():
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
     p.add_argument('--settings-smoke-only',action='store_true',help='Focused actual Web settings UI/budget smoke; not full campaign gate')
     p.add_argument('--skate-smoke',action='store_true',help='Actual default Skate Cam and manual human-eye on exported Compatibility')
+    p.add_argument('--everest-camera-smoke',action='store_true',help='Actual public developer garage selection, true Everest legal release and real C cycle')
     p.add_argument('--film-smoke',action='store_true',help='Actual Web film preview settings and reduced grade; no unsupported temporal blur or DOF')
     p.add_argument('--lens-smoke', action='store_true', help='Exercise opt-in reduced optical pass through the real keyboard; not a terminal gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
@@ -300,6 +301,33 @@ def main():
                 page.keyboard.type('chaosdev', delay=80)
                 dev=wait('()=>window.__tireChaosStatus?.developer_mode === true && window.__tireChaosStatus?.career_garage_visible === true','developer_on')
                 assert dev['career_mode']==2 and dev['career_available_tires']==15 and dev['career_available_stages']==6 and dev['stage_score']==0,dev
+                if args.everest_camera_smoke:
+                    garage=wait('()=>window.__tireChaosStatus?.garage_visible===true && !!window.__tireChaosStatus?.garage_stage_center_normalized','everest_garage')
+                    assert garage['garage_available_stages']==[True,True,True,True,True,True],garage
+                    rect=page.locator('#canvas').bounding_box()
+                    u,v=garage['garage_stage_center_normalized']
+                    page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                    page.keyboard.press('End');page.keyboard.press('Enter')
+                    selected=wait('()=>window.__tireChaosStatus?.garage_selected_stage===5 && !!window.__tireChaosStatus?.garage_load_center_normalized','everest_selected')
+                    u,v=selected['garage_load_center_normalized']
+                    page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+                    ready=wait('()=>window.__tireChaosStatus?.scene?.includes("everest_nextgen_stage") && window.__tireChaosStatus?.state==="READY" && !!window.__tireChaosStatus?.everest_camera','everest_actual_ready')
+                    assert ready['everest_camera']['manual_camera']==0,ready
+                    page.screenshot(path=str(args.out/'everest-actual-ready.png'),timeout=120000)
+                    page.locator('#canvas').focus();page.keyboard.press('Space')
+                    rolling=wait('()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.everest_camera?.path_m>.2 && window.__tireChaosStatus?.everest_actual_tire_framed===true','everest_actual_rolling')
+                    assert rolling['everest_camera']['manual_camera']==0,rolling
+                    for ordinal,label in [(1,'FORMATION DRONE'),(2,'DESCENT'),(3,'SKATE CAM'),(0,None)]:
+                        page.locator('#canvas').focus();page.keyboard.press('c')
+                        expr=f'()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.everest_camera?.manual_camera==={ordinal} && window.__tireChaosStatus?.everest_actual_tire_framed===true'
+                        if label:expr+=f' && window.__tireChaosStatus?.everest_camera?.camera==={json.dumps(label)}'
+                        chosen=wait(expr,f'everest_actual_C_{ordinal}')
+                        if ordinal==0:assert chosen['everest_camera']['camera'] in ('SKATE CAM','AIRBORNE TUMBLE','CLIFF REVEAL','SNOW SLAB RELEASE','IMPACT ORBIT'),chosen
+                        page.screenshot(path=str(args.out/f'everest-actual-C-{ordinal}.png'),timeout=120000)
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('ACTUAL WEB EVEREST LEGAL RELEASE AND ALL FOUR SEMANTIC C MODES PASSED',flush=True)
+                    return
                 page.locator('#canvas').focus(); page.keyboard.type('chaosdev', delay=80)
                 restored=wait('()=>window.__tireChaosStatus?.developer_mode === false && window.__tireChaosStatus?.career_garage_visible === true','developer_off')
                 assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored

@@ -141,6 +141,9 @@ func _process(delta:float) -> void:
 			status["garage_visible"]=garage.visible
 			if garage.visible and is_instance_valid(garage.stage_picker):
 				status["garage_selected_stage"]=garage.stage_picker.selected
+				var picker_rect:Rect2=garage.stage_picker.get_global_rect()
+				var picker_view:Rect2=garage.get_viewport().get_visible_rect()
+				status["garage_stage_center_normalized"]=[(picker_rect.get_center().x-picker_view.position.x)/picker_view.size.x,(picker_rect.get_center().y-picker_view.position.y)/picker_view.size.y]
 				var choices:Array[bool]=[]
 				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
 				status["garage_available_stages"]=choices
@@ -166,6 +169,12 @@ func _process(delta:float) -> void:
 		status["camera_mode_label"]=DescentCamera.LABELS[scene.camera.shot]
 		status["camera_actual_fov"]=scene.camera.fov
 		status["camera_ground_eye"]=scene.camera.ground_eye_last
+	if "director" in scene and is_instance_valid(scene.director) and scene.director is EverestScaleDirector:
+		status["everest_camera"]=scene.director.telemetry()
+		if "tire" in scene and is_instance_valid(scene.tire):
+			var p:Vector3=scene.tire.global_position
+			status["everest_actual_tire_framed"]=scene.director.is_position_in_frustum(p)
+			status["everest_actual_tire_position"]=LabTrace.vec(p)
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):

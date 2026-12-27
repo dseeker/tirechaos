@@ -1,0 +1,69 @@
+name: Formal v043 actual exported Everest C semantic camera cycle
+
+# Deliberate artifact-only opt-in. Unlike deploy.yml, this workflow has no
+# Pages permissions, deployment, release publication, or automatic trigger.
+on:
+  push:
+    branches: ['godot/v043-everest-readability-qa']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: combined-camera-browser-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preview-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [everest]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Build separate experimental WebGL export
+        run: |
+          python3 godot/tools/build_web.py --world-preview \
+            --output "$RUNNER_TEMP/tc-world-preview-dist" \
+            --stage-dir "$RUNNER_TEMP/tc-world-preview-stage"
+      - name: Verify actual bounded grass-fleck meshes
+        run: |
+          mkdir -p "$RUNNER_TEMP/tc-world-preview-evidence"
+          set -o pipefail
+          godot --headless --path "$RUNNER_TEMP/tc-world-preview-stage" \
+            --script "$GITHUB_WORKSPACE/godot/tests/web_ground_flecks_qa.gd" \
+            | tee "$RUNNER_TEMP/tc-world-preview-evidence/web-ground-flecks-unit.log"
+      - name: Install browser test dependencies in user space
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tc-world-preview-venv"
+          "$RUNNER_TEMP/tc-world-preview-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/tc-world-preview-venv/bin/python" -m playwright install chromium
+          fi
+      - name: Real WebGL preview launch and stage navigation smoke
+        run: |
+          extra=()
+          if [[ '${{ matrix.mode }}' == combined ]]; then extra+=(--skate-smoke); fi
+          "$RUNNER_TEMP/tc-world-preview-venv/bin/python" godot/tools/test_web.py \
+            --world-preview --everest-camera-smoke "${extra[@]}" --dist "$RUNNER_TEMP/tc-world-preview-dist" \
+            --out "$RUNNER_TEMP/tc-world-preview-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: formal-v043-actual-everest-web-evidence
+          path: ${{ runner.temp }}/tc-world-preview-evidence
+          if-no-files-found: warn
+          retention-days: 7
