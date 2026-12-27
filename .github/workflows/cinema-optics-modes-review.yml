@@ -1,0 +1,93 @@
+name: Shared cinema optics actual mode integration
+on:
+  push:
+    branches: ['godot/cinema-optics-standalone-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  policy-and-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pinned Godot editor and actual importer
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Exact actual mode policy, camera, career and game regressions
+        run: |
+          set -euo pipefail
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          for script in cinema_optics_qa cinema_optics_modes_policy_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/cfg-$script" timeout 180s "$GODOT" --headless --path godot --fixed-fps 120 --script "tests/$script.gd" 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' "review/$script.log"
+          done
+          python3 godot/tests/run_campaign_qa.py --godot "$GODOT" --out "$PWD/review/regression" --jobs 3 --timeout 500 --only everest_director everest_impact_cinematic swiss_campaign_bridge formation_modes standalone_mode_intentional_aim creator industrial_course standalone_lighting_baseline standalone_lighting_candidate avalanche_camera
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cinema-mode-regression
+          path: review/
+
+  native-mode-pairs:
+    needs: policy-and-regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [swiss, everest, indoor, advanced, creator-lab, storm]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Actual software Forward+ environment
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Import and actual public launch / camera / lens review for every mode
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          case '${{ matrix.group }}' in
+            swiss) modes=(swiss_nextgen_stage);;
+            everest) modes=(everest_nextgen_stage everest_true_scale);;
+            indoor) modes=(tire_bowling tire_curling);;
+            advanced) modes=(dizzy_derby ring_toss tire_golf avalanche_artist speed_demon);;
+            creator-lab) modes=(chaos_creator tire_lab);;
+            storm) modes=(avalanche);;
+          esac
+          for scene in "${modes[@]}"; do
+            args=(--capture-mode)
+            if [[ "$scene" == swiss_nextgen_stage || "$scene" == everest_nextgen_stage ]]; then args+=(--v04-world-preview); fi
+            if [[ '${{ matrix.group }}' == 'advanced' || "$scene" == 'chaos_creator' ]]; then args+=(--standalone-daylight-lighting); fi
+            mkdir -p "review/$scene"
+            XDG_DATA_HOME="$RUNNER_TEMP/native-$scene" XDG_CONFIG_HOME="$RUNNER_TEMP/cfg-$scene" timeout 550s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 720x405 --fixed-fps 120 --script tests/cinema_optics_modes_native.gd -- "${args[@]}" --scene="$scene" --capture-dir="$PWD/review/$scene" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee "review/$scene/render.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' "review/$scene/render.log"
+          done
+          /usr/bin/python3 godot/tools/compare_cinema_mode_optics.py --review review --commit "$GITHUB_SHA" --scenes "${modes[@]}"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cinema-mode-native-${{ matrix.group }}
+          path: review/

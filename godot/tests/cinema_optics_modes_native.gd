@@ -92,13 +92,17 @@ func run()->void:
 		if initial.distance_to(body.global_position)>.7 and fx.rect.visible:break
 	check(is_instance_valid(body) and initial.is_finite() and initial.distance_to(body.global_position)>.7 and fx.rect.visible,"actual moving physical subject and real integrated optical pass")
 	if not is_instance_valid(body) or not fx.rect.visible:quit(5);return
+	var observed_motion:=initial.distance_to(body.global_position)
 	if scene_id!="everest_true_scale":
 		key(KEY_C,3 if scene_id=="tire_lab" else 1)
 		await ticks(20)
 		if geographic():check(g.director.formation_enabled,"real C formation selection")
-		elif scene_id=="avalanche":check(g.camera_view==1,"real manual storm formation selection")
+		elif scene_id=="avalanche":
+			check(g.camera_view==1,"real manual storm formation selection")
+			if is_instance_valid(g.formation_subject):body=g.formation_subject
 		elif scene_id=="tire_lab":check(g.camera.view==LabCamera.View.FORMATION,"real lab formation selection")
 		else:check(g.drone_enabled,"real C formation selection")
+	if not is_instance_valid(body):quit(6);return
 	var saved_profile:=fx.last_profile
 	var light_root:=fx.sun_world
 	var terrain:=fx.sun_terrain
@@ -108,6 +112,7 @@ func run()->void:
 	check(fx.allowed,"actual L restores session option")
 	await ticks(15)
 	check(fx.rect.visible,"mode's real update path restores optical pass")
+	if not is_instance_valid(body):quit(6);return
 	var old_pause:=paused;paused=true
 	var physical_before:=snapshot()
 	fx.clear()
@@ -132,7 +137,7 @@ func run()->void:
 	settings.set_value("quality",0,false);fx.refresh_scene(.12,saved_profile,cam,light_root,terrain)
 	check(not fx.rect.visible,"actual Performance tier clears common scene pass")
 	paused=old_pause
-	var row:={"mode":scene_id,"source_sha":source,"renderer":method,"device":rd.get_device_name(),"actual_player_launch":true,"actual_motion_m":initial.distance_to(body.global_position),"physical":physical_before,"optics":optics,"before_sha256":FileAccess.get_sha256(off_path),"after_sha256":FileAccess.get_sha256(on_path),"width":im.get_width(),"height":im.get_height(),"failures":failures}
+	var row:={"mode":scene_id,"source_sha":source,"renderer":method,"device":rd.get_device_name(),"actual_player_launch":true,"actual_motion_m":observed_motion,"physical":physical_before,"optics":optics,"before_sha256":FileAccess.get_sha256(off_path),"after_sha256":FileAccess.get_sha256(on_path),"width":im.get_width(),"height":im.get_height(),"failures":failures}
 	print("ACTUAL MODE OPTICS ",JSON.stringify(row))
 	var f:=FileAccess.open(out.path_join("mode-review.json"),FileAccess.WRITE);f.store_string(JSON.stringify(row,"\t")+"\n");f.close()
 	quit(1 if failures>0 else 0)
