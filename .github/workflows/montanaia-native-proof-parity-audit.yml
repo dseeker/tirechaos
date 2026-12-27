@@ -1,0 +1,88 @@
+name: Montanaia existing actual native evidence parity audit
+on:
+  push:
+    branches:
+      - godot/montanaia-native-proof-parity-audit
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download exact existing ortho native render evidence
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52127933517
+          pattern: montanaia-native-ortho-software-review-*-attempt-1
+          path: ${{ runner.temp }}/proof/ortho
+      - name: Download exact existing habitat native render evidence
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52128409889
+          pattern: montanaia-habitat-software-review-*-attempt-1
+          path: ${{ runner.temp }}/proof/habitat
+      - name: Download exact existing lod native render evidence
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52128997354
+          pattern: montanaia-measured-lod-software-review-*-attempt-1
+          path: ${{ runner.temp }}/proof/lod
+      - name: Independently compare actual physical runs and all native camera tuples
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/audit"
+          python - <<'PY' | tee "$RUNNER_TEMP/audit/parity.log"
+          import pathlib,json,os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"proof"
+          report={}
+          cases=[("ortho","montanaia-native-ortho-software-review",16,21,22),("habitat","montanaia-habitat-software-review",18,23,24),("lod","montanaia-measured-lod-software-review",17,22,22)]
+          for name,base,headless_count,native_a,native_b in cases:
+              def parse(variant):
+                  q=p/name/(base+"-"+variant+"-attempt-1")
+                  h=(q/(variant+"-headless.log")).read_text().splitlines()
+                  n=(q/(variant+"-native.log")).read_text().splitlines()
+                  assert not any("SCRIPT ERROR:" in l or l.startswith("FAIL ") for l in h+n)
+                  assert f"MONTANAIA ORTHO NATIVE QA {headless_count}/{headless_count}" in h
+                  count=native_a if variant=="baseline" else native_b
+                  assert f"MONTANAIA ORTHO NATIVE QA {count}/{count}" in n
+                  prefixes=["MONTANAIA REGISTERED ACTUAL LEGAL RUN ","MONTANAIA TARGET DECK ","MONTANAIA SOURCE CONTACT TRACE ","MONTANAIA EXPANDED ACTUAL RAYS ","MONTANAIA NATIVE ORTHO MOTION TRACE "]
+                  values=[json.loads(next(l[len(pre):] for l in h if l.startswith(pre))) for pre in prefixes]
+                  assert values[0]["state"]!="RUNNING" and values[0]["source_collision_entries"]>0 and values[3]["wrong"]==0 and len(values[4])==77
+                  pre="MONTANAIA SOURCE FRAME "
+                  frames=sorted([json.loads(l[len(pre):]) for l in n if l.startswith(pre)],key=lambda x:x["label"])
+                  assert len(frames)==6 and all(f["renderer"]=="forward_plus" for f in frames)
+                  assert len(list((q/variant).glob("*.png")))==6
+                  pre="MONTANAIA NATIVE SOURCE CONTACT "
+                  contact=json.loads(next(l[len(pre):] for l in n if l.startswith(pre)))
+                  assert contact["entry"]>0
+                  return values,frames,contact,n
+              a,b=parse("baseline"),parse("candidate")
+              assert a[0]==b[0],name
+              assert a[2]==b[2],name
+              for u,v in zip(a[1],b[1]):
+                  assert u["label"]==v["label"] and all(u[k]==v[k] for k in ("camera","fov","tire","path","score")),(name,u["label"])
+              if name=="ortho":pre="MONTANAIA NATIVE ORTHO SOURCE ";expected="c829503682f1e212dc76549c693c7172bf552de7fe2681142e1e83f4a12d370a"
+              elif name=="habitat":pre="MONTANAIA HABITAT SOURCE ";expected="dd196a71c41b16e1f6798ebe13c51ec220e615099043b4523d4a935d3c24235c"
+              else:pre="MONTANAIA EXACT VISUAL LOD ";expected="cd6a19f7c1ebe0e57e0f07c7913655cc4d3271d2bada7cf07a8e8f546f8895e5"
+              assert not any(l.startswith(pre) for l in a[3])
+              values=[json.loads(l[len(pre):]) for l in b[3] if l.startswith(pre)]
+              assert values and all(v["verified_manifest"]==expected for v in values)
+              if name=="lod":
+                  assert all(v["triangle_budget"]==2816000 and v["affects_gameplay_collision"]==False and v["tiles"]=={"1":16,"2":128,"4":112} for v in values)
+              else:
+                  assert all(v["mipmaps"]>0 and v["affects_geometry"]==False for v in values)
+              report[name]={"full_natural_run":a[0][0],"identical_motion_samples":len(a[0][4]),"identical_authored_deck":True,"identical_ray_report":True,"identical_source_callback":True,"identical_native_camera_tuples":6,"runtime_source_records":values}
+              print("PASS",name,"exact whole natural run, target deck, 168 actual rays, 77 actual motion samples, source callbacks and six native frame telemetry tuples")
+          (pathlib.Path(os.environ["RUNNER_TEMP"])/"audit"/"parity.json").write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: montanaia-exact-native-parity-audit
+          path: ${{ runner.temp }}/audit/
