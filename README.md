@@ -8,7 +8,7 @@ Aim for the perfect collision, release your tire into the wild and watch gravity
 
 *Desktop-first · Godot 4.8 · Single-player & local play · Playable preview · open-world and visual development ongoing*
 
-**[Published preview builds](https://github.com/dseeker/tirechaos/releases).** Verified baseline: [v0.4.1-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.1-preview). Windows, Linux and Apple Silicon downloads, plus a playable browser edition. The release passed 266 automated gameplay suites, including an actual exported browser career run. The screenshots below are labeled development captures, not a claim that the latest geography and optical experiments are already public.
+**[Published preview builds](https://github.com/dseeker/tirechaos/releases).** Verified public baseline: [v0.4.2-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.2-preview). All nine production jobs, actual browser career play, Windows/Linux/Apple Silicon packages and live Pages file verification passed. This source is the [v0.4.3-preview candidate](docs/RELEASE-CANDIDATE-v0.4.3.md), which still requires its complete production-equivalent gate before publication. Screenshots below are labeled earlier actual development captures, not a claim that the latest visuals or geographic source experiments are already public.
 
 ![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 
@@ -20,7 +20,7 @@ There is no racing line, invisible guardrail or steering assist after release. C
 
 - **Make every hit count.** Actual collisions, destruction and distinct targets drive career progression. Chase combos, speed, distance, airtime and optional ten-hit challenges without getting stuck in a distance-only grind.
 - **Try another line.** The stage keeps your earned score and cleared targets while you take fresh shots. After a run, a three-second countdown returns you to the launch point; aim again when ready.
-- **See the impact.** Follow the roll, catch an airborne tire, orbit a dramatic impact in slow motion or switch to a manual drone view. Watch recorded in-game highlights after the run.
+- **See the impact.** The v0.4.3 candidate follows ordinary running tires with the low, ground-relative Skate camera by default, switches to a bounded real impact orbit only on exceptional hits where enabled, and keeps manual views available with `C`. Human-eye Chase and READY framing preserve true tire scale. Watch recorded in-game highlights after the run.
 
 ![Ireland physics impact: small tire knocks into a produce tray, scoring 315 points with a visible speed and combo HUD](docs/screenshots/irish-meadows-impact.webp)
 
@@ -48,6 +48,8 @@ Begin small, collect scores and earn medals. Tires have distinct dimensions, mas
 | Early career | Heavy career | Mastery & legendary |
 | --- | --- | --- |
 | Child's bicycle, adult bicycle, wheelbarrow, motorcycle, mini car, performance car | SUV, forklift, skid steer, heavy truck, tractor | Monster truck, quarry loader, mining truck, ultra mining truck |
+
+The v0.4.3 candidate garage uses a fixed floor-relative human eye, distance and field of view, tilting toward the actual selected tire. Small and giant tires visibly retain their real size differences. All 15 classes have faithful rendered stock, custom and elite collection cards (45 total), live 3D inspection, source-based common rubber PBR detail, independent authored tread and molded sidewall art, and a real floor/contact-shadow reference. Existing unlock rules and cosmetic/physical fitting separation remain intact. Independently photographed or scanned per-class replacements are still being developed, not included in this preview.
 
 Earn at least two clean stars in all six mountains to unlock Mastery and the monster truck. The legendary heavyweights require further mastery achievements. Unlock optional earned arcade powers for eligible car-size tires and above, such as slow time, ghost, size mutation, tire clusters and magnetism. Clean career runs remain unpowered. The five consumable effects have been implemented in the geographic Everest update; special tire variants remain a separate validation goal.
 
@@ -97,7 +99,7 @@ Photographic PBR terrain textures, changing materials, wind-swayed vegetation, b
 
 *Volcanic effects: actual earlier staged contact fixture, not a pre-rendered cinematic.*
 
-The desktop renderer uses physically calibrated lighting and camera optics, dynamic shadows, atmospheric effects and contact-driven visual tire deformation. The browser build uses a lighter rendering profile; the desktop version is the intended visual showcase.
+The desktop renderer uses physically motivated lighting and camera optics, dynamic shadows, atmospheric effects and contact-driven visual tire deformation. The v0.4.3 candidate adds a persistent **Film camera · preview** setting, off by default. On desktop Forward+ at High/Ultra it can apply restrained film grade, selective physical focus/DOF and bounded real motion-vector blur. WebGL Compatibility deliberately offers reduced grade only, with no simulated motion blur or native physical DOF. The film look is optional and cannot turn unfinished environment art into photorealism. The browser remains the lighter edition; desktop is the intended visual showcase.
 
 ## Play now
 
@@ -116,18 +118,18 @@ The links lead to the latest *published* build; its version may be older than th
 | Mouse drag / aim and power sliders | Choose a heading and release speed in Descent. |
 | `Space` | Launch / continue. |
 | `G` | Earned-tire garage while ready. |
-| `C` | Cycle cameras. |
+| `C` | Cycle cameras, including human-eye Chase, manual Skate and available creative views. |
 | `V` | Watch a recorded highlight in Descent. |
 | `R` | Explicitly restart. |
 | `Esc` / Main Menu (`F8`) | Pause / choose another game mode. |
 | `F10` | Open tutorial / tire lab from Descent. |
-| `F11` / `F12` | Fullscreen / settings on desktop. |
+| `F11` / `F12` | Fullscreen / persistent quality, camera comfort and optional Film camera preview settings. |
 
 Everest also uses `A`/`D` for heading and `W`/`S` for launch speed. See the [complete player guide](docs/PLAYING.md) for mode-specific details and what the preview includes.
 
 ## Where we're going
 
-Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, denser regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation, and complete geographic Everest mastery. Authentic source-scan scenery, connected large-scale geographic terrain, physical tire interaction, projected lens flare, subtle cinematic optics and matched reference-based reviews are independent development priorities. The goal is longer, genuinely playable courses across multiple valleys and modes, not scenery that is detailed only in isolated showcase frames. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
+Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, vegetation pop-in and particle material/scale overhaul, individual source tire surface/detail replacement, denser regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation, and complete geographic Everest mastery. The independent source scenery, individual source tire experiments and optional Close Action camera are not shipped in the v0.4.3 candidate. Authentic source-scan scenery, connected large-scale geographic terrain, physical tire interaction, projected lens flare, subtle cinematic optics and matched reference-based reviews are independent development priorities. The goal is longer, genuinely playable courses across multiple valleys and modes, not scenery that is detailed only in isolated showcase frames. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
 
 [**See the roadmap and verified feature coverage →**](ROADMAP.md) · [AAA quality gaps and Godot plugin evaluation](godot/AAA-QUALITY-ROADMAP.md)
 
