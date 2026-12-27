@@ -1,0 +1,33 @@
+name: Future tire seat guard measured low source cell unit
+on:
+  push:
+    branches: ['godot/future-contact-vegetation-tire-guard-unit-qa']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set checked engine paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Actual measured source cell test
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          bash godot/tools/install_godot_ci.sh
+          "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          "$GODOT_CI_BIN/godot" --headless --rendering-method gl_compatibility --path godot --script tests/regional_ground_tire_guard_qa.gd -- --v04-world-preview --stable-regional-ground-stream 2>&1 | tee review/unit.log
+          ! grep -E 'FAIL |SCRIPT ERROR:' review/unit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tire-guard-measured-source-unit
+          path: review/
