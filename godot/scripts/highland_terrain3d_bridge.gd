@@ -42,11 +42,19 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
  if p.field.snapshot().original_float32_hash!=SOURCE_HASH:return _fail("exact measured source hash mismatch")
  var source_bounds:=p.field.bounds()
  if not source_bounds.has_point(MIN_POST) or not source_bounds.has_point(MIN_POST+Vector2.ONE*(SIZE-1)*SPACING):return _fail("clipmap posts outside measured raster")
- var weights:Texture2D=mat.get_shader_parameter("habitat_weights")
- var role_img:=weights.get_image()
- if role_img==null:return _fail("source role raster unavailable")
- if role_img.is_compressed():role_img.decompress()
- role_img.clear_mipmaps()
+ # Do not read ImageTexture/Texture2DArray back from GPU or the headless
+ # dummy RenderingServer. Reuse checksum-verified original CPU source data.
+ var role_img:Image
+ if a.source_ecotones!=null:
+  role_img=Image.load_from_file(HighlandSourceEcotones.ROOT+"habitat_weights.png")
+  if role_img==null or role_img.is_empty():return _fail("verified ecotone CPU role raster unavailable")
+  role_img.clear_mipmaps();role_img.convert(Image.FORMAT_RGBA8)
+  var role_hash:=HashingContext.new();role_hash.start(HashingContext.HASH_SHA256);role_hash.update(role_img.get_data())
+  if role_hash.finish().hex_encode()!=str(a.source_ecotones.manifest.maps[0].pixel_sha256):return _fail("verified ecotone CPU role pixel mismatch")
+ else:
+  role_img=a.images.get("habitat_weights")
+ if role_img==null or role_img.is_empty():return _fail("source role CPU raster unavailable")
+
  var heights:=PackedFloat32Array();heights.resize(SIZE*SIZE)
  var controls:=PackedInt32Array();controls.resize(SIZE*SIZE)
  for z in SIZE:
@@ -136,9 +144,9 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
 func _pack_source_pair(k:int)->Array[Texture2D]:
  # Actual previously verified source maps, 1024px distant-only copies.
  # No invented displacement: albedo alpha neutral .5, texture height 0.
- var albedo:Image=art.regional_scan.maps.scan_diff.get_layer_data(k)
- var normal:Image=art.regional_scan.maps.scan_normal.get_layer_data(k)
- var arm:Image=art.regional_scan.maps.scan_arm.get_layer_data(k)
+ var albedo:=_verified_scan_cpu(ROLE_NAME[k]+"_diff.jpg")
+ var normal:=_verified_scan_cpu(ROLE_NAME[k]+"_normal.jpg")
+ var arm:=_verified_scan_cpu(ROLE_NAME[k]+"_arm.jpg")
  if albedo==null or normal==null or arm==null:return []
  for img in [albedo,normal,arm]:
   if img.is_compressed():img.decompress()
@@ -151,11 +159,26 @@ func _pack_source_pair(k:int)->Array[Texture2D]:
  var ni:=Image.create_from_data(1024,1024,false,Image.FORMAT_RGBA8,n);ni.generate_mipmaps(true)
  var hash:=HashingContext.new();hash.start(HashingContext.HASH_SHA256);hash.update(a);hash.update(n);packed_hashes.append(hash.finish().hex_encode())
  return [ImageTexture.create_from_image(ai),ImageTexture.create_from_image(ni)]
+func _verified_scan_cpu(name:String)->Image:
+ var root:=HighlandRegionalScanArt.ROOT
+ var manifest_path:=root+"SOURCES.json"
+ if not FileAccess.file_exists(manifest_path) or FileAccess.get_sha256(manifest_path)!=HighlandRegionalScanArt.MANIFEST_SHA:return null
+ var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+ if not m is Dictionary:return null
+ for row in m.files:
+  if row.file!=name:continue
+  var path:=root+name
+  if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=str(row.sha256):return null
+  var img:=Image.load_from_file(path)
+  if img==null or img.get_size()!=Vector2i(2048,2048):return null
+  return img
+ return null
 func _set_original(key:String,value:Variant)->void:
  if surface_mat!=null:surface_mat.set_shader_parameter(key,value)
  if stream!=null and stream.highland_measured_normal_material!=null:stream.highland_measured_normal_material.set_shader_parameter(key,value)
 func _fail(reason:String)->bool:
  status=reason;enabled=false;_set_original("highland_clip_enabled",false)
+ print("HIGHLAND TERRAIN3D FALLBACK ",JSON.stringify({"reason":reason,"class_registered":ClassDB.class_exists("Terrain3D"),"pin_stamp_present":FileAccess.file_exists("res://addons/terrain_3d/TIRE_CHAOS_PIN.txt"),"display":DisplayServer.get_name(),"web":OS.has_feature("web")}))
  if is_instance_valid(terrain):terrain.queue_free();terrain=null
  return false
 func sync(p:Vector3,v:Vector3)->void:
