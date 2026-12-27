@@ -63,8 +63,8 @@ static func _triangle(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,kind:int,vari
 		if kind not in [WOOD,RUBBER]:u=.21+variant*.19+point.x/maxf(.001,dim.x)*.12;v=.38+point.z/maxf(.001,dim.z)*.12+point.y/maxf(.001,dim.y)*.08
 		st.set_normal(normal);st.set_uv(Vector2(u,v));st.set_color(Color(facet,facet,facet,1.));st.add_vertex(point)
 static func solid_mesh(kind:int,variant:int,length:float)->ArrayMesh:
-	var width:float=length*([.24,.42,.78,.35,.80][kind])*[.92,1.16,.83][variant]
-	var thickness:float=length*([.085,.04,.57,.10,.53][kind])*[1.1,.8,1.0][variant]
+	var width:float=length*([.36,.42,.78,.35,.80][kind])*[.92,1.16,.83][variant]
+	var thickness:float=length*([.105,.04,.57,.10,.53][kind])*[1.1,.8,1.0][variant]
 	var dim:=Vector3(length,thickness,width)
 	var outline:=_outline(variant);var top:=PackedVector3Array();var bottom:=PackedVector3Array()
 	for i in outline.size():
@@ -106,6 +106,7 @@ func _build(incoming:Vector3,radius:float,energy:float,impulse:float,web:bool,bu
 	if web:count=mini(count,14)
 	if rolling:count=mini(budget,3 if web else 5)
 	var base:=clampf(radius*(.11+.10*force),.018,.123)
+	if source_kind==WOOD:base=clampf(radius*(.14+.13*force),.025,.135)
 	if source_kind==RUBBER:base=clampf(radius*(.07+.075*force),.012,.084)
 	if rolling:base=clampf(radius*(.035+.035*force),.013,.044)
 	var dir:=Vector3(incoming.x,0.,incoming.z).normalized()
@@ -127,6 +128,11 @@ func _build(incoming:Vector3,radius:float,energy:float,impulse:float,web:bool,bu
 			var orientation:=Basis.from_euler(Vector3(rng.randf_range(-PI,PI),rng.randf_range(-PI,PI),rng.randf_range(-PI,PI)))
 			var speed:=clampf(2.6+incoming.length()*.18+force*2.7,2.4,9.4)
 			var velocity:Vector3=(dir*rng.randf_range(-.28,1.)+side*rng.randf_range(-1.,1.)+Vector3.UP*rng.randf_range(.40,.92))*speed
+			if source_kind==WOOD:
+				# Keep substantial splinters readable around the orbit instead
+				# of shooting all of them out of the picture vertically.
+				speed=clampf(2.4+incoming.length()*.09+force*1.5,2.4,6.2)
+				velocity=(dir*rng.randf_range(-.45,.90)+side*rng.randf_range(-1.05,1.05)+Vector3.UP*rng.randf_range(.21,.62))*speed
 			var life:=rng.randf_range(.72,1.18)
 			if rolling:
 				velocity=(-dir*rng.randf_range(.15,.55)+side*rng.randf_range(-.9,.9)+Vector3.UP*rng.randf_range(.32,.68))*clampf(1.+incoming.length()*.12,1.3,3.8)

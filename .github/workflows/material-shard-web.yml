@@ -1,7 +1,7 @@
 name: Actual exported Web realistic material shard tier contact
 on:
   push:
-    branches: ['qa/future-material-shards-actual']
+    branches: ['qa/future-material-shards-v2']
 permissions:
   contents: read
 jobs:

@@ -34,12 +34,16 @@ assert all(x["type"]=="QuadMesh" and x["texture_only"] and "medium_shards" not i
 assert all(x.get("medium_shards",{}).get("count",0)>0 for x in new),new[:1]
 assert old[0]["actual_particle_count"]==new[0]["actual_particle_count"]+new[0]["medium_shards"]["count"]
 medium=[s for row in c["rows"] for s in row["actual_medium_shards"]]
+wood=[s for s in medium if s["kind"]==0 and not s["rolling_contact"]]
+soil=[s for s in medium if s["kind"]==4 and s["rolling_contact"]]
+assert wood and soil and len(wood)+len(soil)==len(medium)
+assert all(s["source_impulse_ns"]>0 for s in soil)
 assert not any(row["actual_medium_shards"] for row in b["rows"])
-assert medium and max(s["actual_visible"] for s in medium)>=5 and max(s["actual_tumbled"] for s in medium)>=5
+assert max(s["actual_visible"] for s in wood)>=5 and max(s["actual_tumbled"] for s in wood)>=5
 assert all(.015<=s["min_extent_m"]<s["max_extent_m"]<=.20 and s["physical_colliders"]==0 and s["visual_only"] for s in medium)
-assert all(m["actual_mesh"]=="ArrayMesh" and m["vertices"]>=60 and m["vertices"]==m["normals"]==m["uv"] and m["texture"].endswith("farm_wood_albedo.jpg") and not m["emission"] and m["shadow"]==0 for s in medium for m in s["actual_meshes"])
+assert all(m["actual_mesh"]=="ArrayMesh" and m["vertices"]>=60 and m["vertices"]==m["normals"]==m["uv"] and m["texture"].endswith("farm_wood_albedo.jpg" if s["kind"]==0 else "grass_path_2_albedo.jpg") and not m["emission"] and m["shadow"]==0 for s in medium for m in s["actual_meshes"])
 assert len({tuple(t["basis_x"]) for s in medium for m in s["actual_meshes"] for t in m["instances"]})>8
 assert all(x["type"]=="QuadMesh" and x["texture_only"] and not x["shadow_casting"] and x["actual_max_extent_m"]<.11 and x["actual_particle_count"]<=90 and x["source_atlas"].endswith("contact_chips.png") for x in new),new[:1]
 assert c["rows"][-1]["score"]==b["rows"][-1]["score"]
-out={"renderer":c["renderer"],"source_sha":c["source_sha"],"actual_staged_initial":c["initial"],"physical_max_position_delta":peak[0],"physical_max_velocity_delta":peak[1],"physical_max_spin_delta":peak[2],"max_camera_position_delta":peak[3],"max_camera_direction_delta":peak[4],"actual_same_rigid_fragment_peak":rigid_max,"actual_old_mesh":old[0],"actual_new_sprite":new[0],"actual_medium_shard_peak":max(s["actual_visible"] for s in medium),"actual_tumbled_peak":max(s["actual_tumbled"] for s in medium),"actual_substantial_mesh_sample":medium[-1],"score":c["rows"][-1]["score"],"frames":60,"native_draw_delta_range":[min(draw_delta),max(draw_delta)],"primitive_delta_range":[min(primitive_delta),max(primitive_delta)],"visual_review_required":True}
+out={"renderer":c["renderer"],"source_sha":c["source_sha"],"actual_staged_initial":c["initial"],"physical_max_position_delta":peak[0],"physical_max_velocity_delta":peak[1],"physical_max_spin_delta":peak[2],"max_camera_position_delta":peak[3],"max_camera_direction_delta":peak[4],"actual_same_rigid_fragment_peak":rigid_max,"actual_old_mesh":old[0],"actual_new_sprite":new[0],"actual_medium_shard_peak":max(s["actual_visible"] for s in wood),"actual_tumbled_peak":max(s["actual_tumbled"] for s in wood),"actual_substantial_mesh_sample":wood[-1],"actual_soil_contact_samples":len(soil),"score":c["rows"][-1]["score"],"frames":60,"native_draw_delta_range":[min(draw_delta),max(draw_delta)],"primitive_delta_range":[min(primitive_delta),max(primitive_delta)],"visual_review_required":True}
 Path(a.out).write_text(json.dumps(out,indent=2));print(json.dumps(out))
