@@ -31,7 +31,11 @@ func run() -> void:
 	await ticks(8)
 	var cam:DescentCamera=game.camera
 	check(not game.world.exposure.auto_exposure_enabled and game.world.env.tonemap_mode==Environment.TONE_MAPPER_AGX,"outdoor photometric exposure locked with filmic AgX")
-	check(not game.lens_effects_enabled and not game.lens_fx.rect.visible,"no gratuitous chromatic fringe in production default")
+	# v0.4.2 intentionally enables bounded cinema optics on native desktop,
+	# but launch/aim must remain undistorted and compatibility defaults off.
+	check(game.lens_effects_enabled==(not WebProfile.compatibility()),"native default optics enabled; compatibility default disabled")
+	var ready_fx:Dictionary=game.lens_fx.snapshot()
+	check(cam.lens.profile=="LAUNCH_WIDE" and not ready_fx.visible and ready_fx.fringe==0.0 and ready_fx.distortion==0.0 and ready_fx.flare==0.0 and ready_fx.dirt==0.0,"no gratuitous optical fringe, distortion or flare in production launch view")
 	await snap("01-natural-irish-ready")
 	# Explicit staged CAMERA fixture, not a physical tire impact. Use a
 	# real visible game target and predict from relative horizontal motion.
@@ -73,6 +77,7 @@ func run() -> void:
 	var frames:=0
 	var max_ev_error:=0.0
 	var captured:=false
+	var optics_bounded:=true
 	for i in 1300:
 		await ticks(1)
 		if game.state!="RUNNING":break
@@ -81,6 +86,10 @@ func run() -> void:
 		if cam.is_position_in_frustum(game.tire.global_position): framed+=1
 		var l:Dictionary=cam.lens_snapshot()
 		max_ev_error=maxf(max_ev_error,absf(l.ev100-l.stage_ev100))
+		var fx:Dictionary=game.lens_fx.snapshot()
+		optics_bounded=optics_bounded and absf(float(fx.distortion))<=.016001 and float(fx.fringe)>=0.0 and float(fx.fringe)<=.002001 and float(fx.flare)>=0.0 and float(fx.flare)<=1.000001 and float(fx.dirt)>=0.0 and float(fx.dirt)<=.045001
+		if DisplayServer.get_name()=="headless" or WebProfile.compatibility():
+			optics_bounded=optics_bounded and not bool(fx.visible) and float(fx.distortion)==0.0 and float(fx.fringe)==0.0 and float(fx.flare)==0.0 and float(fx.dirt)==0.0
 		if i>=180 and not captured and cam.shot==DescentCamera.Shot.CHASE:
 			# Actual game pose. Comparison reconstructs the previous game's
 			# chase composition at exactly this state, then restores new shot.
@@ -108,6 +117,7 @@ func run() -> void:
 	print("NATURAL RUN frames=",frames," framed=",framed," max_ev_error=",max_ev_error)
 	check(frames>100 and framed>frames*.94,"natural release retains tire in real camera frustum")
 	check(max_ev_error<.0002,"no exposure jump across real camera cuts")
+	check(optics_bounded,"natural run optical response remains bounded and headless or compatibility default stays clean")
 	# Replay sample restores named shot and physical lens alongside exact pose.
 	game._record_sample()
 	var last:Dictionary=game.replay_samples.back()
