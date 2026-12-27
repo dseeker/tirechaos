@@ -1,6 +1,6 @@
 extends RefCounted
 ## Optional camera-only clearance against actual representative spruce art
-## and the physical world. Conservative mesh envelopes, not new colliders.
+## and the physical world. Actual mesh BVHs and source alpha-mask tests, not new colliders.
 const GRID:=16.
 const BINS:=20
 var world:SwissTerrain
@@ -8,6 +8,10 @@ var landmarks:SwissLandmarks
 var index:Dictionary={}
 var profile:=PackedFloat32Array()
 var profile_max:=0.
+var near_surfaces:Array[Dictionary]=[]
+var mid_surfaces:Array[Dictionary]=[]
+var tested_mesh_surfaces:=0
+var alpha_rejects:=0
 var previous_offset:=Vector3.ZERO
 var last_clear:=false
 var last_blocked:=false
@@ -43,42 +47,113 @@ func configure(owner:SwissLandmarks)->bool:
     var p:Vector3=row.p;var q:=Vector2i(floori(p.x/GRID),floori(p.z/GRID))
     if not index.has(q):index[q]=[]
     index[q].append(row)
- return profile_max>0.
+ near_surfaces=_mesh_surfaces(owner.fir_mesh,owner.fir_root)
+	mid_surfaces=_mesh_surfaces(owner.mid_fir_mesh,owner.fir_root)
+	return profile_max>0. and not near_surfaces.is_empty() and not mid_surfaces.is_empty()
 func _nearby(p:Vector3,reach:float)->Array:
- var extra:=profile_max*42.+2.;var c:=reach+extra
+ var extra:=profile_max*42.*1.1+2.;var c:=reach+extra
  var lo:=Vector2i(floori((p.x-c)/GRID),floori((p.z-c)/GRID));var hi:=Vector2i(floori((p.x+c)/GRID),floori((p.z+c)/GRID))
  var rows:Array=[]
  for z in range(lo.y,hi.y+1):
   for x in range(lo.x,hi.x+1):
    for row in index.get(Vector2i(x,z),[]):
     var at:Vector3=row.p
-    if Vector2(at.x-p.x,at.z-p.z).length()>reach+float(row.height)*profile_max+2.:continue
+    if Vector2(at.x-p.x,at.z-p.z).length()>reach+float(row.height)*profile_max*1.1+2.:continue
     at.y=world.height(at.x,at.z)
-    rows.append({"p":at,"height":row.height,"radius":row.radius,"id":row.id})
+    rows.append({"p":at,"height":row.height,"radius":row.radius,"id":row.id,"yaw":row.yaw})
  return rows
-# Conservative geometric witness from the actual source crown profile.
-# A negative minimum distance means visual line or camera enters wood/crown.
+# Actual indexed, dequantized tree surfaces with an independent C++ BVH.
+# Alpha-scissor texture is read from the same material used by the renderer.
+func _mesh_surfaces(mesh:Mesh,anchor:Vector3)->Array[Dictionary]:
+ var result:Array[Dictionary]=[]
+ if not is_instance_valid(mesh):return result
+ var height:=mesh.get_aabb().size.y
+ for i in mesh.get_surface_count():
+  var arr:=mesh.surface_get_arrays(i)
+  if arr.is_empty():continue
+  var verts:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
+  var indices:PackedInt32Array=arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+  var uv:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV]!=null else PackedVector2Array()
+  var faces:=PackedVector3Array();var tex:=PackedVector2Array()
+  if indices.is_empty():
+   for j in verts.size():
+    faces.append((verts[j]-anchor)/height);tex.append(uv[j] if j<uv.size() else Vector2.ZERO)
+  else:
+   for j in indices:
+    faces.append((verts[j]-anchor)/height);tex.append(uv[j] if j<uv.size() else Vector2.ZERO)
+  var bvh:=TriangleMesh.new()
+  if not bvh.create_from_faces(faces):continue
+  var image:Image=null;var cutoff:=0.
+  var material:=mesh.surface_get_material(i) as StandardMaterial3D
+  if material!=null and material.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and material.albedo_texture!=null:
+   image=material.albedo_texture.get_image()
+   if image!=null and image.is_compressed() and image.decompress()!=OK:image=null
+   cutoff=material.alpha_scissor_threshold
+  result.append({"bvh":bvh,"faces":faces,"uv":tex,"alpha":image,"cutoff":cutoff})
+ return result
+func _alpha_sample(im:Image,uv:Vector2)->float:
+ var x:=fposmod(uv.x,1.)*float(im.get_width())-.5
+ var y:=fposmod(uv.y,1.)*float(im.get_height())-.5
+ var ix:=floori(x);var iy:=floori(y)
+ var a:=im.get_pixel(posmod(ix,im.get_width()),posmod(iy,im.get_height())).a
+ var b:=im.get_pixel(posmod(ix+1,im.get_width()),posmod(iy,im.get_height())).a
+ var c:=im.get_pixel(posmod(ix,im.get_width()),posmod(iy+1,im.get_height())).a
+ var d:=im.get_pixel(posmod(ix+1,im.get_width()),posmod(iy+1,im.get_height())).a
+ return lerpf(lerpf(a,b,x-floorf(x)),lerpf(c,d,x-floorf(x)),y-floorf(y))
+func _mesh_ray_occluded(row:Dictionary,a:Vector3,b:Vector3)->bool:
+ var site:Vector3=row.p;var h:float=row.height
+ # Cheap horizontal broad-phase before actual surface BVH intersection.
+ var pa:=Vector2(a.x,a.z);var pb:=Vector2(b.x,b.z);var center:=Vector2(site.x,site.z)
+ if Geometry2D.get_closest_point_to_segment(center,pa,pb).distance_to(center)>h*profile_max*1.1+.3:return false
+ if maxf(a.y,b.y)<site.y or minf(a.y,b.y)>site.y+h:return false
+ var inverse:=Basis(Vector3.UP,float(row.yaw)).inverse()
+ var from:=inverse*(a-site)/h;var to:=inverse*(b-site)/h
+ var direction:=(to-from).normalized()
+ var surfaces:Array[Dictionary]=near_surfaces if landmarks.near_lookup.has(row.id) or not landmarks.near_ids.has(row.id) else mid_surfaces
+ for surface in surfaces:
+  tested_mesh_surfaces+=1
+  var mesh:TriangleMesh=surface.bvh;var cursor:=from
+  # The same alpha-scissor mask rejects transparent needle-card hits,
+  # revealing the next real triangle instead of treating a crown as solid.
+  for i in 32:
+   var hit:=mesh.intersect_segment(cursor,to)
+   if hit.is_empty():break
+   var image:Image=surface.alpha
+   if image==null or image.is_empty():return true
+   var face:=int(hit.face_index)*3
+   var faces:PackedVector3Array=surface.faces;var uv:PackedVector2Array=surface.uv
+   if face<0 or face+2>=faces.size():return true
+   var position:Vector3=hit.position
+   var weights:=Geometry3D.get_triangle_barycentric_coords(position,faces[face],faces[face+1],faces[face+2])
+   var sample:=uv[face]*weights.x+uv[face+1]*weights.y+uv[face+2]*weights.z
+   if _alpha_sample(image,sample)>=float(surface.cutoff):return true
+   alpha_rejects+=1;cursor=position+direction*.00004
+   if (to-cursor).dot(direction)<=0.:break
+   if i==31:return true # never claim a truncated alpha search is clear
+ return false
 func _clearance(target:Vector3,eye:Vector3,rows:Array)->Dictionary:
  var worst:=INF;var reason:=""
  var d:=target.distance_to(eye)
- if d<.5:return {"clear":false,"margin":-1.,"reason":"camera too close"}
- var steps:=clampi(ceili(d/.25),12,72)
+ if d<.5:return {"clear":false,"margin":-1.,"reason":"camera too close","visible_rays":0}
+ var steps:=clampi(ceili(d/.5),8,36)
  for i in range(1,steps+1):
   var t:=float(i)/steps;var q:=target.lerp(eye,t);var skin:=.20 if i==steps else .035
   var ground_margin:=q.y-world.height(q.x,q.z)-skin
   if ground_margin<worst:worst=ground_margin;reason="terrain"
+ if worst<0.:return {"clear":false,"margin":worst,"reason":reason,"visible_rays":0}
+ var lateral:=Vector3(eye.x-target.x,0.,eye.z-target.z).normalized().cross(Vector3.UP)*.20
+ var rays:=[target,target+lateral,target-lateral,target+Vector3.UP*.20]
+ var visible:=0
+ var center_clear:=false
+ for i in rays.size():
+  var blocked:=false
   for row in rows:
-   var p:Vector3=row.p;var h:float=row.height;var y:=q.y-p.y
-   if y<0. or y>h:continue
-   var rr:=Vector2(q.x-p.x,q.z-p.z).length()
-   var crown:=profile[clampi(floori(y/h*BINS),0,BINS-1)]*h
-   var trunk:float=row.radius if y<h*.65 else 0.
-   # The mesh includes wood and crown. The separate exact matching
-   # physical trunk proxy remains the minimum exclusion radius.
-   var margin:=rr-maxf(crown,trunk)-skin
-   if margin<worst:worst=margin;reason=str(row.id)
-  if worst<-.3 and i<steps:break
- return {"clear":worst>=0.,"margin":worst,"reason":reason}
+   if _mesh_ray_occluded(row,eye,rays[i]):
+    blocked=true;reason=str(row.id);break
+  if not blocked:
+   visible+=1
+   if i==0:center_clear=true
+ return {"clear":center_clear and visible>=3,"margin":worst if center_clear and visible>=3 else -1.+visible*.2,"reason":reason,"visible_rays":visible}
 func _physical_clear(target:Vector3,eye:Vector3,tire:RigidBody3D)->bool:
  var ray:=PhysicsRayQueryParameters3D.create(target,eye,1,[tire.get_rid()])
  return world.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
@@ -142,4 +217,4 @@ func resolve(camera:Camera3D,tire:RigidBody3D,dt:float,ready:bool)->void:
   var a:=camera.attributes as CameraAttributesPhysical
   a.frustum_focus_distance=maxf(.25,-camera.to_local(target).z)
 func snapshot()->Dictionary:
- return {"last_clear":last_clear,"last_original_blocked":last_blocked,"corrections":corrections,"checked_candidates":checked_candidates,"last_reason":last_reason,"last_margin_m":last_score,"last_position":str(last_position),"profile_bins":profile.size(),"source_mesh_radius_ratio":profile_max}
+ return {"last_clear":last_clear,"last_original_blocked":last_blocked,"corrections":corrections,"checked_candidates":checked_candidates,"last_reason":last_reason,"last_margin_m":last_score,"last_position":str(last_position),"profile_bins":profile.size(),"source_mesh_radius_ratio":profile_max,"actual_mesh_surfaces":near_surfaces.size()+mid_surfaces.size(),"tested_mesh_surfaces":tested_mesh_surfaces,"transparent_hits_rejected":alpha_rejects}

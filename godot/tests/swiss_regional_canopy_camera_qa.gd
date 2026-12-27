@@ -29,7 +29,7 @@ func capture(game:Node3D,name:String)->void:
   var inside:bool=uv.x>.05 and uv.x<.95 and uv.y>.10 and uv.y<.85 and game.director.is_position_in_frustum(target)
   if corrected:
    var snapshot:Dictionary=game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}
-   check(witness.clear and inside and int(snapshot.get("corrections",0))>0,"actual game camera clears source mesh envelope and actual world colliders with tire framed "+name)
+   check(witness.clear and inside and int(snapshot.get("corrections",0))>0,"actual game camera clears real source mesh geometry, alpha mask and actual world colliders with tire framed "+name)
    if witness.clear and inside:safe_candidate+=1
   elif not witness.clear:blocked_baseline+=1
   print("SWISS CANOPY CAMERA WITNESS ",JSON.stringify({"name":name,"physical_camera":str(c),"actual_tire":str(p),"mesh_and_physical_visibility":witness,"subject_fraction":[uv.x,uv.y],"candidate":corrected,"clearance_policy":game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}}))
@@ -120,7 +120,7 @@ func run()->void:
  check(not witness.is_empty(),"actual nonzero Jolt solver contact on representative source canopy trunk")
  if not witness.is_empty():await capture(game,"02-actual-source-canopy-trunk-impact")
  print("SWISS CANOPY IMPACT ",JSON.stringify(witness))
- if "--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args():check(safe_candidate==2,"both actual legal before-release and solver-contact frames clear real source crown profile")
+ if "--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args():check(safe_candidate==2,"both actual legal before-release and solver-contact frames clear actual source geometry and texture-mask rays")
  else:check(blocked_baseline>0,"original camera obstruction actually reproduced on legal source canopy approach")
 
  var result:Dictionary=landmarks.regional_canopy_stats
