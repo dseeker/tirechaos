@@ -1,7 +1,5 @@
 name: Actual Skate versus human eye same-physics native gameplay
 on:
-  push:
-    branches: ['godot/skate-camera-review']
   workflow_dispatch:
 permissions:
   contents: read

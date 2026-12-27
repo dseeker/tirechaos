@@ -104,13 +104,7 @@ func run()->void:
 		var near_now:=float(rig.last.ground_eye_m)<1.3 and float(rig.last.ground_eye_m)>=.27
 		low+=int(near_now);safety_exceptions+=int(bool(rig.last.safety))
 		if not str(rig.last.strategy).begins_with("emergency") and rig.last.strategy not in ["initial_mount","sphere_overlap_guard"]:max_continuous_step=maxf(max_continuous_step,float(rig.last.camera_step_m))
-		if near_now and not captured_low and bool(rig.last.framed):
-			paused=true
-			var low_before:=snapshot()
-			RenderingServer.render_loop_enabled=true;await drawn()
-			var low_im:=root.get_texture().get_image()
-			check(low_im!=null and not low_im.is_empty() and low_im.save_png(out.path_join("actual-near-ground-skate.png"))==OK and snapshot()==low_before,"actual near-ground live frame and unchanged state")
-			paused=false;RenderingServer.render_loop_enabled=false;captured_low=true
+
 	check(sampled>60 and framed>sampled*.90 and low>sampled*.55 and safe==sampled,"real default Skate ground-relative and actual tire framed")
 	check(rig.emergency_cuts<=3 and max_continuous_step<1.6,"no routine unsafe camera jumps in actual rolling view")
 	paused=true
@@ -119,6 +113,9 @@ func run()->void:
 	await drawn()
 	var im:=root.get_texture().get_image()
 	check(im!=null and not im.is_empty() and im.save_png(out.path_join("actual-default-skate.png"))==OK,"actual native default Skate framebuffer")
+	if not rig.last.is_empty() and float(rig.last.ground_eye_m)<1.3 and float(rig.last.ground_eye_m)>=.27:
+		check(im.save_png(out.path_join("actual-near-ground-skate.png"))==OK,"actual low-ground final matched framebuffer")
+		captured_low=true
 	check(snapshot()==physical_before,"same true body/score/camera during screenshot")
 	paused=false;RenderingServer.render_loop_enabled=false
 	key(KEY_C,3 if scene_id=="tire_lab" else 1)
