@@ -38,6 +38,19 @@ func run()->void:
   q=Vector2(row.x,row.z);heading=row.y
   if world.contact_surface_kind(q.x,q.y)!=role:continue
   game.heading=heading
+  # The software native renderer can take >4s in a single frame, so the
+  # normal user-bounded preparation correctly falls back. For exact
+  # source-at-contact QA, let the same real source-ready API complete in
+  # separate bounded waits while the old tire stays frozen and unmoved.
+  # Never directly mutate ownership or body motion.
+  if not out.is_empty() and not world.source_stream.owns(q):
+   var old_pose:Transform3D=game.tire.global_transform
+   for attempt in 4:
+    var readiness:Dictionary=await world.prepare_regional_exploration_destination(q,heading)
+    print("SWISS ROAD NATIVE PREFETCH ",JSON.stringify({"role":role,"attempt":attempt,"actual":readiness,"original_pose_unchanged":game.tire.global_transform==old_pose}))
+    check(game.tire.freeze and game.tire.global_transform==old_pose,"public source prewarm does not move frozen original tire")
+    if world.source_stream.owns(q):break
+   if not world.source_stream.owns(q):continue
   var placed:Dictionary=await game.explore_place(q,"suv")
   print("SWISS ROAD LEGAL PLACEMENT ",JSON.stringify({"role":role,"point":[q.x,q.y],"heading":heading,"actual":placed}))
   if not placed.get("ok",false):continue
