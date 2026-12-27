@@ -164,7 +164,8 @@ func snap(i:int)->bool:
 		var gusts:Array=[]
 		for burst in get_nodes_in_group(ImpactSpectacle.GROUP):
 			if burst is ImpactSpectacle and is_instance_valid(burst.ring_material):
-				var tint:Color=burst.ring_material.get_shader_parameter("tint")
+				var raw_tint:Variant=burst.ring_material.get_shader_parameter("tint")
+				var tint:Color=raw_tint if raw_tint is Color else Color.WHITE
 				gusts.append({"opacity":burst.ring_material.get_shader_parameter("opacity"),"tint":[tint.r,tint.g,tint.b],"phase":burst.ring_material.get_shader_parameter("phase")})
 		row["actual_dust_gusts"]=gusts
 	rows.append(row)
