@@ -24,7 +24,10 @@ func run()->void:
 	root.add_child(g)
 	for i in 8:await physics_frame
 	check(g.next_gen_career and absf(g.tire.mass-.36)<.001,"actual starter bicycle tire at real size/mass")
-	if manual:g.camera.manual=DescentCamera.Shot.CHASE
+	if manual:
+		var event:=InputEventKey.new();event.keycode=KEY_C;event.pressed=true
+		g._unhandled_input(event)
+		check(g.camera.manual==DescentCamera.Shot.CHASE,"actual C selects manual chase before launch")
 	g.power_slider.value=13
 	g.aim_slider.value=0.0
 	g.launch()
@@ -36,6 +39,8 @@ func run()->void:
 	check(hit and not g.career_hits.hits.is_empty(),"natural actual starter physical target contact")
 	if manual or comfort:
 		check(not g.impact_cinematic.active and is_equal_approx(Engine.time_scale,1.0),"manual or reduced-motion selection blocks automatic slowdown/cut")
+		if manual:
+			check(g.camera.manual==DescentCamera.Shot.CHASE and g.camera.shot==DescentCamera.Shot.CHASE and g.camera.is_position_in_frustum(g.tire.global_position),"manual chase remains selected and framed after natural impact")
 		if is_instance_valid(settings):settings.values.reduce_motion=old_reduce
 		print("IMPACT COMFORT QA ",checks," checks, ",failures," failures")
 		quit(1 if failures>0 else 0);return
@@ -88,7 +93,8 @@ func run()->void:
 	check(max_rel>1.0 and max_angle>1.0,"visible relative camera dolly and angular orbit rather than frozen chase")
 	check(lens_max-lens_min>8.0,"visible focal-length transition")
 	check(min_factor<=.35 and is_equal_approx(Engine.time_scale,1.0),"time slows then smoothly returns to live")
-	check(g.camera.shot==DescentCamera.Shot.CHASE,"automatic sequence returns to chase")
+	var follow:Dictionary=g.camera.skate.snapshot()
+	check(g.camera.manual==DescentCamera.Shot.DIRECTOR and g.camera.shot==DescentCamera.Shot.SKATE and follow.get("active",false) and follow.get("framed",false) and g.camera.is_position_in_frustum(g.tire.global_position),"automatic sequence restores actual default active framed Skate follow")
 	check(min_clearance>.35,"camera remains above physical terrain")
 	check(frames>30 and float(framed)/maxi(1,frames)>.90,"tire remains framed across shot")
 	check(paired==0 or float(pair_framed)/maxi(1,paired)>.85,"nearby actual hit pair composed together")

@@ -216,7 +216,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	# Human-eye scale is the default READY and ordinary CHASE only. Full
 	# panoramic, orbit and impact compositions retain authored freedom.
 	if career_scale_framing and shot in [Shot.LAUNCH,Shot.CHASE]:
-		var pose:=GroundEyeCamera.fixed_pose(self,world,p,forward)
+		var pose:=GroundEyeCamera.ready_pose(self,world,p,forward) if not running else GroundEyeCamera.fixed_pose(self,world,p,forward)
 		global_position=pose.position
 		var corrected:=ensure_subject_visible(world,p)
 		if corrected:pose.strategy="line_of_sight_safety";pose.exception=true
