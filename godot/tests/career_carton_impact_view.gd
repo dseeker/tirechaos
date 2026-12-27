@@ -1,9 +1,10 @@
 extends SceneTree
-## Actual rendered adult-bicycle contact; staged eligibility and approach only.
+## Actual rendered adult-bicycle or motorcycle contact; staged eligibility and approach only.
 ## Regular game camera, true solver collision, original scene/HUD.
 const Runtime=preload("res://scripts/career_runtime.gd")
 var game:Node3D
 var output:=""
+var index:=1
 func _initialize()->void:call_deferred("run")
 func ticks(n:int)->void:
 	for i in n:await physics_frame
@@ -16,16 +17,23 @@ func snap(name:String)->void:
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):output=arg.trim_prefix("--capture-dir=")
+		if arg=="--motorcycle":index=3
 	if output.is_empty() or DisplayServer.get_name()=="headless":quit(2);return
 	DirAccess.make_dir_recursive_absolute(output)
 	RenderingServer.render_loop_enabled=false
 	game=load("res://scenes/descent_next_gen.tscn").instantiate()
 	root.add_child(game)
 	await ticks(6)
-	game.career.progress.clean_stars[0]=1
-	game.career.progress.clean_scores[0]=1100
-	game._career_set_stage(0,Runtime.Progress.Mode.CAREER)
-	game._select_tire(1)
+	if index==3:
+		game.career.progress.clean_stars=[3,3,3,3,3,3]
+		game.career.progress.mastery_stars=[3,3,3,3,3,3]
+		game._career_set_stage(0,Runtime.Progress.Mode.MASTERY)
+	else:
+		game.career.progress.clean_stars[0]=1
+		game.career.progress.clean_scores[0]=1100
+		game._career_set_stage(0,Runtime.Progress.Mode.CAREER)
+	game._select_tire(index)
+	if game.career.selected_id!=Runtime.Progress.TIRE_IDS[index]:quit(5);return
 	await ticks(5)
 	var target:DescentTarget=game.world.targets.get_node_or_null("B0-LIGHT-01")
 	if not is_instance_valid(target):quit(3);return

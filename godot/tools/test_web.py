@@ -183,6 +183,7 @@ def main():
     p.add_argument('--settings-smoke-only',action='store_true',help='Focused actual Web settings UI/budget smoke; not full campaign gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
+    p.add_argument('--motorcycle-smoke',action='store_true',help='Actual public developer garage motorcycle selection and natural launch')
     p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
     if args.world_preview_full and not args.world_preview: p.error("--world-preview-full requires --world-preview")
@@ -288,6 +289,22 @@ def main():
                 page.keyboard.type('chaosdev', delay=80)
                 dev=wait('()=>window.__tireChaosStatus?.developer_mode === true && window.__tireChaosStatus?.career_garage_visible === true','developer_on')
                 assert dev['career_mode']==2 and dev['career_available_tires']==15 and dev['career_available_stages']==6 and dev['stage_score']==0,dev
+                if args.motorcycle_smoke:
+                    dev=wait('()=>!!window.__tireChaosStatus?.garage_visible_card_centers?.motorcycle','motorcycle_card_visible')
+                    click_settings_point(dev['garage_visible_card_centers']['motorcycle'])
+                    equipped=wait('()=>window.__tireChaosStatus?.career_selected_tire==="motorcycle"','motorcycle_equipped')
+                    page.screenshot(path=str(args.out/'02c-motorcycle-garage.png'),timeout=120000)
+                    click_settings_point(equipped['garage_load_center_normalized'])
+                    ready=wait('()=>window.__tireChaosStatus?.career_selected_tire==="motorcycle" && window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.career_garage_visible===false','motorcycle_ready')
+                    page.screenshot(path=str(args.out/'02d-motorcycle-ready.png'),timeout=120000)
+                    page.locator('#canvas').focus();page.keyboard.press('Space')
+                    moving=wait('()=>window.__tireChaosStatus?.career_selected_tire==="motorcycle" && window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4','motorcycle_moving')
+                    assert moving['tire_speed']>0 and moving['developer_mode'] is True,moving
+                    page.screenshot(path=str(args.out/'03-motorcycle-rolling.png'),timeout=120000)
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('WEB REAL MOTORCYCLE SELECTION AND LAUNCH PASSED',flush=True)
+                    return
                 page.locator('#canvas').focus(); page.keyboard.type('chaosdev', delay=80)
                 restored=wait('()=>window.__tireChaosStatus?.developer_mode === false && window.__tireChaosStatus?.career_garage_visible === true','developer_off')
                 assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored
