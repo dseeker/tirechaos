@@ -523,8 +523,8 @@ func _stable_limits(layer:int)->Vector2i:
 	# meshes. Keep the existing overall triangle ceilings; instance cap
 	# explicitly reflects individually counted roots.
 	if open_grass_enabled:
-		if low:return [Vector2i(11000,120000),Vector2i(24000,220000),Vector2i(65000,290000)][layer]
-		return [Vector2i(23000,220000),Vector2i(45000,450000),Vector2i(100000,780000)][layer]
+		if low:return [Vector2i(11000,120000),Vector2i(24000,220000),Vector2i(122000,365000)][layer]
+		return [Vector2i(23000,220000),Vector2i(45000,450000),Vector2i(150000,780000)][layer]
 	# Separate reserves: coarse geometry can never consume the turf budget.
 	if low:return [Vector2i(1000,150000),Vector2i(1400,250000),Vector2i(1800,190000)][layer]
 	return [Vector2i(2000,300000),Vector2i(3500,800000),Vector2i(4000,350000)][layer]
@@ -610,12 +610,12 @@ func _stable_plan(key:Vector2i,layer:int)->Dictionary:
 	stable_plan_cache[layer][key]=plan
 	return plan
 
-func _stable_global_limit()->Vector2i:return (Vector2i(100000,590000) if low else Vector2i(150000,1450000)) if open_grass_enabled else (Vector2i(4200,590000) if low else Vector2i(9500,1450000))
+func _stable_global_limit()->Vector2i:return (Vector2i(165000,590000) if low else Vector2i(210000,1450000)) if open_grass_enabled else (Vector2i(4200,590000) if low else Vector2i(9500,1450000))
 
 func _stable_minimum_reserve(layer:int)->Vector2i:
 	if open_grass_enabled:
-		if low:return [Vector2i(5000,50000),Vector2i(12000,100000),Vector2i(35000,115000)][layer]
-		return [Vector2i(10000,80000),Vector2i(25000,180000),Vector2i(50000,400000)][layer]
+		if low:return [Vector2i(5000,50000),Vector2i(12000,100000),Vector2i(70000,210000)][layer]
+		return [Vector2i(10000,80000),Vector2i(25000,180000),Vector2i(85000,425000)][layer]
 	# Minimum protected capacity for another stratum's real foreground.
 	# Extra allocations may borrow only beyond these reserves and always
 	# remain under the original global instance + triangle ceilings.

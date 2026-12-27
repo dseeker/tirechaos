@@ -14,6 +14,10 @@ var slots:=32
 var image:Image
 var texture:ImageTexture
 var pages:Dictionary={}
+var page_index:Image
+var page_index_texture:ImageTexture
+var page_index_min:=Vector2i.ZERO
+var page_index_changed:=false
 var records:Array[Dictionary]=[]
 var metadata:=PackedVector4Array()
 var uploaded_metadata:=PackedVector4Array()
@@ -35,6 +39,19 @@ func _init(low:bool=false)->void:
  for i in MAX_PAGES:metadata[i]=Vector4.ZERO
  uploaded_metadata=metadata.duplicate()
  for i in slots:records.append({})
+func configure_index(bounds:Rect2)->void:
+ # Exact regional 8m page key → uploaded slot. No 32-slot vertex scan.
+ page_index_min=Vector2i((bounds.position/PAGE_M).floor())-Vector2i.ONE
+ var right:=Vector2i((bounds.end/PAGE_M).ceil())+Vector2i.ONE
+ var size:=right-page_index_min+Vector2i.ONE
+ assert(size.x>0 and size.y>0 and size.x<=2048 and size.y<=2048)
+ page_index=Image.create_empty(size.x,size.y,false,Image.FORMAT_R8)
+ page_index.fill(Color.BLACK);page_index_texture=ImageTexture.create_from_image(page_index)
+func _index_write(key:Vector2i,slot:int)->void:
+ if page_index==null:return
+ var q:=key-page_index_min
+ assert(Rect2i(Vector2i.ZERO,page_index.get_size()).has_point(q))
+ page_index.set_pixelv(q,Color(float(slot+1)/255.0,0.,0.,1.));page_index_changed=true
 func _rect(slot:int)->Rect2i:
  return Rect2i((slot%columns)*CELLS,floori(float(slot)/columns)*CELLS,CELLS,CELLS)
 func _key(point:Vector2)->Vector2i:return Vector2i((point/PAGE_M).floor())
@@ -62,11 +79,11 @@ func _allocate(key:Vector2i)->int:
    if now-float(row.touched)>=RECOVERY or (center.distance_to(focus)>84. and center.distance_to(subject)>84.):
     if float(row.touched)<oldest:slot=i;oldest=row.touched
   if slot<0:stats.page_denials+=1;return -1
-  pages.erase(records[slot].key);stats.evictions+=1
+  _index_write(records[slot].key,-1);pages.erase(records[slot].key);stats.evictions+=1
  var epoch:=_epoch()
  image.fill_rect(_rect(slot),Color(0,0,0,0))
  records[slot]={"key":key,"epoch":epoch,"touched":now};pages[key]=slot
- metadata[slot]=Vector4(key.x,key.y,epoch,1.0);changed=true
+ metadata[slot]=Vector4(key.x,key.y,epoch,1.0);_index_write(key,slot);changed=true
  stats.peak_pages=maxi(stats.peak_pages,pages.size());return slot
 func _rebase(slot:int)->void:
  var row:Dictionary=records[slot]
@@ -157,15 +174,19 @@ func step(delta:float,eye:Vector3,low:bool)->void:
  if upload_wait<=0.0 and changed:
   upload_wait=1./(8. if low else 12.)
   texture.update(image);uploaded_metadata=metadata.duplicate();changed=false;stats.uploads+=1
+  if page_index_changed:
+   page_index_texture.update(page_index);page_index_changed=false
 func uploaded_amount_at(p:Vector2)->float:
  var key:=_key(p);var slot:=-1
  for i in slots:
   var row:=uploaded_metadata[i]
   if row.w>.5 and Vector2i(int(row.x),int(row.y))==key:slot=i;break
  if slot<0:return 0.
+ var index_gpu:=page_index_texture.get_image()
+ if roundi(index_gpu.get_pixelv(key-page_index_min).r*255.0)-1!=slot:return -1.
  var gpu:=texture.get_image()
  if gpu==null or gpu.is_empty():return -1.
  var cell:=Vector2i(((p-Vector2(key)*PAGE_M)/CELL_M).floor()).clamp(Vector2i.ZERO,Vector2i(CELLS-1,CELLS-1))
  return _amount(gpu.get_pixelv(_rect(slot).position+cell),uploaded_metadata[slot].z)
 func snapshot()->Dictionary:
- var result:=stats.duplicate(true);result["pages"]=pages.size();result["recovery_s"]=RECOVERY;result["now"]=now;result["atlas_columns"]=columns;return result
+ var result:=stats.duplicate(true);result["pages"]=pages.size();result["recovery_s"]=RECOVERY;result["now"]=now;result["atlas_columns"]=columns;result["page_index_size"]=Array([page_index.get_width(),page_index.get_height()]) if page_index else [];return result

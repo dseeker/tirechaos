@@ -5,7 +5,7 @@ extends RefCounted
 ## _blade_mesh, actual world-space single blades instead of source tufts.
 const UPSTREAM:="b68e4cc9bc8465e8f5e96a14c892b2fa7aeeb094"
 const ROLE_BASE:=10
-const PROFILES:Array[PackedFloat32Array]=[[0.,.8],[0.,.7,.86],[0.,.38,.7,.86]]
+const PROFILES:Array[PackedFloat32Array]=[[0.,.55],[0.,.38,.78],[0.,.38,.78]]
 var eco:Node
 var world:MountainWorld
 var geo:RegionalUplandLandscape
@@ -19,23 +19,23 @@ var total_candidate_queries:=0
 var exact_root_queries:=0
 func configure(owner:Node)->void:
  eco=owner;world=eco.world;geo=eco.geo;profile=eco.profile;low=eco.low;stage=eco.stage
- trails=OpenGrassTreadAtlas.new(low)
+ trails=OpenGrassTreadAtlas.new(low);trails.configure_index(Rect2(profile.minimum,profile.dimensions()))
  material=ShaderMaterial.new();material.shader=preload("res://shaders/regional_open_grass.gdshader")
- material.set_shader_parameter("root_color",Color(.23,.30,.11) if stage==0 else Color(.22,.28,.13))
- material.set_shader_parameter("tip_color",Color(.45,.53,.20) if stage==0 else Color(.46,.51,.25))
+ material.set_shader_parameter("root_color",Color(.32,.40,.16) if stage==0 else Color(.31,.36,.19))
+ material.set_shader_parameter("tip_color",Color(.53,.65,.25) if stage==0 else Color(.52,.58,.27))
  material.set_shader_parameter("dry_color",Color(.61,.57,.30))
  material.set_shader_parameter("dryness",.19 if stage==0 else .30)
- material.set_shader_parameter("blade_height",(.145 if stage==0 else .19) if low else (.175 if stage==0 else .23))
- material.set_shader_parameter("blade_width",.008 if not low else .010)
+ material.set_shader_parameter("blade_height",(.185 if stage==0 else .20) if low else (.205 if stage==0 else .25))
+ material.set_shader_parameter("blade_width",.012 if not low else .014)
  material.set_shader_parameter("wind_strength",.34 if stage==0 else .47)
  material.set_shader_parameter("core_fade",eco._stable_ranges(0))
  material.set_shader_parameter("detail_fade",eco._stable_ranges(1))
  material.set_shader_parameter("close_fade",eco._stable_ranges(2))
- material.set_shader_parameter("tread_atlas",trails.texture);material.set_shader_parameter("atlas_columns",trails.columns)
+ material.set_shader_parameter("page_index",trails.page_index_texture);material.set_shader_parameter("page_index_min",Vector2(trails.page_index_min));material.set_shader_parameter("tread_atlas",trails.texture);material.set_shader_parameter("atlas_columns",trails.columns)
  material.set_shader_parameter("tread_pages",trails.uploaded_metadata);material.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN);material.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
-  var rings:PackedFloat32Array=PackedFloat32Array([0.,.65]) if low and layer>=1 else PROFILES[layer]
+  var rings:PackedFloat32Array=PackedFloat32Array([0.,.55]) if low and layer>=1 else PROFILES[layer]
   var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,material)
   models.append({"kind":"single_blade","near":mesh,"far":mesh,"near_tris":mesh.get_faces().size()/3,"far_tris":mesh.get_faces().size()/3,"height":.4})
 static func _blade_mesh(rings:PackedFloat32Array)->ArrayMesh:
@@ -69,7 +69,7 @@ func contact_habitat(p:Vector2)->bool:
 func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
  var result:Array[Dictionary]=[]
  var corner:=Vector2(key)*size
- var step_m:float=([1.60,.44,.105] if low else [1.30,.36,.075])[layer]
+ var step_m:float=([1.60,.34,.075] if low else [1.30,.29,.061])[layer]
  var grid:=maxi(1,roundi(size/step_m));step_m=size/float(grid)
  # Shared exact habitat sample every two metres. Each accepted root uses
  # the actual collision triangulation height and exact map exclusion.

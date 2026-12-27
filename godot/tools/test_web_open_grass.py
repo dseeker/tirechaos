@@ -56,10 +56,10 @@ with tempfile.TemporaryDirectory() as tmp:
      samples=[]
      for dist in (12,22,32):
       d=wait(f'()=>window.__tireChaosStatus?.run_id==={rolling["run_id"]} && window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>={dist}',f'actual_{dist}m')
-      e=d["regional_ground_ecology"];limit=100000 if arm=="candidate" else 4200
+      e=d["regional_ground_ecology"];limit=165000 if arm=="candidate" else 4200
       assert e["near_stream_removed"]==rolling["regional_ground_ecology"]["near_stream_removed"] and e["near_stream_added"]==rolling["regional_ground_ecology"]["near_stream_added"] and e["blocked_near"]==0 and e["total_instances"]<=limit and e["peak_total_instances"]<=limit and e["total_triangles"]<=590000 and e["peak_total_triangles"]<=590000,e
       if arm=="candidate":
-       t=e["open_grass"]["trail"];assert t["contacts"]>0 and t["stamps"]>0 and t["airborne_writes"]==0 and t["cell_m"]==.03125,t
+       t=e["open_grass"]["trail"];assert t["contacts"]>0 and t["stamps"]>0 and t["airborne_writes"]==0 and t["cell_m"]==.03125 and len(t["page_index_size"])==2 and max(t["page_index_size"])<=2048,t
       samples.append(d);page.screenshot(path=str(out/f"03-{dist}m.png"),timeout=120000)
      assert not errors,errors
      summary[arm]={"ready":ready,"stationary_gopro":fixed,"rolling":rolling,"samples":samples}

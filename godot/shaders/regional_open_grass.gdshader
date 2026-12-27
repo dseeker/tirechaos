@@ -21,6 +21,8 @@ uniform vec2 core_fade=vec2(40.,54.);
 uniform vec2 detail_fade=vec2(12.,21.);
 uniform vec2 close_fade=vec2(7.,13.);
 uniform sampler2D tread_atlas : filter_nearest, repeat_disable;
+uniform sampler2D page_index : filter_nearest, repeat_disable;
+uniform vec2 page_index_min;
 uniform vec4 tread_pages[32]; // xy=8m world page; z=absolute epoch; w=active
 uniform int atlas_columns=8;
 uniform float trail_now=0.;
@@ -44,9 +46,12 @@ float noise(vec2 p){
 // Source OpenGrass four-cell interpolation, but metric sparse pages instead
 // of one camera wrapping window. A page's own time epoch is absolute.
 int page_slot(vec2 page){
- for(int i=0;i<32;i++){
-  if(tread_pages[i].w>.5 && all(equal(tread_pages[i].xy,page)))return i;
- }
+ ivec2 q=ivec2(page-page_index_min);
+ ivec2 sz=textureSize(page_index,0);
+ if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,sz)))return -1;
+ int slot=int(round(texelFetch(page_index,q,0).r*255.))-1;
+ if(slot<0||slot>=32)return -1;
+ if(tread_pages[slot].w>.5&&all(equal(tread_pages[slot].xy,page)))return slot;
  return -1;
 }
 vec3 trodden(vec2 at) {
@@ -96,7 +101,7 @@ void vertex(){
   float yaw=hash(root.xz+7.9)*TAU;
   vec3 side=vec3(cos(yaw),0.,sin(yaw));
   vec3 front=vec3(-side.z,0.,side.x);
-  float lean=.24+.57*hash(root.xz+11.3);
+  float lean=.48+.68*hash(root.xz+11.3);
   float gust=noise(root.xz*.09-wind_dir*grass_clock*.9);
   float flutter=sin(grass_clock*(2.2+wind_strength*3.)+hash(root.xz)*TAU);
   vec2 bend=front.xz*lean*(1.-.6*wind_strength)+wind_dir*wind_strength*flexibility*(.55+1.1*gust*gust+.08*flutter);
@@ -111,7 +116,7 @@ void vertex(){
   v.y+=h*(t*(1.-.35*b*t)-arch*b*t*t*t)*(1.-.88*pressed);
   // Actual meadow leaf: narrow grounded stem, a fuller mid-leaf and
   // a fine tapered tip, rather than a straight wide-bottom spear.
-  float shape=mix(.37,1.,smoothstep(0.,.38,t))*(1.-.94*smoothstep(.38,1.,t));
+  float shape=mix(.22,1.,smoothstep(0.,.30,t))*(1.-.94*smoothstep(.38,1.,t));
   // Upstream subpixel width/coverage anti-shimmer, capped to avoid
   // oversized far grass or covering the tire in a low Skate camera.
   float hw=.5*blade_width*shape*mix(.85,1.18,INSTANCE_CUSTOM.r)*alive;
@@ -137,10 +142,10 @@ void fragment(){
  vec3 tip=mix(tip_color,dry_color,dry);
  vec3 c=mix(root_color,tip,smoothstep(0.,.85,t));
  ALBEDO=mix(mix(root_color,tip,.45),c,clamp(cover*1.5,0.,1.))*shade*mix(.91,1.09,hue);
- AO=mix(.41,1.,smoothstep(0.,.75,t));
+ AO=mix(.65,1.,smoothstep(0.,.7,t));
  AO_LIGHT_AFFECT=.8;
  // Built-in V3 diffuse and backlight produce consistent native/GL
  // illumination; upstream thin-blade transmission remains tip-weighted.
- BACKLIGHT=ALBEDO*.14*backlight*smoothstep(.08,.85,t)*(1.-pressed*.35);
+ BACKLIGHT=ALBEDO*.25*backlight*smoothstep(.08,.85,t)*(1.-pressed*.35);
  ROUGHNESS=.89;
 }

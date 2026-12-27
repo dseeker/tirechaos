@@ -87,6 +87,10 @@ func material(web:bool)->ShaderMaterial:
 		if not web:
 			mat.set_shader_parameter("normal_"+str(k),load(bases[k]+"_normal.jpg"))
 			mat.set_shader_parameter("orm_"+str(k),load(orm[k]))
+	if "--open-grass-tread" in OS.get_cmdline_user_args() and not "--legacy-ground-stream" in OS.get_cmdline_user_args():
+		mat.set_shader_parameter("open_grass_turf",true)
+		mat.set_shader_parameter("meadow_turf_color",load(t+"short_grass_albedo.jpg"))
+		mat.set_shader_parameter("meadow_turf_normal",load(t+"short_grass_normal.jpg"))
 	mat.set_shader_parameter("macro_15",load(t+"regional_aerial_15m_albedo.jpg"))
 	mat.set_shader_parameter("macro_90",load(t+"regional_aerial_90m_albedo.jpg"))
 	return mat

@@ -14,6 +14,11 @@ uniform sampler2D color_2:source_color,repeat_enable,filter_linear_mipmap_anisot
 uniform sampler2D color_3:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D macro_15:source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D macro_90:source_color,repeat_enable,filter_linear_mipmap;
+// Actual existing licensed ambientCG Grass005 PBR source; only opted-in
+// individual blade field. No green blanket over mapped bare/rock/withered ground.
+uniform bool open_grass_turf=false;
+uniform sampler2D meadow_turf_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow_turf_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 varying vec3 world_p;
 varying vec3 world_n;
 vec2 cover_field_uv(vec3 p){
@@ -62,4 +67,21 @@ vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
   return mix(c,vec3(lum),highland?.24:.35)*tone*(highland?.94:.76);
  }
  return mix(c,vec3(lum),.18)*(highland?vec3(.96,.98,1.0):vec3(.91,1.0,.94));
+}
+
+float meadow_turf_weight(vec4 w,float dist){
+ if(!open_grass_turf||distant_backdrop)return 0.0;
+ float green=highland?w.x:w.x+w.y*.72;
+ return smoothstep(.18,.75,green)*(1.0-smoothstep(14.0,65.0,dist))*(highland?.34:.63);
+}
+vec2 meadow_turf_uv(vec2 p){return terrain_uv(p,1.35,.17);}
+vec3 meadow_turf_color_blend(vec3 base,vec2 p,vec4 w,float dist){
+ float k=meadow_turf_weight(w,dist);
+ if(k<.001)return base;
+ return mix(base,texture(meadow_turf_color,meadow_turf_uv(p)).rgb,k);
+}
+vec3 meadow_turf_normal_decode(vec2 p){
+ vec2 xy=transpose(cover_rotation(.17))*(texture(meadow_turf_normal,meadow_turf_uv(p)).xy*2.0-1.0);
+ xy*=min(1.0,.999/max(length(xy),.001));
+ return vec3(xy,sqrt(max(.001,1.0-dot(xy,xy))));
 }

@@ -9,6 +9,9 @@ void fragment(){
  float dist=length(VERTEX);
  if(use_highland_light_field)NORMAL=normalize(mat3(VIEW_MATRIX)*cover_light_normal(world_p,world_n,dist));
  float foot=1.0+8.0*smoothstep(12.0,85.0,dist);
- ALBEDO=macro_grade(scan_color(w,a,b,c,d,foot),world_p,dist,true);
+ vec3 base=meadow_turf_color_blend(scan_color(w,a,b,c,d,foot),p,w,dist);
+ ALBEDO=macro_grade(base,world_p,dist,true);
+ float turf=meadow_turf_weight(w,dist);
+ if(turf>.001){NORMAL_MAP=meadow_turf_normal_decode(p)*.5+.5;NORMAL_MAP_DEPTH=.75*turf;}
  SPECULAR=.20;ROUGHNESS=dot(w,vec4(.87,.90,.93,.84));
 }

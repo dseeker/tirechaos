@@ -22,10 +22,13 @@ void fragment(){
  // Triplanar rock/gravel on steep physical inclines, consistent source scale.
  vec3 n=abs(normalize(world_n));vec3 tr=pow(n,vec3(5));tr/=dot(tr,vec3(1));
  color+=w.w*(scan_sample(color_3,terrain_uv(world_p.zy,metric_scale.w,-.31),foot)*tr.x+scan_sample(color_3,terrain_uv(world_p.xy,metric_scale.w,-.31),foot)*tr.z-scan_sample(color_3,d,foot)*(tr.x+tr.z));
+ color=meadow_turf_color_blend(color,p,w,dist);
  ALBEDO=macro_grade(max(color,vec3(0)),world_p,dist,false);
  SPECULAR=.22;ROUGHNESS=.88;
  if(!distant_backdrop && fade<.99){
   vec3 norm=normalize(w.x*normal_decode(texture(normal_0,a).rgb,.17)+w.y*normal_decode(texture(normal_1,b).rgb,-.61)+w.z*normal_decode(texture(normal_2,c).rgb,1.17)+w.w*normal_decode(texture(normal_3,d).rgb,-.31));
+  float turf=meadow_turf_weight(w,dist);
+  if(turf>.001)norm=normalize(mix(norm,meadow_turf_normal_decode(p),turf));
   vec2 m0=texture(orm_0,a).rg,m1=texture(orm_1,b).rg,m2=texture(orm_2,c).rg,m3=texture(orm_3,d).rg;
   if(!highland)m0=vec2(1,m0.r);if(highland)m3=vec2(1,m3.r);
   vec2 orm=m0*w.x+m1*w.y+m2*w.z+m3*w.w;
