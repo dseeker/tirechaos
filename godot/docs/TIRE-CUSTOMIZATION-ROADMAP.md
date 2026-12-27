@@ -19,6 +19,18 @@
 5. For functional fittings, independent actual solver/contact tests, constraints/eligibility and surface-appropriate changes, no arbitrary force/score injections. Verify replay or sandbox, never treat preview fixtures as a real career completion.
 6. Final feature only advertised in the release and press kit after integrated source, actual captures and native/Web gameplay/QA gates pass. A class color concept or screenshot mockup is not an implemented in-game skin.
 
+## All-tire photoreal source replacement and audit (27 December 2026)
+
+The current released career uses the class-specific `CareerTireArt` meridians, `CareerRuntimeProfile` and actual visible geometry in both garage and Descent; however, all career materials currently depend on the same photographed Poly Haven Old Tyre scan (CC0), reprojected into shared textures. It is not evidence that all 15 have correctly photographed tread/sidewall details. The first audit must trace stock, two styles and independent fittings in the actual active runtime, not a standalone prototype.
+
+- [ ] **Source catalogue:** for every class, pin real manufacturer dimensional/tread references as design evidence; obtain lawful class-appropriate photographed rubber/PBR scans and/or meshes where licensed for redistribution. Do not copy protected commercial product marks or unlicensed textures. Share a scan between visually related tires only when justified; distinguish measured/photographed components from authored geometry.
+- [ ] **Actual every-class audit:** controlled native studio captures of all 15 stock tires at identical orthographic scale and three-quarter close-up, plus inside bead, crown/tread and cross-section views; second board in realistic outdoor sun including smallest/biggest true-scale side by side and familiar prop reference. Verify mesh extents/width/outside and bead diameters; no tube-like solid interior or generic oversized texture.
+- [ ] **Material/geometry:** class-specific tread layout, geometric grooves and blocks at physically justified depth, tangent normal orientation, neutral carbon-black compound with realistic roughness, fine molded surface lettering, unpainted sidewalls/interior, texture filtering, mip stability and nonrepeated seam. Use original authored markings and no invented manufacturer identity. Separate scale-dependent details from livery so no cosmetic changes alter physics.
+- [ ] **Actual gameplay contact:** instrument real solver contacts by class; render rolling, bouncing, material transfer/dirty rubber, camera close-up and actual collision for representative light/medium/heavy tires. Audit existing deformation contact envelope, avoid changing mechanics solely for visuals. Preserve scoring, unlocks, stable return/retry, all fifteen dimensions and powered vs clean behavior. Physically credible small rolling dust and dramatic actual hit effects are separate.
+- [ ] **All-class garage and customization:** inspect all 15 stock + 30 livery options and class-specific fittings at native 720p/1080p, check thumbnails distinguish classes and true 3D equipped state persists in game. Confirm exact selected material and mesh in each active mode. Capture no falsely claimed user unlocks. Validate native/Compatibility/Web, source license register, image evidence and bounded performance before public promotion.
+
+This is an active source-art requirement alongside the scenery pipeline. Do not mark the class photoreal pass complete solely because the original scan exists or because a scene renders successfully.
+
 ## Version placement
 
 - **v0.5**: class art and stock/two livery asset system.
