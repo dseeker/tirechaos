@@ -1,0 +1,51 @@
+name: Isolated combined source changed-card native render
+on:
+  push:
+    branches: [godot/career-source-combined-render]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Verify genuine source HDR and import exact source textures
+        run: |
+          set -euo pipefail
+          echo "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45  godot/assets/career_tires/source_art/studio_small_09_1k.hdr" | sha256sum -c -
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers
+          mkdir -p review/thumbnails
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          godot --headless --path godot --script tests/web_exact_data_texture_qa.gd -- --exact-data-texture=res://assets/career_tires/career_tread.png --exact-data-texture=res://assets/career_tires/career_sidewall.png --exact-data-texture=res://assets/career_tires/source_art/rubber_photo_residual.png --exact-data-texture=res://assets/career_tires/source_art/rubber_class_photo_residual.png 2>&1 | tee review/actual-data.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/actual-data.log
+      - name: Actual changed five classes and all three original livery variants only
+        run: |
+          set -euo pipefail
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/tire_livery_thumbnail_views.gd -- "--capture-dir=$PWD/review/thumbnails" "--thumbnail-source=$GITHUB_SHA" --start=10 --end=14 2>&1 | tee review/thumbnail-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/thumbnail-native.log
+          test "$(find review/thumbnails -name '*.png' | wc -l)" = 15
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          root=Path('review/thumbnails');m=json.loads((root/'native-capture-manifest.json').read_text());ids=['tractor','monster_truck','quarry_loader','mining_truck','ultra_mining_truck'];assert m['source_sha']==os.environ['GITHUB_SHA'] and m['frames']==m['expected']==15 and m['errors']==0
+          assert set((r['id'],r['design']) for r in m['captures'])=={(i,d) for i in ids for d in range(3)}
+          for r in m['captures']:assert hashlib.sha256((root/r['capture']).read_bytes()).hexdigest()==r['sha256']
+          print('PASS 15 exact native changed-class source PNGs; no unaffected class rebake')
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-combined-changed-native-cards
+          path: review/
