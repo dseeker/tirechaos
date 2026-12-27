@@ -14,15 +14,24 @@ def main():
    page=browser.new_page(viewport={'width':a.width,'height':a.height},device_scale_factor=1)
    page.on('console',lambda m:logs.append(f'{m.type}: {m.text}'));page.on('pageerror',lambda e:errors.append(str(e)))
    def wait(pred,label):
-    page.wait_for_function('()=>('+pred+')',timeout=300000);data=page.evaluate('window.__tireChaosStatus');samples[label]=data;print(label,json.dumps(data),flush=True);return data
+    try:page.wait_for_function('()=>('+pred+')',timeout=180000)
+    except Exception:
+     samples[label+'-last']=page.evaluate('window.__tireChaosStatus');page.screenshot(path=str(a.out/(label+'-failed.png')),timeout=120000);print(label+'-last',json.dumps(samples[label+'-last']),flush=True);raise
+    data=page.evaluate('window.__tireChaosStatus');samples[label]=data;print(label,json.dumps(data),flush=True);return data
    def click(key,data):
     r=page.locator('#canvas').bounding_box();u,v=data[key];assert 0<u<1 and 0<v<1,(key,u,v);page.mouse.click(r['x']+u*r['width'],r['y']+v*r['height'])
    def choose(key,data,index,selected_key):
-    click(key,data);page.keyboard.press('Home')
-    for _ in range(index):page.keyboard.press('ArrowDown')
-    page.keyboard.press('Enter');return wait(f'window.__tireChaosStatus?.{selected_key}==={index}',key+'-selected')
+    prefix=selected_key.removesuffix('_selected');popup=prefix+'_popup';focus_key=prefix+'_focus'
+    click(key,data);data=wait(f'window.__tireChaosStatus?.{popup}===true',key+'-popup')
+    for step in range(20):
+     focus=data[focus_key]
+     if focus==index:break
+     direction='ArrowDown' if focus<0 or focus<index else 'ArrowUp'
+     page.keyboard.press(direction);data=wait(f'window.__tireChaosStatus?.{focus_key}!=={focus} && window.__tireChaosStatus?.{popup}===true',key+'-focus-'+str(step))
+    assert data[focus_key]==index,data
+    page.keyboard.press('Enter');return wait(f'window.__tireChaosStatus?.{selected_key}==={index} && window.__tireChaosStatus?.{popup}===false',key+'-selected')
    def coords(key,data,val,field):
-    click(key,data);page.keyboard.press('Control+a');page.keyboard.type(str(val));page.keyboard.press('Enter');return wait(f'window.__tireChaosStatus?.{field}==={val}',field)
+    click(key,data);page.keyboard.press('Control+a');page.keyboard.type(str(val),delay=90);page.keyboard.press('Enter');return wait(f'window.__tireChaosStatus?.{field}==={val}',field)
    try:
     page.goto(f'http://127.0.0.1:{httpd.server_port}/tirechaos/?qa=1',wait_until='domcontentloaded',timeout=60000);page.locator('#play').click(timeout=15000)
     data=wait('window.__tireChaosStatus?.state==="READY"','initial-ready');assert data['renderer']=='gl_compatibility'

@@ -165,11 +165,15 @@ func _process(delta:float) -> void:
 		status["exploration_stage_selected"]=explore.stage_picker.selected
 		if explore.visible:
 			status["exploration_stage_center"]=_qa_point(explore.stage_picker)
+			status["exploration_stage_popup"]=explore.stage_picker.get_popup().visible
+			status["exploration_stage_focus"]=explore.stage_picker.get_popup().get_focused_item()
 			status["exploration_load_center"]=_qa_point(explore.stage_button)
 			status["exploration_cancel_center"]=_qa_point(explore.cancel_button)
 			status["exploration_confirm_center"]=_qa_point(explore.confirm_button)
 			status["exploration_confirm_disabled"]=explore.confirm_button.disabled
 			status["exploration_tire_center"]=_qa_point(explore.tire_picker)
+			status["exploration_tire_popup"]=explore.tire_picker.get_popup().visible
+			status["exploration_tire_focus"]=explore.tire_picker.get_popup().get_focused_item()
 			status["exploration_tire_selected"]=explore.tire_picker.selected
 			status["exploration_x_center"]=_qa_point(explore.x_spin.get_line_edit())
 			status["exploration_z_center"]=_qa_point(explore.z_spin.get_line_edit())
