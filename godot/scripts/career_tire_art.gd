@@ -233,6 +233,7 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 		mat.set_shader_parameter("source_art_v2",not "--tire-source-art-v1" in OS.get_cmdline_user_args() and not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
 		var selected_profile:Vector4=SOURCE_ART_PROFILES[art_index]
 		var giant_active:=CareerGiantTireSource.active(str(spec.id))
+		mat.set_shader_parameter("giant_tread_row",-1)
 		if giant_active:
 			# The unrelated weathered block photo proxy is replaced, not
 			# stacked beneath independently sourced new artwork.
