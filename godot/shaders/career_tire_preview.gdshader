@@ -215,7 +215,7 @@ void fragment() {
 			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(1.,0.),6.),dx,dy).r*ww.y;
 			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(0.,1.),6.),dx,dy).r*ww.z;
 			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(1.,1.),6.),dx,dy).r*ww.w;
-			photo+=(observed*2.-1.)*.11*(1.-crown)*(1.-liner);
+			photo+=(observed*2.-1.)*.22*(1.-crown)*(1.-liner);
 		}
 	}
 
