@@ -92,7 +92,18 @@ func run()->void:
 	check(max_rel>1.0 and max_angle>1.0,"geographic camera actually orbits the moving contact pair")
 	check(mm_hi-mm_lo>8.0,"geographic focal-length animation")
 	check(least<=.35 and is_equal_approx(Engine.time_scale,1.0),"true-scale slowed physics recovers live time")
-	check(g.director.view==EverestScaleDirector.View.CHASE,"geographic orbit hands off to chase")
+	# Automatic director now intentionally resumes the ground-relative
+	# Skate camera after genuine impact. Verify the actual subsequent
+	# rig update, not merely a renamed enum; explicit manual choices
+	# are independently exercised through real C in the cliff fixture.
+	check(g.director.manual_view==0 and g.director.view==EverestScaleDirector.View.SKATE and g.director.skate.active,"geographic automatic orbit hands off to default Skate")
+	var resumed:=false
+	for i in 12:
+		await physics_frame
+		var follow:Dictionary=g.director.skate.snapshot()
+		if g.director.view==EverestScaleDirector.View.SKATE and g.director.skate.active and not follow.is_empty():
+			resumed=bool(follow.framed) and bool(follow.camera_sphere_clear) and g.director.is_position_in_frustum(g.tire.global_position);break
+	check(resumed,"actual resumed geographic Skate rig step is framed and sphere-safe")
 	check(min_altitude_gap>.35,"camera remains above real DEM")
 	check(frames>30 and float(framed)/maxi(1,frames)>.90,"geographic tire stays framed")
 	check(max_pair==0 or float(pair_ok)/maxi(1,max_pair)>.85,"nearby actual hit pair composed together")
