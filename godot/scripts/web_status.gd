@@ -126,6 +126,7 @@ func _process(delta:float) -> void:
 		status["career_mode"]=scene.career.mode
 		status["career_selected_tire"]=scene.career.selected_id
 		status["career_available_tires"]=scene.career.progress.available_tires_for_mode(scene.career.mode).size()
+		status["actual_career_file_sha256"]=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else ""
 		var available_stages:=0
 		for i in CareerProgress.STAGE_IDS.size():
 			available_stages+=int(scene.career.progress.stage_available(i,scene.career.mode))
