@@ -174,6 +174,19 @@ void fragment() {
 			side_arm=mix(side_arm,aa,amount);
 			normal_s=mix(normal_s,an,amount);
 		}
+		if(source_art_v2){
+			// The actual macro isolation showed repeated source color/ARM,
+			// not source normals or sidewall tessellation, caused the visible
+			// residual bands on giant haulage rubber. The worn car source is
+			// less reliable for their metre-scale sidewalls. Retain at least
+			// 35% of its measured local variation at the same source metric;
+			// the exact crop medians anchor only those broad sidewall channels.
+			// Neither geometric normals, source normals, authored molds, nor
+			// the actual crown PBR are flattened or modified.
+			float observed_gain=1.-.65*smoothstep(.70,1.35,radius);
+			side_rgb=mix(vec3(.00182116,.00151763,.00121411),side_rgb,observed_gain);
+			side_arm=mix(vec3(.99215686,.77647059,.00392157),side_arm,observed_gain);
+		}
 		rgb=mix(side_rgb,textureGrad(scan_color,c_uv,dx_c,dy_c).rgb,crown);
 		arm=mix(side_arm,textureGrad(scan_arm,c_uv,dx_c,dy_c).rgb,crown);
 		normal_s*=vec2(mix(-1.,1.,front),mix(1.,-1.,front));
