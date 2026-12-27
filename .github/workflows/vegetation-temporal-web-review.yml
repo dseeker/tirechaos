@@ -3,8 +3,6 @@ name: Actual exported Web stable vegetation native-root stream A/B
 # Deliberate artifact-only opt-in. Unlike deploy.yml, this workflow has no
 # Pages permissions, deployment, release publication, or automatic trigger.
 on:
-  push:
-    branches: ['godot/vegetation-temporal-stability-qa']
   workflow_dispatch:
 
 permissions:

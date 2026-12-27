@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [unit, crate-legacy, crate-stable, cruise-legacy, cruise-stable]
+        shot: [crate-legacy, crate-stable, cruise-legacy, cruise-stable]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder

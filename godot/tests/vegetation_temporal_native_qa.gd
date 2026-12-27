@@ -279,7 +279,7 @@ func run()->void:
 		post_review["normal_reset_ready"]=g.state=="READY"
 		post_review["reset_ecology"]=g.world.regional_upland_landscape.ground_ecology.snapshot()
 		if g.state!="READY":quit(7);return
-		var pre:=g.world.regional_upland_landscape.ground_ecology.snapshot()
+		var pre:Dictionary=g.world.regional_upland_landscape.ground_ecology.snapshot()
 		settings.set_value("quality",0,false);await ticks(4);settings.set_value("quality",2,false);await ticks(4)
 		post_review["quality_restored"]=settings.values.get("quality")==2
 		post_review["quality_ecology_before"]=pre;post_review["quality_ecology_after"]=g.world.regional_upland_landscape.ground_ecology.snapshot()
