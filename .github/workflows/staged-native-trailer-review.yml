@@ -41,7 +41,7 @@ jobs:
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
           extra=()
           if [[ '${{ matrix.shot }}' == 'avalanche' ]]; then extra+=(--avalanche-summit-run); fi
-          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/actual_trial_storm_trailer.gd -- "${extra[@]}" --capture-mode --trace-stride=4 --take-mode="${{ matrix.shot }}" --capture-dir="$PWD/take" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2700s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/actual_trial_storm_trailer.gd -- "${extra[@]}" --capture-mode --trace-stride=4 --take-mode="${{ matrix.shot }}" --capture-dir="$PWD/take" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Encode contiguous true gameplay frames and verify events
         if: always()

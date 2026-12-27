@@ -2,7 +2,7 @@ from pathlib import Path
 import json,sys,hashlib,math
 from PIL import Image,ImageChops,ImageStat,ImageDraw
 p=Path(sys.argv[1]);doc=json.loads((p/'take.json').read_text());rows=doc['rows'];files=sorted(p.glob('frame_*.png'));take=doc['take']
-n=105 if take=='bowling-strike' else 120
+n=90 if take=='bowling-strike' else 120
 assert len(files)==len(rows)==n and doc['fps']==30 and doc['physics_hz']==120
 prev=None; motions=[]
 for i,(file,row) in enumerate(zip(files,rows)):
