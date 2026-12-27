@@ -301,6 +301,7 @@ func step(game:Node3D,previous:Vector3,p:Vector3,v:Vector3,delta:float) -> void:
 			if dist>FIELD_RANGE or dist<0.7: continue
 			var force:Vector3=offset.normalized()*obj.mass*lerpf(22.0,5.0,dist/FIELD_RANGE)
 			obj.apply_central_force(force)
+			if game.next_gen_career:game._credit_loose_magnetic_chain(obj,"authorized_magnet_force")
 			total-=force
 			if not magnet_seen.has(obj.get_instance_id()):
 				magnet_seen[obj.get_instance_id()]=true
