@@ -13,6 +13,20 @@ var impact_framing_last:Dictionary={}
 # Shared world-scale presentation for the real-SI career.
 var career_scale_framing:=false
 var ground_eye_last:Dictionary={}
+# READY aim input remains instantaneous; only the camera's azimuth eases.
+# Fixed eye, range and lens are unchanged for every true-size tire.
+const READY_MAX_ANGULAR_RATE:=TAU # 360 degrees/s
+const READY_ANGULAR_ACCEL:=40.0*PI # 7200 degrees/s²
+const READY_SIDE_DEBOUNCE:=.055
+var ready_orbit_active:=false
+var ready_orbit_angle:=0.0
+var ready_orbit_speed:=0.0
+var ready_target_angle:=0.0
+var ready_pending_angle:=0.0
+var ready_pending_time:=0.0
+var ready_pending:=false
+var ready_probe:=SphereShape3D.new()
+
 var shot:=Shot.LAUNCH
 var hit_time:=0.0
 var shot_age:=0.0
@@ -94,6 +108,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	_reset_ready_orbit()
 	skate.reset()
 	formation.stop()
 	hit_time=0.0
@@ -122,6 +137,7 @@ func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	water_cooldown=2.1
 
 func cycle() -> void:
+	_reset_ready_orbit()
 	skate.reset()
 	gopro_anchored=false
 	formation.stop()
@@ -135,8 +151,77 @@ func impact(point: Vector3) -> void:
 	hit_time=1.05
 	post_hit_chase=1.0
 
+func _reset_ready_orbit()->void:
+	ready_orbit_active=false;ready_orbit_speed=0.0;ready_pending=false;ready_pending_time=0.0
+
+func _ready_sphere(p:Vector3,motion:Vector3=Vector3.ZERO)->PhysicsShapeQueryParameters3D:
+	ready_probe.radius=.16
+	var q:=PhysicsShapeQueryParameters3D.new()
+	q.shape=ready_probe;q.transform=Transform3D(Basis.IDENTITY,p);q.motion=motion;q.collision_mask=15
+	q.collide_with_bodies=true;q.collide_with_areas=false
+	return q
+
+func _ready_clear(world:MountainWorld,p:Vector3,eye:Vector3)->bool:
+	if not GroundEyeCamera.line_clear(self,world,p,eye):return false
+	var space:=get_world_3d().direct_space_state
+	if not space.intersect_shape(_ready_sphere(eye),1).is_empty():return false
+	if eye.distance_to(global_position)<.002:return true
+	var cast:=space.cast_motion(_ready_sphere(global_position,eye-global_position))
+	return cast.size()>=2 and cast[0]>=.999
+
+func _ready_orbit_pose(world:MountainWorld,p:Vector3,forward:Vector3,dt0:float)->Dictionary:
+	var pose:=GroundEyeCamera.ready_pose(self,world,p,forward)
+	var desired:Vector3=pose.position
+	var raw_target:=atan2(desired.z-p.z,desired.x-p.x)
+	if not ready_orbit_active or not initialized:
+		ready_orbit_active=true;ready_orbit_angle=raw_target;ready_target_angle=raw_target
+		ready_orbit_speed=0.0;ready_pending=false;ready_pending_time=0.0
+		return pose
+	var dt:=clampf(dt0,.001,.12)
+	# A tiny slider reversal near the terrain side-selection boundary
+	# should not request two opposite orbits. Debounce only large side
+	# changes; ordinary input tracking and the aim preview stay immediate.
+	if absf(wrapf(raw_target-ready_target_angle,-PI,PI))>PI*.42:
+		if not ready_pending or absf(wrapf(raw_target-ready_pending_angle,-PI,PI))>PI*.20:
+			ready_pending=true;ready_pending_time=0.0
+		ready_pending_angle=raw_target;ready_pending_time+=dt
+		if ready_pending_time>=READY_SIDE_DEBOUNCE:
+			ready_target_angle=ready_pending_angle;ready_pending=false;ready_pending_time=0.0
+	else:
+		ready_target_angle=raw_target;ready_pending=false;ready_pending_time=0.0
+	var error:=wrapf(ready_target_angle-ready_orbit_angle,-PI,PI)
+	var requested_speed:=signf(error)*minf(READY_MAX_ANGULAR_RATE,sqrt(2.0*READY_ANGULAR_ACCEL*absf(error)))
+	var speed:=move_toward(ready_orbit_speed,requested_speed,READY_ANGULAR_ACCEL*dt)
+	var step:=clampf(speed*dt,-deg_to_rad(12.0),deg_to_rad(12.0))
+	if absf(error)<.00001 or (absf(error)<=absf(step) and signf(error)==signf(step)):step=error;speed=0.0
+	var next_angle:=ready_orbit_angle+step
+	# The camera travels on the exact world-metre circle, not a chord
+	# between Cartesian endpoints. Keep ground eye height independent
+	# of tire radius and preserve the original settled pose.
+	var candidate:=p+Vector3(cos(next_angle)*GroundEyeCamera.DISTANCE_M,0.0,sin(next_angle)*GroundEyeCamera.DISTANCE_M)
+	candidate.y=GroundEyeCamera.height(world,candidate)+GroundEyeCamera.EYE_M
+	var settled:=not ready_pending and absf(wrapf(raw_target-next_angle,-PI,PI))<.001
+	if settled:candidate=desired;next_angle=raw_target;speed=0.0
+	var accepted:=_ready_clear(world,p,candidate)
+	if not accepted:
+		for lift in [.25,.5,1.0,2.0,4.0]:
+			var lifted:=candidate+Vector3.UP*float(lift)
+			if _ready_clear(world,p,lifted):candidate=lifted;accepted=true;pose.exception=true;pose.strategy="ready_orbit_lift";break
+	if accepted:
+		ready_orbit_angle=next_angle;ready_orbit_speed=speed
+		pose.position=candidate
+		if not pose.exception and not settled:pose.strategy="ready_orbit_ease"
+	else:
+		# Never teleport through a physical object or ridge. Retain the
+		# last actual eye and retry a bounded angular step next frame.
+		ready_orbit_angle=atan2(global_position.z-p.z,global_position.x-p.x);ready_orbit_speed=0.0
+		pose.position=global_position;pose.exception=true;pose.strategy="ready_orbit_blocked_hold"
+		pose.clear=GroundEyeCamera.line_clear(self,world,p,global_position)
+	return pose
+
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	var real_dt:=minf(delta,0.12)
+	if running:_reset_ready_orbit()
 	if manual==Shot.FORMATION:
 		skate.reset()
 		shot=Shot.FORMATION
@@ -216,7 +301,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	# Human-eye scale is the default READY and ordinary CHASE only. Full
 	# panoramic, orbit and impact compositions retain authored freedom.
 	if career_scale_framing and shot in [Shot.LAUNCH,Shot.CHASE]:
-		var pose:=GroundEyeCamera.ready_pose(self,world,p,forward) if not running else GroundEyeCamera.fixed_pose(self,world,p,forward)
+		var pose:=_ready_orbit_pose(world,p,forward,real_dt) if not running else GroundEyeCamera.fixed_pose(self,world,p,forward)
 		global_position=pose.position
 		var corrected:=ensure_subject_visible(world,p)
 		if corrected:pose.strategy="line_of_sight_safety";pose.exception=true
@@ -224,6 +309,11 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		look_at(p,Vector3.UP)
 		apply_cinematic_lens(real_dt,world,GroundEyeCamera.FOCAL_MM,9.0,p,true,"LAUNCH_SCALE" if not running else "CHASE_SCALE",not initialized or not running)
 		ground_eye_last=GroundEyeCamera.telemetry(world,global_position,p,pose)
+		if not running:
+			ground_eye_last["ready_actual_azimuth_deg"]=rad_to_deg(ready_orbit_angle)
+			ground_eye_last["ready_target_azimuth_deg"]=rad_to_deg(ready_target_angle)
+			ground_eye_last["ready_angular_speed_deg_s"]=rad_to_deg(ready_orbit_speed)
+			ground_eye_last["ready_target_pending"]=ready_pending
 		initialized=true
 		return
 	ground_eye_last={}

@@ -206,6 +206,7 @@ SUITES=[
  ("cinema_mode_policy","cinema_optics_modes_policy_qa",[],None),
  ("film_camera_policy","film_camera_policy_qa",[],None),
  ("ground_eye_camera","ground_eye_camera_qa",[],None),
+ ("ready_camera_aim_sweep","ready_camera_aim_sweep_qa",[],None),
  ("skate_physical_ramp","skate_physical_ramp_qa",[],None),
  ("skate_modes","skate_modes_qa",[],None),
  ("irish_director","descent_irish_director",[],None),
