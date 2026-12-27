@@ -57,10 +57,11 @@ func run() -> void:
 	await ticks(4)
 	check(not game.paused and game.tire.linear_velocity.dot(v)>0.0,"resume preserves momentum")
 	var visited:Dictionary={}
-	for i in 8:
+	for i in 9:
 		await key(KEY_C)
 		visited[game.camera.manual]=true
-	check(game.camera.manual==0 and visited.size()==8 and visited.has(DescentCamera.Shot.FORMATION),"cycles all eight camera modes including formation drone")
+	check(game.camera.manual==DescentCamera.Shot.DIRECTOR and visited.size()==9 and visited.has(DescentCamera.Shot.FORMATION) and visited.has(DescentCamera.Shot.SKATE) and visited.has(DescentCamera.Shot.DIRECTOR),"actual C cycles all nine unique camera modes including Skate and formation, returning AUTO")
+	for expected in DescentCamera.CYCLE_ORDER:check(visited.has(expected),"actual C reaches "+DescentCamera.LABELS[expected])
 	await key(KEY_R)
 	check(game.state=="READY" and game.stage_score==0 and game.shots==5 and CompactTargets.matches(game.world),"restart clears score and restores original/catalog target IDs")
 	await key(KEY_F5)
