@@ -12,6 +12,11 @@ const HUMAN_EYE=Vector3(0.,1.65,7.25)
 const HUMAN_FOV=46.
 const FLOOR_Y=0.
 const METER_MARKER=Vector3(-2.32,0.,.10)
+# Common matte floor and one fixed real studio area-like spot. The actual eye,
+# FOV, original source HDR exposure and all per-class model sizes stay fixed.
+const CONTACT_KEY_POSITION=Vector3(-2.,7.5,3.8)
+const CONTACT_KEY_LUMENS=35000.
+const FLOOR_COLOR=Color("#526069")
 var view:SubViewport
 var model:MeshInstance3D
 var camera:Camera3D
@@ -26,6 +31,8 @@ var single_frame:=false
 var auto_orbit:=true
 var local_support:AABB
 var target_center:=Vector3.ZERO
+var primary_key:DirectionalLight3D
+var contact_key:SpotLight3D
 func _ready()->void:
 	mouse_filter=MOUSE_FILTER_IGNORE
 	stretch=true
@@ -66,9 +73,31 @@ func _ready()->void:
 		light.light_energy=1.0 if physical else lamp[2]
 		light.light_intensity_lux=lamp[3]
 		if lamp[0].y==-44:
+			primary_key=light
 			light.shadow_enabled=true
 			light.directional_shadow_max_distance=12.0
+			light.shadow_bias=.025
+			light.shadow_normal_bias=.25
+			light.shadow_blur=1.1
+			light.shadow_contact_shadows_allow=true
 		scene.add_child(light)
+	# One real fixed geometry-shadowing fill above the actual floor. Never
+	# reposition, resize or change intensity with tire class/selected design.
+	contact_key=SpotLight3D.new()
+	contact_key.position=CONTACT_KEY_POSITION
+	contact_key.spot_range=14.
+	contact_key.spot_angle=42.
+	contact_key.light_color=Color("#f5f6ef")
+	contact_key.light_energy=1. if physical else .65
+	contact_key.light_intensity_lumens=CONTACT_KEY_LUMENS
+	contact_key.light_size=.28
+	contact_key.shadow_enabled=true
+	contact_key.shadow_bias=.025
+	contact_key.shadow_normal_bias=.22
+	contact_key.shadow_blur=1.25
+	contact_key.shadow_contact_shadows_allow=true
+	scene.add_child(contact_key)
+	contact_key.look_at(Vector3(0.,FLOOR_Y,0.))
 	pedestal=MeshInstance3D.new()
 	var disk:=CylinderMesh.new()
 	disk.top_radius=2.60
@@ -76,9 +105,9 @@ func _ready()->void:
 	disk.height=.115
 	pedestal.mesh=disk
 	var metal:=StandardMaterial3D.new()
-	metal.albedo_color=Color("#151d26")
-	metal.metallic=.68
-	metal.roughness=.46
+	metal.albedo_color=FLOOR_COLOR
+	metal.metallic=.14
+	metal.roughness=.70
 	pedestal.material_override=metal
 	pedestal.position.y=FLOOR_Y-disk.height*.5
 	scene.add_child(pedestal)

@@ -1,0 +1,88 @@
+name: Isolated fixed human-eye common floor contrast review
+on:
+  push:
+    branches: [godot/career-garage-human-eye-floor-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Verify all actual baked PNG hashes and imports
+        run: |
+          set -euo pipefail
+          mkdir -p review/garage review/eye review/boards
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          godot --headless --path godot --script tests/career_garage_native_thumbnails_qa.gd 2>&1 | tee review/card-assets.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/card-assets.log
+      - name: Actual fixed human-eye camera and existing natural gameplay scale proof
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --script tests/career_garage_human_eye_qa.gd 2>&1 | tee review/human-eye-headless.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/human-eye-headless.log
+          XDG_DATA_HOME="$RUNNER_TEMP/qa-scale" XDG_CONFIG_HOME="$RUNNER_TEMP/config-scale" timeout 480s godot --headless --path godot --fixed-fps 60 --script tests/career_tire_scale_qa.gd -- --capture-mode 2>&1 | tee review/actual-scale.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/actual-scale.log
+      - name: Actual native all15 true-scale hero views and fixed-camera pixel silhouette
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers fonts-dejavu-core
+          timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_human_eye_qa.gd -- "--capture-dir=$PWD/review/eye" --capture-shadow-refs 2>&1 | tee review/human-eye-native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/human-eye-native.log
+          test "$(find review/eye -name '*.png' | wc -l)" = 45
+          python -m pip install pillow numpy
+          python godot/tools/verify_garage_human_eye_pixels.py review/eye --out review/boards
+          python godot/tools/verify_garage_human_eye_floor.py review/eye --out review/boards
+      - name: Actual native garage pointer, locked design and fitting preview
+        run: |
+          set -euo pipefail
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_showroom_qa.gd -- "--capture-dir=$PWD/review/garage" 2>&1 | tee review/garage.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/garage.log
+          test "$(find review/garage -name '*.png' | wc -l)" = 5
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-human-eye-floor-native
+          path: review/
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual WebGL public entry export without deployment
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          python godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/pages" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/build.log
+      - name: Actual browser garage, launch, impact and reset navigation smoke (not terminal gate)
+        run: |
+          python -m pip install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python godot/tools/test_web.py --world-preview --dist "$RUNNER_TEMP/pages" --out "$PWD/review/browser"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-human-eye-floor-web
+          path: review/
