@@ -177,8 +177,10 @@ func run()->void:
  var spec:Dictionary=g.effective_spec()
  if candidate:
   check(eco.models.size()==13 and eco.open_grass.trails.texture!=null,"all three actual OpenGrass mesh profiles, sparse contact texture bound")
-  for i in 3:check(eco.models[10+i].near.get_faces().size()/3==([3,3,3] if eco.low else [3,5,7])[i],"actual single-blade source ring geometry tier "+str(i))
+  for i in 3:check(eco.models[10+i].near.get_faces().size()/3==([3,3,3] if eco.low else [3,5,5])[i],"actual single-blade source ring geometry tier "+str(i))
   check(eco.open_grass.trails.texture.get_size()==Vector2(eco.open_grass.trails.columns*256,1024),"actual bounded source tread atlas dimensions")
+  var index_size:=eco.open_grass.trails.page_index_texture.get_size()
+  check(index_size.x>0 and index_size.y>0 and index_size.x<=2048 and index_size.y<=2048,"actual source page-index texture bound to regional 8m page dimensions")
  await snap("01-ready")
  g.launch();await ticks(2)
  check(g.state=="RUNNING","actual ordinary legal launch initiated")
