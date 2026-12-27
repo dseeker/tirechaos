@@ -20,6 +20,19 @@ func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
  checks+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
 func vec(v:Vector3)->Array:return [v.x,v.y,v.z]
+func whole_margin(cam:Camera3D,center:Vector3,basis:Basis,radius:float,width:float)->float:
+ var viewport:=cam.get_viewport().get_visible_rect().size
+ var margin:=1.0
+ var b:=basis.orthonormalized()
+ for side:float in [-1.,1.]:
+  for i in 64:
+   var a:=TAU*float(i)/64.
+   var p:=center+b.z*width*.5*side+(b.x*cos(a)+b.y*sin(a))*radius
+   if -cam.to_local(p).z<=cam.near:return -1.0
+   var q:=cam.unproject_position(p)/viewport
+   if not q.is_finite():return -1.0
+   margin=minf(margin,minf(minf(q.x,1.-q.x),minf(q.y,1.-q.y)))
+ return margin
 func monitor()->void:
  if g==null or wall==null or g.state!="RUNNING":return
  if contact.is_empty():
@@ -51,6 +64,11 @@ func run()->void:
  await physics_frame
  var shots:int=g.shots
  print("DINGLE WALL CRASH ACTUAL LEGAL INPUT ",JSON.stringify({"tire":g.career.selected_id,"actual_mass_kg":g.tire.mass,"heading_deg":g.aim_slider.value,"actual_legal_power_mps":g.power_slider.value,"source_point_xz":str(near),"start_xyz":vec(g.tire.global_position),"normal_launch":true,"recordless":true,"capture_fps":30,"capture_frame_count":FRAMES}))
+ if visual:
+  # Presentation only: press footage has no debug/score/menu overlays.
+  # Keep scene optical effects and normal actual camera/physics running.
+  for layer in root.find_children("*","CanvasLayer",true,false):
+   if layer is CanvasLayer and not layer is CinematicLensFX:layer.visible=false
  physics_frame.connect(monitor)
  g.launch()
  check(g.state=="RUNNING" and g.shots==shots-1,"actual public legal launch consumes one shot")
@@ -61,6 +79,16 @@ func run()->void:
   await process_frame
   if visual:await RenderingServer.frame_post_draw
   var pose:Dictionary={"frame":frame,"seconds_at_30fps":float(frame)/30.,"actual_game_time_s":g.time,"actual_body_xyz":vec(g.tire.global_position),"actual_velocity_mps":vec(g.tire.linear_velocity),"actual_camera_xyz":vec(g.camera.global_position),"actual_camera_basis_z":vec(g.camera.global_basis.z),"actual_camera_basis_y":vec(g.camera.global_basis.y),"actual_camera_distance_m":g.camera.global_position.distance_to(g.tire.global_position),"actual_camera_lens":g.camera.lens.snapshot(),"actual_orbit_active":g.impact_cinematic.active,"actual_orbit_elapsed_s":g.impact_cinematic.elapsed,"actual_score":g.stage_score,"actual_state":g.state,"actual_dust":g.terrain_fx.rolling_dust_snapshot(),"actual_director":g.camera.director_snapshot()}
+  var spec:Dictionary=g.effective_spec()
+  var r:float=spec.radius
+  var w:float=spec.width
+  var p0:Vector3=g.tire.global_position
+  var screen:Vector2=g.camera.unproject_position(p0)
+  var viewport:=root.get_visible_rect().size
+  pose["actual_tire_screen_uv"]=[screen.x/viewport.x,screen.y/viewport.y]
+  pose["actual_tire_diameter_px"]=screen.distance_to(g.camera.unproject_position(p0+g.camera.global_basis.x*r))*2.0
+  pose["actual_whole_tire_margin"]=whole_margin(g.camera,p0,g.tire.global_basis,r,w)
+  pose["actual_contact_anchor"]=g.impact_cinematic.snapshot(g.camera,p0)
   samples.append(pose)
   if frame%15==0:print("DINGLE WALL CRASH ACTUAL FRAME ",JSON.stringify(pose))
   if visual:
