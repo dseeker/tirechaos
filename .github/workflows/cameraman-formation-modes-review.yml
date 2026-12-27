@@ -1,7 +1,7 @@
 name: Future Cameraman actual mode and camera contract regressions
 on:
   push:
-    branches: ['godot/future-cameraman-formation-qa']
+    branches: ['godot/future-cameraman-formation-contract-qa2']
 permissions:
   contents: read
 jobs:
@@ -42,21 +42,16 @@ jobs:
           set -euo pipefail
           mkdir -p review
           bash godot/tools/install_godot_ci.sh
-          "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
-          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
           suite='${{ matrix.suite }}'
-          args=(--camera-cameraman-formation)
-          if [[ "$suite" == modes-off ]]; then args+=(--no-camera-cameraman-formation); fi
+          export CAMERAMAN_QA_ARGS="--camera-cameraman-formation"
+          if [[ "$suite" == modes-off ]]; then export CAMERAMAN_QA_ARGS="--camera-cameraman-formation --no-camera-cameraman-formation"; fi
           case "$suite" in
-            modes-*) tests=(cameraman_formation_modes_qa) ;;
-            avalanche-plugin) tests=(cameraman_avalanche_qa) ;;
-            everest-plugin) tests=(everest_scale_director) ;;
-            default-safety) tests=(skate_modes_qa ground_eye_camera_qa impact_whole_tire_framing_qa impact_cinematic_qa moving_crate_camera_qa descent_controls) ;;
+            modes-*) tests=(formation_modes) ;;
+            avalanche-plugin) tests=(avalanche_camera) ;;
+            everest-plugin) tests=(everest_director) ;;
+            default-safety) tests=(skate_modes ground_eye_camera skate_physical_ramp impact_whole_tire_framing impact_cinematic impact_cinematic_manual impact_cinematic_comfort moving_crate_camera controls everest_impact_cinematic) ;;
           esac
-          for test in "${tests[@]}"; do
-            timeout 1500s "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script "tests/$test.gd" -- "${args[@]}" --v04-world-preview 2>&1 | tee "review/$test.log"
-            ! grep -E 'FAIL |SCRIPT ERROR:' "review/$test.log"
-          done
+          python3 godot/tests/run_cameraman_qa.py --godot "$GODOT_CI_BIN/godot" --out review --timeout 1500 --only "${tests[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
