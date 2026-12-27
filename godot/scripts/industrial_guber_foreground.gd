@@ -39,7 +39,7 @@ func configure()->bool:
  return textures.size()==12
 func ground(old:ShaderMaterial)->ShaderMaterial:
  var m:=ShaderMaterial.new();m.shader=preload("res://shaders/industrial_guber_foreground_ground.gdshader")
- for key in ["concrete_color","concrete_normal","concrete_arm"]:
+ for key in ["concrete_color","concrete_normal","concrete_arm","gravel_color","gravel_normal","gravel_rough"]:
   m.set_shader_parameter(key,old.get_shader_parameter(key))
  for pair in [["asphalt","tarred_gravel"],["aggregate","gravel_floor_02"]]:
   for key in [["color","Diffuse"],["normal","nor_gl"],["arm","arm"]]:

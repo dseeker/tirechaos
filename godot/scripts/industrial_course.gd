@@ -191,7 +191,7 @@ func _ground_box(s:Vector3,x:float,z:float,m:Material)->StaticBody3D:
 		for dz in [-.5,.5]:
 			var y:=surface_height(x+s.x*dx,z+s.z*dz)
 			low=minf(low,y);high=maxf(high,y)
-	if high-low>.08:box(Vector3(s.x+.12,high-low+.16,s.z+.16),Vector3(x,(high+low)*.5-.08,z),dark)
+	if high-low>.08:box(Vector3(s.x+.12,high-low+.16,s.z+.16),Vector3(x,(high+low)*.5-.08,z),wall if guber_foreground else dark)
 	return box(s,Vector3(x,high+s.y*.5,z),m)
 
 func _container(x:float,z:float,colors:int)->void:

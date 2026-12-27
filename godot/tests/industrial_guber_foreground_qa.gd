@@ -22,7 +22,7 @@ func source_proof(yard:IndustrialCourse)->void:
  else:print("INDUSTRIAL GUBER FOREGROUND "+JSON.stringify({"active":false,"panels":0}))
  if not output.is_empty():
   # Explicitly labeled fixed views, actual scene, no manipulated objects.
-  for view in [["04-diagnostic-concrete",Vector2(12.,-5.),Vector2(23.,0.)],["05-diagnostic-asphalt-containers",Vector2(49.,-12.),Vector2(41.,-19.5)],["06-diagnostic-warehouse",Vector2(94.,21.),Vector2(104.,28.)],["07-diagnostic-aggregate",Vector2(176.,-7.),Vector2(191.,-15.)],["08-diagnostic-lower-apron",Vector2(262.,-17.),Vector2(263.,-26.)]]:
+  for view in [["04-diagnostic-concrete",Vector2(12.,-5.),Vector2(23.,0.)],["05-diagnostic-asphalt-containers",Vector2(49.,-12.),Vector2(41.,-19.5)],["06-diagnostic-warehouse",Vector2(92.,35.),Vector2(104.,28.)],["07-diagnostic-aggregate",Vector2(176.,-7.),Vector2(191.,-15.)],["08-diagnostic-lower-apron",Vector2(262.,-17.),Vector2(263.,-26.)]]:
    await foreground_view(yard,view[0],view[1],view[2])
 func foreground_view(yard:IndustrialCourse,label:String,a:Vector2,b:Vector2)->void:
  var tire:Transform3D=lab.tire.global_transform;var camera:Transform3D=lab.camera.global_transform;var score:int=lab.score
