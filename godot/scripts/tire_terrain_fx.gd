@@ -21,6 +21,9 @@ var last_rock_position:=Vector3.INF
 var last_rock_time:=-99.0
 var live:=false
 var metrics:Dictionary={}
+var physical_rolling_style:=true
+var presentation:Dictionary={}
+var smoothed_visual_alpha:=0.0
 
 static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool)->Dictionary:
 	if kind not in ["DIRT","GRASS"] or speed<.8 or load_ratio<=0:return {}
@@ -29,8 +32,23 @@ static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool
 	return {"surface":kind,"speed_mps":speed,"slip_mps":slip,"load_ratio":load_ratio,"visual_strength":strength,
 		"clumps":0,"dust":LOW_DUST if low else NATIVE_DUST,"backend":"dust_billboard_only","visual_only":true,"low_cost":low}
 
+## Visual scale, not a granular soil solver. Use actual tire dimensions and
+## mass plus the same observed rolling contact speed/slip/load. Child-bike
+## dust remains smaller and less opaque than an SUV/heavy tire while still
+## retaining fine billboard texture and dramatically separate hard-impact FX.
+static func rolling_presentation(kind:String,speed:float,slip:float,load_ratio:float,radius:float,width:float,mass:float)->Dictionary:
+	var mass_weight:=clampf(log(1.0+maxf(.001,mass))/log(121.0),0.,1.)
+	var slip_weight:=clampf(slip/8.,0.,1.)
+	var load_weight:=clampf(sqrt(maxf(0.,load_ratio))/sqrt(8.),0.,1.)
+	var speed_weight:=clampf(speed/25.,0.,1.)
+	var size_m:=clampf(.075+maxf(.01,width)*.85+maxf(.02,radius)*.24,.115,.60)
+	var alpha:=clampf((.105 if kind=="GRASS" else .19)+mass_weight*.17+slip_weight*.08+load_weight*.045+speed_weight*.035,.085,.48)
+	var velocity_max:=clampf(.45+speed*.08+slip*.18+mass_weight*1.1,.60,4.0)
+	var scale_max:=clampf(.82+speed_weight*.26+slip_weight*.22+load_weight*.22+.15*mass_weight,.85,1.55)
+	return {"actual_tire_radius_m":radius,"actual_tire_width_m":width,"actual_tire_mass_kg":mass,"actual_surface":kind,"actual_speed_mps":speed,"actual_slip_mps":slip,"actual_load_ratio":load_ratio,"quad_m":size_m,"alpha":alpha,"velocity_min_mps":velocity_max*.35,"velocity_max_mps":velocity_max,"scale_min":.52,"scale_max":scale_max,"max_billboard_diameter_m":size_m*scale_max,"visual_only":true,"policy":"dimension and contact scaled rolling dust; no hard-impact change"}
 func initialize(low:bool)->void:
 	low_cost=low
+	physical_rolling_style=not "--legacy-rolling-dust" in OS.get_cmdline_user_args()
 	if DisplayServer.get_name()=="headless":return
 	build_rolling_dust()
 
@@ -59,7 +77,7 @@ func build_rolling_dust()->void:
 	add_child(dust)
 
 func rolling_dust_snapshot()->Dictionary:
-	return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false}
+	return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false,"physical_style":physical_rolling_style,"presentation":presentation.duplicate(true),"actual_quad_m":dust.mesh.size.x if is_instance_valid(dust) and dust.mesh is QuadMesh else 0.,"actual_alpha":dust_material.get_shader_parameter("tint").a if is_instance_valid(dust_material) else 0.,"actual_scale_max":dust.scale_amount_max if is_instance_valid(dust) else 0.}
 
 func reset_run()->void:
 	stop()
@@ -69,6 +87,7 @@ func reset_run()->void:
 	for item in get_tree().get_nodes_in_group(ROCK_GROUP):
 		if item.get_parent()==self:item.queue_free()
 	dust_contact_frames=0
+	presentation.clear();smoothed_visual_alpha=0.
 	if is_instance_valid(dust):dust.restart();dust.emitting=false
 
 func stop()->void:
@@ -129,13 +148,27 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 	metrics.position=LabTrace.vec(point)
 	var direction:=(-forward.normalized()*.83+normal*.64).normalized()
 	metrics.eject_direction=LabTrace.vec(direction)
+	var strength:float=metrics.visual_strength
+	if physical_rolling_style:
+		presentation=rolling_presentation(kind,speed,slip,load_ratio,float(spec.radius),float(spec.width),tire.mass)
+	else:
+		presentation={"actual_tire_mass_kg":tire.mass,"actual_tire_radius_m":float(spec.radius),"actual_tire_width_m":float(spec.width),"actual_surface":kind,"actual_speed_mps":speed,"actual_slip_mps":slip,"actual_load_ratio":load_ratio,"quad_m":.44,"alpha":.66 if kind=="DIRT" else .47,"velocity_min_mps":.8,"velocity_max_mps":1.9+strength*1.35,"scale_min":.5,"scale_max":.7+strength*.64,"max_billboard_diameter_m":.44*(.7+strength*.64),"visual_only":true,"policy":"prior fixed-size rolling dust A/B control"}
 	if is_instance_valid(dust):
-		var strength:float=metrics.visual_strength
 		dust.global_position=point+normal*.035-forward.normalized()*float(spec.radius)*.10
 		dust.direction=(-forward.normalized()*.88+normal*.4).normalized()
-		dust.initial_velocity_max=1.9+strength*1.35
-		dust.scale_amount_max=.7+strength*.64
-		dust_material.set_shader_parameter("tint",Color(.52,.38,.23,.66) if kind=="DIRT" else Color(.58,.50,.34,.47))
+		var quad:=dust.mesh as QuadMesh
+		var target_size:=float(presentation.quad_m)
+		if not is_equal_approx(quad.size.x,target_size):quad.size=Vector2(target_size,target_size)
+		dust.initial_velocity_min=float(presentation.velocity_min_mps)
+		dust.initial_velocity_max=float(presentation.velocity_max_mps)
+		dust.scale_amount_min=float(presentation.scale_min)
+		dust.scale_amount_max=float(presentation.scale_max)
+		# Smooth target opacity under changing actual contact load/slip; no
+		# effect on physical force, source contact eligibility or event trace.
+		var target_alpha:=float(presentation.alpha)
+		smoothed_visual_alpha=lerpf(smoothed_visual_alpha,target_alpha,1.-exp(-dt*12.)) if physical_rolling_style else target_alpha
+		var tint:=Color(.52,.38,.23,smoothed_visual_alpha) if kind=="DIRT" else Color(.58,.50,.34,smoothed_visual_alpha)
+		dust_material.set_shader_parameter("tint",tint)
 		dust.emitting=true
 		dust_contact_frames+=1
 	trace_clock+=dt
