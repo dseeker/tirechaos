@@ -1,0 +1,193 @@
+{
+  "bounds_area_m2": 6760000.0,
+  "classes": {
+    "0": {
+      "area_m2": 4976.117678435694,
+      "cells": 190725,
+      "id": 0,
+      "label": "Non assegnato ad Habitat FVG",
+      "polygons": 1,
+      "role": "unassigned"
+    },
+    "AA5": {
+      "area_m2": 71644.67874541378,
+      "cells": 17938,
+      "id": 1,
+      "label": "Vegetazione erbacea delle ghiaie e dei ciottoli dell'alto corso dei fiumi",
+      "polygons": 1,
+      "role": "stream_gravel"
+    },
+    "BC11": {
+      "area_m2": 12774.689147771933,
+      "cells": 3188,
+      "id": 2,
+      "label": "Lariceti dei plateaux calcarei con Rhododendron hirsutum",
+      "polygons": 1,
+      "role": "conifer_forest"
+    },
+    "BC14": {
+      "area_m2": 59061.783467933936,
+      "cells": 14779,
+      "id": 3,
+      "label": "Pinete a pino nero su substrati basici del settore eso-mesalpico",
+      "polygons": 3,
+      "role": "conifer_forest"
+    },
+    "BC15": {
+      "area_m2": 659987.3930826145,
+      "cells": 165123,
+      "id": 4,
+      "label": "Pinete a pino silvestre su substrati basici del settore endalpico",
+      "polygons": 5,
+      "role": "conifer_forest"
+    },
+    "BC2": {
+      "area_m2": 18924.02513215106,
+      "cells": 4750,
+      "id": 5,
+      "label": "Piceo-abieteti su suoli basici montani",
+      "polygons": 2,
+      "role": "conifer_forest"
+    },
+    "BC5": {
+      "area_m2": 50021.696055954395,
+      "cells": 12504,
+      "id": 6,
+      "label": "Peccete su suoli basici subalpine con molto Larix decidua",
+      "polygons": 4,
+      "role": "conifer_forest"
+    },
+    "BL10": {
+      "area_m2": 623002.3591872798,
+      "cells": 155768,
+      "id": 7,
+      "label": "Piceo-faggete su dolomie e calcari dolomitici altimontane",
+      "polygons": 14,
+      "role": "beech_mixed_forest"
+    },
+    "BL4": {
+      "area_m2": 32223.3404852998,
+      "cells": 8018,
+      "id": 8,
+      "label": "Faggete su suoli basici subalpine con megaforbie",
+      "polygons": 5,
+      "role": "beech_mixed_forest"
+    },
+    "BL5": {
+      "area_m2": 2562.3681637683185,
+      "cells": 645,
+      "id": 9,
+      "label": "Faggete su suoli basici altimontane",
+      "polygons": 1,
+      "role": "beech_mixed_forest"
+    },
+    "GC8": {
+      "area_m2": 1630547.894004137,
+      "cells": 407719,
+      "id": 10,
+      "label": "Mughete altimontano-subalpine su substrati basici",
+      "polygons": 29,
+      "role": "dwarf_pine_scrub"
+    },
+    "GC9": {
+      "area_m2": 112790.13103591252,
+      "cells": 28206,
+      "id": 11,
+      "label": "Mughete di fondovalle su substrati basici con numerose latifoglie",
+      "polygons": 8,
+      "role": "dwarf_pine_scrub"
+    },
+    "PM1": {
+      "area_m2": 29535.968203355325,
+      "cells": 7381,
+      "id": 12,
+      "label": "Prati da sfalcio dominati da Arrhenatherum elatius",
+      "polygons": 1,
+      "role": "meadow"
+    },
+    "PM4": {
+      "area_m2": 1671.9044187225518,
+      "cells": 420,
+      "id": 13,
+      "label": "Pascoli d'alpeggio su suoli ricchi dominati da Poa alpina e Poa supina",
+      "polygons": 1,
+      "role": "meadow"
+    },
+    "PS10": {
+      "area_m2": 29999.201689589707,
+      "cells": 7520,
+      "id": 14,
+      "label": "Praterie alpine a zolle discontinue su substrati carbonatici",
+      "polygons": 5,
+      "role": "alpine_grass"
+    },
+    "PS8": {
+      "area_m2": 35099.20322966692,
+      "cells": 8819,
+      "id": 15,
+      "label": "Praterie secondarie altimontane e subalpine su substrato calcareo",
+      "polygons": 10,
+      "role": "alpine_grass"
+    },
+    "PS9": {
+      "area_m2": 45950.03541866061,
+      "cells": 11460,
+      "id": 16,
+      "label": "Praterie primarie alpine su suoli carbonatici a Sesleria caerulea e Ranunculus hybridus",
+      "polygons": 3,
+      "role": "alpine_grass"
+    },
+    "RG2": {
+      "area_m2": 871518.5369080354,
+      "cells": 217701,
+      "id": 17,
+      "label": "Ghiaioni calcarei montani ed alpini",
+      "polygons": 43,
+      "role": "scree"
+    },
+    "RU4": {
+      "area_m2": 248099.3585019907,
+      "cells": 61945,
+      "id": 18,
+      "label": "Rupi calcaree soleggiate montane a Potentilla caulescens",
+      "polygons": 39,
+      "role": "limestone_cliff"
+    },
+    "RU5": {
+      "area_m2": 1461697.080312032,
+      "cells": 365391,
+      "id": 19,
+      "label": "Rupi calcaree soleggiate subalpine ed alpine a Potentilla nitida",
+      "polygons": 22,
+      "role": "limestone_cliff"
+    }
+  },
+  "license": {
+    "policy_url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/ambiente-territorio/conoscere-ambiente-territorio/FOGLIA4/",
+    "regional_reuse_policy": "IODL 2.0 default, layer-specific overrides not observed in WFS capabilities; preserve credit Regione Autonoma Friuli Venezia Giulia"
+  },
+  "raster": {
+    "bounds": [
+      305000,
+      5138900,
+      307600,
+      5141500
+    ],
+    "cell_spacing_m": 2,
+    "columns": 1300,
+    "epsg": 6708,
+    "nodata": 0,
+    "note": "2m is derived sampling interval, not 2m native source accuracy; polygons are interpreted environmental zones only.",
+    "rows": 1300,
+    "sha256": "ee11f63957e55c46d971299023559ec9ef52551e2a80cd6ad7979bcce3f62664"
+  },
+  "source": {
+    "mapping_scale": "1:10000",
+    "original_features": 198,
+    "query": "https://irdat.regione.fvg.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=CART_NAT%3APDG_HABITAT_RAFVG_AREE&outputFormat=application%2Fjson&srsName=EPSG%3A6708&CQL_FILTER=BBOX%28GEOMETRY%2C305000%2C5138900%2C307600%2C5141500%2C%27EPSG%3A6708%27%29",
+    "sha256": "c011923e37467a7caef2ce138cae48aa1601e434119152087239daf8563ad082",
+    "site": "IT3310001 Dolomiti Friulane",
+    "survey_date_field": "Aug-2012"
+  },
+  "source_area_m2": 6002087.764869273
+}

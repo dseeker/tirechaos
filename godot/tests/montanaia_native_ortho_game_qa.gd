@@ -191,6 +191,10 @@ func run()->void:
     var requested_ortho:bool="--dolomite-montanaia-native-ortho" in OS.get_cmdline_user_args()
     var mat:=w.regional_stream.material as ShaderMaterial
     check(mat!=null and (mat.get_shader_parameter("native_ortho_chroma_enabled")==true)==requested_ortho,"optional verified native orthophoto material explicit, default unchanged")
+    var requested_habitat:bool="--dolomite-montanaia-habitat" in OS.get_cmdline_user_args()
+    check(mat!=null and (mat.get_shader_parameter("authentic_habitat_enabled")==true)==requested_habitat,"optional official habitat material explicit, default unchanged")
+    var ht:=mat.get_shader_parameter("authentic_habitat_role") as Texture2D
+    check(not requested_habitat or (ht!=null and ht.get_width()==1300 and ht.get_height()==1300),"actual runtime official 1300x1300 mapped habitat role texture bound")
     var t:=mat.get_shader_parameter("native_ortho_chroma") as Texture2D
     check(not requested_ortho or (t!=null and t.get_width()==2400 and t.get_height()==2400),"actual runtime native 2400x2400 source chroma texture bound")
     if requested_ortho and t!=null and DisplayServer.get_name()!="headless":

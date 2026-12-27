@@ -19,6 +19,8 @@ uniform sampler2D meadow_rough:repeat_enable,filter_linear_mipmap;
 uniform bool distant_backdrop=false;
 // Optional native geographically registered 0.5m area-averaged DATA ratios from real 10cm RAFVG WCS.
 // This is not a color texture: no sRGB/source_color hint and no raw photographed luminance.
+uniform bool authentic_habitat_enabled=false;
+uniform sampler2D authentic_habitat_role:repeat_disable,filter_linear_mipmap;
 uniform bool native_ortho_chroma_enabled=false;
 uniform sampler2D native_ortho_chroma:repeat_disable,filter_linear_mipmap;
 uniform vec2 native_ortho_origin=vec2(-570.,-467.);
@@ -70,6 +72,20 @@ void fragment(){
  // fictitious aerial image. No new displacement or source-geology inference.
  float fallback_meadow=(1.-smoothstep(.025,.20,slope))*(1.-smoothstep(600.,1050.,world_p.y));
  meadow=mix(fallback_meadow,meadow,confidence);
+ // Official regional mapped habitat polygons, 1:10,000, not individual plants.
+ // Encoded premultiplied roles R=scrub/forest, G=scree, B=grass, A=source coverage.
+ vec4 habitat=vec4(0.);
+ float hc=0.;
+ if(authentic_habitat_enabled){
+   habitat=texture(authentic_habitat_role,uv);
+   float edge=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
+   hc=habitat.a*smoothstep(0.,.012,edge);
+   habitat.rgb/=max(habitat.a,.001);
+   float mapped_veg=clamp(habitat.r*.95+habitat.b,0.,1.);
+   meadow=mix(meadow,mapped_veg*(1.-smoothstep(.20,.58,slope)),hc*.88);
+   float mapped_cliff=1.-clamp(max(habitat.r,habitat.g)+habitat.b,0.,1.);
+   cliff=mix(cliff,max(cliff,mapped_cliff*.83),hc*.65);
+ }
  vec2 warp=vec2(noise(p*.035),noise(p*.048+vec2(12.,7.)))-.5;
  vec2 q=(p+warp*.9)/3.;vec2 guv=(p+warp*.6)/2.;
  vec3 w=pow(abs(n),vec3(3.5));w/=max(.001,w.x+w.y+w.z);
@@ -90,6 +106,12 @@ void fragment(){
  col=mix(mineral_grade(col,.19),col,meadow);
  float geo_luma=dot(actual_palette,vec3(.2126,.7152,.0722));
  vec3 scan_mean=mix(vec3(.30,.29,.26),vec3(.125,.18,.085),meadow);
+ if(authentic_habitat_enabled){
+   vec3 zoned=mix(vec3(.29,.29,.27),vec3(.36,.33,.28),habitat.g);
+   zoned=mix(zoned,vec3(.085,.12,.050),habitat.r);
+   zoned=mix(zoned,vec3(.18,.22,.095),habitat.b);
+   scan_mean=mix(scan_mean,zoned,hc*.85*(1.-smoothstep(.4,.86,slope)*.75));
+ }
  // At broad scale preserve genuine source chroma and physical elevation,
  // not a repeated metre-scale rock stamp. Local scan remains geometric detail.
  float macro_fade=smoothstep(42.,380.,distance_m);
@@ -117,9 +139,9 @@ void fragment(){
    scan_base*=mix(.88,1.10,noise(p*.012));
    vec3 ratio=mix(vec3(1.),measured.rgb*2.,mix(.85,.28,cliff));
    vec3 tint=scan_base*ratio;
-   vec3 L=vec3(.2126,.7152,.0722);
+   const vec3 L=vec3(.2126,.7152,.0722);
    tint*=dot(scan_base,L)/max(dot(tint,L),.00001);
-   col=mix(col,tint,native_coverage);
+   col=mix(col,tint,native_coverage*mix(1.,.34,hc));
  }
  vec2 duv=(p-detail_origin)/400.;float edge=clamp(min(min(duv.x,duv.y),min(1.-duv.x,1.-duv.y))/.045,0.,1.);
  float source_residual=(texture(geo_detail,duv).r-.5)*2.;col*=exp(source_residual*.10*edge*(1.-cliff)*smoothstep(4.,60.,distance_m)*(1.-native_coverage));
