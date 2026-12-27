@@ -1,0 +1,105 @@
+{
+  "material_usage": "reusable actual local dolostone photo exemplars + actual geometry corner normals projected to local tangent; non-georeferenced on other cliffs, preserve broad physical PBR luminance and roughness, no synthetic relief/geometry",
+  "patches": [
+    {
+      "crop_box_pixels": [
+        32,
+        32,
+        480,
+        480
+      ],
+      "crop_extent_m": 5.25,
+      "fully_source_supported": true,
+      "name": "east",
+      "normal_decoded_rgb_sha256": "5e390173e13877b80c90e40d3a45e210c37725b66ffa7385808f59d5275862ff",
+      "normal_file": "east-dolostone-normal.png",
+      "normal_is_actual_source_geometry_tangent_projection": true,
+      "normal_sha256": "aef737d40f4ad2170a84f2e8d0264eeab6ce6d90e82215af37a33baaec8fbc5b",
+      "photo_decoded_rgb_sha256": "e5bfa2448821dacd94acc390959dc44998dbf12c22a7e187bdf805c525447195",
+      "photo_file": "east-dolostone-photo.jpg",
+      "photo_is_original_atlas_baked_illumination_not_measured_albedo": true,
+      "photo_linear_luminance_median": 0.08333055284170157,
+      "photo_sha256": "9690c1211ee3493c043796abbe41c70335965b8d835c4811cda2535d80759041",
+      "pixels": 448,
+      "source": {
+        "actual_projected_triangles_used": 357,
+        "depth_center_m": -29.56893735582178,
+        "extent_m": 6.0,
+        "name": "east",
+        "normal_axis_alignment_mean": 0.8823303541396122,
+        "normal_axis_alignment_p05": 0.6573382675647735,
+        "normal_rgb_sha256": "6fe44988d53e64940adafec297f0aceac14937b46afd03406f92cc476e7c9d38",
+        "photo_rgb_sha256": "cf5e92dffe2cd32b8a624e0f7207f9e17fc355d4b43f037eb2182ced31e8bc16",
+        "pixels": 512,
+        "plane_normal_source_xyz": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "source_mesh_triangles": 780000,
+        "source_photo_sha256": "67f2fca564cc319059d46c20530df2cde075fb97f94a4c9d343bd956419ecbf0",
+        "u_axis_source_xyz": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "valid_pixel_fraction": 0.9965286254882812,
+        "world_projected_center_uv": [
+          -49.25,
+          883.0
+        ]
+      }
+    },
+    {
+      "crop_box_pixels": [
+        32,
+        32,
+        480,
+        480
+      ],
+      "crop_extent_m": 5.25,
+      "fully_source_supported": true,
+      "name": "south",
+      "normal_decoded_rgb_sha256": "8ff6719b4604725cd0a7c916daf9b56a90ec0ce441af1769cb9849ec4e57a0aa",
+      "normal_file": "south-dolostone-normal.png",
+      "normal_is_actual_source_geometry_tangent_projection": true,
+      "normal_sha256": "878cb0ad156595ee432da48886cb6652d1af57bf789697e050555bb5b781a616",
+      "photo_decoded_rgb_sha256": "2fb7ef21f366c2fe5baeb51686a5786007ac1c0de0d1685ed4b0be8a795e4960",
+      "photo_file": "south-dolostone-photo.jpg",
+      "photo_is_original_atlas_baked_illumination_not_measured_albedo": true,
+      "photo_linear_luminance_median": 0.0822827071298148,
+      "photo_sha256": "b012a26f681bf66c7a2f74c2bece2cca6c431312175133603919f4a58d425e0a",
+      "pixels": 448,
+      "source": {
+        "actual_projected_triangles_used": 281,
+        "depth_center_m": -40.668186371479564,
+        "extent_m": 6.0,
+        "name": "south",
+        "normal_axis_alignment_mean": 0.9212437091463397,
+        "normal_axis_alignment_p05": 0.6006062924861908,
+        "normal_rgb_sha256": "01d861524149fe7cee1303d3b1b82167464855689339221d80284fd91cbf85be",
+        "photo_rgb_sha256": "a07fb06219c68b8a023746a1a7a1d581e7c190230ffd726172a1f34d58852132",
+        "pixels": 512,
+        "plane_normal_source_xyz": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "source_mesh_triangles": 780000,
+        "source_photo_sha256": "67f2fca564cc319059d46c20530df2cde075fb97f94a4c9d343bd956419ecbf0",
+        "u_axis_source_xyz": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "valid_pixel_fraction": 0.9987754821777344,
+        "world_projected_center_uv": [
+          18.5,
+          944.75
+        ]
+      }
+    }
+  ],
+  "source_credit": "Tavasci, Lambertini, Donati, Girelli (2023), georeferenced Campanile di Val Montanaia 3D source, AMS Acta DOI/source https://amsacta.unibo.it/id/eprint/7377/ , CC BY 4.0",
+  "source_photo_sha256": "67f2fca564cc319059d46c20530df2cde075fb97f94a4c9d343bd956419ecbf0"
+}

@@ -9,6 +9,29 @@ const NATIVE_ORTHO_ROOT:=ROOT+"native_ortho_review/"
 const NATIVE_ORTHO_MANIFEST_SHA:="c829503682f1e212dc76549c693c7172bf552de7fe2681142e1e83f4a12d370a"
 const NATIVE_ORTHO_PNG_SHA:="7240251b7c46e9602c388508fc73f2bc81058c013016b1e290ce121798b1fb71"
 const NATIVE_ORTHO_RGBA_SHA:="8feeeb593044d6916d1eb97aa115c784d50ec38aa34ed16a4335b8ce301e7980"
+const LOCAL_SCAN_FLAG:="--dolomite-montanaia-local-scan-material"
+const LOCAL_SCAN_ROOT:=ROOT+"local_scan_material_review/"
+const LOCAL_SCAN_MANIFEST_SHA:="60644088a96fac9039ee7f396a39b2130fed4aa7c47da0fbfd90bfe1bb602c44"
+static var local_scan_textures:Dictionary={}
+static func verify_local_scan()->Dictionary:
+	if not local_scan_textures.is_empty():return local_scan_textures
+	if FileAccess.get_sha256(LOCAL_SCAN_ROOT+"MONTANAIA-LOCAL-SCAN-MATERIAL-MANIFEST.json")!=LOCAL_SCAN_MANIFEST_SHA:return {}
+	var manifest=JSON.parse_string(FileAccess.get_file_as_string(LOCAL_SCAN_ROOT+"MONTANAIA-LOCAL-SCAN-MATERIAL-MANIFEST.json"))
+	if not manifest is Dictionary or manifest.get("source_photo_sha256","")!="67f2fca564cc319059d46c20530df2cde075fb97f94a4c9d343bd956419ecbf0":return {}
+	var loaded:Dictionary={};var info:Array=[]
+	for row in manifest.patches:
+		for role in ["photo","normal"]:
+			var path:String=LOCAL_SCAN_ROOT+str(row[role+"_file"])
+			if FileAccess.get_sha256(path)!=str(row[role+"_sha256"]):return {}
+			var im:=Image.load_from_file(path)
+			if im==null or im.get_width()!=448 or im.get_height()!=448 or im.generate_mipmaps(role=="normal")!=OK:return {}
+			var name:String=str(row.name)+"_"+str(role)
+			loaded[name]=ImageTexture.create_from_image(im)
+			info.append({"name":name,"sha":row[role+"_sha256"],"mipmaps":im.get_mipmap_count(),"extent_m":5.25})
+	if loaded.size()!=4:return {}
+	local_scan_textures=loaded
+	print("MONTANAIA LOCAL SCAN MATERIAL ",JSON.stringify({"verified_manifest":LOCAL_SCAN_MANIFEST_SHA,"source_photo":manifest.source_photo_sha256,"textures":info,"source_credit":manifest.source_credit,"georeferenced_elsewhere":false,"affects_geometry":false}))
+	return local_scan_textures
 static var native_ortho_texture:ImageTexture
 static func verify_native_ortho()->ImageTexture:
 	if native_ortho_texture!=null:return native_ortho_texture
@@ -42,4 +65,10 @@ static func make_material(profile:MontanaiaPilotTerrain)->ShaderMaterial:
 			m.set_shader_parameter("native_ortho_chroma",tex)
 			m.set_shader_parameter("native_ortho_chroma_enabled",true)
 		else:push_warning("Montanaia native orthophoto review unavailable; existing material retained")
+	if not OS.has_feature("web") and LOCAL_SCAN_FLAG in OS.get_cmdline_user_args():
+		var local:=verify_local_scan()
+		if local.size()==4:
+			for name in local:m.set_shader_parameter("local_scan_"+name,local[name])
+			m.set_shader_parameter("local_scan_material_enabled",true)
+		else:push_warning("Montanaia local source-scan material unavailable; prior material retained")
 	return m
