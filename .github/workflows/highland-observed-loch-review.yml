@@ -109,7 +109,7 @@ jobs:
           done
           python3 - <<'PY'
           import json,collections
-          def get(f,tag):return [json.loads(x.split(tag,1)[1]) for x in open(f) if tag in x][0]
+          def get(f,tag):return [json.loads(x.split(tag,1)[1]) for x in open(f) if tag+'{' in x][0]
           p='review/career-';b=get(p+'baseline.log','HIGHLAND PLAYABLE CAREER '); c=get(p+'candidate.log','HIGHLAND PLAYABLE CAREER ');assert b==c and b['state']=='RESULTS' and b['physics_frames']==8424 and abs(b['path_m']-642.651789253141)<1e-5 and b['score']==3133
           x=get(p+'baseline.log','HIGHLAND CAREER TRACE ');y=get(p+'candidate.log','HIGHLAND CAREER TRACE ');assert x['trajectory']==y['trajectory']
           enc=lambda arr:collections.Counter(json.dumps(v,sort_keys=True) for v in arr)
