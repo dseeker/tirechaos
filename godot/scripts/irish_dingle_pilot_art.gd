@@ -32,6 +32,7 @@ var stream_system
 var source_macro:Dictionary={"requested":false,"bound":false}
 var scenic_pbr:Dictionary={"requested":false,"bound":false}
 var source_appearance:Dictionary={"requested":false,"bound":false}
+var coastal_light:Dictionary={"requested":false,"bound":false}
 var status:="unconfigured"
 func configure(w:Node3D,p:IrishDingleSourcePilot)->void:
  scene=w;world=w;profile=p
@@ -143,7 +144,7 @@ func sync(p:Vector3)->void:
 func snapshot()->Dictionary:
  var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
  stats.erase("actual_source")
- return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"actual_coastal_grazing_light":coastal_light,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
 func lighting()->bool:
  var env_node:=WorldEnvironment.new()
  var e:=Environment.new()
@@ -162,6 +163,19 @@ func lighting()->bool:
  e.fog_enabled=true;e.fog_mode=Environment.FOG_MODE_EXPONENTIAL;e.fog_density=.00011;e.fog_aerial_perspective=.68;e.fog_light_color=Color("#aebac7");e.fog_light_energy=.42;e.fog_sky_affect=0.;e.fog_sun_scatter=.13
  var sun:=DirectionalLight3D.new();sun.basis=Basis.looking_at(-sun_dir,Vector3.UP);sun.light_intensity_lux=18000.*2.366510879;sun.light_temperature=6377.;sun.light_color=Color.WHITE;sun.light_angular_distance=.53;sun.shadow_enabled=true;sun.directional_shadow_max_distance=110.;scene.add_child(sun)
  var lens:=CameraAttributesPhysical.new();lens.exposure_aperture=8.;lens.exposure_shutter_speed=250.;lens.exposure_sensitivity=100.;lens.exposure_multiplier=1.;lens.auto_exposure_enabled=false;lens.frustum_near=.05;lens.frustum_far=40000.;lens.frustum_focal_length=36.;lens.frustum_focus_distance=3.;env_node.camera_attributes=lens
+ # Compare a second authentic calibrated pure-sky light field. This is
+ # deliberate late-afternoon coastal art direction, not a local weather
+ # or historical source claim. Same physical camera exposure and terrain.
+ var requested:bool=not OS.has_feature("web") and "--irish-dingle-coastal-grazing-light" in OS.get_cmdline_user_args()
+ coastal_light={"requested":requested,"bound":false}
+ if requested:
+  var grazing=preload("res://scripts/swiss/swiss_last_light_grazing_environment.gd")
+  var hdr:=grazing.HDR_PATH as String
+  if FileAccess.get_sha256(hdr)!="9ac3609a3b1381c1c5f0775abf65835ac4215739b5860c60883cf0b215132dfd" or not grazing.apply(env_node,sun,lens,210.):return false
+  lens.exposure_aperture=8.;lens.exposure_shutter_speed=250.;lens.exposure_sensitivity=100.;lens.auto_exposure_enabled=false;env_node.camera_attributes=lens
+  e=env_node.environment;sun_dir=grazing.direction(210.)
+  var uv:Vector2=grazing.source_uv(sun_dir,210.)
+  coastal_light={"requested":true,"bound":true,"actual_source_title":"Qwantani Late Afternoon (Pure Sky) / Poly Haven CC0 Greg Zaal/Jarod Guest","actual_source_sha256":"9ac3609a3b1381c1c5f0775abf65835ac4215739b5860c60883cf0b215132dfd","actual_source_solar_elevation_deg":grazing.SOURCE_ELEVATION,"authored_azimuth_deg":210.,"actual_source_solar_uv":[uv.x,uv.y],"actual_directional_lux":sun.light_intensity_lux,"actual_source_scene_scale_nits":e.background_intensity,"actual_source_direct_diffuse_ratio":grazing.DIRECT_SOURCE_RELATIVE/grazing.DIFFUSE_SOURCE_RELATIVE,"actual_source_temperature_k":sun.light_temperature,"actual_same_camera_ev100":log(lens.exposure_aperture*lens.exposure_aperture*lens.exposure_shutter_speed)/log(2.),"actual_fog_extinction_m":e.fog_density,"actual_shadow_max_distance_m":sun.directional_shadow_max_distance,"actual_no_color_grade":not e.adjustment_enabled,"scope":"authentic photographed calibrated pure sky with authored azimuth; no real Ireland weather/time claim and no geometry or physical change"}
  world.env=e;world.exposure=lens;world.sky_sun_direction=sun_dir
  return true
 func mesh_grid(data:PackedFloat32Array,nx:int,nz:int,x0:int,z0:int,w:int,h:int,offset:Vector2,step:float,outer:bool)->ArrayMesh:
