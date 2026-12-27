@@ -86,11 +86,13 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->void:
 	var streak:=emitter(s.streaks,(dir+Vector3.UP*.24).normalized(),.33,51,Vector2(3.0,6.0+strength*3.1),Vector3.ZERO)
 	streak.scale_amount_min=.6;streak.scale_amount_max=1.3
 	var line:=QuadMesh.new();line.size=Vector2(.23,.035)
-	var glint:=ShaderMaterial.new();glint.shader=preload("res://shaders/impact_air_ring.gdshader");glint.set_shader_parameter("ring",false);glint.set_shader_parameter("opacity",.62)
+	var glint:=ShaderMaterial.new();glint.shader=preload("res://shaders/impact_air_ring.gdshader");glint.set_shader_parameter("ring",false);glint.set_shader_parameter("opacity",.42);glint.set_shader_parameter("tint",Color(tint.r,tint.g,tint.b,1.0).lightened(.20))
 	line.material=glint;streak.mesh=line;streak.color_ramp=fade;streak.emitting=true
 	ring=MeshInstance3D.new()
 	var plane:=QuadMesh.new();plane.size=Vector2(2,2);ring.mesh=plane
 	ring_material=ShaderMaterial.new();ring_material.shader=preload("res://shaders/impact_air_ring.gdshader")
+	ring_material.set_shader_parameter("tint",Color(tint.r,tint.g,tint.b,1.0))
+	ring_material.set_shader_parameter("opacity",.24)
 	ring.material_override=ring_material
 	add_child(ring)
 	ring.rotation.x=-PI/2
@@ -106,5 +108,6 @@ func _process(delta:float)->void:
 	if is_instance_valid(ring):
 		var t:=clampf(age/.42,0,1)
 		ring.scale=Vector3.ONE*lerpf(.18,scale_peak,1.0-pow(1.0-t,2.0))
-		ring_material.set_shader_parameter("opacity",.60*(1.0-t)*(1.0-t))
+		ring_material.set_shader_parameter("phase",t)
+		ring_material.set_shader_parameter("opacity",.24*(1.0-t)*(1.0-t))
 		ring.visible=t<1.0

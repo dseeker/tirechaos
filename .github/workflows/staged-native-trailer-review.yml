@@ -1,10 +1,11 @@
-name: Private actual trailer takes
+name: Actual Highland fracture brighter exposure and dusty gust retake
 on:
   push:
-    branches: ['media/staged-native-trailer-review']
+    branches: ['media/highland-fracture-exposure-retake']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   take:
     runs-on: ubuntu-24.04
@@ -15,6 +16,13 @@ jobs:
         shot: [crate]
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: staged-actual-crate-review
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52129577233
+          path: ${{ runner.temp }}/reference
       - name: Install checked native renderer and encoder
         run: |
           set -euo pipefail
@@ -51,9 +59,26 @@ jobs:
           ffprobe -v error -show_streams -show_format -of json "take/${{ matrix.shot }}-staged-native-720p30.mp4" >take/encoded.json
           ffmpeg -v error -i "take/${{ matrix.shot }}-staged-native-720p30.mp4" -f null -
           cp take/frames/take.json take/
+          python3 - <<'PY'
+          import json,os,math
+          from pathlib import Path
+          old=json.loads((Path(os.environ['RUNNER_TEMP'])/'reference/take.json').read_text())
+          cur=json.loads(Path('take/take.json').read_text())
+          assert old['initial']['target_id']==cur['initial']['target_id']
+          assert old['initial']['position']==cur['initial']['position']
+          assert old['initial']['velocity']==cur['initial']['velocity']
+          assert len(old['rows'])==len(cur['rows'])==120
+          fields=['tire','velocity','spin']
+          errors={k:max(math.dist(a[k],b[k]) for a,b in zip(old['rows'],cur['rows'])) for k in fields}
+          score_equal=all(a['score']==b['score'] and a['hits']==b['hits'] and a['target_hit']==b['target_hit'] for a,b in zip(old['rows'],cur['rows']))
+          data={'physics_max_delta':errors,'score_frames_equal':score_equal,'reference_sha':old['source_sha'],'candidate_sha':cur['source_sha']}
+          Path('take/paired-physical-trace.json').write_text(json.dumps(data,indent=2))
+          print(data)
+          assert score_equal and max(errors.values())<.005
+          PY
           rm -rf take/frames
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: staged-actual-${{ matrix.shot }}-review
+          name: staged-actual-highland-fracture-brighter-review
           path: take/

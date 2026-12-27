@@ -27,6 +27,8 @@ func setup_crate()->bool:
 	if not g._career_set_stage(1,Runtime.Progress.Mode.CAREER):return false
 	g._select_tire(9)
 	await ticks(6)
+	var source_iso:float=g.world.exposure.exposure_sensitivity
+	g.world.exposure.exposure_sensitivity=source_iso*pow(2.0,1.45)
 	var chosen:Dictionary={}
 	var radius:float=g.effective_spec().radius
 	# Prefer true solver-fracturing crate; if none exists on this source
@@ -73,7 +75,7 @@ func setup_crate()->bool:
 	g.camera.global_position=start-forward*2.7+forward.cross(Vector3.UP)*4.0+Vector3.UP*2.0
 	g.camera.look_at(start.lerp(body.global_position,.35))
 	g.camera.apply_cinematic_lens(.016,g.world,36.0,6.0,start,false,"CAPTURE_APPROACH",true)
-	initial={"position":LabTrace.vec(start),"velocity":LabTrace.vec(velocity),"target_position":LabTrace.vec(body.global_position),"target_id":target_id,"target_catalog":target.prop_catalog_id,"target_solver_moving":is_instance_valid(target.moving_body),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass}
+	initial={"position":LabTrace.vec(start),"velocity":LabTrace.vec(velocity),"target_position":LabTrace.vec(body.global_position),"target_id":target_id,"target_catalog":target.prop_catalog_id,"target_solver_moving":is_instance_valid(target.moving_body),"camera_exposure_ev_boost":1.45,"source_iso":source_iso,"take_iso":g.world.exposure.exposure_sensitivity,"tire_id":g.career.selected_id,"mass_kg":g.tire.mass}
 	hide_hud()
 	g.tire.freeze=false;g.tire.linear_velocity=velocity
 	g.tire.angular_velocity=g.tire.global_basis.z*(-CareerLaunchProfile.launch_spin(speed,spec.radius))
@@ -148,6 +150,12 @@ func snap(i:int)->bool:
 			if body is RigidBody3D:fragments.append({"position":LabTrace.vec(body.global_position),"velocity":LabTrace.vec(body.linear_velocity),"framed":cam.is_position_in_frustum(body.global_position)})
 		row["fragments"]=fragments
 		row["particle_groups"]=get_nodes_in_group(ImpactSpectacle.GROUP).size()
+		var gusts:Array=[]
+		for burst in get_nodes_in_group(ImpactSpectacle.GROUP):
+			if burst is ImpactSpectacle and is_instance_valid(burst.ring_material):
+				var tint:Color=burst.ring_material.get_shader_parameter("tint")
+				gusts.append({"opacity":burst.ring_material.get_shader_parameter("opacity"),"tint":[tint.r,tint.g,tint.b],"phase":burst.ring_material.get_shader_parameter("phase")})
+		row["actual_dust_gusts"]=gusts
 	rows.append(row)
 	if i%10==0:print("ACTUAL TRAILER ",JSON.stringify(row))
 	return true
