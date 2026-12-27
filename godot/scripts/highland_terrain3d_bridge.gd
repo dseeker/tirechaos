@@ -147,7 +147,7 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
   if(own!=highland_owned_tile(k+ivec2(0,1)))d=min(d,160.-local.y);
   return d;
  }
- float highland_height_at(vec2 p){return texelFetch(_height_maps,get_index_coord(p*_vertex_density),0).r;}
+ float highland_height_at(vec2 p){return tc_terrain_safe_height(get_index_coord(p*_vertex_density)).r;}
  float highland_original_coarse(vec2 p){
   // Original RegionalTerrainStream 8m triangle orientation, not a
   // new procedural height. Every coarse post exists in the exact
@@ -182,7 +182,9 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
    NORMAL=normalize(mix(mat3(VIEW_MATRIX)*normalize(hn+delta),NORMAL,fade));NORMAL_MAP_DEPTH*=fade;
   }
  """
- shader.code=shader.code.replace(vertex_entry,geometry_header).replace(geometry_set,vertex_fix).replace(entry,insert).replace(end,end+suffix)
+ var safe_code:=Terrain3DInvalidRegionGuard.apply_generated(shader.code)
+ if safe_code.is_empty():return _fail("pinned generated shader invalid-region safety markers mismatch")
+ shader.code=safe_code.replace(vertex_entry,geometry_header).replace(geometry_set,vertex_fix).replace(entry,insert).replace(end,end+suffix)
  var uniform_names:Array[String]=[]
  for uniform in shader.get_shader_uniform_list():uniform_names.append(str(uniform.name))
  if not "highland_contact_bounds" in uniform_names or not "scan_diff" in uniform_names or not "highland_tile_eligibility" in uniform_names:return _fail("generated source shader failed validation")
@@ -285,4 +287,4 @@ func uses_plugin_visual(q:Vector2)->bool:
  var k:=Vector2i(floori(grid.x),floori(grid.y));var local:=(grid-Vector2(k))*TILE
  return eligible_tiles.has(k) and minf(minf(local.x,TILE-local.x),minf(local.y,TILE-local.y))>=.05
 func snapshot()->Dictionary:
- return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}
+ return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"pinned_invalid_region_guard":true,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}

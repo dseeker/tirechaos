@@ -24,6 +24,8 @@ func run()->void:
  if expected and actual:
   var snap:=bridge.snapshot()
   check(snap.regions==100 and snap.collision_mode==0,"100 actual plugin regions and no plugin collision")
+  var actual_shader:Shader=bridge.terrain.material.shader_override
+  check(snap.pinned_invalid_region_guard and actual_shader.code.contains("tc_terrain_safe_height") and actual_shader.code.contains("tc_terrain_safe_control") and actual_shader.code.count("int map_val = 0; if (bounds > 0)")==2,"actual pinned generated invalid-region shader guard present")
   check(snap.source_post_parity_max_m<=.025,"exact measured metric import alignment")
   check(snap.role_base_counts.size()==4 and snap.role_base_counts.reduce(func(a,b):return a+b,0)==640*640,"actual source role control encoding covers all posts")
   check(snap.source_packed_role_hashes.size()==4,"four actual original CC0 packed channel material sets")
