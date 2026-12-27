@@ -1121,6 +1121,7 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	var body=target.moving_body
 	var actor:RigidBody3D=data.actor
 	if not is_instance_valid(actor) or (data.direct and actor!=tire):return
+	if not _career_chain_actor_allowed(actor,target):return
 	var gate:Dictionary=body.fracture_gate(data,career)
 	var fractured:bool=gate.fractured
 	# A stud-assisted-only fracture changes the physical panel release, not
@@ -1174,6 +1175,7 @@ func _light_carton_contact(target:DescentTarget,data:Dictionary)->void:
 	var actor:RigidBody3D=data.actor
 	if not is_instance_valid(actor):return
 	if data.direct and actor!=tire:return
+	if not _career_chain_actor_allowed(actor,target):return
 	_break_target(target,data.incoming,data.direct,data.contact,actor.mass,actor,0.0,data)
 
 func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->void:
@@ -1273,8 +1275,33 @@ func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
 	st.generate_normals()
 	return st.commit()
 
+# Loose magnetic props are present even in clean career; gravity alone
+# is not a player-caused target hit. Credit is valid only for this launch.
+func _credit_loose_magnetic_chain(actor:RigidBody3D,reason:String)->void:
+	if not is_instance_valid(actor) or not actor.is_in_group("campaign_magnetic_prop"):return
+	if int(actor.get_meta("career_chain_launch",-1))==run_id:return
+	actor.set_meta("career_chain_launch",run_id)
+	event("career_chain_actor_credited",{"actor":str(actor.name),"reason":reason,"launch":run_id})
+
+func _career_chain_actor_allowed(actor:RigidBody3D,target:DescentTarget)->bool:
+	if not next_gen_career or not is_instance_valid(actor) or not actor.is_in_group("campaign_magnetic_prop"):return true
+	var qualified:=int(actor.get_meta("career_chain_launch",-1))==run_id
+	if not qualified and actor.linear_velocity.length()>1.2:
+		var key:="career_chain_contact_%s_%d"%[target.target_id.replace("-","_"),run_id]
+		if not actor.has_meta(key):
+			actor.set_meta(key,true)
+			event("career_ambient_chain_contact",{"actor":str(actor.name),"actor_mass_kg":actor.mass,"target":target.target_id,"speed_mps":actor.linear_velocity.length(),"actor_position":LabTrace.vec(actor.global_position),"tire_position":LabTrace.vec(tire.global_position),"legacy_scoring":"--legacy-ambient-chain-scoring" in OS.get_cmdline_user_args()})
+	return qualified or "--legacy-ambient-chain-scoring" in OS.get_cmdline_user_args()
+
 func _fragment_contact(body: Node,fragment: RigidBody3D) -> void:
-	if body is DescentTarget and state=="RUNNING":
+	if state!="RUNNING" or not is_instance_valid(fragment):return
+	if next_gen_career and fragment.is_in_group("campaign_magnetic_prop"):
+		if body==tire or body.is_in_group("campaign_cluster"):
+			_credit_loose_magnetic_chain(fragment,"solver_player_contact")
+		elif body is RigidBody3D and body.get_parent()==world.debris and (not body.is_in_group("campaign_magnetic_prop") or int(body.get_meta("career_chain_launch",-1))==run_id):
+			_credit_loose_magnetic_chain(fragment,"solver_credited_debris_contact")
+	if body is DescentTarget:
+		if body.broken or not _career_chain_actor_allowed(fragment,body):return
 		if next_gen_career:
 			_break_target.call_deferred(body,fragment.linear_velocity,false,Vector3.INF,0.0,null,fragment.mass*fragment.linear_velocity.length())
 		else:_break_target.call_deferred(body,fragment.linear_velocity,false)
