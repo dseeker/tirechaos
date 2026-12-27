@@ -115,9 +115,11 @@ func setup_everest()->bool:
 	g.world.request_chunks(origin,v);g.targets.sync(origin)
 	g.last_position=origin
 	g.director.start_measurement(g.tire);g.director.initialized=false
-	var source_iso:float=g.director.physical.exposure_sensitivity
-	g.exposure.exposure_sensitivity=source_iso*pow(2.0,1.25)
-	g.director.physical.exposure_sensitivity=g.exposure.exposure_sensitivity
+	var source_iso:float=g.director.optic.base_iso
+	var requested_iso:float=source_iso*pow(2.0,1.25)
+	g.director.optic.base_iso=requested_iso
+	g.exposure.exposure_sensitivity=requested_iso
+	g.director.physical.exposure_sensitivity=requested_iso
 	g.director.formation_enabled=true
 	g.director.formation.stop()
 	g.director.global_position=origin+dir.cross(Vector3.UP)*g.radius*5.2-dir*g.radius*1.6+Vector3.UP*g.radius*2.7
@@ -125,8 +127,9 @@ func setup_everest()->bool:
 	g.tire.freeze=false;g.tire.linear_velocity=v
 	g.tire.angular_velocity=Vector3.UP.cross(dir)*CareerLaunchProfile.launch_spin(31.0,g.radius)+dir*3.4+Vector3.UP*1.6
 	g.director.track(g.world,g.tire,g.radius,.033333,true)
+	if absf(g.director.physical.exposure_sensitivity-requested_iso)>.05:printerr("Actual bound physical lens ISO not retained");return false
 	g.cinematic_clock_usec=Time.get_ticks_usec()
-	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0,"camera_setup":"actual formation drone path, capture-only close 40mm framing; no physics changes","visual_survey_relief":true,"camera_exposure_ev_boost":1.25,"source_iso":source_iso,"take_iso":g.director.physical.exposure_sensitivity,"atmosphere":"existing photographic source altitude pilot"}
+	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0,"camera_setup":"actual formation drone path, capture-only close 40mm framing; no physics changes","visual_survey_relief":true,"camera_exposure_ev_boost":1.25,"source_iso":source_iso,"take_iso":g.director.physical.exposure_sensitivity,"requested_iso":requested_iso,"atmosphere":"original calibrated native photographic sky (no darker altitude pilot)"}
 	hide_hud()
 	return true
 func snap(i:int)->bool:
@@ -143,6 +146,8 @@ func snap(i:int)->bool:
 	var row:={"frame":i,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"spin":LabTrace.vec(g.tire.angular_velocity),"score":g.stage_score,"state":g.state,"camera":LabTrace.vec(cam.global_position),"framed":cam.is_position_in_frustum(p),"diameter_px":projected,"clearance_m":p.y-g.world.height(p.x,p.z)-spec_radius,"sha256":FileAccess.get_sha256(output.path_join(name))}
 	if take=="everest":
 		row["simulation_s"]=g.elapsed
+		row["actual_iso"]=g.director.physical.exposure_sensitivity
+		if absf(float(row.actual_iso)-float(initial.requested_iso))>.05:printerr("Lens exposure drift: ",row.actual_iso);return false
 		row["hits"]=g.physical_hits
 		row["director"]=g.director.telemetry()
 		row["snow_chunks"]=g.snow.chunks.size()

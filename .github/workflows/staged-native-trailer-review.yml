@@ -1,4 +1,4 @@
-name: Actual Everest brighter alpine photo atmosphere and granular powder retake
+name: Actual Everest corrected physical lens EV and granular powder retake
 on:
   push:
     branches: ['media/everest-exposure-powder-retake']
@@ -16,6 +16,7 @@ jobs:
         shot: [everest]
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 2
       - uses: actions/download-artifact@v6
@@ -48,7 +49,7 @@ jobs:
           grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
-          extra=(--everest-survey-relief --trailer-close-formation --atmosphere-pilot)
+          extra=(--everest-survey-relief --trailer-close-formation)
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/staged_native_trailer_take.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="${{ matrix.shot }}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Encode contiguous raw frames and validate decoded motion
@@ -80,5 +81,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: staged-actual-everest-brighter-powder-review
+          name: staged-actual-everest-metered-powder-review
           path: take/
