@@ -208,7 +208,7 @@ func run()->void:
             if ind.size()!=cells*cells*6:wrong+=1;continue
             for ix in [0,5,11]:
                 for iz in [0,2,9]:
-                    var aa:=ix*(cells+1)+iz;var bb:=aa+cells+1;var ii:=(ix*cells+iz)*6
+                    var aa:int=int(ix)*(cells+1)+int(iz);var bb:int=aa+cells+1;var ii:int=(int(ix)*cells+int(iz))*6
                     var alternate:bool=stream._use_measured_diagonal(k,step,ix,iz)
                     var expected:=PackedInt32Array([aa,bb,bb+1,aa,bb+1,aa+1] if alternate else [aa,bb,aa+1,bb,bb+1,aa+1])
                     if ind.slice(ii,ii+6)!=expected:wrong+=1
