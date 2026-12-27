@@ -187,5 +187,19 @@ func run()->void:
 			print("TAJ_HIT_LEDGER ",JSON.stringify(hits))
 	print("TAJ_SUMMARY ",JSON.stringify({"baseline":baseline,"complete":complete,"total_path_m":total_path,"max_speed_mps":max_speed,"hits":hits.size(),"moving_heat_ticks_verified":heated_moving_total,"captures":proof_count,"shots":shot_rows,"checks":checks,"failures":failures}))
 	print("TAJOGAITE ACTUAL STAGE QA ",checks," checks, ",failures," failures")
+	# All assertions and capture traces are finalized. A real native run
+	# may end while an actual impact/rolling voice is still playing.
+	# Explicitly stop and detach only these QA scene resources, allowing
+	# the audio mixer and deferred scene deletion to finish before exit.
+	# No game logic or audio behavior changed during any observed run.
+	if is_instance_valid(g):
+		for child in g.find_children("*","AudioStreamPlayer3D",true,false):
+			child.stop();child.stream=null
+		for child in g.find_children("*","AudioStreamPlayer",true,false):
+			child.stop();child.stream=null
+		g.queue_free()
+		for i in 12:await process_frame
+		OS.delay_msec(300)
+		for i in 6:await process_frame
 	if not native_dir.is_empty():RenderingServer.viewport_set_active(root.get_viewport_rid(),true)
 	quit(1 if failures>0 else 0)

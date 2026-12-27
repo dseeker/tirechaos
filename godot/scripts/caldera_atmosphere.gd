@@ -134,7 +134,14 @@ func _build_plume_visual()->void:
 	var mult:=MultiMesh.new();mult.transform_format=MultiMesh.TRANSFORM_3D;mult.use_colors=true;mult.use_custom_data=true
 	var quad:=QuadMesh.new();quad.size=Vector2.ONE;mult.mesh=quad;mult.instance_count=vents.size()*puff_count
 	plume_batch=MultiMeshInstance3D.new();plume_batch.name="GroundedVolcanicPlumes";plume_batch.multimesh=mult;plume_batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	plume_material=ShaderMaterial.new();plume_material.shader=PLUME_SHADER;plume_material.render_priority=1;plume_material.set_shader_parameter("scene_luminance",7200.0 if desktop else 1.0)
+	plume_material=ShaderMaterial.new();plume_material.shader=PLUME_SHADER;plume_material.render_priority=1
+	# Tajogaite actual native A/B showed the historical source plume's
+	# unshaded 7200 multiplier turning entire 22m clouds into white
+	# glowing blobs. Use a display-linear neutral ash/vapor calibration
+	# for this survey only (actual local lit FogVolumes remain unchanged).
+	# The original larger authored/other survey plumes remain untouched.
+	var survey_plume:=terrain.regional_profile is TajogaiteSurveyRegion
+	plume_material.set_shader_parameter("scene_luminance",1.20 if survey_plume else (7200.0 if desktop else 1.0))
 	plume_batch.material_override=plume_material;add_child(plume_batch)
 	# Actual lit participating-medium volume close to main crater, with
 	# world-space far plume impostors across terrain beyond the fog range.
