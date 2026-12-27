@@ -190,18 +190,27 @@ func _ready_orbit_pose(world:MountainWorld,p:Vector3,forward:Vector3,dt0:float)-
 	else:
 		ready_target_angle=raw_target;ready_pending=false;ready_pending_time=0.0
 	var error:=wrapf(ready_target_angle-ready_orbit_angle,-PI,PI)
-	var requested_speed:=signf(error)*minf(READY_MAX_ANGULAR_RATE,sqrt(2.0*READY_ANGULAR_ACCEL*absf(error)))
-	var speed:=move_toward(ready_orbit_speed,requested_speed,READY_ANGULAR_ACCEL*dt)
-	var step:=clampf(speed*dt,-deg_to_rad(12.0),deg_to_rad(12.0))
-	if absf(error)<.00001 or (absf(error)<=absf(step) and signf(error)==signf(step)):step=error;speed=0.0
+	# Reserve one discrete step before the continuous stopping envelope.
+	# If aim moves inside the stopping distance, permit a small overshoot;
+	# never erase angular velocity to snap onto the new target.
+	var dv:=READY_ANGULAR_ACCEL*dt
+	var stop_speed:=sqrt(dv*dv+2.0*READY_ANGULAR_ACCEL*absf(error))-dv
+	var requested_speed:=signf(error)*minf(READY_MAX_ANGULAR_RATE,stop_speed)
+	var speed:=move_toward(ready_orbit_speed,requested_speed,dv)
+	var step:=speed*dt
+	# Exact final landing only if both this move and the following stop
+	# respect the acceleration bound; retain its actual measured speed.
+	var landing_speed:=error/dt
+	if absf(landing_speed)<=dv and absf(landing_speed-ready_orbit_speed)<=dv:
+		step=error;speed=landing_speed
 	var next_angle:=ready_orbit_angle+step
 	# The camera travels on the exact world-metre circle, not a chord
 	# between Cartesian endpoints. Keep ground eye height independent
 	# of tire radius and preserve the original settled pose.
 	var candidate:=p+Vector3(cos(next_angle)*GroundEyeCamera.DISTANCE_M,0.0,sin(next_angle)*GroundEyeCamera.DISTANCE_M)
 	candidate.y=GroundEyeCamera.height(world,candidate)+GroundEyeCamera.EYE_M
-	var settled:=not ready_pending and absf(wrapf(raw_target-next_angle,-PI,PI))<.001
-	if settled:candidate=desired;next_angle=raw_target;speed=0.0
+	var settled:=not ready_pending and absf(wrapf(raw_target-next_angle,-PI,PI))<.0000001
+	if settled:candidate=desired;next_angle=raw_target
 	var accepted:=_ready_clear(world,p,candidate)
 	if not accepted:
 		for lift in [.25,.5,1.0,2.0,4.0]:
