@@ -310,7 +310,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world.enable_regional_caldera=next_gen_career and (not capture_mode or "--regional-caldera" in OS.get_cmdline_user_args() or "--regional-scale" in OS.get_cmdline_user_args())
 	add_child(world)
 	world.build(biome,quality)
-	if world.regional_profile is IrishMappedTerrain:world.defer_meadow_art=false
+	if world.regional_profile is IrishMappedTerrain or world.regional_profile is IrishDingleSourcePilot:world.defer_meadow_art=false
 	if not world.voxel_outcrops.is_empty():
 		var voxel_faces:=0
 		for body in world.voxel_outcrops:
@@ -323,7 +323,12 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
 	if world.regional_profile is IrishMappedTerrain:aim=IrishMappedTerrain.LAUNCH_AIM
+	if world.regional_profile is IrishDingleSourcePilot:aim=IrishDingleSourcePilot.LAUNCH_AIM
 	camera.far=8000.0 if _radial_launch() else (4500.0 if world.regional_profile and biome==1 else 650.0)
+	if world.regional_profile is IrishDingleSourcePilot:
+		camera.far=40000.
+		event("irish_dingle_native_source",world.regional_profile.source_snapshot())
+		event("irish_dingle_native_art",world.dingle_pilot_art.snapshot())
 	if IrishRegionalHorizon.active(world.regional_profile):camera.far=IrishRegionalHorizon.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteStrataTerrain or world.regional_profile is DolomiteSurveyTerrain:camera.far=DolomiteVisuals.far_plane(world.regional_profile)
 	if world.regional_profile is DolomiteSurveyTerrain:event("dolomite_survey_source",world.regional_profile.survey_snapshot())
@@ -343,13 +348,13 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world.add_child(terrain_fx)
 	terrain_fx.initialize(WebProfile.compatibility() or not quality)
 	if next_gen_career:
-		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain else CareerTargets.build(world)
+		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain or world.regional_profile is IrishDingleSourcePilot else CareerTargets.build(world)
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
-		if world.regional_profile is IrishMappedTerrain:
+		if world.regional_profile is IrishMappedTerrain or world.regional_profile is IrishDingleSourcePilot:
 			event("career_wildlife_sites",{"count":world.wildlife.size(),"mapped_grass_seats":true,"authored_gameplay":true})
 		else:event("career_wildlife_sites",CareerWildlifeSites.build(world))
 		for animal in world.wildlife:animal.set_career_physical_scale()
-	if world.regional_profile and biome in [0,1] and not world.regional_profile.has_method("highland_survey_snapshot") and not "--no-upland-ecology" in OS.get_cmdline_user_args():
+	if world.regional_profile and biome in [0,1] and not world.regional_profile is IrishDingleSourcePilot and not world.regional_profile.has_method("highland_survey_snapshot") and not "--no-upland-ecology" in OS.get_cmdline_user_args():
 		var landscape:RegionalUplandLandscape=IrishMappedHabitat.new() if world.regional_profile is IrishMappedTerrain else RegionalUplandLandscape.new()
 		world.add_child(landscape)
 		if landscape.configure(world,quality):
@@ -554,7 +559,7 @@ func prepare() -> void:
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
-	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else Vector2(MountainWorld.START,0)
+	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else (IrishDingleSourcePilot.LAUNCH_Q if world.regional_profile is IrishDingleSourcePilot else Vector2(MountainWorld.START,0))
 	world.sync_region(Vector3(launch_xz.x,world.height(launch_xz.x,launch_xz.y),launch_xz.y))
 	var spawn_y:float=FreeExplorePlacement.seat_y(world,launch_xz,spec,aim) if exploration_mode and exploration_origin.is_finite() else (CareerLaunch.seated_y(world,launch_xz.x,launch_xz.y,spec,aim) if next_gen_career else world.height(launch_xz.x,launch_xz.y)+spec.radius+0.12)
 	if exploration_mode and exploration_origin.is_finite():spawn_y=maxf(spawn_y,exploration_seat.y)
@@ -1082,21 +1087,22 @@ func _park_light_cartons(enable:bool)->void:
 			prop.light_body.park(enable)
 
 func _activate_regional_cartons(p:Vector3,v:Vector3)->void:
-	if not is_instance_valid(world.regional_stream):return
+	var dingle_loaded:=world.regional_profile is IrishDingleSourcePilot
+	if not dingle_loaded and not is_instance_valid(world.regional_stream):return
 	var radius:=clampf(4.5+v.length()*.35,5.0,12.0)
 	for prop in world.regional_cartons:
 		if not is_instance_valid(prop) or prop.broken:continue
 		if is_instance_valid(prop.moving_body):
 			var moving=prop.moving_body
 			moving.bind_sources(tire,world.debris)
-			var active_tile:bool=world.regional_stream.fine.has(world.regional_stream._key(moving.global_position))
+			var active_tile:bool=world.regional_profile.valid(Vector2(moving.global_position.x,moving.global_position.z)) if dingle_loaded else world.regional_stream.fine.has(world.regional_stream._key(moving.global_position))
 			if active_tile and moving.parked and moving.global_position.distance_to(p)<=radius:moving.park(false)
 			elif not active_tile and not moving.parked:moving.park(true)
 			continue
 		if not is_instance_valid(prop.light_body):continue
 		var body:=prop.light_body
 		var distance_m:=body.global_position.distance_to(p)
-		var loaded:bool=world.regional_stream.fine.has(world.regional_stream._key(body.global_position))
+		var loaded:bool=world.regional_profile.valid(Vector2(body.global_position.x,body.global_position.z)) if dingle_loaded else world.regional_stream.fine.has(world.regional_stream._key(body.global_position))
 		if loaded and body.parked and distance_m<=radius:
 			body.park(false)
 			event("regional_carton_active",{"target":prop.target_id,"position":LabTrace.vec(body.global_position),"distance":distance_m})
@@ -1229,13 +1235,14 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius))
+	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
+	var actual:=ImpactSpectacle.create(world,point,direction,material_kind,fx)
+	if not actual.is_empty():fx.actual_bound_chip_mesh=actual
 	event("impact_spectacle",fx)
-	ImpactSpectacle.create(world,point,direction,material_kind,fx)
 
 func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
 	# Two curved surfaces with dark cut edges, matching the painted cylinder
@@ -1505,6 +1512,51 @@ func _scenery_impacts(after:Vector3)->void:
 			_dust_cloud(point,true)
 			if incoming.length()>7.5:_highlight(point,incoming.length(),body)
 
+# The photographed Dingle source wall is a native multi-shape static body,
+# not the conventional authored scenery group. Route genuine accepted Jolt
+# manifold contacts to existing game feedback, never use wall-body origin or
+# an estimated body-entered impulse. One ledger key for the whole wall.
+func _dingle_source_wall_manifold_impact()->void:
+	if not world.regional_profile is IrishDingleSourcePilot or world.dingle_pilot_art==null:return
+	var source=world.dingle_pilot_art.source_wall
+	if source==null or not is_instance_valid(source.body) or not bool(source.report.get("exact_render_collision_vertex_array",false)):return
+	if time-fixed_hit_clock<=.35:return
+	var best:Dictionary={}
+	for c in tire.surface_manifolds:
+		if c.collider!=source.body or not source.is_source_shape(int(c.get("collider_shape",-1))):continue
+		if not is_finite(float(c.impulse)) or float(c.impulse)<=float(best.get("impulse",0.)):continue
+		best=c
+	if best.is_empty():return
+	var incoming:Vector3=best.incoming
+	var after:Vector3=best.velocity
+	var point:Vector3=best.point
+	var impulse:float=best.impulse
+	if not incoming.is_finite() or not after.is_finite() or not point.is_finite() or incoming.length()<1.2 or impulse/maxf(tire.mass,.001)<.25:return
+	# The first old child-bike glancing patch had multiple real impulses in
+	# one tick. Normalize by incoming momentum and actual vector deflection;
+	# a shallow brush is not a scored crash, irrespective of tire mass.
+	var actual_delta_v:float=(after-incoming).length()
+	# A loaded support manifold may carry force while body motion barely
+	# changes. It must not be a cinematic or scored impact.
+	if actual_delta_v<.25:return
+	var impact_fraction:=impulse/maxf(tire.mass*incoming.length(),.001)
+	var deflection_deg:=rad_to_deg(incoming.angle_to(after)) if after.length()>.2 else 180.
+	if impact_fraction<.30 and deflection_deg<20.:return
+	fixed_hit_clock=time
+	fixed_hit_count+=1
+	var id:="rigid:dingle-source-wall"
+	if next_gen_career and _career_hit(id,"RIGID SCENERY",incoming.length(),impulse,"solver_manifold"):_bonus(45,"SCENERY IMPACT")
+	_record_impact("STONE WALL DEFLECTION",incoming.length(),impulse,point)
+	event("dingle_source_wall_impact",{"target":id,"shape_index":int(best.collider_shape),"actual_source_shape":true,"position":LabTrace.vec(point),"incoming_mps":LabTrace.vec(incoming),"after_mps":LabTrace.vec(after),"solver_impulse_ns":impulse,"actual_tire_mass_kg":tire.mass,"actual_contact_speed_mps":incoming.length(),"actual_normalized_impulse":impact_fraction,"actual_delta_v_mps":actual_delta_v,"actual_deflection_deg":deflection_deg,"score":stage_score,"evidence_type":"solver_manifold","physical_state_changed":false})
+	challenges.ricochet(self,source.body,incoming,after)
+	foley.impact.call_deferred(point,2,incoming.length())
+	event("audio_cue",{"cue":"source_stone_impact","speed":incoming.length(),"position":LabTrace.vec(point)})
+	if incoming.length()>7.5 or impact_fraction>=.65 or deflection_deg>=50.:
+		# An entire long wall's body origin is unrelated to the actual hit.
+		# A null follow target retains the actual fixed contact anchor.
+		_highlight(point,incoming.length(),null,id)
+		_dust_cloud.call_deferred(point,true)
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
@@ -1527,6 +1579,7 @@ func _physics_process(delta: float) -> void:
 	world.sync_region(p,v)
 	if world.regional_profile and tick%6==0:_activate_regional_cartons(p,v)
 	_scenery_impacts(v)
+	_dingle_source_wall_manifold_impact()
 	for body in world.voxel_outcrops:
 		if is_instance_valid(body) and p.distance_squared_to(body.global_position)<pow(body.radius_m*2.0+2.0,2.0):body.observe_manifolds(tire)
 	top_speed=maxf(top_speed,v.length())

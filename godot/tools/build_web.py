@@ -74,6 +74,10 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
         # Existing cached .godot only on explicit local development reuse;
         # production CI always starts in a fresh staging directory.
         shutil.copytree(ROOT / name, stage / name, dirs_exist_ok=True)
+    # Never carry optional desktop-only source art into browser import/export.
+    native_source = stage / "assets/elevation/irish_dingle_native"
+    if native_source.exists():
+        shutil.rmtree(native_source)
     for name in ("project.godot", "export_presets.cfg", "LICENSE"):
         shutil.copy2(ROOT / name, stage / name)
     if (stage / "addons/zylann.voxel").exists():

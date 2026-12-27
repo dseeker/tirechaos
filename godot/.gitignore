@@ -9,3 +9,6 @@ addons/zylann.voxel/
 
 # Local opt-in official Terrain3D extension installation
 addons/terrain_3d/
+
+# Verified native source pack is expanded by tools/stage_irish_dingle_native.py.
+assets/elevation/irish_dingle_native/

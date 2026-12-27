@@ -194,6 +194,8 @@ jobs:
         run: python3 godot/tools/install_voxel_tools.py --project godot
       - name: Install pinned native Terrain3D
         run: python3 godot/tools/install_terrain3d_pinned.py
+      - name: Stage verified optional Irish native source pack
+        run: python3 godot/tools/stage_irish_dingle_native.py --project godot
       - name: Import original desktop assets (Forward+)
         run: godot --headless --path godot --editor --import --quit
       - name: Verify native Voxel Tools physical impact
@@ -238,6 +240,8 @@ jobs:
             cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
             cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
             cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"
+            cp godot/IRISH-DINGLE-SOURCE.md "$package/$os/IRISH-DINGLE-SOURCE.md"
+            cp godot/assets/elevation/irish_dingle_native/NOTICE.md "$package/$os/IRISH-DINGLE-NOTICE.md"
           done
           (cd "$package"; zip -q -r TireChaos-Windows-x64.zip windows; tar -czf TireChaos-Linux-x64.tar.gz linux)
       - uses: actions/upload-artifact@v6

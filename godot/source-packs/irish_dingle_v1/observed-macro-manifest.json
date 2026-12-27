@@ -1,0 +1,114 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157",
+  "origin_en": [
+    430000,
+    600000
+  ],
+  "bounds_en": [
+    430000,
+    597000,
+    432000,
+    600000
+  ],
+  "m_per_texel": 2,
+  "size": [
+    1000,
+    1500
+  ],
+  "runtime_world_xz_origin": [
+    -1230,
+    -1470
+  ],
+  "runtime_world_size_m": [
+    2000,
+    3000
+  ],
+  "actual_raw_source_base": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/coastal_aerial_lidar_survey_2021_sw_coast/",
+  "scope": "exact previously verified 1m average official source RGB, linear area-average to 2m; premultiplied confidence chroma only, source luminance never applied to PBR or direct RGB as albedo; no terrain/geometry/physics or UV remap beyond verified actual same coordinate placement",
+  "tiles": {
+    "430000_598000": {
+      "actual_gdal_average_rgb_decoded_sha256": "9def76ca88ac44d8887ae4737ec5c963f091c37b4973fd70758d9ea061db7a36",
+      "actual_original_05m_dtm_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+      "actual_photo_average_file_sha256": "7942335c94d5df425ee84a2e2d1059017d3130cc77edd23ba96aec482c029465",
+      "actual_positive_supported_source_1m_cells": 357254,
+      "actual_source_luma_p10_p50_p90": [
+        0.13630645614842868,
+        0.2044728512717399,
+        0.29070114243233247
+      ],
+      "actual_2m_confidence_gt_025_cells": 89172,
+      "actual_source_decoded_luma_conservation_max_abs": 4.440892098500626e-16,
+      "actual_observed_supported_median_linear_rgb": [
+        0.18782077230067787,
+        0.2195261997292692,
+        0.10702310297826761
+      ],
+      "actual_tile_derivative_rgba_sha256": "77a6d6f633774ab8c277ac84fd5338003fd1a29032faf173c48108d64a5a1756"
+    },
+    "431000_597000": {
+      "actual_gdal_average_rgb_decoded_sha256": "f9d6e4aad1d71aeaf093e11148cada8e62fc713406078385d3ec85de7559fd33",
+      "actual_original_05m_dtm_sha256": "8f39b021822a760766ab153331482c2be73268cfa0f7d345a1d7459de9c4e852",
+      "actual_photo_average_file_sha256": "d158e6a930f72b5dd9b29d8d72e034fc5c4c804ab016605cd6c17b5587c8ca27",
+      "actual_positive_supported_source_1m_cells": 329742,
+      "actual_source_luma_p10_p50_p90": [
+        0.12489439409565666,
+        0.17523147222637595,
+        0.2668171550489309
+      ],
+      "actual_2m_confidence_gt_025_cells": 82517,
+      "actual_source_decoded_luma_conservation_max_abs": 4.440892098500626e-16,
+      "actual_observed_supported_median_linear_rgb": [
+        0.12477181756095049,
+        0.19806931955994886,
+        0.10702310297826761
+      ],
+      "actual_tile_derivative_rgba_sha256": "549842e0030823e4fc4f03c8eaca392a726c9559b7bda7e26fcfb890cf3acdf4"
+    },
+    "431000_598000": {
+      "actual_gdal_average_rgb_decoded_sha256": "908520704d0bc71b5f0258c762c513e6327bb12da66b1ca87e6f421703101682",
+      "actual_original_05m_dtm_sha256": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+      "actual_photo_average_file_sha256": "ff4d0190446407e81e15284f0a7561bef90b43473e50250954b17aa11c41ec1f",
+      "actual_positive_supported_source_1m_cells": 494519,
+      "actual_source_luma_p10_p50_p90": [
+        0.15424021237259442,
+        0.2019771729694417,
+        0.2700252960354881
+      ],
+      "actual_2m_confidence_gt_025_cells": 123997,
+      "actual_source_decoded_luma_conservation_max_abs": 4.440892098500626e-16,
+      "actual_observed_supported_median_linear_rgb": [
+        0.13843161503245183,
+        0.23074004852434915,
+        0.09758734714186246
+      ],
+      "actual_tile_derivative_rgba_sha256": "a90bca764c75acaa94a6aaee66e6d52ed1eddf3ffa6fa29ae557eaf9ee36b44c"
+    },
+    "431000_599000": {
+      "actual_gdal_average_rgb_decoded_sha256": "69a8b8bf54222f6ea91c5940323950737e83fa0e5d17d6a87b0bd211b405c263",
+      "actual_original_05m_dtm_sha256": "edc12fc416658c959be7ca4881ca7ad63a8b1ea967916c541c0ef412f274264f",
+      "actual_photo_average_file_sha256": "9705790407c19ef396baa8b82b8e52f4e7e86798e2c4b7c461a5cee4a800478a",
+      "actual_positive_supported_source_1m_cells": 393158,
+      "actual_source_luma_p10_p50_p90": [
+        0.14420920523981862,
+        0.18790344280885182,
+        0.2446249887242025
+      ],
+      "actual_2m_confidence_gt_025_cells": 98952,
+      "actual_source_decoded_luma_conservation_max_abs": 4.440892098500626e-16,
+      "actual_observed_supported_median_linear_rgb": [
+        0.11443537382697373,
+        0.2195261997292692,
+        0.10946171077829933
+      ],
+      "actual_tile_derivative_rgba_sha256": "6c0012712e220d5a5edb4a2a78182c829acb123e80f4400b9e874c69446a49fc"
+    }
+  },
+  "derived_png_sha256": "6c170d5f1a6fb7c67abd709163ceb54e312be617dedc5a4d36dd27efe43f1d9b",
+  "derived_raw_rgba_sha256": "73139f1809a43240a0402be1fc92ce79a6cd931062536fd8b0648052b5ae5ccd",
+  "actual_supported_1m_source_area_m2": 1574673,
+  "actual_atlas_confidence_gt_025_area_m2": 1573564,
+  "actual_direct_source_luminance_sampled_by_shader": false,
+  "actual_codec": "RGBA8 linear data; RGB = 0.5 * (source_chroma/luma) * A, A is confidence; zero unsupported. Normalize sampled RGB to luma1 then blend against base-albedo luminance."
+}
