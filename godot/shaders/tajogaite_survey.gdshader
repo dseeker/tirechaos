@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2D source_ortho:source_color,filter_linear_mipmap_anisotropic,repeat_disable;
 uniform sampler2D measured_normal:filter_linear_mipmap_anisotropic,repeat_disable;
 uniform bool use_measured_normal=false;
+uniform bool irregular_heat_art=false;
 uniform sampler2D rock_albedo:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D rock_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D rock_roughness:filter_linear_mipmap_anisotropic,repeat_enable;
@@ -30,6 +31,54 @@ float heat_distance(vec2 p){
 		d=min(d,(length((p-s.xy)/s.zw)-1.)*min(s.z,s.w));
 	}
 	return d;
+}
+// Fictional flowing lava only; site centres and mask remain original.
+// Stable local direction = downhill least-squares fit to the actual 1m
+// survey posts within 75% of each authored ellipse. No invented elevation.
+const vec2 HEAT_FLOW[6]=vec2[6](vec2(.790484,-.612483),vec2(.658721,-.752387),
+    vec2(.356839,-.934166),vec2(.856228,-.516598),vec2(.894351,-.447365),vec2(.948350,-.317226));
+float heat_noise(vec2 p){
+	vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+	return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+}
+int heat_chart_site(vec2 p){
+	float d=1000000.;int selected=0;
+	for(int i=0;i<6;i++){
+		vec4 s=authored_heat_sites[i];
+		float q=(length((p-s.xy)/s.zw)-1.)*min(s.z,s.w);
+		if(q<d){d=q;selected=i;}
+	}
+	return selected;
+}
+// Melt coverage, crust folds, relative heat and rare tiny bubble pulse.
+vec4 irregular_surface(vec2 uv,float sd,float foot,float clock){
+	// Local source-slope flow chart. Uneven continuous warp, not a grid.
+	vec2 flow=uv-vec2(clock*.29,0.);
+	vec2 warp=flow+(vec2(heat_noise(flow/vec2(6.7,3.8)+vec2(19.,7.)),
+	                         heat_noise(flow/vec2(7.9,2.7)+vec2(51.,29.)))-.5)*2.1;
+	float broad=heat_noise(warp/vec2(6.4,3.2)+vec2(17.,34.));
+	float ribbon=heat_noise(warp/vec2(4.5,.92)+vec2(27.,9.));
+	float tongue=.53*broad+.47*ribbon;
+	float core=smoothstep(.04,1.20,-sd);
+	// A visibly warm but irregular inner margin. Never extends past sd=0.
+	float inner=(1.-smoothstep(.10,.85,-sd))*.20*mix(.55,1.,broad);
+	float coverage=smoothstep(.43,.64,tongue)*core;
+	float shoulder=smoothstep(.39,.48,tongue)*(1.-smoothstep(.48,.60,tongue))*core;
+	float phase=warp.x*4.8+heat_noise(warp/vec2(2.4,.74)+vec2(13.,61.))*7.2
+	           +sin(warp.y*1.35+heat_noise(warp/2.1)*4.0)*2.6;
+	float fold=pow(.5+.5*cos(phase),2.3);
+	float grain=heat_noise(warp/vec2(.64,.22)+vec2(41.,28.));
+	float fine_fade=1.-smoothstep(.09,.55,foot);
+	fold=mix(.43,fold,fine_fade);
+	grain=mix(.50,grain,fine_fade);
+	float hot=clamp(coverage*.92+shoulder*.16+inner,0.,1.);
+	// Sparse centimetre-scale blisters in the molten tongues only.
+	vec2 cell=floor(flow/.76);vec2 local=fract(flow/.76)-vec2(.5);
+	float age=fract(clock*.36+hash(cell+vec2(7.,81.)));
+	float bubble=sin(age*3.14159265)*(1.-smoothstep(.019,.065,abs(length(local)-mix(.045,.15,age))))
+	             *smoothstep(.88,.995,hash(cell+vec2(26.,79.)))*coverage*fine_fade;
+	float thermal=clamp(.24+.54*tongue+.19*coverage+.07*(grain-.5),0.,1.);
+	return vec4(clamp(hot+bubble*.14,0.,1.),mix(fold,.45+.15*grain,coverage),thermal,bubble);
 }
 void vertex(){
 	world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -99,7 +148,40 @@ void fragment(){
 	float sd=heat_distance(world_p.xz);
 	float heat=distant_backdrop?0.:(1.-smoothstep(-.4,.4,sd));
 	float foot=max(length(dFdx(world_p.xz)),length(dFdy(world_p.xz)));
-	if(heat>.001){
+	if(irregular_heat_art && !distant_backdrop){
+		if(sd<2.0){
+		int site=heat_chart_site(world_p.xz);
+		vec2 axis=HEAT_FLOW[site],side=vec2(-axis.y,axis.x);
+		vec2 relative=world_p.xz-authored_heat_sites[site].xy;
+		vec2 chart=vec2(dot(relative,axis),dot(relative,side))+vec2(float(site)*31.7,float(site)*19.3);
+		// Dry cold bank is a surface-color transition only, not a hot
+		// collider. Underlying actual geographic color and scan remain.
+		float extent=.65+1.05*heat_noise(chart/2.3+vec2(18.,52.));
+		float bank=sd>=0.?(1.-smoothstep(.025,extent,sd)):0.;
+		col=mix(col,col*vec3(.62,.54,.49),bank*.57);
+		ROUGHNESS=mix(ROUGHNESS,.97,bank*.52);
+		if(sd<0.){
+			// The physical hazard's exact signed-distance test is the
+			// authoritative boundary. No beyond-bank fictional emission.
+			vec4 field=irregular_surface(chart,sd,foot,wind_clock);
+			float edge_in=smoothstep(0.,.20,-sd);
+			float melt=field.x*edge_in;
+			vec3 crust=mix(col*vec3(.47,.42,.38),vec3(.055,.041,.032),.54)
+			           *mix(.65,1.28,field.y);
+			vec3 liquid=mix(vec3(.18,.033,.005),vec3(.34,.075,.014),field.z);
+			col=mix(col,mix(crust,liquid,melt),mix(.74,.97,edge_in));
+			// Bounded warm red-orange radiance, no white HDR clipping.
+			vec3 radiance=mix(vec3(1.,.075,.006),vec3(1.,.27,.018),field.z);
+			float liquid_intensity=mix(160.,440.,field.z)*melt;
+			EMISSION=(radiance*liquid_intensity+vec3(5.,.65,.045)*edge_in);
+			ROUGHNESS=mix(.90,.45,melt);
+			SPECULAR=mix(.12,.22,melt);
+			// Fine rippled crust is only shading, no physical displacement.
+			vec3 folded=vec3(axis.x,0.,axis.y)*(field.y-.5)*.24*near_weight*(1.-melt);
+			bump=bump*(1.-melt*.80)+(folded-n*dot(n,folded));
+		}
+		}
+	}else if(heat>.001){
 		vec2 p=world_p.xz/1.26+vec2(wind_clock*.07,-wind_clock*.03);
 		float hot=veins(p);
 		// Retain warm visible liquid/crust; prevent a huge white HDR blob.

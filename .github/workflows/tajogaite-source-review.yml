@@ -1,7 +1,7 @@
-name: Tajogaite measured slope normal actual native review
+name: Tajogaite irregular fictional lava actual native review
 on:
   push:
-    branches: ['godot/tajogaite-normal-review']
+    branches: ['godot/tajogaite-lava-review']
 permissions:
   contents: read
   actions: read
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [normal-base-native, normal-measured-native, candidate-headless]
+        arm: [lava-base-native, lava-irregular-native, candidate-headless]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -33,11 +33,11 @@ jobs:
           G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
           DIR="$PWD/review/frames"
           if [[ "${{ matrix.arm }}" == candidate-headless ]]; then
-            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- --v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals "--trace=$PWD/review/actual.jsonl" --trace-stride=120 2>&1 | tee review/run.log
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- --v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --tajogaite-irregular-lava "--trace=$PWD/review/actual.jsonl" --trace-stride=120 2>&1 | tee review/run.log
           else
             sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
-            FLAGS=(--v04-world-preview --tajogaite-survey-native --taj-proof-normal-review "--capture-dir=$DIR" "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
-            if [[ "${{ matrix.arm }}" == normal-measured-native ]]; then FLAGS+=(--tajogaite-measured-normals); fi
+            FLAGS=(--v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --taj-proof-target-replay "--capture-dir=$DIR" "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
+            if [[ "${{ matrix.arm }}" == lava-irregular-native ]]; then FLAGS+=(--tajogaite-irregular-lava); fi
             timeout 4200 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/tajogaite_survey_stage_qa.gd -- "${FLAGS[@]}" 2>&1 | tee review/run.log
             python3 - <<'PY'
           import json, pathlib, struct
@@ -45,7 +45,7 @@ jobs:
           for line in (root/'run.log').read_text().splitlines():
               if line.startswith('TAJ_NATIVE '): rows.append(json.loads(line[11:]))
           by={r['label']:r for r in rows}
-          required=['00-ready','00b-ready-drone','00c-ready-hero','01-natural-roll']
+          required=['00-ready','00b-ready-drone','00c-ready-hero','01-natural-roll','02-genuine-target-impact','02b-actual-heat','02c-sustained-heat','02d-deep-moving-heat']
           for label in required:
               assert label in by, label
               png=root/'frames'/f'{label}.png'

@@ -69,6 +69,7 @@ func run()->void:
 		check(w.physical_bounds()==[-142.,658.,-240.,240.] and w.regional_stream.coarse.size()==15,"800x480m actual playable source, 15 tiles")
 		check(p.field.values.size()==1178*933 and p.field.sample_post(-12,0)>1048.9 and p.field.sample_post(-12,0)<1049.2,"resampled measured 1m launch elevation independently pinned")
 		check(p.field.sample_post(848,470)==TajogaiteSurveyField.NODATA,"source nodata not fabricated")
+		check(bool(w.ground_material.get_shader_parameter("irregular_heat_art"))==p.irregular_heat_enabled(),"explicit irregular fictional heat material policy, no source hazard change")
 		check(w.ground_material.shader.resource_path=="res://shaders/tajogaite_survey.gdshader" and w.ground_material.get_shader_parameter("authored_heat_sites")==PackedVector4Array(TajogaiteSurveyRegion.AUTHORED_HAZARDS),"native geographic photo material / exact authored heat contract")
 		if not native_dir.is_empty():
 			check(p.field.photo_texture!=null and p.field.photo_texture.get_size()==Vector2(3924,3104),"actual same-year source image loaded in rendered stage")
@@ -156,13 +157,14 @@ func run()->void:
 					if not is_finite(heat_ray):heat_ray=ray_error(g,Vector2(g.tire.global_position.x,g.tire.global_position.z))
 					if not native_dir.is_empty() and not FileAccess.file_exists(native_dir.path_join("02b-actual-heat.png")):await snap(g,"02b-actual-heat")
 					if not native_dir.is_empty() and heated_moving>=60 and not FileAccess.file_exists(native_dir.path_join("02c-sustained-heat.png")):await snap(g,"02c-sustained-heat")
+					if not native_dir.is_empty() and heated_moving>=180 and not FileAccess.file_exists(native_dir.path_join("02d-deep-moving-heat.png")):await snap(g,"02d-deep-moving-heat")
 			if not native_dir.is_empty() and not captured_live and g.state=="RUNNING" and g.total_path>22.:
 				await snap(g,"01-natural-roll");captured_live=true
 				if normal_review:break
 			if not native_dir.is_empty() and not captured_hit and g.career_hits.hits.size()>0 and g.state=="RUNNING":
 				await snap(g,"02-genuine-target-impact");captured_hit=true
 			if g.state!="RUNNING":break
-			if not native_dir.is_empty() and (not target_replay or (captured_hit and heated_moving>=60)) and g.total_path>85.:
+			if not native_dir.is_empty() and (not target_replay or (captured_hit and heated_moving>=180)) and g.total_path>85.:
 				await snap(g,"03-natural-downhill");break
 		var ending:bool=g.state=="RESULTS";var rest:Dictionary=g.run_rest.snapshot()
 		var true_rest:bool=ending and not g.run_failed and float(rest.rest_seconds)>=1.99 and bool(rest.supported)
@@ -190,7 +192,7 @@ func run()->void:
 	if not native_dir.is_empty():
 		check(proof_count>=2 and total_path>20.,"actual native ready + ordinary moving gameplay captures")
 		if target_replay:
-			check(hits.size()>0 and heated_moving_total>=60,"native legal action replay has actual target impact and sustained moving heat contact")
+			check(hits.size()>0 and heated_moving_total>=180,"native legal action replay has actual target impact and sustained moving heat contact")
 			print("TAJ_HIT_LEDGER ",JSON.stringify(hits))
 	print("TAJ_SUMMARY ",JSON.stringify({"baseline":baseline,"complete":complete,"total_path_m":total_path,"max_speed_mps":max_speed,"hits":hits.size(),"moving_heat_ticks_verified":heated_moving_total,"captures":proof_count,"shots":shot_rows,"checks":checks,"failures":failures}))
 	print("TAJOGAITE ACTUAL STAGE QA ",checks," checks, ",failures," failures")
