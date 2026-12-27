@@ -88,6 +88,7 @@ func run()->void:
 		var tire:=build_tire(spec.x,spec.y)
 		await ticks(3)
 		camera.configure(terrain,spec.y)
+		check(camera.manual_view==0 and not camera.formation_enabled,"new independent tire begins with actual Auto selection")
 		camera.track(terrain,tire,spec.y,1.0/120.0,false)
 		check(camera.is_position_in_frustum(tire.global_position),"%.2fkg launch tire is framed"%spec.x)
 		check(camera.attributes.frustum_far>=10000.0 and camera.attributes.frustum_near>=.079,"%.2fkg physical clip planes cover full mountain and avoid extreme near clip"%spec.x)
@@ -109,6 +110,8 @@ func run()->void:
 		var finite_camera:=0
 		var views:Dictionary={}
 		var lowest_pixel_height:=10000.0
+		var minimum_per_view:Dictionary={}
+		var actual_guard_frames:=0
 		var highest_speed:=0.0
 		var max_ev_error:=0.0
 		var after_release:=0
@@ -118,9 +121,11 @@ func run()->void:
 		var formation_ahead:=-INF
 		var formation_behind:=INF
 		for i in 6000:
-			# Actual falling body, no state injection; manually select C
-			# equivalent for 15s then return to the autonomous director.
-			if i==1000 or i==2800:camera.cycle_camera()
+			# Actual C cycle is now Auto -> Formation -> Human-eye -> Skate
+			# -> Auto. Do not assign enum/booleans directly. Hold formation
+			# for exactly 15s, briefly exercise both manual airborne poses,
+			# then return to automatic before the genuine floor signal.
+			if i in [1000,2800,2812,2824]:camera.cycle_camera()
 			await physics_frame
 			camera.sample_physics(tire,1.0/120.0,true)
 			camera.track(terrain,tire,spec.y,1.0/120.0,true)
@@ -130,6 +135,11 @@ func run()->void:
 			highest_speed=maxf(highest_speed,float(d.speed_kmh))
 			max_ev_error=maxf(max_ev_error,absf(float(d.lens.ev100)-float(d.lens.stage_ev100)))
 			views[d.camera]=int(views.get(d.camera,0))+1
+			if bool(d.visibility_guard_active):actual_guard_frames+=1
+			if i==1000:check(camera.manual_view==1 and camera.formation_enabled and d.camera=="FORMATION DRONE","actual C enters Formation")
+			if i==2800:check(camera.manual_view==2 and not camera.formation_enabled and d.camera=="DESCENT","actual C selects human-eye airborne safety")
+			if i==2812:check(camera.manual_view==3 and not camera.formation_enabled and d.camera=="SKATE CAM","actual C selects manual Skate airborne safety")
+			if i==2824:check(camera.manual_view==0 and not camera.formation_enabled and d.camera in ["AIRBORNE TUMBLE","CLIFF REVEAL","SKATE CAM"],"actual C returns to automatic cinematic director")
 			if camera.formation_enabled:
 				formation_frames+=1
 				if camera.is_position_in_frustum(p):formation_framed+=1
@@ -142,6 +152,7 @@ func run()->void:
 				var up:Vector3=camera.global_basis.y*spec.y
 				var px:=camera.unproject_position(p+up).distance_to(camera.unproject_position(p-up))
 				lowest_pixel_height=minf(lowest_pixel_height,px)
+				minimum_per_view[d.camera]=minf(float(minimum_per_view.get(d.camera,10000.0)),px)
 			if not released and d.slab_releases!=0:check(false,"phantom snow release")
 			if released:
 				after_release+=1
@@ -149,10 +160,11 @@ func run()->void:
 				if after_release>360:break
 		var d:Dictionary=camera.telemetry()
 		hud.refresh(d)
-		print("ACTUAL Cliff physics mass=",spec.x," radius=",spec.y," frames=",total," framed=",framed," clear=",clear_camera," views=",JSON.stringify(views)," minimum projected diameter px=",lowest_pixel_height," max_speed_kmh=",highest_speed," telemetry=",JSON.stringify(d))
+		print("ACTUAL Cliff physics mass=",spec.x," radius=",spec.y," frames=",total," framed=",framed," clear=",clear_camera," views=",JSON.stringify(views)," minimum projected diameter px=",lowest_pixel_height," per_view_min=",JSON.stringify(minimum_per_view)," actual_readability_guard_frames=",actual_guard_frames," max_speed_kmh=",highest_speed," telemetry=",JSON.stringify(d))
 		check(total>1800 and d.max_drop_m>2500.0 and d.path_m>2500.0,"%.2fkg genuine 2.5km+ physical drop"%spec.x)
 		check(framed>=total*.995 and finite_camera==total and clear_camera==total,"%.2fkg frustum, terrain clearance and finite camera throughout"%spec.x)
 		check(lowest_pixel_height>2.0,"%.2fkg actual projected tire remains visible (no enlarged model)"%spec.x)
+		check(actual_guard_frames>0 and d.visibility_guard_frames==actual_guard_frames,"%.2fkg actual extreme airborne readability exception used; ordinary choice unchanged"%spec.x)
 		check(int(views.get("CLIFF REVEAL",0))>100 and int(views.get("AIRBORNE TUMBLE",0))>100,"%.2fkg alternates contextual and readable airborne angles"%spec.x)
 		check(released and observed_slab and d.slab_releases==1 and d.camera!="SNOW SLAB RELEASE","%.2fkg causal fixture contact triggers then exits slab shot"%spec.x)
 		print("EVEREST FORMATION mass=",spec.x," framed=",formation_framed,"/",formation_frames," ahead=",formation_ahead," behind=",formation_behind)

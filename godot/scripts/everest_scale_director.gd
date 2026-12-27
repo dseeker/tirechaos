@@ -46,6 +46,12 @@ var airborne_seconds:=0.0
 var longest_airborne:=0.0
 var sampled:=false
 var camera_near:=.12
+# Extreme cliff readability is an explicit safety exception, never a tire
+# size normalization. Ordinary fixed ground mounts remain exact.
+var visibility_guard_active:=false
+var visibility_guard_latched:=false
+var visibility_guard_frames:=0
+var visibility_guard_before_px:=0.0
 
 func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAttributesPhysical=null) -> void:
 	terrain=source
@@ -84,6 +90,7 @@ func reset() -> void:
 	last_clearance=0.0
 	last_speed=0.0
 	last_spin=0.0
+	visibility_guard_active=false;visibility_guard_latched=false;visibility_guard_frames=0;visibility_guard_before_px=0.0
 
 static func smooth_planar_heading(previous:Vector3,goal:Vector3,weight:float) -> Vector3:
 	var old:=Vector2(previous.x,previous.z)
@@ -177,6 +184,7 @@ func telemetry() -> Dictionary:
 		"clearance_m":last_clearance,"speed_kmh":last_speed*3.6,"spin_rpm":last_spin,
 		"airtime_s":airborne_seconds,"longest_airtime_s":longest_airborne,
 		"camera":NAMES[view],"skate":skate.snapshot(),"manual_camera":manual_view,"slab_releases":releases,"last_slab_severity":slab_severity,
+		"visibility_guard_active":visibility_guard_active,"visibility_guard_frames":visibility_guard_frames,"visibility_guard_before_px":visibility_guard_before_px,
 		"near_m":camera_near,"far_m":FAR_METRES,"lens":optic.snapshot(),"formation":formation.snapshot(),"impact_active":impact_cinematic.active,"impact_elapsed_real_s":impact_cinematic.elapsed,"impact_factor":impact_cinematic.time_factor()
 	}
 
@@ -205,6 +213,45 @@ func _terrain_safe(p:Vector3,desired:Vector3) -> Vector3:
 		if candidate.distance_to(p)>radius*1.6:d=candidate
 	return d
 
+# An actual camera at the valley floor can be kilometres below a falling
+# tire. Use the current physical lens and actual viewport pixel projection
+# estimate to keep the real carcass readable, without scaling it. This is
+# deliberately inactive for ordinary ground poses and normal short hops.
+func _readable_camera_position(p:Vector3,desired:Vector3,dt:float)->Vector3:
+	var h:=maxf(1.0,get_viewport().get_visible_rect().size.y)
+	var tan_half:=maxf(.05,tan(deg_to_rad(clampf(fov,10.,110.)*.5)))
+	var distance:=maxf(.01,p.distance_to(desired))
+	visibility_guard_before_px=radius*h/(tan_half*distance)
+	var cap:=maxf(radius*4.0,radius*h/(6.0*tan_half))
+	var needs:=visibility_guard_before_px<6.0
+	if not needs and not visibility_guard_latched:
+		visibility_guard_active=false;return desired
+	var prior:=relative_position
+	var goal:=desired-p
+	if needs:
+		var direction:=goal.normalized()
+		if not direction.is_finite() or direction.length_squared()<.1:direction=Vector3.UP
+		goal=direction*(cap*.78)
+	var candidate_offset:=goal
+	if initialized and prior.is_finite() and prior.length()>.2 and prior.length()<=cap:
+		candidate_offset=prior.lerp(goal,1.0-exp(-maxf(dt,0.0)*5.0))
+	var side:=forward.cross(Vector3.UP).normalized()
+	var alternatives:Array[Vector3]=[candidate_offset,goal,(-forward*.7+side*.8+Vector3.UP*.45).normalized()*cap*.65,(-forward*.7-side*.8+Vector3.UP*.45).normalized()*cap*.65,Vector3.UP*cap*.55]
+	var resolved:=desired
+	for offset in alternatives:
+		var q:=_terrain_safe(p,p+offset.limit_length(cap*.90))
+		if p.distance_to(q)>cap or not q.is_finite():continue
+		if not get_world_3d().direct_space_state.intersect_shape(skate.sphere_query(self,q),1).is_empty():continue
+		resolved=q;break
+	visibility_guard_latched=needs or resolved.distance_to(desired)>.25
+	visibility_guard_active=visibility_guard_latched
+	if visibility_guard_active:visibility_guard_frames+=1
+	return resolved if visibility_guard_active else desired
+
+func _aim_subject(p:Vector3)->void:
+	var direction:=p-global_position
+	if direction.length()>.1:look_at(p,Vector3.UP if absf(direction.normalized().dot(Vector3.UP))<.995 else forward)
+
 func _camera_settings() -> void:
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings):
@@ -224,7 +271,9 @@ func ground_eye_view(source:Node3D,tire:RigidBody3D,dt:float,running:bool)->void
 		global_position=_terrain_safe(p,global_position)
 		pose.strategy="terrain_safety";pose.exception=true
 	view=View.CHASE if running else View.SUMMIT
-	look_at(p,Vector3.UP)
+	global_position=_readable_camera_position(p,global_position,dt)
+	if visibility_guard_active:pose.strategy="airborne_readability";pose.exception=true
+	_aim_subject(p)
 	physical.frustum_near=.08;physical.frustum_far=FAR_METRES;near=.08;far=FAR_METRES
 	optic.step(dt,physical,GroundEyeCamera.FOCAL_MM,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_CHASE_SCALE" if running else "EVEREST_SUMMIT_SCALE",not initialized or not running)
 	fov=optic.fov_degrees()
@@ -235,6 +284,7 @@ func ready_ground_view(source:Node3D,tire:RigidBody3D,subject_radius:float,dt:fl
 	if not is_instance_valid(source) or not is_instance_valid(tire):return
 	if source!=terrain or not is_instance_valid(physical):configure(source,subject_radius)
 	radius=maxf(.12,subject_radius)
+	visibility_guard_active=false;visibility_guard_latched=false
 	forward=GroundEyeCamera.planar(aim)
 	_camera_settings()
 	cancel_impact()
@@ -246,6 +296,7 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	radius=maxf(.12,subject_radius)
 	_camera_settings()
 	var dt:=clampf(real_dt,0.0,.12)
+	visibility_guard_active=false
 	var p:=tire.global_position
 	var v:=tire.linear_velocity
 	if not p.is_finite() or not v.is_finite():return
@@ -261,6 +312,8 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		skate.reset()
 		view=View.FORMATION
 		formation.step(self,p,v,radius,dt,Callable(terrain,"height"))
+		global_position=_readable_camera_position(p,global_position,dt)
+		if visibility_guard_active:_aim_subject(p)
 		optic.step(dt,physical,28.0,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
 		fov=optic.fov_degrees()
 		relative_position=global_position-p
@@ -288,8 +341,8 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		var handoff:=GroundEyeCamera.fixed_pose(self,terrain,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M)
 		chase=handoff.position;chase_focus=p
 		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM)
-		global_position=data.position
-		var focus:Vector3=data.focus
+		global_position=_readable_camera_position(p,data.position,dt)
+		var focus:Vector3=p if visibility_guard_active else data.focus
 		var aim:=focus-global_position
 		if aim.length()>.1:look_at(focus,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)
 		optic.step(dt,physical,data.mm,lerpf(9.0,float(data.aperture),lens_strength),maxf(.25,-to_local(p.lerp(data.target,.35 if impact_cinematic.paired else 0.0)).z),data.wide,"EVEREST_MOVING_IMPACT",not initialized)
@@ -322,6 +375,18 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if view==View.SKATE:
 		if not skate.active and initialized:skate.resume(self)
 		skate.step(self,p,v,dt,source,Callable(),reduce_motion,radius)
+		global_position=_readable_camera_position(p,global_position,dt)
+		if visibility_guard_active:
+			# Retain the selected Skate view and its actual continuous position.
+			# Airborne exception is explicitly not a near-ground measurement.
+			_aim_subject(p)
+			skate.position=global_position;skate.motion=Vector3.ZERO;skate.focal=p
+			skate.last["position"]=LabTrace.vec(global_position)
+			skate.last["ground_eye_m"]=global_position.y-_height(global_position)
+			skate.last["horizontal_m"]=Vector2(global_position.x-p.x,global_position.z-p.z).length()
+			skate.last["strategy"]="airborne_readability";skate.last["safety"]=true
+			skate.last["framed"]=is_position_in_frustum(p)
+			skate.last["camera_sphere_clear"]=get_world_3d().direct_space_state.intersect_shape(skate.sphere_query(self,global_position),1).is_empty()
 		physical.frustum_near=.08;physical.frustum_far=FAR_METRES;near=.08;far=FAR_METRES
 		optic.step(dt,physical,SkateCameraRig.FOCAL_MM,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_SKATE_CAM",not initialized)
 		fov=optic.fov_degrees()
@@ -379,9 +444,9 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		relative_focus=relative_focus.lerp(lead,ease)
 	# Translate by actual current subject movement, smooth only the
 	# relative shot offset, preventing high-speed world-space follow lag.
-	global_position=_terrain_safe(p,p+relative_position)
+	global_position=_readable_camera_position(p,_terrain_safe(p,p+relative_position),dt)
 	relative_position=global_position-p
-	var focus:=p+relative_focus
+	var focus:=p if visibility_guard_active else p+relative_focus
 	if global_position.distance_to(focus)<.2:focus=p-forward*.2
 	var aim:=focus-global_position
 	var up:=Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward
