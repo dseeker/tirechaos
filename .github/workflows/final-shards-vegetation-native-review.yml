@@ -1,0 +1,171 @@
+name: Future final material shards and tire-guard vegetation actual native matched A/B
+on:
+  push:
+    branches: ['godot/future-material-shards-vegetation-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [crate-baseline, crate-candidate, cruise-baseline, cruise-candidate]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install checked native renderer and encoder
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil ffmpeg
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Capture actual game engine at fixed timestep without time-lapse
+        run: |
+          set -euo pipefail
+          mkdir -p take/frames
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("godot/scripts/impact_cinematic.gd")
+          s=p.read_text(); old='var dt:=deterministic if DisplayServer.get_name()=="headless" else measured'; assert old in s
+          p.write_text(s.replace(old,'var dt:=deterministic if DisplayServer.get_name()=="headless" or "--trailer-fixed-clock" in OS.get_cmdline_user_args() else measured'))
+          PY
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
+          shot='${{ matrix.shot }}'
+          if [[ "$shot" == unit ]]; then
+            "$GODOT" --headless --path godot --script tests/regional_ground_ecology_qa.gd -- --v04-world-preview 2>&1 | tee take/ground-ecology-qa.log
+            ! grep -E "FAIL |SCRIPT ERROR:" take/ground-ecology-qa.log
+            exit 0
+          fi
+          take_mode=${shot%-*}; arm=${shot##*-}
+          extra=(--v04-world-preview)
+          if [[ "$arm" == baseline ]]; then
+            extra+=(--legacy-ground-stream --legacy-decorative-contact-mesh --legacy-impact-flecks)
+            if [[ "$take_mode" == cruise ]]; then extra+=(--vegetation-skip-post); fi
+          else
+            extra+=(--stable-regional-ground-stream --surface-fx-textured --material-shard-tier)
+          fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/combined_contact_vegetation_native_qa.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="$take_mode" --film-arm=film --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
+      - name: Validate actual measured roots and encode native frames
+        if: always() && matrix.shot != 'unit'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('take/frames'); d=json.load(open(p/'vegetation-world-roots.json')); t=json.load(open(p/'take.json'))
+          expected=60 if d['take']=='crate' else 120
+          assert len(d['rows'])==expected and len(t['rows'])==expected
+          for m in ['3','6','12']:
+            vals=[x['pop'][m] for x in d['rows']]
+            print('ROOT POP',m,'m',{k:sum(v[k] for v in vals) for k in ('added_common','removed_common','visible_added','visible_removed','lod_changed')},'initial',vals[0]['current'],'final',vals[-1]['current'],'max add',max(x['added_common'] for x in vals))
+          for r in d['rows']:
+            ec=r['ecology']; assert ec['total_instances']<=9500 and ec['total_triangles']<=1450000 and ec['peak_total_instances']<=9500 and ec['peak_total_triangles']<=1450000
+          stable=d['rows'][0]['ecology']['stable_stream']
+          assert t['texture_only']==stable and t['vegetation_optin']==stable and t['material_shards_optin']==stable,t
+          if stable:
+            v6=[r['pop']['6'] for r in d['rows']]; v12=[r['pop']['12'] for r in d['rows']]
+            assert all(x['removed_common']==0 and x['lod_changed']==0 for x in v6),v6
+            assert sum(x['visible_added'] for x in v6)==0 and max(x['visible_added'] for x in v12)<=2,(v6,v12)
+          if d['take']=='crate':
+            chips=[c for r in t['rows'] for c in r['actual_decorative_chips']]
+            assert chips and t['rows'][-1]['target_hit'] and max(len(r['fragments']) for r in t['rows'])>0,(chips,t['rows'][-1])
+            if stable: assert all(x['type']=='QuadMesh' and x['texture_only'] and not x['shadow_casting'] and x['actual_max_extent_m']<.11 and x['actual_particle_count']<=90 for x in chips),chips
+            else: assert all(x['type']=='BoxMesh' and not x['texture_only'] and x['actual_max_extent_m']>.12 for x in chips),chips
+            medium=[s for r in t['rows'] for s in r['actual_medium_shards']]
+            if stable:
+              wood=[s for s in medium if s['kind']==0 and not s['rolling_contact']]
+              soil=[s for s in medium if s['kind']==4 and s['rolling_contact']]
+              assert wood and soil and len(wood)+len(soil)==len(medium),medium
+              assert max(s['actual_visible'] for s in wood)>=5 and max(s['actual_tumbled'] for s in wood)>=5,wood
+              assert all(.015<=s['min_extent_m']<s['max_extent_m']<=.20 and s['physical_colliders']==0 and s['visual_only'] and s['source_impulse_ns']>0 and s['mesh_variants']==3 and s['opaque_rough_material'] and not s['emission'] and not s['shadow_casting'] for s in medium),medium
+              assert all(m['actual_mesh']=='ArrayMesh' and m['vertices']>=60 and m['vertices']==m['normals']==m['uv'] and m['texture'].endswith('farm_wood_albedo.jpg' if s['kind']==0 else 'grass_path_2_albedo.jpg') and not m['emission'] and m['shadow']==0 and m['roughness']>.5 for s in medium for m in s['actual_meshes']),medium
+              assert len({tuple(t['basis_x']) for s in medium for m in s['actual_meshes'] for t in m['instances']})>8
+              assert all(x.get('medium_shards',{}).get('count',0)>0 for x in chips),chips
+              print('ACTUAL MATERIAL SOLIDS',wood[0],'max visible',max(s['actual_visible'] for s in wood),'max tumbled',max(s['actual_tumbled'] for s in wood))
+            else:
+              assert not medium and all('medium_shards' not in x for x in chips)
+            print('ACTUAL DECORATIVE GEOMETRY',chips[0],'max extent',max(x['actual_max_extent_m'] for x in chips),'true physical bodies',max(len(r['fragments']) for r in t['rows']))
+          else:
+            post=d['post_review']; print('ACTUAL POST REVIEW',post)
+            assert post['path_m']>15,post
+            if stable:
+              assert post['normal_reset_ready'] and post['quality_restored'] and post['actual_free_explore_ready'] and len(post['actual_free_explore_placements'])==2,post
+              fx=t['rows'][-1]['source_surface_texture']; assert fx['positive_solver_ticks']>0 and fx['emitted_dust']>0 and fx['physical_colliders']==0,fx
+              assert fx['actual_medium_shards']>0 and fx['actual_medium_shard_pulses']>0,fx
+              live=[s for r in t['rows'] for s in r['actual_medium_shards']]
+              assert live and all(s['rolling_contact'] and s['source_impulse_ns']>0 and s['kind']==4 and s['physical_colliders']==0 and s['max_extent_m']<.07 for s in live),live
+              assert max(s['actual_visible'] for s in live)>0,live
+              print('ACTUAL SOURCE TERRAIN CONTACT',fx)
+            else:assert not any(r['actual_medium_shards'] for r in t['rows'])
+
+          PY
+          ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i take/frames/frame_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an take/actual-native-vegetation-720p30.mp4
+          ffmpeg -v error -i take/actual-native-vegetation-720p30.mp4 -f null -
+          for file in take/frames/frame_*.png; do case "$file" in *0000.png|*0003.png|*0007.png|*0018.png|*0035.png|*0059.png|*0089.png|*0119.png) ;; *) rm "$file";; esac; done
+          cp take/frames/* take/
+          rm -rf take/frames
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: final-shards-vegetation-actual-${{ matrix.shot }}
+          path: take/
+  paired:
+    needs: take
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: final-shards-vegetation-actual-*
+          path: paired
+      - name: Exact actual body/camera/scoring comparison and unchanged decorative budget
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("paired")
+          result={}
+          keys=("frame","tire","velocity","spin","score","state","simulation_s","camera","camera_direction","actual_iso","physical_lens","film_fx","cinematic","fragments","hits","target_hit","framed","diameter_px","clearance_m")
+          for take,count in [("crate",60),("cruise",120)]:
+            old_dir=p/f"final-shards-vegetation-actual-{take}-baseline";new_dir=p/f"final-shards-vegetation-actual-{take}-candidate"
+            old=json.loads((old_dir/"take.json").read_text());new=json.loads((new_dir/"take.json").read_text())
+            assert old["initial"]==new["initial"] and len(old["rows"])==len(new["rows"])==count
+            for a,b in zip(old["rows"],new["rows"]):
+              for k in keys:assert a[k]==b[k],(take,a["frame"],k,a[k],b[k])
+            for directory,meta in [(old_dir,old),(new_dir,new)]:
+              for image in directory.glob("frame_*.png"):
+                row=meta["rows"][int(image.stem.split("_")[1])]
+                assert hashlib.sha256(image.read_bytes()).hexdigest()==row["sha256"]
+            veg=json.loads((new_dir/"vegetation-world-roots.json").read_text())
+            for r in veg["rows"]:
+              assert all(r["pop"][m][k]==0 for m in ("3","6","12") for k in ("added_common","removed_common","visible_added","visible_removed","lod_changed")),r["pop"]
+            result[take]={"frames":count,"actual_physical_camera_fields_exact":list(keys),"score":new["rows"][-1]["score"],"peak_rigid_fragments":max(len(r["fragments"]) for r in new["rows"]),"zero_near_root_changes":True}
+            if take=="crate":
+              box=next(c for r in old["rows"] for c in r["actual_decorative_chips"])
+              chips=next(c for r in new["rows"] for c in r["actual_decorative_chips"])
+              assert box["actual_particle_count"]==chips["actual_particle_count"]+chips["medium_shards"]["count"]
+              result[take]["actual_decorative_budget"]=[box["actual_particle_count"],chips["actual_particle_count"],chips["medium_shards"]["count"]]
+            else:assert old["post_review"]["path_m"]==new["post_review"]["path_m"];result[take]["actual_legal_path_m"]=new["post_review"]["path_m"]
+          Path("actual-pair-proof.json").write_text(json.dumps(result,indent=2));print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-shards-vegetation-paired-exact-proof
+          path: actual-pair-proof.json
