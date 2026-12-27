@@ -11,6 +11,7 @@ const ImpactFrame=preload("res://scripts/impact_framing.gd")
 var impact_framing_last:Dictionary={}
 # Shared world-scale presentation for the real-SI career.
 var career_scale_framing:=false
+var ground_eye_last:Dictionary={}
 var shot:=Shot.LAUNCH
 var hit_time:=0.0
 var shot_age:=0.0
@@ -196,6 +197,20 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			gopro_anchored=false
 		shot=desired
 		shot_age=0.0
+	# Human-eye scale is the default READY and ordinary CHASE only. Full
+	# panoramic, orbit and impact compositions retain authored freedom.
+	if career_scale_framing and shot in [Shot.LAUNCH,Shot.CHASE]:
+		var pose:=GroundEyeCamera.fixed_pose(self,world,p,forward)
+		global_position=pose.position
+		var corrected:=ensure_subject_visible(world,p)
+		if corrected:pose.strategy="line_of_sight_safety";pose.exception=true
+		focal=p
+		look_at(p,Vector3.UP)
+		apply_cinematic_lens(real_dt,world,GroundEyeCamera.FOCAL_MM,9.0,p,true,"LAUNCH_SCALE" if not running else "CHASE_SCALE",not initialized or not running)
+		ground_eye_last=GroundEyeCamera.telemetry(world,global_position,p,pose)
+		initialized=true
+		return
+	ground_eye_last={}
 	var focus:=p+forward*1.1
 	var offset: Vector3
 	var focal_mm:=28.0
@@ -349,7 +364,10 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	var scale_factor:=clampf(sqrt(subject_radius/.4),.52,2.4)
 	var chase_focus:=p+(forward*clampf(1.15+v.length()*.083,1.5,3.8)+Vector3.UP*clampf(v.y*.03,-.75,.65)+side*.55)*scale_factor
 	var chase:=chase_focus+(-forward*(4.8+minf(4.0,v.length()*.13))+Vector3.UP*(2.25+minf(.65,v.length()*.028))+side*2.15)*scale_factor
-	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,clampf(29.0-v.length()*.20,24.0,29.0))
+	if career_scale_framing:
+		var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward)
+		chase=handoff.position;chase_focus=p
+	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0))
 	global_position=data.position
 	ensure_subject_visible(world,p)
 	focal=data.focus

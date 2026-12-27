@@ -204,6 +204,32 @@ func _camera_settings() -> void:
 			reduce_motion=bool(values.get("reduce_motion",false))
 			lens_strength=clampf(float(values.get("lens_strength",1.0)),0.0,1.0)
 
+var ground_eye_last:Dictionary={}
+
+func ground_eye_view(source:Node3D,tire:RigidBody3D,dt:float,running:bool)->void:
+	var p:=tire.global_position
+	var pose:=GroundEyeCamera.fixed_pose(self,source,p,forward)
+	global_position=pose.position
+	if not pose.clear:
+		global_position=_terrain_safe(p,global_position)
+		pose.strategy="terrain_safety";pose.exception=true
+	view=View.CHASE if running else View.SUMMIT
+	look_at(p,Vector3.UP)
+	physical.frustum_near=.08;physical.frustum_far=FAR_METRES;near=.08;far=FAR_METRES
+	optic.step(dt,physical,GroundEyeCamera.FOCAL_MM,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_CHASE_SCALE" if running else "EVEREST_SUMMIT_SCALE",not initialized or not running)
+	fov=optic.fov_degrees()
+	relative_position=global_position-p;relative_focus=Vector3.ZERO;tracked_position=p;initialized=true
+	ground_eye_last=GroundEyeCamera.telemetry(source,global_position,p,pose)
+
+func ready_ground_view(source:Node3D,tire:RigidBody3D,subject_radius:float,dt:float,aim:Vector3)->void:
+	if not is_instance_valid(source) or not is_instance_valid(tire):return
+	if source!=terrain or not is_instance_valid(physical):configure(source,subject_radius)
+	radius=maxf(.12,subject_radius)
+	forward=GroundEyeCamera.planar(aim)
+	_camera_settings()
+	cancel_impact()
+	ground_eye_view(source,tire,clampf(dt,0.0,.12),false)
+
 func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,running:bool=true) -> void:
 	if not is_instance_valid(source) or not is_instance_valid(tire):return
 	if source!=terrain or not is_instance_valid(physical):configure(source,subject_radius)
@@ -218,6 +244,9 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	var clearance:=maxf(0.0,p.y-_height(p)-radius)
 	if not running or reduce_motion or formation_enabled:cancel_impact()
 	impact_cinematic.step_clock(real_dt)
+	if not running:
+		ground_eye_view(source,tire,dt,false);return
+	ground_eye_last={}
 	if formation_enabled:
 		view=View.FORMATION
 		formation.step(self,p,v,radius,dt,Callable(terrain,"height"))
@@ -245,7 +274,9 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		var distance:=maxf(2.5,radius*10.0)+minf(speed*.06,maxf(radius*5.0,3.8))
 		var chase:=p+(-forward*.90+side*.34+Vector3.UP*.30).normalized()*distance
 		var chase_focus:=p+forward*distance*.13+Vector3.UP*clampf(v.y*.025,-distance*.1,distance*.06)
-		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,28.0)
+		var handoff:=GroundEyeCamera.fixed_pose(self,terrain,p,forward)
+		chase=handoff.position;chase_focus=p
+		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM)
 		global_position=data.position
 		var focus:Vector3=data.focus
 		var aim:=focus-global_position
@@ -276,6 +307,10 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	elif vista_remaining>0.0:view=View.VISTA
 	elif clearance>maxf(2.5,radius*1.3) and speed>9.0:view=View.TUMBLE
 	else:view=View.CHASE
+	if view==View.CHASE:
+		ground_eye_view(source,tire,dt,true);return
+	# Creative aerial and snow vistas are intentional exceptions to the
+	# fixed human-eye reference; actual geometry and mass remain unchanged.
 	# Physical subject scale: no artificial giant visual for a tiny model.
 	# Maintain ~3–20% of vertical frame on overview/close compositions.
 	var distance:=maxf(2.5,radius*10.0)+minf(speed*.06,maxf(radius*5.0,3.8))
