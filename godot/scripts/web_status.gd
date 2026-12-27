@@ -144,6 +144,18 @@ func _process(delta:float) -> void:
 				var choices:Array[bool]=[]
 				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
 				status["garage_available_stages"]=choices
+				var rect_view:Rect2=garage.get_viewport().get_visible_rect()
+				var card_clip:Rect2=garage.catalog_scroll.get_global_rect()
+				var centers:Dictionary={}
+				for i in garage.rows.size():
+					var row:Button=garage.rows[i]
+					var clipped:=row.get_global_rect().intersection(card_clip).intersection(rect_view)
+					if clipped.size.x>20 and clipped.size.y>20:
+						var center:=clipped.get_center()
+						centers[CareerProgress.TIRE_IDS[i]]=[(center.x-rect_view.position.x)/rect_view.size.x,(center.y-rect_view.position.y)/rect_view.size.y]
+				status["garage_visible_card_centers"]=centers
+				var clip_center:=card_clip.get_center()
+				status["garage_scroll_center_normalized"]=[(clip_center.x-rect_view.position.x)/rect_view.size.x,(clip_center.y-rect_view.position.y)/rect_view.size.y]
 				for button in garage.find_children("*","Button",true,false):
 					if button.text.begins_with("LOAD MOUNTAIN"):
 						var rect:Rect2=button.get_global_rect()

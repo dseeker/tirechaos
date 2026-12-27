@@ -186,6 +186,7 @@ def main():
     p.add_argument('--lens-smoke', action='store_true', help='Exercise opt-in reduced optical pass through the real keyboard; not a terminal gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
+    p.add_argument('--source-tire-smoke',choices=('motorcycle','mini_car','luxury_car','heavy_truck'),help='Actual public developer garage source class selection and natural launch')
     p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
     if args.world_preview_full and not args.world_preview: p.error("--world-preview-full requires --world-preview")
@@ -300,6 +301,65 @@ def main():
                 page.keyboard.type('chaosdev', delay=80)
                 dev=wait('()=>window.__tireChaosStatus?.developer_mode === true && window.__tireChaosStatus?.career_garage_visible === true','developer_on')
                 assert dev['career_mode']==2 and dev['career_available_tires']==15 and dev['career_available_stages']==6 and dev['stage_score']==0,dev
+                if args.source_tire_smoke:
+                    target=args.source_tire_smoke
+                    dev=wait('()=>!!window.__tireChaosStatus?.garage_visible_card_centers && !!window.__tireChaosStatus?.garage_scroll_center_normalized','source_tire_cards_ready')
+                    order=('child_bike','adult_bike','wheelbarrow','motorcycle','mini_car','luxury_car','suv','forklift','skid_steer','heavy_truck','tractor','monster_truck','quarry_loader','mining_truck','ultra_mining_truck')
+                    target_index=order.index(target)
+                    equipped=None
+                    for i in range(24):
+                        dev=page.evaluate('window.__tireChaosStatus')
+                        centers=dev.get('garage_visible_card_centers',{})
+                        if target in centers:
+                            # Software-renderer browser can report a card before
+                            # the real scroll inertia has stopped. Observe three
+                            # independent delivered frames with stable card center.
+                            prev=centers[target];last_frame=dev.get('frame');stable=0
+                            for settle in range(20):
+                                page.wait_for_timeout(750)
+                                dev=page.evaluate('window.__tireChaosStatus')
+                                cur=dev.get('garage_visible_card_centers',{}).get(target)
+                                if cur is None:break
+                                if dev.get('frame')==last_frame:continue
+                                stable=stable+1 if max(abs(x-y) for x,y in zip(prev,cur))<.004 else 0
+                                prev=cur;last_frame=dev.get('frame')
+                                if stable>=2:break
+                            if stable>=2 and target in dev.get('garage_visible_card_centers',{}):
+                                before_selected=dev.get('career_selected_tire')
+                                click_settings_point(dev['garage_visible_card_centers'][target])
+                                for poll in range(18):
+                                    page.wait_for_timeout(750)
+                                    observed=page.evaluate('window.__tireChaosStatus')
+                                    if observed.get('career_selected_tire')==target:
+                                        equipped=observed;break
+                                    if observed.get('career_selected_tire')!=before_selected:break
+                                samples[f'source_tire_click_{i}']=observed
+                                if equipped is not None:break
+                                continue
+                        else:
+                            visible=[order.index(k) for k in centers if k in order]
+                            assert visible,dev
+                            direction=1 if target_index>max(visible) else (-1 if target_index<min(visible) else (1 if target_index>sum(visible)/len(visible) else -1))
+                            rect=page.locator('#canvas').bounding_box();u,v=dev['garage_scroll_center_normalized']
+                            page.mouse.move(rect['x']+u*rect['width'],rect['y']+v*rect['height']);page.mouse.wheel(0,120*direction)
+                            page.wait_for_timeout(1800)
+                            samples[f'source_tire_scroll_{i}']=page.evaluate('window.__tireChaosStatus')
+                    assert equipped is not None and equipped['career_selected_tire']==target,equipped
+                    samples['source_tire_equipped']=equipped
+                    print('source_tire_equipped',json.dumps(equipped),flush=True)
+                    page.screenshot(path=str(args.out/'02c-source-tire-garage.png'),timeout=120000)
+                    click_settings_point(equipped['garage_load_center_normalized'])
+                    ready=wait(f'()=>window.__tireChaosStatus?.career_selected_tire==={json.dumps(target)} && window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.career_garage_visible===false && window.__tireChaosStatus?.camera_ground_eye?.clear===true && window.__tireChaosStatus?.camera_ground_eye?.horizontal_m>7.4 && window.__tireChaosStatus?.camera_ground_eye?.horizontal_m<7.6','source_tire_ready')
+                    assert ready.get('camera_ground_eye',{}).get('clear') is True and abs(ready['camera_ground_eye']['horizontal_m']-7.5)<.1,ready
+                    page.screenshot(path=str(args.out/'02d-source-tire-ready.png'),timeout=120000)
+                    page.locator('#canvas').focus();page.keyboard.press('Space')
+                    moving=wait(f'()=>window.__tireChaosStatus?.career_selected_tire==={json.dumps(target)} && window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4','source_tire_moving')
+                    assert moving['tire_speed']>0 and moving['developer_mode'] is True and moving['renderer']=='gl_compatibility',moving
+                    page.screenshot(path=str(args.out/'03-source-tire-rolling.png'),timeout=120000)
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('WEB REAL FOUR-CLASS SOURCE TIRE SELECTION AND LAUNCH PASSED',target,flush=True)
+                    return
                 page.locator('#canvas').focus(); page.keyboard.type('chaosdev', delay=80)
                 restored=wait('()=>window.__tireChaosStatus?.developer_mode === false && window.__tireChaosStatus?.career_garage_visible === true','developer_off')
                 assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored
