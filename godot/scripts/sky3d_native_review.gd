@@ -92,6 +92,8 @@ static func _show_attribution(dome:Node) -> void:
 	label.offset_right=380.0
 	label.offset_top=107.0
 	label.offset_bottom=131.0
+	var layer_id := layer.get_instance_id()
 	dome.get_tree().create_timer(6.0,true,false,true).timeout.connect(func():
-		if is_instance_valid(layer):
-			layer.queue_free())
+		var alive := instance_from_id(layer_id)
+		if is_instance_valid(alive):
+			alive.queue_free())
