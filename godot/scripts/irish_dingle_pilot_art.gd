@@ -31,6 +31,7 @@ var scenic_old_cells_removed:=0
 var stream_system
 var source_macro:Dictionary={"requested":false,"bound":false}
 var scenic_pbr:Dictionary={"requested":false,"bound":false}
+var source_appearance:Dictionary={"requested":false,"bound":false}
 var status:="unconfigured"
 func configure(w:Node3D,p:IrishDingleSourcePilot)->void:
  scene=w;world=w;profile=p
@@ -91,10 +92,42 @@ func bind_scenic_pbr()->void:
  var same:=true
  for key in ["green_normal","green_ao","green_rough","leafy_normal","leafy_orm"]:same=same and near_mat.get_shader_parameter(key)==far_mat.get_shader_parameter(key)
  scenic_pbr={"requested":true,"bound":same,"actual_shared_authentic_maps":5,"actual_auto_footprint_mip":true,"actual_prior_fixed_mip":6.,"actual_near_full_detail_m":80.,"actual_far_end_m":300.,"scope":"actual source-supported scenic terrain and collar PBR maps only, no visual geometry or physics changes"}
+# Exact original OPW source local residual only (confidence and luminance
+# proxy bounded, no direct RGB, no source material or collision invention).
+func bind_source_appearance()->void:
+ var requested:bool=not OS.has_feature("web") and "--irish-dingle-source-appearance" in OS.get_cmdline_user_args()
+ source_appearance={"requested":requested,"bound":false}
+ if not requested:return
+ # Never paint measured raised source detail where true matching remote
+ # DSM geometry failed to bind. Physical bare-earth crop is ground-masked.
+ var fine:Dictionary=ocean_context_report.get("actual_scenic_source_relief",{}).get("actual_fine_dsm",{})
+ if not bool(fine.get("actual_ready",false)):return
+ var manifest_path:String=SOURCE+"observed-surface-detail-manifest.json"
+ if not FileAccess.file_exists(manifest_path) or FileAccess.get_sha256(manifest_path)!="73aac7b2fa834ba9e755fe9fc1b49c813cc33e8a5bddec7c7a489a54c69c2dea":return
+ var specs:Array=[["observed_source_detail_1m","observed_surface_detail_1m.png","2ff29256abe4034ce868e1b9e91d9b539a0ecfce2e7ed15745d51a9c9e4f4813",Vector2i(2000,3000)],["observed_source_detail_near20cm","observed_surface_detail_near20cm.png","5426d749fe706d6ddb1fc72b021189c0fa559bd61810df8a8877ad6a6de68288",Vector2i(1600,1600)],["observed_source_detail_remote20cm","observed_surface_detail_remote20cm.png","3130fbcae9c24be205ff08e4a5ca89f8378b524ff6552bf84cd2a56617809e9e",Vector2i(600,1600)]]
+ var textures:Array[Texture2D]=[];var bytes:=0;var mip_levels:Array[int]=[]
+ for spec in specs:
+  var path:String=SOURCE+str(spec[1])
+  if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=str(spec[2]):return
+  var img:=Image.load_from_file(path)
+  if img==null or img.get_size()!=spec[3]:return
+  img.convert(Image.FORMAT_RGBA8)
+  if img.generate_mipmaps()!=OK:return
+  bytes+=img.get_data_size();mip_levels.append(img.get_mipmap_count()+1)
+  var tex:=ImageTexture.create_from_image(img)
+  if tex==null:return
+  textures.append(tex)
+ for i in specs.size():
+  for mat in [near_mat,far_mat]:mat.set_shader_parameter(specs[i][0],textures[i])
+ for mat in [near_mat,far_mat]:mat.set_shader_parameter("observed_source_appearance_enabled",true)
+ var same:=true
+ for i in specs.size():same=same and near_mat.get_shader_parameter(specs[i][0])==textures[i] and far_mat.get_shader_parameter(specs[i][0])==textures[i]
+ source_appearance={"requested":true,"bound":same,"actual_native_texture_sizes":[[2000,3000],[1600,1600],[600,1600]],"actual_mip_levels":mip_levels,"actual_total_native_texture_data_bytes":bytes,"actual_full_supported_area_m2":1574673,"actual_full_appearance_eligible_area_m2":1486028,"actual_removed_unmatched_surface_area_m2":88645,"actual_high_resolution_source_area_m2":140800,"actual_high_resolution_eligible_area_m2":139689.2,"actual_matching_DSM_verified":true,"actual_physical_crop_resolution_m":.2,"actual_remote_crop_resolution_m":.2,"actual_bounded_local_reflectance_factor":[.66,1.34],"actual_raw_absolute_rgb_not_albedo":true,"actual_source_luminance_not_absolute":true,"scope":"actual source local contrast proxy with noise/shadow confidence; current PBR preserved; native source-supported appearance only, no geometry or physics"}
 func build_geometry()->bool:
  prepare_materials()
  if not build_terrain() or not actual_collar() or not stones():
   status="source geometry/collar/stone failure";return false
+ bind_source_appearance()
  world.surface=ground;world.ground_material=near_mat
  stream_system=preload("res://scripts/irish_dingle_sward_stream.gd").new()
  if not stream_system.init_stream(scene,Callable(profile,"source_height"),Callable(profile,"role"),Callable(profile,"valid")):
@@ -110,7 +143,7 @@ func sync(p:Vector3)->void:
 func snapshot()->Dictionary:
  var stats:Dictionary=stream_system.stream_report() if stream_system!=null else {}
  stats.erase("actual_source")
- return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
+ return {"status":status,"real_near_triangles":near_triangles,"actual_physical_stone_colliders":stone_count,"actual_source_wall":source_wall.report if source_wall!=null else {"status":"not requested"},"visual_collar_triangles":collar_triangles,"collar":collar_info,"offshore":ocean_context_report,"stream":stats,"actual_source_macro":source_macro,"actual_scenic_pbr":scenic_pbr,"actual_source_appearance":source_appearance,"source_scope":"bounded native Dingle source pilot; not completed Irish career stage"}
 func lighting()->bool:
  var env_node:=WorldEnvironment.new()
  var e:=Environment.new()

@@ -1,0 +1,132 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY 4.0",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157 OSGM15",
+  "full_original_1m_sources": {
+    "430000_598000": {
+      "actual_decoded_rgb_sha256": "9def76ca88ac44d8887ae4737ec5c963f091c37b4973fd70758d9ea061db7a36",
+      "actual_original_dtm_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+      "actual_original_dsm_sha256": "067407f44f75e262a16e49f5a098068599dd1f8c5902c236fcfd5d2a2731dac3",
+      "actual_source_supported_cells": 357254,
+      "actual_appearance_eligible_cells": 346332
+    },
+    "431000_597000": {
+      "actual_decoded_rgb_sha256": "f9d6e4aad1d71aeaf093e11148cada8e62fc713406078385d3ec85de7559fd33",
+      "actual_original_dtm_sha256": "8f39b021822a760766ab153331482c2be73268cfa0f7d345a1d7459de9c4e852",
+      "actual_original_dsm_sha256": "ccca10c29a49881d3dbc9af5e58c0b8940ed148c9a3277653781319184746105",
+      "actual_source_supported_cells": 329742,
+      "actual_appearance_eligible_cells": 297714
+    },
+    "431000_598000": {
+      "actual_decoded_rgb_sha256": "908520704d0bc71b5f0258c762c513e6327bb12da66b1ca87e6f421703101682",
+      "actual_original_dtm_sha256": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+      "actual_original_dsm_sha256": "68ea2499b58ad7a46a0c3cd3a3be852980bbfa93198cdc089aab3d0d4519250a",
+      "actual_source_supported_cells": 494519,
+      "actual_appearance_eligible_cells": 470578
+    },
+    "431000_599000": {
+      "actual_decoded_rgb_sha256": "69a8b8bf54222f6ea91c5940323950737e83fa0e5d17d6a87b0bd211b405c263",
+      "actual_original_dtm_sha256": "edc12fc416658c959be7ca4881ca7ad63a8b1ea967916c541c0ef412f274264f",
+      "actual_original_dsm_sha256": "0075042c28ca1d29627ead33488c5292017a18e889ac5abe3cce8f3e68ddcb54",
+      "actual_source_supported_cells": 393158,
+      "actual_appearance_eligible_cells": 371404
+    }
+  },
+  "scope": "Bounded local contrast proxy derived from true source. No raw image as diffuse, no absolute photo luminance, no direct shadows, no displacement, material/geometry/collision classification or invented source; actual supported pixels only. High-res patches from original actual 10cm area-averaged to 20cm.",
+  "full": {
+    "size_xy_px": [
+      2000,
+      3000
+    ],
+    "m_per_pixel": 1.0,
+    "actual_supported_source_cells": 1486028,
+    "actual_confidence_gt_025_cells": 1469610,
+    "actual_local_log_luma_ratio_quantiles": [
+      -0.44999998807907104,
+      -0.1663892596960068,
+      -0.009484121575951576,
+      0.12291408777236949,
+      0.3996703884005545
+    ],
+    "actual_derived_file_sha256": "2ff29256abe4034ce868e1b9e91d9b539a0ecfce2e7ed15745d51a9c9e4f4813",
+    "actual_derived_raw_LA_sha256": "1e1f87becbad4f00682a8651bdc473aa54aec5b569d019cedb91bad09de6ac57",
+    "bytes": 1799275,
+    "runtime_origin_xz": [
+      -1230,
+      -1470
+    ],
+    "runtime_size_m": [
+      2000,
+      3000
+    ],
+    "actual_raw_source_supported_cells": 1574673,
+    "actual_removed_unmatched_surface_cells": 88645
+  },
+  "actual_matching_DSM_rule": "Remove above/below-bare-earth residual >=0.35m unless within pure interior of exact previously validated .5m distant DSM cells; no painted raised buildings/vehicles/trees on bare earth.",
+  "near20cm": {
+    "size_xy_px": [
+      1600,
+      1600
+    ],
+    "m_per_pixel": 0.2,
+    "actual_supported_source_cells": 2535123,
+    "actual_confidence_gt_025_cells": 2533926,
+    "actual_local_log_luma_ratio_quantiles": [
+      -0.44999998807907104,
+      -0.254424586892128,
+      -0.015650633722543716,
+      0.198180191218853,
+      0.44999998807907104
+    ],
+    "actual_derived_file_sha256": "5426d749fe706d6ddb1fc72b021189c0fa559bd61810df8a8877ad6a6de68288",
+    "actual_derived_raw_LA_sha256": "6d0d9eaf0497b07fb60d800c9830028406f5baf5ad2e46582414d366cb0c07c7",
+    "bytes": 2957457,
+    "runtime_origin_xz": [
+      -230,
+      -70
+    ],
+    "runtime_size_m": [
+      320,
+      320
+    ],
+    "actual_original_10cm_decoded_rgb_sha256": "6bb20bbca2b95a0173d4db14d77fe6254ddb8c0405fba28a2b242a7a3e91bcf7",
+    "actual_original_crop_file_sha256": "eaf33689b17b300eb3ec27618bfa241f1c13cee9d47b3168ab30dca567c71b0d",
+    "actual_original_DTM_sha256": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+    "actual_original_DSM_sha256": "68ea2499b58ad7a46a0c3cd3a3be852980bbfa93198cdc089aab3d0d4519250a",
+    "actual_raw_source_supported_cells": 2560000,
+    "actual_removed_unmatched_surface_cells": 24877
+  },
+  "remote20cm": {
+    "size_xy_px": [
+      600,
+      1600
+    ],
+    "m_per_pixel": 0.2,
+    "actual_supported_source_cells": 957107,
+    "actual_confidence_gt_025_cells": 956629,
+    "actual_local_log_luma_ratio_quantiles": [
+      -0.44999998807907104,
+      -0.27460607290267947,
+      -0.028868017718195915,
+      0.2086774617433549,
+      0.44999998807907104
+    ],
+    "actual_derived_file_sha256": "3130fbcae9c24be205ff08e4a5ca89f8378b524ff6552bf84cd2a56617809e9e",
+    "actual_derived_raw_LA_sha256": "ede81b23204a410b745c28a72c1ed998e285d9e14cc487315003200a633f8a30",
+    "bytes": 1125821,
+    "runtime_origin_xz": [
+      -390,
+      10
+    ],
+    "runtime_size_m": [
+      120,
+      320
+    ],
+    "actual_original_10cm_decoded_rgb_sha256": "8ea996a6fd790519d87b2afd698bec05b0684bd8f2a0d859f9917b4b6d58e755",
+    "actual_original_crop_file_sha256": "e584ad54b7016904e4b8d864bf729f09bc45bd2c34b39744cb3a0f6ab5ed38f2",
+    "actual_original_DTM_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+    "actual_original_DSM_sha256": "067407f44f75e262a16e49f5a098068599dd1f8c5902c236fcfd5d2a2731dac3",
+    "actual_raw_source_supported_cells": 960000,
+    "actual_removed_unmatched_surface_cells": 2893
+  }
+}

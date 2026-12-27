@@ -7,6 +7,11 @@ uniform sampler2D observed_medium_roles:filter_linear_mipmap,repeat_disable;
 uniform sampler2D observed_macro_chroma:filter_linear_mipmap,repeat_disable;
 uniform bool observed_macro_enabled=false;
 uniform bool observed_scenic_pbr_enabled=false;
+uniform bool observed_source_appearance_enabled=false;
+uniform sampler2D observed_source_detail_1m:filter_linear_mipmap_anisotropic,repeat_disable;
+uniform sampler2D observed_source_detail_near20cm:filter_linear_mipmap_anisotropic,repeat_disable;
+uniform sampler2D observed_source_detail_remote20cm:filter_linear_mipmap_anisotropic,repeat_disable;
+
 uniform sampler2D green_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D green_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D green_ao:filter_linear_mipmap_anisotropic,repeat_enable;
@@ -34,6 +39,31 @@ vec3 measured_chroma(vec3 base,vec2 uv,float strength){
  vec3 candidate=observed*dot(base,y);
  return mix(base,candidate,clamp(confidence*strength,0.,1.));
 }
+// Local lighting-suppressed luminance residual from true source photo,
+// confidence-premultiplied and bounded. No direct source RGB or absolute
+// photo luminance is used as diffuse; actual PBR remains physically lit.
+float actual_surface_residual(sampler2D source_detail,vec2 uv){
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.;
+ vec4 a=texture(source_detail,uv);if(a.a<.004)return 0.;
+ return clamp(a.r*2./a.a-1.,-1.,1.)*a.a;
+}
+float patch_feather(vec2 uv,vec2 m){
+ vec2 edge=min(uv,vec2(1.)-uv)*m;
+ return smoothstep(0.,3.,min(edge.x,edge.y));
+}
+float observed_appearance_factor(vec2 q){
+ if(!observed_source_appearance_enabled)return 1.;
+ vec2 uv=(q-vec2(-1230.,-1470.))/vec2(2000.,3000.);
+ float detail=actual_surface_residual(observed_source_detail_1m,uv);
+ vec2 nuv=(q-vec2(-230.,-70.))/320.;
+ float nw=patch_feather(nuv,vec2(320.));
+ if(nw>0.001)detail=mix(detail,actual_surface_residual(observed_source_detail_near20cm,nuv),nw);
+ vec2 ruv=(q-vec2(-390.,10.))/vec2(120.,320.);
+ float rw=patch_feather(ruv,vec2(120.,320.));
+ if(rw>0.001)detail=mix(detail,actual_surface_residual(observed_source_detail_remote20cm,ruv),rw);
+ return clamp(1.+detail*.34,.66,1.34);
+}
+
 void fragment(){
  vec2 uv=world_p.xz/1.6;vec2 leaf_uv=world_p.xz/2.;vec2 map_uv=(world_p.xz-vec2(-230.,-70.))/320.;
  vec3 role=texture(roles,map_uv).rgb;
@@ -66,5 +96,5 @@ void fragment(){
  }
  float sea=1.-smoothstep(-42.45,-41.,world_p.y);far_color=mix(far_color,vec3(.035,.095,.13),sea);
  vec3 base=mix(near_color,far_color,t);
- ALBEDO=measured_chroma(base,mu,mix(.55,.82,t));NORMAL_MAP=mix(near_n,vec3(.5,.5,1.),t);NORMAL_MAP_DEPTH=1.;AO=mix(arm.r,mix(1.,far_arm.r,detail*.5*(1.-sea)),t);ROUGHNESS=mix(clamp(arm.g,.65,1.),mix(mix(.96,clamp(far_arm.g,.65,1.),detail),.27,sea),t);METALLIC=0.;SPECULAR=mix(.35,mix(mix(.2,.35,detail),.52,sea),t);
+ ALBEDO=measured_chroma(base,mu,mix(.55,.82,t))*mix(1.,observed_appearance_factor(world_p.xz),mix(1.-smoothstep(.2,.8,role.b)*.8,1.,t));NORMAL_MAP=mix(near_n,vec3(.5,.5,1.),t);NORMAL_MAP_DEPTH=1.;AO=mix(arm.r,mix(1.,far_arm.r,detail*.5*(1.-sea)),t);ROUGHNESS=mix(clamp(arm.g,.65,1.),mix(mix(.96,clamp(far_arm.g,.65,1.),detail),.27,sea),t);METALLIC=0.;SPECULAR=mix(.35,mix(mix(.2,.35,detail),.52,sea),t);
 }
