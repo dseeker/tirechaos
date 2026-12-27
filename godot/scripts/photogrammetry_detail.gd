@@ -11,8 +11,9 @@ static var _cache:Dictionary={}
 static var _hulls:Dictionary={}
 static var _reused_pairs:Dictionary={}
 
-static func allowed(args:PackedStringArray=OS.get_cmdline_user_args())->bool:
-	return not OS.has_feature("web") and FLAG in args and "--no-photogrammetry-detail" not in args
+static func allowed(args:Variant=null)->bool:
+	if args!=null:return not OS.has_feature("web") and FLAG in args and "--no-photogrammetry-detail" not in args
+	return not OS.has_feature("web") and ExperimentalFeatures.runtime_requested(&"photogrammetry_detail")
 
 static func variants(asset:String)->Array[Dictionary]:
 	if _cache.has(asset):return _cache[asset]

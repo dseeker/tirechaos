@@ -310,7 +310,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--scatter-baked="):meadow_path=arg.trim_prefix("--scatter-baked=")
 	var meadow_resource:MeadowScatterBake
-	if next_gen_career and biome==0 and not OS.get_cmdline_user_args().has("--scatter-live") and ResourceLoader.exists(meadow_path):
+	if next_gen_career and biome==0 and ExperimentalFeatures.runtime_requested(&"proton_scatter_bake") and ResourceLoader.exists(meadow_path):
 		meadow_resource=load(meadow_path) as MeadowScatterBake
 		world.defer_meadow_art=is_instance_valid(meadow_resource)
 	world.enable_regional_caldera=next_gen_career and (not capture_mode or "--regional-caldera" in OS.get_cmdline_user_args() or "--regional-scale" in OS.get_cmdline_user_args())

@@ -9,6 +9,17 @@ const QUALITY_SCALES=[0.6,0.8,1.0]
 const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # explicit budget ceiling, three meaningful tiers
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
+var experimental_values:Dictionary=ExperimentalFeatures.defaults()
+var settings_column:VBoxContainer
+var experimental_column:VBoxContainer
+var experimental_scroll:ScrollContainer
+var experimental_button:Button
+var experimental_back:Button
+var experimental_reset:Button
+var experimental_status:Label
+var experimental_controls:Dictionary={}
+var experimental_details:Dictionary={}
+var experimental_visible:=false
 var panel:ColorRect
 var was_paused:=false
 var prior_focus:WeakRef
@@ -23,6 +34,7 @@ func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	_ensure_audio_buses()
 	load_settings()
+	ExperimentalFeatures.begin_session(experimental_values)
 	_build_menu()
 	if DesktopVisualQuality.active(): get_tree().root.size_changed.connect(_resize_native_viewport)
 
@@ -40,10 +52,14 @@ func _ensure_audio_buses() -> void:
 
 func load_settings() -> void:
 	values=DEFAULTS.duplicate()
+	experimental_values=ExperimentalFeatures.defaults()
 	var config:=ConfigFile.new()
 	if config.load(SAVE_PATH)==OK and config.get_value("format","version",0)==1:
 		for key in DEFAULTS:
 			values[key]=_validated(key,config.get_value("settings",key,DEFAULTS[key]))
+		var saved:Dictionary={}
+		for key in experimental_values:saved[key]=config.get_value("experimental",key,experimental_values[key])
+		experimental_values=ExperimentalFeatures.validate(saved)
 	apply_all()
 
 func save_settings() -> Error:
@@ -51,6 +67,8 @@ func save_settings() -> Error:
 	config.set_value("format","version",1)
 	for key in DEFAULTS:
 		config.set_value("settings",key,values[key])
+	for key in experimental_values:
+		config.set_value("experimental",key,experimental_values[key])
 	# Write a complete config before replacing the old version.
 	var err:=config.save(SAVE_PATH+".tmp")
 	if err!=OK: return err
@@ -120,17 +138,21 @@ static func apply_compatibility_viewport(viewport:Viewport,index:int,web:bool)->
 
 func restore_defaults() -> void:
 	values=DEFAULTS.duplicate()
+	experimental_values=ExperimentalFeatures.defaults()
 	apply_all()
 	for key in values: settings_changed.emit(key,values[key])
 	_sync_controls()
+	_sync_experimental_controls()
 	var err:=save_settings()
-	if is_instance_valid(status): status.text="DEFAULTS RESTORED" if err==OK else "Could not save restored defaults."
+	if is_instance_valid(status): status.text="DEFAULTS RESTORED • Experimental backends apply after restart" if err==OK else "Could not save restored defaults."
 
 func _input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_F12 or (is_instance_valid(panel) and panel.visible and event.keycode==KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
 		if event.keycode==KEY_ESCAPE and _close_dropdowns():return
+		if event.keycode==KEY_ESCAPE and experimental_visible:
+			_show_experimental(false);return
 		toggle_menu()
 
 func _close_dropdowns()->bool:
@@ -145,6 +167,7 @@ func toggle_menu() -> void:
 	if not is_instance_valid(panel): return
 	if panel.visible:
 		_close_dropdowns()
+		_show_experimental(false,false)
 		panel.hide()
 		get_tree().paused=was_paused
 		var previous:Variant=prior_focus.get_ref() if prior_focus!=null else null
@@ -160,6 +183,7 @@ func toggle_menu() -> void:
 		was_paused=get_tree().paused
 		get_tree().paused=true
 		_sync_controls()
+		_show_experimental(false,false)
 		panel.show()
 		var nav:=get_node_or_null("/root/ModeNavigation")
 		return_button.text="BACK TO MODE SELECTION" if is_instance_valid(nav) and nav.hub.visible else ("BACK TO PAUSE MENU" if is_instance_valid(nav) and nav.pause_panel.visible else "RETURN TO GAME")
@@ -189,6 +213,7 @@ func _build_menu() -> void:
 	card.add_theme_stylebox_override("panel",box)
 	center.add_child(card)
 	var col:=VBoxContainer.new()
+	settings_column=col
 	col.add_theme_constant_override("separation",10)
 	card.add_child(col)
 	var title:=_label("TIRE CHAOS  /  SETTINGS",46,Color("#f5f8ee"),true)
@@ -246,27 +271,37 @@ func _build_menu() -> void:
 	col.add_child(actions)
 	var reset:=Button.new()
 	reset.text="RESTORE DEFAULTS"
+	experimental_button=Button.new()
+	experimental_button.name="ExperimentalFeaturesButton"
+	experimental_button.text="EXPERIMENTAL FEATURES"
 	var back:=Button.new()
 	return_button=back
 	back.text="RETURN TO GAME"
-	for b in [reset,back]:
+	for b in [reset,experimental_button,back]:
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size=Vector2(0,48)
 		b.add_theme_font_override("font",heading_font)
-		b.add_theme_font_size_override("font_size",25)
+		b.add_theme_font_size_override("font_size",21 if b==experimental_button else 23)
 		var skin:=StyleBoxFlat.new()
-		skin.bg_color=Color("#29454a") if b==reset else Color("#dc6d36")
+		skin.bg_color=Color("#dc6d36") if b==back else Color("#29454a")
 		skin.set_corner_radius_all(7)
 		b.add_theme_stylebox_override("normal",skin)
 		actions.add_child(b)
 	reset.pressed.connect(restore_defaults)
+	experimental_button.pressed.connect(func():_show_experimental(true))
 	back.pressed.connect(toggle_menu)
 	# Tab and vertical focus cannot escape into the paused mode or Hub.
 	# Left/right remain native for sliders and dropdowns.
 	var items:Array[Control]=[]
 	for control in controls.values():
 		if control is Control and control.focus_mode!=Control.FOCUS_NONE:items.append(control)
-	items.append(reset);items.append(back)
+	items.append(reset);items.append(experimental_button);items.append(back)
+	_link_focus(items)
+	_build_experimental_menu(card)
+	panel.hide()
+	_sync_controls()
+
+func _link_focus(items:Array[Control])->void:
 	for i in items.size():
 		var item:=items[i]
 		item.focus_next=item.get_path_to(items[(i+1)%items.size()])
@@ -276,8 +311,125 @@ func _build_menu() -> void:
 		if not item is Slider and not item is OptionButton:
 			item.focus_neighbor_left=item.get_path_to(item)
 			item.focus_neighbor_right=item.get_path_to(item)
-	panel.hide()
-	_sync_controls()
+
+func _build_experimental_menu(card:PanelContainer)->void:
+	experimental_column=VBoxContainer.new()
+	experimental_column.name="ExperimentalFeaturesPage"
+	experimental_column.add_theme_constant_override("separation",10)
+	card.add_child(experimental_column)
+	experimental_column.add_child(_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",39,Color("#f5f8ee"),true))
+	var note:=_label("Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",17,Color("#7fd0bb"))
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size.x=700
+	experimental_column.add_child(note)
+	experimental_scroll=ScrollContainer.new()
+	experimental_scroll.name="FeatureListScroll"
+	experimental_scroll.custom_minimum_size=Vector2(720,440)
+	experimental_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	experimental_column.add_child(experimental_scroll)
+	var list:=VBoxContainer.new()
+	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation",6)
+	experimental_scroll.add_child(list)
+	for spec in ExperimentalFeatures.definitions():
+		var key:=String(spec.id)
+		if key=="proton_scatter_bake":list.add_child(_label("WORLD & EXPERIENCE BACKENDS",18,Color("#ffac75"),true))
+		if key=="surveyed_cinema_lighting":list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",18,Color("#ffac75"),true))
+		var row:=PanelContainer.new()
+		var row_skin:=StyleBoxFlat.new()
+		row_skin.bg_color=Color("#1c3539");row_skin.border_color=Color("#3a5557")
+		row_skin.set_border_width_all(1);row_skin.set_corner_radius_all(7)
+		row_skin.content_margin_left=12;row_skin.content_margin_right=12
+		row_skin.content_margin_top=8;row_skin.content_margin_bottom=8
+		row.add_theme_stylebox_override("panel",row_skin)
+		list.add_child(row)
+		var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);row.add_child(body)
+		var header:=HBoxContainer.new();body.add_child(header)
+		var title:=_label(spec.title,22,Color("#f5f8ee"),true)
+		title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
+		var toggle:=CheckButton.new();toggle.name="Feature_"+key
+		toggle.text="OFF";toggle.custom_minimum_size=Vector2(115,38)
+		toggle.add_theme_font_size_override("font_size",17);header.add_child(toggle)
+		var detail:=_label(spec.detail,16,Color("#c1d5ce"))
+		detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_child(detail)
+		var label:=_label("",15,Color("#7fd0bb"))
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_child(label)
+		experimental_controls[key]=toggle;experimental_details[key]=label
+		toggle.toggled.connect(func(on:bool):set_experimental_value(key,on))
+		toggle.focus_entered.connect(func():experimental_scroll.call_deferred("ensure_control_visible",row))
+	experimental_status=_label("Safe defaults preserved. Unsupported backends are disabled.",16,Color("#b1cac6"))
+	experimental_column.add_child(experimental_status)
+	var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",12);experimental_column.add_child(footer)
+	experimental_reset=Button.new();experimental_reset.name="ResetExperimentalFeatures";experimental_reset.text="RESET EXPERIMENTS"
+	experimental_back=Button.new();experimental_back.name="BackFromExperimentalFeatures";experimental_back.text="BACK TO SETTINGS"
+	for b in [experimental_reset,experimental_back]:
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.custom_minimum_size.y=48
+		b.add_theme_font_override("font",heading_font);b.add_theme_font_size_override("font_size",24)
+		var skin:=StyleBoxFlat.new();skin.bg_color=Color("#dc6d36") if b==experimental_back else Color("#29454a")
+		skin.set_corner_radius_all(7);b.add_theme_stylebox_override("normal",skin);footer.add_child(b)
+	experimental_reset.pressed.connect(restore_experimental_defaults)
+	experimental_back.pressed.connect(func():_show_experimental(false))
+	experimental_column.hide()
+	_sync_experimental_controls()
+
+func _show_experimental(open:bool,focus:=true)->void:
+	if not is_instance_valid(experimental_column):return
+	experimental_visible=open
+	settings_column.visible=not open;experimental_column.visible=open
+	if open:
+		_sync_experimental_controls()
+		experimental_scroll.scroll_vertical=0
+		if focus:
+			for item in experimental_controls.values():
+				if not item.disabled:item.grab_focus();return
+			experimental_back.grab_focus()
+	elif focus:experimental_button.grab_focus()
+
+func _sync_experimental_controls()->void:
+	if not is_instance_valid(experimental_column):return
+	var items:Array[Control]=[]
+	for spec in ExperimentalFeatures.definitions():
+		var key:=String(spec.id)
+		var d:=ExperimentalFeatures.status(spec.id,experimental_values)
+		var toggle:CheckButton=experimental_controls[key]
+		var label:Label=experimental_details[key]
+		var available:bool=d.available
+		var locked:bool=d.cli_locked
+		var on:bool=d.saved if available and not locked else d.session_requested
+		toggle.set_pressed_no_signal(on)
+		toggle.disabled=not available or locked
+		toggle.focus_mode=Control.FOCUS_NONE if toggle.disabled else Control.FOCUS_ALL
+		toggle.text="ON" if on else "OFF"
+		if not available:label.text=d.reason
+		elif locked:label.text="Locked by the current launch / QA arguments"
+		elif d.pending_restart:label.text="RESTART REQUIRED • current session request: "+("ON" if d.session_requested else "OFF")
+		else:label.text="Available • current session request: "+("ON" if d.session_requested else "OFF")+" • default "+("ON" if d.default_on else "OFF")
+		label.modulate=Color("#e7a777") if not available or locked or d.pending_restart else Color.WHITE
+		if not toggle.disabled:items.append(toggle)
+	items.append(experimental_reset);items.append(experimental_back)
+	_link_focus(items)
+
+func set_experimental_value(key:String,value:bool)->bool:
+	if not experimental_values.has(key):return false
+	var d:=ExperimentalFeatures.status(StringName(key),experimental_values)
+	if not d.available or d.cli_locked:_sync_experimental_controls();return false
+	var prior:bool=experimental_values[key]
+	experimental_values[key]=value
+	var err:=save_settings()
+	if err!=OK:experimental_values[key]=prior
+	_sync_experimental_controls()
+	if is_instance_valid(experimental_status):experimental_status.text="SAVED • Restart game / reload tab to apply." if err==OK else "Could not save experimental preference."
+	return err==OK
+
+func restore_experimental_defaults()->void:
+	var prior:=experimental_values.duplicate()
+	experimental_values=ExperimentalFeatures.defaults()
+	var err:=save_settings()
+	if err!=OK:experimental_values=prior
+	_sync_experimental_controls()
+	if is_instance_valid(experimental_status):experimental_status.text="EXPERIMENTS RESET • Restart game / reload tab to apply." if err==OK else "Could not restore experimental defaults."
+
+func experimental_snapshot()->Dictionary:return ExperimentalFeatures.snapshot(experimental_values)
 
 func _row(col:VBoxContainer,text:String) -> HBoxContainer:
 	var row:=HBoxContainer.new()

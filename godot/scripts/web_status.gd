@@ -10,7 +10,7 @@ var storm_bar:=false
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
 const QA_DESCENT_EVENTS: Array[String]=[
-	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel"
+	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","meadow_bake_loaded","meadow_bake_fallback"
 ]
 func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
 	if not qa or kind not in QA_DESCENT_EVENTS:return
@@ -80,6 +80,8 @@ func _process(delta:float) -> void:
 		status["settings_quality"]=int(graphics_settings.values["quality"])
 		status["settings_visible"]=graphics_settings.panel.visible
 		status["settings_tree_paused"]=get_tree().paused
+		status["experimental_features"]=graphics_settings.experimental_snapshot()
+		status["experimental_page_visible"]=graphics_settings.experimental_visible and graphics_settings.panel.visible
 		status["render_scale"]=get_viewport().scaling_3d_scale
 		status["render_msaa"]=int(get_viewport().msaa_3d)
 		status["render_taa"]=get_viewport().use_taa
@@ -89,6 +91,20 @@ func _process(delta:float) -> void:
 			var p:=button.get_global_rect().get_center()
 			status["settings_button_center"]=[(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
 		if graphics_settings.panel.visible:
+			if not graphics_settings.experimental_visible:
+				status["settings_experimental_button_center"]=_normalized_center(graphics_settings.experimental_button,vr)
+			else:
+				var centers:Dictionary={}
+				var disabled:Dictionary={}
+				for id in graphics_settings.experimental_controls:
+					var control:CheckButton=graphics_settings.experimental_controls[id]
+					disabled[id]=control.disabled
+					if graphics_settings.experimental_scroll.get_global_rect().has_point(control.get_global_rect().get_center()):
+						centers[id]=_normalized_center(control,vr)
+				status["experimental_feature_centers"]=centers
+				status["experimental_control_disabled"]=disabled
+				status["experimental_back_center"]=_normalized_center(graphics_settings.experimental_back,vr)
+				status["experimental_reset_center"]=_normalized_center(graphics_settings.experimental_reset,vr)
 			var option:OptionButton=graphics_settings.controls["quality"]
 			var p:=option.get_global_rect().get_center()
 			status["settings_quality_center"]=[(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
@@ -128,6 +144,9 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		if is_instance_valid(scene.world.irish_meadow):
+			var meadow=scene.world.irish_meadow
+			status["actual_meadow_backend"]={"baked":meadow.baked_plan!=null,"layout_backend":meadow.baked_plan.layout_backend if meadow.baked_plan!=null else "live_placement"}
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
 		# Read-only current active map, independently matched against terminal
 		# event captured before auto-ready. Never use hardcoded compact extents.
@@ -158,6 +177,15 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+		if navigation.hub.visible and navigation.hub.cards.size()>1:
+			var card:Control=navigation.hub.cards[1]
+			if navigation.hub.scroll.get_global_rect().has_point(card.get_global_rect().get_center()):
+				status["qa_avalanche_card_center"]=_normalized_center(card,get_viewport().get_visible_rect())
+	if scene is AvalancheGame:
+		status["actual_storm_summit"]={"active":scene.summit_active(),"map":scene.map_id,"launch_x":scene.launch_x(),"field_x":scene.field_x(),"course_m":scene.field_x()-scene.launch_x()}
+		if is_instance_valid(scene.map_menu):
+			status["storm_map_menu_center"]=_normalized_center(scene.map_menu,get_viewport().get_visible_rect())
+			status["storm_map_popup"]=scene.map_menu.get_popup().visible
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed
@@ -171,3 +199,7 @@ func _process(delta:float) -> void:
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))
+
+func _normalized_center(control:Control,vr:Rect2)->Array[float]:
+	var p:=control.get_global_rect().get_center()
+	return [(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]

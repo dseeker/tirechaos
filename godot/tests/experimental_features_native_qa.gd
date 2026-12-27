@@ -1,0 +1,172 @@
+extends SceneTree
+## Actual game entry, input dispatch, persistent file, and real optional
+## backend objects. Test profiles are isolated by XDG_DATA_HOME in CI.
+var tests:=0
+var failed:=0
+var phase:="configure"
+func _initialize()->void:call_deferred("run")
+func check(ok:bool,label:String)->void:
+	tests+=1;failed+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
+func frames(n:=3)->void:
+	for i in n:await process_frame
+func key(code:Key)->void:
+	var e:=InputEventKey.new();e.keycode=code;e.pressed=true;root.push_input(e,true)
+	await frames(2);e=InputEventKey.new();e.keycode=code;e.pressed=false;root.push_input(e,true);await frames(2)
+func click(c:Control)->void:
+	check(is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().size.x>0.,"actual visible input control "+str(c.name))
+	var p:=c.get_global_rect().get_center()
+	var m:=InputEventMouseMotion.new();m.position=p;m.global_position=p;root.push_input(m,true)
+	var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=p;e.global_position=p;e.pressed=true;root.push_input(e,true)
+	await frames(2);e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=p;e.global_position=p;e.pressed=false;root.push_input(e,true);await frames(3)
+func snap(name:String)->void:
+	if DisplayServer.get_name()=="headless":return
+	await process_frame;await RenderingServer.frame_post_draw
+	var out:=OS.get_environment("EXPERIMENTAL_OUTPUT")
+	if not out.is_empty():check(root.get_texture().get_image().save_png(out+"/"+name+".png")==OK,"actual native framebuffer "+name)
+func scene(path:String)->Node:
+	var err:=change_scene_to_file(path)
+	if err!=OK:check(false,"actual public scene loads: "+path);quit(2);return null
+	await scene_changed;await frames(5);return current_scene
+func career_hash()->String:
+	return FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "absent"
+func open_experiments(p:Node)->void:
+	await key(KEY_F12)
+	check(p.panel.visible and paused,"actual F12 opens settings and pauses game")
+	await click(p.experimental_button)
+	check(p.experimental_visible and p.experimental_column.visible and not p.settings_column.visible,"actual button opens separate Experimental Features page")
+func finish()->void:
+	print("EXPERIMENTAL NATIVE QA ",phase," ",tests," checks, ",failed," failures")
+	quit(failed)
+func enter_real_developer_sandbox()->void:
+	await scene(ProjectSettings.get_setting("application/run/main_scene"))
+	await key(KEY_F8)
+	for code in [KEY_C,KEY_H,KEY_A,KEY_O,KEY_S,KEY_D,KEY_E,KEY_V]:await key(code)
+	for i in 180:
+		if DeveloperSandboxSession.enabled and is_instance_valid(current_scene) and "career" in current_scene and current_scene.career.progress.developer_sandbox:break
+		await process_frame
+	check(DeveloperSandboxSession.enabled and is_instance_valid(current_scene) and current_scene.career.progress.developer_sandbox,"actual public developer code creates process-local practice, no career grant")
+func actual_caldera(expected_clip:bool,expected_voxel:String)->void:
+	var camera:=Camera3D.new();root.add_child(camera);camera.make_current()
+	var w:=MountainWorld.new();w.enable_regional_caldera=true;root.add_child(w);w.build(3,false);await frames(5)
+	check(w.regional_profile is CalderaErodedRegion,"actual existing default authored eroded Caldera profile")
+	var clip_active:=is_instance_valid(w.caldera_clipmap) and w.caldera_clipmap.enabled
+	check(clip_active==expected_clip,"actual Caldera Terrain3D clipmap request changes native backend")
+	if clip_active:
+		w.caldera_clipmap.set_camera(camera)
+		check(w.caldera_clipmap.terrain.collision.mode==0 and w.caldera_clipmap.terrain.data.get_regions_active().size()==64,"actual 64 native Terrain3D visual regions, original collision authority")
+	var count:=0
+	for body in w.voxel_outcrops:
+		if is_instance_valid(body) and body.backend==expected_voxel:count+=1
+	check(count>0 and count==w.voxel_outcrops.size(),"actual voxel obstacle mesher backend "+expected_voxel)
+	print("EXPERIMENTAL ACTUAL CALDERA ",JSON.stringify({"clip":clip_active,"voxel_backend":expected_voxel,"actual_voxel_sites":count,"actual_snapshot":w.caldera_clipmap.snapshot() if clip_active else {}}))
+	w.queue_free();camera.queue_free();await frames(3)
+func run()->void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
+	var p:=root.get_node("PlayerSettings")
+	check(p.experimental_values.size()==10 and p.values.master==.65,"existing settings format migrates all ten real features without changing audio preference")
+	check(ExperimentalFeatures.requested(&"proton_scatter_bake",PackedStringArray(["--scatter-live","--scatter-baked=custom.res"]),false)==false,"historical explicit live-scatter flag wins")
+	check(ExperimentalFeatures.requested(&"voxel_native",PackedStringArray(["--voxel-runtime-qa","--voxel-fallback"]),false)==false,"historical explicit baked voxel fallback wins")
+	check(ExperimentalFeatures.requested(&"terrain3d_swiss",PackedStringArray(["--swiss-terrain3d"]),false),"historical explicit Swiss Terrain3D request preserved even without preferences")
+	check(ExperimentalFeatures.requested(&"standalone_daylight",PackedStringArray(["--capture-mode"]),true)==false,"capture mode ignores persisted optional settings")
+	if phase=="baseline-caldera":
+		await actual_caldera(false,"voxel_tools_native");finish();return
+	if phase=="candidate-caldera":
+		await actual_caldera(true,"baked_voxel_tools_fallback");finish();return
+	if phase=="swiss":
+		await enter_real_developer_sandbox()
+		var g=await scene("res://scenes/swiss_nextgen_stage.tscn")
+		var bridge=g.terrain3d_visual
+		check(is_instance_valid(bridge) and bridge.enabled and bridge.terrain.collision.mode==0 and bridge.terrain.data.get_regions_active().size()==100,"actual Swiss stage uses 100 native Terrain3D visual-only regions from saved UI setting")
+		var calibrated:=0;var scans:=0
+		for en in g.find_children("*","WorldEnvironment",true,false):calibrated+=int(en.has_meta(DesktopVisualQuality.SURVEYED_META))
+		for body in g.find_children("*","RigidBody3D",true,false):scans+=int(body.has_meta("scan_asset"))
+		check(calibrated>0,"actual Swiss surveyed native lighting installed")
+		check(scans>0,"actual Swiss representative photogrammetry bodies carry genuine source hull metadata")
+		print("EXPERIMENTAL ACTUAL SWISS ",JSON.stringify({"bridge":bridge.snapshot() if is_instance_valid(bridge) else {},"calibrated_environments":calibrated,"actual_scans":scans}))
+		await snap("native-swiss-feature-backends");finish();return
+	if phase=="everest":
+		await enter_real_developer_sandbox()
+		var g=await scene("res://scenes/everest_nextgen_stage.tscn")
+		check(g.world.survey_relief_visual and g.world.visual_material.get_shader_parameter("survey_relief_visual")==true,"actual Everest stage binds true surveyed relief material and finer distant mesh")
+		var calibrated:=0
+		for en in g.find_children("*","WorldEnvironment",true,false):calibrated+=int(en.has_meta(DesktopVisualQuality.SURVEYED_META))
+		check(calibrated>0,"actual Everest surveyed native lighting installed")
+		await snap("native-everest-relief");finish();return
+	if phase=="trial":
+		var trial=await scene("res://scenes/dizzy_derby.tscn")
+		var candidate:=0;var aligned:=0
+		for en in trial.find_children("*","WorldEnvironment",true,false):
+			candidate+=int(bool(en.get_meta("standalone_lighting_candidate",false)))
+			aligned+=int(bool(en.get_meta("standalone_lighting_hdr_aligned",false)))
+		check(candidate>0 and aligned>0,"actual Derby environment uses existing source HDR sun alignment")
+		await snap("native-standalone-lighting");finish();return
+	var game=await scene(ProjectSettings.get_setting("application/run/main_scene"))
+	var before_hash:=career_hash();var before_score:int=game.stage_score;var before_shots:int=game.shots
+	var before_world:int=game.world.get_instance_id();var before_tire:Vector3=game.tire.position
+	check(is_instance_valid(game.world.irish_meadow),"actual Irish meadow backend exists in real public campaign")
+	var baked:bool=game.world.irish_meadow.baked_plan!=null
+	var st:Dictionary=p.experimental_snapshot()
+	print("EXPERIMENTAL ACTUAL ENTRY ",JSON.stringify({"phase":phase,"features":st,"actual_meadow_baked":baked,"actual_meadow_layout":game.world.irish_meadow.baked_plan.layout_backend if baked else "live_placement"}))
+	if phase=="configure":
+		check(baked,"existing actual default baked meadow is active")
+		await open_experiments(p);await snap("native-experiments-defaults")
+		for spec in ExperimentalFeatures.definitions():
+			var id:=String(spec.id)
+			var item:CheckButton=p.experimental_controls[id]
+			check(not item.disabled,"actual installed native feature available "+id)
+			if item.disabled:continue
+			p.experimental_scroll.ensure_control_visible(item);await frames(4)
+			await click(item)
+			var d:Dictionary=p.experimental_snapshot()[id]
+			check(d.saved==(not spec.default_on) and d.session_requested==spec.default_on and d.pending_restart,"actual UI change persisted, current runtime unchanged "+id)
+		await snap("native-experiments-pending")
+		# Escape returns to Settings rather than destroying current session.
+		await key(KEY_ESCAPE);check(p.panel.visible and not p.experimental_visible and paused,"Escape returns from experimental subpage to Settings")
+		await key(KEY_ESCAPE);check(not p.panel.visible and not paused,"second Escape resumes same exact public game")
+		check(game.world.get_instance_id()==before_world and game.tire.position.distance_to(before_tire)<.1 and game.stage_score==before_score and game.shots==before_shots and game.world.irish_meadow.baked_plan!=null,"pending settings do not rebuild game or alter live tire/score/shots")
+		check(career_hash()==before_hash,"actual career save bytes unchanged by settings interaction")
+		var c:=ConfigFile.new();check(c.load("user://tirechaos-settings.cfg")==OK and c.get_value("settings","master",0.)==.65 and c.get_value("experimental","terrain3d_swiss",false)==true and c.get_value("experimental","proton_scatter_bake",true)==false,"locally persisted actual ConfigFile separate experimental section")
+	elif phase=="verify":
+		check(not baked and not st.proton_scatter_bake.session_requested,"actual restart activates live meadow instead of baked backend")
+		for spec in ExperimentalFeatures.definitions():
+			var d:Dictionary=st[String(spec.id)];check(d.saved==(not spec.default_on) and d.session_requested==d.saved and not d.pending_restart,"actual startup reapplies saved native feature "+String(spec.id))
+		var contact_grade:=0
+		for en in game.world.find_children("*","WorldEnvironment",true,false):
+			if en.environment!=null and en.environment.ssao_enabled and absf(en.environment.ssao_intensity-1.5)<.01:contact_grade+=1
+		check(contact_grade>0,"actual Forward+ Irish contact-grade environment active")
+		await open_experiments(p);await snap("native-experiments-applied")
+		await click(p.experimental_back);await key(KEY_ESCAPE)
+		check(career_hash()==before_hash,"opening and closing applied settings does not touch career save")
+	elif phase=="avalanche":
+		var nav:=root.get_node("ModeNavigation")
+		await key(KEY_F8)
+		check(nav.hub.visible,"actual F8 opens public universal mode selection")
+		var card:Button=nav.hub.cards[1];nav.hub.scroll.ensure_control_visible(card);await frames(4)
+		await click(card)
+		for i in 180:
+			if current_scene is AvalancheGame:break
+			await process_frame
+		await frames(5)
+		var storm:=current_scene as AvalancheGame
+		check(is_instance_valid(storm),"actual public Avalanche card changes mode")
+		# Real OptionButton signal, same public selection handler; no pose or score injection.
+		storm.map_menu.select(2);storm.map_menu.item_selected.emit(2);await frames(5)
+		check(storm.summit_active() and storm.field_x()-storm.launch_x()==1390.0,"actual selected Mountain Storm uses long Summit terrain backend")
+		print("EXPERIMENTAL ACTUAL AVALANCHE ",storm.summit_active()," course_m=",storm.field_x()-storm.launch_x())
+		await snap("native-summit-avalanche")
+	elif phase=="reset":
+		check(not baked,"pre-reset actual configured live meadow still active")
+		await open_experiments(p);await click(p.experimental_reset)
+		check(p.experimental_values==ExperimentalFeatures.defaults() and p.values.master==.65,"actual experiments-only reset keeps ordinary volume unchanged")
+		check(not ExperimentalFeatures.runtime_requested(&"proton_scatter_bake"),"reset is pending, does not mutate live backend")
+		check(career_hash()==before_hash,"experiment reset preserves actual career save")
+		await snap("native-experiments-reset-pending")
+	elif phase=="defaults":
+		check(baked and p.experimental_values==ExperimentalFeatures.defaults(),"actual next startup restores prior safe baked/default world behaviour")
+		for spec in ExperimentalFeatures.definitions():check(ExperimentalFeatures.runtime_requested(spec.id)==spec.default_on,"restored actual native default "+String(spec.id))
+	elif phase=="override":
+		check(not baked and st.proton_scatter_bake.cli_locked and st.avalanche_summit.cli_locked and st.avalanche_summit.session_requested,"actual explicit CLI wins saved defaults and retains backend")
+		await open_experiments(p)
+		check(p.experimental_controls.proton_scatter_bake.disabled and p.experimental_controls.avalanche_summit.disabled,"actual UI shows locked CLI choices")
+	finish()

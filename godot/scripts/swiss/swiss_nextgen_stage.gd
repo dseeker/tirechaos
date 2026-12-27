@@ -72,7 +72,7 @@ func _ready()->void:
 	geographic_foley=preload("res://scripts/geographic_foley.gd").new();add_child(geographic_foley)
 	geographic_foley.reset_contact(STAGE)
 	visual=DisplayServer.get_name()!="headless"
-	var terrain3d_requested:bool="--swiss-terrain3d" in OS.get_cmdline_user_args()
+	var terrain3d_requested:bool=ExperimentalFeatures.runtime_requested(&"terrain3d_swiss")
 	world=SwissTerrain.new();world.survey_detail_enabled=WorldPreviewProfile.enabled("--swiss-survey-detail") or terrain3d_requested;add_child(world);world.build()
 	if terrain3d_requested:
 		terrain3d_visual=SwissTerrain3DBridge.new();add_child(terrain3d_visual);terrain3d_visual.configure(world,not visual)

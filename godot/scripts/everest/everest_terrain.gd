@@ -34,7 +34,7 @@ func _scenic_mesh(k:Vector2i)->ArrayMesh:
 	return _fine_mesh(k) if survey_relief_visual else _coarse_mesh(k)
 
 func build()->void:
-	survey_relief_visual=SURVEY_RELIEF_FLAG in OS.get_cmdline_user_args() and not OS.has_feature("web")
+	survey_relief_visual=ExperimentalFeatures.runtime_requested(&"everest_survey_relief") and not OS.has_feature("web")
 	# One immutable source-derived shape field used by all visual LODs.
 	# Collider vertices/indices remain exactly the surveyed mesh.
 	geology_colors.resize(DEM.dimensions.x*DEM.dimensions.y)
