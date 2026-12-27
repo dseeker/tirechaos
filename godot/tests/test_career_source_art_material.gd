@@ -1,0 +1,26 @@
+extends SceneTree
+const Art=preload("res://scripts/career_tire_art.gd")
+const Runtime=preload("res://scripts/career_runtime.gd")
+var bad:=0
+func check(ok:bool,msg:String)->void:
+	if not ok:bad+=1;printerr("FAIL "+msg)
+	else:print("PASS "+msg)
+func _initialize()->void:
+	var seen:Dictionary={}
+	for i in Art.LOOK_IDS.size():
+		var id:String=Art.LOOK_IDS[i]
+		var spec:=Art.lookup(id)
+		var mat:=Art.material(spec,0)
+		var profile:Vector4=mat.get_shader_parameter("source_art_profile")
+		check(not seen.has(str(profile)),id+" independent material profile")
+		seen[str(profile)]=true
+		check(mat.get_shader_parameter("look_index")==i,id+" exact class material")
+		check(mat.get_shader_parameter("photo_residual")!=null,id+" loaded source atlas")
+		check(mat.get_shader_parameter("source_art_v1")==(not ("--tire-source-art-baseline" in OS.get_cmdline_user_args())),id+" selected A/B arm")
+		for design in 3:
+			var custom:=Runtime.livery_material(spec,design)
+			check(custom.get_shader_parameter("source_art_profile")==profile,id+" livery independent from source")
+		var finish:=TireFinish.new();finish.configure(mat,spec)
+		check(mat.get_shader_parameter("source_art_profile")==profile and mat.get_shader_parameter("soil_sectors")!=null,id+" finish does not reset source art or soil")
+		print("SOURCE ART PROFILE ",JSON.stringify({"id":id,"profile":str(profile),"radius":spec.radius,"width":spec.width,"mass":spec.mass,"inertia":str(Runtime.ring_inertia(spec)),"look_index":i}))
+	quit(bad)

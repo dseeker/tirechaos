@@ -1,0 +1,143 @@
+name: Isolated career source art review
+on:
+  push:
+    branches: [godot/career-source-art-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline,candidate]
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Native Forward+ Mesa software renderer
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p review/studio review/lineup review/gameplay
+          vulkaninfo --summary > review/device.log 2>&1 || true
+      - name: Import actual staged game resources
+        run: |
+          set -o pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+      - name: All 15 material geometry and existing gameplay physics
+        run: |
+          set -euo pipefail
+          args=(--capture-mode); if [[ "${{ matrix.arm }}" == baseline ]]; then args+=(--tire-source-art-baseline); fi
+          for script in test_career_source_art_material career_tire_art_qa career_catalog_physics_qa career_fitting_physics_qa tire_livery_catalog_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$script" timeout 360s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" -- "${args[@]}" 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$script.log"
+          done
+          cp "$RUNNER_TEMP/qa-career_catalog_physics_qa/godot/app_userdata/Tire Chaos: Reforged/career_catalog_physics_measurements.json" review/physical.json
+      - name: Native actual 15 triptychs and true-size lineup
+        run: |
+          set -euo pipefail
+          args=(); if [[ "${{ matrix.arm }}" == baseline ]]; then args+=(--tire-source-art-baseline); fi
+          for pair in career_source_art_all15_views:studio career_tire_lineup_views:lineup; do
+            script="${pair%:*}"; directory="${pair#*:}"
+            timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script "tests/$script.gd" -- "--capture-dir=$PWD/review/$directory" "${args[@]}" 2>&1 | tee "review/$directory.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$directory.log"
+          done
+          test "$(find review/studio -name '*.png' | wc -l)" = 15
+          test "$(find review/lineup -name '*.png' | wc -l)" = 3
+      - name: Actual staged bicycle approach and genuine solver impact on real stage
+        run: |
+          set -euo pipefail
+          args=(--capture-mode); if [[ "${{ matrix.arm }}" == baseline ]]; then args+=(--tire-source-art-baseline); fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-game" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" timeout 480s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script tests/career_carton_impact_view.gd -- "--capture-dir=$PWD/review/gameplay" "${args[@]}" 2>&1 | tee review/gameplay.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/gameplay.log
+          test "$(find review/gameplay -name '*.png' | wc -l)" = 4
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-source-native-${{ matrix.arm }}
+          path: review/
+          retention-days: 7
+  compare:
+    runs-on: ubuntu-24.04
+    needs: native
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-source-native-baseline
+          path: baseline
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-source-native-candidate
+          path: candidate
+      - name: Exact actual game physics A/B and actual camera poses
+        run: |
+          python - <<'PY'
+          import json
+          b=json.load(open('baseline/physical.json'));c=json.load(open('candidate/physical.json'))
+          assert b==c,'all tire career physics changed'
+          def get(f):
+            return [json.loads(l.split('SOURCE ART STUDIO ',1)[1]) for l in open(f) if 'SOURCE ART STUDIO {' in l]
+          b=get('baseline/studio.log');c=get('candidate/studio.log'); assert len(b)==len(c)==15
+          assert all(not x['source_art'] and y['source_art'] and {k:v for k,v in x.items() if k!='source_art'}=={k:v for k,v in y.items() if k!='source_art'} for x,y in zip(b,c))
+          print('PASS exact all-15 native geometry, camera/size and actual physical measurements')
+          PY
+      - run: |
+          python -m pip install pillow
+          python godot/tools/make_career_source_art_board.py baseline/studio candidate/studio board
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tire-source-actual-native-matched-board
+          path: board/
+          retention-days: 7
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline,candidate]
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Baseline is only the visual material switch, exact shared code
+        if: matrix.arm == 'baseline'
+        run: |
+          sed -i 's/mat.set_shader_parameter("source_art_v1",not "--tire-source-art-baseline" in OS.get_cmdline_user_args())/mat.set_shader_parameter("source_art_v1",false)/' godot/scripts/career_tire_art.gd
+          grep -F 'mat.set_shader_parameter("source_art_v1",false)' godot/scripts/career_tire_art.gd
+          git diff -- godot/scripts/career_tire_art.gd
+      - name: Export actual WebGL public entry without deployment
+        run: |
+          set -o pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          python godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/pages" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/build.log
+      - name: Actual exported browser gameplay
+        run: |
+          python -m pip install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/pages" --out "$PWD/review/browser"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-source-web-${{ matrix.arm }}
+          path: review/
+          retention-days: 7
