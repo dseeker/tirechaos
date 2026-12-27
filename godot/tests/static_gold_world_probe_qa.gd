@@ -231,9 +231,11 @@ func _probe_candidate(cam:Camera3D,node:GeometryInstance3D,mesh:Mesh,pose:Transf
 	return {"node":str(node.get_path()),"mesh":mesh.get_class(),"mesh_path":mesh.resource_path,"source":node.scene_file_path,"instance":instance,"world":LabTrace.vec(pworld),"mesh_dimensions":LabTrace.vec(a.size),"screen_rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"screen_distance":rect.get_center().distance_to(screen),"material":material}
 
 func _actual_gold_probe(cam:Camera3D,i:int)->void:
-	var screen:=Vector2(350.,346.) if i==35 else Vector2(1115.,448.)
+	var actual_pixel:=Vector2(350.,346.) if i==35 else Vector2(1115.,448.)
+	var visible_size:=cam.get_viewport().get_visible_rect().size
+	var screen:=actual_pixel*visible_size/Vector2(1280.,720.)
 	var candidates:Array[Dictionary]=[]
-	var root_node:Node=g.world
+	var root_node:Node=g
 	for node:MeshInstance3D in root_node.find_children("*","MeshInstance3D",true,false):
 		if not node.is_visible_in_tree() or not is_instance_valid(node.mesh):continue
 		var candidate:=_probe_candidate(cam,node,node.mesh,node.global_transform,screen)
@@ -246,10 +248,10 @@ func _actual_gold_probe(cam:Camera3D,i:int)->void:
 			if not candidate.is_empty():candidates.append(candidate)
 	candidates.sort_custom(func(a,b):return float(a.screen_distance)<float(b.screen_distance))
 	var ray:=cam.project_ray_normal(screen)
-	var hit:=cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position,cam.global_position+ray*100.0,1|2|4|8))
+	var hit:=cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position,cam.global_position+ray*500.0,1|2|4|8))
 	var ray_record:Dictionary={"position":LabTrace.vec(hit.position),"body":str(hit.collider.get_path()),"shape":hit.shape} if not hit.is_empty() else {}
 	var f:=FileAccess.open(output.path_join("gold-probe-%d.json"%i),FileAccess.WRITE)
-	f.store_string(JSON.stringify({"actual_frame":i,"screen":[screen.x,screen.y],"camera":LabTrace.vec(cam.global_position),"direction":LabTrace.vec(-cam.global_basis.z),"tire":LabTrace.vec(g.tire.global_position),"score":g.stage_score,"actual_decorative_groups":get_nodes_in_group(ImpactSpectacle.GROUP).size(),"ray":ray_record,"candidates":candidates},"\t"))
+	f.store_string(JSON.stringify({"actual_frame":i,"actual_pixel":[actual_pixel.x,actual_pixel.y],"logical_viewport":[visible_size.x,visible_size.y],"tire_projected":[cam.unproject_position(g.tire.global_position).x,cam.unproject_position(g.tire.global_position).y],"screen":[screen.x,screen.y],"camera":LabTrace.vec(cam.global_position),"direction":LabTrace.vec(-cam.global_basis.z),"tire":LabTrace.vec(g.tire.global_position),"score":g.stage_score,"actual_decorative_groups":get_nodes_in_group(ImpactSpectacle.GROUP).size(),"ray":ray_record,"candidates":candidates},"\t"))
 	f.close()
 	print("ACTUAL GOLD SCREEN PROBE ",i," ",candidates.size()," ",ray_record)
 
