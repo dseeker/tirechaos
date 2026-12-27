@@ -32,7 +32,7 @@ static func frame_dt(delta:float,previous_usec:int)->Dictionary:
 	var now:=Time.get_ticks_usec()
 	var deterministic:=delta/maxf(Engine.time_scale,.01)
 	var measured:=float(now-previous_usec)/1000000.0 if previous_usec>0 else deterministic
-	var dt:=deterministic if DisplayServer.get_name()=="headless" else measured
+	var dt:=deterministic if DisplayServer.get_name()=="headless" or "--trailer-fixed-clock" in OS.get_cmdline_user_args() else measured
 	return {"dt":clampf(dt,0.0,.5),"now":now}
 
 func reset()->void:

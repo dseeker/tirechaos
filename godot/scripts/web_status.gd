@@ -10,7 +10,7 @@ var storm_bar:=false
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
 const QA_DESCENT_EVENTS: Array[String]=[
-	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel"
+	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","impact_spectacle","rubber_fleck_burst","terrain_spray"
 ]
 func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
 	if not qa or kind not in QA_DESCENT_EVENTS:return
@@ -37,6 +37,11 @@ func _ready() -> void:
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
+
+func qa_box(c:Control)->Array:
+	if not is_instance_valid(c):return []
+	var rect:=c.get_global_rect();var vr:=get_viewport().get_visible_rect()
+	return [(rect.get_center().x-vr.position.x)/vr.size.x,(rect.get_center().y-vr.position.y)/vr.size.y,rect.size.x/vr.size.x,rect.size.y/vr.size.y]
 
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
@@ -158,6 +163,48 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+	if is_instance_valid(navigation) and is_instance_valid(navigation.hub) and navigation.hub.visible and navigation.hub.cards.size()>11:
+		status["qa_free_explore_card"]=qa_box(navigation.hub.cards[11])
+	if "exploration_panel" in scene and is_instance_valid(scene.exploration_panel):
+		var panel:FreeExplorePanel=scene.exploration_panel
+		status["qa_exploring"]=true
+		status["qa_explore_map_visible"]=panel.visible
+		status["qa_explore_toolbar"]=qa_box(panel.toolbar)
+		if panel.visible:
+			status["qa_explore_stage"]=panel.stage_picker.selected
+			status["qa_explore_stage_picker"]=qa_box(panel.stage_picker)
+			status["qa_explore_stage_popup"]=is_instance_valid(panel.choice_overlay) and panel.active_choice==panel.stage_picker
+			status["qa_explore_stage_load"]=qa_box(panel.stage_button)
+			status["qa_explore_tire"]=panel.tire_picker.selected
+			status["qa_explore_tire_picker"]=qa_box(panel.tire_picker)
+			status["qa_explore_tire_popup"]=is_instance_valid(panel.choice_overlay) and panel.active_choice==panel.tire_picker
+			if is_instance_valid(panel.choice_overlay):
+				status["qa_explore_choices_scroll"]=qa_box(panel.choice_scroll)
+				var choice_rows:Array=[]
+				for row in panel.choice_rows:choice_rows.append(qa_box(row))
+				status["qa_explore_choice_rows"]=choice_rows
+			status["qa_explore_x_edit"]=qa_box(panel.x_spin.get_line_edit())
+			status["qa_explore_z_edit"]=qa_box(panel.z_spin.get_line_edit())
+			status["qa_explore_selected"]=[panel.x_spin.value,panel.z_spin.value]
+			status["qa_explore_confirm"]=qa_box(panel.confirm_button)
+			status["qa_explore_confirm_enabled"]=not panel.confirm_button.disabled
+			status["qa_explore_status"]=panel.status.text
+		if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
+			for target in scene.world.targets.get_children():
+				if target is DescentTarget and target.target_id=="B1-SITE-60":
+					var body:Node3D=target.moving_body if is_instance_valid(target.moving_body) else target
+					status["qa_actual_source_crate"]={"id":target.target_id,"position":[body.global_position.x,body.global_position.y,body.global_position.z],"broken":target.broken}
+					break
+	if "aim_slider" in scene and is_instance_valid(scene.aim_slider):
+		status["qa_aim_slider"]=qa_box(scene.aim_slider)
+		status["qa_aim_visible"]=scene.aim_slider.is_visible_in_tree()
+		status["qa_aim_value"]=scene.aim_slider.value
+		status["qa_aim_range"]=[scene.aim_slider.min_value,scene.aim_slider.max_value]
+	if "power_slider" in scene and is_instance_valid(scene.power_slider):
+		status["qa_power_slider"]=qa_box(scene.power_slider)
+		status["qa_power_visible"]=scene.power_slider.is_visible_in_tree()
+		status["qa_power_value"]=scene.power_slider.value
+		status["qa_power_range"]=[scene.power_slider.min_value,scene.power_slider.max_value]
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed
@@ -168,6 +215,8 @@ func _process(delta:float) -> void:
 		status["camera_ground_eye"]=scene.camera.ground_eye_last
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
+		status["source_surface_texture"]=scene.terrain_fx.textured_snapshot()
+		status["impact_contact_texture_enabled"]=ImpactContactAtlas.enabled()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))

@@ -1,0 +1,73 @@
+name: Actual short contiguous high-contact Skate rolling footage
+on:
+  push:
+    branches: ['qa/future-textured-contact-clean']
+permissions:
+  contents: read
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
+    strategy:
+      fail-fast: false
+      matrix:
+        surface: [grass, water]
+        renderer: [native]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked renderer and encoder
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil ffmpeg
+          mkdir -p review
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          if [ "${{ matrix.renderer }}" = compat ]; then
+            grep -E '^lights_and_shadows/use_physical_light_units.web=false$' godot/project.godot
+            printf '[rendering]\nlights_and_shadows/use_physical_light_units=false\n' > godot/override.cfg
+            cp godot/override.cfg review/qa-web-equivalent-override.cfg
+          fi
+      - name: Actual source import
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+      - name: Actual legal rolling source contact and production Skate contiguous footage A/B
+        run: |
+          set -euo pipefail
+          renderer=(--rendering-method forward_plus --rendering-driver vulkan --gpu-index 0)
+          if [ "${{ matrix.renderer }}" = compat ]; then renderer=(--rendering-method gl_compatibility); fi
+          for arm in baseline candidate; do
+            mkdir -p "review/$arm"
+            extra=()
+            if [ "$arm" = candidate ]; then extra+=(--surface-fx-textured); fi
+            timeout 3300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot "${renderer[@]}" --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/rolling_contact_skate_motion_qa.gd -- --surface-review=${{ matrix.surface }} --capture-mode --v04-world-preview --surface-review-native "${extra[@]}" --surface-output="$PWD/review/$arm" 2>&1 | tee "review/$arm/trace.log"
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/trace.log"
+          done
+          /usr/bin/python3 godot/tools/validate_rolling_contact_skate_motion.py --baseline review/baseline --candidate review/candidate --out review/actual-physical-camera-parity.json
+      - name: Encode actual contiguous 720p30 frame sequences without interpolation
+        run: |
+          set -euo pipefail
+          for arm in baseline candidate; do
+            ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i "review/$arm/frame_%04d.png" -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an "review/$arm/actual-rolling-720p30.mp4"
+            ffmpeg -v error -i "review/$arm/actual-rolling-720p30.mp4" -f null -
+          done
+          ffmpeg -hide_banner -loglevel warning -i review/baseline/actual-rolling-720p30.mp4 -i review/candidate/actual-rolling-720p30.mp4 -filter_complex "[0:v]scale=640:360[a];[1:v]scale=640:360[b];[a][b]hstack=inputs=2[v]" -map '[v]' -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an review/actual-rolling-side-by-side.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-rolling-${{ matrix.surface }}-${{ matrix.renderer }}
+          path: review/
+          compression-level: 1
