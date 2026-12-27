@@ -413,6 +413,11 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	foley.reset_wildlife_calls()
 	campaign_powerups.start_stage(self)
 	challenges.build(self)
+	if world.regional_profile is TajogaiteSurveyRegion and world.regional_profile.crest_enabled():
+		var sites:=TajogaiteCrestStations.build(world,challenges)
+		world.set_meta("tajogaite_crest_sites",sites)
+		event("tajogaite_crest_sites",{"count":sites.size(),"sites":sites,"source_only_layout":true})
+		challenges.relocate_tajogaite_ground(self)
 	shots=MAX_SHOTS
 	stage_score=0
 	impact_count=0
@@ -560,7 +565,9 @@ func prepare() -> void:
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
-	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else Vector2(MountainWorld.START,0)
+	var career_origin:=Vector2(MountainWorld.START,0)
+	if world.regional_profile is TajogaiteSurveyRegion:career_origin=world.regional_profile.launch_point()
+	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else career_origin
 	world.sync_region(Vector3(launch_xz.x,world.height(launch_xz.x,launch_xz.y),launch_xz.y))
 	var spawn_y:float=FreeExplorePlacement.seat_y(world,launch_xz,spec,aim) if exploration_mode and exploration_origin.is_finite() else (CareerLaunch.seated_y(world,launch_xz.x,launch_xz.y,spec,aim) if next_gen_career else world.height(launch_xz.x,launch_xz.y)+spec.radius+0.12)
 	if exploration_mode and exploration_origin.is_finite():spawn_y=maxf(spawn_y,exploration_seat.y)

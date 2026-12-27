@@ -11,6 +11,7 @@ var air_centers:Array[Vector3]=[]
 var ground_centers:Array[Vector3]=[]
 var rings:Array[Dictionary]=[]
 var course_heading:=0.0
+var ground_course_heading:=0.0
 var ramp:StaticBody3D
 var ramp_armed:=false
 var ramp_awarded:=false
@@ -50,10 +51,12 @@ func build(game:Node3D) -> void:
 		course_heading=IrishMappedTerrain.LAUNCH_AIM
 	elif game.world.regional_profile!=null and game.world.regional_profile.radial_launch:
 		course_heading=game.aim
+	ground_course_heading=course_heading
 	var direction:=Vector2.from_angle(course_heading)
 	var side_dir:=direction.orthogonal()
 	var side:=(-1.0 if game.biome%2==0 else 1.0)
 	var launch:=Vector2(-12.0,0.0)
+	if game.world.regional_profile is TajogaiteSurveyRegion:launch=game.world.regional_profile.launch_point()
 	var origin:Vector2=launch+direction*(35.0+game.biome*3.0)+side_dir*side*(11.5+game.biome*1.6)
 	var ground_origin:Vector2=launch+direction*(55.0+game.biome*3.0)-side_dir*side*(11.5+game.biome*1.6)
 	if game.world.regional_profile is IrishMappedTerrain:
@@ -140,6 +143,78 @@ func _safe_site(game:Node3D,q:Vector2)->bool:
 	if game.has_method("ring_site_safe"):return game.ring_site_safe(q)
 	if game.world.regional_profile is IrishMappedTerrain and not game.world.regional_profile.open_site(q):return false
 	return not game.world.outside_map(Vector3(q.x,game.world.height(q.x,q.y),q.y)) and game.world.surface_kind(q.x,q.y) not in ["LAVA","WATER"]
+
+# Called after original V3.2 station placement. Preserve all those
+# measured source sites, all air/ramp geometry and every existing ring
+# identity/count/reward. Only move three already-created nonphysical
+# visual/plane gates to an independently selected source-safe lane.
+func relocate_tajogaite_ground(game:Node3D)->bool:
+	if not game.world.regional_profile is TajogaiteSurveyRegion or not game.world.regional_profile.crest_enabled():return false
+	if ground_centers.size()!=3:return false
+	var indexes:Array[int]=[]
+	for i in rings.size():
+		if str(rings[i].sequence)=="GROUND":indexes.append(i)
+	if indexes.size()!=3:return false
+	var old:=ground_centers.duplicate()
+	var plan:=_tajogaite_ground_plan(game,game.world.regional_profile.launch_point())
+	if plan.is_empty():return false
+	ground_centers.assign(plan.centers);ground_course_heading=plan.heading
+	var ids:Array[String]=[]
+	for i in indexes:
+		var gate:Dictionary=rings[i];var ix:=int(gate.index)
+		var center:Vector3=ground_centers[ix]
+		gate.center=center;gate.normal=Vector3(cos(ground_course_heading),0,sin(ground_course_heading))
+		gate.body.global_position=center;gate.body.rotation.y=-ground_course_heading
+		rings[i]=gate;ids.append(gate.id)
+	game.event("tajogaite_ground_relocated",{"old":old,"new":ground_centers,"heading_rad":ground_course_heading,"ids":ids,"source_only_layout":true,"same_gate_sweep_and_awards":true})
+	return true
+
+func _tajogaite_ground_plan(game:Node3D,launch:Vector2)->Dictionary:
+	var w:MountainWorld=game.world;var h0:=w.height(launch.x,launch.y)
+	var candidates:Array[Dictionary]=[]
+	for sector in range(1,12):
+		for angular in [-.10,0.,.10]:
+			var heading:=TAU*sector/12.+float(angular)
+			var dir:=Vector2.from_angle(heading);var side:=dir.orthogonal()
+			# Optional lane can reward a real approach near existing visible
+			# equipment; this is static source position/angle, not a tire
+			# trajectory. Do not alter any of those ordinary target sites.
+			var visible_alignment:=0
+			for t in w.targets.get_children():
+				var delta:=Vector2(t.position.x,t.position.z)-launch
+				if delta.length()>4. and delta.length()<38. and absf(wrapf(delta.angle()-heading,-PI,PI))<.16:visible_alignment+=1
+			if visible_alignment==0:continue
+			# Source terrain affordance only: low cross-grade, consistent
+			# fall line, three real existing ring sites seven metres apart.
+			var cross:=0.;var bend:=0.;var prev_grade:=0.
+			for i in range(2,34):
+				var q:=launch+dir*float(i);var n:=w.normal_at(q.x,q.y)
+				var horiz:=Vector2(n.x,n.z)
+				var grade:=horiz.dot(dir)
+				cross+=absf(horiz.dot(side))
+				if i>2:bend+=absf(grade-prev_grade)
+				prev_grade=grade
+			for r in [14.,18.,22.]:
+				var centers:Array[Vector3]=[]
+				var h_prev:=h0;var rank:=0.
+				for i in 3:
+					var q:=launch+dir*(float(r)+7.*i)
+					if not _safe_site(game,q) or w.normal_at(q.x,q.y).y<.88:break
+					if w.targets.get_children().any(func(t):return Vector2(t.position.x,t.position.z).distance_to(q)<3.15):break
+					var h:=_ground_y(game,q.x,q.y)
+					if h_prev-h<.20:break
+					if air_centers.any(func(p):return Vector2(p.x,p.z).distance_to(q)<3.5):break
+					if is_instance_valid(ramp) and Vector2(ramp.global_position.x,ramp.global_position.z).distance_to(q)<5.0:break
+					centers.append(Vector3(q.x,h+1.15,q.y))
+					rank+=w.normal_at(q.x,q.y).y+minf(h_prev-h,3.)*.06
+					h_prev=h
+				if centers.size()==3:
+					rank-=cross/32.*4.5+bend/32.*2.2+float(r)*.012
+					rank+=mini(visible_alignment,3)*.33
+					candidates.append({"centers":centers,"heading":heading,"rank":rank})
+	if candidates.is_empty():return {}
+	candidates.sort_custom(func(a,b):return float(a.rank)>float(b.rank))
+	return candidates.front()
 
 func _make_ground_route(game:Node3D,first:int,end:int)->void:
 	for i in range(first,mini(end,ground_centers.size())):

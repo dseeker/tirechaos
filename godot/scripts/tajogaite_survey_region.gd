@@ -4,6 +4,8 @@ extends CalderaRegion
 ## and NOT the separate Hawaiian historical source. True metre units.
 const FLAG:="--tajogaite-survey-native"
 const START:=Vector2(-12,0)
+const STATION_FLAG:="--tajogaite-crest-stations-review"
+const CREST:=Vector2(175,-49)
 const STAGE_NAME:="TAJOGAITE / 2024"
 # Ordinary fictional gameplay heat sites. No eruption or current hazard claim.
 # Sites are visually and physically evaluated by identical world SDF.
@@ -35,7 +37,9 @@ func collision_height(x:float,z:float)->float:return height(x,z)
 func normal_at(x:float,z:float)->Vector3:
 	var d:=.35
 	return Vector3(height(x-d,z)-height(x+d,z),d*2.,height(x,z-d)-height(x,z+d)).normalized()
-func progress_distance(p:Vector3)->float:return START.distance_to(Vector2(p.x,p.z))
+func crest_enabled()->bool:return not OS.has_feature("web") and STATION_FLAG in OS.get_cmdline_user_args() and not "--no-tajogaite-crest-stations-review" in OS.get_cmdline_user_args()
+func launch_point()->Vector2:return CREST if crest_enabled() else START
+func progress_distance(p:Vector3)->float:return launch_point().distance_to(Vector2(p.x,p.z))
 func lava_signed_distance(x:float,z:float)->float:
 	if x<minimum.x or x>maximum.x or z<minimum.y or z>maximum.y:return 1e6
 	var distance:=1e6
@@ -54,7 +58,10 @@ func destination_positions()->Array[Vector3]:
 	return [Vector3(finish_x,height(finish_x,0),0)]
 func survey_snapshot()->Dictionary:
 	var out:=field.snapshot();out["playable_bounds_m"]=[minimum.x,maximum.x,minimum.y,maximum.y]
-	out["launch_absolute_elevation_m"]=field.absolute_height(START.x,START.y)
+	var start:=launch_point()
+	out["launch_absolute_elevation_m"]=field.absolute_height(start.x,start.y)
+	out["launch_world_xz_m"]=[start.x,start.y]
+	out["alternate_crest_review"]=crest_enabled()
 	out["measured_visual_apron_triangles"]=apron_triangles
 	if measured_normals!=null:out["measured_normal_field"]=measured_normals.snapshot()
 	return out
