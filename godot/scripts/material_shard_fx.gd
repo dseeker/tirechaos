@@ -23,7 +23,7 @@ var particles:Array[Dictionary]=[]
 var age:=0.
 var total_spawned:=0
 var peak_visible:=0
-var visible:=0
+var visible_count:=0
 var max_extent:=0.
 var min_extent:=INF
 var actual_tumbled:=0
@@ -139,7 +139,7 @@ func _build(incoming:Vector3,radius:float,energy:float,impulse:float,web:bool,bu
 func _process(delta:float)->void:
 	age+=delta
 	var cam:=get_viewport().get_camera_3d()
-	var counts:=PackedInt32Array([0,0,0]);visible=0;actual_tumbled=0
+	var counts:=PackedInt32Array([0,0,0]);visible_count=0;actual_tumbled=0
 	for q in particles:
 		if age>=float(q.life):continue
 		q.v+=Vector3.DOWN*9.82*delta;q.p+=Vector3(q.v)*delta
@@ -157,11 +157,11 @@ func _process(delta:float)->void:
 		var spin_axis:Vector3=q.axis
 		var basis:=Basis(spin_axis,spin)*initial_orientation
 		basis=basis.scaled(Vector3.ONE*float(q.scale))
-		mm.set_instance_transform(counts[i],Transform3D(basis,p));counts[i]+=1;visible+=1
+		mm.set_instance_transform(counts[i],Transform3D(basis,p));counts[i]+=1;visible_count+=1
 		actual_tumbled+=int(absf(spin)>.08)
 	for i in batches.size():batches[i].multimesh.visible_instance_count=counts[i]
-	peak_visible=maxi(peak_visible,visible)
+	peak_visible=maxi(peak_visible,visible_count)
 	if age>1.25:queue_free()
 func snapshot()->Dictionary:
-	var d:=metrics.duplicate(true);d["actual_visible"]=visible;d["actual_peak_visible"]=peak_visible;d["actual_tumbled"]=actual_tumbled
+	var d:=metrics.duplicate(true);d["actual_visible"]=visible_count;d["actual_peak_visible"]=peak_visible;d["actual_tumbled"]=actual_tumbled
 	return d
