@@ -10,6 +10,8 @@ var profile:HighlandSurveyTerrain
 var art:HighlandSurveyArt
 var output:=""
 var arm:="core"
+var limited:=false
+var safe_lookup:=false
 var bad:=0
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
@@ -45,6 +47,34 @@ func show(terrain:Object,label:String)->void:
  check(im!=null and not im.is_empty() and im.save_png(output.path_join(label+".png"))==OK,"actual native diagnostic framebuffer "+label)
  RenderingServer.render_loop_enabled=false
  await process_frame
+func safe_shader(terrain:Object)->bool:
+ var m=terrain.material;m.shader_override_enabled=true
+ var shader:Shader=m.shader_override
+ if shader==null:return false
+ var code:=shader.code
+ var raw_map:="int map_val = _region_map[pos.y * _region_map_size + pos.x];"
+ var index_header:="ivec3 get_index_coord(const vec2 uv) {"
+ if code.count(raw_map)!=2 or code.count(index_header)!=1:return false
+ code=code.replace(raw_map,"int map_val = 0; if (bounds > 0) { map_val = _region_map[pos.y * _region_map_size + pos.x]; }")
+ # Preserve valid region samples byte-for-byte, clamp only invalid array
+ # layers that upstream otherwise fetches before NONE-background clipping.
+ var regex:=RegEx.new()
+ if regex.compile("texelFetch\\(_height_maps, ([^,]+), 0\\)")!=OK:return false
+ code=regex.sub(code,"highland_probe_safe_height($1)",true)
+ if regex.compile("texelFetch\\(_control_maps, ([^,]+), 0\\)")!=OK:return false
+ code=regex.sub(code,"highland_probe_safe_control($1)",true)
+ var helper:="""vec4 highland_probe_safe_height(ivec3 coord){
+  if(coord.z<0||coord.z>=MAX_REGIONS)return vec4(0.0);
+  return texelFetch(_height_maps,coord,0);
+ }
+ vec4 highland_probe_safe_control(ivec3 coord){
+  if(coord.z<0||coord.z>=MAX_REGIONS)return vec4(uintBitsToFloat(4u),0.,0.,0.);
+  return texelFetch(_control_maps,coord,0);
+ }
+ ivec3 get_index_coord(const vec2 uv) {"""
+ code=code.replace(index_header,helper);shader.code=code;m.shader_override=shader
+ print("TERRAIN3D SAFE LOOKUP PROBE exact generated invalid region bounds guard; valid source samples unchanged")
+ return true
 func cycle(index:int)->void:
  thread("cycle-"+str(index)+"-before-construct")
  var terrain:Object
@@ -72,9 +102,11 @@ func cycle(index:int)->void:
     var a=ClassDB.instantiate("Terrain3DTextureAsset");a.name=HighlandTerrain3DBridge.ROLE_NAME[k];a.uv_scale=1.0/HighlandTerrain3DBridge.ROLE_SPAN[k];a.albedo_texture=pair[0];a.normal_texture=pair[1];terrain.assets.set_texture_asset(k,a)
    bridge.free()
   terrain.data.import_images(source_images(),Vector3(MIN_POST.x,0.,MIN_POST.y),0.,1.0)
+ if limited:terrain.mesh_size=160;terrain.mesh_lods=2
+ if safe_lookup:check(safe_shader(terrain),"exact generated safe invalid-region shader markers")
  check(terrain.data.get_regions_active().size()==100 and terrain.collision.mode==0,"actual official 100 regions and no collision")
  check(absf(float(terrain.data.get_height(Vector3(0,0,0)))-profile.height(0,0))<.025,"actual measured height aligned")
- print("TERRAIN3D NATIVE PROBE ",JSON.stringify({"arm":arm,"cycle":index,"regions":terrain.data.get_regions_active().size(),"renderer":RenderingServer.get_current_rendering_method(),"native_default_material":arm!="hybrid"}))
+ print("TERRAIN3D NATIVE PROBE ",JSON.stringify({"arm":arm,"cycle":index,"regions":terrain.data.get_regions_active().size(),"renderer":RenderingServer.get_current_rendering_method(),"native_default_material":arm!="hybrid" and not safe_lookup,"mesh_size":terrain.mesh_size,"mesh_lods":terrain.mesh_lods,"safe_invalid_lookup":safe_lookup}))
  await show(terrain,arm+"-cycle-"+str(index)+"-first")
  pose(1);await process_frame
  if arm=="hybrid":bridge.sync(eye.global_position,Vector3.ZERO)
@@ -85,6 +117,8 @@ func cycle(index:int)->void:
 func run()->void:
  for a in OS.get_cmdline_user_args():
   if a.begins_with("--probe-arm="):arm=a.trim_prefix("--probe-arm=")
+  if a=="--probe-limited":limited=true
+  if a=="--probe-safe-lookup":safe_lookup=true
   if a.begins_with("--capture-dir="):output=a.trim_prefix("--capture-dir=")
  if not arm in ["core","pbr","hybrid"] or output.is_empty() or DisplayServer.get_name()=="headless":quit(2);return
  RenderingServer.render_loop_enabled=false
