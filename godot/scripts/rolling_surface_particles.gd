@@ -26,6 +26,8 @@ var impact_pulse_cooldown:=0.
 var actual_high_contact_pulses:=0
 var actual_pulse_grass:=0
 var actual_pulse_mud:=0
+var actual_medium_shards:=0
+var actual_medium_shard_pulses:=0
 func configure(low:bool,render:bool)->void:
 	web=low;visuals=render and DisplayServer.get_name()!="headless";rng.seed=712094
 	if visuals:
@@ -41,6 +43,9 @@ func note_water_contact(actual_wet:bool,dt:float)->void:
 func reset()->void:
 	for row in items:row.clear()
 	budgets.fill(0.);emitted.fill(0);positive_ticks=0;no_positive_ticks=0;peak_live=0;peak_visible=0;visible_particles=0;peak_projected_px2=0.;projected_px2=0.;wetness=0.;last_role="";rng.seed=712094;impact_pulse_cooldown=0.;actual_high_contact_pulses=0;actual_pulse_grass=0;actual_pulse_mud=0
+	actual_medium_shards=0;actual_medium_shard_pulses=0
+	for node in get_tree().get_nodes_in_group(MaterialShardFX.GROUP):
+		if node.get_parent()==self:node.queue_free()
 	for node in pools:node.multimesh.visible_instance_count=0
 func no_contact()->void:
 	no_positive_ticks+=1
@@ -85,6 +90,15 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 		else:pulse[2]=mini(6,2+floori(intensity*2.))
 		if web:
 			for i in 6:pulse[i]=ceili(float(pulse[i])*.55)
+		# A few genuinely loaded clods are visibly solid, not another dust layer.
+		# Spend their slots from the existing fine-grain pulse budget.
+		if MaterialShardFX.enabled() and visuals and (load_ratio>=4.0 or damp):
+			var soil_slot:=3 if damp else 2
+			var medium:=MaterialShardFX.spawn(self,p+n*.035,f*speed,MaterialShardFX.SOIL,radius,.5*mass*speed*speed*.025,impulse,web,mini(pulse[soil_slot],5),true)
+			var solid_count:=int(medium.get("count",0))
+			pulse[soil_slot]=maxi(0,pulse[soil_slot]-solid_count)
+			actual_medium_shards+=solid_count
+			actual_medium_shard_pulses+=int(solid_count>0)
 		actual_pulse_grass+=pulse[1];actual_pulse_mud+=pulse[3]
 	for i in 6:
 		budgets[i]+=rates[i]*clampf(dt,.001,.05)
@@ -159,4 +173,4 @@ func _process(dt:float)->void:
 		mm.visible_instance_count=count;visible_particles+=count
 	peak_visible=maxi(peak_visible,visible_particles);peak_projected_px2=maxf(peak_projected_px2,projected_px2)
 func snapshot()->Dictionary:
-	return {"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"actual_high_contact_pulses":actual_high_contact_pulses,"actual_pulse_grass_blades":actual_pulse_grass,"actual_pulse_wet_mud":actual_pulse_mud,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}
+	return {"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"actual_high_contact_pulses":actual_high_contact_pulses,"actual_pulse_grass_blades":actual_pulse_grass,"actual_pulse_wet_mud":actual_pulse_mud,"actual_medium_shards":actual_medium_shards,"actual_medium_shard_pulses":actual_medium_shard_pulses,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}

@@ -88,7 +88,7 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	if dir.length_squared()<.1:dir=Vector3.RIGHT
 	var strength:float=s.intensity
 	var tint:=Color(.67,.52,.33,.72) if kind==0 else (Color(.50,.54,.56,.63) if kind==1 else Color(.59,.55,.49,.67))
-	tint.a=s.dust_alpha
+	tint.a=s.dust_alpha*(.70 if MaterialShardFX.enabled() and kind==0 else (.86 if MaterialShardFX.enabled() else 1.))
 	var dust:=emitter(s.dust,(dir*.6+Vector3.UP).normalized(),1.1,75,Vector2(.6,2.6+strength*2.0),Vector3(0,.35,0))
 	dust.scale_amount_min=.65
 	dust.scale_amount_max=1.5+strength*.35
@@ -98,7 +98,10 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	var quad:=QuadMesh.new();quad.size=Vector2.ONE*float(s.dust_quad_m)
 	var cloud:=ShaderMaterial.new();cloud.shader=preload("res://shaders/impact_dust.gdshader");cloud.set_shader_parameter("tint",tint)
 	quad.material=cloud;dust.mesh=quad;dust.emitting=true
-	var chips:=emitter(s.chips,(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
+	var medium_shards:Dictionary={}
+	if MaterialShardFX.enabled() and ImpactContactAtlas.enabled() and float(s.get("impulse_ns",0.))>0.:
+		medium_shards=MaterialShardFX.spawn(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
+	var chips:=emitter(maxi(1,int(s.chips)-int(medium_shards.get("count",0))),(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
 	var legacy:bool=not ImpactContactAtlas.enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
 	var pres:Dictionary=s.get("chip_visual_presentation",chip_presentation(kind,float(s.get("actual_tire_radius_m",.4)),strength,legacy))
 	chips.scale_amount_min=float(pres.scale_min);chips.scale_amount_max=float(pres.scale_max)
@@ -120,6 +123,7 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	var box:=piece.get_aabb().size
 	var actual:Dictionary={"type":piece.get_class(),"aabb_m":[box.x,box.y,box.z],"actual_scale_max":chips.scale_amount_max,"actual_max_extent_m":maxf(maxf(box.x,box.y),box.z)*chips.scale_amount_max,"actual_particle_count":chips.amount,"visual_only":true}
 	actual["texture_only"]=textured
+	if not medium_shards.is_empty():actual["medium_shards"]=medium_shards
 	if textured:
 		actual["sprite_shader"]=(piece.surface_get_material(0) as ShaderMaterial).shader.resource_path
 		actual["source_atlas"]=ImpactContactAtlas.SOURCE
