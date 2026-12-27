@@ -29,6 +29,11 @@ var parity_max:=0.0
 var build_ms:=0.0
 var guard_updates:=0
 var packed_hashes:Array[String]=[]
+var tile_eligibility:Texture2D
+var eligible_tiles:Dictionary={}
+var retained_tiers:={2:0,4:0,8:0}
+var source_max_eligible_p95:=0.0
+var source_max_eligible_error:=0.0
 static func requested()->bool:
  var flags:=OS.get_cmdline_user_args()
  return FLAG in flags and not OFF_FLAG in flags
@@ -40,6 +45,24 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
  if FileAccess.get_file_as_string("res://addons/terrain_3d/TIRE_CHAOS_PIN.txt").strip_edges()!=ARCHIVE_HASH:return _fail("pinned official addon identity mismatch")
  if a==null or a.regional_scan==null or mat==null or mat.shader.resource_path!="res://shaders/highland_regional_scan.gdshader":return _fail("verified original photographic Highland source required")
  if p.field.snapshot().original_float32_hash!=SOURCE_HASH:return _fail("exact measured source hash mismatch")
+ # Source plan explicitly keeps every original 2m and 4m high-detail
+ # tile and rejects any coarse tile with excessive actual 4m interpolation
+ # error. Only verified original 8m tiles with a measured improvement are
+ # eligible; plugin 4m/8m GPU LODs can never coarsen their previous 8m mesh.
+ var plan:=stream.highland_visual_plan
+ if plan.is_empty() or plan.manifest_sha256!=HighlandSurveyCliffDetail.HASH:return _fail("verified adaptive source tile plan required")
+ var mask:=Image.create_empty(14,14,false,Image.FORMAT_L8);mask.fill(Color.BLACK)
+ for key:Vector2i in plan.rows:
+  var row:Dictionary=plan.rows[key]
+  var p95:=float(row.p95_height_error_m["4"])
+  var maximum:=float(row.max_height_error_m["4"])
+  var tier:=int(row.spacing_m)
+  if tier==8 and p95<=.5 and maximum<=2.0 and p95<float(row.p95_height_error_m["8"]):
+   eligible_tiles[key]=true;mask.set_pixelv(key,Color.WHITE)
+   source_max_eligible_p95=maxf(source_max_eligible_p95,p95);source_max_eligible_error=maxf(source_max_eligible_error,maximum)
+  else:retained_tiers[tier]+=1
+ if eligible_tiles.size()!=69 or retained_tiers!={2:58,4:55,8:14}:return _fail("measured eligible tile cohort mismatch")
+ tile_eligibility=ImageTexture.create_from_image(mask)
  var source_bounds:=p.field.bounds()
  if not source_bounds.has_point(MIN_POST) or not source_bounds.has_point(MIN_POST+Vector2.ONE*(SIZE-1)*SPACING):return _fail("clipmap posts outside measured raster")
  # Do not read ImageTexture/Texture2DArray back from GPU or the headless
@@ -83,7 +106,7 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
  if terrain==null:return _fail("official extension instantiate failed")
  terrain.name="Terrain3D_Highland_VISUAL_ONLY";terrain.free_editor_textures=false;add_child(terrain)
  terrain.vertex_spacing=SPACING;terrain.region_size=64;terrain.collision.mode=0
- terrain.mesh_size=64;terrain.mesh_lods=7;terrain.tessellation_level=0
+ terrain.mesh_size=160;terrain.mesh_lods=2;terrain.tessellation_level=0
  var m=terrain.material
  m.world_background=0;m.projection_enabled=true;m.macro_variation_enabled=false;m.dual_scaling_enabled=true;m.auto_shader_enabled=false;m.max_regions=128
  for k in 4:
@@ -102,20 +125,53 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
  if parity_max>.025:return _fail("source clipmap post alignment failed")
  m.shader_override_enabled=true
  var shader:Shader=m.shader_override
+ var vertex_entry:="void vertex() {"
+ var geometry_set:="v_vertex.y = h;"
  var entry:="void fragment() {"
  var end:="AO_LIGHT_AFFECT = mat.ao_affect;"
- if shader==null or not shader.code.contains("varying vec3 v_vertex;") or shader.code.count(entry)!=1 or shader.code.count(end)!=1:return _fail("unexpected pinned generated shader signature")
- var insert:="""uniform vec4 highland_contact_bounds;
+ if shader==null or not shader.code.contains("varying vec3 v_vertex;") or shader.code.count(entry)!=1 or shader.code.count(end)!=1 or shader.code.count(vertex_entry)!=1 or shader.code.count(geometry_set)!=1:return _fail("unexpected pinned generated shader signature")
+ var geometry_header:="""uniform vec4 highland_contact_bounds;
  uniform vec4 highland_visual_extent;
- #include \"res://shaders/highland_regional_scan_common.gdshaderinc\"
+ uniform sampler2D highland_tile_eligibility:filter_nearest,repeat_disable;
+ bool highland_owned_tile(ivec2 k){
+  if(any(lessThan(k,ivec2(0)))||any(greaterThanEqual(k,ivec2(14))))return false;
+  vec2 center=highland_visual_extent.xy+(vec2(k)+.5)*160.;
+  return texelFetch(highland_tile_eligibility,k,0).r>.5&&!(all(greaterThanEqual(center,highland_contact_bounds.xy))&&all(lessThan(center,highland_contact_bounds.zw)));
+ }
+ float highland_owner_edge(vec2 p){
+  vec2 grid=(p-highland_visual_extent.xy)/160.;ivec2 k=ivec2(floor(grid));vec2 local=fract(grid)*160.;bool own=highland_owned_tile(k);
+  float d=1000.;
+  if(own!=highland_owned_tile(k+ivec2(-1,0)))d=min(d,local.x);
+  if(own!=highland_owned_tile(k+ivec2(1,0)))d=min(d,160.-local.x);
+  if(own!=highland_owned_tile(k+ivec2(0,-1)))d=min(d,local.y);
+  if(own!=highland_owned_tile(k+ivec2(0,1)))d=min(d,160.-local.y);
+  return d;
+ }
+ float highland_height_at(vec2 p){return texelFetch(_height_maps,get_index_coord(p*_vertex_density),0).r;}
+ float highland_original_coarse(vec2 p){
+  // Original RegionalTerrainStream 8m triangle orientation, not a
+  // new procedural height. Every coarse post exists in the exact
+  // aligned 4m source clipmap. This matches the original visual edge.
+  vec2 q=floor(p/8.)*8.;vec2 f=(p-q)/8.;
+  float a=highland_height_at(q),b=highland_height_at(q+vec2(8.,0.)),c=highland_height_at(q+vec2(0.,8.)),d=highland_height_at(q+vec2(8.,8.));
+  return f.x+f.y<=1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);
+ }
+ void vertex() {
+ """
+ var vertex_fix:="""float owner_distance=highland_owner_edge(v_vertex.xz);
+  if(owner_distance<32.)h=mix(highland_original_coarse(v_vertex.xz),h,smoothstep(12.,32.,owner_distance));
+  v_vertex.y=h;"""
+ var insert:="""#include \"res://shaders/highland_regional_scan_common.gdshaderinc\"
  void fragment() {
-  if(all(greaterThanEqual(v_vertex.xz,highland_contact_bounds.xy))&&all(lessThan(v_vertex.xz,highland_contact_bounds.zw)))discard;
-  if(any(lessThan(v_vertex.xz,highland_visual_extent.xy))||any(greaterThanEqual(v_vertex.xz,highland_visual_extent.zw)))discard;
+  vec2 tile_local=mod(v_vertex.xz-highland_visual_extent.xy,160.);
+  float mesh_edge=min(min(tile_local.x,160.-tile_local.x),min(tile_local.y,160.-tile_local.y));
+  // Keep the original exact source LOD connector at the common edge.
+  if(mesh_edge<.05||!highland_owned_tile(ivec2(floor((v_vertex.xz-highland_visual_extent.xy)/160.))))discard;
  """
  var suffix:="""
   vec2 outer_margin=min(v_vertex.xz-highland_visual_extent.xy,highland_visual_extent.zw-v_vertex.xz);
   float inner_margin=length(v_vertex.xz-clamp(v_vertex.xz,highland_contact_bounds.xy,highland_contact_bounds.zw));
-  float fade=smoothstep(0.0,140.0,min(min(outer_margin.x,outer_margin.y),inner_margin));
+  float fade=smoothstep(0.0,64.0,min(min(min(outer_margin.x,outer_margin.y),inner_margin),highland_owner_edge(v_vertex.xz)));
   // Shared original source PBR on the complementary edge. Native plugin
   // assets and controls become fully visible only beyond transition band.
   if(fade<.99999){
@@ -126,18 +182,25 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
    NORMAL=normalize(mix(mat3(VIEW_MATRIX)*normalize(hn+delta),NORMAL,fade));NORMAL_MAP_DEPTH*=fade;
   }
  """
- shader.code=shader.code.replace(entry,insert).replace(end,end+suffix)
+ shader.code=shader.code.replace(vertex_entry,geometry_header).replace(geometry_set,vertex_fix).replace(entry,insert).replace(end,end+suffix)
  var uniform_names:Array[String]=[]
  for uniform in shader.get_shader_uniform_list():uniform_names.append(str(uniform.name))
- if not "highland_contact_bounds" in uniform_names or not "scan_diff" in uniform_names:return _fail("generated source shader failed validation")
+ if not "highland_contact_bounds" in uniform_names or not "scan_diff" in uniform_names or not "highland_tile_eligibility" in uniform_names:return _fail("generated source shader failed validation")
  m.shader_override=shader
  for key in ["habitat_weights","plant_likelihood","geom_exposure","survey_light_normals","scan_diff","scan_normal","scan_arm","source_min","source_span","source_size","source_ecotones","source_leaf_linear_rgb"]:
   var value:Variant=surface_mat.get_shader_parameter(key)
   if value!=null:m.set_shader_param(key,value)
- enabled=true;status="official pinned Highland visual-only source clipmap"
- _set_original("highland_clip_enabled",true);_set_original("highland_visual_extent",EXTENT)
  m.set_shader_param("highland_visual_extent",EXTENT)
+ m.set_shader_param("highland_tile_eligibility",tile_eligibility)
+ if m.get_shader_param("highland_tile_eligibility")!=tile_eligibility or m.get_shader_param("highland_visual_extent")!=EXTENT:return _fail("official shader ownership uniforms not accepted")
+ _set_original("highland_visual_extent",EXTENT);_set_original("highland_tile_eligibility",tile_eligibility)
+ enabled=true;status="official pinned Highland visual-only source clipmap"
  sync(Vector3(HighlandSurveyTerrain.ORIGIN.x,0.,HighlandSurveyTerrain.ORIGIN.y),Vector3.ZERO)
+ var checked_guard:=Vector4(guard.position.x,guard.position.y,guard.end.x,guard.end.y)
+ if not enabled or m.get_shader_param("highland_contact_bounds")!=checked_guard:return _fail("official shader contact guard not accepted")
+ # Original renderer is clipped only after actual native ownership and
+ # guard parameters have been read back from the official active shader.
+ _set_original("highland_clip_enabled",true)
  build_ms=float(Time.get_ticks_usec()-started)/1000.0
  print("HIGHLAND TERRAIN3D ",JSON.stringify(snapshot()))
  return true
@@ -192,13 +255,24 @@ func sync(p:Vector3,v:Vector3)->void:
  for key:Vector2i in stream.fine:
   var origin:=source.minimum+Vector2(key)*TILE
   b=b.expand(origin-Vector2.ONE*TILE).expand(origin+Vector2.ONE*TILE*2.0)
+ # Complementary ownership always changes at original source tile edges.
+ var lo:=Vector2(floorf(b.position.x/TILE),floorf(b.position.y/TILE))*TILE
+ var hi:=Vector2(ceilf(b.end.x/TILE),ceilf(b.end.y/TILE))*TILE
+ b=Rect2(lo,hi-lo)
  if b==guard:return
  guard=b;guard_updates+=1
  var rect:=Vector4(b.position.x,b.position.y,b.end.x,b.end.y)
- _set_original("highland_contact_bounds",rect);terrain.material.set_shader_param("highland_contact_bounds",rect)
+ terrain.material.set_shader_param("highland_contact_bounds",rect)
+ if terrain.material.get_shader_param("highland_contact_bounds")!=rect:
+  _fail("official shader dynamic contact guard not accepted");return
+ _set_original("highland_contact_bounds",rect)
 func set_camera(camera:Camera3D)->void:
  if enabled and is_instance_valid(camera):terrain.call("set_camera",camera)
 func plugin_height(q:Vector2)->float:return float(terrain.data.get_height(Vector3(q.x,0.,q.y))) if enabled else NAN
-func uses_plugin_visual(q:Vector2)->bool:return enabled and Rect2(VIS_MIN,VIS_MAX-VIS_MIN).has_point(q) and not guard.has_point(q)
+func uses_plugin_visual(q:Vector2)->bool:
+ if not enabled or not Rect2(VIS_MIN,VIS_MAX-VIS_MIN).has_point(q) or guard.has_point(q):return false
+ var grid:=(q-VIS_MIN)/TILE
+ var k:=Vector2i(floori(grid.x),floori(grid.y));var local:=(grid-Vector2(k))*TILE
+ return eligible_tiles.has(k) and minf(minf(local.x,TILE-local.x),minf(local.y,TILE-local.y))>=.05
 func snapshot()->Dictionary:
- return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false}
+ return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0}

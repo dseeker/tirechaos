@@ -46,4 +46,15 @@ func run()->void:
 		var a:float=TAU*int(row[0])/8.;var q:Vector2=p.call("radial_site",a,float(row[1]));var l:Vector2=p.call("radial_site",a,float(row[1])+(12. if float(row[3])<3. else 95.))
 		var eye:=Vector3(q.x,w.surface_fx_height(q.x,q.y)+float(row[3]),q.y);var look:=Vector3(l.x,p.height(l.x,l.y)+(1. if float(row[3])<3. else 5.),l.y)
 		await snap(row[2],eye,look,64.)
+	# Fixed measured source ownership boundary selected from exact adaptive
+	# plan: eligible original 8m tile (3,7), preserved cliff 2m tile (3,8).
+	# Actual source-derived eye and look height, observation (not gameplay).
+	var qe:=Vector2(-720.0,-350.0);var qr:=Vector2(-720.0,-290.0)
+	var eye2:=Vector3(-80.0,p.height(-80.0,-321.0)+130.0,-321.0)
+	var look2:=Vector3(-720.0,p.height(-720.0,-321.0)+5.0,-321.0)
+	await snap("05-qualified-coarse-to-retained-cliff-edge",eye2,look2,24.0)
+	if expected:
+		var b:HighlandTerrain3DBridge=w.highland_clipmap
+		if not b.uses_plugin_visual(qe) or b.uses_plugin_visual(qr):quit(11);return
+		print("HIGHLAND TERRAIN3D ACTUAL EDGE OWNER ",JSON.stringify({"eligible_xz":[qe.x,qe.y],"eligible_plugin":b.uses_plugin_visual(qe),"retained_cliff_xz":[qr.x,qr.y],"retained_plugin":b.uses_plugin_visual(qr)}))
 	quit()

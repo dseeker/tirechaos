@@ -37,7 +37,27 @@ func run()->void:
   var coverage:=0
   for z in range(-1500,601,100):
    for x in range(-1200,901,100):coverage+=int(bridge.uses_plugin_visual(Vector2(x,z)))
-  check(coverage>300,"actual substantial distant visual coverage")
+  check(coverage>100,"actual measured-eligible distant visual coverage")
+  check(snap.eligible_source_tiles==69 and snap.retained_source_tiers=={2:58,4:55,8:14} and snap.native_max_lod_spacing_m<=8.0,"all 127 detailed/high-error original tiles retained; only 69 measured coarse eligible")
+  check(snap.eligible_source_max_p95_4m<=.5 and snap.eligible_source_max_error_4m<=2.0,"actual retained ownership source error bounds")
+  var parity:=0.0;var raw_gap:=0.0;var edges:=0
+  var profile:HighlandSurveyTerrain=w.regional_profile
+  for key:Vector2i in bridge.eligible_tiles:
+   for side in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+    if bridge.eligible_tiles.has(key+side):continue
+    edges+=1
+    var o:=profile.minimum+Vector2(key)*160.0
+    var along:=Vector2(0,1) if side.x!=0 else Vector2(1,0)
+    if side.x>0:o.x+=160.0
+    if side.y>0:o.y+=160.0
+    for d in range(0,161,4):
+     var q:=o+along*float(d)
+     var plugin:=bridge.plugin_height(q)
+     var original:=RegionalLodSeam.edge_height(profile,o,along,float(d),8)
+     if d%8==0:parity=maxf(parity,absf(plugin-original))
+     raw_gap=maxf(raw_gap,absf(plugin-original))
+  check(edges>0 and parity<=.025,"actual official plugin measured coarse boundary posts align before shader edge plateau")
+  print("HIGHLAND TERRAIN3D ADAPTIVE EDGE ",JSON.stringify({"eligible_to_retained_edges":edges,"source_coarse_post_parity_m":parity,"raw_4m_vs_8m_midpoint_gap_m":raw_gap,"shader_plateau_m":12.0,"actual_gpu_edge_visual_review_required":true}))
   var params:=PhysicsRayQueryParameters3D.create(tire+Vector3.UP*5.,tire-Vector3.UP*12.,1,[g.tire.get_rid()])
   var hit:=w.get_world_3d().direct_space_state.intersect_ray(params)
   check(not hit.is_empty() and hit.collider==w.surface,"actual original Jolt physical support body, no plugin collision")
