@@ -1,0 +1,543 @@
+{
+  "scope": "Dingle-style authored wall using 10 genuinely individually photographed Poly Haven CC0 stone source variants, NOT scanned local wall; source assets native dimensional normalization and matched source PBR, actual source terrain-aligned wall topology. Declined unrelated source group boulder_02 and all limited-license assets. Runtime source collision equals actual render mesh.",
+  "license": "CC0 https://polyhaven.com/license",
+  "source_assets": [
+    "namaqualand_boulder_05",
+    "rock_07",
+    "rock_09",
+    "rock_moss_set_02"
+  ],
+  "original_raw_source_files": [
+    {
+      "source_relative": "namaqualand_boulder_02/namaqualand_boulder_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/namaqualand_boulder_02/namaqualand_boulder_02_2k.gltf",
+      "size": 2818,
+      "md5": "9193646b820fdbc76cb9c3c77f0c5c38",
+      "sha256": "e181b722c8c8bd56f98ab8883b283b3cb3c437c372af3b831aec2f94c22fe0f2"
+    },
+    {
+      "source_relative": "namaqualand_boulder_02/namaqualand_boulder_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_02/namaqualand_boulder_02.bin",
+      "size": 2297768,
+      "md5": "aa8f2212633a07a7e9a805e90977f4fd",
+      "sha256": "0f6daa7ec9b1a92207c0b09b737ff1eec904aebc1c1eada778afa6e5eacd55c0"
+    },
+    {
+      "source_relative": "namaqualand_boulder_02/textures/namaqualand_boulder_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_02/namaqualand_boulder_02_diff_2k.jpg",
+      "size": 3867934,
+      "md5": "0f37f02ceb397383a0d0bddfaef4441d",
+      "sha256": "0f81c51224deb025079f10dad21530e77e42baad541eb766922fe8fc6e46a88e"
+    },
+    {
+      "source_relative": "namaqualand_boulder_02/textures/namaqualand_boulder_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_02/namaqualand_boulder_02_arm_2k.jpg",
+      "size": 2914937,
+      "md5": "732a68f2aeb07223278987dfcafe83ac",
+      "sha256": "2314bc882e140adba4ee2eae2873f11458b359208b59240a04ae85f2e5766014"
+    },
+    {
+      "source_relative": "namaqualand_boulder_02/textures/namaqualand_boulder_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_02/namaqualand_boulder_02_nor_gl_2k.jpg",
+      "size": 3919158,
+      "md5": "9591cab5cf9658a9eb23da834856a661",
+      "sha256": "3067767374241dec6612ad60cc806cb9e30594f784d74f19a7cda4cdc2d28cc0"
+    },
+    {
+      "source_relative": "namaqualand_boulder_05/namaqualand_boulder_05_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/namaqualand_boulder_05/namaqualand_boulder_05_2k.gltf",
+      "size": 2872,
+      "md5": "988e318ea252f5a4cb80ec1c98551b96",
+      "sha256": "d2e1f687c01176703e76b6c6d9ff7a98c868a3c6402c7d97bc17a613e9c64fcc"
+    },
+    {
+      "source_relative": "namaqualand_boulder_05/textures/namaqualand_boulder_05_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_05/namaqualand_boulder_05_arm_2k.jpg",
+      "size": 2657942,
+      "md5": "32c6fa3dd92d2090968b1f6cd6cad05e",
+      "sha256": "ee4c689c7e2f33942b2bccd8a231f300236a30eb4b465ccf1bc73c5bd8a2bdff"
+    },
+    {
+      "source_relative": "namaqualand_boulder_05/textures/namaqualand_boulder_05_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_05/namaqualand_boulder_05_nor_gl_2k.jpg",
+      "size": 4038861,
+      "md5": "04a861f1481d0bc6f77d03d65d5ca79e",
+      "sha256": "c06189c42343caf3985cda8e123423414e6f7f777c46363c6a39e8164158cf2e"
+    },
+    {
+      "source_relative": "namaqualand_boulder_05/namaqualand_boulder_05.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+      "size": 2015628,
+      "md5": "64bca194605dee7e361d43beabb3d4b7",
+      "sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c"
+    },
+    {
+      "source_relative": "namaqualand_boulder_05/textures/namaqualand_boulder_05_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_05/namaqualand_boulder_05_diff_2k.jpg",
+      "size": 3222354,
+      "md5": "741f6992b52e91007470d76eccf9465d",
+      "sha256": "2645ed1fb098c26edd1e578cf21168f35ae99dfb91125cc0984bb48290741cd1"
+    },
+    {
+      "source_relative": "rock_07/rock_07_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_07/rock_07_2k.gltf",
+      "size": 2979,
+      "md5": "903924785f3c43703b77ffd692897814",
+      "sha256": "b0ff2386f1225784707df0a07b8bfb0e35e220a42b89a2be5e9e6ac035aa2a85"
+    },
+    {
+      "source_relative": "rock_07/rock_07.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+      "size": 468936,
+      "md5": "817b2cfd1626cb06f18a825f87f58ec3",
+      "sha256": "e4a532a6d6cf4a08c288f501b790f32cba0528136a29959ce774c3cd39369e7e"
+    },
+    {
+      "source_relative": "rock_07/textures/rock_07_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_arm_2k.jpg",
+      "size": 829879,
+      "md5": "b61dd56e72420bd1e08cc8f63c5e7e0e",
+      "sha256": "d083f995ad460c53f436b335493e66d08d911df67a3106293a62521f49131fa6"
+    },
+    {
+      "source_relative": "rock_07/textures/rock_07_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_diff_2k.jpg",
+      "size": 2227207,
+      "md5": "21dec6e230e78a4a3758a93f1963e6a1",
+      "sha256": "f83d8439faccbda1c74a37421ef9bada9719eff790db000d87ba34c21bce6f72"
+    },
+    {
+      "source_relative": "rock_07/textures/rock_07_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_nor_gl_2k.jpg",
+      "size": 2781907,
+      "md5": "a0842c476bfbb004d6e1a1f479f4512c",
+      "sha256": "9d5c4dc97891ceb04861ae1194caad64b99b0b486e59572d84537e4e0df4183f"
+    },
+    {
+      "source_relative": "rock_09/rock_09_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_09/rock_09_2k.gltf",
+      "size": 2745,
+      "md5": "8b5710ab01c1e4425b898757e5cdbcf2",
+      "sha256": "f5f430215ad93e3d95755aa78c1c84a619497dfdc1ee297f8ac35df607ee03a3"
+    },
+    {
+      "source_relative": "rock_09/textures/rock_09_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_nor_gl_2k.jpg",
+      "size": 2565303,
+      "md5": "3af48ac431dd3a8ea323772a51553f63",
+      "sha256": "944b7763b6431671e07b4e7ebe082cf747e791513e27c830a3bb2dbee0246614"
+    },
+    {
+      "source_relative": "rock_09/textures/rock_09_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_diff_2k.jpg",
+      "size": 2102702,
+      "md5": "7e40809bf4257cc23795d18b349fbfe9",
+      "sha256": "657406a77530db692061b475681f98cbf1c67be81a5c422830dbe6eb36df813a"
+    },
+    {
+      "source_relative": "rock_09/rock_09.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_09/rock_09.bin",
+      "size": 286592,
+      "md5": "6f2f71c9ca594566c1a3b29da27293a1",
+      "sha256": "780c37d6fc11ca3a01c3763535ef883908b6007271a46bd446d2289ded820751"
+    },
+    {
+      "source_relative": "rock_09/textures/rock_09_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_arm_2k.jpg",
+      "size": 863180,
+      "md5": "4c994d22563b80849454e86bd4dfb6e4",
+      "sha256": "eaedeb8428079a27bc5e290a61375454035b5fcfb1e9c7d16ce4bc85313789da"
+    },
+    {
+      "source_relative": "rock_moss_set_02/rock_moss_set_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_moss_set_02/rock_moss_set_02_2k.gltf",
+      "size": 11608,
+      "md5": "6161594df6870389d65b7d95fa6461b0",
+      "sha256": "d17cf3d4ea94bdc5007b249cdc2f42c8525cf312043a90c6762361ef5c03fd4a"
+    },
+    {
+      "source_relative": "rock_moss_set_02/textures/rock_moss_set_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+      "size": 750955,
+      "md5": "338ebc76d5472e04b93c603dccc10bdc",
+      "sha256": "796cbab6ee2708f443f5a57e9081ac8747c703ab035e9cf3a438147bcde187f0"
+    },
+    {
+      "source_relative": "rock_moss_set_02/rock_moss_set_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_02/rock_moss_set_02.bin",
+      "size": 1316572,
+      "md5": "a63878339f14feceab7347cc28110eaa",
+      "sha256": "2df9d8eaaca4207529b0f613d4886d3962d0b9ffc0cdfd2bc4bf35dbcd391cb5"
+    },
+    {
+      "source_relative": "rock_moss_set_02/textures/rock_moss_set_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg",
+      "size": 1000512,
+      "md5": "18014eba605072a91ac27b2ba0ebc77a",
+      "sha256": "5d2d7095a4ad459b40d3da2c5d9083e0735484a7df6033ac696e4379fb2e86f3"
+    },
+    {
+      "source_relative": "rock_moss_set_02/textures/rock_moss_set_02_rough_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_02/rock_moss_set_02_rough_2k.jpg",
+      "size": 501755,
+      "md5": "802ec244c86d10888efad97737adc938",
+      "sha256": "89a178fc23de0c3df2f316a869bcd74a3c17bc646405a3ba66e4c6c51230a9e6"
+    }
+  ],
+  "used_geometry": [
+    {
+      "source": "namaqualand_boulder_05",
+      "name": "namaqualand_boulder_05",
+      "actual_original_source_triangles": 89618,
+      "actual_original_source_dims_m": [
+        1.3640307188034058,
+        0.7479793429374695,
+        0.5383217036724091
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 821,
+      "actual_original_normalized_surface_distance_max": 0.031775325536727905,
+      "actual_original_normalized_surface_distance_p95": 0.009072600863873959,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.015887662768363953,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_07",
+      "name": "rock_07",
+      "actual_original_source_triangles": 14844,
+      "actual_original_source_dims_m": [
+        0.3202769607305527,
+        0.16888190060853958,
+        0.14372014999389648
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 769,
+      "actual_original_normalized_surface_distance_max": 0.01803334429860115,
+      "actual_original_normalized_surface_distance_p95": 0.005884051555767653,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.009016672149300575,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_09",
+      "name": "rock_09",
+      "actual_original_source_triangles": 12416,
+      "actual_original_source_dims_m": [
+        0.144624512642622,
+        0.07400985807180405,
+        0.03286941419355571
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 756,
+      "actual_original_normalized_surface_distance_max": 0.022142410278320312,
+      "actual_original_normalized_surface_distance_p95": 0.00859807757660746,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.011071205139160156,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_0",
+      "actual_original_source_triangles": 8000,
+      "actual_original_source_dims_m": [
+        1.2063313722610474,
+        0.983646035194397,
+        0.5286718979477882
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 671,
+      "actual_original_normalized_surface_distance_max": 0.026991844177246094,
+      "actual_original_normalized_surface_distance_p95": 0.009105707053095102,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.013495922088623047,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_1",
+      "actual_original_source_triangles": 7894,
+      "actual_original_source_dims_m": [
+        1.628928303718567,
+        1.0114696025848389,
+        0.6098547168076038
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 674,
+      "actual_original_normalized_surface_distance_max": 0.013697728514671326,
+      "actual_original_normalized_surface_distance_p95": 0.006305680237710475,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.006848864257335663,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_2",
+      "actual_original_source_triangles": 7999,
+      "actual_original_source_dims_m": [
+        1.5795525908470154,
+        1.4434565305709839,
+        0.7360103391110897
+      ],
+      "actual_derivative_triangles": 1199,
+      "actual_derivative_vertices": 758,
+      "actual_original_normalized_surface_distance_max": 0.02070358395576477,
+      "actual_original_normalized_surface_distance_p95": 0.009747112169861794,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.010351791977882385,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_3",
+      "actual_original_source_triangles": 7928,
+      "actual_original_source_dims_m": [
+        2.091429352760315,
+        1.1382819414138794,
+        1.2564328610897064
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 716,
+      "actual_original_normalized_surface_distance_max": 0.015065736137330532,
+      "actual_original_normalized_surface_distance_p95": 0.006423170096240938,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.007532868068665266,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_4",
+      "actual_original_source_triangles": 8000,
+      "actual_original_source_dims_m": [
+        2.202923536300659,
+        1.551635980606079,
+        0.7684538178145885
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 673,
+      "actual_original_normalized_surface_distance_max": 0.025852549821138382,
+      "actual_original_normalized_surface_distance_p95": 0.0065839581424370405,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.012926274910569191,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_5",
+      "actual_original_source_triangles": 8000,
+      "actual_original_source_dims_m": [
+        1.9536983966827393,
+        1.5288824439048767,
+        1.3105236887931824
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 704,
+      "actual_original_normalized_surface_distance_max": 0.015390773303806782,
+      "actual_original_normalized_surface_distance_p95": 0.006306027667596936,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.007695386651903391,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    },
+    {
+      "source": "rock_moss_set_02",
+      "name": "rock_moss_set_02_6",
+      "actual_original_source_triangles": 9826,
+      "actual_original_source_dims_m": [
+        1.6930084228515625,
+        1.215146005153656,
+        0.7447943538427353
+      ],
+      "actual_derivative_triangles": 1200,
+      "actual_derivative_vertices": 722,
+      "actual_original_normalized_surface_distance_max": 0.013558018021285534,
+      "actual_original_normalized_surface_distance_p95": 0.004747721599414945,
+      "conservative_max_surface_error_m_for_0.5m_stone": 0.006779009010642767,
+      "actual_source_uv_present": true,
+      "source_mesh_crop_note": "actual source scanned surface, source coordinates normalized, genuine UV kept via Blender mesh decimation; source texture pixels sampled unaltered in color except final encoding"
+    }
+  ],
+  "used_texture_derivatives": [
+    {
+      "asset": "namaqualand_boulder_05",
+      "role": "diff",
+      "original_sha256": "2645ed1fb098c26edd1e578cf21168f35ae99dfb91125cc0984bb48290741cd1",
+      "derivative_sha256": "b7a79ca657badb79515799ad2d6eef5479cc53d6994c7f268ffc312178e975e5",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 2.4255096912384033,
+      "actual_max_abs_channel_error": 15.0,
+      "original_bytes": 3222354,
+      "derivative_bytes": 1825040,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "role": "nor_gl",
+      "original_sha256": "c06189c42343caf3985cda8e123423414e6f7f777c46363c6a39e8164158cf2e",
+      "derivative_sha256": "b59dbadb27776144190eea283d7b5a498049efe3658d6dabef215d46f0b3aaf4",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 3.4165945053100586,
+      "actual_max_abs_channel_error": 26.0,
+      "original_bytes": 4038861,
+      "derivative_bytes": 2211158,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "role": "arm",
+      "original_sha256": "ee4c689c7e2f33942b2bccd8a231f300236a30eb4b465ccf1bc73c5bd8a2bdff",
+      "derivative_sha256": "524d2fd43ec3690df0be331b37491306eb20593653688dc85212beb9d8a7c1f6",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 2.053903102874756,
+      "actual_max_abs_channel_error": 26.0,
+      "original_bytes": 2657942,
+      "derivative_bytes": 1202188,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_07",
+      "role": "diff",
+      "original_sha256": "f83d8439faccbda1c74a37421ef9bada9719eff790db000d87ba34c21bce6f72",
+      "derivative_sha256": "5fcc99ce65fccefeebf8240f14cd8e45968a6e555d09b68750d5f59544daa805",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 1.8021039962768555,
+      "actual_max_abs_channel_error": 14.0,
+      "original_bytes": 2227207,
+      "derivative_bytes": 1198912,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_07",
+      "role": "nor_gl",
+      "original_sha256": "9d5c4dc97891ceb04861ae1194caad64b99b0b486e59572d84537e4e0df4183f",
+      "derivative_sha256": "19b965e8d40d53ccc807a8a1232eb476557552a541b1dcf5c37ab9d867979cd0",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 2.4386303424835205,
+      "actual_max_abs_channel_error": 23.0,
+      "original_bytes": 2781907,
+      "derivative_bytes": 1410769,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_07",
+      "role": "arm",
+      "original_sha256": "d083f995ad460c53f436b335493e66d08d911df67a3106293a62521f49131fa6",
+      "derivative_sha256": "e44faa40df62d1556b63a7de67917da520d54feecf7ed136da3bbb98a5007e53",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 0.7628214359283447,
+      "actual_max_abs_channel_error": 15.0,
+      "original_bytes": 829879,
+      "derivative_bytes": 447948,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_09",
+      "role": "diff",
+      "original_sha256": "657406a77530db692061b475681f98cbf1c67be81a5c422830dbe6eb36df813a",
+      "derivative_sha256": "b216d176bb501d65e32ab3108a4f9db9371aa58596f8f27b51cc2192dcbed835",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 1.7433574199676514,
+      "actual_max_abs_channel_error": 14.0,
+      "original_bytes": 2102702,
+      "derivative_bytes": 1141206,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_09",
+      "role": "nor_gl",
+      "original_sha256": "944b7763b6431671e07b4e7ebe082cf747e791513e27c830a3bb2dbee0246614",
+      "derivative_sha256": "cfc82e23ff77b1aafe019393dc5f0afb77239f367834989c814f802d76c6540e",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 2.0824763774871826,
+      "actual_max_abs_channel_error": 22.0,
+      "original_bytes": 2565303,
+      "derivative_bytes": 1309820,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_09",
+      "role": "arm",
+      "original_sha256": "eaedeb8428079a27bc5e290a61375454035b5fcfb1e9c7d16ce4bc85313789da",
+      "derivative_sha256": "44edc1e304d9dc21fbdb9066eecb99590e2dd86804296f62c9c8da6effc1d2a3",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 0.7807015776634216,
+      "actual_max_abs_channel_error": 15.0,
+      "original_bytes": 863180,
+      "derivative_bytes": 477774,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_moss_set_02",
+      "role": "diff",
+      "original_sha256": "796cbab6ee2708f443f5a57e9081ac8747c703ab035e9cf3a438147bcde187f0",
+      "derivative_sha256": "412da581c771ee039acde89f82e203f2d9c075f46ec2abf10f5232435bc08669",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 0.6583219766616821,
+      "actual_max_abs_channel_error": 7.0,
+      "original_bytes": 750955,
+      "derivative_bytes": 971900,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_moss_set_02",
+      "role": "nor_gl",
+      "original_sha256": "5d2d7095a4ad459b40d3da2c5d9083e0735484a7df6033ac696e4379fb2e86f3",
+      "derivative_sha256": "0ddb25ff3487f43fb230c2d644154d7c6e57f0a1ee4c83115a964c37e763e276",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 2.2572057247161865,
+      "actual_max_abs_channel_error": 25.0,
+      "original_bytes": 1000512,
+      "derivative_bytes": 1542036,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    },
+    {
+      "asset": "rock_moss_set_02",
+      "role": "rough",
+      "original_sha256": "89a178fc23de0c3df2f316a869bcd74a3c17bc646405a3ba66e4c6c51230a9e6",
+      "derivative_sha256": "95306baba1f074a8cec58a5855d0f25f109b0f3e1e8722ea97e012625205485b",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "actual_rgb_rmse_0to255": 0.6649519205093384,
+      "actual_max_abs_channel_error": 8.0,
+      "original_bytes": 501755,
+      "derivative_bytes": 604393,
+      "note": "source 2K JPEG decoded and re-encoded only, no changed color grade or invented material"
+    }
+  ],
+  "derivative_glb_sha256": "efd716d8ffb28108ad3f26eb381d2c45860cf520d04ea68639123db47221bbc1",
+  "derivative_glb_size": 14732612
+}

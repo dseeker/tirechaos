@@ -41,6 +41,7 @@ STAGE_MACOS
 godot --version | grep -q '^4\.8\.stable\.'
 python3 "$project/tools/install_voxel_tools.py" --project "$project"
 python3 "$project/tools/install_terrain3d_pinned.py"
+python3 "$project/tools/stage_irish_dingle_native.py" --project "$project"
 godot --headless --path "$project" --editor --import --quit
 godot --headless --path "$project" --export-release 'macOS Apple Silicon' "$work/package/TireChaos.app"
 test -d "$work/package/TireChaos.app"
@@ -55,6 +56,8 @@ cp "$project/assets/elevation/NOTICES.txt" "$package/ELEVATION-NOTICES.txt"
 cp "$project/assets/elevation/everest/NOTICES.txt" "$package/EVEREST-ELEVATION-NOTICES.txt"
 cp "$project/assets/audio/field/SOURCES.md" "$package/AUDIO-SOURCES.md"
 cp "$project/MACOS-README.md" "$package/MACOS-README.md"
+cp "$project/IRISH-DINGLE-SOURCE.md" "$package/IRISH-DINGLE-SOURCE.md"
+cp "$project/assets/elevation/irish_dingle_native/NOTICE.md" "$package/IRISH-DINGLE-NOTICE.md"
 printf 'Tire Chaos %s\nSource: %s\nExporter: %s\nArchitecture: arm64\nSigning: Built-in ad hoc, not notarized\n' "$version" "$source_sha" "$(godot --version)" > "$package/BUILD-INFO.txt"
 # Preserve Unix mode, symlinks and the signed app bundle without modifying it.
 (cd "$package"; zip -q -r -y "$work/preview.zip" .)

@@ -1,0 +1,70 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+  "old_coarse_attribution": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157 OSGM15",
+  "original_05m_dtm_sha256": {
+    "430000_598000": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+    "431000_597000": "8f39b021822a760766ab153331482c2be73268cfa0f7d345a1d7459de9c4e852",
+    "431000_598000": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+    "431000_599000": "edc12fc416658c959be7ca4881ca7ad63a8b1ea967916c541c0ef412f274264f"
+  },
+  "original_old_context_sha256": "d4b4794360afb1a5dc0b63eb671bef12191ffc4587881f4e8b3228f4608207bc",
+  "original_old_far_sha256": "4837a31d4606a95979f70785ce71d5f7f08ec939d8799d51876d219f107859e2",
+  "original_old_land_mask_sha256": "ae71e8c23eabfd1200d8de11d9987666a59ded0414874dc3e9b5f7b119e6497e",
+  "world_source_origin_xz": [
+    -1230,
+    -1470
+  ],
+  "source_grid_size": [
+    1001,
+    1501
+  ],
+  "actual_selected_40m_cells": 493,
+  "actual_replaced_area_m2": 788800,
+  "actual_old_triangles_removed": 986,
+  "actual_new_2m_triangles": 394400,
+  "actual_unique_selected_nodes": 200646,
+  "actual_pure_source_nodes": 180200,
+  "actual_authored_edge_blend_nodes": 20446,
+  "actual_boundary_nodes": 6878,
+  "actual_exact_shared_source_edge_posts": 17094,
+  "actual_old_outer_height_float32_max_error_m": 7.62939453125e-06,
+  "actual_old_outer_unquantized_normal_error": 2.5438405243138006e-16,
+  "actual_quantized_normal_max_error": 2.622143048944599e-05,
+  "actual_old_edge_width_m": 6.0,
+  "actual_max_source_old_residual_in_authored_blend_m": 2.4633846721190196,
+  "actual_unsafe_edge_guard_passes": 6,
+  "actual_min_distance_to_physical_domain_m": 40.0,
+  "physical_domain_xz": [
+    -230,
+    -70,
+    90,
+    250
+  ],
+  "original_collar_xz": [
+    -270,
+    -110,
+    130,
+    290
+  ],
+  "actual_source_relief_diff_m_p50_p90_p99_max": [
+    0.3027635574343708,
+    0.9866109435666666,
+    2.070809393851034,
+    4.003256181762694
+  ],
+  "rejected_coarse_cells": {
+    "collar_or_physical": 100,
+    "incomplete_actual_source": 2975,
+    "old_classified_nonland": 12,
+    "unsafe_old_edge_relief_transition": 170
+  },
+  "actual_pure_source_interior_max_height_error_m": 7.291748033821932e-06,
+  "raw_sha256": "736c47dd8c4a8e4761590cfaf08e102a758e8bb521822d5267af19cb9aba09c2",
+  "raw_bytes": 2178094,
+  "compressed_sha256": "1caad05fab7e9abcbc316a6c50b1e90bdb20e2cf411b7991b8d133a62bde2be2",
+  "compressed_bytes": 1932627,
+  "codec": "zlib, IDF2 header (5x32bit), per-cell two old grid indices and 441 packed height f32 plus normalized i16x3",
+  "scope": "Distant scenery only, explicit 40m or greater buffer outside actual physical 320m source and existing collar; no collision or score changes. Exact real source geometry inside measured cells, separately authored 6m local boundary loft to unchanged coarse geometry. Patch ownership only selected 40m land cells; no overlay."
+}

@@ -1,0 +1,81 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed under CC BY 4.0",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157 OSGM15",
+  "source_original_dsm_sha256": "067407f44f75e262a16e49f5a098068599dd1f8c5902c236fcfd5d2a2731dac3",
+  "source_original_dtm_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+  "existing_relief_audit_sha256": "50329aaffcea0b694a25e936add57657bf56d06d313335de7b6fc8399aaf8490",
+  "actual_cells": 12,
+  "actual_same_source_2m_faces_replaced": 9600,
+  "actual_true_half_m_faces": 153600,
+  "actual_unique_selected_posts": 77681,
+  "actual_pure_dsm_posts": 67250,
+  "actual_authored_3m_transition_posts": 10431,
+  "actual_raised_over_dtm_posts_ge_0_3m": 1448,
+  "actual_raised_over_dtm_posts_ge_0_6m": 829,
+  "actual_residual_p50_p95_p99_max_m": [
+    0.0,
+    0.050312042236328125,
+    0.6742457389831539,
+    1.4650392532348633
+  ],
+  "actual_min_clearance_m": 40.0,
+  "actual_physical_colliders": 0,
+  "actual_edge_f32_error_m": 9.5367431640625e-07,
+  "actual_pure_dsm_f32_error_m": 8.144836414203382e-07,
+  "raw_bytes": 787436,
+  "raw_sha256": "39eedd6e86af4573502f945088df9f5f0993f179e5fa44548e8d3f8e1a0c9aac",
+  "compressed_bytes": 722489,
+  "compressed_sha256": "c2af79c91a200a1422de3b9e80be947206958e9f8723ea99f88ed1a8e4ebb779",
+  "source_grid_cells_j_i": [
+    [
+      37,
+      21
+    ],
+    [
+      37,
+      22
+    ],
+    [
+      38,
+      21
+    ],
+    [
+      38,
+      22
+    ],
+    [
+      39,
+      22
+    ],
+    [
+      40,
+      22
+    ],
+    [
+      40,
+      23
+    ],
+    [
+      41,
+      22
+    ],
+    [
+      41,
+      23
+    ],
+    [
+      42,
+      23
+    ],
+    [
+      43,
+      23
+    ],
+    [
+      44,
+      23
+    ]
+  ],
+  "scope": "Actual raised surface geometry, not classified wall/vegetation or object scan. Visual only in source-supported remote area beyond physical domain. Replaces same-owner true 2m faces, not an overlay."
+}
