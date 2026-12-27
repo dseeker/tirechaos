@@ -69,6 +69,26 @@ def adjust_import(path: Path, exact_data: bool = False):
     s = re.sub(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
     path.write_text(s)
 
+def configure_input_helper_runtime(stage: Path):
+    # This optional addon is pure GDScript. Copy only its exact pinned
+    # runtime and redistribution notices, never its upstream editor/update
+    # plugin or any native GDExtension. Even OFF, static preload must resolve.
+    adapter = ROOT / "scripts/input_device_menu_hints.gd"
+    if not adapter.is_file():
+        return
+    source = ROOT / "addons/input_helper"
+    target = stage / "addons/input_helper"
+    permitted = {"input_helper.gd", "input_helper.gd.uid", "settings.gd",
+                 "settings.gd.uid", "LICENSE", "SOURCE.md"}
+    if not source.is_dir() or any(not (source / name).is_file() for name in permitted):
+        raise RuntimeError("Pinned Input Helper runtime is incomplete")
+    target.mkdir(parents=True, exist_ok=True)
+    if any(entry.name not in permitted for entry in target.iterdir()):
+        raise RuntimeError("Unexpected editor or other addon files in Web Input Helper staging")
+    for name in sorted(permitted):
+        shutil.copy2(source / name, target / name)
+
+
 def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
     marker = stage / ".tire-chaos-web-staging"
     if stage.exists() and any(stage.iterdir()) and not (reuse and marker.is_file()):
@@ -80,6 +100,7 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
         shutil.copytree(ROOT / name, stage / name, dirs_exist_ok=True)
     for name in ("project.godot", "export_presets.cfg", "LICENSE"):
         shutil.copy2(ROOT / name, stage / name)
+    configure_input_helper_runtime(stage)
     if (stage / "addons/zylann.voxel").exists():
         raise RuntimeError("Native Voxel Tools addon is not supported by Web exports")
     marker.write_text("Browser build only; source is preserved.\n")
