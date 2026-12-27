@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: irish-regional-chroma-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   actual:
     strategy:
@@ -41,6 +44,7 @@ jobs:
           godot --headless --path godot --editor --import --quit 2>&1 | tee "$DINGLE_NATIVE_OUTPUT/import.log"
           ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$DINGLE_NATIVE_OUTPUT/import.log"
       - name: Exact actual normal legal routes and terminal
+        timeout-minutes: 40
         run: |
           set -euo pipefail
           out="$DINGLE_NATIVE_OUTPUT"
@@ -50,6 +54,7 @@ jobs:
           grep -q '"path_m":241.037640886381' "$out/natural.log"
           grep -q '"score":522' "$out/natural.log"
       - name: Genuine native 720p source contact and distant regional camera views
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           out="$DINGLE_NATIVE_OUTPUT"
