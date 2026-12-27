@@ -16,6 +16,8 @@ The version numbers below are **feature milestones, not dates**. We increment th
 
 **Verified public baseline (27 December):** [v0.4.1-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.1-preview), commit `76eb5dfef88976af66cb31059c33b20883078ce5`, [production workflow](https://github.com/dseeker/tirechaos/actions/runs/52022235756). All nine jobs succeeded; native regression covered 266 unique suites, 7,364 assertions and 100 trace checks. An actual exported browser career run travelled 1,017.67 m, scored 883 points, settled naturally and returned to READY after three seconds in the same world. The public Web files matched the built artifact; Windows, Linux and Apple Silicon packages are published. Native compile/package coverage is not a GPU quality or Mac launch claim. Advanced source scans and cinema lens work remain independent development branches, not part of this release.
 
+**All-tire art and marketing production (27 December):** [15-class stock/livery/fitting photoreal source audit](godot/docs/TIRE-CUSTOMIZATION-ROADMAP.md) and [mid-run cinematic gameplay capture / revised trailer](docs/MEDIA-PRODUCTION-ROADMAP.md). Treat these as separate explicit lanes, not incidental screenshots or a single shared scan; neither blocks an independently verified bug-fix release.
+
 ## Release train
 
 | Version | Milestone | What must be ready | Status |
