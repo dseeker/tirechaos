@@ -12,12 +12,16 @@ const AUTHORED_HAZARDS:Array[Vector4]=[
 	Vector4(143,76,15,12),Vector4(282,-88,13,9),
 	Vector4(405,75,15,10),Vector4(520,-111,18,11)]
 var field:=TajogaiteSurveyField.new()
+var measured_normals:TajogaiteMeasuredNormalField
 var loaded:=false
 var apron_triangles:=0
 func configure(index:int=3)->void:
 	super.configure(index)
 	loaded=field.initialize()
 	if not loaded:return
+	if TajogaiteMeasuredNormalField.requested():
+		measured_normals=TajogaiteMeasuredNormalField.new()
+		if not measured_normals.initialize():push_warning("Tajogaite measured visual normals unavailable: "+measured_normals.status)
 	radial_launch=true
 	minimum=TajogaiteSurveyField.MINIMUM;maximum=TajogaiteSurveyField.MAXIMUM
 	coarse_spacing_m=8;fine_spacing_m=1;dense_geometry=true
@@ -52,11 +56,15 @@ func survey_snapshot()->Dictionary:
 	var out:=field.snapshot();out["playable_bounds_m"]=[minimum.x,maximum.x,minimum.y,maximum.y]
 	out["launch_absolute_elevation_m"]=field.absolute_height(START.x,START.y)
 	out["measured_visual_apron_triangles"]=apron_triangles
+	if measured_normals!=null:out["measured_normal_field"]=measured_normals.snapshot()
 	return out
 func material()->ShaderMaterial:
 	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/tajogaite_survey.gdshader")
 	mat.set_shader_parameter("authored_heat_sites",PackedVector4Array(AUTHORED_HAZARDS))
 	if field.photo_texture!=null:mat.set_shader_parameter("source_ortho",field.photo_texture)
+	if measured_normals!=null and measured_normals.texture!=null:
+		mat.set_shader_parameter("measured_normal",measured_normals.texture)
+		mat.set_shader_parameter("use_measured_normal",true)
 	for key in ["albedo","normal","roughness"]:
 		mat.set_shader_parameter("rock_"+key,load("res://assets/terrain/caldera_dark_rock_%s.jpg"%key))
 	return mat

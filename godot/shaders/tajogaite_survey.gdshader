@@ -4,6 +4,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // photographed illumination is not calibrated albedo; use its geographic
 // tone/color together with existing licensed local rock scan detail.
 uniform sampler2D source_ortho:source_color,filter_linear_mipmap_anisotropic,repeat_disable;
+uniform sampler2D measured_normal:filter_linear_mipmap_anisotropic,repeat_disable;
+uniform bool use_measured_normal=false;
 uniform sampler2D rock_albedo:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D rock_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D rock_roughness:filter_linear_mipmap_anisotropic,repeat_enable;
@@ -39,6 +41,18 @@ void fragment(){
 	vec2 uv=(vec2(847.866,470.111)-world_p.xz)/vec2(1177.070,931.331);
 	vec3 photo=texture(source_ortho,uv).rgb;
 	vec3 n=normalize(world_n);
+	// Genuine georeferenced slope normal, decoded from the upward
+	// octahedral hemisphere. No gain, displacement or inferred lithology.
+	// Keep the full masked stencil: filtered samples touching voids fall
+	// back to the existing measured mesh, never extrapolate a normal.
+	if(use_measured_normal){
+		vec3 sample_normal=texture(measured_normal,uv).rgb;
+		vec2 oct=sample_normal.rg*2.-1.;
+		vec3 survey_n=normalize(vec3(oct.x,max(0.,1.-abs(oct.x)-abs(oct.y)),oct.y));
+		float valid=smoothstep(.995,1.,sample_normal.b);
+		float compatible=smoothstep(.05,.4,dot(n,survey_n));
+		n=normalize(mix(n,survey_n,valid*compatible));
+	}
 	vec3 w=pow(abs(n),vec3(4.));w/=max(.001,w.x+w.y+w.z);
 	float near_weight=(1.-smoothstep(8.,95.,length(VERTEX)))*(distant_backdrop?0.:1.);
 	float fine_weight=(1.-smoothstep(5.,40.,length(VERTEX)))*near_weight;

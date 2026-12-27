@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "source_dataset": "OTDS.022026.4083.6",
+  "source_sha256": "8d96fb8d9eeaba259081aca8da329fee622aba5debed0a727176d3ef1e9915f9",
+  "source_resolution_m": 0.2001139999999981,
+  "license": "CC BY 4.0",
+  "doi": "10.5069/G9M61HHW",
+  "source_date": "2024-07-18",
+  "source_crs": "EPSG:4083",
+  "photo_bbox_epsg4083": [
+    218900.634,
+    3168160.28,
+    220077.704,
+    3169091.611
+  ],
+  "grid_shape": [
+    3924,
+    3104
+  ],
+  "grid_spacing_m": [
+    0.29996687054026683,
+    0.30004220360832423
+  ],
+  "projection": "same exact PNOA 2024 orthophoto UV; +world x west, +world z north",
+  "description": "Measured DSM central derivatives after bilinear .30m resample; complete original 3x3 neighborhood mask plus complete derivative stencil, no fill. Only normal, no displacement, no physical terrain change; not lithology.",
+  "oct_encoding": "R/G octahedral world normal x/z, upward y reconstructed; B validity 255 or 0; invalid RG neutral",
+  "valid_posts": 9874585,
+  "invalid_posts": 2305511,
+  "tilt_degrees_percentiles": {
+    "0": 0.013033545576035976,
+    "25": 20.569900512695312,
+    "50": 28.551176071166992,
+    "75": 32.56075668334961,
+    "95": 38.89476776123047,
+    "99": 55.861698150634766,
+    "100": 87.41918182373047
+  },
+  "quantization_error_degrees_percentiles": {
+    "0": 0.0,
+    "50": 0.3045456111431122,
+    "95": 0.5598809123039246,
+    "99": 0.6778197884559631,
+    "100": 0.9387862086296082
+  },
+  "png_bytes": 11034240,
+  "png_sha256": "339af508c65c9ab00956d855e8ae7d11ef09c5d0f4132d3248e712a3aabee929",
+  "chunks": [
+    {
+      "file": "measured_normal_00.bin",
+      "bytes": 1200000,
+      "sha256": "84c1cd969db222502a33c30dd737359f09792c005ecd6957ef0f9e8e8f20f53f"
+    },
+    {
+      "file": "measured_normal_01.bin",
+      "bytes": 1200000,
+      "sha256": "8c802d677bd3c7df4fbdc63ffb58a6f5f488ca0aea3efa44f811e256fe470ed3"
+    },
+    {
+      "file": "measured_normal_02.bin",
+      "bytes": 1200000,
+      "sha256": "2d14141d419477fbed90de4d255dad2e7d96966b2fb7005d4f42181b19c690c9"
+    },
+    {
+      "file": "measured_normal_03.bin",
+      "bytes": 1200000,
+      "sha256": "b893b312e6e3fdca67e37f606d5cf6f48e5cf0f0ceeb6d7983896ee1a7933eb7"
+    },
+    {
+      "file": "measured_normal_04.bin",
+      "bytes": 1200000,
+      "sha256": "fedd3713799b2efb5322ec977039ee7cecc171a8a24f22924f76cee27e0f376f"
+    },
+    {
+      "file": "measured_normal_05.bin",
+      "bytes": 1200000,
+      "sha256": "3d27032761af7e9566f2f8dea026edfadf32183774b3b5cfdf7c14f4243d6148"
+    },
+    {
+      "file": "measured_normal_06.bin",
+      "bytes": 1200000,
+      "sha256": "e504ad9aa41fbc89c74ebc3c416df9e8f9a55a736cccb7a17f3d9410fcad6b35"
+    },
+    {
+      "file": "measured_normal_07.bin",
+      "bytes": 1200000,
+      "sha256": "c09a159d7ad72142ddafa417fff40f638e2147f76235bf64c244a01ca24f9271"
+    },
+    {
+      "file": "measured_normal_08.bin",
+      "bytes": 1200000,
+      "sha256": "fb332a0ad03415837497f4db050c9e707ea6512948b2f744194dc612c3bdf18e"
+    },
+    {
+      "file": "measured_normal_09.bin",
+      "bytes": 234240,
+      "sha256": "7a9aac71284a2742a7142dbcbc89800e0c8c9dc684c92f3416ce6f47fe956a34"
+    }
+  ]
+}

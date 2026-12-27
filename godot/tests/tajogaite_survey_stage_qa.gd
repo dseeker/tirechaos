@@ -7,6 +7,7 @@ var native_dir:=""
 var baseline:=false
 var target_replay:=false
 var proof_count:=0
+var normal_review:=false
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,msg:String)->void:
 	checks+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+msg)
@@ -37,6 +38,7 @@ func run()->void:
 		if a.begins_with("--capture-dir="):native_dir=a.trim_prefix("--capture-dir=")
 		if a=="--taj-proof-baseline":baseline=true
 		if a=="--taj-proof-target-replay":target_replay=true
+		if a=="--taj-proof-normal-review":normal_review=true
 	if not native_dir.is_empty() and DisplayServer.get_name()!="headless":
 		DirAccess.make_dir_recursive_absolute(native_dir)
 		RenderingServer.render_loop_enabled=false
@@ -60,6 +62,10 @@ func run()->void:
 	if not baseline:
 		var p:=w.regional_profile as TajogaiteSurveyRegion
 		print("TAJ_SOURCE ",JSON.stringify(p.survey_snapshot()))
+		if TajogaiteMeasuredNormalField.requested():
+			check(p.measured_normals!=null and p.measured_normals.verified and p.measured_normals.witness_count==10,"verified measured sub-metre source normal data, encoding, registration and void witnesses")
+			if not native_dir.is_empty():check(p.measured_normals.texture!=null and p.measured_normals.texture.get_size()==Vector2(3924,3104) and bool(w.ground_material.get_shader_parameter("use_measured_normal")),"actual native shader uses genuine measured normal texture")
+		else:check(p.measured_normals==null and not bool(w.ground_material.get_shader_parameter("use_measured_normal")),"ordinary source unchanged without explicit normal flag")
 		check(w.physical_bounds()==[-142.,658.,-240.,240.] and w.regional_stream.coarse.size()==15,"800x480m actual playable source, 15 tiles")
 		check(p.field.values.size()==1178*933 and p.field.sample_post(-12,0)>1048.9 and p.field.sample_post(-12,0)<1049.2,"resampled measured 1m launch elevation independently pinned")
 		check(p.field.sample_post(848,470)==TajogaiteSurveyField.NODATA,"source nodata not fabricated")
@@ -152,6 +158,7 @@ func run()->void:
 					if not native_dir.is_empty() and heated_moving>=60 and not FileAccess.file_exists(native_dir.path_join("02c-sustained-heat.png")):await snap(g,"02c-sustained-heat")
 			if not native_dir.is_empty() and not captured_live and g.state=="RUNNING" and g.total_path>22.:
 				await snap(g,"01-natural-roll");captured_live=true
+				if normal_review:break
 			if not native_dir.is_empty() and not captured_hit and g.career_hits.hits.size()>0 and g.state=="RUNNING":
 				await snap(g,"02-genuine-target-impact");captured_hit=true
 			if g.state!="RUNNING":break
