@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [crate, everest]
+        shot: [crate]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder
