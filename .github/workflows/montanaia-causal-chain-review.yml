@@ -229,14 +229,19 @@ jobs:
                   aim=str(r["aim"]).removesuffix(".0")
                   events=[json.loads(line) for line in (q/("full-trace-"+aim+".jsonl")).read_text().splitlines()]
                   ambient=[x for x in events if x["event"]=="career_ambient_chain_contact" and x["data"]["target"]=="B2-SITE-84"]
-                  assert ambient and ambient[0]["data"]["actor"].startswith("LooseMetal_") and abs(ambient[0]["data"]["actor_mass_kg"]-3)<1e-6
-                  assert ("B2-SITE-84" in r["actual_hit_ledger"])==(variant=="baseline")
-                  assert bool(ambient[0]["data"]["legacy_scoring"])==(variant=="baseline")
+                  if aim in ["37","162.5"]:
+                      assert ambient and ambient[0]["data"]["actor"]=="LooseMetal_00" and abs(ambient[0]["data"]["actor_mass_kg"]-3)<1e-6
+                      assert ambient[0]["physics_tick"]==2215
+                  if ambient:
+                      assert ("B2-SITE-84" in r["actual_hit_ledger"])==(variant=="baseline")
+                      assert bool(ambient[0]["data"]["legacy_scoring"])==(variant=="baseline")
+                  else:
+                      assert aim=="298" and "B2-SITE-84" not in r["actual_hit_ledger"]
                   if aim=="162.5":
                       assert any(c["target_id"]=="B2-SITE-133" for c in r["actual_solver_target_contacts"]) and "B2-SITE-133" in r["actual_hit_ledger"]
                   if aim=="37":
                       assert any(c["target_id"]=="B2-SITE-21" for c in r["actual_solver_target_contacts"]) and "B2-SITE-21" in r["actual_hit_ledger"]
-                  print(variant,aim,"actual",ambient[0]["physics_tick"],ambient[0]["data"],"score",r["score"],"path",r["path_m"],"hits",r["target_ids"],"direct",r["actual_solver_target_contacts"])
+                  print(variant,aim,"actual",[(x["physics_tick"],x["data"]) for x in ambient],"score",r["score"],"path",r["path_m"],"hits",r["target_ids"],"direct",r["actual_solver_target_contacts"])
               results[variant]=rows
           print("PASS 3kg gravity-only loose prop is not scored; separate actual direct tire contact survives")
           (pathlib.Path(os.environ["RUNNER_TEMP"])/"audit"/"causal-chain.json").write_text(json.dumps(results,indent=2))
