@@ -387,6 +387,11 @@ def run_suite(suite,args,out):
         # All other suites retain their existing requested wall budget.
         # Both complete natural geographic campaigns can legitimately take over six wall-clock minutes on shared CI runners.
         suite_timeout=max(args.timeout,720) if name in ("dolomite_survey_natural_career","dolomite_survey_dense_natural_career") else args.timeout
+        # Mapped Irish has a documented ~717 s natural terminal; two shared CI
+        # runners reached only ~697–700 simulated seconds in 360 wall seconds.
+        # Preserve the actual release, 900 s physics bound, and terminal trace
+        # assertions; allow the same natural simulation enough wall time.
+        if name=="irish_mapped_natural": suite_timeout=max(args.timeout,600)
         logtext=run_logged(cmd,log,suite_timeout,env)
         traces=sorted(out.glob(f"{name}*.jsonl"))
         # Prefix match should not include e.g. storm100 artifacts from other scripts.
