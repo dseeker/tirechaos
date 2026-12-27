@@ -50,6 +50,7 @@ var last_tire_prime:=Vector3.INF
 var stable_layers:Array[Dictionary]=[{}, {}, {}]
 var stable_natural_empty:Array[Dictionary]=[{}, {}, {}]
 var stable_plan_cache:Array[Dictionary]=[{}, {}, {}]
+var stable_core_cache:Dictionary={}
 var stable_counts:Array[int]=[0,0,0]
 var stable_triangles:Array[int]=[0,0,0]
 var stable_builds:=0
@@ -59,6 +60,7 @@ var stable_priming:=false
 var stable_near_added:=0
 var stable_near_removed:=0
 var stable_prime_near_added:=0
+var max_incremental_build_ms:=0.
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
@@ -470,7 +472,7 @@ func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
 		if tier==(1 if stable_stream else 2):blocked_near+=1
-	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
 
 # Stable visual streaming policy: independent deterministic root strata. The
 # sparse core never changes mesh as the camera moves. Additional detail and
@@ -486,27 +488,31 @@ func _stable_ranges(layer:int)->Vector2:
 func _stable_size(layer:int)->float:return CLOSE_CELL if layer==2 else CELL
 func _stable_limits(layer:int)->Vector2i:
 	# Separate reserves: coarse geometry can never consume the turf budget.
-	if low:return [Vector2i(1050,190000),Vector2i(1850,260000),Vector2i(1300,140000)][layer]
-	return [Vector2i(2500,420000),Vector2i(4500,780000),Vector2i(2500,250000)][layer]
+	if low:return [Vector2i(1000,150000),Vector2i(1400,250000),Vector2i(1800,190000)][layer]
+	return [Vector2i(2000,300000),Vector2i(3500,800000),Vector2i(4000,350000)][layer]
 
 func _stable_cell_center(key:Vector2i,layer:int)->Vector2:
 	return (Vector2(key)+Vector2.ONE*.5)*_stable_size(layer)
 
 func _stable_load_radius(layer:int)->float:
-	return _stable_ranges(layer).y+_stable_size(layer)*.707107+3.0
+	return _stable_ranges(layer).y+_stable_size(layer)*.707107+6.0
 
 func _stable_exit_radius(layer:int)->float:return _stable_load_radius(layer)+6.0
 func _stable_priority_radius(layer:int)->float:
 	# Reserve enough for the actual near-camera footprint, even during a late
 	# frame or a legitimate large camera/Free Explore jump.
-	return [24.0,22.0,15.0][layer]
+	return [32.0,32.0,24.0][layer]
 
 func _stable_set_camera(pos:Vector3)->void:
 	stream_camera=pos
 	for mat in mats:mat.set_shader_parameter("stream_camera",pos)
 
+func _stable_core_records(key:Vector2i)->Array[Dictionary]:
+	if not stable_core_cache.has(key):stable_core_cache[key]=records(key,1)
+	return stable_core_cache[key]
+
 func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
-	if layer==0:return records(key,1)
+	if layer==0:return _stable_core_records(key)
 	var data:Array[Dictionary]=[]
 	if layer==2:
 		data=close_records(key)
@@ -516,7 +522,7 @@ func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	# MultiMeshes. Keep the far/core roots exactly identical; detail is a
 	# disjoint, deterministic additional stratum (no duplicate blades).
 	var core:Dictionary={}
-	for d in records(key,1):core[d.p]=true
+	for d in _stable_core_records(key):core[d.p]=true
 	for d in records(key,2):
 		if not core.has(d.p):data.append(d)
 	data.sort_custom(func(a,b):return a.rank<b.rank)
@@ -629,6 +635,8 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_natural_empty[layer].erase(key)
 		for key in stable_plan_cache[layer].keys():
 			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_plan_cache[layer].erase(key)
+	for key in stable_core_cache.keys():
+		if _stable_cell_center(key,0).distance_to(center)>_stable_exit_radius(0):stable_core_cache.erase(key)
 	pending=0;close_pending=0
 	# Near turf first, then close detail and sparse core. Each has a separate
 	# immutable density/triangle allocation; core can't evict detail or turf.
@@ -649,7 +657,7 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 			var blocked_id:=Vector3i(layer,key.x,key.y)
 			if budget_blocked.has(blocked_id):continue
 			var dist:=_stable_cell_center(key,layer).distance_to(center)
-			var immediate:=force or (prime_now and dist<=_stable_priority_radius(layer))
+			var immediate:=force or dist<=_stable_priority_radius(layer)
 			var frame_cap:=1 if layer==2 else 2
 			if not immediate and (built>=frame_cap or (built>0 and Time.get_ticks_usec()-start>=14000)):
 				if layer==2:close_pending+=1
@@ -666,7 +674,9 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 	stable_priming=false
 	peak_cells=maxi(peak_cells,live.size());peak_instances=maxi(peak_instances,instances);peak_triangles=maxi(peak_triangles,triangles)
 	peak_total_instances=maxi(peak_total_instances,instances+close_instances);peak_total_triangles=maxi(peak_total_triangles,triangles+close_triangles)
-	max_build_ms=maxf(max_build_ms,float(Time.get_ticks_usec()-start)/1000.)
+	var elapsed_ms:=float(Time.get_ticks_usec()-start)/1000.
+	max_build_ms=maxf(max_build_ms,elapsed_ms)
+	if not prime_now and not force:max_incremental_build_ms=maxf(max_incremental_build_ms,elapsed_ms)
 
 func prime_tire(pos:Vector3)->void:
 	if not stable_stream:return
