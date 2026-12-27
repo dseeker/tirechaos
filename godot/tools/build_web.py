@@ -78,6 +78,11 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
         # Existing cached .godot only on explicit local development reuse;
         # production CI always starts in a fresh staging directory.
         shutil.copytree(ROOT / name, stage / name, dirs_exist_ok=True)
+    # Exact optional MIT GDScript camera backend. Native GDExtensions
+    # remain excluded; only this pinned portable addon is staged.
+    camera_addon = ROOT / "addons/cameraman"
+    if camera_addon.is_dir():
+        shutil.copytree(camera_addon, stage / "addons/cameraman", dirs_exist_ok=True)
     for name in ("project.godot", "export_presets.cfg", "LICENSE"):
         shutil.copy2(ROOT / name, stage / name)
     if (stage / "addons/zylann.voxel").exists():

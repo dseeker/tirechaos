@@ -13,9 +13,13 @@ var last_offset:=Vector3.ZERO
 var measured_distance:=0.0
 var elevation_deg:=0.0
 var in_front:=0.0
+var cameraman:=CameramanFormationBackend.new()
+var backend_active:=false
 
 func stop() -> void:
 	active=false
+	backend_active=false
+	cameraman.reset()
 
 func _height_safe(p:Vector3,height_query:Callable,margin:float)->Vector3:
 	if height_query.is_valid():
@@ -71,6 +75,11 @@ func step(camera:Camera3D,subject:Vector3,velocity:Vector3,radius:float,real_dt:
 	var distance:=lerpf(near_distance,far_distance,excursion)
 	var elevation:=deg_to_rad(13.0+38.0*(.5+.5*sin(elapsed*TAU/10.5+.35)))
 	var desired_offset:=Vector3(cos(angle)*cos(elevation),sin(elevation),sin(angle)*cos(elevation))*distance
+	backend_active=CameramanFormationBackend.requested(camera)
+	if backend_active:
+		var authored:=cameraman.offset(camera,subject,velocity,angle,elapsed,near_distance,far_distance,dt)
+		if authored.is_finite():desired_offset=authored
+		else:backend_active=false
 	var movement:=subject-last_subject
 	# Track actual continuous subject travel without world-space lag. A
 	# recycled storm body/new trial must not teleport the drone.
@@ -90,6 +99,7 @@ func step(camera:Camera3D,subject:Vector3,velocity:Vector3,radius:float,real_dt:
 		var hit:=camera.get_world_3d().direct_space_state.intersect_ray(ray)
 		if not hit.is_empty():
 			next=_height_safe(hit.position-travel.normalized()*margin,height_query,margin)
+	if backend_active:next=cameraman.safe_travel(camera,camera.global_position,next,height_query,margin)
 	camera.global_position=next
 	# Smooth orientation too, not just position. Aim space moves with the
 	# actual body; modest lead leaves room for its motion.
@@ -99,11 +109,11 @@ func step(camera:Camera3D,subject:Vector3,velocity:Vector3,radius:float,real_dt:
 	if direction.length()>.1:
 		var up:=Vector3.UP if absf(direction.normalized().dot(Vector3.UP))<.995 else Vector3.FORWARD
 		var basis:=Basis.looking_at(direction,up)
-		camera.global_basis=camera.global_basis.orthonormalized().slerp(basis,1.0-exp(-dt*8.2)).orthonormalized()
+		camera.global_basis=cameraman.aim(camera,next,target_focus,dt) if backend_active else camera.global_basis.orthonormalized().slerp(basis,1.0-exp(-dt*8.2)).orthonormalized()
 	last_offset=next-subject
 	measured_distance=last_offset.length()
 	elevation_deg=rad_to_deg(atan2(last_offset.y,Vector2(last_offset.x,last_offset.z).length()))
 	in_front=last_offset.dot(Vector3(cos(yaw),0,sin(yaw)))
 
 func snapshot()->Dictionary:
-	return {"active":active,"seconds":elapsed,"distance_m":measured_distance,"elevation_deg":elevation_deg,"ahead_m":in_front}
+	return {"active":active,"seconds":elapsed,"distance_m":measured_distance,"elevation_deg":elevation_deg,"ahead_m":in_front,"backend":"cameraman" if backend_active else "legacy","cameraman":cameraman.snapshot() if backend_active else {}}

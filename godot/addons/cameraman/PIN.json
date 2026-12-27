@@ -1,0 +1,738 @@
+{
+  "upstream": "https://github.com/splatterfacegames/cameraman",
+  "commit": "abfabd2dd07f2547b009dc0aabdbf643ecb4b6a2",
+  "version": "0.2.0",
+  "license": "MIT",
+  "source_notice": "LICENSE.upstream",
+  "provenance": "Exact tracked addon source and original upstream root LICENSE. No demo, tests, site, third-party demo assets or upstream changes.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "git_blob": "4ad9f84edbe8423c8955a80230120639c5ca4aec",
+      "sha256": "e7ded24fe60492986674157b16ef8de94c36a2f9571e497957ad26915b84d7d3",
+      "bytes": 1079
+    },
+    {
+      "path": "addons/cameraman/brain/cameraman_blend_manager.gd",
+      "mode": "100644",
+      "git_blob": "0dd9f2d2c8779692130ae1a6b0a49643976092c2",
+      "sha256": "4fb97b954c278655ad225549a4db206ab9788329420e1e4055024292526a976c",
+      "bytes": 5171
+    },
+    {
+      "path": "addons/cameraman/brain/cameraman_brain.gd",
+      "mode": "100644",
+      "git_blob": "48fc549ab3f4e98e4072ee238ee69fec15ee43a3",
+      "sha256": "b34d2a4c89a97bedd71a36480900d018872ced348637a79e0630a6d99656a042",
+      "bytes": 16743
+    },
+    {
+      "path": "addons/cameraman/brain/cameraman_brain_2d.gd",
+      "mode": "100644",
+      "git_blob": "e86c424da8172fde4351ae48a4176c6146c4df4d",
+      "sha256": "102dee46bab3a9782d1d98883f8191e3003d61330ba4f7910c4b3a7c1064dab1",
+      "bytes": 1511
+    },
+    {
+      "path": "addons/cameraman/brain/cameraman_brain_events.gd",
+      "mode": "100644",
+      "git_blob": "59e5c29ed20ecea8006453caa991946e9ccc3216",
+      "sha256": "16d1df1615e6e43deb31be46aa9fee3cd60067e7534b14d9ef49756c2d81be27",
+      "bytes": 1644
+    },
+    {
+      "path": "addons/cameraman/brain/cameraman_camera_events.gd",
+      "mode": "100644",
+      "git_blob": "b41b968755664c1aaa77187c1017c86ce6c5bcca",
+      "sha256": "277b77c440369c20d4cd51a73cbcaafceb89ba521f1ca03893afde9aae6937e9",
+      "bytes": 952
+    },
+    {
+      "path": "addons/cameraman/cameraman_gizmo_plugin.gd",
+      "mode": "100644",
+      "git_blob": "632ee5d978220803dfb284c51c7d1c8ebc5e09f0",
+      "sha256": "75a069dd31075661bc7fd0427901c1b9d5302d192fe7217d9a3f243bd0fd233b",
+      "bytes": 1850
+    },
+    {
+      "path": "addons/cameraman/cameraman_inspector_plugin.gd",
+      "mode": "100644",
+      "git_blob": "c029ad4eda98b572c90ff59bb78f116f43944163",
+      "sha256": "b5b065f300d100ab18916e6ad9067d74b2b54039c75769f81ca977b7a04afda3",
+      "bytes": 484
+    },
+    {
+      "path": "addons/cameraman/cameraman_plugin.gd",
+      "mode": "100644",
+      "git_blob": "bb1ccaa6a61167f28c962972c0640d83a7143bb3",
+      "sha256": "3bdd7e341ce98365a764981f8f73560180120353e2052ebd35172ec5cca4bd89",
+      "bytes": 14307
+    },
+    {
+      "path": "addons/cameraman/cameras/cameraman_camera.gd",
+      "mode": "100644",
+      "git_blob": "424c13094b51a8d9106f56adc34435518dfc7e13",
+      "sha256": "5d24277d8a7fa4ab8d0834599ddb2378230b981d6ee71714a61e3e85a8ad6764",
+      "bytes": 3742
+    },
+    {
+      "path": "addons/cameraman/cameras/cameraman_virtual_camera_base.gd",
+      "mode": "100644",
+      "git_blob": "452bcc6e3fdd55255075d9a8280ec133223f5193",
+      "sha256": "15c4568ec0b13a2fde4a38bc18834f3033216826d8f3377621ac56fbfda68f59",
+      "bytes": 8175
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_basic_multi_channel_perlin.gd",
+      "mode": "100644",
+      "git_blob": "79356d6862da2e627d381e8d0cfdaf5ba8609781",
+      "sha256": "04241f6fb44530c6fbcdab23ed2cbd292be24f2448cb178b4d46233de288f514",
+      "bytes": 1443
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_component.gd",
+      "mode": "100644",
+      "git_blob": "712e64c2331965141f5f7f1d0e7629681b40791a",
+      "sha256": "972cbb1b4e16edbc12a3247e056d1a20668af166d83961ded19f5a2ca88b5d6c",
+      "bytes": 1831
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_composer_math.gd",
+      "mode": "100644",
+      "git_blob": "1ac88125ccb91892d1523bdcea8d0b3af097978d",
+      "sha256": "fced3ba6c39fc83802b242578125cb065de4d7956ab753f348b8297f6cefd06f",
+      "bytes": 4432
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_extension.gd",
+      "mode": "100644",
+      "git_blob": "d191ba70a42ba83db758c5f2b1731b02bbd522a7",
+      "sha256": "fd493800328680226d433f90da47f82793c4aa44531982368d3fa5529ae047cd",
+      "bytes": 995
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_follow.gd",
+      "mode": "100644",
+      "git_blob": "b890539bab442de2d705544cda6438d7414af083",
+      "sha256": "ae17431bf4c32d10b8e6aca410598f102d75852d15579c43d6dcf680d08160f2",
+      "bytes": 5162
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_hard_lock_to_target.gd",
+      "mode": "100644",
+      "git_blob": "454771b22ef403d1f3e0a36d5af403cd267d3aee",
+      "sha256": "33589b2b8a6c90a8179ade4d0cedf728eb1814330b4b1d05bc51412e773fdcbf",
+      "bytes": 522
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_hard_look_at.gd",
+      "mode": "100644",
+      "git_blob": "d2c67a6929094f880f109f2d2dcde73e6f6e2e56",
+      "sha256": "c03576b428753785dcdf8c560fbf6060ec9377544753c4406c37626fcc9f04e2",
+      "bytes": 896
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_impulse_listener.gd",
+      "mode": "100644",
+      "git_blob": "9a9612574e1efd15186c6232a6e1488569e3356a",
+      "sha256": "dd70c2fe95e5899526b28d74afcf549e8a5272c10e013d024048db958132bbc3",
+      "bytes": 2470
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_lookahead.gd",
+      "mode": "100644",
+      "git_blob": "d6f3839ea5017ea6b65c5134be692d5168e5063f",
+      "sha256": "f7bc433a00ac4b4bf1a49ae5ed7376501d7cc1d6e34cdac06b875acdb0e22a76",
+      "bytes": 1511
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_obstacle_avoidance.gd",
+      "mode": "100644",
+      "git_blob": "5e10e72f443a91f02b9d4d8a09939166c35aa4f8",
+      "sha256": "a27872d03ee5dbe4790e1df033eb0cfc49565af07b7a3c618b894114dfc0c16f",
+      "bytes": 1319
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_orbital_follow.gd",
+      "mode": "100644",
+      "git_blob": "b734021c73eb16bad8cecf56b3d76400eb359014",
+      "sha256": "228073ff1a38defc8926a9f9f5d223eae61607f25da86fbdec4d6424b3f56bac",
+      "bytes": 8123
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_pan_tilt.gd",
+      "mode": "100644",
+      "git_blob": "9a5bab6a473852f47033e8f32aca5e91cf8a84cc",
+      "sha256": "a5b0fbf7a8f518dff26fd3c32412e4c4b1356a4fe373d583fc89cf76ca99a1e6",
+      "bytes": 3239
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_position_composer.gd",
+      "mode": "100644",
+      "git_blob": "fe70df08896ae6ea25ee52d71f238fc94906a459",
+      "sha256": "3ec3c0680fce06f93a53daf27962e034f0d4405cc320f26b1be935ad23d7f381",
+      "bytes": 4216
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_rotate_with_follow_target.gd",
+      "mode": "100644",
+      "git_blob": "3865de4e360d098298efe92ae0269b42f678fb2d",
+      "sha256": "8fad093442e01f122e3301ea4b954288ab10f7fdc1836a80ca6b735b3e373b19",
+      "bytes": 1352
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_rotation_composer.gd",
+      "mode": "100644",
+      "git_blob": "79060247312f82e9ad69ada84bfd90daa2b4a642",
+      "sha256": "060a4c44f27239c6ebb7683d2523237ba2d4391d9f40c80994acce968c23a6cd",
+      "bytes": 2034
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_screen_composer_settings.gd",
+      "mode": "100644",
+      "git_blob": "57d348861c8647a81e7398a7de74af69f290ab12",
+      "sha256": "4320cafb001e110f807562aa7ec7f74d49b9001a23ebc9362e5f44a1e21c8ef6",
+      "bytes": 955
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_spline_auto_dolly.gd",
+      "mode": "100644",
+      "git_blob": "67bfdab02e81bc4210bf556524721ef64efa956b",
+      "sha256": "5db7d7eb8daecf97ee28347dde1c2fbd332a841cec0120fa6e161b3e9d6f49bb",
+      "bytes": 605
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_spline_cart.gd",
+      "mode": "100644",
+      "git_blob": "a52c261706cc8ae9ebb0eda58e3bfc8fb63080f7",
+      "sha256": "6e4009392fbc29b30f659de775816c57f0fd3d29adae5c036f6d13cc4a442cc0",
+      "bytes": 1059
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_spline_dolly.gd",
+      "mode": "100644",
+      "git_blob": "f22181327d04c50b05bc33c1145543ec93ce0749",
+      "sha256": "dae6404de214417ba8103db757bf5a5b957181fd6e7ea59b011692ac629f8765",
+      "bytes": 4281
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_target_tracker.gd",
+      "mode": "100644",
+      "git_blob": "c5c6b276eaa7261509f9da7ce3cd2d05b9a423cd",
+      "sha256": "31ae136098a92dc4a9687120e3f73601aad4d8ec1e51a47df71e1d9ff3f040c2",
+      "bytes": 1905
+    },
+    {
+      "path": "addons/cameraman/components/cameraman_third_person_follow.gd",
+      "mode": "100644",
+      "git_blob": "4a8f13a7dcdbadb9a87097d61952c56ab586f050",
+      "sha256": "24df27c29b2df87d34b9dcd871293d7e7c9fc0f7ae75991480a56b1972b809ef",
+      "bytes": 9374
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_activation_event.gd",
+      "mode": "100644",
+      "git_blob": "8a989305845cdd47f1c2296d4bb85dbd9a4fbbef",
+      "sha256": "896026a1b68b8c767d950a4c383d91903632525b0171de26836aea07baf85eb8",
+      "bytes": 621
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_axis_descriptor.gd",
+      "mode": "100644",
+      "git_blob": "99be493b12c21195fc3370ff3ee154f20505b7dc",
+      "sha256": "e254fbc3f38ab953988110ebfc988d94c09d218ec8cde716488c73560834b5d0",
+      "bytes": 399
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_blend.gd",
+      "mode": "100644",
+      "git_blob": "4958c1aead05f0db01f7e35d5562a3c43fcb6564",
+      "sha256": "4408f2277d7bd9ecbc0fa66e4a66997dfbc6c61441cc7305efb391135eb793a2",
+      "bytes": 3101
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_blend_definition.gd",
+      "mode": "100644",
+      "git_blob": "a5e34826a30b5fb88ecc0dd34a4334338066cf8e",
+      "sha256": "829b1b61f804d94f024462a9e9da7e4907b8b1115078747a7fbd37fe151175da",
+      "bytes": 2270
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_blend_event.gd",
+      "mode": "100644",
+      "git_blob": "edc7daa66815b3a5a65feadc8aeb486123831513",
+      "sha256": "264b78127092877615b8e10e878973a0b2d42092243a1bf59f04dbe73a909b3f",
+      "bytes": 294
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_blender.gd",
+      "mode": "100644",
+      "git_blob": "f1c307414904f8b24dbb83bb78c07062dd71a6e5",
+      "sha256": "49a8d6bf67cb302a278dd0a867cb18f9a178cdcae712de1d111ed5eaa104292f",
+      "bytes": 300
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_blender_settings.gd",
+      "mode": "100644",
+      "git_blob": "eee777eec6109fb0492c09471155c9d7eee1ebc1",
+      "sha256": "880bff51607c684d1c8f06b27ec1bafc44912739b06c6dffe088cbc1f54c065c",
+      "bytes": 1188
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_camera_state.gd",
+      "mode": "100644",
+      "git_blob": "32424e03c12a942c1d910eda460c161b07776935",
+      "sha256": "3eb1c432f29ce933266fcb54f2e569fd671cd5755f2bc8d4b54a64555e901212",
+      "bytes": 8122
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_core.gd",
+      "mode": "100644",
+      "git_blob": "e3d1b7a90a03f260c6e909a35cf026c3b597ab5f",
+      "sha256": "b1cdf0d961fc54b1d2cb4bd711b047ad50d0837496f141ea5750a6ca1baaabee",
+      "bytes": 4509
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_custom_blend.gd",
+      "mode": "100644",
+      "git_blob": "d640c058c833164a53845f8dda1124ab62904f2a",
+      "sha256": "b64a8f62735bc1d3baf89767a95e4a0fe94ef208bbda0a844ab5564fd4610475",
+      "bytes": 486
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_damper.gd",
+      "mode": "100644",
+      "git_blob": "b2e977cbdc7af8c610c20ad33032033e1d1d1582",
+      "sha256": "03f1ee80487df4df2f15427cc05cb377f1ba5b2efbb84d24d23d638039c34ab4",
+      "bytes": 893
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_event_bus.gd",
+      "mode": "100644",
+      "git_blob": "b3f191a1fecfc125d2d03d78ebb537de6dd87ec6",
+      "sha256": "7c998675fb9fbc014cfdc59b2b4a3ccb6d7252027abcab991028591d1875c91f",
+      "bytes": 680
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_frozen_source.gd",
+      "mode": "100644",
+      "git_blob": "3c31cfefc7643863358bef1ab35ac67382152cc2",
+      "sha256": "7f3b65f749baebafab0fe36f12cb41677ae27cfa81f6f0f5d0e0bfc257eb6f6f",
+      "bytes": 723
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_input_axis.gd",
+      "mode": "100644",
+      "git_blob": "031540f9b77eeb74bc9175df2fae636f4be0a3f2",
+      "sha256": "f154205dd512198e77e13b9af5ed6188db04906533e73e685af771095854b1ed",
+      "bytes": 3245
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_lens.gd",
+      "mode": "100644",
+      "git_blob": "fce4ac10abc04f4b68283beebbb902c63a86ef32",
+      "sha256": "a6e0ad8f829cf9d11b6964ca6235b3762064043d9efce130490a756d9b42976a",
+      "bytes": 3195
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_lens_physical_properties.gd",
+      "mode": "100644",
+      "git_blob": "83cd0a9cc339224d8f13875c3af8db5d4d93bd96",
+      "sha256": "acedd42c67bcb8c16a2541ce9326e2767324dc645b5d73cd9b307de11ebf8857",
+      "bytes": 2067
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_nested_blend_source.gd",
+      "mode": "100644",
+      "git_blob": "731de90f51a64a52489c25e1436285667c7e1bc5",
+      "sha256": "8932760e1cca7e8daf14ea4801a7ec4311a07473a150b673e99f98032b73391c",
+      "bytes": 1269
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_physics_queries.gd",
+      "mode": "100644",
+      "git_blob": "f9e77e0444c6db9c5b9cc88b43c441098157d3ce",
+      "sha256": "72d2c2d8572af0ff73e8e9e81e3b648e1a935283c8aaaa6269c913b0356fd53a",
+      "bytes": 10916
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_registry.gd",
+      "mode": "100644",
+      "git_blob": "7ae5e206230e769ac8d6f00b0bb3f500ae7cce4e",
+      "sha256": "e5dddef8573f331312ff8b15ab5b44ad7cbfeab5d27e050f07e16c46e2adcc47",
+      "bytes": 2957
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_shot_source.gd",
+      "mode": "100644",
+      "git_blob": "2d0bcaad461bafff8e087dfff9a391b2b596c153",
+      "sha256": "1a23ddb4219553e372e0d77aade25a495d92c915286c3a1dc4b6dbb08503c558",
+      "bytes": 917
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_target_group.gd",
+      "mode": "100644",
+      "git_blob": "3ae11f5b075aa8a1bbe407440c47de5f2adeab2c",
+      "sha256": "01b3e1b6c2811d4f3e5297ea5a2f56136317e2686ba8fa136a8da66eafd83583",
+      "bytes": 5679
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_target_group_member.gd",
+      "mode": "100644",
+      "git_blob": "fbe2221e51049b83ffe7cc01e7df99598211eeca",
+      "sha256": "8070375a22d12199122d27b2a748dbbafb0f3c86397f539f6e4d5abcc88ba8f6",
+      "bytes": 701
+    },
+    {
+      "path": "addons/cameraman/core/cameraman_update_tracker.gd",
+      "mode": "100644",
+      "git_blob": "4800da810a37ea7b69a3e657e37c5acd1c53d77b",
+      "sha256": "fdf0bb0a61f9dbf37f373ed63e3f82c4eb06d90589124af9ccb15761d22b04fe",
+      "bytes": 1615
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_camera_attributes.gd",
+      "mode": "100644",
+      "git_blob": "94f1a014eba38d7095eff1e7ebe252ce5e1f6fe2",
+      "sha256": "fcc7c3c40c887879058fa617ded0e537672b527fc67e7fff85ba3a2ff754b19a",
+      "bytes": 3983
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_confiner_2d.gd",
+      "mode": "100644",
+      "git_blob": "41fd3f9192df8a1de67df644fdd558a2bb19dd02",
+      "sha256": "82384318dfb1df56146edb2919e50043235bb30f4821557caa9189082f1b832b",
+      "bytes": 7316
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_confiner_3d.gd",
+      "mode": "100644",
+      "git_blob": "1b24a5144f196fb91fa7c6fe435b5e90fbcf6beb",
+      "sha256": "ff96099dc9d4239cab039dfb8bd166c0ef4c2d9dc861669fa73c779b2d2e9717",
+      "bytes": 19481
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_deoccluder.gd",
+      "mode": "100644",
+      "git_blob": "fa264ae03f8a4e10787f259eff533684c53353e8",
+      "sha256": "71d92ece8366bf79938f9c9d5042de7c36c076fa8d44b90294f02e609882b329",
+      "bytes": 5313
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_follow_zoom.gd",
+      "mode": "100644",
+      "git_blob": "e80df3a37e63aabb74554eebe8fa20e373b78286",
+      "sha256": "1327a32560bfb1a0c0e1f9fc47b1f52cd4239a0d236b5b28ac360b5fd9807059",
+      "bytes": 1085
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_free_look_modifier.gd",
+      "mode": "100644",
+      "git_blob": "86630458c945f1ec78ba87f7da11fda830605294",
+      "sha256": "80da6de5c550970aa068a9acb079ebc8207c27e0490a4b57d1075fa77ad3de69",
+      "bytes": 4165
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_free_look_modifier_entry.gd",
+      "mode": "100644",
+      "git_blob": "abdc50ab74f7e04157172517c33e6522c43f072e",
+      "sha256": "8e9fe53268b331838c2f0667331802b7e32af7d646553b60b6579789a42f515a",
+      "bytes": 689
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_group_framing.gd",
+      "mode": "100644",
+      "git_blob": "564dfee3864c5aad49907fca37bc8415c6793bec",
+      "sha256": "dd59531db5595e8459f47bf971c107c6d1ab7d886e6b73f95a0bb8412ae3edcd",
+      "bytes": 5358
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_pixel_perfect.gd",
+      "mode": "100644",
+      "git_blob": "ef29a3ea1c1bc0e0d1732b91d3dfd3883a3a2e85",
+      "sha256": "bc8406b2fd78bc3d131a94dce1089f89b1417828436570e2348abcdd2d6954e9",
+      "bytes": 1035
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_recomposer.gd",
+      "mode": "100644",
+      "git_blob": "8e3dfdc9e4fe27af4a991d647bae7b1112264bb5",
+      "sha256": "d4203f702409d41cee0c107aa7f0748fc2c15cf8a1d99d02e7c4c27471b2e63a",
+      "bytes": 2296
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_shot_quality_evaluator.gd",
+      "mode": "100644",
+      "git_blob": "3609f2021d2ba65cf5f66d54d19ec077124c91fc",
+      "sha256": "1b1395918928f1c55dd20007d0ee7868621e2470142c790fbfaf8774a104395f",
+      "bytes": 973
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_storyboard.gd",
+      "mode": "100644",
+      "git_blob": "cd510e6997bbc341b22bc11fa87da8a572bdd11d",
+      "sha256": "d33058ba03191e0ac704063e9859969457d900639a8d43a39a3ead0bbff91814",
+      "bytes": 14345
+    },
+    {
+      "path": "addons/cameraman/extensions/cameraman_third_person_aim.gd",
+      "mode": "100644",
+      "git_blob": "31b3344caf11a275a8ef781d61eef3b69da3cb82",
+      "sha256": "d6f7c4cb7da485c99717a86c2a1326ec11982552f52077160107899b213cc162",
+      "bytes": 2520
+    },
+    {
+      "path": "addons/cameraman/icons/brain.svg",
+      "mode": "100644",
+      "git_blob": "4b8052d94e627203ee768680ad83367dce3577a6",
+      "sha256": "7ee0fab9fce9a2f12b496704440e891efa9aa01b77a14ebb6766bf7fcecde608",
+      "bytes": 152
+    },
+    {
+      "path": "addons/cameraman/icons/camera.svg",
+      "mode": "100644",
+      "git_blob": "bd8629e2136a4ce5795b005de51454f3f872a73b",
+      "sha256": "d275f43cb35ec85f35e7660c42a10a48ace5aac9ecdffaeb77c32158609bcc28",
+      "bytes": 215
+    },
+    {
+      "path": "addons/cameraman/icons/component.svg",
+      "mode": "100644",
+      "git_blob": "53ec34b276f06a1b97f59bea5abd25fcf00220fb",
+      "sha256": "f3e16e3c193eb369d66942f59ea9a03aecb346f976e8e603dd1b1b2fb93d1a83",
+      "bytes": 163
+    },
+    {
+      "path": "addons/cameraman/icons/extension.svg",
+      "mode": "100644",
+      "git_blob": "8fc260476f7d1e2c2a9c9702219e0bc6f7ff728e",
+      "sha256": "9f6ef27ec7affc8e468f2276c4be4c04e71212546921e1b1c8804a0d6ab40c22",
+      "bytes": 141
+    },
+    {
+      "path": "addons/cameraman/icons/impulse.svg",
+      "mode": "100644",
+      "git_blob": "9d50cc709c6edf0734ca55304eb70de8ac18f745",
+      "sha256": "2d2ea8cc891d8bf07f5a4bb3be9d7dcbf84caca5caf36b85c3fd74e4748ae7e3",
+      "bytes": 119
+    },
+    {
+      "path": "addons/cameraman/icons/manager.svg",
+      "mode": "100644",
+      "git_blob": "7995973df0fae1dff7d8c3d44fa4f035e15d26e7",
+      "sha256": "4274255f7d3b940e3e3ce89abdd5ae82cf885c2063f6f9dce1181d24ca17923c",
+      "bytes": 148
+    },
+    {
+      "path": "addons/cameraman/icons/timeline.svg",
+      "mode": "100644",
+      "git_blob": "2e7c0850bc24a9cbb796d4cc2bbebf9ebf0a8814",
+      "sha256": "cf4319a005f76e167cdbf1b62cbcdf7ca890313c7bfc9d4dab75bace94ff51a3",
+      "bytes": 143
+    },
+    {
+      "path": "addons/cameraman/impulse/cameraman_collision_impulse_source.gd",
+      "mode": "100644",
+      "git_blob": "b1bcc5fc75076d4ebf1bef11c7954befdbd57e75",
+      "sha256": "df2aad9bdee422eee116915e411d6f2c0baa7288be8a6df9a03f5bc806502908",
+      "bytes": 1891
+    },
+    {
+      "path": "addons/cameraman/impulse/cameraman_external_impulse_listener.gd",
+      "mode": "100644",
+      "git_blob": "3ac33104ba2d9ac461b433ea3bb2877ec66e882a",
+      "sha256": "26e8a7604f8c6cce9c4ba9cd8ecffc2c78a6804ee659baf9b2948c06e67c65e6",
+      "bytes": 2516
+    },
+    {
+      "path": "addons/cameraman/impulse/cameraman_impulse_definition.gd",
+      "mode": "100644",
+      "git_blob": "f6c690a196032397780c088fbe24e4f6cdb924f7",
+      "sha256": "bbd6f5589b1a5c0b8fba6bca8262f76db702611bcfb3265646ce5f441e110e01",
+      "bytes": 3350
+    },
+    {
+      "path": "addons/cameraman/impulse/cameraman_impulse_event.gd",
+      "mode": "100644",
+      "git_blob": "ea0cfd8aa20adee1df3e1448495b9a3c06d6645b",
+      "sha256": "61f2fc62b7173da80ff12587bf1a18302fac00452a49c1a1fb7b99dcb45c24b2",
+      "bytes": 1929
+    },
+    {
+      "path": "addons/cameraman/impulse/cameraman_impulse_manager.gd",
+      "mode": "100644",
+      "git_blob": "2b9b66d05aaa7398c23dc820192353311591bb1a",
+      "sha256": "4e1958cfbbe756ab273a3e619d5dc62a65d990d9041dc0178f7c55b775316ba3",
+      "bytes": 1446
+    },
+    {
+      "path": "addons/cameraman/impulse/cameraman_impulse_source.gd",
+      "mode": "100644",
+      "git_blob": "44b42876b44eec9bc2a1d638a85216f3c8f62393",
+      "sha256": "9ee6a95b06a115bc6c7a782572c2aebd0778a9176584fa627d4c7dc07e07fc32",
+      "bytes": 1453
+    },
+    {
+      "path": "addons/cameraman/input/cameraman_input_axis_control.gd",
+      "mode": "100644",
+      "git_blob": "576dd226972f0d1d76baee8aa93f79ab76b9755e",
+      "sha256": "e6b25e40165d48591a13f9ac7f3eb1e9d09fa14affaef0139348a48707757544",
+      "bytes": 1774
+    },
+    {
+      "path": "addons/cameraman/input/cameraman_input_axis_controller.gd",
+      "mode": "100644",
+      "git_blob": "f2b70b2817b8dc334dd460ba35ab98fa3371e31b",
+      "sha256": "6702934abe3a426809917acca974c0935c2452b642e78f42b602635a0a85c476",
+      "bytes": 5321
+    },
+    {
+      "path": "addons/cameraman/input/cameraman_input_axis_driver.gd",
+      "mode": "100644",
+      "git_blob": "13e0ef1b072966830a029f0363992e9e1480b6b4",
+      "sha256": "4cf91459192a49d200acded7215c007708abe86124ace27ee4af43424967c439",
+      "bytes": 469
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_camera_manager_base.gd",
+      "mode": "100644",
+      "git_blob": "14d6ccf29a56f9606e0de92dc95f08dcdc195c56",
+      "sha256": "5866f3d54b6a5e29c7449911b219be1fe47031ee64b7f1e799f225d2acac48ca",
+      "bytes": 3632
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_clear_shot.gd",
+      "mode": "100644",
+      "git_blob": "e276e081b2d5eab398b11e0d540d4f40e15805fe",
+      "sha256": "961cd1e5c6e42d7063d09b26ee243c9cce2008f9c48fdc6aeed6dfd49c4c92d1",
+      "bytes": 1802
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_mixing_camera.gd",
+      "mode": "100644",
+      "git_blob": "10073ba7a1f3a950a10c063a7826102ff906e171",
+      "sha256": "ddb6c769a61e2edf9b8fd7081c83a8c1b35b1bcbb4129f4d3200e41ad23961c1",
+      "bytes": 2234
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_sequencer_camera.gd",
+      "mode": "100644",
+      "git_blob": "322081c273b69a85a859138e7bb85af9284695e9",
+      "sha256": "db1d41a99e2bcec7efa88eec7c15d12f24f9ace05500dd6bc00439a1cb13d43d",
+      "bytes": 1967
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_sequencer_instruction.gd",
+      "mode": "100644",
+      "git_blob": "7c2a63fd351242d0d1940362847a8a0f65b95aa0",
+      "sha256": "64abea18b325cb8ab819eb04be3aad3d4c84738a53f92fd3f6add05711469725",
+      "bytes": 497
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_state_driven_camera.gd",
+      "mode": "100644",
+      "git_blob": "ed64163111e0959709f7490f80ac222116f75ee5",
+      "sha256": "7defbfcca65d0d9ff356f7fa8e0559eb242283ed4fe22e46055cb3d619b2344d",
+      "bytes": 2991
+    },
+    {
+      "path": "addons/cameraman/managers/cameraman_state_driven_instruction.gd",
+      "mode": "100644",
+      "git_blob": "2b74eae9a8cc2e18a477bda9988d81368f7e2357",
+      "sha256": "d9a3219f2846a1231957da09ddec0eee9d38cbeabc117c8c73d54be2a9922be1",
+      "bytes": 530
+    },
+    {
+      "path": "addons/cameraman/noise/cameraman_noise_channel.gd",
+      "mode": "100644",
+      "git_blob": "6e30a0358ce7d433ab748b11fa8eea639b7807a4",
+      "sha256": "c30668c9a27720a48b4dfb7a1bd95cc68a8dc6a58412e33c0fe9d5d46315d421",
+      "bytes": 488
+    },
+    {
+      "path": "addons/cameraman/noise/cameraman_noise_params.gd",
+      "mode": "100644",
+      "git_blob": "ff0b2196815e03d60315d0c488ec8529c8d7504e",
+      "sha256": "b12ae202fbfa25eab22f958e301bdf9a93a8786ec07b87d6a56e9316616e792d",
+      "bytes": 433
+    },
+    {
+      "path": "addons/cameraman/noise/cameraman_noise_profile.gd",
+      "mode": "100644",
+      "git_blob": "bd2591ce70d05ef612c70c05250dcdc677cd409f",
+      "sha256": "9c7a19f629611af502532705e739449f35ea8d515c9441f70accf213e9ada075",
+      "bytes": 1819
+    },
+    {
+      "path": "addons/cameraman/plugin.cfg",
+      "mode": "100644",
+      "git_blob": "0993be7ea293cc62c92032c0d1269e87a38b0eda",
+      "sha256": "90544e37d3f119d07d4c50d3458a52ca08ce529b2a038dee868ae4e5eca28758",
+      "bytes": 142
+    },
+    {
+      "path": "addons/cameraman/presets/noise/6d_shake.tres",
+      "mode": "100644",
+      "git_blob": "dea85ab52160d11cd325c3433c680cc9fde85892",
+      "sha256": "221c1e1072d994f1bf0da22a50fdf1a145b26df501e443d07448cdded8cad07a",
+      "bytes": 987
+    },
+    {
+      "path": "addons/cameraman/presets/noise/6d_wobble.tres",
+      "mode": "100644",
+      "git_blob": "fcd7b821bb7279ca5f55f7526fa231400b6b61e4",
+      "sha256": "fd4aa81da714d440135c95ee9eefc89c26f4b51815713152e81ea6f370cc340b",
+      "bytes": 986
+    },
+    {
+      "path": "addons/cameraman/presets/noise/handheld_normal_mild.tres",
+      "mode": "100644",
+      "git_blob": "104c04942c44c893fd14b139f9b7a8b1a1a01568",
+      "sha256": "fdd2f8f449992d8dcaddb135b11157e233d8d448403227787fa64998538a934c",
+      "bytes": 1021
+    },
+    {
+      "path": "addons/cameraman/presets/noise/handheld_normal_strong.tres",
+      "mode": "100644",
+      "git_blob": "73d8860a9ed413b0d9225f5e7523773dff89f5c4",
+      "sha256": "7946cd4c993822ab8af44f66ab85dbb606ee2b9ef125683b6f036c55aa987d57",
+      "bytes": 987
+    },
+    {
+      "path": "addons/cameraman/presets/noise/handheld_tele_mild.tres",
+      "mode": "100644",
+      "git_blob": "593a52c91a8f6293c04b0653318cc5e927df280f",
+      "sha256": "f710872cda3b5c97d4c4b3ac23cd153022f01c9d0826018b683d4a1dc0324575",
+      "bytes": 987
+    },
+    {
+      "path": "addons/cameraman/presets/noise/handheld_wideangle_mild.tres",
+      "mode": "100644",
+      "git_blob": "a59fd08f207013d7bab27fd24a55caf633fb5a9f",
+      "sha256": "e787369739968cbbcb528aac517d484fa01198543b2fb65a661f7439873cfd3a",
+      "bytes": 987
+    },
+    {
+      "path": "addons/cameraman/presets/noise/handheld_wideangle_strong.tres",
+      "mode": "100644",
+      "git_blob": "d3b62976d62f721c542a8dc365685ef8b92cac71",
+      "sha256": "80ccbe73c02205392446657eb96e842549f43c60e58afea6aebf996193c5f9ae",
+      "bytes": 987
+    },
+    {
+      "path": "addons/cameraman/timeline/cameraman_shot.gd",
+      "mode": "100644",
+      "git_blob": "4913418cad3d6c4ec74e5640e402867a9ae365e9",
+      "sha256": "338169e92390e8eb0ca22dc50cd49480c5cafbb92c03fb57e632cf40fbd23cbd",
+      "bytes": 409
+    },
+    {
+      "path": "addons/cameraman/timeline/cameraman_shot_sequence.gd",
+      "mode": "100644",
+      "git_blob": "1addd57c1476bce453a2baba1631f36220ead548",
+      "sha256": "df9257e9f92cdc4eee7b15a4674ba4d37c7c82252de3718263855d0ff7be4174",
+      "bytes": 2551
+    }
+  ]
+}
