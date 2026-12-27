@@ -7,4 +7,4 @@ This is a candidate, not an already published release. The previous v0.4.1-previ
 - Exact prior isolated all-mode native policy/physical registry and 13 actual same-pose live mode captures passed; separate staged actual crate and source-sun diagnostic identify real event and optical pixel witnesses. These focused software-rendered comparisons are not claims of native GPU performance or finished art. The integrated gate must repeat all registered native tests and actual browser terminal/retry.
 - Updated public status, whole-collection 15-tire source-art audit and actual mid-run trailer production roadmap. The wider source-scanned environments and trailer are independent work in progress, not part of this candidate.
 
-Native, browser, Windows/Linux/macOS Apple Silicon package checks and immutable artifact hashes required before publishing. See [cinema technology and evidence](../godot/docs/cinema-optics-review.md).
+Native, browser, Windows/Linux/macOS Apple Silicon package checks and immutable artifact hashes required before publishing. See [cinema technology and evidence](cinema-optics-review.md).
