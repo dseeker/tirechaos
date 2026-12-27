@@ -1,0 +1,51 @@
+{
+  "dataset": "10.17632/dfzbm2ktss.2",
+  "license": "CC BY 4.0",
+  "archive_provider_sha256": "d4cc6ce7ecf44e8722f5df076bf9cf728e499b9dfcb0ca48980af491ae1ea722",
+  "source_archive_directory_sha256": "48f695371fa73e6b4ee05f0812e307106052433e465a7a0034e68d14e96c102f",
+  "archive_full_downloaded": false,
+  "original_members_crc_verified": true,
+  "rows": [
+    {
+      "class": "mini_car",
+      "member": "Updated Tyre Dataset/0 km/Tyre_img_01.jpg",
+      "source_jpeg_sha256": "af5236641e617512d5ea830771bf3e7e41fbcad9709e2ef0769424bb254d11fb",
+      "source_crc32": 186113257,
+      "source_dimensions": [
+        3788,
+        2546
+      ],
+      "crop": [
+        900,
+        150,
+        1250,
+        500
+      ],
+      "crop_rgb_sha256": "b0b8b16fa8323b9b93a4c1c499ced329d717fb1f91c0c24cf815265c4b3ce369",
+      "crop_png_sha256": "94a56e6927c5530502bf9e108af72731a3a16c399e4a1bb40f49fca216c1086e",
+      "bandpass_normalization": 0.6627951933000479,
+      "source_kind": "actual uncalibrated tire rubber crown top face; class relevance only, not exact manufacturer or depth"
+    },
+    {
+      "class": "luxury_car",
+      "member": "Updated Tyre Dataset/250 km/Tyre_img_03.jpg",
+      "source_jpeg_sha256": "421f0a11f31de63e40d84a912c6759f8ec39a26da34e5de2c46b6548bc2ea12c",
+      "source_crc32": 952502218,
+      "source_dimensions": [
+        2451,
+        3042
+      ],
+      "crop": [
+        1270,
+        1120,
+        1450,
+        1300
+      ],
+      "crop_rgb_sha256": "987c4aa891ff5daae2bb9b178da9554557f0737c3f1f3d51bbfde3b691fde765",
+      "crop_png_sha256": "077a24dd11b2b369a2c53f7de190217dbdccb18f82d3fde14aeb365938116973",
+      "bandpass_normalization": 0.29730421454849676,
+      "source_kind": "actual uncalibrated tire rubber crown top face; class relevance only, not exact manufacturer or depth"
+    }
+  ],
+  "atlas_sha256": "9ce781710f6638605dae4185a34c5383ac594d63068b8a506ce0fe5cedc4ebb4"
+}

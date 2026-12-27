@@ -13,6 +13,12 @@ uniform bool source_art_v2=false;
 uniform vec4 source_art_profile=vec4(.9,.7,-1.,0.);
 uniform sampler2D photo_residual:filter_linear,repeat_enable;
 uniform sampler2D class_photo_residual:filter_linear,repeat_enable;
+// Separate actual uncalibrated heavy-truck exterior sidewall photo residual.
+uniform sampler2D truck_sidewall_photo:filter_linear,repeat_enable;
+uniform bool truck_sidewall_photo_enabled=false;
+// Independent actual class-relevant road tire crown rubber photos, not PBR.
+uniform sampler2D road_tread_photo:filter_linear,repeat_enable;
+uniform int road_photo_row=-1;
 const vec2 SCAN_METRES=vec2(.2258,.0551);
 
 uniform float radius=0.4;
@@ -200,6 +206,37 @@ void fragment() {
 			vec2 puv=vec2(fract(pq.x),(row*256.+8.+fract(pq.y)*240.)/512.);
 			float captured=source_art_profile.z>=2.?texture(class_photo_residual,puv).r:texture(photo_residual,puv).r;
 			photo=(captured*2.-1.)*source_art_profile.w*crown;
+		}
+		if(truck_sidewall_photo_enabled && crown<.98 && liner<.98){
+			// Observed photographed luminance only, not inferred physical PBR.
+			// Use periodic phase blends to prevent repeated scuff/mirror bands.
+			vec2 pp=vec2(mix(1.-u,u,front)*6.,radial*1.6);
+			vec2 base_cell=floor(pp);vec2 f=smoothstep(vec2(0.),vec2(1.),fract(pp));
+			vec4 ww=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+			vec2 dx=dFdx(pp),dy=dFdy(pp);
+			float observed=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell,6.),dx,dy).r*ww.x;
+			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(1.,0.),6.),dx,dy).r*ww.y;
+			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(0.,1.),6.),dx,dy).r*ww.z;
+			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(1.,1.),6.),dx,dy).r*ww.w;
+			photo+=(observed*2.-1.)*.22*(1.-crown)*(1.-liner);
+		}
+		if(road_photo_row>=0 && crown>.02 && liner<.98){
+			// These actual square source crops are not metrically calibrated.
+			// Preserve their proportion at an artistic rubber-detail scale;
+			// only photo luminance is supplied, never depth or normal.
+			float repeats=road_photo_row==0?18.:24.;
+			vec2 pp=vec2(u*repeats,v*(width*repeats/max(.001,6.2831853*radius)));
+			vec2 cell=floor(pp);vec2 f=smoothstep(vec2(0.),vec2(1.),fract(pp));
+			vec4 ww=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+			vec2 q0=pp+source_phase(cell,repeats),q1=pp+source_phase(cell+vec2(1.,0.),repeats);
+			vec2 q2=pp+source_phase(cell+vec2(0.,1.),repeats),q3=pp+source_phase(cell+vec2(1.,1.),repeats);
+			float row=float(road_photo_row)*512.+8.;
+			vec2 dx=dFdx(pp)*vec2(1.,496./1024.),dy=dFdy(pp)*vec2(1.,496./1024.);
+			float observed=textureGrad(road_tread_photo,vec2(fract(q0.x),(row+fract(q0.y)*496.)/1024.),dx,dy).r*ww.x;
+			observed+=textureGrad(road_tread_photo,vec2(fract(q1.x),(row+fract(q1.y)*496.)/1024.),dx,dy).r*ww.y;
+			observed+=textureGrad(road_tread_photo,vec2(fract(q2.x),(row+fract(q2.y)*496.)/1024.),dx,dy).r*ww.z;
+			observed+=textureGrad(road_tread_photo,vec2(fract(q3.x),(row+fract(q3.y)*496.)/1024.),dx,dy).r*ww.w;
+			photo+=(observed*2.-1.)*(road_photo_row==0?.18:.14)*crown*(1.-liner);
 		}
 	}
 
