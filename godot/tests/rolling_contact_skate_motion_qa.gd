@@ -251,7 +251,7 @@ func run()->void:
 		var slip:=float(contact.get("slip",0.))
 		var load_ratio:=float(contact.get("impulse",0.))/maxf(.001,game.tire.mass*9.82/float(Engine.physics_ticks_per_second))
 		var high:=v.length()>=(10. if role=="grass" else 7.) and (slip>=.75 or load_ratio>=1.5)
-		var event_ok:=actual_role=="GRASS" and high if role=="grass" else game.tarns.water_entries>0 and game.tarns.active_site<0 and actual_role in ["GRASS","DIRT"] and high
+		var event_ok:bool=actual_role=="GRASS" and high if role=="grass" else game.tarns.water_entries>0 and game.tarns.active_site<0 and actual_role in ["GRASS","DIRT"] and high
 		if event_ok:
 			trigger={"tick":tick,"position":v3(p),"velocity":v3(v),"actual_role":actual_role,"actual_speed_mps":v.length(),"actual_slip_mps":slip,"actual_load":load_ratio,"actual_impulse_ns":contact.impulse}
 			break
