@@ -16,13 +16,17 @@ var active_glancing:=false
 var wet_duration:=0.0
 var visited:Dictionary={}
 var visual:=false
+var refined_source_surface:=false
 signal entered(site:int,speed:float,glancing:bool)
 signal exited(site:int,actual_skip:bool,wet_seconds:float)
 func configure(terrain:SwissTerrain,show:bool)->void:
 	world=terrain;visual=show
+	refined_source_surface="--swiss-tarn-surface-review" in OS.get_cmdline_user_args()
 	if not visual:return
 	for site in world.ponds:
-		var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
+		var mat:=ShaderMaterial.new()
+		if refined_source_surface:mat.shader=preload("res://shaders/swiss_tarn_source_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_tarn_source.gdshader")
+		else:mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
 		mat.render_priority=-2
 		var r:=float(site.radius);var center:Vector2=site.center;var level:=float(site.level)
 		mat.set_shader_parameter("tarn_center",center);mat.set_shader_parameter("tarn_radii",Vector2.ONE*r);mat.set_shader_parameter("water_level",level)
@@ -85,3 +89,12 @@ func _process(dt:float)->void:
 		mat.set_shader_parameter("impacts",packed);mat.set_shader_parameter("impact_count",impacts.size())
 	for splash in splashes.duplicate():
 		if not splash.step(clock):splashes.erase(splash);splash.queue_free()
+
+func visual_surface_snapshot()->Dictionary:
+	var rows:Array[Dictionary]=[]
+	for mat in materials:
+		var tex:=mat.get_shader_parameter("bed_depth") as Texture2D
+		var bytes:PackedByteArray=tex.get_image().get_data() if tex!=null else PackedByteArray()
+		var ctx:=HashingContext.new();ctx.start(HashingContext.HASH_SHA256);ctx.update(bytes)
+		rows.append({"shader":mat.shader.resource_path,"bed_sha256":ctx.finish().hex_encode(),"bed_size":tex.get_size() if tex!=null else Vector2.ZERO,"center":mat.get_shader_parameter("tarn_center"),"radii":mat.get_shader_parameter("tarn_radii"),"level":mat.get_shader_parameter("water_level")})
+	return {"enabled":refined_source_surface,"actual_visual_materials":rows,"actual_entry_records":impacts.size(),"water_entries":water_entries,"water_skips":water_skips,"physical_colliders_added":0,"physical_light_units":bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))}
