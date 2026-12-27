@@ -42,9 +42,33 @@ var max_build_ms:=0.
 var role_counts:Dictionary={}
 var habitat_noise:=FastNoiseLite.new()
 var fine_noise:=FastNoiseLite.new()
+# Future review is explicit opt-in; unflagged production keeps the exact
+# legacy stream. Opt-in persistent visual cells keep physical world roots fixed.
+var stable_stream:=false
+var stream_camera:=Vector3.ZERO
+var last_tire_prime:=Vector3.INF
+var stable_layers:Array[Dictionary]=[{}, {}, {}]
+var stable_natural_empty:Array[Dictionary]=[{}, {}, {}]
+var stable_plan_cache:Array[Dictionary]=[{}, {}, {}]
+var stable_core_cache:Dictionary={}
+var stable_reclaimed_hold:Array[Dictionary]=[{}, {}, {}]
+var stable_counts:Array[int]=[0,0,0]
+var stable_triangles:Array[int]=[0,0,0]
+var stable_builds:=0
+var stable_evictions:=0
+var stable_primes:=0
+var stable_priming:=false
+var stable_near_added:=0
+var stable_near_removed:=0
+var stable_prime_near_added:=0
+var max_incremental_build_ms:=0.
+var stable_faded_reclaims:=0
+var stable_faded_reclaimed_roots:=0
+var stable_borrowed_builds:=0
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
+	stable_stream=("--stable-regional-ground-stream" in OS.get_cmdline_user_args()) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
@@ -60,6 +84,8 @@ func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)-
 	m.set_shader_parameter("alpha_cutoff",.34 if kind in ["grass","turf"] else .42)
 	m.set_shader_parameter("leaf_gain",1.17 if kind in ["grass","turf"] else (.86 if kind=="fern" else 1.08))
 	m.set_shader_parameter("leaf_backlight",.10 if kind in ["grass","turf"] else (.035 if kind=="fern" else .09))
+	m.set_shader_parameter("stable_stream",stable_stream)
+	m.set_shader_parameter("core_fade",_stable_ranges(0));m.set_shader_parameter("detail_fade",_stable_ranges(1));m.set_shader_parameter("close_fade",_stable_ranges(2))
 	mats.append(m);return m
 
 func _grass_assets(id:String,lod:String)->Dictionary:
@@ -228,6 +254,8 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 
 func _remove(key:Vector2i)->void:
 	var d:Dictionary=live[key]
+	for root in d.records:
+		if center.distance_to(root.p)<=12.0:stable_near_removed+=1
 	for node in d.nodes:remove_child(node);node.queue_free()
 	instances-=int(d.count);triangles-=int(d.tris)
 	for role in d.roles:role_counts[role]=int(role_counts.get(role,0))-int(d.roles[role])
@@ -276,11 +304,15 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 		node.visibility_range_end=70.0 if low else 105.0;node.visibility_range_end_margin=8.
 		add_child(node);node.position=origin;nodes.append(node)
 	live[key]={"tier":tier,"nodes":nodes,"count":plants.size(),"tris":tris,"roles":roles,"records":plants}
+	for root in plants:
+		if center.distance_to(root.p)<=12.0:stable_near_added+=1
 	instances+=plants.size();triangles+=tris
 	for role in roles:role_counts[role]=int(role_counts.get(role,0))+int(roles[role])
 	rebuilds+=1;return true
 
 func sync(pos:Vector3,force:=false)->void:
+	if stable_stream:
+		_stable_sync(pos,force);return
 	if models.is_empty():return
 	center=Vector2(pos.x,pos.z)
 	if not force and last_center.is_finite() and center.distance_to(last_center)<4.0 and pending==0 and close_pending==0:return
@@ -370,18 +402,21 @@ func close_records(key:Vector2i)->Array[Dictionary]:
 
 func _remove_close(key:Vector2i)->void:
 	var d:Dictionary=close_live[key]
+	for root in d.get("records",[]):
+		if center.distance_to(root.p)<=12.0:stable_near_removed+=1
 	for node in d.nodes:remove_child(node);node.queue_free()
 	close_instances-=int(d.count);close_triangles-=int(d.tris);close_live.erase(key)
 
 func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 	var by:Dictionary={};var tris:=0;var count:=0
+	var actual_records:Array[Dictionary]=[]
 	var max_close:=1300 if low else 2500
 	for d in plants:
 		var model:Dictionary=models[d.role]
 		var cost:int=model.near_tris
 		if close_instances+count>=max_close or instances+close_instances+count>= (4200 if low else 9500) or triangles+close_triangles+tris+cost> (590000 if low else 1450000):break
 		if not by.has(d.role):by[d.role]=[]
-		by[d.role].append(d);tris+=cost;count+=1
+		by[d.role].append(d);actual_records.append(d);tris+=cost;count+=1
 	var nodes:Array[MultiMeshInstance3D]=[]
 	for role in by:
 		var arr:Array=by[role];var model:Dictionary=models[role]
@@ -394,7 +429,9 @@ func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if low else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		node.visibility_range_end=23.0 if low else 32.0;node.visibility_range_end_margin=4.
 		add_child(node);node.position=origin;nodes.append(node)
-	close_live[key]={"nodes":nodes,"count":count,"tris":tris}
+	close_live[key]={"nodes":nodes,"count":count,"tris":tris,"records":actual_records}
+	for root in actual_records:
+		if center.distance_to(root.p)<=12.0:stable_near_added+=1
 	close_instances+=count;close_triangles+=tris
 	return true
 
@@ -423,13 +460,294 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 	clock+=delta;next_sync+=delta
 	for m in mats:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
+	var camera:=get_viewport().get_camera_3d()
+	var eye:=camera.global_position if is_instance_valid(camera) else tire
+	if stable_stream:
+		_stable_set_camera(eye)
+		# Actual free camera teleport/orbit jump gets world-anchored near cells
+		# before the regular throttled streamer, not after visible frames.
+		if not last_center.is_finite() or Vector2(eye.x,eye.z).distance_to(last_center)>14.0:
+			_stable_sync(eye,false,true);next_sync=0.;return
 	if next_sync<.15:return
 	next_sync=0.
-	var camera:=get_viewport().get_camera_3d()
-	sync(camera.global_position if is_instance_valid(camera) else tire)
+	sync(eye)
 
 func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
-		if tier==2:blocked_near+=1
-	return {"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+		if tier==(1 if stable_stream else 2):blocked_near+=1
+	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+
+# Stable visual streaming policy: independent deterministic root strata. The
+# sparse core never changes mesh as the camera moves. Additional detail and
+# short turf have distinct roots and explicit alpha-cutout range transitions.
+# Resident chunks are larger than the fade envelope + tile half diagonal;
+# no budget-driven removal of a potentially visible cell.
+func _stable_ranges(layer:int)->Vector2:
+	match layer:
+		0:return Vector2(40.,54.) if low else Vector2(58.,78.)
+		1:return Vector2(12.,21.) if low else Vector2(18.,30.)
+		_:return Vector2(7.,13.) if low else Vector2(9.,17.)
+
+func _stable_size(layer:int)->float:return CLOSE_CELL if layer==2 else CELL
+func _stable_limits(layer:int)->Vector2i:
+	# Separate reserves: coarse geometry can never consume the turf budget.
+	if low:return [Vector2i(1000,150000),Vector2i(1400,250000),Vector2i(1800,190000)][layer]
+	return [Vector2i(2000,300000),Vector2i(3500,800000),Vector2i(4000,350000)][layer]
+
+func _stable_cell_center(key:Vector2i,layer:int)->Vector2:
+	return (Vector2(key)+Vector2.ONE*.5)*_stable_size(layer)
+
+func _stable_load_radius(layer:int)->float:
+	return _stable_ranges(layer).y+_stable_size(layer)*.707107+6.0
+
+func _stable_exit_radius(layer:int)->float:return _stable_load_radius(layer)+6.0
+func _stable_priority_radius(layer:int)->float:
+	# Reserve enough for the actual near-camera footprint, even during a late
+	# frame or a legitimate large camera/Free Explore jump.
+	return [32.0,32.0,24.0][layer]
+
+func _stable_set_camera(pos:Vector3)->void:
+	stream_camera=pos
+	for mat in mats:mat.set_shader_parameter("stream_camera",pos)
+
+func _stable_core_records(key:Vector2i)->Array[Dictionary]:
+	if not stable_core_cache.has(key):stable_core_cache[key]=records(key,1)
+	return stable_core_cache[key]
+
+func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
+	if layer==0:return _stable_core_records(key)
+	var data:Array[Dictionary]=[]
+	if layer==2:
+		data=close_records(key)
+		data.resize(mini(data.size(),55 if low else 95))
+		return data
+	# The old near tier included most sparse far roots, but swapped entire
+	# MultiMeshes. Keep the far/core roots exactly identical; detail is a
+	# disjoint, deterministic additional stratum (no duplicate blades).
+	var core:Dictionary={}
+	for d in _stable_core_records(key):core[d.p]=true
+	for d in records(key,2):
+		if not core.has(d.p):data.append(d)
+	data.sort_custom(func(a,b):return a.rank<b.rank)
+	data.resize(mini(data.size(),95 if low else 185))
+	return data
+
+func _stable_mesh(role:int,layer:int)->Mesh:
+	var m:Dictionary=models[role]
+	# The same actual core representation is kept at every distance. The
+	# extra near stratum restores close silhouettes, including native ferns.
+	if layer==0:return m.far if low or role in [5,6] else m.near
+	if low and layer==1 and role in [5,6]:return m.far
+	return m.near
+
+func _stable_plan(key:Vector2i,layer:int)->Dictionary:
+	if stable_plan_cache[layer].has(key):return stable_plan_cache[layer][key]
+	var data:=_stable_records(key,layer)
+	var groups:Dictionary={};var roles:Dictionary={};var tris:=0
+	for d in data:
+		var role:int=d.role;var model:Dictionary=models[role]
+		if not groups.has(role):groups[role]=[]
+		groups[role].append(d)
+		tris+=int(model.near_tris if _stable_mesh(role,layer)==model.near else model.far_tris)
+		roles[model.kind]=int(roles.get(model.kind,0))+1
+	var plan:Dictionary={"groups":groups,"records":data,"count":data.size(),"tris":tris,"roles":roles}
+	stable_plan_cache[layer][key]=plan
+	return plan
+
+func _stable_global_limit()->Vector2i:return Vector2i(4200,590000) if low else Vector2i(9500,1450000)
+
+func _stable_minimum_reserve(layer:int)->Vector2i:
+	# Minimum protected capacity for another stratum's real foreground.
+	# Extra allocations may borrow only beyond these reserves and always
+	# remain under the original global instance + triangle ceilings.
+	if low:return [Vector2i(550,80000),Vector2i(900,150000),Vector2i(1300,100000)][layer]
+	return [Vector2i(1100,100000),Vector2i(2400,500000),Vector2i(2500,170000)][layer]
+
+func _stable_within_layer(layer:int,plan:Dictionary,dist:float)->bool:
+	var cap:=_stable_limits(layer)
+	var allowance:=1.0 if dist<=_stable_priority_radius(layer) else .77
+	return stable_counts[layer]+int(plan.count)<=int(cap.x*allowance) and stable_triangles[layer]+int(plan.tris)<=int(cap.y*allowance)
+
+func _stable_fits(layer:int,plan:Dictionary,dist:float)->bool:
+	var quota:=_stable_global_limit();var need_count:=instances+close_instances+int(plan.count);var need_tris:=triangles+close_triangles+int(plan.tris)
+	for other in 3:
+		if other==layer:continue
+		var reserve:=_stable_minimum_reserve(other)
+		need_count+=maxi(0,reserve.x-stable_counts[other]);need_tris+=maxi(0,reserve.y-stable_triangles[other])
+	if need_count>quota.x or need_tris>quota.y:return false
+	if _stable_within_layer(layer,plan,dist):return true
+	# Only urgent prefetch can borrow unused global capacity. Distant
+	# streaming remains in its assigned quota to protect the close field.
+	return dist<=_stable_priority_radius(layer)
+
+func _stable_reclaim_faded(layer:int,plan:Dictionary,dist:float)->void:
+	if dist>_stable_priority_radius(layer):return
+	# A blocked foreground request may reclaim a fully faded far resident
+	# even inside its normal cache shell. Validate every actual plant root,
+	# with a conservative tile diagonal and outer guard before removal.
+	for donor in [layer,(layer+1)%3,(layer+2)%3]:
+		var candidates:Array[Vector2i]=[]
+		var far_guard:=maxf(_stable_priority_radius(donor)+1.0,_stable_ranges(donor).y+_stable_size(donor)*.707107+1.0)
+		for k in stable_layers[donor]:
+			if _stable_cell_center(k,donor).distance_to(center)>far_guard:candidates.append(k)
+		candidates.sort_custom(func(a,b):return _stable_cell_center(a,donor).distance_squared_to(center)>_stable_cell_center(b,donor).distance_squared_to(center))
+		for k in candidates:
+			if _stable_fits(layer,plan,dist):return
+			var part:Dictionary=stable_layers[donor][k]
+			if donor!=layer:
+				var reserve:=_stable_minimum_reserve(donor)
+				if stable_counts[donor]-int(part.count)<reserve.x or stable_triangles[donor]-int(part.tris)<reserve.y:continue
+			var fully_faded:=true
+			for plant in part.records:
+				if center.distance_to(plant.p)<_stable_ranges(donor).y+.5:fully_faded=false;break
+			if not fully_faded:continue
+			stable_faded_reclaims+=1;stable_faded_reclaimed_roots+=int(part.count)
+			stable_reclaimed_hold[donor][k]=true
+			_stable_drop(k,donor)
+
+func _stable_reindex(key:Vector2i)->void:
+	var nodes:Array[MultiMeshInstance3D]=[];var data:Array[Dictionary]=[];var roles:Dictionary={};var count:=0;var tris:=0
+	for layer in [0,1]:
+		if not stable_layers[layer].has(key):continue
+		var part:Dictionary=stable_layers[layer][key]
+		nodes.append_array(part.nodes);data.append_array(part.records);count+=int(part.count);tris+=int(part.tris)
+		for k in part.roles:roles[k]=int(roles.get(k,0))+int(part.roles[k])
+	if nodes.is_empty():live.erase(key)
+	else:live[key]={"tier":2 if stable_layers[1].has(key) else 1,"nodes":nodes,"records":data,"count":count,"tris":tris,"roles":roles}
+
+func _stable_add(key:Vector2i,layer:int,plan:Dictionary)->void:
+	var nodes:Array[MultiMeshInstance3D]=[]
+	var origin:=Vector3(key.x*_stable_size(layer),0.,key.y*_stable_size(layer))
+	for role:int in plan.groups:
+		var arr:Array=plan.groups[role];var mesh:=_stable_mesh(role,layer)
+		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true;mm.mesh=mesh;mm.instance_count=arr.size()
+		var bounds:=AABB()
+		for i in arr.size():
+			var t:Transform3D=arr[i].pose;t.origin-=origin
+			mm.set_instance_transform(i,t)
+			var c:Color=arr[i].color;c.a=float(layer)*.5;mm.set_instance_custom_data(i,c)
+			var b:AABB=t*mesh.get_aabb();bounds=b if i==0 else bounds.merge(b)
+		# Include actual transformed blade meshes + conservative wind/bend
+		# displacement. No renderer-specific distance fade or fake shadow.
+		mm.custom_aabb=bounds.grow(.5)
+		var node:=MultiMeshInstance3D.new();node.name="StableGround_%d_%d_%d_%d"%[layer,key.x,key.y,role];node.multimesh=mm
+		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (layer==1 and (not low or role in [5,6])) or (layer==2 and not low) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node);node.position=origin;nodes.append(node)
+	var part:Dictionary={"nodes":nodes,"records":plan.records,"count":plan.count,"tris":plan.tris,"roles":plan.roles}
+	stable_layers[layer][key]=part;stable_counts[layer]+=int(plan.count);stable_triangles[layer]+=int(plan.tris)
+	for d in plan.records:
+		if center.distance_to(d.p)<=12.0:
+			if stable_priming:stable_prime_near_added+=1
+			else:stable_near_added+=1
+	if layer==2:
+		close_live[key]=part;close_instances+=int(plan.count);close_triangles+=int(plan.tris)
+	else:
+		instances+=int(plan.count);triangles+=int(plan.tris)
+		for role in plan.roles:role_counts[role]=int(role_counts.get(role,0))+int(plan.roles[role])
+		_stable_reindex(key)
+	rebuilds+=1;stable_builds+=1
+
+func _stable_drop(key:Vector2i,layer:int)->void:
+	var part:Dictionary=stable_layers[layer][key]
+	for d in part.records:
+		if center.distance_to(d.p)<=12.0:stable_near_removed+=1
+	for node in part.nodes:remove_child(node);node.queue_free()
+	stable_layers[layer].erase(key);stable_counts[layer]-=int(part.count);stable_triangles[layer]-=int(part.tris)
+	if layer==2:
+		close_live.erase(key);close_instances-=int(part.count);close_triangles-=int(part.tris)
+	else:
+		instances-=int(part.count);triangles-=int(part.tris)
+		for role in part.roles:role_counts[role]=int(role_counts.get(role,0))-int(part.roles[role])
+		_stable_reindex(key)
+	stable_evictions+=1
+
+func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
+	if models.is_empty():return
+	_stable_set_camera(pos);center=Vector2(pos.x,pos.z)
+	var moved:=center.distance_to(last_center) if last_center.is_finite() else INF
+	if moved>14.0:prime_now=true
+	var waiting_near:=budget_blocked.values().has(1)
+	if not force and not prime_now and moved<2.0 and pending==0 and close_pending==0 and not waiting_near:return
+	# Near-priority budget-denied cells are not permanently cached: retry
+	# after any changed residency or urgent prefetch, even at a settled eye.
+	if waiting_near:
+		for k in budget_blocked.keys():
+			if int(budget_blocked[k])==1:budget_blocked.erase(k)
+	last_center=center
+	stable_priming=prime_now or force
+	if force or prime_now or not budget_anchor.is_finite() or center.distance_to(budget_anchor)>=2.0:
+		budget_blocked.clear();budget_anchor=center
+	var start:=Time.get_ticks_usec()
+	var dropped_before:=stable_evictions
+	for layer in 3:
+		var exit_range:=_stable_exit_radius(layer)
+		for key in stable_layers[layer].keys():
+			if _stable_cell_center(key,layer).distance_to(center)>exit_range:
+				_stable_drop(key,layer)
+		for key in stable_natural_empty[layer].keys():
+			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_natural_empty[layer].erase(key)
+		for key in stable_plan_cache[layer].keys():
+			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_plan_cache[layer].erase(key)
+		for key in stable_reclaimed_hold[layer].keys():
+			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_reclaimed_hold[layer].erase(key)
+	for key in stable_core_cache.keys():
+		if _stable_cell_center(key,0).distance_to(center)>_stable_exit_radius(0):stable_core_cache.erase(key)
+	if stable_evictions>dropped_before:budget_blocked.clear()
+	pending=0;close_pending=0
+	# Near turf first, then close detail and sparse core. Each has a separate
+	# immutable density/triangle allocation; core can't evict detail or turf.
+	for layer in [2,1,0]:
+		var size:=_stable_size(layer);var radius:=_stable_load_radius(layer)
+		var first:=_key(center-Vector2.ONE*radius,size);var end:=_key(center+Vector2.ONE*radius,size)
+		var keys:Array[Vector2i]=[]
+		for x in range(first.x,end.x+1):
+			for z in range(first.y,end.y+1):
+				var key:=Vector2i(x,z);var pt:=_stable_cell_center(key,layer)
+				if pt.distance_to(center)>radius:continue
+				if not Rect2(profile.minimum-Vector2.ONE*size,profile.dimensions()+Vector2.ONE*size*2).has_point(pt):continue
+				if stable_layers[layer].has(key) or stable_natural_empty[layer].has(key):continue
+				if stable_reclaimed_hold[layer].has(key):
+					# Do not recreate an invisible reclaimed cell immediately.
+					# Re-enable before its nearest root can enter the fade band,
+					# or earlier once actual foreground guard reaches it.
+					var wake_radius:=maxf(_stable_priority_radius(layer),_stable_ranges(layer).y+size*.707107+2.0)
+					if pt.distance_to(center)>wake_radius:continue
+					stable_reclaimed_hold[layer].erase(key)
+				keys.append(key)
+		keys.sort_custom(func(a,b):return _stable_cell_center(a,layer).distance_squared_to(center)<_stable_cell_center(b,layer).distance_squared_to(center))
+		var built:=0
+		for key in keys:
+			var blocked_id:=Vector3i(layer,key.x,key.y)
+			if budget_blocked.has(blocked_id):continue
+			var dist:=_stable_cell_center(key,layer).distance_to(center)
+			var immediate:=force or dist<=_stable_priority_radius(layer)
+			var frame_cap:=1 if layer==2 else 2
+			if not immediate and (built>=frame_cap or (built>0 and Time.get_ticks_usec()-start>=14000)):
+				if layer==2:close_pending+=1
+				else:pending+=1
+				continue
+			var plan:=_stable_plan(key,layer)
+			if int(plan.count)==0:
+				# Genuine empty habitat only. Never mark budget-denied roots.
+				stable_natural_empty[layer][key]=true;continue
+			if not _stable_fits(layer,plan,dist):_stable_reclaim_faded(layer,plan,dist)
+			if not _stable_fits(layer,plan,dist):
+				budget_blocked[blocked_id]=int(dist<=_stable_priority_radius(layer));budget_rejections+=1;continue
+			if not _stable_within_layer(layer,plan,dist):stable_borrowed_builds+=1
+			_stable_add(key,layer,plan);built+=1
+	if prime_now:stable_primes+=1
+	stable_priming=false
+	peak_cells=maxi(peak_cells,live.size());peak_instances=maxi(peak_instances,instances);peak_triangles=maxi(peak_triangles,triangles)
+	peak_total_instances=maxi(peak_total_instances,instances+close_instances);peak_total_triangles=maxi(peak_total_triangles,triangles+close_triangles)
+	var elapsed_ms:=float(Time.get_ticks_usec()-start)/1000.
+	max_build_ms=maxf(max_build_ms,elapsed_ms)
+	if not prime_now and not force:max_incremental_build_ms=maxf(max_incremental_build_ms,elapsed_ms)
+
+func prime_tire(pos:Vector3)->void:
+	if not stable_stream:return
+	var jump:=not last_tire_prime.is_finite() or planar_gap(last_tire_prime,pos)>24.0
+	last_tire_prime=pos
+	if jump:_stable_sync(pos,false,true)
+
+static func planar_gap(a:Vector3,b:Vector3)->float:return Vector2(a.x-b.x,a.z-b.z).length()
