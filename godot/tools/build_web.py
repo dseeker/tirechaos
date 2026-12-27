@@ -96,6 +96,25 @@ def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
     s = s.replace('textures/vram_compression/import_etc2_astc.web=true',
                   'textures/vram_compression/import_etc2_astc=true')
     project.write_text(s)
+    # The WebAssembly template strips RenderingDevice and its RD native
+    # types entirely. Even an uninstantiated native compositor script
+    # would emit browser parser errors if exported as a global class.
+    # Preserve the typed gameplay-facing class contract but explicitly
+    # replace only its unsupported renderer implementation in the isolated
+    # Web staging tree. Native source and all ordinary grade/optics stay.
+    film_native = stage / "scripts/film_velocity_blur.gd"
+    if film_native.is_file():
+        source = film_native.read_text()
+        if "class_name FilmVelocityBlur" not in source or "get_velocity_layer" not in source:
+            raise RuntimeError("Unexpected native film velocity class; refuse ambiguous Web staging")
+        film_native.write_text("""class_name FilmVelocityBlur
+extends CompositorEffect
+# Explicit Compatibility/Web stub: no RenderingDevice, no temporal blur.
+func configure(_value:float,_cap:float)->void:
+	pass
+func snapshot()->Dictionary:
+	return {"actual_velocity_dispatches":0,"span":0.0,"failure":"native velocity blur unsupported by Web Compatibility"}
+""")
     configure_texture_imports(stage)
 
 def configure_texture_imports(stage: Path):

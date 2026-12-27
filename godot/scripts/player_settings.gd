@@ -3,7 +3,7 @@ extends CanvasLayer
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
-const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"reduce_motion":false}
+const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
 const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # explicit budget ceiling, three meaningful tiers
@@ -57,7 +57,7 @@ func save_settings() -> Error:
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH+".tmp"),ProjectSettings.globalize_path(SAVE_PATH))
 
 func _validated(key:String,v:Variant) -> Variant:
-	if key in ["reduce_motion","contact_shadows"]: return v if v is bool else DEFAULTS[key]
+	if key in ["reduce_motion","contact_shadows","film_look"]: return v if v is bool else DEFAULTS[key]
 	if key=="outdoor_atmosphere":return clampi(int(v),0,2) if v is int else DEFAULTS[key]
 	if key=="quality":
 		return clampi(int(v),0,max_quality_index()) if v is int else DEFAULTS[key]
@@ -224,6 +224,14 @@ func _build_menu() -> void:
 		controls["outdoor_atmosphere"]=skies
 	_slider_row(col,"lens_strength","Lens optics • 0% off")
 	controls["lens_strength"].tooltip_text="Optical distortion, edge dispersion and direct-sun flare. L toggles the scene pass; the browser default is off. Performance tier and Reduce cinematic motion disable it."
+	var film_row:=_row(col,"Film camera • preview")
+	var film_toggle:=CheckButton.new()
+	film_toggle.text="Grade / focus / motion" if not WebProfile.compatibility() else "Reduced film grade"
+	film_toggle.tooltip_text="Opt-in review. Native High/Ultra uses actual motion-vector blur and selective physical focus; Web only reduced grade. Lens strength and comfort settings remain effective."
+	film_toggle.add_theme_font_size_override("font_size",17)
+	film_toggle.toggled.connect(func(on:bool):set_value("film_look",on))
+	film_row.add_child(film_toggle)
+	controls["film_look"]=film_toggle
 	var row:=_row(col,"Reduce cinematic motion")
 	var toggle:=CheckButton.new()
 	toggle.text="Gentler camera effects"
@@ -306,6 +314,7 @@ func _sync_controls() -> void:
 	if controls.has("contact_shadows"): controls["contact_shadows"].set_pressed_no_signal(values["contact_shadows"])
 	if controls.has("outdoor_atmosphere"):controls["outdoor_atmosphere"].select(values["outdoor_atmosphere"])
 	controls["reduce_motion"].set_pressed_no_signal(values["reduce_motion"])
+	controls["film_look"].set_pressed_no_signal(values["film_look"])
 
 func _label(text:String,pts:int,col:Color,heading:=false) -> Label:
 	var label:=Label.new()

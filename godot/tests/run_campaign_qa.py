@@ -204,6 +204,7 @@ SUITES=[
  ("cinematic_lenses","descent_cinematic_lenses",[],["--allow-no-impacts"]),
  ("cinema_optics","cinema_optics_qa",[],None),
  ("cinema_mode_policy","cinema_optics_modes_policy_qa",[],None),
+ ("film_camera_policy","film_camera_policy_qa",[],None),
  ("irish_director","descent_irish_director",[],None),
  ("persistence","descent_persistence",[],["--allow-no-impacts"]),
  ("compact_target_contract","compact_target_contract_probe",[],None),
