@@ -1,0 +1,125 @@
+name: Irish Dingle independent actual compatibility and headless scheduler controls
+on:
+  push:
+    branches: ['godot/irish-dingle-clean-compatibility-controls-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [normal-headless-controls, one-worker-headless-controls, actual-compat-fixed, actual-compat-default-contact, actual-export-pack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      TC_DINGLE_SOURCE_QA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/dingle-compat-independent" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Exact production source and engine import
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          mkdir -p "$OUT"
+          if [[ "$ARM" == actual-compat* ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          fi
+          python3 godot/tools/stage_irish_dingle_native.py --project godot | tee "$OUT/source-stage.json"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$OUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$OUT/import.log"
+      - name: Identical-condition baseline-baseline and missing-missing strict headless controls
+        if: contains(matrix.arm, 'headless-controls')
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          P=godot/assets/elevation/irish_dingle_native/source-pack-manifest.json
+          flags=(); if [[ "$ARM" == one-worker-headless-controls ]]; then
+            ! grep -q '^\[threading\]$' godot/project.godot
+            # QA-only scheduler isolation before engine startup. No solver,
+            # collision, integration or production configuration changes.
+            printf '\n[threading]\nworker_pool/max_threads=1\n' >> godot/project.godot
+            flags+=(--expect-one-worker)
+          fi
+          trap '[[ ! -e "$RUNNER_TEMP/control-source-manifest.hold" ]] || mv "$RUNNER_TEMP/control-source-manifest.hold" "$P"' EXIT
+          for mode in baseline-A baseline-B missing-A missing-B; do
+            source_flags=()
+            if [[ "$mode" == missing* ]]; then mv "$P" "$RUNNER_TEMP/control-source-manifest.hold"; source_flags+=(--irish-dingle-source-world);fi
+            profile="$RUNNER_TEMP/irish-control-${mode}";mkdir -p "$profile"
+            XDG_DATA_HOME="$profile" godot --headless --path godot --rendering-method forward_plus --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" "${source_flags[@]}" 2>&1 | tee "$OUT/$mode.log"
+            if [[ "$mode" == missing* ]]; then mv "$RUNNER_TEMP/control-source-manifest.hold" "$P";fi
+          done
+          python3 - "$OUT" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);rows={}
+          for a in ('baseline-A','baseline-B','missing-A','missing-B'):
+            l=next(x for x in (root/(a+'.log')).read_text().splitlines() if x.startswith('DINGLE FALLBACK REAL ROUTE '));rows[a]=json.loads(l.removeprefix('DINGLE FALLBACK REAL ROUTE '))
+          for r in rows.values():
+            v=r['after'];assert abs(v['time']-3.)<1e-7 and v['actual_physics_ticks']==360 and v['actual_slow_motion_enabled']==False and v['score']==189 and 'B0-LIGHT-03' in v['hits']
+          result={'baseline_same_condition_exact':rows['baseline-A']==rows['baseline-B'],'missing_same_condition_exact':rows['missing-A']==rows['missing-B'],'cross_condition_exact':rows['baseline-A']==rows['missing-A'],'rows':rows}
+          (root/'headless-control-exact.json').write_text(json.dumps(result,indent=2));print('ACTUAL HEADLESS EXACT CONTROLS',result)
+          assert all(result[k] for k in ('baseline_same_condition_exact','missing_same_condition_exact','cross_condition_exact'))
+          PY
+      - name: Actual desktop GL original authored route exact full physics or default-contact comparison
+        if: startsWith(matrix.arm, 'actual-compat')
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(); [[ "$ARM" != actual-compat-default-contact ]] || flags+=(--fallback-first-hit)
+          for mode in baseline source-request; do
+            source_flags=(); [[ "$mode" != source-request ]] || source_flags+=(--irish-dingle-source-world)
+            profile="$RUNNER_TEMP/irish-compat-${mode}";mkdir -p "$profile"
+            XDG_DATA_HOME="$profile" xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/irish_clean_fallback_qa.gd -- --capture-mode "${flags[@]}" "${source_flags[@]}" 2>&1 | tee "$OUT/$mode.log"
+            grep -q 'Compatibility - Using Device' "$OUT/$mode.log"
+          done
+          python3 - "$OUT" "$ARM" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);arm=sys.argv[2];rows={}
+          for a in ('baseline','source-request'):
+            l=next(x for x in (root/(a+'.log')).read_text().splitlines() if x.startswith('DINGLE FALLBACK REAL ROUTE '));rows[a]=json.loads(l.removeprefix('DINGLE FALLBACK REAL ROUTE '))
+          for r in rows.values():
+            assert 'B0-LIGHT-03' in r['after']['hits']
+            if arm=='actual-compat-fixed': assert r['after']['actual_physics_ticks']==360 and abs(r['after']['time']-3.)<1e-7 and r['after']['actual_slow_motion_enabled']==False
+            else: assert r['after']['actual_slow_motion_enabled']==True
+          (root/'actual-compat-exact.json').write_text(json.dumps(rows,indent=2));print('ACTUAL GL EXACT COMPARATOR',rows)
+          assert rows['baseline']==rows['source-request']
+          PY
+      - name: Actual exported package source verification in isolated runtime directory
+        if: matrix.arm == 'actual-export-pack'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dingle-isolated-export" "$RUNNER_TEMP/dingle-pack-profile"
+          pack="$RUNNER_TEMP/dingle-isolated-export/TireChaos.pck"
+          godot --headless --path godot --export-pack 'Linux x86_64' "$pack" 2>&1 | tee "$OUT/pack.log"
+          test -s "$pack"
+          (cd "$RUNNER_TEMP/dingle-isolated-export"; XDG_DATA_HOME="$RUNNER_TEMP/dingle-pack-profile" godot --headless --main-pack "$pack" --quit-after 30 -- --capture-mode --capture-stage=0 --irish-dingle-source-world --trace="$OUT/pack-runtime.jsonl") 2>&1 | tee "$OUT/pack-runtime.log"
+          grep -q 'native_export=true' "$OUT/pack-runtime.log"
+          grep -q 'irish_dingle_native_source' "$OUT/pack-runtime.jsonl"
+          grep -q '45eb92b5c9700fa0b0553706516db191ec7fdf7dccb7548f568eacaaac2f8e83' "$OUT/pack-runtime.jsonl"
+          grep -q 'actual native source terrain, offshore and sward built' "$OUT/pack-runtime.jsonl"
+          sha256sum "$pack" > "$OUT/pack-sha256.txt"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: irish-clean-independent-${{ matrix.arm }}
+          path: ${{ runner.temp }}/dingle-compat-independent
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
