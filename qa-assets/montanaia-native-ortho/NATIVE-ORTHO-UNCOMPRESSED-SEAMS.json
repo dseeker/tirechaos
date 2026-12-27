@@ -1,0 +1,887 @@
+{
+  "source_manifest_sha256": "e5465a7d74465d86180c3ff9d9f530372e6866703e9590acaefb2327c6e5d7b6",
+  "independent_cross_tile_windows": 12,
+  "independent_tile_interior_windows": 36,
+  "channel_samples": 1440000,
+  "channel_mismatch": 0,
+  "max_abs_channel_error": 0,
+  "known_service_issue": "100x100 pixel WCS Deflate small-window responses malformed (exactly 2584 of 10000 valid interior pixels independent of location); uncompressed native TIFF request corrected service encoding. Original 2000x2000 Deflate source tiles retained; independent uncompressed interior and seam samples verify pixels. Original failed small Deflate proof retained separately.",
+  "windows": [
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        305995,
+        5141195,
+        306005,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305995%2C306005%29&subset=N%285141195%2C5141205%29",
+      "sha256": "4e0bafe651db0b9d831b2ed4748f9f96f3e5d256a6dc1eb4e9ed20d7b3531d59",
+      "decoded_rgb_sha256": "47f0dd950b9c1b9e7adc73b58374ef91272e57a261c42fb0ede662fdb025f089",
+      "source_tiles": [
+        "ortho-00-01.tif",
+        "ortho-01-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306195,
+        5140995,
+        306205,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306195%2C306205%29&subset=N%285140995%2C5141005%29",
+      "sha256": "32adc6f3473db77c847ea346ea564261dea8fb45be649c8b7feb81897030d097",
+      "decoded_rgb_sha256": "1c09d7ea7b5c84890175edcde4f1eb29ff9f23c853e4432496fb107e75a6e730",
+      "source_tiles": [
+        "ortho-01-02.tif",
+        "ortho-02-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306395,
+        5141195,
+        306405,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306395%2C306405%29&subset=N%285141195%2C5141205%29",
+      "sha256": "ff92c41245b3791f5c2c6a27400d5bb3c0ed015eea456241bc871218ceb4ef9b",
+      "decoded_rgb_sha256": "605640bc47b746b5d60e4b1780be1a995f17f7ec62f5b583a561a51063aaf6c2",
+      "source_tiles": [
+        "ortho-02-01.tif",
+        "ortho-03-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306595,
+        5140995,
+        306605,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306595%2C306605%29&subset=N%285140995%2C5141005%29",
+      "sha256": "0301f41cc7e01e0a10bb54b4546ccbf57eebc948f24e3927582b9d1283a6d063",
+      "decoded_rgb_sha256": "78c5b47fbcaba40d61d46b67a7a5175483680603141e36951c8c3cb93d100217",
+      "source_tiles": [
+        "ortho-03-02.tif",
+        "ortho-04-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306795,
+        5140595,
+        306805,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306795%2C306805%29&subset=N%285140595%2C5140605%29",
+      "sha256": "20e4a9580bebac9072940f3a2ab2c332c3bdcc78f1fec718ab49c72c5e47625e",
+      "decoded_rgb_sha256": "67c3ae9da058755b830b8343c8e17af876ca75e563a0e259783a99fb28f5d232",
+      "source_tiles": [
+        "ortho-04-04.tif",
+        "ortho-05-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306195,
+        5140395,
+        306205,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306195%2C306205%29&subset=N%285140395%2C5140405%29",
+      "sha256": "eff49c6abc519dc2cd698294e1149bbc742cbca23b42ee4ffe6bfe65a08a6abd",
+      "decoded_rgb_sha256": "351ffe14a1810f6a197dc2fe6aa118115a055d74e58ea507d7df623597393d39",
+      "source_tiles": [
+        "ortho-01-05.tif",
+        "ortho-02-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        305895,
+        5141295,
+        305905,
+        5141305
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285141295%2C5141305%29",
+      "sha256": "52f45d516eb90bade3fec53c993aaf00adb2d193c24024d79aaaa0af1f2441de",
+      "decoded_rgb_sha256": "6bbad8e14e51ae98ea3422eae48ebea3687c9b973f933dd734e6d70543635620",
+      "source_tiles": [
+        "ortho-00-00.tif",
+        "ortho-00-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306295,
+        5141095,
+        306305,
+        5141105
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285141095%2C5141105%29",
+      "sha256": "33327e71f1517b26afe5488bd30eda94df1f6def4bff44e85b12fc1c9d570568",
+      "decoded_rgb_sha256": "6e0be4490d2edc8f0b694e6ed4fb54917360deed9f70adeca68bc5982feb422d",
+      "source_tiles": [
+        "ortho-02-01.tif",
+        "ortho-02-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306495,
+        5140895,
+        306505,
+        5140905
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285140895%2C5140905%29",
+      "sha256": "7fcd2ad5f90d497fe3d52918d49f61e81774cef05c1c0fd5f48b0adeae0056f6",
+      "decoded_rgb_sha256": "d26dab1690b5095ce64ca0b711a0c95fb34c19a69c1257aa89bc667a23fa1b97",
+      "source_tiles": [
+        "ortho-03-02.tif",
+        "ortho-03-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306695,
+        5140695,
+        306705,
+        5140705
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285140695%2C5140705%29",
+      "sha256": "3d520dfb88d624656a82dbaf6424dcb5cc72cdb9d10eb7ea6ac0989320970cfe",
+      "decoded_rgb_sha256": "aad9c0a5242264bcd8afc452cedddfac7b063a13145eb5e75b039b5dd8209a03",
+      "source_tiles": [
+        "ortho-04-03.tif",
+        "ortho-04-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306895,
+        5140495,
+        306905,
+        5140505
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285140495%2C5140505%29",
+      "sha256": "6632aef66eb805554878e4c52f6eed2e432f41e7009cde095055027d9f765376",
+      "decoded_rgb_sha256": "d855c4907fa132b339e66db03b17f985475a1a4103e09fdb75d7dea788894168",
+      "source_tiles": [
+        "ortho-05-04.tif",
+        "ortho-05-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "seam",
+      "bounds_EN": [
+        306295,
+        5140495,
+        306305,
+        5140505
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285140495%2C5140505%29",
+      "sha256": "fbfe67b6e0c9109eaf984b148d2ac972fdf705de0612180468420fb7aa2beebb",
+      "decoded_rgb_sha256": "b4c08b5c325b9fcf8f33d12b6b0811502c6f96cf6445f76a8d3b634772f13e54",
+      "source_tiles": [
+        "ortho-02-04.tif",
+        "ortho-02-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        305895,
+        5141395,
+        305905,
+        5141405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285141395%2C5141405%29",
+      "sha256": "a0339702d873a94987852995ef002a57c26aa1751f96fca2b19a203ee5074ad2",
+      "decoded_rgb_sha256": "1723f0b5c6e5a096bf9f68cde64524612fb3970fff98ecd62d77573cd481755d",
+      "source_tiles": [
+        "ortho-00-00.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306095,
+        5141395,
+        306105,
+        5141405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306095%2C306105%29&subset=N%285141395%2C5141405%29",
+      "sha256": "064524cbf6fb89e226df43b441bad0e50711282719bc4493f0653f0f3d7dbad5",
+      "decoded_rgb_sha256": "aa1f942a171d590db3065cae2beac701580b2e2b5c4b5eb5a34ce3fa45703e76",
+      "source_tiles": [
+        "ortho-01-00.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306295,
+        5141395,
+        306305,
+        5141405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285141395%2C5141405%29",
+      "sha256": "e9354bfa84569ecb81974465be7598e61855ae732f94e734f6d562776e423023",
+      "decoded_rgb_sha256": "e47b9d9bf3ca193bd02be5db01f6c720caf3ad977a63cf902dfdd54a8640b58a",
+      "source_tiles": [
+        "ortho-02-00.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306495,
+        5141395,
+        306505,
+        5141405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285141395%2C5141405%29",
+      "sha256": "631977cda47b73a1187a9a0a850c39c8e9df025911718b02b697a6fbf8483826",
+      "decoded_rgb_sha256": "35cd76700dc955bab1017a7decfe2cb212934e512b2efad66c6add0be59c1b7a",
+      "source_tiles": [
+        "ortho-03-00.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306695,
+        5141395,
+        306705,
+        5141405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285141395%2C5141405%29",
+      "sha256": "a9c10f5d237b24d7ffb1331df30a0b2a5ebaeea086a2885aaa5c9a36b22f13ca",
+      "decoded_rgb_sha256": "7a1aafde68f8c2805193604ba3716814b3b0a902ff89832420cfd9a5322b4431",
+      "source_tiles": [
+        "ortho-04-00.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306895,
+        5141395,
+        306905,
+        5141405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285141395%2C5141405%29",
+      "sha256": "4ac5daaf81d99c37a969bc88a98e04e681dcc95a8c69c6660f33e3e21cd7c78b",
+      "decoded_rgb_sha256": "a35d95d9ca17c1430eb3046378953d0cca070936ebf4f5d84fcb3f387bcee77f",
+      "source_tiles": [
+        "ortho-05-00.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        305895,
+        5141195,
+        305905,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285141195%2C5141205%29",
+      "sha256": "fdf639a490793e1333d465dcd69cffd729c98c99110a3599c5f3819e6e717228",
+      "decoded_rgb_sha256": "16d2c96a38eae2596463260bebd547f9c6497816fbfd4921118f4d758722170b",
+      "source_tiles": [
+        "ortho-00-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306095,
+        5141195,
+        306105,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306095%2C306105%29&subset=N%285141195%2C5141205%29",
+      "sha256": "508ea70cbab29cd220d8aea8e2dddcb0100738e8c5acd2fb0cefbbce78b5045b",
+      "decoded_rgb_sha256": "45751023d4c8c8e570c457552f4744c3b65d93e7f8e482ada5c58febe7b077d6",
+      "source_tiles": [
+        "ortho-01-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306295,
+        5141195,
+        306305,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285141195%2C5141205%29",
+      "sha256": "0d5d614c4749260542f699b30e03ccb373c70df8cb8c76bbfe1abf81f130b0b7",
+      "decoded_rgb_sha256": "2a20e0ec3c7084c1b253c9fbbf25fd00b2cbe060dd6da98d50e7b93fc33fc9f6",
+      "source_tiles": [
+        "ortho-02-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306495,
+        5141195,
+        306505,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285141195%2C5141205%29",
+      "sha256": "fc5c6e6674cbec696ce85d2413f5c53489fa93677929cb7a8b144217d431bd00",
+      "decoded_rgb_sha256": "8710d509e3c5bf5e534219a4ace372ec36bb5008484d927520a356109b3acc5b",
+      "source_tiles": [
+        "ortho-03-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306695,
+        5141195,
+        306705,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285141195%2C5141205%29",
+      "sha256": "45ac05996ffc74509bee99fc78c4d04cc2c5448ac21a1bef7f6263a6a41bf1ad",
+      "decoded_rgb_sha256": "33c32f626c2af8ae62c5d1371e5bbbcfe8172bfbd1e9b28c6d9857ad9183a929",
+      "source_tiles": [
+        "ortho-04-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306895,
+        5141195,
+        306905,
+        5141205
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285141195%2C5141205%29",
+      "sha256": "864efd9223502a924c055dc1c3c51f31ef621587f3ef19132391cd8559b0a4fd",
+      "decoded_rgb_sha256": "b8282653f556a4a350d63b0288ec134b7cddfe10c854be3e2082d39a60c85ba5",
+      "source_tiles": [
+        "ortho-05-01.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        305895,
+        5140995,
+        305905,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285140995%2C5141005%29",
+      "sha256": "c2d1e65c3bc4cf6dfaee299e6b33010339d7143795e59fabd58d71b439ce3882",
+      "decoded_rgb_sha256": "05927cb253f1fc0f720c33b116bb57b444f46b50ff27df01af6a94f5c9899d04",
+      "source_tiles": [
+        "ortho-00-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306095,
+        5140995,
+        306105,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306095%2C306105%29&subset=N%285140995%2C5141005%29",
+      "sha256": "9ec671996bc0440ce84fa1170e597344468329515539c02d0f0975a9f5454bed",
+      "decoded_rgb_sha256": "6857e010f87164dcfc42dc731e2491d862ebec694407961a59e1193ce9f1fa38",
+      "source_tiles": [
+        "ortho-01-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306295,
+        5140995,
+        306305,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285140995%2C5141005%29",
+      "sha256": "ae2a173335e14fa1c03da938e44ef3dd69299fb518cb0246bc327ee6021ffd61",
+      "decoded_rgb_sha256": "fdd405d4836e0ed016c5e75144aacee80e3ea41844077854623ce29c370d4666",
+      "source_tiles": [
+        "ortho-02-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306495,
+        5140995,
+        306505,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285140995%2C5141005%29",
+      "sha256": "fdf600a346bd68ae11eda961bde2178fdea9dd75692d3d6e612f68a9a1323bdb",
+      "decoded_rgb_sha256": "8c0bd68e991436eb7b0a60f226ab2fed2a077645cfe67dc9940488b29c5b3ccb",
+      "source_tiles": [
+        "ortho-03-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306695,
+        5140995,
+        306705,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285140995%2C5141005%29",
+      "sha256": "4859b44139366858699a5f01c232df16700cd658179cd20d6b5d7578b0015aee",
+      "decoded_rgb_sha256": "4badcc44f621fee30be83278798449a98c43020ac9d32bf5a7ef11325f29dade",
+      "source_tiles": [
+        "ortho-04-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306895,
+        5140995,
+        306905,
+        5141005
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285140995%2C5141005%29",
+      "sha256": "30f3d203a8f57f1d57478e4886096ef7ac2ba1bd542642dfad8047869daaa373",
+      "decoded_rgb_sha256": "358eb2a955ad47df87ebfb43f56cd0d0fd18545833bc94b33dff1df5316c4214",
+      "source_tiles": [
+        "ortho-05-02.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        305895,
+        5140795,
+        305905,
+        5140805
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285140795%2C5140805%29",
+      "sha256": "9c35fe75493a49a662cf3ea7f63fb1702ba4dbd28726cc37410a9ea149235cec",
+      "decoded_rgb_sha256": "9ce0d39eaae012ccd0f445d2ed5b7bf725fafcb511915b0022c12395f282fb0b",
+      "source_tiles": [
+        "ortho-00-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306095,
+        5140795,
+        306105,
+        5140805
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306095%2C306105%29&subset=N%285140795%2C5140805%29",
+      "sha256": "fc8ced4df78b1fd762ca6d3fd70a1e7e3b4efb831cfb60453ad537d474b19116",
+      "decoded_rgb_sha256": "02a71184df2f7f77b4d17ea1120565b8bcecec0fc35373c1029ada7ebcf5e720",
+      "source_tiles": [
+        "ortho-01-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306295,
+        5140795,
+        306305,
+        5140805
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285140795%2C5140805%29",
+      "sha256": "22e8094522f2cd9973880779d0d45856b3a366b6436e5489302abc9961683879",
+      "decoded_rgb_sha256": "3dfa585e23790d81029f3ad721649cbd29a75363439a94dd79aeb26982f37197",
+      "source_tiles": [
+        "ortho-02-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306495,
+        5140795,
+        306505,
+        5140805
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285140795%2C5140805%29",
+      "sha256": "f0adaee240c7c308be992faaf059b92847c15cd94fc1dde3a9c3d3bc2772d54d",
+      "decoded_rgb_sha256": "e6642a686e479d1655af18fbfdd04b983942ea02c3ae4650bae46815fabc4449",
+      "source_tiles": [
+        "ortho-03-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306695,
+        5140795,
+        306705,
+        5140805
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285140795%2C5140805%29",
+      "sha256": "d62b176951bb24c2ee86980161a58094d97a487d208ec45969372f79f49c11b7",
+      "decoded_rgb_sha256": "6126675e613f4c8f30aaec7ffd53d9d8313481da573b3cf68a42c306b58e1646",
+      "source_tiles": [
+        "ortho-04-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306895,
+        5140795,
+        306905,
+        5140805
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285140795%2C5140805%29",
+      "sha256": "bf125f39e1c21606dca4b785c053c0eac11f2c505dd8ed199856e3b7ee1dafad",
+      "decoded_rgb_sha256": "31e0e39632746ae68284a2008aa09caa933726516de437deacd22a3cfe66ec33",
+      "source_tiles": [
+        "ortho-05-03.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        305895,
+        5140595,
+        305905,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285140595%2C5140605%29",
+      "sha256": "67c297c431f189aab83cb9cc8f6ee2bf0e1b2f241ff2b4e72d0099fcdb407ee9",
+      "decoded_rgb_sha256": "7216765a3281febcfe740c27a35a138ec8fb21d69b70f3d8c550ae6c84f39767",
+      "source_tiles": [
+        "ortho-00-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306095,
+        5140595,
+        306105,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306095%2C306105%29&subset=N%285140595%2C5140605%29",
+      "sha256": "4ce8b3bd88dc4bb8cd1de25970832a45aa82c6e6bd6027683243d82dcba395b0",
+      "decoded_rgb_sha256": "493b422f2d7c9f3b922ca06eb8d949b56ffe084524fe7229c68f3cd29694568a",
+      "source_tiles": [
+        "ortho-01-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306295,
+        5140595,
+        306305,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285140595%2C5140605%29",
+      "sha256": "c716e7438ac1dec5ea2ae9ca3c61df958e3ee236df7234f120681b69d39a16bd",
+      "decoded_rgb_sha256": "0b51edb3261269de09ef9219b2b9240a49fd92cc68907aa41a8f4c0340b689e8",
+      "source_tiles": [
+        "ortho-02-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306495,
+        5140595,
+        306505,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285140595%2C5140605%29",
+      "sha256": "c7056ae18931a49a72330c4e9070ba6350d3853d358b331ff49b1612a47b1df1",
+      "decoded_rgb_sha256": "c1dabec8dc2af6cf5c20b6bf14dd3a5550d5e252723b7cefdbabe65c25a9b631",
+      "source_tiles": [
+        "ortho-03-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306695,
+        5140595,
+        306705,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285140595%2C5140605%29",
+      "sha256": "68fcc0c1d2e2b60fed48a49bcadcdcf002a41a55fb02e376f6fba702128337a2",
+      "decoded_rgb_sha256": "6c9edd61750a0d50b2f83553fa967fc21ca12caecaeb9f5d50189444fe50c605",
+      "source_tiles": [
+        "ortho-04-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306895,
+        5140595,
+        306905,
+        5140605
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285140595%2C5140605%29",
+      "sha256": "89ee295b975563f5c1c8a5fed41105ba885ba003a917e01a554da8d19a797087",
+      "decoded_rgb_sha256": "f4fbaa4eb03a75b71c3830dda8b43745dc77a8a74a42672eca7b9c793ff40b4e",
+      "source_tiles": [
+        "ortho-05-04.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        305895,
+        5140395,
+        305905,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28305895%2C305905%29&subset=N%285140395%2C5140405%29",
+      "sha256": "d980875bedd21c69affa2a387d986c83578dac7532980dee2a70d42cb1eccc60",
+      "decoded_rgb_sha256": "9a648e19768c2b6a4b06887ce796d149648bdec5628d4d5ca44a198c83e07092",
+      "source_tiles": [
+        "ortho-00-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306095,
+        5140395,
+        306105,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306095%2C306105%29&subset=N%285140395%2C5140405%29",
+      "sha256": "c8eaecbada1b0ddc39cba79554cd95f5ce5c230e639da516fc406c161f81d812",
+      "decoded_rgb_sha256": "9f7a7c98422f5925c7affa6e5a8e5a8a3b40c8438774f23eea72be84fbf03ead",
+      "source_tiles": [
+        "ortho-01-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306295,
+        5140395,
+        306305,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306295%2C306305%29&subset=N%285140395%2C5140405%29",
+      "sha256": "710081fbb97b8b33463d5704509b0ee57dc9b06cdb145c097d9776bf63b125ee",
+      "decoded_rgb_sha256": "a869cd7f886f6d86af253ae4e0b4130c967befd5f69db21e59a93dc89899d4bf",
+      "source_tiles": [
+        "ortho-02-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306495,
+        5140395,
+        306505,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306495%2C306505%29&subset=N%285140395%2C5140405%29",
+      "sha256": "f65c6c3c8b2d6c52ef23f3dcf4e12ab5d1505899c968468a717ddc7ef233e952",
+      "decoded_rgb_sha256": "753c1cf6e50e3acd47124873e995a8bca59cb781a66d59554a90dbbdd2cc49a6",
+      "source_tiles": [
+        "ortho-03-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306695,
+        5140395,
+        306705,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306695%2C306705%29&subset=N%285140395%2C5140405%29",
+      "sha256": "fac209e1d2ecacee5a0f4a26d37b232e7aa4b909d4c7d4b77dfe0d52ce74161f",
+      "decoded_rgb_sha256": "391870f007281974a30eb6b3780c69a7c4a5ada3c3a1dfc4c4534989e4ea7724",
+      "source_tiles": [
+        "ortho-04-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    },
+    {
+      "kind": "interior",
+      "bounds_EN": [
+        306895,
+        5140395,
+        306905,
+        5140405
+      ],
+      "request_url": "https://irdat-ortofoto.regione.fvg.it/geoserver/ortofoto/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ortofoto__trueorto_FVG_1720&format=image%2Ftiff&subset=E%28306895%2C306905%29&subset=N%285140395%2C5140405%29",
+      "sha256": "c29051336837d1a25dd6e05223a34b891f2338d0fd0a5c92f8ef3f34930f545d",
+      "decoded_rgb_sha256": "e28097c6a4a0d8388566f26200078070dd416cd744386cf6890ec4318437cad5",
+      "source_tiles": [
+        "ortho-05-05.tif"
+      ],
+      "channel_samples": 30000,
+      "channel_mismatch": 0,
+      "max_abs_channel_error": 0
+    }
+  ]
+}

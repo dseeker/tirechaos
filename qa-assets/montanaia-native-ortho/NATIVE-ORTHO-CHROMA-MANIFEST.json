@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "source_manifest_sha256": "e5465a7d74465d86180c3ff9d9f530372e6866703e9590acaefb2327c6e5d7b6",
+  "source": "Regione Autonoma Friuli Venezia Giulia \u2014 True orthophotos RAFVG 2017\u20132020 WCS native 10cm, aggregated to actual 0.5m cells",
+  "source_pixels": 144000000,
+  "source_valid_pixels": 141370177,
+  "bounds_EN": [
+    305800,
+    5140300,
+    307000,
+    5141500
+  ],
+  "world_xz_origin": [
+    -570,
+    -467
+  ],
+  "world_extent_m": 1200,
+  "E_origin_world0": 306370,
+  "N_origin_world0": 5141033,
+  "source_crs": "EPSG:3045 ETRS89 UTM33N (N-E), official GDAL/PROJ traditional GIS order to EPSG6708 RDN2008 UTM33N tested corners/center exactly identity; claimed source positional accuracy 0.2m, no certified datum equivalence beyond selected operation",
+  "measurement": "area-average available original RGB cells within each exact 5x5 source pixel block, convert standard sRGB to linear before average; no nodata interpolation; alpha exact quantized valid fraction, no baked source luminance included in runtime color. Shadow confidence smoothstep linear luma .025.. .10 modulates bounded RGB/luma ratios .35..1.8 toward neutral1, then RGB ratio/2 encoded in 8bit data texture. Shader uses base material PBR luma preserving normalization.",
+  "source_cells_total": 5760000,
+  "fully_valid_cells": 5646163,
+  "missing_cells": 101524,
+  "partial_cells": 12313,
+  "valid_shadow_cells_below_luma_025": 669611,
+  "valid_dim_cells_below_luma_10": 2874651,
+  "source_luma_valid_percentiles": [
+    0.0003461421874817461,
+    0.023096553049981594,
+    0.0964699238538742,
+    0.5867867767810822,
+    0.7369513064622879
+  ],
+  "max_shader_luma_error_examples": [
+    5.960464477539063e-08,
+    2.9802322387695312e-08,
+    5.960464477539063e-08,
+    2.9802322387695312e-08
+  ],
+  "runtime_png_sha256": "7240251b7c46e9602c388508fc73f2bc81058c013016b1e290ce121798b1fb71",
+  "runtime_png_bytes": 7597936,
+  "runtime_decoded_rgba_sha256": "8feeeb593044d6916d1eb97aa115c784d50ec38aa34ed16a4335b8ce301e7980",
+  "runtime_shape": [
+    2400,
+    2400,
+    4
+  ],
+  "gpu_uncompressed_bytes_with_full_mips_estimate": 30720000,
+  "scope": "Optional native source appearance only, no terrain mesh or collider change, no whole-map or source vertical cliff texture claim. Source orthophotos baked illumination retained separately, not albedo. Original SfM photographed mesh separate and unchanged."
+}

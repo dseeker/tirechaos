@@ -17,6 +17,12 @@ uniform sampler2D meadow_albedo:source_color,repeat_enable,filter_linear_mipmap_
 uniform sampler2D meadow_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D meadow_rough:repeat_enable,filter_linear_mipmap;
 uniform bool distant_backdrop=false;
+// Optional native geographically registered 0.5m area-averaged DATA ratios from real 10cm RAFVG WCS.
+// This is not a color texture: no sRGB/source_color hint and no raw photographed luminance.
+uniform bool native_ortho_chroma_enabled=false;
+uniform sampler2D native_ortho_chroma:repeat_disable,filter_linear_mipmap;
+uniform vec2 native_ortho_origin=vec2(-570.,-467.);
+uniform float native_ortho_extent=1200.;
 uniform bool registered_source_collar=false; // only actual source join; ordinary terrain unchanged
 varying vec3 world_p;
 varying vec3 world_n;
@@ -87,14 +93,36 @@ void fragment(){
  // At broad scale preserve genuine source chroma and physical elevation,
  // not a repeated metre-scale rock stamp. Local scan remains geometric detail.
  float macro_fade=smoothstep(42.,380.,distance_m);
+ vec3 local_pbr=col;
  col=mix(col,scan_mean,macro_fade*.76);
  col*=mix(.88,1.10,noise(p*.012));
  // Strong registered macro palette on moderate slopes; source scanned
  // triplanar limestone is authoritative on near-vertical walls.
  float source_mix=confidence*(1.-.37*cliff)*mix(.17,.61,smoothstep(25.,280.,distance_m));
  col=mix(col,actual_palette,source_mix);
+ float native_coverage=0.;
+ if(native_ortho_chroma_enabled){
+   vec2 nuv=(p-native_ortho_origin)/native_ortho_extent;
+   float border=min(min(nuv.x,nuv.y),min(1.-nuv.x,1.-nuv.y));
+   vec4 measured=texture(native_ortho_chroma,nuv);
+   // Exact validity coverage from the source area averages, with an authored
+   // bounded 24 m material transition at the independent source pack edge.
+   // Shadow confidence is already encoded by neutralising the RGB ratios,
+   // so even deep shade can use physically lit base scan colors, not baked shadows.
+   native_coverage=measured.a*smoothstep(0.,.02,border);
+   // Keep the genuine local triplanar scan albedo instead of flattening into
+   // the old aerial image at long distances. The source macro data can tint
+   // it but cannot manufacture rock relief or change light intensity.
+   vec3 scan_base=mix(local_pbr,scan_mean,macro_fade*.48);
+   scan_base*=mix(.88,1.10,noise(p*.012));
+   vec3 ratio=mix(vec3(1.),measured.rgb*2.,mix(.85,.28,cliff));
+   vec3 tint=scan_base*ratio;
+   vec3 L=vec3(.2126,.7152,.0722);
+   tint*=dot(scan_base,L)/max(dot(tint,L),.00001);
+   col=mix(col,tint,native_coverage);
+ }
  vec2 duv=(p-detail_origin)/400.;float edge=clamp(min(min(duv.x,duv.y),min(1.-duv.x,1.-duv.y))/.045,0.,1.);
- float source_residual=(texture(geo_detail,duv).r-.5)*2.;col*=exp(source_residual*.10*edge*(1.-cliff)*smoothstep(4.,60.,distance_m));
+ float source_residual=(texture(geo_detail,duv).r-.5)*2.;col*=exp(source_residual*.10*edge*(1.-cliff)*smoothstep(4.,60.,distance_m)*(1.-native_coverage));
  ALBEDO=clamp(col,vec3(.025),vec3(.65));ROUGHNESS=clamp(rough,.63,.95);SPECULAR=.22;
  if(registered_source_collar){ALBEDO=mix(ALBEDO,COLOR.rgb,COLOR.a);ROUGHNESS=mix(ROUGHNESS,.95,COLOR.a);perturb*=1.-COLOR.a;}
  perturb-=n*dot(perturb,n);NORMAL=normalize((VIEW_MATRIX*vec4(normalize(n+perturb*.27*(1.-smoothstep(110.,850.,distance_m))),0.)).xyz);

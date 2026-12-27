@@ -1,0 +1,273 @@
+name: Montanaia broad measured native orthophoto chroma review
+# Isolated review branch only; no release or Pages permissions.
+on:
+  push:
+    branches:
+      - godot/montanaia-native-ortho-review
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/native-import/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/native-import/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/native-import/cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/montanaia-evidence"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact Godot editor and software-native render dependencies
+        run: |
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libgl1-mesa-dri
+      - name: Reassemble exact isolated review-only chunk package
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/chunk-package.log"
+          import pathlib,json,hashlib,tarfile,os
+          src=pathlib.Path("qa-assets/montanaia")
+          m=json.loads((src/"PACKAGE.json").read_text())
+          archive=pathlib.Path(os.environ["RUNNER_TEMP"])/"montanaia-runtime-assets.tar.gz"
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          with archive.open("wb") as out:
+              for i,row in enumerate(m["parts"]):
+                  assert row["name"]==f"part-{i:05d}"
+                  b=(src/row["name"]).read_bytes()
+                  assert len(b)==row["bytes"] and sha(b)==row["sha256"]
+                  out.write(b)
+          assert archive.stat().st_size==m["archive_bytes"] and sha(archive.read_bytes())==m["archive_sha256"]
+          p="godot/assets/elevation/dolomite_montanaia/"
+          near=("montanaia_1m_f32.bin","montanaia-material-palette.jpg","montanaia-material-mask.png","montanaia-near-detail.png","montanaia-vegetation-plan.json","montanaia_horizon_50m.bin","montanaia-horizon-optical.png")
+          source=("REGISTERED-MESH.json","near.gltf","near.bin","far.gltf","far.bin","original-photo.jpg","surface-query.bin","transition-collar.bin")
+          expected={p+n for n in near}|{p+"registered_mesh/"+n for n in source}
+          with tarfile.open(archive,"r:gz") as t:
+              members=t.getmembers()
+              assert len(members)==len(expected) and {r.name for r in members}==expected and all(r.isfile() for r in members)
+              for r in members:
+                  dst=pathlib.Path(r.name);dst.parent.mkdir(parents=True,exist_ok=True)
+                  dst.write_bytes(t.extractfile(r).read())
+          print("PASS exact review package",m["archive_sha256"],archive.stat().st_size,"bytes",len(m["parts"]),"chunks")
+          PY
+      - name: Restore exact verified expanded survey runtime members
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/expanded-package.log"
+          import pathlib,json,hashlib,zlib
+          src=pathlib.Path("qa-assets/montanaia-expanded")
+          manifest=json.loads((src/"PACKAGE.json").read_text())
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert manifest["source_archive_sha256"]=="1321989d3e6f818b672fa4d25c3beae3c402bd1a546227fac7a45f513c22bd79"
+          assert manifest["stream_sha256"]=="e31f5718aae7a6ba0e25ec72483807f79b7e4a78f2a18b5bdebf941029588da8"
+          data=bytearray()
+          for i,row in enumerate(manifest["parts"]):
+              assert row["name"]==f"part-{i:05d}"
+              b=(src/row["name"]).read_bytes()
+              assert len(b)==row["bytes"] and sha(b)==row["sha256"]
+              data.extend(b)
+          assert len(data)==manifest["stream_bytes"] and sha(data)==manifest["stream_sha256"]
+          p=pathlib.Path("godot/assets/elevation/dolomite_montanaia")
+          out=p/"registered_mesh_expanded"
+          out.mkdir(exist_ok=True)
+          names=("REGISTERED-MESH.json","near.gltf","near.bin","far.gltf","far.bin","surface-mask.bin","surface-query.bin","transition-collar.bin")
+          assert tuple(r["name"] for r in manifest["members"])==names
+          offset=0
+          for row in manifest["members"]:
+              assert row["offset"]==offset
+              d=data[offset:offset+row["compressed_bytes"]]
+              assert sha(d)==row["deflate_sha256"]
+              decoded=zlib.decompress(d,-15)
+              assert len(decoded)==row["bytes"] and sha(decoded)==row["sha256"]
+              (out/row["name"]).write_bytes(decoded)
+              offset+=len(d)
+          assert offset==len(data)
+          photo=(p/"registered_mesh"/"original-photo.jpg").read_bytes()
+          assert sha(photo)==manifest["photo_reused_sha256"]=="67f2fca564cc319059d46c20530df2cde075fb97f94a4c9d343bd956419ecbf0"
+          (out/"original-photo.jpg").write_bytes(photo)
+          assert sha((out/"REGISTERED-MESH.json").read_bytes())=="ed0900e748f27651b0a322f626a54b1b67e9b37a5f3b250c741bf5f63d065f8a"
+          j=json.loads((out/"REGISTERED-MESH.json").read_text())
+          for lod in ("near","far"):
+              r=j["lods"][lod]
+              assert sha((out/(lod+".gltf")).read_bytes())==r["gltf_sha256"]
+              for b in r["buffers"]:
+                  d=(out/b["uri"]).read_bytes()
+                  assert len(d)==b["bytes"] and sha(d)==b["sha256"]
+          for r in (j["collar"]["geometry"],j["surface_query"]["geometry"],j["surface_query"]["coverage_mask"]):
+              d=(out/r["name"]).read_bytes(); raw=zlib.decompress(d)
+              assert sha(d)==r["sha256"] and len(raw)==r["raw_bytes"] and sha(raw)==r["raw_sha256"]
+          for lod in ("near","far"):
+              settings=(out/(lod+".gltf.import")).read_text()
+              assert "meshes/generate_lods=false" in settings and "meshes/force_disable_compression=true" in settings and "meshes/create_shadow_meshes=false" in settings
+          print("PASS exact expanded native members and unchanged source photo; source manifest ed0900...",len(data),"compressed review bytes")
+          PY
+      - name: Verify native source data and original survey assets before import
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/source-verification.log"
+          import pathlib,json,hashlib,zlib
+          p=pathlib.Path("godot/assets/elevation/dolomite_montanaia")
+          q=p/"registered_mesh"
+          def sha(f): return hashlib.sha256(f.read_bytes()).hexdigest()
+          def check(f,d): assert sha(f)==d,(f,sha(f),d); print(f,sha(f),f.stat().st_size)
+          m=q/"REGISTERED-MESH.json"
+          check(m,"d9154cb1a1843bd44583467ec99f18381e924637de037fa0cbd11f3dad4193c5")
+          j=json.loads(m.read_text())
+          check(q/"original-photo.jpg",j["source_texture_sha256"])
+          for lod in ("near","far"):
+              r=j["lods"][lod]
+              check(q/(lod+".gltf"),r["gltf_sha256"])
+              for b in r["buffers"]: check(q/b["uri"],b["sha256"])
+          for key in ("collar","surface_query"):
+              r=j[key]["geometry"]; f=q/r["name"]
+              check(f,r["sha256"]); raw=zlib.decompress(f.read_bytes())
+              assert len(raw)==r["raw_bytes"] and hashlib.sha256(raw).hexdigest()==r["raw_sha256"]
+          old=json.loads((p/"manifest.json").read_text())
+          check(p/"montanaia_1m_f32.bin",old["compressed_sha256"])
+          art=json.loads((p/"montanaia-art-manifest.json").read_text())
+          for n in ("montanaia-material-palette.jpg","montanaia-material-mask.png","montanaia-near-detail.png","montanaia-vegetation-plan.json"):check(p/n,art[n]["sha256"])
+          h=json.loads((p/"montanaia-horizon.json").read_text())
+          check(p/"montanaia_horizon_50m.bin",h["encoded_sha256"])
+          check(p/"montanaia-horizon-optical.png",h["optical"]["processed_sha256"])
+          for lod in ("near","far"):
+              settings=(q/(lod+".gltf.import")).read_text()
+              assert "meshes/generate_lods=false" in settings and "meshes/force_disable_compression=true" in settings and "meshes/create_shadow_meshes=false" in settings
+          print("PASS exact native source, survey base and authored join hashes")
+          PY
+      - name: Restore exact verified regional native WCS chroma artifact
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/native-ortho-package.log"
+          import pathlib,json,hashlib
+          src=pathlib.Path("qa-assets/montanaia-native-ortho")
+          m=json.loads((src/"PACKAGE.json").read_text())
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          out=pathlib.Path("godot/assets/elevation/dolomite_montanaia/native_ortho_review")
+          out.mkdir(exist_ok=True)
+          manifest=(src/"NATIVE-ORTHO-CHROMA-MANIFEST.json").read_bytes()
+          assert sha(manifest)==m["manifest_sha256"]=="c829503682f1e212dc76549c693c7172bf552de7fe2681142e1e83f4a12d370a"
+          j=json.loads(manifest)
+          source_manifest=(src/"NATIVE-ORTHO-MANIFEST.json").read_bytes()
+          assert sha(source_manifest)=="e5465a7d74465d86180c3ff9d9f530372e6866703e9590acaefb2327c6e5d7b6"
+          proof=(src/"NATIVE-ORTHO-UNCOMPRESSED-SEAMS.json").read_bytes()
+          assert sha(proof)=="5c23a7e7fcdbd6f2ffc52d30705d182ddb84b35db63ae0436826fb1cc839062b"
+          evidence=json.loads(proof)
+          assert evidence["channel_samples"]==1440000 and evidence["channel_mismatch"]==0 and evidence["max_abs_channel_error"]==0
+          assert j["source_manifest_sha256"]=="e5465a7d74465d86180c3ff9d9f530372e6866703e9590acaefb2327c6e5d7b6"
+          assert j["source_valid_pixels"]==141370177 and j["source_pixels"]==144000000 and j["runtime_shape"]==[2400,2400,4]
+          b=bytearray()
+          for i,row in enumerate(m["parts"]):
+              assert row["name"]==f"part-{i:05d}"
+              d=(src/row["name"]).read_bytes()
+              assert len(d)==row["bytes"] and sha(d)==row["sha256"]
+              b.extend(d)
+          assert len(b)==m["bytes"] and sha(b)==m["texture_sha256"]=="7240251b7c46e9602c388508fc73f2bc81058c013016b1e290ce121798b1fb71"
+          (out/"montanaia-native-ortho-chroma.png").write_bytes(b)
+          (out/"NATIVE-ORTHO-CHROMA-MANIFEST.json").write_bytes(manifest)
+          print("PASS exact native WCS source derivative",sha(b),len(b),"bytes; bounded 1.44km² actual source")
+          PY
+      - name: Exact source native import and parser
+        run: |
+          set -o pipefail
+          cp godot/project.godot "$RUNNER_TEMP/project-original.godot"
+          trap 'cp "$RUNNER_TEMP/project-original.godot" godot/project.godot' EXIT
+          printf '\n[editor]\nimport/use_multiple_threads=false\n' >> godot/project.godot
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/import.log"
+          cp "$RUNNER_TEMP/project-original.godot" godot/project.godot
+          cmp "$RUNNER_TEMP/project-original.godot" godot/project.godot
+          trap - EXIT
+          godot --headless --path godot --script res://tests/montanaia_native_ortho_game_qa.gd --check-only 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/parser.log"
+      - name: Actual baseline and source legal game proof plus matched Forward+ frames
+        run: |
+          set -o pipefail
+          ICD="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
+          test -f "$ICD"
+          export VK_ICD_FILENAMES="$ICD"
+          vulkaninfo --summary 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/vulkan-software.log"
+          for variant in "${{ matrix.variant }}"; do
+            export XDG_DATA_HOME="$RUNNER_TEMP/$variant/data" XDG_CONFIG_HOME="$RUNNER_TEMP/$variant/config" XDG_CACHE_HOME="$RUNNER_TEMP/$variant/cache"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$RUNNER_TEMP/montanaia-evidence/$variant"
+            flags=(--dolomite-montanaia-pilot --dolomite-montanaia-expanded-mesh)
+            if [ "$variant" = candidate ]; then flags+=(--dolomite-montanaia-native-ortho); fi
+            timeout 480 godot --headless --path godot --fixed-fps 60 --script res://tests/montanaia_native_ortho_game_qa.gd -- "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/$variant-headless.log"
+            export MONTANAIA_REGISTERED_NATIVE_OUT="$RUNNER_TEMP/montanaia-evidence/$variant"
+            timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/montanaia_native_ortho_game_qa.gd -- "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/montanaia-evidence/$variant-native.log"
+            unset MONTANAIA_REGISTERED_NATIVE_OUT
+            test "$(find "$RUNNER_TEMP/montanaia-evidence/$variant" -name '*.png' | wc -l)" -eq 6
+            grep -q '"renderer":"forward_plus"' "$RUNNER_TEMP/montanaia-evidence/$variant-native.log"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: montanaia-native-ortho-software-review-${{ matrix.variant }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/montanaia-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 1
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: native-proof
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: montanaia-native-ortho-software-review-*-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/separate
+      - name: Compare exact stable authored target seats and reject runtime errors
+        run: |
+          mkdir -p "$RUNNER_TEMP/montanaia-evidence"
+          for variant in baseline candidate; do cp "$RUNNER_TEMP/separate/montanaia-native-ortho-software-review-$variant-attempt-${{ github.run_attempt }}/$variant-headless.log" "$RUNNER_TEMP/montanaia-evidence/"; cp "$RUNNER_TEMP/separate/montanaia-native-ortho-software-review-$variant-attempt-${{ github.run_attempt }}/$variant-native.log" "$RUNNER_TEMP/montanaia-evidence/"; done
+          python - <<'PY' | tee "$RUNNER_TEMP/montanaia-evidence/target-parity.log"
+          import pathlib,json,os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"montanaia-evidence"
+          def parse(variant):
+              lines=(p/(variant+"-headless.log")).read_text().splitlines()
+              native=(p/(variant+"-native.log")).read_text().splitlines()
+              assert not any("ERROR:" in l or l.startswith("FAIL ") for l in lines)
+              assert not any("SCRIPT ERROR:" in l or l.startswith("FAIL ") for l in native)
+              def pick(rows,prefix):return json.loads(next(l[len(prefix):] for l in rows if l.startswith(prefix)))
+              run=pick(lines,"MONTANAIA REGISTERED ACTUAL LEGAL RUN ")
+              deck=pick(lines,"MONTANAIA TARGET DECK ")
+              trace=pick(lines,"MONTANAIA NATIVE ORTHO MOTION TRACE ")
+              rays=pick(lines,"MONTANAIA EXPANDED ACTUAL RAYS ")
+              contact=pick(lines,"MONTANAIA SOURCE CONTACT TRACE ")
+              assert "MONTANAIA ORTHO NATIVE QA 16/16" in lines
+              assert run["state"]!="RUNNING" and run["path_m"]>25 and run["source_collision_entries"]>0 and rays["wrong"]==0 and len(trace)>50
+              frames=[json.loads(l.split("MONTANAIA SOURCE FRAME ",1)[1]) for l in native if l.startswith("MONTANAIA SOURCE FRAME ")]
+              assert len(frames)==6 and all(f["renderer"]=="forward_plus" for f in frames)
+              actual_contact=pick(native,"MONTANAIA NATIVE SOURCE CONTACT ")
+              assert actual_contact["entry"]>0
+              source=[json.loads(l.split("MONTANAIA NATIVE ORTHO SOURCE ",1)[1]) for l in native if l.startswith("MONTANAIA NATIVE ORTHO SOURCE ")]
+              if variant=="candidate":
+                  assert len(source)==1 and source[0]["verified_manifest"]=="c829503682f1e212dc76549c693c7172bf552de7fe2681142e1e83f4a12d370a"
+                  assert source[0]["mipmaps"]>0 and source[0]["affects_geometry"]==False
+              else: assert len(source)==0
+              return run,deck,trace,rays,contact,frames,actual_contact
+          a,b=parse("baseline"),parse("candidate")
+          for i in range(5):assert a[i]==b[i],("exact headless physical parity failed index",i)
+          for f,g in zip(sorted(a[5],key=lambda f:f["label"]),sorted(b[5],key=lambda f:f["label"])):
+              assert f["label"]==g["label"]
+              if f["label"][:2] in ("01","02","03","04"):
+                  for k in ("camera","fov","tire","path","score"):assert f[k]==g[k],(f["label"],k)
+              print("PASS actual native matched source view",f["label"],"path",f["path"],g["path"])
+          print("PASS EXACT PHYSICAL PARITY",a[0]["path_m"],"m",a[0]["score"],"points",len(a[2]),"actual motion samples",a[0]["source_collision_entries"],"solver source entries",len(a[1]["inside"])+len(a[1]["outside"]),"identical authored target seats")
+          (p/"physical-parity.json").write_text(json.dumps({"actual_natural_run":a[0],"motion_samples":len(a[2]),"same_trace":True,"same_target_seats":True,"same_actual_rays":True,"first_contact":a[4],"native_first_contact":[a[6],b[6]]},indent=2))
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: montanaia-native-ortho-exact-parity-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/montanaia-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 1

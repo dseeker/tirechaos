@@ -1,0 +1,67 @@
+{
+  "texture_sha256": "7240251b7c46e9602c388508fc73f2bc81058c013016b1e290ce121798b1fb71",
+  "bytes": 7597936,
+  "parts": [
+    {
+      "name": "part-00000",
+      "bytes": 760000,
+      "sha256": "ac783a4a0d28fd6ae3d8f11d8c36e877740de09610add66ac5727175975dfeca",
+      "git_sha": "faab98100c3a0f6bd5b69ba5f1b53bd7a91f7b7b"
+    },
+    {
+      "name": "part-00001",
+      "bytes": 760000,
+      "sha256": "401c4a395bd2ef8f82ca8e3caf89e88a7ed99b9bfd829f50ed0a6bdf80e2949a",
+      "git_sha": "790782e9d9a8c95abda04c0e489b22c8653563b0"
+    },
+    {
+      "name": "part-00002",
+      "bytes": 760000,
+      "sha256": "c081cc408b3ff3c816f865ef87a43292cb9e566391c2dfbd7d876673b01fdc11",
+      "git_sha": "987f8b6258d4d0e1716198fb70d5560fec57be3a"
+    },
+    {
+      "name": "part-00003",
+      "bytes": 760000,
+      "sha256": "d7fe1e9fc0a536b44d068ddb9b56b5879bb6140597121f792ccec3d5c65851d4",
+      "git_sha": "b6599b2429099fd300e5e72dfbd6e0052762b37d"
+    },
+    {
+      "name": "part-00004",
+      "bytes": 760000,
+      "sha256": "a7d5ca537adaa0b215dd99605d85d562189940c1c54bb6556aae362fdd826501",
+      "git_sha": "dfc7364f8f271512441710af444398d2e04249ce"
+    },
+    {
+      "name": "part-00005",
+      "bytes": 760000,
+      "sha256": "13ce5ded94798585a53e7c300f964fc6a954286ee228e570a2b3e6835754373c",
+      "git_sha": "e4477838d64c9b5de48aa567380258e5b581054a"
+    },
+    {
+      "name": "part-00006",
+      "bytes": 760000,
+      "sha256": "399a5d4fb184923540f82915567839ba6e7e5ddc60e0f8df802251f8194e38bf",
+      "git_sha": "ac9727e4499a42ab8be259fedf510f89671f3588"
+    },
+    {
+      "name": "part-00007",
+      "bytes": 760000,
+      "sha256": "17a4f5c99809af28fb142a9918b503763299c318709366adda46bc8f69e62b94",
+      "git_sha": "7b0f8f5504883d26d1960500ba2aca338dee8444"
+    },
+    {
+      "name": "part-00008",
+      "bytes": 760000,
+      "sha256": "e90758685ad25e86250e387628c9c2dbb457f6599973036f22658cc32e45f033",
+      "git_sha": "f852a69d553c971af3ad42bbcb01dbe74c476ab9"
+    },
+    {
+      "name": "part-00009",
+      "bytes": 757936,
+      "sha256": "6d43c4432d69f058af13f1c4cc631222033faddd77b795aba2b821d94a92d257",
+      "git_sha": "a99ff7ce77ab4d4ef5b95c2ee444268d8b8aafb0"
+    }
+  ],
+  "manifest_sha256": "c829503682f1e212dc76549c693c7172bf552de7fe2681142e1e83f4a12d370a"
+}
