@@ -99,6 +99,7 @@ func run()->void:
    if is_instance_valid(m.collider) and m.collider.has_meta("swiss_source_canopy_id") and m.impulse>.00001:source_hits+=1
   if game.state!="RUNNING":break
  check(game.state=="RUN COMPLETE" and first and drone and target and contacts>0 and source_contacts>0 and source_hits==0,"actual clearing route still supports natural rest, source contacts and previously authored target")
+ if "--swiss-regional-road-source" in OS.get_cmdline_user_args():check(game.hit_ids.has("SWISS-TARGET-4292") and game.stage_score==590,"actual known clearing target identity and original score are preserved")
  print("SWISS COMBINED NATURAL ",JSON.stringify({"candidate":candidate,"elevation_atlas":elevation,"actual_drone_capture":drone,"state":game.state,"path_m":game.path_length,"score":game.stage_score,"target_hits":game.hit_ids.keys(),"contacts":contacts,"source_contacts":source_contacts,"source_tree_hits":source_hits}))
  await ortho(game)
  game.queue_free();for i in 3:await process_frame

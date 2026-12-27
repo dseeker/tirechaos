@@ -85,7 +85,7 @@ jobs:
           G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
           timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
           if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
-      - name: Actual legal hard or natural road material positive native contact
+      - name: Actual mapped road, canopy, clearing, or READY gameplay proof
         run: |
           set -euo pipefail
           G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
