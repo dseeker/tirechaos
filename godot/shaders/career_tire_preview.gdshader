@@ -19,6 +19,10 @@ uniform bool truck_sidewall_photo_enabled=false;
 // Independent actual class-relevant road tire crown rubber photos, not PBR.
 uniform sampler2D road_tread_photo:filter_linear,repeat_enable;
 uniform int road_photo_row=-1;
+// Independent source-specific crown/sidewall residuals (data, not PBR).
+uniform sampler2D giant_observed_rubber:filter_linear,repeat_enable;
+uniform bool giant_observed_enabled=false;
+uniform vec3 giant_observed_settings=vec3(0.);
 const vec2 SCAN_METRES=vec2(.2258,.0551);
 
 uniform float radius=0.4;
@@ -237,6 +241,22 @@ void fragment() {
 			observed+=textureGrad(road_tread_photo,vec2(fract(q2.x),(row+fract(q2.y)*496.)/1024.),dx,dy).r*ww.z;
 			observed+=textureGrad(road_tread_photo,vec2(fract(q3.x),(row+fract(q3.y)*496.)/1024.),dx,dy).r*ww.w;
 			photo+=(observed*2.-1.)*(road_photo_row==0?.18:.14)*crown*(1.-liner);
+		}
+		if(giant_observed_enabled && liner<.98){
+			float repeats=giant_observed_settings.z;
+			vec2 crown_uv=vec2(u*repeats,v*(width*repeats/max(.001,6.2831853*radius)));
+			vec2 wall_uv=vec2(mix(1.-u,u,front)*repeats,radial*repeats*.30);
+			vec2 pp=mix(wall_uv,crown_uv,smoothstep(.15,.80,crown));
+			vec2 cell=floor(pp);vec2 f=smoothstep(vec2(0.),vec2(1.),fract(pp));
+			vec4 ww=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+			vec2 dx=dFdx(pp),dy=dFdy(pp);
+			vec2 observed=textureGrad(giant_observed_rubber,pp+source_phase(cell,repeats),dx,dy).rg*ww.x;
+			observed+=textureGrad(giant_observed_rubber,pp+source_phase(cell+vec2(1.,0.),repeats),dx,dy).rg*ww.y;
+			observed+=textureGrad(giant_observed_rubber,pp+source_phase(cell+vec2(0.,1.),repeats),dx,dy).rg*ww.z;
+			observed+=textureGrad(giant_observed_rubber,pp+source_phase(cell+vec2(1.,1.),repeats),dx,dy).rg*ww.w;
+			float top=(observed.r*2.-1.)*giant_observed_settings.x*crown;
+			float side=(observed.g*2.-1.)*giant_observed_settings.y*(1.-crown);
+			photo+=(top+side)*(1.-liner);
 		}
 	}
 

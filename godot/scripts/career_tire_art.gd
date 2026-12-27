@@ -74,7 +74,7 @@ static func profile(spec:Dictionary) -> Dictionary:
 	var bead:float=spec.bead_radius
 	var width:float=spec.width
 	var section:=radius-bead
-	var outline:=meridian(spec.family)
+	var outline:=CareerGiantTireSource.profile(str(spec.id)) if CareerGiantTireSource.active(str(spec.id)) else meridian(spec.family)
 	var outer:Array[Vector2]=[]
 	# Catmull-Rom smoothing, with interval component bounds to resist
 	# overshooting the physical envelope. Denser crown for molded treads.
@@ -147,7 +147,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	if spec.is_empty(): return null
 	var idx:=LOOK_IDS.find(str(spec.id))
 	if idx<0: return null
-	var cache_key: String="%s/%.6f/%.6f/%d"%[spec.id,float(spec.radius),float(spec.width),rings]
+	var cache_key: String="%s/%.6f/%.6f/%d/%d"%[spec.id,float(spec.radius),float(spec.width),rings,int(CareerGiantTireSource.active(str(spec.id)))]
 	if _cache.has(cache_key): return _cache[cache_key]
 	var p:=profile(spec)
 	var profile_points:Array[Vector2]=p.points
@@ -217,7 +217,16 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	if art_index>=0:
 		mat.set_shader_parameter("source_art_v1",not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
 		mat.set_shader_parameter("source_art_v2",not "--tire-source-art-v1" in OS.get_cmdline_user_args() and not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
-		mat.set_shader_parameter("source_art_profile",SOURCE_ART_PROFILES[art_index])
+		var selected_profile:Vector4=SOURCE_ART_PROFILES[art_index]
+		var giant_active:=CareerGiantTireSource.active(str(spec.id))
+		if giant_active:
+			# The unrelated weathered block photo proxy is replaced, not
+			# stacked beneath independently sourced new artwork.
+			selected_profile.z=-1.;selected_profile.w=0.
+			mat.set_shader_parameter("giant_observed_rubber",load(CareerGiantTireSource.ROOT+str(spec.id)+"-residual.png"))
+			mat.set_shader_parameter("giant_observed_settings",CareerGiantTireSource.source_settings(str(spec.id)))
+		mat.set_shader_parameter("giant_observed_enabled",giant_active)
+		mat.set_shader_parameter("source_art_profile",selected_profile)
 		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
 		mat.set_shader_parameter("class_photo_residual",load("res://assets/career_tires/source_art/rubber_class_photo_residual.png"))
 		mat.set_shader_parameter("truck_sidewall_photo_enabled",art_index==9 and not "--tire-truck-photo-baseline" in OS.get_cmdline_user_args())
