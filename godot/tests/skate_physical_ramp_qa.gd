@@ -9,6 +9,8 @@ var output:=""
 var checks:=0
 var failures:=0
 var rows:Array[Dictionary]=[]
+var snapshots:=0
+var capture_pending:=false
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,msg:String)->void:
 	checks+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+msg)
@@ -36,17 +38,20 @@ func build()->void:
 	cam=Camera3D.new();cam.fov=SkateCameraRig.VERTICAL_FOV;cam.near=.08
 	var physical:=exposure.duplicate() as CameraAttributesPhysical;physical.frustum_focal_length=SkateCameraRig.FOCAL_MM;physical.frustum_near=.08;cam.attributes=physical
 	arena.add_child(cam);cam.current=true
+func capture_snapshot()->void:
+	var im:=root.get_texture().get_image()
+	check(im!=null and not im.is_empty() and im.save_png(output.path_join("real-airborne-%02d.png"%snapshots))==OK,"actual continuous native airborne frame")
+	snapshots+=1;capture_pending=false
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):output=arg.trim_prefix("--capture-dir=")
 	if DisplayServer.get_name()=="headless":output=""
-	if not output.is_empty():DirAccess.make_dir_recursive_absolute(output);RenderingServer.render_loop_enabled=false
+	if not output.is_empty():DirAccess.make_dir_recursive_absolute(output);RenderingServer.render_loop_enabled=true
 	build()
 	for i in 5:await physics_frame
 	# Staged only initial ground release; no subsequent body mutation.
 	body.freeze=false;body.linear_velocity=Vector3(12,0,0);body.angular_velocity=Vector3(0,0,-12/.42)
 	var air_rows:Array[Dictionary]=[]
-	var snapshots:=0
 	var max_eye:=0.0;var min_eye:=INF;var framed:=0;var max_step:=0.0
 	for i in 420:
 		await physics_frame
@@ -59,12 +64,13 @@ func run()->void:
 		if bool(row.framed):framed+=1
 		max_step=maxf(max_step,absf(float(row.camera_vertical_delta_m)))
 		if p.x>5.8 and row.air_clearance>.35:air_rows.append(row)
-		if not output.is_empty() and p.x>5.8 and row.air_clearance>.35 and snapshots<3 and (snapshots==0 or i%12==0):
-			RenderingServer.render_loop_enabled=true
-			await process_frame
-			await RenderingServer.frame_post_draw
-			var im:=root.get_texture().get_image();check(im!=null and not im.is_empty() and im.save_png(output.path_join("real-airborne-%02d.png"%snapshots))==OK,"actual native airborne frame")
-			RenderingServer.render_loop_enabled=false;snapshots+=1
+		# Draw continuously in native; schedule a capture without awaiting a GPU
+		# frame mid-sample. Physics and camera both advance every actual tick.
+		if not output.is_empty() and p.x>5.8 and row.air_clearance>.35 and snapshots<3 and not capture_pending and (snapshots==0 or i%12==0):
+			capture_pending=true
+			RenderingServer.frame_post_draw.connect(capture_snapshot,CONNECT_ONE_SHOT)
+	if capture_pending:await RenderingServer.frame_post_draw
+	if not output.is_empty():check(snapshots==3,"three continuous actual native airborne images")
 	check(air_rows.size()>12,"real solver launched body over ramp")
 	var tire_low:=INF;var tire_high:=-INF;var eye_low:=INF;var eye_high:=-INF;var air_framed:=0
 	for r in air_rows:
