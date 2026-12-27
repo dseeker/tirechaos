@@ -220,6 +220,9 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 		mat.set_shader_parameter("source_art_profile",SOURCE_ART_PROFILES[art_index])
 		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
 		mat.set_shader_parameter("class_photo_residual",load("res://assets/career_tires/source_art/rubber_class_photo_residual.png"))
+		var road_row: int=art_index-4 if art_index in [4,5] and not "--tire-road-photo-baseline" in OS.get_cmdline_user_args() else -1
+		mat.set_shader_parameter("road_photo_row",road_row)
+		if art_index in [4,5]:mat.set_shader_parameter("road_tread_photo",load("res://assets/career_tires/source_art/road_tread/road_tread_photo_residual.png"))
 
 	mat.set_shader_parameter("radius",float(spec.radius))
 	mat.set_shader_parameter("bead_radius",float(spec.bead_radius))
