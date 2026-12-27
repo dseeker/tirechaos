@@ -61,7 +61,8 @@ func step(real_dt: float,attributes: CameraAttributesPhysical,mm: float,n: float
 	profile=label
 	deep=wide
 	target_mm=clampf(mm,24.0,80.0)
-	target_aperture=clampf(n,2.0,16.0)
+	var film_focus:=FilmLookPolicy.current_focus_strength()
+	target_aperture=clampf(FilmLookPolicy.focus_aperture(n,mm,wide,label,film_focus>.001,film_focus),2.0,16.0)
 	subject_depth_m=clampf(depth,.25,650.0)
 	var desired_h:=hyperfocal_m(target_mm,target_aperture)
 	# At wide angles, focus at hyperfocal distance for maximum landscape
@@ -70,7 +71,13 @@ func step(real_dt: float,attributes: CameraAttributesPhysical,mm: float,n: float
 	target_focus_m=minf(desired_h,subject_depth_m*1.72) if wide else subject_depth_m
 	target_focus_m=maxf(.25,target_focus_m)
 	var lens_alpha:=1.0-exp(-dt*8.6)
-	var focus_alpha:=1.0-exp(-dt*(10.0 if not wide else 6.0))
+	var focus_rate:=10.0 if not wide else 6.0
+	if not wide and film_focus>.001:
+		# Gentle racks between subjects, but a large real subject-depth error
+		# must catch up quickly so the physical tire remains sharp.
+		var diopter_error:=absf(1.0/maxf(.25,focus_m)-1.0/target_focus_m)
+		focus_rate=lerpf(7.5,14.0,smoothstep(.065,.30,diopter_error))
+	var focus_alpha:=1.0-exp(-dt*focus_rate)
 	if snap or new_stage:
 		focal_mm=target_mm
 		aperture=target_aperture

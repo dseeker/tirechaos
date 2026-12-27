@@ -10,6 +10,7 @@ uniform float sun_strength : hint_range(0.0,1.0)=0.0;
 uniform vec4 sun_tint : source_color=vec4(1.0,.90,.76,1.0);
 uniform float dirt_strength : hint_range(0.0,0.08)=0.0;
 uniform bool reduced_backend=false;
+uniform float film_grade_strength : hint_range(0.0,1.0)=0.0;
 
 float luma(vec3 c) { return dot(c,vec3(.2126,.7152,.0722)); }
 float norm_radius2(vec2 uv,float aspect) {
@@ -41,6 +42,30 @@ float stable_dust(vec2 p,float density,float width) {
 	float distance_to_spot=length(local-offset);
 	float presence=step(.73,hash21(cell+43.1));
 	return (1.0-smoothstep(width*.18,width,distance_to_spot))*presence;
+}
+// Display-referred, bounded original film response; not a measured stock LUT.
+// Contrast pivots in midtones; the toe and shoulder preserve endpoints.
+vec3 film_grade(vec3 c,vec2 uv,float radius2,float amount) {
+	float y=clamp(luma(c),0.0,1.0);
+	float low=exp(-pow((y-.22)/.24,2.0));
+	float mid=exp(-pow((y-.65)/.30,2.0));
+	float roll=smoothstep(.73,1.0,y);
+	float dy=y*(1.0-y)*(-.16*low+.13*mid)-.08*roll*(1.0-y);
+	vec3 rgb=c+vec3(dy*amount);
+	float chroma=1.0-amount*(.025+.055*roll);
+	rgb=mix(vec3(luma(rgb)),rgb,chroma);
+	// Subtle warm/cool split only in existing colored pixels, not white snow.
+	float saturation=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
+	vec3 tint=mix(vec3(-.006,0.0,.008),vec3(.007,.001,-.005),smoothstep(.2,.8,y));
+	rgb+=tint*saturation*amount;
+	float edge=smoothstep(.28,1.0,radius2);
+	rgb*=1.0-edge*amount*(reduced_backend?.023:.045);
+	// Tiny, non-temporal display-sensor grain. No grain on reduced Web tier.
+	if(!reduced_backend) {
+		float grain=hash21(floor(uv/SCREEN_PIXEL_SIZE*.72))-.5;
+		rgb+=vec3(grain*.007*amount*smoothstep(.03,.25,y)*(1.0-smoothstep(.70,1.0,y)));
+	}
+	return rgb;
 }
 void fragment() {
 	vec2 uv=SCREEN_UV;
@@ -95,5 +120,6 @@ void fragment() {
 		}
 		result+=energy*(sun_tint.rgb*(core+halo)+ghost_color);
 	}
+	if(film_grade_strength>.0001) result=film_grade(result,uv,rr,film_grade_strength);
 	COLOR=vec4(result,1.0);
 }
