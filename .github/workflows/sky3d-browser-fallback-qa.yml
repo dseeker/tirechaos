@@ -1,0 +1,36 @@
+name: Sky3D actual browser fallback and pack exclusion
+on:
+  push:
+    branches: ['godot/sky3d-browser-fallback-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, world-preview]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/install_sky3d.py | tee review/plugin-pin.log
+          FLAGS=()
+          [[ "${{ matrix.profile }}" != world-preview ]] || FLAGS+=(--world-preview)
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" --stage-dir "$RUNNER_TEMP/web-stage" "${FLAGS[@]}" 2>&1 | tee review/build.log
+          test ! -e "$RUNNER_TEMP/web-stage/addons/sky_3d"
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 godot/tools/qa_sky3d_browser_fallback.py "$RUNNER_TEMP/web" review "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky3d-browser-${{ matrix.profile }}-actual
+          path: review/
