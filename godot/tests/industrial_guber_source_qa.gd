@@ -120,6 +120,7 @@ func run()->void:
  var candidate:=requested and not fallback_expected
  check(lab.full_course and yard.targets.size()==89 and lab.select_course.selected==0,"ordinary public Tire Lab tutorial defaults to original 89 actual physical targets")
  check(is_instance_valid(yard.guber_exterior)==candidate,"source optional native activation and ordinary fallback")
+ if not candidate:check(not is_instance_valid(yard.guber_foreground),"missing or disabled geographic source cannot activate its foreground treatment")
  var sig:=physics_signature(yard);print("INDUSTRIAL GUBER PHYSICS ",JSON.stringify(sig))
  var error:=0.;var hits:=0
  for x in [-12.,42.,109.,176.,264.]:
@@ -129,7 +130,7 @@ func run()->void:
  check(hits==25 and error<.002,"25 real tutorial physical support rays preserved")
  var visual:=yard.road.get_child(1) as MeshInstance3D;var collider:=yard.road.get_child(0) as CollisionShape3D
  check(visual.mesh.get_faces()==collider.shape.get_faces(),"original course visual and physical triangles exact")
- if candidate:source_proof(yard)
+ if candidate:await source_proof(yard)
  else:check(yard.has_node("ExteriorYardShoulderRenderOnly") and yard.has_node("ExteriorIndustrialEarthworks"),"original authored exterior remains with flag absent or source unavailable")
  await ticks(150);check(lab.arena.targets.all(func(t):return not t.counted and not t.touched) and lab.score==0,"settling cannot score")
  await snap("01-actual-tutorial-ready");await snap("00-source-overview-matched-diagnostic",true)

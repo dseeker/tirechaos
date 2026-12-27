@@ -148,10 +148,11 @@ func _corrugated(parent:Node3D,label:String,span:float,height:float,center:Vecto
 	var m:=MeshInstance3D.new();m.mesh=mesh;m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;m.visibility_range_end=155.0 if WebProfile.compatibility() else 210.0;m.visibility_range_end_margin=18.0
 	_visual(parent,m,label)
 
-func container(body:StaticBody3D,size:Vector3,mat:Material)->void:
+func container(body:StaticBody3D,size:Vector3,mat:Material,color_index:int=0)->void:
 	counts.container+=1;sectors[IndustrialCourse.section_at(body.position.x)]+=1
 	for side in [-1,1]:
-		_corrugated(body,"ReferenceContainerCorrugation",size.x-.42,size.y-.30,Vector3(0,0,side*(size.z*.5+.004)),side,mat,.34,.047)
+		if yard.guber_foreground:yard.guber_foreground.panel(body,size,color_index,side)
+		else:_corrugated(body,"ReferenceContainerCorrugation",size.x-.42,size.y-.30,Vector3(0,0,side*(size.z*.5+.004)),side,mat,.34,.047)
 		for high in [-1,1]:_local_box(body,Vector3(size.x-.04,.085,.09),Vector3(0,high*(size.y*.5-.07),side*(size.z*.5+.025)),galvanized,"ReferenceContainerSideRail")
 	for end in [-1,1]:
 		for side in [-1,1]:

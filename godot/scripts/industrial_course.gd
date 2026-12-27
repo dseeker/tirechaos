@@ -30,6 +30,8 @@ var reference_art:IndustrialReferenceArt
 var reference_art_enabled:=IndustrialReferenceArt.allowed()
 const GUBER_EXTERIOR=preload("res://scripts/industrial_guber_exterior.gd")
 var guber_exterior:Node3D
+const GUBER_FOREGROUND=preload("res://scripts/industrial_guber_foreground.gd")
+var guber_foreground:RefCounted
 
 static func section_at(x:float)->int:
 	for i in range(SECTION_STARTS.size()-1,-1,-1):
@@ -77,6 +79,9 @@ func build()->void:
 	wood=material(Color("#997a54"),0,.87)
 	paint=IndustrialArt.scan("painted_steel",Color("#cecfab"),1.35,false)
 	art.setup(self,steel)
+	if GUBER_FOREGROUND.allowed() and GUBER_FOREGROUND.source_pack_present():
+		var optional_art:=GUBER_FOREGROUND.new()
+		if optional_art.configure():guber_foreground=optional_art;reference_art_enabled=true
 	if reference_art_enabled:
 		reference_art=IndustrialReferenceArt.new();reference_art.configure(self)
 		# Reference palette: retain safety-yellow identity but soften freshly painted shine.
@@ -91,6 +96,7 @@ func build()->void:
 	ground_shader.set_shader_parameter("concrete_scale_m",4.5)
 	ground_shader.set_shader_parameter("gravel_scale_m",1.5)
 	ground_shader.set_shader_parameter("reference_weathering",reference_art_enabled)
+	if guber_foreground:ground_shader=guber_foreground.ground(ground_shader)
 	_build_ground()
 	crate_mesh=_asset_mesh("res://assets/models/crate.glb")
 	barrel_mesh=_asset_mesh("res://assets/models/barrel.glb")
@@ -192,7 +198,7 @@ func _container(x:float,z:float,colors:int)->void:
 	var size:=Vector3(12.0,2.65,2.45)
 	var base:=_ground_box(size,x,z,rust if colors%3==0 else steel if colors%3==1 else wall)
 	if reference_art:
-		reference_art.container(base,size,rust if colors%3==0 else steel if colors%3==1 else wall)
+		reference_art.container(base,size,rust if colors%3==0 else steel if colors%3==1 else wall,colors)
 	else:
 		for side in [-1,1]:
 			for j in 17:
