@@ -65,7 +65,7 @@ func run()->void:
 		else:check(first_eye.distance_to(g.camera.global_position)<.03,"same world eye "+str(i))
 		if i==14:large=row
 		if i in [0,5,9,14]:await snap("ready-%02d"%i)
-	check(float(small.ground.aim_pitch_deg)<0 and float(large.ground.aim_pitch_deg)>float(small.ground.aim_pitch_deg)+8.0,"same eye tilts upward progressively for actual big tire")
+	check(float(small.ground.aim_pitch_deg)<0 and float(large.ground.aim_pitch_deg)>0.0 and float(large.ground.aim_pitch_deg)>float(small.ground.aim_pitch_deg)+8.0,"same eye tilts upward progressively for actual big tire")
 	check(float(large.projection.height)/float(small.projection.height)>7.5,"actual visual size contrast retained")
 	for i in [0,14]:
 		if g.state=="RUNNING":

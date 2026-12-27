@@ -7,7 +7,7 @@ extends RefCounted
 const EYE_M:=1.68
 const DISTANCE_M:=7.5
 const FOCAL_MM:=24.0
-const SIDE_ANGLE:=26.0
+const SIDE_ANGLE:=78.0
 static func height(terrain:Node3D,p:Vector3)->float:
 	return CameraSubjectVisibility.surface(terrain,p) if terrain is MountainWorld else float(terrain.call("height",p.x,p.z))
 
