@@ -27,9 +27,17 @@ func setup()->void:
 	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#354254")
 	env.tonemap_mode=Environment.TONE_MAPPER_LINEAR
 	environment.environment=env;root.add_child(environment)
-	# Real depth-separated rendered geometry; each static stripe is geometry.
-	for x in 41:
-		item(Vector3(-10.0+x*.5,0.0,-7.0),Vector3(.28,6.0,.03),Color("#718399") if x%2==0 else Color("#223049"))
+	# Real depth-separated background plane with an authored diagnostic
+	# striped material. Same-depth stripes test camera-only motion without
+	# the intentional silhouette/depth rejection of disconnected bars.
+	var back:=item(Vector3(0,0,-7),Vector3(24,7,.04),Color.WHITE)
+	var image:=Image.create(1024,16,false,Image.FORMAT_RGBA8)
+	for x in 1024:
+		var col:=Color("#75879a") if (x/12)%2==0 else Color("#203049")
+		for y in 16:image.set_pixel(x,y,col)
+	var material:=back.material_override as StandardMaterial3D
+	material.albedo_texture=ImageTexture.create_from_image(image)
+	material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	actor=item(Vector3(-.25,0.0,-3.0),Vector3(1.6,1.25,.25),Color("#efc374"))
 	for x in 18:
 		var stripe:=item(Vector3.ZERO,Vector3(.033,1.0,.018),Color("#271f22") if x%2==0 else Color("#f6e1ab"))

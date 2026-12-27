@@ -45,7 +45,7 @@ float stable_dust(vec2 p,float density,float width) {
 }
 // Display-referred, bounded original film response; not a measured stock LUT.
 // Contrast pivots in midtones; the toe and shoulder preserve endpoints.
-vec3 film_grade(vec3 c,vec2 uv,float radius2,float amount) {
+vec3 film_grade(vec3 c,vec2 uv,float radius2,float amount,vec2 pixel_size) {
 	float y=clamp(luma(c),0.0,1.0);
 	float low=exp(-pow((y-.22)/.24,2.0));
 	float mid=exp(-pow((y-.65)/.30,2.0));
@@ -62,7 +62,7 @@ vec3 film_grade(vec3 c,vec2 uv,float radius2,float amount) {
 	rgb*=1.0-edge*amount*(reduced_backend?.023:.045);
 	// Tiny, non-temporal display-sensor grain. No grain on reduced Web tier.
 	if(!reduced_backend) {
-		float grain=hash21(floor(uv/SCREEN_PIXEL_SIZE*.72))-.5;
+		float grain=hash21(floor(uv/pixel_size*.72))-.5;
 		rgb+=vec3(grain*.007*amount*smoothstep(.03,.25,y)*(1.0-smoothstep(.70,1.0,y)));
 	}
 	return rgb;
@@ -120,6 +120,6 @@ void fragment() {
 		}
 		result+=energy*(sun_tint.rgb*(core+halo)+ghost_color);
 	}
-	if(film_grade_strength>.0001) result=film_grade(result,uv,rr,film_grade_strength);
+	if(film_grade_strength>.0001) result=film_grade(result,uv,rr,film_grade_strength,SCREEN_PIXEL_SIZE);
 	COLOR=vec4(result,1.0);
 }

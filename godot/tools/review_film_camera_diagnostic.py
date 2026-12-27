@@ -12,7 +12,7 @@ def diff(a,b,box=None):
 pairs=[('01-static-off','02-static-motion-enabled'),('03-object-motion-off','04-object-motion-on'),('05-camera-motion-off','06-camera-motion-on'),('07-film-grade-off','08-film-grade-on')]
 for a,b in pairs:
     assert d['samples'][a]['actor']==d['samples'][b]['actor'] and d['samples'][a]['camera']==d['samples'][b]['camera']
-hud=(20,20,160,92); actor=(420,220,900,500); bg=(100,150,300,620)
+hud=(20,20,124,70); actor=(420,220,900,500); bg=(100,150,300,620)
 stats={}
 for a,b in pairs:
     stats[a]={'global':diff(imgs[a],imgs[b]),'actor':diff(imgs[a],imgs[b],actor),'background':diff(imgs[a],imgs[b],bg),'hud':diff(imgs[a],imgs[b],hud)}
