@@ -1,0 +1,58 @@
+{
+  "source": "alpine_spruce_lod2.glb",
+  "source_sha256": "8a26d403e38da133f835c466687a98adeafc7c8ef887e1640f92801c6b83335c",
+  "runtime_needles_sha256": "e2e2ee39d3fe369b9caf561916e6aec5cbf1d2cd4ac8ea36b482c2515c7f6ed5",
+  "atlas_sha256": "504efc890316fe69eb051e358c621764196bf57db457ee500c566e99c316cb79",
+  "atlas_px": [
+    768,
+    576
+  ],
+  "tile_px": 192,
+  "azimuths_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "elevations_deg": [
+    0,
+    45,
+    90
+  ],
+  "normalized_span": 1.25,
+  "center_above_root_fraction": 0.5,
+  "actual_source_height_m": 20.272289663553238,
+  "source_root": [
+    -0.02427041530609131,
+    -0.15000000596046448,
+    0.07836444675922394
+  ],
+  "rendered_source_triangles": 2520,
+  "alpha_coverage": [
+    0.10999891493055555,
+    0.10677083333333333,
+    0.10999891493055555,
+    0.10677083333333333,
+    0.11116536458333333,
+    0.10980902777777778,
+    0.10679796006944445,
+    0.107177734375,
+    0.0708279079861111,
+    0.07080078125,
+    0.0708279079861111,
+    0.07080078125
+  ],
+  "actual_bounds": [
+    [
+      -5.283591064299754,
+      -0.15000000596046448,
+      -4.417302338752275
+    ],
+    [
+      4.7192180479423325,
+      20.122289657592773,
+      5.548733918342119
+    ]
+  ],
+  "purpose": "Actual source triangle rasterized alpha-cutout base color distant native visual impostor across elevation; no fabricated geometry, lighting or collision."
+}
