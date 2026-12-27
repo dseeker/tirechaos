@@ -21,7 +21,7 @@ if role in ("grass","dirt"):
  assert t["positive_solver_ticks"]>0 and t["emitted_dust"]>0 and t["physical_colliders"]==0 and t["visual_only"]
  if role=="grass":assert t["emitted_grass_blades"]>0
  if role=="dirt":assert t["emitted_dry_grains"]>0
-elif role=="snow":
+elif role in ("snow","everest"):
  assert f["snow"]["powder_contacts"]>0 and f["snow_texture"]["enabled"] and f["snow_texture"]["physical_colliders"]==0
 elif role=="water":
  assert f["water_entries"]>0

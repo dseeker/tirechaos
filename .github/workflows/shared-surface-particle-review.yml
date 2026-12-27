@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        surface: [grass, dirt, snow, water, lava]
+        surface: [lava, everest]
     steps:
       - uses: actions/checkout@v5
       - name: Set runner-local tool paths

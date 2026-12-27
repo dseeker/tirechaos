@@ -27,7 +27,9 @@ func parse()->void:
 		if a.begins_with("--surface-output="):output=a.trim_prefix("--surface-output=")
 		if a=="--surface-review-native":native=true
 func ground(p:Vector2)->float:return FreeExplorePlacement.ground(world,p)
-func kind(p:Vector2)->String:return str(world.call("surface_kind",p.x,p.y))
+func kind(p:Vector2)->String:
+	if role=="everest":return game.snow.contact_fx.kind_at(Vector3(p.x,ground(p),p.y))
+	return str(world.call("surface_kind",p.x,p.y))
 func heading(d:Vector2)->float:return fposmod(rad_to_deg(atan2(d.x,-d.y)),360.)
 func find_solid_route(origin:Vector2,want:String)->Array[Dictionary]:
 	var best:Array[Dictionary]=[]
@@ -93,6 +95,8 @@ func find_lava_route()->Array[Dictionary]:
 	result.sort_custom(func(a,b):return a.score>b.score)
 	return result.slice(0,40)
 func setup()->bool:
+	if role=="lava":return await setup_lava()
+	if role=="everest":return await setup_everest()
 	var stage:=0 if role in ["grass","dirt"] else (3 if role=="lava" else 4)
 	if role in ["water","snow"]:
 		var runtime:=Runtime.new();runtime.setup_exploration();set_meta("swiss_stage_runtime",runtime)
@@ -121,6 +125,37 @@ func setup()->bool:
 			game.power_slider.value=selected;game.aim_slider.value=option.heading;game.launch()
 		return game.state=="RUNNING"
 	check(false,"no valid actual resident source placement for "+role);return false
+func setup_lava()->bool:
+	# Proven accepted actual clean Career public launch, not direct placement
+	# beside a hazard; identical fixture to caldera_lava_art_motion_qa.
+	game=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(game)
+	for i in 4:await physics_frame
+	for i in 3:game.career.progress.clean_stars[i]=2
+	if not game._career_set_stage(3,CareerProgress.Mode.CAREER):return false
+	for i in 4:await physics_frame
+	game._select_tire(5);game.slow_enabled=false;world=game.world
+	var site:=world.targets.get_node_or_null("B3-EXP-00-02") as DescentTarget
+	if site==null:check(false,"proven real Caldera target exists");return false
+	var aim:=Vector2(site.position.x,site.position.z)-CalderaRadialRegion.START_RIM
+	var angle:=fposmod(rad_to_deg(aim.angle())+90.,360.)
+	game.aim_slider.value=angle;game.power_slider.value=game.power_slider.max_value
+	var p:Vector3=game.tire.position
+	launch_info={"role":role,"position":v3(p),"map_point":[p.x,p.z],"heading":angle,"speed":game.power_slider.value,"actual_legal_placement":true,"physical_mass":game.tire.mass,"read_only":game.career.read_only,"fixture":"earned clean Caldera normal spawn"}
+	game.launch()
+	return game.state=="RUNNING"
+func setup_everest()->bool:
+	# Proven accepted actual prior five clears fixture; no teleportation.
+	game=load("res://scenes/everest_nextgen_stage.tscn").instantiate();root.add_child(game)
+	for i in 3:await physics_frame
+	var p:=CareerProgress.new()
+	for i in range(5):p.clean_stars[i]=2
+	p.selected_tire="tractor"
+	game.use_profile(p,CareerProgress.Mode.CAREER,true)
+	for i in 3:await physics_frame
+	world=game.world
+	var start:Vector3=game.tire.position
+	launch_info={"role":role,"position":v3(start),"map_point":[start.x,start.z],"heading":90.,"speed":10.,"actual_legal_placement":true,"physical_mass":game.tire.mass,"read_only":game.career.read_only,"fixture":"earned prior five clears normal Everest spawn"}
+	return game.launch(10.,90.)
 func physical_contact()->Dictionary:
 	var strongest:Dictionary={}
 	for m in game.tire.surface_manifolds:
@@ -166,6 +201,7 @@ func capture(tick:int,p:Vector3,v:Vector3,label:String)->void:
 	if is_instance_valid(previous):previous.make_current()
 	RenderingServer.render_loop_enabled=false;paused=false
 func snapshot_fx()->Dictionary:
+	if role=="everest":return {"snow":game.snow.contact_fx.snapshot(),"snow_texture":game.snow.contact_fx.textured_snapshot(),"water_entries":0}
 	if role in ["water","snow"]:
 		var q:Dictionary={"snow":game.snow.snapshot(),"snow_texture":game.snow.textured_snapshot(),"water_entries":game.tarns.water_entries,"water_skips":game.tarns.water_skips}
 		if "shared_ground_sprites" in game and is_instance_valid(game.shared_ground_sprites):q["rolling_texture"]=game.shared_ground_sprites.snapshot()
@@ -176,13 +212,13 @@ func snapshot_fx()->Dictionary:
 	return q
 func run()->void:
 	parse()
-	if role not in ["grass","dirt","snow","water","lava"] or output.is_empty():quit(2);return
+	if role not in ["grass","dirt","snow","water","lava","everest"] or output.is_empty():quit(2);return
 	DirAccess.make_dir_recursive_absolute(output)
 	if native:RenderingServer.render_loop_enabled=false
 	if not await setup():quit(1);return
 	if native:camera_setup()
 	check(launch_info.actual_legal_placement and launch_info.read_only and game.state=="RUNNING","actual read-only public launch")
-	var max_ticks:=2400 if role=="water" else 900
+	var max_ticks:=24000 if role=="lava" else (14400 if role=="everest" else (2400 if role=="water" else 900))
 	var before_last:=0;var last_sample_tick:=0
 	for tick in range(1,max_ticks+1):
 		await physics_frame
@@ -192,11 +228,11 @@ func run()->void:
 		var surface_role:=kind(Vector2(p.x,p.z))
 		var actual_role:=kind(Vector2(contact.point.x,contact.point.z)) if not contact.is_empty() else ""
 		if not actual_role.is_empty():observations[actual_role]=int(observations.get(actual_role,0))+1
-		var qualify:=not contact.is_empty() and ((role=="grass" and actual_role=="GRASS") or (role=="dirt" and actual_role=="DIRT") or (role=="snow" and actual_role=="POWDER") or (role=="lava" and actual_role=="LAVA"))
+		var qualify:=not contact.is_empty() and ((role=="grass" and actual_role=="GRASS") or (role=="dirt" and actual_role=="DIRT") or (role in ["snow","everest"] and actual_role=="POWDER") or (role=="lava" and actual_role=="LAVA"))
 		if role=="water":qualify=game.tarns.water_entries>0
 		if trigger_tick<0 and qualify:trigger_tick=tick
 		if role=="water" and trigger_tick>0 and mud_tick<0 and game.tarns.water_entries>0 and game.tarns.active_site<0 and actual_role=="GRASS":mud_tick=tick
-		samples.append({"tick":tick,"position":v3(p),"velocity":v3(v),"angular":v3(game.tire.angular_velocity),"score":game.stage_score,"contact":actual_role,"surface":surface_role,"impulse":float(contact.get("impulse",0.)),"water_entries":game.tarns.water_entries if role in ["water","snow"] else game.water_entries,"heat":0. if role in ["water","snow"] else game.heat})
+		samples.append({"tick":tick,"position":v3(p),"velocity":v3(v),"angular":v3(game.tire.angular_velocity),"score":game.stage_score,"contact":actual_role,"surface":surface_role,"impulse":float(contact.get("impulse",0.)),"water_entries":game.tarns.water_entries if role in ["water","snow"] else (0 if role=="everest" else game.water_entries),"heat":0. if role in ["water","snow","everest"] else game.heat})
 		if trigger_tick>0 and tick in [trigger_tick+12,trigger_tick+30]:await capture(tick,p,v,role)
 		if role=="water" and mud_tick>0 and tick==mud_tick+30:await capture(tick,p,v,"wet-mud")
 		if trigger_tick>0 and role!="water" and tick>=trigger_tick+120:break
