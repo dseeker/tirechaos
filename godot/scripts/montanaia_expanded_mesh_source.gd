@@ -23,6 +23,7 @@ var near_mesh:Mesh
 var far_mesh:Mesh
 var collar_mesh:ArrayMesh
 var source_visual:MeshInstance3D
+var source_close_material:ShaderMaterial
 var collar_visual:MeshInstance3D
 var near_shape:CollisionShape3D
 var collar_shape:CollisionShape3D
@@ -167,6 +168,24 @@ func mount(stream:Node3D,collider:StaticBody3D,terrain_mat:ShaderMaterial)->void
     assert(ready)
     source_visual=MeshInstance3D.new();source_visual.name="OriginalMontanaiaPinnacle";source_visual.mesh=near_mesh;source_visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
     stream.add_child(source_visual)
+    # Original actual source photo/UV and mesh remain authoritative. Native-only
+    # appearance microdetail from existing licensed scanned ground PBR textures.
+    if not OS.has_feature("web") and "--dolomite-montanaia-source-close-material" in OS.get_cmdline_user_args():
+        var original:=near_mesh.surface_get_material(0) as BaseMaterial3D
+        var albedo:=load("res://assets/terrain/rock_ground_02_albedo.jpg") as Texture2D
+        var normal:=load("res://assets/terrain/rock_ground_02_normal.jpg") as Texture2D
+        var rough:=load("res://assets/terrain/rock_ground_02_roughness.jpg") as Texture2D
+        if original!=null and original.albedo_texture!=null and original.albedo_texture.get_width()==8192 and albedo!=null and normal!=null and rough!=null:
+            var mat_new:=ShaderMaterial.new()
+            mat_new.shader=load("res://shaders/montanaia_source_close_material.gdshader")
+            mat_new.set_shader_parameter("original_photo",original.albedo_texture)
+            mat_new.set_shader_parameter("ground_albedo",albedo)
+            mat_new.set_shader_parameter("ground_normal",normal)
+            mat_new.set_shader_parameter("ground_roughness",rough)
+            source_close_material=mat_new
+            source_visual.material_override=source_close_material
+            print("MONTANAIA SOURCE CLOSE MATERIAL ",JSON.stringify({"original_photo_sha":PHOTO_SHA,"original_atlas":[8192,8192],"licensed_ground_pbr":"rock_ground_02","ground_texture_size":[albedo.get_width(),albedo.get_height()],"photo_uv_preserved":true,"microdetail_not_survey_geometry":true,"affects_gameplay_collision":false}))
+        else:push_warning("Montanaia source close material unavailable; exact photo unchanged")
     collar_visual=MeshInstance3D.new();collar_visual.name="RegisteredSurveyTransitionCollar";collar_visual.mesh=collar_mesh
     var mat:=terrain_mat.duplicate() as ShaderMaterial;mat.set_shader_parameter("registered_source_collar",true);collar_visual.material_override=mat
     stream.add_child(collar_visual)

@@ -99,6 +99,13 @@ func run()->void:
     for i in 4:await physics_frame
     var p:=g.world.regional_profile as MontanaiaPilotTerrain
     if p==null or p.original_mesh==null or not p.original_mesh.has_method("inside_original"):quit(3);return
+    var requested_close:bool="--dolomite-montanaia-source-close-material" in OS.get_cmdline_user_args()
+    var close:=p.original_mesh.source_visual.material_override as ShaderMaterial
+    if (close!=null)!=requested_close:quit(7);return
+    if requested_close:
+        var original_tex:=close.get_shader_parameter("original_photo") as Texture2D
+        var ground_tex:=close.get_shader_parameter("ground_albedo") as Texture2D
+        if original_tex==null or original_tex.get_width()!=8192 or ground_tex==null:quit(8);return
     g._select_tire(3)
     var aim:=float(OS.get_environment("MONTANAIA_TARGET_AIM"))
     var power:=float(OS.get_environment("MONTANAIA_TARGET_POWER"))
