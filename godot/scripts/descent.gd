@@ -324,6 +324,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		if is_instance_valid(body):
 			body.edited.connect(func(info:Dictionary):event("voxel_outcrop_edit",info))
 			event("voxel_outcrop_site",{"id":str(body.name),"form":body.get_meta("voxel_form",""),"backend":body.backend,"position":LabTrace.vec(body.position),"radius_m":body.radius_m,"basalt_variant":body.basalt_variant,"radial_catchment":body.get_meta("radial_catchment",-1),"elevation_band":body.get_meta("elevation_band",-1),"lava_clearance_m":body.get_meta("lava_clearance_m",0.0),"seat_normal_y":body.get_meta("seat_normal_y",0.0)})
+	if world.regional_profile is TajogaiteSurveyRegion:aim=0.0
 	if _radial_launch() and world.regional_profile is CalderaRadialRegion:aim=PI
 	if world.regional_profile!=null and world.regional_profile.has_method("highland_survey_snapshot"):aim=-PI*.5
 	if world.regional_profile is IrishMappedTerrain:aim=IrishMappedTerrain.LAUNCH_AIM
@@ -412,13 +413,19 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	foley.reset_wildlife_calls()
 	campaign_powerups.start_stage(self)
 	challenges.build(self)
+	if world.regional_profile is TajogaiteSurveyRegion and world.regional_profile.crest_enabled():
+		var sites:=TajogaiteCrestStations.build(world,challenges)
+		world.set_meta("tajogaite_crest_sites",sites)
+		event("tajogaite_crest_sites",{"count":sites.size(),"sites":sites,"source_only_layout":true})
+		challenges.relocate_tajogaite_ground(self)
 	shots=MAX_SHOTS
 	stage_score=0
 	impact_count=0
 	if not _tire_available(tire_index): tire_index=0
 	prepare()
-	event("stage_loaded",{"biome":biome,"name":"KILAUEA / 2018 SURVEY" if world.regional_profile is KilaueaSurveyRegion else MountainWorld.BIOMES[biome].name,"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
+	event("stage_loaded",{"biome":biome,"name":"KILAUEA / 2018 SURVEY" if world.regional_profile is KilaueaSurveyRegion else (TajogaiteSurveyRegion.STAGE_NAME if world.regional_profile is TajogaiteSurveyRegion else MountainWorld.BIOMES[biome].name),"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
 	if world.regional_profile is KilaueaSurveyRegion:event("kilauea_survey",world.regional_profile.survey_snapshot())
+	if world.regional_profile is TajogaiteSurveyRegion:event("tajogaite_survey",world.regional_profile.survey_snapshot())
 	if is_instance_valid(world.caldera_rock_landscape) and is_instance_valid(world.caldera_rock_landscape.distributed):event("caldera_geology_layout",world.caldera_rock_landscape.distributed.snapshot())
 
 func _enter_true_scale_swiss()->void:
@@ -558,7 +565,9 @@ func prepare() -> void:
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
-	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else Vector2(MountainWorld.START,0)
+	var career_origin:=Vector2(MountainWorld.START,0)
+	if world.regional_profile is TajogaiteSurveyRegion:career_origin=world.regional_profile.launch_point()
+	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else career_origin
 	world.sync_region(Vector3(launch_xz.x,world.height(launch_xz.x,launch_xz.y),launch_xz.y))
 	var spawn_y:float=FreeExplorePlacement.seat_y(world,launch_xz,spec,aim) if exploration_mode and exploration_origin.is_finite() else (CareerLaunch.seated_y(world,launch_xz.x,launch_xz.y,spec,aim) if next_gen_career else world.height(launch_xz.x,launch_xz.y)+spec.radius+0.12)
 	if exploration_mode and exploration_origin.is_finite():spawn_y=maxf(spawn_y,exploration_seat.y)
@@ -2517,8 +2526,8 @@ func _label(s: String,size: int,color: Color) -> Label:
 func _update_hud() -> void:
 	if not is_instance_valid(heading) or not is_instance_valid(tire): return
 	var profile: Dictionary=MountainWorld.BIOMES[biome]
-	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),"KILAUEA / 2018" if world.regional_profile is KilaueaSurveyRegion else profile.name]
-	subheading.text="Historical survey • fictional lava hazards" if world.regional_profile is KilaueaSurveyRegion else profile.subtitle
+	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),"KILAUEA / 2018" if world.regional_profile is KilaueaSurveyRegion else (TajogaiteSurveyRegion.STAGE_NAME if world.regional_profile is TajogaiteSurveyRegion else profile.name)]
+	subheading.text="Historical survey • fictional lava hazards" if (world.regional_profile is KilaueaSurveyRegion or world.regional_profile is TajogaiteSurveyRegion) else profile.subtitle
 	camera_badge.text=("EXPLORE  /  NO RECORDS  /  " if exploration_mode else ("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  "))+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION %.1f×"%cinematic_factor if slow_time>0 else "")
 	if next_gen_career:
 		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]

@@ -116,6 +116,9 @@ func _scenic_height(x:float,z:float)->float:
 func _scenic_normal(x:float,z:float)->Vector3:
 	return ScenicTerrainApron.normal(Vector2(x,z),profile)
 func _build_far_landscape()->void:
+	if profile is TajogaiteSurveyRegion:
+		profile.install_measured_apron(self,material)
+		return
 	var lo:=profile.minimum;var hi:=profile.maximum
 	var outer_step:=20.0 if not survey_cliff_spacings.is_empty() else (40.0 if profile.has_method("surveyed_apron_height") else ScenicTerrainApron.OUTER_STEP_M)
 	if profile.has_method("surveyed_apron_spacing"):outer_step=float(profile.call("surveyed_apron_spacing"))
@@ -606,6 +609,8 @@ func _retire(k:Vector2i)->void:
 	fine.erase(k)
 	if is_instance_valid(coarse[k]):coarse[k].show()
 func _local_scatter(k:Vector2i,parent:Node3D)->void:
+	# No invented volcanic rocks in the historical measured source zone.
+	if profile is TajogaiteSurveyRegion:return
 	# Non-colliding small ground rock/foliage dressing; solid boulders and
 	# trees/targets are the explicit physical placements from MountainWorld.
 	var ori:=_origin(k)
