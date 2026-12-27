@@ -355,7 +355,11 @@ def main():
                     invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                     assert not failures and not invalid,(failures,invalid)
                     page.screenshot(path=str(args.out/'04-film-web-actual-first-hit.png'),timeout=120000)
-                    print('WEB FILM PREVIEW ACTUAL OPT-IN GRADE AND LEGAL FIRST HIT PASSED',flush=True)
+                    page.locator('#canvas').focus();page.keyboard.press('r')
+                    reset=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.stage_score===0','film_web_actual_reset')
+                    assert reset['settings_film_value'] is True and reset['lens_optics']['film_grade_strength']==0 and reset['lens_optics']['film_motion']=={},reset
+                    page.screenshot(path=str(args.out/'05-film-web-actual-reset.png'),timeout=120000)
+                    print('WEB FILM PREVIEW ACTUAL OPT-IN GRADE, LEGAL FIRST HIT AND RESET PASSED',flush=True)
                     return
                 dust=impact['rolling_ground_dust']
                 assert dust['backend']=='dust_billboard_only' and dust['solid_clumps']==0 and dust['capacity']==22 and dust['contact_frames']>0 and dust['cast_shadow'] is False,dust

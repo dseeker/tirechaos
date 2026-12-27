@@ -40,9 +40,13 @@ jobs:
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
           "$GODOT" --headless --path godot --script tests/film_camera_policy_qa.gd 2>&1 | tee take/policy.log
           ! grep -E "FAIL |SCRIPT ERROR:" take/policy.log
+          XDG_DATA_HOME="$RUNNER_TEMP/player-settings-qa" "$GODOT" --headless --path godot --script tests/player_settings_qa.gd 2>&1 | tee take/settings-regression.log
+          ! grep -E "FAIL |SCRIPT ERROR:" take/settings-regression.log
           extra=()
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/film_camera_diagnostic.gd -- "${extra[@]}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
+          XDG_DATA_HOME="$RUNNER_TEMP/native-settings" xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --script tests/film_settings_native_qa.gd -- --capture-dir="$PWD/take/frames" 2>&1 | tee take/native-film-settings.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/native-film-settings.log
       - name: Encode contiguous raw frames and validate decoded motion
         if: always()
         run: |
