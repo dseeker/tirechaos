@@ -8,6 +8,8 @@ var geographic_foley:Node3D
 var world:SwissTerrain
 var terrain3d_visual:SwissTerrain3DBridge
 var snow:SnowContactFX
+const SOURCE_GROUND_FX=preload("res://scripts/swiss/swiss_source_ground_contact_fx.gd")
+var source_ground_fx:Node3D
 var landmarks:SwissLandmarks
 var tarns:SwissTarns
 const RELEASES:=[Vector2(-30,-90),Vector2(-10,10),Vector2(70,50),SwissTerrain.TRUE_SUMMIT_M,SwissTerrain.SOUTHWEST_RIDGE_M]
@@ -75,6 +77,10 @@ func _ready()->void:
 	visual=DisplayServer.get_name()!="headless"
 	var terrain3d_requested:bool="--swiss-terrain3d" in OS.get_cmdline_user_args()
 	world=SwissTerrain.new();world.survey_detail_enabled=WorldPreviewProfile.enabled("--swiss-survey-detail") or terrain3d_requested;add_child(world);world.build()
+	if SOURCE_GROUND_FX.requested():
+		var fx:=SOURCE_GROUND_FX.new();add_child(fx)
+		if fx.configure(world,visual):source_ground_fx=fx
+		else:fx.queue_free()
 	if terrain3d_requested:
 		terrain3d_visual=SwissTerrain3DBridge.new();add_child(terrain3d_visual);terrain3d_visual.configure(world,not visual)
 	landmarks=SwissLandmarks.new();add_child(landmarks);landmarks.configure(world,visual)
@@ -138,6 +144,7 @@ func _setup_stage()->void:
 	_reset_tire();_refresh_picker()
 func _locked_preview()->void:
 	geographic_foley.reset_contact(STAGE)
+	if is_instance_valid(source_ground_fx):source_ground_fx.reset_run()
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free();tire=null
 	if is_instance_valid(snow):snow.queue_free();snow=null
@@ -157,6 +164,7 @@ func choose_tire(id:String)->bool:
 	selected_tire_id=id;_reset_tire();return true
 func _reset_tire()->void:
 	geographic_foley.reset_contact(STAGE)
+	if is_instance_valid(source_ground_fx):source_ground_fx.reset_run()
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
 	if is_instance_valid(snow):snow.queue_free()
@@ -297,6 +305,10 @@ func _physics_process(delta:float)->void:
 	for m in tire.surface_manifolds:
 		if is_instance_valid(m.collider) and m.collider.is_in_group(SwissTerrain.COLLISION_GROUP):
 			snow.observe(m.point,m.velocity,m.incoming,m.impulse,tire.mass,radius,float(spec.width),m.slip,m.dt)
+	if is_instance_valid(source_ground_fx):
+		var fx:Dictionary=source_ground_fx.observe_body(tire,delta,radius,float(spec.width))
+		if not fx.is_empty() and int(fx.get("last_emitted",0))>0:
+			trace.write("swiss_source_ground_contact_fx",launch_serial,fx)
 	tarns.observe(tire,radius,delta)
 	geographic_foley.observe_body(tire,SwissTerrain.COLLISION_GROUP,snow.kind_at,tarns.active_site>=0,STAGE,delta,Engine.time_scale<0.95)
 	if is_instance_valid(route_rings):route_rings.step(last_position,p,v)
@@ -313,6 +325,7 @@ func _physics_process(delta:float)->void:
 	if run_rest.observe(tire,radius,delta,tarns.supports_rest(tire,radius)):_finish_run("RUN COMPLETE")
 func _finish_run(reason:String)->void:
 	geographic_foley.update_roll(0.0,false,STAGE)
+	if is_instance_valid(source_ground_fx):source_ground_fx.stop()
 	# Record unfrozen motion, not the zeroed velocity of a frozen result.
 	var final_motion:=run_rest.snapshot()
 	var p:=tire.position
