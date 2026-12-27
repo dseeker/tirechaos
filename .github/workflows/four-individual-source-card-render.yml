@@ -1,0 +1,60 @@
+name: Actual four class source card render
+on:
+  push:
+    branches: [godot/four-individual-tire-source-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Native import and exact independent material routing
+        run: |
+          set -euo pipefail
+          mkdir -p review/road-moto review/heavy
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          for script in test_career_source_art_material career_tire_art_qa career_catalog_physics_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$script" timeout 480s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" -- --capture-mode 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$script.log"
+          done
+          godot --headless --path godot --script tests/web_exact_data_texture_qa.gd -- --exact-data-texture=res://assets/career_tires/career_tread.png --exact-data-texture=res://assets/career_tires/source_art/heavy_truck/sidewall_residual.png --exact-data-texture=res://assets/career_tires/source_art/road_tread/road_tread_photo_residual.png 2>&1 | tee review/data.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/data.log
+      - name: Exact combined source twelve actual native cards
+        run: |
+          set -euo pipefail
+          source=fb7abe3ba952cfa3c8c9e18bc17d131a3699850c
+          timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/tire_livery_thumbnail_views.gd -- "--capture-dir=$PWD/review/road-moto" "--thumbnail-source=$source" --start=3 --end=5 2>&1 | tee review/road-moto.log
+          timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/tire_livery_thumbnail_views.gd -- "--capture-dir=$PWD/review/heavy" "--thumbnail-source=$source" --start=9 --end=9 2>&1 | tee review/heavy.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/road-moto.log review/heavy.log
+          test "$(find review -name '*.png' | wc -l)" = 12
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          for folder,count in [('road-moto',9),('heavy',3)]:
+              p=Path('review')/folder
+              data=json.loads((p/'native-capture-manifest.json').read_text())
+              assert data['actual_renderer']=='forward_plus'
+              assert len(data['captures'])==count
+              for item in data['captures']:
+                  assert item['actual_status']==0
+                  assert hashlib.sha256((p/item['capture']).read_bytes()).hexdigest()==item['sha256']
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: four-source-twelve-native-cards
+          path: review/
