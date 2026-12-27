@@ -1,4 +1,5 @@
 extends SceneTree
+const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
 # Public free exploration map placement and ordinary launch only.
 # No direct body position/velocity injection; no career progression records.
 var g:Node3D
