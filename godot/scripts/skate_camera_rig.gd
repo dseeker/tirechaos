@@ -3,9 +3,9 @@ extends RefCounted
 ## Human-operated ground skating mount: actual world metres, independent
 ## planar and vertical damped springs, no copying subject yaw/spin/bob.
 const EYE_M:=.46
-const DISTANCE_M:=4.8
-const FOCAL_MM:=18.0
-const VERTICAL_FOV:=67.38
+const DISTANCE_M:=3.45
+const FOCAL_MM:=16.0
+const VERTICAL_FOV:=73.74
 const CLEARANCE_M:=.30
 var active:=false
 var first_step:=true

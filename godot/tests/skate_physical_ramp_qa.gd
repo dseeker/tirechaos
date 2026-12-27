@@ -34,7 +34,7 @@ func build()->void:
 	var phys:=PhysicsMaterial.new();phys.friction=.7;phys.bounce=.14;body.physics_material_override=phys
 	body.position=Vector3(-1,.43,0);body.freeze=true
 	cam=Camera3D.new();cam.fov=SkateCameraRig.VERTICAL_FOV;cam.near=.08
-	var physical:=exposure.duplicate() as CameraAttributesPhysical;physical.frustum_focal_length=18.0;physical.frustum_near=.08;cam.attributes=physical
+	var physical:=exposure.duplicate() as CameraAttributesPhysical;physical.frustum_focal_length=SkateCameraRig.FOCAL_MM;physical.frustum_near=.08;cam.attributes=physical
 	arena.add_child(cam);cam.current=true
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
