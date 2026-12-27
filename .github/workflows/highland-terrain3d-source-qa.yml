@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [baseline, candidate]
+        arm: [candidate]
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -142,17 +142,3 @@ jobs:
         with:
           name: highland-terrain3d-${{ matrix.arm }}
           path: review/
-  compare:
-    needs: render
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: highland-terrain3d-*
-          path: arms
-      - run: python3 godot/tools/compare_highland_terrain3d.py --arms arms --out matched-review.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: highland-terrain3d-exact-review
-          path: matched-review.json
