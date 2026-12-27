@@ -11,12 +11,20 @@ var rng:=RandomNumberGenerator.new()
 var carry:=0.0
 var peak_live:=0
 var peak_scale:=0.0
+var source_sprite:=false
 func configure(mat:Material)->void:
 	rng.seed=41729
-	var shape:=BoxMesh.new();shape.size=Vector3(.058,.024,.10)
+	source_sprite=ImpactContactAtlas.enabled()
+	var shape:Mesh
+	if source_sprite:
+		var q:=SurfaceParticleAtlas.quad(SurfaceParticleAtlas.GRASS_BLADE,true,1.)
+		q.size=Vector2(.037,.075);shape=q
+	else:
+		var box:=BoxMesh.new();box.size=Vector3(.058,.024,.10);shape=box
 	for i in CAPACITY:
 		var visual:=MeshInstance3D.new();visual.name="GroundFleck_%02d"%i
-		visual.mesh=shape;visual.material_override=mat
+		visual.mesh=shape
+		if not source_sprite:visual.material_override=mat
 		visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(visual);visual.hide();meshes.append(visual)
 func reset()->void:
@@ -33,7 +41,7 @@ func emit_contact(point:Vector3,direction:Vector3,strength:float,extent:float,dt
 		var offset:=Vector3(rng.randf_range(-extent,extent),rng.randf_range(-extent,extent)*.3,rng.randf_range(-extent,extent))
 		var axis:=Vector3(rng.randf_range(-1,1),rng.randf_range(-1,1),rng.randf_range(-1,1)).normalized()
 		if axis.length_squared()<.5:axis=Vector3.UP
-		var scale:=rng.randf_range(.45,minf(2.4,.9+power*.65))
+		var scale:=rng.randf_range(.45,minf(1.5 if source_sprite else 2.4,.9+power*.65))
 		flecks.append({"position":to_local(point+offset),"velocity":global_basis.inverse()*v,"axis":axis,"spin":rng.randf_range(-2.7,2.7),"scale":scale,"age":0.0})
 		peak_live=maxi(peak_live,flecks.size());peak_scale=maxf(peak_scale,scale)
 func _process(delta:float)->void:advance(delta)
@@ -53,4 +61,4 @@ func advance(delta:float)->void:
 		visual.transform=Transform3D(Basis(f.axis,float(f.spin)*float(f.age)).scaled(Vector3.ONE*size),f.position)
 		visual.show()
 func snapshot()->Dictionary:
-	return {"backend":"bounded_web_mesh_flecks","capacity":CAPACITY,"active":flecks.size(),"peak_live":peak_live,"peak_scale":peak_scale,"cast_shadow":false}
+	return {"backend":"bounded_web_source_alpha_flecks" if source_sprite else "bounded_web_mesh_flecks","capacity":CAPACITY,"active":flecks.size(),"peak_live":peak_live,"peak_scale":peak_scale,"cast_shadow":false}
