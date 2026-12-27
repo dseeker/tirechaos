@@ -8,12 +8,16 @@ var light_body:CareerLightCarton
 const MovingProp=preload("res://scripts/career_movable_prop.gd")
 var moving_body:MovingProp
 var career_light_mass:=0.0
+var career_light_size:=LIGHT_SIZE
 var prop_catalog_id:=""
 var prop_pieces:Array[Dictionary]=[]
 var prop_mass:=0.0
 
 func display_name()->String:
-	return RegionalTargetCatalog.label(prop_catalog_id) if not prop_catalog_id.is_empty() else ("LIGHT PRODUCE CARTON" if career_light_mass>0.0 else KINDS[kind])
+	if not prop_catalog_id.is_empty():return RegionalTargetCatalog.label(prop_catalog_id)
+	if career_light_mass>0.0:
+		return "LIGHT SHIPPING CARTON" if career_light_size.x>=1.0 else ("PACKING CARTON" if career_light_size.x>.60 else "LIGHT PRODUCE CARTON")
+	return KINDS[kind]
 func impact_material_kind()->int:
 	if prop_pieces.is_empty():return kind
 	var biggest:Dictionary={}

@@ -1566,7 +1566,7 @@ func spawn_targets() -> void:
 		else:layout=IrishRegionalTargetLayout.generate(regional_profile)
 		for spec in layout:
 			var site:Vector2=spec.get("site",spec.get("position"))
-			_add_site(site.x,site.y,spec.kind,spec.light_mass)
+			_add_site(site.x,site.y,spec.kind,spec.light_mass,spec.get("light_size",CareerLightCarton.SIZE))
 			var target:=targets.get_child(targets.get_child_count()-1)
 			if regional_profile.has_method("highland_survey_snapshot"):target.set_meta("source_sector",spec.get("source_sector",-1))
 			for visual in target.find_children("*","MeshInstance3D",true,false):
@@ -1706,10 +1706,11 @@ func _caldera_carton(site:Vector2)->void:
 	regional_cartons.append(t)
 	target_count+=1
 
-func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
+func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0,light_size:Vector3=CareerLightCarton.SIZE) -> void:
 	var target:=DescentTarget.new()
 	target.kind=kind
 	target.career_light_mass=light_mass
+	target.career_light_size=light_size
 	target.target_id="B%d-SITE-%02d"%[biome,target_count]
 	target.name=target.target_id
 	# Never replace a parked/light carton, animal, starter, or an early
@@ -1719,12 +1720,22 @@ func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
 		if regional_prop_cursor<ids.size() or target_count%5!=0:
 			target.prop_catalog_id=ids[regional_prop_cursor%ids.size()]
 			regional_prop_cursor+=1
-	target.position=Vector3(px,(surface_fx_height(px,pz) if regional_profile else height(px,pz))+(DescentTarget.LIGHT_SIZE.y*.5+.015 if light_mass>0.0 else .53),pz)
+	target.position=Vector3(px,(surface_fx_height(px,pz) if regional_profile else height(px,pz))+(light_size.y*.5+.015 if light_mass>0.0 else .53),pz)
 	target.rotation.z=atan2(-normal_at(px,pz).x,normal_at(px,pz).y)
 	if not target.prop_catalog_id.is_empty() or (regional_profile!=null and regional_profile.has_method("highland_survey_snapshot") and kind<3):
 		var n:=normal_at(px,pz)
 		var axis:=Vector3.RIGHT.slide(n).normalized()
 		target.basis=Basis(axis,n,axis.cross(n))
+	if light_mass>0.0 and light_size!=CareerLightCarton.SIZE and regional_profile is MontanaiaPilotTerrain:
+		var n:=normal_at(px,pz)
+		var axis:=Vector3.RIGHT.slide(n).normalized()
+		target.basis=Basis(axis,n,axis.cross(n))
+		var required_y:float=-INF
+		for sx in [-1.,1.]:
+			for sz in [-1.,1.]:
+				var offset:Vector3=target.basis*Vector3(light_size.x*.5*sx,-light_size.y*.5,light_size.z*.5*sz)
+				required_y=maxf(required_y,regional_profile.collision_height(px+offset.x,pz+offset.z)-offset.y)
+		target.position.y=required_y+.025
 	if kind>=3: target.rotation.y=TAU*float(abs(target.target_id.hash())%1000)/1000.0
 	targets.add_child(target)
 	if regional_profile and (light_mass>0.0 or is_instance_valid(target.moving_body)):regional_cartons.append(target)

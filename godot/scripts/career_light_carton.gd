@@ -20,9 +20,9 @@ var board:StandardMaterial3D
 var parked_velocity:=Vector3.ZERO
 var parked_spin:=Vector3.ZERO
 var parked:=true
+var carton_size:=SIZE
 
-static func panels()->Array[Dictionary]:
-	var ends:Vector3=SIZE
+static func panels(ends:Vector3=SIZE,total_mass:float=MASS)->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
 	for axis in 3:
 		var panel_size:=ends
@@ -34,15 +34,15 @@ static func panels()->Array[Dictionary]:
 			out.append({"size":panel_size,"offset":offset,"mass":panel_size.x*panel_size.y*panel_size.z})
 	var volume:=0.0
 	for panel in out:volume+=float(panel.mass)
-	for panel in out:panel.mass=float(panel.mass)*MASS/volume
+	for panel in out:panel.mass=float(panel.mass)*total_mass/volume
 	return out
 
 static func box_inertia(m:float,s:Vector3)->Vector3:
 	return m/12.0*Vector3(s.y*s.y+s.z*s.z,s.x*s.x+s.z*s.z,s.x*s.x+s.y*s.y)
 
-static func shell_inertia()->Vector3:
+static func shell_inertia(ends:Vector3=SIZE,total_mass:float=MASS)->Vector3:
 	var result:=Vector3.ZERO
-	for p in panels():
+	for p in panels(ends,total_mass):
 		var r:Vector3=p.offset
 		result+=box_inertia(p.mass,p.size)+float(p.mass)*Vector3(r.y*r.y+r.z*r.z,r.x*r.x+r.z*r.z,r.x*r.x+r.y*r.y)
 	return result
@@ -51,8 +51,9 @@ func build(owner_target:Node3D)->void:
 	target=owner_target
 	game=owner_target.get_parent().get_parent().get_parent()
 	name="MovableCarton"
-	mass=MASS
-	inertia=shell_inertia()
+	carton_size=owner_target.career_light_size
+	mass=owner_target.career_light_mass if carton_size!=SIZE and owner_target.career_light_mass>0.0 else MASS
+	inertia=shell_inertia(carton_size,mass)
 	freeze=true
 	collision_layer=2
 	collision_mask=1|4|8|2
@@ -68,13 +69,13 @@ func build(owner_target:Node3D)->void:
 	physics_material_override=physical
 	var collision:=CollisionShape3D.new()
 	var hull:=BoxShape3D.new()
-	hull.size=SIZE
+	hull.size=carton_size
 	collision.shape=hull
 	add_child(collision)
 	board=LabArena.material(Color("#b18c59"),0,.92)
-	for p in panels():add_panel_visual(self,p.size,p.offset,board)
+	for p in panels(carton_size,mass):add_panel_visual(self,p.size,p.offset,board)
 	var tape:=LabArena.material(Color("#c7ac82"),0,.82)
-	add_panel_visual(self,Vector3(.064,.001,SIZE.z-.01),Vector3(0,SIZE.y*.5+.0005,0),tape)
+	add_panel_visual(self,Vector3(.064,.001,carton_size.z-.01),Vector3(0,carton_size.y*.5+.0005,0),tape)
 
 static func add_panel_visual(parent:Node3D,size:Vector3,offset:Vector3,material:Material)->void:
 	var visual:=MeshInstance3D.new()

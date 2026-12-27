@@ -23,7 +23,16 @@ func authored_slots()->void:
         for n2 in b.find_children("*","CollisionShape3D",true,false):
             var shape:=n2 as CollisionShape3D
             if is_instance_valid(shape) and shape.shape!=null and not shape.disabled:shapes.append(shape)
-        slots.append({"target_id":t.target_id,"body":b,"shapes":shapes,"authored_seat":str(t.graze_origin),"kind":t.kind})
+        var carton_info:Dictionary={}
+        if is_instance_valid(t.light_body):
+            var c:CareerLightCarton=t.light_body
+            var fragment_mass:=0.
+            for panel in CareerLightCarton.panels(c.carton_size,c.mass):fragment_mass+=panel.mass
+            var hull:Vector3=Vector3.ZERO
+            for sh in shapes:
+                if sh.shape is BoxShape3D:hull=(sh.shape as BoxShape3D).size
+            carton_info={"model_size":str(t.career_light_size),"body_size":str(c.carton_size),"hull_size":str(hull),"mass":c.mass,"fragment_mass":fragment_mass,"aligned":hull==c.carton_size and c.carton_size==t.career_light_size and absf(fragment_mass-c.mass)<.00001,"expanded":c.carton_size!=CareerLightCarton.SIZE}
+        slots.append({"target_id":t.target_id,"body":b,"shapes":shapes,"authored_seat":str(t.graze_origin),"kind":t.kind,"points":DescentTarget.POINTS[t.kind],"carton":carton_info})
         body_ids[b.get_instance_id()]=t.target_id
         body_ids[t.get_instance_id()]=t.target_id
 func ground_ray(q:Vector3)->Dictionary:
@@ -52,7 +61,7 @@ func seat_report()->Array:
         for shape in slot.shapes:
             var r:=shape_support(shape)
             if not r.is_empty():support.append(r)
-        rows.append({"target_id":slot.target_id,"authored_seat":slot.authored_seat,"kind":slot.kind,"actual_body":str(body.global_position),"collision_layer":body.collision_layer,"collision_mask":body.collision_mask,"enabled_shapes":slot.shapes.size(),"ground":ground_ray(body.global_position),"box_support":support,"mask_allows_tire":(body.collision_layer&g.tire.collision_mask)!=0 and (body.collision_mask&g.tire.collision_layer)!=0})
+        rows.append({"target_id":slot.target_id,"authored_seat":slot.authored_seat,"kind":slot.kind,"points":slot.points,"carton":slot.carton,"actual_body":str(body.global_position),"collision_layer":body.collision_layer,"collision_mask":body.collision_mask,"enabled_shapes":slot.shapes.size(),"ground":ground_ray(body.global_position),"box_support":support,"mask_allows_tire":(body.collision_layer&g.tire.collision_mask)!=0 and (body.collision_mask&g.tire.collision_layer)!=0})
     return rows
 func sample_closest(tick:int)->void:
     var pos:Vector3=g.tire.global_position
@@ -111,6 +120,14 @@ func run()->void:
     if g.state!="RUNNING":quit(5);return
     tire_radius=float(g.effective_spec().get("radius",.30))
     authored_slots()
+    var expanded_count:=0;var bad_cartons:=0
+    for slot in slots:
+        if slot.carton.is_empty():continue
+        if slot.carton.expanded:expanded_count+=1
+        if not slot.carton.aligned:bad_cartons+=1
+    var enabled:bool="--dolomite-montanaia-accessible-targets" in OS.get_cmdline_user_args()
+    print("MONTANAIA ACTUAL TARGET PHYSICAL PROFILE ",JSON.stringify({"targets":slots.size(),"expanded_cartons":expanded_count,"wrong_model_hull_fragment_mass":bad_cartons,"explicit_opt_in":enabled}))
+    if bad_cartons>0 or (expanded_count>0)!=enabled:quit(6);return
     g.tire.body_entered.connect(register_target_body_contact)
     await physics_frame
     if absf(aim-356.)<.1:print("MONTANAIA TARGET SEATS ",JSON.stringify(seat_report()))
@@ -125,7 +142,7 @@ func run()->void:
             contact_position=str(g.tire.global_position)
             if not out_dir.is_empty():await shot("02-actual-authored-target-contact-following")
             break
-    print("MONTANAIA LEGAL TARGET PROBE ",JSON.stringify({"aim":aim,"power":power,"ticks":tick,"path_m":g.total_path,"score":g.stage_score,"target_ids":ids,"tire_position":contact_position,"speed_mps":g.tire.linear_velocity.length(),"state":g.state,"injected_motion":false,"actual_power":g.power_slider.value,"closest_actual_box_surfaces":top_nearest(),"actual_solver_target_contacts":actual_body_contacts}))
+    print("MONTANAIA LEGAL TARGET PROBE ",JSON.stringify({"aim":aim,"power":power,"ticks":tick,"path_m":g.total_path,"score":g.stage_score,"target_ids":ids,"tire_position":contact_position,"speed_mps":g.tire.linear_velocity.length(),"state":g.state,"injected_motion":false,"actual_power":g.power_slider.value,"closest_actual_box_surfaces":top_nearest(),"actual_solver_target_contacts":actual_body_contacts,"actual_hit_ledger":g.career_hits.hits}))
     if not out_dir.is_empty() and not ids.is_empty():
         for i in 12:await physics_frame
         await shot("03-actual-post-impact-gameplay")

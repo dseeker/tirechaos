@@ -1182,14 +1182,14 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	var v:Vector3=data.body_velocity
 	var spin:Vector3=data.body_spin
 	var local_spin:=pose.basis.inverse()*spin
-	var parent_i:=CareerLightCarton.shell_inertia()
+	var parent_i:=CareerLightCarton.shell_inertia(body.carton_size,body.mass)
 	var energy_before:=.5*body.mass*v.length_squared()+.5*local_spin.dot(parent_i*local_spin)
 	var total_momentum:=Vector3.ZERO
 	var total_energy:=0.0
 	var fragment_mass:=0.0
 	var cinematic_carton_panels:Array[RigidBody3D]=[]
 	body.retire()
-	for panel in CareerLightCarton.panels():
+	for panel in CareerLightCarton.panels(body.carton_size,body.mass):
 		var chunk:=RigidBody3D.new()
 		debris_id+=1
 		chunk.name="Fragment_%d"%debris_id
@@ -1227,12 +1227,13 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 		"impact_impulse_ns":data.impulse_ns,"evidence_type":data.evidence_type,"relative_speed_mps":data.relative_speed,"relative_energy_j":data.relative_energy_j,"tire_before":LabTrace.vec(data.incoming),"tire_after":LabTrace.vec(data.actor.linear_velocity),"tire_spin_before":LabTrace.vec(data.get("tire_spin_before",Vector3.ZERO)),"tire_spin":LabTrace.vec(data.actor.angular_velocity),
 		"carton_before":LabTrace.vec(data.body_before),"carton_after":LabTrace.vec(v),"carton_spin_before":LabTrace.vec(data.body_spin_before),"carton_spin_after":LabTrace.vec(spin),
 		"fragment_momentum_error_ns":(total_momentum-body.mass*v).length(),"body_post_energy_j":energy_before,"fragment_release_energy_j":total_energy,"position":LabTrace.vec(pose.origin)}
+	if body.carton_size!=CareerLightCarton.SIZE:measured.carton_size_m=LabTrace.vec(body.carton_size)
 	last_career_prop_impact=measured.duplicate(true)
 	event("career_light_carton_impact",measured)
 	foley.impact(pose.origin,0,data.relative_speed)
 	event("audio_cue",{"cue":"wood","speed":data.relative_speed,"position":LabTrace.vec(pose.origin)})
 	if direct:
-		_record_impact("LIGHT PRODUCE CARTON",data.relative_speed,data.impulse_ns,data.contact)
+		_record_impact(target.display_name(),data.relative_speed,data.impulse_ns,data.contact)
 		_highlight(data.contact,data.relative_speed,target)
 		impact_cinematic.attach_fragments(data.contact,cinematic_carton_panels)
 	_emit_impact_spectacle(pose.origin,data.incoming,0,data.relative_energy_j,data.impulse_ns)

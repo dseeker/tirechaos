@@ -72,6 +72,42 @@ func safe_site(p:Vector2,normal_y:=.82)->bool:
 	return inside(p,12.0) and normal_at(p.x,p.y).y>=normal_y
 func original_safe_site(p:Vector2,normal_y:=.82)->bool:
 	return inside(p,12.0) and base_dtm_normal(p).y>=normal_y
+# Native opt-in physical target accessibility. Keep every authored X/Z, kind,
+# ID, scoring value and real solver contact rule. Select visible box size by
+# terrain clearance and stable support, not a rehearsed tire trajectory.
+func _accessible_carton_fits(q:Vector2,size:Vector3)->bool:
+	var n:=normal_at(q.x,q.y)
+	if n.y<.82:return false
+	var axis:=Vector3.RIGHT.slide(n).normalized()
+	var b:=Basis(axis,n,axis.cross(n))
+	var support_min:=INF;var support_max:=-INF
+	for sx in [-1.,1.]:
+		for sz in [-1.,1.]:
+			var offset:Vector3=b*Vector3(size.x*.5*sx,-size.y*.5,size.z*.5*sz)
+			if not inside(q+Vector2(offset.x,offset.z),1.):return false
+			var y:=collision_height(q.x+offset.x,q.y+offset.z)-offset.y
+			if not is_finite(y):return false
+			support_min=minf(support_min,y);support_max=maxf(support_max,y)
+	return support_max-support_min<=.24
+func _apply_accessible_cartons(rows:Array[Dictionary])->void:
+	if OS.has_feature("web") or "--dolomite-montanaia-accessible-targets" not in OS.get_cmdline_user_args():return
+	var stock:=CareerLightCarton.SIZE
+	var stock_area:=2.*(stock.x*stock.y+stock.x*stock.z+stock.y*stock.z)
+	for i in rows.size():
+		var row:=rows[i]
+		if int(row.kind)!=0 or float(row.light_mass)<=0.:continue
+		var q:Vector2=row.site
+		# Three physically realistic carton envelopes remain sparse and varied.
+		# Source support, not player path, decides whether each can be accommodated.
+		var sizes:Array[Vector3]=[Vector3(1.2,.45,.95),Vector3(.95,.35,.80),Vector3(.72,.26,.74)]
+		if i%3==1:sizes=[Vector3(.95,.35,.80),Vector3(.72,.26,.74)]
+		if i%3==2:sizes=[Vector3(.72,.26,.74),Vector3(.95,.35,.80)]
+		for size in sizes:
+			if not _accessible_carton_fits(q,size):continue
+			var area:=2.*(size.x*size.y+size.x*size.z+size.y*size.z)
+			rows[i]["light_size"]=size
+			rows[i]["light_mass"]=CareerLightCarton.MASS*area/stock_area
+			break
 func target_layout()->Array[Dictionary]:
 	# Fixed, dispersed world sites from the actual source geometry only, not
 	# a rehearsed tire path. No site or score moves after release.
@@ -113,6 +149,7 @@ func target_layout()->Array[Dictionary]:
 				out[i]["source_seat_unavailable"]=true
 			else:
 				out[i]["prior_xz"]=q;out[i]["site"]=actual;out[i]["source_reseated"]=true
+	_apply_accessible_cartons(out)
 	return out
 func survey_snapshot()->Dictionary:
 	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":original_mesh==null,"original_registered_mesh":original_mesh.snapshot() if original_mesh!=null else {}}
