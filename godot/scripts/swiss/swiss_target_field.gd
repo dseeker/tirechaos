@@ -2,6 +2,8 @@ class_name SwissTargetField
 extends Node3D
 ## Authored game debris, not satellite-surveyed objects. Deterministic field
 ## clusters in terrain gullies and open slopes, not a lane or moving target.
+const CRATE_ART=preload("res://scripts/swiss/swiss_source_crate_art.gd")
+var crate_art_witness:Dictionary={}
 var world:SwissTerrain
 var placements:Dictionary={}
 var live:Dictionary={}
@@ -171,7 +173,7 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 		var sphere:=SphereShape3D.new();sphere.radius=r;shape.shape=sphere
 		var m:=SphereMesh.new();m.radius=r;m.height=r*2.0;m.radial_segments=12;m.rings=6;mesh=m
 	body.add_child(shape)
-	if visual:
+	if visual and not (CRATE_ART.enabled() and spec.id==CRATE_ART.TARGET and shape.shape is BoxShape3D and CRATE_ART.attach(body,shape.shape.size)):
 		var mi:=MeshInstance3D.new();mi.mesh=mesh
 		var mat:=StandardMaterial3D.new();mat.albedo_color=Color("#87919b") if spec.category=="rock" else (Color("#a54443") if spec.category=="resort_barrel" else Color("#8b6545"));mat.roughness=0.85
 		mi.material_override=mat;body.add_child(mi)
@@ -179,10 +181,19 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	body.position=Vector3(p.x,world.height(p.x,p.y)+r/maxf(world.normal_at(p.x,p.y).y,0.67)+0.06,p.y)
 	add_child(body)
 	return body
-func mark_hit(body:RigidBody3D)->void:
-	if is_instance_valid(body):struck[body.get_meta("target_id")]=true
+func mark_hit(body:RigidBody3D,point:=Vector3.ZERO,incoming:=Vector3.ZERO,impulse:=0.,tire_mass:=0.)->void:
+	if is_instance_valid(body):
+		struck[body.get_meta("target_id")]=true
+		if CRATE_ART.enabled() and body.get_meta("target_id","")==CRATE_ART.TARGET:
+			crate_art_witness=CRATE_ART.impact(self,body,point,incoming,impulse,tire_mass,world,visual)
+			if not crate_art_witness.is_empty():print("SWISS CRATE PRESENTATION ",JSON.stringify({"target":body.get_meta("target_id"),"impulse_ns":impulse,"pieces":crate_art_witness.pieces.size(),"presentation_debris":true,"structural_fracture":false}))
 func clear_live()->void:
+	for piece in crate_art_witness.get("pieces",[]):
+		if is_instance_valid(piece):piece.queue_free()
+	crate_art_witness.clear()
 	for body in live.values():
 		if is_instance_valid(body):body.collision_layer=0;body.queue_free()
 	live.clear()
 	last_sync=Vector3.INF
+func _exit_tree()->void:
+	CRATE_ART.release_resources()

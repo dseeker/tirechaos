@@ -247,7 +247,7 @@ func _apply_target_hits()->void:
 		var speed:float=h.incoming.length()
 		if bool(ledger.call("hit",id,category,speed,float(h.impulse),elapsed)):
 			geographic_foley.target_contact(h.point,category,speed)
-			hit_ids[id]=true;targets.mark_hit(h.body);physical_hits+=1
+			hit_ids[id]=true;targets.mark_hit(h.body,h.point,h.incoming,float(h.impulse),tire.mass);physical_hits+=1
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points
 			_event("physical_target_hit",{"id":id,"category":category,"speed_mps":speed,"normal_impulse_ns":h.impulse,"base_points":base_points,"score":stage_score,"point":[h.point.x,h.point.y,h.point.z]})
