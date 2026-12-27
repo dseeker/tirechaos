@@ -86,7 +86,7 @@ func find_lava_route()->Array[Dictionary]:
 			var rim:=center+radial*radii
 			var d:Vector2=(center-rim).normalized()
 			for pad in [2.,3.5,5.,7.]:
-				var q:=rim-d*pad
+				var q:Vector2=rim-d*float(pad)
 				if kind(q)=="LAVA" or not FreeExplorePlacement.bounds(world).grow(-3.).has_point(q):continue
 				var n:Vector3=world.call("normal_at",q.x,q.y)
 				if n.y<.82:continue
