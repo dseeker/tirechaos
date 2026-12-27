@@ -247,3 +247,8 @@ Two separately attributed, uncalibrated grayscale rubber microdetail proxies: [W
 - **Actual motorcycle tread geometry source only:** Artec Group / Artec 3D, [Motorcycle wheel HD](https://www.artec3d.com/3d-models/motorcycle-wheel-hd), provider page CC BY4.0, original embedded notice CC BY3.0. Geometry-only measured relative tread adapted with explicit authored fallback and original nominal game depth; no source color/PBR or absolute calibration. See [notice](career_tires/source_art/artec_motorcycle/NOTICE.md).
 
 - **Actual heavy-truck exterior sidewall detail only:** U.S. Air Force Senior Airman Zachary Jakel, [POL fuels the fight!](https://www.dvidshub.net/image/9515336/pol-fuels-fight), official government-duty photograph public domain in the United States. Unbranded actual crop, bounded medium-scale luminance derivative only; no source brand, PBR, measured depth or geometry. See [notice](career_tires/source_art/heavy_truck/NOTICE.md).
+
+
+### Future opt-in industrial pneumatic rubber photographs
+
+Forklift: [375th Logistics Readiness Squadron](https://www.dvidshub.net/image/1748418/375th-logistics-readiness-squadron), U.S. Air Force Airman 1st Class Erica Fowler, official duty [public domain in the US](https://www.dvidshub.net/about/copyright). Skid steer: [Bobcat S770](https://commons.wikimedia.org/wiki/File:BobcatS770SkidSteerLoader.jpg), Raysonho @ Open Grid Scheduler / Grid Engine, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Independently attributed derived image luminance only, cropped and resampled; no PBR or measured geometry inference. Full [industrial asset notice](career_tires/source_art/industrial_v1/NOTICE.md).

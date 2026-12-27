@@ -29,6 +29,7 @@ const SOURCE_ART_PROFILES=[
 ]
 static var _reference: Array[Dictionary]=[]
 static var _height: Image
+static var _industrial_height: Image
 static var _cache: Dictionary={}
 
 static func references() -> Array[Dictionary]:
@@ -74,7 +75,7 @@ static func profile(spec:Dictionary) -> Dictionary:
 	var bead:float=spec.bead_radius
 	var width:float=spec.width
 	var section:=radius-bead
-	var outline:=meridian(spec.family)
+	var outline:=CareerIndustrialTireSource.profile(str(spec.id)) if CareerIndustrialTireSource.active(str(spec.id)) else meridian(spec.family)
 	var outer:Array[Vector2]=[]
 	# Catmull-Rom smoothing, with interval component bounds to resist
 	# overshooting the physical envelope. Denser crown for molded treads.
@@ -126,14 +127,22 @@ static func ensure_height() -> void:
 		_height=tex.get_image()
 		if _height.is_compressed(): _height.decompress()
 
-static func height_sample(index:int,u:float,v:float) -> float:
+static func height_sample(index:int,u:float,v:float,industrial_row:int=-1) -> float:
 	ensure_height()
-	var w:=_height.get_width()
+	var image:Image=_height
+	var rows:=3840.
+	if industrial_row>=0:
+		if _industrial_height==null:
+			var tex:Texture2D=load(CareerIndustrialTireSource.TREAD_PATH)
+			_industrial_height=tex.get_image()
+			if _industrial_height.is_compressed():_industrial_height.decompress()
+		image=_industrial_height;index=industrial_row;rows=512.
+	var w:=image.get_width()
 	var x:=fposmod(u,1.0)*w-.5
-	var h:=_height.get_height()
+	var h:=image.get_height()
 	# The Web export may downsample the source 3840px atlas. Sample the
 	# same normalized band as the material, not source-resolution rows.
-	var y:=clampf((float(index*256+8)+clampf(v,0,1)*239.0+0.5)*float(h)/3840.0-0.5,0.0,float(h-1))
+	var y:=clampf((float(index*256+8)+clampf(v,0,1)*239.0+0.5)*float(h)/rows-0.5,0.0,float(h-1))
 	var x0:=floori(x)
 	var y0:=floori(y)
 	var x1:=posmod(x0+1,w)
@@ -141,13 +150,13 @@ static func height_sample(index:int,u:float,v:float) -> float:
 	var tx:=fposmod(x,1)
 	var ty:=y-y0
 	x0=posmod(x0,w)
-	return lerpf(lerpf(_height.get_pixel(x0,y0).r,_height.get_pixel(x1,y0).r,tx),lerpf(_height.get_pixel(x0,y1).r,_height.get_pixel(x1,y1).r,tx),ty)
+	return lerpf(lerpf(image.get_pixel(x0,y0).r,image.get_pixel(x1,y0).r,tx),lerpf(image.get_pixel(x0,y1).r,image.get_pixel(x1,y1).r,tx),ty)
 
 static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	if spec.is_empty(): return null
 	var idx:=LOOK_IDS.find(str(spec.id))
 	if idx<0: return null
-	var cache_key: String="%s/%.6f/%.6f/%d"%[spec.id,float(spec.radius),float(spec.width),rings]
+	var cache_key: String="%s/%.6f/%.6f/%d/%d"%[spec.id,float(spec.radius),float(spec.width),rings,int(CareerIndustrialTireSource.active(str(spec.id)))]
 	if _cache.has(cache_key): return _cache[cache_key]
 	var p:=profile(spec)
 	var profile_points:Array[Vector2]=p.points
@@ -158,6 +167,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	var width:float=spec.width
 	var section:=radius-bead
 	var depth:float=minf(spec.tread_depth,spec.crown_wall*.74)
+	var industrial_row:=CareerIndustrialTireSource.tread_row(str(spec.id))
 	var vertices:=PackedVector3Array()
 	var normals:=PackedVector3Array()
 	var colors:=PackedColorArray()
@@ -173,12 +183,16 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 			var q:Vector2=profile_points[j]
 			var outside:=flags[j]
 			var h:float=(q.x-bead)/section
-			var crown:=smoothstep(.58,.93,h) if outside else 0.0
+			var crown:=CareerIndustrialTireSource.tread_crown(industrial_row,h) if outside else 0.0
 			var relief:=0.0
 			if crown>0.0:
-				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5))
+				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5,industrial_row))
 			var v:=i*sides+j
-			vertices[v]=radial*(q.x-relief)+Vector3.BACK*q.y
+			var axial:=q.y
+			if industrial_row>=0 and outside:
+				var guard:=CareerIndustrialTireSource.sidewall_raise(industrial_row,h,theta,width)
+				axial=signf(q.y)*minf(width*.5,absf(q.y)+guard)
+			vertices[v]=radial*(q.x-relief)+Vector3.BACK*axial
 			colors[v]=Color(crown,1.0-crown if outside else 0.0,0.0 if outside else 1.0,1)
 	for i in rings:
 		for j in sides:
@@ -217,7 +231,19 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	if art_index>=0:
 		mat.set_shader_parameter("source_art_v1",not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
 		mat.set_shader_parameter("source_art_v2",not "--tire-source-art-v1" in OS.get_cmdline_user_args() and not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
-		mat.set_shader_parameter("source_art_profile",SOURCE_ART_PROFILES[art_index])
+		var selected_profile:Vector4=SOURCE_ART_PROFILES[art_index]
+		var industrial_active:=CareerIndustrialTireSource.active(str(spec.id))
+		mat.set_shader_parameter("industrial_tread_row",-1)
+		if industrial_active:
+			# The unrelated weathered block photo proxy is replaced, not
+			# stacked beneath independently sourced new artwork.
+			selected_profile.z=-1.;selected_profile.w=0.
+			mat.set_shader_parameter("tread_atlas",load(CareerIndustrialTireSource.TREAD_PATH))
+			mat.set_shader_parameter("industrial_tread_row",CareerIndustrialTireSource.tread_row(str(spec.id)))
+			mat.set_shader_parameter("industrial_observed_rubber",load(CareerIndustrialTireSource.ROOT+str(spec.id)+"-residual.png"))
+			mat.set_shader_parameter("industrial_observed_settings",CareerIndustrialTireSource.source_settings(str(spec.id)))
+		mat.set_shader_parameter("industrial_observed_enabled",industrial_active)
+		mat.set_shader_parameter("source_art_profile",selected_profile)
 		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
 		mat.set_shader_parameter("class_photo_residual",load("res://assets/career_tires/source_art/rubber_class_photo_residual.png"))
 		mat.set_shader_parameter("truck_sidewall_photo_enabled",art_index==9 and not "--tire-truck-photo-baseline" in OS.get_cmdline_user_args())
@@ -234,3 +260,4 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	mat.set_shader_parameter("compound_albedo",Vector3(float(spec.tint[0]),float(spec.tint[1]),float(spec.tint[2])))
 	if design_id>=0:preload("res://scripts/tire_livery_catalog.gd").apply_material(mat,str(spec.id),design_id)
 	return mat
+

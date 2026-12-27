@@ -19,6 +19,11 @@ uniform bool truck_sidewall_photo_enabled=false;
 // Independent actual class-relevant road tire crown rubber photos, not PBR.
 uniform sampler2D road_tread_photo:filter_linear,repeat_enable;
 uniform int road_photo_row=-1;
+// Independent source-specific crown/sidewall residuals (data, not PBR).
+uniform sampler2D industrial_observed_rubber:filter_linear,repeat_enable;
+uniform bool industrial_observed_enabled=false;
+uniform int industrial_tread_row=-1;
+uniform vec3 industrial_observed_settings=vec3(0.);
 const vec2 SCAN_METRES=vec2(.2258,.0551);
 
 uniform float radius=0.4;
@@ -130,7 +135,7 @@ void fragment() {
 	float v=tire_pos.z/width+0.5;
 	float radial=(length(tire_pos.xy)-bead_radius)/max(radius-bead_radius,0.001);
 	float front=step(0.0,tire_pos.z);
-	vec2 tread_uv=look_uv(u,v);
+	vec2 tread_uv=industrial_tread_row>=0?vec2(fract(u),(float(industrial_tread_row)*256.+8.+clamp(v,0.,1.)*240.)/512.):look_uv(u,v);
 	vec2 side_uv=look_uv(mix(1.0-u,u,front),radial);
 	vec4 tread=texture(tread_atlas,tread_uv);
 	vec4 side=texture(side_atlas,side_uv);
@@ -238,6 +243,22 @@ void fragment() {
 			observed+=textureGrad(road_tread_photo,vec2(fract(q3.x),(row+fract(q3.y)*496.)/1024.),dx,dy).r*ww.w;
 			photo+=(observed*2.-1.)*(road_photo_row==0?.18:.14)*crown*(1.-liner);
 		}
+		if(industrial_observed_enabled && liner<.98){
+			float repeats=industrial_observed_settings.z;
+			vec2 crown_uv=vec2(u*repeats,v*(width*repeats/max(.001,6.2831853*radius)));
+			vec2 wall_uv=vec2(mix(1.-u,u,front)*repeats,radial*repeats*.30);
+			vec2 pp=mix(wall_uv,crown_uv,smoothstep(.15,.80,crown));
+			vec2 cell=floor(pp);vec2 f=smoothstep(vec2(0.),vec2(1.),fract(pp));
+			vec4 ww=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+			vec2 dx=dFdx(pp),dy=dFdy(pp);
+			vec2 observed=textureGrad(industrial_observed_rubber,pp+source_phase(cell,repeats),dx,dy).rg*ww.x;
+			observed+=textureGrad(industrial_observed_rubber,pp+source_phase(cell+vec2(1.,0.),repeats),dx,dy).rg*ww.y;
+			observed+=textureGrad(industrial_observed_rubber,pp+source_phase(cell+vec2(0.,1.),repeats),dx,dy).rg*ww.z;
+			observed+=textureGrad(industrial_observed_rubber,pp+source_phase(cell+vec2(1.,1.),repeats),dx,dy).rg*ww.w;
+			float top=(observed.r*2.-1.)*industrial_observed_settings.x*crown;
+			float side=(observed.g*2.-1.)*industrial_observed_settings.y*(1.-crown);
+			photo+=(top+side)*(1.-liner);
+		}
 	}
 
 	float groove=(1.0-tread.r)*crown;
@@ -260,7 +281,8 @@ void fragment() {
 		rubber=mix(base_tint,vec3(gray),.90)*source_art_profile.x*(1.+scan_variation+photo);
 	}
 
-	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*(source_art_v2?.12:.10)),vec3(.014,.0145,.015),liner);
+	float molded_gain=industrial_observed_enabled?.24:(source_art_v2?.12:.10);
+	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*molded_gain),vec3(.014,.0145,.015),liner);
 	ROUGHNESS=mix(clamp(compound_roughness+(arm.g-.7)*.30+groove*.12-marked*(source_art_v2?.047:.035),.42,.98),.65,liner);
 	// Decal uses original undeformed coordinates, so it remains aligned
 	// with tire flex. Explicitly exclude tread crown, inner liner and bead
@@ -287,7 +309,7 @@ void fragment() {
 	SPECULAR=0.46;
 	AO=mix(0.72+arm.r*.28-groove*.16,.82,liner);
 	AO_LIGHT_AFFECT=0.18;
-	vec2 detail=mix((side.gb*2.0-1.0)*vec2(mix(-1.0,1.0,front),mix(1.0,-1.0,front)),(tread.ba*2.0-1.0)*.26,crown);
+	vec2 detail=mix((side.gb*2.0-1.0)*vec2(mix(-1.0,1.0,front),mix(1.0,-1.0,front))*(industrial_observed_enabled?1.10:1.0),(tread.ba*2.0-1.0)*(industrial_observed_enabled?.30:.26),crown);
 	detail=(detail+micro_n*(source_art_v1?(source_art_v2?mix(.62,.85,crown):.85):.26))*(1.0-liner*.8);
 	vec3 base=normalize(NORMAL);
 	vec3 t=normalize(azimuth_view-base*dot(azimuth_view,base));
@@ -303,3 +325,4 @@ void fragment() {
 		EMISSION+=vec3(.055,.009,.001)*thermal_heat*damage*blister;
 	}
 }
+

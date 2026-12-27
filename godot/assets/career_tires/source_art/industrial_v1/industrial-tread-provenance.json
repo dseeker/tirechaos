@@ -1,0 +1,30 @@
+{
+  "authored_not_measured": true,
+  "atlas_size": [
+    1536,
+    512
+  ],
+  "rows": [
+    {
+      "id": "forklift",
+      "row": 0,
+      "nominal_depth_m": 0.01905,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.6772026909722222,
+      "groove_fraction": 0.20601128472222222,
+      "row_sha256": "f1729264b017220c4421d433b2e2af46d533305f8e997280d565a8d50dd17725"
+    },
+    {
+      "id": "skid_steer",
+      "row": 1,
+      "nominal_depth_m": 0.022,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.5401095920138889,
+      "groove_fraction": 0.34429524739583334,
+      "row_sha256": "ba463b94434fa68d784c8ad735d66da931df4c3933d55b4c4e4b8cacb7a5e1fa"
+    }
+  ],
+  "atlas_sha256": "25c56c59861a1c93f965f5f61c29fbee058a3aee450f40e64e89f26ff1e6c9a1"
+}
