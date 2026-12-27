@@ -24,7 +24,7 @@ jobs:
           mkdir -p review
           bash godot/tools/install_godot_ci.sh
           "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
-          "$GODOT_CI_BIN/godot" --headless --rendering-method gl_compatibility --path godot --script tests/regional_ground_tire_guard_qa.gd -- --v04-world-preview --stable-regional-ground-stream 2>&1 | tee review/unit.log
+          "$GODOT_CI_BIN/godot" --headless --rendering-method gl_compatibility --path godot --script tests/regional_ground_tire_guard_qa.gd -- --v04-world-preview --stable-regional-ground-stream --low-quality 2>&1 | tee review/unit.log
           ! grep -E 'FAIL |SCRIPT ERROR:' review/unit.log
       - uses: actions/upload-artifact@v4
         if: always()
