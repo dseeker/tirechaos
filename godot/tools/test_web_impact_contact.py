@@ -77,14 +77,17 @@ with tempfile.TemporaryDirectory() as tmp:
                         page.mouse.click(rect["x"]+u*rect["width"],rect["y"]+v*rect["height"])
                     def pick_option(d,prefix,target):
                         clickbox(d,prefix+"_picker")
-                        cur=wait('()=>window.__tireChaosStatus?.'+prefix+'_popup===true',"option_open_"+prefix)
-                        for i in range(25):
-                            focus=cur[prefix+"_focus"]
-                            if focus==target:break
-                            page.keyboard.press("ArrowDown" if focus<target else "ArrowUp")
-                            cur=wait('()=>window.__tireChaosStatus?.'+prefix+'_focus!=='+str(focus),"option_focus_"+prefix+"_"+str(i))
-                        assert cur[prefix+"_focus"]==target,cur
-                        page.keyboard.press("Enter")
+                        cur=wait('()=>window.__tireChaosStatus?.'+prefix+'_popup===true && !!window.__tireChaosStatus?.qa_explore_choice_rows',"option_open_"+prefix)
+                        for i in range(10):
+                            row=cur["qa_explore_choice_rows"][target]
+                            scroll=cur["qa_explore_choices_scroll"]
+                            if scroll[1]-scroll[3]*.5+row[3]*.5<=row[1]<=scroll[1]+scroll[3]*.5-row[3]*.5:break
+                            rect=page.locator("#canvas").bounding_box()
+                            page.mouse.move(rect["x"]+scroll[0]*rect["width"],rect["y"]+scroll[1]*rect["height"])
+                            page.mouse.wheel(0,430 if row[1]>scroll[1] else -430)
+                            cur=wait('()=>window.__tireChaosStatus?.qa_explore_choice_rows?.['+str(target)+']?.[1]!=='+str(row[1]),"choice_scroll_"+prefix+"_"+str(i))
+                        cur["qa_actual_choice"]=cur["qa_explore_choice_rows"][target]
+                        clickbox(cur,"qa_actual_choice")
                         return wait('()=>window.__tireChaosStatus?.'+prefix+'==='+str(target),"option_applied_"+prefix)
                     page.locator("#canvas").focus();page.keyboard.press("F8")
                     mode=wait('()=>window.__tireChaosStatus?.mode_hub_visible===true && !!window.__tireChaosStatus?.qa_free_explore_card',"mode_hub")
@@ -97,7 +100,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         mode=wait('()=>window.__tireChaosStatus?.qa_free_explore_card?.[1]!=='+str(p[1]),"explore_scroll_"+str(i))
                     clickbox(mode,"qa_free_explore_card")
                     explore=wait('()=>window.__tireChaosStatus?.qa_exploring===true && window.__tireChaosStatus?.state==="READY"',"explore_ready")
-                    clickbox(explore,"qa_explore_toolbar")
+                    if not explore["qa_explore_map_visible"]:clickbox(explore,"qa_explore_toolbar")
                     map_state=wait('()=>window.__tireChaosStatus?.qa_explore_map_visible===true',"map_open")
                     map_state=pick_option(map_state,"qa_explore_stage",1)
                     clickbox(map_state,"qa_explore_stage_load")
@@ -105,7 +108,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     target=highland["qa_actual_source_crate"]
                     assert target["id"]=="B1-SITE-60" and not target["broken"],target
                     tx,ty,tz=target["position"];qx=round(tx-6.);qz=round(tz)
-                    clickbox(highland,"qa_explore_toolbar")
+                    if not highland["qa_explore_map_visible"]:clickbox(highland,"qa_explore_toolbar")
                     map_state=wait('()=>window.__tireChaosStatus?.qa_explore_map_visible===true',"highland_map_open")
                     map_state=pick_option(map_state,"qa_explore_tire",9)
                     for key,value,index in [("qa_explore_x_edit",qx,0),("qa_explore_z_edit",qz,1)]:

@@ -168,13 +168,16 @@ func _process(delta:float) -> void:
 		if panel.visible:
 			status["qa_explore_stage"]=panel.stage_picker.selected
 			status["qa_explore_stage_picker"]=qa_box(panel.stage_picker)
-			status["qa_explore_stage_popup"]=panel.stage_picker.get_popup().visible
-			status["qa_explore_stage_focus"]=panel.stage_picker.get_popup().get_focused_item()
+			status["qa_explore_stage_popup"]=is_instance_valid(panel.choice_overlay) and panel.active_choice==panel.stage_picker
 			status["qa_explore_stage_load"]=qa_box(panel.stage_button)
 			status["qa_explore_tire"]=panel.tire_picker.selected
 			status["qa_explore_tire_picker"]=qa_box(panel.tire_picker)
-			status["qa_explore_tire_popup"]=panel.tire_picker.get_popup().visible
-			status["qa_explore_tire_focus"]=panel.tire_picker.get_popup().get_focused_item()
+			status["qa_explore_tire_popup"]=is_instance_valid(panel.choice_overlay) and panel.active_choice==panel.tire_picker
+			if is_instance_valid(panel.choice_overlay):
+				status["qa_explore_choices_scroll"]=qa_box(panel.choice_scroll)
+				var choice_rows:Array=[]
+				for row in panel.choice_rows:choice_rows.append(qa_box(row))
+				status["qa_explore_choice_rows"]=choice_rows
 			status["qa_explore_x_edit"]=qa_box(panel.x_spin.get_line_edit())
 			status["qa_explore_z_edit"]=qa_box(panel.z_spin.get_line_edit())
 			status["qa_explore_selected"]=[panel.x_spin.value,panel.z_spin.value]
