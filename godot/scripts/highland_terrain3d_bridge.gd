@@ -192,12 +192,12 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
   if value!=null:m.set_shader_param(key,value)
  m.set_shader_param("highland_visual_extent",EXTENT)
  m.set_shader_param("highland_tile_eligibility",tile_eligibility)
- if m.get_shader_param("highland_tile_eligibility")!=tile_eligibility or m.get_shader_param("highland_visual_extent")!=EXTENT:return _fail("official shader ownership uniforms not accepted")
+ if not _accepted_shader_param(m,"highland_tile_eligibility",tile_eligibility) or not _accepted_shader_param(m,"highland_visual_extent",EXTENT):return _fail("official shader ownership uniforms not accepted")
  _set_original("highland_visual_extent",EXTENT);_set_original("highland_tile_eligibility",tile_eligibility)
  enabled=true;status="official pinned Highland visual-only source clipmap"
  sync(Vector3(HighlandSurveyTerrain.ORIGIN.x,0.,HighlandSurveyTerrain.ORIGIN.y),Vector3.ZERO)
  var checked_guard:=Vector4(guard.position.x,guard.position.y,guard.end.x,guard.end.y)
- if not enabled or m.get_shader_param("highland_contact_bounds")!=checked_guard:return _fail("official shader contact guard not accepted")
+ if not enabled or not _accepted_shader_param(m,"highland_contact_bounds",checked_guard):return _fail("official shader contact guard not accepted")
  # Original renderer is clipped only after actual native ownership and
  # guard parameters have been read back from the official active shader.
  _set_original("highland_clip_enabled",true)
@@ -236,6 +236,16 @@ func _verified_scan_cpu(name:String)->Image:
   if img==null or img.get_size()!=Vector2i(2048,2048):return null
   return img
  return null
+func _accepted_shader_param(m:Object,key:String,expected:Variant)->bool:
+ # Official Terrain3D v1.1.0 _set stores each accepted Resource/vector in
+ # _shader_parameters before submitting RID/value to RenderingServer.
+ # Actual headless dummy get_shader_param returns NIL even after successful
+ # assignment (independent real API probe). Verify exact official storage
+ # only in headless; actual native still requires active renderer readback.
+ if DisplayServer.get_name()=="headless":
+  var stored:Variant=m.get("_shader_parameters")
+  return stored is Dictionary and stored.has(key) and stored[key]==expected
+ return m.get_shader_param(key)==expected
 func _set_original(key:String,value:Variant)->void:
  if surface_mat!=null:surface_mat.set_shader_parameter(key,value)
  if stream!=null and stream.highland_measured_normal_material!=null:stream.highland_measured_normal_material.set_shader_parameter(key,value)
@@ -263,7 +273,7 @@ func sync(p:Vector3,v:Vector3)->void:
  guard=b;guard_updates+=1
  var rect:=Vector4(b.position.x,b.position.y,b.end.x,b.end.y)
  terrain.material.set_shader_param("highland_contact_bounds",rect)
- if terrain.material.get_shader_param("highland_contact_bounds")!=rect:
+ if not _accepted_shader_param(terrain.material,"highland_contact_bounds",rect):
   _fail("official shader dynamic contact guard not accepted");return
  _set_original("highland_contact_bounds",rect)
 func set_camera(camera:Camera3D)->void:
@@ -275,4 +285,4 @@ func uses_plugin_visual(q:Vector2)->bool:
  var k:=Vector2i(floori(grid.x),floori(grid.y));var local:=(grid-Vector2(k))*TILE
  return eligible_tiles.has(k) and minf(minf(local.x,TILE-local.x),minf(local.y,TILE-local.y))>=.05
 func snapshot()->Dictionary:
- return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0}
+ return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}

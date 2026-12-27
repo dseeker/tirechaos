@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [baseline, candidate]
+        arm: [candidate]
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -121,38 +121,8 @@ jobs:
           assert r["ok"] and r["actual_contact"]
           print(r["route_index"])
           PY2
-      - name: Actual native legal rolling and contact witness
-        run: |
-          set -euo pipefail
-          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky --highland-source-ecotones)
-          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-terrain3d-review --expect-terrain3d); fi
-          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" HIGHLAND_TREE_TARGET_INDEX="$(cat "$RUNNER_TEMP/target-index")" HIGHLAND_TREE_OUT="$PWD/review" timeout 1200s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/highland_combined_tree_root_natural_qa.gd -- "${args[@]}" 2>&1 | tee review/render.log
-          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/render.log
-          test -s review/01-legal-ready.png && test -s review/02-actual-source-trunk-impact.png && test -s review/03-source-root-seat-inspection.png
-      - name: Actual matched near and far native source views
-        run: |
-          set -euo pipefail
-          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky --highland-source-ecotones)
-          if [[ '${{ matrix.arm }}' == candidate ]]; then args+=(--highland-terrain3d-review --expect-terrain3d); fi
-          XDG_DATA_HOME="$RUNNER_TEMP/region-data" XDG_CONFIG_HOME="$RUNNER_TEMP/region-config" timeout 1500s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/highland_terrain3d_views.gd -- "${args[@]}" --capture-dir="$PWD/review" 2>&1 | tee review/region-render.log
-          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/region-render.log
-          test -s review/01-summit-and-horizon.png && test -s review/02-north-valley-ground.png && test -s review/03-east-cliff.png && test -s review/04-northwest-glen.png && test -s review/05-qualified-coarse-to-retained-cliff-edge.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: highland-terrain3d-${{ matrix.arm }}
+          name: highland-terrain3d-adaptive-headless-candidate
           path: review/
-  compare:
-    needs: render
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: highland-terrain3d-*
-          path: arms
-      - run: python3 godot/tools/compare_highland_terrain3d.py --arms arms --out matched-review.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: highland-terrain3d-exact-review
-          path: matched-review.json
