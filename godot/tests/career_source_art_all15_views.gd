@@ -59,7 +59,7 @@ func run()->void:
 		cam.look_at(Vector3.ZERO)
 		title.text="%02d / 15   %s"%[i+1,str(spec.name).to_upper()]
 		subtitle.text="%s   •   Ø %.3f m   •   %.3f m wide   •   %.2f kg   •   %.1f mm tread"%[spec.size,radius*2.,float(spec.width),float(spec.mass),float(spec.tread_depth)*1000.]
-		await capture("%02d-%s"%(i+1,id))
+		await capture("%02d-%s"%[i+1,id])
 		print("SOURCE ART STUDIO ",JSON.stringify({"id":id,"radius":radius,"width":spec.width,"mass":spec.mass,"bead":spec.bead_radius,"triangles":model_mesh.surface_get_array_index_len(0)/3,"native_mesh_size":str(model_mesh.get_aabb().size),"source_art":material.get_shader_parameter("source_art_v1"),"profile":str(material.get_shader_parameter("source_art_profile")),"renderer":RenderingServer.get_current_rendering_method(),"camera":str(cam.global_transform),"camera_size":cam.size,"viewport":str(viewport)}))
 		stage.queue_free()
 		await process_frame
