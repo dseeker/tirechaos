@@ -72,6 +72,21 @@ func build(owner_target:Node3D)->void:
 	collision.shape=hull
 	add_child(collision)
 	board=LabArena.material(Color("#b18c59"),0,.92)
+	# Exact licensed photographic Cardboard002 maps, local object mapping
+	# follows detached panels. This opt-in material changes no body or shape.
+	if "--montanaia-cardboard-pbr-review" in OS.get_cmdline_user_args():
+		board.albedo_color=Color.WHITE
+		board.albedo_texture=preload("res://assets/models/cardboard002_color_512.jpg")
+		board.normal_enabled=true
+		board.normal_texture=preload("res://assets/models/cardboard002_normal_512.jpg")
+		board.normal_scale=.8
+		board.roughness=1.0
+		board.roughness_texture=preload("res://assets/models/cardboard002_roughness_512.jpg")
+		board.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
+		board.uv1_triplanar=true
+		board.uv1_world_triplanar=false
+		board.uv1_scale=Vector3.ONE*2.0
+		board.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	for p in panels():add_panel_visual(self,p.size,p.offset,board)
 	var tape:=LabArena.material(Color("#c7ac82"),0,.82)
 	add_panel_visual(self,Vector3(.064,.001,SIZE.z-.01),Vector3(0,SIZE.y*.5+.0005,0),tape)

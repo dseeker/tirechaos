@@ -118,6 +118,18 @@ func run()->void:
     if g.state!="RUNNING":quit(5);return
     tire_radius=float(g.effective_spec().get("radius",.30))
     authored_slots()
+    var board_resource:StandardMaterial3D
+    var actual_carton:CareerLightCarton
+    for target in g.world.targets.get_children():
+        if target is DescentTarget and target.target_id=="B2-SITE-00":
+            actual_carton=target.light_body
+    if not is_instance_valid(actual_carton):quit(9);return
+    board_resource=actual_carton.board
+    var pbr:bool="--montanaia-cardboard-pbr-review" in OS.get_cmdline_user_args()
+    var has_maps:bool=board_resource.albedo_texture!=null and board_resource.normal_texture!=null and board_resource.roughness_texture!=null and board_resource.normal_enabled and board_resource.uv1_triplanar and not board_resource.uv1_world_triplanar
+    if has_maps!=pbr:quit(10);return
+    if pbr and (board_resource.albedo_texture.get_width()!=512 or board_resource.normal_texture.get_width()!=512 or board_resource.roughness_texture.get_width()!=512):quit(11);return
+    print("MONTANAIA SOURCE CARDBOARD MATERIAL ",JSON.stringify({"target":"B2-SITE-00","actual_board_maps":has_maps,"mass_kg":actual_carton.mass,"shape_size":str(((actual_carton.get_child(0) as CollisionShape3D).shape as BoxShape3D).size),"inertia":str(actual_carton.inertia),"albedo_path":board_resource.albedo_texture.resource_path if pbr else "","normal_path":board_resource.normal_texture.resource_path if pbr else "","roughness_path":board_resource.roughness_texture.resource_path if pbr else ""}))
     g.tire.body_entered.connect(register_target_body_contact)
     await physics_frame
     if absf(aim-356.)<.1:print("MONTANAIA TARGET SEATS ",JSON.stringify(seat_report()))
@@ -130,6 +142,13 @@ func run()->void:
             if str(id).begins_with("B2-SITE-"):ids.append(str(id))
         if not ids.is_empty():
             contact_position=str(g.tire.global_position)
+            var retained_board_fragments:=0
+            for body in g.world.debris.get_children():
+                if body is RigidBody3D and str(body.name).begins_with("Fragment_"):
+                    for visual in body.get_children():
+                        if visual is MeshInstance3D and visual.material_override==board_resource:retained_board_fragments+=1
+            if retained_board_fragments!=6:quit(12);return
+            print("MONTANAIA SOURCE CARDBOARD RELEASE ",JSON.stringify({"actual_panels_using_same_board":retained_board_fragments,"pbr":pbr,"visual_only":true}))
             if not out_dir.is_empty():await shot("02-actual-authored-target-contact-following")
             break
     print("MONTANAIA LEGAL TARGET PROBE ",JSON.stringify({"aim":aim,"power":power,"ticks":tick,"path_m":g.total_path,"score":g.stage_score,"target_ids":ids,"tire_position":contact_position,"speed_mps":g.tire.linear_velocity.length(),"state":g.state,"injected_motion":false,"actual_power":g.power_slider.value,"closest_actual_box_surfaces":top_nearest(),"actual_solver_target_contacts":actual_body_contacts,"actual_hit_ledger":g.career_hits.hits}))
