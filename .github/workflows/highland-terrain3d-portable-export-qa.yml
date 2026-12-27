@@ -85,7 +85,7 @@ jobs:
           bash godot/tools/install_godot_ci.sh
           export PATH="$GODOT_CI_BIN:$PATH"
           sudo apt-get -qq update
-          sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools xdotool
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools xdotool imagemagick tesseract-ocr
           icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
           test -n "$icd"
           echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
@@ -121,14 +121,42 @@ jobs:
           out="$PWD/review/export-$arm"
           mkdir -p "$out"
           export XDG_DATA_HOME="$RUNNER_TEMP/export-$arm-data" XDG_CONFIG_HOME="$RUNNER_TEMP/export-$arm-config"
-          args=(--capture-mode --capture-stage=1 --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky --highland-source-ecotones --highland-terrain3d-review)
+          args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky --highland-source-ecotones --highland-terrain3d-review)
           if [[ $arm == off ]]; then args+=(--no-highland-terrain3d); fi
           # Public existing recordless Free Exploration scene: all stages
           # available by design, no forged progress or profile mutation.
-          "$exe" --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 res://scenes/descent_explore.tscn -- "${args[@]}" > "$out/game.log" 2>&1 &
+          "$exe" --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 -- "${args[@]}" > "$out/game.log" 2>&1 &
           pid=$!
           cleanup(){ kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; }
           trap cleanup EXIT
+          # Real shipping release templates do not permit positional scene
+          # overrides. Navigate public F8 -> visually selected Free Explore,
+          # then use the real atlas stage selector (no progression mutation).
+          for i in $(seq 1 120); do
+            kill -0 "$pid" || { cat "$out/game.log"; exit 1; }
+            win=$(xdotool search --onlyvisible --pid "$pid" | head -1 || true)
+            if [[ -n "$win" ]]; then break; fi
+            sleep 2
+          done
+          test -n "$win"
+          xdotool windowfocus "$win" || true
+          grab(){ import -window "$win" "$out/$1.png"; tesseract "$out/$1.png" stdout --psm 11 2>/dev/null > "$out/$1.txt"; }
+          wait_for(){ local label=$1 pat=$2; for i in $(seq 1 80); do kill -0 "$pid" || { cat "$out/game.log"; exit 1; }; grab "$label"; if grep -Ei "$pat" "$out/$label.txt"; then return 0; fi; sleep 2; done; cat "$out/$label.txt"; return 1; }
+          click_word(){ local label=$1 word=$2 minx=$3; local xy; xy=$(tesseract "$out/$label.png" stdout --psm 11 tsv 2>/dev/null | awk -F '\t' -v w="$word" -v x="$minx" 'NR>1 && tolower($12)==tolower(w) && $7>=x {print int($7+$9/2),int($8+$10/2); exit}'); test -n "$xy"; read -r cx cy <<< "$xy"; xdotool mousemove --window "$win" "$cx" "$cy" click 1; }
+          wait_for initial 'READY|MAIN MENU|LAUNCH'
+          xdotool key --window "$win" F8
+          wait_for mode-hub 'FREE EXPLORATION'
+          # ModeHub defines hero -> Free Explore as first Tab focus.
+          xdotool key --window "$win" Tab
+          sleep 2
+          xdotool key --window "$win" Return
+          wait_for atlas-initial 'MOUNTAIN ATLAS'
+          # Click actual visible stage label (opens public choice list).
+          click_word atlas-initial Irish 800
+          wait_for mountain-choice 'CHOOSE MOUNTAIN'
+          click_word mountain-choice Highland 0
+          wait_for atlas-highland 'HIGHLAND'
+          click_word atlas-highland LOAD 800
           for i in $(seq 1 240); do
             kill -0 "$pid" || { cat "$out/game.log"; exit 1; }
             if grep -q 'HIGHLAND PLAYABLE CANOPY' "$out/game.log"; then break; fi
@@ -150,7 +178,7 @@ jobs:
           # Actual public Escape closes map overlay, F7 captures real native
           # framebuffer and stage/renderer/timing report. Space launches.
           xdotool key --window "$win" Escape
-          sleep 4
+          sleep 15
           xdotool key --window "$win" F7
           for i in $(seq 1 150); do
             kill -0 "$pid" || { cat "$out/game.log"; exit 1; }
@@ -170,7 +198,7 @@ jobs:
           import json,sys
           from pathlib import Path
           root=Path(sys.argv[1]); reports=[json.loads(p.read_text()) for p in root.glob('*.json')]
-          assert len(reports)>=2 and len(list(root.glob('*.png')))>=2,reports
+          assert len(reports)>=2 and len([p for p in root.glob('*.png') if p.stem not in ['initial','mode-hub','atlas-initial','mountain-choice','atlas-highland']])>=2,reports
           assert all(r['stage_index']==1 and r['scene']=='res://scenes/descent_explore.tscn' and r['rendering_method']=='forward_plus' for r in reports),reports
           assert any(r.get('game_state')=='RUNNING' for r in reports),reports
           print('PASS actual exported source Free Explore READY/rolling frame reports')
@@ -185,5 +213,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: highland-terrain3d-native-portable-evidence
+          name: highland-terrain3d-native-public-navigation-evidence
           path: review/
