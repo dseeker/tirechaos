@@ -94,7 +94,7 @@ func setup_everest()->bool:
 			var p:=summit+f*radius_m
 			p.y=g.world.height(p.x,p.z)
 			var ahead:=p+f*105.0
-			var drop:=p.y-g.world.height(ahead.x,ahead.z)
+			var drop:float=p.y-g.world.height(ahead.x,ahead.z)
 			var score:=absf(drop-55.0)+radius_m*.025
 			if drop>30.0 and drop<95.0 and score<best:
 				best=score;origin=p;dir=f

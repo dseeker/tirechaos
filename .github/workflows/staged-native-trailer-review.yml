@@ -38,7 +38,9 @@ jobs:
           grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
-          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/staged_native_trailer_take.gd -- --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="${{ matrix.shot }}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
+          extra=()
+          if [[ '${{ matrix.shot }}' == 'crate' ]]; then extra+=(--v04-world-preview); fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/staged_native_trailer_take.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="${{ matrix.shot }}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Encode contiguous raw frames and validate decoded motion
         if: always()
