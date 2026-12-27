@@ -12,7 +12,7 @@ func run()->void:
 	var eco:RegionalGroundEcology=g.world.regional_upland_landscape.ground_ecology
 	if not is_instance_valid(eco) or not eco.low or not eco.stable_stream:printerr("FAIL exact low stable source required");quit(1);return
 	var target_count:int=g.world.targets.get_child_count()
-	var digest:=g.world.regional_upland_landscape.layout_digest()
+	var digest:String=g.world.regional_upland_landscape.layout_digest()
 	var seat:=Vector3(1451.0,118.872459,-529.0)
 	var ready:=Vector3(1447.25,119.924858,-522.504822)
 	var destination:=Vector3(1454.794556,119.674942,-535.565063)
