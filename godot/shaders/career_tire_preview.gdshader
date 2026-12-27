@@ -13,6 +13,9 @@ uniform bool source_art_v2=false;
 uniform vec4 source_art_profile=vec4(.9,.7,-1.,0.);
 uniform sampler2D photo_residual:filter_linear,repeat_enable;
 uniform sampler2D class_photo_residual:filter_linear,repeat_enable;
+// Separate actual uncalibrated heavy-truck exterior sidewall photo residual.
+uniform sampler2D truck_sidewall_photo:filter_linear,repeat_enable;
+uniform bool truck_sidewall_photo_enabled=false;
 const vec2 SCAN_METRES=vec2(.2258,.0551);
 
 uniform float radius=0.4;
@@ -200,6 +203,19 @@ void fragment() {
 			vec2 puv=vec2(fract(pq.x),(row*256.+8.+fract(pq.y)*240.)/512.);
 			float captured=source_art_profile.z>=2.?texture(class_photo_residual,puv).r:texture(photo_residual,puv).r;
 			photo=(captured*2.-1.)*source_art_profile.w*crown;
+		}
+		if(truck_sidewall_photo_enabled && crown<.98 && liner<.98){
+			// Observed photographed luminance only, not inferred physical PBR.
+			// Use periodic phase blends to prevent repeated scuff/mirror bands.
+			vec2 pp=vec2(mix(1.-u,u,front)*6.,radial*1.6);
+			vec2 base_cell=floor(pp);vec2 f=smoothstep(vec2(0.),vec2(1.),fract(pp));
+			vec4 ww=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+			vec2 dx=dFdx(pp),dy=dFdy(pp);
+			float observed=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell,6.),dx,dy).r*ww.x;
+			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(1.,0.),6.),dx,dy).r*ww.y;
+			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(0.,1.),6.),dx,dy).r*ww.z;
+			observed+=textureGrad(truck_sidewall_photo,pp+source_phase(base_cell+vec2(1.,1.),6.),dx,dy).r*ww.w;
+			photo+=(observed*2.-1.)*.11*(1.-crown)*(1.-liner);
 		}
 	}
 
