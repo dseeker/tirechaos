@@ -128,6 +128,11 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		status["sky3d_active"]=bool(scene.world.get_meta("sky3d_native_review",false))
+		var environments:Array[Node]=scene.world.find_children("*","WorldEnvironment",true,false)
+		if not environments.is_empty():
+			var sky:Sky=(environments[0] as WorldEnvironment).environment.sky
+			status["sky_backend"]=sky.sky_material.shader.resource_path if sky and sky.sky_material is ShaderMaterial else sky.sky_material.get_class() if sky and sky.sky_material else "none"
 		status["terrain_shader"]=scene.world.ground_material.shader.resource_path
 		# Read-only current active map, independently matched against terminal
 		# event captured before auto-ready. Never use hardcoded compact extents.
@@ -141,6 +146,11 @@ func _process(delta:float) -> void:
 			status["garage_visible"]=garage.visible
 			if garage.visible and is_instance_valid(garage.stage_picker):
 				status["garage_selected_stage"]=garage.stage_picker.selected
+				var stage_rect:Rect2=garage.stage_picker.get_global_rect()
+				var stage_visible:Rect2=garage.get_viewport().get_visible_rect()
+				status["garage_stage_center_normalized"]=[(stage_rect.get_center().x-stage_visible.position.x)/stage_visible.size.x,(stage_rect.get_center().y-stage_visible.position.y)/stage_visible.size.y]
+				status["garage_stage_popup_visible"]=garage.stage_picker.get_popup().visible
+				status["garage_stage_popup_focus"]=garage.stage_picker.get_popup().get_focused_item()
 				var choices:Array[bool]=[]
 				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
 				status["garage_available_stages"]=choices

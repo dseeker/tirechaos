@@ -1,0 +1,73 @@
+name: Calibrated Sky3D native export and actual Web fallback
+on:
+  push:
+    branches: ['godot/sky3d-calibrated-pack-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, world-preview]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/install_sky3d.py | tee review/plugin-pin.log
+          FLAGS=()
+          [[ "${{ matrix.profile }}" != world-preview ]] || FLAGS+=(--world-preview)
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" --stage-dir "$RUNNER_TEMP/web-stage" "${FLAGS[@]}" 2>&1 | tee review/build.log
+          test ! -e "$RUNNER_TEMP/web-stage/addons/sky_3d"
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 godot/tools/qa_sky3d_browser_fallback.py "$RUNNER_TEMP/web" review "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky3d-browser-${{ matrix.profile }}-actual
+          path: review/
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Export actual Linux runtime with upstream addon and original credits
+        run: |
+          set -euo pipefail
+          mkdir -p review "$RUNNER_TEMP/sky-export"
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/install_sky3d.py | tee review/plugin-pin.log
+          G="$HOME/.local/bin/godot"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          timeout 1200 "$G" --headless --path godot --export-release "Linux x86_64" "$RUNNER_TEMP/sky-export/TireChaos.x86_64" 2>&1 | tee review/export.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log review/export.log; then exit 1; fi
+          find "$RUNNER_TEMP/sky-export" -type f -printf '%f %s\n' | tee review/export-files.txt
+          sha256sum "$RUNNER_TEMP/sky-export/"* | tee review/export-sha256.txt
+          python3 - <<'PY'
+          import pathlib,mmap,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])/"sky-export"
+          p=next(iter(d.glob("*.pck")),d/"TireChaos.x86_64")
+          with p.open("rb") as f,mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as m:
+              names=["addons/sky_3d/src/SkyDome.gd","addons/sky_3d/shaders/SkyMaterial.gdshader","vendor/sky3d/PIN.json","vendor/sky3d/LICENSE.txt","vendor/sky3d/NOTICE.md","vendor/sky3d/ThirdParty.md","vendor/sky3d/shaders/LICENSE","vendor/sky3d/assets/thirdparty/textures/moon/LICENSE.md","vendor/sky3d/assets/thirdparty/textures/milkyway/LICENSE.md"]
+              for n in names:
+                  assert m.find(n.encode())>=0,n
+                  print("Native pack contains original upstream source/notice:",n)
+          PY
+          chmod +x "$RUNNER_TEMP/sky-export/TireChaos.x86_64"
+          timeout 900 "$RUNNER_TEMP/sky-export/TireChaos.x86_64" --headless --fixed-fps 120 --audio-driver Dummy --quit-after 240 -- --v04-world-preview --sky3d-native-review 2>&1 | tee review/native-installed.log
+          grep -F 'SKY3D REVIEW active: upstream SkyDome 2.1.0 stage=0' review/native-installed.log
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/native-installed.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky3d-native-linux-export-proof
+          path: review/
