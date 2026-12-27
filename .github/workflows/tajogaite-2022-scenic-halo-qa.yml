@@ -1,0 +1,87 @@
+name: Tajogaite actual distinct scenic halo matched review
+on:
+  push:
+    branches: ['godot/tajogaite-2022-scenic-halo-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [halo-disabled-native, halo-enabled-native, halo-enabled-headless]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record exact branch and verify derived measured source
+        run: |
+          set -euo pipefail
+          mkdir -p review/frames
+          git rev-parse HEAD | tee review/commit.txt
+          sha256sum godot/assets/elevation/tajogaite_survey/*.bin | tee review/source-sha256.txt
+          python3 godot/tools/build_tajogaite_halo_mesh.py | tee review/source-verification.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+      - name: Actual ordinary stage, measured exterior nonphysical rays and matched camera captures
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          FLAGS=(--v04-world-preview --tajogaite-survey-native --tajogaite-measured-normals --tajogaite-irregular-lava --tajogaite-lava-thermal-skin-review --tajogaite-crest-stations-review --tajogaite-2022-scenic-halo "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
+          if [[ "${{ matrix.arm }}" == halo-disabled-native ]]; then FLAGS+=(--no-tajogaite-2022-scenic-halo); fi
+          if [[ "${{ matrix.arm }}" == halo-enabled-headless ]]; then
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --script res://tests/tajogaite_halo_qa.gd -- "${FLAGS[@]}" 2>&1 | tee review/run.log
+          else
+            sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+            timeout 4200 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/tajogaite_halo_qa.gd -- "${FLAGS[@]}" "--capture-dir=$PWD/review/frames" 2>&1 | tee review/run.log
+          fi
+          python3 - <<'PY'
+          import json, pathlib, hashlib, struct
+          root=pathlib.Path('review');lines=(root/'run.log').read_text().splitlines()
+          def take(prefix):return next(json.loads(l[len(prefix):]) for l in lines if l.startswith(prefix))
+          def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+          layout=take('TAJ_CREST_LAYOUT '); original=take('TAJ_CREST_ORIGINAL ');m=take('TAJ_CREST_SUMMARY ');halo=take('TAJ_HALO_STATE ')
+          rows=[json.loads(l[len('TAJ_CREST_RUN '):]) for l in lines if l.startswith('TAJ_CREST_RUN ')]
+          assert digest(layout['sites'])=='16a27a2909ee9204a0f323c7c88b786887f017d1fde057902301153df9b87926'
+          assert digest(original)=='69288495b9eee3c0d3d1da7c81d4e6424cd5c96d0d9525fb68b23c2682d9d2fc'
+          assert len(rows)==5 and digest(rows)=='f560887b57f72b0f4c73b386b06c67eee4adfb017525a70786b09711cda0991f'
+          assert m['complete']==5 and m['volley']==1 and m['failures']==0
+          data=[json.loads(l) for l in (root/'actual.jsonl').read_text().splitlines() if l.strip()]
+          obj={e['data']['target'] for e in data if e['event']=='career_hit'}
+          direct={e['data']['target'] for e in data if e['event']=='score' and e['data'].get('direct')}
+          ground=[e['data'] for e in data if e['event']=='trick_gate' and e['data'].get('sequence')=='GROUND']
+          arm='${{ matrix.arm }}'
+          assert m['clear'] and m['recorded'] and m['valid_terminal_rest'] and not m['terminal_outside']
+          assert m['hits']==7 and len(obj)==7 and len(direct)>=6 and m['score']==3025
+          assert any(g['id']=='B3-GROUND-0' and g['points']==250 for g in ground)
+          assert m['actual_result']['stars']==1 and 'suv' in m['actual_result']['tires']
+          if arm=='halo-enabled-native':
+              assert halo['triangles']==916 and halo['collision_nodes']==0 and halo['core_excluded'] and halo['view_only']
+              assert halo['mesh_sha256']=='064ba6b4ba214dcdbeab1393c471f0602cc1efedf6931e7c0956acc13d6539c6'
+              assert halo['photo_sha256']=='74e408d9d856988cfd85fe57fa249c83541cfb170d218ac7f7426874945f2b63'
+              assert any(l.startswith('PASS twelve real exterior') for l in lines)
+          else:assert not halo
+          if arm.endswith('-native'):
+              captures=[json.loads(l[len('TAJ_CREST_NATIVE '):]) for l in lines if l.startswith('TAJ_CREST_NATIVE ')]
+              by={c['label']:c for c in captures}
+              for label in ('00-crest-ready','00b-crest-drone','01-actual-first-object-hit','02-actual-ground-hoop','03-actual-career-clear'):
+                  assert label in by and by[label]['render']=='forward_plus'
+                  png=root/'frames'/f'{label}.png'
+                  with png.open('rb') as f: p=f.read(24)
+                  assert p[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',p[16:24])==(1280,720)
+              assert by['00-crest-ready']['tire']==by['00b-crest-drone']['tire']
+              assert by['03-actual-career-clear']['actual_result']['passed'] and by['03-actual-career-clear']['state']=='RESULTS'
+              (root/'native_capture_records.json').write_text(json.dumps(captures,indent=2))
+          (root/'review_records.json').write_text(json.dumps({'layout_sha':digest(layout['sites']),'original_layout_sha':digest(original),'actual_five_launch_sha':digest(rows),'summary':m,'halo':halo,'direct_ids':sorted(direct),'object_ids':sorted(obj),'ground_events':ground},indent=2))
+          PY
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/run.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tajogaite-${{ matrix.arm }}-actual
+          path: review/
