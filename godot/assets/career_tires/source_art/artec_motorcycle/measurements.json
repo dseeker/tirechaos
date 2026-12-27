@@ -1,0 +1,23 @@
+{
+  "source_ply_zip_sha256": "040fd71fad7639142527f3e2ebdfd1c6d359ca251cac9694875c4fbb2858b679",
+  "vertices": 1495542,
+  "triangles": 2991468,
+  "native_units_not_explicit": "range consistent with mm, do not claim absolute calibration",
+  "plane_fit_radius_native": 330.52960268799046,
+  "observed_max_radius_native": 331.8329110885513,
+  "outer_axial_span_native": 100.53444240443406,
+  "shape": [
+    208,
+    1440
+  ],
+  "observed_cells": 238168,
+  "coverage": 0.7951655982905983,
+  "relative_relief_quantiles_native": [
+    -52.89842464451493,
+    -4.608507212472605,
+    0.0,
+    1.0638623919020316,
+    1.8552809875136782
+  ],
+  "derived_kind": "observed maximum radial vertex samples, unfilled, row median removed solely for display"
+}

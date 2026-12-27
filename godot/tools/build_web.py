@@ -24,6 +24,8 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/career_sidewall.png",
     "assets/career_tires/source_art/rubber_photo_residual.png",
     "assets/career_tires/source_art/rubber_class_photo_residual.png",
+    "assets/career_tires/source_art/heavy_truck/sidewall_residual.png",
+    "assets/career_tires/source_art/road_tread/road_tread_photo_residual.png",
     "assets/elevation/everest/everest_survey_relief.png",
 )
 EXACT_DATA_PARAMS = {
