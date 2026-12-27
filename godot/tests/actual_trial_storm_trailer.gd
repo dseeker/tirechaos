@@ -192,7 +192,7 @@ func run_bowl()->bool:
 	# Only presentation is disabled/replaced; physical and score loops run.
 	bowl.set_process(false)
 	bowl.formation.stop()
-	bowl.camera.fov=54.0
+	bowl.camera.fov=58.0
 	var first_focus:Vector3=bowl.active_tire.global_position.lerp(Vector3(7.9,.4,0),.40)
 	bowl.camera.global_position=first_focus+Vector3(-1.6,1.65,3.8)
 	bowl.camera.look_at(first_focus)
@@ -209,7 +209,12 @@ func run_bowl()->bool:
 		var pin_weight:=lerpf(.40,.85,smoothstep(.35,1.15,float(i)/30.0))
 		var focus:=bowl.active_tire.global_position.lerp(pin_center,pin_weight)
 		var camera_v:=bowl.active_tire.linear_velocity.lerp(pin_velocity,pin_weight)
-		bowl.formation.step(bowl.camera,focus,camera_v,.5,1.0/30.0,Callable(),1.3)
+		bowl.formation.step(bowl.camera,focus,camera_v,.5,1.0/30.0,Callable(),.95)
+		# Indoor practical operator clearance avoids decorative overhead beams.
+		# This changes only the actual filming camera, not any live body.
+		if bowl.camera.global_position.y>3.5:
+			bowl.camera.global_position.y=3.5
+			bowl.camera.look_at(focus)
 		bowl._update_trial_optics(1.0/30.0)
 		await RenderingServer.frame_post_draw
 		if not actual_image(path,i):return false
@@ -234,7 +239,7 @@ func run_bowl()->bool:
 		await physics_frame
 	if bowl.state!=TireTrials.State.RESULT or not bowl.last_result.get("strike",false) or bowl.last_result.get("pins",0)!=10:printerr("No actual ordinary ten-pin strike ",bowl.last_result);return false
 	var f:=FileAccess.open(path.path_join("take.json"),FileAccess.WRITE)
-	f.store_string(JSON.stringify({"source_sha":source_sha,"take":"bowling-strike","initial":initial,"normal_legal_bowling":true,"staged":false,"final_actual_result":bowl.last_result,"game_camera":true,"camera_operator_stage":"existing FormationDrone camera-only path using actual live pin and tire weighted centres; no physical simulation or score changes","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"fps":30,"physics_hz":Engine.physics_ticks_per_second,"rows":rows},"\t")+"\n")
+	f.store_string(JSON.stringify({"source_sha":source_sha,"take":"bowling-strike","initial":initial,"normal_legal_bowling":true,"staged":false,"final_actual_result":bowl.last_result,"game_camera":true,"camera_operator_stage":"existing FormationDrone camera-only path using actual live pin and tire weighted centres with low 3.5m practical indoor camera cap; no physical simulation or score changes","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"fps":30,"physics_hz":Engine.physics_ticks_per_second,"rows":rows},"\t")+"\n")
 	f.close();bowl.trace.close()
 	return true
 func run()->void:

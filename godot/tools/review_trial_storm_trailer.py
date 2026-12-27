@@ -23,6 +23,8 @@ if take.startswith('summit'):
 else:
     assert doc['final_actual_result']['strike'] and doc['final_actual_result']['pins']==10
     assert max(r['down_physical'] for r in rows)>=8 and max(r['framed_pins'] for r in rows)>=8
+    assert max(r['camera'][1] for r in rows)<=3.51
+    summary['actual_camera_height_cap_m']=max(r['camera'][1] for r in rows)
     summary.update({'actual_strike':True,'pins':10,'score':doc['final_actual_result']['score'],'visible_pin_count_peak':max(r['framed_pins'] for r in rows),'physical_downed_in_take':max(r['down_physical'] for r in rows)})
 idx=[round(k*(n-1)/8) for k in range(9)]
 board=Image.new('RGB',(960,606),'#171b20');d=ImageDraw.Draw(board)

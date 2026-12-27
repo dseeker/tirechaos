@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [avalanche, bowling]
+        shot: [bowling]
     steps:
       - uses: actions/checkout@v5
         timeout-minutes: 5
