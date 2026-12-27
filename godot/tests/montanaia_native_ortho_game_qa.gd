@@ -190,7 +190,7 @@ func run()->void:
     check(expanded and patch!=null and patch.has_method("inside_original"),"actual expanded source selected in both material arms")
     var requested_ortho:bool="--dolomite-montanaia-native-ortho" in OS.get_cmdline_user_args()
     var mat:=w.regional_stream.material as ShaderMaterial
-    check(mat!=null and bool(mat.get_shader_parameter("native_ortho_chroma_enabled"))==requested_ortho,"optional verified native orthophoto material explicit, default unchanged")
+    check(mat!=null and (mat.get_shader_parameter("native_ortho_chroma_enabled")==true)==requested_ortho,"optional verified native orthophoto material explicit, default unchanged")
     var t:=mat.get_shader_parameter("native_ortho_chroma") as Texture2D
     check(not requested_ortho or (t!=null and t.get_width()==2400 and t.get_height()==2400),"actual runtime native 2400x2400 source chroma texture bound")
     if requested_ortho and t!=null and DisplayServer.get_name()!="headless":
