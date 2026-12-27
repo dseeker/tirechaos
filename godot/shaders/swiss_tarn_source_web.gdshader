@@ -57,6 +57,6 @@ void fragment(){
  vec3 water=mix(bed_col,sky*sky_energy,clamp(f+.17,0.0,.85));
  water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.0),70.0)*.35;
  ALBEDO=mix(water,vec3(.44,.55,.59),clamp(foam,0.0,.34));
- float edge=soft_source_shore?smoothstep(.015,.22,shoreline):smoothstep(.005,.04,bed);
+ float edge=soft_source_shore?(.24*smoothstep(.005,.040,shoreline)+.76*smoothstep(.014,.093,shoreline)):smoothstep(.005,.04,bed);
  ALPHA=edge*(1.0-smoothstep(1.0,1.025,shore));
 }
