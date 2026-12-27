@@ -20,12 +20,12 @@ func capture_pair(game:Node3D,label:String,tick:int)->void:
 	paused=true
 	RenderingServer.render_loop_enabled=true
 	for arm in [false,true]:
-	 photo.set_visible(arm)
-	 for i in 3:await RenderingServer.frame_post_draw
-	 var img:=root.get_texture().get_image()
-	 var name:=label+("-after" if arm else "-before")
-	 check(img.save_png(out.path_join(name+".png"))==OK,"actual native stage capture "+name)
-	 print("REGIONAL PHOTO FRAME ",JSON.stringify({"name":name,"tick":tick,"camera":str(game.director.global_transform),"tire":str(game.tire.global_transform),"velocity":str(game.tire.linear_velocity),"score":game.stage_score,"hits":game.hit_ids.size(),"method":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"photo":photo.snapshot()}))
+		photo.set_visible(arm)
+		for i in 3:await RenderingServer.frame_post_draw
+		var img:=root.get_texture().get_image()
+		var name:=label+("-after" if arm else "-before")
+		check(img.save_png(out.path_join(name+".png"))==OK,"actual native stage capture "+name)
+		print("REGIONAL PHOTO FRAME ",JSON.stringify({"name":name,"tick":tick,"camera":str(game.director.global_transform),"tire":str(game.tire.global_transform),"velocity":str(game.tire.linear_velocity),"score":game.stage_score,"hits":game.hit_ids.size(),"method":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"photo":photo.snapshot()}))
 	check(game.tire.global_transform==old_tire and game.director.global_transform==old_cam and game.stage_score==old_score and game.hit_ids.size()==old_hits and game.tire.linear_velocity==old_vel,"same actual tire, score, velocity and camera in both photo arms")
 	RenderingServer.render_loop_enabled=false
 	paused=false
