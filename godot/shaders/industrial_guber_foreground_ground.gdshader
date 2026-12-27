@@ -37,8 +37,9 @@ void fragment(){
  vec2 ruv=p/1.5;
  vec3 rubble=sample2(gravel_color,ruv,blend), rn=sample2(gravel_normal,ruv,blend);
  float rubble_r=sample2(gravel_rough,ruv,blend).r;
- float fines_coverage=mix(.24,.68,smoothstep(.22,.80,noise2(p*.13)+.18*detail));
- gc=mix(rubble*.72,gc*.80,fines_coverage);
+ float compacted_tracks=(1.-smoothstep(1.0,4.0,abs(p.y+(noise2(vec2(p.x*.035,7.))-.5)*8.0)));
+ float fines_coverage=mix(.09,.38,smoothstep(.31,.77,noise2(p*.16)+.20*detail+.12*compacted_tracks));
+ gc=mix(rubble*.70,gc*.69,fines_coverage);
  gn=mix(rn,gn,fines_coverage);
  ga=mix(vec3(.94,rubble_r,0.),ga,fines_coverage);
  // Offset concrete slab joints and weathered joint aggregate, visible only
@@ -66,6 +67,16 @@ void fragment(){
  // measured quarry source transition without baked source shadows.
  float oil=smoothstep(.72,.88,noise2(p*.071+vec2(4.,8.))+.18*detail)*(1.-aggregate)*smoothstep(7.,24.,shoulder);
  col*=mix(.88,1.06,macro);col*=1.-oil*.20;
- ALBEDO=max(col,vec3(.012));NORMAL_MAP=n;NORMAL_MAP_DEPTH=mix(.92,1.16,aggregate);
- AO=clamp(arm.r,.48,1.);ROUGHNESS=clamp(arm.g-oil*.16,.41,.98);METALLIC=0.;
+ // At the authored course's actual physical edge match the verified
+ // Guber exterior shader's exact d=0 gravel reflectance (0.74*0.87),
+ // texture scale and neutral AO. This avoids the pale shoulder ribbon
+ // visible in the first actual native review, without altering geometry.
+ float edge_m=max(0.,min(min(p.x+20.,320.-p.x),38.-abs(p.y)));
+ float edge_match=1.-smoothstep(0.,12.,edge_m);
+ col=mix(col,texture(gravel_color,p/1.5).rgb*.6438,edge_match);
+ n=mix(n,texture(gravel_normal,p/1.5).rgb,edge_match);
+ arm=mix(arm,vec3(1.,texture(gravel_rough,p/1.5).r,0.),edge_match);
+ ALBEDO=max(col,vec3(.012));NORMAL_MAP=n;NORMAL_MAP_DEPTH=mix(mix(.92,1.16,aggregate),.68,edge_match);
+ AO=clamp(arm.r,.48,1.);ROUGHNESS=mix(clamp(arm.g-oil*.16,.41,.98),clamp(arm.g,.64,.98),edge_match);METALLIC=0.;
+ SPECULAR=mix(.5,.21,edge_match);
 }
