@@ -19,8 +19,9 @@ for n,t in enumerate(d['physical_ticks']):
  fx=t['source_ground_contact_fx'];track=t['source_ground_track']
  assert fx['visual_only'] and fx['physical_colliders']==0 and fx['airborne_emissions']==0 and fx['live_particles']<=72 and fx['actual_particle_shader'].endswith('swiss_source_contact_dust_wisp.gdshader')
  assert track['visual_only'] and track['physical_colliders']==0 and track['bridged_airborne_gaps']==0 and track['max_visual_batches']==8 and track['batches']<=8 and track['max_visual_stamps']==256
- assert track['actual_track_shader'].endswith('swiss_source_contact_track.gdshader') and 'gravel_floor_02' in track['source_gravel_binding'] and 'forrest_ground_03' in track['source_forest_binding'] and 'leafy_grass' in track['source_grass_binding']
+ assert track['actual_track_shader'].endswith('swiss_last_light_road_ground_pbr.gdshader') and 'gravel_floor_02' in track['source_gravel_binding'] and 'forrest_ground_03' in track['source_forest_binding'] and 'leafy_grass' in track['source_grass_binding']
  if track['last_new']:assert fx['last_actual_contact'] and fx['last_positive_impulse_ns']>0
+ assert track['integrated_source_compaction'] and track['raster_geometry_count']==0 and track['raster_atlas_bytes']==524288 and track['raster_texel_m']==.03125 and track['resident_stamps']<=256
  if track['stamps']>0:assert abs(track['tread_width_min_m']-d['width_m'])<1e-6 and abs(track['tread_width_max_m']-d['width_m'])<1e-6 and track['max_visual_seat_offset_m']<=.0101
 def image(path,sha):
  assert hashlib.sha256(path.read_bytes()).hexdigest()==sha
@@ -32,7 +33,7 @@ for f,w in zip(d['frames'],d['source_readiness_witnesses']):
  assert b['actual_particles']==fx['live_particles'] and b['actual_stamps']==track['stamps']
  assert b['legacy_shader'].endswith('snow_contact_powder.gdshader') and b['wisp_shader'].endswith('swiss_source_contact_dust_wisp.gdshader')
  assert b['legacy_draws']==b['wisp_draws'] and b['legacy_primitives']==b['wisp_primitives'],'refined dust exact existing billboard draw/geometry count'
- assert f['draws']<=b['wisp_draws']+8 and f['primitives']<=b['wisp_primitives']+8192,'actual bounded source tread visual mesh cost'
+ assert f['draws']==b['wisp_draws'] and f['primitives']==b['wisp_primitives'],'integrated source compaction adds no draw or geometry'
  oldfx=image(p/b['legacy_name'],b['legacy_sha256']);newfx=image(p/b['wisp_name'],b['wisp_sha256']);withtrack=image(p/f['name'],f['sha256'])
  bounds=f['camera']['envelope']['bounds_uv'];x0=max(0,int((bounds[0]-.30)*1280));y0=max(0,int((bounds[1]-.12)*720));x1=min(1280,int((bounds[2]+.35)*1280));y1=min(720,int((bounds[3]+.28)*720))
  dustdiff=np.max(np.abs(oldfx-newfx),axis=2)[y0:y1,x0:x1];trackdiff=np.max(np.abs(newfx-withtrack),axis=2)[y0:y1,x0:x1]

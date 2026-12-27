@@ -315,7 +315,7 @@ func run()->void:
 				var particle_count:int=game.source_ground_fx.snapshot().live_particles
 				var actual_stamps:int=game.source_ground_track.snapshot().stamps
 				paused=true;RenderingServer.render_loop_enabled=true
-				game.source_ground_track.visible=false
+				game.source_ground_track.set_same_pose_review_visible(false)
 				if not game.source_ground_fx.set_same_pose_review_legacy(true):quit(10);return
 				for k in 2:
 					await process_frame;await RenderingServer.frame_post_draw
@@ -334,7 +334,7 @@ func run()->void:
 				var wisp_primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 				if wisp==null or wisp.is_empty() or wisp.get_size()!=Vector2i(1280,720) or wisp.save_png(wisp_path)!=OK:quit(10);return
 				var wisp_shader:String=game.source_ground_fx.snapshot().actual_particle_shader
-				game.source_ground_track.visible=true
+				game.source_ground_track.set_same_pose_review_visible(true)
 				for k in 2:
 					await process_frame;await RenderingServer.frame_post_draw
 				if camera.global_transform!=fixed_camera or camera_attributes.frustum_focus_distance!=fixed_focus or game.tire.global_transform!=fixed_pose or game.tire.linear_velocity!=fixed_v or game.tire.angular_velocity!=fixed_spin or game.sample_tick!=fixed_tick or game.stage_score!=fixed_score or game.elapsed!=fixed_elapsed or profile.turf.positions.to_byte_array().hex_encode().sha256_text()!=fixed_source_sha or game.source_ground_fx.snapshot().live_particles!=particle_count or game.source_ground_track.snapshot().stamps!=actual_stamps:

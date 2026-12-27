@@ -59,6 +59,24 @@ vec2 source_uv(sampler2D height_tex,vec2 origin,vec2 max_shift){
  float current=depth-ray;
  return uv+step_uv*clamp(-current/max(.0001,previous-current),0.,1.);
 }
+// Optional actual solver-contact compression does not receive separate
+// lighting or create a lifted strip. Read a bounded sparse world mask and
+// modify the already source-PBR shaded ground reflectance only.
+uniform sampler2D source_contact_atlas:repeat_disable,filter_linear;
+uniform int source_contact_pages=0;
+uniform vec2 source_contact_page_tiles[8];
+float actual_contact_compaction(vec2 p){
+ vec2 tile=floor(p/8.);
+ for(int i=0;i<8;i++){
+  if(i>=source_contact_pages)break;
+  if(all(equal(tile,source_contact_page_tiles[i]))){
+   vec2 local=clamp(fract(p/8.),vec2(.5/256.),vec2(255.5/256.));
+   vec2 page=vec2(float(i%4),float(i/4));
+   return texture(source_contact_atlas,(page+local)/vec2(4.,2.)).r;
+  }
+ }
+ return 0.;
+}
 varying vec3 world_p;
 varying vec3 world_n;
 float border(vec2 p,vec4 r,float fade) {
@@ -139,6 +157,18 @@ void fragment(){
   ROUGHNESS=mix(ROUGHNESS,clamp(source_rough,.55,1.),area);METALLIC=0.;SPECULAR=mix(SPECULAR,.28,area);
   AO=mix(AO,packed_map.r,area*(1.-far_weight));
   NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(detail_n,0.)).xyz,area*(1.-far_weight)));
+ }
+
+ // Native optional, exact same surface material/light/shadows and terrain.
+ // Actual contact load/slip mask changes source albedo and micro-relief as
+ // an authored compressed/damp look, not measured soil displacement.
+ if(source_contact_pages>0 && area>.001){
+  float press=actual_contact_compaction(p)*area;
+  float material_role=road+ground+grass;
+  float amount=press*material_role;
+  ALBEDO*=1.-press*(.33*road+.47*ground+.38*grass);
+  ROUGHNESS=mix(ROUGHNESS,clamp(ROUGHNESS-.14,.54,1.),amount*.75);
+  NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(n,0.)).xyz,amount*.34));
  }
 
 }

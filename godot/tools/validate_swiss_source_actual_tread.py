@@ -20,6 +20,7 @@ for i,(x,y) in enumerate(zip(b['rows'],c['rows']),1):
  if (x['tick']!=i or y['tick']!=i or max(ds)>.001 or any(x[k]!=y[k] for k in ('score','hits','contact','role','actual_physical_surface'))) and first is None:
   first={'tick':i,'baseline':x,'candidate':y,'deltas':ds}
 track=c['track'];assert b['track']['stamps']==0 and track['stamps']>0 and track['continuous_stamps']>0 and track['single_contact_stamps']>0
+assert b['track']['raster_written_pixels']==0 and track['raster_written_pixels']>0 and track['integrated_source_compaction'] and track['raster_geometry_count']==0 and track['raster_atlas_bytes']==524288 and track['raster_texel_m']==.03125 and track['resident_stamps']<=256 and track['batches']<=8
 assert track['physical_colliders']==0 and track['visual_only'] and track['bridged_airborne_gaps']==0 and c['bad_airborne_marks']==0
 assert abs(track['tread_width_min_m']-c['actual_tread_width_m'])<1e-6 and abs(track['tread_width_max_m']-c['actual_tread_width_m'])<1e-6
 assert track['max_visual_seat_offset_m']<=.0101 and track['max_visual_batches']==8
