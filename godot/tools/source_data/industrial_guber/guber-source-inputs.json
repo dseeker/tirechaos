@@ -1,0 +1,168 @@
+{
+  "geological_type_locality_lv95": [
+    2660400,
+    1197800
+  ],
+  "geology_atlas": "https://prod-swishop-s3.s3.eu-central-1.amazonaws.com/product-documents/GA25-ERL-137.pdf",
+  "license": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "official_source": "Federal Office of Topography swisstopo",
+  "pbr": {
+    "assets": [
+      {
+        "file": "quarry_wall_02_diff_2k.jpg",
+        "md5": "2c8072f6752e7ad39827fc1fe32b2cd4",
+        "role": "Diffuse",
+        "sha256": "8546776ac9c5284aa23f87d801cc28e76c6fdc01d6a9e8be5bdfb771c529b995",
+        "size": 3835519,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quarry_wall_02/quarry_wall_02_diff_2k.jpg"
+      },
+      {
+        "file": "quarry_wall_02_nor_gl_2k.jpg",
+        "md5": "b533faeb7d80eb9c3d9978908b796697",
+        "role": "nor_gl",
+        "sha256": "19386d3abc93678a3cbcd2ce040a4b404ea2f5a7b0561b46a90d780a2d25c080",
+        "size": 4487145,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quarry_wall_02/quarry_wall_02_nor_gl_2k.jpg"
+      },
+      {
+        "file": "quarry_wall_02_arm_2k.jpg",
+        "md5": "60ab4c847dd942c45d8b00ec9d8bffb9",
+        "role": "arm",
+        "sha256": "6141f60dd26305cbe1f0ab7901e55fa9541a36145a9a36c79d1eb0ead0814c50",
+        "size": 2416269,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quarry_wall_02/quarry_wall_02_arm_2k.jpg"
+      }
+    ],
+    "author": "Dimitrios Savva",
+    "license": "https://polyhaven.com/license",
+    "physical_width_m": 1.8,
+    "representative_only": true,
+    "source": "https://polyhaven.com/a/quarry_wall_02"
+  },
+  "quarry_reference_lv95": [
+    2660500,
+    1197700
+  ],
+  "source_assets": [
+    {
+      "asset": "swissalti3d_2022_2660-1197_0.5_2056_5728.tif",
+      "bbox": [
+        8.2263778,
+        46.9213014,
+        8.2396399,
+        46.9303871
+      ],
+      "bytes": 19252869,
+      "collection": "ch.swisstopo.swissalti3d",
+      "datetime": "2022-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2660-1197/swissalti3d_2022_2660-1197_0.5_2056_5728.tif",
+      "id": "swissalti3d_2022_2660-1197",
+      "sha256": "70937356356265f598d23455c4faba3cee25602db16aed3dbd6faf0f1581212b"
+    },
+    {
+      "asset": "swissimage-dop10_2021_2660-1197_0.1_2056.tif",
+      "bbox": [
+        8.2263778,
+        46.9213014,
+        8.2396399,
+        46.9303871
+      ],
+      "bytes": 66733340,
+      "collection": "ch.swisstopo.swissimage-dop10",
+      "datetime": "2021-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2660-1197/swissimage-dop10_2021_2660-1197_0.1_2056.tif",
+      "id": "swissimage-dop10_2021_2660-1197",
+      "sha256": "f6b2c4ded8976ba3877cefa5aaf64803ed6a4e2446076e39269976e8e9e4fcdb"
+    },
+    {
+      "asset": "swissalti3d_2022_2660-1198_0.5_2056_5728.tif",
+      "bbox": [
+        8.2265096,
+        46.9302961,
+        8.239774,
+        46.9393819
+      ],
+      "bytes": 18434616,
+      "collection": "ch.swisstopo.swissalti3d",
+      "datetime": "2022-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2660-1198/swissalti3d_2022_2660-1198_0.5_2056_5728.tif",
+      "id": "swissalti3d_2022_2660-1198",
+      "sha256": "7f4ed2da4f3b635147cfc1370e4f55296f822390bca5c7f09caaa304dd181044"
+    },
+    {
+      "asset": "swissimage-dop10_2021_2660-1198_0.1_2056.tif",
+      "bbox": [
+        8.2265096,
+        46.9302961,
+        8.239774,
+        46.9393819
+      ],
+      "bytes": 62315401,
+      "collection": "ch.swisstopo.swissimage-dop10",
+      "datetime": "2021-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2660-1198/swissimage-dop10_2021_2660-1198_0.1_2056.tif",
+      "id": "swissimage-dop10_2021_2660-1198",
+      "sha256": "915efeb028505d3cc338a0cf9d3536e916a30346861c69a971746d48f4511a29"
+    },
+    {
+      "asset": "swisssurface3d-raster_2019_2660-1197_0.5_2056_5728.tif",
+      "bbox": [
+        8.2263778,
+        46.9213014,
+        8.2396399,
+        46.9303871
+      ],
+      "bytes": 16762381,
+      "collection": "ch.swisstopo.swisssurface3d-raster",
+      "datetime": "2019-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d-raster/swisssurface3d-raster_2019_2660-1197/swisssurface3d-raster_2019_2660-1197_0.5_2056_5728.tif",
+      "id": "swisssurface3d-raster_2019_2660-1197",
+      "sha256": "c4a27d3577e5e92d7a039191659133ba939c842e11f745aab437e38765a32c25"
+    },
+    {
+      "asset": "swisssurface3d-raster_2020_2660-1198_0.5_2056_5728.tif",
+      "bbox": [
+        8.2265096,
+        46.9302961,
+        8.239774,
+        46.9393819
+      ],
+      "bytes": 15989800,
+      "collection": "ch.swisstopo.swisssurface3d-raster",
+      "datetime": "2020-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d-raster/swisssurface3d-raster_2020_2660-1198/swisssurface3d-raster_2020_2660-1198_0.5_2056_5728.tif",
+      "id": "swisssurface3d-raster_2020_2660-1198",
+      "sha256": "985ad5bfd84923139decb5e6045641acccb32fd7244cf6b79198e00c0fb52bd2"
+    },
+    {
+      "asset": "swisssurface3d_2019_2660-1197_2056_5728.las.zip",
+      "bbox": [
+        8.2263778,
+        46.9213014,
+        8.2396399,
+        46.9303871
+      ],
+      "bytes": 293698807,
+      "collection": "ch.swisstopo.swisssurface3d",
+      "datetime": "2019-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d/swisssurface3d_2019_2660-1197/swisssurface3d_2019_2660-1197_2056_5728.las.zip",
+      "id": "swisssurface3d_2019_2660-1197",
+      "sha256": "37e0a6ed7430e39b26c356ed53f158cf6f6e1317b47ea7608a59e03dda5c1ada"
+    },
+    {
+      "asset": "swisssurface3d_2020_2660-1198_2056_5728.las.zip",
+      "bbox": [
+        8.2265096,
+        46.9302961,
+        8.239774,
+        46.9393819
+      ],
+      "bytes": 288994190,
+      "collection": "ch.swisstopo.swisssurface3d",
+      "datetime": "2020-01-01T00:00:00Z",
+      "href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d/swisssurface3d_2020_2660-1198/swisssurface3d_2020_2660-1198_2056_5728.las.zip",
+      "id": "swisssurface3d_2020_2660-1198",
+      "sha256": "e48e4cb953583817623d5d5ec6b32a0c6114ff41bbfd20aed2aad28eb9eca1de"
+    }
+  ]
+}

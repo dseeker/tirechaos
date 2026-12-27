@@ -1,0 +1,191 @@
+{
+  "assets": [
+    {
+      "asset": "tarred_gravel",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "bytes": 2979831,
+      "file": "tarred_gravel_diff_2k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.2,
+      "provider_md5": "ced39cf20e4f53032f60c64c53a0b3b9",
+      "role": "Diffuse",
+      "sha256": "e0555303a794d7aa1f83a64ca67117006cb5556bf780cbf6e273b2f7a9c664a9",
+      "texture_size": 2048,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tarred_gravel/tarred_gravel_diff_2k.jpg"
+    },
+    {
+      "asset": "tarred_gravel",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "bytes": 4028743,
+      "file": "tarred_gravel_nor_gl_2k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.2,
+      "provider_md5": "6e8e442e9335585b8637e597d5984b91",
+      "role": "nor_gl",
+      "sha256": "64587dbb0b3fd6d4a7c74a00a504f63d1b78feebec2a7dceba8ee415c8610946",
+      "texture_size": 2048,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tarred_gravel/tarred_gravel_nor_gl_2k.jpg"
+    },
+    {
+      "asset": "tarred_gravel",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "bytes": 4198012,
+      "file": "tarred_gravel_arm_2k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.2,
+      "provider_md5": "67c713fd9da9d054763bd0039829af11",
+      "role": "arm",
+      "sha256": "f30ad1586a4f4f42477b8b3e19bee085e2197adc4d0dd693221709f3b6f76cca",
+      "texture_size": 2048,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tarred_gravel/tarred_gravel_arm_2k.jpg"
+    },
+    {
+      "asset": "gravel_floor_02",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Jenelle van Heerden": "Processing"
+      },
+      "bytes": 4698557,
+      "file": "gravel_floor_02_diff_2k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.0,
+      "provider_md5": "db7865191e53523b2b9eabc85a7f73c3",
+      "role": "Diffuse",
+      "sha256": "27c8953655dd2f289106106bb2c2c4845f77152bf1621b3d7091bd43b5083ffc",
+      "texture_size": 2048,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_diff_2k.jpg"
+    },
+    {
+      "asset": "gravel_floor_02",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Jenelle van Heerden": "Processing"
+      },
+      "bytes": 5894173,
+      "file": "gravel_floor_02_nor_gl_2k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.0,
+      "provider_md5": "6d1c9823f61e798fe15388e99668be7a",
+      "role": "nor_gl",
+      "sha256": "90f2f22016142f5ad725f8fc5540d8c9ad347db233b7540e2ab33f25ba9298e4",
+      "texture_size": 2048,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_nor_gl_2k.jpg"
+    },
+    {
+      "asset": "gravel_floor_02",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Jenelle van Heerden": "Processing"
+      },
+      "bytes": 4204438,
+      "file": "gravel_floor_02_arm_2k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.0,
+      "provider_md5": "864559719eba2c5784390aae97f88233",
+      "role": "arm",
+      "sha256": "8c02781ee25054fc83303e45a4bc8e1b1fdf024a4a980dc93e071f27fc3bbe22",
+      "texture_size": 2048,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_arm_2k.jpg"
+    },
+    {
+      "asset": "container_side",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "bytes": 667470,
+      "file": "container_side_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "metres": 1.94,
+      "provider_md5": "af4c3140ca86cfba8bbe4d8bf85c5064",
+      "role": "Diffuse",
+      "sha256": "9d6a8a9a243b6111f9d13af12d90325f0f1d52e45c2e1731f2d496702f024452",
+      "texture_size": 1024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/container_side/container_side_diff_1k.jpg"
+    },
+    {
+      "asset": "container_side",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "bytes": 538519,
+      "file": "container_side_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "metres": 1.94,
+      "provider_md5": "4162f65b9d8661fea8a57b43ce0b3963",
+      "role": "nor_gl",
+      "sha256": "1e9e54d5816c97e5abeb448c3468b1eafb4add9acb41fcdc26817563c8f21f22",
+      "texture_size": 1024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/container_side/container_side_nor_gl_1k.jpg"
+    },
+    {
+      "asset": "container_side",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "bytes": 387982,
+      "file": "container_side_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "metres": 1.94,
+      "provider_md5": "5ae1b41abc50bc7e13782e13c6ce2100",
+      "role": "arm",
+      "sha256": "c5238fd9c6d234b1c6c9a62e2b1b97343636a4e42abd429e03faf58a613318b7",
+      "texture_size": 1024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/container_side/container_side_arm_1k.jpg"
+    },
+    {
+      "asset": "rusty_painted_metal",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "bytes": 471866,
+      "file": "rusty_painted_metal_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.2,
+      "provider_md5": "3846f5567b6e7985b275a6b3867a648f",
+      "role": "Diffuse",
+      "sha256": "b086937b45c3628116a838363364a29bd3c5d2542cff906ec1d92d681ee80e15",
+      "texture_size": 1024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_diff_1k.jpg"
+    },
+    {
+      "asset": "rusty_painted_metal",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "bytes": 484158,
+      "file": "rusty_painted_metal_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.2,
+      "provider_md5": "b5a2c2b08219304dcd4e0b00837f3e2d",
+      "role": "nor_gl",
+      "sha256": "f3372e2f60517df2d0e02c1472eb24071d95182d771c30b7ecd8e1b5142768bb",
+      "texture_size": 1024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_nor_gl_1k.jpg"
+    },
+    {
+      "asset": "rusty_painted_metal",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "bytes": 372615,
+      "file": "rusty_painted_metal_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "metres": 2.2,
+      "provider_md5": "fdbc2e55370ea387899e25d84c49b203",
+      "role": "arm",
+      "sha256": "cd3ef3750348bd8afa552ac41120310f740cd4bfd3c303d81e68e3100bdf7fdd",
+      "texture_size": 1024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_arm_1k.jpg"
+    }
+  ],
+  "license_url": "https://polyhaven.com/license",
+  "provider": "Poly Haven",
+  "scope": "Representative photographic materials on authored foreground; not a survey of the original quarry yard",
+  "version": 1
+}

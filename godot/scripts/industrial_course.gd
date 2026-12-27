@@ -28,6 +28,10 @@ var art:=IndustrialArt.new()
 var art_clutter_count:=0
 var reference_art:IndustrialReferenceArt
 var reference_art_enabled:=IndustrialReferenceArt.allowed()
+const GUBER_EXTERIOR=preload("res://scripts/industrial_guber_exterior.gd")
+var guber_exterior:Node3D
+const GUBER_FOREGROUND=preload("res://scripts/industrial_guber_foreground.gd")
+var guber_foreground:RefCounted
 
 static func section_at(x:float)->int:
 	for i in range(SECTION_STARTS.size()-1,-1,-1):
@@ -75,6 +79,9 @@ func build()->void:
 	wood=material(Color("#997a54"),0,.87)
 	paint=IndustrialArt.scan("painted_steel",Color("#cecfab"),1.35,false)
 	art.setup(self,steel)
+	if GUBER_FOREGROUND.allowed() and GUBER_FOREGROUND.source_pack_present():
+		var optional_art:=GUBER_FOREGROUND.new()
+		if optional_art.configure():guber_foreground=optional_art;reference_art_enabled=true
 	if reference_art_enabled:
 		reference_art=IndustrialReferenceArt.new();reference_art.configure(self)
 		# Reference palette: retain safety-yellow identity but soften freshly painted shine.
@@ -89,6 +96,7 @@ func build()->void:
 	ground_shader.set_shader_parameter("concrete_scale_m",4.5)
 	ground_shader.set_shader_parameter("gravel_scale_m",1.5)
 	ground_shader.set_shader_parameter("reference_weathering",reference_art_enabled)
+	if guber_foreground:ground_shader=guber_foreground.ground(ground_shader)
 	_build_ground()
 	crate_mesh=_asset_mesh("res://assets/models/crate.glb")
 	barrel_mesh=_asset_mesh("res://assets/models/barrel.glb")
@@ -183,14 +191,14 @@ func _ground_box(s:Vector3,x:float,z:float,m:Material)->StaticBody3D:
 		for dz in [-.5,.5]:
 			var y:=surface_height(x+s.x*dx,z+s.z*dz)
 			low=minf(low,y);high=maxf(high,y)
-	if high-low>.08:box(Vector3(s.x+.12,high-low+.16,s.z+.16),Vector3(x,(high+low)*.5-.08,z),dark)
+	if high-low>.08:box(Vector3(s.x+.12,high-low+.16,s.z+.16),Vector3(x,(high+low)*.5-.08,z),wall if guber_foreground else dark)
 	return box(s,Vector3(x,high+s.y*.5,z),m)
 
 func _container(x:float,z:float,colors:int)->void:
 	var size:=Vector3(12.0,2.65,2.45)
 	var base:=_ground_box(size,x,z,rust if colors%3==0 else steel if colors%3==1 else wall)
 	if reference_art:
-		reference_art.container(base,size,rust if colors%3==0 else steel if colors%3==1 else wall)
+		reference_art.container(base,size,rust if colors%3==0 else steel if colors%3==1 else wall,colors)
 	else:
 		for side in [-1,1]:
 			for j in 17:
@@ -312,6 +320,11 @@ func _exterior_height(x:float,z:float)->float:
 	return terrain_value(cx,cz)-minf(d*.38,15.0)+smoothstep(4.0,45.0,d)*(2.2*sin(x*.047+z*.035)+1.2*sin(z*.09))+smoothstep(32.0,180.0,d)*(12.0+9.0*sin(x*.015+z*.012)+7.0*sin(z*.024-x*.009))
 
 func _build_exterior()->void:
+	if GUBER_EXTERIOR.allowed():
+		var source:=GUBER_EXTERIOR.new()
+		if source.configure(self):
+			guber_exterior=source;add_child(source);return
+		source.free();push_warning("Verified Guber exterior unavailable; original authored exterior retained")
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# The ring shares the actual course edge coordinates exactly, then
 	# slopes into a non-playable skyline beyond the physical failing edge.
