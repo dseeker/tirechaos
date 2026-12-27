@@ -1,7 +1,7 @@
-name: Private actual trailer takes
+name: Actual Everest close formation and fractured snow retake
 on:
   push:
-    branches: ['media/staged-native-trailer-review']
+    branches: ['media/everest-snow-cinematic-retake']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,9 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [crate, everest]
+        shot: [everest]
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
       - name: Install checked native renderer and encoder
         run: |
           set -euo pipefail
@@ -38,8 +40,24 @@ jobs:
           grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
-          extra=()
-          if [[ '${{ matrix.shot }}' == 'crate' ]]; then extra+=(--v04-world-preview); fi
+          extra=(--everest-survey-relief --trailer-close-formation)
+          cp godot/scripts/everest_snow_avalanche.gd "$RUNNER_TEMP/snow-candidate.gd"
+          git show HEAD^:godot/scripts/everest_snow_avalanche.gd >godot/scripts/everest_snow_avalanche.gd
+          timeout 300s "$GODOT" --headless --path godot --fixed-fps 120 --script tests/everest_snow_qa.gd -- --visuals 2>&1 | tee take/snow-baseline.log
+          ! grep -E 'SCRIPT ERROR:|FAIL ' take/snow-baseline.log
+          cp "$RUNNER_TEMP/snow-candidate.gd" godot/scripts/everest_snow_avalanche.gd
+          timeout 300s "$GODOT" --headless --path godot --fixed-fps 120 --script tests/everest_snow_qa.gd -- --visuals 2>&1 | tee take/snow-candidate.log
+          ! grep -E 'SCRIPT ERROR:|FAIL ' take/snow-candidate.log
+          timeout 90s "$GODOT" --headless --path godot --script tests/everest_snow_visual_private_qa.gd 2>&1 | tee take/snow-mesh.log
+          ! grep -E 'SCRIPT ERROR:|FAIL ' take/snow-mesh.log
+          python3 - <<'PY'
+          import json
+          def records(path):
+              return [json.loads(l) for l in open(path) if l.startswith('{') and 'snow_avalanche_' in l]
+          a=records("take/snow-baseline.log");b=records("take/snow-candidate.log")
+          assert len(a)>10 and a==b,(len(a),len(b))
+          print("PASS exact visual-only unchanged Jolt release and flow events",len(a))
+          PY
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/staged_native_trailer_take.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="${{ matrix.shot }}" --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Encode contiguous raw frames and validate decoded motion
@@ -55,5 +73,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: staged-actual-${{ matrix.shot }}-review
+          name: staged-actual-everest-close-formation-snow-review
           path: take/

@@ -8,7 +8,7 @@ if not files:
     raise SystemExit('No actual frames')
 doc=json.loads((frames/'take.json').read_text())
 rows=doc['rows']
-assert len(files)==len(rows)==120 and doc['fps']==30 and doc['physics_hz']==120
+assert len(files)==len(rows)==150 and doc['fps']==30 and doc['physics_hz']==120
 prev=None
 means=[]
 for i,(f,r) in enumerate(zip(files,rows)):
@@ -17,15 +17,16 @@ for i,(f,r) in enumerate(zip(files,rows)):
     small=im.resize((320,180))
     if prev is not None:means.append(sum(ImageStat.Stat(ImageChops.difference(prev,small)).mean)/3)
     prev=small
-assert len(set(r['sha256'] for r in rows))>114
-assert sum(x>.10 for x in means)>110
-assert sum(bool(r['framed']) for r in rows)>100
+assert len(set(r['sha256'] for r in rows))>144
+assert sum(x>.10 for x in means)>140
+assert sum(bool(r['framed']) for r in rows)>135
 assert rows[-1]['simulation_s']>rows[0]['simulation_s']+1
 if shot=='crate':
     assert any(r['target_hit'] and len(r.get('fragments',[]))>=4 for r in rows)
 else:
+    assert max(r.get('snow_chunks',0) for r in rows)>0 and max(r.get('snow_releases',0) for r in rows)>0
     assert max(r['clearance_m'] for r in rows)>10 and min(r['clearance_m'] for r in rows)<max(r['clearance_m'] for r in rows)-10
-indices=[0,12,24,36,48,60,80,100,119]
+indices=[0,18,36,54,72,90,105,126,149]
 board=Image.new('RGB',(960,3*202),'#171b20'); d=ImageDraw.Draw(board)
 for c,i in enumerate(indices):
     im=Image.open(files[i]).convert('RGB'); im.thumbnail((320,180))

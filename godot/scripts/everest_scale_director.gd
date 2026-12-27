@@ -220,8 +220,9 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	impact_cinematic.step_clock(real_dt)
 	if formation_enabled:
 		view=View.FORMATION
-		formation.step(self,p,v,radius,dt,Callable(terrain,"height"))
-		optic.step(dt,physical,28.0,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
+		var trailer_close:bool="--trailer-close-formation" in OS.get_cmdline_user_args()
+		formation.step(self,p,v,radius,dt,Callable(terrain,"height"),.78 if trailer_close else 1.0)
+		optic.step(dt,physical,47.0 if trailer_close else 28.0,6.3 if trailer_close else 9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
 		fov=optic.fov_degrees()
 		relative_position=global_position-p
 		relative_focus=Vector3.ZERO

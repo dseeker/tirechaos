@@ -3,7 +3,7 @@ extends SceneTree
 # release, no post-release body mutation, no contact, event, or score injection.
 # Actual game camera, solver, effects and rendering; deterministic 30fps.
 const Runtime=preload("res://scripts/career_runtime.gd")
-const N:=120
+const N:=150
 var g:Node3D
 var output:=""
 var take:=""
@@ -21,33 +21,41 @@ func setup_crate()->bool:
 	g=load("res://scenes/descent_next_gen.tscn").instantiate()
 	root.add_child(g);await ticks(6)
 	g.career.read_only=true
-	g.career.progress.clean_stars=[3,3,3,3,3,3]
-	g.career.progress.clean_scores=[2000,3000,3500,4000,4500,5000]
+	for i in 6:
+		g.career.progress.clean_stars[i]=3
+		g.career.progress.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
 	if not g._career_set_stage(1,Runtime.Progress.Mode.CAREER):return false
 	g._select_tire(9)
 	await ticks(6)
 	var chosen:Dictionary={}
 	var radius:float=g.effective_spec().radius
-	for target in g.world.targets.get_children():
-		if not target is DescentTarget or not is_instance_valid(target.moving_body) or target.kind!=0 or target.broken:continue
-		var body:RigidBody3D=target.moving_body
-		var site:=body.global_position
-		if g.world.normal_at(site.x,site.z).y<.83:continue
-		for heading_deg:float in [0.,15.,-15.,45.,-45.,90.,-90.,180.]:
-			var h:=deg_to_rad(heading_deg)
-			var direction:=Vector3(cos(h),0,sin(h))
-			var p:=site-direction*(radius+5.0)
-			p.y=CareerLaunchProfile.seated_y(g.world,p.x,p.z,g.effective_spec(),h)
-			if g.world.normal_at(p.x,p.z).y<.83:continue
-			var q:=PhysicsRayQueryParameters3D.create(p,site,3)
-			var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(q)
-			if not hit.is_empty() and hit.collider==body:
-				chosen={"target":target,"heading_deg":heading_deg,"distance":radius+5.0};break
+	# Prefer true solver-fracturing crate; if none exists on this source
+	# map, use an existing destructible catalog prop and its actual solver
+	# hit/debris routine, never spawn a target for the take.
+	for moving_only:bool in [true,false]:
+		for target in g.world.targets.get_children():
+			if not target is DescentTarget or target.broken:continue
+			if moving_only and (not is_instance_valid(target.moving_body) or target.kind!=0):continue
+			if not moving_only and (target.kind>=3 or target.prop_catalog_id.is_empty() or is_instance_valid(target.light_body)):continue
+			var body:Node3D=target.moving_body if is_instance_valid(target.moving_body) else target
+			var site:=body.global_position
+			if g.world.normal_at(site.x,site.z).y<.83:continue
+			for heading_deg:float in [0.,15.,-15.,45.,-45.,90.,-90.,180.]:
+				var h:=deg_to_rad(heading_deg)
+				var direction:=Vector3(cos(h),0,sin(h))
+				var p:=site-direction*(radius+5.0)
+				p.y=CareerLaunchProfile.seated_y(g.world,p.x,p.z,g.effective_spec(),h)
+				if g.world.normal_at(p.x,p.z).y<.83:continue
+				var q:=PhysicsRayQueryParameters3D.create(p,site,3)
+				var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(q)
+				if not hit.is_empty() and hit.collider==body:
+					chosen={"target":target,"heading_deg":heading_deg,"distance":radius+5.0};break
+			if not chosen.is_empty():break
 		if not chosen.is_empty():break
 	if chosen.is_empty():printerr("No existing crate with clear approach");return false
 	var target:DescentTarget=chosen.target
 	target_id=target.target_id
-	var body:RigidBody3D=target.moving_body
+	var body:Node3D=target.moving_body if is_instance_valid(target.moving_body) else target
 	var heading:=deg_to_rad(float(chosen.heading_deg))
 	var forward:=Vector3(cos(heading),0,sin(heading))
 	var speed:=24.0
@@ -59,12 +67,13 @@ func setup_crate()->bool:
 	start.y=CareerLaunchProfile.seated_y(g.world,start.x,start.z,spec,heading)
 	var velocity:=forward.slide(g.world.normal_at(start.x,start.z)).normalized()*speed
 	g.tire.freeze=true;g.tire.global_position=start;g.tire.rotation=Vector3(0,-heading,0)
+	g.last_position=start;g.world.sync_region(start,velocity)
 	g.camera.manual=DescentCamera.Shot.DIRECTOR;g.camera.shot=DescentCamera.Shot.CHASE;g.camera.shot_age=3.0;g.camera.initialized=false
 	g.camera.update_camera(.016,start,velocity,true,g.world)
 	g.camera.global_position=start-forward*2.7+forward.cross(Vector3.UP)*4.0+Vector3.UP*2.0
 	g.camera.look_at(start.lerp(body.global_position,.35))
 	g.camera.apply_cinematic_lens(.016,g.world,36.0,6.0,start,false,"CAPTURE_APPROACH",true)
-	initial={"position":LabTrace.vec(start),"velocity":LabTrace.vec(velocity),"target_position":LabTrace.vec(body.global_position),"target_id":target_id,"tire_id":g.career.selected_id,"mass_kg":g.tire.mass}
+	initial={"position":LabTrace.vec(start),"velocity":LabTrace.vec(velocity),"target_position":LabTrace.vec(body.global_position),"target_id":target_id,"target_catalog":target.prop_catalog_id,"target_solver_moving":is_instance_valid(target.moving_body),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass}
 	hide_hud()
 	g.tire.freeze=false;g.tire.linear_velocity=velocity
 	g.tire.angular_velocity=g.tire.global_basis.z*(-CareerLaunchProfile.launch_spin(speed,spec.radius))
@@ -106,11 +115,15 @@ func setup_everest()->bool:
 	g.world.request_chunks(origin,v);g.targets.sync(origin)
 	g.last_position=origin
 	g.director.start_measurement(g.tire);g.director.initialized=false
+	g.director.formation_enabled=true
+	g.director.formation.stop()
+	g.director.global_position=origin+dir.cross(Vector3.UP)*g.radius*5.2-dir*g.radius*1.6+Vector3.UP*g.radius*2.7
+	g.director.look_at(origin)
 	g.tire.freeze=false;g.tire.linear_velocity=v
 	g.tire.angular_velocity=Vector3.UP.cross(dir)*CareerLaunchProfile.launch_spin(31.0,g.radius)+dir*3.4+Vector3.UP*1.6
 	g.director.track(g.world,g.tire,g.radius,.033333,true)
 	g.cinematic_clock_usec=Time.get_ticks_usec()
-	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0}
+	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0,"camera_setup":"actual formation drone path, capture-only close 47mm framing; no physics changes","visual_survey_relief":true}
 	hide_hud()
 	return true
 func snap(i:int)->bool:
@@ -129,6 +142,11 @@ func snap(i:int)->bool:
 		row["simulation_s"]=g.elapsed
 		row["hits"]=g.physical_hits
 		row["director"]=g.director.telemetry()
+		row["snow_chunks"]=g.snow.chunks.size()
+		row["snow_releases"]=g.snow_releases
+		row["snow_contact_fx"]=g.snow.contact_fx.snapshot()
+		row["target_lens_mm"]=g.director.optic.focal_mm
+		row["formation"]=g.director.formation.snapshot()
 	else:
 		row["simulation_s"]=g.time
 		row["hits"]=g.career_hits.hits.size()
