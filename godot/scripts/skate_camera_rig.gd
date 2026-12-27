@@ -3,7 +3,9 @@ extends RefCounted
 ## Human-operated ground skating mount: actual world metres, independent
 ## planar and vertical damped springs, no copying subject yaw/spin/bob.
 const EYE_M:=.46
-const DISTANCE_M:=4.8
+const DISTANCE_M:=3.45
+# Fixed per-camera review profile; never varies with tire dimensions.
+var mount_distance:=DISTANCE_M
 const FOCAL_MM:=18.0
 const VERTICAL_FOV:=67.38
 const CLEARANCE_M:=.30
@@ -27,7 +29,7 @@ func reset()->void:
 
 func resume(cam:Camera3D)->void:
 	position=cam.global_position;motion=Vector3.ZERO
-	focal=position-cam.global_basis.z*DISTANCE_M
+	focal=position-cam.global_basis.z*mount_distance
 	active=true
 
 static func spring(current:float,speed:float,target:float,rate:float,dt:float)->Vector2:
@@ -68,7 +70,7 @@ func visible(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,eye:Vector3
 
 func low_eye(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,turn:float=0.0)->Vector3:
 	var h:=GroundEyeCamera.planar(heading)
-	var eye:=p+(-h).rotated(Vector3.UP,deg_to_rad(50.0+turn))*DISTANCE_M
+	var eye:=p+(-h).rotated(Vector3.UP,deg_to_rad(50.0+turn))*mount_distance
 	eye.y=terrain_y(cam,terrain,provider,eye,p)+EYE_M
 	return eye
 
@@ -165,6 +167,6 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 		focal=p
 		var direct:=p-position
 		if direct.length()>.1:cam.look_at(p,Vector3.UP if absf(direct.normalized().dot(Vector3.UP))<.995 else forward)
-	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
+	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"requested_horizontal_m":mount_distance,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
 
 func snapshot()->Dictionary:return last.duplicate()
