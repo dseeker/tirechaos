@@ -1,7 +1,7 @@
-name: Future Cameraman real exported Web manual C selection A/B
+name: Future Cameraman bounded actual exported Web same PCK C selection
 on:
   push:
-    branches: ['godot/future-cameraman-formation-web-qa']
+    branches: ['godot/future-cameraman-formation-web-bounded-qa']
 permissions:
   contents: read
 jobs:
@@ -52,9 +52,9 @@ jobs:
       - name: Public keyboard actual exported browser manual Formation A/B
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_cameraman_formation.py --dist "$RUNNER_TEMP/actual-web" --out review/browser --timeout 600 2>&1 | tee review/browser.log
+          timeout 900s "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_cameraman_formation_fast.py --dist "$RUNNER_TEMP/actual-web" --out review/browser --timeout 600 2>&1 | tee review/browser.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: actual-exported-browser-cameraman-formation
+          name: actual-exported-browser-cameraman-bounded
           path: review/
