@@ -74,8 +74,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
           G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
-          timeout 180 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --script res://tests/swiss_regional_photo_resource_qa.gd 2>&1 | tee review/resource.log
-          timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --script res://tests/swiss_regional_photo_stream_qa.gd -- --swiss-survey-detail --swiss-survey-detail-full --swiss-source-region-stream --swiss-regional-photo-chroma --capture-dir="$PWD/review/frames" 2>&1 | tee review/stage.log
+          timeout 180 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/swiss_regional_photo_resource_qa.gd 2>&1 | tee review/resource.log
+          timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/swiss_regional_photo_stream_qa.gd -- --swiss-survey-detail --swiss-survey-detail-full --swiss-source-region-stream --swiss-regional-photo-chroma --capture-dir="$PWD/review/frames" 2>&1 | tee review/stage.log
           if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/{resource,stage}.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
