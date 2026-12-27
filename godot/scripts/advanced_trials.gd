@@ -60,6 +60,8 @@ var lens_fx:CinematicLensFX
 var optics_light_root:Node3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
+var camera_choice:=0
+var skate:=SkateCameraRig.new()
 var ghost:MeshInstance3D
 var guide:MeshInstance3D
 var foley:DescentAudio
@@ -1087,6 +1089,18 @@ func _setup_lights() -> void:
 	StandaloneLighting.install(self,w,sun,str(Mode.keys()[mode]).to_lower())
 
 func _process(delta:float) -> void:
+	if not drone_enabled and camera_choice==0 and state==State.RUNNING and is_instance_valid(tire):
+		var p:Vector3=tire.global_position
+		var v:Vector3=tire.linear_velocity
+		if not skate.active:skate.resume(camera)
+		camera.fov=SkateCameraRig.VERTICAL_FOV
+		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,_height,SkateCameraRig.comfort(camera),_trial_radius())
+		camera_pos=camera.position;camera_focus=skate.focal
+		foley.update_roll(v.length(),true,0,"DIRT",p,false,false)
+		_update_trial_optics(delta)
+		return
+	if skate.active:skate.reset()
+	camera.fov=60.0
 	if drone_enabled:
 		if state==State.AIM:_update_preview()
 		var p:Vector3=tire.global_position if is_instance_valid(tire) else (ghost.global_position if is_instance_valid(ghost) else lie)
@@ -1115,7 +1129,7 @@ func _process(delta:float) -> void:
 	_update_trial_optics(delta)
 
 func _update_trial_optics(dt:float)->void:
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),"TRIAL_WIDE" if state==State.RUNNING else "LAUNCH_WIDE",camera,optics_light_root)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.RUNNING else "LAUNCH_WIDE",camera,optics_light_root)
 
 func _aim_focus()->Vector3:
 	if mode in [Mode.SPEED,Mode.DERBY]:
@@ -1190,8 +1204,9 @@ func _unhandled_key_input(ev:InputEvent) -> void:
 			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
 			get_viewport().set_input_as_handled()
 		KEY_C:
-			drone_enabled=not drone_enabled
-			formation.stop()
+			camera_choice=(camera_choice+1)%3
+			drone_enabled=camera_choice==1
+			skate.reset();formation.stop()
 			event("camera_manual",{"formation":drone_enabled})
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_A,KEY_LEFT:
@@ -1318,7 +1333,7 @@ func _update_ui() -> void:
 			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.2f KM COURSE"%((goal.x-lie.x)/1000.0)
 			launch_button.text="LAUNCH ▶"
 		State.RUNNING:
-			status_label.text=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]
+			status_label.text=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]+"  /  "+("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))
 			info_label.text="%.1f km/h  ·  %.1f s"%[tire.linear_velocity.length()*3.6,elapsed]
 			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.2f/%.2f KM  ·  %s"%[course_distance/1000.0,(goal.x-lie.x)/1000.0,course_sections[course_section]]
 			launch_button.text="IN PLAY"

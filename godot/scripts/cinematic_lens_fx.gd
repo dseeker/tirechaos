@@ -64,6 +64,7 @@ static func response(mm:float, intensity:float, tier:int, compatibility:bool, pr
 	# pincushion. Sign and upper bounds are intentionally lens-like.
 	var warp:=lerpf(.016,-.007,contrast)
 	var fringe:=lerpf(.0014,.0020,contrast)
+	if "SKATE" in profile:warp=.023;fringe=.0015
 	var budget:=.55 if compatibility or tier==1 else 1.0
 	return Vector2(warp,fringe)*clampf(intensity,0.0,1.0)*budget
 

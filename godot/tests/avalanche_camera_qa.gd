@@ -19,7 +19,7 @@ func run()->void:
 	game=load("res://scenes/avalanche.tscn").instantiate()
 	root.add_child(game)
 	await ticks(5)
-	check(game.phase=="PLANNING" and game.camera_view==0,"planner starts with default chase selected")
+	check(game.phase=="PLANNING" and game.camera_view==0,"planner starts with default Skate selected")
 	game.tire_count=100
 	game.pattern=1
 	check(game.begin(false),"confirm natural 100-tire dump")
@@ -57,7 +57,7 @@ func run()->void:
 		var step:=game.camera.position.distance_to(previous_camera)
 		if expected_view==0 and cycles==0:
 			default_frames+=1
-			if game.camera_mode!="STORM CHASE":mode_errors+=1
+			if game.camera_mode!="SKATE CAM":mode_errors+=1
 			if changed:
 				hit_frames+=1
 				max_contact_jump=maxf(max_contact_jump,step)
@@ -82,18 +82,18 @@ func run()->void:
 				drone_distance_max=maxf(drone_distance_max,sample.distance_m)
 				if is_instance_valid(game.formation_subject) and game.camera.is_position_in_frustum(game.formation_subject.global_position):drone_framed+=1
 				drone_step=maxf(drone_step,step)
-			if ((cycles==1 and manual_frames==1800) or (cycles>=2 and manual_frames%100==0)) and cycles<5:
+			if ((cycles==1 and manual_frames==1800) or (cycles>=2 and manual_frames%100==0)) and cycles<6:
 				press_c()
 				expected_view=(expected_view+1)%game.STORM_VIEWS.size()
 				cycles+=1
 		previous_hits=game.hits
 		previous_camera=game.camera.position
 	check(game.phase=="RESULTS" and game.released==100,"all 100 real tires reach natural results")
-	check(default_frames>200 and hit_frames>0,"default chase sampled during genuine first contacts")
+	check(default_frames>200 and hit_frames>0,"default Skate sampled during genuine first contacts")
 	print("CAMERA MODE ERRORS ",mode_errors," PROGRESS ERRORS ",progress_errors)
 	check(mode_errors==0 and progress_errors==0,"no per-hit camera changes or backwards progress jumps")
 	check(time_errors==0,"storm remains normal simulation time")
-	check(cycles==5 and game.camera_view==0,"C cycles five manual choices and returns to chase")
+	check(cycles==6 and game.camera_view==0,"C cycles six manual choices and returns to Skate")
 	check(drone_frames>1600 and drone_ahead>2.0 and drone_behind< -2.0,"formation flies ahead and behind a physical storm tire")
 	check(drone_elevation_max-drone_elevation_min>15.0 and drone_distance_max-drone_distance_min>3.0,"formation rises/dives and moves close/wide")
 	check(drone_framed>drone_frames*.95 and drone_step<1.6,"formation keeps actual tire framed without teleporting")

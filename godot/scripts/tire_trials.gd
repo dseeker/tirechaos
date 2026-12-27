@@ -47,6 +47,8 @@ var camera: Camera3D
 var lens_fx:CinematicLensFX
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
+var camera_choice:=0
+var skate:=SkateCameraRig.new()
 var camera_focus:=Vector3.ZERO
 var camera_pos:=Vector3.ZERO
 var foley: DescentAudio
@@ -316,6 +318,18 @@ func _finish_curling() -> void:
 	_refresh_ui()
 
 func _process(delta: float) -> void:
+	if not drone_enabled and camera_choice==0 and state==State.ROLLING and is_instance_valid(active_tire):
+		var p:Vector3=active_tire.global_position
+		var v:Vector3=active_tire.linear_velocity
+		if not skate.active:skate.resume(camera)
+		camera.fov=SkateCameraRig.VERTICAL_FOV
+		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,_camera_ground,SkateCameraRig.comfort(camera),selected_radius())
+		camera_pos=camera.position;camera_focus=skate.focal
+		foley.update_roll(v.length(),true,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",p,false,false)
+		_update_trial_optics(delta)
+		return
+	if skate.active:skate.reset()
+	camera.fov=65.0
 	if drone_enabled:
 		if state==State.AIM:_update_aim()
 		var p:Vector3=active_tire.global_position if is_instance_valid(active_tire) else (ghost.global_position if is_instance_valid(ghost) else Vector3(START_X,.5,0))
@@ -348,9 +362,13 @@ func _process(delta: float) -> void:
 		foley.update_roll(active_tire.linear_velocity.length(),state==State.ROLLING,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",active_tire.position,false,false)
 	_update_trial_optics(delta)
 
+func _camera_ground(x:float,z:float)->float:
+	# Actual lane top and surrounding authored floor top.
+	return 0.0 if absf(z)<=3.0 and x>=-17.0 and x<=19.0 else -.37
+
 func _update_trial_optics(dt:float)->void:
 	# Indoor key lights are not the sun. Keep only lens curvature/dispersion.
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),"TRIAL_WIDE" if state==State.ROLLING else "LAUNCH_WIDE",camera)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.ROLLING else "LAUNCH_WIDE",camera)
 
 func _unhandled_key_input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
@@ -368,8 +386,9 @@ func _unhandled_key_input(event:InputEvent) -> void:
 			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
 			get_viewport().set_input_as_handled()
 		KEY_C:
-			drone_enabled=not drone_enabled
-			formation.stop()
+			camera_choice=(camera_choice+1)%3
+			drone_enabled=camera_choice==1
+			skate.reset();formation.stop()
 			_event("camera_manual",{"formation":drone_enabled})
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_A,KEY_LEFT:
@@ -885,7 +904,7 @@ func _refresh_ui() -> void:
 			hint_label.text="Pick angle, starting position and speed. No steering after release."
 			shot_button.text="LAUNCH ▶"
 		State.ROLLING:
-			status_label.text="IN PLAY   /   %02d KM/H"%roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.)
+			status_label.text="IN PLAY   /   %02d KM/H  /  %s"%[roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.),"FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE")]
 			hint_label.text="Pins settling • live physical collisions" if mode==Mode.BOWLING else "Live stones • scores update after settling"
 			shot_button.text="ROLLING..."
 		State.RESULT:

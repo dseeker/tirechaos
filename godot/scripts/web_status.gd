@@ -161,6 +161,11 @@ func _process(delta:float) -> void:
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed
+	if "camera" in scene and is_instance_valid(scene.camera) and scene.camera is DescentCamera:
+		status["camera_skate"]=scene.camera.skate.snapshot()
+		status["camera_mode_label"]=DescentCamera.LABELS[scene.camera.shot]
+		status["camera_actual_fov"]=scene.camera.fov
+		status["camera_ground_eye"]=scene.camera.ground_eye_last
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
