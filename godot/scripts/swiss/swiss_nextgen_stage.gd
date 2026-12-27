@@ -497,7 +497,10 @@ func explore_place(point:Vector2,id:String)->Dictionary:
 	if regional_placement_pending or not career.exploring() or state!="READY" or not career.progress.can_select_tire_for_mode(id,career.mode):return {"ok":false,"reason":"Exploration placement unavailable."}
 	var regional_ready:Dictionary={}
 	var previous:Vector3=tire.global_position
-	if world.regional_road!=null:
+	# Exact road role placement may request native support before launch.
+	# Nonroad starts retain ordinary source-stream behavior and trajectories.
+	var mapped_road_start:=world.regional_road!=null and SwissRegionalRoadMask.kind_at(world.regional_road.roles,point) in ["ROAD_HARD","ROAD_NATURAL"]
+	if mapped_road_start:
 		var preliminary:=FreeExplorePlacement.unsafe(world,point,CareerTireArt.lookup(id))
 		if not preliminary.is_empty():return {"ok":false,"reason":preliminary}
 		regional_placement_pending=true
@@ -506,9 +509,9 @@ func explore_place(point:Vector2,id:String)->Dictionary:
 		if state!="READY" or not career.exploring():return {"ok":false,"reason":"Launch changed while preparing source terrain."}
 	var checked:=await FreeExplorePlacement.validate(self,world,point,CareerTireArt.lookup(id),deg_to_rad(heading-90.0))
 	if not checked.get("ok",false):
-		if world.regional_road!=null:FreeExplorePlacement.sync_site(self,world,Vector2(previous.x,previous.z))
+		if mapped_road_start:FreeExplorePlacement.sync_site(self,world,Vector2(previous.x,previous.z))
 		return checked
-	if world.regional_road!=null:checked["regional_source"]=regional_ready
+	if mapped_road_start:checked["regional_source"]=regional_ready
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return {"ok":false,"reason":"Unable to select this tire."}
 	selected_tire_id=id;exploration_origin=point;exploration_seat=checked.position;_reset_tire();_refresh_picker()
 	if is_instance_valid(exploration_launch_panel):exploration_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)

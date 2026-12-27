@@ -16,6 +16,7 @@ func run()->void:
  game.heading=57.;var placed:Dictionary=await game.explore_place(Vector2(3380,430),"suv")
  check(placed.get("ok",false),"actual public legal source clearing placement")
  if not placed.get("ok",false):quit(1);return
+ if "--swiss-regional-road-source" in OS.get_cmdline_user_args():check(not placed.has("regional_source"),"verified nonroad placement retains ordinary source-stream behavior")
  if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
  for i in 12:await physics_frame
  var p:Transform3D=game.tire.global_transform

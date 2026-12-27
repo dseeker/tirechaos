@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [headless-hard, headless-natural, native-hard, native-natural, native-camera, native-clearing, native-ready]
+        mode: [headless-hard, headless-natural, headless-forest, native-hard, native-natural, native-camera, native-clearing, native-ready]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -92,6 +92,7 @@ jobs:
           FLAGS=(--swiss-survey-detail --swiss-survey-detail-full --swiss-source-region-stream --swiss-regional-photo-chroma --swiss-regional-canopy-source --swiss-regional-neutral-exposure --swiss-regional-road-source --swiss-regional-elevation-canopy --swiss-regional-camera-canopy-clearance)
           SCRIPT=swiss_regional_road_contact_qa
           case "${{ matrix.mode }}" in
+            headless-forest) SCRIPT=swiss_regional_canopy_natural_qa;;
             native-camera) SCRIPT=swiss_regional_canopy_camera_qa;;
             native-clearing) SCRIPT=swiss_regional_elevation_canopy_qa;;
             native-ready) SCRIPT=swiss_regional_ready_camera_qa;;

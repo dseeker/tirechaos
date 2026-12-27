@@ -101,6 +101,7 @@ func run()->void:
   var placed:Dictionary=await game.explore_place(q,"suv")
   print("SWISS CANOPY APPROACH ",JSON.stringify({"id":site.id,"point":str(q),"heading":heading,"legal":placed}))
   if not placed.get("ok",false):continue
+  if "--swiss-regional-road-source" in OS.get_cmdline_user_args() and SwissRegionalRoadMask.kind_at(world.regional_road.roles,q).is_empty():check(not placed.has("regional_source"),"nonroad canopy approach retains ordinary source-stream placement")
   if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
   for i in 5:await physics_frame
   if not landmarks.active_trunks.has(site.id):continue
