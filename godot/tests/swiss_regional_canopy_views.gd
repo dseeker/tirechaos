@@ -4,6 +4,7 @@ extends SceneTree
 var game:Node3D
 var out:=""
 var failures:=0
+var max_extra_trunks:=0
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
  print(("PASS " if ok else "FAIL ")+label);if not ok:failures+=1
@@ -13,7 +14,22 @@ func capture(label:String,kind:String)->void:
  var img:=root.get_texture().get_image();check(img.save_png(out.path_join(label+".png"))==OK,"actual native matched canopy view "+label)
  var a:CameraAttributesPhysical=game.director.attributes
  var s:Dictionary=game.landmarks.regional_canopy_stats
- print("SWISS CANOPY VIEW ",JSON.stringify({"label":label,"kind":kind,"camera":str(game.director.global_transform),"tire":str(game.tire.global_transform),"focal_mm":a.frustum_focal_length,"shutter":a.exposure_shutter_speed,"aperture":a.exposure_aperture,"iso":a.exposure_sensitivity,"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"source_sites":game.landmarks.regional_canopy_count,"stats":s,"actual_renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name()}))
+ if is_instance_valid(game.landmarks.regional_canopy_extra_trunks):
+  max_extra_trunks=maxi(max_extra_trunks,game.landmarks.regional_canopy_extra_trunks.multimesh.visible_instance_count)
+  var exact:=true;var measured_active:=0
+  for id in game.landmarks.active_trunks:
+   var b:StaticBody3D=game.landmarks.active_trunks[id]
+   if not b.has_meta("swiss_source_canopy_id"):continue
+   measured_active+=1
+   var collision:=b.get_child(0) as CollisionShape3D
+   var shape:=collision.shape as CylinderShape3D
+   var desired:=Transform3D(Basis.IDENTITY.scaled(Vector3(shape.radius,shape.height,shape.radius)),collision.global_position)
+   var actual:Transform3D=game.landmarks.regional_canopy_trunk_records.get(id,Transform3D.IDENTITY)
+   if not game.landmarks.regional_canopy_trunk_records.has(id) or not actual.is_equal_approx(desired):exact=false
+  check(exact and measured_active==game.landmarks.regional_canopy_trunk_records.size(),"all live source physical trunks match actual rendered MultiMesh transforms "+label)
+  print("SWISS CANOPY VISIBLE TRUNKS ",JSON.stringify({"label":label,"active_measured":measured_active,"exact_visible":game.landmarks.regional_canopy_trunk_records.size(),"beyond_crown_lod":game.landmarks.regional_canopy_extra_trunks.multimesh.visible_instance_count}))
+
+ print("SWISS CANOPY VIEW ",JSON.stringify({"label":label,"kind":kind,"camera":str(game.director.global_transform),"tire":str(game.tire.global_transform),"focal_mm":a.frustum_focal_length,"shutter":a.exposure_shutter_speed,"aperture":a.exposure_aperture,"iso":a.exposure_sensitivity,"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"source_sites":game.landmarks.regional_canopy_count,"exact_source_trunk_visuals":game.landmarks.regional_canopy_trunk_records.size(),"stats":s,"actual_renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name()}))
  RenderingServer.render_loop_enabled=false
 func diagnostic(label:String,p:Vector2,elev:float,target:Vector2,target_elev:float)->void:
  var ground:=Vector3(p.x,game.world.height(p.x,p.y),p.y)
@@ -46,5 +62,6 @@ func run()->void:
   if c is CanvasLayer:c.visible=false
  await diagnostic("02-measured-forest-approach",Vector2(3480,500),8.,Vector2(3880,760),8.)
  await diagnostic("03-measured-forest-valley",Vector2(4000,850),95.,Vector2(3890,1010),15.)
+ if expected:check(max_extra_trunks>0,"actual dense native canopy witnesses exact source trunks beyond crown LOD budget")
  game.queue_free();paused=false;for i in 3:await process_frame
  quit(0 if failures==0 else 1)

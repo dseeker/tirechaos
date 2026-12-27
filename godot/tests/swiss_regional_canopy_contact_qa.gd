@@ -70,6 +70,20 @@ func run()->void:
  check(not selected.is_empty(),"first legal ordinary approach to measured canopy representative trunk found")
  if selected.is_empty():print("SWISS CANOPY NO APPROACH ",attempts," of ",pool.size());quit(1);return
  check(absf(original_body.position.y-world.height(original_body.position.x,original_body.position.z))<.002,"actual source trunk seat matches physical world height")
+ if not out.is_empty():
+  var exact:=true;var measured_active:=0
+  for id in landmarks.active_trunks:
+   var b:StaticBody3D=landmarks.active_trunks[id]
+   if not b.has_meta("swiss_source_canopy_id"):continue
+   measured_active+=1
+   var collision:=b.get_child(0) as CollisionShape3D
+   var shape:=collision.shape as CylinderShape3D
+   var desired:=Transform3D(Basis.IDENTITY.scaled(Vector3(shape.radius,shape.height,shape.radius)),collision.global_position)
+   var actual:Transform3D=landmarks.regional_canopy_trunk_records.get(id,Transform3D.IDENTITY)
+   if not landmarks.regional_canopy_trunk_records.has(id) or not actual.is_equal_approx(desired):exact=false
+  var extras:int=landmarks.regional_canopy_extra_trunks.multimesh.visible_instance_count
+  check(exact and measured_active==landmarks.regional_canopy_trunk_records.size() ,"every actual source collider has exact seated visible trunk")
+  print("SWISS CANOPY VISIBLE TRUNKS ",JSON.stringify({"active_measured":measured_active,"exact_visible":landmarks.regional_canopy_trunk_records.size(),"beyond_crown_lod":extras}))
  await capture(game,"01-real-canopy-approach")
  check(game.launch(CareerLaunchProfile.speed_range(game.spec).y,selected_heading),"ordinary public capped SUV launch toward real canopy representative")
  if game.state!="RUNNING":quit(1);return

@@ -13,6 +13,11 @@ var regional_canopy_sites:Dictionary={}
 var regional_canopy_far:Dictionary={}
 var regional_canopy_stats:Dictionary={}
 var regional_canopy_count:=0
+var regional_canopy_extra_trunks:MultiMeshInstance3D
+var regional_canopy_trunk_records:Dictionary={}
+# Source seats retain >=6m separation. Non-overlapping radius-3m discs
+# around centers within a 90m circle fit in radius 93m: at most 961.
+const REGIONAL_TRUNK_VISUAL_CAP:=1024
 const ROAD_LAYOUT=preload("res://scripts/swiss/swiss_last_light_road_layout.gd")
 const ROAD_FOREST=preload("res://scripts/swiss/swiss_last_light_road_forest.gd")
 var road_forest:Variant
@@ -374,6 +379,8 @@ func _configure_regional_canopy(targets:SwissTargetField)->void:
 		if not used.has(uc):used[uc]=[]
 		used[uc].append(q)
 	if show_visual:
+		if is_instance_valid(near_trunks_visual):
+			regional_canopy_extra_trunks=_bounded_batch("ExactMeasuredCanopyTrunksBeyondCrownLOD",near_trunks_visual.multimesh.mesh,REGIONAL_TRUNK_VISUAL_CAP)
 		var mesh:=SwissMatureSpruce.distant_mesh()
 		for k in regional_canopy_sites:
 			var o:=world._chunk_origin(k);var far:Array[Transform3D]=[]
@@ -511,7 +518,7 @@ func _sync_visual_forest(p:Vector3)->void:
 			var distance:=Vector2(q.x-p.x,q.z-p.z).length()
 			if distance<360.:candidates.append({"site":site,"distance":distance})
 	candidates.sort_custom(func(a,b):return a.distance<b.distance)
-	var near:=0;var mid:=0;var trunk_count:=0;near_ids.clear();near_lookup.clear();near_transform_records.clear()
+	var near:=0;var mid:=0;var trunk_count:=0;near_ids.clear();near_lookup.clear();near_transform_records.clear();regional_canopy_trunk_records.clear()
 	var near_cap:=16 if OS.has_feature("web") else NEAR_LIMIT
 	var mid_cap:=24 if OS.has_feature("web") else MID_LIMIT
 	for candidate in candidates:
@@ -523,15 +530,37 @@ func _sync_visual_forest(p:Vector3)->void:
 			near_forest.multimesh.set_instance_transform(near,scan_transform)
 			near_lookup[site.id]=near
 			var ht:float=site.height*.65;var r:float=site.radius
-			near_trunks_visual.multimesh.set_instance_transform(trunk_count,Transform3D(Basis.IDENTITY.scaled(Vector3(r,ht,r)),Vector3(q.x,y+ht*.5,q.z)));trunk_count+=1
+			var visual_trunk:=Transform3D(Basis.IDENTITY.scaled(Vector3(r,ht,r)),Vector3(q.x,y+ht*.5,q.z))
+			near_trunks_visual.multimesh.set_instance_transform(trunk_count,visual_trunk);trunk_count+=1
+			if bool(site.get("measured_canopy",false)) and active_trunks.has(site.id):regional_canopy_trunk_records[site.id]=near_trunks_visual.multimesh.get_instance_transform(trunk_count-1)
 			near+=1;near_ids[site.id]=true
 		elif mid<mid_cap:
 			var visual_y:=_visible_height(Vector2(q.x,q.z),site.tile)
 			mid_forest.multimesh.set_instance_transform(mid,_fir_transform(site,visual_y,mid_fir_mesh));mid+=1;near_ids[site.id]=true
 			if active_trunks.has(site.id):
 				var ht:float=site.height*.65;var r:float=site.radius
-				near_trunks_visual.multimesh.set_instance_transform(trunk_count,Transform3D(Basis.IDENTITY.scaled(Vector3(r,ht,r)),Vector3(q.x,y+ht*.5,q.z)));trunk_count+=1
+				var visual_trunk:=Transform3D(Basis.IDENTITY.scaled(Vector3(r,ht,r)),Vector3(q.x,y+ht*.5,q.z))
+				near_trunks_visual.multimesh.set_instance_transform(trunk_count,visual_trunk);trunk_count+=1
+				if bool(site.get("measured_canopy",false)):regional_canopy_trunk_records[site.id]=near_trunks_visual.multimesh.get_instance_transform(trunk_count-1)
 	near_forest.multimesh.visible_instance_count=near;near_trunks_visual.multimesh.visible_instance_count=trunk_count;mid_forest.multimesh.visible_instance_count=mid
+	# A photographed crown impostor alone does not guarantee its visible wood
+	# matches a live solid trunk when the near/mid crown budgets are full.
+	# Every live measured source trunk is rendered from the actual shape.
+	if is_instance_valid(regional_canopy_extra_trunks):
+		var extra:=0
+		for id in active_trunks:
+			var body:StaticBody3D=active_trunks[id]
+			if not body.has_meta("swiss_source_canopy_id") or regional_canopy_trunk_records.has(id):continue
+			var shape_node:=body.get_child(0) as CollisionShape3D
+			var shape:=shape_node.shape as CylinderShape3D
+			var visible_trunk:=Transform3D(Basis.IDENTITY.scaled(Vector3(shape.radius,shape.height,shape.radius)),shape_node.global_position)
+			if extra>=REGIONAL_TRUNK_VISUAL_CAP:
+				push_error("Measured canopy trunk visual bound exceeded")
+				break
+			regional_canopy_extra_trunks.multimesh.set_instance_transform(extra,visible_trunk);extra+=1
+			regional_canopy_trunk_records[id]=regional_canopy_extra_trunks.multimesh.get_instance_transform(extra-1)
+		regional_canopy_extra_trunks.multimesh.visible_instance_count=extra
+
 	peak_near_firs=maxi(peak_near_firs,near);peak_mid_firs=maxi(peak_mid_firs,mid)
 	for k in previous_render_tiles:tiles[k]=true
 	for k in tiles:
