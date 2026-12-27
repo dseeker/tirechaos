@@ -3,7 +3,7 @@ extends DescentHUDArt
 ## Actual vector game HUD. Small typography shadows, open telemetry, smooth
 ## colour accents, real numeric speed, native and Web safe-area geometry.
 const CREAM:=Color("#f6f7ed")
-const SECONDARY:=Color("#b9d1da")
+const SECONDARY:=Color("#c8dce2")
 const AMBER:=Color("#ffb66b")
 const TURQUOISE:=Color("#68e2eb")
 const DARK_GLASS:=Color(0.025,0.045,0.065,0.86)
@@ -43,15 +43,15 @@ func paint_text(at:Vector2,s:String,px:int,col:Color=CREAM,heading:bool=false,al
 			while s.length()>1 and f.get_string_size(s+"…",HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>max_width:s=s.left(-1)
 			s+="…"
 	if align!=0:at.x-=f.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x*(.5 if align==1 else 1.)
-	draw_string_outline(f,at,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,2,Color(.018,.035,.05,.80))
+	draw_string_outline(f,at,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,3 if px<=14 else 2,Color(.018,.035,.05,.90))
 	draw_string(f,at,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,col)
 
 func glass(rect:Rect2,edge:Color,reverse:bool=false,alpha:float=.84)->void:
 	var a:=rect.position;var z:=rect.end
 	var pts:=PackedVector2Array([a,Vector2(z.x-10,a.y),Vector2(z.x,a.y+10),z,Vector2(a.x+10,z.y),Vector2(a.x,z.y-10)])
 	var dark:=Color(DARK_GLASS.r,DARK_GLASS.g,DARK_GLASS.b,alpha)
-	var medium:=Color(DARK_GLASS.r,DARK_GLASS.g,DARK_GLASS.b,alpha*.50)
-	var clear:=Color(DARK_GLASS.r,DARK_GLASS.g,DARK_GLASS.b,.05)
+	var medium:=Color(DARK_GLASS.r,DARK_GLASS.g,DARK_GLASS.b,alpha*.68)
+	var clear:=Color(DARK_GLASS.r,DARK_GLASS.g,DARK_GLASS.b,.12)
 	var colors:=PackedColorArray([medium,dark,dark,medium,clear,clear]) if reverse else PackedColorArray([dark,medium,clear,clear,medium,dark])
 	draw_polygon(pts,colors)
 	var x:=z.x-66. if reverse else a.x
@@ -101,7 +101,7 @@ func _draw()->void:
 	var profile:Dictionary=MountainWorld.BIOMES[game.biome]
 	var orange:=HUDMotionReview.ACCENT
 	# Narrow edge-weighted ribbons allow a much wider central objective span.
-	glass(Rect2(24,22,ID_RIGHT-24.,100),orange)
+	glass(Rect2(24,22,ID_RIGHT-24.,121),orange,false,.92)
 	tire_icon(Vector2(43,38),9.5,orange)
 	paint_text(Vector2(59,44),"TIRE CHAOS  /  REFORGED",22,orange,true)
 	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
@@ -110,26 +110,26 @@ func _draw()->void:
 	paint_text(Vector2(26,114),game.unlock_label.text,13,SECONDARY,false,0,390.)
 	if game.next_gen_career:
 		var sp:Dictionary=game.effective_spec()
-		paint_text(Vector2(26,136),"%s  •  Ø %.2f M  •  %.2f KG"%[sp.name.to_upper(),float(sp.radius)*2.,game.tire.mass],13,CREAM,false,0,395.)
+		paint_text(Vector2(26,136),"%s  •  Ø %.2f M  •  %.2f KG"%[sp.name.to_upper(),float(sp.radius)*2.,game.tire.mass],14,CREAM,false,0,395.)
 	else:
 		paint_text(Vector2(26,136),TireSpec.SPECS[game.tire_index].name.to_upper()+"  •  "+game.powers.status(game.tire_index),13,CREAM,false,0,395.)
-	glass(Rect2(w-SCORE_WIDTH-14.,22,SCORE_WIDTH-10.,100),TURQUOISE,true)
+	glass(Rect2(w-SCORE_WIDTH-14.,22,SCORE_WIDTH-10.,116),TURQUOISE,true,.92)
 	paint_text(Vector2(w-35,40),"SESSION SCORE" if game.exploration_mode else "STAGE SCORE",13,TURQUOISE,false,2)
 	paint_text(Vector2(w-35,86),"%06d"%roundi(display_score),52,CREAM.lerp(AMBER,pulse*.25),true,2)
 	if game.exploration_mode:
 		paint_text(Vector2(w-35,111),"FREE THROWS / NO RECORD",12,SECONDARY,false,2)
 	else:
 		line_meter(Vector2(w-260.,95),225.,float(game.stage_score)/float(profile.target),orange)
-		paint_text(Vector2(w-35,113),"GOAL %d   /   BEST %d"%[profile.target,game.best_score],12,SECONDARY,false,2)
+		paint_text(Vector2(w-35,113),"GOAL %d   /   BEST %d"%[profile.target,game.best_score],13,SECONDARY,false,2)
 		var stars:int=game.run_stars if game.state=="RESULTS" else game.stage_stars[game.biome]
 		for i in 3:star(Vector2(w-259.+i*17.,126),6.,AMBER if i<stars else Color(.43,.51,.56,.47))
 		for i in 5:tire_icon(Vector2(w-263.+i*20.,40),6.,CREAM if i<game.shots else Color(.42,.51,.57,.45))
-		if ready:paint_text(Vector2(w-35,130),("2★ %d • 3★ OBJECTIVE" if game.next_gen_career else "2★ %d • 3★ ≤ 2 TIRES")%ceili(float(profile.target)*1.15),11,SECONDARY,false,2)
+		if ready:paint_text(Vector2(w-35,130),("2★ %d • 3★ OBJECTIVE" if game.next_gen_career else "2★ %d • 3★ ≤ 2 TIRES")%ceili(float(profile.target)*1.15),12,SECONDARY,false,2)
 	# Dial sits fully above the real launch panel or at lower left during run.
 	var gy:=h-94. if running and not game.paused else h-222.
 	var center:=Vector2(105.,gy)
 	if ready:
-		dial(center,65.,game.speed/game.power_slider.max_value,"%02d"%roundi(game.speed),"M/S","LAUNCH POWER",orange)
+		dial(center,65.,game.speed/game.power_slider.max_value,"%.1f"%game.speed,"M/S","LAUNCH POWER",orange)
 		var heading_text:String=game.aim_readout.text
 		heading_arrow(Vector2(211.,gy-5),game.aim,heading_text.get_slice("/",1).strip_edges())
 		paint_text(Vector2(174.,gy+47),"AIM / POWER",11,SECONDARY)
