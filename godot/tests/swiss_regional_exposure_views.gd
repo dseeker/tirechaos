@@ -10,6 +10,7 @@ var photo_native_covered_ticks:=0
 var out:=""
 var captures:=0
 var seam_seen:=false
+var deployed_exposure:=false
 # Test-only neutral 6/18/65% scene-linear Lambertian cards. No collision,
 # no score, not present in the clean actual gameplay frames.
 func _cards(game:Node3D)->Node3D:
@@ -64,7 +65,7 @@ func capture_pair(game:Node3D,label:String,tick:int)->void:
 	if captures==0:
 		cards=_cards(game)
 		cards.visible=false
-	for j in 4:
+	for j in (1 if deployed_exposure else 4):
 		var ratio:float=[1.,2.,3.2,4.][j]
 		camera.exposure_shutter_speed=initial_shutter/ratio
 		for i in 12:await RenderingServer.frame_post_draw
@@ -86,6 +87,7 @@ func check(ok:bool,label:String)->void:
 	if not ok:failures+=1
 func run()->void:
 	Engine.max_fps=100
+	deployed_exposure="--swiss-regional-neutral-exposure" in OS.get_cmdline_user_args()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):out=arg.trim_prefix("--capture-dir=")
 	if not out.is_empty():
@@ -97,6 +99,18 @@ func run()->void:
 	var game:Node3D=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(game)
 	for i in 12:await physics_frame
 	var world:SwissTerrain=game.world
+	if deployed_exposure:
+		var physical:CameraAttributesPhysical=game.exposure
+		check(is_instance_valid(physical) and physical.exposure_shutter_speed==200. and physical.exposure_aperture==8. and physical.exposure_sensitivity==100. and not physical.auto_exposure_enabled,"actual opt-in neutral physical world camera uses measured shutter only")
+		var current:CameraAttributesPhysical=game.director.attributes
+		check(is_instance_valid(current) and is_equal_approx(current.exposure_shutter_speed*current.exposure_aperture*current.exposure_aperture,12800.) and current.exposure_sensitivity==100.,"actual bound cinematic lens preserves calibrated physical EV100")
+		var env:WorldEnvironment=null
+		var sun:DirectionalLight3D=null
+		for node in game.get_children():
+			if node is WorldEnvironment:env=node
+			if node is DirectionalLight3D:sun=node
+		check(is_instance_valid(env) and env.environment.tonemap_mode==Environment.TONE_MAPPER_AGX and is_equal_approx(env.environment.background_intensity,13000.) and is_instance_valid(sun) and is_equal_approx(sun.light_intensity_lux,82500.),"actual source HDR intensity, AGX and physical sun lux unchanged")
+
 	check(game.state=="READY" and world.regional_source and world.source_stream!=null,"real Swiss stage ready with verified contiguous region")
 	if not world.regional_source or world.source_stream==null:quit(1);return
 	check(world.regional_photo!=null,"real stage uses exact optional regional chroma material")

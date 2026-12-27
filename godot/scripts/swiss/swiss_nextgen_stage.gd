@@ -459,6 +459,10 @@ func _lighting()->void:
 	if "--baseline-swiss-visual" not in OS.get_cmdline_user_args():
 		SwissVisualCalibration.apply(en,sun,exposure,WebProfile.compatibility(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
 		DesktopVisualQuality.install_surveyed(self,en,sun,STAGE)
+		# Measured neutral card bracket in the bounded official regional native
+		# review only. Preserve Web, authored Last Light, HDR, lux and AGX.
+		if world.regional_source and not WebProfile.compatibility() and bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)) and "--swiss-regional-neutral-exposure" in OS.get_cmdline_user_args() and world.last_light_surface==null:
+			exposure.exposure_shutter_speed=200.0
 	if LAST_LIGHT_DRESS.requested() and world.last_light_surface!=null and ResourceLoader.exists("res://scripts/swiss/swiss_last_light_environment.gd"):
 		var fresh_sky:Variant=load("res://scripts/swiss/swiss_last_light_environment.gd")
 		if not fresh_sky.apply(en,sun,exposure,120.0):push_warning("Last Light environment unavailable; retain prior sky")
