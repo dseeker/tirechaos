@@ -17,6 +17,9 @@ const METER_MARKER=Vector3(-2.32,0.,.10)
 const CONTACT_KEY_POSITION=Vector3(-2.,7.5,3.8)
 const CONTACT_KEY_LUMENS=35000.
 const FLOOR_COLOR=Color("#526069")
+# WebGL has no physical exposure calibration; fixed renderer-specific slate
+# reflectance matches the actual native tone without any per-tire variation.
+const WEB_FLOOR_COLOR=Color("#3d4a54")
 var view:SubViewport
 var model:MeshInstance3D
 var camera:Camera3D
@@ -76,8 +79,8 @@ func _ready()->void:
 			primary_key=light
 			light.shadow_enabled=true
 			light.directional_shadow_max_distance=12.0
-			light.shadow_bias=.025
-			light.shadow_normal_bias=.25
+			light.shadow_bias=.025 if physical else .12
+			light.shadow_normal_bias=.25 if physical else .65
 			light.shadow_blur=1.1
 			light.shadow_contact_shadows_allow=true
 		scene.add_child(light)
@@ -88,12 +91,12 @@ func _ready()->void:
 	contact_key.spot_range=14.
 	contact_key.spot_angle=42.
 	contact_key.light_color=Color("#f5f6ef")
-	contact_key.light_energy=1. if physical else .65
+	contact_key.light_energy=1. if physical else .38
 	contact_key.light_intensity_lumens=CONTACT_KEY_LUMENS
 	contact_key.light_size=.28
 	contact_key.shadow_enabled=true
-	contact_key.shadow_bias=.025
-	contact_key.shadow_normal_bias=.22
+	contact_key.shadow_bias=.025 if physical else .12
+	contact_key.shadow_normal_bias=.22 if physical else .60
 	contact_key.shadow_blur=1.25
 	contact_key.shadow_contact_shadows_allow=true
 	scene.add_child(contact_key)
@@ -105,10 +108,13 @@ func _ready()->void:
 	disk.height=.115
 	pedestal.mesh=disk
 	var metal:=StandardMaterial3D.new()
-	metal.albedo_color=FLOOR_COLOR
+	metal.albedo_color=FLOOR_COLOR if physical else WEB_FLOOR_COLOR
 	metal.metallic=.14
 	metal.roughness=.70
 	pedestal.material_override=metal
+	# The stage is a shadow receiver, not an occluder. In compatibility
+	# avoid its fine self-shadow acne while preserving tire-cast shadows.
+	if not physical:pedestal.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pedestal.position.y=FLOOR_Y-disk.height*.5
 	scene.add_child(pedestal)
 	ring=MeshInstance3D.new()
@@ -122,6 +128,7 @@ func _ready()->void:
 	glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.albedo_color=Color("#b78051")
 	ring.material_override=glow
+	if not physical:ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.position.y=FLOOR_Y+.003
 	scene.add_child(ring)
 	_add_meter_marker(scene)
