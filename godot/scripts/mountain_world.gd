@@ -301,7 +301,11 @@ func build(index: int, detailed: bool = true) -> void:
 			regional_profile=DolomiteStrataTerrain.new() if WorldPreviewProfile.enabled("--dolomite-strata") else DolomiteRadialTerrain.new()
 			regional_profile.configure(2)
 		finish_x=regional_profile.finish_x
-	if biome==3 and not OS.has_feature("web") and WorldPreviewProfile.enabled(KilaueaSurveyRegion.FLAG):
+	if biome==3 and not OS.has_feature("web") and WorldPreviewProfile.enabled(TajogaiteSurveyRegion.FLAG):
+		var tajogaite:=TajogaiteSurveyRegion.new();tajogaite.configure(3)
+		if tajogaite.loaded:regional_profile=tajogaite;finish_x=tajogaite.finish_x
+		else:push_warning("Tajogaite survey unavailable: "+tajogaite.field.status)
+	if biome==3 and not regional_profile and not OS.has_feature("web") and WorldPreviewProfile.enabled(KilaueaSurveyRegion.FLAG):
 		var surveyed:=KilaueaSurveyRegion.new();surveyed.configure(3)
 		if surveyed.loaded:regional_profile=surveyed
 		else:push_warning("Kilauea survey unavailable: "+surveyed.field.status)
@@ -338,12 +342,12 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery.setup(self)
 	if regional_profile is IrishMappedTerrain:pass
 	elif regional_profile and biome==0:_irish_regional_scatter(detailed)
-	elif regional_profile is CalderaRegion and not regional_profile is KilaueaSurveyRegion:_landmarks()
+	elif regional_profile is CalderaRegion and not (regional_profile is KilaueaSurveyRegion or regional_profile is TajogaiteSurveyRegion):_landmarks()
 	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
 		_landmarks()
 		_field_walls()
 	elif not regional_profile:_scatter(detailed)
-	if biome!=0 and not regional_profile is KilaueaSurveyRegion:_fixed_obstacles()
+	if biome!=0 and not (regional_profile is KilaueaSurveyRegion or regional_profile is TajogaiteSurveyRegion):_fixed_obstacles()
 	spawn_targets()
 	if highland_survey_art!=null:
 		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
@@ -582,6 +586,9 @@ func _terrain() -> void:
 		ground_material=mat
 	elif biome==0:
 		mat=IrishMeadowArt.turf_material(WebProfile.compatibility())
+		ground_material=mat
+	elif regional_profile is TajogaiteSurveyRegion:
+		mat=regional_profile.material()
 		ground_material=mat
 	elif biome==2 and DolomiteVisuals.allowed():
 		mat=DolomiteVisuals.material(regional_profile!=null,regional_profile is DolomiteSurveyTerrain,regional_profile is DolomiteStrataTerrain)
@@ -1529,6 +1536,9 @@ func spawn_targets() -> void:
 	regional_prop_cursor=0
 	regional_cartons.clear()
 	wildlife.clear()
+	if regional_profile is TajogaiteSurveyRegion:
+		caldera_expedition_sites=CalderaExpeditionTargets.build_tajogaite(self,regional_profile)
+		return
 	if regional_profile is KilaueaSurveyRegion:
 		caldera_expedition_sites=CalderaExpeditionTargets.build_survey(self,regional_profile)
 		return
@@ -1730,7 +1740,10 @@ func _spawn_birds() -> void:
 		if regional_profile is IrishMappedTerrain:
 			var location:=IrishMappedTerrain.START+Vector2.from_angle(IrishMappedTerrain.LAUNCH_AIM)*float(35+flock*140)
 			x=location.x;z=location.y
-		if regional_profile is CalderaRadialRegion:
+		if regional_profile is TajogaiteSurveyRegion:
+			# Fictional sparse wildlife seated on measured ground, separate from survey.
+			x=70.+flock*130.;z=-40.+flock*105.
+		elif regional_profile is CalderaRadialRegion:
 			var site:Vector2=regional_profile.route_point(570.0+flock*550.0,flock*4,62.0)
 			x=site.x;z=site.y
 		elif regional_profile!=null and regional_profile.has_method("highland_survey_snapshot"):

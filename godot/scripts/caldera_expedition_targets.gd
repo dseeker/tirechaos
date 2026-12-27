@@ -81,7 +81,7 @@ static func _author(world:MountainWorld,profile:CalderaRegion,out:Array[Dictiona
 		var target:=DescentTarget.new()
 		target.kind=0 # same ordinary equipment classification / score rules as crate sites
 		target.prop_catalog_id=id
-		target.target_id=("B3-SURVEY-%02d-%02d" if profile is KilaueaSurveyRegion else "B3-EXP-%02d-%02d")%[band,sector]
+		target.target_id=("B3-SURVEY-%02d-%02d" if profile is KilaueaSurveyRegion else ("B3-TAJ-%02d-%02d" if profile is TajogaiteSurveyRegion else "B3-EXP-%02d-%02d"))%[band,sector]
 		target.name=target.target_id
 		target.transform=Transform3D(basis,Vector3(p.x,seat-.018,p.y))
 		world.targets.add_child(target)
@@ -102,4 +102,15 @@ static func build_survey(world:MountainWorld,profile:KilaueaSurveyRegion)->Array
 		for sector in 8:_author(world,profile,out,occupied,band,sector,NEAR_BANDS[band],true)
 	for band in OUTER_BANDS.size():
 		for sector in 8:_author(world,profile,out,occupied,band+NEAR_BANDS.size(),sector,OUTER_BANDS[band],false)
+	return out
+
+
+static func build_tajogaite(world:MountainWorld,profile:TajogaiteSurveyRegion)->Array[Dictionary]:
+	# Independent spatial strata; no trajectory sample, no target magnet.
+	var occupied:Array[Vector3]=[]
+	var out:Array[Dictionary]=[]
+	var bands:Array[Vector2]=NEAR_BANDS.duplicate()
+	bands.append_array([Vector2(70,105),Vector2(125,170),Vector2(195,270),Vector2(315,425),Vector2(450,590)])
+	for band in bands.size():
+		for sector in 8:_author(world,profile,out,occupied,band,sector,bands[band],band<NEAR_BANDS.size())
 	return out

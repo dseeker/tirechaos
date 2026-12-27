@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "identity": "Tajogaite cone, Cumbre Vieja, La Palma, Spain \u2014 July 2024 historical surface, fictional game heat",
+  "source": {
+    "dataset": "OTDS.022026.4083.6",
+    "doi": "10.5069/G9M61HHW",
+    "url": "https://opentopography.s3.sdsc.edu/dataspace/OTDS.022026.4083.6/raster/Tajogaite_cone_2024_07_DSM_20cm.tif",
+    "sha256": "8d96fb8d9eeaba259081aca8da329fee622aba5debed0a727176d3ef1e9915f9",
+    "license": "CC BY 4.0",
+    "citation": "Civico, R., Ortega-Ramos, V., Ricci, T. (2026). Tajogaite cone (La Palma, Spain) SfM DSM - July 2024. Distributed by OpenTopography.",
+    "survey_date": "2024-07-18",
+    "horizontal_crs": "EPSG:4083",
+    "vertical_datum": "EGM08-REDNAP Canarias",
+    "original_pixel_metres": 0.2001139999999981,
+    "original_shape": [
+      5882,
+      4654
+    ],
+    "source_geotransform": [
+      218900.63372316438,
+      0.2001139999999981,
+      0.0,
+      3169091.610575933,
+      0.0,
+      -0.2001140000000252
+    ]
+  },
+  "photo": {
+    "provider": "IGN Espa\u00f1a / PNOA 2024 / Sistema Cartogr\u00e1fico Nacional",
+    "service_url": "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=PNOA2024&STYLES=&SRS=EPSG:4083&BBOX=218900.634,3168160.28,220077.704,3169091.611&WIDTH=3924&HEIGHT=3104&FORMAT=image/jpeg",
+    "sha256": "912741c8c52661bf58138f81722b14b669755a148b8d03f62307fb5f089f9b9a",
+    "license": "CC BY 4.0",
+    "year": 2024,
+    "exact_capture_day": "not established; do not claim matched-flight",
+    "native_resolution_m": 0.2,
+    "requested_gsd_m": 0.3,
+    "size": [
+      3924,
+      3104
+    ],
+    "bbox_epsg4083": [
+      218900.634,
+      3168160.28,
+      220077.704,
+      3169091.611
+    ]
+  },
+  "width": 1178,
+  "height": 933,
+  "sample_spacing_m": 1.0,
+  "grid_easting_northing_first_center": [
+    218900.5,
+    3169091.5
+  ],
+  "origin_grid_col_row": [
+    848,
+    470
+  ],
+  "world_origin_easting_northing": [
+    219748.5,
+    3168621.5
+  ],
+  "world_axes": "east = origin_easting - world_x; north = origin_northing + world_z",
+  "resampling": "GDAL bilinear from original 20.0114 cm measured DSM to exact 1 m centers; no void fill; no smoothing beyond resample",
+  "nodata": -9999.0,
+  "raw_sha256": "bfc3029cdf33a45101e415049da5c69c6279a2dd1ed1019a1cdec1c5969b28e2",
+  "valid_posts": 891768,
+  "nodata_posts": 207306,
+  "physical_bounds_world": [
+    -142,
+    658,
+    -240,
+    240
+  ],
+  "physical_posts": 385281,
+  "physical_spacing_m": 1.0,
+  "height_datum_offset_m": 700.0,
+  "physical_min_max_m": [
+    773.9697265625,
+    1069.810791015625
+  ],
+  "launch_source_m": 1049.0235595703125,
+  "chunks": [
+    {
+      "file": "survey_00.bin",
+      "first_row": 0,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "07ced499964e606302dea8c081972c0412ec183e122d598bb34c7f86b4a6e88c",
+      "raw_sha256": "cebaa36a226d44ad1edaaf4113577fad9e86656de720e6f15d9f861bb01f474d"
+    },
+    {
+      "file": "survey_01.bin",
+      "first_row": 96,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "68009f97eba16d6453f35eb9ac98f5ca1e4caa7ae5fa84ab7db04b3493c8a2da",
+      "raw_sha256": "3b84c69335a01368392160a7f1b868eda3c83d3ed461bf46d5d90e9fb09a3800"
+    },
+    {
+      "file": "survey_02.bin",
+      "first_row": 192,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "23290d89968e65b27ec56a07a899ada116f3987c0cd01153e2651c4e0c4642c4",
+      "raw_sha256": "4b4ba084b8cde48046386bb8c6f9ea9241b848c4797f4128e7daa8c2be72bffb"
+    },
+    {
+      "file": "survey_03.bin",
+      "first_row": 288,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "49c35ae5d2dcc32d007af161d64e543c0144d1bf70b213ee495dc101f50a7ced",
+      "raw_sha256": "05e3e34129815499603eb7641d82e9339f8d9e1db29c13a06ff922d5aba5c9f8"
+    },
+    {
+      "file": "survey_04.bin",
+      "first_row": 384,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "1338b47361573e04daec489ee2f21aa131ffce54e1192a1937a4cdbcff5b8f3e",
+      "raw_sha256": "ba611a64b881805bcb06bfda3f3103166279f6748f0895ebe1ed136bead3443f"
+    },
+    {
+      "file": "survey_05.bin",
+      "first_row": 480,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "769717be3386a2053e6af695e4daefdb678fc9100f7bf582b4e70e3ec66b3811",
+      "raw_sha256": "96de24db2d9c72c72c2d727123a1589c61e75295b1fc2180ca122128dc35b1fd"
+    },
+    {
+      "file": "survey_06.bin",
+      "first_row": 576,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "010be22247f413c10bfeb5ad63b623525180660a16024a2616f60c1d93befe85",
+      "raw_sha256": "84356947fb99669c6963d6178f4baa00bab6b4bc138e1741c4c1c50ea8c02d27"
+    },
+    {
+      "file": "survey_07.bin",
+      "first_row": 672,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "63293662c6c455a606b18e71c5c2aea6cf6da109a7e4199b59d6a1bab3e706af",
+      "raw_sha256": "78b9f51c20d5d11084848d5aea5b887a0ad91c9818f081a50e32dc25da93bf05"
+    },
+    {
+      "file": "survey_08.bin",
+      "first_row": 768,
+      "rows": 96,
+      "raw_bytes": 452352,
+      "compressed_sha256": "e4ba0de39ba8ef4133cc50e67175d0244ad6b2af08a9a49cb5b6e865253878dc",
+      "raw_sha256": "82af6176cdba9f1aae43e2fc0e28a3affe5e96a77c881aa55be2b85c6b1910e2"
+    },
+    {
+      "file": "survey_09.bin",
+      "first_row": 864,
+      "rows": 69,
+      "raw_bytes": 325128,
+      "compressed_sha256": "d57461df1cba7ac021d5bb990569556c36513efd4c2e8074bb9e494c5555f0bd",
+      "raw_sha256": "48e07fcd6d0448a0665f4d9a518b90cde86e16b7a3bd7de76bc3a564b081620d"
+    }
+  ],
+  "authored_hazards_not_survey": true
+}
