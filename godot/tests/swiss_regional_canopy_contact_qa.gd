@@ -1,0 +1,92 @@
+extends SceneTree
+# Separate ordinary legal Free Exploration launch toward an admitted real
+# canopy-representative collidable trunk. Never move or force rolling tire.
+var failures:=0
+var out:=""
+func _initialize()->void:call_deferred("run")
+func check(ok:bool,label:String)->void:
+ print(("PASS " if ok else "FAIL ")+label);if not ok:failures+=1
+func capture(game:Node3D,name:String)->void:
+ if out.is_empty():return
+ var p:Transform3D=game.tire.global_transform
+ var v:Vector3=game.tire.linear_velocity
+ var c:Transform3D=game.director.global_transform
+ paused=true;RenderingServer.render_loop_enabled=true
+ for i in 24:await RenderingServer.frame_post_draw
+ var img:=root.get_texture().get_image()
+ check(img.save_png(out.path_join(name+".png"))==OK,"actual native settled canopy capture "+name)
+ check(game.tire.global_transform==p and game.tire.linear_velocity==v and game.director.global_transform==c,"actual physical contact and camera unchanged for canopy screenshot")
+ print("SWISS CANOPY FRAME ",JSON.stringify({"name":name,"tire":str(p),"velocity":str(v),"camera":str(c),"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name()}))
+ RenderingServer.render_loop_enabled=false;paused=false
+func run()->void:
+ Engine.max_fps=100
+ for arg in OS.get_cmdline_user_args():
+  if arg.begins_with("--capture-dir="):out=arg.trim_prefix("--capture-dir=")
+ if not out.is_empty():
+  if DisplayServer.get_name()=="headless":quit(2);return
+  DirAccess.make_dir_recursive_absolute(out);RenderingServer.render_loop_enabled=false
+ var runtime:=CareerRuntime.new();runtime.setup_exploration()
+ set_meta("swiss_stage_runtime",runtime)
+ var game:Node3D=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(game)
+ for i in 12:await physics_frame
+ var world:SwissTerrain=game.world;var landmarks:SwissLandmarks=game.landmarks
+ check(game.state=="READY" and landmarks.regional_canopy_count>0,"actual stage contains verified canopy physical proxy seats")
+ if landmarks.regional_canopy_count==0:quit(1);return
+ var pool:Array[Dictionary]=[]
+ for k in landmarks.regional_canopy_sites:
+  for site in landmarks.regional_canopy_sites[k]:
+   var p:=Vector2(site.p.x,site.p.z);var n:=world.normal_at(p.x,p.y)
+   if n.y<.94 or site.height<8.:continue
+   pool.append({"site":site,"flatness":n.y,"n":n})
+ pool.sort_custom(func(a,b):return a.flatness>b.flatness if a.flatness!=b.flatness else str(a.site.id)<str(b.site.id))
+ var selected:Dictionary={};var selected_q:=Vector2.ZERO;var selected_heading:=0.;var attempts:=0;var original_body:StaticBody3D
+ # Choose first actual legal pre-release route with clear straight trunk
+ # witness, ordered by near-flat measured terrain (no post-release retries).
+ for row in pool:
+  if attempts>=20:break
+  var site:Dictionary=row.site;var p:=Vector2(site.p.x,site.p.z)
+  var n:Vector3=row.n;var dir:=Vector2(n.x,n.z)
+  if dir.length_squared()<.0001:dir=Vector2(1,0)
+  else:dir=dir.normalized()
+  var q:=p-dir*4.5
+  if world.normal_at(q.x,q.y).y<.94 or world.in_lake(q.x,q.y):continue
+  var heading:=fposmod(rad_to_deg(atan2(dir.x,-dir.y)),360.)
+  game.heading=heading;attempts+=1
+  var placed:Dictionary=await game.explore_place(q,"suv")
+  print("SWISS CANOPY APPROACH ",JSON.stringify({"id":site.id,"point":str(q),"heading":heading,"legal":placed}))
+  if not placed.get("ok",false):continue
+  if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
+  for i in 5:await physics_frame
+  if not landmarks.active_trunks.has(site.id):continue
+  var trunk:StaticBody3D=landmarks.active_trunks[site.id]
+  if trunk.get_meta("swiss_source_canopy_id","")!=site.id:continue
+  var height:=trunk.position.y+.9
+  var ray:=PhysicsRayQueryParameters3D.create(Vector3(q.x,height,q.y),Vector3(p.x,height,p.y),1,[game.tire.get_rid()])
+  var hit:=root.world_3d.direct_space_state.intersect_ray(ray)
+  if hit.is_empty() or hit.collider!=trunk:continue
+  var reason:=FreeExplorePlacement.release_safe(game,world,q,game.spec,deg_to_rad(heading-90.0))
+  if not reason.is_empty():continue
+  selected=site;selected_q=q;selected_heading=heading;original_body=trunk;break
+ check(not selected.is_empty(),"first legal ordinary approach to measured canopy representative trunk found")
+ if selected.is_empty():print("SWISS CANOPY NO APPROACH ",attempts," of ",pool.size());quit(1);return
+ check(absf(original_body.position.y-world.height(original_body.position.x,original_body.position.z))<.002,"actual source trunk seat matches physical world height")
+ await capture(game,"01-real-canopy-approach")
+ check(game.launch(CareerLaunchProfile.speed_range(game.spec).y,selected_heading),"ordinary public capped SUV launch toward real canopy representative")
+ if game.state!="RUNNING":quit(1);return
+ var witness:Dictionary={}
+ for tick in 2400:
+  await physics_frame
+  for h in game.tire.surface_manifolds:
+   if not is_instance_valid(h.collider) or h.collider.get_meta("swiss_source_canopy_id","")!=selected.id:continue
+   if h.impulse<=.00001:continue
+   witness={"id":selected.id,"tick":tick,"point":str(h.point),"incoming":str(h.incoming),"outgoing":str(h.velocity),"impulse_ns":h.impulse,"path_m":game.path_length,"mass_kg":game.tire.mass,"score":game.stage_score,"previously_authored_target_hits":game.hit_ids.size(),"tree_canopy_height_m":selected.height,"representative_trunk_radius":selected.radius,"world_p":str(selected.p),"launch_q":str(selected_q),"launch_heading":selected_heading}
+   break
+  if not witness.is_empty():break
+  if game.state!="RUNNING":break
+ check(not witness.is_empty(),"actual nonzero Jolt solver contact on representative source canopy trunk")
+ if not witness.is_empty():await capture(game,"02-actual-source-canopy-trunk-impact")
+ print("SWISS CANOPY IMPACT ",JSON.stringify(witness))
+ var result:Dictionary=landmarks.regional_canopy_stats
+ print("SWISS CANOPY SOURCE RUNTIME ",JSON.stringify(result))
+ game.queue_free();for i in 3:await process_frame
+ quit(0 if failures==0 else 1)

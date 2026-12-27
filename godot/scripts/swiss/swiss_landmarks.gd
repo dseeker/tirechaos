@@ -9,6 +9,10 @@ var active_trunks:Dictionary={}
 var forest_fill_sites:Dictionary={}
 var fill_far_forest:Dictionary={}
 var forest_fill_count:=0
+var regional_canopy_sites:Dictionary={}
+var regional_canopy_far:Dictionary={}
+var regional_canopy_stats:Dictionary={}
+var regional_canopy_count:=0
 const ROAD_LAYOUT=preload("res://scripts/swiss/swiss_last_light_road_layout.gd")
 const ROAD_FOREST=preload("res://scripts/swiss/swiss_last_light_road_forest.gd")
 var road_forest:Variant
@@ -315,7 +319,72 @@ func configure_forest_fill(targets:SwissTargetField)->void:
 			forest_fill_sites[k]=sites
 			if show_visual:fill_far_forest[k]=_instances(far_mesh,far,o,0,0)
 	print("SWISS FOREST authentic terrain habitat additional physical tree sites=",forest_fill_count)
+	_configure_regional_canopy(targets)
 	_configure_road_forest(targets)
+# Supplement old authored gameplay trees only with verified representative
+# canopy peaks, respecting existing collision/target placement constraints.
+# Original site dictionaries and RNG are not modified; all admitted source
+# trees use the same actual near physical trunk machinery as other trees.
+func _configure_regional_canopy(targets:SwissTargetField)->void:
+	if not world.regional_source or WebProfile.compatibility() or "--swiss-regional-canopy-source" not in OS.get_cmdline_user_args():return
+	var source:Variant=load("res://scripts/swiss/swiss_regional_canopy_sites.gd")
+	var rows:Array=source.load_seats()
+	if rows.is_empty():push_warning("Verified Swiss regional canopy unavailable; original trees retained");return
+	var used:Dictionary={}
+	for k in tree_sites:
+		for s in tree_sites[k]:
+			var q:=Vector2(s.p.x,s.p.z)
+			var c:=Vector2i(floori(q.x/8.),floori(q.y/8.))
+			if not used.has(c):used[c]=[]
+			used[c].append(q)
+	for k in forest_fill_sites:
+		for s in forest_fill_sites[k]:
+			var q:=Vector2(s.p.x,s.p.z)
+			var c:=Vector2i(floori(q.x/8.),floori(q.y/8.))
+			if not used.has(c):used[c]=[]
+			used[c].append(q)
+	var reject:Dictionary={"existing_tree":0,"target":0,"structure":0,"surface":0}
+	for row in rows:
+		var q:=Vector2(float(row.world_x),float(row.world_z))
+		if world.in_lake(q.x,q.y) or world.normal_at(q.x,q.y).y<.65:
+			reject.surface+=1;continue
+		var uc:=Vector2i(floori(q.x/8.),floori(q.y/8.))
+		var tc:=Vector2i(floori(q.x/6.),floori(q.y/6.))
+		var clear:=true
+		for dy in [-1,0,1]:
+			for dx in [-1,0,1]:
+				for prev:Vector2 in used.get(uc+Vector2i(dx,dy),[]):
+					if prev.distance_squared_to(q)<36.:clear=false
+		if not clear:reject.existing_tree+=1;continue
+		for dy in [-2,-1,0,1,2]:
+			for dx in [-2,-1,0,1,2]:
+				for prev:Vector2 in targets.occupied.get(tc+Vector2i(dx,dy),[]):
+					if prev.distance_squared_to(q)<64.:clear=false
+		if not clear:reject.target+=1;continue
+		for footprint in foundation_records.values():
+			if q.distance_to(footprint.center)<Vector2(footprint.size).length()*.5+3.:clear=false;break
+		if not clear:reject.structure+=1;continue
+		var height:float=row.measured_height_above_dtm_m
+		var p:=Vector3(q.x,world.height(q.x,q.y),q.y);var k:=world._chunk_key(p)
+		var x:=int(row.cell[0]);var z:=int(row.cell[1])
+		var yaw:=float(posmod(x*73856093 ^ z*19349663,6283))*.001
+		var site:Dictionary={"p":p,"height":height,"radius":clampf(height*.019,.12,.65),"id":"SWISS-FOREST-SOURCE-%d-%d"%[x,z],"yaw":yaw,"width":1.0,"tile":k,"measured_canopy":true}
+		if not regional_canopy_sites.has(k):regional_canopy_sites[k]=[]
+		regional_canopy_sites[k].append(site);regional_canopy_count+=1
+		if not used.has(uc):used[uc]=[]
+		used[uc].append(q)
+	if show_visual:
+		var mesh:=SwissMatureSpruce.distant_mesh()
+		for k in regional_canopy_sites:
+			var o:=world._chunk_origin(k);var far:Array[Transform3D]=[]
+			for site in regional_canopy_sites[k]:
+				var p:Vector3=site.p;p.y=_visible_height(Vector2(p.x,p.z),k)
+				var height:float=site.height
+				far.append(Transform3D(Basis(Vector3.UP,site.yaw).scaled(Vector3.ONE*height),p-o))
+			regional_canopy_far[k]=_instances(mesh,far,o,0,0)
+	regional_canopy_stats={"measured_representative_peaks":rows.size(),"admitted_physical_proxy_sites":regional_canopy_count,"exclusions":reject,"original_tree_count":tree_count,"original_fill_count":forest_fill_count,"source_manifest_sha256":source.SHA}
+	print("SWISS REGIONAL CANOPY ",JSON.stringify(regional_canopy_stats))
+
 func _configure_road_forest(targets:SwissTargetField)->void:
 	if not road_mode or road_forest!=null:return
 	var profile:=ROAD_FOREST.new();add_child(profile)
@@ -330,7 +399,7 @@ func _configure_road_forest(targets:SwissTargetField)->void:
 	if not ready:push_warning("Swiss road artwork incomplete; fixture must not claim visual acceptance")
 	print("ROAD SHARED PHYSICAL SITES removed_old=",road_removed_old_tree_count,"/",road_removed_old_fill_count," new=",profile.sites.size())
 func _all_tree_sites(k:Vector2i)->Array:
-	return tree_sites.get(k,[])+forest_fill_sites.get(k,[])
+	return tree_sites.get(k,[])+forest_fill_sites.get(k,[])+regional_canopy_sites.get(k,[])
 
 func _far_fir_mesh()->ArrayMesh:
 	# Tapered layered crown with staggered tier heights and angular branch
@@ -367,6 +436,7 @@ func sync(p:Vector3)->void:
 		var site:Dictionary=wanted[id];var b:=StaticBody3D.new();b.position=site.p
 		if enhanced_visual:b.position.y=world.height(b.position.x,b.position.z)
 		b.collision_layer=1;b.collision_mask=0;b.add_to_group("swiss_tree")
+		if bool(site.get("measured_canopy",false)):b.set_meta("swiss_source_canopy_id",site.id);b.set_meta("canopy_height_m",site.height)
 		var c:=CollisionShape3D.new();var shape:=CylinderShape3D.new();shape.radius=site.radius;shape.height=site.height*.65;c.shape=shape;c.position.y=shape.height*.5;b.add_child(c);add_child(b);active_trunks[id]=b
 	for id in active_trunks.keys():
 		if not wanted.has(id):
@@ -467,6 +537,7 @@ func _sync_visual_forest(p:Vector3)->void:
 	for k in tiles:
 		_update_far_trees(k,far_forest,tree_sites)
 		_update_far_trees(k,fill_far_forest,forest_fill_sites)
+		_update_far_trees(k,regional_canopy_far,regional_canopy_sites)
 	previous_render_tiles.clear()
 	for k in world.fine:previous_render_tiles[k]=true
 func _update_far_trees(k:Vector2i,batches:Dictionary,sites:Dictionary)->void:
