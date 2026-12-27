@@ -8,5 +8,8 @@
   "license": "MIT; included LICENSE.txt",
   "engine_verified": "Godot 4.8.stable.official.6b1d9928d Linux x86_64 native runtime ClassDB and data import",
   "installation_docs": "https://terrain3d.readthedocs.io/en/1.1/docs/installation.html",
-  "scope": "Optional desktop visual-only clipmap; near actual collision geometry remains authoritative SwissTerrain. Install explicitly in isolated dev checkout; no default/browser dependency."
+  "scope": "Optional desktop visual-only clipmap backend for measured source terrain adapters; original local physical terrain remains authoritative. Existing Swiss/Caldera and isolated opt-in Highland review reuse this single official pin. No default or browser dependency.",
+  "source_commit": "629bbd65526bbdc3d1aa371840c7028055c30b02",
+  "annotated_tag_object": "f1034f45a4fe2435404d2c8ad5c3c8e5e087ecb8",
+  "upstream_release_asset_id": 701047219
 }

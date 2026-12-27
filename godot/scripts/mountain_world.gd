@@ -66,6 +66,7 @@ var regional_landcover_art:RegionalLandcoverArt
 var caldera_rock_landscape:CalderaRockLandscape
 var regional_stream:RegionalTerrainStream
 var caldera_clipmap:CalderaTerrain3DBridge
+var highland_clipmap:HighlandTerrain3DBridge
 var enable_regional_caldera:=false
 var regional_cartons:Array[DescentTarget]=[]
 var caldera_expedition_sites:Array[Dictionary]=[]
@@ -700,6 +701,10 @@ func _terrain() -> void:
 			if exterior.setup(regional_profile,highland_survey_art,"--highland-survey-halo" in OS.get_cmdline_user_args()):
 				highland_survey_exterior=exterior;add_child(exterior)
 			else:exterior.free()
+		if regional_profile is HighlandSurveyTerrain and HighlandTerrain3DBridge.requested():
+			highland_clipmap=HighlandTerrain3DBridge.new()
+			add_child(highland_clipmap)
+			highland_clipmap.configure(regional_profile,highland_survey_art,regional_stream,mat)
 		if regional_profile is CalderaRadialRegion and "--caldera-terrain3d" in OS.get_cmdline_user_args():
 			caldera_clipmap=CalderaTerrain3DBridge.new()
 			add_child(caldera_clipmap)
@@ -715,6 +720,9 @@ func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 	if is_instance_valid(highland_playable_canopy):highland_playable_canopy.sync(p,v)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.sync(p,v)
 	if is_instance_valid(caldera_rock_landscape) and is_instance_valid(caldera_rock_landscape.distributed):caldera_rock_landscape.distributed.sync(p,v)
+	if is_instance_valid(highland_clipmap):
+		highland_clipmap.set_camera(get_viewport().get_camera_3d())
+		highland_clipmap.sync(p,v)
 	if is_instance_valid(caldera_clipmap):
 		caldera_clipmap.set_camera(get_viewport().get_camera_3d())
 		caldera_clipmap.sync(p)
