@@ -3,8 +3,6 @@ name: V3 actual exported Web fully faded reserve acceptance
 # Deliberate artifact-only opt-in. Unlike deploy.yml, this workflow has no
 # Pages permissions, deployment, release publication, or automatic trigger.
 on:
-  push:
-    branches: ['godot/vegetation-temporal-faded-reclaim-qa']
   workflow_dispatch:
 
 permissions:

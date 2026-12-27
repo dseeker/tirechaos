@@ -1,4 +1,4 @@
-name: V3 actual native fully faded reserve matched film and legal cruise
+name: V3 legacy physical parity with actual first60 native frames
 on:
   push:
     branches: ['godot/vegetation-temporal-faded-reclaim-qa']
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [crate-stable, cruise-stable, cruise-legacy]
+        shot: [cruise-legacy]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder
@@ -52,7 +52,7 @@ jobs:
           fi
           take_mode=${shot%-*}; arm=${shot##*-}
           extra=(--v04-world-preview)
-          if [[ "$arm" == legacy ]]; then extra+=(--legacy-ground-stream --vegetation-skip-post); fi
+          if [[ "$arm" == legacy ]]; then extra+=(--legacy-ground-stream --vegetation-skip-post --vegetation-physical-parity); fi
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/vegetation_temporal_native_qa.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="$take_mode" --film-arm=base --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Validate actual measured roots and encode native frames
@@ -64,7 +64,7 @@ jobs:
           from pathlib import Path
           p=Path('take/frames'); d=json.load(open(p/'vegetation-world-roots.json')); t=json.load(open(p/'take.json'))
           expected=60 if d['take']=='crate' else 120
-          assert len(d['rows'])==expected and len(t['rows'])==expected
+          assert len(d['rows'])==expected and len(t['rows'])==expected and sum(int(row['actual_rendered_frame']) for row in t['rows'])==60
           for m in ['3','6','12']:
             vals=[x['pop'][m] for x in d['rows']]
             print('ROOT POP',m,'m',{k:sum(v[k] for v in vals) for k in ('added_common','removed_common','visible_added','visible_removed','lod_changed')},'initial',vals[0]['current'],'final',vals[-1]['current'],'max add',max(x['added_common'] for x in vals))
@@ -88,5 +88,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: vegetation-v3-actual-${{ matrix.shot }}-review
+          name: vegetation-v3-legacy-physical-parity
           path: take/

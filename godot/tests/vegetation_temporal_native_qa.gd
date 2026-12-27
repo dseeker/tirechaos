@@ -5,6 +5,8 @@ extends SceneTree
 const Runtime=preload("res://scripts/career_runtime.gd")
 const N:=60
 const CRUISE_N:=120
+signal actual_process_sample_ready
+func _deferred_process_sample()->void:actual_process_sample_ready.emit()
 var post_review:Dictionary={}
 var g:Node3D
 var output:=""
@@ -208,18 +210,21 @@ func vegetation_sample(i:int,cam:Camera3D)->Dictionary:
 	if i%5==0:print("ACTUAL VEGETATION ",JSON.stringify({"frame":i,"pop":out.pop,"ecology":out.ecology,"center":out.stream_center}))
 	return out
 
-func snap(i:int)->bool:
+func snap(i:int,captured:=true)->bool:
 	var p:Vector3=g.tire.global_position
 	var cam:Camera3D=g.director if take=="everest" else g.camera
 	var v:Vector3=g.tire.linear_velocity
-	var img:=root.get_texture().get_image()
-	if img==null or img.is_empty() or img.get_size()!=Vector2i(1280,720):
-		printerr("Incorrect actual viewport ",img.get_size() if img else Vector2i.ZERO);return false
 	var name:="frame_%04d.png"%i
-	if img.save_png(output.path_join(name))!=OK:return false
+	var rendered_sha:=""
+	if captured:
+		var img:=root.get_texture().get_image()
+		if img==null or img.is_empty() or img.get_size()!=Vector2i(1280,720):
+			printerr("Incorrect actual viewport ",img.get_size() if img else Vector2i.ZERO);return false
+		if img.save_png(output.path_join(name))!=OK:return false
+		rendered_sha=FileAccess.get_sha256(output.path_join(name))
 	var spec_radius:float=g.radius if take=="everest" else g.effective_spec().radius
 	var projected:=cam.unproject_position(p).distance_to(cam.unproject_position(p+cam.global_basis.x*spec_radius))*2.0
-	var row:={"frame":i,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"spin":LabTrace.vec(g.tire.angular_velocity),"score":g.stage_score,"state":g.state,"camera":LabTrace.vec(cam.global_position),"framed":cam.is_position_in_frustum(p),"diameter_px":projected,"clearance_m":p.y-g.world.height(p.x,p.z)-spec_radius,"sha256":FileAccess.get_sha256(output.path_join(name))}
+	var row:={"frame":i,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"spin":LabTrace.vec(g.tire.angular_velocity),"score":g.stage_score,"state":g.state,"camera":LabTrace.vec(cam.global_position),"framed":cam.is_position_in_frustum(p),"diameter_px":projected,"clearance_m":p.y-g.world.height(p.x,p.z)-spec_radius,"sha256":rendered_sha,"actual_rendered_frame":captured}
 	if take=="everest":
 		row["simulation_s"]=g.elapsed
 		row["hits"]=g.physical_hits
@@ -267,10 +272,19 @@ func run()->void:
 	else:
 		if not await setup_crate():quit(4);return
 	RenderingServer.render_loop_enabled=true
+	var parity_only:bool="--vegetation-physical-parity" in OS.get_cmdline_user_args()
 	for i in (CRUISE_N if take=="cruise" else N):
+		var captured:=not parity_only or i<60
+		if not captured:RenderingServer.render_loop_enabled=false
 		await process_frame
-		await RenderingServer.frame_post_draw
-		if not snap(i):quit(5);return
+		if captured:await RenderingServer.frame_post_draw
+		else:
+			# Actual solver and director continue at the same fixed clock.
+			# Sample at deferred idle after real process callbacks; no claim
+			# that telemetry-only rows are rendered footage.
+			call_deferred("_deferred_process_sample")
+			await actual_process_sample_ready
+		if not snap(i,captured):quit(5);return
 		if g.state!="RUNNING":printerr("Run terminated at frame ",i," ",g.state);quit(6);return
 	if take=="cruise":
 		var path:=float(g.path_length) if "path_length" in g else Vector3(initial.position[0],initial.position[1],initial.position[2]).distance_to(g.tire.global_position)
