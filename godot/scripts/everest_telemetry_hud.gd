@@ -6,6 +6,9 @@ var title:Label
 var numbers:Label
 var motion:Label
 var status:Label
+var bottom_reserve:=0.0
+const BOTTOM_MARGIN:=24.0
+const BASE_HEIGHT:=126.0
 func _ready() -> void:
 	layer=10
 	panel=PanelContainer.new()
@@ -14,6 +17,9 @@ func _ready() -> void:
 	panel.offset_right=410
 	panel.offset_top=-150
 	panel.offset_bottom=-24
+	# A growing translated/status label must grow up, never off-screen.
+	panel.grow_vertical=Control.GROW_DIRECTION_BEGIN
+	panel.grow_horizontal=Control.GROW_DIRECTION_END
 	panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color("#101b28d9")
@@ -33,6 +39,8 @@ func _ready() -> void:
 	numbers=_label(col,22,Color.WHITE)
 	motion=_label(col,16,Color("#e2e8ef"))
 	status=_label(col,15,Color("#ffce88"))
+	panel.minimum_size_changed.connect(_layout_bottom,CONNECT_DEFERRED)
+	call_deferred("_layout_bottom")
 func _label(parent:Control,size:int,tint:Color) -> Label:
 	var item:=Label.new()
 	item.add_theme_font_size_override("font_size",size)
@@ -51,5 +59,12 @@ func refresh(d:Dictionary) -> void:
 # overlapping location. Running view restores the original bottom location.
 func reserve_bottom(height:float)->void:
 	if not is_instance_valid(panel):return
-	panel.offset_top=-150-height
-	panel.offset_bottom=-24-height
+	bottom_reserve=maxf(0.0,height)
+	_layout_bottom()
+
+func _layout_bottom()->void:
+	if not is_instance_valid(panel):return
+	var minimum:=panel.get_combined_minimum_size()
+	var edge:=-BOTTOM_MARGIN-bottom_reserve
+	panel.offset_bottom=edge
+	panel.offset_top=edge-maxf(BASE_HEIGHT,minimum.y)

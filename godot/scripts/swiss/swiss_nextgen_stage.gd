@@ -14,6 +14,8 @@ const RELEASES:=[Vector2(-30,-90),Vector2(-10,10),Vector2(70,50),SwissTerrain.TR
 const RELEASE_NAMES:=["NORTH RIDGE","SUMMIT CREST","SOUTH SHOULDER","TRUE SUMMIT 2841m","SOUTHWEST RIDGE"]
 var release_index:=1
 var director:EverestScaleDirector
+var regional_canopy_camera:Variant=null
+var regional_canopy_camera_ready:=false
 var hud:EverestTelemetryHUD
 var targets:SwissTargetField
 const LAST_LIGHT_DRESS=preload("res://scripts/swiss/swiss_last_light_set_dress.gd")
@@ -377,6 +379,12 @@ func _process(delta:float)->void:
 		if WebProfile.compatibility():director.fov=65.0
 		director.look_at(p+aim*6.5)
 	else:director.track(world,tire,radius,delta/maxf(Engine.time_scale,.01),state=="RUNNING")
+	if world.regional_source and landmarks.regional_canopy_count>0 and "--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args() and not WebProfile.compatibility():
+		if not regional_canopy_camera_ready:
+			regional_canopy_camera_ready=true
+			regional_canopy_camera=load("res://scripts/swiss/swiss_regional_canopy_camera.gd").new()
+			if not regional_canopy_camera.configure(landmarks):regional_canopy_camera=null
+		if regional_canopy_camera!=null:regional_canopy_camera.resolve(director,tire,delta,state=="READY")
 	if state=="RUNNING":_sample_camera()
 	if is_instance_valid(hud):
 		var d:Dictionary=director.telemetry()
@@ -389,8 +397,8 @@ func _process(delta:float)->void:
 	if career.exploring() and controls!=null:
 		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\nF7 MAP  •  NO CAREER RECORD"
 		if is_instance_valid(exploration_launch_panel):
-			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
 			exploration_launch_panel.reflect(state,heading,power,CareerLaunchProfile.speed_range(spec),true,stage_score,hit_ids.size(),shots_left,false)
+			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
 			exploration_launch_panel.summary.text="SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
 			exploration_launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
 			exploration_launch_panel.garage_button.text="MAP [F7]"

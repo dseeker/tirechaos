@@ -381,7 +381,7 @@ func _configure_regional_canopy(targets:SwissTargetField)->void:
 	if show_visual:
 		if is_instance_valid(near_trunks_visual):
 			regional_canopy_extra_trunks=_bounded_batch("ExactMeasuredCanopyTrunksBeyondCrownLOD",near_trunks_visual.multimesh.mesh,REGIONAL_TRUNK_VISUAL_CAP)
-		var mesh:=SwissMatureSpruce.distant_mesh()
+		var mesh:=SwissMatureSpruce.regional_elevation_mesh() if "--swiss-regional-elevation-canopy" in OS.get_cmdline_user_args() else SwissMatureSpruce.distant_mesh()
 		for k in regional_canopy_sites:
 			var o:=world._chunk_origin(k);var far:Array[Transform3D]=[]
 			for site in regional_canopy_sites[k]:

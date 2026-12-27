@@ -68,3 +68,20 @@ static func distant_mesh()->ArrayMesh:
 	var mesh:=st.commit();var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/swiss_spruce_impostor.gdshader");mat.set_shader_parameter("spruce_atlas",load(FOLDER+"spruce_actual_impostor.png"));mesh.surface_set_material(0,mat)
 	return mesh
+
+# Source-only multi-elevation alpha impostor from actual LOD2 triangle atlas.
+# Horizontal/oblique/vertical source views; still two triangles per distant tree.
+static func regional_elevation_mesh()->ArrayMesh:
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in [0,1,2,0,2,3]:
+		var positions:=[Vector3(-.625,-.625,0),Vector3(-.625,.625,0),Vector3(.625,.625,0),Vector3(.625,-.625,0)]
+		var uv:=[Vector2(0,1),Vector2(0,0),Vector2(1,0),Vector2(1,1)]
+		st.set_uv(uv[i]);st.set_normal(Vector3.FORWARD);st.add_vertex(positions[i])
+	var mesh:=st.commit();var mat:=ShaderMaterial.new()
+	mat.shader=preload("res://shaders/swiss_regional_spruce_elevation_impostor.gdshader")
+	mat.set_shader_parameter("source_atlas",load(FOLDER+"spruce_regional_elevation_atlas.png"))
+	mesh.surface_set_material(0,mat)
+	# Geometry shifts center to half physical height in the vertex shader.
+	# Conservative local bounds prevent near-frustum crown clipping.
+	mesh.custom_aabb=AABB(Vector3(-.8,-.4,-.8),Vector3(1.6,1.8,1.6))
+	return mesh
