@@ -14,10 +14,27 @@ uniform float leaf_gain=1.2;
 uniform float leaf_backlight=.10;
 varying float blade_weight;
 varying vec3 variation;
+uniform bool stable_stream=false;
+uniform vec3 stream_camera=vec3(0.0);
+uniform vec2 core_fade=vec2(58.0,78.0);
+uniform vec2 detail_fade=vec2(18.0,30.0);
+uniform vec2 close_fade=vec2(9.0,17.0);
+varying float plant_coverage;
 void vertex(){
  vec3 origin=MODEL_MATRIX[3].xyz;
  blade_weight=clamp(VERTEX.y/max(height_m,.025),0.0,1.0);
  variation=INSTANCE_CUSTOM.rgb;
+ plant_coverage=1.0;
+ if(stable_stream){
+  // Stable per-root layer and camera-space distance in world metres. The
+  // same visual-camera uniform is used by depth/shadow passes as well.
+  vec2 limits=INSTANCE_CUSTOM.a<.25?core_fade:(INSTANCE_CUSTOM.a<.75?detail_fade:close_fade);
+  float remain=1.0-smoothstep(limits.x,limits.y,length(origin.xz-stream_camera.xz));
+  // World-root variation staggers individual cutout coverage across the
+  // wide overlap. No screen-space temporal noise or renderer-only HLOD.
+  float rank=variation.b*.60;
+  plant_coverage=smoothstep(rank,rank+.40,remain);
+ }
  float wind=(sin(origin.x*.21+origin.z*.18-clock*1.5+variation.r*6.28)+.32*sin(origin.z*.51+clock*2.7));
  float near_tire=1.0-smoothstep(.12,1.15,length(origin.xz-tire_position.xz));
  VERTEX.x+=height_m*.09*wind*wind_response*blade_weight*blade_weight;
@@ -26,7 +43,7 @@ void vertex(){
 }
 void fragment(){
  vec4 tex=texture(plant_color,UV);
- ALPHA=tex.a;
+ ALPHA=tex.a*plant_coverage;
  ALPHA_SCISSOR_THRESHOLD=alpha_cutoff;
  // Actual photographed/source color. Low stems are naturally dark
  // inside their own canopy; no projected terrain stripes or fake discs.

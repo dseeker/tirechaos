@@ -616,6 +616,7 @@ func _deactivate(i:int)->void:
 	if group.resident==0:group.node.multimesh.mesh=models[d.sku].ultra_far;group.tier=0
 
 func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
+	if is_instance_valid(ground_ecology):ground_ecology.prime_tire(position)
 	if plans.is_empty():return
 	var p:=Vector2(position.x,position.z)
 	var radius:=(145.0 if stage==0 else 190.0)+clampf(velocity.length()*.75,0.0,100.0)
