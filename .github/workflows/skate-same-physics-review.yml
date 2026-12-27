@@ -1,0 +1,67 @@
+name: Actual Skate versus human eye same-physics native gameplay
+on:
+  push:
+    branches: ['godot/skate-camera-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [skate-gameplay]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install checked native renderer and encoder
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil ffmpeg
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Capture actual game engine at fixed timestep without time-lapse
+        run: |
+          set -euo pipefail
+          mkdir -p take/frames
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("godot/scripts/impact_cinematic.gd")
+          s=p.read_text(); old='var dt:=deterministic if DisplayServer.get_name()=="headless" else measured'; assert old in s
+          p.write_text(s.replace(old,'var dt:=deterministic if DisplayServer.get_name()=="headless" or "--trailer-fixed-clock" in OS.get_cmdline_user_args() else measured'))
+          PY
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
+          extra=(--v04-world-preview)
+          for arm in chase skate; do
+            mkdir -p "take/$arm"
+            XDG_DATA_HOME="$RUNNER_TEMP/native-data-$arm" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg-$arm" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/skate_same_physics_native_qa.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --arm="$arm" --capture-dir="$PWD/take/$arm" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee "take/$arm/render.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Film motion blur inactive' "take/$arm/render.log"
+          done
+      - name: Encode contiguous raw frames and validate decoded motion
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 godot/tools/review_skate_same_physics.py take
+          for arm in chase skate; do
+            ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i "take/$arm/frame_%04d.png" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an "take/$arm/actual-skate-gameplay-720p30.mp4"
+            ffmpeg -v error -i "take/$arm/actual-skate-gameplay-720p30.mp4" -f null -
+            for file in take/$arm/frame_*.png; do case "$file" in *0008.png|*0020.png|*0040.png|*0059.png) ;; *) rm "$file";; esac; done
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: actual-skate-gameplay-review
+          path: take/

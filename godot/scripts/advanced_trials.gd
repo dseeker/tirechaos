@@ -1094,7 +1094,7 @@ func _process(delta:float) -> void:
 		var v:Vector3=tire.linear_velocity
 		if not skate.active:skate.resume(camera)
 		camera.fov=SkateCameraRig.VERTICAL_FOV
-		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,Callable(),SkateCameraRig.comfort(camera),_trial_radius())
+		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,_height,SkateCameraRig.comfort(camera),_trial_radius())
 		camera_pos=camera.position;camera_focus=skate.focal
 		foley.update_roll(v.length(),true,0,"DIRT",p,false,false)
 		_update_trial_optics(delta)

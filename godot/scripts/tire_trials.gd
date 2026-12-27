@@ -323,7 +323,7 @@ func _process(delta: float) -> void:
 		var v:Vector3=active_tire.linear_velocity
 		if not skate.active:skate.resume(camera)
 		camera.fov=SkateCameraRig.VERTICAL_FOV
-		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,Callable(),SkateCameraRig.comfort(camera),selected_radius())
+		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,_camera_ground,SkateCameraRig.comfort(camera),selected_radius())
 		camera_pos=camera.position;camera_focus=skate.focal
 		foley.update_roll(v.length(),true,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",p,false,false)
 		_update_trial_optics(delta)
@@ -361,6 +361,10 @@ func _process(delta: float) -> void:
 	if is_instance_valid(active_tire):
 		foley.update_roll(active_tire.linear_velocity.length(),state==State.ROLLING,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",active_tire.position,false,false)
 	_update_trial_optics(delta)
+
+func _camera_ground(x:float,z:float)->float:
+	# Actual lane top and surrounding authored floor top.
+	return 0.0 if absf(z)<=3.0 and x>=-17.0 and x<=19.0 else -.37
 
 func _update_trial_optics(dt:float)->void:
 	# Indoor key lights are not the sun. Keep only lens curvature/dispersion.

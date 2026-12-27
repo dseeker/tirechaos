@@ -39,15 +39,17 @@ func observe(game:Node,body:Node3D,drone:RefCounted,label:String,max_ticks:int=2
 func observe_skate(game:Node,body:Node3D,rig:SkateCameraRig,label:String,max_ticks:int=100)->void:
 	var init:Vector3=body.global_position
 	var samples:=0;var framed:=0;var near_ground:=0;var clear:=0
+	var min_eye:=INF;var max_eye:=-INF;var safety:=0
 	for i in max_ticks:
 		await physics_frame
 		if not is_instance_valid(body):break
 		if not rig.active or rig.last.is_empty():continue
 		samples+=1;framed+=int(bool(rig.last.framed));clear+=int(bool(rig.last.camera_sphere_clear))
 		near_ground+=int(float(rig.last.ground_eye_m)<1.3 and float(rig.last.ground_eye_m)>=.27)
+		min_eye=minf(min_eye,float(rig.last.ground_eye_m));max_eye=maxf(max_eye,float(rig.last.ground_eye_m));safety+=int(bool(rig.last.safety))
 	check(samples>25 and body.global_position.distance_to(init)>.25,label+" real moving default Skate Cam")
 	check(framed>samples*.88 and near_ground>samples*.55 and clear==samples,label+" ground-relative operator, actual body framed and sphere safe")
-	print("DEFAULT SKATE ",label," frames=",samples," framed=",framed," near_ground=",near_ground," safe=",clear," actual_move=",body.global_position.distance_to(init))
+	print("DEFAULT SKATE ",label," frames=",samples," framed=",framed," near_ground=",near_ground," safe=",clear," actual_move=",body.global_position.distance_to(init)," eye=",min_eye,"..",max_eye," explicit_safety_frames=",safety)
 	if not output.is_empty():
 		RenderingServer.render_loop_enabled=true
 		await process_frame;await RenderingServer.frame_post_draw

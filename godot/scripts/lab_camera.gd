@@ -17,7 +17,7 @@ func cycle() -> void:
 func on_impact() -> void:
 	if view == View.DIRECTOR:impact_shot = 2.2
 
-func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,velocity:Vector3=Vector3.ZERO,long_course:bool=false) -> void:
+func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,velocity:Vector3=Vector3.ZERO,long_course:bool=false,ground:Callable=Callable()) -> void:
 	if view==View.FORMATION:
 		skate.reset()
 		impact_shot=0.0
@@ -32,7 +32,7 @@ func update_shot(delta: float, target: Vector3, active: bool,radius:float=.4,vel
 	if active and (view==View.SKATE or (view==View.DIRECTOR and impact_shot<=0.0)):
 		if not skate.active and initialized:skate.resume(self)
 		fov=SkateCameraRig.VERTICAL_FOV
-		skate.step(self,target,velocity,delta,null,Callable(),SkateCameraRig.comfort(self),radius)
+		skate.step(self,target,velocity,delta,null,ground,SkateCameraRig.comfort(self),radius)
 		focal=skate.focal;initialized=true
 		return
 	if skate.active:skate.reset()

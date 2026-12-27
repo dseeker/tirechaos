@@ -379,7 +379,7 @@ func _abort_soft(reason: String) -> void:
 
 func _process(delta: float) -> void:
 	var velocity:Vector3=tire.linear_velocity if tire is RigidBody3D else Vector3.RIGHT*current_speed
-	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity,full_course)
+	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity,full_course,arena.surface_height)
 	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),("LAB_SKATE_CAM" if camera.skate.active else "LAB_WIDE") if active else "LAUNCH_WIDE",camera,self if full_course else null,null,3 if quality else 0)
 	if is_instance_valid(metrics_label):
 		metrics_label.text = "%05d  SCORE    %02d / %02d  TARGETS\n%4.1f s   %4.1f km/h   PEAK %4.1f km/h\nTRAVEL %.1f m   %s" % [score,knocked,arena.targets.size(),elapsed,current_speed*3.6,max_speed*3.6,path_m,"OFFLINE CAPTURE" if offline_capture else "%d FPS"%Engine.get_frames_per_second()]

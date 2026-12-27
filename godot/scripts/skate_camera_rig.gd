@@ -73,7 +73,7 @@ func low_eye(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vec
 	return eye
 
 func safe_alternative(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3)->Dictionary:
-	for turn in [0.0,-38.0,38.0,-72.0,72.0,-120.0,120.0]:
+	for turn in [0.0,-38.0,38.0,-50.0,-72.0,72.0,-120.0,130.0]:
 		var eye:=low_eye(cam,terrain,provider,p,heading,turn)
 		if visible(cam,terrain,provider,p,eye):return {"position":eye,"clear":true,"strategy":"azimuth"}
 	var eye:=low_eye(cam,terrain,provider,p,heading)
@@ -111,7 +111,17 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 	var candidate:=Vector3(x.x,position.y,z.x)
 	motion.x=x.y;motion.z=z.y
 	var floor_y:=terrain_y(cam,terrain,provider,candidate,p)
-	var y:=spring(position.y,motion.y,floor_y+EYE_M,6.0 if not comfort else 8.0,dt)
+	var previous_floor:=terrain_y(cam,terrain,provider,old_pos,p)
+	# Feed the real ground's planar-height change into the independent
+	# vertical spring, rather than letting it lag metres above a steep
+	# descent. Bound discontinuous drop/ledge changes, so no terrain snap.
+	# This is independent of tire Y, bob or airborne velocity.
+	var planar_step:=Vector2(candidate.x-old_pos.x,candidate.z-old_pos.z).length()
+	var limit:=maxf(.22,planar_step*2.1)
+	var feed:=clampf(floor_y-previous_floor,-limit,limit)
+	var relative_eye:=position.y-previous_floor
+	var vertical_rate:=13.0 if relative_eye>1.10 else (8.0 if comfort else 6.0)
+	var y:=spring(position.y+feed,motion.y,floor_y+EYE_M,vertical_rate,dt)
 	candidate.y=maxf(y.x,floor_y+CLEARANCE_M)
 	motion.y=y.y if candidate.y==y.x else maxf(0.0,y.y)
 	var strategy:="spring"
@@ -155,6 +165,6 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 		focal=p
 		var direct:=p-position
 		if direct.length()>.1:cam.look_at(p,Vector3.UP if absf(direct.normalized().dot(Vector3.UP))<.995 else forward)
-	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
+	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
 
 func snapshot()->Dictionary:return last.duplicate()
