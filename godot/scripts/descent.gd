@@ -1235,13 +1235,14 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius))
+	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
+	var actual:=ImpactSpectacle.create(world,point,direction,material_kind,fx)
+	if not actual.is_empty():fx.actual_bound_chip_mesh=actual
 	event("impact_spectacle",fx)
-	ImpactSpectacle.create(world,point,direction,material_kind,fx)
 
 func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
 	# Two curved surfaces with dark cut edges, matching the painted cylinder

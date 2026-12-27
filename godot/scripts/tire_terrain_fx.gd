@@ -177,6 +177,32 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 		return metrics.duplicate(true)
 	return {}
 
+# Hard contact rubber is separate from fine ordinary rolling dust. Model
+# irregular tiny torn elastomer chips, not a row of recognizable 3D boxes.
+# Physical tire radius sets presentation; collision/score/impulse untouched.
+static func rubber_fleck_presentation(radius:float,strength:float,legacy:bool)->Dictionary:
+	var dims:=Vector3(.058,.012,.024)*clampf(radius/.30,.65,2.3) if legacy else Vector3(clampf(radius*.052,.006,.080),0.,0.)
+	if not legacy:dims=Vector3(dims.x,dims.x*.14,dims.x*.38)
+	var scale_max:=1.0+strength*.2 if legacy else 1.12+strength*.06
+	return {"mesh_kind":"prior rectangular block" if legacy else "tiny irregular tapered rubber sliver","base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.4,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"actual_tire_radius_m":radius,"visual_only":true,"legacy":legacy}
+static func rubber_fleck_mesh(dims:Vector3,legacy:bool)->Mesh:
+	if legacy:
+		var box:=BoxMesh.new();box.size=dims;return box
+	# Six uneven torn edges, tapered and folded through the chip depth.
+	var outline:Array[Vector2]=[Vector2(-.5,-.10),Vector2(-.35,-.43),Vector2(.12,-.50),Vector2(.50,.07),Vector2(.20,.50),Vector2(-.30,.24)]
+	var top:=PackedVector3Array();var bottom:=PackedVector3Array()
+	for i in outline.size():
+		var q:Vector2=outline[i];var fold:=.08*sin(float(i)*1.7)
+		top.append(Vector3(q.x*dims.x,(.35+fold)*dims.y,q.y*dims.z))
+		bottom.append(Vector3(q.x*dims.x,(-.5+fold)*dims.y,q.y*dims.z))
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1,outline.size()-1):
+		for v in [top[0],top[i+1],top[i],bottom[0],bottom[i],bottom[i+1]]:st.add_vertex(v)
+	for i in outline.size():
+		var j:=(i+1)%outline.size()
+		for v in [top[i],top[j],bottom[i],bottom[i],top[j],bottom[j]]:st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
 func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,time:float)->Dictionary:
 	if impulse<=0.0 or incoming.length()<1.2:return {}
 	if last_rock_position.is_finite() and p.distance_to(last_rock_position)<1.25 and time-last_rock_time<.3:return {}
@@ -184,7 +210,9 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	var strength:=clampf(1.0+.22*log(1.0+impulse)+.24*log(1.0+impulse/maxf(.001,mass)),1.1,3.8)
 	var count:=clampi(roundi(22*strength),28,72)
 	if low_cost:count=mini(count,30)
-	var data:Dictionary={"position":LabTrace.vec(p),"speed_mps":incoming.length(),"impulse_ns":impulse,"visual_strength":strength,"particles":count,"visual_only":true,"low_cost":low_cost}
+	var legacy:bool="--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
+	var presentation:=rubber_fleck_presentation(radius,strength,legacy)
+	var data:Dictionary={"position":LabTrace.vec(p),"speed_mps":incoming.length(),"impulse_ns":impulse,"visual_strength":strength,"particles":count,"visual_only":true,"low_cost":low_cost,"rubber_fleck_presentation":presentation}
 	if DisplayServer.get_name()=="headless":return data
 	var active:Array[Node]=[]
 	for node in get_tree().get_nodes_in_group(ROCK_GROUP):
@@ -202,13 +230,19 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	rubber.initial_velocity_min=2.0
 	rubber.initial_velocity_max=4.5+strength*2.1
 	rubber.gravity=Vector3(0,-9.82,0)
-	rubber.scale_amount_min=.4
-	rubber.scale_amount_max=1.0+strength*.2
+	rubber.scale_amount_min=float(presentation.scale_min)
+	rubber.scale_amount_max=float(presentation.scale_max)
 	rubber.angular_velocity_min=-180
 	rubber.angular_velocity_max=180
-	var piece:=BoxMesh.new();piece.size=Vector3(.058,.012,.024)*clampf(radius/.30,.65,2.3)
-	piece.material=LabArena.material(Color("#242423"),0,.86)
+	var d:Array=presentation.base_dimensions_m
+	var piece:=rubber_fleck_mesh(Vector3(d[0],d[1],d[2]),legacy)
+	var mat:=LabArena.material(Color("#242423"),0,.86)
+	if not legacy:mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	if piece is BoxMesh:piece.material=mat
+	else:piece.surface_set_material(0,mat)
 	rubber.mesh=piece
+	var box:=piece.get_aabb().size
+	data["actual_bound_fleck_mesh"]={"type":piece.get_class(),"aabb_m":[box.x,box.y,box.z],"actual_scale_max":rubber.scale_amount_max,"actual_max_extent_m":maxf(maxf(box.x,box.y),box.z)*rubber.scale_amount_max,"actual_particle_count":rubber.amount,"visual_only":true}
 	add_child(rubber);rubber.global_position=p;rubber.add_to_group(ROCK_GROUP);rubber.emitting=true
 	get_tree().create_timer(1.05,false).timeout.connect(func():if is_instance_valid(rubber):rubber.queue_free())
 	return data
