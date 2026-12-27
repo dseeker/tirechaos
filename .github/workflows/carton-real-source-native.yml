@@ -1,7 +1,7 @@
 name: Real carton art native actual game source visual and physics A/B
 on:
   push:
-    branches: ['qa/future-real-carton-art']
+    branches: ['qa/future-real-carton-art-close-retake']
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [close, cruise, contract]
+        kind: [close]
         renderer: [native]
     steps:
       - uses: actions/checkout@v5

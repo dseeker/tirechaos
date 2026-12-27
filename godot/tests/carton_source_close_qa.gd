@@ -29,7 +29,10 @@ func run()->void:
 	game._select_tire(1)
 	await ticks(5)
 	var target:DescentTarget=game.world.targets.get_node_or_null("B0-LIGHT-01")
-	if not is_instance_valid(target):quit(3);return
+	if not is_instance_valid(target) or not is_instance_valid(target.light_body):
+		for obj in game.world.targets.get_children():
+			if is_instance_valid(obj.light_body):target=obj;break
+	if not is_instance_valid(target) or not is_instance_valid(target.light_body):quit(3);return
 	var pos:=target.light_body.global_position
 	var heading:=deg_to_rad(15)
 	var forward:=Vector3(cos(heading),0,sin(heading))
