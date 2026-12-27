@@ -28,19 +28,25 @@ with tempfile.TemporaryDirectory() as tmp:
   try:
    fresh=boot('default');assert fresh['actual_meadow_backend']['baked'],fresh
    initial_hash=fresh.get('actual_career_file_sha256','') # may be absent or genuine initial default file
+   # Match the existing accepted World Tour public garage/load sequence.
+   old_instance=fresh['world_instance_id'];page.locator('#canvas').focus();page.keyboard.press('g')
+   garage=wait('()=>window.__tireChaosStatus?.garage_visible===true && !!window.__tireChaosStatus?.garage_load_center_normalized','actual-earned-garage');assert garage['garage_selected_stage']==0,garage
+   click(garage['garage_load_center_normalized']);fresh=wait(f'()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.garage_visible===false && window.__tireChaosStatus?.world_instance_id!=={old_instance}','actual-earned-garage-loaded');snap('00-web-earned-ready')
    # Earn an actual attempt using the same real public input and terminal
    # validator as the existing full Web World Tour test. No save injection.
    page.locator('#canvas').focus();page.keyboard.press('Space')
    moving=wait('()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4','actual-earned-rolling')
-   hit=wait('()=>window.__tireChaosStatus?.stage_score>0 && window.__tireChaosStatus?.career_unique_hits>0','actual-earned-impact');assert hit['run_id']==1 and hit['shots']==4,hit;snap('00-web-actual-earned-impact')
-   deadline=time.monotonic()+2700;last_tick=-1;last_progress=time.monotonic()
+   deadline=time.monotonic()+2700;last_tick=-1;last_progress=time.monotonic();hit=None
    while True:
     q=page.evaluate('window.__tireChaosStatus')
+    if q and hit is None and q.get('stage_score',0)>0 and q.get('career_unique_hits',0)>0:
+     hit=q;assert hit['run_id']==1 and hit['shots']==4,hit;rows['actual-earned-impact']=q;print('ACTUAL EARNED SOLVER HIT',json.dumps({k:q.get(k) for k in ('tick','time','distance','stage_score','career_unique_hits','tire_position')}),flush=True);snap('00-web-actual-earned-impact')
     if q and q.get('qa_descent_events',{}).get('career_auto_countdown',{}).get('run_id')==1:break
     tick=(q or {}).get('tick',-1)
     if tick>last_tick:last_tick=tick;last_progress=time.monotonic();print('earned-run-progress',json.dumps({k:q.get(k) for k in ('tick','time','distance','fps','state','stage_score')}),flush=True)
     if time.monotonic()>deadline or time.monotonic()-last_progress>90:raise TimeoutError(f'Natural earned run did not complete: {q}')
     page.wait_for_timeout(5000)
+   assert hit is not None,('Natural run had no actual scored hit',q)
    rows['actual-earned-terminal']=q;complete=q['qa_descent_events']['run_complete'];countdown=q['qa_descent_events']['career_auto_countdown'];validate_terminal(complete,countdown,fresh)
    ready=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1 && !!window.__tireChaosStatus?.actual_career_file_sha256','actual-earned-persistent-profile')
    assert ready['stage_score']==countdown['data']['score'] and ready['career_unique_hits']==countdown['data']['hits'] and ready['tire_speed']==0,ready
@@ -86,5 +92,10 @@ with tempfile.TemporaryDirectory() as tmp:
    invalid=[x for x in console if any(k in x.lower() for k in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
    assert not errors and not invalid,(errors,invalid)
    print('ACTUAL WEB EARNED CAREER SAVE BYTE HASH PRESERVED THROUGH EXPERIMENTS / RELOAD / RESET',earned_hash,flush=True)
+  except BaseException:
+   try:
+    rows['last_observed']=page.evaluate('window.__tireChaosStatus');print('LAST ACTUAL STATUS',json.dumps(rows['last_observed']),flush=True);snap('failure-last-observed')
+   except Exception:pass
+   raise
   finally:
    (args.out/'actual-browser-status.json').write_text(json.dumps(rows,indent=2));(args.out/'browser-console.log').write_text('\n'.join(console));browser.close();server.shutdown()
