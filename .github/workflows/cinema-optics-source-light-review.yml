@@ -1,0 +1,52 @@
+name: Actual sky source flare and lens contamination diagnostic
+on:
+  push:
+    branches: ['godot/cinema-optics-source-light-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [source-sun]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install actual software Forward+ renderer
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil python3-numpy
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Import and actual game frame pair capture
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          args=(--capture-mode)
+          args+=(--low-quality)
+          resolution=960x540
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 1100s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution "$resolution" --fixed-fps 120 --script tests/cinema_optics_source_diagnostic.gd -- "${args[@]}" --capture-dir="$PWD/review" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee review/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' review/render.log
+          /usr/bin/python3 godot/tools/compare_cinema_source_light.py --review review --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cinema-source-light-native
+          path: review/
+
