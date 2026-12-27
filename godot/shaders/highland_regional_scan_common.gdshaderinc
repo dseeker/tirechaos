@@ -21,15 +21,17 @@ float scan_hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float scan_noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(scan_hash(i),scan_hash(i+vec2(1,0)),f.x),mix(scan_hash(i+vec2(0,1)),scan_hash(i+vec2(1,1)),f.x),f.y);}
 void scan_projection(vec2 q,float layer,float metric,vec3 u_axis,vec3 v_axis,out vec3 albedo,out vec3 arm,out vec3 perturb){
  vec2 uv0=q/metric;
- if(!source_ecotones || layer<5.){
+ vec2 dx=dFdx(uv0),dy=dFdy(uv0);
+ float stochastic_mix=!source_ecotones?0.:(layer>=5.?1.:smoothstep(.018,.075,max(length(dx),length(dy))));
+ if(stochastic_mix<.00001){
   vec3 uv=vec3(uv0,layer);albedo=texture(scan_diff,uv).rgb;arm=texture(scan_arm,uv).rgb;
   vec3 n=texture(scan_normal,uv).rgb*2.-1.;perturb=(u_axis*n.x-v_axis*n.y)/max(n.z,.25);return;
  }
  // Same original physical metric scale, independently offset/quarter-turned
  // photographic macro patches. Four overlapping source samples with exact
  // transformed gradients and inverse tangent-normal rotations. No UV stretch.
- vec2 patch=uv0/2.7,cell=floor(patch),f=smoothstep(vec2(.12),vec2(.88),fract(patch));
- vec2 dx=dFdx(uv0),dy=dFdy(uv0);albedo=vec3(0.);arm=vec3(0.);perturb=vec3(0.);
+ vec2 patch=uv0/.85,cell=floor(patch),f=smoothstep(vec2(.12),vec2(.88),fract(patch));
+ albedo=vec3(0.);arm=vec3(0.);perturb=vec3(0.);
  for(int j=0;j<2;j++)for(int i=0;i<2;i++){
   vec2 k=cell+vec2(float(i),float(j));float weight=(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y);
   if(weight<.00001)continue;
@@ -42,6 +44,16 @@ void scan_projection(vec2 q,float layer,float metric,vec3 u_axis,vec3 v_axis,out
   vec3 n=textureGrad(scan_normal,uv,rot*dx,rot*dy).rgb*2.-1.;
   vec2 d=transpose(rot)*vec2(n.x,-n.y);
   perturb+=(u_axis*d.x+v_axis*d.y)*weight/max(n.z,.25);
+ }
+ if(stochastic_mix<.99999){
+  // Fade the distant near-role anti-repetition in as projected texel size
+  // grows. Preserve the actual unmixed original PBR up close.
+  vec3 uv=vec3(uv0,layer);
+  vec3 c=textureGrad(scan_diff,uv,dx,dy).rgb;
+  vec3 a=textureGrad(scan_arm,uv,dx,dy).rgb;
+  vec3 n=textureGrad(scan_normal,uv,dx,dy).rgb*2.-1.;
+  vec3 d=(u_axis*n.x-v_axis*n.y)/max(n.z,.25);
+  albedo=mix(c,albedo,stochastic_mix);arm=mix(a,arm,stochastic_mix);perturb=mix(d,perturb,stochastic_mix);
  }
 }
 void scan_terrain(vec3 p,vec3 n,float layer,float metric,out vec3 col,out vec3 arm,out vec3 perturb){

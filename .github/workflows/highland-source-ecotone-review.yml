@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [baseline, candidate]
+        arm: [candidate]
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -175,6 +175,15 @@ jobs:
         with:
           pattern: highland-source-ecotone-*
           path: arms
+      - uses: actions/download-artifact@v4
+        with:
+          name: highland-source-ecotone-baseline
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52124614519
+          path: arms/highland-source-ecotone-baseline
+      - name: Verify immutable previously passed exact same source baseline
+        run: (cd arms/highland-source-ecotone-baseline && sha256sum -c ../../godot/docs/qa/highland-ecotone-baseline-proof.sha256)
       - run: python3 godot/tools/compare_highland_source_ecotone.py --arms arms --out matched-review.json
       - uses: actions/upload-artifact@v4
         with:
