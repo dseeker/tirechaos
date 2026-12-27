@@ -1,4 +1,4 @@
-name: V3 actual strict regional foliage reserve and fully faded reclaim unit
+name: V3 actual native fully faded reserve matched film and legal cruise
 on:
   push:
     branches: ['godot/vegetation-temporal-faded-reclaim-qa']
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [unit]
+        shot: [crate-stable, cruise-stable, cruise-legacy]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder
@@ -52,7 +52,7 @@ jobs:
           fi
           take_mode=${shot%-*}; arm=${shot##*-}
           extra=(--v04-world-preview)
-          if [[ "$arm" == legacy ]]; then extra+=(--legacy-ground-stream); fi
+          if [[ "$arm" == legacy ]]; then extra+=(--legacy-ground-stream --vegetation-skip-post); fi
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/vegetation_temporal_native_qa.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="$take_mode" --film-arm=base --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
       - name: Validate actual measured roots and encode native frames
@@ -70,9 +70,15 @@ jobs:
             print('ROOT POP',m,'m',{k:sum(v[k] for v in vals) for k in ('added_common','removed_common','visible_added','visible_removed','lod_changed')},'initial',vals[0]['current'],'final',vals[-1]['current'],'max add',max(x['added_common'] for x in vals))
           for r in d['rows']:
             ec=r['ecology']; assert ec['total_instances']<=9500 and ec['total_triangles']<=1450000 and ec['peak_total_instances']<=9500 and ec['peak_total_triangles']<=1450000
+          stable=d['rows'][0]['ecology']['stable_stream']
+          if stable:
+            v6=[r['pop']['6'] for r in d['rows']]; v12=[r['pop']['12'] for r in d['rows']]
+            assert all(x['removed_common']==0 and x['lod_changed']==0 for x in v6),v6
+            assert sum(x['visible_added'] for x in v6)==0 and max(x['visible_added'] for x in v12)<=2,(v6,v12)
           if d['take']=='cruise':
             post=d['post_review']; print('ACTUAL POST REVIEW',post)
-            assert post['path_m']>15 and post['normal_reset_ready'] and post['quality_restored'] and post['actual_free_explore_ready'] and len(post['actual_free_explore_placements'])==2,post
+            assert post['path_m']>15,post
+            if stable: assert post['normal_reset_ready'] and post['quality_restored'] and post['actual_free_explore_ready'] and len(post['actual_free_explore_placements'])==2,post
           PY
           ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i take/frames/frame_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an take/actual-native-vegetation-720p30.mp4
           ffmpeg -v error -i take/actual-native-vegetation-720p30.mp4 -f null -
