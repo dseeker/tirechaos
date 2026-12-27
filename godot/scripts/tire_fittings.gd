@@ -124,7 +124,12 @@ static func _section_radius(spec:Dictionary,z:float,outer:Array)->float:
 	var offset:=absf(z)
 	for j in range(1,outer.size()):
 		var a:Vector2=outer[j-1];var b:Vector2=outer[j]
-		if offset<=b.y and b.y>a.y+0.000001:return lerpf(a.x,b.x,inverse_lerp(a.y,b.y,offset))
+		if offset<=b.y and b.y>a.y+0.000001:
+			var r:=lerpf(a.x,b.x,inverse_lerp(a.y,b.y,offset))
+			# Actual flat giant crown uses Vector2 (float32). A 1.365m
+			# nominal value can round 9.5nm outward. Only the opt-in visual
+			# fitting radius is clamped to its exact existing physical bounds.
+			return clampf(r,float(spec.bead_radius),float(spec.radius)) if CareerGiantTireSource.active(str(spec.id)) else r
 	return float(spec.radius)-0.25*(float(spec.radius)-float(spec.bead_radius))
 
 static func _pose(angle:float,z:float,r:float,scale:Vector3,twist:=0.0,lean:=0.0)->Transform3D:
