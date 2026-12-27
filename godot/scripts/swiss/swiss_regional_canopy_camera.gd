@@ -48,8 +48,8 @@ func configure(owner:SwissLandmarks)->bool:
     if not index.has(q):index[q]=[]
     index[q].append(row)
  near_surfaces=_mesh_surfaces(owner.fir_mesh,owner.fir_root)
-	mid_surfaces=_mesh_surfaces(owner.mid_fir_mesh,owner.fir_root)
-	return profile_max>0. and not near_surfaces.is_empty() and not mid_surfaces.is_empty()
+ mid_surfaces=_mesh_surfaces(owner.mid_fir_mesh,owner.fir_root)
+ return profile_max>0. and not near_surfaces.is_empty() and not mid_surfaces.is_empty()
 func _nearby(p:Vector3,reach:float)->Array:
  var extra:=profile_max*42.*1.1+2.;var c:=reach+extra
  var lo:=Vector2i(floori((p.x-c)/GRID),floori((p.z-c)/GRID));var hi:=Vector2i(floori((p.x+c)/GRID),floori((p.z+c)/GRID))
@@ -189,15 +189,15 @@ func resolve(camera:Camera3D,tire:RigidBody3D,dt:float,ready:bool)->void:
    if stable.clear:chosen=stable
   if not chosen.clear:
    var base_angle:=atan2(planar.y,planar.x)
-			var attempts:=0
+   var attempts:=0
    for range_m in [minf(distance,4.0),2.6,1.65,minf(distance,6.0)]:
-    if chosen.clear:break
+    if chosen.clear or attempts>=32:break
     for rise in [1.05,1.55,2.1,3.0]:
-     if chosen.clear:break
+     if chosen.clear or attempts>=32:break
      for degrees in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
       if attempts>=32:break
-						attempts+=1
-						var a:=base_angle+deg_to_rad(degrees)
+      attempts+=1
+      var a:=base_angle+deg_to_rad(degrees)
       var r:=_candidate(target,target+Vector3(cos(a)*range_m,rise,sin(a)*range_m),rows,tire)
       if r.clear or float(r.margin)>float(chosen.margin):chosen=r
       if r.clear:break
