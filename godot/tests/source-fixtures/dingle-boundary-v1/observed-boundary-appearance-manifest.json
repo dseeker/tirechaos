@@ -1,0 +1,38 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY 4.0",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157 OSGM15",
+  "actual_source_boundary_manifest_sha256": "5549c3d0a633586c56c80f0feeadebaa82ba3392ae072fa9729d4d8ec64b6e7d",
+  "actual_original_baseline_png_sha256": "2ff29256abe4034ce868e1b9e91d9b539a0ecfce2e7ed15745d51a9c9e4f4813",
+  "actual_candidate_png_sha256": "376beac2ea553696cea5da39c1ab9be743c6c5fd46b2515a95cac45f61d640a3",
+  "actual_candidate_raw_LA_sha256": "de3a6e4f69f9d553be44264cf36130f6523c1c0046000e73b5d7f96b66eddf5d",
+  "actual_candidate_png_bytes": 1797164,
+  "actual_full_supported_area_m2": 1574673,
+  "actual_baseline_eligible_area_m2": 1486028,
+  "actual_candidate_eligible_area_m2": 1492562,
+  "actual_additional_eligible_area_m2": 6534,
+  "actual_changed_pixels": 43756,
+  "actual_changed_pixels_outside_matching_DSM": 0,
+  "actual_matching_new_1m_interior_pixels": 72828,
+  "actual_near_and_remote_20cm_textures_unchanged": true,
+  "actual_confidence_report": {
+    "size_xy_px": [
+      2000,
+      3000
+    ],
+    "m_per_pixel": 1.0,
+    "actual_supported_source_cells": 1492562,
+    "actual_confidence_gt_025_cells": 1476203,
+    "actual_local_log_luma_ratio_quantiles": [
+      -0.44999998807907104,
+      -0.16822344064712524,
+      -0.009743680246174335,
+      0.12363628894090657,
+      0.40552783548831933
+    ],
+    "actual_derived_file_sha256": "75e33930b085c447aff7e15c1b31f804848f6f6dbf130c57071a7efc74704339",
+    "actual_derived_raw_LA_sha256": "fb793b39e636021d81ffca14dab4fd7077bcb7d0f3b6f5d6f05c0f218e9e48d0",
+    "bytes": 1796804
+  },
+  "scope": "New exact verified native 1m source local contrast only where new actual same-owner DSM pure interior matches. Old local contrast outside measured match byte-preserved; near/remote original 20cm source maps unchanged; not photo albedo or invented material."
+}

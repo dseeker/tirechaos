@@ -1,0 +1,378 @@
+{
+  "license": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY 4.0",
+  "source_capture": "2021-08-27 to 2021-11-24",
+  "crs": "EPSG:2157 OSGM15",
+  "actual_source_inputs": {
+    "430000_598000": {
+      "actual_original_dtm_sha256": "8eb3d845e538036f63ff380c361e9688dd0fdc366d2e38b508f21e9cdf0d3d65",
+      "actual_original_dsm_sha256": "067407f44f75e262a16e49f5a098068599dd1f8c5902c236fcfd5d2a2731dac3",
+      "actual_measured_elongated_components": 21,
+      "actual_component_source_posts": 2932
+    },
+    "431000_597000": {
+      "actual_original_dtm_sha256": "8f39b021822a760766ab153331482c2be73268cfa0f7d345a1d7459de9c4e852",
+      "actual_original_dsm_sha256": "ccca10c29a49881d3dbc9af5e58c0b8940ed148c9a3277653781319184746105",
+      "actual_measured_elongated_components": 177,
+      "actual_component_source_posts": 21843
+    },
+    "431000_598000": {
+      "actual_original_dtm_sha256": "f11b3efd48965445dc3ff9f5817bdd5af836d14abf3c41eb3b592f55fc0bde7e",
+      "actual_original_dsm_sha256": "68ea2499b58ad7a46a0c3cd3a3be852980bbfa93198cdc089aab3d0d4519250a",
+      "actual_measured_elongated_components": 127,
+      "actual_component_source_posts": 23683
+    },
+    "431000_599000": {
+      "actual_original_dtm_sha256": "edc12fc416658c959be7ca4881ca7ad63a8b1ea967916c541c0ef412f274264f",
+      "actual_original_dsm_sha256": "0075042c28ca1d29627ead33488c5292017a18e889ac5abe3cce8f3e68ddcb54",
+      "actual_measured_elongated_components": 64,
+      "actual_component_source_posts": 15821
+    }
+  },
+  "existing_relief_audit_sha256": "50329aaffcea0b694a25e936add57657bf56d06d313335de7b6fc8399aaf8490",
+  "actual_primary_cells": 59,
+  "actual_continuity_cells": 4,
+  "actual_total_cells": 63,
+  "actual_unchanged_old_fine_cells": 12,
+  "actual_true_half_m_triangles": 806400,
+  "actual_retired_parent_2m_triangles": 50400,
+  "actual_new_net_triangles": 756000,
+  "actual_unique_selected_posts": 408327,
+  "actual_pure_source_posts": 348056,
+  "actual_authored_3m_transition_posts": 60271,
+  "actual_raised_over_dtm_posts_ge_0_4m": 17803,
+  "actual_raised_over_dtm_posts_ge_0_6m": 12437,
+  "actual_residual_p50_p95_p99_max_m": [
+    0.03444957733154297,
+    0.41190576553344727,
+    3.209048652648934,
+    9.443840980529785
+  ],
+  "actual_min_clearance_m": 40.0,
+  "actual_physical_colliders": 0,
+  "actual_edge_f32_error_m": 3.814697265625e-06,
+  "actual_pure_source_f32_error_m": 3.4770507824077868e-06,
+  "raw_bytes": 4133954,
+  "raw_sha256": "0189b343fc430bb6d931197e64fadf64c608e211fecf45c535803272973691c6",
+  "compressed_bytes": 3847792,
+  "compressed_sha256": "2b68a4a5b2fa80256e3c36fb7310555faee1eb2a25399b19e191c5c50e6fa498",
+  "source_grid_cells_j_i": [
+    [
+      24,
+      38
+    ],
+    [
+      25,
+      37
+    ],
+    [
+      25,
+      38
+    ],
+    [
+      25,
+      40
+    ],
+    [
+      25,
+      41
+    ],
+    [
+      26,
+      38
+    ],
+    [
+      26,
+      39
+    ],
+    [
+      26,
+      40
+    ],
+    [
+      27,
+      38
+    ],
+    [
+      28,
+      38
+    ],
+    [
+      29,
+      38
+    ],
+    [
+      30,
+      34
+    ],
+    [
+      30,
+      35
+    ],
+    [
+      30,
+      38
+    ],
+    [
+      32,
+      31
+    ],
+    [
+      33,
+      31
+    ],
+    [
+      40,
+      35
+    ],
+    [
+      41,
+      34
+    ],
+    [
+      41,
+      35
+    ],
+    [
+      41,
+      36
+    ],
+    [
+      44,
+      28
+    ],
+    [
+      44,
+      31
+    ],
+    [
+      44,
+      33
+    ],
+    [
+      44,
+      34
+    ],
+    [
+      44,
+      37
+    ],
+    [
+      44,
+      38
+    ],
+    [
+      44,
+      40
+    ],
+    [
+      45,
+      28
+    ],
+    [
+      45,
+      32
+    ],
+    [
+      45,
+      33
+    ],
+    [
+      45,
+      34
+    ],
+    [
+      45,
+      36
+    ],
+    [
+      45,
+      37
+    ],
+    [
+      45,
+      38
+    ],
+    [
+      45,
+      39
+    ],
+    [
+      46,
+      33
+    ],
+    [
+      46,
+      34
+    ],
+    [
+      46,
+      38
+    ],
+    [
+      46,
+      39
+    ],
+    [
+      46,
+      42
+    ],
+    [
+      47,
+      34
+    ],
+    [
+      47,
+      35
+    ],
+    [
+      47,
+      36
+    ],
+    [
+      47,
+      42
+    ],
+    [
+      47,
+      44
+    ],
+    [
+      48,
+      36
+    ],
+    [
+      48,
+      37
+    ],
+    [
+      48,
+      38
+    ],
+    [
+      48,
+      40
+    ],
+    [
+      48,
+      41
+    ],
+    [
+      48,
+      42
+    ],
+    [
+      48,
+      43
+    ],
+    [
+      48,
+      44
+    ],
+    [
+      49,
+      36
+    ],
+    [
+      49,
+      38
+    ],
+    [
+      49,
+      39
+    ],
+    [
+      49,
+      40
+    ],
+    [
+      49,
+      41
+    ],
+    [
+      49,
+      42
+    ],
+    [
+      49,
+      43
+    ],
+    [
+      50,
+      39
+    ],
+    [
+      50,
+      41
+    ],
+    [
+      50,
+      42
+    ]
+  ],
+  "actual_per_cell_measured_raised_component_posts": {
+    "(24, 38)": 30,
+    "(25, 37)": 56,
+    "(25, 38)": 233,
+    "(25, 40)": 94,
+    "(25, 41)": 277,
+    "(26, 38)": 371,
+    "(26, 39)": 275,
+    "(26, 40)": 117,
+    "(27, 38)": 89,
+    "(28, 38)": 372,
+    "(29, 38)": 119,
+    "(30, 34)": 122,
+    "(30, 35)": 55,
+    "(30, 38)": 54,
+    "(32, 31)": 34,
+    "(33, 31)": 21,
+    "(40, 35)": 39,
+    "(41, 34)": 25,
+    "(41, 35)": 28,
+    "(41, 36)": 26,
+    "(44, 28)": 53,
+    "(44, 31)": 68,
+    "(44, 33)": 371,
+    "(44, 34)": 240,
+    "(44, 37)": 118,
+    "(44, 38)": 110,
+    "(44, 40)": 117,
+    "(45, 28)": 29,
+    "(45, 32)": 23,
+    "(45, 33)": 736,
+    "(45, 34)": 389,
+    "(45, 36)": 11,
+    "(45, 37)": 52,
+    "(45, 38)": 46,
+    "(45, 39)": 33,
+    "(46, 33)": 46,
+    "(46, 34)": 88,
+    "(46, 38)": 49,
+    "(46, 39)": 78,
+    "(46, 42)": 52,
+    "(47, 34)": 31,
+    "(47, 35)": 192,
+    "(47, 36)": 605,
+    "(47, 42)": 76,
+    "(47, 44)": 32,
+    "(48, 36)": 74,
+    "(48, 37)": 27,
+    "(48, 38)": 139,
+    "(48, 40)": 205,
+    "(48, 41)": 203,
+    "(48, 42)": 61,
+    "(48, 43)": 120,
+    "(48, 44)": 46,
+    "(49, 36)": 64,
+    "(49, 38)": 94,
+    "(49, 39)": 63,
+    "(49, 40)": 21,
+    "(49, 41)": 465,
+    "(49, 42)": 124,
+    "(49, 43)": 133,
+    "(50, 39)": 72,
+    "(50, 41)": 14,
+    "(50, 42)": 120
+  },
+  "scope": "Actual source DSM surface in measured land cells beyond physical domain, not classified objects or species. Exact prior 12 fine cells unchanged; additional same-owner parent 2m cells replaced and no overlap. Source elevations preserved in pure interiors; 3m transition only at external existing edges."
+}
