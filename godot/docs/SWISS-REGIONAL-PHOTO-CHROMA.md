@@ -1,0 +1,14 @@
+# Optional regional source photo chroma review
+Native, explicit flags `--swiss-survey-detail --swiss-survey-detail-full --swiss-source-region-stream --swiss-regional-photo-chroma`. No Web flag, shader, exported pack or default changes. The regional 49-tile .5 m DTM source pack already passed the ordinary, unforced physical seam witness (52023773642). This review does not change any elevation/mesh/collision/score/placement logic. Separate existing source-ready placement witness (52024010230) is not part of this source-only branch.
+
+Official swisstopo SWISSIMAGE 2022 native 10 cm imagery, source-provider OGD attribution required. Verified 49 actual tiles x52..58,z35..41 (1.2544 km² total). Exact 5×5 linear area averaging, .5 m chroma ratios, shadow confidence premultiplied into the RGB ratios. Alpha preserves confidence for audit; runtime never multiplies raw image luminance into PBR. Shader only shifts chroma, preserves intrinsic base albedo luminance, fades on steep faces and snow, interpolates shared boundaries at actual half-pixel spacing and fades unloaded coverage perimeter across 8 m. Original near scan normal/roughness/AO untouched. Old coarse photo brightness opt-in is not mixed with this measured source chroma.
+
+Hosted immutable generator e7c7b2d, exact result run 52024470956 artifact 17942220566:
+- Original native photo archive SHA256 14a888caecfbfc504745fd5e600006b7f7bc1f6b16ada35d1a32108b87e9dd6f
+- Hosted actual inner 49 PNG pack SHA256 d0dc73a7da9a32a3747e43ec65b1ec3cc0befbf443ce4cbc283c98579a0a76b8
+- Hosted actual manifest SHA256 b03a9db2e15bc297b8a6f448fa99ee5af6a9e352c2dc13cea3c39742c6743b3c
+- All 49 individual original/derived decoded/pack SHA verified independently; hosted byte hashes differ from earlier local package due toolchain variations; exact tested hosted artifacts pinned here.
+
+The texture worker reads only local verified PNGs, decodes and hashes exact RGBA, generates actual mips, and sends one image to main thread. One fixed 4×320² RGBA8-mipped 2,184,480-byte array, one pending layer (or worker), at most one upload per service; stale layers' metadata invalidated; no runtime network. Two protected authored pond tiles excluded. Absent/mismatch pack falls back to original material; corrupt tiles reject and do not display. This is measured original chroma guidance, **not** recovered albedo, actual vegetation classification, whole-map imagery, ground object scan, terrain reconstruction or restored source shadows.
+
+Review workflow stages immutable source artifact hashes and runs existing strict Jolt route plus new source contact/residency gates, and actual native matched captures pausing only for each pair. The source macro package is intentionally not committed or included by default. Hosted software Forward+ is not hardware performance evidence.

@@ -25,6 +25,7 @@ var last_light_surface:Variant
 const SOURCE_STREAM=preload("res://scripts/swiss/swiss_stage_source_neighborhood_streamer.gd")
 const REGIONAL_STREAM=preload("res://scripts/swiss/swiss_regional_source_streamer.gd")
 var regional_source:=false
+var regional_photo:Variant
 var regional_legacy_hold:Dictionary={}
 var regional_restore_bypass:=false
 var regional_last_commit_tick:=-100000
@@ -130,6 +131,10 @@ func build()->void:
 				source_stream=candidate;add_child(candidate)
 			else:candidate.free()
 		if source_stream==null:push_warning("Swiss source stream disabled: exact staged data unavailable")
+	if regional_source and "--swiss-regional-photo-chroma" in OS.get_cmdline_user_args() and not WebProfile.compatibility():
+		var photo:=preload("res://scripts/swiss/swiss_regional_photo_streamer.gd").new()
+		if photo.configure(visual_material,"res://assets/elevation/swiss/source_coverage/photo_macro"):regional_photo=photo
+		else:push_warning("Swiss regional photo source unavailable; original material retained")
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
@@ -337,6 +342,7 @@ func _valid(k:Vector2i)->bool:
 # Typical Alpine tire speeds cover only one 640m tile in 3s. Existing ring is retained
 # until new bodies have been added, then stale collision is removed safely.
 func request_chunks(position_m:Vector3,velocity_mps:=Vector3.ZERO,flow_fronts:Array[Vector3]=[])->void:
+	if regional_photo!=null:regional_photo.service(Vector2(position_m.x,position_m.z))
 	var center:=_chunk_key(position_m)
 	var ahead:=_chunk_key(position_m+velocity_mps*3.0)
 	var front_keys:Array[Vector2i]=[]
@@ -624,6 +630,7 @@ func _take_detail_payload(micro:Vector2i)->Dictionary:
 	if not bool(result.get("valid",false)):_record_detail_rejection(result)
 	return result
 func _exit_tree()->void:
+	if regional_photo!=null:regional_photo.shutdown();regional_photo=null
 	if detail_thread.is_started():detail_thread.wait_to_finish()
 	detail_worker=null
 func _disable_tree(node:Node)->void:
