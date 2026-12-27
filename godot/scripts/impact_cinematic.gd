@@ -24,6 +24,8 @@ var last_mm:=28.0
 var paired:=false
 var marker_clock:=0.0
 var trigger_id:=""
+var fixed_anchor_release:=0.0
+var anchor_mode:="fixed_contact"
 
 # Actual display frame wall clock, independent from Engine.time_scale.
 # Headless fixed-step tests use the deterministic unscaled engine frame;
@@ -42,6 +44,8 @@ func reset()->void:
 	tracked=null
 	bodies.clear()
 	trigger_id=""
+	fixed_anchor_release=0.0
+	anchor_mode="fixed_contact"
 
 func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=null,span:float=.55,id:String="")->bool:
 	if active or cooldown>0.0 or not p.is_finite() or not point.is_finite():return false
@@ -54,6 +58,8 @@ func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=n
 	last_focus=p
 	tracked=target
 	bodies.clear()
+	fixed_anchor_release=0.0
+	anchor_mode="fixed_contact" if _fixed_anchor() else "moving_subject"
 	trigger_id=id
 	anchor_span=clampf(span,.12,3.8)
 	start_offset=cam.global_position-p
@@ -88,9 +94,17 @@ func time_factor()->float:
 	var leave:=smoothstep(2.95,DURATION,elapsed)
 	return lerpf(1.0,SLOW_FACTOR,enter*(1.0-leave))
 
+# Static scenery can span dozens of metres; its node origin is not the
+# actual collision site. Keep the solver point. A moving actor, released
+# fragment, or animatable wildlife proxy retains the original weighting.
+func _fixed_anchor()->bool:
+	for body in bodies:
+		if is_instance_valid(body):return false
+	return not is_instance_valid(tracked) or tracked is StaticBody3D
+
 func _live_target(p:Vector3)->Vector3:
 	var t:=contact
-	if is_instance_valid(tracked):t=tracked.global_position
+	if is_instance_valid(tracked) and not tracked is StaticBody3D:t=tracked.global_position
 	if not bodies.is_empty():
 		var total:=Vector3.ZERO
 		var weight:=0.0
@@ -131,6 +145,18 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 	last_target=last_target.lerp(_live_target(p),1.0-exp(-maxf(.001,dt)*9.0))
 	var separation:=p.distance_to(last_target)
 	var carry:=1.0-smoothstep(maxf(6.0,radius*6.0),maxf(16.0,radius*16.0),separation)
+	# Keep the real immovable contact visible at the instant of impact,
+	# then smoothly decouple it from a physically rebounding tyre. A
+	# fixed wall/rock must not pull the camera farther away for four
+	# seconds. Moving bodies/fragments retain the exact previous composition.
+	var fixed:=_fixed_anchor()
+	anchor_mode="fixed_contact" if fixed else "moving_subject"
+	fixed_anchor_release=0.0
+	if fixed:
+		var timed:=smoothstep(.35,1.35,elapsed)
+		var spatial:=smoothstep(maxf(.80,radius*2.0),maxf(2.40,radius*6.0),separation)*smoothstep(.10,.45,elapsed)
+		fixed_anchor_release=maxf(timed,spatial)
+		carry*=1.0-fixed_anchor_release
 	var handoff:=smoothstep(2.9,DURATION,elapsed)
 	paired=carry>.55 and handoff<.85
 	var focus:=p.lerp(last_target,.48*carry*(1.0-handoff))
@@ -142,7 +168,7 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 	var half_fov:=atan(12.0/mm)
 	# Framing distance follows real tire scale and projected pair span,
 	# not score tier or mass. Small bicycles get the same visible spectacle.
-	var span:=maxf(radius,.12)+anchor_span*.55+separation*.47*carry
+	var span:=maxf(radius,.12)+anchor_span*.55*(1.0-fixed_anchor_release)+separation*.47*carry
 	var distance:=maxf(maxf(2.2,radius*6.2),span/maxf(.16,tan(half_fov))*1.12)*lerpf(1.18,.92,push)
 	var dir:=Vector3(cos(angle),0,sin(angle))
 	var dest:=focus+dir*distance+Vector3.UP*maxf(.80,distance*.25)
@@ -159,4 +185,4 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 	return {"position":dest,"focus":focus,"mm":mm,"aperture":lerpf(3.0,9.0,handoff),"wide":handoff>.77,"target":last_target}
 
 func snapshot(cam:Camera3D,p:Vector3)->Dictionary:
-	return {"id":trigger_id,"elapsed_real_s":elapsed,"active":active,"factor":time_factor(),"position":LabTrace.vec(cam.global_position),"focus":LabTrace.vec(last_focus),"target":LabTrace.vec(last_target),"tire":LabTrace.vec(p),"target_distance_m":p.distance_to(last_target),"desired_focal_mm":last_mm,"fov":cam.fov,"paired":paired,"both_framed":cam.is_position_in_frustum(p) and cam.is_position_in_frustum(last_target)}
+	return {"id":trigger_id,"elapsed_real_s":elapsed,"active":active,"factor":time_factor(),"position":LabTrace.vec(cam.global_position),"focus":LabTrace.vec(last_focus),"target":LabTrace.vec(last_target),"tire":LabTrace.vec(p),"target_distance_m":p.distance_to(last_target),"desired_focal_mm":last_mm,"fov":cam.fov,"paired":paired,"anchor_mode":anchor_mode,"fixed_anchor_release":fixed_anchor_release,"both_framed":cam.is_position_in_frustum(p) and cam.is_position_in_frustum(last_target)}
