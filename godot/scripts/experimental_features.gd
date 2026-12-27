@@ -97,6 +97,12 @@ static func unavailable_reason(id:StringName)->String:
 		return "Requires physical light units"
 	if spec.support==Support.TERRAIN3D and (not ClassDB.class_exists("Terrain3D") or not ClassDB.class_exists("Terrain3DTextureAsset")):
 		return "Terrain3D extension not installed • original mesh retained"
+	# Installed class/data and headless mesh parity are not a rendered
+	# stability test. Native software Vulkan first draw currently crashes
+	# even in the independent official addon fixture. Keep visual paths
+	# held until real native draw/physics proof; explicit CLI stays valid.
+	if spec.support==Support.TERRAIN3D:
+		return "Preview paused • native rendered stability not verified; original mesh retained"
 	if spec.support==Support.VOXEL and (not ClassDB.class_exists("VoxelBuffer") or not ClassDB.class_exists("VoxelMesherTransvoxel")):
 		return "Voxel Tools extension not installed • baked edits retained"
 	if spec.support==Support.MEADOW_BAKE:

@@ -1,0 +1,151 @@
+name: Actual native feature backend follow-up (fresh independent scenes)
+on:
+  push:
+    branches: ['godot/experimental-feature-native-followup']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  configure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_OUTPUT=$RUNNER_TEMP/native-configure-evidence" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_PROFILE=$RUNNER_TEMP/native-configure-profile" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: |
+          bash godot/tools/install_godot_ci.sh
+          python3 godot/tools/install_voxel_tools.py --project godot
+          python3 godot/tools/install_terrain3d_pinned.py
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+      - name: Real engine source import and old ordinary settings migration
+        run: |
+          set -euo pipefail
+          mkdir -p "$EXPERIMENTAL_OUTPUT" "$EXPERIMENTAL_PROFILE/godot/app_userdata/Tire Chaos- Reforged"
+          printf '[format]\nversion=1\n[settings]\nmaster=0.65\n' > "$EXPERIMENTAL_PROFILE/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$EXPERIMENTAL_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$EXPERIMENTAL_OUTPUT/import.log"
+      - name: Actual public F12 ten backend switches produce real preference file
+        run: |
+          set -euo pipefail
+          XDG_DATA_HOME="$EXPERIMENTAL_PROFILE" timeout 800 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_features_native_qa.gd -- --v04-world-preview --experimental-test-phase=configure 2>&1 | tee "$EXPERIMENTAL_OUTPUT/configure.log"
+          ! grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/configure.log"
+          cp "$EXPERIMENTAL_PROFILE/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg" "$EXPERIMENTAL_OUTPUT/actual-ui-settings.cfg"
+          (cd "$EXPERIMENTAL_OUTPUT"; sha256sum actual-ui-settings.cfg > actual-ui-settings.sha256)
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: native-actual-configure-preferences
+          path: ${{ runner.temp }}/native-configure-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  actual:
+    needs: configure
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        phase: [verify, swiss, everest, avalanche, trial, caldera-render, reset]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_OUTPUT=$RUNNER_TEMP/native-independent-evidence" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_PROFILE=$RUNNER_TEMP/native-independent-profile" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-actual-configure-preferences
+          path: ${{ runner.temp }}/actual-ui-configure
+      - name: Restore exact actual prior public UI preference bytes (not career save)
+        run: |
+          set -euo pipefail
+          mkdir -p "$EXPERIMENTAL_OUTPUT" "$EXPERIMENTAL_PROFILE/godot/app_userdata/Tire Chaos- Reforged"
+          (cd "$RUNNER_TEMP/actual-ui-configure"; sha256sum -c actual-ui-settings.sha256)
+          cp "$RUNNER_TEMP/actual-ui-configure/actual-ui-settings.cfg" "$EXPERIMENTAL_PROFILE/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+          cp "$RUNNER_TEMP/actual-ui-configure/actual-ui-settings.sha256" "$EXPERIMENTAL_OUTPUT/actual-ui-settings.sha256"
+      - run: |
+          bash godot/tools/install_godot_ci.sh
+          python3 godot/tools/install_voxel_tools.py --project godot
+          python3 godot/tools/install_terrain3d_pinned.py
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+      - run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$EXPERIMENTAL_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$EXPERIMENTAL_OUTPUT/import.log"
+      - name: Fresh actual independent native game scene and backend
+        run: |
+          set -euo pipefail
+          phase='${{ matrix.phase }}'
+          phases=("$phase"); [[ "$phase" != reset ]] || phases=(reset defaults override)
+          for case in "${phases[@]}"; do
+            args=(); [[ "$case" != override ]] || args+=(--scatter-live --avalanche-summit-run)
+            XDG_DATA_HOME="$EXPERIMENTAL_PROFILE" timeout 800 xvfb-run -a -s '-screen 0 960x540x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 960x540 --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_features_native_qa.gd -- --v04-world-preview --experimental-test-phase="$case" "${args[@]}" 2>&1 | tee "$EXPERIMENTAL_OUTPUT/$case.log"
+            ! grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/$case.log"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: native-independent-${{ matrix.phase }}
+          path: ${{ runner.temp }}/native-independent-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual separate World Tour WebGL export with no native extensions
+        run: |
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-experimental-web-dist" --stage-dir "$RUNNER_TEMP/tc-experimental-web-stage"
+          test ! -d "$RUNNER_TEMP/tc-experimental-web-stage/addons/terrain_3d"
+          test ! -d "$RUNNER_TEMP/tc-experimental-web-stage/addons/zylann.voxel"
+      - name: Install actual browser input test runner
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tc-experimental-venv"
+          "$RUNNER_TEMP/tc-experimental-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/tc-experimental-venv/bin/python" -m playwright install chromium; fi
+      - name: Actual exported browser menu, disabled native features, reload, backend and reset
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tc-experimental-web"
+          "$RUNNER_TEMP/tc-experimental-venv/bin/python" godot/tools/test_experimental_features_web.py --dist "$RUNNER_TEMP/tc-experimental-web-dist" --out "$RUNNER_TEMP/tc-experimental-web" | tee "$RUNNER_TEMP/tc-experimental-web/test.log"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: experimental-features-web-actual
+          path: ${{ runner.temp }}/tc-experimental-web
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

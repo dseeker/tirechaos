@@ -37,14 +37,6 @@ func open_experiments(p:Node)->void:
 func finish()->void:
 	print("EXPERIMENTAL NATIVE QA ",phase," ",tests," checks, ",failed," failures")
 	quit(failed)
-func enter_real_developer_sandbox()->void:
-	await scene(ProjectSettings.get_setting("application/run/main_scene"))
-	await key(KEY_F8)
-	for code in [KEY_C,KEY_H,KEY_A,KEY_O,KEY_S,KEY_D,KEY_E,KEY_V]:await key(code)
-	for i in 180:
-		if DeveloperSandboxSession.enabled and is_instance_valid(current_scene) and "career" in current_scene and current_scene.career.progress.developer_sandbox:break
-		await process_frame
-	check(DeveloperSandboxSession.enabled and is_instance_valid(current_scene) and current_scene.career.progress.developer_sandbox,"actual public developer code creates process-local practice, no career grant")
 func actual_caldera(expected_clip:bool,expected_voxel:String)->void:
 	var mount:=Node3D.new();root.add_child(mount)
 	var camera:=Camera3D.new();mount.add_child(camera);camera.make_current()
@@ -60,6 +52,11 @@ func actual_caldera(expected_clip:bool,expected_voxel:String)->void:
 		if is_instance_valid(body) and body.backend==expected_voxel:count+=1
 	check(count>0 and count==w.voxel_outcrops.size(),"actual voxel obstacle mesher backend "+expected_voxel)
 	print("EXPERIMENTAL ACTUAL CALDERA ",JSON.stringify({"clip":clip_active,"voxel_backend":expected_voxel,"actual_voxel_sites":count,"actual_snapshot":w.caldera_clipmap.snapshot() if clip_active else {}}))
+	if DisplayServer.get_name()!="headless":
+		var q:=Vector2(-12.,0.)
+		camera.global_position=Vector3(q.x-30.,w.height(q.x,q.y)+14.,q.y-20.)
+		camera.look_at(Vector3(q.x,w.height(q.x,q.y),q.y))
+		await snap("native-caldera-safe-original-mesh")
 	mount.queue_free();await frames(3)
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
@@ -74,21 +71,37 @@ func run()->void:
 		await actual_caldera(false,"voxel_tools_native");finish();return
 	if phase=="candidate-caldera":
 		await actual_caldera(true,"baked_voxel_tools_fallback");finish();return
+	if phase=="caldera-render":
+		await actual_caldera(false,"baked_voxel_tools_fallback");finish();return
 	if phase=="swiss":
-		await enter_real_developer_sandbox()
 		var g=await scene("res://scenes/swiss_nextgen_stage.tscn")
+		check(g.state=="LOCKED" and not DeveloperSandboxSession.enabled,"fresh actual Swiss scenery preview grants no career unlock or fake tire")
 		var bridge=g.terrain3d_visual
-		check(is_instance_valid(bridge) and bridge.enabled and bridge.terrain.collision.mode==0 and bridge.terrain.data.get_regions_active().size()==100,"actual Swiss stage uses 100 native Terrain3D visual-only regions from saved UI setting")
+		check(not is_instance_valid(bridge) and not ExperimentalFeatures.runtime_requested(&"terrain3d_swiss"),"held unsafe Terrain3D switch retains original actual Swiss terrain in native scene")
 		var calibrated:=0;var scans:=0
+		# Exercise the actual target stream at a genuine existing registered
+		# rock site, without spawning/upgrading a career tire or awarding score.
+		var selected:Dictionary={};var nearest:=INF
+		var summit:Vector3=g.world.summit_position()
+		for sites in g.targets.placements.values():
+			for spec in sites:
+				if spec.get("category","")!="rock":continue
+				var q:Vector2=spec.position
+				var distance:=q.distance_squared_to(Vector2(summit.x,summit.z))
+				if distance<nearest:nearest=distance;selected=spec
+		check(not selected.is_empty(),"actual registered Swiss rock source site exists")
+		if not selected.is_empty():
+			var q:Vector2=selected.position
+			g.targets.sync(Vector3(q.x,g.world.height(q.x,q.y),q.y));await frames(3)
 		for en in g.find_children("*","WorldEnvironment",true,false):calibrated+=int(en.has_meta(DesktopVisualQuality.SURVEYED_META))
 		for body in g.find_children("*","RigidBody3D",true,false):scans+=int(body.has_meta("scan_asset"))
 		check(calibrated>0,"actual Swiss surveyed native lighting installed")
-		check(scans>0,"actual Swiss representative photogrammetry bodies carry genuine source hull metadata")
+		check(scans>0 and g.stage_score==0,"actual Swiss representative photogrammetry bodies carry genuine hull metadata, no score or career grant")
 		print("EXPERIMENTAL ACTUAL SWISS ",JSON.stringify({"bridge":bridge.snapshot() if is_instance_valid(bridge) else {},"calibrated_environments":calibrated,"actual_scans":scans}))
 		await snap("native-swiss-feature-backends");finish();return
 	if phase=="everest":
-		await enter_real_developer_sandbox()
 		var g=await scene("res://scenes/everest_nextgen_stage.tscn")
+		check(g.state=="LOCKED" and not DeveloperSandboxSession.enabled,"fresh actual Everest scenery preview grants no career unlock or fake tire")
 		check(g.world.survey_relief_visual and g.world.visual_material.get_shader_parameter("survey_relief_visual")==true,"actual Everest stage binds true surveyed relief material and finer distant mesh")
 		var calibrated:=0
 		for en in g.find_children("*","WorldEnvironment",true,false):calibrated+=int(en.has_meta(DesktopVisualQuality.SURVEYED_META))
@@ -115,6 +128,11 @@ func run()->void:
 		for spec in ExperimentalFeatures.definitions():
 			var id:=String(spec.id)
 			var item:CheckButton=p.experimental_controls[id]
+			if spec.support==ExperimentalFeatures.Support.TERRAIN3D:
+				check(item.disabled and not p.experimental_snapshot()[id].available and p.experimental_snapshot()[id].reason.contains("stability"),"actual installed but unverified native renderer visibly held "+id)
+				p.experimental_scroll.ensure_control_visible(item);await frames(3);await click(item)
+				check(not p.experimental_values[id],"actual disabled native backend cannot be selected "+id)
+				continue
 			check(not item.disabled,"actual installed native feature available "+id)
 			if item.disabled:continue
 			p.experimental_scroll.ensure_control_visible(item);await frames(4)
@@ -127,11 +145,14 @@ func run()->void:
 		await key(KEY_ESCAPE);check(not p.panel.visible and not paused,"second Escape resumes same exact public game")
 		check(game.world.get_instance_id()==before_world and game.tire.position.distance_to(before_tire)<.1 and game.stage_score==before_score and game.shots==before_shots and game.world.irish_meadow.baked_plan!=null,"pending settings do not rebuild game or alter live tire/score/shots")
 		check(career_hash()==before_hash,"actual career save bytes unchanged by settings interaction")
-		var c:=ConfigFile.new();check(c.load("user://tirechaos-settings.cfg")==OK and c.get_value("settings","master",0.)==.65 and c.get_value("experimental","terrain3d_swiss",false)==true and c.get_value("experimental","proton_scatter_bake",true)==false,"locally persisted actual ConfigFile separate experimental section")
+		var c:=ConfigFile.new();check(c.load("user://tirechaos-settings.cfg")==OK and c.get_value("settings","master",0.)==.65 and c.get_value("experimental","terrain3d_swiss",true)==false and c.get_value("experimental","proton_scatter_bake",true)==false,"locally persisted actual ConfigFile separate experimental section")
 	elif phase=="verify":
 		check(not baked and not st.proton_scatter_bake.session_requested,"actual restart activates live meadow instead of baked backend")
 		for spec in ExperimentalFeatures.definitions():
-			var d:Dictionary=st[String(spec.id)];check(d.saved==(not spec.default_on) and d.session_requested==d.saved and not d.pending_restart,"actual startup reapplies saved native feature "+String(spec.id))
+			var d:Dictionary=st[String(spec.id)]
+			if spec.support==ExperimentalFeatures.Support.TERRAIN3D:
+				check(not d.available and not d.saved and not d.session_requested,"held native backend stays disabled after restart "+String(spec.id))
+			else:check(d.saved==(not spec.default_on) and d.session_requested==d.saved and not d.pending_restart,"actual startup reapplies saved native feature "+String(spec.id))
 		var contact_grade:=0
 		for en in game.world.find_children("*","WorldEnvironment",true,false):
 			if en.environment!=null and en.environment.ssao_enabled and absf(en.environment.ssao_intensity-1.5)<.01:contact_grade+=1
