@@ -1,0 +1,168 @@
+extends SceneTree
+# Private offline capture-only harness. Staged position/velocity once before
+# release, no post-release body mutation, no contact, event, or score injection.
+# Actual game camera, solver, effects and rendering; deterministic 30fps.
+const Runtime=preload("res://scripts/career_runtime.gd")
+const N:=120
+var g:Node3D
+var output:=""
+var take:=""
+var source_sha:=""
+var target_id:=""
+var initial:Dictionary={}
+var rows:Array[Dictionary]=[]
+func _initialize()->void:call_deferred("run")
+func ticks(n:int)->void:
+	for i in n:await physics_frame
+func hide_hud()->void:
+	for c in g.find_children("*","CanvasLayer",true,false):
+		if c is CanvasLayer and not c is CinematicLensFX:c.visible=false
+func setup_crate()->bool:
+	g=load("res://scenes/descent_next_gen.tscn").instantiate()
+	root.add_child(g);await ticks(6)
+	g.career.read_only=true
+	g.career.progress.clean_stars=[3,3,3,3,3,3]
+	g.career.progress.clean_scores=[2000,3000,3500,4000,4500,5000]
+	if not g._career_set_stage(1,Runtime.Progress.Mode.CAREER):return false
+	g._select_tire(9)
+	await ticks(6)
+	var chosen:Dictionary={}
+	var radius:float=g.effective_spec().radius
+	for target in g.world.targets.get_children():
+		if not target is DescentTarget or not is_instance_valid(target.moving_body) or target.kind!=0 or target.broken:continue
+		var body:RigidBody3D=target.moving_body
+		var site:=body.global_position
+		if g.world.normal_at(site.x,site.z).y<.83:continue
+		for heading_deg:float in [0.,15.,-15.,45.,-45.,90.,-90.,180.]:
+			var h:=deg_to_rad(heading_deg)
+			var direction:=Vector3(cos(h),0,sin(h))
+			var p:=site-direction*(radius+5.0)
+			p.y=CareerLaunchProfile.seated_y(g.world,p.x,p.z,g.effective_spec(),h)
+			if g.world.normal_at(p.x,p.z).y<.83:continue
+			var q:=PhysicsRayQueryParameters3D.create(p,site,3)
+			var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(q)
+			if not hit.is_empty() and hit.collider==body:
+				chosen={"target":target,"heading_deg":heading_deg,"distance":radius+5.0};break
+		if not chosen.is_empty():break
+	if chosen.is_empty():printerr("No existing crate with clear approach");return false
+	var target:DescentTarget=chosen.target
+	target_id=target.target_id
+	var body:RigidBody3D=target.moving_body
+	var heading:=deg_to_rad(float(chosen.heading_deg))
+	var forward:=Vector3(cos(heading),0,sin(heading))
+	var speed:=24.0
+	g.aim_slider.value=chosen.heading_deg;g.power_slider.value=11
+	g.launch();await ticks(2)
+	if g.stage_score!=0 or not g.career_hits.hits.is_empty() or g.state!="RUNNING":return false
+	var spec:Dictionary=g.effective_spec()
+	var start:=body.global_position-forward*float(chosen.distance)
+	start.y=CareerLaunchProfile.seated_y(g.world,start.x,start.z,spec,heading)
+	var velocity:=forward.slide(g.world.normal_at(start.x,start.z)).normalized()*speed
+	g.tire.freeze=true;g.tire.global_position=start;g.tire.rotation=Vector3(0,-heading,0)
+	g.camera.manual=DescentCamera.Shot.DIRECTOR;g.camera.shot=DescentCamera.Shot.CHASE;g.camera.shot_age=3.0;g.camera.initialized=false
+	g.camera.update_camera(.016,start,velocity,true,g.world)
+	g.camera.global_position=start-forward*2.7+forward.cross(Vector3.UP)*4.0+Vector3.UP*2.0
+	g.camera.look_at(start.lerp(body.global_position,.35))
+	g.camera.apply_cinematic_lens(.016,g.world,36.0,6.0,start,false,"CAPTURE_APPROACH",true)
+	initial={"position":LabTrace.vec(start),"velocity":LabTrace.vec(velocity),"target_position":LabTrace.vec(body.global_position),"target_id":target_id,"tire_id":g.career.selected_id,"mass_kg":g.tire.mass}
+	hide_hud()
+	g.tire.freeze=false;g.tire.linear_velocity=velocity
+	g.tire.angular_velocity=g.tire.global_basis.z*(-CareerLaunchProfile.launch_spin(speed,spec.radius))
+	g.pre_contact_speed=speed;g.pre_contact_dir=velocity.normalized()
+	g.cinematic_clock_usec=Time.get_ticks_usec()
+	return true
+func setup_everest()->bool:
+	var runtime:=CareerRuntime.new();runtime.read_only=true
+	for i in 6:
+		runtime.progress.clean_stars[i]=3
+		runtime.progress.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
+	runtime.progress.selected_tire="tractor";runtime.selected_id="tractor"
+	set_meta("everest_stage_runtime",runtime)
+	g=load("res://scenes/everest_nextgen_stage.tscn").instantiate()
+	root.add_child(g);await ticks(6)
+	if not is_instance_valid(g.tire) or g.state!="READY":return false
+	var summit:Vector3=g.world.summit_position()
+	var origin:=summit
+	var dir:=Vector3.RIGHT
+	var best:=INF
+	# Search the actual surveyed grid for a steep, uninterrupted descending
+	# trajectory with a plausible physical ground contact late in this take.
+	for radius_m:float in [60.,90.,120.,150.,180.,240.,300.]:
+		for angle_deg in range(0,360,15):
+			var a:=deg_to_rad(float(angle_deg))
+			var f:=Vector3(cos(a),0,sin(a))
+			var p:=summit+f*radius_m
+			p.y=g.world.height(p.x,p.z)
+			var ahead:=p+f*105.0
+			var drop:=p.y-g.world.height(ahead.x,ahead.z)
+			var score:=absf(drop-55.0)+radius_m*.025
+			if drop>30.0 and drop<95.0 and score<best:
+				best=score;origin=p;dir=f
+	if best==INF:printerr("No descending DEM approach");return false
+	origin.y+=34.0+g.radius
+	var v:=dir*31.0+Vector3.DOWN*11.0
+	if not g.launch(10.0,90.0):return false
+	g.tire.freeze=true;g.tire.position=origin;g.tire.rotation=Vector3(.32,atan2(-dir.z,dir.x),.24)
+	g.world.request_chunks(origin,v);g.targets.sync(origin)
+	g.last_position=origin
+	g.director.start_measurement(g.tire);g.director.initialized=false
+	g.tire.freeze=false;g.tire.linear_velocity=v
+	g.tire.angular_velocity=Vector3.UP.cross(dir)*CareerLaunchProfile.launch_spin(31.0,g.radius)+dir*3.4+Vector3.UP*1.6
+	g.director.track(g.world,g.tire,g.radius,.033333,true)
+	g.cinematic_clock_usec=Time.get_ticks_usec()
+	initial={"position":LabTrace.vec(origin),"velocity":LabTrace.vec(v),"altitude_m":g.world.altitude_m(origin.y),"tire_id":g.career.selected_id,"mass_kg":g.tire.mass,"terrain_start_y":g.world.height(origin.x,origin.z),"staged_clearance_m":34.0}
+	hide_hud()
+	return true
+func snap(i:int)->bool:
+	var p:Vector3=g.tire.global_position
+	var cam:Camera3D=g.director if take=="everest" else g.camera
+	var v:Vector3=g.tire.linear_velocity
+	var img:=root.get_texture().get_image()
+	if img==null or img.is_empty() or img.get_size()!=Vector2i(1280,720):
+		printerr("Incorrect actual viewport ",img.get_size() if img else Vector2i.ZERO);return false
+	var name:="frame_%04d.png"%i
+	if img.save_png(output.path_join(name))!=OK:return false
+	var spec_radius:float=g.radius if take=="everest" else g.effective_spec().radius
+	var projected:=cam.unproject_position(p).distance_to(cam.unproject_position(p+cam.global_basis.x*spec_radius))*2.0
+	var row:={"frame":i,"tire":LabTrace.vec(p),"velocity":LabTrace.vec(v),"spin":LabTrace.vec(g.tire.angular_velocity),"score":g.stage_score,"state":g.state,"camera":LabTrace.vec(cam.global_position),"framed":cam.is_position_in_frustum(p),"diameter_px":projected,"clearance_m":p.y-g.world.height(p.x,p.z)-spec_radius,"sha256":FileAccess.get_sha256(output.path_join(name))}
+	if take=="everest":
+		row["simulation_s"]=g.elapsed
+		row["hits"]=g.physical_hits
+		row["director"]=g.director.telemetry()
+	else:
+		row["simulation_s"]=g.time
+		row["hits"]=g.career_hits.hits.size()
+		row["target_hit"]=g.career_hits.hits.has(target_id)
+		row["cinematic"]=g.impact_cinematic.snapshot(cam,p)
+		var fragments:Array=[]
+		for body in g.world.debris.get_children():
+			if body is RigidBody3D:fragments.append({"position":LabTrace.vec(body.global_position),"velocity":LabTrace.vec(body.linear_velocity),"framed":cam.is_position_in_frustum(body.global_position)})
+		row["fragments"]=fragments
+		row["particle_groups"]=get_nodes_in_group(ImpactSpectacle.GROUP).size()
+	rows.append(row)
+	if i%10==0:print("ACTUAL TRAILER ",JSON.stringify(row))
+	return true
+func run()->void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--capture-dir="):output=a.trim_prefix("--capture-dir=")
+		if a.begins_with("--take="):take=a.trim_prefix("--take=")
+		if a.begins_with("--capture-source-sha="):source_sha=a.trim_prefix("--capture-source-sha=")
+	if output.is_empty() or source_sha.length()!=40 or not take in ["crate","everest"] or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or not "--trailer-fixed-clock" in OS.get_cmdline_user_args():quit(2);return
+	DirAccess.make_dir_recursive_absolute(output)
+	RenderingServer.render_loop_enabled=false
+	var settings:=root.get_node("PlayerSettings")
+	settings.set_value("quality",2,false);settings.set_value("reduce_motion",false,false);settings.set_value("contact_shadows",false,false)
+	if take=="everest":
+		if not await setup_everest():quit(3);return
+	else:
+		if not await setup_crate():quit(4);return
+	RenderingServer.render_loop_enabled=true
+	for i in N:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if not snap(i):quit(5);return
+		if g.state!="RUNNING":printerr("Run terminated at frame ",i," ",g.state);quit(6);return
+	var f:=FileAccess.open(output.path_join("take.json"),FileAccess.WRITE)
+	f.store_string(JSON.stringify({"source_sha":source_sha,"take":take,"initial":initial,"staged":true,"game_camera":true,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"fps":30,"physics_hz":Engine.physics_ticks_per_second,"rows":rows},"\t")+"\n")
+	f.close();g.trace.close()
+	quit(0)
