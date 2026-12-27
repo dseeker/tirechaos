@@ -9,7 +9,7 @@ permissions:
 jobs:
   optical-physics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - name: Install checksum-pinned Godot 4.8 editor
@@ -25,10 +25,11 @@ jobs:
           set -euo pipefail
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
-          for script in cinema_optics_qa player_settings_qa moving_crate_camera_qa avalanche_camera_qa descent_cinematic_lenses; do
-            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/cfg-$script" timeout 500s "$GODOT" --headless --path godot --fixed-fps 120 --script "tests/$script.gd" -- --capture-mode --low-quality --trace="$PWD/review/$script.jsonl" 2>&1 | tee "review/$script.log"
-            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' "review/$script.log"
-          done
+          XDG_DATA_HOME="$RUNNER_TEMP/optics-unit" XDG_CONFIG_HOME="$RUNNER_TEMP/optics-cfg" timeout 180s "$GODOT" --headless --path godot --fixed-fps 120 --script tests/cinema_optics_qa.gd 2>&1 | tee review/cinema_optics_qa.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' review/cinema_optics_qa.log
+          # Exact existing registry flags, simulation cadence, profile isolation
+          # and trace validators. Moving-crate QA requires --career-moving-props.
+          python3 godot/tests/run_campaign_qa.py --godot "$GODOT" --out "$PWD/review/regression" --jobs 2 --timeout 500 --only moving_crate_camera avalanche_camera cinematic_lenses player_settings
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -73,7 +74,7 @@ jobs:
             args+=(--v04-world-preview)
             resolution=960x540
           else
-            args+=(--staged-crate --low-quality)
+            args+=(--staged-crate --low-quality --career-moving-props --trace-stride=4)
             resolution=720x405
           fi
           XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 1100s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution "$resolution" --fixed-fps 120 --script tests/cinema_optics_native_views.gd -- "${args[@]}" --capture-dir="$PWD/review" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee review/render.log
