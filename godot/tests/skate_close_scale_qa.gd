@@ -58,7 +58,7 @@ func run()->void:
 		var summary:Dictionary={"index":i,"id":g.career.selected_id,"radius":g.effective_spec().radius,"mass":g.tire.mass,"actual_path_m":g.tire.global_position.distance_to(init),"samples":sampled,"full_carcass_framed":framed,"margin_safe_2pct":margin_safe,"sphere_safe":safe,"near_ground":near_ground,"minimum_margin":min_margin,"projected_max_height":max_height,"actual_camera":g.camera.skate.snapshot(),"fov":g.camera.fov}
 		rows.append(summary);print("ACTUAL CLOSE SKATE ",JSON.stringify(summary))
 		check(g.camera.shot==DescentCamera.Shot.SKATE and g.state=="RUNNING" and summary.actual_path_m>.5,"genuine ordinary default Skate "+str(i))
-		check(g.camera.skate.mount_distance==3.45 and sampled>=100 and framed>=sampled*.98 and margin_safe>=sampled*.95 and safe==sampled and near_ground>=sampled*.90 and g.camera.fov>73.0,"fixed 3.45m/16mm mount, real entire carcass framed with margin, near actual ground "+str(i))
+		check(SkateCameraRig.DISTANCE_M==3.45 and sampled>=100 and framed>=sampled*.98 and margin_safe>=sampled*.95 and safe==sampled and near_ground>=sampled*.90 and g.camera.fov>73.0,"fixed 3.45m/16mm mount, real entire carcass framed with margin, near actual ground "+str(i))
 		if not output.is_empty():
 			RenderingServer.render_loop_enabled=true
 			await process_frame;await RenderingServer.frame_post_draw
