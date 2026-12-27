@@ -76,25 +76,10 @@ jobs:
             ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/native-$arm/trace.log"
           done
           /usr/bin/python3 godot/tools/validate_swiss_pond_source_actual.py --baseline review/native-baseline --candidate review/native-candidate --out review/native-physical-parity.json --native
-      - name: Actual Web-equivalent Compatibility pond source fallback A/B (QA-only existing Web profile)
+      - name: Actual Web-equivalent Compatibility pond source fallback A/B
         run: |
           set -euo pipefail
-          grep -E '^lights_and_shadows/use_physical_light_units.web=false
-          args=(--surface-review=water --capture-mode --v04-world-preview --surface-review-native)
-          for arm in baseline candidate; do
-            mkdir -p "review/compat-$arm"
-            extra=(--surface-fx-textured)
-            if [ "$arm" = candidate ]; then extra+=(--swiss-tarn-surface-review); fi
-            timeout 1500s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/swiss_pond_source_actual_qa.gd -- "${args[@]}" "${extra[@]}" --surface-output="$PWD/review/compat-$arm" 2>&1 | tee "review/compat-$arm/trace.log"
-            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/compat-$arm/trace.log"
-          done
-          /usr/bin/python3 godot/tools/validate_swiss_pond_source_actual.py --baseline review/compat-baseline --candidate review/compat-candidate --out review/compat-physical-parity.json --native
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: swiss-pond-source-actual-${{ matrix.surface }}
-          path: review/
- godot/project.godot
+          grep -E '^lights_and_shadows/use_physical_light_units.web=false$' godot/project.godot
           printf '[rendering]\nlights_and_shadows/use_physical_light_units=false\n' > godot/override.cfg
           cp godot/override.cfg review/qa-web-equivalent-override.cfg
           args=(--surface-review=water --capture-mode --v04-world-preview --surface-review-native)
