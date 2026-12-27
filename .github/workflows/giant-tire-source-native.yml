@@ -1,7 +1,7 @@
-name: Actual giant shape second iteration: fixed world and same studio close
+name: 'Actual giant shape second iteration: fixed world and same studio close'
 on:
   push:
-    branches: ['qa/future-giant-tire-shape-native']
+    branches: ['qa/future-giant-tire-shape-native-retry']
 permissions:
   contents: read
 jobs:
