@@ -1,0 +1,283 @@
+{
+  "prior_card_commit": "3fb9413b5a1f5df90c1442fc4acd5ecd51c31748",
+  "prior_source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "changed_source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9",
+  "changed_classes": [
+    "tractor",
+    "monster_truck",
+    "quarry_loader",
+    "mining_truck",
+    "ultra_mining_truck"
+  ],
+  "retained_classes": [
+    "child_bike",
+    "adult_bike",
+    "wheelbarrow",
+    "motorcycle",
+    "mini_car",
+    "luxury_car",
+    "suv",
+    "forklift",
+    "skid_steer",
+    "heavy_truck"
+  ],
+  "retained": [
+    {
+      "id": "child_bike",
+      "design": 0,
+      "sha256": "879f44f6cbe9f31bc9b58e0f66954d2167a3a15a73e5bf29de566b790db9a259"
+    },
+    {
+      "id": "adult_bike",
+      "design": 0,
+      "sha256": "304682caed390ed77df4d8e14477f87ed682f480b1ce2198937126ca2b64c072"
+    },
+    {
+      "id": "wheelbarrow",
+      "design": 0,
+      "sha256": "2234d5c7d81d195e3d58f07b306d46939b13e6168e00480da271a694bb043c69"
+    },
+    {
+      "id": "motorcycle",
+      "design": 0,
+      "sha256": "0d3af25f85f5e2e7837383d839e60fd68ef2bb876098fac672389f7ae709dbd3"
+    },
+    {
+      "id": "mini_car",
+      "design": 0,
+      "sha256": "14aca1b38b37db2aca10af1cee292a12ca56c85042250be677b47aa920ffe059"
+    },
+    {
+      "id": "luxury_car",
+      "design": 0,
+      "sha256": "5b1d1ae20ed755d4f025889952c2685f9950ead98232fa9ddf58b765d4795e09"
+    },
+    {
+      "id": "suv",
+      "design": 0,
+      "sha256": "9ec0567f9a4c80bd2df1c576ce246432f6f14571bbf462cee17f6385f3361599"
+    },
+    {
+      "id": "forklift",
+      "design": 0,
+      "sha256": "a4424ccaa6d0f5bf92d8d52587bc66cc0e94b14fe9db571879d85e7c60d31c29"
+    },
+    {
+      "id": "skid_steer",
+      "design": 0,
+      "sha256": "8bedfa59331101061f7b519a7be28dc2128e98acb8f8284b955cc92de5b2e109"
+    },
+    {
+      "id": "heavy_truck",
+      "design": 0,
+      "sha256": "102e89530f9cfa8e7c045a8b628d96f291ff803e1f4b000c4e9059f5ea93e02b"
+    },
+    {
+      "id": "child_bike",
+      "design": 1,
+      "sha256": "502426ea44f726af3925728331e00dcd1903acf92f9dca1ddde77a17095ee16e"
+    },
+    {
+      "id": "child_bike",
+      "design": 2,
+      "sha256": "a7b39f0cd30e069e69dd485170ef0e0bd60470ac8b46b20fe0ee7eef17a61adb"
+    },
+    {
+      "id": "adult_bike",
+      "design": 1,
+      "sha256": "357c8668af0982083583434ebf63257ce868c3e70036e54d70ec7de26b533f59"
+    },
+    {
+      "id": "adult_bike",
+      "design": 2,
+      "sha256": "9a158107615814a43441eb4b5821aa3ff3777dbda934d13d51a3a461f6e5cee5"
+    },
+    {
+      "id": "wheelbarrow",
+      "design": 1,
+      "sha256": "55e773fdeb7ea29ac6548a04939d9625ae6663f13aaf955f3d73f0c7c0221df7"
+    },
+    {
+      "id": "wheelbarrow",
+      "design": 2,
+      "sha256": "607c3fb82fd03492c2a61a000b2c967ee14912c1415f0a3353a8463a146be7d9"
+    },
+    {
+      "id": "motorcycle",
+      "design": 1,
+      "sha256": "42cd0bb68bf2cc6a0c086d5c2149e5dab2f261ac1e9f5661f4544fadd3d6ead4"
+    },
+    {
+      "id": "motorcycle",
+      "design": 2,
+      "sha256": "964b5050def408c9020dca1bc563e61b9162900637eb077c2edad5372b575426"
+    },
+    {
+      "id": "mini_car",
+      "design": 1,
+      "sha256": "313aecf14f99732f4004418ef13be397fda40f87f6c1add7d9bc68c36e4e5a27"
+    },
+    {
+      "id": "mini_car",
+      "design": 2,
+      "sha256": "565a87719f96abd9bce5b36aad2f352e77dec596b0bd1cef3c3e1af1d3854f5b"
+    },
+    {
+      "id": "luxury_car",
+      "design": 1,
+      "sha256": "034192dddc00247f76eb4c15dea1a20ac031061f7a73f242ebefbf1e88d306df"
+    },
+    {
+      "id": "luxury_car",
+      "design": 2,
+      "sha256": "9a023718793fe6e9fbd4c521d33815ec12f6eeebbb73ef33c2445e2d36539f2f"
+    },
+    {
+      "id": "suv",
+      "design": 1,
+      "sha256": "2b8b82e209c32cdb5960b0973e3329fb38507abe375590f8876d79ce12a513ab"
+    },
+    {
+      "id": "suv",
+      "design": 2,
+      "sha256": "c62d3ed0ec598c34e05dd1210548564d90347ab905a99bbe17441edd11955999"
+    },
+    {
+      "id": "forklift",
+      "design": 1,
+      "sha256": "4101d19dcee10b4faf08e30b6e06b0cc44b1a5596c4fee84298e6f2f264bf4ad"
+    },
+    {
+      "id": "forklift",
+      "design": 2,
+      "sha256": "1a1ad56ce914a3a91d340b1bbf640a079ddcf10f161ac5b21e83792a0f4077e7"
+    },
+    {
+      "id": "skid_steer",
+      "design": 1,
+      "sha256": "9e985a4ee96c239c310c62ca1f536629d4eaddb02c8481bbf2d1f98365c52bb5"
+    },
+    {
+      "id": "skid_steer",
+      "design": 2,
+      "sha256": "f0d8f059f4f7a74dd66e41679e4da2a53f6a9ba1aa2416eb9d4dc3fe33824eb0"
+    },
+    {
+      "id": "heavy_truck",
+      "design": 1,
+      "sha256": "1d6c7a684365dffa87e5e1555c24976de8a24a8252be69b72eba6cd7bd372063"
+    },
+    {
+      "id": "heavy_truck",
+      "design": 2,
+      "sha256": "ef1dc77ab8825138ace6a26de15aa3200b0b855d41fcc8e62c212e22ac8d0d17"
+    }
+  ],
+  "rebaked": [
+    {
+      "id": "tractor",
+      "design": 0,
+      "prior_sha256": "d772325e72525989facfffcd897e05859d442a0a582a4dea522e3235dfd246b4",
+      "sha256": "7ed0d9fd649f969c5070c855481223c37b0d440635a4c824be354b05b01fe3b5",
+      "identical_bytes": false
+    },
+    {
+      "id": "tractor",
+      "design": 1,
+      "prior_sha256": "a9e4cfb99a0eb95d7ad7005e253f153034f9a94b628272b7dcecd6d9db4d5b18",
+      "sha256": "91a8123b00caabeaf490e93ba04df866ac2e81882b17c40e23ce3329166b0e6d",
+      "identical_bytes": false
+    },
+    {
+      "id": "tractor",
+      "design": 2,
+      "prior_sha256": "b0dadebd6d994ed2ad5fb45e820e4a29097c98b835ad1d91b6af12c4b0292899",
+      "sha256": "0a95f7af429deb2e5664acedfe66a2693ec711f226ff8a766a0fdf59ad29aae4",
+      "identical_bytes": false
+    },
+    {
+      "id": "monster_truck",
+      "design": 0,
+      "prior_sha256": "0294f84cb3026361c1b6d6fdf1c7b4596ff52f49b744a67c7fab37f1fab0f070",
+      "sha256": "c6338bc9e6c1e2231f32fa2fecab70f7f384625c5a248898f9a49c5f05f0511d",
+      "identical_bytes": false
+    },
+    {
+      "id": "monster_truck",
+      "design": 1,
+      "prior_sha256": "b24adefe566303218e9ab3b9ae14c0b4f550ca096c2e3802effad2f4c981d2bf",
+      "sha256": "abd0f10a4467bd82b0de490229e273a372e54692c42107eceb947bd27ddf9ab0",
+      "identical_bytes": false
+    },
+    {
+      "id": "monster_truck",
+      "design": 2,
+      "prior_sha256": "1a4450da294d1ae176d71dfefe818a95e0f73e127bc53a245865d49e760cacf1",
+      "sha256": "bbc4d71a16fb0adccc7f98e031a4c632fdb87bc170df42f0a1a8fb6828b2a8e2",
+      "identical_bytes": false
+    },
+    {
+      "id": "quarry_loader",
+      "design": 0,
+      "prior_sha256": "4f21cb043a0d1e74797a64e07196d114e04b69f7c23c1b71b88911a79196b05f",
+      "sha256": "feb4f93dc579b90967cde84c22f3b31f3dd0670b69caac3aadbe817fa9b6cd70",
+      "identical_bytes": false
+    },
+    {
+      "id": "quarry_loader",
+      "design": 1,
+      "prior_sha256": "7981f628e3873d17650e205fb8ea043c9a84978d8df02815985370a5d459e658",
+      "sha256": "efe6262e2b3e0dadcc433e00c415e1af923d4e25dae130434082bfc315b34aef",
+      "identical_bytes": false
+    },
+    {
+      "id": "quarry_loader",
+      "design": 2,
+      "prior_sha256": "a017482fa8859f3a1d2dd9442cb6053c8d401bef070a619a5e99f13154d6690d",
+      "sha256": "8ecf2cd1cd45910884fd4dcc5cd20493e8aed083c3852b83da23a04b6b1d95e6",
+      "identical_bytes": false
+    },
+    {
+      "id": "mining_truck",
+      "design": 0,
+      "prior_sha256": "3bcd33bbabe27cf64f319e2749ca2046942436bec3f0466b916d1f6344e7568d",
+      "sha256": "45887cfe9f1629aaf821f7dcb552deda140be017d7e823ad477ad3b142dde631",
+      "identical_bytes": false
+    },
+    {
+      "id": "mining_truck",
+      "design": 1,
+      "prior_sha256": "abff194a2b4e7f77b0d5c304ba6f74c3cb457ced27d5fe073b020d76ba9c6907",
+      "sha256": "36c3e565fcef7275ad18350a75622f41ec080309739a7e88017b965e6a3bbfe8",
+      "identical_bytes": false
+    },
+    {
+      "id": "mining_truck",
+      "design": 2,
+      "prior_sha256": "dce43750099d49b4d0ccb0292889ff60cd1b486d0c2f9c55672312cee8cc4514",
+      "sha256": "c0fd96f49d208d307a92b1f851fa4c0bc48119dc9d629d3ce6c4828b1fb760bd",
+      "identical_bytes": false
+    },
+    {
+      "id": "ultra_mining_truck",
+      "design": 0,
+      "prior_sha256": "58c90954984c6b387960990a95d4142956739b73c9506c15ef27122b43abc0e6",
+      "sha256": "2edb664f00ff58338bb4974c42a415b06100c518b0762fdbe4dc2cdfc30dd072",
+      "identical_bytes": false
+    },
+    {
+      "id": "ultra_mining_truck",
+      "design": 1,
+      "prior_sha256": "cd0009263e39bc9840a0f392a75773f348dd4f61f12f117c3ddbca2f9a3b81d6",
+      "sha256": "adce6012ced6d4b0edf3c7913924b5f658955e26f0b415e53faa81218e824747",
+      "identical_bytes": false
+    },
+    {
+      "id": "ultra_mining_truck",
+      "design": 2,
+      "prior_sha256": "5f3a0f2095715dfe5f5593c53f5a6e3d329f8b1b7ea1e856aae29d4f595c031a",
+      "sha256": "7879b386a5e698fe2e3c46f95a772f1f289706de3c5448d9b367dd4405ff7ddc",
+      "identical_bytes": false
+    }
+  ]
+}

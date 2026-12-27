@@ -6,6 +6,15 @@ uniform sampler2D side_atlas:filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scan_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scan_normal:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D scan_arm:filter_linear_mipmap_anisotropic,repeat_enable;
+// Isolated first material review. The photographed PBR patch keeps its
+// approximate source metric across tire classes instead of fixed repeats.
+uniform bool source_art_v1=false;
+uniform bool source_art_v2=false;
+uniform vec4 source_art_profile=vec4(.9,.7,-1.,0.);
+uniform sampler2D photo_residual:filter_linear,repeat_enable;
+uniform sampler2D class_photo_residual:filter_linear,repeat_enable;
+const vec2 SCAN_METRES=vec2(.2258,.0551);
+
 uniform float radius=0.4;
 uniform float bead_radius=0.25;
 uniform float width=0.25;
@@ -30,6 +39,13 @@ vec2 look_uv(float u,float v) {
 }
 vec2 rubber_uv(float u,float v) {
 	return vec2(fract(u),(1536.0+12.0+fract(v)*488.0)/2048.0);
+}
+// Periodic, deterministic material-space phase offsets. The source PBR
+// is translated only (no scale change or generated replacement), and all
+// source channels share exactly the same stochastic weighted footprint.
+vec2 source_phase(vec2 cell,float around) {
+	vec2 wrapped=vec2(mod(cell.x,around),cell.y)+float(look_index)*23.17;
+	return fract(sin(vec2(dot(wrapped,vec2(127.1,311.7)),dot(wrapped,vec2(269.5,183.3))))*43758.5453);
 }
 vec3 patch_displacement(vec3 p,vec4 patch,vec3 point) {
 	float squash=patch.w;
@@ -118,6 +134,75 @@ void fragment() {
 	vec2 micro_n=texture(scan_normal,micro).rg*2.0-1.0;
 	float crown=clamp(part.r,0.0,1.0);
 	float liner=clamp(part.b,0.0,1.0);
+	float photo=0.0;
+	if (source_art_v1) {
+		// Integral azimuth repeats avoid a seam; small rounding of the
+		// measured source metric is preferable to a stretched rubber patch.
+		float outer_repeats=max(1.,round(6.2831853*radius/SCAN_METRES.x));
+		float side_repeats=max(1.,round(3.14159265*(radius+bead_radius)/SCAN_METRES.x));
+		vec2 crown_p=vec2(u*outer_repeats,tire_pos.z/SCAN_METRES.y);
+		vec2 side_p=vec2(mix(1.-u,u,front)*side_repeats,(length(tire_pos.xy)-bead_radius)/SCAN_METRES.y);
+		vec2 c_uv=rubber_uv(crown_p.x,crown_p.y);
+		vec2 s_uv=rubber_uv(side_p.x,side_p.y);
+		vec2 dx_c=dFdx(crown_p)*vec2(1.,488./2048.);
+		vec2 dy_c=dFdy(crown_p)*vec2(1.,488./2048.);
+		vec2 dx_s=dFdx(side_p)*vec2(1.,488./2048.);
+		vec2 dy_s=dFdy(side_p)*vec2(1.,488./2048.);
+		vec3 side_rgb=textureGrad(scan_color,s_uv,dx_s,dy_s).rgb;
+		vec3 side_arm=textureGrad(scan_arm,s_uv,dx_s,dy_s).rgb;
+		vec2 normal_s=textureGrad(scan_normal,s_uv,dx_s,dy_s).rg*2.-1.;
+		if(source_art_v2 && crown<.94){
+			// Remove conspicuous concentric repetition on giant sidewalls. Four
+			// neighbouring phase translations at fixed source metric, smoothly
+			// weighted. Wrap the azimuth lattice so the tire seam still closes.
+			float around=max(1.,floor(side_repeats/.85));
+			vec2 lattice=vec2(side_p.x*around/side_repeats,side_p.y/.85);
+			vec2 cell=floor(lattice);
+			vec2 t=smoothstep(vec2(0.),vec2(1.),fract(lattice));
+			vec4 w=vec4((1.-t.x)*(1.-t.y),t.x*(1.-t.y),(1.-t.x)*t.y,t.x*t.y);
+			vec2 p0=side_p+source_phase(cell,around);
+			vec2 p1=side_p+source_phase(cell+vec2(1.,0.),around);
+			vec2 p2=side_p+source_phase(cell+vec2(0.,1.),around);
+			vec2 p3=side_p+source_phase(cell+vec2(1.,1.),around);
+			vec2 q0=rubber_uv(p0.x,p0.y),q1=rubber_uv(p1.x,p1.y);
+			vec2 q2=rubber_uv(p2.x,p2.y),q3=rubber_uv(p3.x,p3.y);
+			vec3 ar=textureGrad(scan_color,q0,dx_s,dy_s).rgb*w.x+textureGrad(scan_color,q1,dx_s,dy_s).rgb*w.y+textureGrad(scan_color,q2,dx_s,dy_s).rgb*w.z+textureGrad(scan_color,q3,dx_s,dy_s).rgb*w.w;
+			vec3 aa=textureGrad(scan_arm,q0,dx_s,dy_s).rgb*w.x+textureGrad(scan_arm,q1,dx_s,dy_s).rgb*w.y+textureGrad(scan_arm,q2,dx_s,dy_s).rgb*w.z+textureGrad(scan_arm,q3,dx_s,dy_s).rgb*w.w;
+			vec2 an=(textureGrad(scan_normal,q0,dx_s,dy_s).rg*w.x+textureGrad(scan_normal,q1,dx_s,dy_s).rg*w.y+textureGrad(scan_normal,q2,dx_s,dy_s).rg*w.z+textureGrad(scan_normal,q3,dx_s,dy_s).rg*w.w)*2.-1.;
+			float amount=1.-smoothstep(.72,.94,crown);
+			side_rgb=mix(side_rgb,ar,amount);
+			side_arm=mix(side_arm,aa,amount);
+			normal_s=mix(normal_s,an,amount);
+		}
+		if(source_art_v2){
+			// The actual macro isolation showed repeated source color/ARM,
+			// not source normals or sidewall tessellation, caused the visible
+			// residual bands on giant haulage rubber. The worn car source is
+			// less reliable for their metre-scale sidewalls. Retain at least
+			// 35% of its measured local variation at the same source metric;
+			// the exact crop medians anchor only those broad sidewall channels.
+			// Neither geometric normals, source normals, authored molds, nor
+			// the actual crown PBR are flattened or modified.
+			float observed_gain=1.-.65*smoothstep(.70,1.35,radius);
+			side_rgb=mix(vec3(.00182116,.00151763,.00121411),side_rgb,observed_gain);
+			side_arm=mix(vec3(.99215686,.77647059,.00392157),side_arm,observed_gain);
+		}
+		rgb=mix(side_rgb,textureGrad(scan_color,c_uv,dx_c,dy_c).rgb,crown);
+		arm=mix(side_arm,textureGrad(scan_arm,c_uv,dx_c,dy_c).rgb,crown);
+		normal_s*=vec2(mix(-1.,1.,front),mix(1.,-1.,front));
+		vec2 normal_c=textureGrad(scan_normal,c_uv,dx_c,dy_c).rg*2.-1.;
+		micro_n=mix(normal_s,normal_c,crown)*source_art_profile.y;
+		// Four separately attributed uncalibrated photographs contribute only small high-pass
+		// monochrome rubber variation on suitable treads; never normal/AO.
+		if(source_art_profile.z>=0.){
+			vec2 pq=vec2(crown_p.x+float(look_index)*.173,crown_p.y+float(look_index)*.119);
+			float row=mod(source_art_profile.z,2.);
+			vec2 puv=vec2(fract(pq.x),(row*256.+8.+fract(pq.y)*240.)/512.);
+			float captured=source_art_profile.z>=2.?texture(class_photo_residual,puv).r:texture(photo_residual,puv).r;
+			photo=(captured*2.-1.)*source_art_profile.w*crown;
+		}
+	}
+
 	float groove=(1.0-tread.r)*crown;
 	float marked=side.r*(1.0-crown)*(1.0-liner);
 	vec3 base_tint=compound_albedo;
@@ -129,8 +214,17 @@ void fragment() {
 		rgb=mix(rgb,vec3(gray),.88);base_tint=mix(base_tint,vec3(base_gray),.85);
 	}
 	vec3 rubber=base_tint*(0.66+0.74*arm.r)+rgb*0.39;
-	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*.10),vec3(.014,.0145,.015),liner);
-	ROUGHNESS=mix(clamp(compound_roughness+(arm.g-.7)*.30+groove*.12-marked*.035,.42,.98),.65,liner);
+	if(source_art_v1){
+		// Carbon-black rubber is nearly achromatic; color accents still
+		// come only from the existing earned livery masks below.
+		float gray=dot(base_tint,vec3(.2126,.7152,.0722));
+		float micro_gray=dot(rgb,vec3(.2126,.7152,.0722));
+		float scan_variation=clamp(log(max(.0002,micro_gray)/.00152),-1.6,1.6)*(source_art_v2?mix(.048,.10,crown):.10);
+		rubber=mix(base_tint,vec3(gray),.90)*source_art_profile.x*(1.+scan_variation+photo);
+	}
+
+	ALBEDO=mix(rubber*(1.0-groove*.30)*(1.0+marked*(source_art_v2?.12:.10)),vec3(.014,.0145,.015),liner);
+	ROUGHNESS=mix(clamp(compound_roughness+(arm.g-.7)*.30+groove*.12-marked*(source_art_v2?.047:.035),.42,.98),.65,liner);
 	// Decal uses original undeformed coordinates, so it remains aligned
 	// with tire flex. Explicitly exclude tread crown, inner liner and bead
 	// opening. Roughness, scan normal and wear remain those of rubber.
@@ -157,7 +251,7 @@ void fragment() {
 	AO=mix(0.72+arm.r*.28-groove*.16,.82,liner);
 	AO_LIGHT_AFFECT=0.18;
 	vec2 detail=mix((side.gb*2.0-1.0)*vec2(mix(-1.0,1.0,front),mix(1.0,-1.0,front)),(tread.ba*2.0-1.0)*.26,crown);
-	detail=(detail+micro_n*.26)*(1.0-liner*.8);
+	detail=(detail+micro_n*(source_art_v1?(source_art_v2?mix(.62,.85,crown):.85):.26))*(1.0-liner*.8);
 	vec3 base=normalize(NORMAL);
 	vec3 t=normalize(azimuth_view-base*dot(azimuth_view,base));
 	vec3 b=normalize(cross(base,t));
