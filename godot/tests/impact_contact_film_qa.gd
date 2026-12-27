@@ -171,6 +171,7 @@ func snap(i:int)->bool:
 				decorative.append(burst.actual_chip_sprite.duplicate(true))
 		row["actual_dust_gusts"]=gusts
 		row["actual_decorative_chips"]=decorative
+		row["physical_units"]=bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
 		row["draws"]=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		row["primitives"]=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	rows.append(row)

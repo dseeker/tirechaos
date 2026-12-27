@@ -1,0 +1,96 @@
+name: Actual Web-equivalent GL fixed camera grass and crate retakes
+on:
+  push:
+    branches: ['qa/impact-web-equivalent-gl-retake']
+permissions:
+  contents: read
+jobs:
+  web-equivalent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [grass, crate]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Checked renderer and explicit existing Web physical-light profile for QA only
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-pil ffmpeg
+          mkdir -p review
+          grep -E '^lights_and_shadows/use_physical_light_units.web=false$' godot/project.godot
+          printf '[rendering]\nlights_and_shadows/use_physical_light_units=false\n' > godot/override.cfg
+          cp godot/override.cfg review/qa-web-equivalent-override.cfg
+      - name: Actual imported source shaders
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+      - name: Actual independently initialized fixed camera source contact A/B
+        run: |
+          set -euo pipefail
+          for arm in baseline candidate; do
+            mkdir -p "review/$arm"
+            if [ "${{ matrix.kind }}" = grass ]; then
+              extra=(--surface-review=grass --capture-mode --v04-world-preview --surface-review-native)
+              if [ "$arm" = candidate ]; then extra+=(--surface-fx-textured); fi
+              script=tests/surface_atlas_high_skate_qa.gd; fps=120
+              extra+=(--surface-output="$PWD/review/$arm")
+            else
+              extra=(--surface-fx-textured --capture-mode --trailer-fixed-clock --v04-world-preview --career-moving-props --trace-stride=4 --take=crate --film-arm="$arm" --capture-source-sha="$GITHUB_SHA")
+              if [ "$arm" = baseline ]; then extra+=(--legacy-decorative-contact-mesh --legacy-impact-flecks); fi
+              script=tests/impact_contact_film_qa.gd; fps=30
+              extra+=(--capture-dir="$PWD/review/$arm")
+            fi
+            timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps "$fps" --script "$script" -- "${extra[@]}" 2>&1 | tee "review/$arm/trace.log"
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/trace.log"
+          done
+          if [ "${{ matrix.kind }}" = grass ]; then
+            /usr/bin/python3 godot/tools/validate_surface_atlas_high_skate.py --baseline review/baseline --candidate review/candidate --out review/actual-web-equivalent-physical-parity.json --native
+          else
+            /usr/bin/python3 godot/tools/validate_impact_contact_film.py --baseline review/baseline --candidate review/candidate --out review/actual-web-equivalent-physical-parity.json
+          fi
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json
+          for arm in ['baseline','candidate']:
+              root=Path('review',arm)
+              if (root/'actual-route.json').exists():
+                  actual=json.loads((root/'actual-route.json').read_text())['actual_render_profile']
+                  print(arm,actual);assert actual['physical_units'] is False
+              else:
+                  take=json.loads((root/'take.json').read_text())
+                  assert all(r['physical_units'] is False for r in take['rows'])
+          for path in Path("review").glob("*/*.png"):
+              im=Image.open(path).convert("RGB");w,h=im.size
+              crop=im.crop((int(w*.12),int(h*.33),int(w*.88),int(h*.89)))
+              frac=sum(1 for p in crop.getdata() if min(p)>245)/(crop.width*crop.height)
+              print(path,frac);assert frac<.50,("white-clipped actual Web-equivalent GL",path,frac)
+          PY
+      - name: Encode actual contiguous 720p30 impact frames
+        if: matrix.kind == 'crate'
+        run: |
+          set -euo pipefail
+          for arm in baseline candidate; do
+            ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i "review/$arm/frame_%04d.png" -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an "review/$arm/actual-contact-720p30.mp4"
+            ffmpeg -v error -i "review/$arm/actual-contact-720p30.mp4" -f null -
+          done
+          ffmpeg -hide_banner -loglevel warning -i review/baseline/actual-contact-720p30.mp4 -i review/candidate/actual-contact-720p30.mp4 -filter_complex "[0:v]scale=640:360[a];[1:v]scale=640:360[b];[a][b]hstack=inputs=2[v]" -map '[v]' -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an review/actual-contact-side-by-side.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-web-equivalent-${{ matrix.kind }}
+          path: review/
+          compression-level: 1
