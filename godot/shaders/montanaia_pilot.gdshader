@@ -19,13 +19,6 @@ uniform sampler2D meadow_rough:repeat_enable,filter_linear_mipmap;
 uniform bool distant_backdrop=false;
 // Optional native geographically registered 0.5m area-averaged DATA ratios from real 10cm RAFVG WCS.
 // This is not a color texture: no sRGB/source_color hint and no raw photographed luminance.
-// Local authentic source-scan material exemplars, not distant georeferenced imagery.
-// Original photo contains baked light; only bounded relative detail enters current PBR.
-uniform bool local_scan_material_enabled=false;
-uniform sampler2D local_scan_east_photo:source_color,repeat_disable,filter_linear_mipmap_anisotropic;
-uniform sampler2D local_scan_south_photo:source_color,repeat_disable,filter_linear_mipmap_anisotropic;
-uniform sampler2D local_scan_east_normal:hint_normal,repeat_disable,filter_linear_mipmap_anisotropic;
-uniform sampler2D local_scan_south_normal:hint_normal,repeat_disable,filter_linear_mipmap_anisotropic;
 uniform bool native_ortho_chroma_enabled=false;
 uniform sampler2D native_ortho_chroma:repeat_disable,filter_linear_mipmap;
 uniform vec2 native_ortho_origin=vec2(-570.,-467.);
@@ -63,22 +56,6 @@ vec4 detile_rough(sampler2D tex,vec2 uv){
  vec4 d=textureGrad(tex,uv+random_offset(cell+vec2(1.,1.)),dx,dy);
  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
 }
-vec3 mirrored_scan_photo(sampler2D tex,vec2 uv){
- vec2 parity=mod(floor(uv),2.);vec2 orient=1.-2.*parity;vec2 f=fract(uv);
- return textureGrad(tex,mix(f,1.-f,parity),dFdx(uv)*orient,dFdy(uv)*orient).rgb;
-}
-vec2 mirrored_scan_normal(sampler2D tex,vec2 uv){
- vec2 parity=mod(floor(uv),2.);vec2 orient=1.-2.*parity;vec2 f=fract(uv);
- vec2 slope=textureGrad(tex,mix(f,1.-f,parity),dFdx(uv)*orient,dFdy(uv)*orient).rg*2.-1.;
- float border=min(min(f.x,f.y),min(1.-f.x,1.-f.y));
- return slope*orient*smoothstep(0.,.10,border);
-}
-vec3 local_photo(vec2 uv,float blend){
- return mix(mirrored_scan_photo(local_scan_east_photo,uv),mirrored_scan_photo(local_scan_south_photo,uv+vec2(.37,.63)),blend);
-}
-vec2 local_normal(vec2 uv,float blend){
- return mix(mirrored_scan_normal(local_scan_east_normal,uv),mirrored_scan_normal(local_scan_south_normal,uv+vec2(.37,.63)),blend);
-}
 vec3 mineral_grade(vec3 rgb,float chroma){float l=dot(rgb,vec3(.2126,.7152,.0722));return mix(vec3(l)*vec3(1.015,1.,.96),rgb,chroma);}
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
@@ -103,20 +80,6 @@ void fragment(){
  float rough=detile_rough(cliff_rough,cx).r*w.x+detile_rough(cliff_rough,cy).r*w.y+detile_rough(cliff_rough,cz).r*w.z;
  vec2 nx=detile_normal(cliff_normal,cx).xy*2.-1.,ny=detile_normal(cliff_normal,cy).xy*2.-1.,nz=detile_normal(cliff_normal,cz).xy*2.-1.;
  vec3 cn=vec3(0.,nx.y,nx.x*sign(n.x))*w.x+vec3(ny.x,0.,ny.y)*w.y+vec3(nz.x*sign(n.z),nz.y,0.)*w.z;
- if(local_scan_material_enabled && cliff>.04){
-   vec2 lx=v.zy/5.25,ly=v.xz/5.25,lz=v.xy/5.25;
-   float blend=smoothstep(.22,.78,noise(p*.035));
-   vec3 scan=local_photo(lx,blend)*w.x+local_photo(ly,blend)*w.y+local_photo(lz,blend)*w.z;
-   const vec3 L=vec3(.2126,.7152,.0722);
-   float lum=dot(scan,L);float old_lum=dot(rock,L);
-   float detail=clamp(lum/mix(.08333055,.08228271,blend),.72,1.38);
-   vec3 chroma=clamp(scan/max(lum,.012),vec3(.55),vec3(1.65));
-   vec3 measured=chroma*(old_lum/max(dot(chroma,L),.01))*detail;
-   rock=mix(rock,measured,.62);
-   vec2 ax=local_normal(lx,blend),ay=local_normal(ly,blend),az=local_normal(lz,blend);
-   vec3 real_n=vec3(0.,ax.y,ax.x*sign(n.x))*w.x+vec3(ay.x,0.,ay.y)*w.y+vec3(az.x*sign(n.z),az.y,0.)*w.z;
-   cn=mix(cn,real_n,.72);
- }
  vec3 col=mix(sc,rock,cliff);vec3 perturb=mix(vec3(sn.x,0.,sn.y),cn,cliff);rough=mix(sr,rough,cliff);
  if(meadow>.01){vec3 grass=detile_color(meadow_albedo,guv).rgb;vec2 gn=detile_normal(meadow_normal,guv).xy*2.-1.;col=mix(col,grass,meadow);perturb=mix(perturb,vec3(gn.x,0.,gn.y),meadow);rough=mix(rough,detile_rough(meadow_rough,guv).r,meadow);}
  float distance_m=length(CAMERA_POSITION_WORLD-world_p);

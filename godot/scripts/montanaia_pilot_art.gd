@@ -47,7 +47,10 @@ static func verify_native_ortho()->ImageTexture:
 	print("MONTANAIA NATIVE ORTHO SOURCE ",JSON.stringify({"verified_manifest":NATIVE_ORTHO_MANIFEST_SHA,"verified_png":NATIVE_ORTHO_PNG_SHA,"decoded_rgba":NATIVE_ORTHO_RGBA_SHA,"size":[im.get_width(),im.get_height()],"mipmaps":im.get_mipmap_count(),"source_pixels":144000000,"valid_source_pixels":141370177,"bounds_world":[-570,-467,630,733],"measured_source_cells":5760000,"source_area_m2":1440000,"affects_geometry":false}))
 	return native_ortho_texture
 static func make_material(profile:MontanaiaPilotTerrain)->ShaderMaterial:
-	var m:=ShaderMaterial.new();m.shader=SHADER
+	var local:Dictionary={}
+	if not OS.has_feature("web") and LOCAL_SCAN_FLAG in OS.get_cmdline_user_args():local=verify_local_scan()
+	var m:=ShaderMaterial.new()
+	m.shader=load("res://shaders/montanaia_local_scan_material.gdshader") if local.size()==4 else SHADER
 	m.set_shader_parameter("source_origin",profile.field.origin)
 	var launch:Array=profile.field.manifest.launch_absolute_e_n
 	m.set_shader_parameter("detail_origin",Vector2(306160.0-float(launch[0])-12.0,float(launch[1])-5141234.0))
@@ -65,10 +68,8 @@ static func make_material(profile:MontanaiaPilotTerrain)->ShaderMaterial:
 			m.set_shader_parameter("native_ortho_chroma",tex)
 			m.set_shader_parameter("native_ortho_chroma_enabled",true)
 		else:push_warning("Montanaia native orthophoto review unavailable; existing material retained")
-	if not OS.has_feature("web") and LOCAL_SCAN_FLAG in OS.get_cmdline_user_args():
-		var local:=verify_local_scan()
-		if local.size()==4:
-			for name in local:m.set_shader_parameter("local_scan_"+name,local[name])
-			m.set_shader_parameter("local_scan_material_enabled",true)
-		else:push_warning("Montanaia local source-scan material unavailable; prior material retained")
+	if local.size()==4:
+		for name in local:m.set_shader_parameter("local_scan_"+name,local[name])
+		m.set_shader_parameter("local_scan_material_enabled",true)
+	elif not OS.has_feature("web") and LOCAL_SCAN_FLAG in OS.get_cmdline_user_args():push_warning("Montanaia local source-scan material unavailable; prior material retained")
 	return m
