@@ -84,7 +84,7 @@ func _upload()->void:
 ## Review/QA only: inspect actual existing live source root positions under
 ## the identical GPU footprint. Never scan all plants in gameplay step.
 func snapshot(include_actual_seats:bool=false)->Dictionary:
-	var affected:=0
+	var affected:=0;var sample_roots:Array=[]
 	if include_actual_seats and is_instance_valid(turf) and not marks.is_empty():
 		turf.snapshot() # authoritative actual resident root cache
 		for point:Vector3 in turf.positions:
@@ -92,11 +92,14 @@ func snapshot(include_actual_seats:bool=false)->Dictionary:
 				var p:=Vector2(point.x,point.z)-Vector2(m.point);var dir:Vector2=m.dir
 				var side:=Vector2(-dir.y,dir.x)
 				var uv:=Vector2(p.dot(dir)/half_length,p.dot(side)/half_width)
-				if uv.length()<1.0:affected+=1;break
+				if uv.length()<1.0:
+					affected+=1
+					if sample_roots.size()<64:sample_roots.append(LabTrace.vec(point))
+					break
 	var newest:Array=[];var oldest_age:=0.;var recovering:=0
 	for m in marks:
 		oldest_age=maxf(oldest_age,float(m.age))
 		if float(m.age)>.15:recovering+=1
 	if not marks.is_empty():
 		var p:Vector2=marks.back().point;newest=[p.x,p.y]
-	return {"visual_only":true,"physical_colliders":0,"max_marks":MAX_MARKS,"recovery_seconds":RECOVERY_SECONDS,"contacts":contacts,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"no_contact_stamps":no_contact_stamps,"live_marks":marks.size(),"peak_live_marks":max_marks,"last_new_stamp":last_new,"last_positive_impulse_ns":last_positive_impulse,"last_source_role":last_role,"actual_affected_source_seats":affected,"last_center_xz":newest,"oldest_mark_age_s":oldest_age,"recovering_marks":recovering,"actual_shader_count":int(material.get_shader_parameter("contact_press_count")) if material!=null else -1}
+	return {"visual_only":true,"physical_colliders":0,"max_marks":MAX_MARKS,"recovery_seconds":RECOVERY_SECONDS,"contacts":contacts,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"no_contact_stamps":no_contact_stamps,"live_marks":marks.size(),"peak_live_marks":max_marks,"last_new_stamp":last_new,"last_positive_impulse_ns":last_positive_impulse,"last_source_role":last_role,"actual_affected_source_seats":affected,"actual_source_root_samples":sample_roots,"last_center_xz":newest,"oldest_mark_age_s":oldest_age,"recovering_marks":recovering,"actual_shader_count":int(material.get_shader_parameter("contact_press_count")) if material!=null else -1}
