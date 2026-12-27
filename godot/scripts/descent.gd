@@ -1521,6 +1521,12 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
 	world.step_life(delta,tire.position,motion)
+	# Optional source visual only: actual positive terrain manifold, not a
+	# proximity or body-center stamp. No change to solver, score or tire FX.
+	if is_instance_valid(world.regional_upland_landscape):
+		var eco:RegionalGroundEcology=world.regional_upland_landscape.ground_ecology
+		if is_instance_valid(eco) and eco.open_grass_enabled and tire is TireDeformableBody:
+			eco.observe_open_grass(tire,effective_spec(),state=="RUNNING")
 	var wildlife_cue:=foley.wildlife_ambient(world,camera.global_position)
 	if not wildlife_cue.is_empty(): event("wildlife_audio",{"target":wildlife_cue.id,"cue":wildlife_cue.cue,"position":LabTrace.vec(wildlife_cue.position),"distance":wildlife_cue.distance})
 	if state!="RUNNING": return

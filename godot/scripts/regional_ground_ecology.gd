@@ -45,6 +45,8 @@ var fine_noise:=FastNoiseLite.new()
 # Future review is explicit opt-in; unflagged production keeps the exact
 # legacy stream. Opt-in persistent visual cells keep physical world roots fixed.
 var stable_stream:=false
+var open_grass_enabled:=false
+var open_grass:RegionalOpenGrass
 var stream_camera:=Vector3.ZERO
 var last_tire_prime:=Vector3.INF
 var stable_layers:Array[Dictionary]=[{}, {}, {}]
@@ -68,11 +70,14 @@ var stable_borrowed_builds:=0
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
-	stable_stream=("--stable-regional-ground-stream" in OS.get_cmdline_user_args()) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
+	open_grass_enabled=("--open-grass-tread" in OS.get_cmdline_user_args()) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
+	stable_stream=("--stable-regional-ground-stream" in OS.get_cmdline_user_args() or open_grass_enabled) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
 	_build_clearance()
+	if open_grass_enabled:
+		open_grass=RegionalOpenGrass.new();open_grass.configure(self);open_grass.append_models(models)
 	return true
 
 func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)->ShaderMaterial:
@@ -462,6 +467,7 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 	var camera:=get_viewport().get_camera_3d()
 	var eye:=camera.global_position if is_instance_valid(camera) else tire
+	if is_instance_valid(open_grass):open_grass.step(delta,eye)
 	if stable_stream:
 		_stable_set_camera(eye)
 		# Actual free camera teleport/orbit jump gets world-anchored near cells
@@ -476,7 +482,12 @@ func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
 		if tier==(1 if stable_stream else 2):blocked_near+=1
-	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	var result:Dictionary={"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	if is_instance_valid(open_grass):result["open_grass"]=open_grass.snapshot()
+	return result
+
+func observe_open_grass(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:
+	if is_instance_valid(open_grass):open_grass.observe(tire,spec,active)
 
 # Stable visual streaming policy: independent deterministic root strata. The
 # sparse core never changes mesh as the camera moves. Additional detail and
@@ -484,13 +495,24 @@ func snapshot()->Dictionary:
 # Resident chunks are larger than the fade envelope + tile half diagonal;
 # no budget-driven removal of a potentially visible cell.
 func _stable_ranges(layer:int)->Vector2:
+	if open_grass_enabled:
+		match layer:
+			0:return Vector2(30.,45.) if low else Vector2(44.,65.)
+			1:return Vector2(9.,17.) if low else Vector2(13.,25.)
+			_:return Vector2(4.,8.) if low else Vector2(6.,12.)
 	match layer:
 		0:return Vector2(40.,54.) if low else Vector2(58.,78.)
 		1:return Vector2(12.,21.) if low else Vector2(18.,30.)
 		_:return Vector2(7.,13.) if low else Vector2(9.,17.)
 
-func _stable_size(layer:int)->float:return CLOSE_CELL if layer==2 else CELL
+func _stable_size(layer:int)->float:return (4.0 if open_grass_enabled else CLOSE_CELL) if layer==2 else CELL
 func _stable_limits(layer:int)->Vector2i:
+	# Per-blade profiles have only 3/5/7 triangles, replacing grouped
+	# meshes. Keep the existing overall triangle ceilings; instance cap
+	# explicitly reflects individually counted roots.
+	if open_grass_enabled:
+		if low:return [Vector2i(9000,120000),Vector2i(13000,220000),Vector2i(23000,250000)][layer]
+		return [Vector2i(23000,220000),Vector2i(42000,450000),Vector2i(85000,780000)][layer]
 	# Separate reserves: coarse geometry can never consume the turf budget.
 	if low:return [Vector2i(1000,150000),Vector2i(1400,250000),Vector2i(1800,190000)][layer]
 	return [Vector2i(2000,300000),Vector2i(3500,800000),Vector2i(4000,350000)][layer]
@@ -505,17 +527,28 @@ func _stable_exit_radius(layer:int)->float:return _stable_load_radius(layer)+6.0
 func _stable_priority_radius(layer:int)->float:
 	# Reserve enough for the actual near-camera footprint, even during a late
 	# frame or a legitimate large camera/Free Explore jump.
-	return [32.0,32.0,24.0][layer]
+	return ([30.,27.,17.] if low else [32.,32.,20.])[layer] if open_grass_enabled else [32.0,32.0,24.0][layer]
 
 func _stable_set_camera(pos:Vector3)->void:
 	stream_camera=pos
 	for mat in mats:mat.set_shader_parameter("stream_camera",pos)
+	if is_instance_valid(open_grass):open_grass.set_camera(pos)
 
 func _stable_core_records(key:Vector2i)->Array[Dictionary]:
 	if not stable_core_cache.has(key):stable_core_cache[key]=records(key,1)
 	return stable_core_cache[key]
 
 func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
+	if not is_instance_valid(open_grass):return _legacy_stable_records(key,layer)
+	var data:=open_grass.records(key,layer,_stable_size(layer))
+	# Existing actual ferns/heather retain the exact stable V3 root IDs,
+	# roles and rank allocation. Legacy grouped grass/turf is not rendered.
+	if layer<2:
+		for d in _legacy_stable_records(key,layer):
+			if d.role in [5,6]:data.append(d)
+	return data
+
+func _legacy_stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	if layer==0:return _stable_core_records(key)
 	var data:Array[Dictionary]=[]
 	if layer==2:
@@ -555,9 +588,12 @@ func _stable_plan(key:Vector2i,layer:int)->Dictionary:
 	stable_plan_cache[layer][key]=plan
 	return plan
 
-func _stable_global_limit()->Vector2i:return Vector2i(4200,590000) if low else Vector2i(9500,1450000)
+func _stable_global_limit()->Vector2i:return (Vector2i(45000,590000) if low else Vector2i(150000,1450000)) if open_grass_enabled else (Vector2i(4200,590000) if low else Vector2i(9500,1450000))
 
 func _stable_minimum_reserve(layer:int)->Vector2i:
+	if open_grass_enabled:
+		if low:return [Vector2i(4000,50000),Vector2i(8000,100000),Vector2i(14000,115000)][layer]
+		return [Vector2i(10000,80000),Vector2i(25000,180000),Vector2i(50000,400000)][layer]
 	# Minimum protected capacity for another stratum's real foreground.
 	# Extra allocations may borrow only beyond these reserves and always
 	# remain under the original global instance + triangle ceilings.
@@ -632,7 +668,7 @@ func _stable_add(key:Vector2i,layer:int,plan:Dictionary)->void:
 		# displacement. No renderer-specific distance fade or fake shadow.
 		mm.custom_aabb=bounds.grow(.5)
 		var node:=MultiMeshInstance3D.new();node.name="StableGround_%d_%d_%d_%d"%[layer,key.x,key.y,role];node.multimesh=mm
-		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (layer==1 and (not low or role in [5,6])) or (layer==2 and not low) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if role<10 and ((layer==1 and (not low or role in [5,6])) or (layer==2 and not low)) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node);node.position=origin;nodes.append(node)
 	var part:Dictionary={"nodes":nodes,"records":plan.records,"count":plan.count,"tris":plan.tris,"roles":plan.roles}
 	stable_layers[layer][key]=part;stable_counts[layer]+=int(plan.count);stable_triangles[layer]+=int(plan.tris)

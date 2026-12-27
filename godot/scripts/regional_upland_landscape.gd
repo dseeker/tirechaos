@@ -76,7 +76,7 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	if WorldPreviewProfile.enabled("--regional-woodland-groves"):_author_grove_extension()
 	if PhotogrammetryDetail.allowed():_author_scan_deadwood()
 	_build_macro_batches()
-	if WorldPreviewProfile.enabled("--regional-ground-ecology") or (profile is IrishMappedTerrain and DisplayServer.get_name()!="headless" and not "--mapped-art-legacy" in OS.get_cmdline_user_args()):
+	if WorldPreviewProfile.enabled("--regional-ground-ecology") or ("--open-grass-tread" in OS.get_cmdline_user_args() and not "--no-regional-ground-ecology" in OS.get_cmdline_user_args()) or (profile is IrishMappedTerrain and DisplayServer.get_name()!="headless" and not "--mapped-art-legacy" in OS.get_cmdline_user_args()):
 		ground_ecology=RegionalGroundEcology.new()
 		ground_ecology.name="RegionalGroundEcology"
 		add_child(ground_ecology)
