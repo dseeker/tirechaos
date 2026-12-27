@@ -1,36 +1,37 @@
 # Career garage visual collection
 
-The 15 PNGs are actual Godot-generated renders of the game's existing
-`CareerTireArt.build(spec, 192)` mesh and material (no generated or
-third-party AI imagery). Each has the same normalized display diameter,
-so the numerical OD and weight in the showroom are authoritative, not
-the apparent card size. The native hero uses one isolated SubViewport
-with the same model, a lit turntable and slow continuous yaw. Web uses
-the baked image instead, and hidden desktop garage viewports stop
-rendering. Reduced-motion mode stops the hero orbit and gauge animations.
+All fifteen stock PNGs and thirty Custom/Elite PNGs are exact unedited native
+Godot renderer readbacks of actual `CareerTireArt.build(spec, 192)` and runtime
+livery materials. Display radius normalization applies only to the 294×294 card
+framing, never to the physical tire mesh, size, inertia or collision envelope.
+Actual capture source `2602c54b080077952d591376d1966f46db0e0761`, Forward+ Godot 4.8,
+actual CC0 Studio Small 09 HDR, independently verified source workflow
+52138376598 artifact 17987762243 SHA-256
+`400570def666a03bd46a4c39904bd166b27742a0b290c1fbaf99d04487a3aa21`.
+The selected measured physical studio exposure is +0.81EV over the too-dark
+bracket, avoiding the washed stock +1.74EV bracket. This is accepted interim
+card presentation, not a claim that the fifteen classes are photogrammetric scans.
+Source photo/HDR credits and derivative terms: `../source_art/NOTICE.md`.
 
-Reproduce card art with a native Godot 4.8 Compatibility context,
-non-photometric lights (same as the project's web profile):
-```sh
-godot --rendering-method gl_compatibility --resolution 1600x900 --path godot \
-  --script res://tests/career_garage_card_views.gd -- \
-  --capture-dir=/absolute/output
-```
-The fixed 294x294 region of the rendered model is the only crop; no
-retouching or invented geometry. The actual desktop project remains
-Forward+ and photometric, with separate calibrated studio light settings.
+`native-stock-provenance.json` and `livery/native-livery-provenance.json` give every
+file source SHA-256, actual renderer, camera framing, physical light units and true
+tire radius/width. The native hero uses an isolated live turntable; Web uses the
+baked image, and hidden desktop garage viewports stop rendering. Reduced motion
+stops the hero orbit and gauge animations. Cards display actual Custom previews
+with correct label, and locked preview never changes eligibility or selected tire.
 
-Regression entry point (use an empty isolated XDG_DATA_HOME / user data
-directory; capture-mode avoids saving):
+Reproduce from real native actual captures:
 ```sh
-godot --headless --path godot --fixed-fps 120 \
-  --script res://tests/career_garage_visual_qa.gd -- \
-  --capture-mode --capture-stage=0
+godot --rendering-method forward_plus --rendering-driver vulkan --path godot \
+  --script res://tests/tire_livery_thumbnail_views.gd -- \
+  --thumbnail-source=<exact-40-char-source-SHA> --capture-dir=/absolute/output
+python godot/tools/bake_livery_thumbnails.py /absolute/output --source-sha <same-SHA> \
+  --design 0 --require-all --out godot/assets/career_tires/garage
+python godot/tools/bake_livery_thumbnails.py /absolute/output --source-sha <same-SHA> \
+  --design 1 --design 2 --require-all --out godot/assets/career_tires/garage/livery
 ```
-Omit `--headless` and supply `--capture-dir=/absolute/output` for actual
-native screenshot evidence and live-orbit checks. Unlocking all tiers uses
-explicit read-only earned-portfolio metadata, not fake physical campaign
-wins. Clicks use real root viewport input; gameplay physics, progression
-and persistence modules are unchanged. Native software Compatibility
-screenshots validate the logical viewport; desktop Forward+ hardware
-appearance and actual browser export runtime are separate checks.
+
+Actual regression entry points (isolated user data and capture mode):
+`career_garage_native_thumbnails_qa.gd` to validate all recorded source PNG hashes,
+`career_garage_showroom_qa.gd` for pointer/keyboard, locked design and fitting
+flow, and live native capture plus Web public-entry launch/navigation smoke.

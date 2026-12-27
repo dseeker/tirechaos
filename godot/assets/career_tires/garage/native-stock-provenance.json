@@ -1,0 +1,282 @@
+{
+  "source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "kind": "actual native orthographic render of exact live CareerTireArt / CareerRuntime livery material; display-only radius normalization",
+  "designs": [
+    0
+  ],
+  "captured": 15,
+  "expected": 15,
+  "missing": [],
+  "images": [
+    {
+      "actual_status": 0,
+      "capture": "child_bike-0.png",
+      "design": 0,
+      "id": "child_bike",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.2075,
+      "sha256": "879f44f6cbe9f31bc9b58e0f66954d2167a3a15a73e5bf29de566b790db9a259",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.055,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "adult_bike-0.png",
+      "design": 0,
+      "id": "adult_bike",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3295,
+      "sha256": "304682caed390ed77df4d8e14477f87ed682f480b1ce2198937126ca2b64c072",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.05,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "wheelbarrow-0.png",
+      "design": 0,
+      "id": "wheelbarrow",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.203,
+      "sha256": "2234d5c7d81d195e3d58f07b306d46939b13e6168e00480da271a694bb043c69",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.117,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "motorcycle-0.png",
+      "design": 0,
+      "id": "motorcycle",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3,
+      "sha256": "0d3af25f85f5e2e7837383d839e60fd68ef2bb876098fac672389f7ae709dbd3",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.12,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "mini_car-0.png",
+      "design": 0,
+      "id": "mini_car",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.29,
+      "sha256": "14aca1b38b37db2aca10af1cee292a12ca56c85042250be677b47aa920ffe059",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.175,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "luxury_car-0.png",
+      "design": 0,
+      "id": "luxury_car",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3175,
+      "sha256": "5b1d1ae20ed755d4f025889952c2685f9950ead98232fa9ddf58b765d4795e09",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.226,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "suv-0.png",
+      "design": 0,
+      "id": "suv",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.4025,
+      "sha256": "9ec0567f9a4c80bd2df1c576ce246432f6f14571bbf462cee17f6385f3361599",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.272,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "forklift-0.png",
+      "design": 0,
+      "id": "forklift",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.40259,
+      "sha256": "a4424ccaa6d0f5bf92d8d52587bc66cc0e94b14fe9db571879d85e7c60d31c29",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.22098,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "skid_steer-0.png",
+      "design": 0,
+      "id": "skid_steer",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.422,
+      "sha256": "8bedfa59331101061f7b519a7be28dc2128e98acb8f8284b955cc92de5b2e109",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.325,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "heavy_truck-0.png",
+      "design": 0,
+      "id": "heavy_truck",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.527,
+      "sha256": "102e89530f9cfa8e7c045a8b628d96f291ff803e1f4b000c4e9059f5ea93e02b",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.282,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "tractor-0.png",
+      "design": 0,
+      "id": "tractor",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.7025,
+      "sha256": "d772325e72525989facfffcd897e05859d442a0a582a4dea522e3235dfd246b4",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.442,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "monster_truck-0.png",
+      "design": 0,
+      "id": "monster_truck",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.838,
+      "sha256": "0294f84cb3026361c1b6d6fdf1c7b4596ff52f49b744a67c7fab37f1fab0f070",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 1.092,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "quarry_loader-0.png",
+      "design": 0,
+      "id": "quarry_loader",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.8585,
+      "sha256": "4f21cb043a0d1e74797a64e07196d114e04b69f7c23c1b71b88911a79196b05f",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.632,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "mining_truck-0.png",
+      "design": 0,
+      "id": "mining_truck",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 1.365,
+      "sha256": "3bcd33bbabe27cf64f319e2749ca2046942436bec3f0466b916d1f6344e7568d",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.73,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "ultra_mining_truck-0.png",
+      "design": 0,
+      "id": "ultra_mining_truck",
+      "name": "Stock",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 2.0145,
+      "sha256": "58c90954984c6b387960990a95d4142956739b73c9506c15ef27122b43abc0e6",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 1.495,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    }
+  ]
+}

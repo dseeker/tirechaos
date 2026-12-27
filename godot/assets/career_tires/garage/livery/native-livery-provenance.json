@@ -1,0 +1,553 @@
+{
+  "source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "kind": "actual native orthographic render of exact live CareerTireArt / CareerRuntime livery material; display-only radius normalization",
+  "designs": [
+    1,
+    2
+  ],
+  "captured": 30,
+  "expected": 30,
+  "missing": [],
+  "images": [
+    {
+      "actual_status": 0,
+      "capture": "child_bike-1.png",
+      "design": 1,
+      "id": "child_bike",
+      "name": "Red Comet",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.2075,
+      "sha256": "502426ea44f726af3925728331e00dcd1903acf92f9dca1ddde77a17095ee16e",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.055,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "child_bike-2.png",
+      "design": 2,
+      "id": "child_bike",
+      "name": "Sunburst",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.2075,
+      "sha256": "a7b39f0cd30e069e69dd485170ef0e0bd60470ac8b46b20fe0ee7eef17a61adb",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.055,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "adult_bike-1.png",
+      "design": 1,
+      "id": "adult_bike",
+      "name": "Club Sprint",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3295,
+      "sha256": "357c8668af0982083583434ebf63257ce868c3e70036e54d70ec7de26b533f59",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.05,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "adult_bike-2.png",
+      "design": 2,
+      "id": "adult_bike",
+      "name": "Brassline",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3295,
+      "sha256": "9a158107615814a43441eb4b5821aa3ff3777dbda934d13d51a3a461f6e5cee5",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.05,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "wheelbarrow-1.png",
+      "design": 1,
+      "id": "wheelbarrow",
+      "name": "Garden Clay",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.203,
+      "sha256": "55e773fdeb7ea29ac6548a04939d9625ae6663f13aaf955f3d73f0c7c0221df7",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.117,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "wheelbarrow-2.png",
+      "design": 2,
+      "id": "wheelbarrow",
+      "name": "Workshop",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.203,
+      "sha256": "607c3fb82fd03492c2a61a000b2c967ee14912c1415f0a3353a8463a146be7d9",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.117,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "motorcycle-1.png",
+      "design": 1,
+      "id": "motorcycle",
+      "name": "Apex Circuit",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3,
+      "sha256": "42cd0bb68bf2cc6a0c086d5c2149e5dab2f261ac1e9f5661f4544fadd3d6ead4",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.12,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "motorcycle-2.png",
+      "design": 2,
+      "id": "motorcycle",
+      "name": "Midnight Track",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3,
+      "sha256": "964b5050def408c9020dca1bc563e61b9162900637eb077c2edad5372b575426",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.12,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "mini_car-1.png",
+      "design": 1,
+      "id": "mini_car",
+      "name": "Metro Mint",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.29,
+      "sha256": "313aecf14f99732f4004418ef13be397fda40f87f6c1add7d9bc68c36e4e5a27",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.175,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "mini_car-2.png",
+      "design": 2,
+      "id": "mini_car",
+      "name": "Pocket Rally",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.29,
+      "sha256": "565a87719f96abd9bce5b36aad2f352e77dec596b0bd1cef3c3e1af1d3854f5b",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.175,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "luxury_car-1.png",
+      "design": 1,
+      "id": "luxury_car",
+      "name": "Atelier Titanium",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3175,
+      "sha256": "034192dddc00247f76eb4c15dea1a20ac031061f7a73f242ebefbf1e88d306df",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.226,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "luxury_car-2.png",
+      "design": 2,
+      "id": "luxury_car",
+      "name": "Obsidian Copper",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.3175,
+      "sha256": "9a023718793fe6e9fbd4c521d33815ec12f6eeebbb73ef33c2445e2d36539f2f",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.226,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "suv-1.png",
+      "design": 1,
+      "id": "suv",
+      "name": "Expedition",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.4025,
+      "sha256": "2b8b82e209c32cdb5960b0973e3329fb38507abe375590f8876d79ce12a513ab",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.272,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "suv-2.png",
+      "design": 2,
+      "id": "suv",
+      "name": "Glacier Trek",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.4025,
+      "sha256": "c62d3ed0ec598c34e05dd1210548564d90347ab905a99bbe17441edd11955999",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.272,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "forklift-1.png",
+      "design": 1,
+      "id": "forklift",
+      "name": "Safety Line",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.40259,
+      "sha256": "4101d19dcee10b4faf08e30b6e06b0cc44b1a5596c4fee84298e6f2f264bf4ad",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.22098,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "forklift-2.png",
+      "design": 2,
+      "id": "forklift",
+      "name": "Logistics Blue",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.40259,
+      "sha256": "1a1ad56ce914a3a91d340b1bbf640a079ddcf10f161ac5b21e83792a0f4077e7",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.22098,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "skid_steer-1.png",
+      "design": 1,
+      "id": "skid_steer",
+      "name": "Site Marker",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.422,
+      "sha256": "9e985a4ee96c239c310c62ca1f536629d4eaddb02c8481bbf2d1f98365c52bb5",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.325,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "skid_steer-2.png",
+      "design": 2,
+      "id": "skid_steer",
+      "name": "Concrete Crew",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.422,
+      "sha256": "f0d8f059f4f7a74dd66e41679e4da2a53f6a9ba1aa2416eb9d4dc3fe33824eb0",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.325,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "heavy_truck-1.png",
+      "design": 1,
+      "id": "heavy_truck",
+      "name": "Freightline",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.527,
+      "sha256": "1d6c7a684365dffa87e5e1555c24976de8a24a8252be69b72eba6cd7bd372063",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.282,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "heavy_truck-2.png",
+      "design": 2,
+      "id": "heavy_truck",
+      "name": "Night Haul",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.527,
+      "sha256": "ef1dc77ab8825138ace6a26de15aa3200b0b855d41fcc8e62c212e22ac8d0d17",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.282,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "tractor-1.png",
+      "design": 1,
+      "id": "tractor",
+      "name": "Field Green",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.7025,
+      "sha256": "a9e4cfb99a0eb95d7ad7005e253f153034f9a94b628272b7dcecd6d9db4d5b18",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.442,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "tractor-2.png",
+      "design": 2,
+      "id": "tractor",
+      "name": "Estate Red",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.7025,
+      "sha256": "b0dadebd6d994ed2ad5fb45e820e4a29097c98b835ad1d91b6af12c4b0292899",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.442,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "monster_truck-1.png",
+      "design": 1,
+      "id": "monster_truck",
+      "name": "Arena Pulse",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.838,
+      "sha256": "b24adefe566303218e9ab3b9ae14c0b4f550ca096c2e3802effad2f4c981d2bf",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 1.092,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "monster_truck-2.png",
+      "design": 2,
+      "id": "monster_truck",
+      "name": "Volt Monster",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.838,
+      "sha256": "1a4450da294d1ae176d71dfefe818a95e0f73e127bc53a245865d49e760cacf1",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 1.092,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "quarry_loader-1.png",
+      "design": 1,
+      "id": "quarry_loader",
+      "name": "Quarry Signal",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.8585,
+      "sha256": "7981f628e3873d17650e205fb8ea043c9a84978d8df02815985370a5d459e658",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.632,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "quarry_loader-2.png",
+      "design": 2,
+      "id": "quarry_loader",
+      "name": "Copper Pit",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 0.8585,
+      "sha256": "a017482fa8859f3a1d2dd9442cb6053c8d401bef070a619a5e99f13154d6690d",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.632,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "mining_truck-1.png",
+      "design": 1,
+      "id": "mining_truck",
+      "name": "Deep Pit",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 1.365,
+      "sha256": "abff194a2b4e7f77b0d5c304ba6f74c3cb457ced27d5fe073b020d76ba9c6907",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.73,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "mining_truck-2.png",
+      "design": 2,
+      "id": "mining_truck",
+      "name": "Blue Ore",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 1.365,
+      "sha256": "dce43750099d49b4d0ccb0292889ff60cd1b486d0c2f9c55672312cee8cc4514",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 0.73,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "ultra_mining_truck-1.png",
+      "design": 1,
+      "id": "ultra_mining_truck",
+      "name": "Titan Fleet",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 2.0145,
+      "sha256": "cd0009263e39bc9840a0f392a75773f348dd4f61f12f117c3ddbca2f9a3b81d6",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 1.495,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    },
+    {
+      "actual_status": 0,
+      "capture": "ultra_mining_truck-2.png",
+      "design": 2,
+      "id": "ultra_mining_truck",
+      "name": "Platinum Shift",
+      "normalization": "display radius one; exact source physical mesh",
+      "radius_m": 2.0145,
+      "sha256": "5f3a0f2095715dfe5f5593c53f5a6e3d329f8b1b7ea1e856aae29d4f595c031a",
+      "size": [
+        294,
+        294
+      ],
+      "width_m": 1.495,
+      "renderer": "forward_plus",
+      "physical_light_units": true,
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+    }
+  ]
+}
