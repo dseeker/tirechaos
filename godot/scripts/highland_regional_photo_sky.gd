@@ -11,8 +11,7 @@ static func allowed()->bool:
 	return not OS.has_feature("web") and "--highland-regional-photo-sky" in OS.get_cmdline_user_args()
 static func apply(world:WorldEnvironment,sun:DirectionalLight3D,camera:CameraAttributesPhysical)->bool:
 	if not allowed() or not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):return false
-	if not FileAccess.file_exists(PATH) or FileAccess.get_sha256(PATH)!="3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88":return false
-	var img:=Image.load_from_file(PATH)
+	var img:=HighlandVerifiedSourceBytes.hdr(PATH,"3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88")
 	if img==null or img.get_size()!=Vector2i(4096,2048):return false
 	var panorama:=ImageTexture.create_from_image(img)
 	var sky:=ShaderMaterial.new();sky.shader=preload("res://shaders/outdoor_sky.gdshader");sky.set_shader_parameter("panorama",panorama)

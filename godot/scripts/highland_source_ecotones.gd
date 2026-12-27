@@ -5,6 +5,7 @@ const FLAG="--highland-source-ecotones"
 const ROOT="res://assets/elevation/highland_ecotone/"
 const MANIFEST_SHA="4c76a462620f58a912c040ecba50a22b60a71d06e7ae87e91b2aa6c89802d372"
 var mat_maps:Dictionary={}
+var cpu_images:Dictionary={}
 var manifest:Dictionary={}
 var leaf_rgb:=Vector3.ZERO
 var status:="not loaded"
@@ -26,6 +27,7 @@ func configure()->bool:
 		img.convert(Image.FORMAT_RGBA8)
 		var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(img.get_data())
 		if h.finish().hex_encode()!=row.pixel_sha256 or float(row.max_role_mass_absolute_delta)>.001:status="derived role pixel or mass mismatch";return false
+		cpu_images[str(row.file).get_basename()]=img.duplicate()
 		img.generate_mipmaps();mat_maps[str(row.file).get_basename()]=ImageTexture.create_from_image(img)
 	for row in m.leaf_atlases:
 		if FileAccess.file_exists("res://"+str(row.file)) and FileAccess.get_sha256("res://"+str(row.file))!=row.sha256:status="botanical source bytes mismatch";return false

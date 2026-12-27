@@ -34,7 +34,7 @@ func _fail(reason:String)->bool:
 	return false
 
 func _source_model(path:String,row:Dictionary)->Dictionary:
-	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=str(row.decoded_sha256):return {}
+	if not HighlandVerifiedSourceBytes.verified(path,str(row.decoded_sha256)):return {}
 	var source:=load(path) as PackedScene
 	if source==null:return {}
 	var r:=source.instantiate() as Node3D

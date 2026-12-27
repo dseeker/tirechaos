@@ -63,7 +63,7 @@ func _vec(v:Array)->Vector3:
 	return Vector3(float(v[0]),float(v[1]),float(v[2]))
 
 func _source_model(path:String,row:Dictionary)->Dictionary:
-	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=str(row.decoded_sha256):return {}
+	if not HighlandVerifiedSourceBytes.verified(path,str(row.decoded_sha256)):return {}
 	var source:=load(path) as PackedScene
 	if source==null:return {}
 	var r:=source.instantiate() as Node3D

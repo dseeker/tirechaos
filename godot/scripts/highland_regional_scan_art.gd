@@ -22,8 +22,8 @@ func configure()->bool:
 			var filename:String=ROLES[i]+"_"+channel+".jpg"
 			if not indexed.has(filename):status="missing original source "+filename;return false
 			var item:Dictionary=indexed[filename]
-			if absf(float(item.metric_span_m)-METRES[i])>.0001 or FileAccess.get_sha256(ROOT+filename)!=item.sha256:status="source map checksum or physical scale mismatch "+filename;return false
-			var img:=Image.load_from_file(ROOT+filename)
+			if absf(float(item.metric_span_m)-METRES[i])>.0001:status="source map physical scale mismatch "+filename;return false
+			var img:=HighlandVerifiedSourceBytes.jpeg(ROOT+filename,str(item.sha256))
 			if img==null or img.get_size()!=Vector2i(2048,2048):status="invalid original 2K map "+filename;return false
 			img.convert(Image.FORMAT_RGBA8);img.generate_mipmaps(channel=="normal");layers.append(img)
 		var array:=Texture2DArray.new()

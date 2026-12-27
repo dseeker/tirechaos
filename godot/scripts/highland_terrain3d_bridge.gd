@@ -69,7 +69,7 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
  # dummy RenderingServer. Reuse checksum-verified original CPU source data.
  var role_img:Image
  if a.source_ecotones!=null:
-  role_img=Image.load_from_file(HighlandSourceEcotones.ROOT+"habitat_weights.png")
+  role_img=a.source_ecotones.cpu_images.get("habitat_weights")
   if role_img==null or role_img.is_empty():return _fail("verified ecotone CPU role raster unavailable")
   role_img.clear_mipmaps();role_img.convert(Image.FORMAT_RGBA8)
   var role_hash:=HashingContext.new();role_hash.start(HashingContext.HASH_SHA256);role_hash.update(role_img.get_data())
@@ -233,8 +233,7 @@ func _verified_scan_cpu(name:String)->Image:
  for row in m.files:
   if row.file!=name:continue
   var path:=root+name
-  if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=str(row.sha256):return null
-  var img:=Image.load_from_file(path)
+  var img:=HighlandVerifiedSourceBytes.jpeg(path,str(row.sha256))
   if img==null or img.get_size()!=Vector2i(2048,2048):return null
   return img
  return null
