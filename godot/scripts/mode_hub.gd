@@ -127,6 +127,7 @@ func _ready() -> void:
 	var controls:=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
 	controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	footer.add_child(controls)
+	InputDeviceMenuHints.attach(self,controls,back_button)
 	footer.add_child(_label("%d MODES  /  LOCAL RECORDS"%MODES.size(),14,COPPER,true))
 	_link_focus()
 	resized.connect(_responsive_layout)
