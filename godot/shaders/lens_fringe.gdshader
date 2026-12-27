@@ -1,17 +1,99 @@
 shader_type canvas_item;
 render_mode unshaded;
+// Authored optical approximation after 3D tonemapping and before the HUD.
+// Single back-buffer pass; no compositor compute stage or native extension.
 uniform sampler2D scene_color : hint_screen_texture, filter_linear, repeat_disable;
 uniform float strength : hint_range(0.0,0.004)=0.0;
+uniform float distortion : hint_range(-0.02,0.025)=0.0;
+uniform vec2 sun_uv=vec2(-2.0);
+uniform float sun_strength : hint_range(0.0,1.0)=0.0;
+uniform vec4 sun_tint : source_color=vec4(1.0,.90,.76,1.0);
+uniform float dirt_strength : hint_range(0.0,0.08)=0.0;
+uniform bool reduced_backend=false;
+
+float luma(vec3 c) { return dot(c,vec3(.2126,.7152,.0722)); }
+float norm_radius2(vec2 uv,float aspect) {
+	vec2 p=(uv-.5)*2.0*vec2(aspect,1.0);
+	return dot(p,p)/(aspect*aspect+1.0);
+}
+vec2 optics_uv(vec2 uv,float aspect) {
+	vec2 p=uv-.5;
+	float r2=norm_radius2(uv,aspect);
+	// Inverse radial distortion with enough overscan for positive k and
+	// dispersion. No black corners or edge clamp smearing in the frame.
+	float crop=1.0/(1.0+max(distortion,0.0)+strength);
+	return vec2(.5)+p*(1.0+distortion*r2)*crop;
+}
+float hex_distance(vec2 p) {
+	p=abs(p);
+	return max(p.y,dot(p,vec2(.8660254,.5)));
+}
+float soft_ghost(vec2 p,float size) {
+	float h=hex_distance(p)/max(size,.0001);
+	float ring=(h-.92)*5.0;
+	return (1.0-smoothstep(.86,1.0,h))*.25+exp(-ring*ring)*.35;
+}
+float hash21(vec2 a) { return fract(sin(dot(a,vec2(123.4,247.1)))*43758.5453); }
+float stable_dust(vec2 p,float density,float width) {
+	vec2 cell=floor(p*density);
+	vec2 local=fract(p*density)-.5;
+	vec2 offset=(vec2(hash21(cell),hash21(cell+17.0))-.5)*.62;
+	float distance_to_spot=length(local-offset);
+	float presence=step(.73,hash21(cell+43.1));
+	return (1.0-smoothstep(width*.18,width,distance_to_spot))*presence;
+}
 void fragment() {
 	vec2 uv=SCREEN_UV;
-	// Chromatic displacement grows toward the frame corners, with almost
-	// exactly zero at the subject-centered region; not a full-image RGB split.
-	vec2 radial=uv-vec2(.5);
-	float rr=dot(radial,radial)*2.0;
+	float aspect=SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x;
+	vec2 center_uv=optics_uv(uv,aspect);
+	vec2 radial=center_uv-vec2(.5);
+	float rr=norm_radius2(uv,aspect);
+	// Lateral chromatic aberration rises toward frame edges, center sharp.
 	vec2 offset=radial*rr*strength;
-	vec2 lo=vec2(.001), hi=vec2(.999);
-	vec3 mid=textureLod(scene_color,uv,0.0).rgb;
-	float red=textureLod(scene_color,clamp(uv+offset,lo,hi),0.0).r;
-	float blue=textureLod(scene_color,clamp(uv-offset,lo,hi),0.0).b;
-	COLOR=vec4(red,mid.g,blue,1.0);
+	vec2 lo=SCREEN_PIXEL_SIZE*.5;
+	vec2 hi=vec2(1.0)-lo;
+	vec3 mid=textureLod(scene_color,clamp(center_uv,lo,hi),0.0).rgb;
+	float red=textureLod(scene_color,clamp(center_uv+offset,lo,hi),0.0).r;
+	float blue=textureLod(scene_color,clamp(center_uv-offset,lo,hi),0.0).b;
+	vec3 result=vec3(red,mid.g,blue);
+
+	// Lens ghosts are centered along the optical axis opposite the actual
+	// visible projected solar source. CPU geometry occlusion plus source
+	// image luminance suppresses glows from behind mountains/cloud cover.
+	if(sun_strength>.0002 && sun_uv.x>=0.0 && sun_uv.x<=1.0 && sun_uv.y>=0.0 && sun_uv.y<=1.0) {
+		float source_luma=luma(textureLod(scene_color,clamp(sun_uv,lo,hi),0.0).rgb);
+		float energy=sun_strength*smoothstep(.58,.93,source_luma);
+		vec2 sun_display=sun_uv;
+		sun_display+=sun_uv-optics_uv(sun_display,aspect);
+		sun_display+=sun_uv-optics_uv(sun_display,aspect);
+		vec2 aspect_vec=vec2(aspect,1.0);
+		vec2 d=(uv-sun_display)*aspect_vec;
+		float dist=length(d);
+		float core=exp(-dist*dist/.00055)*.17;
+		float halo=exp(-dist*dist/.013)*.035;
+		vec2 axis=sun_display-vec2(.5);
+		vec2 ghost1=(uv-(vec2(.5)-axis*.43))*aspect_vec;
+		float ghosts=soft_ghost(ghost1,.065)*.067;
+		vec3 ghost_color=vec3(.66,.83,.67)*ghosts;
+		if(!reduced_backend) {
+			vec2 ghost2=(uv-(vec2(.5)-axis*.81))*aspect_vec;
+			vec2 ghost3=(uv-(vec2(.5)+axis*.21))*aspect_vec;
+			ghost_color+=vec3(.86,.64,.47)*soft_ghost(ghost2,.035)*.065;
+			ghost_color+=vec3(.62,.67,.91)*soft_ghost(ghost3,.083)*.028;
+			// Very faint diffraction spikes, not a screen-filling star.
+			float spikes=exp(-abs(d.y)*260.0-abs(d.x)*25.0)
+				+exp(-abs(d.x)*240.0-abs(d.y)*29.0);
+			core+=spikes*.012;
+			// Stable authored lens-plane contamination, visible only under
+			// strong incident light and local bright/veiling highlights.
+			vec2 lens_plane=(uv-.5)*aspect_vec;
+			float dust=stable_dust(lens_plane,20.0,.19)*.55
+				+stable_dust(lens_plane,9.0,.24)*.45;
+			float highlight=smoothstep(.47,.96,luma(mid)+halo*3.0);
+			float edge=smoothstep(.08,.60,rr);
+			result+=sun_tint.rgb*dirt_strength*energy*dust*highlight*edge;
+		}
+		result+=energy*(sun_tint.rgb*(core+halo)+ghost_color);
+	}
+	COLOR=vec4(result,1.0);
 }

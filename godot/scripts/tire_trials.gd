@@ -44,6 +44,7 @@ var ghost: MeshInstance3D
 var aim_line: MeshInstance3D
 var entities: Node3D
 var camera: Camera3D
+var lens_fx:CinematicLensFX
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_focus:=Vector3.ZERO
@@ -79,6 +80,7 @@ func _ready() -> void:
 	trace.start()
 	choice.configure()
 	_build_arena()
+	lens_fx=CinematicLensFX.create_for_scene(self)
 	_build_ui()
 	_reset()
 	set_physics_process(true)
@@ -322,6 +324,7 @@ func _process(delta: float) -> void:
 		camera_pos=camera.position
 		camera_focus=p
 		foley.update_roll(v.length(),state==State.ROLLING,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",p,false,false)
+		_update_trial_optics(delta)
 		return
 	formation.stop()
 	if state==State.AIM:
@@ -343,6 +346,11 @@ func _process(delta: float) -> void:
 	camera.look_at(camera_focus,Vector3.UP)
 	if is_instance_valid(active_tire):
 		foley.update_roll(active_tire.linear_velocity.length(),state==State.ROLLING,4 if mode==Mode.CURLING else 0,"ICE" if mode==Mode.CURLING else "DIRT",active_tire.position,false,false)
+	_update_trial_optics(delta)
+
+func _update_trial_optics(dt:float)->void:
+	# Indoor key lights are not the sun. Keep only lens curvature/dispersion.
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),"TRIAL_WIDE" if state==State.ROLLING else "LAUNCH_WIDE",camera)
 
 func _unhandled_key_input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
@@ -356,6 +364,9 @@ func _unhandled_key_input(event:InputEvent) -> void:
 			advance()
 		KEY_R: _reset()
 		KEY_M: foley.muted=not foley.muted
+		KEY_L:
+			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
+			get_viewport().set_input_as_handled()
 		KEY_C:
 			drone_enabled=not drone_enabled
 			formation.stop()

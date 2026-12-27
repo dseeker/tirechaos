@@ -181,6 +181,7 @@ def main():
     p.add_argument('--timeout', type=int, default=240)
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
     p.add_argument('--settings-smoke-only',action='store_true',help='Focused actual Web settings UI/budget smoke; not full campaign gate')
+    p.add_argument('--lens-smoke', action='store_true', help='Exercise opt-in reduced optical pass through the real keyboard; not a terminal gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
     p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
@@ -316,6 +317,17 @@ def main():
                     shadows=validate_shadow_projection(moving)
                     assert shadows['total_projected']>ready_shadow['total_projected'],shadows
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
+                if args.lens_smoke:
+                    assert moving['lens_toggle'] is False and moving['lens_optics']['visible'] is False,moving
+                    page.locator('#canvas').focus(); page.keyboard.press('l')
+                    optics=wait('()=>window.__tireChaosStatus?.lens_toggle===true && window.__tireChaosStatus?.lens_optics?.visible===true','lens_enabled')
+                    optical=optics['lens_optics']
+                    assert optical['reduced_backend'] is True and optical['dirt']==0 and abs(optical['distortion'])>0.0001 and optical['fringe']>0,optical
+                    page.screenshot(path=str(args.out/'03b-web-optics-enabled.png'),timeout=120000)
+                    page.locator('#canvas').focus(); page.keyboard.press('l')
+                    optics_off=wait('()=>window.__tireChaosStatus?.lens_toggle===false && window.__tireChaosStatus?.lens_optics?.visible===false','lens_disabled')
+                    assert optics_off['run_id']==moving['run_id'] and optics_off['world_instance_id']==moving['world_instance_id'] and optics_off['lens_optics']['flare']==0,optics_off
+                    page.screenshot(path=str(args.out/'03c-web-optics-disabled.png'),timeout=120000)
                 if args.shadow_smoke_only:
                     invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                     assert not failures and not invalid,(failures,invalid)

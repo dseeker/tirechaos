@@ -96,6 +96,8 @@ var replay_end: Dictionary={}
 var replay_index:=0
 var replaying:=false
 var camera: Camera3D
+var lens_fx:CinematicLensFX
+var storm_lens_enabled:=true
 var foley:DescentAudio
 var orbit_yaw:=0.65
 var orbit_zoom:=0.83
@@ -179,6 +181,12 @@ func _ready() -> void:
 	trace.start()
 	_build_arena()
 	_build_camera()
+	storm_lens_enabled=not WebProfile.compatibility()
+	if "--lens-effects" in selection_args:storm_lens_enabled=true
+	if "--no-lens-effects" in selection_args:storm_lens_enabled=false
+	lens_fx=CinematicLensFX.new()
+	lens_fx.allowed=storm_lens_enabled
+	add_child(lens_fx)
 	foley=DescentAudio.new()
 	add_child(foley)
 	_build_hud()
@@ -1441,7 +1449,21 @@ func _process(delta:float) -> void:
 		var direction:Vector3=(camera_focus-camera.position).normalized()
 		if absf(direction.dot(up))>.995:up=Vector3.FORWARD
 		camera.look_at(camera_focus,up)
+	_update_storm_lens(delta)
 	if int(camera_clock*8.0)!=int((camera_clock-delta)*8.0):_update_hud()
+
+func _update_storm_lens(dt:float)->void:
+	if headless or not is_instance_valid(lens_fx):return
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+	var tier:=int(values.get("quality",2))
+	if "--low-quality" in OS.get_cmdline_user_args():tier=0
+	var intensity:=clampf(float(values.get("lens_strength",1.0)),0.0,1.0)
+	var enabled:=storm_lens_enabled and not bool(values.get("reduce_motion",false))
+	# Planning pointer remains geometrically exact. No per-impact camera
+	# changes, no physics writes, and every live view retains its normal C.
+	var profile:="LAUNCH_WIDE" if phase in ["PLANNING","COUNTDOWN"] else "STORM_WIDE"
+	lens_fx.refresh(dt,profile,enabled,intensity,camera,region_node,tier,WebProfile.compatibility())
 
 func _pointer_site(screen:Vector2) -> Vector2:
 	var p:=camera.project_ray_origin(screen)
@@ -1746,6 +1768,13 @@ func _unhandled_input(e:InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==KEY_F9:get_node("/root/ModeNavigation").select_mode(return_scene);return
 		if e.keycode==KEY_M:foley.muted=not foley.muted;return
+		if e.keycode==KEY_L:
+			storm_lens_enabled=not storm_lens_enabled
+			if is_instance_valid(lens_fx):
+				lens_fx.allowed=storm_lens_enabled
+				if not storm_lens_enabled:lens_fx.clear()
+			get_viewport().set_input_as_handled()
+			return
 		if e.keycode==KEY_C and phase!="PLANNING":
 			cycle_camera()
 			get_viewport().set_input_as_handled()

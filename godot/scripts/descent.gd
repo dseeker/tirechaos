@@ -37,7 +37,8 @@ const MULTIPLIERS:=[1.0,1.5,2.0,3.0,5.0]
 var world: MountainWorld
 var camera: DescentCamera
 var lens_fx: CinematicLensFX
-var lens_effects_enabled:=false
+var lens_effects_enabled:=true
+var lens_cli_override:=false
 var tire: TireDeformableBody
 var tire_visual: MeshInstance3D
 var rubber: ShaderMaterial
@@ -170,12 +171,15 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg=="--next-gen-career" and not get_tree().has_meta("legacy_return"): next_gen_career=true
 		if arg=="--low-quality": quality=false
-		if arg=="--no-lens-effects": lens_effects_enabled=false
-		elif arg=="--lens-effects": lens_effects_enabled=true
+		if arg=="--no-lens-effects": lens_effects_enabled=false;lens_cli_override=true
+		elif arg=="--lens-effects": lens_effects_enabled=true;lens_cli_override=true
 		if arg=="--capture-mode": capture_mode=true
 		if arg.begins_with("--capture-stage="): capture_stage=arg.trim_prefix("--capture-stage=").to_int()
 	if WebProfile.compatibility():
 		quality=false
+		# Browser/GL fallback is explicit (L or launch flag), avoiding a
+		# new full-screen copy for the existing mobile/browser baseline.
+		if not lens_cli_override:lens_effects_enabled=false
 	if DisplayServer.get_name()!="headless" and not WebProfile.compatibility():
 		RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_HEXAGON)
 		RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_HIGH if quality else RenderingServer.DOF_BLUR_QUALITY_MEDIUM,false)
@@ -230,7 +234,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current=true
 	lens_fx=CinematicLensFX.new()
-	lens_fx.allowed=quality and lens_effects_enabled
+	lens_fx.allowed=lens_effects_enabled
 	add_child(lens_fx)
 	foley=DescentAudio.new()
 	add_child(foley)
@@ -1724,17 +1728,20 @@ func _process(delta: float) -> void:
 
 func _update_lens_fx(dt: float) -> void:
 	if not is_instance_valid(lens_fx): return
-	var enabled:=lens_effects_enabled and quality
+	var compatibility:=WebProfile.compatibility()
+	var enabled:=lens_effects_enabled and DisplayServer.get_name()!="headless"
+	var tier:=2 if quality or compatibility else 0
 	var intensity:=1.0
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings):
 		var values: Variant=settings.get("values")
 		if values is Dictionary:
 			intensity=clampf(float(values.get("lens_strength",1.0)),0.0,1.0)
+			tier=mini(tier if not quality and not compatibility else 3,int(values.get("quality",2)))
 			camera.lens_effect_strength=intensity
 			camera.reduce_motion=bool(values.get("reduce_motion",false))
 			enabled=enabled and not camera.reduce_motion
-	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity)
+	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity,camera,world,tier,compatibility)
 
 func _finish(reason: String) -> void:
 	if state!="RUNNING": return
@@ -2012,7 +2019,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				return
 			KEY_L:
 				lens_effects_enabled=not lens_effects_enabled
-				if is_instance_valid(lens_fx): lens_fx.allowed=quality and lens_effects_enabled
+				if is_instance_valid(lens_fx):
+					lens_fx.allowed=lens_effects_enabled
+					if not lens_effects_enabled:lens_fx.clear()
 				event("lens_effects",{"enabled":lens_effects_enabled})
 			KEY_M:
 				foley.muted=not foley.muted

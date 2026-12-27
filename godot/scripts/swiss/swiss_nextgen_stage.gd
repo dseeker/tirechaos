@@ -14,6 +14,7 @@ const RELEASES:=[Vector2(-30,-90),Vector2(-10,10),Vector2(70,50),SwissTerrain.TR
 const RELEASE_NAMES:=["NORTH RIDGE","SUMMIT CREST","SOUTH SHOULDER","TRUE SUMMIT 2841m","SOUTHWEST RIDGE"]
 var release_index:=1
 var director:EverestScaleDirector
+var lens_fx:CinematicLensFX
 var hud:EverestTelemetryHUD
 var targets:SwissTargetField
 var tire:TireDeformableBody
@@ -81,6 +82,7 @@ func _ready()->void:
 	tarns.exited.connect(func(site,skip,wet):_event("water_exit",{"pond":site,"actual_skip":skip,"wet_seconds":wet}))
 	if visual:_lighting()
 	director=EverestScaleDirector.new();add_child(director);director.current=true
+	if visual:lens_fx=CinematicLensFX.create_for_scene(self)
 	if is_instance_valid(terrain3d_visual):terrain3d_visual.set_camera(director)
 	if visual:
 		hud=EverestTelemetryHUD.new();add_child(hud);_controls()
@@ -367,6 +369,7 @@ func _process(delta:float)->void:
 		if WebProfile.compatibility():director.fov=65.0
 		director.look_at(p+aim*6.5)
 	else:director.track(world,tire,radius,delta/maxf(Engine.time_scale,.01),state=="RUNNING")
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),director.optic.profile if state=="RUNNING" else "LAUNCH_WIDE",director,self,world)
 	if state=="RUNNING":_sample_camera()
 	if is_instance_valid(hud):
 		var d:Dictionary=director.telemetry()
@@ -423,6 +426,9 @@ func _unhandled_input(event:InputEvent)->void:
 			if career.exploring():explore_ready()
 			else:_setup_stage()
 		KEY_C:director.cycle_camera()
+		KEY_L:
+			if not event.echo and is_instance_valid(lens_fx):lens_fx.toggle_scene()
+			get_viewport().set_input_as_handled()
 		KEY_G:
 			if state!="RUNNING":return_to_career()
 func _exit_tree()->void:

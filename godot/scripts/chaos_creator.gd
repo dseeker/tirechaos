@@ -21,6 +21,8 @@ var terrain: Node3D
 var props: Node3D
 var tire: RigidBody3D
 var camera: Camera3D
+var lens_fx:CinematicLensFX
+var optics_light_root:Node3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var foley:DescentAudio
@@ -64,6 +66,8 @@ func _ready() -> void:
 	camera.current=true
 	camera.fov=52
 	add_child(camera)
+	lens_fx=CinematicLensFX.create_for_scene(self)
+	optics_light_root=CinematicLensFX.aligned_standalone_light(self)
 	foley=DescentAudio.new()
 	add_child(foley)
 	choice.configure()
@@ -352,6 +356,8 @@ func _process(delta:float) -> void:
 			camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
 			camera.look_at(tire.position+Vector3(1.5,0,0))
 	else: foley.update_roll(0.0,false,0)
+	# Editor ray picking must stay geometrically accurate.
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),"CREATOR_WIDE" if running else "LAUNCH_WIDE",camera,optics_light_root)
 func _to_editor_camera() -> void:
 	formation.stop()
 	if not is_instance_valid(camera): return
@@ -404,6 +410,10 @@ func _unhandled_input(event:InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		if event.keycode==KEY_M: foley.muted=not foley.muted
+		if event.keycode==KEY_L:
+			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode==KEY_C:
 			drone_enabled=not drone_enabled
 			formation.stop()
