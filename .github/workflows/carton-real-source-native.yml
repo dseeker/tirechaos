@@ -1,0 +1,62 @@
+name: Real carton art native actual game source visual and physics A/B
+on:
+  push:
+    branches: ['qa/future-real-carton-art']
+permissions:
+  contents: read
+jobs:
+  contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [close, cruise, contract]
+        renderer: [native]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked renderer and encoder
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy ffmpeg
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Exact source and import
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+      - name: Actual game native A/B
+        run: |
+          set -euo pipefail
+          for arm in baseline candidate; do
+            mkdir -p "review/$arm"
+            extra=(--capture-mode --v04-world-preview --trailer-fixed-clock)
+            if [ "$arm" = candidate ]; then extra+=(--real-carton-material); fi
+            if [ "${{ matrix.kind }}" = contract ]; then
+              XDG_DATA_HOME="$RUNNER_TEMP/data-$arm" godot --headless --path godot --script tests/career_light_carton_qa.gd -- "${extra[@]}" 2>&1 | tee "review/$arm/render.log"
+            else
+              XDG_DATA_HOME="$RUNNER_TEMP/data-$arm" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$arm" timeout 3300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script "tests/carton_source_${{ matrix.kind }}_qa.gd" -- "${extra[@]}" --capture-dir="$PWD/review/$arm" 2>&1 | tee "review/$arm/render.log"
+            fi
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/render.log"
+          done
+          if [ "${{ matrix.kind }}" != contract ]; then python3 godot/tools/validate_carton_source_art.py "${{ matrix.kind }}" review; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-carton-native-${{ matrix.kind }}
+          path: review/
+          compression-level: 1
