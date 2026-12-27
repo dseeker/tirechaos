@@ -76,6 +76,7 @@ static func profile(spec:Dictionary) -> Dictionary:
 	var section:=radius-bead
 	var outline:=meridian(spec.family)
 	var outer:Array[Vector2]=[]
+	var dense_side:= "--tire-source-diagnostic-dense-meridian" in OS.get_cmdline_user_args()
 	# Catmull-Rom smoothing, with interval component bounds to resist
 	# overshooting the physical envelope. Denser crown for molded treads.
 	for j in outline.size()-1:
@@ -85,6 +86,7 @@ static func profile(spec:Dictionary) -> Dictionary:
 		var d:=outline[mini(outline.size()-1,j+2)]
 		var n:=ceili(absf(c.y-b.y)/.014) if j<=5 else 3
 		n=maxi(n,3)
+		if dense_side and j>5:n=9 # diagnostic visual tessellation only
 		for k in n:
 			var t:=float(k)/n
 			var p:=0.5*((2.0*b)+(-a+c)*t+(2.0*a-5.0*b+4.0*c-d)*t*t+(-a+3.0*b-3.0*c+d)*t*t*t)
@@ -218,6 +220,8 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 		mat.set_shader_parameter("source_art_v1",not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
 		mat.set_shader_parameter("source_art_v2",not "--tire-source-art-v1" in OS.get_cmdline_user_args() and not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
 		mat.set_shader_parameter("source_art_profile",SOURCE_ART_PROFILES[art_index])
+		var args:=OS.get_cmdline_user_args()
+		mat.set_shader_parameter("source_side_diagnostic",1 if "--tire-source-diagnostic-no-side-micro-normal" in args else (2 if "--tire-source-diagnostic-flat-side-pbr" in args else 0))
 		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
 		mat.set_shader_parameter("class_photo_residual",load("res://assets/career_tires/source_art/rubber_class_photo_residual.png"))
 

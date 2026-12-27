@@ -10,6 +10,8 @@ uniform sampler2D scan_arm:filter_linear_mipmap_anisotropic,repeat_enable;
 // approximate source metric across tire classes instead of fixed repeats.
 uniform bool source_art_v1=false;
 uniform bool source_art_v2=false;
+// Native diagnostic only; default zero retains all production source PBR.
+uniform int source_side_diagnostic=0;
 uniform vec4 source_art_profile=vec4(.9,.7,-1.,0.);
 uniform sampler2D photo_residual:filter_linear,repeat_enable;
 uniform sampler2D class_photo_residual:filter_linear,repeat_enable;
@@ -173,6 +175,12 @@ void fragment() {
 			side_rgb=mix(side_rgb,ar,amount);
 			side_arm=mix(side_arm,aa,amount);
 			normal_s=mix(normal_s,an,amount);
+		}
+		if(source_side_diagnostic==1){normal_s=vec2(0.);}
+		if(source_side_diagnostic==2){
+			// Exact measured crop medians, diagnostic only; retain actual scan normal.
+			side_rgb=vec3(.00182116,.00151763,.00121411);
+			side_arm=vec3(.99215686,.77647059,.00392157);
 		}
 		rgb=mix(side_rgb,textureGrad(scan_color,c_uv,dx_c,dy_c).rgb,crown);
 		arm=mix(side_arm,textureGrad(scan_arm,c_uv,dx_c,dy_c).rgb,crown);

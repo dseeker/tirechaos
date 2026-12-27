@@ -4,8 +4,10 @@ const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
 # model is native-size; per-class camera size normalizes comparison framing.
 # The separate lineup preserves real relative sizes and a one-metre ruler.
 func run()->void:
+	var chosen:=PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capture-dir="):path=a.trim_prefix("--capture-dir=")
+		if a.begins_with("--tire-ids="):chosen=a.trim_prefix("--tire-ids=").split(",",false)
 	if path.is_empty() or DisplayServer.get_name()=="headless":quit(2);return
 	DirAccess.make_dir_recursive_absolute(path)
 	DirAccess.make_dir_recursive_absolute(path.path_join("detail"))
@@ -53,6 +55,7 @@ func run()->void:
 		await RenderingServer.frame_post_draw
 	RenderingServer.render_loop_enabled=false
 	for i in Art.LOOK_IDS.size():
+		if not chosen.is_empty() and not Art.LOOK_IDS[i] in chosen:continue
 		for j in 3:labels[j].visible=true
 		labels[1].text="THREE-QUARTER / LINER"
 		foot.text="NATIVE GAME MESH AT TRUE SIZE • PER-CLASS CAMERA FRAMING • STOCK / NO FITTINGS"
