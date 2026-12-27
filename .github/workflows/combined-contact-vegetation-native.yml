@@ -1,7 +1,7 @@
-name: Future combined actual film and legal cruise particles/vegetation off vs both opt-ins
+name: QA actual static gold world mesh projection diagnostic
 on:
   push:
-    branches: ['godot/future-contact-vegetation-combined-qa']
+    branches: ['godot/future-contact-vegetation-static-gold-diagnostic']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [crate-baseline, crate-candidate, cruise-baseline, cruise-candidate]
+        shot: [cruise-candidate]
     steps:
       - uses: actions/checkout@v5
       - name: Install checked native renderer and encoder
@@ -58,51 +58,24 @@ jobs:
           else
             extra+=(--stable-regional-ground-stream --surface-fx-textured)
           fi
-          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/combined_contact_vegetation_native_qa.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="$take_mode" --film-arm=film --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/static_gold_world_probe_qa.gd -- "${extra[@]}" --capture-mode --trailer-fixed-clock --career-moving-props --trace-stride=4 --take="$take_mode" --film-arm=film --capture-dir="$PWD/take/frames" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee take/render.log
           ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
-      - name: Validate actual measured roots and encode native frames
-        if: always() && matrix.shot != 'unit'
+      - name: Validate actual gold mesh ray/projection samples
+        if: always()
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json
           from pathlib import Path
-          p=Path('take/frames'); d=json.load(open(p/'vegetation-world-roots.json')); t=json.load(open(p/'take.json'))
-          expected=60 if d['take']=='crate' else 120
-          assert len(d['rows'])==expected and len(t['rows'])==expected
-          for m in ['3','6','12']:
-            vals=[x['pop'][m] for x in d['rows']]
-            print('ROOT POP',m,'m',{k:sum(v[k] for v in vals) for k in ('added_common','removed_common','visible_added','visible_removed','lod_changed')},'initial',vals[0]['current'],'final',vals[-1]['current'],'max add',max(x['added_common'] for x in vals))
-          for r in d['rows']:
-            ec=r['ecology']; assert ec['total_instances']<=9500 and ec['total_triangles']<=1450000 and ec['peak_total_instances']<=9500 and ec['peak_total_triangles']<=1450000
-          stable=d['rows'][0]['ecology']['stable_stream']
-          assert t['texture_only']==stable and t['vegetation_optin']==stable,t
-          if stable:
-            v6=[r['pop']['6'] for r in d['rows']]; v12=[r['pop']['12'] for r in d['rows']]
-            assert all(x['removed_common']==0 and x['lod_changed']==0 for x in v6),v6
-            assert sum(x['visible_added'] for x in v6)==0 and max(x['visible_added'] for x in v12)<=2,(v6,v12)
-          if d['take']=='crate':
-            chips=[c for r in t['rows'] for c in r['actual_decorative_chips']]
-            assert chips and t['rows'][-1]['target_hit'] and max(len(r['fragments']) for r in t['rows'])>0,(chips,t['rows'][-1])
-            if stable: assert all(x['type']=='QuadMesh' and x['texture_only'] and not x['shadow_casting'] and x['actual_max_extent_m']<.11 and x['actual_particle_count']<=90 for x in chips),chips
-            else: assert all(x['type']=='BoxMesh' and not x['texture_only'] and x['actual_max_extent_m']>.12 for x in chips),chips
-            print('ACTUAL DECORATIVE GEOMETRY',chips[0],'max extent',max(x['actual_max_extent_m'] for x in chips),'true physical bodies',max(len(r['fragments']) for r in t['rows']))
-          else:
-            post=d['post_review']; print('ACTUAL POST REVIEW',post)
-            assert post['path_m']>15,post
-            if stable:
-              assert post['normal_reset_ready'] and post['quality_restored'] and post['actual_free_explore_ready'] and len(post['actual_free_explore_placements'])==2,post
-              fx=t['rows'][-1]['source_surface_texture']; assert fx['positive_solver_ticks']>0 and fx['emitted_dust']>0 and fx['physical_colliders']==0,fx
-              print('ACTUAL SOURCE TERRAIN CONTACT',fx)
-
+          for i in [35,89]:
+            p=Path(f'take/frames/gold-probe-{i}.json')
+            d=json.load(open(p))
+            print(i, d)
+            assert d['score']==0 and d['actual_decorative_groups']==0
+            assert Path(f'take/frames/frame_{i:04d}.png').is_file()
           PY
-          ffmpeg -hide_banner -loglevel warning -framerate 30 -start_number 0 -i take/frames/frame_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an take/actual-native-vegetation-720p30.mp4
-          ffmpeg -v error -i take/actual-native-vegetation-720p30.mp4 -f null -
-          for file in take/frames/frame_*.png; do case "$file" in *0000.png|*0003.png|*0007.png|*0018.png|*0035.png|*0059.png|*0089.png|*0119.png) ;; *) rm "$file";; esac; done
-          cp take/frames/* take/
-          rm -rf take/frames
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: combined-contact-vegetation-actual-${{ matrix.shot }}
+          name: actual-static-gold-world-projection
           path: take/
