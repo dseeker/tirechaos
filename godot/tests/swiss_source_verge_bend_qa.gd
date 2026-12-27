@@ -38,6 +38,9 @@ func run_arm(bend:bool)->Dictionary:
 	if not field.settled() or not game.bind_source_blade_contact_turf(field):return {}
 	check(field.positions.size()>3000 and field.find_children("*","CollisionObject3D",true,false).is_empty(),"actual existing genuine live source turf, no colliders")
 	check(game.source_blade_bend.snapshot(true).actual_shader_count==0,"no resting source blade bend before release")
+	var initial_density:Dictionary=field.density_root_witness()
+	if "--swiss-last-light-source-dense-low-cover" in OS.get_cmdline_user_args():
+		check(initial_density.enabled and initial_density.actual_near_extra_roots>0 and initial_density.max_extra_per_cell<=160 and initial_density.physical_colliders==0 and field.positions.size()<=18500,"actual bounded additional measured source low grass roots")
 	var initial_field_sha:String=field.positions.to_byte_array().hex_encode().sha256_text()
 	var unused_bend:RefCounted
 	if not bend:
@@ -85,7 +88,7 @@ func run_arm(bend:bool)->Dictionary:
 		check(unused_bend.snapshot().actual_shader_count==0 and unused_bend.snapshot().stamps==0,"identical actual source field remains unmodified in reference arm")
 	field.queue_free()
 	check(game.tire.mass==initial_mass and game.tire.physics_material_override==material and runtime.read_only,"physical source body/material and read-only mode unchanged")
-	var out:Dictionary={"initial_source_positions_sha":initial_field_sha,"rows":rows,"path_m":game.path_length,"score":game.stage_score,"hits":game.hit_ids.keys(),"contact":final,"bend":bend_final,"actual_affected_seats_peak":actual_peak_seats,"actual_recovering_marks_peak":actual_recovering,"witnesses":witnesses}
+	var out:Dictionary={"initial_source_positions_sha":initial_field_sha,"initial_density":initial_density,"rows":rows,"path_m":game.path_length,"score":game.stage_score,"hits":game.hit_ids.keys(),"contact":final,"bend":bend_final,"actual_affected_seats_peak":actual_peak_seats,"actual_recovering_marks_peak":actual_recovering,"witnesses":witnesses}
 	game.queue_free()
 	for i in 3:await process_frame
 	return out

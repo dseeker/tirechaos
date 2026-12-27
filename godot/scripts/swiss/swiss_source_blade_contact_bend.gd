@@ -76,15 +76,19 @@ func _upload()->void:
 		var fade:=1.0-smoothstep(.15,RECOVERY_SECONDS,float(m.age))
 		data[i]=Vector4(p.x,p.y,float(m.strength)*fade,1.)
 		directions[i]=m.dir
-	material.set_shader_parameter("contact_press_count",marks.size())
-	material.set_shader_parameter("contact_press_centers",data)
-	material.set_shader_parameter("contact_press_directions",directions)
-	material.set_shader_parameter("contact_press_half_size",Vector2(half_length,half_width))
+	var materials:Array[ShaderMaterial]=[material]
+	var profile:=turf.get_parent()
+	if is_instance_valid(profile) and "low_source_materials" in profile:materials.append_array(profile.low_source_materials)
+	for m in materials:
+		m.set_shader_parameter("contact_press_count",marks.size())
+		m.set_shader_parameter("contact_press_centers",data)
+		m.set_shader_parameter("contact_press_directions",directions)
+		m.set_shader_parameter("contact_press_half_size",Vector2(half_length,half_width))
 
 ## Review/QA only: inspect actual existing live source root positions under
 ## the identical GPU footprint. Never scan all plants in gameplay step.
 func snapshot(include_actual_seats:bool=false)->Dictionary:
-	var affected:=0
+	var affected:=0;var sample_roots:Array=[];var low_affected:=0;var low_root_samples:Array=[]
 	if include_actual_seats and is_instance_valid(turf) and not marks.is_empty():
 		turf.snapshot() # authoritative actual resident root cache
 		for point:Vector3 in turf.positions:
@@ -92,11 +96,24 @@ func snapshot(include_actual_seats:bool=false)->Dictionary:
 				var p:=Vector2(point.x,point.z)-Vector2(m.point);var dir:Vector2=m.dir
 				var side:=Vector2(-dir.y,dir.x)
 				var uv:=Vector2(p.dot(dir)/half_length,p.dot(side)/half_width)
-				if uv.length()<1.0:affected+=1;break
+				if uv.length()<1.0:
+					affected+=1
+					if sample_roots.size()<64:sample_roots.append(LabTrace.vec(point))
+					break
+	if include_actual_seats and is_instance_valid(turf) and not marks.is_empty():
+		var profile:=turf.get_parent()
+		if is_instance_valid(profile) and "low_source_seats" in profile:
+			for row in profile.low_source_seats:
+				var p0:Array=row.root;var p:=Vector2(float(p0[0]),float(p0[2]))
+				for m in marks:
+					var v:=p-Vector2(m.point);var dir:Vector2=m.dir
+					var side:=Vector2(-dir.y,dir.x);var uv:=Vector2(v.dot(dir)/half_length,v.dot(side)/half_width)
+					if uv.length()<1.0:
+						low_affected+=1;low_root_samples.append(row.root);break
 	var newest:Array=[];var oldest_age:=0.;var recovering:=0
 	for m in marks:
 		oldest_age=maxf(oldest_age,float(m.age))
 		if float(m.age)>.15:recovering+=1
 	if not marks.is_empty():
 		var p:Vector2=marks.back().point;newest=[p.x,p.y]
-	return {"visual_only":true,"physical_colliders":0,"max_marks":MAX_MARKS,"recovery_seconds":RECOVERY_SECONDS,"contacts":contacts,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"no_contact_stamps":no_contact_stamps,"live_marks":marks.size(),"peak_live_marks":max_marks,"last_new_stamp":last_new,"last_positive_impulse_ns":last_positive_impulse,"last_source_role":last_role,"actual_affected_source_seats":affected,"last_center_xz":newest,"oldest_mark_age_s":oldest_age,"recovering_marks":recovering,"actual_shader_count":int(material.get_shader_parameter("contact_press_count")) if material!=null else -1}
+	return {"visual_only":true,"physical_colliders":0,"max_marks":MAX_MARKS,"recovery_seconds":RECOVERY_SECONDS,"contacts":contacts,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"no_contact_stamps":no_contact_stamps,"live_marks":marks.size(),"peak_live_marks":max_marks,"last_new_stamp":last_new,"last_positive_impulse_ns":last_positive_impulse,"last_source_role":last_role,"actual_affected_source_seats":affected,"actual_affected_low_source_roots":low_affected,"actual_low_source_root_samples":low_root_samples,"actual_source_root_samples":sample_roots,"last_center_xz":newest,"oldest_mark_age_s":oldest_age,"recovering_marks":recovering,"actual_shader_count":int(material.get_shader_parameter("contact_press_count")) if material!=null else -1}

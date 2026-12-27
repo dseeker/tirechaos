@@ -28,6 +28,8 @@ var source_mask:Image
 var mask_rgb:PackedByteArray
 var reference_mask_rgb:=PackedByteArray()
 var measured_cover:=false
+var dense_low_cover:=false
+var density_review_visible:=true
 var visual_mask_sha:=ROAD.MASK_RAW_SHA
 var source_revision:=""
 var anchor:=Vector2.INF
@@ -81,6 +83,7 @@ func configure(w:SwissTerrain,force_reference:bool=false)->bool:
 		var measured:=COVER.verified_image()
 		if measured==null:return false
 		source_mask=measured;mask_rgb=source_mask.get_data();measured_cover=true;visual_mask_sha=COVER.RAW_SHA
+	dense_low_cover=measured_cover and "--swiss-last-light-source-dense-low-cover" in OS.get_cmdline_user_args()
 	source_revision=_revision()
 	blade_source=BLADES.new()
 	if not blade_source.configure():return false
@@ -95,7 +98,7 @@ func configure(w:SwissTerrain,force_reference:bool=false)->bool:
 
 func _revision()->String:
 	var physical:=ROAD.MASK_RAW_SHA+":"+str(world.last_light_surface.data_sha) if world.last_light_surface!=null else ROAD.MASK_RAW_SHA+":base"
-	return physical+":"+visual_mask_sha if measured_cover else physical
+	return (physical+":"+visual_mask_sha+(":low-cover" if dense_low_cover else "")) if measured_cover else physical
 func role(p:Vector2)->Color:
 	var pixel:=Vector2i(floori((p.x-ROAD.ORIGIN.x)*10.),floori((p.y-ROAD.ORIGIN.y)*10.))
 	if not ROAD.contains(p):return Color(1.,0.,0.)
@@ -104,12 +107,12 @@ static func _jitter(x:int,z:int,salt:int)->float:
 	var h:=posmod(x*73856093+z*19349663+salt*83492791,2147483647)
 	h=((h^(h>>16))*0x45d9f3b)&0x7fffffff;h=((h^(h>>16))*0x45d9f3b)&0x7fffffff;h=(h^(h>>16))&0x7fffffff
 	return float(h)/2147483647.
-static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:String,reference:PackedByteArray=PackedByteArray())->Dictionary:
+static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:String,reference:PackedByteArray=PackedByteArray(),dense_low:bool=false)->Dictionary:
 	# Pure immutable byte/grid work; no scene, world or server dependencies.
 	var started:=Time.get_ticks_usec();var output:Array[Dictionary]=[]
 	var measured:=not reference.is_empty()
 	for key in keys:
-		var near:Array[Array]=[];var far:Array[Array]=[]
+		var near:Array[Array]=[];var far:Array[Array]=[];var extras:Array[Array]=[]
 		var ranked_near:Array[Array]=[];var ranked_far:Array[Array]=[]
 		var near_keys:=PackedInt64Array();var far_keys:=PackedInt64Array()
 		var quota_near:=0;var quota_far:=0
@@ -139,7 +142,7 @@ static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:Stri
 					# Native packed integer sort instead of GDScript callbacks per
 					# comparison. 12-bit stable within-cell tie index (3600 seats).
 					var score:=floori(draw/maxf(.000001,probability)*1000000000.)*4096
-					var ranked:Array=[x,z,p,green]
+					var ranked:Array=[x,z,p,green,green-float(reference[offset+1])/255.,float(reference[offset])/255.]
 					if far_row:
 						far_keys.append(score+ranked_far.size());ranked_far.append(ranked)
 					else:
@@ -154,7 +157,20 @@ static func _worker_cells(keys:Array[Vector2i],rgb:PackedByteArray,revision:Stri
 				var winner:Array=ranked_far[far_keys[i]&4095];far.append(_placement_row(winner[0],winner[1],winner[2],winner[3]))
 			for i in mini(quota_near,near_keys.size()):
 				var winner:Array=ranked_near[near_keys[i]&4095];near.append(_placement_row(winner[0],winner[1],winner[2],winner[3]))
-		far.append_array(near);output.append({"key":key,"rows":far,"far_count":far.size()-near.size(),"revision":revision})
+			if dense_low:
+				# Additional short source blades only where the measured low
+				# cover channel adds actual evidence beyond the former role mask.
+				# Keep every original ranked seat, preserve far budget, bound
+				# +25 percent per near cell / global existing 18,500 plants.
+				var allowance:=mini(160,maxi(0,quota_near/4))
+				for i in range(mini(quota_near,near_keys.size()),near_keys.size()):
+					if extras.size()>=allowance:break
+					var winner:Array=ranked_near[near_keys[i]&4095]
+					if float(winner[4])<.18 or float(winner[5])!=0. or float(winner[3])<.23:continue
+					var extra:=_placement_row(winner[0],winner[1],winner[2],winner[3])
+					extra[2]=clampf(float(extra[2]),.055,.16)
+					extras.append(extra)
+		var far_count:=far.size();far.append_array(near);var base_count:=far.size();far.append_array(extras);output.append({"key":key,"rows":far,"far_count":far_count,"base_count":base_count,"revision":revision})
 	return {"rows":output,"revision":revision,"worker_ms":float(Time.get_ticks_usec()-started)/1000.}
 static func _placement_row(x:int,z:int,p:Vector2,green:float)->Array:
 	var grass:=green>.35;var medium:=_jitter(x,z,7)<(.28 if grass else .055)
@@ -198,7 +214,7 @@ func _request_missing()->void:
 	missing.sort_custom(func(a,b):return _cell_center(a).distance_squared_to(subject)<_cell_center(b).distance_squared_to(subject))
 	if missing.is_empty():return
 	requested_keys=missing.duplicate()
-	var err:=worker.start(_worker_cells.bind(missing,mask_rgb,source_revision,reference_mask_rgb))
+	var err:=worker.start(_worker_cells.bind(missing,mask_rgb,source_revision,reference_mask_rgb,dense_low_cover))
 	if err!=OK:requested_keys.clear();push_error("Source turf placement worker could not start")
 func _take_worker()->void:
 	if not worker.is_started() or worker.is_alive():return
@@ -230,7 +246,7 @@ func _next_cell()->void:
 		# One deterministic photographed tuft variant per spatial cell. All
 		# individual source placement seeds / heights / yaws remain unchanged.
 		var variant:=posmod(key.x*73856093+key.y*19349663,variants.size())
-		pending={"key":key,"rows":row.rows,"far_count":row.far_count,"revision":row.revision,"index":0,"variant":variant,"near_transforms":[],"far_transforms":[],"near_summary":_new_summary(),"far_summary":_new_summary(),"node":Node3D.new(),"near_node":null,"far_node":null,"upload_index":0,"upload_progress":0,"upload_node":null}
+		pending={"key":key,"rows":row.rows,"far_count":row.far_count,"base_count":row.base_count,"base_uploaded":0,"revision":row.revision,"index":0,"variant":variant,"near_transforms":[],"far_transforms":[],"near_summary":_new_summary(),"far_summary":_new_summary(),"node":Node3D.new(),"near_node":null,"far_node":null,"upload_index":0,"upload_progress":0,"upload_node":null}
 		pending.node.name="LiveBladeCell_%s"%str(key);pending.node.visible=false;add_child(pending.node);return
 
 func _seat_slice(started:int)->void:
@@ -251,6 +267,7 @@ func _seat_slice(started:int)->void:
 		if not is_finite(y):continue
 		var rootp:=Vector3(p.x,y,p.y);var transform:=Transform3D(basis,rootp-basis*info[idx].anchor)
 		pending.near_transforms.append(transform)
+		if i<int(pending.base_count):pending.base_uploaded+=1
 		var is_far:=i<int(pending.far_count)
 		if is_far:pending.far_transforms.append(transform)
 		var road:=role(p).r>.07
@@ -275,7 +292,7 @@ func _seat_slice(started:int)->void:
 	if int(pending.upload_index)<2:return
 	var key:Vector2i=pending.key
 	pending.near_summary.points=PackedVector3Array(pending.near_summary.points);pending.far_summary.points=PackedVector3Array(pending.far_summary.points)
-	resident[key]={"node":pending.node,"near_node":pending.near_node,"far_node":pending.far_node,"near_summary":pending.near_summary,"far_summary":pending.far_summary,"revision":source_revision,"tier":-1,"shadow":false,"activated":false,"last_touch":Time.get_ticks_msec()}
+	resident[key]={"node":pending.node,"near_node":pending.near_node,"far_node":pending.far_node,"near_summary":pending.near_summary,"far_summary":pending.far_summary,"base_count":pending.base_uploaded,"revision":source_revision,"tier":-1,"shadow":false,"activated":false,"last_touch":Time.get_ticks_msec()}
 	pending.clear();cells_built+=1;_refresh_visibility()
 
 func _refresh_visibility()->void:
@@ -303,6 +320,7 @@ func _refresh_visibility()->void:
 		row.tier=tier;row.shadow=shadow;row.node.visible=tier>=0;row.last_touch=Time.get_ticks_msec()
 		if is_instance_valid(row.near_node):
 			row.near_node.visible=tier==0
+			row.near_node.multimesh.visible_instance_count=-1 if density_review_visible else mini(int(row.base_count),row.near_node.multimesh.instance_count)
 			row.near_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if is_instance_valid(row.far_node):
 			row.far_node.visible=tier==1
@@ -348,6 +366,26 @@ func _process(_delta:float)->void:
 		if not resident.has(k):complete=false;break
 	up_to_date=complete
 	if snapshot_dirty and complete:_snapshot_active()
+func set_density_review_visible(enabled:bool)->void:
+	density_review_visible=enabled
+	for row in resident.values():
+		if is_instance_valid(row.near_node):row.near_node.multimesh.visible_instance_count=-1 if enabled else mini(int(row.base_count),row.near_node.multimesh.instance_count)
+
+func density_root_witness()->Dictionary:
+	var roots:Array=[]
+	var total:=0
+	var max_cell:=0
+	for key in resident:
+		var row:Dictionary=resident[key]
+		if int(row.tier)!=0:continue
+		var b:int=row.base_count
+		var points:PackedVector3Array=row.near_summary.points
+		var extras:=maxi(0,points.size()-b)
+		total+=extras;max_cell=maxi(max_cell,extras)
+		for j in range(b,points.size()):
+			roots.append(LabTrace.vec(points[j]))
+	return {"enabled":dense_low_cover,"actual_near_extra_roots":total,"max_extra_per_cell":max_cell,"root_samples":roots,"physical_colliders":0,"actual_global_root_cap":TOTAL_LIMIT}
+
 func settled()->bool:return source_ready and up_to_date
 func snapshot()->Dictionary:
 	if snapshot_dirty:_snapshot_active()

@@ -9,6 +9,7 @@ const YOUNG_PREF:=["SWISS-ROAD-CROWN-018","SWISS-ROAD-CROWN-131","SWISS-ROAD-CRO
 const HERO_PREF:=["SWISS-ROAD-CROWN-082","SWISS-ROAD-CROWN-014","SWISS-ROAD-CROWN-120","SWISS-ROAD-CROWN-069"]
 const FULL_GROUND=preload("res://scripts/swiss/swiss_last_light_road_material.gd")
 const TURF=preload("res://scripts/swiss/swiss_last_light_road_turf.gd")
+const COVER=preload("res://scripts/swiss/swiss_last_light_measured_cover.gd")
 const LIVE_TURF=preload("res://scripts/swiss/swiss_last_light_road_live_turf.gd")
 const MEADOW:="res://assets/swiss_last_light_meadow/"
 const GRASS_MAX:=850
@@ -47,6 +48,20 @@ var anchor:=Vector3.INF
 var rejected_for_target:=0
 var source_mask:Image
 var turf:Variant
+const LOW_COVER_FLAG="--swiss-last-light-source-dense-low-cover"
+const LOW_COVER_CAP:=36
+const LOW_COVER_RANGE:=16.0
+const LOW_COVER_GRID:=.86
+var low_source_enabled:=false
+var low_source_rows:Array[Dictionary]=[]
+var low_source_materials:Array[ShaderMaterial]=[]
+var low_source_meshes:Array[Mesh]=[]
+var low_source_batches:Dictionary={}
+var low_source_active_keys:Array=[]
+var low_source_seats:Array[Dictionary]=[]
+var low_source_triangles:=0
+var low_source_visible:=true
+var low_source_min_support:=1.0
 var _face_cache:Dictionary={}
 
 func configure(w:SwissTerrain,rows:Dictionary,targets:SwissTargetField,show_visual:bool)->bool:
@@ -121,6 +136,7 @@ func configure(w:SwissTerrain,rows:Dictionary,targets:SwissTargetField,show_visu
 	actual_forest_source_ready=not native_art or (hero!=null and not hero_id.is_empty())
 	if native_art:
 		_prepare_meadow()
+		_prepare_low_source_cover()
 		_prepare_rocks()
 		if FULL_GROUND.upgraded():
 			turf=LIVE_TURF.new() if "--swiss-last-light-live-blades" in OS.get_cmdline_user_args() else TURF.new();add_child(turf)
@@ -218,6 +234,129 @@ func _prepare_meadow()->void:
 			var variants:Array[Mesh]=fern_variants if kind==1 else weed_variants
 			grass_points.append({"p":p,"kind":kind,"variant":posmod(seed,variants.size()),"yaw":angle,"scale":.88+float(seed%101)/101.*.27})
 
+func _prepare_low_source_cover()->void:
+	if not LOW_COVER_FLAG in OS.get_cmdline_user_args() or not COVER.enabled() or not meadow_source_ready:return
+	var measured:=COVER.verified_image()
+	if measured==null or not ROAD.mask_verified():return
+	var original:=Image.new()
+	if original.load(ProjectSettings.globalize_path(ROAD.MASK))!=OK:return
+	original.convert(Image.FORMAT_RGB8)
+	var chosen:Array[Mesh]=[]
+	for kind in [fern_variants,weed_variants]:
+		var ordered:Array[Mesh]=kind.duplicate()
+		ordered.sort_custom(func(a,b):return _faces(a)<_faces(b))
+		for i in mini(2,ordered.size()):
+			var ref:=ordered[i]
+			if not ref is ArrayMesh:continue
+			var copy:=ref.duplicate() as ArrayMesh
+			var valid:=true
+			var local_materials:Array[ShaderMaterial]=[]
+			for surface in copy.get_surface_count():
+				var source:=ref.surface_get_material(surface) as BaseMaterial3D
+				if source==null or source.albedo_texture==null:valid=false;break
+				var m:=ShaderMaterial.new();m.shader=preload("res://shaders/swiss_source_low_plant_pbr.gdshader")
+				m.set_shader_parameter("source_albedo",source.albedo_texture)
+				m.set_shader_parameter("source_color_factor",source.albedo_color)
+				m.set_shader_parameter("source_alpha_cutoff",source.alpha_scissor_threshold)
+				m.set_shader_parameter("source_root_local",mesh_infos[ref.get_instance_id()].anchor)
+				m.set_shader_parameter("source_normal",source.normal_texture)
+				m.set_shader_parameter("source_normal_enabled",source.normal_enabled and source.normal_texture!=null)
+				m.set_shader_parameter("source_roughness",source.roughness_texture)
+				m.set_shader_parameter("source_roughness_enabled",source.roughness_texture!=null)
+				m.set_shader_parameter("source_roughness_channel",int(source.roughness_texture_channel))
+				m.set_shader_parameter("source_roughness_factor",source.roughness)
+				m.set_shader_parameter("source_ao",source.ao_texture)
+				m.set_shader_parameter("source_ao_enabled",source.ao_enabled and source.ao_texture!=null)
+				m.set_shader_parameter("source_ao_channel",int(source.ao_texture_channel))
+				copy.surface_set_material(surface,m);local_materials.append(m)
+			if not valid:continue
+			low_source_materials.append_array(local_materials)
+			chosen.append(copy);mesh_infos[copy.get_instance_id()]=mesh_infos[ref.get_instance_id()]
+	if chosen.size()<2:return
+	low_source_meshes=chosen
+	var occupied:Dictionary={}
+	for row in grass_points:
+		var q:Vector2=row.p
+		var cell:=Vector2i(floori(q.x/.45),floori(q.y/.45));occupied[cell]=true
+	var size:=ceili((ROAD.END.x-ROAD.ORIGIN.x)/LOW_COVER_GRID)
+	for z in size:
+		for x in size:
+			var seed:=posmod(x*73856093+z*19349663,100003)
+			var q:=ROAD.ORIGIN+Vector2(float(x)+.18+float(seed%61)/100.,float(z)+.18+float((seed/79)%61)/100.)*LOW_COVER_GRID
+			if not ROAD.contains(q):continue
+			var pixel:=Vector2i(floori((q.x-ROAD.ORIGIN.x)*10.),floori((q.y-ROAD.ORIGIN.y)*10.))
+			var old:=original.get_pixelv(pixel);var now:=measured.get_pixelv(pixel)
+			var support:=now.g-old.g
+			# Actual measured low-cover confidence: no species claims,
+			# no grass over the exact red source road footprint.
+			if old.r!=0. or now.r!=0. or support<.18 or now.g<.23:continue
+			var occ:=Vector2i(floori(q.x/.45),floori(q.y/.45))
+			if occupied.has(occ):continue
+			var index:=seed%chosen.size();var m:Mesh=chosen[index];var box:=m.get_aabb()
+			var height:=lerpf(.12,.29,clampf(support*1.6,0.,1.))
+			var scale:=height/maxf(.001,box.size.y)
+			var radius:=maxf(box.size.x,box.size.z)*scale*.52+.06
+			var clear:=true
+			for dx in [-radius,0.,radius]:
+				for dz in [-radius,0.,radius]:
+					var test:=q+Vector2(dx,dz)
+					if not ROAD.contains(test):clear=false;break
+					var px:=Vector2i(floori((test.x-ROAD.ORIGIN.x)*10.),floori((test.y-ROAD.ORIGIN.y)*10.))
+					if original.get_pixelv(px).r>.01:clear=false;break
+				if not clear:break
+			if not clear:continue
+			low_source_rows.append({"p":q,"variant":index,"yaw":float(seed%991)/991.*TAU,"scale":scale,"support":support,"source_height_m":height,"source_radius_m":radius})
+	low_source_enabled=not low_source_rows.is_empty()
+
+func _sync_low_source_cover(p:Vector3)->void:
+	if not low_source_enabled:return
+	var selected:Array[Dictionary]=[]
+	for row in low_source_rows:
+		var q:Vector2=row.p
+		var distance:=q.distance_squared_to(Vector2(p.x,p.z))
+		if distance<LOW_COVER_RANGE*LOW_COVER_RANGE:selected.append({"row":row,"d":distance})
+	selected.sort_custom(func(a,b):return a.d<b.d)
+	low_source_seats.clear();low_source_triangles=0;low_source_min_support=1.
+	var groups:Dictionary={}
+	var n:=0
+	for entry in selected:
+		if n>=LOW_COVER_CAP:break
+		var row:Dictionary=entry.row;var q:Vector2=row.p
+		if world.surface_kind(q.x,q.y)!="GRASS":continue
+		var mesh:Mesh=low_source_meshes[int(row.variant)]
+		var rootp:=Vector3(q.x,world.height(q.x,q.y),q.y)
+		if not rootp.is_finite():continue
+		var key:=int(row.variant)
+		if not groups.has(key):groups[key]=[]
+		groups[key].append(_plant_transform(row,mesh))
+		low_source_seats.append({"root":LabTrace.vec(rootp),"support":row.support,"height_m":row.source_height_m,"source_radius_m":row.source_radius_m,"variant":key})
+		low_source_triangles+=_faces(mesh);low_source_min_support=minf(low_source_min_support,float(row.support));n+=1
+	low_source_active_keys=groups.keys()
+	for key in low_source_batches:
+		if not groups.has(key):low_source_batches[key].visible=false
+	for key in groups:
+		var batch:MultiMeshInstance3D=low_source_batches.get(key)
+		if batch==null:
+			batch=MultiMeshInstance3D.new();batch.name="ActualMeasuredLowSourcePlant";add_child(batch);low_source_batches[key]=batch
+		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=low_source_meshes[key];mm.instance_count=groups[key].size()
+		for j in mm.instance_count:mm.set_instance_transform(j,groups[key][j])
+		batch.multimesh=mm;batch.visible=low_source_visible
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+func set_low_cover_review_visible(enabled:bool)->void:
+	low_source_visible=enabled
+	for key in low_source_batches:
+		var b:MultiMeshInstance3D=low_source_batches[key]
+		if is_instance_valid(b):b.visible=enabled and key in low_source_active_keys and b.multimesh!=null and b.multimesh.instance_count>0
+	if is_instance_valid(turf) and turf.has_method("set_density_review_visible"):turf.set_density_review_visible(enabled)
+
+func low_cover_snapshot()->Dictionary:
+	var bindings:Array=[]
+	for m in low_source_materials:
+		var tex:=m.get_shader_parameter("source_albedo") as Texture2D
+		bindings.append({"shader":m.shader.resource_path,"source_albedo":tex.resource_path if tex!=null else "","source_normal_enabled":m.get_shader_parameter("source_normal_enabled"),"source_press_count":m.get_shader_parameter("contact_press_count")})
+	return {"source_bindings":bindings,"enabled":low_source_enabled,"candidate_source_sites":low_source_rows.size(),"actual_source_sites":low_source_seats.size(),"source_variant_count":low_source_meshes.size(),"actual_source_plant_triangles":low_source_triangles,"source_support_min":low_source_min_support,"actual_source_roots":low_source_seats,"max_active":LOW_COVER_CAP,"physical_colliders":0,"authored_species_on_measured_low_cover_not_species_survey":true,"turf_density":turf.density_root_witness() if is_instance_valid(turf) and turf.has_method("density_root_witness") else {}}
+
 func rebind_targets(t:SwissTargetField)->void:
 	field=t;replaced_rocks.clear();rock_specs.clear()
 	for k in t.placements:
@@ -272,9 +411,11 @@ func sync(p:Vector3)->void:
 	if ROAD.contains(Vector2(p.x,p.z)):_replace_rocks()
 	if not ROAD.contains(Vector2(p.x,p.z)):
 		for b in batches.values():b.visible=false
+		for b in low_source_batches.values():b.visible=false
 		anchor=Vector3.INF;return
 	if anchor.is_finite() and p.distance_squared_to(anchor)<25.0:return
 	anchor=p
+	_sync_low_source_cover(p)
 	var chosen:Array[Dictionary]=[]
 	for row in grass_points:
 		var q:Vector2=row.p

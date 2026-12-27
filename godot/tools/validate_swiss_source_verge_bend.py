@@ -14,6 +14,8 @@ assert b['arm']=='baseline' and c['arm']=='candidate'
 assert b['launch']==c['launch']=={'x':3623.0,'z':900.5,'heading':310.0,'speed':5.0}
 assert b['initial_source_positions_sha']==c['initial_source_positions_sha'] and len(c['initial_source_positions_sha'])==64
 assert len(b['rows'])==len(c['rows'])==180
+if c.get('initial_density',{}).get('enabled'):
+ assert c['initial_density']==b['initial_density'] and c['initial_density']['actual_near_extra_roots']>0 and c['initial_density']['max_extra_per_cell']<=160 and c['initial_density']['physical_colliders']==0
 first=None;peak=[0.,0.,0.]
 for i,(x,y) in enumerate(zip(b['rows'],c['rows']),1):
  ds=[math.dist(x[k],y[k]) for k in ('position','velocity','angular_velocity')]
