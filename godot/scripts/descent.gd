@@ -1512,7 +1512,10 @@ func _physics_process(delta: float) -> void:
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
-	world.step_life(delta,tire.position,motion)
+	if is_instance_valid(world.highland_survey_ecology) and "--highland-source-near-turf" in OS.get_cmdline_user_args():
+		var actual_spec:=effective_spec();var axle:=Vector2(tire.global_basis.z.x,tire.global_basis.z.z)
+		world.step_life(delta,tire.position,motion,float(actual_spec.radius),float(actual_spec.width),axle,tire.get_colliding_bodies().has(world.surface))
+	else:world.step_life(delta,tire.position,motion)
 	var wildlife_cue:=foley.wildlife_ambient(world,camera.global_position)
 	if not wildlife_cue.is_empty(): event("wildlife_audio",{"target":wildlife_cue.id,"cue":wildlife_cue.cue,"position":LabTrace.vec(wildlife_cue.position),"distance":wildlife_cue.distance})
 	if state!="RUNNING": return

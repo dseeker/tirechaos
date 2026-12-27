@@ -1760,9 +1760,11 @@ func _spawn_birds() -> void:
 			bird.configure("B%d-BIRD-%d-%d"%[biome,flock,i],Vector3(x,y,z),float(i)*0.43+float(flock)*1.6,Vector2(7.5+flock*2.4+i*0.7,7.0+flock*2.1+i*0.7),2.6+biome*0.44+i*0.48,0 if biome==0 else (1 if biome==1 or biome==3 else 2),self)
 			birds.append(bird)
 
-func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
+func step_life(delta: float,tire_position: Vector3,tire_motion: float,tire_radius:=0.,tire_width:=0.,tire_axis:=Vector2.RIGHT,tire_grounded:=false) -> void:
 	life_clock+=delta
-	if is_instance_valid(highland_survey_ecology):highland_survey_ecology.step(delta,tire_position,tire_motion)
+	if is_instance_valid(highland_survey_ecology):
+		if highland_survey_ecology.has_method("set_source_turf_contact"):highland_survey_ecology.set_source_turf_contact(tire_radius,tire_width,tire_axis,tire_grounded)
+		highland_survey_ecology.step(delta,tire_position,tire_motion)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.step(delta,tire_position,tire_motion)
 	if is_instance_valid(caldera_vfx):caldera_vfx.step(delta,tire_position)
 	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.step(delta)

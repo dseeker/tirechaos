@@ -12,6 +12,13 @@ uniform float base_dark=.82;
 uniform float alpha_cutoff=.34;
 uniform float leaf_gain=1.2;
 uniform float leaf_backlight=.10;
+// Native opt-in measured source turf; driven by actual Jolt terrain contact,
+// actual carcass radius/width and axle, not airborne xz proximity.
+uniform bool source_turf_contact_response=false;
+uniform bool source_turf_ground_contact=false;
+uniform float source_turf_radius_m=0.;
+uniform float source_turf_width_m=0.;
+uniform vec2 source_turf_axis=vec2(1.,0.);
 varying float blade_weight;
 varying vec3 variation;
 void vertex(){
@@ -22,7 +29,14 @@ void vertex(){
  float near_tire=1.0-smoothstep(.12,1.15,length(origin.xz-tire_position.xz));
  VERTEX.x+=height_m*.09*wind*wind_response*blade_weight*blade_weight;
  VERTEX.z+=height_m*.04*wind*wind_response*blade_weight;
- VERTEX.y-=near_tire*tire_motion*height_m*.44*blade_weight;
+ if(source_turf_contact_response){
+  vec2 rel=origin.xz-tire_position.xz;vec2 axis=normalize(source_turf_axis);vec2 roll=vec2(-axis.y,axis.x);
+  float footprint=length(vec2(dot(rel,axis)/max(.08,source_turf_width_m*.5+.08),dot(rel,roll)/max(.1,source_turf_radius_m*.65+.10)));
+  float contact=source_turf_ground_contact?(1.-smoothstep(.72,1.28,footprint))*tire_motion:0.;
+  vec3 away=normalize(vec3(rel.x+.0001,0.,rel.y));vec3 local_away=normalize(inverse(mat3(MODEL_MATRIX))*away);
+  VERTEX.xz+=local_away.xz*height_m*.62*contact*blade_weight*blade_weight;
+  VERTEX.y-=height_m*.58*contact*blade_weight;
+ }else VERTEX.y-=near_tire*tire_motion*height_m*.44*blade_weight;
 }
 void fragment(){
  vec4 tex=texture(plant_color,UV);
