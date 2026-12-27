@@ -47,7 +47,7 @@ func run()->void:
 		var stage:=Node3D.new();root.add_child(stage)
 		var model_mesh:=Art.build(spec,640)
 		var material:=Art.material(spec,0)
-		var pitch:=4.1*radius
+		var pitch:=2.55*radius
 		for j in 3:
 			var model:=MeshInstance3D.new()
 			model.mesh=model_mesh;model.material_override=material
