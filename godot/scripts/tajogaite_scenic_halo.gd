@@ -3,6 +3,9 @@ extends RefCounted
 ## Distinct Jan 2022 survey, visual-only coarse halo. Never a collision,
 ## scored object, heat surface, launch seat or extrapolation of July 2024.
 const FLAG:="--tajogaite-2022-scenic-halo"
+const EDGE_FLAG:="--tajogaite-2022-edge-fade-review"
+const EDGE_WIDTH_M:=180.0
+const EDGE_MIN_OPACITY:=.18
 const ROOT:="res://assets/elevation/tajogaite_survey/"
 const SOURCE_ID:="OTDS.032022.4083.1"
 const RAW_SHA:="064ba6b4ba214dcdbeab1393c471f0602cc1efedf6931e7c0956acc13d6539c6"
@@ -17,6 +20,44 @@ const ORTHO_MAX_N:=3170828.351551236
 const CORE:=Rect2(Vector2(-329.5,-462.5),Vector2(1179.0,935.0))
 static func requested()->bool:
 	return not OS.has_feature("web") and FLAG in OS.get_cmdline_user_args() and not "--no-tajogaite-2022-scenic-halo" in OS.get_cmdline_user_args()
+static func edge_fade_requested()->bool:
+	return requested() and EDGE_FLAG in OS.get_cmdline_user_args() and not "--no-tajogaite-2022-edge-fade-review" in OS.get_cmdline_user_args()
+
+static func _edge_key(a:Vector2,b:Vector2)->Vector4:
+	if a.x>b.x or (a.x==b.x and a.y>b.y):return Vector4(b.x,b.y,a.x,a.y)
+	return Vector4(a.x,a.y,b.x,b.y)
+
+## The exact retained triangle topology defines coverage. Count only real
+## mesh boundary edges, including conservative void exclusions and the
+## separate 2024 core hole. No invented heights, fog, terrain extension, or
+## collision. Opacity remains nonzero at the actual boundary.
+static func _boundary_coverage(values:PackedFloat32Array)->Dictionary:
+	var edges:Dictionary={};var unique:Dictionary={}
+	for i in range(0,values.size(),9):
+		var triangle:Array[Vector2]=[]
+		for j in 3:
+			var k:=i+j*3
+			var q:=Vector2(values[k],values[k+2])
+			triangle.append(q);unique[q]=true
+		for j in 3:
+			var edge:=_edge_key(triangle[j],triangle[(j+1)%3])
+			edges[edge]=int(edges.get(edge,0))+1
+	var boundary:Array[Vector4]=[]
+	var nonmanifold:=0
+	for key:Vector4 in edges:
+		if int(edges[key])==1:boundary.append(key)
+		elif int(edges[key])>2:nonmanifold+=1
+	var alpha:Dictionary={};var faded:=0;var min_opacity:=1.0;var max_opacity:=0.0
+	for q:Vector2 in unique:
+		var distance:=INF
+		for edge in boundary:
+			var a:=Vector2(edge.x,edge.y);var b:=Vector2(edge.z,edge.w)
+			distance=minf(distance,q.distance_to(Geometry2D.get_closest_point_to_segment(q,a,b)))
+		var opacity:=lerpf(EDGE_MIN_OPACITY,1.0,smoothstep(0.0,EDGE_WIDTH_M,distance))
+		alpha[q]=opacity;faded+=int(opacity<.99999)
+		min_opacity=minf(min_opacity,opacity);max_opacity=maxf(max_opacity,opacity)
+	return {"alpha":alpha,"boundary_edges":boundary.size(),"unique_vertices":unique.size(),"nonmanifold_edges":nonmanifold,"faded_vertices":faded,"min_opacity":min_opacity,"max_opacity":max_opacity}
+
 static func install(parent:Node3D)->Dictionary:
 	var out:Dictionary={"status":"not requested","survey_date":"2022-01-24 to 2022-01-28","source":SOURCE_ID,"view_only":true,"triangles":0}
 	if not requested():return out
@@ -34,6 +75,14 @@ static func install(parent:Node3D)->Dictionary:
 	if raw.size()!=expected or hash.finish().hex_encode()!=RAW_SHA:
 		out.status="invalid decoded source halo";return out
 	var values:=raw.to_float32_array()
+	var edge_requested:=edge_fade_requested()
+	var coverage:Dictionary=_boundary_coverage(values) if edge_requested else {}
+	# Failing topology validation falls back to the existing measured mesh,
+	# not an invented opaque border or coverage extension.
+	if edge_requested and (int(coverage.get("boundary_edges",0))!=168 or int(coverage.get("unique_vertices",0))!=543 or int(coverage.get("nonmanifold_edges",-1))!=0):
+		out["edge_fade_error"]="invalid exact halo boundary topology"
+		edge_requested=false;coverage={}
+	var alpha:Dictionary=coverage.get("alpha",{})
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(0,values.size(),9):
 		var triangle_rect:=Rect2(Vector2(values[i],values[i+2]),Vector2.ZERO)
@@ -52,12 +101,17 @@ static func install(parent:Node3D)->Dictionary:
 			var uv:=Vector2((east-ORTHO_MIN_E)/(ORTHO_MAX_E-ORTHO_MIN_E),(ORTHO_MAX_N-north)/(ORTHO_MAX_N-ORTHO_MIN_N))
 			if not Rect2(Vector2.ZERO,Vector2.ONE).has_point(uv):
 				out.status="halo outside genuine orthophoto";return out
-			st.set_uv(uv);st.add_vertex(q)
+			st.set_uv(uv)
+			if edge_requested:st.set_color(Color(1.0,1.0,1.0,float(alpha[Vector2(q.x,q.z)])))
+			st.add_vertex(q)
 	st.index();st.generate_normals()
 	var mesh:=MeshInstance3D.new();mesh.name="Tajogaite2022MeasuredScenicHalo";mesh.mesh=st.commit()
 	mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat:=StandardMaterial3D.new();mat.roughness=1.;mat.metallic=0.;mat.metallic_specular=.18
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if edge_requested:
+		mat.vertex_color_use_as_albedo=true
+		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	if DisplayServer.get_name()!="headless":
 		var im:=Image.new()
 		if im.load_jpg_from_buffer(FileAccess.get_file_as_bytes(ROOT+"halo2022-pnoa.bin"))!=OK or im.get_size()!=Vector2i(2048,1078):
@@ -71,4 +125,10 @@ static func install(parent:Node3D)->Dictionary:
 	out["sampled_valid_vertices"]=int(metadata.get("valid_sample_vertices",0))
 	out["sampled_void_vertices"]=int(metadata.get("void_sample_vertices",0))
 	out["core_excluded"]=true;out["collision_nodes"]=mesh.find_children("*","CollisionObject3D",true,false).size()
+	if edge_requested:
+		coverage.erase("alpha")
+		out["coverage_edge_fade_review"]=coverage
+		out["coverage_edge_fade_width_m"]=EDGE_WIDTH_M
+		out["coverage_edge_fade_only"]=true
+		out["global_atmosphere_unchanged"]=true
 	return out
