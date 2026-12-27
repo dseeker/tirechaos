@@ -1,5 +1,5 @@
 {
-  "source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9",
   "kind": "actual native orthographic render of exact live CareerTireArt / CareerRuntime livery material; display-only radius normalization",
   "designs": [
     1,
@@ -377,7 +377,7 @@
       "name": "Field Green",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.7025,
-      "sha256": "a9e4cfb99a0eb95d7ad7005e253f153034f9a94b628272b7dcecd6d9db4d5b18",
+      "sha256": "91a8123b00caabeaf490e93ba04df866ac2e81882b17c40e23ce3329166b0e6d",
       "size": [
         294,
         294
@@ -385,7 +385,7 @@
       "width_m": 0.442,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -395,7 +395,7 @@
       "name": "Estate Red",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.7025,
-      "sha256": "b0dadebd6d994ed2ad5fb45e820e4a29097c98b835ad1d91b6af12c4b0292899",
+      "sha256": "0a95f7af429deb2e5664acedfe66a2693ec711f226ff8a766a0fdf59ad29aae4",
       "size": [
         294,
         294
@@ -403,7 +403,7 @@
       "width_m": 0.442,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -413,7 +413,7 @@
       "name": "Arena Pulse",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.838,
-      "sha256": "b24adefe566303218e9ab3b9ae14c0b4f550ca096c2e3802effad2f4c981d2bf",
+      "sha256": "abd0f10a4467bd82b0de490229e273a372e54692c42107eceb947bd27ddf9ab0",
       "size": [
         294,
         294
@@ -421,7 +421,7 @@
       "width_m": 1.092,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -431,7 +431,7 @@
       "name": "Volt Monster",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.838,
-      "sha256": "1a4450da294d1ae176d71dfefe818a95e0f73e127bc53a245865d49e760cacf1",
+      "sha256": "bbc4d71a16fb0adccc7f98e031a4c632fdb87bc170df42f0a1a8fb6828b2a8e2",
       "size": [
         294,
         294
@@ -439,7 +439,7 @@
       "width_m": 1.092,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -449,7 +449,7 @@
       "name": "Quarry Signal",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.8585,
-      "sha256": "7981f628e3873d17650e205fb8ea043c9a84978d8df02815985370a5d459e658",
+      "sha256": "efe6262e2b3e0dadcc433e00c415e1af923d4e25dae130434082bfc315b34aef",
       "size": [
         294,
         294
@@ -457,7 +457,7 @@
       "width_m": 0.632,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -467,7 +467,7 @@
       "name": "Copper Pit",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.8585,
-      "sha256": "a017482fa8859f3a1d2dd9442cb6053c8d401bef070a619a5e99f13154d6690d",
+      "sha256": "8ecf2cd1cd45910884fd4dcc5cd20493e8aed083c3852b83da23a04b6b1d95e6",
       "size": [
         294,
         294
@@ -475,7 +475,7 @@
       "width_m": 0.632,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -485,7 +485,7 @@
       "name": "Deep Pit",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 1.365,
-      "sha256": "abff194a2b4e7f77b0d5c304ba6f74c3cb457ced27d5fe073b020d76ba9c6907",
+      "sha256": "36c3e565fcef7275ad18350a75622f41ec080309739a7e88017b965e6a3bbfe8",
       "size": [
         294,
         294
@@ -493,7 +493,7 @@
       "width_m": 0.73,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -503,7 +503,7 @@
       "name": "Blue Ore",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 1.365,
-      "sha256": "dce43750099d49b4d0ccb0292889ff60cd1b486d0c2f9c55672312cee8cc4514",
+      "sha256": "c0fd96f49d208d307a92b1f851fa4c0bc48119dc9d629d3ce6c4828b1fb760bd",
       "size": [
         294,
         294
@@ -511,7 +511,7 @@
       "width_m": 0.73,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -521,7 +521,7 @@
       "name": "Titan Fleet",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 2.0145,
-      "sha256": "cd0009263e39bc9840a0f392a75773f348dd4f61f12f117c3ddbca2f9a3b81d6",
+      "sha256": "adce6012ced6d4b0edf3c7913924b5f658955e26f0b415e53faa81218e824747",
       "size": [
         294,
         294
@@ -529,7 +529,7 @@
       "width_m": 1.495,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -539,7 +539,7 @@
       "name": "Platinum Shift",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 2.0145,
-      "sha256": "5f3a0f2095715dfe5f5593c53f5a6e3d329f8b1b7ea1e856aae29d4f595c031a",
+      "sha256": "7879b386a5e698fe2e3c46f95a772f1f289706de3c5448d9b367dd4405ff7ddc",
       "size": [
         294,
         294
@@ -547,7 +547,18 @@
       "width_m": 1.495,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     }
-  ]
+  ],
+  "source_mode": "mixed_verified_actual_native",
+  "prior_source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "prior_card_commit": "3fb9413b5a1f5df90c1442fc4acd5ecd51c31748",
+  "changed_classes": [
+    "tractor",
+    "monster_truck",
+    "quarry_loader",
+    "mining_truck",
+    "ultra_mining_truck"
+  ],
+  "retained_count": 20
 }

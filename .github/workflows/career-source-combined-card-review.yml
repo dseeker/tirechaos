@@ -1,0 +1,94 @@
+name: Isolated combined source and genuine career cards review
+on:
+  push:
+    branches: [godot/career-source-combined-card-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Exact unchanged 30 prior Git image blobs and mixed manifest
+        run: |
+          set -euo pipefail
+          git fetch --depth 1 origin 3fb9413b5a1f5df90c1442fc4acd5ecd51c31748
+          python - <<'PY'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          root=Path('godot/assets/career_tires/garage');p=json.loads((root/'combined-card-provenance.json').read_text());prior=p['prior_card_commit'];assert prior=='3fb9413b5a1f5df90c1442fc4acd5ecd51c31748';assert len(p['retained'])==30 and len(p['rebaked'])==15
+          def path(r):return root/(r['id']+'.png' if r['design']==0 else f"livery/{r['id']}-{r['design']}.png")
+          for r in p['retained']:
+            q=path(r);old=subprocess.check_output(['git','show',f'{prior}:{q.as_posix()}']);now=q.read_bytes();assert old==now and hashlib.sha256(now).hexdigest()==r['sha256']
+          for r in p['rebaked']:
+            q=path(r);now=q.read_bytes();assert hashlib.sha256(now).hexdigest()==r['sha256'];old=subprocess.check_output(['git','show',f'{prior}:{q.as_posix()}']);assert hashlib.sha256(old).hexdigest()==r['prior_sha256']
+          print('PASS 30 exact retained actual prior image blobs; 15 actual changed-class capture hashes')
+          PY
+      - name: Verify all actual baked PNG hashes and imports
+        run: |
+          set -euo pipefail
+          mkdir -p review/garage
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          godot --headless --path godot --script tests/career_garage_native_thumbnails_qa.gd 2>&1 | tee review/card-assets.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/card-assets.log
+      - name: Actual physical catalog invariants and exact trace output
+        run: |
+          set -euo pipefail
+          XDG_DATA_HOME="$RUNNER_TEMP/qa-physical" XDG_CONFIG_HOME="$RUNNER_TEMP/config-physical" timeout 480s godot --headless --path godot --fixed-fps 60 --script tests/career_catalog_physics_qa.gd -- --capture-mode 2>&1 | tee review/career_catalog_physics_qa.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/career_catalog_physics_qa.log
+          grep "^CATALOG " review/career_catalog_physics_qa.log > review/physical.log
+          test "$(wc -l < review/physical.log)" = 18
+      - name: Actual native garage pointer, locked design and fitting preview
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_garage_showroom_qa.gd -- "--capture-dir=$PWD/review/garage" 2>&1 | tee review/garage.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/garage.log
+          test "$(find review/garage -name '*.png' | wc -l)" = 5
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-combined-card-native
+          path: review/
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual WebGL public entry export without deployment
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          python godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/pages" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/build.log
+      - name: Actual browser garage, launch, impact and reset navigation smoke (not terminal gate)
+        run: |
+          python -m pip install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python godot/tools/test_web.py --world-preview --dist "$RUNNER_TEMP/pages" --out "$PWD/review/browser"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-combined-card-web
+          path: review/

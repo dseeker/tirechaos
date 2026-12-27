@@ -18,3 +18,5 @@ python godot/tools/bake_livery_thumbnails.py /path/native-livery \
 ## Installed first actual native candidate
 
 The 30 exact native Forward+ captures from source `2602c54b080077952d591376d1966f46db0e0761`, workflow 52138376598, are now present as interim card art; every PNG is hash-verified against `native-livery-provenance.json`. The correct physical exposure was chosen from three actual source HDR brackets, not postprocessing. The current stock and Custom/Elite labels use these genuine images. Original safety fallback remains for a genuinely absent asset. No progression, eligibility, physical fitting or tire dimensions changed.
+
+Combined V7 source render `c594929bd814cd960112b9b9d1af5214c0c268d9` updates just the five changed classes (ten livery images; five stock images live in the parent directory). Twenty other livery images retain exact previous source capture hashes. The mixed per-image source SHA is in `native-livery-provenance.json`, and the entire 45-card proof in `../combined-card-provenance.json`.

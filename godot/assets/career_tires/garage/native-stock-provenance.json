@@ -1,5 +1,5 @@
 {
-  "source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9",
   "kind": "actual native orthographic render of exact live CareerTireArt / CareerRuntime livery material; display-only radius normalization",
   "designs": [
     0
@@ -196,7 +196,7 @@
       "name": "Stock",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.7025,
-      "sha256": "d772325e72525989facfffcd897e05859d442a0a582a4dea522e3235dfd246b4",
+      "sha256": "7ed0d9fd649f969c5070c855481223c37b0d440635a4c824be354b05b01fe3b5",
       "size": [
         294,
         294
@@ -204,7 +204,7 @@
       "width_m": 0.442,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -214,7 +214,7 @@
       "name": "Stock",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.838,
-      "sha256": "0294f84cb3026361c1b6d6fdf1c7b4596ff52f49b744a67c7fab37f1fab0f070",
+      "sha256": "c6338bc9e6c1e2231f32fa2fecab70f7f384625c5a248898f9a49c5f05f0511d",
       "size": [
         294,
         294
@@ -222,7 +222,7 @@
       "width_m": 1.092,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -232,7 +232,7 @@
       "name": "Stock",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.8585,
-      "sha256": "4f21cb043a0d1e74797a64e07196d114e04b69f7c23c1b71b88911a79196b05f",
+      "sha256": "feb4f93dc579b90967cde84c22f3b31f3dd0670b69caac3aadbe817fa9b6cd70",
       "size": [
         294,
         294
@@ -240,7 +240,7 @@
       "width_m": 0.632,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -250,7 +250,7 @@
       "name": "Stock",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 1.365,
-      "sha256": "3bcd33bbabe27cf64f319e2749ca2046942436bec3f0466b916d1f6344e7568d",
+      "sha256": "45887cfe9f1629aaf821f7dcb552deda140be017d7e823ad477ad3b142dde631",
       "size": [
         294,
         294
@@ -258,7 +258,7 @@
       "width_m": 0.73,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     },
     {
       "actual_status": 0,
@@ -268,7 +268,7 @@
       "name": "Stock",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 2.0145,
-      "sha256": "58c90954984c6b387960990a95d4142956739b73c9506c15ef27122b43abc0e6",
+      "sha256": "2edb664f00ff58338bb4974c42a415b06100c518b0762fdbe4dc2cdfc30dd072",
       "size": [
         294,
         294
@@ -276,7 +276,18 @@
       "width_m": 1.495,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
+      "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     }
-  ]
+  ],
+  "source_mode": "mixed_verified_actual_native",
+  "prior_source_sha": "2602c54b080077952d591376d1966f46db0e0761",
+  "prior_card_commit": "3fb9413b5a1f5df90c1442fc4acd5ecd51c31748",
+  "changed_classes": [
+    "tractor",
+    "monster_truck",
+    "quarry_loader",
+    "mining_truck",
+    "ultra_mining_truck"
+  ],
+  "retained_count": 10
 }
