@@ -272,6 +272,7 @@ jobs:
               assert material["actual_board_maps"]==(variant=="candidate") and release["pbr"]==(variant=="candidate") and release["actual_panels_using_same_board"]==6 and release["visual_only"]
               if variant=="candidate":
                   assert material["albedo_path"].endswith("cardboard002_color_512.jpg") and material["normal_path"].endswith("cardboard002_normal_512.jpg") and material["roughness_path"].endswith("cardboard002_roughness_512.jpg")
+                  assert abs(material["normal_scale"]-.25)<1e-6 and material["local_uv_scale"]=="(1.0, 1.0, 1.0)"
               print(variant,"actual board material",material,"actual release",release)
               physical={k:material[k] for k in ["target","mass_kg","shape_size","inertia"]}
               variants[variant]={"headless":rows[0],"physical_event_data":semantic,"physical_board":physical,"vfx_profile":bound}

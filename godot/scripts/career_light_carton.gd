@@ -79,13 +79,13 @@ func build(owner_target:Node3D)->void:
 		board.albedo_texture=preload("res://assets/models/cardboard002_color_512.jpg")
 		board.normal_enabled=true
 		board.normal_texture=preload("res://assets/models/cardboard002_normal_512.jpg")
-		board.normal_scale=.8
+		board.normal_scale=.25
 		board.roughness=1.0
 		board.roughness_texture=preload("res://assets/models/cardboard002_roughness_512.jpg")
 		board.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
 		board.uv1_triplanar=true
 		board.uv1_world_triplanar=false
-		board.uv1_scale=Vector3.ONE*2.0
+		board.uv1_scale=Vector3.ONE # less than one full tile across the longest .68m panel
 		board.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	for p in panels():add_panel_visual(self,p.size,p.offset,board)
 	var tape:=LabArena.material(Color("#c7ac82"),0,.82)

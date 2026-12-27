@@ -129,7 +129,7 @@ func run()->void:
     var has_maps:bool=board_resource.albedo_texture!=null and board_resource.normal_texture!=null and board_resource.roughness_texture!=null and board_resource.normal_enabled and board_resource.uv1_triplanar and not board_resource.uv1_world_triplanar
     if has_maps!=pbr:quit(10);return
     if pbr and (board_resource.albedo_texture.get_width()!=512 or board_resource.normal_texture.get_width()!=512 or board_resource.roughness_texture.get_width()!=512):quit(11);return
-    print("MONTANAIA SOURCE CARDBOARD MATERIAL ",JSON.stringify({"target":"B2-SITE-00","actual_board_maps":has_maps,"mass_kg":actual_carton.mass,"shape_size":str(((actual_carton.get_child(0) as CollisionShape3D).shape as BoxShape3D).size),"inertia":str(actual_carton.inertia),"albedo_path":board_resource.albedo_texture.resource_path if pbr else "","normal_path":board_resource.normal_texture.resource_path if pbr else "","roughness_path":board_resource.roughness_texture.resource_path if pbr else ""}))
+    print("MONTANAIA SOURCE CARDBOARD MATERIAL ",JSON.stringify({"target":"B2-SITE-00","actual_board_maps":has_maps,"mass_kg":actual_carton.mass,"shape_size":str(((actual_carton.get_child(0) as CollisionShape3D).shape as BoxShape3D).size),"inertia":str(actual_carton.inertia),"albedo_path":board_resource.albedo_texture.resource_path if pbr else "","normal_path":board_resource.normal_texture.resource_path if pbr else "","roughness_path":board_resource.roughness_texture.resource_path if pbr else "","normal_scale":board_resource.normal_scale,"local_uv_scale":str(board_resource.uv1_scale)}))
     g.tire.body_entered.connect(register_target_body_contact)
     await physics_frame
     if absf(aim-356.)<.1:print("MONTANAIA TARGET SEATS ",JSON.stringify(seat_report()))
