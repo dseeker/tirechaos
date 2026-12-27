@@ -79,9 +79,12 @@ func attempt(route_index:int,candidate:bool,native:bool,out:String,wanted_tick:i
 		if native and not saved and ((candidate and first_wet_tick>=0 and g.tick>=first_wet_tick+6) or (not candidate and wanted_tick>=0 and g.tick>=wanted_tick+6)):
 			native_spray=w.lake_fx.size()>0
 			await save_frame(g,cam,"02-actual-contact-or-matched-dry",out);saved=true
+		if native and saved and ((candidate and after_tick>first_wet_tick) or (not candidate and g.tick>=wanted_tick+60)):break
 		if not native and first_mask_tick<0 and g.tick>500:break
 	var path:float=g.total_path;var terminal:String=g.state;var rest:Dictionary=g.run_rest.snapshot();var passed:bool=first_mask_tick>0 and ((first_wet_tick>0 and first_wet.actual_mask and first_wet.actual_water_records>0 and after_tick>first_wet_tick and g.water_entries>0 and path>5.) if candidate else g.water_entries==0)
-	passed=passed and terminal=="RESULTS" and not g.run_failed and float(rest.rest_seconds)>=2. and float(rest.linear_mps)<=.18 and float(rest.rim_mps)<=.18
+	# Headless is the full natural supported-rest gate; native is a bounded
+	# actual contact / continued-motion framebuffer witness, not a second full run.
+	if not native:passed=passed and terminal=="RESULTS" and not g.run_failed and float(rest.rest_seconds)>=2. and float(rest.linear_mps)<=.18 and float(rest.rim_mps)<=.18
 	if native:passed=passed and saved and (native_spray if candidate else not native_spray)
 	var result:Dictionary={"ok":passed,"route":route_index,"candidate":candidate,"source":src.snapshot(),"solver_ground_hit":str(hit.position),"solver_ground_unchanged":collider_ok,"exact_mesh_cell_coverage":mesh_ok,"initial":str(initial),"first_mask_tick":first_mask_tick,"first_wet_tick":first_wet_tick,"first_wet":first_wet,"continued_sixty_ticks":after_tick,"water_entries":g.water_entries,"water_skips":g.water_skips,"path_m":path,"terminal":terminal,"rest":rest,"score":g.stage_score,"native_spray":native_spray,"ticks":g.tick,"trajectory":trace}
 	print("HIGHLAND LOCH ACTUAL ATTEMPT ",JSON.stringify(result))
