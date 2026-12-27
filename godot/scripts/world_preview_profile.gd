@@ -59,6 +59,7 @@ static func dolomite_authored_fallback(args:PackedStringArray=OS.get_cmdline_use
 static func enabled(flag:String,args:PackedStringArray=OS.get_cmdline_user_args(),native_release:bool=OS.has_feature(NATIVE_RELEASE_FEATURE),web:bool=OS.has_feature("web"))->bool:
 	# An explicit negative always wins, including against the named bundle.
 	if "--no-"+flag.trim_prefix("--") in args:return false
+	if flag==TajogaiteSurveyRegion.FLAG:return not web and flag in args
 	if flag==DOLOMITE_GEOGRAPHIC_FLAG:return dolomite_geographic_active(args,web)
 	if flag in DOLOMITE_GEOGRAPHIC_FLAGS:
 		# Survey resources are intentionally absent in the browser export.
@@ -90,6 +91,7 @@ static func selected(args:PackedStringArray=OS.get_cmdline_user_args(),native_re
 	for flag in DEFAULTS:
 		if enabled(flag,args,native_release,web):result.append(flag)
 	result.append_array(dolomite_geographic_selected(args,native_release,web))
+	if enabled(TajogaiteSurveyRegion.FLAG,args,native_release,web):result.append(TajogaiteSurveyRegion.FLAG)
 	return result
 
 # Packaged native extension smoke must use the existing compact Swiss voxel

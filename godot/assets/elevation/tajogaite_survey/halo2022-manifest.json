@@ -1,0 +1,66 @@
+{
+  "dataset": "OTDS.032022.4083.1",
+  "doi": "10.5069/G96971S8",
+  "source_date": "2022-01-24 to 2022-01-28",
+  "license": "CC BY 4.0",
+  "source_url": "https://opentopography.s3.sdsc.edu/dataspace/OTDS.032022.4083.1/raster/Cumbre_Vieja_DSM_SfM_January_2022_20cm_REGCAN95.tif",
+  "source_file_bytes": 1419398204,
+  "source_ifd_sha256": "cc2b272e7cf9f52edcd1321e1014ac4f0ed0d64720da76ee9dbdba791d63a197",
+  "source_original_spacing_m": 0.2,
+  "source_crs": "EPSG:4083 REGCAN95 / UTM28N",
+  "vertical_datum": "EGM08-REDNAP Canarias",
+  "source_citation": "Civico, R., Ricci, T., Scarlato, P., et al. (2022). 2021 Cumbre Vieja volcano eruption (La Palma, Spain) SfM DSM, Jan 2022. Distributed by OpenTopography. DOI 10.5069/G96971S8.",
+  "source_range_payload_bytes": 41568594,
+  "source_provenance_raw_sha256": "3862c289e2fcd0221c06d4962a4d531213aee8036db5e9c77b9fd57d0bb9c370",
+  "source_provenance_deflate_sha256": "984781473f2d410d8261086d9e2c1a4e772b3b3172f4168f64903c1460e380c3",
+  "source_provenance_raw_bytes": 599828,
+  "coarse_spacing_m": 204.8,
+  "near_spacing_m": 102.4,
+  "sampling_policy": "2022 source sampled tile centers; all selected vertex tiles full valid. Exclude 2024 rectangle, observed void and partial tiles, conservative compressed-size screening for possible uniform invalid intervening tiles; not a continuous 20cm mask. No full source hash (not fetched); exact range and requested tile hashes and directory hash recorded. No smoothing, height distortion, data fill, or collision.",
+  "grid_sample_vertices": 1002,
+  "valid_sample_vertices": 658,
+  "void_sample_vertices": 344,
+  "used_measured_vertices": 543,
+  "mesh_triangles": 916,
+  "mesh_raw_bytes": 32976,
+  "mesh_raw_sha256": "064ba6b4ba214dcdbeab1393c471f0602cc1efedf6931e7c0956acc13d6539c6",
+  "mesh_deflate_sha256": "36e26bc897a59444b7441e55575782e348e3c947e47b40e89fe5cf2372100f1f",
+  "cell_stats": {
+    "excluded_measured_void_or_partial_cells": 324,
+    "mesh_triangles": 916,
+    "triangles_204.8m": 542,
+    "kept_cells": 446,
+    "triangles_204.8m-transition": 40,
+    "triangles_102.4m": 334,
+    "excluded_2024_envelope_cells": 130
+  },
+  "core_rectangle_excluded_world_xz": [
+    -329.5,
+    -462.5,
+    849.5,
+    472.5
+  ],
+  "view_only": true,
+  "collision": false,
+  "datum_offset_m": 700.0,
+  "photo": {
+    "provider": "IGN Espa\u00f1a / PNOA 2024 / Sistema Cartogr\u00e1fico Nacional",
+    "license": "CC BY 4.0",
+    "source_date": "annual 2024, day not established",
+    "source_url": "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=PNOA2024&STYLES=&SRS=EPSG:4083&BBOX=213082.10931761627,3166957.551551236,220437.90931761627,3170828.351551236&WIDTH=2048&HEIGHT=1078&FORMAT=image/jpeg",
+    "size": [
+      2048,
+      1078
+    ],
+    "sha256": "74e408d9d856988cfd85fe57fa249c83541cfb170d218ac7f7426874945f2b63",
+    "bbox_epsg4083": [
+      213082.10931761627,
+      3166957.551551236,
+      220437.90931761626,
+      3170828.351551236
+    ],
+    "approx_gsd_m": 3.592
+  },
+  "no_current_hazard_claim": true,
+  "no_interpolation_over_2024_core": true
+}
