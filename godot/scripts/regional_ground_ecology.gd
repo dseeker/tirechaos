@@ -65,6 +65,8 @@ var max_incremental_build_ms:=0.
 var stable_faded_reclaims:=0
 var stable_faded_reclaimed_roots:=0
 var stable_borrowed_builds:=0
+var qa_recent_near_cells:Array[Dictionary]=[]
+var qa_tire:=Vector3.ZERO
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
@@ -457,6 +459,7 @@ func _sync_close(at:Vector2,force:bool)->int:
 	return built
 
 func step(delta:float,tire:Vector3,motion:float)->void:
+	qa_tire=tire
 	clock+=delta;next_sync+=delta
 	for m in mats:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
@@ -472,11 +475,19 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 	next_sync=0.
 	sync(eye)
 
+func _qa_layer_keys()->Array:
+	var a:Array=[]
+	for layer in 3:
+		var k:Array=[]
+		for cell:Vector2i in stable_layers[layer]:k.append([cell.x,cell.y])
+		a.append(k)
+	return a
+
 func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
 		if tier==(1 if stable_stream else 2):blocked_near+=1
-	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	return {"qa_stream_center":[center.x,center.y],"qa_tire":[qa_tire.x,qa_tire.y,qa_tire.z],"qa_stream_camera":[stream_camera.x,stream_camera.y,stream_camera.z],"qa_recent_near_cells":qa_recent_near_cells.duplicate(true),"qa_live_layer_keys":_qa_layer_keys(),"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
 
 # Stable visual streaming policy: independent deterministic root strata. The
 # sparse core never changes mesh as the camera moves. Additional detail and
@@ -639,7 +650,10 @@ func _stable_add(key:Vector2i,layer:int,plan:Dictionary)->void:
 	for d in plan.records:
 		if center.distance_to(d.p)<=12.0:
 			if stable_priming:stable_prime_near_added+=1
-			else:stable_near_added+=1
+			else:
+				stable_near_added+=1
+				qa_recent_near_cells.append({"layer":layer,"cell":[key.x,key.y],"plan_count":plan.count,"p":[d.p.x,d.p.y],"center":[center.x,center.y],"eye":[stream_camera.x,stream_camera.y,stream_camera.z],"tire":[qa_tire.x,qa_tire.y,qa_tire.z],"near_added":stable_near_added})
+				if qa_recent_near_cells.size()>64:qa_recent_near_cells.pop_front()
 	if layer==2:
 		close_live[key]=part;close_instances+=int(plan.count);close_triangles+=int(plan.tris)
 	else:

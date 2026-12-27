@@ -1,7 +1,7 @@
 name: Future combined actual exported Web same PCK public contact and stable root opt-in A/B
 on:
   push:
-    branches: ['godot/future-contact-vegetation-combined-qa']
+    branches: ['godot/future-contact-vegetation-web-root-diagnostic']
 permissions:
   contents: read
 jobs:
