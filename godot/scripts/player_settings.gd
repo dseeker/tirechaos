@@ -222,7 +222,8 @@ func _build_menu() -> void:
 		skies.item_selected.connect(func(index:int):set_value("outdoor_atmosphere",index))
 		sky_row.add_child(skies)
 		controls["outdoor_atmosphere"]=skies
-	_slider_row(col,"lens_strength","Lens effects intensity")
+	_slider_row(col,"lens_strength","Lens optics • 0% off")
+	controls["lens_strength"].tooltip_text="Optical distortion, edge dispersion and direct-sun flare. L toggles the scene pass; the browser default is off. Performance tier and Reduce cinematic motion disable it."
 	var row:=_row(col,"Reduce cinematic motion")
 	var toggle:=CheckButton.new()
 	toggle.text="Gentler camera effects"

@@ -1,0 +1,122 @@
+name: Cinema optics actual native and Web review
+on:
+  push:
+    branches: ['godot/cinema-optics-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  optical-physics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install checksum-pinned Godot 4.8 editor
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Import and actual camera/physics regression
+        run: |
+          set -euo pipefail
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          for script in cinema_optics_qa player_settings_qa moving_crate_camera_qa avalanche_camera_qa descent_cinematic_lenses; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/cfg-$script" timeout 500s "$GODOT" --headless --path godot --fixed-fps 120 --script "tests/$script.gd" -- --capture-mode --low-quality --trace="$PWD/review/$script.jsonl" 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' "review/$script.log"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cinema-optics-headless
+          path: review/
+
+  native:
+    needs: optical-physics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [natural, staged-crate]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install actual software Forward+ renderer
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Import and actual game frame pair capture
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          args=(--capture-mode)
+          if [[ '${{ matrix.case }}' == 'natural' ]]; then
+            args+=(--v04-world-preview)
+            resolution=960x540
+          else
+            args+=(--staged-crate --low-quality)
+            resolution=720x405
+          fi
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 1100s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution "$resolution" --fixed-fps 120 --script tests/cinema_optics_native_views.gd -- "${args[@]}" --capture-dir="$PWD/review" --capture-source-sha="$GITHUB_SHA" 2>&1 | tee review/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL ' review/render.log
+          /usr/bin/python3 godot/tools/compare_cinema_optics.py --review review --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cinema-optics-native-${{ matrix.case }}
+          path: review/
+
+  actual-web:
+    needs: optical-physics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Runner-local paths
+        run: |
+          mkdir -p review
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified editor/templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Native import and actual Web export
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-optics-web" --stage-dir "$RUNNER_TEMP/tc-optics-stage" 2>&1 | tee review/export.log
+      - name: Actual WebGL keyboard optical path and real first hit
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/tc-optics-venv"
+          "$RUNNER_TEMP/tc-optics-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/tc-optics-venv/bin/python" -m playwright install chromium; fi
+          "$RUNNER_TEMP/tc-optics-venv/bin/python" godot/tools/test_web.py --world-preview --lens-smoke --dist "$RUNNER_TEMP/tc-optics-web" --out "$PWD/review/browser" 2>&1 | tee review/browser.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cinema-optics-actual-web
+          path: review/

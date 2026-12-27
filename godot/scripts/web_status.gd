@@ -153,6 +153,9 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
+		status["lens_optics"]=scene.lens_fx.snapshot()
+		status["lens_toggle"]=scene.lens_fx.allowed
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
