@@ -202,7 +202,7 @@ func build_geographic_ocean_context()->bool:
   detail.report.actual_source_ready=false;detail.report.status="actual old mesh ownership gate failed; exact coarse geometry rebuilt"
  scene.add_child(far)
  if not scenic_detail_cells.is_empty():
-  detail.attach(scene);far_triangles+=int(detail.report.actual_new_2m_triangles)
+  detail.attach(scene);far_triangles+=int(detail.report.actual_all_source_triangles)
  detail.report["actual_old_cells_cut"]=scenic_old_cells_removed;detail.report["actual_old_triangles_cut"]=scenic_old_cells_removed*2
  ocean_context_report["actual_scenic_source_relief"]=detail.report
  var ocean:=MeshInstance3D.new();var plane:=PlaneMesh.new();plane.size=end-o;plane.subdivide_width=92;plane.subdivide_depth=80;ocean.mesh=plane;ocean.position=Vector3((o.x+end.x)*.5,0.,(o.y+end.y)*.5);ocean.extra_cull_margin=180.;ocean.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
