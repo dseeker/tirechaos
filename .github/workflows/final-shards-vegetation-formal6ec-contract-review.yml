@@ -1,0 +1,36 @@
+name: Future final joint current formal camera contracts off/on
+on:
+  push:
+    branches: ['godot/future-material-shards-vegetation-formal6ec-qa']
+permissions:
+  contents: read
+jobs:
+  current-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline,candidate]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set checked engine paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Original exact current registry camera and physical contracts
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          export TIRE_PORT_QA_ARGS=""
+          if [[ '${{ matrix.arm }}' == candidate ]]; then export TIRE_PORT_QA_ARGS="--surface-fx-textured --material-shard-tier --stable-regional-ground-stream"; fi
+          python3 godot/tests/run_joint_visual_port_qa.py --godot "$GODOT_CI_BIN/godot" --out review --timeout 1500 --only ready_camera_aim_sweep ground_eye_camera impact_whole_tire_framing moving_crate_camera skate_modes skate_physical_ramp impact_cinematic controls
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-joint-formal6ec-camera-contracts-${{ matrix.arm }}
+          path: review/
