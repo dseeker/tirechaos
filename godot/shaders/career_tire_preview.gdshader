@@ -12,6 +12,7 @@ uniform bool source_art_v1=false;
 uniform bool source_art_v2=false;
 uniform vec4 source_art_profile=vec4(.9,.7,-1.,0.);
 uniform sampler2D photo_residual:filter_linear,repeat_enable;
+uniform sampler2D class_photo_residual:filter_linear,repeat_enable;
 const vec2 SCAN_METRES=vec2(.2258,.0551);
 
 uniform float radius=0.4;
@@ -154,8 +155,8 @@ void fragment() {
 			// Remove conspicuous concentric repetition on giant sidewalls. Four
 			// neighbouring phase translations at fixed source metric, smoothly
 			// weighted. Wrap the azimuth lattice so the tire seam still closes.
-			float around=max(1.,floor(side_repeats*.5));
-			vec2 lattice=vec2(side_p.x*around/side_repeats,side_p.y*.5);
+			float around=max(1.,floor(side_repeats/.85));
+			vec2 lattice=vec2(side_p.x*around/side_repeats,side_p.y/.85);
 			vec2 cell=floor(lattice);
 			vec2 t=smoothstep(vec2(0.),vec2(1.),fract(lattice));
 			vec4 w=vec4((1.-t.x)*(1.-t.y),t.x*(1.-t.y),(1.-t.x)*t.y,t.x*t.y);
@@ -178,12 +179,14 @@ void fragment() {
 		normal_s*=vec2(mix(-1.,1.,front),mix(1.,-1.,front));
 		vec2 normal_c=textureGrad(scan_normal,c_uv,dx_c,dy_c).rg*2.-1.;
 		micro_n=mix(normal_s,normal_c,crown)*source_art_profile.y;
-		// Two uncalibrated CC0 photographs contribute only small high-pass
+		// Four separately attributed uncalibrated photographs contribute only small high-pass
 		// monochrome rubber variation on suitable treads; never normal/AO.
 		if(source_art_profile.z>=0.){
 			vec2 pq=vec2(crown_p.x+float(look_index)*.173,crown_p.y+float(look_index)*.119);
-			vec2 puv=vec2(fract(pq.x),(source_art_profile.z*256.+8.+fract(pq.y)*240.)/512.);
-			photo=(texture(photo_residual,puv).r*2.-1.)*source_art_profile.w*crown;
+			float row=mod(source_art_profile.z,2.);
+			vec2 puv=vec2(fract(pq.x),(row*256.+8.+fract(pq.y)*240.)/512.);
+			float captured=source_art_profile.z>=2.?texture(class_photo_residual,puv).r:texture(photo_residual,puv).r;
+			photo=(captured*2.-1.)*source_art_profile.w*crown;
 		}
 	}
 

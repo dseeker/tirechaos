@@ -16,6 +16,8 @@ func _initialize()->void:
 		seen[str(profile)]=true
 		check(mat.get_shader_parameter("look_index")==i,id+" exact class material")
 		check(mat.get_shader_parameter("photo_residual")!=null,id+" loaded source atlas")
+		check(mat.get_shader_parameter("class_photo_residual")!=null,id+" loaded individually attributed source atlas")
+		check((profile.z>=2.)==(id in ["wheelbarrow","tractor"]),id+" specific photo applies only to its matching class")
 		check(mat.get_shader_parameter("source_art_v1")==(not ("--tire-source-art-baseline" in OS.get_cmdline_user_args())),id+" selected A/B arm")
 		for design in 3:
 			var custom:=Runtime.livery_material(spec,design)
