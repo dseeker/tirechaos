@@ -3,6 +3,8 @@ render_mode diffuse_burley;
 uniform sampler2D green_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D leafy_color:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D observed_medium_roles:filter_linear_mipmap,repeat_disable;
+uniform sampler2D observed_macro_chroma:filter_linear_mipmap,repeat_disable;
+uniform bool observed_macro_enabled=false;
 uniform sampler2D ocean_source_mask:filter_nearest,repeat_disable;
 uniform vec2 source_origin_xz=vec2(-30230.,-20070.);
 uniform vec2 source_size=vec2(926.,806.);
@@ -19,6 +21,21 @@ void vertex(){
  VERTEX.y-=visual_curvature(wp.xz);
  p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
+// Premultiplied measured source chroma data, not a source_color sampler.
+// Preserve the current physical PBR albedo luminance exactly and transfer
+// confidence-weighted chroma only, so aerial direct sunlight or shadow does
+// not become fake diffuse lighting. Unsupported samples remain unchanged.
+vec3 measured_chroma(vec3 base,vec2 uv,float strength){
+ if(!observed_macro_enabled||any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return base;
+ vec4 sample_data=texture(observed_macro_chroma,uv);
+ float confidence=sample_data.a;
+ if(confidence<.003)return base;
+ vec3 y=vec3(.2126,.7152,.0722);
+ vec3 observed=sample_data.rgb*2./max(confidence,.003);
+ observed/=max(dot(observed,y),.0001);
+ vec3 candidate=observed*dot(base,y);
+ return mix(base,candidate,clamp(confidence*strength,0.,1.));
+}
 void fragment(){
  vec2 sample_uv=((p.xz-source_origin_xz)/source_step+vec2(.5))/source_size;
  vec3 water_mask=texture(ocean_source_mask,sample_uv).rgb;
@@ -33,6 +50,7 @@ void fragment(){
  float brightness=mix(1.,mix(.65,1.35,role.g),valid);
  vec3 land=mix(textureLod(green_color,p.xz/1.6,6.).rgb,textureLod(leafy_color,p.xz/2.,6.).rgb,dry)*brightness;
  // Freshwater classification retained; no inferred lake surface geometry.
+ land=measured_chroma(land,u,.82);
  ALBEDO=mix(land,vec3(.035,.095,.13),water_mask.b);
  ROUGHNESS=mix(.96,.27,water_mask.b);
  SPECULAR=mix(.2,.52,water_mask.b);
