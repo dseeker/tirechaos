@@ -7,6 +7,26 @@ const REFERENCE_PATH="res://assets/career_tires/reference_profiles.json"
 const TREAD_PATH="res://assets/career_tires/career_tread.png"
 const SIDE_PATH="res://assets/career_tires/career_sidewall.png"
 const LOOK_IDS:=["child_bike","adult_bike","wheelbarrow","motorcycle","mini_car","luxury_car","suv","forklift","skid_steer","heavy_truck","tractor","monster_truck","quarry_loader","mining_truck","ultra_mining_truck"]
+# Per-class material review, independent from physical tire metadata. x:
+# rubber brightness, y: measured source micro-normal gain, z: photo residual
+# row (-1 means no suitable independent image), w: artistic residual amount.
+const SOURCE_ART_PROFILES=[
+	Vector4(.86,.61,-1,0), # child utility; no suitable exact independent source
+	Vector4(.91,.70,0,.12), # touring bicycle observed rubber proxy
+	Vector4(.94,.82,2,.12), # actual wheelbarrow rubber photo proxy
+	Vector4(.78,.45,-1,0), # rounded road motorcycle, clean
+	Vector4(.82,.64,-1,0), # compact road radial
+	Vector4(.76,.52,-1,0), # performance road, smoother
+	Vector4(.92,.88,1,.13), # all-terrain
+	Vector4(.98,.96,1,.14), # pneumatic industrial
+	Vector4(.96,1.05,1,.17), # skid steer
+	Vector4(.84,.72,-1,0), # highway radial
+	Vector4(.94,.91,3,.14), # actual agricultural tire rubber photo proxy
+	Vector4(.88,.81,1,.08), # racing flotation
+	Vector4(1.02,1.10,1,.18), # quarry abrasion
+	Vector4(.96,1.02,1,.16), # haulage
+	Vector4(.91,.98,1,.15), # ultra haulage
+]
 static var _reference: Array[Dictionary]=[]
 static var _height: Image
 static var _cache: Dictionary={}
@@ -193,6 +213,14 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	mat.set_shader_parameter("scan_color",load("res://assets/tires/tire_scan_color.jpg"))
 	mat.set_shader_parameter("scan_normal",load("res://assets/tires/tire_scan_normal.png"))
 	mat.set_shader_parameter("scan_arm",load("res://assets/tires/tire_scan_arm.jpg"))
+	var art_index:=LOOK_IDS.find(str(spec.id))
+	if art_index>=0:
+		mat.set_shader_parameter("source_art_v1",not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
+		mat.set_shader_parameter("source_art_v2",not "--tire-source-art-v1" in OS.get_cmdline_user_args() and not "--tire-source-art-baseline" in OS.get_cmdline_user_args())
+		mat.set_shader_parameter("source_art_profile",SOURCE_ART_PROFILES[art_index])
+		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
+		mat.set_shader_parameter("class_photo_residual",load("res://assets/career_tires/source_art/rubber_class_photo_residual.png"))
+
 	mat.set_shader_parameter("radius",float(spec.radius))
 	mat.set_shader_parameter("bead_radius",float(spec.bead_radius))
 	mat.set_shader_parameter("width",float(spec.width))

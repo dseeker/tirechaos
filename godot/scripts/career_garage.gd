@@ -448,6 +448,7 @@ func _refresh_cards()->void:
 	var tier:=tier_for(inspected)
 	hero_rank.text="%02d  /  %s"%[inspected+1,tier.name];hero_rank.add_theme_color_override("font_color",tier.color)
 	hero_size.text="%s  •  %.3f m diameter  •  %.2f kg  •  %.3f m width"%[s.size,2.*float(s.radius),float(s.mass),float(s.width)]
+	if is_instance_valid(hero_studio):hero_size.text+="  •  TRUE SCALE / FIXED EYE"
 	if preview_tire_id!=id:preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
 	_refresh_livery()
 	_refresh_fitting()

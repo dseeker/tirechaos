@@ -1,9 +1,25 @@
 extends SubViewportContainer
 ## One isolated showroom viewport, no gameplay cameras/physics. The catalog
 ## uses baked images instead of fifteen live viewports; only the inspected
-## tire receives this 3D orbit.
+## tire receives this actual true-scale 3D orbit.
+## The catalog may normalize thumbnails; the hero never scales actual rubber.
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
+const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
+# Actual floor-relative human eye. No per-class camera position, FOV, zoom,
+# distance or mesh normalization. Only pitch toward the real tire center.
+const HUMAN_EYE=Vector3(0.,1.65,7.25)
+const HUMAN_FOV=46.
+const FLOOR_Y=0.
+const METER_MARKER=Vector3(-2.32,0.,.10)
+# Common matte floor and one fixed real studio area-like spot. The actual eye,
+# FOV, original source HDR exposure and all per-class model sizes stay fixed.
+const CONTACT_KEY_POSITION=Vector3(-2.,7.5,3.8)
+const CONTACT_KEY_LUMENS=35000.
+const FLOOR_COLOR=Color("#526069")
+# WebGL has no physical exposure calibration; fixed renderer-specific slate
+# reflectance matches the actual native tone without any per-tire variation.
+const WEB_FLOOR_COLOR=Color("#3d4a54")
 var view:SubViewport
 var model:MeshInstance3D
 var camera:Camera3D
@@ -16,6 +32,10 @@ var fitting_level:=-1
 var fitting_visual:Node3D
 var single_frame:=false
 var auto_orbit:=true
+var local_support:AABB
+var target_center:=Vector3.ZERO
+var primary_key:DirectionalLight3D
+var contact_key:SpotLight3D
 func _ready()->void:
 	mouse_filter=MOUSE_FILTER_IGNORE
 	stretch=true
@@ -45,34 +65,62 @@ func _ready()->void:
 		exposure.exposure_shutter_speed=250.0
 		exposure.exposure_sensitivity=125.0
 		world.camera_attributes=exposure
+	var observed_studio:=SourceStudio.enabled()
+	if observed_studio:SourceStudio.apply(env,world,physical)
 	scene.add_child(world)
-	for lamp in [[Vector3(-36,-44,0),Color("#f9f7f2"),3.1,52000.0],[Vector3(-22,138,0),Color("#8ec9ff"),4.4,65000.0],[Vector3(-54,70,0),Color("#fcfffa"),1.65,25000.0]]:
+	var lights:=SourceStudio.lamps() if observed_studio else [[Vector3(-36,-44,0),Color("#f9f7f2"),3.1,52000.0],[Vector3(-22,138,0),Color("#8ec9ff"),4.4,65000.0],[Vector3(-54,70,0),Color("#fcfffa"),1.65,25000.0]]
+	for lamp in lights:
 		var light:=DirectionalLight3D.new()
 		light.rotation_degrees=lamp[0]
 		light.light_color=lamp[1]
 		light.light_energy=1.0 if physical else lamp[2]
 		light.light_intensity_lux=lamp[3]
 		if lamp[0].y==-44:
+			primary_key=light
 			light.shadow_enabled=true
 			light.directional_shadow_max_distance=12.0
+			light.shadow_bias=.025 if physical else .12
+			light.shadow_normal_bias=.25 if physical else .65
+			light.shadow_blur=1.1
+			light.shadow_contact_shadows_allow=true
 		scene.add_child(light)
+	# One real fixed geometry-shadowing fill above the actual floor. Never
+	# reposition, resize or change intensity with tire class/selected design.
+	contact_key=SpotLight3D.new()
+	contact_key.position=CONTACT_KEY_POSITION
+	contact_key.spot_range=14.
+	contact_key.spot_angle=42.
+	contact_key.light_color=Color("#f5f6ef")
+	contact_key.light_energy=1. if physical else .38
+	contact_key.light_intensity_lumens=CONTACT_KEY_LUMENS
+	contact_key.light_size=.28
+	contact_key.shadow_enabled=true
+	contact_key.shadow_bias=.025 if physical else .12
+	contact_key.shadow_normal_bias=.22 if physical else .60
+	contact_key.shadow_blur=1.25
+	contact_key.shadow_contact_shadows_allow=true
+	scene.add_child(contact_key)
+	contact_key.look_at(Vector3(0.,FLOOR_Y,0.))
 	pedestal=MeshInstance3D.new()
 	var disk:=CylinderMesh.new()
-	disk.top_radius=1.27
-	disk.bottom_radius=1.37
+	disk.top_radius=2.60
+	disk.bottom_radius=2.70
 	disk.height=.115
 	pedestal.mesh=disk
 	var metal:=StandardMaterial3D.new()
-	metal.albedo_color=Color("#151d26")
-	metal.metallic=.68
-	metal.roughness=.46
+	metal.albedo_color=FLOOR_COLOR if physical else WEB_FLOOR_COLOR
+	metal.metallic=.14
+	metal.roughness=.70
 	pedestal.material_override=metal
-	pedestal.position.y=-1.05
+	# The stage is a shadow receiver, not an occluder. In compatibility
+	# avoid its fine self-shadow acne while preserving tire-cast shadows.
+	if not physical:pedestal.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pedestal.position.y=FLOOR_Y-disk.height*.5
 	scene.add_child(pedestal)
 	ring=MeshInstance3D.new()
 	var band:=TorusMesh.new()
-	band.inner_radius=1.27
-	band.outer_radius=1.31
+	band.inner_radius=2.58
+	band.outer_radius=2.63
 	band.rings=96
 	band.ring_segments=12
 	ring.mesh=band
@@ -80,29 +128,63 @@ func _ready()->void:
 	glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.albedo_color=Color("#b78051")
 	ring.material_override=glow
-	ring.position.y=-1.002
+	if not physical:ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position.y=FLOOR_Y+.003
 	scene.add_child(ring)
+	_add_meter_marker(scene)
 	model=MeshInstance3D.new()
 	scene.add_child(model)
 	camera=Camera3D.new()
-	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.projection=Camera3D.PROJECTION_PERSPECTIVE
 	camera.keep_aspect=Camera3D.KEEP_HEIGHT
-	camera.size=2.62
-	camera.position=Vector3(0,.80,5.25)
+	camera.fov=HUMAN_FOV
+	camera.near=.05
+	camera.far=30.
+	camera.position=HUMAN_EYE
 	scene.add_child(camera)
-	camera.look_at(Vector3(0,-.07,0))
+	camera.look_at(Vector3(0.,FLOOR_Y+.2075,0.))
 	camera.current=true
 	resized.connect(_frame_showroom)
 	visibility_changed.connect(_visibility)
 	_frame_showroom()
 	_visibility()
+func _marker_box(scene:Node3D,center:Vector3,extent:Vector3,material:StandardMaterial3D)->void:
+	var node:=MeshInstance3D.new();var mesh:=BoxMesh.new();mesh.size=extent
+	node.mesh=mesh;node.position=center;node.material_override=material;scene.add_child(node)
+func _add_meter_marker(scene:Node3D)->void:
+	# Fixed one-metre showroom reference, never scaled with the selected tire.
+	var dark:=StandardMaterial3D.new();dark.albedo_color=Color("#465664");dark.metallic=.55;dark.roughness=.38
+	var mark:=StandardMaterial3D.new();mark.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;mark.albedo_color=Color("#cbb794")
+	_marker_box(scene,METER_MARKER+Vector3(0,.5,0),Vector3(.028,1.,.04),dark)
+	_marker_box(scene,METER_MARKER+Vector3(0,.012,0),Vector3(.16,.024,.10),dark)
+	for i in 5:
+		var width:=.13 if i%2==0 else .075
+		_marker_box(scene,METER_MARKER+Vector3(width*.37,i*.25,.023),Vector3(width,.015,.013),mark)
+	var label:=Label3D.new();label.text="1 m";label.font_size=40;label.pixel_size=.0035;label.modulate=Color("#eadcc4");label.outline_size=4;label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.position=METER_MARKER+Vector3(.12,1.10,.04);scene.add_child(label)
 func _frame_showroom()->void:
-	# Product display only: the existing physical radius normalization is
-	# retained; frame the full hollow carcass/pedestal on wide and narrow
-	# viewports without ever changing the actual tire's physical scale.
+	# Resizing the viewport is not a zoom operation. Same vertical FOV,
+	# eye point and perspective projection for every tire and screen size.
 	if not is_instance_valid(camera):return
-	var aspect:=maxf(.35,size.x/maxf(1.,size.y))
-	camera.size=maxf(2.62,2.88/aspect)
+	camera.fov=HUMAN_FOV
+	camera.position=HUMAN_EYE
+	if not item_id.is_empty():camera.look_at(target_center)
+	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
+func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
+	var t:=parent_transform*node.transform
+	if node is MeshInstance3D and node.mesh:
+		var box:AABB=node.mesh.get_aabb()
+		for k in 8:bounds=bounds.expand(t*box.get_endpoint(k))
+	for child in node.get_children():
+		if child is Node3D:bounds=_merge_bounds(child,t,bounds)
+	return bounds
+func _fit_floor_and_target()->void:
+	var tire_box:=model.mesh.get_aabb();local_support=tire_box
+	if is_instance_valid(fitting_visual):local_support=_merge_bounds(fitting_visual,Transform3D.IDENTITY,local_support)
+	# Actual unscaled outer mesh (plus fitting when previewed) touches floor.
+	model.position=Vector3(0.,FLOOR_Y-local_support.position.y,0.)
+	target_center=Vector3(0.,model.position.y+tire_box.get_center().y,0.)
+	_frame_showroom()
 func _visibility()->void:
 	if view:view.render_target_update_mode=(SubViewport.UPDATE_ONCE if single_frame else SubViewport.UPDATE_WHEN_VISIBLE) if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 	set_process(is_visible_in_tree() and not single_frame)
@@ -111,7 +193,7 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 	var spec:=Art.lookup(id);var changed:=id!=item_id
 	if changed:
 		item_id=id;model.mesh=Art.build(spec,128 if single_frame else 192)
-		model.scale=Vector3.ONE/float(spec.radius);angle=0.0
+		model.scale=Vector3.ONE;angle=0.0
 	if changed or design!=design_id:
 		design_id=design;model.material_override=Runtime.livery_material(spec,design)
 	if changed or level!=fitting_level:
@@ -119,11 +201,13 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null
 		if level>0:
 			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id);model.add_child(fitting_visual)
+	_fit_floor_and_target()
 	_pose()
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
 func _pose()->void:
 	model.rotation.y=deg_to_rad(27.0)+sin(angle)*.48
-	model.rotation.x=deg_to_rad(-6.0)+sin(angle*.6)*.035
+	model.rotation.x=0.0 # upright tire stays physically floor-supported
+	model.rotation.z=0.0
 func _process(delta:float)->void:
 	if not auto_orbit:return
 	var settings:=get_node_or_null("/root/PlayerSettings")

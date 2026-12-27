@@ -4,6 +4,7 @@ extends SceneTree
 const Catalog=preload("res://scripts/tire_livery_catalog.gd")
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
+const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
 var output:=""
 var first:=0
 var last:=14
@@ -33,8 +34,11 @@ func run()->void:
 	var physical:bool=ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)
 	if physical:
 		var exposure:=CameraAttributesPhysical.new();exposure.exposure_aperture=8.;exposure.exposure_shutter_speed=250.;exposure.exposure_sensitivity=125.;world.camera_attributes=exposure
+	var observed_studio:=SourceStudio.enabled()
+	if observed_studio:SourceStudio.apply(env,world,physical)
 	scene.add_child(world)
-	for lamp in [[Vector3(-36,-44,0),Color("#f4f6f7"),2.45,52000.0],[Vector3(-22,138,0),Color("#d3e2ed"),1.65,65000.0],[Vector3(-54,70,0),Color("#f5f8fa"),.9,25000.0]]:
+	var lights:=SourceStudio.lamps() if observed_studio else [[Vector3(-36,-44,0),Color("#f4f6f7"),2.45,52000.0],[Vector3(-22,138,0),Color("#d3e2ed"),1.65,65000.0],[Vector3(-54,70,0),Color("#f5f8fa"),.9,25000.0]]
+	for lamp in lights:
 		var light:=DirectionalLight3D.new();light.rotation_degrees=lamp[0];light.light_color=lamp[1];light.light_energy=1.0 if physical else lamp[2];light.light_intensity_lux=lamp[3];scene.add_child(light)
 	var camera:=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=2.55;camera.position=Vector3(0,.35,5.25);scene.add_child(camera);camera.look_at(Vector3.ZERO);camera.current=true
 	var model:=MeshInstance3D.new();scene.add_child(model);model.rotation.y=deg_to_rad(20.0);model.rotation.x=deg_to_rad(-5.0)
@@ -58,7 +62,7 @@ func run()->void:
 			RenderingServer.render_loop_enabled=false
 	var expected:=(last-first+1)*(1 if design_filter>=0 else 3)
 	var f:=FileAccess.open(output.path_join("native-capture-manifest.json"),FileAccess.WRITE)
-	f.store_string(JSON.stringify({"source_sha":source_sha,"engine":Engine.get_version_info(),"runtime_args":OS.get_cmdline_user_args(),"actual_renderer":RenderingServer.get_current_rendering_method(),"physical_light_units":physical,"camera":"fixed normalized orthographic face/shoulder view","frames":frames,"expected":expected,"errors":errors,"captures":report},"  "));f.close()
+	f.store_string(JSON.stringify({"source_sha":source_sha,"engine":Engine.get_version_info(),"runtime_args":OS.get_cmdline_user_args(),"actual_renderer":RenderingServer.get_current_rendering_method(),"physical_light_units":physical,"observed_studio":observed_studio,"camera":"fixed normalized orthographic face/shoulder view","frames":frames,"expected":expected,"errors":errors,"captures":report},"  "));f.close()
 	print("TIRE LIVERY NATIVE captures=",frames," expected=",expected," errors=",errors)
 	view.queue_free();await process_frame;RenderingServer.render_loop_enabled=true;await RenderingServer.frame_post_draw
 	quit(int(frames!=expected or errors>0))

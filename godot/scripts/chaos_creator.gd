@@ -25,6 +25,8 @@ var lens_fx:CinematicLensFX
 var optics_light_root:Node3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
+var camera_choice:=0
+var skate:=SkateCameraRig.new()
 var foley:DescentAudio
 const TireSelection=preload("res://scripts/mode_tire_selection.gd")
 var choice:=TireSelection.new()
@@ -349,18 +351,26 @@ func stop_run() -> void:
 func _process(delta:float) -> void:
 	if running and is_instance_valid(tire):
 		foley.update_roll(tire.linear_velocity.length(),true,0,"GRASS",tire.position,tire.position.y-height_at(tire.position.x,tire.position.z)>selected_spec().radius+0.2)
-		if drone_enabled:
+		if camera_choice==0 and not drone_enabled:
+			formation.stop()
+			if not skate.active:skate.resume(camera)
+			camera.fov=SkateCameraRig.VERTICAL_FOV
+			skate.step(camera,tire.global_position,tire.linear_velocity,delta/maxf(Engine.time_scale,.01),null,height_at,SkateCameraRig.comfort(camera),float(selected_spec().radius))
+		elif drone_enabled:
+			skate.reset();camera.fov=52.0
 			formation.step(camera,tire.global_position,tire.linear_velocity,float(selected_spec().radius),delta/maxf(Engine.time_scale,.01),height_at)
 		else:
+			skate.reset();camera.fov=52.0
 			formation.stop()
 			camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
 			camera.look_at(tire.position+Vector3(1.5,0,0))
 	else: foley.update_roll(0.0,false,0)
 	# Editor ray picking must stay geometrically accurate.
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),"CREATOR_WIDE" if running else "LAUNCH_WIDE",camera,optics_light_root)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),("CREATOR_SKATE_CAM" if skate.active else "CREATOR_WIDE") if running else "LAUNCH_WIDE",camera,optics_light_root)
 func _to_editor_camera() -> void:
-	formation.stop()
+	skate.reset();formation.stop()
 	if not is_instance_valid(camera): return
+	camera.fov=52.0
 	camera.position=Vector3(4,drop+24,33)
 	camera.look_at(Vector3(16,drop*0.3,0))
 
@@ -415,9 +425,11 @@ func _unhandled_input(event:InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode==KEY_C:
-			drone_enabled=not drone_enabled
-			formation.stop()
-			_event("camera_manual",{"formation":drone_enabled})
+			camera_choice=(camera_choice+1)%3
+			drone_enabled=camera_choice==1
+			skate.reset();formation.stop()
+			_event("camera_manual",{"formation":drone_enabled,"camera_choice":camera_choice})
+			_update()
 		if event.keycode==KEY_SPACE:
 			if running: stop_run()
 			else: launch()
@@ -565,6 +577,6 @@ func _update() -> void:
 	if is_instance_valid(editor_panel):
 		editor_panel.anchor_bottom=0.0 if running else 1.0
 		editor_panel.offset_bottom=0.0 if running else -20.0
-	status.text="ROLLING / NO MID-FLIGHT STEER  ·  C DRONE" if running else "EDITOR  /  CLICK TO PLACE"
+	status.text=("ROLLING / NO MID-FLIGHT STEER  ·  "+("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))+" [C]") if running else "EDITOR  /  CLICK TO PLACE"
 	stats.text="%d OBJECTS  •  %d LAUNCHES  •  %d HITS"%[layout.size(),launches,hits]
 	launch_button.text="STOP / RETURN TO EDITOR" if running else "LAUNCH / UNLIMITED"

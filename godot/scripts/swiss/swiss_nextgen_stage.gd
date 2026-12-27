@@ -363,11 +363,8 @@ func _process(delta:float)->void:
 			tire.position.y=_seat_height(deg_to_rad(heading));tire.rotation.y=atan2(cos(deg_to_rad(heading)),sin(deg_to_rad(heading)))
 	if not visual or not is_instance_valid(tire):return
 	if state=="READY":
-		var a:=deg_to_rad(heading);var aim:=Vector3(sin(a),0,-cos(a));var p:=tire.position
-		director.position=p-aim*maxf(6.0,radius*7)+Vector3.UP*maxf(3.6,radius*3.0)
-		director.position.y=maxf(director.position.y,world.height(director.position.x,director.position.z)+1.2)
-		if WebProfile.compatibility():director.fov=65.0
-		director.look_at(p+aim*6.5)
+		var a:=deg_to_rad(heading);var aim:=Vector3(sin(a),0,-cos(a))
+		director.ready_ground_view(world,tire,radius,delta/maxf(Engine.time_scale,.01),aim)
 	else:director.track(world,tire,radius,delta/maxf(Engine.time_scale,.01),state=="RUNNING")
 	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),director.optic.profile if state=="RUNNING" else "LAUNCH_WIDE",director,self,world)
 	if state=="RUNNING":_sample_camera()

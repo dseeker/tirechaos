@@ -587,7 +587,10 @@ func _end_camera_time(reason:String)->void:
 	Engine.time_scale=_power_time_factor()
 
 func _track_cinematic_camera(dt:float)->void:
-	director.track(world,tire,radius,dt,state=="RUNNING")
+	if state=="READY":
+		var a:=deg_to_rad(heading)
+		director.ready_ground_view(world,tire,radius,dt,Vector3(sin(a),0,-cos(a)))
+	else:director.track(world,tire,radius,dt,state=="RUNNING")
 	var sequence:=director.impact_cinematic
 	if sequence.active:
 		sequence.marker_clock-=dt

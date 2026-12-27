@@ -29,6 +29,17 @@ var sun_tint:=Color(1.0,.90,.76)
 var target_distortion:=0.0
 var target_fringe:=0.0
 var target_flare:=0.0
+var film_grade_strength:=0.0
+var film_grade_override:float=-1.0
+var film_motion:FilmVelocityBlur
+var motion_camera:Camera3D
+var original_compositor:Compositor
+var assigned_compositor:Compositor
+var motion_pose:=Transform3D.IDENTITY
+var motion_profile:=""
+var motion_fov:=0.0
+var motion_warmup:=0
+var motion_override:float=-1.0
 
 func _ready() -> void:
 	layer=0
@@ -53,6 +64,7 @@ static func response(mm:float, intensity:float, tier:int, compatibility:bool, pr
 	# pincushion. Sign and upper bounds are intentionally lens-like.
 	var warp:=lerpf(.016,-.007,contrast)
 	var fringe:=lerpf(.0014,.0020,contrast)
+	if "SKATE" in profile:warp=.023;fringe=.0015
 	var budget:=.55 if compatibility or tier==1 else 1.0
 	return Vector2(warp,fringe)*clampf(intensity,0.0,1.0)*budget
 
@@ -149,7 +161,45 @@ func _physics_process(delta:float)->void:
 		sun_probe_clock=SUN_SAMPLE_PERIOD
 		probe_sun()
 
+func _detach_motion()->void:
+	if is_instance_valid(film_motion):film_motion.configure(0.0,12.0)
+	if is_instance_valid(motion_camera) and motion_camera.compositor==assigned_compositor:motion_camera.compositor=original_compositor
+	motion_camera=null;film_motion=null;assigned_compositor=null;original_compositor=null
+	motion_profile="";motion_warmup=0
+
+func _exit_tree()->void:_detach_motion()
+
+func _refresh_motion(dt:float,profile:String,cam:Camera3D,world:Node3D,intensity:float,compatibility:bool)->void:
+	var requested:=FilmLookPolicy.request("motion") or motion_override>=0.0
+	var eligible:=requested and is_instance_valid(cam) and not get_tree().paused and RenderingServer.get_current_rendering_method()=="forward_plus" and FilmLookPolicy.compatible_motion(compatibility,quality_tier,intensity,false,profile)
+	if not eligible:_detach_motion();return
+	if motion_camera!=cam or not is_instance_valid(film_motion):
+		_detach_motion()
+		motion_camera=cam;original_compositor=cam.compositor
+		# Retain any existing camera or authored world compositor effects.
+		var existing:=original_compositor
+		if existing==null and is_instance_valid(world):
+			for env in world.find_children("*","WorldEnvironment",true,false):
+				if is_instance_valid(env.compositor):existing=env.compositor;break
+		assigned_compositor=Compositor.new()
+		var effects:Array[CompositorEffect]=[]
+		if existing!=null:effects.assign(existing.compositor_effects)
+		film_motion=FilmVelocityBlur.new();effects.append(film_motion)
+		assigned_compositor.compositor_effects=effects
+		cam.compositor=assigned_compositor
+		motion_pose=cam.global_transform;motion_fov=cam.fov;motion_profile=profile;motion_warmup=2
+	var cut:=motion_profile!=profile or motion_pose.origin.distance_to(cam.global_position)>5.0 or motion_pose.basis.get_rotation_quaternion().angle_to(cam.global_basis.get_rotation_quaternion())>deg_to_rad(20.0) or absf(motion_fov-cam.fov)>9.0
+	motion_pose=cam.global_transform;motion_fov=cam.fov;motion_profile=profile
+	if cut:motion_warmup=2
+	# Fixed nominal 1/120s exposure, expressed as a fraction of actual
+	# frame duration; bounded in low/high-FPS cases and across camera cuts.
+	var span:=clampf((1.0/120.0)/maxf(dt,1.0/240.0),.08,.75)*clampf(intensity,0.0,1.0)
+	if motion_override>=0.0:span*=motion_override
+	if motion_warmup>0:motion_warmup-=1;span=0.0
+	film_motion.configure(span,16.0 if quality_tier>=3 else 12.0)
+
 func clear()->void:
+	_detach_motion()
 	amount=0.0
 	distortion=0.0
 	flare=0.0
@@ -157,6 +207,7 @@ func clear()->void:
 	target_distortion=0.0
 	target_fringe=0.0
 	target_flare=0.0
+	film_grade_strength=0.0
 	sun_clear_fraction=0.0
 	sun_probe_count=0
 	sun_probe_clock=0.0
@@ -199,6 +250,10 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 	if not on_sensor(sun_uv):
 		sun_clear_fraction=0.0
 		sun_probe_clock=0.0
+	_refresh_motion(dt,profile,cam,world,intensity,compatibility)
+	film_grade_strength=FilmLookPolicy.grade_strength(intensity,quality_tier,compatibility,FilmLookPolicy.request("grade") or film_grade_override>=0.0,true)
+	if film_grade_override>=0.0:film_grade_strength*=film_grade_override
+	material.set_shader_parameter("film_grade_strength",film_grade_strength)
 	material.set_shader_parameter("strength",amount)
 	material.set_shader_parameter("distortion",distortion)
 	material.set_shader_parameter("sun_uv",sun_uv)
@@ -206,10 +261,10 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 	material.set_shader_parameter("sun_tint",sun_tint)
 	material.set_shader_parameter("dirt_strength",dirt)
 	material.set_shader_parameter("reduced_backend",reduced_backend)
-	rect.visible=absf(distortion)+amount+flare>.00008
+	rect.visible=absf(distortion)+amount+flare+film_grade_strength>.00008
 
 func snapshot()->Dictionary:
-	return {"profile":last_profile,"visible":is_instance_valid(rect) and rect.visible,"distortion":distortion,"fringe":amount,"flare":flare,"dirt":dirt,"target_distortion":target_distortion,"target_fringe":target_fringe,"target_flare":target_flare,"sun_uv":[sun_uv.x,sun_uv.y],"sun_clear_fraction":sun_clear_fraction,"sun_probes":sun_probe_count,"tier":quality_tier,"reduced_backend":reduced_backend}
+	return {"profile":last_profile,"visible":is_instance_valid(rect) and rect.visible,"distortion":distortion,"fringe":amount,"flare":flare,"dirt":dirt,"target_distortion":target_distortion,"target_fringe":target_fringe,"target_flare":target_flare,"sun_uv":[sun_uv.x,sun_uv.y],"sun_clear_fraction":sun_clear_fraction,"sun_probes":sun_probe_count,"tier":quality_tier,"reduced_backend":reduced_backend,"film_grade_strength":film_grade_strength,"film_motion":film_motion.snapshot() if is_instance_valid(film_motion) else {}}
 
 # Shared installation/settings contract for visual-only standalone controllers.
 # Explicit renderer defaults and command-line overrides remain deterministic.
