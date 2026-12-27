@@ -29,6 +29,7 @@ const SOURCE_ART_PROFILES=[
 ]
 static var _reference: Array[Dictionary]=[]
 static var _height: Image
+static var _giant_height: Image
 static var _cache: Dictionary={}
 
 static func references() -> Array[Dictionary]:
@@ -126,14 +127,22 @@ static func ensure_height() -> void:
 		_height=tex.get_image()
 		if _height.is_compressed(): _height.decompress()
 
-static func height_sample(index:int,u:float,v:float) -> float:
+static func height_sample(index:int,u:float,v:float,giant_row:int=-1) -> float:
 	ensure_height()
-	var w:=_height.get_width()
+	var image:Image=_height
+	var rows:=3840.
+	if giant_row>=0:
+		if _giant_height==null:
+			var tex:Texture2D=load(CareerGiantTireSource.TREAD_PATH)
+			_giant_height=tex.get_image()
+			if _giant_height.is_compressed():_giant_height.decompress()
+		image=_giant_height;index=giant_row;rows=768.
+	var w:=image.get_width()
 	var x:=fposmod(u,1.0)*w-.5
-	var h:=_height.get_height()
+	var h:=image.get_height()
 	# The Web export may downsample the source 3840px atlas. Sample the
 	# same normalized band as the material, not source-resolution rows.
-	var y:=clampf((float(index*256+8)+clampf(v,0,1)*239.0+0.5)*float(h)/3840.0-0.5,0.0,float(h-1))
+	var y:=clampf((float(index*256+8)+clampf(v,0,1)*239.0+0.5)*float(h)/rows-0.5,0.0,float(h-1))
 	var x0:=floori(x)
 	var y0:=floori(y)
 	var x1:=posmod(x0+1,w)
@@ -141,7 +150,7 @@ static func height_sample(index:int,u:float,v:float) -> float:
 	var tx:=fposmod(x,1)
 	var ty:=y-y0
 	x0=posmod(x0,w)
-	return lerpf(lerpf(_height.get_pixel(x0,y0).r,_height.get_pixel(x1,y0).r,tx),lerpf(_height.get_pixel(x0,y1).r,_height.get_pixel(x1,y1).r,tx),ty)
+	return lerpf(lerpf(image.get_pixel(x0,y0).r,image.get_pixel(x1,y0).r,tx),lerpf(image.get_pixel(x0,y1).r,image.get_pixel(x1,y1).r,tx),ty)
 
 static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	if spec.is_empty(): return null
@@ -158,6 +167,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	var width:float=spec.width
 	var section:=radius-bead
 	var depth:float=minf(spec.tread_depth,spec.crown_wall*.74)
+	var giant_row:=CareerGiantTireSource.tread_row(str(spec.id))
 	var vertices:=PackedVector3Array()
 	var normals:=PackedVector3Array()
 	var colors:=PackedColorArray()
@@ -173,12 +183,16 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 			var q:Vector2=profile_points[j]
 			var outside:=flags[j]
 			var h:float=(q.x-bead)/section
-			var crown:=smoothstep(.58,.93,h) if outside else 0.0
+			var crown:=CareerGiantTireSource.tread_crown(giant_row,h) if outside else 0.0
 			var relief:=0.0
 			if crown>0.0:
-				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5))
+				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5,giant_row))
 			var v:=i*sides+j
-			vertices[v]=radial*(q.x-relief)+Vector3.BACK*q.y
+			var axial:=q.y
+			if giant_row>=0 and outside:
+				var guard:=CareerGiantTireSource.sidewall_raise(giant_row,h,theta,width)
+				axial=signf(q.y)*minf(width*.5,absf(q.y)+guard)
+			vertices[v]=radial*(q.x-relief)+Vector3.BACK*axial
 			colors[v]=Color(crown,1.0-crown if outside else 0.0,0.0 if outside else 1.0,1)
 	for i in rings:
 		for j in sides:
@@ -223,6 +237,8 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 			# The unrelated weathered block photo proxy is replaced, not
 			# stacked beneath independently sourced new artwork.
 			selected_profile.z=-1.;selected_profile.w=0.
+			mat.set_shader_parameter("tread_atlas",load(CareerGiantTireSource.TREAD_PATH))
+			mat.set_shader_parameter("giant_tread_row",CareerGiantTireSource.tread_row(str(spec.id)))
 			mat.set_shader_parameter("giant_observed_rubber",load(CareerGiantTireSource.ROOT+str(spec.id)+"-residual.png"))
 			mat.set_shader_parameter("giant_observed_settings",CareerGiantTireSource.source_settings(str(spec.id)))
 		mat.set_shader_parameter("giant_observed_enabled",giant_active)

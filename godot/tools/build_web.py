@@ -26,6 +26,7 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/source_art/rubber_class_photo_residual.png",
     "assets/career_tires/source_art/heavy_truck/sidewall_residual.png",
     "assets/career_tires/source_art/road_tread/road_tread_photo_residual.png",
+    "assets/career_tires/source_art/giant_v3/giant_tread.png",
     "assets/career_tires/source_art/giant_v3/monster_truck-residual.png",
     "assets/career_tires/source_art/giant_v3/mining_truck-residual.png",
     "assets/career_tires/source_art/giant_v3/ultra_mining_truck-residual.png",
