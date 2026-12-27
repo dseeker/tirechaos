@@ -1,0 +1,87 @@
+name: Pinned official vendor Terrain3D native demonstration diagnostic
+on:
+  push:
+    branches: [godot/terrain3d-vendor-native-demo-qa]
+permissions:
+  contents: read
+jobs:
+  vendor:
+    strategy:
+      fail-fast: false
+      matrix:
+        method: [forward_plus, gl_compatibility]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Obtain exact official engine and addon release (no game checkout)
+        run: |
+          set -euo pipefail
+          mkdir -p review "$RUNNER_TEMP/vendor"
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          curl -fsSL --retry 3 https://github.com/TokisanGames/Terrain3D/releases/download/v1.1.0-stable/Terrain3D_v1.1.0-stable.zip -o "$RUNNER_TEMP/terrain.zip"
+          echo "51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243  $RUNNER_TEMP/terrain.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/terrain.zip" 'addons/*' 'demo/*' -d "$RUNNER_TEMP/vendor"
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers libgl1-mesa-dri
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/vendor/project.godot" <<'PROJECT'
+          config_version=5
+          [application]
+          config/name="Terrain3D Official Vendor Native Diagnostic"
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          textures/vram_compression/import_s3tc_bptc=true
+          PROJECT
+      - name: Run actual official vendor data and material on selected native renderer
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/vendor/vendor_probe.gd" <<'SCRIPT'
+          extends SceneTree
+          ## Official vendor demo assets, technical diagnostic only; not Tire Chaos.
+          var world:Node3D
+          func _initialize()->void:call_deferred("run")
+          func run()->void:
+           RenderingServer.render_loop_enabled=false
+           world=Node3D.new();root.add_child(world)
+           var terrain=ClassDB.instantiate("Terrain3D")
+           if terrain==null:quit(1);return
+           terrain.free_editor_textures=false;world.add_child(terrain)
+           terrain.material=load("res://demo/data/M_terrain.tres")
+           terrain.assets=load("res://demo/data/assets.tres")
+           terrain.data_directory="res://demo/data";terrain.collision.mode=0
+           terrain.mesh_size=96;terrain.mesh_lods=5;terrain.tessellation_level=0;terrain.ocean_enabled=false
+           var cam:=Camera3D.new();world.add_child(cam);cam.current=true
+           cam.position=Vector3(223.143,145.348,-1833.08);cam.look_at(Vector3(323.143,85.0,-1833.08));cam.far=10000.0
+           var light:=DirectionalLight3D.new();world.add_child(light);light.rotation_degrees=Vector3(-42,-35,0)
+           terrain.set_camera(cam);terrain.set_clipmap_target(cam)
+           print("VENDOR DEMO ACTUAL ",JSON.stringify({"regions":terrain.data.get_regions_active().size(),"renderer":RenderingServer.get_current_rendering_method(),"mesh_size":terrain.mesh_size,"mesh_lods":terrain.mesh_lods,"texture_assets":terrain.assets.get_texture_count()}))
+           if terrain.data.get_regions_active().size()==0:quit(2);return
+           RenderingServer.render_loop_enabled=true
+           await process_frame
+           for i in 4:await RenderingServer.frame_post_draw;await process_frame
+           var image:=root.get_texture().get_image()
+           if image==null or image.is_empty():quit(3);return
+           var out:=OS.get_environment("VENDOR_PROBE_OUT")
+           if image.save_png(out)!=OK:quit(4);return
+           print("PASS actual pinned official vendor terrain framebuffer, not gameplay")
+           quit()
+          SCRIPT
+          timeout 300s "$GODOT" --headless --path "$RUNNER_TEMP/vendor" --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          driver=vulkan
+          if [[ '${{ matrix.method }}' == gl_compatibility ]]; then driver=opengl3; fi
+          VENDOR_PROBE_OUT="$PWD/review/vendor.png" XDG_DATA_HOME="$RUNNER_TEMP/native-data" timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path "$RUNNER_TEMP/vendor" --rendering-method '${{ matrix.method }}' --rendering-driver "$driver" --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script vendor_probe.gd 2>&1 | tee review/native.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|FAIL ' review/native.log
+          test -s review/vendor.png
+          grep -q 'PASS actual pinned official vendor terrain framebuffer' review/native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terrain3d-official-vendor-${{ matrix.method }}
+          path: review/
