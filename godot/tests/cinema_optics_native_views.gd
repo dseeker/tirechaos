@@ -47,7 +47,10 @@ func capture(label:String,diagnostic:bool=false)->void:
 	await drawn()
 	var before_img:=root.get_texture().get_image()
 	var before_path:=output.path_join(label+"-before.png")
-	check(before_img!=null and not before_img.is_empty() and before_img.save_png(before_path)==OK,label+" actual baseline framebuffer")
+	var baseline_ok:=before_img!=null and not before_img.is_empty() and before_img.save_png(before_path)==OK
+	check(baseline_ok,label+" actual baseline framebuffer")
+	if not baseline_ok:
+		fx.allowed=old_allowed;paused=old_pause;return
 	var profile:String=g.camera.lens.profile
 	if diagnostic:profile="SOURCE_SUN_DIAGNOSTIC_WIDE"
 	# Explicit high optics tier at this same frozen pose, or reduced native
@@ -59,7 +62,10 @@ func capture(label:String,diagnostic:bool=false)->void:
 	await drawn()
 	var after_img:=root.get_texture().get_image()
 	var after_path:=output.path_join(label+"-after.png")
-	check(after_img!=null and not after_img.is_empty() and after_img.get_size()==before_img.get_size() and after_img.save_png(after_path)==OK,label+" actual candidate framebuffer")
+	var candidate_ok:=after_img!=null and not after_img.is_empty() and after_img.get_size()==before_img.get_size() and after_img.save_png(after_path)==OK
+	check(candidate_ok,label+" actual candidate framebuffer")
+	if not candidate_ok:
+		fx.clear();fx.allowed=old_allowed;paused=old_pause;return
 	var physical_after:=state()
 	# Exact world/body/camera/score/physical lens equality between captures.
 	check(physical_after==physical_before,label+" paired physics, scoring, camera pose and physical lens unchanged")
@@ -108,7 +114,7 @@ func natural()->void:
 	for i in 10:
 		await process_frame
 		await RenderingServer.frame_post_draw
-		if g.camera.lens.profile.ends_with("DETAIL") and g.impact_cinematic.elapsed>.35:break
+		if g.impact_cinematic.active and g.camera.lens.profile=="IMPACT_MOVING_ORBIT" and g.impact_cinematic.elapsed>.35:break
 	if g.state=="RUNNING":await capture("02-natural-contact")
 	for i in 8:
 		if g.camera.manual==DescentCamera.Shot.DRONE:break
@@ -157,8 +163,8 @@ func stage_crate()->void:
 	for i in 18:
 		await process_frame
 		await RenderingServer.frame_post_draw
-		if seq.elapsed>.50 and g.camera.lens.profile.ends_with("DETAIL"):break
-	check(seq.active and g.camera.lens.profile.ends_with("DETAIL"),"real director entering physical detail shot")
+		if seq.active and seq.elapsed>.35 and g.camera.lens.profile=="IMPACT_MOVING_ORBIT":break
+	check(seq.active and g.camera.lens.profile=="IMPACT_MOVING_ORBIT" and seq.elapsed>.25,"real director entering actual moving physical impact orbit")
 	if seq.active:await capture("04-staged-real-crate-impact")
 
 func source_sun_diagnostic()->void:
@@ -174,7 +180,9 @@ func source_sun_diagnostic()->void:
 	var right:=direction.cross(Vector3.UP).normalized()
 	var view:Vector3=(direction-right*.26-Vector3.UP*.10).normalized()
 	cam.look_at(cam.global_position+view)
+	var count:=rows.size()
 	await capture("05-actual-sky-source-diagnostic",true)
+	if rows.size()==count:cam.global_transform=old_transform;return
 	var optical:Dictionary=rows.back().optics
 	check(CinematicLensFX.on_sensor(Vector2(float(optical.sun_uv[0]),float(optical.sun_uv[1]))) and optical.flare>.05,"actual authored direct sun is projected and geometrically visible")
 	cam.global_transform=old_transform
