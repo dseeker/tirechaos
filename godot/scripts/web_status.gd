@@ -146,6 +146,14 @@ func _process(delta:float) -> void:
 						status["garage_load_center_normalized"]=[(rect.get_center().x-visible_rect.position.x)/visible_rect.size.x,(rect.get_center().y-visible_rect.position.y)/visible_rect.size.y]
 						break
 		status["map_boundary_policy"]=scene.world.map_boundary_policy()
+	if scene.scene_file_path=="res://scenes/tire_lab.tscn" and "arena" in scene and is_instance_valid(scene.arena):
+		status["industrial_tutorial_full_course"]=scene.full_course
+		status["industrial_tutorial_target_count"]=scene.arena.targets.size()
+		status["industrial_tutorial_source_active"]=scene.arena is IndustrialCourse and is_instance_valid(scene.arena.guber_exterior)
+		status["industrial_tutorial_active"]=scene.active
+		status["industrial_tutorial_outcome"]=scene.outcome
+		status["industrial_tutorial_path_m"]=scene.path_m
+		status["industrial_tutorial_speed"]=scene.current_speed
 	if "mode_hub" in scene and is_instance_valid(scene.mode_hub):
 		status["mode_hub_visible"]=scene.mode_hub.visible
 		status["mode_cards"]=scene.mode_hub.cards.size()
@@ -153,6 +161,12 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+		if navigation.hub.visible and navigation.hub.cards.size()>5:
+			var tutorial:Control=navigation.hub.cards[5]
+			var clipped_tutorial:Rect2=navigation.hub.scroll.get_global_rect().intersection(tutorial.get_global_rect())
+			var vr_tutorial:=get_viewport().get_visible_rect();var center_tutorial:=tutorial.get_global_rect().get_center()
+			status["tutorial_card_center"]=[(center_tutorial.x-vr_tutorial.position.x)/vr_tutorial.size.x,(center_tutorial.y-vr_tutorial.position.y)/vr_tutorial.size.y]
+			status["tutorial_card_visible"]=clipped_tutorial.size.y>tutorial.size.y*.55
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
