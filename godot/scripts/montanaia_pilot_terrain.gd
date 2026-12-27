@@ -108,6 +108,73 @@ func _apply_accessible_cartons(rows:Array[Dictionary])->void:
 			rows[i]["light_size"]=size
 			rows[i]["light_mass"]=CareerLightCarton.MASS*area/stock_area
 			break
+const SHELF_FLAG:="--dolomite-montanaia-natural-shelf-targets"
+const SHELF_MANIFEST_SHA:="52e8a2c55d8e052df218368215b9ccb3ac5fca1a699f077aebb8a3c09f612b8b"
+var shelf_bounds_cache:Dictionary={}
+func _catalog_footprint(id:String)->Dictionary:
+	if shelf_bounds_cache.has(id):return shelf_bounds_cache[id]
+	var pieces:=RegionalTargetCatalog.build(id)
+	if pieces.is_empty():return {}
+	var low:=Vector3(INF,INF,INF);var high:=Vector3(-INF,-INF,-INF)
+	var role:="wood";var largest:=0.
+	for piece in pieces:
+		var sh:=piece.shape as Shape3D
+		if sh==null:continue
+		var debug_mesh:=sh.get_debug_mesh()
+		if debug_mesh==null:continue
+		var bounds:=debug_mesh.get_aabb()
+		for a in 2:
+			for b in 2:
+				for c in 2:
+					var v:=bounds.position+Vector3(bounds.size.x*a,bounds.size.y*b,bounds.size.z*c)
+					var local:Vector3=piece.transform*v
+					low=low.min(local);high=high.max(local)
+		if float(piece.mass)>largest:largest=float(piece.mass);role=str(piece.role)
+	if not low.is_finite() or not high.is_finite():return {}
+	var data:={"low":low,"high":high,"kind":2 if role in ["stone","ice"] else (1 if role=="metal" else 0)}
+	shelf_bounds_cache[id]=data
+	return data
+func _catalog_seat(q:Vector2,id:String)->Dictionary:
+	var footprint:=_catalog_footprint(id)
+	if footprint.is_empty() or not safe_site(q,.84):return {}
+	var n:=normal_at(q.x,q.y);var axis:=Vector3.RIGHT.slide(n).normalized()
+	var basis:=Basis(axis,n,axis.cross(n))
+	var lo:Vector3=footprint.low;var hi:Vector3=footprint.high
+	if hi.x-lo.x>5.0 or hi.z-lo.z>5.0:return {}
+	var required_min:=INF;var required_max:=-INF
+	# Conservative actual collider union lower envelope supports the visible
+	# physical prop on an authentic surveyed shelf, not player path.
+	for x in [lo.x,hi.x,0.]:
+		for z in [lo.z,hi.z,0.]:
+			var v:Vector3=basis*Vector3(x,lo.y,z)
+			if not inside(q+Vector2(v.x,v.z),2.):return {}
+			var y:=collision_height(q.x+v.x,q.y+v.z)-v.y
+			if not is_finite(y):return {}
+			required_min=minf(required_min,y);required_max=maxf(required_max,y)
+	if required_max-required_min>.28:return {}
+	return {"seat_y":required_max+.025,"seat_basis":basis,"kind":footprint.kind,"support_range_m":required_max-required_min}
+func _append_natural_shelves(rows:Array[Dictionary])->void:
+	if OS.has_feature("web") or SHELF_FLAG not in OS.get_cmdline_user_args() or original_mesh==null:return
+	var path:="res://assets/elevation/dolomite_montanaia/natural_shelf_review/MONTANAIA-NATURAL-SHELF-PROPOSALS.json"
+	if FileAccess.get_sha256(path)!=SHELF_MANIFEST_SHA:return
+	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or data.get("source_dtm_sha256","")!=field.manifest.get("raw_float32_sha256",""):return
+	var accepted:=0;var rejected:=0;var kinds:=[];var old_count:=rows.size()
+	if old_count!=70:return
+	for proposal in data.proposals:
+		var q:=Vector2(float(proposal.x),float(proposal.z))
+		var clear:=true
+		for i in rows.size():
+			var minsep:=13.0 if i<old_count else 32.0
+			if q.distance_to(rows[i].site)<minsep-.01:clear=false;break
+		if not clear:rejected+=1;continue
+		var name:=str(proposal.catalog_id)
+		var seat:=_catalog_seat(q,name)
+		if seat.is_empty():rejected+=1;continue
+		rows.append({"site":q,"kind":seat.kind,"light_mass":0.0,"catalog_id":name,"explicit_target_id":str(proposal.proposed_target_id),"seat_y":seat.seat_y,"seat_basis":seat.seat_basis,"source_shelf_support_range_m":seat.support_range_m})
+		accepted+=1
+		if name not in kinds:kinds.append(name)
+	print("MONTANAIA NATURAL SHELF TARGETS ",JSON.stringify({"verified_manifest":SHELF_MANIFEST_SHA,"original_count":old_count,"accepted":accepted,"rejected":rejected,"distinct_models":kinds,"no_player_path_input":true}))
 func target_layout()->Array[Dictionary]:
 	# Fixed, dispersed world sites from the actual source geometry only, not
 	# a rehearsed tire path. No site or score moves after release.
@@ -150,6 +217,7 @@ func target_layout()->Array[Dictionary]:
 			else:
 				out[i]["prior_xz"]=q;out[i]["site"]=actual;out[i]["source_reseated"]=true
 	_apply_accessible_cartons(out)
+	_append_natural_shelves(out)
 	return out
 func survey_snapshot()->Dictionary:
 	return {"profile":"montanaia_pilot","source_spacing_m":1.0,"source_sha256":field.manifest.get("source_sha256",""),"verified_source_posts":field.samples.size(),"bounds_world":[minimum.x,minimum.y,maximum.x,maximum.y],"actual_grid_height_hash":field.manifest.get("raw_float32_sha256",""),"launch_elevation_m":absolute_elevation(ORIGIN.x,ORIGIN.y),"refuge_elevation_m":absolute_elevation(refuge.x,refuge.y),"no_authored_elevation":original_mesh==null,"original_registered_mesh":original_mesh.snapshot() if original_mesh!=null else {}}

@@ -1,0 +1,1896 @@
+{
+  "algorithm": "Authentic terrain D8 downhill convergence from all terrain cells, moderate stable slope shelves, broad radial sectors and distance ranges. No game trajectories used. Existing deck unchanged. Habitat source contextual prop choice.",
+  "existing_targets": 70,
+  "grid_m": 2,
+  "min_existing_separation_m": 13,
+  "min_new_spacing_m": 32,
+  "new_proposals": 94,
+  "proposals": [
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 616,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.2650146484375,
+      "proposed_target_id": "B2-SITE-70",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 14.007250992239422,
+      "sector": 0,
+      "slope": 0.5604531168937683,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 2010.7435302734375,
+      "x": 58.0,
+      "z": -83.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 42556,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0155029296875,
+      "proposed_target_id": "B2-SITE-71",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 20.79431077925427,
+      "sector": 1,
+      "slope": 0.17542533576488495,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1977.821533203125,
+      "x": 78.0,
+      "z": -21.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 81596,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1802978515625,
+      "proposed_target_id": "B2-SITE-72",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 15.779901220426224,
+      "sector": 2,
+      "slope": 0.23361952602863312,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1962.3907470703125,
+      "x": 68.0,
+      "z": 29.0
+    },
+    {
+      "catalog_id": "climber_helmet",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 95076,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.006591796875,
+      "proposed_target_id": "B2-SITE-73",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 15.249922776922899,
+      "sector": 3,
+      "slope": 0.43510040640830994,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1932.163818359375,
+      "x": 60.0,
+      "z": 91.0
+    },
+    {
+      "catalog_id": "rescue_sled",
+      "corridor_distance_m": 5.656854249492381,
+      "flow_catchment_m2": 1064,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.0574951171875,
+      "proposed_target_id": "B2-SITE-74",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 14.640325964456656,
+      "sector": 4,
+      "slope": 0.2854804992675781,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1934.013916015625,
+      "x": -62.0,
+      "z": 79.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 39524,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.1192626953125,
+      "proposed_target_id": "B2-SITE-75",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 21.910908205588935,
+      "sector": 5,
+      "slope": 0.3995131850242615,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1934.6563720703125,
+      "x": -120.0,
+      "z": 51.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 13560,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.097900390625,
+      "proposed_target_id": "B2-SITE-76",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 13.561520723638962,
+      "sector": 6,
+      "slope": 0.4519399404525757,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1972.4345703125,
+      "x": -102.0,
+      "z": -59.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 7.211102550927978,
+      "flow_catchment_m2": 68212,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1910400390625,
+      "proposed_target_id": "B2-SITE-77",
+      "radial_band_m": [
+        35,
+        120
+      ],
+      "runtime_validation_required": true,
+      "score": 16.939682516061193,
+      "sector": 7,
+      "slope": 0.282233327627182,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1990.5107421875,
+      "x": -70.0,
+      "z": -105.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 21664,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.039794921875,
+      "proposed_target_id": "B2-SITE-78",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 14.374341976381293,
+      "sector": 0,
+      "slope": 0.2272292524576187,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 2028.159912109375,
+      "x": 90.0,
+      "z": -139.0
+    },
+    {
+      "catalog_id": "mountain_bivouac",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 20344,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.041748046875,
+      "proposed_target_id": "B2-SITE-79",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 13.427700641070663,
+      "sector": 0,
+      "slope": 0.3650045692920685,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 2040.1405029296875,
+      "x": 116.0,
+      "z": -163.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 34432,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1279296875,
+      "proposed_target_id": "B2-SITE-80",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 20.242163811476047,
+      "sector": 1,
+      "slope": 0.31411850452423096,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 2001.21240234375,
+      "x": 90.0,
+      "z": -77.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 3160,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.048095703125,
+      "proposed_target_id": "B2-SITE-81",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 16.518565718219495,
+      "sector": 1,
+      "slope": 0.5742969512939453,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2052.012939453125,
+      "x": 194.0,
+      "z": -25.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 8732,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.2525634765625,
+      "proposed_target_id": "B2-SITE-82",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 18.449384682367327,
+      "sector": 2,
+      "slope": 0.5424426198005676,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2000.2109375,
+      "x": 124.0,
+      "z": 11.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 4.47213595499958,
+      "flow_catchment_m2": 4448,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1722412109375,
+      "proposed_target_id": "B2-SITE-83",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 15.704093450261414,
+      "sector": 2,
+      "slope": 0.23914700746536255,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1949.353759765625,
+      "x": 92.0,
+      "z": 91.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 102224,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1519775390625,
+      "proposed_target_id": "B2-SITE-84",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 23.7163696609282,
+      "sector": 3,
+      "slope": 0.4681617319583893,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1912.2667236328125,
+      "x": 60.0,
+      "z": 123.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 5712,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.224609375,
+      "proposed_target_id": "B2-SITE-85",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 17.785948955332497,
+      "sector": 3,
+      "slope": 0.5597957372665405,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1924.435546875,
+      "x": 134.0,
+      "z": 155.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 8.48528137423857,
+      "flow_catchment_m2": 516,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.121826171875,
+      "proposed_target_id": "B2-SITE-86",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 12.615189785869738,
+      "sector": 4,
+      "slope": 0.511070191860199,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1930.724609375,
+      "x": -148.0,
+      "z": 181.0
+    },
+    {
+      "catalog_id": "cable_reel",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 3916,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.0906982421875,
+      "proposed_target_id": "B2-SITE-87",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 12.593827325327833,
+      "sector": 4,
+      "slope": 0.1877562701702118,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1856.3179931640625,
+      "x": -30.0,
+      "z": 237.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 5.656854249492381,
+      "flow_catchment_m2": 38628,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0767822265625,
+      "proposed_target_id": "B2-SITE-88",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 17.243589152048642,
+      "sector": 5,
+      "slope": 0.13132156431674957,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1947.453369140625,
+      "x": -134.0,
+      "z": 17.0
+    },
+    {
+      "catalog_id": "cable_reel",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 580,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.1485595703125,
+      "proposed_target_id": "B2-SITE-89",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 13.300169143414005,
+      "sector": 5,
+      "slope": 0.1913774013519287,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1928.1556396484375,
+      "x": -116.0,
+      "z": 87.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 19456,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.001220703125,
+      "proposed_target_id": "B2-SITE-90",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 20.114327909334328,
+      "sector": 6,
+      "slope": 0.32943806052207947,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2013.2398681640625,
+      "x": -196.0,
+      "z": -99.0
+    },
+    {
+      "catalog_id": "rescue_sled",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 18304,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.1474609375,
+      "proposed_target_id": "B2-SITE-91",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 19.998365864547086,
+      "sector": 6,
+      "slope": 0.5789409279823303,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2036.51806640625,
+      "x": -192.0,
+      "z": -139.0
+    },
+    {
+      "catalog_id": "rescue_sled",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 49080,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.259521484375,
+      "proposed_target_id": "B2-SITE-92",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 14.648769034976429,
+      "sector": 7,
+      "slope": 0.13294276595115662,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 1995.66064453125,
+      "x": -48.0,
+      "z": -135.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 5636,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.0621337890625,
+      "proposed_target_id": "B2-SITE-93",
+      "radial_band_m": [
+        120,
+        240
+      ],
+      "runtime_validation_required": true,
+      "score": 14.597116446783462,
+      "sector": 7,
+      "slope": 0.17250724136829376,
+      "source_upper_scan_sample": true,
+      "source_y_absolute": 2002.768310546875,
+      "x": -90.0,
+      "z": -143.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 4.0,
+      "flow_catchment_m2": 10104,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.17431640625,
+      "proposed_target_id": "B2-SITE-94",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 18.583778191136727,
+      "sector": 0,
+      "slope": 0.38154324889183044,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2085.5048828125,
+      "x": 128.0,
+      "z": -361.0
+    },
+    {
+      "catalog_id": "mountain_bivouac",
+      "corridor_distance_m": 8.0,
+      "flow_catchment_m2": 872,
+      "habitat_role": "alpine_grass",
+      "local_roughness_m": 0.129638671875,
+      "proposed_target_id": "B2-SITE-95",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 13.645248823211148,
+      "sector": 0,
+      "slope": 0.3465040624141693,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2098.122314453125,
+      "x": 130.0,
+      "z": -395.0
+    },
+    {
+      "catalog_id": "rock_hammer_case",
+      "corridor_distance_m": 4.47213595499958,
+      "flow_catchment_m2": 3704,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.27734375,
+      "proposed_target_id": "B2-SITE-96",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 16.643694743268384,
+      "sector": 1,
+      "slope": 0.5501046776771545,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2133.7890625,
+      "x": 268.0,
+      "z": -179.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 5.656854249492381,
+      "flow_catchment_m2": 1628,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.258544921875,
+      "proposed_target_id": "B2-SITE-97",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 14.997809862195258,
+      "sector": 1,
+      "slope": 0.5025252103805542,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2177.525146484375,
+      "x": 342.0,
+      "z": -61.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 11160,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.1788330078125,
+      "proposed_target_id": "B2-SITE-98",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 18.91548622647829,
+      "sector": 2,
+      "slope": 0.5736178159713745,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1946.7198486328125,
+      "x": 168.0,
+      "z": 177.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 5744,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.1141357421875,
+      "proposed_target_id": "B2-SITE-99",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 17.796561655160275,
+      "sector": 2,
+      "slope": 0.4848121404647827,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2031.1239013671875,
+      "x": 372.0,
+      "z": 121.0
+    },
+    {
+      "catalog_id": "cable_reel",
+      "corridor_distance_m": 4.0,
+      "flow_catchment_m2": 112068,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.1533203125,
+      "proposed_target_id": "B2-SITE-100",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 17.697319231648287,
+      "sector": 3,
+      "slope": 0.11976660788059235,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1844.3533935546875,
+      "x": 12.0,
+      "z": 263.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 5408,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1431884765625,
+      "proposed_target_id": "B2-SITE-101",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 17.539199724758262,
+      "sector": 3,
+      "slope": 0.5650010108947754,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1895.0107421875,
+      "x": 132.0,
+      "z": 233.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 154544,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.2215576171875,
+      "proposed_target_id": "B2-SITE-102",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 24.051656845721574,
+      "sector": 4,
+      "slope": 0.5387232303619385,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1724.361328125,
+      "x": -74.0,
+      "z": 415.0
+    },
+    {
+      "catalog_id": "rock_hammer_case",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 150956,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.1890869140625,
+      "proposed_target_id": "B2-SITE-103",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 24.00702529905065,
+      "sector": 4,
+      "slope": 0.5568419694900513,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1759.7259521484375,
+      "x": -46.0,
+      "z": 367.0
+    },
+    {
+      "catalog_id": "cable_reel",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 68492,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.2550048828125,
+      "proposed_target_id": "B2-SITE-104",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 18.71997521398328,
+      "sector": 5,
+      "slope": 0.555938720703125,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1879.504150390625,
+      "x": -248.0,
+      "z": 235.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 7084,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.275634765625,
+      "proposed_target_id": "B2-SITE-105",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 18.19489657766149,
+      "sector": 5,
+      "slope": 0.3829420804977417,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1940.5201416015625,
+      "x": -392.0,
+      "z": 175.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 24080,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.0498046875,
+      "proposed_target_id": "B2-SITE-106",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 20.519438770374645,
+      "sector": 6,
+      "slope": 0.540685772895813,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2067.790283203125,
+      "x": -342.0,
+      "z": -61.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 8.0,
+      "flow_catchment_m2": 17628,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.01708984375,
+      "proposed_target_id": "B2-SITE-107",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 19.355442244805328,
+      "sector": 6,
+      "slope": 0.5703211426734924,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2125.139404296875,
+      "x": -366.0,
+      "z": -137.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 25404,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.220947265625,
+      "proposed_target_id": "B2-SITE-108",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 14.431095363865067,
+      "sector": 7,
+      "slope": 0.1455959677696228,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2028.999267578125,
+      "x": -26.0,
+      "z": -257.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 4.0,
+      "flow_catchment_m2": 592,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.112548828125,
+      "proposed_target_id": "B2-SITE-109",
+      "radial_band_m": [
+        240,
+        420
+      ],
+      "runtime_validation_required": true,
+      "score": 13.196154920146494,
+      "sector": 7,
+      "slope": 0.566774845123291,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2116.57177734375,
+      "x": -178.0,
+      "z": -305.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 4.0,
+      "flow_catchment_m2": 5208,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.091064453125,
+      "proposed_target_id": "B2-SITE-110",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 17.32475754795955,
+      "sector": 0,
+      "slope": 0.46227163076400757,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2261.59326171875,
+      "x": 382.0,
+      "z": -395.0
+    },
+    {
+      "catalog_id": "rock_hammer_case",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 3680,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.155517578125,
+      "proposed_target_id": "B2-SITE-111",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 16.950785297656083,
+      "sector": 0,
+      "slope": 0.4618857800960541,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2146.626708984375,
+      "x": 234.0,
+      "z": -391.0
+    },
+    {
+      "catalog_id": "rock_hammer_case",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 23768,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.105224609375,
+      "proposed_target_id": "B2-SITE-112",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 20.351803847212388,
+      "sector": 1,
+      "slope": 0.4459070563316345,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1911.9046630859375,
+      "x": 562.0,
+      "z": -217.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 17308,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.27197265625,
+      "proposed_target_id": "B2-SITE-113",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 19.8920653325379,
+      "sector": 1,
+      "slope": 0.5647420883178711,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1778.554443359375,
+      "x": 556.0,
+      "z": -85.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 36768,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.0810546875,
+      "proposed_target_id": "B2-SITE-114",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 21.3235794672639,
+      "sector": 2,
+      "slope": 0.5587209463119507,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1748.88037109375,
+      "x": 518.0,
+      "z": 243.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 28332,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.04541015625,
+      "proposed_target_id": "B2-SITE-115",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 20.685529328576905,
+      "sector": 2,
+      "slope": 0.4879339039325714,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1643.142333984375,
+      "x": 592.0,
+      "z": 127.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 17496,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.187744140625,
+      "proposed_target_id": "B2-SITE-116",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 19.76973358583782,
+      "sector": 3,
+      "slope": 0.493793785572052,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1809.66552734375,
+      "x": 394.0,
+      "z": 435.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 7968,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.1346435546875,
+      "proposed_target_id": "B2-SITE-117",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 18.27543980041968,
+      "sector": 3,
+      "slope": 0.5539261698722839,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1872.6619873046875,
+      "x": 148.0,
+      "z": 427.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 318768,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.204833984375,
+      "proposed_target_id": "B2-SITE-118",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 25.42722146276141,
+      "sector": 4,
+      "slope": 0.35639551281929016,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1624.245849609375,
+      "x": -54.0,
+      "z": 621.0
+    },
+    {
+      "catalog_id": "rock_sampling_sieve",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 317976,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1663818359375,
+      "proposed_target_id": "B2-SITE-119",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 25.27963778606772,
+      "sector": 4,
+      "slope": 0.4381135404109955,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1638.3033447265625,
+      "x": -66.0,
+      "z": 591.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 55532,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0213623046875,
+      "proposed_target_id": "B2-SITE-120",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 22.106991903026884,
+      "sector": 5,
+      "slope": 0.5644018650054932,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1934.224365234375,
+      "x": -402.0,
+      "z": 207.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 53148,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.231201171875,
+      "proposed_target_id": "B2-SITE-121",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 22.023623421523745,
+      "sector": 5,
+      "slope": 0.5798435211181641,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1988.119140625,
+      "x": -462.0,
+      "z": 149.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 11572,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.2373046875,
+      "proposed_target_id": "B2-SITE-122",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 19.127216924836674,
+      "sector": 6,
+      "slope": 0.4587796926498413,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2149.796142578125,
+      "x": -536.0,
+      "z": -17.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 4.47213595499958,
+      "flow_catchment_m2": 5452,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.0517578125,
+      "proposed_target_id": "B2-SITE-123",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 17.37801178272608,
+      "sector": 6,
+      "slope": 0.5433012843132019,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2177.809326171875,
+      "x": -408.0,
+      "z": -177.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 4.0,
+      "flow_catchment_m2": 824,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.208740234375,
+      "proposed_target_id": "B2-SITE-124",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 13.47351398821439,
+      "sector": 7,
+      "slope": 0.42706677317619324,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2215.99609375,
+      "x": -356.0,
+      "z": -371.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 10.0,
+      "flow_catchment_m2": 400,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.23583984375,
+      "proposed_target_id": "B2-SITE-125",
+      "radial_band_m": [
+        420,
+        650
+      ],
+      "runtime_validation_required": true,
+      "score": 11.674240854689591,
+      "sector": 7,
+      "slope": 0.2290164828300476,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2234.095458984375,
+      "x": -298.0,
+      "z": -405.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 23828,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.188720703125,
+      "proposed_target_id": "B2-SITE-126",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 20.499451109778413,
+      "sector": 1,
+      "slope": 0.43833816051483154,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1704.459716796875,
+      "x": 638.0,
+      "z": -41.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 102036,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.077880859375,
+      "proposed_target_id": "B2-SITE-127",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 20.155984949674618,
+      "sector": 1,
+      "slope": 0.27146852016448975,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1644.6905517578125,
+      "x": 878.0,
+      "z": -49.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 259312,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.00537109375,
+      "proposed_target_id": "B2-SITE-128",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 25.035002802765156,
+      "sector": 2,
+      "slope": 0.38431429862976074,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1554.4293212890625,
+      "x": 778.0,
+      "z": 157.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 249752,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.072509765625,
+      "proposed_target_id": "B2-SITE-129",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 24.963632349744234,
+      "sector": 2,
+      "slope": 0.516665518283844,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1568.3165283203125,
+      "x": 794.0,
+      "z": 127.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 595088,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.05712890625,
+      "proposed_target_id": "B2-SITE-130",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 26.613285564017673,
+      "sector": 3,
+      "slope": 0.40647581219673157,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1473.3211669921875,
+      "x": 30.0,
+      "z": 947.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 557216,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0496826171875,
+      "proposed_target_id": "B2-SITE-131",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 26.488348741771304,
+      "sector": 3,
+      "slope": 0.392094224691391,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1486.264892578125,
+      "x": 24.0,
+      "z": 915.0
+    },
+    {
+      "catalog_id": "wheel_chocks",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 540248,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0650634765625,
+      "proposed_target_id": "B2-SITE-132",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 26.42959198970036,
+      "sector": 4,
+      "slope": 0.4195959270000458,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1514.399169921875,
+      "x": -16.0,
+      "z": 857.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 537088,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.2049560546875,
+      "proposed_target_id": "B2-SITE-133",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 26.41844596655252,
+      "sector": 4,
+      "slope": 0.4194868206977844,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1527.132080078125,
+      "x": -32.0,
+      "z": 829.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 41916,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.031982421875,
+      "proposed_target_id": "B2-SITE-134",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 21.22254857418268,
+      "sector": 5,
+      "slope": 0.5658897161483765,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1953.7603759765625,
+      "x": -950.0,
+      "z": 7.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 41072,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.2672119140625,
+      "proposed_target_id": "B2-SITE-135",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 21.183901622298958,
+      "sector": 5,
+      "slope": 0.5171211957931519,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1969.1832275390625,
+      "x": -920.0,
+      "z": 19.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 16000,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.2569580078125,
+      "proposed_target_id": "B2-SITE-136",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 19.392772117811987,
+      "sector": 6,
+      "slope": 0.5642760992050171,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2033.183349609375,
+      "x": -652.0,
+      "z": -301.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 2.8284271247461903,
+      "flow_catchment_m2": 12164,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.015380859375,
+      "proposed_target_id": "B2-SITE-137",
+      "radial_band_m": [
+        650,
+        950
+      ],
+      "runtime_validation_required": true,
+      "score": 18.66997395173894,
+      "sector": 6,
+      "slope": 0.5418802499771118,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1886.3193359375,
+      "x": -868.0,
+      "z": -235.0
+    },
+    {
+      "catalog_id": "climbing_crashpad",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 19060,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.13232421875,
+      "proposed_target_id": "B2-SITE-138",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 19.932401941457062,
+      "sector": 1,
+      "slope": 0.43346789479255676,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1686.8507080078125,
+      "x": 928.0,
+      "z": -139.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 18436,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.1622314453125,
+      "proposed_target_id": "B2-SITE-139",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 19.698338330677643,
+      "sector": 1,
+      "slope": 0.5485776662826538,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1709.4022216796875,
+      "x": 960.0,
+      "z": -153.0
+    },
+    {
+      "catalog_id": "rescue_sled",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 53312,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.1141357421875,
+      "proposed_target_id": "B2-SITE-140",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 22.029477157928593,
+      "sector": 2,
+      "slope": 0.40877121686935425,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1332.9483642578125,
+      "x": 1070.0,
+      "z": 773.0
+    },
+    {
+      "catalog_id": "alpine_sawhorse",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 34948,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.2158203125,
+      "proposed_target_id": "B2-SITE-141",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 21.227125506978663,
+      "sector": 2,
+      "slope": 0.5180174112319946,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1473.9017333984375,
+      "x": 738.0,
+      "z": 587.0
+    },
+    {
+      "catalog_id": "rock_hammer_case",
+      "corridor_distance_m": 4.0,
+      "flow_catchment_m2": 596912,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.1280517578125,
+      "proposed_target_id": "B2-SITE-142",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 26.333386038113233,
+      "sector": 3,
+      "slope": 0.3839282691478729,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1460.4652099609375,
+      "x": 46.0,
+      "z": 977.0
+    },
+    {
+      "catalog_id": "climber_helmet",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 398468,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.078369140625,
+      "proposed_target_id": "B2-SITE-143",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 25.851231159238367,
+      "sector": 3,
+      "slope": 0.2857828736305237,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1365.1728515625,
+      "x": 152.0,
+      "z": 1213.0
+    },
+    {
+      "catalog_id": "picnic_table",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 90096,
+      "habitat_role": "beech_mixed_forest",
+      "local_roughness_m": 0.0186767578125,
+      "proposed_target_id": "B2-SITE-144",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 23.02641980673569,
+      "sector": 4,
+      "slope": 0.5687868595123291,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1699.138916015625,
+      "x": -618.0,
+      "z": 1201.0
+    },
+    {
+      "catalog_id": "climber_helmet",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 76504,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.2745361328125,
+      "proposed_target_id": "B2-SITE-145",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 22.71571134849189,
+      "sector": 4,
+      "slope": 0.3771893084049225,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1883.2098388671875,
+      "x": -590.0,
+      "z": 787.0
+    },
+    {
+      "catalog_id": "rock_sampling_sieve",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 49728,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.1295166015625,
+      "proposed_target_id": "B2-SITE-146",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 21.89725247371441,
+      "sector": 5,
+      "slope": 0.5177294611930847,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1999.6766357421875,
+      "x": -756.0,
+      "z": 733.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 46880,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.2169189453125,
+      "proposed_target_id": "B2-SITE-147",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 21.785198478226732,
+      "sector": 5,
+      "slope": 0.5709649920463562,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2020.173095703125,
+      "x": -778.0,
+      "z": 695.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 15632,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.2572021484375,
+      "proposed_target_id": "B2-SITE-148",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 19.205707379695628,
+      "sector": 6,
+      "slope": 0.396864116191864,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1825.656494140625,
+      "x": -930.0,
+      "z": -257.0
+    },
+    {
+      "catalog_id": "stone_cairn",
+      "corridor_distance_m": 8.246211251235321,
+      "flow_catchment_m2": 13744,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.1568603515625,
+      "proposed_target_id": "B2-SITE-149",
+      "radial_band_m": [
+        950,
+        1350
+      ],
+      "runtime_validation_required": true,
+      "score": 18.51500244458932,
+      "sector": 6,
+      "slope": 0.578100860118866,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1807.4840087890625,
+      "x": -920.0,
+      "z": -337.0
+    },
+    {
+      "catalog_id": "rescue_sled",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 56832,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.22119140625,
+      "proposed_target_id": "B2-SITE-150",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 21.809786431573272,
+      "sector": 2,
+      "slope": 0.2917328476905823,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1313.15087890625,
+      "x": 1080.0,
+      "z": 819.0
+    },
+    {
+      "catalog_id": "park_bench",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 11620,
+      "habitat_role": "conifer_forest",
+      "local_roughness_m": 0.1209716796875,
+      "proposed_target_id": "B2-SITE-151",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 19.135081038750105,
+      "sector": 2,
+      "slope": 0.37086597084999084,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1290.01611328125,
+      "x": 1126.0,
+      "z": 835.0
+    },
+    {
+      "catalog_id": "rock_sampling_sieve",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 726916,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.218994140625,
+      "proposed_target_id": "B2-SITE-152",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 26.99347808436842,
+      "sector": 3,
+      "slope": 0.19268333911895752,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1232.9039306640625,
+      "x": 510.0,
+      "z": 1559.0
+    },
+    {
+      "catalog_id": "climber_helmet",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 720040,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0140380859375,
+      "proposed_target_id": "B2-SITE-153",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 26.97542020269263,
+      "sector": 3,
+      "slope": 0.2764005959033966,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1254.9627685546875,
+      "x": 430.0,
+      "z": 1477.0
+    },
+    {
+      "catalog_id": "picnic_table",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 421388,
+      "habitat_role": "beech_mixed_forest",
+      "local_roughness_m": 0.1298828125,
+      "proposed_target_id": "B2-SITE-154",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 25.957491876655748,
+      "sector": 4,
+      "slope": 0.39413198828697205,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1484.73779296875,
+      "x": -542.0,
+      "z": 1555.0
+    },
+    {
+      "catalog_id": "rucksack",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 419236,
+      "habitat_role": "beech_mixed_forest",
+      "local_roughness_m": 0.23583984375,
+      "proposed_target_id": "B2-SITE-155",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 25.804906724241857,
+      "sector": 4,
+      "slope": 0.4533346891403198,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1501.3408203125,
+      "x": -548.0,
+      "z": 1523.0
+    },
+    {
+      "catalog_id": "rock_hammer_case",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 62168,
+      "habitat_role": "limestone_cliff",
+      "local_roughness_m": 0.27880859375,
+      "proposed_target_id": "B2-SITE-156",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 22.321462085033463,
+      "sector": 5,
+      "slope": 0.39443305134773254,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1986.21728515625,
+      "x": -1028.0,
+      "z": 1013.0
+    },
+    {
+      "catalog_id": "climber_helmet",
+      "corridor_distance_m": 2.0,
+      "flow_catchment_m2": 55256,
+      "habitat_role": "scree",
+      "local_roughness_m": 0.0916748046875,
+      "proposed_target_id": "B2-SITE-157",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 21.95466818235143,
+      "sector": 5,
+      "slope": 0.5485678911209106,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 2009.847900390625,
+      "x": -1040.0,
+      "z": 977.0
+    },
+    {
+      "catalog_id": "rescue_sled",
+      "corridor_distance_m": 4.47213595499958,
+      "flow_catchment_m2": 424,
+      "habitat_role": "unassigned",
+      "local_roughness_m": 0.045654296875,
+      "proposed_target_id": "B2-SITE-158",
+      "radial_band_m": [
+        1350,
+        1850
+      ],
+      "runtime_validation_required": true,
+      "score": 5.252580076562323,
+      "sector": 6,
+      "slope": 0.43605849146842957,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1733.023681640625,
+      "x": -1294.0,
+      "z": -425.0
+    },
+    {
+      "catalog_id": "limestone_sample_rack",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 46068,
+      "habitat_role": "stream_gravel",
+      "local_roughness_m": 0.01953125,
+      "proposed_target_id": "B2-SITE-159",
+      "radial_band_m": [
+        1850,
+        2350
+      ],
+      "runtime_validation_required": true,
+      "score": 21.752001292019063,
+      "sector": 3,
+      "slope": 0.06914343684911728,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1138.7960205078125,
+      "x": 122.0,
+      "z": 2089.0
+    },
+    {
+      "catalog_id": "trail_bin",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 34632,
+      "habitat_role": "conifer_forest",
+      "local_roughness_m": 0.1549072265625,
+      "proposed_target_id": "B2-SITE-160",
+      "radial_band_m": [
+        1850,
+        2350
+      ],
+      "runtime_validation_required": true,
+      "score": 21.209868051885746,
+      "sector": 3,
+      "slope": 0.24229510128498077,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1142.4091796875,
+      "x": 118.0,
+      "z": 2051.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 166604,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.0321044921875,
+      "proposed_target_id": "B2-SITE-161",
+      "radial_band_m": [
+        1850,
+        2350
+      ],
+      "runtime_validation_required": true,
+      "score": 24.194423651851988,
+      "sector": 4,
+      "slope": 0.5644994974136353,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1401.5794677734375,
+      "x": -820.0,
+      "z": 2057.0
+    },
+    {
+      "catalog_id": "cable_reel",
+      "corridor_distance_m": 0.0,
+      "flow_catchment_m2": 146612,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.0634765625,
+      "proposed_target_id": "B2-SITE-162",
+      "radial_band_m": [
+        1850,
+        2350
+      ],
+      "runtime_validation_required": true,
+      "score": 23.95154802461923,
+      "sector": 4,
+      "slope": 0.5405478477478027,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1440.5904541015625,
+      "x": -842.0,
+      "z": 2003.0
+    },
+    {
+      "catalog_id": "climbing_rope",
+      "corridor_distance_m": 7.211102550927978,
+      "flow_catchment_m2": 4988,
+      "habitat_role": "dwarf_pine_scrub",
+      "local_roughness_m": 0.04150390625,
+      "proposed_target_id": "B2-SITE-163",
+      "radial_band_m": [
+        1850,
+        2350
+      ],
+      "runtime_validation_required": true,
+      "score": 10.193577014634874,
+      "sector": 5,
+      "slope": 0.5686253309249878,
+      "source_upper_scan_sample": false,
+      "source_y_absolute": 1879.5108642578125,
+      "x": -1326.0,
+      "z": 1311.0
+    }
+  ],
+  "source_dtm_sha256": "cbf7a91a925e2c163ea7497ab37bc0fba983757bb796e42000e7bfa62972d5d8",
+  "source_upper_scan_overlay": "actual original source sampled upper grid, exact runtime collision validation still required",
+  "world_origin_xz": [
+    -1350,
+    -447
+  ]
+}
