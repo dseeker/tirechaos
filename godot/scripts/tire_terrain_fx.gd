@@ -21,6 +21,9 @@ var last_rock_position:=Vector3.INF
 var last_rock_time:=-99.0
 var live:=false
 var metrics:Dictionary={}
+var physical_rolling_style:=true
+var presentation:Dictionary={}
+var smoothed_visual_alpha:=0.0
 
 static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool)->Dictionary:
 	if kind not in ["DIRT","GRASS"] or speed<.8 or load_ratio<=0:return {}
@@ -29,8 +32,23 @@ static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool
 	return {"surface":kind,"speed_mps":speed,"slip_mps":slip,"load_ratio":load_ratio,"visual_strength":strength,
 		"clumps":0,"dust":LOW_DUST if low else NATIVE_DUST,"backend":"dust_billboard_only","visual_only":true,"low_cost":low}
 
+## Visual scale, not a granular soil solver. Use actual tire dimensions and
+## mass plus the same observed rolling contact speed/slip/load. Child-bike
+## dust remains smaller and less opaque than an SUV/heavy tire while still
+## retaining fine billboard texture and dramatically separate hard-impact FX.
+static func rolling_presentation(kind:String,speed:float,slip:float,load_ratio:float,radius:float,width:float,mass:float)->Dictionary:
+	var mass_weight:=clampf(log(1.0+maxf(.001,mass))/log(121.0),0.,1.)
+	var slip_weight:=clampf(slip/8.,0.,1.)
+	var load_weight:=clampf(sqrt(maxf(0.,load_ratio))/sqrt(8.),0.,1.)
+	var speed_weight:=clampf(speed/25.,0.,1.)
+	var size_m:=clampf(.075+maxf(.01,width)*.85+maxf(.02,radius)*.24,.115,.60)
+	var alpha:=clampf((.105 if kind=="GRASS" else .19)+mass_weight*.17+slip_weight*.08+load_weight*.045+speed_weight*.035,.085,.48)
+	var velocity_max:=clampf(.45+speed*.08+slip*.18+mass_weight*1.1,.60,4.0)
+	var scale_max:=clampf(.82+speed_weight*.26+slip_weight*.22+load_weight*.22+.15*mass_weight,.85,1.55)
+	return {"actual_tire_radius_m":radius,"actual_tire_width_m":width,"actual_tire_mass_kg":mass,"actual_surface":kind,"actual_speed_mps":speed,"actual_slip_mps":slip,"actual_load_ratio":load_ratio,"quad_m":size_m,"alpha":alpha,"velocity_min_mps":velocity_max*.35,"velocity_max_mps":velocity_max,"scale_min":.52,"scale_max":scale_max,"max_billboard_diameter_m":size_m*scale_max,"visual_only":true,"policy":"dimension and contact scaled rolling dust; no hard-impact change"}
 func initialize(low:bool)->void:
 	low_cost=low
+	physical_rolling_style=not "--legacy-rolling-dust" in OS.get_cmdline_user_args()
 	if DisplayServer.get_name()=="headless":return
 	build_rolling_dust()
 
@@ -59,7 +77,7 @@ func build_rolling_dust()->void:
 	add_child(dust)
 
 func rolling_dust_snapshot()->Dictionary:
-	return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false}
+	return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false,"physical_style":physical_rolling_style,"presentation":presentation.duplicate(true),"actual_quad_m":dust.mesh.size.x if is_instance_valid(dust) and dust.mesh is QuadMesh else 0.,"actual_alpha":dust_material.get_shader_parameter("tint").a if is_instance_valid(dust_material) else 0.,"actual_scale_max":dust.scale_amount_max if is_instance_valid(dust) else 0.}
 
 func reset_run()->void:
 	stop()
@@ -69,6 +87,7 @@ func reset_run()->void:
 	for item in get_tree().get_nodes_in_group(ROCK_GROUP):
 		if item.get_parent()==self:item.queue_free()
 	dust_contact_frames=0
+	presentation.clear();smoothed_visual_alpha=0.
 	if is_instance_valid(dust):dust.restart();dust.emitting=false
 
 func stop()->void:
@@ -129,13 +148,27 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 	metrics.position=LabTrace.vec(point)
 	var direction:=(-forward.normalized()*.83+normal*.64).normalized()
 	metrics.eject_direction=LabTrace.vec(direction)
+	var strength:float=metrics.visual_strength
+	if physical_rolling_style:
+		presentation=rolling_presentation(kind,speed,slip,load_ratio,float(spec.radius),float(spec.width),tire.mass)
+	else:
+		presentation={"actual_tire_mass_kg":tire.mass,"actual_tire_radius_m":float(spec.radius),"actual_tire_width_m":float(spec.width),"actual_surface":kind,"actual_speed_mps":speed,"actual_slip_mps":slip,"actual_load_ratio":load_ratio,"quad_m":.44,"alpha":.66 if kind=="DIRT" else .47,"velocity_min_mps":.8,"velocity_max_mps":1.9+strength*1.35,"scale_min":.5,"scale_max":.7+strength*.64,"max_billboard_diameter_m":.44*(.7+strength*.64),"visual_only":true,"policy":"prior fixed-size rolling dust A/B control"}
 	if is_instance_valid(dust):
-		var strength:float=metrics.visual_strength
 		dust.global_position=point+normal*.035-forward.normalized()*float(spec.radius)*.10
 		dust.direction=(-forward.normalized()*.88+normal*.4).normalized()
-		dust.initial_velocity_max=1.9+strength*1.35
-		dust.scale_amount_max=.7+strength*.64
-		dust_material.set_shader_parameter("tint",Color(.52,.38,.23,.66) if kind=="DIRT" else Color(.58,.50,.34,.47))
+		var quad:=dust.mesh as QuadMesh
+		var target_size:=float(presentation.quad_m)
+		if not is_equal_approx(quad.size.x,target_size):quad.size=Vector2(target_size,target_size)
+		dust.initial_velocity_min=float(presentation.velocity_min_mps)
+		dust.initial_velocity_max=float(presentation.velocity_max_mps)
+		dust.scale_amount_min=float(presentation.scale_min)
+		dust.scale_amount_max=float(presentation.scale_max)
+		# Smooth target opacity under changing actual contact load/slip; no
+		# effect on physical force, source contact eligibility or event trace.
+		var target_alpha:=float(presentation.alpha)
+		smoothed_visual_alpha=lerpf(smoothed_visual_alpha,target_alpha,1.-exp(-dt*12.)) if physical_rolling_style else target_alpha
+		var tint:=Color(.52,.38,.23,smoothed_visual_alpha) if kind=="DIRT" else Color(.58,.50,.34,smoothed_visual_alpha)
+		dust_material.set_shader_parameter("tint",tint)
 		dust.emitting=true
 		dust_contact_frames+=1
 	trace_clock+=dt
@@ -144,6 +177,32 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 		return metrics.duplicate(true)
 	return {}
 
+# Hard contact rubber is separate from fine ordinary rolling dust. Model
+# irregular tiny torn elastomer chips, not a row of recognizable 3D boxes.
+# Physical tire radius sets presentation; collision/score/impulse untouched.
+static func rubber_fleck_presentation(radius:float,strength:float,legacy:bool)->Dictionary:
+	var dims:=Vector3(.058,.012,.024)*clampf(radius/.30,.65,2.3) if legacy else Vector3(clampf(radius*.052,.006,.080),0.,0.)
+	if not legacy:dims=Vector3(dims.x,dims.x*.14,dims.x*.38)
+	var scale_max:=1.0+strength*.2 if legacy else 1.12+strength*.06
+	return {"mesh_kind":"prior rectangular block" if legacy else "tiny irregular tapered rubber sliver","base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.4,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"actual_tire_radius_m":radius,"visual_only":true,"legacy":legacy}
+static func rubber_fleck_mesh(dims:Vector3,legacy:bool)->Mesh:
+	if legacy:
+		var box:=BoxMesh.new();box.size=dims;return box
+	# Six uneven torn edges, tapered and folded through the chip depth.
+	var outline:Array[Vector2]=[Vector2(-.5,-.10),Vector2(-.35,-.43),Vector2(.12,-.50),Vector2(.50,.07),Vector2(.20,.50),Vector2(-.30,.24)]
+	var top:=PackedVector3Array();var bottom:=PackedVector3Array()
+	for i in outline.size():
+		var q:Vector2=outline[i];var fold:=.08*sin(float(i)*1.7)
+		top.append(Vector3(q.x*dims.x,(.35+fold)*dims.y,q.y*dims.z))
+		bottom.append(Vector3(q.x*dims.x,(-.5+fold)*dims.y,q.y*dims.z))
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1,outline.size()-1):
+		for v in [top[0],top[i+1],top[i],bottom[0],bottom[i],bottom[i+1]]:st.add_vertex(v)
+	for i in outline.size():
+		var j:=(i+1)%outline.size()
+		for v in [top[i],top[j],bottom[i],bottom[i],top[j],bottom[j]]:st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
 func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,time:float)->Dictionary:
 	if impulse<=0.0 or incoming.length()<1.2:return {}
 	if last_rock_position.is_finite() and p.distance_to(last_rock_position)<1.25 and time-last_rock_time<.3:return {}
@@ -151,7 +210,9 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	var strength:=clampf(1.0+.22*log(1.0+impulse)+.24*log(1.0+impulse/maxf(.001,mass)),1.1,3.8)
 	var count:=clampi(roundi(22*strength),28,72)
 	if low_cost:count=mini(count,30)
-	var data:Dictionary={"position":LabTrace.vec(p),"speed_mps":incoming.length(),"impulse_ns":impulse,"visual_strength":strength,"particles":count,"visual_only":true,"low_cost":low_cost}
+	var legacy:bool="--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
+	var presentation:=rubber_fleck_presentation(radius,strength,legacy)
+	var data:Dictionary={"position":LabTrace.vec(p),"speed_mps":incoming.length(),"impulse_ns":impulse,"visual_strength":strength,"particles":count,"visual_only":true,"low_cost":low_cost,"rubber_fleck_presentation":presentation}
 	if DisplayServer.get_name()=="headless":return data
 	var active:Array[Node]=[]
 	for node in get_tree().get_nodes_in_group(ROCK_GROUP):
@@ -169,13 +230,19 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	rubber.initial_velocity_min=2.0
 	rubber.initial_velocity_max=4.5+strength*2.1
 	rubber.gravity=Vector3(0,-9.82,0)
-	rubber.scale_amount_min=.4
-	rubber.scale_amount_max=1.0+strength*.2
+	rubber.scale_amount_min=float(presentation.scale_min)
+	rubber.scale_amount_max=float(presentation.scale_max)
 	rubber.angular_velocity_min=-180
 	rubber.angular_velocity_max=180
-	var piece:=BoxMesh.new();piece.size=Vector3(.058,.012,.024)*clampf(radius/.30,.65,2.3)
-	piece.material=LabArena.material(Color("#242423"),0,.86)
+	var d:Array=presentation.base_dimensions_m
+	var piece:=rubber_fleck_mesh(Vector3(d[0],d[1],d[2]),legacy)
+	var mat:=LabArena.material(Color("#242423"),0,.86)
+	if not legacy:mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	if piece is BoxMesh:piece.material=mat
+	else:piece.surface_set_material(0,mat)
 	rubber.mesh=piece
+	var box:=piece.get_aabb().size
+	data["actual_bound_fleck_mesh"]={"type":piece.get_class(),"aabb_m":[box.x,box.y,box.z],"actual_scale_max":rubber.scale_amount_max,"actual_max_extent_m":maxf(maxf(box.x,box.y),box.z)*rubber.scale_amount_max,"actual_particle_count":rubber.amount,"visual_only":true}
 	add_child(rubber);rubber.global_position=p;rubber.add_to_group(ROCK_GROUP);rubber.emitting=true
 	get_tree().create_timer(1.05,false).timeout.connect(func():if is_instance_valid(rubber):rubber.queue_free())
 	return data
