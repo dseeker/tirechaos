@@ -88,7 +88,7 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	if dir.length_squared()<.1:dir=Vector3.RIGHT
 	var strength:float=s.intensity
 	var tint:=Color(.67,.52,.33,.72) if kind==0 else (Color(.50,.54,.56,.63) if kind==1 else Color(.59,.55,.49,.67))
-	tint.a=s.dust_alpha*(.86 if MaterialShardFX.enabled() else 1.)
+	tint.a=s.dust_alpha*(.70 if MaterialShardFX.enabled() and kind==0 else (.86 if MaterialShardFX.enabled() else 1.))
 	var dust:=emitter(s.dust,(dir*.6+Vector3.UP).normalized(),1.1,75,Vector2(.6,2.6+strength*2.0),Vector3(0,.35,0))
 	dust.scale_amount_min=.65
 	dust.scale_amount_max=1.5+strength*.35
