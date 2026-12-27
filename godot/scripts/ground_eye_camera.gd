@@ -47,6 +47,30 @@ static func fixed_pose(cam:Camera3D,terrain:Node3D,subject:Vector3,forward:Vecto
 		if line_clear(cam,terrain,subject,candidate):return {"position":candidate,"clear":true,"exception":true,"strategy":"obstruction_lift","requested_eye_m":eye_m,"requested_distance_m":distance}
 	return {"position":best,"clear":false,"exception":true,"strategy":"obstruction_unresolved","requested_eye_m":eye_m,"requested_distance_m":distance}
 
+# READY is an aiming view, not a side-on tracking composition. Seek the
+# closest rear direction that preserves one physically plausible eye level
+# for all tire sizes. The terrain-only elevation band is independent of the
+# selected tire and leaves the child/giant center pitch meaningfully distinct.
+static func ready_pose(cam:Camera3D,terrain:Node3D,subject:Vector3,forward:Vector3)->Dictionary:
+	var f:=planar(forward)
+	var ground:=height(terrain,subject)
+	var downhill:=Vector3.ZERO
+	if terrain.has_method("normal_at"):
+		var n:Vector3=terrain.call("normal_at",subject.x,subject.z)
+		downhill=Vector3(n.x,0.0,n.z)
+	var preferred:=1.0
+	if downhill.length_squared()>.0001:
+		var toward:=f.signed_angle_to(downhill.normalized(),Vector3.UP)
+		if absf(toward)>.01:preferred=1.0 if toward>0.0 else -1.0
+	for a in [0.0,15.0,30.0,45.0,60.0,78.0,90.0]:
+		for side in [preferred,-preferred]:
+			var rear_angle:float=float(a)*float(side)
+			var candidate:=eye(terrain,subject,f,rear_angle-SIDE_ANGLE,EYE_M,DISTANCE_M)
+			var relative_ground:=candidate.y-EYE_M-ground
+			if relative_ground>=-.75 and relative_ground<=.22 and line_clear(cam,terrain,subject,candidate):
+				return {"position":candidate,"clear":true,"exception":false,"strategy":"ready_rear_ground_eye","requested_eye_m":EYE_M,"requested_distance_m":DISTANCE_M,"ready_rear_angle_deg":rear_angle}
+	return fixed_pose(cam,terrain,subject,f,EYE_M,DISTANCE_M)
+
 static func telemetry(terrain:Node3D,eye_position:Vector3,subject:Vector3,pose:Dictionary)->Dictionary:
 	var delta:=subject-eye_position
-	return {"eye_m":eye_position.y-height(terrain,eye_position),"horizontal_m":Vector2(delta.x,delta.z).length(),"aim_pitch_deg":rad_to_deg(atan2(delta.y,Vector2(delta.x,delta.z).length())),"strategy":pose.get("strategy",""),"exception":pose.get("exception",false),"clear":pose.get("clear",false)}
+	return {"eye_m":eye_position.y-height(terrain,eye_position),"horizontal_m":Vector2(delta.x,delta.z).length(),"aim_pitch_deg":rad_to_deg(atan2(delta.y,Vector2(delta.x,delta.z).length())),"strategy":pose.get("strategy",""),"ready_rear_angle_deg":pose.get("ready_rear_angle_deg",SIDE_ANGLE),"exception":pose.get("exception",false),"clear":pose.get("clear",false)}
