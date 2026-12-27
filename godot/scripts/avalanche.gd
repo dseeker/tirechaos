@@ -158,6 +158,8 @@ var camera_button:Button
 var release_button:Button
 var new_plan_button:Button
 var hud_layout_phase:=""
+var hud_motion_phase:=""
+var hud_motion_tween:Tween
 var hud_layout_size:=Vector2.ZERO
 var hud_viewport:Viewport
 var headless:=false
@@ -1570,6 +1572,9 @@ func _hud_card(canvas:CanvasLayer,id:String)->PanelContainer:
 	style.content_margin_right=12
 	style.content_margin_top=7
 	style.content_margin_bottom=7
+	if HUDMotionReview.active():
+		style=HUDMotionReview.panel_style(HUDMotionReview.CYAN if id=="StormScoreCard" else HUDMotionReview.ACCENT,.72)
+		card.theme=HUDMotionReview.control_theme()
 	card.add_theme_stylebox_override("panel",style)
 	canvas.add_child(card)
 	return card
@@ -1703,6 +1708,9 @@ func _layout_hud() -> void:
 	var pad:=14.0
 	var left_w:=minf(405.0,size.x*.31)
 	var right_w:=minf(302.0,size.x*.29)
+	if HUDMotionReview.active():
+		left_w=minf(360.0,size.x*.28)
+		right_w=minf(270.0,size.x*.24)
 	title_card.position=Vector2(pad,8)
 	title_card.size=Vector2(left_w,65)
 	score_card.position=Vector2(size.x-pad-right_w,8)
@@ -1777,6 +1785,12 @@ func _update_hud() -> void:
 	status_label.tooltip_text=status_label.text
 	count_label.tooltip_text=count_label.text
 	results_label.tooltip_text=results_label.text
+	if HUDMotionReview.active():
+		if hud_motion_phase!=phase:
+			hud_motion_phase=phase
+			hud_motion_tween=HUDMotionReview.phase_fade(self,control_dock,hud_motion_tween)
+		elif HUDMotionReview.reduced(self) and hud_motion_tween:
+			hud_motion_tween.kill();hud_motion_tween=null;control_dock.modulate.a=1.0
 	if is_inside_tree() and is_instance_valid(hud_viewport) and (hud_layout_phase!=phase or hud_layout_size!=hud_viewport.get_visible_rect().size):
 		_layout_hud()
 		_layout_hud.call_deferred()

@@ -13,6 +13,7 @@ const TOP_SCORE_WIDTH:=330.0
 # Actual vector HUD ribbon bounds, shared with the separate objective stack.
 static func objective_span(viewport_size:Vector2)->Vector2:
 	var fit:=minf(viewport_size.x/1280.0,viewport_size.y/720.0)
+	if HUDMotionReview.active():return Vector2(428.0*fit+12.0,viewport_size.x-274.0*fit-12.0)
 	return Vector2(TOP_IDENTITY_RIGHT*fit+12.0,viewport_size.x-TOP_SCORE_WIDTH*fit-12.0)
 var game: Node3D
 var display_speed:=0.0

@@ -2243,7 +2243,7 @@ func _hud() -> void:
 	mid.hide()
 	motion.hide()
 	impact_card.hide()
-	hud_art=DescentHUDArt.new()
+	hud_art=CinematicHUDArt.new() if HUDMotionReview.active() else DescentHUDArt.new()
 	hud_art.game=self
 	root.add_child(hud_art)
 	hud_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2264,6 +2264,9 @@ func _hud() -> void:
 	style.content_margin_right=18
 	style.content_margin_top=12
 	style.content_margin_bottom=10
+	if HUDMotionReview.active():
+		style=HUDMotionReview.panel_style(HUDMotionReview.ACCENT,.77)
+		bottom.theme=HUDMotionReview.control_theme()
 	bottom.add_theme_stylebox_override("panel",style)
 	root.add_child(bottom)
 	var col:=VBoxContainer.new()
@@ -2290,11 +2293,13 @@ func _hud() -> void:
 	line.add_child(modes_button)
 	power_slider=_slider(line,"LAUNCH POWER",2,14,speed)
 	power_readout=power_slider.get_parent().get_child(0)
+	if HUDMotionReview.active():HUDMotionReview.decorate_slider(power_slider,HUDMotionReview.ACCENT)
 	power_slider.value_changed.connect(func(v: float):
 		speed=v
 		_draw_aim())
 	aim_slider=_slider(line,"DIRECTION °",-180,180,0)
 	aim_readout=aim_slider.get_parent().get_child(0)
+	if HUDMotionReview.active():HUDMotionReview.decorate_slider(aim_slider,HUDMotionReview.CYAN)
 	aim_slider.value_changed.connect(func(v: float):
 		aim=deg_to_rad(v-90.0 if _radial_launch() else v)
 		if state=="READY":
@@ -2328,6 +2333,7 @@ func _hud() -> void:
 	line.add_child(replay_button)
 	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
 	if exploration_mode:controls.text="DRAG / RELEASE  ·  SPACE Release / Continue  ·  F7 Explore Map  ·  C Camera  ·  P Pause  ·  V Replay  ·  F12 Settings  ·  NO CAREER RECORDS"
+	if HUDMotionReview.active():controls.add_theme_constant_override("outline_size",2)
 	col.add_child(controls)
 	var special_row:=HBoxContainer.new()
 	special_row.add_theme_constant_override("separation",10)
@@ -2354,6 +2360,7 @@ func _hud() -> void:
 	timing_meter.custom_minimum_size=Vector2(95,18)
 	special_row.add_child(timing_meter)
 	var special_hint:=_label("ONE EARNED EQUIP  •  Q ACTION / B BOOST" if next_gen_career else "PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
+	if HUDMotionReview.active():special_hint.add_theme_constant_override("outline_size",2)
 	special_row.add_child(special_hint)
 	if exploration_mode:
 		career_equip_menu.hide();timing_button.hide();timing_meter.hide();special_hint.hide()
@@ -2406,6 +2413,7 @@ func _objective_label(px:int,tint:Color)->Label:
 	label.add_theme_color_override("font_shadow_color",Color(0,0,0,0.92))
 	label.add_theme_constant_override("shadow_offset_x",2)
 	label.add_theme_constant_override("shadow_offset_y",2)
+	if HUDMotionReview.active():label.add_theme_constant_override("outline_size",2)
 	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	return label
