@@ -1,0 +1,5 @@
+# Source studio exposure correction (review)
+
+Actual native V2 captured source-HDR studio was underexposed; inspected exact raw artifact 17985448779 SHA-256 `78c9e15c9f069ed36525c919c9dc17cc81f82e2a3875edb6ecbb3da7c07a3e5f`. Compared to same actual cameras and lamps in material-only reference: median display luminance on tire-only masks was 23 vs 44 (ultra), 21 vs 38 (performance), 25 vs 48 (wheelbarrow). This was not a user-accepted result; the 45 real HDR garage thumbnail candidates were not installed.
+
+Correct only physical tire product studio camera exposure: f/8 unchanged, 1/125 → 1/60 s and ISO 200 → 320, i.e. 3.33x exposure, +1.74 EV. Preserve original measured HDR bytes, source radiance and lamps. Native camera pose, actual mesh, materials, dimensions, inertia, and game camera remain unchanged. `--tire-source-studio-v2-light` reproduces old physical settings. Compatibility path unchanged; its own existing Web gates remain relevant. Actual candidate raw render outputs still require inspection, especially premium highlights and stock readability. No pixel postprocessing or automatic release.
