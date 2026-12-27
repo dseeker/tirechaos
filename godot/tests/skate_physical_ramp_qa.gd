@@ -19,8 +19,9 @@ func box(p:Vector3,s:Vector3,angle:float,c:Color)->void:
 	var mat:=StandardMaterial3D.new();mat.albedo_color=c;mat.roughness=.85;m.material_override=mat;n.add_child(m)
 func build()->void:
 	arena=Node3D.new();root.add_child(arena)
-	var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("#778ba2");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color("#b1c7d7");env.environment.ambient_light_energy=.7;arena.add_child(env)
-	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-42,-35,0);sun.light_energy=1.2;sun.shadow_enabled=true;arena.add_child(sun)
+	var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("#778ba2");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color("#b1c7d7");env.environment.ambient_light_energy=.32;env.environment.tonemap_mode=Environment.TONE_MAPPER_AGX
+	var exposure:=CameraAttributesPhysical.new();exposure.exposure_aperture=8.0;exposure.exposure_shutter_speed=400;exposure.exposure_sensitivity=100;env.camera_attributes=exposure;arena.add_child(env)
+	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-42,-35,0);sun.light_intensity_lux=70000.0;sun.light_energy=1.0;sun.shadow_enabled=true;arena.add_child(sun)
 	box(Vector3(15,-.31,0),Vector3(70,.62,20),0.0,Color("#687d4d"))
 	box(Vector3(3.2,.72,0),Vector3(5.1,.28,4),.27,Color("#8c7762"))
 	# Actual obstacle beside the path exercises swept camera safety.
@@ -32,7 +33,9 @@ func build()->void:
 	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/rubber.gdshader");mat.set_shader_parameter("radius",.42);mat.set_shader_parameter("width",.25);mat.set_shader_parameter("tread",1.0);mat.set_shader_parameter("carcass",true);mesh.material_override=mat;body.add_child(mesh)
 	var phys:=PhysicsMaterial.new();phys.friction=.7;phys.bounce=.14;body.physics_material_override=phys
 	body.position=Vector3(-1,.43,0);body.freeze=true
-	cam=Camera3D.new();cam.fov=SkateCameraRig.VERTICAL_FOV;cam.near=.08;arena.add_child(cam);cam.current=true
+	cam=Camera3D.new();cam.fov=SkateCameraRig.VERTICAL_FOV;cam.near=.08
+	var physical:=exposure.duplicate() as CameraAttributesPhysical;physical.frustum_focal_length=18.0;physical.frustum_near=.08;cam.attributes=physical
+	arena.add_child(cam);cam.current=true
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-dir="):output=arg.trim_prefix("--capture-dir=")
@@ -74,7 +77,8 @@ func run()->void:
 	check(framed>rows.size()*.94 and air_framed>air_rows.size()*.90,"actual moving subject tracked through true airborne")
 	var sphere_clear:=0
 	for r in rows:sphere_clear+=int(bool(r.camera_sphere_clear))
-	check(sphere_clear==rows.size(),"swept camera sphere never overlaps physical geometry")
+	check(sphere_clear==rows.size(),"swept camera sphere never overlaps physical terrain or moving body")
+	check(rig.emergency_cuts<=3,"no routine emergency camera teleports")
 	check(cam.global_position.is_finite() and cam.global_basis.is_finite(),"camera finite through real movement")
 	var summary:Dictionary={"actual_solver_diagnostic":true,"air_samples":air_rows.size(),"tire_air_vertical_travel_m":tire_travel,"camera_air_vertical_travel_m":camera_travel,"framed":framed,"air_framed":air_framed,"min_ground_eye_m":min_eye,"max_ground_eye_m":max_eye,"max_vertical_step_m":max_step,"safety_count":rig.safety_count,"rows":rows}
 	print("SKATE DAMPED CAMERA ",JSON.stringify(summary if rows.size()<10 else {"air_samples":air_rows.size(),"tire_travel":tire_travel,"camera_travel":camera_travel,"framed":framed,"min_eye":min_eye,"max_eye":max_eye,"safety":rig.safety_count}))

@@ -8,6 +8,8 @@ const FOCAL_MM:=18.0
 const VERTICAL_FOV:=67.38
 const CLEARANCE_M:=.30
 var active:=false
+var first_step:=true
+var emergency_cuts:=0
 var position:=Vector3.ZERO
 var motion:=Vector3.ZERO
 var forward:=Vector3.RIGHT
@@ -23,12 +25,12 @@ static func comfort(cam:Camera3D)->bool:
 	return is_instance_valid(settings) and bool(settings.values.get("reduce_motion",false))
 
 func reset()->void:
-	active=false;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0
+	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
 
 func resume(cam:Camera3D)->void:
 	position=cam.global_position;motion=Vector3.ZERO
 	focal=position-cam.global_basis.z*DISTANCE_M
-	active=true
+	active=true;first_step=true
 
 static func spring(current:float,speed:float,target:float,rate:float,dt:float)->Vector2:
 	# Closed form critically damped spring, stable across frame rates.
@@ -49,7 +51,7 @@ func terrain_y(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,reference
 func sphere_query(cam:Camera3D,p:Vector3,move:Vector3=Vector3.ZERO)->PhysicsShapeQueryParameters3D:
 	probe.radius=.16
 	var q:=PhysicsShapeQueryParameters3D.new()
-	q.shape=probe;q.transform=Transform3D(Basis.IDENTITY,p);q.motion=move;q.collision_mask=1
+	q.shape=probe;q.transform=Transform3D(Basis.IDENTITY,p);q.motion=move;q.collision_mask=7
 	q.collide_with_bodies=true;q.collide_with_areas=false
 	return q
 
@@ -142,18 +144,38 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 	if horizontal_distance>11.0 or horizontal_distance<maxf(1.6,subject_radius+.35) or not visible(cam,terrain,provider,p,candidate):
 		var alternative:=safe_alternative(cam,terrain,provider,p,forward)
 		if alternative.clear:
-			candidate=alternative.position;motion=Vector3.ZERO;safety=true;strategy=alternative.strategy
+			safety=true
+			var target:Vector3=alternative.position
+			# Preserve a continuous camera operator path where a physical
+			# obstacle allows it. Moving tires may pass near the camera;
+			# no per-hit focus changes or routine hard teleports.
+			var bound:=maxf(.22,(flat_v.length()+9.0)*dt)
+			var approach:=old_pos.move_toward(target,bound)
+			approach.y=maxf(approach.y,terrain_y(cam,terrain,provider,approach,p)+CLEARANCE_M)
+			var safe_sweep:=space.cast_motion(sphere_query(cam,old_pos,approach-old_pos))
+			if not first_step and safe_sweep.size()>=2 and safe_sweep[0]>.98 and visible(cam,terrain,provider,p,approach):
+				candidate=approach;motion*=.35;strategy="bounded_"+str(alternative.strategy)
+			elif not first_step and visible(cam,terrain,provider,p,candidate):
+				motion*=.45;strategy="bounded_hold"
+			else:
+				# Actual initial mount or blocked geometry with no safe
+				# continuous eye. Mark emergency correction, not a cut
+				# caused by the contact/score/audio event itself.
+				candidate=target;motion=Vector3.ZERO;strategy="initial_mount" if first_step else "emergency_"+str(alternative.strategy)
+				emergency_cuts+=int(not first_step)
 		else:
 			safety=true;strategy="bounded_unresolved"
 	if not space.intersect_shape(sphere_query(cam,candidate),1).is_empty():
 		safety=true;strategy="sphere_overlap_guard"
 		if space.intersect_shape(sphere_query(cam,old_pos),1).is_empty():candidate=old_pos
 		else:
+			emergency_cuts+=int(not first_step)
 			for lift in [.4,.8,1.4,2.4,4.0,7.0]:
 				var lifted:=candidate+Vector3.UP*float(lift)
 				if space.intersect_shape(sphere_query(cam,lifted),1).is_empty():candidate=lifted;break
 		motion=Vector3.ZERO
 	if safety:safety_count+=1
+	first_step=false
 	position=candidate
 	cam.global_position=position
 	var target_focus:=p+flat_v*minf(.022,.55/maxf(.1,flat_v.length()))
@@ -165,6 +187,6 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 		focal=p
 		var direct:=p-position
 		if direct.length()>.1:cam.look_at(p,Vector3.UP if absf(direct.normalized().dot(Vector3.UP))<.995 else forward)
-	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
+	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
 
 func snapshot()->Dictionary:return last.duplicate()

@@ -95,14 +95,24 @@ func run()->void:
 	var observed_motion:=initial.distance_to(body.global_position)
 
 	var rig:SkateCameraRig=g.director.skate if geographic() else (g.camera.skate if scene_id=="tire_lab" else g.skate)
-	var sampled:=0;var framed:=0;var low:=0;var safe:=0
+	var sampled:=0;var framed:=0;var low:=0;var safe:=0;var captured_low:=false;var safety_exceptions:=0;var max_continuous_step:=0.0
 	for i in 180:
 		await physics_frame
 		if scene_id=="avalanche" and is_instance_valid(g.formation_subject):body=g.formation_subject
 		if not rig.active or rig.last.is_empty():continue
 		sampled+=1;framed+=int(bool(rig.last.framed));safe+=int(bool(rig.last.camera_sphere_clear))
-		low+=int(float(rig.last.ground_eye_m)<1.3 and float(rig.last.ground_eye_m)>=.27)
+		var near_now:=float(rig.last.ground_eye_m)<1.3 and float(rig.last.ground_eye_m)>=.27
+		low+=int(near_now);safety_exceptions+=int(bool(rig.last.safety))
+		if not str(rig.last.strategy).begins_with("emergency") and rig.last.strategy not in ["initial_mount","sphere_overlap_guard"]:max_continuous_step=maxf(max_continuous_step,float(rig.last.camera_step_m))
+		if near_now and not captured_low and bool(rig.last.framed):
+			paused=true
+			var low_before:=snapshot()
+			RenderingServer.render_loop_enabled=true;await drawn()
+			var low_im:=root.get_texture().get_image()
+			check(low_im!=null and not low_im.is_empty() and low_im.save_png(out.path_join("actual-near-ground-skate.png"))==OK and snapshot()==low_before,"actual near-ground live frame and unchanged state")
+			paused=false;RenderingServer.render_loop_enabled=false;captured_low=true
 	check(sampled>60 and framed>sampled*.90 and low>sampled*.55 and safe==sampled,"real default Skate ground-relative and actual tire framed")
+	check(rig.emergency_cuts<=3 and max_continuous_step<1.6,"no routine unsafe camera jumps in actual rolling view")
 	paused=true
 	var physical_before:=snapshot()
 	RenderingServer.render_loop_enabled=true
@@ -117,7 +127,7 @@ func run()->void:
 	elif scene_id=="avalanche":check(g.camera_view==1,"real manual storm formation selection")
 	elif scene_id=="tire_lab":check(g.camera.view==LabCamera.View.FORMATION,"real lab formation selection")
 	else:check(g.drone_enabled,"real C formation selection")
-	var row:Dictionary={"mode":scene_id,"actual_player_launch":true,"actual_motion_m":observed_motion,"samples":sampled,"framed":framed,"low":low,"sphere_safe":safe,"physical":physical_before,"source_sha":source}
+	var row:Dictionary={"mode":scene_id,"actual_player_launch":true,"actual_motion_m":observed_motion,"samples":sampled,"framed":framed,"low":low,"sphere_safe":safe,"safety_exceptions":safety_exceptions,"emergency_cuts":rig.emergency_cuts,"max_continuous_step_m":max_continuous_step,"actual_low_screenshot":captured_low,"physical":physical_before,"source_sha":source}
 	var f:=FileAccess.open(out.path_join("skate-mode-review.json"),FileAccess.WRITE);f.store_string(JSON.stringify(row,"  "))
 	print("ACTUAL MODE SKATE ",JSON.stringify(row))
 	quit(1 if failures>0 else 0)
