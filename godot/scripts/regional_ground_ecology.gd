@@ -65,6 +65,13 @@ var max_incremental_build_ms:=0.
 var stable_faded_reclaims:=0
 var stable_faded_reclaimed_roots:=0
 var stable_borrowed_builds:=0
+# Web-only bounded near-turf prefetch follows the actual nearby tire as
+# well as the current camera. This covers the READY-to-impact eye swing.
+const TIRE_CLOSE_GUARD_M:=22.5
+var stable_tire:=Vector3.INF
+var stable_last_tire_guard:=Vector2.INF
+var stable_tire_guard_builds:=0
+var stable_tire_guard_roots:=0
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
@@ -457,6 +464,7 @@ func _sync_close(at:Vector2,force:bool)->int:
 	return built
 
 func step(delta:float,tire:Vector3,motion:float)->void:
+	stable_tire=tire
 	clock+=delta;next_sync+=delta
 	for m in mats:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
@@ -476,7 +484,7 @@ func snapshot()->Dictionary:
 	var blocked_near:=0
 	for tier in budget_blocked.values():
 		if tier==(1 if stable_stream else 2):blocked_near+=1
-	return {"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
+	return {"tire_close_guard_active":_stable_tire_guard_center().is_finite(),"tire_close_guard_builds":stable_tire_guard_builds,"tire_close_guard_roots":stable_tire_guard_roots,"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
 
 # Stable visual streaming policy: independent deterministic root strata. The
 # sparse core never changes mesh as the camera moves. Additional detail and
@@ -506,6 +514,16 @@ func _stable_priority_radius(layer:int)->float:
 	# Reserve enough for the actual near-camera footprint, even during a late
 	# frame or a legitimate large camera/Free Explore jump.
 	return [32.0,32.0,24.0][layer]
+
+func _stable_tire_guard_center()->Vector2:
+	if not low or not stable_stream or not stable_tire.is_finite():return Vector2.INF
+	var t:=Vector2(stable_tire.x,stable_tire.z)
+	return t if center.distance_to(t)<=12.0 else Vector2.INF
+
+func _stable_tire_guard_has(pt:Vector2,layer:int)->bool:
+	if layer!=2:return false
+	var t:=_stable_tire_guard_center()
+	return t.is_finite() and pt.distance_to(t)<=TIRE_CLOSE_GUARD_M
 
 func _stable_set_camera(pos:Vector3)->void:
 	stream_camera=pos
@@ -590,7 +608,7 @@ func _stable_reclaim_faded(layer:int,plan:Dictionary,dist:float)->void:
 		var candidates:Array[Vector2i]=[]
 		var far_guard:=maxf(_stable_priority_radius(donor)+1.0,_stable_ranges(donor).y+_stable_size(donor)*.707107+1.0)
 		for k in stable_layers[donor]:
-			if _stable_cell_center(k,donor).distance_to(center)>far_guard:candidates.append(k)
+			if _stable_cell_center(k,donor).distance_to(center)>far_guard and not _stable_tire_guard_has(_stable_cell_center(k,donor),donor):candidates.append(k)
 		candidates.sort_custom(func(a,b):return _stable_cell_center(a,donor).distance_squared_to(center)>_stable_cell_center(b,donor).distance_squared_to(center))
 		for k in candidates:
 			if _stable_fits(layer,plan,dist):return
@@ -668,7 +686,10 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 	var moved:=center.distance_to(last_center) if last_center.is_finite() else INF
 	if moved>14.0:prime_now=true
 	var waiting_near:=budget_blocked.values().has(1)
-	if not force and not prime_now and moved<2.0 and pending==0 and close_pending==0 and not waiting_near:return
+	var tire_guard:=_stable_tire_guard_center()
+	var tire_guard_moved:=tire_guard.is_finite() and (not stable_last_tire_guard.is_finite() or tire_guard.distance_to(stable_last_tire_guard)>=2.0)
+	if not force and not prime_now and moved<2.0 and pending==0 and close_pending==0 and not waiting_near and not tire_guard_moved:return
+	stable_last_tire_guard=tire_guard
 	# Near-priority budget-denied cells are not permanently cached: retry
 	# after any changed residency or urgent prefetch, even at a settled eye.
 	if waiting_near:
@@ -676,14 +697,14 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 			if int(budget_blocked[k])==1:budget_blocked.erase(k)
 	last_center=center
 	stable_priming=prime_now or force
-	if force or prime_now or not budget_anchor.is_finite() or center.distance_to(budget_anchor)>=2.0:
+	if force or prime_now or tire_guard_moved or not budget_anchor.is_finite() or center.distance_to(budget_anchor)>=2.0:
 		budget_blocked.clear();budget_anchor=center
 	var start:=Time.get_ticks_usec()
 	var dropped_before:=stable_evictions
 	for layer in 3:
 		var exit_range:=_stable_exit_radius(layer)
 		for key in stable_layers[layer].keys():
-			if _stable_cell_center(key,layer).distance_to(center)>exit_range:
+			if _stable_cell_center(key,layer).distance_to(center)>exit_range and not _stable_tire_guard_has(_stable_cell_center(key,layer),layer):
 				_stable_drop(key,layer)
 		for key in stable_natural_empty[layer].keys():
 			if _stable_cell_center(key,layer).distance_to(center)>exit_range:stable_natural_empty[layer].erase(key)
@@ -699,12 +720,16 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 	# immutable density/triangle allocation; core can't evict detail or turf.
 	for layer in [2,1,0]:
 		var size:=_stable_size(layer);var radius:=_stable_load_radius(layer)
-		var first:=_key(center-Vector2.ONE*radius,size);var end:=_key(center+Vector2.ONE*radius,size)
+		var lower:=center-Vector2.ONE*radius;var upper:=center+Vector2.ONE*radius
+		if layer==2 and tire_guard.is_finite():
+			var a:=tire_guard-Vector2.ONE*TIRE_CLOSE_GUARD_M;var b:=tire_guard+Vector2.ONE*TIRE_CLOSE_GUARD_M
+			lower=Vector2(minf(lower.x,a.x),minf(lower.y,a.y));upper=Vector2(maxf(upper.x,b.x),maxf(upper.y,b.y))
+		var first:=_key(lower,size);var end:=_key(upper,size)
 		var keys:Array[Vector2i]=[]
 		for x in range(first.x,end.x+1):
 			for z in range(first.y,end.y+1):
 				var key:=Vector2i(x,z);var pt:=_stable_cell_center(key,layer)
-				if pt.distance_to(center)>radius:continue
+				if pt.distance_to(center)>radius and not _stable_tire_guard_has(pt,layer):continue
 				if not Rect2(profile.minimum-Vector2.ONE*size,profile.dimensions()+Vector2.ONE*size*2).has_point(pt):continue
 				if stable_layers[layer].has(key) or stable_natural_empty[layer].has(key):continue
 				if stable_reclaimed_hold[layer].has(key):
@@ -712,7 +737,7 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 					# Re-enable before its nearest root can enter the fade band,
 					# or earlier once actual foreground guard reaches it.
 					var wake_radius:=maxf(_stable_priority_radius(layer),_stable_ranges(layer).y+size*.707107+2.0)
-					if pt.distance_to(center)>wake_radius:continue
+					if pt.distance_to(center)>wake_radius and not _stable_tire_guard_has(pt,layer):continue
 					stable_reclaimed_hold[layer].erase(key)
 				keys.append(key)
 		keys.sort_custom(func(a,b):return _stable_cell_center(a,layer).distance_squared_to(center)<_stable_cell_center(b,layer).distance_squared_to(center))
@@ -720,7 +745,10 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 		for key in keys:
 			var blocked_id:=Vector3i(layer,key.x,key.y)
 			if budget_blocked.has(blocked_id):continue
-			var dist:=_stable_cell_center(key,layer).distance_to(center)
+			var cell_center:=_stable_cell_center(key,layer)
+			var eye_dist:=cell_center.distance_to(center)
+			var tire_prefetch:=_stable_tire_guard_has(cell_center,layer)
+			var dist:=minf(eye_dist,cell_center.distance_to(tire_guard)) if tire_prefetch else eye_dist
 			var immediate:=force or dist<=_stable_priority_radius(layer)
 			var frame_cap:=1 if layer==2 else 2
 			if not immediate and (built>=frame_cap or (built>0 and Time.get_ticks_usec()-start>=14000)):
@@ -736,6 +764,8 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 				budget_blocked[blocked_id]=int(dist<=_stable_priority_radius(layer));budget_rejections+=1;continue
 			if not _stable_within_layer(layer,plan,dist):stable_borrowed_builds+=1
 			_stable_add(key,layer,plan);built+=1
+			if tire_prefetch and eye_dist>radius:
+				stable_tire_guard_builds+=1;stable_tire_guard_roots+=int(plan.count)
 	if prime_now:stable_primes+=1
 	stable_priming=false
 	peak_cells=maxi(peak_cells,live.size());peak_instances=maxi(peak_instances,instances);peak_triangles=maxi(peak_triangles,triangles)
@@ -746,6 +776,7 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 
 func prime_tire(pos:Vector3)->void:
 	if not stable_stream:return
+	stable_tire=pos
 	var jump:=not last_tire_prime.is_finite() or planar_gap(last_tire_prime,pos)>24.0
 	last_tire_prime=pos
 	if jump:_stable_sync(pos,false,true)
