@@ -1,0 +1,140 @@
+name: Actual two independent road tire source photo review
+on:
+  push:
+    branches: [godot/career-road-tire-photo-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [prior,observed]
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Exact actual CC BY source details and lossless raw imported data
+        run: |
+          set -euo pipefail
+          mkdir -p review/studio review/gameplay review/thumbnails
+          python -m pip install numpy scipy Pillow
+          python godot/tools/build_road_tread_photo_residuals.py --source-dir godot/assets/career_tires/source_art/road_tread --out review/reproduced.png
+          python - <<'PY'
+          from PIL import Image
+          import numpy as np
+          a=np.asarray(Image.open('review/reproduced.png'));b=np.asarray(Image.open('godot/assets/career_tires/source_art/road_tread/road_tread_photo_residual.png'));assert np.array_equal(a,b);print('PASS exact observed road photographic residual reproduction')
+          PY
+          sudo apt-get -qq update
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          godot --headless --path godot --script tests/web_exact_data_texture_qa.gd -- --exact-data-texture=res://assets/career_tires/source_art/road_tread/road_tread_photo_residual.png 2>&1 | tee review/data.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/data.log
+      - name: All 15 actual hollow nominal geometry, materials and solver traces
+        run: |
+          set -euo pipefail
+          args=(); if [[ "${{ matrix.arm }}" == prior ]]; then args+=(--tire-road-photo-baseline); fi
+          for script in test_career_source_art_material career_tire_art_qa career_catalog_physics_qa; do
+            XDG_DATA_HOME="$RUNNER_TEMP/qa-$script" XDG_CONFIG_HOME="$RUNNER_TEMP/config-$script" timeout 480s godot --headless --path godot --fixed-fps 60 --script "tests/$script.gd" -- --capture-mode "${args[@]}" 2>&1 | tee "review/$script.log"
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' "review/$script.log"
+          done
+          grep '^CATALOG ' review/career_catalog_physics_qa.log > review/physical.log
+          test "$(wc -l < review/physical.log)" = 18
+      - name: Actual all 15 same-light native studio views and real road tire gameplay
+        run: |
+          set -euo pipefail
+          args=(); if [[ "${{ matrix.arm }}" == prior ]]; then args+=(--tire-road-photo-baseline); fi
+          timeout 600s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/career_source_art_all15_views.gd -- "--capture-dir=$PWD/review/studio" "${args[@]}" 2>&1 | tee review/studio.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/studio.log
+          test "$(find review/studio -name '*.png' | wc -l)" = 45
+          XDG_DATA_HOME="$RUNNER_TEMP/native-game" XDG_CONFIG_HOME="$RUNNER_TEMP/native-config" timeout 720s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script tests/road_photo_gameplay_views.gd -- "--capture-dir=$PWD/review/gameplay" --capture-mode "${args[@]}" 2>&1 | tee review/gameplay.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/gameplay.log
+          test "$(find review/gameplay -name '*.png' | wc -l)" = 4
+          if [[ "${{ matrix.arm }}" == observed ]]; then
+            timeout 300s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script tests/tire_livery_thumbnail_views.gd -- "--capture-dir=$PWD/review/thumbnails" "--thumbnail-source=$GITHUB_SHA" --start=4 --end=5 2>&1 | tee review/thumbnail.log
+            ! grep -E 'SCRIPT ERROR:|Shader compilation failed|^FAIL' review/thumbnail.log
+            test "$(find review/thumbnails -name '*.png' | wc -l)" = 6
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-road-source-native-${{ matrix.arm }}
+          path: review/
+  compare:
+    runs-on: ubuntu-24.04
+    needs: native
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-road-source-native-prior
+          path: prior
+      - uses: actions/download-artifact@v5
+        with:
+          name: tire-road-source-native-observed
+          path: observed
+      - name: Exact other 13 real native tire captures and all physical/optical traces
+        run: |
+          python -m pip install numpy Pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np,re,json
+          pattern=r', "launch_frame_height_px": ([0-9.]+)'
+          a=Path('prior/physical.log').read_text().splitlines();b=Path('observed/physical.log').read_text().splitlines();assert len(a)==len(b)==18
+          for x,y in zip(a,b):
+             assert abs(float(re.search(pattern,x).group(1))-float(re.search(pattern,y).group(1)))<.01
+             assert re.sub(pattern,'',x)==re.sub(pattern,'',y)
+          print('PASS all18 actual physical traces exact')
+          for tag in ['SOURCE ART STUDIO ','SOURCE ART DETAIL ','SOURCE ART MACRO ']:
+             def rows(arm):
+               r=[json.loads(l.split(tag,1)[1]) for l in open(arm+'/studio.log') if tag+'{' in l]; assert len(r)==15;return [(x['id'],x['camera'],x['camera_size']) for x in r]
+             assert rows('prior')==rows('observed')
+          files=list(Path('prior/studio').rglob('*.png'));assert len(files)==45
+          unchanged=0
+          for f in files:
+             q=f.relative_to('prior/studio');a=np.asarray(Image.open(f));b=np.asarray(Image.open(Path('observed/studio')/q))
+             if 'mini_car' not in str(q) and 'luxury_car' not in str(q):assert np.array_equal(a,b),q;unchanged+=1
+          assert unchanged==39;print('PASS 39 actual native images for 13 unaffected classes pixel-identical; exact optical cameras')
+          PY
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tire: [mini_car,luxury_car]
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual public WebGL compatibility developer garage, select real tire and natural launch
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Parse Error:' review/import.log
+          python godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/pages" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/build.log
+          python -m pip install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python godot/tools/test_web.py --world-preview --road-photo-smoke '${{ matrix.tire }}' --dist "$RUNNER_TEMP/pages" --out "$PWD/review/browser"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tire-road-source-web-${{ matrix.tire }}
+          path: review/

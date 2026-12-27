@@ -184,6 +184,7 @@ def main():
     p.add_argument('--lens-smoke', action='store_true', help='Exercise opt-in reduced optical pass through the real keyboard; not a terminal gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
     p.add_argument('--world-preview', action='store_true', help='explicit separate regional preview smoke; does not replace stable full terminal gate')
+    p.add_argument('--road-photo-smoke',choices=('mini_car','luxury_car'),help='Actual developer garage tire selection and natural launch')
     p.add_argument('--world-preview-full', action='store_true', help='require real terminal and automatic retry in the v0.4 world tour; not smoke-only')
     args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
     if args.world_preview_full and not args.world_preview: p.error("--world-preview-full requires --world-preview")
@@ -289,6 +290,28 @@ def main():
                 page.keyboard.type('chaosdev', delay=80)
                 dev=wait('()=>window.__tireChaosStatus?.developer_mode === true && window.__tireChaosStatus?.career_garage_visible === true','developer_on')
                 assert dev['career_mode']==2 and dev['career_available_tires']==15 and dev['career_available_stages']==6 and dev['stage_score']==0,dev
+                if args.road_photo_smoke:
+                    target=args.road_photo_smoke
+                    dev=wait('()=>!!window.__tireChaosStatus?.garage_visible_card_centers && !!window.__tireChaosStatus?.garage_scroll_center_normalized','road_photo_cards_ready')
+                    for i in range(8):
+                        if target in dev['garage_visible_card_centers']:break
+                        rect=page.locator('#canvas').bounding_box();u,v=dev['garage_scroll_center_normalized'];page.mouse.move(rect['x']+u*rect['width'],rect['y']+v*rect['height']);page.mouse.wheel(0,280)
+                        page.wait_for_timeout(600);dev=page.evaluate('window.__tireChaosStatus');samples[f'road_photo_scroll_{i}']=dev
+                    assert target in dev['garage_visible_card_centers'],dev
+                    click_settings_point(dev['garage_visible_card_centers'][target])
+                    equipped=wait(f'()=>window.__tireChaosStatus?.career_selected_tire==={json.dumps(target)}','road_photo_equipped')
+                    page.screenshot(path=str(args.out/'02c-road-photo-garage.png'),timeout=120000)
+                    click_settings_point(equipped['garage_load_center_normalized'])
+                    ready=wait(f'()=>window.__tireChaosStatus?.career_selected_tire==={json.dumps(target)} && window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.career_garage_visible===false','road_photo_ready')
+                    page.screenshot(path=str(args.out/'02d-road-photo-ready.png'),timeout=120000)
+                    page.locator('#canvas').focus();page.keyboard.press('Space')
+                    moving=wait(f'()=>window.__tireChaosStatus?.career_selected_tire==={json.dumps(target)} && window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4','road_photo_moving')
+                    assert moving['tire_speed']>0 and moving['developer_mode'] is True,moving
+                    page.screenshot(path=str(args.out/'03-road-photo-rolling.png'),timeout=120000)
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    print('WEB REAL ROAD SOURCE TIRE SELECTION AND LAUNCH PASSED',target,flush=True)
+                    return
                 page.locator('#canvas').focus(); page.keyboard.type('chaosdev', delay=80)
                 restored=wait('()=>window.__tireChaosStatus?.developer_mode === false && window.__tireChaosStatus?.career_garage_visible === true','developer_off')
                 assert restored['career_mode']==data['career_mode'] and restored['biome']==data['biome'] and restored['career_selected_tire']==data['career_selected_tire'] and restored['career_available_tires']==data['career_available_tires'] and restored['career_available_stages']==data['career_available_stages'] and restored['stage_score']==0 and restored['shots']==5,restored
