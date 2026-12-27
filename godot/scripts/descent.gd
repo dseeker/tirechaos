@@ -1511,6 +1511,51 @@ func _scenery_impacts(after:Vector3)->void:
 			_dust_cloud(point,true)
 			if incoming.length()>7.5:_highlight(point,incoming.length(),body)
 
+# The photographed Dingle source wall is a native multi-shape static body,
+# not the conventional authored scenery group. Route genuine accepted Jolt
+# manifold contacts to existing game feedback, never use wall-body origin or
+# an estimated body-entered impulse. One ledger key for the whole wall.
+func _dingle_source_wall_manifold_impact()->void:
+	if not OS.get_cmdline_user_args().has("--irish-dingle-source-wall-impact") or world.dingle_pilot_art==null:return
+	var source=world.dingle_pilot_art.source_wall
+	if source==null or not is_instance_valid(source.body) or not bool(source.report.get("exact_render_collision_vertex_array",false)):return
+	if time-fixed_hit_clock<=.35:return
+	var best:Dictionary={}
+	for c in tire.surface_manifolds:
+		if c.collider!=source.body or not source.is_source_shape(int(c.get("collider_shape",-1))):continue
+		if not is_finite(float(c.impulse)) or float(c.impulse)<=float(best.get("impulse",0.)):continue
+		best=c
+	if best.is_empty():return
+	var incoming:Vector3=best.incoming
+	var after:Vector3=best.velocity
+	var point:Vector3=best.point
+	var impulse:float=best.impulse
+	if not incoming.is_finite() or not after.is_finite() or not point.is_finite() or incoming.length()<1.2 or impulse/maxf(tire.mass,.001)<.25:return
+	# The first old child-bike glancing patch had multiple real impulses in
+	# one tick. Normalize by incoming momentum and actual vector deflection;
+	# a shallow brush is not a scored crash, irrespective of tire mass.
+	var actual_delta_v:float=(after-incoming).length()
+	# A loaded support manifold may carry force while body motion barely
+	# changes. It must not be a cinematic or scored impact.
+	if actual_delta_v<.25:return
+	var impact_fraction:=impulse/maxf(tire.mass*incoming.length(),.001)
+	var deflection_deg:=rad_to_deg(incoming.angle_to(after)) if after.length()>.2 else 180.
+	if impact_fraction<.30 and deflection_deg<20.:return
+	fixed_hit_clock=time
+	fixed_hit_count+=1
+	var id:="rigid:dingle-source-wall"
+	if next_gen_career and _career_hit(id,"RIGID SCENERY",incoming.length(),impulse,"solver_manifold"):_bonus(45,"SCENERY IMPACT")
+	_record_impact("STONE WALL DEFLECTION",incoming.length(),impulse,point)
+	event("dingle_source_wall_impact",{"target":id,"shape_index":int(best.collider_shape),"actual_source_shape":true,"position":LabTrace.vec(point),"incoming_mps":LabTrace.vec(incoming),"after_mps":LabTrace.vec(after),"solver_impulse_ns":impulse,"actual_tire_mass_kg":tire.mass,"actual_contact_speed_mps":incoming.length(),"actual_normalized_impulse":impact_fraction,"actual_delta_v_mps":actual_delta_v,"actual_deflection_deg":deflection_deg,"score":stage_score,"evidence_type":"solver_manifold","physical_state_changed":false})
+	challenges.ricochet(self,source.body,incoming,after)
+	foley.impact.call_deferred(point,2,incoming.length())
+	event("audio_cue",{"cue":"source_stone_impact","speed":incoming.length(),"position":LabTrace.vec(point)})
+	if incoming.length()>7.5 or impact_fraction>=.65 or deflection_deg>=50.:
+		# An entire long wall's body origin is unrelated to the actual hit.
+		# A null follow target retains the actual fixed contact anchor.
+		_highlight(point,incoming.length(),null,id)
+		_dust_cloud.call_deferred(point,true)
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
@@ -1533,6 +1578,7 @@ func _physics_process(delta: float) -> void:
 	world.sync_region(p,v)
 	if world.regional_profile and tick%6==0:_activate_regional_cartons(p,v)
 	_scenery_impacts(v)
+	_dingle_source_wall_manifold_impact()
 	for body in world.voxel_outcrops:
 		if is_instance_valid(body) and p.distance_squared_to(body.global_position)<pow(body.radius_m*2.0+2.0,2.0):body.observe_manifolds(tire)
 	top_speed=maxf(top_speed,v.length())
