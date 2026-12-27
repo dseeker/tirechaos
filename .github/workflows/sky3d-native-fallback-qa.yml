@@ -1,0 +1,84 @@
+name: Sky3D strict native fallback and teardown review
+on:
+  push:
+    branches: ['godot/sky3d-native-fallback-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [compatibility-fallback, negative-flag-fallback]
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact Godot and verified upstream plugin
+        run: |
+          set -euo pipefail
+          mkdir -p review/frames
+          git rev-parse HEAD | tee review/commit.txt
+          if [[ "${{ matrix.arm }}" != missing-addon-fallback ]]; then
+            python3 godot/tools/install_sky3d.py | tee review/plugin-pin.log
+            python3 godot/tools/install_sky3d.py | tee -a review/plugin-pin.log
+            sha256sum godot/addons/sky_3d/src/SkyDome.gd godot/addons/sky_3d/shaders/SkyMaterial.gdshader | tee review/upstream-sha.txt
+          fi
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+      - name: Actual ordinary stage, fixed camera/input and plugin fallback
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          FLAGS=(--v04-world-preview "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
+          ARM="${{ matrix.arm }}"
+          STAGE=0
+          [[ "$ARM" != caldera-* ]] || STAGE=3
+          FLAGS+=("--sky-stage=$STAGE")
+          if [[ "$ARM" == *upstream ]]; then FLAGS+=(--sky3d-native-review --expect-sky3d); fi
+          if [[ "$ARM" == compatibility-fallback || "$ARM" == negative-flag-fallback ]]; then FLAGS+=(--sky3d-native-review); fi
+          if [[ "$ARM" == negative-flag-fallback ]]; then FLAGS+=(--sky3d-native-off); fi
+          if [[ "$ARM" == negative-flag-fallback ]]; then
+            timeout 900 "$G" --headless --path godot --fixed-fps 120 --audio-driver Dummy --script res://tests/sky3d_actual_ab.gd -- "${FLAGS[@]}" 2>&1 | tee review/run.log
+          else
+            sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+            METHOD=forward_plus; DRIVER=vulkan
+            if [[ "$ARM" == compatibility-fallback ]]; then METHOD=gl_compatibility; DRIVER=opengl3; fi
+            timeout 3600 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --rendering-method "$METHOD" --rendering-driver "$DRIVER" --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/sky3d_actual_ab.gd -- "${FLAGS[@]}" "--capture-dir=$PWD/review/frames" 2>&1 | tee review/run.log
+          fi
+          python3 - <<'PY'
+          import json, pathlib,struct
+          p=pathlib.Path('review');lines=(p/'run.log').read_text().splitlines()
+          def take(prefix):return next(json.loads(l[len(prefix):]) for l in lines if l.startswith(prefix))
+          s=take('SKY_SUMMARY ');b=take('SKY_BACKEND ');light=take('SKY_LIGHT ')
+          assert s['failures']==0 and s['save_preserved'] and s['path']>=12
+          arm='${{ matrix.arm }}'
+          assert b['actual']==arm.endswith('upstream') and b['expected']==b['actual']
+          assert bool(b['terrain_contact'])
+          if b['actual']:
+              assert b['shader']=='res://addons/sky_3d/shaders/SkyMaterial.gdshader'
+              cloud=take('SKY_CLOUD ');assert cloud['before']!=cloud['after']
+          else:
+              assert 'SkyMaterial.gdshader' not in b['shader']
+          captures=[json.loads(l[len('SKY_CAPTURE '):]) for l in lines if l.startswith('SKY_CAPTURE ')]
+          if arm!='negative-flag-fallback':
+              by={c['label']:c for c in captures}
+              for name in ('00-ready','01-drone-ready','02-roll-12m'):
+                  assert name in by
+                  png=(p/'frames'/f'{name}.png').read_bytes()[:24]
+                  assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(1280,720)
+              assert by['00-ready']['tire']==by['01-drone-ready']['tire']
+          (p/'capture_records.json').write_text(json.dumps(captures,indent=2))
+          (p/'summary.json').write_text(json.dumps({'summary':s,'backend':b,'light':light},indent=2))
+          PY
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/run.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky3d-${{ matrix.arm }}-actual
+          path: review/
