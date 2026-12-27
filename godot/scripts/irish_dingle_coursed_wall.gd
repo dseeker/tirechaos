@@ -6,6 +6,7 @@ extends RefCounted
 const FLAG="--irish-dingle-coursed-wall"
 const SOURCE_AO_FLAG="--irish-dingle-coursed-wall-open-ao"
 const INFILL_FLAG="--irish-dingle-coursed-wall-infill"
+const CAP_SEAT_FLAG="--irish-dingle-coursed-wall-cap-seat"
 const INFILL_STEP=.04
 const INFILL_LEVELS=[.045,.075,.09,.105,.135,.165,.18,.195,.225,.255,.27,.285,.315,.345,.36]
 const ASSET="res://assets/elevation/irish_dingle_native/actual-atlantic-wall-palette-v1.glb"
@@ -90,6 +91,12 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
  var uses:Dictionary={}
  var infill_requested:bool=INFILL_FLAG in OS.get_cmdline_user_args() and "--no-irish-dingle-coursed-wall-infill" not in OS.get_cmdline_user_args()
  var infill_reports:Array=[]
+ var cap_requested:bool=CAP_SEAT_FLAG in OS.get_cmdline_user_args() and "--no-irish-dingle-coursed-wall-cap-seat" not in OS.get_cmdline_user_args()
+ var cap_reports:Array=[]
+ var cap_shift_count:=0;var cap_replace_count:=0;var cap_total_shift:=0.;var cap_max_shift:=0.
+ var cap_bottom:Dictionary={}
+ if cap_requested:
+  for m in source_meshes:cap_bottom[str(m.name)]=actual_source_center_bottom(m)
  for sp in spans:
   var start:Vector2=sp.start;var end:Vector2=sp.end;var length:float=sp.length;var path_dir:Vector2=(end-start).normalized();var cross:=Vector2(-path_dir.y,path_dir.x)
   # Three shallow interlocked courses. Stone sizes vary, horizontal joints
@@ -98,7 +105,17 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
   # seat in actual ground, no floating AABB centring. Top is irregular.
   var batches:Array[Dictionary]=[]
   for m in source_meshes:batches.append({"verts":PackedVector3Array(),"normal":PackedVector3Array(),"tangent":PackedFloat32Array(),"uv":PackedVector2Array(),"indices":PackedInt32Array()})
+  var cap_support:=PackedByteArray();var cap_heights:=PackedFloat32Array();var cap_step:=0.
+  var cap_span:Array=[]
   for row in 3:
+   if cap_requested and row==2:
+    var support_cols:=ceili(length/INFILL_STEP);cap_step=length/float(support_cols)
+    cap_heights.resize(support_cols);cap_support.resize(support_cols*INFILL_LEVELS.size())
+    for col in support_cols:
+     var source_q:=start+path_dir*((float(col)+.5)*cap_step)
+     cap_heights[col]=profile.height(source_q.x,source_q.y)
+    # Exact already-authored lower course triangles, no AABB support proxy.
+    for d in batches:raster_wall_faces(d,start,path_dir,cap_heights,cap_support,cap_step)
    var cursor:=0.
    var last:=false
    while not last:
@@ -121,11 +138,33 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
     var angle:=rng.randf_range(-.064,.064)+(PI if rng.randf()<.50 else 0.)
     var axis_x:=path_dir.rotated(angle);var axis_z:=Vector2(-axis_x.y,axis_x.x)
     var q:=start+path_dir*middle+cross*lateral
+    if cap_requested and row==2:
+     var old_variant:=variant
+     # The pale rounded source analogue is useful in lower natural footings,
+     # but repeated as caps it reads like detached cushions. Replace only
+     # that upper-course use with two original angular CC0 source pieces;
+     # never tint their original photographic material.
+     if variant=="namaqualand_boulder_05":
+      mi=1+(floori(middle*100.)%2);m=source_meshes[mi];variant=str(m.name);cap_replace_count+=1
+     var supported:Array[float]=[]
+     for sample in [-.20,0.,.20]:
+      var col:=clampi(floori((middle+float(sample)*length_m)/cap_step),0,cap_heights.size()-1)
+      for level in range(INFILL_LEVELS.size()-1,-1,-1):
+       if cap_support[level*cap_heights.size()+col]:supported.append(float(INFILL_LEVELS[level]));break
+     if supported.size()>=2:
+      supported.sort()
+      var seat:float=supported[supported.size()/2]
+      var old_base:=base_y;var bottom_frac:float=cap_bottom[variant]
+      base_y=maxf(old_base-.075,minf(old_base,seat-height_m*bottom_frac-.022))
+      var shift:=old_base-base_y
+      cap_shift_count+=int(shift>.0001);cap_total_shift+=shift;cap_max_shift=maxf(cap_max_shift,shift)
+      cap_span.append({"actual_longitudinal_m":middle,"actual_source":variant,"actual_prior_source":old_variant,"actual_lower_course_projected_support_m":seat,"actual_source_center_bottom_fraction":bottom_frac,"actual_original_base_m":old_base,"actual_new_base_m":base_y,"actual_downward_shift_m":shift})
     var result:Dictionary=append_stone(profile,batches[mi],m,q,axis_x,axis_z,Vector3(length_m,height_m,width_m),base_y,cross,start)
     batches[mi]=result.batch
     max_top=maxf(max_top,float(result.top));max_half_width=maxf(max_half_width,float(result.half_width));min_base=minf(min_base,float(result.base))
     instance_count+=1;triangle_count+=int(result.tris);uses[variant]=int(uses.get(variant,0))+1
     if not last:cursor+=length_m*rng.randf_range(.75,.82)
+  if cap_requested:cap_reports.append({"segment":sp.segment,"actual_cap_seats":cap_span})
   if infill_requested:
    var result:Dictionary=fill_measured_apertures(profile,batches,start,end,path_dir,cross)
    if result.is_empty():return false
@@ -141,8 +180,22 @@ func prepare(profile:IrishDingleSourcePilot,line:Array)->bool:
    if mesh.get_surface_count()!=1:return false
    baked.append({"segment":sp.segment,"name":str(source_meshes[v].name),"mesh":mesh})
  if instance_count<650 or triangle_count>1250000 or max_top>.44 or max_half_width>.255 or min_base>-.02 or uses.size()!=source_meshes.size():return false
- report={"status":"verified course source ready","requested":true,"source_palette_sha256":SHA,"source_title":"Poly Haven CC0 real individual scans namaqualand_boulder_05, rock_07, rock_09, rock_moss_set_02 7 actual variants; no local wall scan claim","site_truth":"both existing actual source photo-interpreted boundary segments replaced; arrangement authored using sandstone/field-wall reference, not measured individual stone layout","actual_source_variants":source_meshes.size(),"actual_source_variant_usage":uses,"actual_stone_instances":instance_count,"actual_total_length_m":total_length,"actual_previous_wall_colliders":old_count,"actual_legacy_wall_removed":old_count,"actual_render_triangles_expected":triangle_count,"actual_max_height_from_surveyed_ground_m":max_top,"actual_min_foundation_seating_m":min_base,"actual_max_half_width_m":max_half_width,"actual_previous_segments":[2,3],"actual_source_ao_witness":ao_witness,"actual_source_infill":{"requested":infill_requested,"actual_spans":infill_reports,"scope":"selected measured through-apertures, real individual source wedges, exact visual mesh and physical shape; no filler surfaces or invented scan data"},"actual_pbr_maps_per_variant":3,"actual_pbr_dim_px":2048,"source_material_note":"actual original photographic diffuse and OpenGL normal plus original mapped roughness/ARM, native 2K; source geometry decimated and texture JPEG encoded only; no fabricated PBR or local source claim"}
+ report={"status":"verified course source ready","requested":true,"source_palette_sha256":SHA,"source_title":"Poly Haven CC0 real individual scans namaqualand_boulder_05, rock_07, rock_09, rock_moss_set_02 7 actual variants; no local wall scan claim","site_truth":"both existing actual source photo-interpreted boundary segments replaced; arrangement authored using sandstone/field-wall reference, not measured individual stone layout","actual_source_variants":source_meshes.size(),"actual_source_variant_usage":uses,"actual_stone_instances":instance_count,"actual_total_length_m":total_length,"actual_previous_wall_colliders":old_count,"actual_legacy_wall_removed":old_count,"actual_render_triangles_expected":triangle_count,"actual_max_height_from_surveyed_ground_m":max_top,"actual_min_foundation_seating_m":min_base,"actual_max_half_width_m":max_half_width,"actual_previous_segments":[2,3],"actual_source_ao_witness":ao_witness,"actual_source_cap_seating":{"requested":cap_requested,"actual_lowered_caps":cap_shift_count,"actual_angular_cap_replacements":cap_replace_count,"actual_mean_lowered_m":cap_total_shift/maxf(1.,cap_shift_count),"actual_max_lowered_m":cap_max_shift,"actual_spans":cap_reports,"scope":"real projected lower course support and native source cap underside; lower courses unchanged, no altered source texture"},"actual_source_infill":{"requested":infill_requested,"actual_spans":infill_reports,"scope":"selected measured through-apertures, real individual source wedges, exact visual mesh and physical shape; no filler surfaces or invented scan data"},"actual_pbr_maps_per_variant":3,"actual_pbr_dim_px":2048,"source_material_note":"actual original photographic diffuse and OpenGL normal plus original mapped roughness/ARM, native 2K; source geometry decimated and texture JPEG encoded only; no fabricated PBR or local source claim"}
  return true
+# Exact cross-section of each source stone at its longitudinal center.
+# Find the lowest real triangle edge intersection rather than using the
+# source AABB bottom, which can be at a different location on rounded rock.
+func actual_source_center_bottom(m:Dictionary)->float:
+ var pos:PackedVector3Array=m.pos;var idx:PackedInt32Array=m.idx;var box:AABB=m.bounds
+ var center:=box.position.x+box.size.x*.5;var lowest:=INF
+ for i in range(0,idx.size(),3):
+  for e in 3:
+   var a3:Vector3=pos[idx[i+e]];var b3:Vector3=pos[idx[i+(e+1)%3]]
+   if (a3.x-center)*(b3.x-center)>0.:continue
+   if absf(a3.x-b3.x)<.0000001:lowest=minf(lowest,minf(a3.y,b3.y));continue
+   var t:=clampf((center-a3.x)/(b3.x-a3.x),0.,1.)
+   lowest=minf(lowest,lerpf(a3.y,b3.y,t))
+ return clampf((lowest-box.position.y)/box.size.y,0.,.5) if is_finite(lowest) else 0.
 # Orthogonal projection of exact transformed triangle faces to the wall's
 # longitudinal/height plane. Each occupied sample represents a true
 # cross-wall ray candidate, not an AABB of the original stone. Jolt
