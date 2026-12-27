@@ -1,0 +1,72 @@
+name: Actual Swiss source pond continuous Compatibility shoreline review
+on:
+  push:
+    branches: ['qa/swiss-pond-continuous-shore']
+permissions:
+  contents: read
+jobs:
+  surfaces:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        surface: [water]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Verify Godot editor and native Forward+ software renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy python3-scipy
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Verify authentic exact input texture hashes and authored atlas
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          /usr/bin/python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("godot/assets")
+          m=json.load(open(p/"surface_fx/SOURCES.json"))
+          assert hashlib.sha256((p/"surface_fx/contact_atlas.png").read_bytes()).hexdigest()==m["atlas_sha256"]
+          for n,h in m["inputs"].items():
+              assert hashlib.sha256((p/"terrain"/n).read_bytes()).hexdigest()==h,n
+          PY
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+          godot --headless --path godot --script tests/surface_atlas_resource_qa.gd 2>&1 | tee review/resource.log
+          ! grep -E 'SCRIPT ERROR|FAIL ' review/resource.log
+      - name: Actual Web-equivalent Compatibility pond source fallback A/B
+        run: |
+          set -euo pipefail
+          grep -E '^lights_and_shadows/use_physical_light_units.web=false$' godot/project.godot
+          printf '[rendering]\nlights_and_shadows/use_physical_light_units=false\n' > godot/override.cfg
+          cp godot/override.cfg review/qa-web-equivalent-override.cfg
+          args=(--surface-review=water --capture-mode --v04-world-preview --surface-review-native)
+          for arm in baseline candidate; do
+            mkdir -p "review/compat-$arm"
+            extra=(--surface-fx-textured --swiss-tarn-surface-review)
+            if [ "$arm" = candidate ]; then extra+=(--swiss-tarn-soft-shore); fi
+            timeout 1500s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/swiss_pond_source_actual_qa.gd -- "${args[@]}" "${extra[@]}" --surface-output="$PWD/review/compat-$arm" 2>&1 | tee "review/compat-$arm/trace.log"
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/compat-$arm/trace.log"
+          done
+          /usr/bin/python3 godot/tools/validate_swiss_pond_shore.py --baseline review/compat-baseline --candidate review/compat-candidate --out review/compat-physical-parity.json --native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swiss-pond-continuous-shore
+          path: review/

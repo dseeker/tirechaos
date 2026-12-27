@@ -17,11 +17,13 @@ var wet_duration:=0.0
 var visited:Dictionary={}
 var visual:=false
 var refined_source_surface:=false
+var soft_source_shore:=false
 signal entered(site:int,speed:float,glancing:bool)
 signal exited(site:int,actual_skip:bool,wet_seconds:float)
 func configure(terrain:SwissTerrain,show:bool)->void:
 	world=terrain;visual=show
 	refined_source_surface="--swiss-tarn-surface-review" in OS.get_cmdline_user_args()
+	soft_source_shore=refined_source_surface and WebProfile.compatibility() and "--swiss-tarn-soft-shore" in OS.get_cmdline_user_args()
 	if not visual:return
 	for site in world.ponds:
 		var mat:=ShaderMaterial.new()
@@ -38,6 +40,18 @@ func configure(terrain:SwissTerrain,show:bool)->void:
 				var d:=level-world.height(p.x,p.y)
 				depth.set_pixel(x,y,Color(clampf(d/2.0,0,1) if WebProfile.compatibility() else d,0,0))
 		mat.set_shader_parameter("bed_depth",ImageTexture.create_from_image(depth));materials.append(mat)
+		# Separate visual-only signed shoreline from original bathymetry.
+		# A 128² R8 map has 7.84mm precision over ±1m and is generated
+		# from the same world.height() truth, never changing water collision.
+		if soft_source_shore:
+			var shore_size:=128;var shoreline:=Image.create(shore_size,shore_size,false,Image.FORMAT_R8)
+			for sy in shore_size:
+				for sx in shore_size:
+					var sp:=center+(Vector2(sx,sy)/float(shore_size-1)*2.0-Vector2.ONE)*r*1.12
+					var sd:=level-world.height(sp.x,sp.y)
+					shoreline.set_pixel(sx,sy,Color(clampf(.5+sd*.5,0.0,1.0),0,0))
+			mat.set_shader_parameter("signed_shore",ImageTexture.create_from_image(shoreline))
+			mat.set_shader_parameter("soft_source_shore",true)
 		var mesh:=PlaneMesh.new();mesh.size=Vector2.ONE*r*2.24;mesh.subdivide_width=32;mesh.subdivide_depth=32
 		var m:=MeshInstance3D.new();m.mesh=mesh;m.position=Vector3(center.x,level,center.y);m.material_override=mat;m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(m)
 func reset()->void:
@@ -96,5 +110,6 @@ func visual_surface_snapshot()->Dictionary:
 		var tex:=mat.get_shader_parameter("bed_depth") as Texture2D
 		var bytes:PackedByteArray=tex.get_image().get_data() if tex!=null else PackedByteArray()
 		var ctx:=HashingContext.new();ctx.start(HashingContext.HASH_SHA256);ctx.update(bytes)
-		rows.append({"shader":mat.shader.resource_path,"bed_sha256":ctx.finish().hex_encode(),"bed_size":tex.get_size() if tex!=null else Vector2.ZERO,"center":mat.get_shader_parameter("tarn_center"),"radii":mat.get_shader_parameter("tarn_radii"),"level":mat.get_shader_parameter("water_level")})
-	return {"enabled":refined_source_surface,"actual_visual_materials":rows,"actual_entry_records":impacts.size(),"water_entries":water_entries,"water_skips":water_skips,"physical_colliders_added":0,"physical_light_units":bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))}
+		var shore_tex:=mat.get_shader_parameter("signed_shore") as Texture2D if soft_source_shore else null
+		rows.append({"shore_field_size":shore_tex.get_size() if shore_tex!=null else Vector2.ZERO,"shader":mat.shader.resource_path,"bed_sha256":ctx.finish().hex_encode(),"bed_size":tex.get_size() if tex!=null else Vector2.ZERO,"center":mat.get_shader_parameter("tarn_center"),"radii":mat.get_shader_parameter("tarn_radii"),"level":mat.get_shader_parameter("water_level")})
+	return {"enabled":refined_source_surface,"soft_source_shore":soft_source_shore,"actual_visual_materials":rows,"actual_entry_records":impacts.size(),"water_entries":water_entries,"water_skips":water_skips,"physical_colliders_added":0,"physical_light_units":bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))}

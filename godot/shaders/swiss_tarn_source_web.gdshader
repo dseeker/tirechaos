@@ -5,6 +5,8 @@ render_mode cull_disabled, unshaded, blend_mix, depth_draw_never;
 // unchanged. Ripples originate from actual recorded contact events.
 uniform sampler2D sky_panorama : source_color, filter_linear, repeat_enable;
 uniform sampler2D bed_depth : filter_linear, repeat_disable;
+uniform sampler2D signed_shore : filter_linear, repeat_disable;
+uniform bool soft_source_shore=false;
 uniform vec2 tarn_center;
 uniform vec2 tarn_radii;
 uniform float water_level=0.0;
@@ -26,7 +28,8 @@ void fragment(){
  vec2 rel=(p-tarn_center)/tarn_radii;
  float ang=atan(rel.y,rel.x);
  float shore=length(rel)/(1.0+.07*sin(ang*3.0+water_level*.041)+.04*cos(ang*5.0-.8));
- if(shore>1.025||bed<=.005){discard;}
+ float shoreline=soft_source_shore?(texture(signed_shore,UV).r*2.0-1.0):bed;
+ if(shore>1.025||shoreline<=.005){discard;}
  float wave=sin(p.x*.80+p.y*.33+lake_clock*1.7)+sin(p.y*1.2-p.x*.30-lake_clock*1.3);
  vec3 n=normalize(vec3(.028*wave,1.0,.035*cos(p.x+lake_clock*1.2)));
  float rim=smoothstep(.91,1.012,shore);
@@ -54,5 +57,6 @@ void fragment(){
  vec3 water=mix(bed_col,sky*sky_energy,clamp(f+.17,0.0,.85));
  water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.0),70.0)*.35;
  ALBEDO=mix(water,vec3(.44,.55,.59),clamp(foam,0.0,.34));
- ALPHA=smoothstep(.005,.04,bed)*(1.0-smoothstep(1.0,1.025,shore));
+ float edge=soft_source_shore?smoothstep(.015,.22,shoreline):smoothstep(.005,.04,bed);
+ ALPHA=edge*(1.0-smoothstep(1.0,1.025,shore));
 }
