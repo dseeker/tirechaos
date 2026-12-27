@@ -6,8 +6,8 @@ const EYE_M:=.46
 const DISTANCE_M:=3.45
 # Fixed per-camera review profile; never varies with tire dimensions.
 var mount_distance:=DISTANCE_M
-const FOCAL_MM:=18.0
-const VERTICAL_FOV:=67.38
+const FOCAL_MM:=16.0
+const VERTICAL_FOV:=73.74
 const CLEARANCE_M:=.30
 var active:=false
 var position:=Vector3.ZERO

@@ -45,20 +45,20 @@ func run()->void:
 		g._select_tire(i);g.aim_slider.value=0.0;g.power_slider.value=6.0;g.slow_enabled=false;await ticks(8)
 		var init:Vector3=g.tire.global_position
 		g.launch()
-		var sampled:=0;var framed:=0;var near_ground:=0;var safe:=0
+		var sampled:=0;var framed:=0;var near_ground:=0;var safe:=0;var margin_safe:=0
 		var min_margin:=INF;var max_height:=0.0
 		for tick in 160:
 			await physics_frame
 			if tick<35 or not g.camera.skate.active:continue
 			var r:Dictionary=g.camera.skate.snapshot();var pr:=full_projection()
 			if r.is_empty():continue
-			sampled+=1;framed+=int(bool(pr.inside));safe+=int(bool(r.camera_sphere_clear))
+			sampled+=1;framed+=int(bool(pr.inside));safe+=int(bool(r.camera_sphere_clear));margin_safe+=int(float(pr.margin)>=.02)
 			near_ground+=int(float(r.ground_eye_m)>=.27 and float(r.ground_eye_m)<1.3)
 			min_margin=minf(min_margin,float(pr.margin));max_height=maxf(max_height,float(pr.height))
-		var summary:Dictionary={"index":i,"id":g.career.selected_id,"radius":g.effective_spec().radius,"mass":g.tire.mass,"actual_path_m":g.tire.global_position.distance_to(init),"samples":sampled,"full_carcass_framed":framed,"sphere_safe":safe,"near_ground":near_ground,"minimum_margin":min_margin,"projected_max_height":max_height,"actual_camera":g.camera.skate.snapshot(),"fov":g.camera.fov}
+		var summary:Dictionary={"index":i,"id":g.career.selected_id,"radius":g.effective_spec().radius,"mass":g.tire.mass,"actual_path_m":g.tire.global_position.distance_to(init),"samples":sampled,"full_carcass_framed":framed,"margin_safe_2pct":margin_safe,"sphere_safe":safe,"near_ground":near_ground,"minimum_margin":min_margin,"projected_max_height":max_height,"actual_camera":g.camera.skate.snapshot(),"fov":g.camera.fov}
 		rows.append(summary);print("ACTUAL CLOSE SKATE ",JSON.stringify(summary))
 		check(g.camera.shot==DescentCamera.Shot.SKATE and g.state=="RUNNING" and summary.actual_path_m>.5,"genuine ordinary default Skate "+str(i))
-		check(g.camera.skate.mount_distance==3.45 and sampled>=100 and framed>=sampled*.98 and safe==sampled and near_ground>=sampled*.90,"fixed 3.45m mount, real entire carcass framed, near actual ground "+str(i))
+		check(g.camera.skate.mount_distance==3.45 and sampled>=100 and framed>=sampled*.98 and margin_safe>=sampled*.95 and safe==sampled and near_ground>=sampled*.90 and g.camera.fov>73.0,"fixed 3.45m/16mm mount, real entire carcass framed with margin, near actual ground "+str(i))
 		if not output.is_empty():
 			RenderingServer.render_loop_enabled=true
 			await process_frame;await RenderingServer.frame_post_draw
