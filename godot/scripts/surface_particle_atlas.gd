@@ -18,7 +18,9 @@ static func enabled()->bool:return FLAG in OS.get_cmdline_user_args() and "--no-
 static func quad(row:int,web:bool,opacity:float=1.,proximity:float=.10)->QuadMesh:
 	var q:=QuadMesh.new();q.size=Vector2.ONE
 	var mat:=ShaderMaterial.new()
-	mat.shader=preload("res://shaders/surface_contact_particle_web.gdshader") if web else preload("res://shaders/surface_contact_particle.gdshader")
+	var cloud:=row in [DUST,SNOW_POWDER,WATER_MIST,DARK_SMOKE]
+	if cloud:mat.shader=preload("res://shaders/surface_contact_cloud_web.gdshader") if web else preload("res://shaders/surface_contact_cloud.gdshader")
+	else:mat.shader=preload("res://shaders/surface_contact_particle_web.gdshader") if web else preload("res://shaders/surface_contact_particle.gdshader")
 	mat.set_shader_parameter("particle_atlas",preload("res://assets/surface_fx/contact_atlas.png"))
 	mat.set_shader_parameter("atlas_row",row);mat.set_shader_parameter("opacity_scale",opacity)
 	if not web:mat.set_shader_parameter("proximity_m",proximity)

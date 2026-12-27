@@ -72,10 +72,10 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 			var lateral:=clampf(.20+speed*.07+slip*.18,.24,4.2)
 			var velocity:=(-f*rng.randf_range(.15,.55)+side*sign_side*rng.randf_range(.30,1.)+n*rng.randf_range(.35,.91))*lateral
 			var life:=rng.randf_range(.32,.68) if i in [0,4] else rng.randf_range(.22,.57)
-			var extent:=clampf(float(pres.get("quad_m",.18))*rng.randf_range(.31,.53),.035,.20) if i==0 else (clampf(radius*rng.randf_range(.08,.19),.018,.085) if i==1 else clampf(radius*rng.randf_range(.010,.050)*(.7+.4*weight),.003,.028 if i==3 else .018))
+			var extent:=clampf(float(pres.get("quad_m",.18))*rng.randf_range(.42,.68),.05,.28) if i==0 else (clampf(radius*rng.randf_range(.08,.19),.018,.085) if i==1 else clampf(radius*rng.randf_range(.010,.050)*(.7+.4*weight),.003,.028 if i==3 else .018))
 			if i==4:extent=clampf(radius*rng.randf_range(.16,.42),.035,.16)
 			if i==5:extent=clampf(radius*rng.randf_range(.009,.055),.003,.022)
-			var alpha:=clampf(float(pres.get("alpha",.24))*.62,.07,.29) if i==0 else rng.randf_range(.68,.92)
+			var alpha:=clampf(float(pres.get("alpha",.24))*.96,.10,.46) if i==0 else rng.randf_range(.68,.92)
 			var cap:int=(WEB_CAPS if web else NATIVE_CAPS)[i]
 			if items[i].size()>=cap:items[i].pop_front()
 			items[i].append({"p":origin,"v":velocity,"life":life,"age":0.,"size":extent,"alpha":alpha,"variant":rng.randi_range(0,3),"role":kind})
@@ -120,8 +120,8 @@ func _process(dt:float)->void:
 			var h:=size*(1.7 if i in [0,4] else (1.2 if i==1 else 1.))
 			if not ATLAS.within_camera(camera,q.p,size,20. if web else 32.):continue
 			var opacity:=float(q.alpha)*(1.-smoothstep(.35,1.,t))
-			var tint:=Color(.60,.54,.42,opacity) if i==0 else Color(1.,1.,1.,opacity)
-			if q.role=="BASALT" and i==0:tint=Color(.47,.44,.40,opacity)
+			var tint:=Color(.78,.68,.52,opacity) if i==0 else Color(1.,1.,1.,opacity)
+			if q.role=="BASALT" and i==0:tint=Color(.61,.57,.53,opacity)
 			if i in [4,5]:tint=Color(.85,.91,.98,opacity*.72)
 			ATLAS.write(mm,count,q.p,q.v,w,h,tint,mini(3,floori(t*4.)) if i in [0,4] else int(q.variant))
 			count+=1;projected_px2+=ATLAS.projected_area(camera,q.p,w,h)

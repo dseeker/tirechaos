@@ -65,7 +65,7 @@ func configure(source:Node3D,render:bool=true,force_web:bool=false)->void:
 		var q:=QuadMesh.new()
 		q.size=Vector2.ONE
 		q.material=cloud_material
-		powder_instances=_pool(ATLAS.quad(ATLAS.SNOW_POWDER,web,1.,.12) if textured else q,180 if web else 320)
+		powder_instances=_pool(ATLAS.quad(ATLAS.SNOW_POWDER,web,1.,.075) if textured else q,180 if web else 320)
 		var pebble:=SphereMesh.new()
 		pebble.radial_segments=5
 		pebble.rings=2
@@ -252,11 +252,11 @@ func _update_pool(items:Array[Dictionary],node:MultiMeshInstance3D,delta:float,b
 			var t:=float(q.age)/float(q.life)
 			# Actual powder grains are mm/cm, cloud particles are fine
 			# overlapping wisps, not white geometric chunks.
-			var size:=clampf(float(q.size)*.46,.035,.16)*(1.+t*1.35) if billboard else clampf(float(q.size)*.52,.003,.022)
+			var size:=clampf(float(q.size)*.82,.065,.31)*(1.+t*1.65) if billboard else clampf(float(q.size)*.52,.003,.022)
 			var width:=size;var length:=size*(1.60 if billboard else 1.18)
 			if not ATLAS.within_camera(camera,q.p,size,20. if web else 32.):continue
 			var tint:Color=q.color
-			tint.a=float(q.opacity)*(1.-smoothstep(.26,1.,t))*(.72 if billboard else .85)
+			tint.a=float(q.opacity)*(1.-smoothstep(.26,1.,t))*(1.0 if billboard else .85)
 			var frame:=mini(3,floori(t*4.)) if billboard else posmod(int(q.life*10000.),4)
 			ATLAS.write(m,count,q.p,q.v,width,length,tint,frame)
 			count+=1;atlas_projected_px2+=ATLAS.projected_area(camera,q.p,width,length)

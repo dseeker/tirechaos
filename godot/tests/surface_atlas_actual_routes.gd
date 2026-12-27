@@ -162,14 +162,14 @@ func physical_contact()->Dictionary:
 		if not is_instance_valid(m.collider) or not FreeExplorePlacement.is_ground(world,m.collider) or float(m.impulse)<=0. or not m.point.is_finite():continue
 		if strongest.is_empty() or float(m.impulse)>float(strongest.impulse):strongest=m
 	return strongest
-func look_at_actual_low(p:Vector3,v:Vector3)->Dictionary:
+func look_at_actual_low(p:Vector3,v:Vector3,wide:=false)->Dictionary:
 	# Same dedicated review optic in both independent processes, not the
 	# production Skate Cam. No new gameplay camera or tire physics input.
 	var plan:=Vector3(v.x,0,v.z)
 	var forward:=plan.normalized() if plan.length()>.05 else Vector3.RIGHT
 	var side:=forward.cross(Vector3.UP).normalized()
-	var eye:=p-forward*1.65+side*1.30
-	eye.y=ground(Vector2(eye.x,eye.z))+.48
+	var eye:=p-forward*(3.3 if wide else 1.65)+side*(3.0 if wide else 1.30)
+	eye.y=ground(Vector2(eye.x,eye.z))+(1.45 if wide else .48)
 	eye.y=maxf(eye.y,p.y-.23)
 	var target:=p+Vector3.UP*.04
 	for i in range(1,12):
@@ -192,7 +192,7 @@ func capture(tick:int,p:Vector3,v:Vector3,label:String)->void:
 	var fixed:Transform3D=game.tire.global_transform;var spin:Vector3=game.tire.angular_velocity;var score:int=game.stage_score
 	var previous:=root.get_camera_3d()
 	paused=true
-	var optic:=look_at_actual_low(p,v);review_camera.make_current()
+	var optic:=look_at_actual_low(p,v,label.ends_with("-action"));review_camera.make_current()
 	RenderingServer.render_loop_enabled=true
 	for i in 2:await process_frame;await RenderingServer.frame_post_draw
 	var im:=root.get_texture().get_image();var name:="frame-%s-%04d.png"%[label,tick];var path:=output.path_join(name)
@@ -234,6 +234,7 @@ func run()->void:
 		if role=="water" and trigger_tick>0 and mud_tick<0 and game.tarns.water_entries>0 and game.tarns.active_site<0 and actual_role=="GRASS":mud_tick=tick
 		samples.append({"tick":tick,"position":v3(p),"velocity":v3(v),"angular":v3(game.tire.angular_velocity),"score":game.stage_score,"contact":actual_role,"surface":surface_role,"impulse":float(contact.get("impulse",0.)),"water_entries":game.tarns.water_entries if role in ["water","snow"] else (0 if role=="everest" else game.water_entries),"heat":0. if role in ["water","snow","everest"] else game.heat})
 		if trigger_tick>0 and tick in [trigger_tick+12,trigger_tick+30]:await capture(tick,p,v,role)
+		if trigger_tick>0 and tick==trigger_tick+6:await capture(tick,p,v,role+"-action")
 		if role=="water" and mud_tick>0 and tick==mud_tick+30:await capture(tick,p,v,"wet-mud")
 		if trigger_tick>0 and role!="water" and tick>=trigger_tick+120:break
 		if role=="water" and trigger_tick>0 and mud_tick>0 and tick>=mud_tick+120:break

@@ -24,4 +24,5 @@ void fragment(){
  ALBEDO=src.rgb*tint.rgb;ALPHA=a;
  METALLIC=0.;SPECULAR=atlas_row==6?.7:.15;ROUGHNESS=atlas_row==6?.18:(atlas_row==3?.48:.89);
  if(atlas_row==8){EMISSION=src.rgb*tint.rgb*.7;}
+ if(atlas_row==6){EMISSION=src.rgb*tint.rgb*.30;ALPHA=clamp(a*1.35,0.,1.);}
 }
