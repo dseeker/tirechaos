@@ -65,6 +65,8 @@ func reset_run()->void:
 	raster_age=0.;raster_dirty=true;raster_uploads=0;raster_written_pixels=0;raster_peak=0.;mask_enabled=true
 	if rendered:
 		material.set_shader_parameter("source_contact_atlas",mask_texture)
+		material.set_shader_parameter("source_contact_review_mask",false)
+		material.set_shader_parameter("source_contact_art_strength",1.45)
 		_publish_mask()
 	previous=Vector3.INF;stroke_start=Vector3.INF;previous_role=""
 	positive_contact_ticks=0;no_contact_ticks=0;stamps=0;continuous_stamps=0;single_stamps=0;bridged_airborne_gaps=0;skipped_role_edges=0
@@ -204,8 +206,16 @@ func set_same_pose_review_visible(enabled:bool)->void:
 	if raster_dirty:_publish_mask()
 	else:material.set_shader_parameter("source_contact_pages",page_keys.size() if enabled else 0)
 
+func set_same_pose_review_material(strength:float,diagnostic:bool)->bool:
+	if not rendered or not get_tree().paused or not "--capture-ground-compression-diagnostic" in OS.get_cmdline_user_args():return false
+	material.set_shader_parameter("source_contact_art_strength",clampf(strength,1.,1.45))
+	material.set_shader_parameter("source_contact_review_mask",diagnostic)
+	return true
+
 func _exit_tree()->void:
-	if material!=null:material.set_shader_parameter("source_contact_pages",0)
+	if material!=null:
+		material.set_shader_parameter("source_contact_pages",0)
+		material.set_shader_parameter("source_contact_review_mask",false)
 
 func snapshot()->Dictionary:
 	return {"visual_only":true,"physical_colliders":0,"positive_source_contact_ticks":positive_contact_ticks,"no_contact_ticks":no_contact_ticks,"stamps":stamps,"continuous_stamps":continuous_stamps,"single_contact_stamps":single_stamps,"bridged_airborne_gaps":bridged_airborne_gaps,"skipped_role_edges":skipped_role_edges,"last_new":last_new,"last_positive_impulse_ns":last_impulse,"tread_width_min_m":min_width if is_finite(min_width) else 0.,"tread_width_max_m":max_width,"peak_strength":peak_strength,"max_visual_seat_offset_m":max_seat_error,"rendered":rendered,"actual_track_shader":material.shader.resource_path if material!=null else "","source_gravel_binding":str((material.get_shader_parameter("full_gravel_color") as Texture2D).resource_path) if material!=null else "","source_forest_binding":str((material.get_shader_parameter("full_forest_color") as Texture2D).resource_path) if material!=null else "","source_grass_binding":str((material.get_shader_parameter("full_grass_color") as Texture2D).resource_path) if material!=null else "","batches":page_keys.size(),"max_visual_batches":MAX_BATCHES,"max_visual_stamps":BATCH*MAX_BATCHES,"resident_stamps":stamp_records.size(),"integrated_source_compaction":true,"raster_texel_m":TEXEL_M,"raster_atlas_bytes":ATLAS_W*ATLAS_H,"raster_written_pixels":raster_written_pixels,"raster_peak":raster_peak,"raster_uploads":raster_uploads,"raster_geometry_count":0}

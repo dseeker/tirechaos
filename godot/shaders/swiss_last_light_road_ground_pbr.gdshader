@@ -64,6 +64,10 @@ vec2 source_uv(sampler2D height_tex,vec2 origin,vec2 max_shift){
 // modify the already source-PBR shaded ground reflectance only.
 uniform sampler2D source_contact_atlas:repeat_disable,filter_linear;
 uniform int source_contact_pages=0;
+// Native optional authored stronger compressed reflectance; diagnostic is
+// capture-only and false in all normal or Web paths.
+uniform float source_contact_art_strength=1.45;
+uniform bool source_contact_review_mask=false;
 uniform vec2 source_contact_page_tiles[8];
 float actual_contact_compaction(vec2 p){
  vec2 tile=floor(p/8.);
@@ -165,10 +169,16 @@ void fragment(){
  if(source_contact_pages>0 && area>.001){
   float press=actual_contact_compaction(p)*area;
   float material_role=road+ground+grass;
-  float amount=press*material_role;
-  ALBEDO*=1.-press*(.33*road+.47*ground+.38*grass);
-  ROUGHNESS=mix(ROUGHNESS,clamp(ROUGHNESS-.14,.54,1.),amount*.75);
-  NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(n,0.)).xyz,amount*.34));
+  float visible_press=clamp(press*source_contact_art_strength,0.,1.30);
+  float amount=visible_press*material_role;
+  ALBEDO*=1.-visible_press*(.33*road+.47*ground+.38*grass);
+  ROUGHNESS=mix(ROUGHNESS,clamp(ROUGHNESS-.14,.54,1.),clamp(amount*.75,0.,1.));
+  NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(n,0.)).xyz,clamp(amount*.34,0.,.50)));
+  // Genuine shader-coverage witness only: existing mask sampled in the
+  // same surface fragments, never a new mark or marketing image.
+  if(source_contact_review_mask && press>.025){
+   ALBEDO=vec3(.8,.0,.8); EMISSION=vec3(120.0,.0,120.0);
+  }
  }
 
 }
