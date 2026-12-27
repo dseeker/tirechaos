@@ -168,8 +168,11 @@ jobs:
           timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
           ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
           args=(--swiss-survey-detail --swiss-survey-detail-full --swiss-scenic-40m --swiss-exterior-dtm --swiss-last-light-road-shared --swiss-last-light-road-art --swiss-last-light-grazing --suv-full-scan-hero --swiss-last-light-ground-cover --swiss-last-light-live-blades --swiss-last-light-measured-cover --swiss-last-light-neutral-gravel --swiss-last-light-contact-fx --swiss-last-light-contact-bend)
-          timeout 600s "$GODOT" --headless --path godot --script tests/swiss_source_verge_bend_qa.gd -- "${args[@]}" 2>&1 | tee review/verge-bend-qa.log
-          ! grep -E 'SCRIPT ERROR|FAIL ' review/verge-bend-qa.log
+          for arm in baseline candidate; do
+            timeout 600s "$GODOT" --headless --path godot --fixed-fps 120 --script tests/swiss_source_verge_bend_qa.gd -- "${args[@]}" --verge-bend-arm="$arm" 2>&1 | tee "review/verge-bend-$arm.log"
+            ! grep -E 'SCRIPT ERROR|FAIL ' "review/verge-bend-$arm.log"
+          done
+          /usr/bin/python3 godot/tools/validate_swiss_source_verge_bend.py --baseline review/verge-bend-baseline.log --candidate review/verge-bend-candidate.log --out review/verge-bend-metrics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

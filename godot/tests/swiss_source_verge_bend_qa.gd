@@ -27,19 +27,22 @@ func run_arm(bend:bool)->Dictionary:
 	if not placed.get("ok",false):printerr("Actual source mapped verge placement rejected ",placed);return {}
 	if is_instance_valid(game.exploration_panel):game.exploration_panel.close()
 	for i in 6:await physics_frame
-	var field:Node3D
-	if bend:
-		# Headless fixture mounts the exact real source material and cells,
-		# without a framebuffer. Native stage uses its existing turf binding.
-		field=LIVE.new();root.add_child(field)
-		if not field.configure(game.world):return {}
-		field.sync(game.tire.position)
-		for k in 6000:
-			if field.settled():break
-			await process_frame
-		if not field.settled() or not game.bind_source_blade_contact_turf(field):return {}
-		check(field.positions.size()>3000 and field.find_children("*","CollisionObject3D",true,false).is_empty(),"actual existing genuine live source turf, no colliders")
-		check(game.source_blade_bend.snapshot(true).actual_shader_count==0,"no resting source blade bend before release")
+	# Both independent processes create the identical actual visual source
+	# field before launch. Only the candidate enables the press observer.
+	var field:Node3D=LIVE.new();root.add_child(field)
+	if not field.configure(game.world):return {}
+	field.sync(game.tire.position)
+	for k in 6000:
+		if field.settled():break
+		await process_frame
+	if not field.settled() or not game.bind_source_blade_contact_turf(field):return {}
+	check(field.positions.size()>3000 and field.find_children("*","CollisionObject3D",true,false).is_empty(),"actual existing genuine live source turf, no colliders")
+	check(game.source_blade_bend.snapshot(true).actual_shader_count==0,"no resting source blade bend before release")
+	var initial_field_sha:String=field.positions.to_byte_array().hex_encode().sha256_text()
+	var unused_bend:RefCounted
+	if not bend:
+		unused_bend=game.source_blade_bend
+		game.source_blade_bend=null
 	## Both arms launch from the same real process-frame phase after all
 	# optional cosmetic preparation. No physics advancement is fabricated.
 	await process_frame
@@ -54,7 +57,7 @@ func run_arm(bend:bool)->Dictionary:
 	for i in 260:
 		await physics_frame
 		if game.state!="RUNNING":break
-		if bend:field.sync(game.tire.position)
+		field.sync(game.tire.position)
 		var tick:int=game.sample_tick
 		if tick<=0 or tick==latest_tick:continue
 		if tick>180:break
@@ -78,31 +81,23 @@ func run_arm(bend:bool)->Dictionary:
 		check(bend_final.actual_shader_count==bend_final.live_marks and field.blade_source.source_material.get_shader_parameter("blade_color")!=null,"actual source material and real uniform state")
 		game.source_blade_bend.stop()
 		check(game.source_blade_bend.snapshot().actual_shader_count==0,"no permanent source blade deformation after cleanup")
-		field.queue_free()
+	else:
+		check(unused_bend.snapshot().actual_shader_count==0 and unused_bend.snapshot().stamps==0,"identical actual source field remains unmodified in reference arm")
+	field.queue_free()
 	check(game.tire.mass==initial_mass and game.tire.physics_material_override==material and runtime.read_only,"physical source body/material and read-only mode unchanged")
-	var out:Dictionary={"rows":rows,"path_m":game.path_length,"score":game.stage_score,"hits":game.hit_ids.keys(),"contact":final,"bend":bend_final,"actual_affected_seats_peak":actual_peak_seats,"actual_recovering_marks_peak":actual_recovering,"witnesses":witnesses}
+	var out:Dictionary={"initial_source_positions_sha":initial_field_sha,"rows":rows,"path_m":game.path_length,"score":game.stage_score,"hits":game.hit_ids.keys(),"contact":final,"bend":bend_final,"actual_affected_seats_peak":actual_peak_seats,"actual_recovering_marks_peak":actual_recovering,"witnesses":witnesses}
 	game.queue_free()
 	for i in 3:await process_frame
 	return out
 func run()->void:
-	var baseline:Dictionary=await run_arm(false)
-	if baseline.is_empty():check(false,"actual unmodified source verge legal witness");quit(1);return
-	var candidate:Dictionary=await run_arm(true)
-	if candidate.is_empty():check(false,"actual source contact plant legal witness");quit(1);return
-	var same:bool=baseline.rows.size()==180 and candidate.rows.size()==180
-	var first_difference:Dictionary={}
-	check(baseline.rows.size()==180 and candidate.rows.size()==180,"both ordinary releases sampled exact actual physics ticks 1 through 180")
-	var peak_delta:=0.0
-	if same:
-		for i in baseline.rows.size():
-			var a:Dictionary=baseline.rows[i];var b:Dictionary=candidate.rows[i]
-			var delta:=Vector3(float(a.position[0]),float(a.position[1]),float(a.position[2])).distance_to(Vector3(float(b.position[0]),float(b.position[1]),float(b.position[2])))
-			peak_delta=maxf(peak_delta,delta)
-			var avel:=Vector3(float(a.velocity[0]),float(a.velocity[1]),float(a.velocity[2]));var bvel:=Vector3(float(b.velocity[0]),float(b.velocity[1]),float(b.velocity[2]))
-			var aang:=Vector3(float(a.angular_velocity[0]),float(a.angular_velocity[1]),float(a.angular_velocity[2]));var bang:=Vector3(float(b.angular_velocity[0]),float(b.angular_velocity[1]),float(b.angular_velocity[2]))
-			if a.tick!=i+1 or b.tick!=i+1 or delta>.001 or avel.distance_to(bvel)>.001 or aang.distance_to(bang)>.001 or a.score!=b.score or a.hits!=b.hits or a.contact!=b.contact or a.role!=b.role:
-				same=false
-				if first_difference.is_empty():first_difference={"row":i,"baseline":a,"candidate":b,"body_delta_m":delta}
-	check(same and absf(float(baseline.path_m)-float(candidate.path_m))<.001 and baseline.score==candidate.score and baseline.hits==candidate.hits,"exact ordinary physical route, angular/linear movement, actual contacts, score and hits unaffected by source leaf bend")
-	print("SWISS SOURCE VERGE REAL WITNESS ",JSON.stringify({"launch":{"x":Q.x,"z":Q.y,"heading":HEADING,"speed":POWER},"path_m":candidate.path_m,"score":candidate.score,"max_actual_body_delta_m":peak_delta,"first_difference":first_difference,"baseline_rows":baseline.rows,"rows":candidate.rows,"contact":candidate.contact,"bend":candidate.bend,"actual_source_seats_peak":candidate.actual_affected_seats_peak,"actual_recovering_marks_peak":candidate.actual_recovering_marks_peak,"witnesses":candidate.witnesses}))
+	var arm:=""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--verge-bend-arm="):arm=arg.trim_prefix("--verge-bend-arm=")
+	if not arm in ["baseline","candidate"]:check(false,"explicit independent arm required");quit(2);return
+	var witness:Dictionary=await run_arm(arm=="candidate")
+	if witness.is_empty():check(false,"actual ordinary source verge legal witness");quit(1);return
+	check(witness.rows.size()==180 and witness.rows[0].tick==1 and witness.rows[-1].tick==180,"real ordinary release sampled actual physics ticks 1 through 180")
+	check(witness.contact.contact_ticks>0 and witness.contact.verge_contact_ticks>0 and witness.contact.emitted>0 and witness.contact.airborne_emissions==0,"actual mapped verge solver contact and bounded visible-only source dust")
+	witness["arm"]=arm;witness["launch"]={"x":Q.x,"z":Q.y,"heading":HEADING,"speed":POWER}
+	print("SWISS SOURCE VERGE REAL ARM ",JSON.stringify(witness))
 	print("SWISS SOURCE VERGE BEND QA ",passes,"/",passes+failures);quit(failures)
