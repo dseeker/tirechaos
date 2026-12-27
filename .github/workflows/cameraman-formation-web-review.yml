@@ -1,7 +1,7 @@
 name: Future Cameraman real exported Web manual C selection A/B
 on:
   push:
-    branches: ['godot/future-cameraman-formation-qa']
+    branches: ['godot/future-cameraman-formation-web-qa']
 permissions:
   contents: read
 jobs:
@@ -46,17 +46,7 @@ jobs:
           mkdir -p review
           python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/actual-web" --stage-dir "$RUNNER_TEMP/web-staging" 2>&1 | tee review/build.log
           cp "$RUNNER_TEMP/actual-web/build-manifest.json" review/
-          grep -E '^lights_and_shadows/use_physical_light_units=false
-      - name: Public keyboard actual exported browser manual Formation A/B
-        run: |
-          set -euo pipefail
-          "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_cameraman_formation.py --dist "$RUNNER_TEMP/actual-web" --out review/browser --timeout 600 2>&1 | tee review/browser.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: actual-exported-browser-cameraman-formation
-          path: review/
- "$RUNNER_TEMP/web-staging/project.godot"
+          grep -E '^lights_and_shadows/use_physical_light_units=false$' "$RUNNER_TEMP/web-staging/project.godot"
           cmp godot/addons/cameraman/LICENSE.upstream "$RUNNER_TEMP/web-staging/addons/cameraman/LICENSE.upstream"
           cmp godot/addons/cameraman/PIN.json "$RUNNER_TEMP/web-staging/addons/cameraman/PIN.json"
       - name: Public keyboard actual exported browser manual Formation A/B
