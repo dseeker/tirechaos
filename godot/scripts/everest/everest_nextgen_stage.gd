@@ -8,6 +8,7 @@ var geographic_foley:Node3D
 var world:EverestTerrain
 var snow:EverestSnowAvalanche
 var director:EverestScaleDirector
+var lens_fx:CinematicLensFX
 var hud:EverestTelemetryHUD
 var targets:EverestTargetField
 var tire:TireDeformableBody
@@ -289,6 +290,7 @@ func _ready()->void:
 	world=EverestTerrain.new();add_child(world);world.build()
 	if visual:_lighting()
 	director=EverestScaleDirector.new();add_child(director);director.current=true
+	if visual:lens_fx=CinematicLensFX.create_for_scene(self)
 	if visual or "--everest-ui-fixture" in OS.get_cmdline_user_args():
 		hud=EverestTelemetryHUD.new();add_child(hud);_controls()
 	# Read-only in capture/headless. The normal scene uses real existing
@@ -610,6 +612,7 @@ func _process(delta:float)->void:
 	_refresh_controls()
 	if not visual or not is_instance_valid(tire):return
 	_track_cinematic_camera(dt)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt,director.optic.profile if state=="RUNNING" else "LAUNCH_WIDE",director,self,world)
 	if state=="RUNNING":_sample_camera()
 	if is_instance_valid(hud):hud.refresh(director.telemetry())
 func _controls()->void:
@@ -745,6 +748,8 @@ func _input(event:InputEvent)->void:
 			elif not event.echo and state!="RUNNING":explore_ready()
 		KEY_C:
 			if not event.echo:director.cycle_camera()
+		KEY_L:
+			if not event.echo and is_instance_valid(lens_fx):lens_fx.toggle_scene()
 		KEY_Q:
 			if not event.echo:activate_power()
 		KEY_G:

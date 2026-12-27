@@ -20,7 +20,9 @@ var sun_probe_count:=0
 var sun_probe_clock:=0.0
 var sun_camera: Camera3D
 var sun_world: Node3D
+var sun_terrain:Node3D
 var sun_light: DirectionalLight3D
+var sun_source_searched:=false
 var reduced_backend:=false
 var last_profile:=""
 var sun_tint:=Color(1.0,.90,.76)
@@ -65,14 +67,18 @@ static func projected_sun(cam:Camera3D, direction:Vector3)->Vector2:
 static func on_sensor(uv:Vector2)->bool:
 	return uv.x>=0.0 and uv.x<=1.0 and uv.y>=0.0 and uv.y<=1.0
 
-func _set_source(cam:Camera3D, world:Node3D)->void:
-	if cam!=sun_camera or world!=sun_world:
+func _set_source(cam:Camera3D, world:Node3D, terrain:Node3D=null)->void:
+	var measured_terrain:=terrain if is_instance_valid(terrain) else world
+	if cam!=sun_camera or world!=sun_world or measured_terrain!=sun_terrain:
 		sun_camera=cam
 		sun_world=world
+		sun_terrain=measured_terrain
 		sun_light=null
+		sun_source_searched=false
 		sun_clear_fraction=0.0
 		sun_probe_clock=0.0
-	if not is_instance_valid(sun_light) and is_instance_valid(world):
+	if not sun_source_searched and is_instance_valid(world):
+		sun_source_searched=true
 		for child in world.get_children():
 			if child is DirectionalLight3D:
 				sun_light=child
@@ -87,20 +93,25 @@ func _set_source(cam:Camera3D, world:Node3D)->void:
 func direct_sun_strength()->float:
 	if not is_instance_valid(sun_light) or not sun_light.is_visible_in_tree() or sun_light.light_energy<=.0:return 0.0
 	var disk:=1.0-smoothstep(1.0,3.8,sun_light.light_angular_distance)
-	var power:=clampf(sun_light.light_intensity_lux/70000.0,0.0,1.0)
+	var physical_units:=bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
+	var power:=clampf(sun_light.light_intensity_lux/70000.0,0.0,1.0) if physical_units else clampf(sun_light.light_energy/.9,0.0,1.0)
 	return disk*power
 
 func _terrain_clear(origin:Vector3, direction:Vector3)->bool:
 	# Distant streamed terrain can extend beyond currently resident bodies.
 	# Consider only the world’s real terrain envelope; no inferred terrain
 	# outside its measured/authored physical domain.
-	if not is_instance_valid(sun_world) or not sun_world.has_method("physical_bounds") or not sun_world.has_method("height"):return true
-	var bounds:Array=sun_world.call("physical_bounds")
-	if bounds.size()!=4:return true
-	for dist:float in TERRAIN_PROBE_DISTANCES:
+	if not is_instance_valid(sun_terrain) or not sun_terrain.has_method("height"):return true
+	var bounds:Array=sun_terrain.call("physical_bounds") if sun_terrain.has_method("physical_bounds") else []
+	var has_outside:=sun_terrain.has_method("outside_map")
+	if bounds.size()!=4 and not has_outside:return true
+	var distances:Array=TERRAIN_PROBE_DISTANCES.duplicate()
+	if is_instance_valid(sun_camera) and sun_camera.far>2500.0:distances.append_array([2800.0,4300.0])
+	for dist:float in distances:
 		var p:=origin+direction*dist
-		if p.x<float(bounds[0]) or p.x>float(bounds[1]) or p.z<float(bounds[2]) or p.z>float(bounds[3]):continue
-		if float(sun_world.call("height",p.x,p.z))>p.y+1.5:return false
+		if bounds.size()==4 and (p.x<float(bounds[0]) or p.x>float(bounds[1]) or p.z<float(bounds[2]) or p.z>float(bounds[3])):continue
+		if has_outside and bool(sun_terrain.call("outside_map",p)):continue
+		if float(sun_terrain.call("height",p.x,p.z))>p.y+1.5:return false
 	return true
 
 func probe_sun()->float:
@@ -152,14 +163,14 @@ func clear()->void:
 	set_physics_process(false)
 	if is_instance_valid(rect):rect.hide()
 
-func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, cam:Camera3D=null, world:Node3D=null, tier:int=2, compatibility:bool=false)->void:
+func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, cam:Camera3D=null, world:Node3D=null, tier:int=2, compatibility:bool=false, terrain:Node3D=null)->void:
 	if not is_instance_valid(rect):return
 	last_profile=profile
 	quality_tier=clampi(tier,0,3)
 	reduced_backend=compatibility or quality_tier==1
 	if not allowed or not enabled or quality_tier==0 or intensity<=.001 or profile=="LAUNCH_WIDE":
 		clear();return
-	_set_source(cam,world)
+	_set_source(cam,world,terrain)
 	var mm:=24.0
 	if cam is DescentCamera:mm=cam.lens.focal_mm
 	elif is_instance_valid(cam):mm=12.0/tan(deg_to_rad(maxf(2.0,cam.fov)*.5))
@@ -199,3 +210,39 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 
 func snapshot()->Dictionary:
 	return {"profile":last_profile,"visible":is_instance_valid(rect) and rect.visible,"distortion":distortion,"fringe":amount,"flare":flare,"dirt":dirt,"target_distortion":target_distortion,"target_fringe":target_fringe,"target_flare":target_flare,"sun_uv":[sun_uv.x,sun_uv.y],"sun_clear_fraction":sun_clear_fraction,"sun_probes":sun_probe_count,"tier":quality_tier,"reduced_backend":reduced_backend}
+
+# Shared installation/settings contract for visual-only standalone controllers.
+# Explicit renderer defaults and command-line overrides remain deterministic.
+static func default_enabled(compatibility:bool,args:PackedStringArray)->bool:
+	if "--no-lens-effects" in args:return false
+	if "--lens-effects" in args:return true
+	return not compatibility
+
+static func create_for_scene(owner:Node)->CinematicLensFX:
+	if DisplayServer.get_name()=="headless":return null
+	var fx:=CinematicLensFX.new()
+	fx.allowed=default_enabled(WebProfile.compatibility(),OS.get_cmdline_user_args())
+	owner.add_child(fx)
+	return fx
+
+func toggle_scene()->void:
+	allowed=not allowed
+	if not allowed:clear()
+
+func refresh_scene(dt:float,profile:String,cam:Camera3D,light_root:Node3D=null,terrain:Node3D=null,quality_cap:int=3)->void:
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+	var tier:=mini(quality_cap,int(values.get("quality",2)))
+	if "--low-quality" in OS.get_cmdline_user_args():tier=0
+	var intensity:=clampf(float(values.get("lens_strength",1.0)),0.0,1.0)
+	var enabled:=allowed and not bool(values.get("reduce_motion",false))
+	refresh(dt,profile,enabled,intensity,cam,light_root,tier,WebProfile.compatibility(),terrain)
+
+# Several standalone course palettes deliberately retain a legacy authored
+# key direction that does not match their HDR sun. Do not invent a ghost
+# there: only the verified source-aligned lighting candidate can emit solar
+# flare. The rest of the lens response still applies to actual rolling views.
+static func aligned_standalone_light(owner:Node3D)->Node3D:
+	for child in owner.get_children():
+		if child is WorldEnvironment and bool(child.get_meta(StandaloneModeLighting.SOURCE_ALIGNED_META,false)):return owner
+	return null

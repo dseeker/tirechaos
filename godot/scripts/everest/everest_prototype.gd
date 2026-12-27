@@ -4,6 +4,7 @@ extends Node3D
 var world:EverestTerrain
 var tire:TireDeformableBody
 var camera:Camera3D
+var lens_fx:CinematicLensFX
 var rubber:ShaderMaterial
 var ui:Label
 var heading_deg:=90.0
@@ -36,6 +37,7 @@ func _ready()->void:
 		camera.fov=65.0
 		add_child(camera)
 		camera.make_current()
+		lens_fx=CinematicLensFX.create_for_scene(self)
 		var layer:=CanvasLayer.new()
 		add_child(layer)
 		ui=Label.new()
@@ -177,6 +179,8 @@ func _unhandled_input(event:InputEvent)->void:
 		KEY_S:launch_speed=maxf(2.0,launch_speed-1)
 		KEY_SPACE:launch(launch_speed,heading_deg)
 		KEY_R:reset()
+		KEY_L:
+			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
 func _process(delta:float)->void:
 	if headless:return
 	var p:=tire.position
@@ -188,4 +192,5 @@ func _process(delta:float)->void:
 	if camera.position.length_squared()<1.0 or state=="READY":camera.position=cp
 	else:camera.position=camera.position.lerp(cp,1.0-exp(-delta*5.0))
 	camera.look_at(p+direction*28.0+Vector3.UP*1.0)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta,"PROTOTYPE_WIDE" if state=="RUNNING" else "LAUNCH_WIDE",camera,self,world)
 	ui.text="EVEREST | TRUE SCALE TERRAIN PROTOTYPE\n%s  |  %.0f°  %.1f m/s\nAltitude %.0f m  •  Drop %.0f m  •  Path %.0f m\nSpeed %.1f km/h  •  %d physical chunks  •  A/D aim W/S power SPACE launch R reset"%[state,heading_deg,launch_speed,p.y+5000.0,maxf(0.0,launch_position.y-p.y),path_length,tire.linear_velocity.length()*3.6,world.fine.size()]
