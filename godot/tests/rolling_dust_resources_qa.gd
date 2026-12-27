@@ -8,6 +8,14 @@ func check(ok:bool,msg:String)->void:
 	assertions+=1;print(("PASS " if ok else "FAIL ")+msg)
 	if not ok:failures+=1
 func run()->void:
+	var child:=TireTerrainFX.rolling_presentation("GRASS",7.,.5,1.,.2075,.055,.36)
+	var suv:=TireTerrainFX.rolling_presentation("GRASS",7.,.5,1.,.40,.265,19.)
+	var giant:=TireTerrainFX.rolling_presentation("GRASS",7.,.5,1.,1.9,1.3,4700.)
+	var dry:=TireTerrainFX.rolling_presentation("DIRT",7.,.5,1.,.2075,.055,.36)
+	var slip:=TireTerrainFX.rolling_presentation("GRASS",20.,5.,4.,.2075,.055,.36)
+	check(child.max_billboard_diameter_m<.30 and child.alpha<.24,"small child bicycle ordinary dust subtends less than its actual diameter and alpha is subtle")
+	check(suv.quad_m>child.quad_m and suv.alpha>child.alpha and giant.quad_m>=suv.quad_m and giant.alpha>=suv.alpha and giant.max_billboard_diameter_m<1.,"actual larger tire dimensions and mass scale plume but bounded world size")
+	check(dry.alpha>child.alpha and slip.alpha>child.alpha and slip.velocity_max_mps>child.velocity_max_mps,"dry soil vs grass and increased true slip/load/speed yield stronger ordinary visual-only dust")
 	for low in [false,true]:
 		var fx:=TireTerrainFX.new();root.add_child(fx);fx.initialize(low);fx.build_rolling_dust()
 		var p:=fx.dust;var expected:=22 if low else 42
