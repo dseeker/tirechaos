@@ -46,8 +46,9 @@ func enter_real_developer_sandbox()->void:
 		await process_frame
 	check(DeveloperSandboxSession.enabled and is_instance_valid(current_scene) and current_scene.career.progress.developer_sandbox,"actual public developer code creates process-local practice, no career grant")
 func actual_caldera(expected_clip:bool,expected_voxel:String)->void:
-	var camera:=Camera3D.new();root.add_child(camera);camera.make_current()
-	var w:=MountainWorld.new();w.enable_regional_caldera=true;root.add_child(w);w.build(3,false);await frames(5)
+	var mount:=Node3D.new();root.add_child(mount)
+	var camera:=Camera3D.new();mount.add_child(camera);camera.make_current()
+	var w:=MountainWorld.new();w.enable_regional_caldera=true;mount.add_child(w);w.build(3,false);await frames(5)
 	check(w.regional_profile is CalderaErodedRegion,"actual existing default authored eroded Caldera profile")
 	var clip_active:=is_instance_valid(w.caldera_clipmap) and w.caldera_clipmap.enabled
 	check(clip_active==expected_clip,"actual Caldera Terrain3D clipmap request changes native backend")
@@ -59,7 +60,7 @@ func actual_caldera(expected_clip:bool,expected_voxel:String)->void:
 		if is_instance_valid(body) and body.backend==expected_voxel:count+=1
 	check(count>0 and count==w.voxel_outcrops.size(),"actual voxel obstacle mesher backend "+expected_voxel)
 	print("EXPERIMENTAL ACTUAL CALDERA ",JSON.stringify({"clip":clip_active,"voxel_backend":expected_voxel,"actual_voxel_sites":count,"actual_snapshot":w.caldera_clipmap.snapshot() if clip_active else {}}))
-	w.queue_free();camera.queue_free();await frames(3)
+	mount.queue_free();await frames(3)
 func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")

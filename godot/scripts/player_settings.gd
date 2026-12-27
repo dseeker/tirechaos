@@ -20,6 +20,13 @@ var experimental_status:Label
 var experimental_controls:Dictionary={}
 var experimental_details:Dictionary={}
 var experimental_visible:=false
+# Browser IndexedDB synchronization is asynchronous. A small versioned
+# write-ahead journal contains only the ten boolean feature preferences;
+# the complete ConfigFile remains canonical and is reconciled on startup.
+const BROWSER_EXPERIMENT_JOURNAL="tirechaos.experimental.features.v1"
+var experimental_revision:=0
+var browser_journal_saved:=false
+var browser_journal_recovered:=false
 var panel:ColorRect
 var was_paused:=false
 var prior_focus:WeakRef
@@ -53,6 +60,8 @@ func _ensure_audio_buses() -> void:
 func load_settings() -> void:
 	values=DEFAULTS.duplicate()
 	experimental_values=ExperimentalFeatures.defaults()
+	experimental_revision=0
+	browser_journal_saved=false;browser_journal_recovered=false
 	var config:=ConfigFile.new()
 	if config.load(SAVE_PATH)==OK and config.get_value("format","version",0)==1:
 		for key in DEFAULTS:
@@ -60,6 +69,19 @@ func load_settings() -> void:
 		var saved:Dictionary={}
 		for key in experimental_values:saved[key]=config.get_value("experimental",key,experimental_values[key])
 		experimental_values=ExperimentalFeatures.validate(saved)
+		var rev:Variant=config.get_value("experimental_meta","revision",0)
+		if rev is int and rev>=0:experimental_revision=rev
+	if OS.has_feature("web") and OS.is_userfs_persistent():
+		var journal:=_read_browser_experiment_journal()
+		if not journal.is_empty():
+			browser_journal_saved=true
+			if int(journal.revision)>experimental_revision:
+				experimental_values=ExperimentalFeatures.validate(journal.values)
+				experimental_revision=int(journal.revision)
+				browser_journal_recovered=true
+				# A quick reload interrupted IndexedDB before the last rename was
+				# durable. Replay only these booleans into the full ConfigFile.
+				save_settings()
 	apply_all()
 
 func save_settings() -> Error:
@@ -69,10 +91,44 @@ func save_settings() -> Error:
 		config.set_value("settings",key,values[key])
 	for key in experimental_values:
 		config.set_value("experimental",key,experimental_values[key])
+	var next_revision:=experimental_revision+1
+	config.set_value("experimental_meta","revision",next_revision)
 	# Write a complete config before replacing the old version.
 	var err:=config.save(SAVE_PATH+".tmp")
 	if err!=OK: return err
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH+".tmp"),ProjectSettings.globalize_path(SAVE_PATH))
+	err=DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH+".tmp"),ProjectSettings.globalize_path(SAVE_PATH))
+	if err!=OK:return err
+	experimental_revision=next_revision
+	if OS.has_feature("web") and OS.is_userfs_persistent():
+		var payload:=JSON.stringify({"version":1,"revision":experimental_revision,"values":experimental_values})
+		# localStorage is origin-local and synchronous. No career/volume data
+		# is included; the journal only protects explicit experimental toggles.
+		var js:="(()=>{try{localStorage.setItem("+JSON.stringify(BROWSER_EXPERIMENT_JOURNAL)+","+JSON.stringify(payload)+");return true;}catch(e){return false;}})()"
+		browser_journal_saved=bool(JavaScriptBridge.eval(js))
+		# The final directory rename is not a FileAccess write. Explicitly
+		# request Godot's supported persistent filesystem synchronization.
+		JavaScriptBridge.force_fs_sync()
+	return OK
+
+func _read_browser_experiment_journal()->Dictionary:
+	if not OS.has_feature("web") or not OS.is_userfs_persistent():return {}
+	var js:="(()=>{try{return localStorage.getItem("+JSON.stringify(BROWSER_EXPERIMENT_JOURNAL)+");}catch(e){return null;}})()"
+	var raw:Variant=JavaScriptBridge.eval(js)
+	if not raw is String:return {}
+	var row:Variant=JSON.parse_string(raw)
+	if not row is Dictionary or row.get("version")!=1 or not row.get("values") is Dictionary:return {}
+	var r:Variant=row.get("revision",null)
+	if not (r is float or r is int) or not is_finite(float(r)) or float(r)<0. or float(r)>2147483647. or floorf(float(r))!=float(r):return {}
+	return {"revision":int(r),"values":ExperimentalFeatures.validate(row.values)}
+
+func experimental_persistence_snapshot()->Dictionary:
+	# Read-only actual ConfigFile verification for browser QA. The journal
+	# content is never exposed beyond this game's boolean feature snapshot.
+	var c:=ConfigFile.new();var matches:=c.load(SAVE_PATH)==OK
+	if matches:
+		for key in experimental_values:
+			if c.get_value("experimental",key,ExperimentalFeatures.defaults()[key])!=experimental_values[key]:matches=false;break
+	return {"revision":experimental_revision,"config_matches_preferences":matches,"browser_journal_saved":browser_journal_saved,"browser_journal_recovered":browser_journal_recovered}
 
 func _validated(key:String,v:Variant) -> Variant:
 	if key in ["reduce_motion","contact_shadows","film_look"]: return v if v is bool else DEFAULTS[key]
@@ -418,7 +474,10 @@ func set_experimental_value(key:String,value:bool)->bool:
 	var err:=save_settings()
 	if err!=OK:experimental_values[key]=prior
 	_sync_experimental_controls()
-	if is_instance_valid(experimental_status):experimental_status.text="SAVED • Restart game / reload tab to apply." if err==OK else "Could not save experimental preference."
+	if is_instance_valid(experimental_status):
+		if err!=OK:experimental_status.text="Could not save experimental preference."
+		elif OS.has_feature("web") and not browser_journal_saved:experimental_status.text="Saved to game storage • wait before reloading browser."
+		else:experimental_status.text="SAVED • Restart game / reload tab to apply."
 	return err==OK
 
 func restore_experimental_defaults()->void:
@@ -427,7 +486,10 @@ func restore_experimental_defaults()->void:
 	var err:=save_settings()
 	if err!=OK:experimental_values=prior
 	_sync_experimental_controls()
-	if is_instance_valid(experimental_status):experimental_status.text="EXPERIMENTS RESET • Restart game / reload tab to apply." if err==OK else "Could not restore experimental defaults."
+	if is_instance_valid(experimental_status):
+		if err!=OK:experimental_status.text="Could not restore experimental defaults."
+		elif OS.has_feature("web") and not browser_journal_saved:experimental_status.text="Reset saved to game storage • wait before reloading browser."
+		else:experimental_status.text="EXPERIMENTS RESET • Restart game / reload tab to apply."
 
 func experimental_snapshot()->Dictionary:return ExperimentalFeatures.snapshot(experimental_values)
 

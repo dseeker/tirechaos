@@ -81,6 +81,7 @@ func _process(delta:float) -> void:
 		status["settings_visible"]=graphics_settings.panel.visible
 		status["settings_tree_paused"]=get_tree().paused
 		status["experimental_features"]=graphics_settings.experimental_snapshot()
+		status["experimental_persistence"]=graphics_settings.experimental_persistence_snapshot()
 		status["experimental_page_visible"]=graphics_settings.experimental_visible and graphics_settings.panel.visible
 		status["render_scale"]=get_viewport().scaling_3d_scale
 		status["render_msaa"]=int(get_viewport().msaa_3d)
@@ -178,6 +179,7 @@ func _process(delta:float) -> void:
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
 		if navigation.hub.visible and navigation.hub.cards.size()>1:
+			status["qa_mode_hub_scroll_center"]=_normalized_center(navigation.hub.scroll,get_viewport().get_visible_rect())
 			var card:Control=navigation.hub.cards[1]
 			if navigation.hub.scroll.get_global_rect().has_point(card.get_global_rect().get_center()):
 				status["qa_avalanche_card_center"]=_normalized_center(card,get_viewport().get_visible_rect())
@@ -186,6 +188,7 @@ func _process(delta:float) -> void:
 		if is_instance_valid(scene.map_menu):
 			status["storm_map_menu_center"]=_normalized_center(scene.map_menu,get_viewport().get_visible_rect())
 			status["storm_map_popup"]=scene.map_menu.get_popup().visible
+			status["storm_map_focus"]=scene.map_menu.get_popup().get_focused_item()
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed
