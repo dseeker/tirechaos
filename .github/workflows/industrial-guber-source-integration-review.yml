@@ -1,0 +1,128 @@
+name: Industrial Guber source-only integration gameplay review
+on:
+  push:
+    branches: ['godot/industrial-guber-source-integration-review']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52150605392
+          name: industrial-guber-verified-source
+          path: guber-source
+      - name: Verify exact original official source manifest
+        run: |
+          echo '4a43b27fac09cb510e0caf652610bb79c095a7396d49c9c0bb7ec671a3f4fa4d  guber-source/guber_source_manifest.json' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: industrial-guber-verified-source
+          path: guber-source/
+  stage:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [headless, native]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: industrial-guber-verified-source
+          path: godot/assets/industrial_guber_source
+      - name: Actual engine import, verify bounded native source pack
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          touch godot/assets/industrial_guber_source/.gdignore
+          echo '4a43b27fac09cb510e0caf652610bb79c095a7396d49c9c0bb7ec671a3f4fa4d  godot/assets/industrial_guber_source/guber_source_manifest.json' | sha256sum -c -
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  '"$RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+      - name: Actual same original tutorial A/B, source seat and geometry parity
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          if [[ "${{ matrix.mode }}" == native ]]; then sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers; fi
+          for ARM in baseline candidate; do
+            mkdir -p "review/$ARM/frames"
+            EXTRA=(); if [[ "$ARM" == candidate ]]; then EXTRA+=(--industrial-guber-source); fi
+            if [[ "${{ matrix.mode }}" == headless ]]; then
+              timeout 650 "$G" --headless --path godot --script res://tests/industrial_guber_source_qa.gd -- "${EXTRA[@]}" 2>&1 | tee "review/$ARM/run.log"
+            else
+              timeout 1400 xvfb-run -a -s '-screen 0 1280x720x24' "$G" --path godot --verbose --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://tests/industrial_guber_source_qa.gd -- "${EXTRA[@]}" --capture-dir="$PWD/review/$ARM/frames" 2>&1 | tee "review/$ARM/run.log"
+            fi
+            if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' "review/$ARM/run.log"; then exit 1; fi
+          done
+          if [[ "${{ matrix.mode }}" == native ]]; then python3 godot/tools/verify_industrial_guber_ab.py --review review --native; else python3 godot/tools/verify_industrial_guber_ab.py --review review; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: industrial-guber-${{ matrix.mode }}-actual-ab
+          path: review/
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Actual public tutorial with source requested but missing, original fallback preserved
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  '"$RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          timeout 650 "$G" --headless --path godot --script res://tests/industrial_guber_source_qa.gd -- --industrial-guber-source --expect-guber-fallback 2>&1 | tee review/fallback.log
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/fallback.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: industrial-guber-actual-no-source-fallback
+          path: review/
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact Godot editor and Web template
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Actual default WebGL game export, no optional source data
+        run: |
+          mkdir -p review
+          python3 godot/tools/build_web.py --output "$RUNNER_TEMP/dist" --stage-dir "$RUNNER_TEMP/web-stage" 2>&1 | tee review/export.log
+      - name: Real browser dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/browser/bin/python" -m playwright install chromium; fi
+      - name: Actual ordinary mode navigation, tutorial fallback and launch
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/browser/bin/python" godot/tools/test_industrial_guber_web.py --dist "$RUNNER_TEMP/dist" --out review/browser 2>&1 | tee review/web.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: industrial-guber-default-web-actual-fallback
+          path: review/

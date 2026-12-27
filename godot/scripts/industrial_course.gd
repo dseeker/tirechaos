@@ -28,6 +28,8 @@ var art:=IndustrialArt.new()
 var art_clutter_count:=0
 var reference_art:IndustrialReferenceArt
 var reference_art_enabled:=IndustrialReferenceArt.allowed()
+const GUBER_EXTERIOR=preload("res://scripts/industrial_guber_exterior.gd")
+var guber_exterior:Node3D
 
 static func section_at(x:float)->int:
 	for i in range(SECTION_STARTS.size()-1,-1,-1):
@@ -312,6 +314,11 @@ func _exterior_height(x:float,z:float)->float:
 	return terrain_value(cx,cz)-minf(d*.38,15.0)+smoothstep(4.0,45.0,d)*(2.2*sin(x*.047+z*.035)+1.2*sin(z*.09))+smoothstep(32.0,180.0,d)*(12.0+9.0*sin(x*.015+z*.012)+7.0*sin(z*.024-x*.009))
 
 func _build_exterior()->void:
+	if GUBER_EXTERIOR.allowed():
+		var source:=GUBER_EXTERIOR.new()
+		if source.configure(self):
+			guber_exterior=source;add_child(source);return
+		source.free();push_warning("Verified Guber exterior unavailable; original authored exterior retained")
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# The ring shares the actual course edge coordinates exactly, then
 	# slopes into a non-playable skyline beyond the physical failing edge.
