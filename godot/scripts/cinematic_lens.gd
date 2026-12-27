@@ -60,7 +60,7 @@ func step(real_dt: float,attributes: CameraAttributesPhysical,mm: float,n: float
 	elapsed_real+=dt
 	profile=label
 	deep=wide
-	target_mm=clampf(mm,24.0,80.0)
+	target_mm=clampf(mm,18.0 if "SKATE" in label else 24.0,80.0)
 	target_aperture=clampf(n,2.0,16.0)
 	subject_depth_m=clampf(depth,.25,650.0)
 	var desired_h:=hyperfocal_m(target_mm,target_aperture)

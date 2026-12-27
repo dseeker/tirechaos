@@ -1,11 +1,12 @@
 class_name DescentCamera
 extends Camera3D
 # A rule-based shot director; priorities and hold times prevent frantic cuts.
-enum Shot { DIRECTOR, CHASE, GOPRO, DRONE, OVERHEAD, HERO, LAUNCH, FORMATION }
-const LABELS:=["AUTO DIRECTOR","CHASE","GOPRO","DRONE","OVERHEAD","HERO","LAUNCH","FORMATION DRONE"]
+enum Shot { DIRECTOR, CHASE, GOPRO, DRONE, OVERHEAD, HERO, LAUNCH, FORMATION, SKATE }
+const LABELS:=["AUTO DIRECTOR","CHASE","GOPRO","DRONE","OVERHEAD","HERO","LAUNCH","FORMATION DRONE","SKATE CAM"]
 var manual:=0
+var skate:=SkateCameraRig.new()
 var formation:=preload("res://scripts/formation_drone.gd").new()
-const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRONE,Shot.OVERHEAD,Shot.HERO,Shot.LAUNCH]
+const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRONE,Shot.OVERHEAD,Shot.HERO,Shot.LAUNCH,Shot.SKATE]
 var subject_radius:=.40
 const ImpactFrame=preload("res://scripts/impact_framing.gd")
 var impact_framing_last:Dictionary={}
@@ -78,7 +79,7 @@ func predict_interest(p:Vector3,v:Vector3,world:MountainWorld) -> void:
 			interest_point=target.global_position+target.gait_velocity*eta
 
 func director_snapshot() -> Dictionary:
-	return {"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved,"impact_envelope":impact_framing_last}
+	return {"skate":skate.snapshot(),"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved,"impact_envelope":impact_framing_last}
 
 func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorld) -> bool:
 	var point:=interest_point
@@ -93,6 +94,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	skate.reset()
 	formation.stop()
 	hit_time=0.0
 	post_hit_chase=0.0
@@ -120,6 +122,7 @@ func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	water_cooldown=2.1
 
 func cycle() -> void:
+	skate.reset()
 	gopro_anchored=false
 	formation.stop()
 	manual=CYCLE_ORDER[(CYCLE_ORDER.find(manual)+1)%CYCLE_ORDER.size()]
@@ -135,6 +138,7 @@ func impact(point: Vector3) -> void:
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	var real_dt:=minf(delta,0.12)
 	if manual==Shot.FORMATION:
+		skate.reset()
 		shot=Shot.FORMATION
 		hit_time=0.0
 		water_shot=false
@@ -179,24 +183,36 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		interest_id=""
 		interest_score=0.0
 	var desired:=Shot.LAUNCH
-	if manual!=0: desired=manual as Shot
+	if manual!=0: desired=Shot.LAUNCH if not running and manual==Shot.SKATE else manual as Shot
 	elif running:
 		if hit_time>0.0: desired=Shot.HERO
-		elif post_hit_chase>0.0: desired=Shot.CHASE
-		elif aerial_hold>0.0 or (clearance>2.0 and v.length()>10.0): desired=Shot.DRONE
+		elif post_hit_chase>0.0: desired=Shot.SKATE if career_scale_framing else Shot.CHASE
+		elif (aerial_hold>0.0 or (clearance>2.0 and v.length()>10.0)) and (not career_scale_framing or clearance>18.0): desired=Shot.DRONE
 		elif not reduce_motion and shot==Shot.GOPRO and gopro_anchored and shot_age<1.65 and p.distance_to(gopro_anchor)<19.0:
 			desired=Shot.GOPRO
 		elif not reduce_motion and shot==Shot.CHASE and shot_age>2.7 and v.length()>7.0 and interest_score>.65 and interest_eta>.75 and clearance<1.8 and gopro_cooldown<=0.0:
 			if _trackside_anchor(p,forward,side,world):
 				gopro_anchored=true
 				desired=Shot.GOPRO
-		else: desired=Shot.CHASE
-	if desired!=shot and (shot_age>1.3 or desired==Shot.HERO or (desired==Shot.DRONE and fast_drop) or (shot==Shot.HERO and hit_time<=0.0) or not running):
+		else: desired=Shot.SKATE if career_scale_framing else Shot.CHASE
+	if desired!=shot and (shot_age>1.3 or desired==Shot.HERO or (desired==Shot.DRONE and fast_drop) or (shot==Shot.HERO and hit_time<=0.0) or not running or (running and desired==Shot.SKATE and shot==Shot.LAUNCH)):
 		if shot==Shot.GOPRO:
 			gopro_cooldown=5.0
 			gopro_anchored=false
+		if desired==Shot.SKATE and initialized:skate.resume(self)
 		shot=desired
 		shot_age=0.0
+	if shot==Shot.SKATE and running:
+		ground_eye_last={}
+		hit_time=0.0;water_shot=false
+		skate.step(self,p,v,real_dt,world,Callable(),reduce_motion,subject_radius)
+		focal=skate.focal
+		near=.08
+		apply_cinematic_lens(real_dt,world,SkateCameraRig.FOCAL_MM,9.0,p,true,"SKATE_CAM",not initialized)
+		ensure_framed(p)
+		initialized=true
+		return
+	if skate.active:skate.reset()
 	# Human-eye scale is the default READY and ordinary CHASE only. Full
 	# panoramic, orbit and impact compositions retain authored freedom.
 	if career_scale_framing and shot in [Shot.LAUNCH,Shot.CHASE]:
@@ -365,7 +381,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	var chase_focus:=p+(forward*clampf(1.15+v.length()*.083,1.5,3.8)+Vector3.UP*clampf(v.y*.03,-.75,.65)+side*.55)*scale_factor
 	var chase:=chase_focus+(-forward*(4.8+minf(4.0,v.length()*.13))+Vector3.UP*(2.25+minf(.65,v.length()*.028))+side*2.15)*scale_factor
 	if career_scale_framing:
-		var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward)
+		var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
 		chase=handoff.position;chase_focus=p
 	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0))
 	global_position=data.position
@@ -386,7 +402,8 @@ func finish_impact_cinematic()->void:
 	hit_time=0.0
 	water_shot=false
 	post_hit_chase=2.0
-	shot=Shot.CHASE
+	shot=Shot.SKATE if career_scale_framing and manual==0 else Shot.CHASE
+	if shot==Shot.SKATE:skate.resume(self)
 	shot_age=0.0
 	initialized=true
 

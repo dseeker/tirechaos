@@ -380,7 +380,7 @@ func _abort_soft(reason: String) -> void:
 func _process(delta: float) -> void:
 	var velocity:Vector3=tire.linear_velocity if tire is RigidBody3D else Vector3.RIGHT*current_speed
 	camera.update_shot(delta/maxf(Engine.time_scale,0.01),center,active,float(TireSpec.SPECS[tire_index].radius),velocity,full_course)
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),"LAB_WIDE" if active else "LAUNCH_WIDE",camera,self if full_course else null,null,3 if quality else 0)
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),("LAB_SKATE_CAM" if camera.skate.active else "LAB_WIDE") if active else "LAUNCH_WIDE",camera,self if full_course else null,null,3 if quality else 0)
 	if is_instance_valid(metrics_label):
 		metrics_label.text = "%05d  SCORE    %02d / %02d  TARGETS\n%4.1f s   %4.1f km/h   PEAK %4.1f km/h\nTRAVEL %.1f m   %s" % [score,knocked,arena.targets.size(),elapsed,current_speed*3.6,max_speed*3.6,path_m,"OFFLINE CAPTURE" if offline_capture else "%d FPS"%Engine.get_frames_per_second()]
 		if full_course:
@@ -498,8 +498,8 @@ func _set_slow(value: bool) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(status_label):
 		return
-	var views := ["DIRECTOR","CHASE","OVERHEAD","FORMATION DRONE"]
-	status_label.text = "%s  /  %s  /  %s%s  /  %s" % ["SOFT BODY (EXPERIMENTAL)" if use_soft else "HYBRID CONTACT PATCH","ULTRA" if quality else "LOW",views[camera.view],"  /  SLOW MOTION" if slow else "",outcome]
+	var views := ["DIRECTOR","CHASE","OVERHEAD","FORMATION DRONE","SKATE CAM"]
+	status_label.text = "%s  /  %s  /  %s%s  /  %s" % ["SOFT BODY (EXPERIMENTAL)" if use_soft else "HYBRID CONTACT PATCH","ULTRA" if quality else "LOW",("SKATE CAM" if camera.skate.active else views[camera.view]),"  /  SLOW MOTION" if slow else "",outcome]
 	launch_button.text = "RELAUNCH [SPACE]" if active else "LAUNCH [SPACE]"
 
 func _build_hud() -> void:

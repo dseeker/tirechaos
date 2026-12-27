@@ -62,6 +62,8 @@ var slow_time:=0.0
 var slow_enabled:=true
 var wildlife_orbit:=WildlifeImpactOrbit.new()
 var impact_cinematic:=ImpactCinematic.new()
+var automatic_cinematics_used:=0
+const MAX_AUTO_CINEMATICS:=3
 var cinematic_clock_usec:=0
 var cinematic_factor:=1.0
 var last_wildlife_momentum: Dictionary={}
@@ -647,6 +649,7 @@ func launch() -> void:
 	run_id+=1
 	shots-=1
 	state="RUNNING"
+	automatic_cinematics_used=0
 	if exploration_mode:exploration_run_origin=Vector2(tire.position.x,tire.position.z)
 	_park_light_cartons(false)
 	aim_preview.hide()
@@ -1355,18 +1358,20 @@ func _record_impact(kind: String,impact_speed: float,impulse: float,where: Vecto
 		if not flecks.is_empty():event("rubber_fleck_burst",flecks)
 
 func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector3) -> void:
-	if camera.manual!=0 or camera.reduce_motion or not slow_enabled or wildlife_orbit.active or impact_cinematic.active or impact_cinematic.cooldown>0.0:return
+	if camera.manual!=0 or camera.reduce_motion or not slow_enabled or wildlife_orbit.active or impact_cinematic.active or impact_cinematic.cooldown>0.0 or automatic_cinematics_used>=MAX_AUTO_CINEMATICS or incoming.length()<4.0:return
 	wildlife_orbit.start(target,point,camera,incoming)
+	if wildlife_orbit.active:automatic_cinematics_used+=1
 	if slow_time<=0.0: event("slow_motion_enter",{"factor":WildlifeImpactOrbit.SLOW_FACTOR,"impact_speed":incoming.length()})
 	slow_time=WildlifeImpactOrbit.DURATION
 	Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
 	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
 
 func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null,id_override:String="") -> void:
-	if state!="RUNNING" or wildlife_orbit.active or camera.manual!=0 or camera.reduce_motion or not slow_enabled:return
+	if state!="RUNNING" or wildlife_orbit.active or camera.manual!=0 or camera.reduce_motion or not slow_enabled or automatic_cinematics_used>=MAX_AUTO_CINEMATICS:return
 	# Strong accepted hits merit spectacle regardless of tire mass. A
 	# cooldown prevents repeated contacts or fragment chains cutting rapidly.
-	if impact_speed<1.6:return
+	var specific_impulse:=last_impulse/maxf(.05,tire.mass)
+	if not (impact_speed>=6.5 or (impact_speed>=4.0 and specific_impulse>=1.1)):return
 	var span:=.55
 	var id:=""
 	if is_instance_valid(target):
@@ -1376,6 +1381,7 @@ func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null,id_override:
 			span=.22 if target.career_light_mass>0 else (DescentTarget.ANIMAL_SIZES[target.kind-3].length()*.45 if target.kind>=3 else .55)
 	if not id_override.is_empty():id=id_override
 	if impact_cinematic.begin(camera,tire.global_position,hit,pre_contact_dir*impact_speed,target,span,id):
+		automatic_cinematics_used+=1
 		camera.water_shot=false
 		camera.hit_time=0.0
 		slow_time=ImpactCinematic.DURATION
@@ -1709,6 +1715,7 @@ func _process(delta: float) -> void:
 			slow_time=0.0
 			cinematic_factor=1.0
 			impact_cinematic.cooldown=ImpactCinematic.COOLDOWN
+			if next_gen_career and camera.manual==0:camera.finish_impact_cinematic()
 			camera.update_camera(unscaled,tire.position,tire.linear_velocity,state=="RUNNING",world)
 		else:
 			slow_time=maxf(0.0,WildlifeImpactOrbit.DURATION-wildlife_orbit.elapsed)

@@ -2,14 +2,17 @@ class_name EverestScaleDirector
 extends Camera3D
 ## Standalone 1m-unit alpine cinematography. The terrain and real rigid body
 ## remain authoritative; this script never changes physics, time or scoring.
-enum View { SUMMIT, CHASE, TUMBLE, VISTA, SNOW_SLAB, FORMATION, IMPACT }
-const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB RELEASE","FORMATION DRONE","IMPACT ORBIT"]
+enum View { SUMMIT, CHASE, TUMBLE, VISTA, SNOW_SLAB, FORMATION, IMPACT, SKATE }
+const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB RELEASE","FORMATION DRONE","IMPACT ORBIT","SKATE CAM"]
 const FAR_METRES:=12000.0
 const VISTA_SECONDS:=1.65
 const SLAB_SECONDS:=2.25
 var view:=View.SUMMIT
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_enabled:=false
+var manual_view:=0 # 0 auto Skate / 1 formation / 2 human eye / 3 manual Skate
+var skate:=SkateCameraRig.new()
+var automatic_cinematics:=0
 var impact_cinematic:=ImpactCinematic.new()
 var radius:=.4
 var terrain:Node3D
@@ -63,6 +66,7 @@ func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAt
 	reset()
 
 func reset() -> void:
+	skate.reset();automatic_cinematics=0
 	formation.stop()
 	impact_cinematic.reset()
 	initialized=false
@@ -132,27 +136,32 @@ func snow_slab_release(point:Vector3,downhill:Vector3,severity:float) -> void:
 	slab_point=point
 	slab_downhill=downhill.normalized()
 	slab_severity=severity
-	if not formation_enabled and not reduce_motion and not impact_cinematic.active and slab_cooldown<=0.0 and slab_remaining<=0.0:
+	if manual_view==0 and not formation_enabled and not reduce_motion and not impact_cinematic.active and slab_cooldown<=0.0 and slab_remaining<=0.0:
 		slab_remaining=SLAB_SECONDS
 		slab_cooldown=6.0
 
 func begin_impact(tire:RigidBody3D,body:Node3D,point:Vector3,incoming:Vector3,id:String)->bool:
 	_camera_settings()
-	if formation_enabled or reduce_motion or incoming.length()<1.6:return false
+	if formation_enabled or manual_view!=0 or reduce_motion or incoming.length()<4.5 or automatic_cinematics>=3:return false
 	if not impact_cinematic.begin(self,tire.global_position,point,incoming,body,maxf(.55,radius),id):return false
+	automatic_cinematics+=1
 	slab_remaining=0.0
 	vista_remaining=0.0
 	return true
 
 func cancel_impact()->void:
 	if impact_cinematic.active:impact_cinematic.stop()
-	if view==View.IMPACT:view=View.CHASE
+	if view==View.IMPACT:
+		view=View.SKATE if manual_view in [0,3] else View.CHASE
+		if view==View.SKATE:skate.resume(self)
 
 func cycle_camera() -> void:
 	# Explicit C selection. The moving subject and snow simulation are
 	# never interrupted, and the next view starts at the actual camera pose.
-	formation_enabled=not formation_enabled
+	manual_view=(manual_view+1)%4
+	formation_enabled=manual_view==1
 	cancel_impact()
+	skate.reset()
 	formation.stop()
 	vista_remaining=0.0
 	slab_remaining=0.0
@@ -167,7 +176,7 @@ func telemetry() -> Dictionary:
 		"radial_m":Vector2(previous_sample.x-start_position.x,previous_sample.z-start_position.z).length(),
 		"clearance_m":last_clearance,"speed_kmh":last_speed*3.6,"spin_rpm":last_spin,
 		"airtime_s":airborne_seconds,"longest_airtime_s":longest_airborne,
-		"camera":NAMES[view],"slab_releases":releases,"last_slab_severity":slab_severity,
+		"camera":NAMES[view],"skate":skate.snapshot(),"manual_camera":manual_view,"slab_releases":releases,"last_slab_severity":slab_severity,
 		"near_m":camera_near,"far_m":FAR_METRES,"lens":optic.snapshot(),"formation":formation.snapshot(),"impact_active":impact_cinematic.active,"impact_elapsed_real_s":impact_cinematic.elapsed,"impact_factor":impact_cinematic.time_factor()
 	}
 
@@ -207,6 +216,7 @@ func _camera_settings() -> void:
 var ground_eye_last:Dictionary={}
 
 func ground_eye_view(source:Node3D,tire:RigidBody3D,dt:float,running:bool)->void:
+	skate.reset()
 	var p:=tire.global_position
 	var pose:=GroundEyeCamera.fixed_pose(self,source,p,forward)
 	global_position=pose.position
@@ -248,6 +258,7 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		ground_eye_view(source,tire,dt,false);return
 	ground_eye_last={}
 	if formation_enabled:
+		skate.reset()
 		view=View.FORMATION
 		formation.step(self,p,v,radius,dt,Callable(terrain,"height"))
 		optic.step(dt,physical,28.0,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
@@ -274,7 +285,7 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		var distance:=maxf(2.5,radius*10.0)+minf(speed*.06,maxf(radius*5.0,3.8))
 		var chase:=p+(-forward*.90+side*.34+Vector3.UP*.30).normalized()*distance
 		var chase_focus:=p+forward*distance*.13+Vector3.UP*clampf(v.y*.025,-distance*.1,distance*.06)
-		var handoff:=GroundEyeCamera.fixed_pose(self,terrain,p,forward)
+		var handoff:=GroundEyeCamera.fixed_pose(self,terrain,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M)
 		chase=handoff.position;chase_focus=p
 		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM)
 		global_position=data.position
@@ -297,7 +308,7 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if reduce_motion:
 		vista_remaining=0.0
 		slab_remaining=0.0
-	if not reduce_motion and running and clearance>maxf(22.0,radius*10.0) and v.y < -10.0 and speed>20.0 and vista_cooldown<=0.0:
+	if manual_view==0 and not reduce_motion and running and clearance>maxf(22.0,radius*10.0) and v.y < -10.0 and speed>20.0 and vista_cooldown<=0.0:
 		vista_remaining=VISTA_SECONDS
 		vista_cooldown=9.0
 	var slab_distance:=p.distance_to(slab_point)
@@ -305,8 +316,18 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if not running:view=View.SUMMIT
 	elif slab_remaining>0.0:view=View.SNOW_SLAB
 	elif vista_remaining>0.0:view=View.VISTA
-	elif clearance>maxf(2.5,radius*1.3) and speed>9.0:view=View.TUMBLE
-	else:view=View.CHASE
+	elif manual_view==0 and clearance>maxf(18.0,radius*2.0) and speed>20.0:view=View.TUMBLE
+	elif manual_view==2:view=View.CHASE
+	else:view=View.SKATE
+	if view==View.SKATE:
+		if not skate.active and initialized:skate.resume(self)
+		skate.step(self,p,v,dt,source,Callable(),reduce_motion,radius)
+		physical.frustum_near=.08;physical.frustum_far=FAR_METRES;near=.08;far=FAR_METRES
+		optic.step(dt,physical,SkateCameraRig.FOCAL_MM,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_SKATE_CAM",not initialized)
+		fov=optic.fov_degrees()
+		relative_position=global_position-p;relative_focus=skate.focal-p;tracked_position=p;initialized=true
+		return
+	if skate.active:skate.reset()
 	if view==View.CHASE:
 		ground_eye_view(source,tire,dt,true);return
 	# Creative aerial and snow vistas are intentional exceptions to the

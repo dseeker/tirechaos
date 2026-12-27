@@ -102,8 +102,9 @@ var foley:DescentAudio
 var orbit_yaw:=0.65
 var orbit_zoom:=0.83
 var planning_center:=Vector2(42,0)
-const STORM_VIEWS:=["STORM CHASE","FORMATION DRONE","FIELD OVERVIEW","TOP DOWN","FIELD SIDE"]
+const STORM_VIEWS:=["SKATE CAM","FORMATION DRONE","FIELD OVERVIEW","TOP DOWN","FIELD SIDE","STORM CHASE"]
 var camera_view:=0
+var skate:=SkateCameraRig.new()
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_subject:RigidBody3D
 var storm_progress:=-54.0
@@ -1354,7 +1355,7 @@ func _snap_planning_camera()->void:
 	camera.look_at(camera_focus)
 
 func cycle_camera() -> void:
-	formation.stop()
+	skate.reset();formation.stop()
 	formation_subject=null
 	camera_view=(camera_view+1)%STORM_VIEWS.size()
 	if phase!="PLANNING":camera_mode=STORM_VIEWS[camera_view]
@@ -1397,6 +1398,8 @@ func _process(delta:float) -> void:
 	var up:=Vector3.UP
 	var storm_target:=_storm_camera_target()
 	var flying:=false
+	if camera_view!=0 or phase in ["PLANNING","COUNTDOWN"] or replaying:
+		skate.reset();camera.fov=65.0
 	if phase in ["PLANNING","COUNTDOWN"]:
 		focus=Vector3(planning_center.x,ground_height(planning_center.x,planning_center.y),planning_center.y)
 		desired=focus+Vector3(cos(orbit_yaw)*83,78,sin(orbit_yaw)*90)*orbit_zoom*(4.8 if map_id==2 else 1.0)
@@ -1407,6 +1410,20 @@ func _process(delta:float) -> void:
 		camera_mode=STORM_VIEWS[camera_view]
 		match camera_view:
 			0:
+				var body:=_formation_target(storm_target)
+				if is_instance_valid(body) and not replaying:
+					var p:=body.global_position
+					var v:=body.linear_velocity
+					var id:=int(str(body.name).get_slice("_",1))
+					var radius:float=tire_shapes[_variant(id)].radius
+					camera.fov=SkateCameraRig.VERTICAL_FOV
+					if not skate.active:skate.resume(camera)
+					skate.step(camera,p,v,delta,null,ground_height,SkateCameraRig.comfort(camera),radius)
+					camera_focus=skate.focal;flying=true
+				else:
+					focus=storm_target
+					desired=focus+Vector3(-28,19,30)
+			5:
 				focus=storm_target
 				desired=focus+Vector3(-28,19,30)
 			1:
@@ -1462,7 +1479,7 @@ func _update_storm_lens(dt:float)->void:
 	var enabled:=storm_lens_enabled and not bool(values.get("reduce_motion",false))
 	# Planning pointer remains geometrically exact. No per-impact camera
 	# changes, no physics writes, and every live view retains its normal C.
-	var profile:="LAUNCH_WIDE" if phase in ["PLANNING","COUNTDOWN"] else "STORM_WIDE"
+	var profile:="LAUNCH_WIDE" if phase in ["PLANNING","COUNTDOWN"] else ("STORM_SKATE_CAM" if skate.active else "STORM_WIDE")
 	lens_fx.refresh(dt,profile,enabled,intensity,camera,region_node,tier,WebProfile.compatibility())
 
 func _pointer_site(screen:Vector2) -> Vector2:
