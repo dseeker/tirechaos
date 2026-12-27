@@ -191,6 +191,8 @@ func run()->void:
     var requested_ortho:bool="--dolomite-montanaia-native-ortho" in OS.get_cmdline_user_args()
     var mat:=w.regional_stream.material as ShaderMaterial
     check(mat!=null and (mat.get_shader_parameter("native_ortho_chroma_enabled")==true)==requested_ortho,"optional verified native orthophoto material explicit, default unchanged")
+    var requested_visual_lod:bool="--dolomite-montanaia-measured-visual-lod" in OS.get_cmdline_user_args()
+    check((w.regional_stream.montanaia_visual_spacing.size()==256)==requested_visual_lod,"actual measured native visual tessellation opt-in exact, no default change")
     var t:=mat.get_shader_parameter("native_ortho_chroma") as Texture2D
     check(not requested_ortho or (t!=null and t.get_width()==2400 and t.get_height()==2400),"actual runtime native 2400x2400 source chroma texture bound")
     if requested_ortho and t!=null and DisplayServer.get_name()!="headless":

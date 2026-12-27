@@ -81,12 +81,37 @@ func _source_full_cut_tile(k:Vector2i)->bool:
 	return original_montanaia.cut_cell(Vector2(o.x,o.z),float(TILE))
 func _source_cut_cell(p:Vector2,size:int)->bool:
 	return original_montanaia!=null and original_montanaia.cut_cell(p,float(size))
+# Native-only measured source visual tessellation. Existing 1m active gameplay-collision
+# tiles and exact survey patch are untouched. Coarse tile boundaries use existing LOD bridges.
+const MONTANAIA_VISUAL_FLAG:="--dolomite-montanaia-measured-visual-lod"
+const MONTANAIA_VISUAL_MANIFEST_SHA:="cd6a19f7c1ebe0e57e0f07c7913655cc4d3271d2bada7cf07a8e8f546f8895e5"
+var montanaia_visual_spacing:Dictionary={}
+func _load_montanaia_visual_spacing()->void:
+	if OS.has_feature("web") or not (profile is MontanaiaPilotTerrain) or original_montanaia==null or MONTANAIA_VISUAL_FLAG not in OS.get_cmdline_user_args():return
+	var path:="res://assets/elevation/dolomite_montanaia/visual_lod_review/MONTANAIA-LOD-MANIFEST.json"
+	if FileAccess.get_sha256(path)!=MONTANAIA_VISUAL_MANIFEST_SHA:return
+	var value=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not value is Dictionary or value.get("source_decoded_sha256","")!=(profile as MontanaiaPilotTerrain).field.manifest.get("raw_float32_sha256",""):return
+	var rows=value.get("tiles",[])
+	if rows.size()!=256:return
+	var verified:Dictionary={};var counts:Dictionary={1:0,2:0,4:0}
+	for row in rows:
+		var k:=Vector2i(int(row.tile_x),int(row.tile_z));var step:=int(row.spacing_m)
+		if k.x<0 or k.x>=16 or k.y<0 or k.y>=16 or verified.has(k) or step not in [1,2,4]:return
+		if (k.x==0 or k.x==15 or k.y==0 or k.y==15) and step!=4:return
+		verified[k]=step;counts[step]+=1
+	if counts[1]!=16 or counts[2]!=128 or counts[4]!=112:return
+	montanaia_visual_spacing=verified
+	print("MONTANAIA EXACT VISUAL LOD ",JSON.stringify({"verified_manifest":MONTANAIA_VISUAL_MANIFEST_SHA,"source":value.source_decoded_sha256,"tiles":counts,"triangle_budget":value.uncropped_triangle_budget,"affects_gameplay_collision":false}))
+func _base_visual_spacing(k:Vector2i)->int:
+	return int(montanaia_visual_spacing.get(k,survey_cliff_spacings.get(k,profile.coarse_spacing_m)))
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
 	world=land
 	profile=info
 	if profile is MontanaiaPilotTerrain:original_montanaia=(profile as MontanaiaPilotTerrain).original_mesh
 	collider=body
 	material=mat
+	_load_montanaia_visual_spacing()
 	dense_visuals=DisplayServer.get_name()!="headless"
 	bridges_enabled=RegionalLodSeam.allowed()
 	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
@@ -108,7 +133,7 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				coarse[k]=null
 			else:
 				var m:=MeshInstance3D.new()
-				m.mesh=_mesh(k,1 if _source_cut_tile(k) else int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
+				m.mesh=_mesh(k,1 if _source_cut_tile(k) else _base_visual_spacing(k),profile.dense_geometry and not bridges_enabled)
 				m.material_override=material
 				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() or profile is MontanaiaPilotTerrain else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
@@ -122,6 +147,8 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	if not survey_cliff_spacings.is_empty():
 		for k in survey_cliff_spacings:
 			if int(survey_cliff_spacings[k])!=profile.coarse_spacing_m:_add_edges(k,survey_static_edges)
+	for k in montanaia_visual_spacing:
+		if int(montanaia_visual_spacing[k])!=profile.coarse_spacing_m:_add_edges(k,survey_static_edges)
 	if DisplayServer.get_name()!="headless":
 		if profile.stage!=0:rocks_mesh=world._import_mesh("boulder")
 		_build_far_landscape()
@@ -556,7 +583,7 @@ func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 func _visual_spacing(k:Vector2i)->int:
 	if fine.has(k) or _source_cut_tile(k):return profile.fine_spacing_m
 	if medium_tiles.has(k):return maxi(4,profile.coarse_spacing_m/4)
-	return int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))
+	return _base_visual_spacing(k)
 func _add_edges(k:Vector2i,wanted:Dictionary)->void:
 	for edge in [Vector3i(k.x,k.y,0),Vector3i(k.x-1,k.y,0),Vector3i(k.x,k.y,1),Vector3i(k.x,k.y-1,1)]:wanted[edge]=true
 func _drop_seam(edge:Vector3i)->void:
