@@ -19,6 +19,10 @@ for x,y in zip(b["physics"],c["physics"]):
 assert max(peak[:3])<=.001 and peak[4]<=.00001,"new visual-only path changed actual physical trajectory or thermal state"
 assert b["observations"]==c["observations"],"actual surface event observer changed"
 f=c["fx"];role=c["role"]
+rolling=f["rolling_texture"]
+assert rolling["actual_high_contact_pulses"]>0
+assert rolling["actual_pulse_grass_blades"]>0
+if role=="water":assert rolling["actual_pulse_wet_mud"]>0
 if role in ("grass","dirt"):
  t=f["rolling_texture"]
  assert t["positive_solver_ticks"]>0 and t["emitted_dust"]>0 and t["physical_colliders"]==0 and t["visual_only"]

@@ -263,7 +263,7 @@ func run()->void:
 		if trigger_tick<0 and qualify:trigger_tick=tick
 		if role=="water" and trigger_tick>0 and mud_tick<0:mud_tick=trigger_tick
 		samples.append({"tick":tick,"position":v3(p),"velocity":v3(v),"angular":v3(game.tire.angular_velocity),"score":game.stage_score,"contact":actual_role,"surface":surface_role,"impulse":float(contact.get("impulse",0.)),"speed_mps":body_speed,"slip_mps":slip,"load_ratio":load_ratio,"water_entries":game.tarns.water_entries if role in ["water","snow"] else (0 if role=="everest" else game.water_entries),"heat":0. if role in ["water","snow","everest"] else game.heat})
-		if trigger_tick>0 and tick in [trigger_tick+6,trigger_tick+18,trigger_tick+36]:await capture(tick,p,v,role if role=="grass" else "wet-mud")
+		if trigger_tick>0 and tick in [trigger_tick+3,trigger_tick+6,trigger_tick+18,trigger_tick+36]:await capture(tick,p,v,role if role=="grass" else "wet-mud")
 		if trigger_tick>0 and role!="water" and tick>=trigger_tick+120:break
 		if role=="water" and trigger_tick>0 and mud_tick>0 and tick>=mud_tick+120:break
 		if role=="water" and trigger_tick>0 and tick>=trigger_tick+1200:break

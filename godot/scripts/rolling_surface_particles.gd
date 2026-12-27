@@ -22,6 +22,10 @@ var peak_visible:=0
 var rng:=RandomNumberGenerator.new()
 var wetness:=0.
 var last_role:=""
+var impact_pulse_cooldown:=0.
+var actual_high_contact_pulses:=0
+var actual_pulse_grass:=0
+var actual_pulse_mud:=0
 func configure(low:bool,render:bool)->void:
 	web=low;visuals=render and DisplayServer.get_name()!="headless";rng.seed=712094
 	if visuals:
@@ -36,11 +40,12 @@ func note_water_contact(actual_wet:bool,dt:float)->void:
 	wetness=1.0 if actual_wet else maxf(0.,wetness-dt*.32)
 func reset()->void:
 	for row in items:row.clear()
-	budgets.fill(0.);emitted.fill(0);positive_ticks=0;no_positive_ticks=0;peak_live=0;peak_visible=0;visible_particles=0;peak_projected_px2=0.;projected_px2=0.;wetness=0.;last_role="";rng.seed=712094
+	budgets.fill(0.);emitted.fill(0);positive_ticks=0;no_positive_ticks=0;peak_live=0;peak_visible=0;visible_particles=0;peak_projected_px2=0.;projected_px2=0.;wetness=0.;last_role="";rng.seed=712094;impact_pulse_cooldown=0.;actual_high_contact_pulses=0;actual_pulse_grass=0;actual_pulse_mud=0
 	for node in pools:node.multimesh.visible_instance_count=0
 func no_contact()->void:
 	no_positive_ticks+=1
 	budgets.fill(0.)
+	impact_pulse_cooldown=maxf(0.,impact_pulse_cooldown-1./float(Engine.physics_ticks_per_second))
 func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:float,load_ratio:float,impulse:float,radius:float,width:float,mass:float,dt:float,pres:Dictionary)->void:
 	if impulse<=0. or not p.is_finite() or not n.is_finite() or speed<.8:
 		no_contact();return
@@ -62,17 +67,41 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 		rates[4]=clampf(12.+effort*25.,12.,60.) if kind=="POWDER" else 0.
 		rates[5]=clampf((effort-.12)*15.,0.,28.) if kind=="POWDER" else clampf(effort*4.,1.,6.)
 	if web:for i in 6:rates[i]*=.58
+	# A truly energetic solver contact gets a short immediate visual pulse.
+	# Fractional rolling emission alone previously vanished when the actual
+	# manifold was intermittent. No new particles from an airborne gap.
+	impact_pulse_cooldown=maxf(0.,impact_pulse_cooldown-dt)
+	var pulse:=PackedInt32Array([0,0,0,0,0,0])
+	var high:=speed>=(7. if damp else 10.) and (slip>=.75 or load_ratio>=1.5)
+	if high and impact_pulse_cooldown<=0. and kind in ["GRASS","DIRT","GRAVEL","MUD","BASALT"]:
+		var intensity:=clampf((load_ratio-1.)*.22+slip*.16+speed*.025,.35,1.8)
+		impact_pulse_cooldown=.14
+		actual_high_contact_pulses+=1
+		pulse[0]=mini(5,2+floori(intensity))
+		if kind=="GRASS":pulse[1]=mini(8,3+floori(intensity*3.))
+		if damp:
+			pulse[3]=mini(10,4+floori(intensity*4.))
+			pulse[0]=1
+		else:pulse[2]=mini(6,2+floori(intensity*2.))
+		if web:
+			for i in 6:pulse[i]=ceili(float(pulse[i])*.55)
+		actual_pulse_grass+=pulse[1];actual_pulse_mud+=pulse[3]
 	for i in 6:
 		budgets[i]+=rates[i]*clampf(dt,.001,.05)
-		var count:=mini(8,floori(budgets[i]));budgets[i]-=count
+		var regular:=mini(8,floori(budgets[i]));budgets[i]-=regular
+		var count:=regular+pulse[i]
 		for j in count:
+			var burst:=j>=regular
 			emitted[i]+=1
 			var sign_side:float=-1. if rng.randf()<.5 else 1.
 			var origin:=p+n*.022+side*sign_side*width*rng.randf_range(.04,.44)
-			var lateral:=clampf(.20+speed*.07+slip*.18,.24,4.2)
+			var lateral:=clampf(.20+speed*.07+slip*.18+(clampf(load_ratio*.20,.0,1.5) if burst else 0.),.24,5.25 if burst else 4.2)
 			var velocity:=(-f*rng.randf_range(.15,.55)+side*sign_side*rng.randf_range(.30,1.)+n*rng.randf_range(.35,.91))*lateral
 			var life:=rng.randf_range(.32,.68) if i in [0,4] else rng.randf_range(.22,.57)
 			var extent:=clampf(float(pres.get("quad_m",.18))*rng.randf_range(.42,.68),.05,.28) if i==0 else (clampf(radius*rng.randf_range(.08,.19),.018,.085) if i==1 else clampf(radius*rng.randf_range(.010,.050)*(.7+.4*weight),.003,.028 if i==3 else .018))
+			if burst and i==1:extent=clampf(radius*rng.randf_range(.12,.25),.035,.115)
+			if burst and i==3:extent=clampf(radius*rng.randf_range(.04,.10),.012,.045)
+			if burst and i==2:extent=clampf(radius*rng.randf_range(.025,.065),.006,.026)
 			if i==4:extent=clampf(radius*rng.randf_range(.16,.42),.035,.16)
 			if i==5:extent=clampf(radius*rng.randf_range(.009,.055),.003,.022)
 			var alpha:=clampf(float(pres.get("alpha",.24))*.96,.10,.46) if i==0 else rng.randf_range(.68,.92)
@@ -128,4 +157,4 @@ func _process(dt:float)->void:
 		mm.visible_instance_count=count;visible_particles+=count
 	peak_visible=maxi(peak_visible,visible_particles);peak_projected_px2=maxf(peak_projected_px2,projected_px2)
 func snapshot()->Dictionary:
-	return {"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}
+	return {"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"actual_high_contact_pulses":actual_high_contact_pulses,"actual_pulse_grass_blades":actual_pulse_grass,"actual_pulse_wet_mud":actual_pulse_mud,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}
