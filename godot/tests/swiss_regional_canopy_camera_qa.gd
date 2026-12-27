@@ -9,7 +9,7 @@ var safe_candidate:=0
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
  print(("PASS " if ok else "FAIL ")+label);if not ok:failures+=1
-func capture(game:Node3D,name:String)->void:
+func capture(game:Node3D,name:String,audit:bool=true)->void:
  if out.is_empty():return
  var p:Transform3D=game.tire.global_transform
  var v:Vector3=game.tire.linear_velocity
@@ -27,14 +27,40 @@ func capture(game:Node3D,name:String)->void:
   var uv:Vector2=game.director.unproject_position(target)/root.get_visible_rect().size
   var corrected:bool="--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args()
   var inside:bool=uv.x>.05 and uv.x<.95 and uv.y>.10 and uv.y<.85 and game.director.is_position_in_frustum(target)
-  if corrected:
+  if corrected and audit:
    var snapshot:Dictionary=game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}
    check(witness.clear and inside and int(snapshot.get("corrections",0))>0,"actual game camera clears real source mesh geometry, alpha mask and actual world colliders with tire framed "+name)
    if witness.clear and inside:safe_candidate+=1
-  elif not witness.clear:blocked_baseline+=1
-  print("SWISS CANOPY CAMERA WITNESS ",JSON.stringify({"name":name,"physical_camera":str(c),"actual_tire":str(p),"mesh_and_physical_visibility":witness,"subject_fraction":[uv.x,uv.y],"candidate":corrected,"clearance_policy":game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}}))
+  elif not corrected and not witness.clear:blocked_baseline+=1
+  print("SWISS CANOPY CAMERA WITNESS ",JSON.stringify({"name":name,"physical_camera":str(c),"actual_tire":str(p),"mesh_and_physical_visibility":witness,"subject_fraction":[uv.x,uv.y],"candidate":corrected,"pre_process_diagnostic":not audit,"clearance_policy":game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}}))
 
  RenderingServer.render_loop_enabled=false;paused=false
+# Normal displayed gameplay frame after the actual solver event. The
+# previously frozen diagnostic captured before the camera's _process and
+# could display the prior body position; never claim it was a displayed
+# camera response. Keep it as exact solver diagnostic then verify the real
+# rendered frame after the actual game camera has processed new motion.
+func capture_displayed_rebound(game:Node3D,hit_pose:Vector3)->void:
+ var corrected:bool="--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args()
+ var begin:=Engine.get_physics_frames();var sampled:=false;var witness:Dictionary={}
+ RenderingServer.render_loop_enabled=true
+ for frame in 8:
+  await RenderingServer.frame_post_draw
+  var target:Vector3=game.tire.global_position;var eye:Vector3=game.director.global_position
+  var rows:Array=probe._nearby(target,target.distance_to(eye)+2.)
+  witness=probe._candidate(target,eye,rows,game.tire)
+  var uv:Vector2=game.director.unproject_position(target)/root.get_visible_rect().size
+  var inside:bool=uv.x>.05 and uv.x<.95 and uv.y>.10 and uv.y<.85 and game.director.is_position_in_frustum(target)
+  var delta_frames:=Engine.get_physics_frames()-begin
+  var movement:=target.distance_to(hit_pose)
+  print("SWISS CANOPY DISPLAYED REBOUND ",JSON.stringify({"candidate":corrected,"display_index":frame,"simulation_ticks_after_hit":delta_frames,"movement_after_solver_m":movement,"state":game.state,"tire":str(game.tire.global_transform),"velocity":str(game.tire.linear_velocity),"camera":str(game.director.global_transform),"subject_fraction":[uv.x,uv.y],"mesh_and_physical_visibility":witness,"actual_camera_policy":game.regional_canopy_camera.snapshot() if game.regional_canopy_camera!=null else {}}))
+  if not corrected or (witness.clear and inside and movement<5. and delta_frames<=64 and game.state=="RUNNING"):
+   var img:=root.get_texture().get_image()
+   check(img.save_png(out.path_join("03-actual-displayed-solver-rebound.png"))==OK,"actual native displayed post-solver camera frame, no freeze or pose writes")
+   if corrected:check(witness.clear and inside,"actual displayed dynamic camera clears real geometry and physical collider after solver");safe_candidate+=1
+   sampled=true;break
+ if not sampled:check(false,"actual displayed camera visibility recovered within eight real frames and bounded simulation time")
+ RenderingServer.render_loop_enabled=false
 func run()->void:
  Engine.max_fps=100
  for arg in OS.get_cmdline_user_args():
@@ -118,9 +144,12 @@ func run()->void:
   if not witness.is_empty():break
   if game.state!="RUNNING":break
  check(not witness.is_empty(),"actual nonzero Jolt solver contact on representative source canopy trunk")
- if not witness.is_empty():await capture(game,"02-actual-source-canopy-trunk-impact")
+ if not witness.is_empty():
+  var hit_pose:Vector3=game.tire.global_position
+  await capture(game,"02-actual-source-canopy-trunk-impact",false)
+  if not out.is_empty():await capture_displayed_rebound(game,hit_pose)
  print("SWISS CANOPY IMPACT ",JSON.stringify(witness))
- if "--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args():check(safe_candidate==2,"both actual legal before-release and solver-contact frames clear actual source geometry and texture-mask rays")
+ if "--swiss-regional-camera-canopy-clearance" in OS.get_cmdline_user_args():check(safe_candidate==2,"both actual legal READY and actual displayed dynamic solver-rebound frames clear source geometry and texture-mask rays")
  else:check(blocked_baseline>0,"original camera obstruction actually reproduced on legal source canopy approach")
 
  var result:Dictionary=landmarks.regional_canopy_stats
