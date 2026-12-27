@@ -15,6 +15,8 @@ assert new['mark']['page_present'] and new['mark']['mid_amount']<new['mark']['st
 assert old['mark']['point']==new['mark']['point'] and old['mark']['tick']==new['mark']['tick']
 assert new['source']['trail']['last']['width_m']>0 and new['source']['trail']['last']['center_delta_m']>0
 if a.native:
+ assert new['diagnostic_camera']==old['diagnostic_camera'] and new['diagnostic_camera']
+ assert new['mark']['native_texture_amount']>.075
  assert new['support_error_m']<.002 and new['roots_checked']>30
  assert new['common_near_added']==new['common_near_removed']==new['common_near_lod_changed']==0
  assert any(s['actual_skate'] for s in new['samples'])

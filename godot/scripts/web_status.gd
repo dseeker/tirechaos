@@ -166,6 +166,9 @@ func _process(delta:float) -> void:
 		status["camera_mode_label"]=DescentCamera.LABELS[scene.camera.shot]
 		status["camera_actual_fov"]=scene.camera.fov
 		status["camera_ground_eye"]=scene.camera.ground_eye_last
+		# Read-only actual matched stationary camera pose for optional source
+		# review. No production camera/control or browser behavior changes.
+		status["vegetation_review_camera"]={"position":LabTrace.vec(scene.camera.global_position),"forward":LabTrace.vec(-scene.camera.global_basis.z),"up":LabTrace.vec(scene.camera.global_basis.y),"fov":scene.camera.fov,"manual":scene.camera.manual}
 	if "world" in scene and scene.world is MountainWorld and is_instance_valid(scene.world.regional_upland_landscape):
 		var vegetation:RegionalGroundEcology=scene.world.regional_upland_landscape.ground_ecology
 		if is_instance_valid(vegetation):status["regional_ground_ecology"]=vegetation.snapshot()

@@ -19,7 +19,9 @@ var support_error:=0.
 var roots_checked:=0
 var mark:Dictionary={}
 var diag_pose:Transform3D
+var diagnostic_camera_record:=""
 var contact_ticks:=0
+var capture_contact_tick:=-1
 var no_contact_ticks:=0
 var unexpected_stamps:=0
 var previous_positive:=false
@@ -151,7 +153,7 @@ func diagnostic(label:String,p:Vector3,v:Vector3,first:bool)->void:
   var dir:=Vector3(v.x,0,v.z).normalized();if dir.length_squared()<.1:dir=Vector3.RIGHT
   var w:float=g.effective_spec().width
   cam.global_position=p-dir*maxf(1.0,w*1.1)+Vector3(-dir.z,0,dir.x)*maxf(.40,w*.65)+Vector3.UP*maxf(.48,w*.52)
-  cam.look_at(p+dir*.25);diag_pose=cam.global_transform
+  cam.look_at(p+dir*.25);diag_pose=cam.global_transform;diagnostic_camera_record=str(diag_pose)
  else:cam.global_transform=diag_pose
  cam.current=true
  var layers:Dictionary={}
@@ -175,7 +177,7 @@ func run()->void:
  var spec:Dictionary=g.effective_spec()
  if candidate:
   check(eco.models.size()==13 and eco.open_grass.trails.texture!=null,"all three actual OpenGrass mesh profiles, sparse contact texture bound")
-  for i in 3:check(eco.models[10+i].near.get_faces().size()/3==[3,5,7][i],"actual single-blade source ring geometry tier "+str(i))
+  for i in 3:check(eco.models[10+i].near.get_faces().size()/3==([3,3,3] if eco.low else [3,5,7])[i],"actual single-blade source ring geometry tier "+str(i))
   check(eco.open_grass.trails.texture.get_size()==Vector2(eco.open_grass.trails.columns*256,1024),"actual bounded source tread atlas dimensions")
  await snap("01-ready")
  g.launch();await ticks(2)
@@ -204,10 +206,17 @@ func run()->void:
     var atlas:OpenGrassTreadAtlas=eco.open_grass.trails
     mark["stored"]=atlas.amount_at(Vector2(p.x,p.z));mark["time"]=atlas.now;mark["last"]=atlas.stats.last.duplicate(true)
     check(mark.stored>.08,"actual earlier positive contact root has stored visual compression")
+   capture_contact_tick=i+16
+  if i==capture_contact_tick:
+   var p:=Vector3(mark.point[0],mark.point[1],mark.point[2]);var v:=Vector3(mark.velocity[0],mark.velocity[1],mark.velocity[2])
+   if candidate and not output.is_empty():
+    mark["native_texture_amount"]=eco.open_grass.trails.uploaded_amount_at(Vector2(p.x,p.z))
+    check(mark.native_texture_amount>.075,"actual uploaded source tread texture contains the earlier real contact")
    await diagnostic("03-actual-contact-diagnostic",p,v,true)
  if candidate:
   check(eco.open_grass.trails.stats.contacts>0 and eco.open_grass.trails.stats.stamps>0 and not mark.is_empty(),"actual positive grounded tire compression and visible measured tread sample")
   check(unexpected_stamps==0 and eco.open_grass.trails.stats.airborne_writes==0,"no independent stamp without actual positive ground manifold, no airborne writes")
+  print("OPEN GRASS PHYSICAL AIRBORNE ",JSON.stringify({"unsupported_frames":eco.open_grass.trails.stats.unsupported_frames,"airborne_frames":eco.open_grass.trails.stats.airborne_frames,"airborne_writes":eco.open_grass.trails.stats.airborne_writes}))
   var limits:=eco._stable_global_limit();var shot:=eco.snapshot()
   check(shot.peak_total_instances<=limits.x and shot.peak_total_triangles<=limits.y,"bounded actual stable stream instance and triangle budgets")
   if not output.is_empty():
@@ -225,7 +234,7 @@ func run()->void:
    mark["mid_age_s"]=atlas.now-start_time;mark["mid_amount"]=atlas.amount_at(point);mark["page_present"]=atlas.pages.has(atlas._key(point));mark["before_recovery_amount"]=previous
    check(mark.mid_age_s>=OpenGrassTreadAtlas.RECOVERY*.77 and mark.page_present and mark.mid_amount<float(mark.stored),"actual sampled contacted grass recovers inside resident source page")
    if not output.is_empty():await diagnostic("04-actual-recovery-diagnostic",Vector3(mark.point[0],mark.point[1],mark.point[2]),Vector3(mark.velocity[0],mark.velocity[1],mark.velocity[2]),false)
- var final:Dictionary={"stage":stage,"route":route,"candidate":candidate,"tire_id":g.career.selected_id,"spec_width_m":spec.width,"mass_kg":spec.mass,"trace":trace,"samples":samples,"mark":mark,"contact_ticks":contact_ticks,"no_contact_ticks":no_contact_ticks,"unexpected_stamps":unexpected_stamps,"roots_checked":roots_checked,"support_error_m":support_error,"common_near_added":root_added,"common_near_removed":root_removed,"common_near_lod_changed":root_changed,"checks":checks,"fails":fails}
+ var final:Dictionary={"stage":stage,"route":route,"candidate":candidate,"tire_id":g.career.selected_id,"spec_width_m":spec.width,"mass_kg":spec.mass,"trace":trace,"samples":samples,"mark":mark,"contact_ticks":contact_ticks,"no_contact_ticks":no_contact_ticks,"unexpected_stamps":unexpected_stamps,"roots_checked":roots_checked,"support_error_m":support_error,"common_near_added":root_added,"common_near_removed":root_removed,"common_near_lod_changed":root_changed,"diagnostic_camera":diagnostic_camera_record,"checks":checks,"fails":fails}
  if candidate:final["source"]=eco.open_grass.snapshot()
  print("OPEN GRASS RESULT "+JSON.stringify(final))
  g.queue_free();for i in 3:await process_frame

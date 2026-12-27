@@ -21,21 +21,22 @@ func configure(owner:Node)->void:
  eco=owner;world=eco.world;geo=eco.geo;profile=eco.profile;low=eco.low;stage=eco.stage
  trails=OpenGrassTreadAtlas.new(low)
  material=ShaderMaterial.new();material.shader=preload("res://shaders/regional_open_grass.gdshader")
- material.set_shader_parameter("root_color",Color(.10,.19,.055) if stage==0 else Color(.13,.21,.08))
- material.set_shader_parameter("tip_color",Color(.34,.48,.17) if stage==0 else Color(.42,.48,.23))
- material.set_shader_parameter("dry_color",Color(.58,.55,.29))
+ material.set_shader_parameter("root_color",Color(.23,.30,.11) if stage==0 else Color(.22,.28,.13))
+ material.set_shader_parameter("tip_color",Color(.45,.53,.20) if stage==0 else Color(.46,.51,.25))
+ material.set_shader_parameter("dry_color",Color(.61,.57,.30))
  material.set_shader_parameter("dryness",.19 if stage==0 else .30)
- material.set_shader_parameter("blade_height",.26 if stage==0 else .32)
- material.set_shader_parameter("blade_width",.022 if not low else .025)
+ material.set_shader_parameter("blade_height",(.145 if stage==0 else .19) if low else (.175 if stage==0 else .23))
+ material.set_shader_parameter("blade_width",.008 if not low else .010)
  material.set_shader_parameter("wind_strength",.34 if stage==0 else .47)
  material.set_shader_parameter("core_fade",eco._stable_ranges(0))
  material.set_shader_parameter("detail_fade",eco._stable_ranges(1))
  material.set_shader_parameter("close_fade",eco._stable_ranges(2))
  material.set_shader_parameter("tread_atlas",trails.texture);material.set_shader_parameter("atlas_columns",trails.columns)
- material.set_shader_parameter("tread_pages",trails.metadata);material.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN);material.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
+ material.set_shader_parameter("tread_pages",trails.uploaded_metadata);material.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN);material.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
-  var mesh:=_blade_mesh(PROFILES[layer]);mesh.surface_set_material(0,material)
+  var rings:PackedFloat32Array=PackedFloat32Array([0.,.65]) if low and layer>=1 else PROFILES[layer]
+  var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,material)
   models.append({"kind":"single_blade","near":mesh,"far":mesh,"near_tris":mesh.get_faces().size()/3,"far_tris":mesh.get_faces().size()/3,"height":.4})
 static func _blade_mesh(rings:PackedFloat32Array)->ArrayMesh:
  # Exact upstream OpenGrass single blade geometry/profile; actual positions
@@ -68,7 +69,7 @@ func contact_habitat(p:Vector2)->bool:
 func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
  var result:Array[Dictionary]=[]
  var corner:=Vector2(key)*size
- var step_m:float=([2.0,.72,.18] if low else [1.50,.50,.11])[layer]
+ var step_m:float=([1.60,.44,.105] if low else [1.30,.36,.075])[layer]
  var grid:=maxi(1,roundi(size/step_m));step_m=size/float(grid)
  # Shared exact habitat sample every two metres. Each accepted root uses
  # the actual collision triangulation height and exact map exclusion.
@@ -98,6 +99,6 @@ func set_camera(pos:Vector3)->void:material.set_shader_parameter("stream_camera"
 func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:trails.observe(world,tire,spec,active,contact_habitat)
 func step(delta:float,eye:Vector3)->void:
  clock+=delta;trails.step(delta,eye,low)
- material.set_shader_parameter("grass_clock",clock);material.set_shader_parameter("trail_now",trails.now);material.set_shader_parameter("tread_pages",trails.metadata)
+ material.set_shader_parameter("grass_clock",clock);material.set_shader_parameter("trail_now",trails.now);material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
  return {"enabled":true,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}

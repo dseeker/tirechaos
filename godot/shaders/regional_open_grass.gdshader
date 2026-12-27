@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, world_vertex_coords;
+render_mode cull_disabled, world_vertex_coords, diffuse_lambert, specular_disabled;
 // OpenGrass v0.3.1 derivative (MIT ©2026 javimosch), exact upstream and
 // copyright notice in addons/open_grass_tirechaos. Stable exact terrain seats
 // and actual contact-patch texture replace the upstream clumping, camera
@@ -43,21 +43,33 @@ float noise(vec2 p){
 }
 // Source OpenGrass four-cell interpolation, but metric sparse pages instead
 // of one camera wrapping window. A page's own time epoch is absolute.
+int page_slot(vec2 page){
+ for(int i=0;i<32;i++){
+  if(tread_pages[i].w>.5 && all(equal(tread_pages[i].xy,page)))return i;
+ }
+ return -1;
+}
 vec3 trodden(vec2 at) {
  vec2 page=floor(at/8.0);
- int slot=-1;
- for(int i=0;i<32;i++){
-  if(tread_pages[i].w>.5 && all(equal(tread_pages[i].xy,page))){slot=i;break;}
- }
+ int slot=page_slot(page);
  if(slot<0)return vec3(0.);
- ivec2 origin=ivec2(slot%atlas_columns,slot/atlas_columns)*256;
  vec2 p=(at-page*8.0)*32.0-0.5;
  ivec2 ix=ivec2(floor(p));vec2 f=p-floor(p);
  vec3 total=vec3(0.);
  for(int n=0;n<4;n++){
   ivec2 o=ivec2(n%2,n/2);
-  vec4 v=texelFetch(tread_atlas,origin+clamp(ix+o,ivec2(0),ivec2(255)),0);
-  float k=v.b*(1.-smoothstep(trail_recovery*.4,trail_recovery,max(0.,trail_now-(tread_pages[slot].z+v.a*trail_span))));
+  ivec2 c=ix+o;
+  int use_slot=slot;
+  // Actual four-neighbour interpolation across sparse page boundaries,
+  // not clamped edges that can create a visible 8m discontinuity.
+  if(any(lessThan(c,ivec2(0)))||any(greaterThan(c,ivec2(255)))){
+   vec2 shift=floor(vec2(c)/256.0);
+   use_slot=page_slot(page+shift);c=ivec2(vec2(c)-shift*256.0);
+  }
+  if(use_slot<0)continue;
+  ivec2 origin=ivec2(use_slot%atlas_columns,use_slot/atlas_columns)*256;
+  vec4 v=texelFetch(tread_atlas,origin+c,0);
+  float k=v.b*(1.-smoothstep(trail_recovery*.4,trail_recovery,max(0.,trail_now-(tread_pages[use_slot].z+v.a*trail_span))));
   vec2 w=mix(1.-f,f,vec2(o));
   total+=vec3((v.rg*2.-1.)*k,k)*w.x*w.y;
  }
@@ -84,7 +96,7 @@ void vertex(){
   float yaw=hash(root.xz+7.9)*TAU;
   vec3 side=vec3(cos(yaw),0.,sin(yaw));
   vec3 front=vec3(-side.z,0.,side.x);
-  float lean=.15+.45*hash(root.xz+11.3);
+  float lean=.24+.57*hash(root.xz+11.3);
   float gust=noise(root.xz*.09-wind_dir*grass_clock*.9);
   float flutter=sin(grass_clock*(2.2+wind_strength*3.)+hash(root.xz)*TAU);
   vec2 bend=front.xz*lean*(1.-.6*wind_strength)+wind_dir*wind_strength*flexibility*(.55+1.1*gust*gust+.08*flutter);
@@ -97,19 +109,21 @@ void vertex(){
   v.xz+=off*h*t*t*.85;
   // Source OpenGrass arch, positive-contact compression, gradual recovery.
   v.y+=h*(t*(1.-.35*b*t)-arch*b*t*t*t)*(1.-.88*pressed);
-  float shape=1.-t*.92;
+  // Actual meadow leaf: narrow grounded stem, a fuller mid-leaf and
+  // a fine tapered tip, rather than a straight wide-bottom spear.
+  float shape=mix(.37,1.,smoothstep(0.,.38,t))*(1.-.94*smoothstep(.38,1.,t));
   // Upstream subpixel width/coverage anti-shimmer, capped to avoid
   // oversized far grass or covering the tire in a low Skate camera.
   float hw=.5*blade_width*shape*mix(.85,1.18,INSTANCE_CUSTOM.r)*alive;
   float depth=length((VIEW_MATRIX*vec4(v,1.)).xyz);
   float px=(PROJECTION_MATRIX[3][3]>.5?2.:2.*depth)/(max(.05,abs(PROJECTION_MATRIX[1][1]))*VIEWPORT_SIZE.y);
-  float wide=min(max(hw,.35*px*step(.001,alive)),max(hw,blade_width*2.0));
+  float wide=min(max(hw,.22*px*step(.001,alive)),max(hw,blade_width*1.35));
   cover=hw/max(wide,.0001);
   v+=side*(UV.x*2.-1.)*wide;
   VERTEX=v;
   NORMAL=normalize(vec3(0.,1.,0.)+side*(UV.x-.5)*.8+front*.35);
   float roll=noise(root.xz*.16-wind_dir*grass_clock*.7);
-  shade=mix(.72,1.16,smoothstep(.25,.75,roll*.65+noise(root.xz*.045+13.)*.35));
+  shade=mix(.88,1.13,smoothstep(.25,.75,roll*.65+noise(root.xz*.045+13.)*.35));
   shade*=1.+.11*pressed;
   dry=smoothstep(1.-dryness-.15,1.-dryness+.15,noise(root.xz*.12)*.75+hash(root.xz+23.)*.25)*(1.-wet*.45);
   hue=INSTANCE_CUSTOM.r;
@@ -117,15 +131,16 @@ void vertex(){
 }
 void fragment(){
  if(!FRONT_FACING)NORMAL=-NORMAL;
+ // Keep actual V3 upward-facing soft grass lighting on either face;
+ // the upstream custom light was visibly too dark on Compatibility.
+ NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz,.76));
  vec3 tip=mix(tip_color,dry_color,dry);
  vec3 c=mix(root_color,tip,smoothstep(0.,.85,t));
  ALBEDO=mix(mix(root_color,tip,.45),c,clamp(cover*1.5,0.,1.))*shade*mix(.91,1.09,hue);
  AO=mix(.41,1.,smoothstep(0.,.75,t));
  AO_LIGHT_AFFECT=.8;
- ROUGHNESS=.86;SPECULAR=.26;
-}
-void light(){
- float wrap=clamp(dot(NORMAL,LIGHT)*.5+.5,0.,1.);
- float through=pow(clamp(dot(-VIEW,LIGHT),0.,1.),3.)*backlight*UV.y*UV.y*(1.-pressed*.35);
- DIFFUSE_LIGHT+=(wrap*.65+through*1.1)*ATTENUATION*LIGHT_COLOR/PI;
+ // Built-in V3 diffuse and backlight produce consistent native/GL
+ // illumination; upstream thin-blade transmission remains tip-weighted.
+ BACKLIGHT=ALBEDO*.14*backlight*smoothstep(.08,.85,t)*(1.-pressed*.35);
+ ROUGHNESS=.89;
 }

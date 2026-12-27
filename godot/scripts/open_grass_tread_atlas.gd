@@ -16,6 +16,7 @@ var texture:ImageTexture
 var pages:Dictionary={}
 var records:Array[Dictionary]=[]
 var metadata:=PackedVector4Array()
+var uploaded_metadata:=PackedVector4Array()
 var now:=1.0
 var changed:=false
 var upload_wait:=0.0
@@ -24,7 +25,7 @@ var subject:=Vector2.ZERO
 var last_point:=Vector2.INF
 var last_frame:=-99
 var last_id:=0
-var stats:Dictionary={"contacts":0,"stamps":0,"pixels":0,"uploads":0,"peak_pages":0,"evictions":0,"page_denials":0,"no_contact_frames":0,"airborne_writes":0,"peak_strength":0.0,"last":{},"cell_m":CELL_M}
+var stats:Dictionary={"contacts":0,"stamps":0,"pixels":0,"uploads":0,"peak_pages":0,"evictions":0,"page_denials":0,"no_contact_frames":0,"unsupported_frames":0,"airborne_frames":0,"airborne_writes":0,"peak_strength":0.0,"last":{},"cell_m":CELL_M}
 func _init(low:bool=false)->void:
  columns=4 if low else 8;slots=16 if low else 32
  image=Image.create_empty(columns*CELLS,4*CELLS,false,Image.FORMAT_RGBA8)
@@ -32,6 +33,7 @@ func _init(low:bool=false)->void:
  texture=ImageTexture.create_from_image(image)
  metadata.resize(MAX_PAGES)
  for i in MAX_PAGES:metadata[i]=Vector4.ZERO
+ uploaded_metadata=metadata.duplicate()
  for i in slots:records.append({})
 func _rect(slot:int)->Rect2i:
  return Rect2i((slot%columns)*CELLS,floori(float(slot)/columns)*CELLS,CELLS,CELLS)
@@ -114,14 +116,20 @@ func observe(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,active:
  if not active or not is_instance_valid(tire):clear_contact();return
  var frame:=Engine.get_physics_frames();var id:=tire.get_instance_id()
  if id!=last_id:clear_contact();last_id=id
- var point:=Vector3.ZERO;var velocity:=Vector3.ZERO;var impulse:=0.;var slip:=0.;var dt:=0.;var count:=0
+ var point:=Vector3.ZERO;var velocity:=Vector3.ZERO;var impulse:=0.;var slip:=0.;var dt:=0.;var count:=0;var raw_ground:=0
  for m in tire.surface_manifolds:
   if not is_instance_valid(m.collider) or m.collider!=world.surface or float(m.impulse)<=.00001:continue
+  raw_ground+=1
   var p:Vector3=m.point
   if not p.is_finite() or world.outside_map(p) or world.in_lake(p.x,p.z) or not world.surface_kind(p.x,p.z) in ["GRASS","DIRT"] or not habitat.call(Vector2(p.x,p.z)):continue
   var j:float=m.impulse;var vv:Vector3=m.velocity;point+=p*j;velocity+=vv*j;slip+=float(m.slip)*j;dt=maxf(dt,float(m.dt));impulse+=j;count+=1
  if count==0 or impulse<=.00001:
-  stats.no_contact_frames+=1;clear_contact();return
+  stats.no_contact_frames+=1
+  if raw_ground==0:
+   stats.unsupported_frames+=1
+   var center:=tire.global_position
+   if center.y-world.surface_fx_height(center.x,center.z)-float(spec.radius)>.025:stats.airborne_frames+=1
+  clear_contact();return
  point/=impulse;velocity/=impulse;slip/=impulse
  var n:=world.normal_at(point.x,point.z);var tangent:=velocity.slide(n);var travel:=Vector2(tangent.x,tangent.z)
  var dir:=travel.normalized()
@@ -148,6 +156,16 @@ func step(delta:float,eye:Vector3,low:bool)->void:
  now+=delta;focus=Vector2(eye.x,eye.z);upload_wait-=delta
  if upload_wait<=0.0 and changed:
   upload_wait=1./(8. if low else 12.)
-  texture.update(image);changed=false;stats.uploads+=1
+  texture.update(image);uploaded_metadata=metadata.duplicate();changed=false;stats.uploads+=1
+func uploaded_amount_at(p:Vector2)->float:
+ var key:=_key(p);var slot:=-1
+ for i in slots:
+  var row:=uploaded_metadata[i]
+  if row.w>.5 and Vector2i(int(row.x),int(row.y))==key:slot=i;break
+ if slot<0:return 0.
+ var gpu:=texture.get_image()
+ if gpu==null or gpu.is_empty():return -1.
+ var cell:=Vector2i(((p-Vector2(key)*PAGE_M)/CELL_M).floor()).clamp(Vector2i.ZERO,Vector2i(CELLS-1,CELLS-1))
+ return _amount(gpu.get_pixelv(_rect(slot).position+cell),uploaded_metadata[slot].z)
 func snapshot()->Dictionary:
  var result:=stats.duplicate(true);result["pages"]=pages.size();result["recovery_s"]=RECOVERY;result["now"]=now;result["atlas_columns"]=columns;return result
