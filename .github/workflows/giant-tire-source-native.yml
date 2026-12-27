@@ -1,0 +1,86 @@
+name: 'Actual giant shape second iteration: fixed world and same studio close'
+on:
+  push:
+    branches: ['qa/future-giant-tire-shape-native-final']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [studio, world, cards]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked renderer
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Actual source imports
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          vulkaninfo --summary 2>&1 | tee review/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' review/device.log
+          godot --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' review/import.log
+      - name: Actual native game, source and showroom A/B
+        run: |
+          set -euo pipefail
+          kind="${{ matrix.kind }}"
+          invoke() {
+            local script="$1"; shift
+            timeout 4800s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script "$script" -- "$@"
+          }
+          if [ "$kind" = cards ]; then
+            invoke tests/tire_livery_thumbnail_views.gd --tire-class-source-v3 --start=11 --end=14 --thumbnail-source="$GITHUB_SHA" --capture-dir="$PWD/review/cards" 2>&1 | tee review/cards.log
+            ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' review/cards.log
+            exit 0
+          fi
+          for arm in baseline candidate; do
+            mkdir -p "review/$arm"
+            export XDG_DATA_HOME="$RUNNER_TEMP/data-$arm"
+            export XDG_CONFIG_HOME="$RUNNER_TEMP/config-$arm"
+            extra=(--capture-mode --v04-world-preview --trailer-fixed-clock)
+            if [ "$arm" = candidate ]; then extra+=(--tire-class-source-v3); fi
+            if [ "$kind" = studio ]; then
+              for test in career_tire_art_qa test_career_source_art_material tire_livery_catalog_qa tire_fittings_qa giant_tire_actual_source_qa; do
+                timeout 600s godot --headless --path godot --script "tests/$test.gd" -- "${extra[@]}" --capture-dir="$PWD/review/$arm" 2>&1 | tee "review/$arm/$test.log"
+                ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL |FAIL:' "review/$arm/$test.log"
+              done
+              invoke tests/giant_tire_studio_views.gd "${extra[@]}" --tire-ids=monster_truck,mining_truck,ultra_mining_truck --capture-dir="$PWD/review/$arm/studio" 2>&1 | tee "review/$arm/studio.log"
+              ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/studio.log"
+            elif [ "$kind" = world ]; then
+              invoke tests/giant_tire_fixed_world_scale_qa.gd "${extra[@]}" --capture-dir="$PWD/review/$arm" 2>&1 | tee "review/$arm/world.log"
+              ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/world.log"
+            else
+              index=11
+              if [ "$kind" = mining ]; then index=13; fi
+              if [ "$kind" = ultra ]; then index=14; fi
+              invoke tests/giant_tire_gameplay_qa.gd "${extra[@]}" --tire-index="$index" --capture-dir="$PWD/review/$arm" 2>&1 | tee "review/$arm/game.log"
+              ! grep -Ei 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FAIL ' "review/$arm/game.log"
+            fi
+          done
+          python3 godot/tools/validate_giant_tire_actual.py review "$kind"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: giant-tire-shape-native-${{ matrix.kind }}
+          path: review/
+          compression-level: 1
