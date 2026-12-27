@@ -1,0 +1,91 @@
+name: Cinematic HUD actual native and Web interaction review
+on:
+  push:
+    branches: ['godot/cinematic-hud-motion-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline-720, candidate-720, candidate-540, candidate-ultra]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact Godot and import game
+        run: |
+          set -euo pipefail
+          mkdir -p review/frames
+          git rev-parse HEAD | tee review/commit.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+      - name: Real keyboard controls, physical hit, actual HUD/screens, Avalanche navigation
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          ARM="${{ matrix.arm }}"
+          FLAGS=(--v04-world-preview "--trace=$PWD/review/actual.jsonl" --trace-stride=120)
+          if [[ "$ARM" == candidate-* ]]; then FLAGS+=(--hud-motion-review --expect-hud-motion); fi
+          RES=1280x720
+          if [[ "$ARM" == candidate-540 ]]; then RES=960x540; fi
+          if [[ "$ARM" == candidate-ultra ]]; then RES=1680x720; fi
+          sudo apt-get update -qq; sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+          timeout 4200 xvfb-run -a -s "-screen 0 ${RES}x24" "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution "$RES" --fixed-fps 120 --script res://tests/hud_motion_actual_qa.gd -- "${FLAGS[@]}" "--capture-dir=$PWD/review/frames" 2>&1 | tee review/run.log
+          python3 - <<'PY'
+          import json,pathlib,struct
+          p=pathlib.Path('review');lines=(p/'run.log').read_text().splitlines();arm='${{ matrix.arm }}'
+          def take(prefix):return [json.loads(l[len(prefix):]) for l in lines if l.startswith(prefix)]
+          s=take('HUD_SUMMARY ')[0];d=take('HUD_DESCENT ');storm=take('HUD_STORM ');frames=take('HUD_FRAME ')
+          assert s['failures']==0 and s['save_preserved'] and s['candidate']==arm.startswith('candidate')
+          by={x['label']:x for x in d};assert by['hit']['score']==207 and by['hit']['hits']==1 and abs(by['hit']['path']-24.056515686214)<.00001
+          assert by['ready']['power']==10.5 and by['ready']['aim']==0.0
+          if s['candidate']:
+              assert by['hit']['visual']['impact_pulse']>0 and by['reduced']['visual']['impact_pulse']==0 and by['reduced']['visual']['score_pulse']==0
+          assert storm[0]['phase']=='PLANNING' and storm[1]['preview'] and storm[1]['released']>0
+          expected={'baseline-720':[1280,720],'candidate-720':[1280,720],'candidate-540':[960,540],'candidate-ultra':[1680,720]}[arm]
+          frame_by={x['label']:x for x in frames}
+          for label in ('00-descent-ready','01-descent-real-hit','03-avalanche-planning','04-avalanche-active'):
+              assert label in frame_by
+              v=frame_by[label]
+              png=(p/'frames'/f'{label}.png').read_bytes()[:24]
+              assert png[:8]==b'\x89PNG\r\n\x1a\n' and list(struct.unpack('>II',png[16:24]))==v['pixels']
+              assert v['window']==expected,(v,expected)
+          (p/'summary.json').write_text(json.dumps({'summary':s,'descent':d,'storm':storm,'frames':frames},indent=2))
+          PY
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' review/run.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hud-motion-${{ matrix.arm }}-actual
+          path: review/
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" --world-preview 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 godot/tools/qa_hud_motion_browser.py "$RUNNER_TEMP/web" review "${{ matrix.arm }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hud-motion-web-${{ matrix.arm }}-actual
+          path: review/
