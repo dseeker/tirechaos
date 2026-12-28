@@ -1,0 +1,82 @@
+{
+  "class_interior_start_m": 15.0,
+  "class_interior_taper_width_m": 35.0,
+  "date_source_all4_valid_cells": 499812,
+  "date_source_all_four_positive_interior_cells": 477954,
+  "date_source_mixed_class_cells": 2059,
+  "date_source_taper_active_cells": 499121,
+  "date_source_valid_posts": 509856,
+  "date_valid_guard_start_m": 15.0,
+  "date_valid_taper_width_m": 60.0,
+  "dated_reference_sha256": "12c7b5055a429128794fa1d6202201852d4e0386f24b79259e8c217597b92d6b",
+  "mask_bytes": 89215,
+  "mask_sha256": "c8362a1f8696ca160c93e6e7640d692ae32c6936613b3ba1dd016060bcc3456a",
+  "prior_palette_sha256": "d3edb7354c09e7e579509cb12709ba623071aeca888360af487dcb9e9823b028",
+  "quality_pack_sha256": "30f1adc11c99be922cd7f840fecd3d07b1ee06a24e7178aa3552b6843d66c766",
+  "relative_sha256": "5be6b9d43a7316fccbd227f73e4aef960e828098204301941857c25a3619daab",
+  "schema": "tire-chaos-everest-isolated-palette-taper-v1",
+  "shape_geometry_unchanged": true,
+  "shape_masks": {
+    "southwest_summit": {
+      "bytes": 892,
+      "sha256": "150f2ef45d83453761c1aae86a9aa9b082cc08758dca28036e4ceee19ce75014",
+      "strict_valid_posts": 15645
+    },
+    "summit": {
+      "bytes": 713,
+      "sha256": "f687376be1f918196f034d0d254d29165fe70cca7ec4e067dd96304f81631157",
+      "strict_valid_posts": 26174
+    },
+    "uncovered": {
+      "bytes": 116,
+      "sha256": "83b22a71ddd30f3090e271684ddb92596bf0d0e29e494157baa93c8b4456e8d1",
+      "strict_valid_posts": 0
+    },
+    "western_ridge": {
+      "bytes": 391,
+      "sha256": "e38e4a9bd41ce6eedd8cd2f1b294573d22400869220c5c503f720fd8a78ece32",
+      "strict_valid_posts": 31829
+    }
+  },
+  "source_chroma_sha256": "c75860892ff1c89c951d4c960d010dce7ec0dd23a427d3200a92a76195a94fac",
+  "source_class_sha256": "97abd5e2c637bb5ac1e3ad0bf621945d6518c66b8eb5e2639e18c4d3f4a0044e",
+  "source_safety": "strict original exact four-post valid; no invalid source used; mixed class neutral",
+  "tiles": {
+    "southwest_summit": {
+      "new_cells_previously_omitted": 1516,
+      "new_neutral_mixed_class_cells": 0,
+      "new_shape_strict_valid_any_positive_cells": 14714,
+      "old_cells_removed_near_invalid": 4,
+      "old_same_class_eligible_cells": 12226,
+      "old_shape_all_four_positive_cells": 13034,
+      "taper_eligible_cells": 13738
+    },
+    "summit": {
+      "new_cells_previously_omitted": 1418,
+      "new_neutral_mixed_class_cells": 0,
+      "new_shape_strict_valid_any_positive_cells": 25408,
+      "old_cells_removed_near_invalid": 24,
+      "old_same_class_eligible_cells": 22586,
+      "old_shape_all_four_positive_cells": 23976,
+      "taper_eligible_cells": 23980
+    },
+    "uncovered": {
+      "new_cells_previously_omitted": 0,
+      "new_neutral_mixed_class_cells": 0,
+      "new_shape_strict_valid_any_positive_cells": 0,
+      "old_cells_removed_near_invalid": 0,
+      "old_same_class_eligible_cells": 0,
+      "old_shape_all_four_positive_cells": 0,
+      "taper_eligible_cells": 0
+    },
+    "western_ridge": {
+      "new_cells_previously_omitted": 776,
+      "new_neutral_mixed_class_cells": 0,
+      "new_shape_strict_valid_any_positive_cells": 31357,
+      "old_cells_removed_near_invalid": 32,
+      "old_same_class_eligible_cells": 27958,
+      "old_shape_all_four_positive_cells": 30433,
+      "taper_eligible_cells": 28702
+    }
+  }
+}
