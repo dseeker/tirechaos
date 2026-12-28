@@ -74,9 +74,10 @@ func set_value(key:String,value:Variant,save:=true) -> bool:
 	values[key]=_validated(key,value)
 	_apply(key)
 	settings_changed.emit(key,values[key])
+	_refresh_film_control()
 	if save:
 		var err:=save_settings()
-		if is_instance_valid(status): status.text=("SAVED  •  Applies when next Irish/Caldera/Everest map loads" if key=="outdoor_atmosphere" else "SAVED  •  Applies immediately") if err==OK else "Could not save settings."
+		if is_instance_valid(status): status.text=("SAVED  •  Film preview preference; availability shown above" if key=="film_look" else ("SAVED  •  Applies when next Irish/Caldera/Everest map loads" if key=="outdoor_atmosphere" else "SAVED  •  Applies immediately")) if err==OK else "Could not save settings."
 		return err==OK
 	return true
 
@@ -223,11 +224,11 @@ func _build_menu() -> void:
 		sky_row.add_child(skies)
 		controls["outdoor_atmosphere"]=skies
 	_slider_row(col,"lens_strength","Lens optics • 0% off")
-	controls["lens_strength"].tooltip_text="Optical distortion, edge dispersion and direct-sun flare. L toggles the scene pass; the browser default is off. Performance tier and Reduce cinematic motion disable it."
+	controls["lens_strength"].tooltip_text="Optical distortion, edge dispersion and direct-sun flare. L toggles the scene overlay in-game; Web/GL defaults to off. Performance or Reduce cinematic motion disables the overlay. Physical focus is separate on supported native shots."
 	var film_row:=_row(col,"Film camera • preview")
 	var film_toggle:=CheckButton.new()
-	film_toggle.text="Grade / focus / motion" if not WebProfile.compatibility() else "Reduced film grade"
-	film_toggle.tooltip_text="Opt-in review. Native High/Ultra uses actual motion-vector blur and selective physical focus; Web only reduced grade. Lens strength and comfort settings remain effective."
+	film_toggle.text="Preview off"
+	film_toggle.tooltip_text="Requests the film preview; does not force unsupported renderer effects."
 	film_toggle.add_theme_font_size_override("font_size",17)
 	film_toggle.toggled.connect(func(on:bool):set_value("film_look",on))
 	film_row.add_child(film_toggle)
@@ -315,6 +316,43 @@ func _sync_controls() -> void:
 	if controls.has("outdoor_atmosphere"):controls["outdoor_atmosphere"].select(values["outdoor_atmosphere"])
 	controls["reduce_motion"].set_pressed_no_signal(values["reduce_motion"])
 	controls["film_look"].set_pressed_no_signal(values["film_look"])
+	_refresh_film_control()
+
+# Read the actual current scene overlay gate. No settings mutation or forced opt-in.
+func _scene_optics_gate()->int:
+	var scene:=get_tree().current_scene
+	if not is_instance_valid(scene):return -1
+	for layer in scene.find_children("*","CanvasLayer",true,false):
+		if layer is CinematicLensFX:return 1 if layer.allowed else 0
+	return -1
+
+func _refresh_film_control()->void:
+	var compatibility:=WebProfile.compatibility()
+	_apply_film_control(compatibility,not compatibility and RenderingServer.get_current_rendering_method()=="forward_plus",_scene_optics_gate())
+
+func _apply_film_control(compatibility:bool,native_forward:bool,overlay:int)->void:
+	if not controls.has("film_look"):return
+	var button:CheckButton=controls["film_look"]
+	var grade:=FilmLookPolicy.request("grade")
+	var focus:=FilmLookPolicy.request("focus")
+	var motion:=FilmLookPolicy.request("motion")
+	var requested:=grade or focus or motion
+	if not requested:
+		button.text="Requested • launch disabled" if bool(values["film_look"]) else "Preview off"
+	else:
+		var prefix:="Requested • " if bool(values["film_look"]) else "Launch flag • "
+		if bool(values["reduce_motion"]):button.text=prefix+"comfort off"
+		elif float(values["lens_strength"])<=.001:button.text=prefix+"strength 0%"
+		elif int(values["quality"])<=0:button.text=prefix+"Performance off"
+		elif compatibility and not grade:button.text=prefix+"not supported on GL"
+		elif not grade and (not native_forward or int(values["quality"])<2):button.text=prefix+"Forward+ High required"
+		elif overlay==0:
+			button.text=prefix+("focus eligible / L off" if focus and native_forward and int(values["quality"])>=2 else "L overlay off")
+		elif overlay<0:button.text=prefix+"in-game preview"
+		elif compatibility:button.text=prefix+"reduced grade"
+		elif native_forward and int(values["quality"])>=2 and (focus or motion):button.text=prefix+"native effects"
+		else:button.text=prefix+"grade preview"
+	button.tooltip_text=("Web/GL supports reduced film grade only, not physical focus or motion blur. Press L in-game to enable the scene overlay when it is off." if compatibility else "Native Forward+ High/Ultra can preview motion blur and selective physical focus on supported shots. L toggles the scene overlay; physical focus is separate.")+" This is a requested preference, not a guarantee of effects on every camera shot. Comfort, strength, quality and explicit launch disables remain authoritative."
 
 func _label(text:String,pts:int,col:Color,heading:=false) -> Label:
 	var label:=Label.new()

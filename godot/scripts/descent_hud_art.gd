@@ -43,6 +43,12 @@ func txt(p:Vector2,s:String,px:int,c:Color=WHITE,large:bool=false,align:int=0) -
 	draw_string_outline(f,p,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,5,Color(0.018,0.036,0.048,0.88))
 	draw_string(f,p,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,c)
 
+static func camera_badge_font_px(font:Font,badge:String)->int:
+	# Keep long next-gen mode + actual surface + slow-motion cues within the original identity ribbon.
+	for px in range(14,8,-1):
+		if font.get_string_size(badge,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x<=TOP_IDENTITY_RIGHT-45.0:return px
+	return 9
+
 func ribbon(rect:Rect2,edge:Color) -> void:
 	var x:=rect.position.x
 	var y:=rect.position.y
@@ -118,7 +124,7 @@ func _draw() -> void:
 	txt(Vector2(64,49),"TIRE CHAOS",30,ORANGE,true)
 	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
 	txt(Vector2(25,82),"%02d / 06     %s"%[game.biome+1,stage_name],32,WHITE,true)
-	txt(Vector2(25,105),game.camera_badge.text,14,BLUE)
+	txt(Vector2(25,105),game.camera_badge.text,camera_badge_font_px(font_normal,game.camera_badge.text),BLUE)
 	txt(Vector2(25,127),game.unlock_label.text,13,muted)
 	# Opposite side: objective score, tire inventory and progress.
 	ribbon(Rect2(w-TOP_SCORE_WIDTH,22,TOP_SCORE_WIDTH-24.0,117),BLUE)
@@ -185,4 +191,4 @@ func _draw() -> void:
 	if running or game.state=="RESULTS": txt(Vector2(w*0.5,194),game.event_label.text,27,WHITE,true,1)
 	elif ready: txt(Vector2(w*0.5,h-138),"PICK A DIRECTION • RELEASE TO ROLL",18,muted,true,1)
 	if running and not game.paused:
-		txt(Vector2(w*0.5,h-15),"C  CAMERA      P  PAUSE      M  AUDIO",13,muted,false,1)
+		txt(Vector2(w*0.5,h-15),"C  CAMERA    L  OPTICS    P  PAUSE    M  AUDIO",13,muted,false,1)

@@ -2521,14 +2521,18 @@ func _label(s: String,size: int,color: Color) -> Label:
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return l
 
+static func camera_status_badge(prefix:String,shot_name:String,running:bool,surface:String,slow_seconds:float,time_factor:float)->String:
+	return prefix+shot_name+("  ·  "+surface if running and not surface.is_empty() else "")+("  ·  SLOW MOTION %.1f×"%time_factor if slow_seconds>0.0 else "")
+
 func _update_hud() -> void:
 	if not is_instance_valid(heading) or not is_instance_valid(tire): return
 	var profile: Dictionary=MountainWorld.BIOMES[biome]
 	heading.text="%02d / %02d   %s" % [biome+1,MountainWorld.BIOMES.size(),"KILAUEA / 2018" if world.regional_profile is KilaueaSurveyRegion else profile.name]
 	subheading.text="Historical survey • fictional lava hazards" if world.regional_profile is KilaueaSurveyRegion else profile.subtitle
-	camera_badge.text=("EXPLORE  /  NO RECORDS  /  " if exploration_mode else ("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  "))+DescentCamera.LABELS[camera.shot]+("  ·  "+surface_name if state=="RUNNING" else "")+("  ·  SLOW MOTION %.1f×"%cinematic_factor if slow_time>0 else "")
+	var badge_prefix:="EXPLORE  /  NO RECORDS  /  " if exploration_mode else ("PRACTICE  /  " if practice_mode else "CAMPAIGN  /  ")
+	if next_gen_career:badge_prefix=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "
+	camera_badge.text=camera_status_badge(badge_prefix,DescentCamera.LABELS[camera.shot],state=="RUNNING",surface_name,slow_time,cinematic_factor)
 	if next_gen_career:
-		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]
 		var available:=career.progress.available_tires_for_mode(career.mode)
 		var next:=career.progress.next_tire()
 		unlock_label.text="DEV SANDBOX  ·  ALL 15 TIRES" if career.progress.developer_sandbox else ("EXPLORE  •  ALL 15 TIRES  •  F7 MAP" if exploration_mode else "GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)])
