@@ -1,0 +1,75 @@
+{
+  "dimension": 193,
+  "encoding": "little-endian signed int16 cm then uint8 qualified per sample; row major",
+  "local_spacing_m": 5,
+  "old_manifest_sha256": "81c669ff3c2556dcb4329b5ac5e0be9d8ba995956e5a26189e5ac1b0b9270c8f",
+  "old_resource_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "relative_npz_sha256": "5be6b9d43a7316fccbd227f73e4aef960e828098204301941857c25a3619daab",
+  "review_tile_edge_taper_m": 30,
+  "schema": "tire-chaos-everest-relative-review-v1",
+  "source_acquisition_date": "2017-03-23",
+  "source_doi": "10.5281/zenodo.6979691",
+  "source_license": "CC BY 4.0",
+  "source_native_spacing_m": 4,
+  "source_sha256": "33d2a79bcf2e20bb7bf502ac6abaa4f818ecaf4c737992d008d7a4ee6c5bec30",
+  "tile_size_m": 960,
+  "tiles": {
+    "southwest_summit": {
+      "bytes": 111747,
+      "key": [
+        3,
+        2
+      ],
+      "min_max_cm": [
+        -2354,
+        2643
+      ],
+      "modified_posts": 25756,
+      "qualified_posts": 29139,
+      "sha256": "5b9615df06d9e8e0b42f20a5a39d3edf37cc89ec4fb791bf15fbf43b33f65d54"
+    },
+    "summit": {
+      "bytes": 111747,
+      "key": [
+        4,
+        1
+      ],
+      "min_max_cm": [
+        -2020,
+        2959
+      ],
+      "modified_posts": 32979,
+      "qualified_posts": 35579,
+      "sha256": "1f90f00ba25b0dffe889526cadd70791155bbfbfa8fd49475de24b31412f44ad"
+    },
+    "uncovered": {
+      "bytes": 111747,
+      "key": [
+        7,
+        7
+      ],
+      "min_max_cm": [
+        0,
+        0
+      ],
+      "modified_posts": 0,
+      "qualified_posts": 0,
+      "sha256": "11744eef9c7858379fa09da8c9fe305cae264cf101c2ac22a64401e7d6eb12b8"
+    },
+    "western_ridge": {
+      "bytes": 111747,
+      "key": [
+        0,
+        3
+      ],
+      "min_max_cm": [
+        -3080,
+        4270
+      ],
+      "modified_posts": 35295,
+      "qualified_posts": 37237,
+      "sha256": "27c98a7a6601f068b5b0a955e5662b8a4abc0d5b521796c574b462ec162ec582"
+    }
+  },
+  "vertical_datum": "unresolved: relative relief only"
+}

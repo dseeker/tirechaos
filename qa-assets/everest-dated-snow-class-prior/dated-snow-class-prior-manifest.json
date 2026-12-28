@@ -1,0 +1,35 @@
+{
+  "schema": "tire-chaos-everest-held-dated-classified-snow-prior-v1",
+  "source_only_nonplayable": true,
+  "attribution": "Contains modified Copernicus Sentinel data [2024]",
+  "selected_item": "S2A_T45RVL_20240401T045819_L2A",
+  "selected_date": "2024-04-01",
+  "crosscheck_item": "S2B_T45RVL_20240317T045840_L2A",
+  "crosscheck_date": "2024-03-17",
+  "source_SCL_native_m": 20,
+  "source_RGB_native_m_not_used_as_albedo": 10,
+  "local_sample_posts_m": 10,
+  "local_dimensions": [
+    769,
+    769
+  ],
+  "local_origin_x_z_m": [
+    -3840,
+    -1920
+  ],
+  "source_april_npz_sha256": "539bc1b5efad06b4421f3e61851cdab332dfc288248cd23c240c2d1e33b3f520",
+  "cross_date_conflict_sha256": "dcc5f2353f70986fb87a11918d5bf2d2e175065222cd03019ce50394562c6507",
+  "relative_geometric_qualification_npz_sha256": "5be6b9d43a7316fccbd227f73e4aef960e828098204301941857c25a3619daab",
+  "relative_geometry_date": "2017-03-23; independent relative 4m DEM, absolute datum unresolved, not current runtime geometry",
+  "current_30m_mesh_unchanged": true,
+  "hard_qualified_snow_count": 255142,
+  "both_date_agreement_count": 214069,
+  "single_date_count": 41073,
+  "excluded_conflicting_class_count": 1834,
+  "total_stage_posts": 591361,
+  "qual_fraction": 0.43144881045588057,
+  "alpha_confidence_definition": "strict nearest hard SCL11 current April source valid AND held measured relative geometry qualified AND no March conflict; both valid agreement1.0, single date0.65, inward30m smooth taper from invalid/coverage/raster boundary; no source color or radiometry; 0 outside",
+  "mask_file": "everest-april2024-qualified-snow-class-prior.png",
+  "mask_sha256": "8a3df0453da3e1558938ea280d5874299943f694208ed0b3c3bde4343308fc95",
+  "limitations": "Dated SCL11 snow/ice class, not universal year, not subpixel snow fraction or snow depth, no absolute brightness/reflectance used. No new acquisition, no collider or terrain geometry change."
+}

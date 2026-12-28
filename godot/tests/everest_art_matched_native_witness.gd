@@ -44,8 +44,8 @@ func _terrain_sample(g:Node3D,camera:Camera3D,screen:Vector2,mask:Image)->Dictio
 	for y in range(-1,2):
 		for x in range(-1,2):
 			var c:=mask.get_pixel(ij.x+x,ij.y+y)
-			positive=positive and c.r>.99 and c.g>.99 and c.b<.01 and c.a>.99
-			negative=negative and c.r<.01 and c.g<.01 and c.b<.01 and c.a<.01
+			positive=positive and c==Color(1.,1.,0.,1.)
+			negative=negative and c==Color(0.,0.,0.,0.)
 	if not positive and not negative:return {}
 	return {"pixel":[screen.x,screen.y],"world":LabTrace.vec(p),"normal":LabTrace.vec(n),"mask_post":[ij.x,ij.y],"group":"everest_snow_surface","class":"hard_both_date" if positive else "hard_zero"}
 func _source_roi(g:Node3D,camera:Camera3D,mask:Image)->Dictionary:
@@ -106,11 +106,12 @@ func capture(tree:SceneTree,g:Node3D,target:RigidBody3D,folder:String,snapshot:C
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK:return result
 	var source_roi:=_source_roi(g,camera,source)
 	result["hard_source_roi"]=source_roi
+	result["control_scope"]="close positive and actual named target; separate actual wide zero-source control mandatory"
 	result["mask_sha256"]=MaterialReview.MASK_SHA
-	# Both eligible visible snow and zero-source negative control required;
-	# don't silently reinterpret sky or a sparse unqualified ROI as control.
-	if source_roi.positive.size()<4 or source_roi.negative.size()<4:
-		result["reason"]="no adequate matched actual hard-qualified/negative source ROI"
+	# Actual close pose has source-positive tiles but no hard-zero controls;
+	# mandatory independent wide pose proves hard-zero stability, never fake.
+	if source_roi.positive.size()<4:
+		result["reason"]="no adequate actual hard-qualified close source ROI"
 		var rejected:=FileAccess.open(folder.path_join("matched-art.json"),FileAccess.WRITE)
 		if rejected:rejected.store_string(JSON.stringify(result,"\t")+"\n")
 		return result
@@ -148,5 +149,69 @@ func capture(tree:SceneTree,g:Node3D,target:RigidBody3D,folder:String,snapshot:C
 	result["accepted_source"]=ok and result.arms.size()==arms.size() and result.restored
 	result["reason"]="independent actual raw pixel and human comparison required" if result.accepted_source else "state/draw/restore mismatch"
 	var f:=FileAccess.open(folder.path_join("matched-art.json"),FileAccess.WRITE)
+	if f:f.store_string(JSON.stringify(result,"\t")+"\n")
+	return result
+
+
+## Independent actual wide scene control: baseline vs dated snow only.
+## Called at exact real Auto VISTA source-control pose, no named hit claim.
+func capture_terrain_control(tree:SceneTree,g:Node3D,folder:String,snapshot:Callable,mask_path:String,source_tick:int)->Dictionary:
+	var result:Dictionary={"accepted_source":false,"arms":[],"reason":"invalid preconditions","source_tick":source_tick}
+	if DisplayServer.get_name()=="headless" or RenderingServer.get_rendering_device()==null or not snapshot.is_valid() or DirAccess.dir_exists_absolute(folder) or source_tick!=168:return result
+	var review:ShaderMaterial=g.world.visual_material
+	if review.shader.resource_path!=MaterialReview.CANDIDATE or FileAccess.get_sha256(mask_path)!=MaterialReview.MASK_SHA:return result
+	var source:=Image.new()
+	if source.load(mask_path)!=OK or source.get_size()!=Vector2i(769,769) or source.get_format()!=Image.FORMAT_RGBA8:return result
+	var base:=ShaderMaterial.new();base.shader=load(MaterialReview.BASE)
+	for name in MaterialReview.PARAMETERS:
+		var value:Variant=review.get_shader_parameter(name)
+		if value!=null:base.set_shader_parameter(name,value)
+	var terrain_nodes:Array[MeshInstance3D]=[]
+	for child in g.world.coarse.values():
+		if child is MeshInstance3D:terrain_nodes.append(child)
+	for body in g.world.fine.values():
+		for child in body.get_children():
+			if child is MeshInstance3D:terrain_nodes.append(child)
+	if terrain_nodes.is_empty() or not terrain_nodes.all(func(n:MeshInstance3D):return n.material_override==review):return result
+	if DirAccess.make_dir_recursive_absolute(folder)!=OK:return result
+	var source_roi:=_source_roi(g,g.director,source)
+	result["hard_source_roi"]=source_roi;result["mask_sha256"]=MaterialReview.MASK_SHA;result["terrain_nodes"]=terrain_nodes.size()
+	if source_roi.positive.size()<4 or source_roi.negative.size()<4:
+		result["reason"]="actual wide source-control geometry lacks hard positive/negative tiles"
+		var rejected:=FileAccess.open(folder.path_join("wide-terrain-control.json"),FileAccess.WRITE)
+		if rejected:rejected.store_string(JSON.stringify(result,"\t")+"\n")
+		return result
+	var prior_pause:=tree.paused
+	var speeds:Array[Dictionary]=[]
+	for fx in g.find_children("*","GPUParticles3D",true,false)+g.find_children("*","CPUParticles3D",true,false):
+		speeds.append({"node":fx,"speed":fx.speed_scale});fx.speed_scale=0.
+	tree.paused=true
+	var state=snapshot.call()
+	result["before"]=state
+	var ok:=true
+	var arms:=[["base_a",false],["snow_a",true],["base_repeat",false],["snow_repeat",true]]
+	for arm:Array in arms:
+		var material:ShaderMaterial=review if arm[1] else base
+		g.world.visual_material=material
+		for node:MeshInstance3D in terrain_nodes:node.material_override=material
+		for i in 12:
+			await tree.process_frame
+			await RenderingServer.frame_post_draw
+		var post=snapshot.call()
+		var image:=tree.root.get_texture().get_image();var p:=folder.path_join(str(arm[0])+".png")
+		var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var terrain_bound:bool=terrain_nodes.all(func(n):return n.material_override==material)
+		ok=post==state and terrain_bound and draws>0 and image!=null and not image.is_empty() and image.get_size()==Vector2i(1280,720) and image.save_png(p)==OK
+		result.arms.append({"name":arm[0],"snow":arm[1],"actual_shader":g.world.visual_material.shader.resource_path,"draw_calls":draws,"terrain_arm_bound":terrain_bound,"engine_process_frame":Engine.get_process_frames(),"state":post,"sha256":FileAccess.get_sha256(p) if ok else ""})
+		if not ok:break
+	g.world.visual_material=review
+	for node:MeshInstance3D in terrain_nodes:node.material_override=review
+	for e in speeds:
+		if is_instance_valid(e.node):e.node.speed_scale=e.speed
+	tree.paused=prior_pause
+	result["restored"]=snapshot.call()==state and tree.paused==prior_pause and g.world.visual_material==review and terrain_nodes.all(func(n):return n.material_override==review)
+	result["accepted_source"]=ok and result.arms.size()==arms.size() and result.restored
+	result["reason"]="independent actual wide source positive/zero raster and human review required" if result.accepted_source else "state/draw/restore mismatch"
+	var f:=FileAccess.open(folder.path_join("wide-terrain-control.json"),FileAccess.WRITE)
 	if f:f.store_string(JSON.stringify(result,"\t")+"\n")
 	return result

@@ -133,3 +133,57 @@ pretend separately unseen source class is on screen. A separately declared
 actual wider legal gameplay matched pose would be a later candidate, not an
 automatic retry. No actual source-ray or raster evidence from this held native
 QA source yet. Source exact Godot4.8 parser clean and old actual red rejects.
+
+## Actual source preflight and separate legal VISTA negative control (new)
+Original paired close source-only actual geometry preflight 24/24, all603
+complete camera/physics/pair rows bit-identical, at exact actual tick93 close
+pose 134 hard-positive / ZERO hard-zero tiles. Raw log SHA256
+d1e9254f960396ebd6e4c89ab566bd7f96aba912cda058faf47258aecb0b438a; runtime
+2020da3115c8822b705819874000fc10fb986340fc647b09c45dcc1d8aeb5ea1.
+No native matched same-pose negative proof is possible at this close pose.
+Preserve that rejection, no arbitrary sky/negative ROI.
+
+Independent real staged wide control over a measured data boundary (-500,-300):
+legal read-only stage launch, once staged actual body start
+(-500,3348.0529785,-300), v(0,-18,18), real declared initial spin. Real Jolt
+gravity and actual existing Auto VISTA, no camera or body edits after release.
+At actual tick168, actual running tire(-506.3384705,3326.3928223,-284.7561035),
+v(-12.9262409,-5.8247356,-1.0816466), camera
+(-500.8214722,3358.2446289,-329.8351440), FOV53.1301°, actual View.VISTA,
+source score250, real recorded positive terrain contact, not a named target
+shot or natural marketing footage. Same exact source-ray helper observed
+269 positive/14 zero tiles at this pose with prior Color >.99 test.
+Independent byte-exact reread of the recorded actual physical samples exposed
+some alpha253/254 in wide positives; preserved independent initial rejection.
+Strict exact byte filter over the *recorded actual samples* retained
+218 positive (136250 sampled pixels) /14 zero (8750 sampled pixels) and close
+134 positive (83750 pixels)/zero unchanged. Independent source mask checker
+passes both actual strict sets; old same-pose negative gate correctly rejects.
+Native GDScript predicate now exact Color(1,1,0,1)/Color(0,0,0,0), parser only,
+not a new headless or raster claim. Wide raw log SHA256
+afba41e49c9c5f56e12f36c35fda74ccf1e715999f5f72a1e7761c5806ebfd5a; runtime
+4ed64fb705f478c5cb5b9cd470e3d3937cc1658daa8b74f3222349f3693de171.
+Source-only headless ray probes preserved exact QA scripts; source selection
+uses only real camera/terrain/collider source witnesses. First parser-only
+explicit Dictionary inference rejection retained.
+
+Revised inactive art diagnostic is two distinct actual replays in one bounded
+job, no moving take nor plume nor encoding. Close matched named target/positive
+terrain A/B source uses existing 30fps actual staging, positive-only geometry
+ROI at actual paired close. Negative proof is mandatory in SEPARATE wide
+actual source-control replay using res://tests/everest_wide_source_control_native.gd
+at --fixed-fps120, 120Hz physics, rendering disabled during physical control
+approach. At exact tick168 require actual native camera still Auto VISTA, true
+body and velocity within0.25m/.25m/s of actual source headless, eye within3m
+and FOV within1°, independent actual current hard positive AND hard-zero ROI,
+then enable native render and immediately freeze real scene. Actual baseline,
+snow-only, baseline repeat, snow repeat same frozen camera/physics/score,
+12 equal actual draws each, original shader param preservation, actual mesh
+bindings, exact state and restore. Actual wide proof must also show real actual
+terrain contact trace and score250, no named hit claim. If control pose/ROI
+does not qualify on actual native renderer, preserve rejected raw, no retry.
+Mandatory independent verifier verify_matched_art AND verify_wide_control
+with exact external approved pack mask. Later moving gate now additionally
+requires --wide-terrain-dir; no plume/marketing/clip or workflow in this
+current source child. Separate diagnostic native shader/raster actual results
+are still pending. All native sources parser-clean, native headless fail-closed.

@@ -47,6 +47,11 @@ def angle_between(a,b):
     need(na>0 and nb>0,"invalid zero physical angle vector")
     return math.acos(max(-1,min(1,sum(x*y for x,y in zip(a,b))/(na*nb))))
 
+def swept_route(route):
+    need(route["id"]==TARGET and route["actual_named_swept_contact"] and route["dem_ray_start"] and route["dem_ray_target"],"actual measured named swept route")
+    for name in ("sphere","cylinder"):
+        sweep=route[name]
+        need(sweep["ok"] and sweep["mode"]=="swept" and 0<=sweep["safe"]<sweep["unsafe"]<1.0,"actual swept contact mode and strict safe/unsafe fractions")
 def binding(b):
     need(b["active"] is True and b["active_mask_meta"] is True and b["material_shader"]==SHADER and b["mask_file_sha256"]==MASK and b["mask_size"]==[769,769],"actual native dated snow source binding")
     need(b["target_id"]==TARGET and b["target_live_visible_child"] is True and b["target_radial_source"]=="rock_09" and b["target_index_count"]==3840 and b["target_maps"]==[f"res://assets/terrain/marble_cliff_03_{r}.jpg" for r in ("albedo","normal","roughness")],"actual target live visual child and actual radial PBR binding")
@@ -60,6 +65,7 @@ def verify(folder, source):
     need(d["staged_not_natural"] is True and d["runtime_game_director_after_release"] is True, "actual declared staging and real runtime camera")
     need(d["actual_target_id"]==TARGET and d["tire_id"]=="monster_truck" and d["tire_mass_kg"]==205, "exact qualified named dynamic target/tire")
     route=d["actual_swept_route"]
+    swept_route(route)
     need(route["id"]==TARGET and route["target_mass_kg"]==480 and route["actual_named_swept_contact"] is True and route["dem_ray_start"] is True and route["dem_ray_target"] is True, "actual measured Jolt ray and named shape sweep")
     need(route["sphere"]["ok"] is True and route["cylinder"]["ok"] is True and route["cylinder"]["time"]>=.38 and route["initial_clearance_m"]>=4 and route["source_relief"]["relief_60m"]>=20, "actual measured clear ballistic source region")
     need(delta(route["start"],[-48.2651634,3663.8796387,-192.8679199])<.25 and delta(route["velocity"],[-5.9746604,-22,-21.1731777])<.1 and delta(route["spin"],[-25.4334736,7.1056366,4.0596828])<.15, "native actual qualified initial release tolerance")
@@ -155,7 +161,7 @@ def replay_source(folder,source):
     need(raw[0]["event"]=="session_start" and raw[-1]["event"]=="session_end","complete separate replay actual runtime trace")
     hits=[r for r in raw if r["event"]=="physical_target_hit" and r["data"].get("id")==TARGET and r["data"].get("source")=="tire"]
     need(len(hits)==1 and hits[0]["data"]["speed_mps"]>=25 and hits[0]["data"]["normal_impulse_ns"]>0,"real separate named target contact")
-    need(d["route"]["id"]==TARGET and d["route"]["actual_named_swept_contact"],"separate measured actual swept route")
+    swept_route(d["route"])
     return d
 
 def verify_frozen_plume(folder,source):
@@ -168,7 +174,7 @@ def native_image(path,digest):
         need(im.format=="PNG" and im.size==SIZE,"matched native 720p raw image")
         return np.asarray(im.convert("RGB"),dtype=np.int16)
 
-def verified_source_roi(doc,mask_file):
+def verified_source_roi(doc,mask_file,require_negative=True):
     need(sha(mask_file)==MASK and doc["mask_sha256"]==MASK,"exact independent actual hard source mask")
     with Image.open(mask_file) as image:
         need(image.format=="PNG" and image.size==(769,769) and image.mode=="RGBA","exact source mask type")
@@ -177,7 +183,7 @@ def verified_source_roi(doc,mask_file):
     for name in ("positive","negative"):
         roi=np.zeros((720,1280),dtype=bool)
         tiles=doc["hard_source_roi"][name]
-        need(len(tiles)>=4,"missing visible hard source or zero-source control samples")
+        need(len(tiles)>=4 if name=="positive" or require_negative else True,"missing visible hard source or zero-source control samples")
         for tile in tiles:
             x,y,w,h=tile["rect"]
             need(w==h==25 and 0<=x<x+w<=1280 and 0<=y<y+h<=720 and len(tile["samples"])==5,"actual sampled tile dimensions")
@@ -215,13 +221,8 @@ def verify_matched_art(folder,source,mask_file):
     def diff(a,b):
         return np.max(np.abs(images[a]-images[b]),axis=2)
     base_noise=diff("base_a","base_repeat")
-    rois=verified_source_roi(d,mask_file)
-    neg=rois["negative"]
-    snow_repeat=diff("snow_a","snow_repeat")
-    negative_noise=max(float(base_noise[neg].mean()),float(snow_repeat[neg].mean()))
-    negative_delta=max(float(diff("snow_a","base_a")[neg].mean()),float(diff("snow_repeat","base_repeat")[neg].mean()))
-    need(negative_delta<=max(.5,negative_noise*2.5),"actual hard-zero source control changed beyond repeat noise")
-    report={"hard_zero_control":{"mean_delta":negative_delta,"mean_repeat_noise":negative_noise,"actual_sampled_pixels":int(neg.sum())}}
+    rois=verified_source_roi(d,mask_file,require_negative=False)
+    report={"scope":"actual close positive + named target; separate wide zero-source control mandatory","close_hard_zero_tiles":len(d["hard_source_roi"]["negative"])}
     for name in ("snow","target"):
         roi=mask if name=="target" else rois["positive"]
         repeat=diff(name+"_a",name+"_repeat")
@@ -234,17 +235,51 @@ def verify_matched_art(folder,source,mask_file):
     report["human_review"]="required on original, independent arms and combined actual raw images"
     return report
 
+def verify_wide_control(folder,source,mask_file):
+    proof=json.loads((folder/"source.json").read_text())
+    need(proof["source_sha"]==source and proof["composition_source_sha"]==COMPOSITION and proof["separate_replay"] is True and proof["staged_control"] is True and proof["not_named_target_shot"] is True and proof["renderer"]=="forward_plus" and proof["driver"]=="vulkan" and proof["display"] not in ("headless","") and bool(proof["device"]),"wrong actual separate VISTA control source")
+    need(proof["source_tick"]==168 and proof["actual_dem_ray"] and proof["actual_matching_pose"] and proof["actual_view"]==3 and proof["manual"]==0 and proof["score"]==250 and proof["mask_sha256"]==MASK and proof["material_shader"]==SHADER,"actual legal source control pose and binding")
+    need(delta(proof["start"],[-500,3348.05297851562,-300])<.05 and delta(proof["velocity"],[0,-18,18])<.01 and delta(proof["tire"],[-506.338470458984,3326.39282226562,-284.756103515625])<.25 and delta(proof["tire_velocity"],[-12.9262409210205,-5.82473564147949,-1.08164656162262])<.25 and delta(proof["camera"],[-500.821472167969,3358.24462890625,-329.835144042969])<3 and abs(proof["fov"]-53.1301002502441)<1,"actual exact source pose tolerances")
+    runtime=folder.parent/"runtime.jsonl"
+    need(sha(runtime)==proof["runtime_sha256"],"actual wide separate runtime hash")
+    raw=[json.loads(line) for line in runtime.read_text().splitlines() if line]
+    need(raw and raw[0]["event"]=="session_start" and raw[-1]["event"]=="session_end","actual complete source control trace")
+    need(any(r["event"]=="launch" and r["data"].get("mass_kg")==205 for r in raw) and any(r["event"]=="snow_contact" and r["data"].get("impulse_ns",0)>0 for r in raw),"actual real launch and measured terrain contact")
+    d=json.loads((folder/"wide-terrain-control.json").read_text())
+    need(d["accepted_source"] and d["restored"] and d["source_tick"]==168 and d["terrain_nodes"]>0,"actual separate wide freeze/restore")
+    arms=d["arms"]
+    expected=[("base_a",False),("snow_a",True),("base_repeat",False),("snow_repeat",True)]
+    need([(r["name"],r["snow"]) for r in arms]==expected and all(r["state"]==d["before"] and r["terrain_arm_bound"] is True and r["draw_calls"]>0 and r["actual_shader"]==(SHADER if r["snow"] else BASE_SHADER) for r in arms) and all(a["engine_process_frame"]<b["engine_process_frame"] for a,b in zip(arms,arms[1:])),"actual same wide solver/camera state and active material in distinct draws")
+    images={r["name"]:native_image(folder/(r["name"]+".png"),r["sha256"]) for r in arms}
+    rois=verified_source_roi(d,mask_file,require_negative=True)
+    def diff(a,b):
+        return np.max(np.abs(images[a]-images[b]),axis=2)
+    base_noise=diff("base_a","base_repeat")
+    repeat=diff("snow_a","snow_repeat")
+    ab=diff("snow_a","base_a");ab2=diff("snow_repeat","base_repeat")
+    pos=rois["positive"];neg=rois["negative"]
+    noise=max(float(repeat[pos].mean()),float(base_noise[pos].mean()))
+    changed=min(float(ab[pos].mean()),float(ab2[pos].mean()))
+    confirmed=int(((ab>=8)&(ab2>=8)&(repeat<=4)&(base_noise<=4)&pos).sum())
+    need(changed>=max(.5,noise*3) and confirmed>=max(16,int(pos.sum()*.001)),"actual wide hard-positive source delta does not exceed repeat noise")
+    negative_noise=max(float(base_noise[neg].mean()),float(repeat[neg].mean()))
+    negative_delta=max(float(ab[neg].mean()),float(ab2[neg].mean()))
+    need(negative_delta<=max(.5,negative_noise*2.5),"actual wide hard-zero source control changed beyond repeat noise")
+    return {"actual_hard_positive_pixels":int(pos.sum()),"actual_hard_zero_pixels":int(neg.sum()),"positive_mean_delta":changed,"positive_repeat_noise":noise,"positive_confirmed_pixels":confirmed,"negative_mean_delta":negative_delta,"negative_repeat_noise":negative_noise,"human_review":"required"}
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--take-dir",type=Path,required=True)
     p.add_argument("--matched-art-dir",type=Path,required=True)
     p.add_argument("--mask-file",type=Path,required=True)
     p.add_argument("--frozen-plume-dir",type=Path,required=True)
+    p.add_argument("--wide-terrain-dir",type=Path,required=True)
     p.add_argument("--expect-source-sha",required=True)
     a=p.parse_args()
     try:
         result=verify(a.take_dir,a.expect_source_sha)
         result["separate_matched_art"]=verify_matched_art(a.matched_art_dir,a.expect_source_sha,a.mask_file)
+        result["separate_wide_control"]=verify_wide_control(a.wide_terrain_dir,a.expect_source_sha,a.mask_file)
         result["separate_frozen_plume"]=verify_frozen_plume(a.frozen_plume_dir,a.expect_source_sha)
         print(json.dumps(result,indent=2))
     except (ValueError,TypeError,KeyError,OSError,IndexError,AttributeError) as e:
