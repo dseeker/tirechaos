@@ -1,0 +1,1131 @@
+{
+  "scope": "Exact formal v0.4.4 runtime source inventory. Prior actual geographic counts from clean 6ec matching target layout/catalog sources, not newly executed here; formal terrain/registry features may alter visuals and optional scenery, not claimed fresh native or Web coverage.",
+  "formal": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "local_runtime_checkout": "4288502d2919516bd434ee5cc098bf48d3c84797",
+  "local_vs_formal": "git connector compare: ahead6 only VERSION +5 tests, runtime source identical",
+  "baseline_actual_audit_source": "6ec0c924093cedbd232500f708386eab801c0448",
+  "baseline_actual_audit_log_sha256": "e51ed8856b28e007b5f8bb64030aa3d6afabad14bd58d5d26fd7378041cea4c2",
+  "source_blobs": {
+    "scripts/mountain_world.gd": "6db035cc462b42630703e2e515ae81fa8862624d",
+    "scripts/regional_target_catalog.gd": "fbf61bb98c8f4bacb71f53618c84c4db8f0a2660",
+    "scripts/whimsical_target_recipes.gd": "381963f95d1a1c902336fedf3b06b91d00116860",
+    "scripts/whimsical_target_sites.gd": "3375e16ef38f312b94771898097d29461a81586f",
+    "scripts/descent_target.gd": "c52a76915717267de9485ce55c6d975e1edbacdb",
+    "scripts/career_wildlife_sites.gd": "fce088b2b75b4994fc34babae2fea8c3f9908f53",
+    "scripts/living_bird.gd": "ed070b336ffee04007ded62b903a0329270c333a",
+    "scripts/career_movable_prop.gd": "8d3d4e60e0537063c23b036e7e4cd550f706d531",
+    "scripts/career_light_carton.gd": "c7e7808e2ac76c08f25888933514a5d473e11dd8",
+    "scripts/regional_target_layout.gd": "4237c12742ee68b0762a58e21705e72a7e2d141a",
+    "scripts/irish_regional_target_layout.gd": "df29cd9f01b8699c441617b311ed34cf01627cc9",
+    "scripts/dolomite_radial_target_layout.gd": "4871244986f0c4866d16c0f958e9130a39113972",
+    "scripts/highland_survey_target_layout.gd": "acef9c58af98c2c78e6001a1378a553109814019",
+    "scripts/scenery_physics.gd": "45ecdafe772577b42490dac108fb461344d4a7ec",
+    "scripts/regional_upland_landscape.gd": "a1410e3d7bfef9d24e124808a7a30af5d149a9f2",
+    "scripts/irish_farm_props.gd": "6e7a0e92b199d9bc41670c629583c3f6eccb1bb6",
+    "scripts/caldera_biome_scatter.gd": "6c98908a8fff4d96cb1338bf7bf159e347f98267",
+    "scripts/caldera_rock_landscape.gd": "2e7cf2666488cc1084af058968098a902d4cab97",
+    "scripts/swiss/swiss_target_field.gd": "b565149484f4173ad9034e890a2125202944cd2c",
+    "scripts/swiss/swiss_landmarks.gd": "48e757ff5953a5cea0e46da9b350dd40f42fe458",
+    "scripts/everest/everest_target_field.gd": "3c2f05c2bd1a4f783f7b4da6d175f15f84514a14",
+    "scripts/industrial_course.gd": "cc2d52ea061a7902bf73823711613154dbeac5f7",
+    "scripts/industrial_target.gd": "f9279ef8345fb4dd512ce7b1de3e563b5de42eaf",
+    "scripts/industrial_art.gd": "d794d77d1841cce8fbfb181c712904afe9a8c3db",
+    "scripts/avalanche.gd": "f8cb1995213456b203226c93a908e652e4de1fd5",
+    "scripts/storm_region.gd": "e82e7825b4349efb4c85325be7c5af786492eee6",
+    "scripts/storm_summit_terrain.gd": "27bb9f7f9b0908986e38a70668badad1c88d1bfa",
+    "scripts/world_preview_profile.gd": "bd6af2403c2ec5095af41bef101e27dd502be19d",
+    "scripts/experimental_features.gd": "b285106250d572b8c116ffd0e15dffd77fa87626",
+    "assets/ASSET-SOURCES.md": "0575b79812fe8b78080f7f84ce45f4820d237b9d",
+    "assets/models/photogrammetry_detail/SOURCE-MANIFEST.json": "c29b387bace8e528ad15c2e99d1024d92df9cf3c"
+  },
+  "stages": [
+    {
+      "stage": "Irish Meadows",
+      "catalog_recipes": [
+        {
+          "id": "milk_churn",
+          "design_mass_kg": 18.0
+        },
+        {
+          "id": "straw_roll",
+          "design_mass_kg": 92.0
+        },
+        {
+          "id": "livestock_trough",
+          "design_mass_kg": 66.0
+        },
+        {
+          "id": "wheelbarrow",
+          "design_mass_kg": 24.0
+        },
+        {
+          "id": "farm_gate",
+          "design_mass_kg": 40.0
+        },
+        {
+          "id": "orchard_ladder",
+          "design_mass_kg": 14.0
+        },
+        {
+          "id": "feed_sacks",
+          "design_mass_kg": 48.0
+        },
+        {
+          "id": "milking_stool",
+          "design_mass_kg": 9.0
+        },
+        {
+          "id": "watering_can",
+          "design_mass_kg": 2.5
+        },
+        {
+          "id": "beehive_box",
+          "design_mass_kg": 17.0
+        },
+        {
+          "id": "produce_basket",
+          "design_mass_kg": 3.4
+        },
+        {
+          "id": "farm_boot_pull",
+          "design_mass_kg": 14.0
+        },
+        {
+          "id": "garden_hose_reel",
+          "design_mass_kg": 9.0
+        },
+        {
+          "id": "pitchfork_rack",
+          "design_mass_kg": 11.0
+        },
+        {
+          "id": "apple_press",
+          "design_mass_kg": 52.0
+        },
+        {
+          "id": "hen_feeder",
+          "design_mass_kg": 5.0
+        },
+        {
+          "id": "fence_spool",
+          "design_mass_kg": 22.0
+        }
+      ],
+      "catalog_declared": 17,
+      "catalog_geographic_default_actual_prior": 17,
+      "optional_whimsical_recipes": [
+        {
+          "id": "abandoned_upright_piano",
+          "design_mass_kg": 88.0
+        },
+        {
+          "id": "festival_duck",
+          "design_mass_kg": 2.8
+        },
+        {
+          "id": "runaway_cheese",
+          "design_mass_kg": 12.5
+        }
+      ],
+      "prior_6ec_actual_geographic_inventory": {
+        "catalog_counts": {
+          "apple_press": 1,
+          "beehive_box": 1,
+          "farm_boot_pull": 1,
+          "farm_gate": 2,
+          "feed_sacks": 1,
+          "fence_spool": 1,
+          "garden_hose_reel": 1,
+          "hen_feeder": 1,
+          "livestock_trough": 2,
+          "milk_churn": 2,
+          "milking_stool": 1,
+          "orchard_ladder": 1,
+          "pitchfork_rack": 1,
+          "produce_basket": 1,
+          "straw_roll": 2,
+          "watering_can": 1,
+          "wheelbarrow": 2
+        },
+        "catalog_distinct": 17,
+        "count": 105,
+        "light_cartons": 55,
+        "matched": true,
+        "ordinary": {
+          "COW SURPRISE": 5,
+          "MOUNTAIN HARE": 4,
+          "PIG": 6,
+          "RED FOX": 3,
+          "ROE DEER": 5,
+          "SHEEP": 5
+        },
+        "profile": "res://scripts/irish_regional_terrain.gd",
+        "stage": 0
+      }
+    },
+    {
+      "stage": "Highlands",
+      "catalog_recipes": [
+        {
+          "id": "log_bundle",
+          "design_mass_kg": 200.0
+        },
+        {
+          "id": "picnic_table",
+          "design_mass_kg": 84.0
+        },
+        {
+          "id": "waymarker",
+          "design_mass_kg": 17.0
+        },
+        {
+          "id": "camping_chair",
+          "design_mass_kg": 6.0
+        },
+        {
+          "id": "birdhouse_post",
+          "design_mass_kg": 18.0
+        },
+        {
+          "id": "wagon_wheel",
+          "design_mass_kg": 35.0
+        },
+        {
+          "id": "rucksack",
+          "design_mass_kg": 12.0
+        },
+        {
+          "id": "woodland_stile",
+          "design_mass_kg": 68.0
+        },
+        {
+          "id": "park_bench",
+          "design_mass_kg": 46.0
+        },
+        {
+          "id": "trail_bin",
+          "design_mass_kg": 27.0
+        },
+        {
+          "id": "fishing_bucket",
+          "design_mass_kg": 3.0
+        },
+        {
+          "id": "canoe_paddles",
+          "design_mass_kg": 4.2
+        },
+        {
+          "id": "woodcut_sawbuck",
+          "design_mass_kg": 25.0
+        },
+        {
+          "id": "birdwatch_scope",
+          "design_mass_kg": 7.5
+        },
+        {
+          "id": "trail_footbridge",
+          "design_mass_kg": 72.0
+        },
+        {
+          "id": "camp_lantern",
+          "design_mass_kg": 1.4
+        },
+        {
+          "id": "folding_camp_table",
+          "design_mass_kg": 12.0
+        }
+      ],
+      "catalog_declared": 17,
+      "catalog_geographic_default_actual_prior": 17,
+      "optional_whimsical_recipes": [
+        {
+          "id": "giant_teacup",
+          "design_mass_kg": 19.0
+        },
+        {
+          "id": "red_phone_box",
+          "design_mass_kg": 94.0
+        }
+      ],
+      "prior_6ec_actual_geographic_inventory": {
+        "catalog_counts": {
+          "birdhouse_post": 5,
+          "birdwatch_scope": 4,
+          "camp_lantern": 4,
+          "camping_chair": 5,
+          "canoe_paddles": 4,
+          "fishing_bucket": 4,
+          "folding_camp_table": 4,
+          "log_bundle": 5,
+          "park_bench": 4,
+          "picnic_table": 5,
+          "rucksack": 4,
+          "trail_bin": 4,
+          "trail_footbridge": 4,
+          "wagon_wheel": 4,
+          "waymarker": 5,
+          "woodcut_sawbuck": 4,
+          "woodland_stile": 4
+        },
+        "catalog_distinct": 17,
+        "count": 153,
+        "light_cartons": 62,
+        "matched": true,
+        "ordinary": {
+          "MOUNTAIN HARE": 1,
+          "RED FOX": 1,
+          "ROE DEER": 1,
+          "SHEEP": 2,
+          "STONE CAIRN": 3,
+          "SUPPLY BARREL": 7,
+          "TIMBER CRATE": 3
+        },
+        "profile": "res://scripts/regional_terrain_scale.gd",
+        "stage": 1
+      }
+    },
+    {
+      "stage": "Dolomites",
+      "catalog_recipes": [
+        {
+          "id": "climbing_rope",
+          "design_mass_kg": 9.0
+        },
+        {
+          "id": "rescue_sled",
+          "design_mass_kg": 29.0
+        },
+        {
+          "id": "alpine_sawhorse",
+          "design_mass_kg": 32.0
+        },
+        {
+          "id": "limestone_sample_rack",
+          "design_mass_kg": 155.0
+        },
+        {
+          "id": "rockfall_barrier",
+          "design_mass_kg": 230.0
+        },
+        {
+          "id": "wheel_chocks",
+          "design_mass_kg": 105.0
+        },
+        {
+          "id": "mountain_bivouac",
+          "design_mass_kg": 34.0
+        },
+        {
+          "id": "cable_reel",
+          "design_mass_kg": 78.0
+        },
+        {
+          "id": "climbing_crashpad",
+          "design_mass_kg": 8.0
+        },
+        {
+          "id": "avalanche_probe_stand",
+          "design_mass_kg": 5.0
+        },
+        {
+          "id": "rock_hammer_case",
+          "design_mass_kg": 13.0
+        },
+        {
+          "id": "climber_helmet",
+          "design_mass_kg": 0.55
+        },
+        {
+          "id": "portable_steps",
+          "design_mass_kg": 42.0
+        },
+        {
+          "id": "mountain_packframe",
+          "design_mass_kg": 8.0
+        },
+        {
+          "id": "rock_sampling_sieve",
+          "design_mass_kg": 11.0
+        },
+        {
+          "id": "stone_cairn",
+          "design_mass_kg": 84.0
+        },
+        {
+          "id": "alpine_stove_case",
+          "design_mass_kg": 9.0
+        }
+      ],
+      "catalog_declared": 17,
+      "catalog_geographic_default_actual_prior": 17,
+      "optional_whimsical_recipes": [
+        {
+          "id": "cable_gondola",
+          "design_mass_kg": 132.0
+        },
+        {
+          "id": "giant_hiking_boot",
+          "design_mass_kg": 21.0
+        }
+      ],
+      "prior_6ec_actual_geographic_inventory": {
+        "catalog_counts": {
+          "alpine_sawhorse": 2,
+          "alpine_stove_case": 1,
+          "avalanche_probe_stand": 1,
+          "cable_reel": 1,
+          "climber_helmet": 1,
+          "climbing_crashpad": 1,
+          "climbing_rope": 2,
+          "limestone_sample_rack": 2,
+          "mountain_bivouac": 1,
+          "mountain_packframe": 1,
+          "portable_steps": 1,
+          "rescue_sled": 2,
+          "rock_hammer_case": 1,
+          "rock_sampling_sieve": 1,
+          "rockfall_barrier": 2,
+          "stone_cairn": 1,
+          "wheel_chocks": 2
+        },
+        "catalog_distinct": 17,
+        "count": 93,
+        "light_cartons": 47,
+        "matched": true,
+        "ordinary": {
+          "MOUNTAIN HARE": 9,
+          "ROE DEER": 11,
+          "STONE CAIRN": 2,
+          "SUPPLY BARREL": 1
+        },
+        "profile": "res://scripts/dolomite_strata_terrain.gd",
+        "stage": 2
+      }
+    },
+    {
+      "stage": "Caldera",
+      "catalog_recipes": [
+        {
+          "id": "survey_tripod",
+          "design_mass_kg": 12.0
+        },
+        {
+          "id": "field_generator",
+          "design_mass_kg": 105.0
+        },
+        {
+          "id": "valve_stand",
+          "design_mass_kg": 140.0
+        },
+        {
+          "id": "sample_canisters",
+          "design_mass_kg": 41.0
+        },
+        {
+          "id": "vent_cage",
+          "design_mass_kg": 86.0
+        },
+        {
+          "id": "warning_cones",
+          "design_mass_kg": 12.0
+        },
+        {
+          "id": "road_barricade",
+          "design_mass_kg": 36.0
+        },
+        {
+          "id": "equipment_trolley",
+          "design_mass_kg": 46.0
+        },
+        {
+          "id": "ash_sampling_bucket",
+          "design_mass_kg": 8.0
+        },
+        {
+          "id": "lava_monitor_case",
+          "design_mass_kg": 18.0
+        },
+        {
+          "id": "duct_elbow",
+          "design_mass_kg": 33.0
+        },
+        {
+          "id": "portable_fan",
+          "design_mass_kg": 42.0
+        },
+        {
+          "id": "fire_watch_cabinet",
+          "design_mass_kg": 51.0
+        },
+        {
+          "id": "radiator_stack",
+          "design_mass_kg": 65.0
+        },
+        {
+          "id": "survey_battery_cart",
+          "design_mass_kg": 54.0
+        },
+        {
+          "id": "folding_sign",
+          "design_mass_kg": 7.0
+        },
+        {
+          "id": "hose_manifold",
+          "design_mass_kg": 38.0
+        }
+      ],
+      "catalog_declared": 17,
+      "catalog_geographic_default_actual_prior": 17,
+      "optional_whimsical_recipes": [
+        {
+          "id": "volcanic_lava_lamp",
+          "design_mass_kg": 24.0
+        },
+        {
+          "id": "giant_frying_pan",
+          "design_mass_kg": 41.0
+        }
+      ],
+      "prior_6ec_actual_geographic_inventory": {
+        "catalog_counts": {
+          "ash_sampling_bucket": 5,
+          "duct_elbow": 5,
+          "equipment_trolley": 12,
+          "field_generator": 13,
+          "fire_watch_cabinet": 12,
+          "folding_sign": 5,
+          "hose_manifold": 11,
+          "lava_monitor_case": 5,
+          "portable_fan": 12,
+          "radiator_stack": 12,
+          "road_barricade": 12,
+          "sample_canisters": 12,
+          "survey_battery_cart": 11,
+          "survey_tripod": 6,
+          "valve_stand": 6,
+          "vent_cage": 6,
+          "warning_cones": 13
+        },
+        "catalog_distinct": 17,
+        "count": 274,
+        "light_cartons": 98,
+        "matched": true,
+        "ordinary": {
+          "STONE CAIRN": 10,
+          "SUPPLY BARREL": 8
+        },
+        "profile": "res://scripts/caldera_eroded_region.gd",
+        "stage": 3
+      }
+    },
+    {
+      "stage": "Swiss Alps",
+      "catalog_recipes": [
+        {
+          "id": "ski_rack",
+          "design_mass_kg": 46.0
+        },
+        {
+          "id": "snowboard_stand",
+          "design_mass_kg": 34.0
+        },
+        {
+          "id": "lift_seat",
+          "design_mass_kg": 75.0
+        },
+        {
+          "id": "snow_shovel_rack",
+          "design_mass_kg": 15.0
+        },
+        {
+          "id": "snow_fence",
+          "design_mass_kg": 36.0
+        },
+        {
+          "id": "ski_boots",
+          "design_mass_kg": 5.0
+        },
+        {
+          "id": "lodge_chair",
+          "design_mass_kg": 19.0
+        },
+        {
+          "id": "trail_poles",
+          "design_mass_kg": 7.0
+        },
+        {
+          "id": "snowshoe_pair",
+          "design_mass_kg": 3.2
+        },
+        {
+          "id": "ski_goggles_case",
+          "design_mass_kg": 1.1
+        },
+        {
+          "id": "wood_toboggan",
+          "design_mass_kg": 16.0
+        },
+        {
+          "id": "lodge_wood_box",
+          "design_mass_kg": 49.0
+        },
+        {
+          "id": "snow_groomer_track",
+          "design_mass_kg": 51.0
+        },
+        {
+          "id": "ski_tuning_bench",
+          "design_mass_kg": 32.0
+        },
+        {
+          "id": "resort_map_board",
+          "design_mass_kg": 37.0
+        },
+        {
+          "id": "snow_cannon_shell",
+          "design_mass_kg": 88.0
+        },
+        {
+          "id": "ski_lift_sheave",
+          "design_mass_kg": 32.0
+        }
+      ],
+      "catalog_declared": 17,
+      "catalog_geographic_default_actual_prior": 0,
+      "optional_whimsical_recipes": [
+        {
+          "id": "snowman",
+          "design_mass_kg": 26.0
+        },
+        {
+          "id": "giant_ski_goggles",
+          "design_mass_kg": 8.0
+        }
+      ],
+      "prior_6ec_actual_geographic_inventory": {
+        "registered_sites": 8977,
+        "categories": {
+          "chalet_crate": 2011,
+          "resort_barrel": 2255,
+          "rock": 3053,
+          "ski_crate": 1658
+        },
+        "physical_shape_families": {
+          "BoxShape3D": [
+            "chalet_crate",
+            "resort_barrel",
+            "ski_crate"
+          ],
+          "SphereShape3D": [
+            "rock"
+          ]
+        }
+      }
+    },
+    {
+      "stage": "Everest",
+      "catalog_recipes": [
+        {
+          "id": "expedition_duffel",
+          "design_mass_kg": 22.0
+        },
+        {
+          "id": "oxygen_rack",
+          "design_mass_kg": 46.0
+        },
+        {
+          "id": "camp_cookware",
+          "design_mass_kg": 12.0
+        },
+        {
+          "id": "field_stretcher",
+          "design_mass_kg": 18.0
+        },
+        {
+          "id": "survey_antenna",
+          "design_mass_kg": 24.0
+        },
+        {
+          "id": "ice_axe_bundle",
+          "design_mass_kg": 7.0
+        },
+        {
+          "id": "insulated_flasks",
+          "design_mass_kg": 8.0
+        },
+        {
+          "id": "summit_marker",
+          "design_mass_kg": 11.0
+        },
+        {
+          "id": "expedition_flag_tripod",
+          "design_mass_kg": 4.0
+        },
+        {
+          "id": "insulated_food_cache",
+          "design_mass_kg": 28.0
+        },
+        {
+          "id": "mountaineer_crampons",
+          "design_mass_kg": 2.2
+        },
+        {
+          "id": "satellite_dish",
+          "design_mass_kg": 15.0
+        },
+        {
+          "id": "portable_solar_panel",
+          "design_mass_kg": 17.0
+        },
+        {
+          "id": "ice_core_carrier",
+          "design_mass_kg": 34.0
+        },
+        {
+          "id": "glacier_route_ladder",
+          "design_mass_kg": 12.0
+        },
+        {
+          "id": "camp_windbreak",
+          "design_mass_kg": 7.0
+        },
+        {
+          "id": "snow_anchor",
+          "design_mass_kg": 3.2
+        }
+      ],
+      "catalog_declared": 17,
+      "catalog_geographic_default_actual_prior": 17,
+      "optional_whimsical_recipes": [
+        {
+          "id": "grounded_weather_balloon",
+          "design_mass_kg": 11.0
+        },
+        {
+          "id": "research_pod",
+          "design_mass_kg": 105.0
+        }
+      ],
+      "prior_6ec_actual_geographic_inventory": {
+        "registered_sites": 1521,
+        "categories": {
+          "crate": 263,
+          "ice": 677,
+          "rock": 581
+        },
+        "catalog_recipe_ids": 17,
+        "ordinary_ice_rock_collider": "SphereShape3D"
+      }
+    }
+  ],
+  "distinct_catalog_declared": 102,
+  "distinct_catalog_actual_geographic_default_prior": 85,
+  "optional_whimsical_declared": 13,
+  "existing_model_glb_files": [
+    {
+      "path": "assets/models/alpine_cliff.glb",
+      "blob": "c9981972e6af5584cf0ef9e624292c9c54d7e2c2",
+      "bytes": 3796712
+    },
+    {
+      "path": "assets/models/alpine_fir.glb",
+      "blob": "cc0bd6f3cb02638c81ce82800722ab59f4224e1a",
+      "bytes": 9708004
+    },
+    {
+      "path": "assets/models/alpine_fir_upland_canopy_mid.glb",
+      "blob": "18664b07bbd1d97baf8b1eb7eb551894e7b27e87",
+      "bytes": 290932
+    },
+    {
+      "path": "assets/models/alpine_fir_upland_canopy_near.glb",
+      "blob": "ae9161bfaaf3763ad37b70755ba779839dbcf15e",
+      "bytes": 1218492
+    },
+    {
+      "path": "assets/models/alpine_fir_upland_far.glb",
+      "blob": "47d4e981de142b5c5eed81885486ca58a4ac94f5",
+      "bytes": 99868
+    },
+    {
+      "path": "assets/models/alpine_fir_upland_near.glb",
+      "blob": "3dbdf83d8a0914dac92990a61ec7b0babb28a404",
+      "bytes": 473508
+    },
+    {
+      "path": "assets/models/barrel.glb",
+      "blob": "d467c37b1bbbf02c63e78d074e681c12031024de",
+      "bytes": 573236
+    },
+    {
+      "path": "assets/models/boulder.glb",
+      "blob": "b2c1da8052062c63f5ea1520d8971953659ed7f9",
+      "bytes": 6229588
+    },
+    {
+      "path": "assets/models/boulder_upland_far.glb",
+      "blob": "6f07eefeccdd6e798f661e24da125c1b22e3d2fd",
+      "bytes": 19376
+    },
+    {
+      "path": "assets/models/boulder_upland_near.glb",
+      "blob": "82d8842e79e85a2b0d65cf030cc29936001d1a6c",
+      "bytes": 77328
+    },
+    {
+      "path": "assets/models/caldera_angular_stone.glb",
+      "blob": "c406bf46cb9e103cb46611538a5c52712e2ca8ec",
+      "bytes": 1844156
+    },
+    {
+      "path": "assets/models/caldera_angular_stone_lod120.glb",
+      "blob": "b6ca95c3945fd91e4fcbd6371bae25e920d717a7",
+      "bytes": 6940
+    },
+    {
+      "path": "assets/models/caldera_angular_stone_lod300.glb",
+      "blob": "34eca453180789c24a981d78e9f580c9a3d6eb61",
+      "bytes": 14020
+    },
+    {
+      "path": "assets/models/caldera_crag_a.glb",
+      "blob": "3ac7ddeb873399a43ca5061a7e79c1a0dbc5c2fa",
+      "bytes": 9912960
+    },
+    {
+      "path": "assets/models/caldera_crag_a_lod360.glb",
+      "blob": "9094c8937bf9524834977dba30cfc2863d62c2e6",
+      "bytes": 13688
+    },
+    {
+      "path": "assets/models/caldera_crag_b.glb",
+      "blob": "e567952b57b06971fadadc8167e1ab5dd6bde45d",
+      "bytes": 10580648
+    },
+    {
+      "path": "assets/models/caldera_crag_b_lod360.glb",
+      "blob": "d59f0a7b7ebd88016db5da861340a47c00f223ff",
+      "bytes": 16404
+    },
+    {
+      "path": "assets/models/crate.glb",
+      "blob": "b2d1cd4a4f95466f3693ace9b57b48ba6cf1c2b3",
+      "bytes": 2234312
+    },
+    {
+      "path": "assets/models/dairy-cow.glb",
+      "blob": "053d8f75f96e7094e63a9838a189a0cbb0841b45",
+      "bytes": 4495240
+    },
+    {
+      "path": "assets/models/dolomite_cliff_far.glb",
+      "blob": "3c121b08b52d82922fada4df98511137c851fb1b",
+      "bytes": 22888
+    },
+    {
+      "path": "assets/models/dolomite_cliff_near.glb",
+      "blob": "8927b2e1fdb36fdb6d6182666c7f14ed16e39b81",
+      "bytes": 138788
+    },
+    {
+      "path": "assets/models/farm_wall_stones.glb",
+      "blob": "20ef89142aff61788be6c1213d6f1f5c28ff8150",
+      "bytes": 2101840
+    },
+    {
+      "path": "assets/models/hooded-crow.glb",
+      "blob": "4df0624e4b110d8e6b9fc8f3ab68be795d21a0d4",
+      "bytes": 1794336
+    },
+    {
+      "path": "assets/models/mature_spruce/alpine_spruce_lod1.glb",
+      "blob": "f2d864fdf473f209348d255e9c3df33a25248867",
+      "bytes": 3727920
+    },
+    {
+      "path": "assets/models/mature_spruce/alpine_spruce_lod2.glb",
+      "blob": "4297f6ff4eead2eb99a89c8a44427aa8d51c242e",
+      "bytes": 953716
+    },
+    {
+      "path": "assets/models/mountain-hare.glb",
+      "blob": "4e59ac4b1f13048f4e2bae036f2aeb30154f6106",
+      "bytes": 1197540
+    },
+    {
+      "path": "assets/models/photogrammetry_detail/dead_tree_trunk.glb",
+      "blob": "8099b564f1295c2d9341c7df8a4e753d8c70f007",
+      "bytes": 2667272
+    },
+    {
+      "path": "assets/models/photogrammetry_detail/dry_branches_medium_01.glb",
+      "blob": "78d3f08302ee79e7040fb10a00accadd1570b719",
+      "bytes": 3042656
+    },
+    {
+      "path": "assets/models/photogrammetry_detail/rock_09.glb",
+      "blob": "420d437692604694e2a1f31d2ee29002b9bcb934",
+      "bytes": 1720524
+    },
+    {
+      "path": "assets/models/photogrammetry_detail/rock_moss_set_02.glb",
+      "blob": "4905ba8e9986cae7bd05483a1d274cb890084800",
+      "bytes": 820988
+    },
+    {
+      "path": "assets/models/photogrammetry_detail/tree_stump_01.glb",
+      "blob": "d134ed9c775c41f16e50c61f236e57e179f0e4e6",
+      "bytes": 3158936
+    },
+    {
+      "path": "assets/models/pig.glb",
+      "blob": "dcd45ff7ddb4b316a414f6b7e5f8406c64742f61",
+      "bytes": 3861604
+    },
+    {
+      "path": "assets/models/pine.glb",
+      "blob": "39fd566037e3afe0b4107d5abe68a4479740b523",
+      "bytes": 5566900
+    },
+    {
+      "path": "assets/models/pine_upland_canopy_mid.glb",
+      "blob": "42a5d489679f47a188aca7ca628a6610b9a83ec8",
+      "bytes": 101960
+    },
+    {
+      "path": "assets/models/pine_upland_canopy_near.glb",
+      "blob": "5934bd1074f36e9f70db93fdc077177835100727",
+      "bytes": 333952
+    },
+    {
+      "path": "assets/models/pine_upland_far.glb",
+      "blob": "b28908ef3022f6b2a145f310cf6aeed0e2644e74",
+      "bytes": 37496
+    },
+    {
+      "path": "assets/models/pine_upland_near.glb",
+      "blob": "c69fd7ee2670ae57e9313ca273774c52fc7a8709",
+      "bytes": 145160
+    },
+    {
+      "path": "assets/models/red-fox.glb",
+      "blob": "d64e0fc3cdd1bd816fd51b56f0cd5bde8478df50",
+      "bytes": 3135476
+    },
+    {
+      "path": "assets/models/roe-deer.glb",
+      "blob": "532cb6649733bff97673b5b8212510b12926f20a",
+      "bytes": 2594792
+    },
+    {
+      "path": "assets/models/sheep.glb",
+      "blob": "448c9cf7060a48c697658a0b661523a6b537341e",
+      "bytes": 4068412
+    },
+    {
+      "path": "assets/models/upland_ground/bracken-fern/bracken-fern_lod1.glb",
+      "blob": "05822cc67bc0e341cfb183bdf98d9ba54e2693e2",
+      "bytes": 715816
+    },
+    {
+      "path": "assets/models/upland_ground/bracken-fern/bracken-fern_lod2.glb",
+      "blob": "f32f0b779e22e5a31eab44a6643ed51d15255073",
+      "bytes": 174988
+    },
+    {
+      "path": "assets/models/upland_ground/grass_medium_01-far.glb",
+      "blob": "136cd3501748d5b4bb8c0c2b9b36b4c047dfa6ba",
+      "bytes": 7044
+    },
+    {
+      "path": "assets/models/upland_ground/grass_medium_01-near.glb",
+      "blob": "371b0b24b17888ebb8282b29c70d1d6711318a88",
+      "bytes": 15588
+    },
+    {
+      "path": "assets/models/upland_ground/grass_medium_02-far.glb",
+      "blob": "c62ef8b92295a57d9633dbe3122a269e98a9d89b",
+      "bytes": 4828
+    },
+    {
+      "path": "assets/models/upland_ground/grass_medium_02-near.glb",
+      "blob": "9fe085781b6c3398de7000d478f57e71739e7a61",
+      "bytes": 11892
+    },
+    {
+      "path": "assets/models/upland_ground/heather-clump/heather-clump_lod1.glb",
+      "blob": "44313414aa6b576f73ed72a785636c7b5d8d6573",
+      "bytes": 443892
+    },
+    {
+      "path": "assets/models/upland_ground/heather-clump/heather-clump_lod2.glb",
+      "blob": "d1ecc7c95312ec679416d898d2009bb07cd15414",
+      "bytes": 251476
+    },
+    {
+      "path": "assets/models/upland_mature/scots-pine/scots-pine_lod1.glb",
+      "blob": "b058373d9a86d0ddd5c5c2e822097ece54833c13",
+      "bytes": 3641296
+    },
+    {
+      "path": "assets/models/upland_mature/scots-pine/scots-pine_lod2.glb",
+      "blob": "d6970c4e10f65f7fe716ac7158f8f859218880f9",
+      "bytes": 520380
+    },
+    {
+      "path": "assets/models/upland_mature/silver-birch/silver-birch_lod1.glb",
+      "blob": "4ad45cd99b2bcbe0f8a77346bdb5b58588dbf762",
+      "bytes": 2232508
+    },
+    {
+      "path": "assets/models/upland_mature/silver-birch/silver-birch_lod2.glb",
+      "blob": "b341fba23788f646088a61fbec3b51debf6b260d",
+      "bytes": 1001740
+    },
+    {
+      "path": "assets/models/upland_moss_stones_far.glb",
+      "blob": "2daad0a35f7fe5076032389e5879243244c41e94",
+      "bytes": 26592
+    },
+    {
+      "path": "assets/models/upland_moss_stones_near.glb",
+      "blob": "d78c32523013e418ddd857559c005fd52cb88df1",
+      "bytes": 107736
+    },
+    {
+      "path": "assets/models/upland_scrub_far.glb",
+      "blob": "aa7e3e5247aceeafeff8fd09e2eef45ec7b7d261",
+      "bytes": 10644
+    },
+    {
+      "path": "assets/models/upland_scrub_near.glb",
+      "blob": "7fd411fe450fc13441089baced85dad956c3002b",
+      "bytes": 28352
+    },
+    {
+      "path": "assets/models/windswept_tree.glb",
+      "blob": "db42bc8f9f4f27caf6eb03456138c83f86b1ddd9",
+      "bytes": 11160748
+    },
+    {
+      "path": "assets/models/windswept_tree_upland_canopy_mid.glb",
+      "blob": "202779b9e7befbf10d9231c814ce303b8aa383d7",
+      "bytes": 261384
+    },
+    {
+      "path": "assets/models/windswept_tree_upland_canopy_near.glb",
+      "blob": "e076ed6309e68cfee9b49c68d37ff8e670d2cfc7",
+      "bytes": 1255276
+    },
+    {
+      "path": "assets/models/windswept_tree_upland_far.glb",
+      "blob": "575b1f4bf61bd06ecf1716539d4666f2232badc9",
+      "bytes": 105424
+    },
+    {
+      "path": "assets/models/windswept_tree_upland_near.glb",
+      "blob": "6be1b85246f429302e4590c2eb2b5f01869ce88f",
+      "bytes": 544152
+    }
+  ],
+  "tutorial": {
+    "actual_prior_tests_count": 89,
+    "labels": [
+      "empty crate",
+      "oil drum",
+      "traffic cone",
+      "timber pallet",
+      "toolbox",
+      "cable reel",
+      "cargo case",
+      "steel canister"
+    ],
+    "shape_families": {
+      "BoxShape3D": [
+        "empty crate",
+        "timber pallet",
+        "toolbox",
+        "cargo case"
+      ],
+      "CylinderShape3D": [
+        "oil drum",
+        "cable reel",
+        "steel canister"
+      ],
+      "Convex cone": [
+        "traffic cone"
+      ]
+    },
+    "shared_visual_source": [
+      "empty crate",
+      "cargo case"
+    ],
+    "static_geometry_not_counted": true
+  },
+  "avalanche": {
+    "scoreable_labels": [
+      "DOMINO",
+      "CRATE",
+      "BARREL"
+    ],
+    "shape_families": {
+      "BoxShape3D": [
+        "DOMINO",
+        "CRATE"
+      ],
+      "CylinderShape3D": [
+        "BARREL"
+      ]
+    },
+    "regions": [
+      "FACTORY MELTDOWN",
+      "URBAN SPRAWL",
+      "MOUNTAIN PASS",
+      "BEACH BONANZA",
+      "COSMIC CHAOS"
+    ],
+    "source_example_intended_counts": [
+      31,
+      26,
+      30,
+      27,
+      30
+    ],
+    "source_fixed_hazards": [
+      13,
+      13,
+      89,
+      12,
+      14
+    ],
+    "optional_summit_example_actual_prior": 75,
+    "optional_summit_fixed_hazards_source": 105
+  },
+  "existing_source_stump_readonly_geometry": {
+    "path": "assets/models/photogrammetry_detail/tree_stump_01.glb",
+    "source": "Poly Haven Tree Stump 01 (Rob Tuytel), CC0",
+    "near_source_triangles": 3599,
+    "bounds_gltf_m": [
+      1.42555,
+      0.572668,
+      1.590314
+    ],
+    "convex_hull_vertices": 117,
+    "convex_hull_faces": 230,
+    "convex_volume_m3": 0.5380775666750744,
+    "lowest_10pct_xz_convex_area_m2": 2.0734019985274017,
+    "scale_proposal": [
+      0.4,
+      0.55
+    ],
+    "design_proxy_density_kg_m3": [
+      450,
+      650
+    ],
+    "estimated_mass_kg_bounds": [
+      15.496633920242148,
+      58.1897258511176
+    ],
+    "no_actual_finite_support_or_impact_test": true
+  }
+}
