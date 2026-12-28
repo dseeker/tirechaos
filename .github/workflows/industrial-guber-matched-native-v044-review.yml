@@ -1,0 +1,134 @@
+name: Held measured quarry matched native inspection QA
+# Isolated review workflow only; never merge, deploy, publish or release.
+on:
+  push:
+    branches:
+      - 'qa/industrial-guber-matched-native-v044-review'
+permissions:
+  contents: read
+concurrency:
+  group: quarry-held-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  matched-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 3
+      - name: Require exact immutable external review-only source pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/quarry-evidence" "$RUNNER_TEMP/quarry-external-source"
+          # Only one new isolated review workflow above exact QA source staging.
+          test "$(git rev-parse HEAD^)" = 6cedddbeabe4eef764ff132d2950b787380ee74b
+          test "$(git rev-parse HEAD~2)" = 15a0b5ebff14b8da39f59de5697b0ecbb8f35e71
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/industrial-guber-matched-native-v044-review.yml'
+          test "$(git hash-object qa/QUARRY-SOURCE-QA-STAGING.md)" = bc47c3abba9027fc50fdb78bae3d71ff15735b87
+          test "$(git hash-object 'godot/docs/INDUSTRIAL-GUBER-MEASURED-LOD-REVIEW.md')" = f58727173e12146f44b818444452d9bd2d02af1f
+          test "$(git hash-object 'godot/scripts/industrial_course.gd')" = 293b5a1da5968264036a750eb4479970faa2f987
+          test "$(git hash-object 'godot/scripts/industrial_quarry_preview_adapter.gd')" = 9af7af884c91935935280d847b4cbca9841d1fc7
+          test "$(git hash-object 'godot/scripts/industrial_quarry_source_preview.gd')" = a6da316075e9988ea15a4fc1c97267ebcd7968d4
+          test "$(git hash-object 'godot/scripts/tire_lab.gd')" = 6a7fa4f859e90b4e13bf596581a1295e8d0a6488
+          test "$(git hash-object 'godot/tests/industrial_quarry_preview_assembly_qa.gd')" = 2e04d1e6f038dd9b556819b3088e8402e5f92c88
+          test "$(git hash-object 'godot/tests/industrial_quarry_preview_launch_qa.gd')" = ae45bdd9dd2c6a476e80ee6ea076e317c60ad5af
+          test "$(git hash-object 'godot/tests/industrial_quarry_preview_matched_views.gd')" = 58c58855f70e59afdabdb02be88fe46a7dcc506c
+          test "$(git hash-object 'godot/tests/industrial_quarry_preview_source_test.gd')" = e79bf7a604e561d175391b4bd3f6aeb2f6fe77ce
+          test "$(git hash-object qa/quarry-runtime-qa-staging.zip)" = 3b62c41f8c31ec5688c5de36fe0995e3e6381b2e
+          # Source pack staged in this isolated QA ref only, outside exported game.
+          test -f qa/quarry-runtime-qa-staging.zip
+          echo '72d0a6e95bac62425e812b8f59ff3514a4305039e0acaa2b7a0461d6ca61a2f0  qa/quarry-runtime-qa-staging.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import os,pathlib,zipfile,hashlib
+          p=pathlib.Path('qa/quarry-runtime-qa-staging.zip')
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'quarry-external-source'
+          exact={'quarry-measured-lod-vertices.f32':'02bc50098cf0288f6bcd47351ae05ed93d6de759df7f852ebd833ee364cc37c5','quarry-measured-lod-indices.u32':'eeb8c50e501c71e2f559f1dfd35f7840cb2128101e91e53d0a39f534b8ad8214','quarry-measured-lod-domain.u8':'754bf6c9cd660c3d944cb1fd456cb94df7adac0a105deb82f65c607d678da1f0','quarry-compact-yard-plan.json':'b11921a987c87f666b3c12c30eb6bbd934d4fbb73a65f3759e689b46ea70291e'}
+          with zipfile.ZipFile(p) as z:
+              assert set(z.namelist())==set(exact) and z.testzip() is None
+              for name,digest in exact.items():
+                  b=z.read(name);assert hashlib.sha256(b).hexdigest()==digest;(root/name).write_bytes(b)
+          print('exact external review pack verified, no runtime download')
+          PY
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot and normal hosted private X11
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers
+          test -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          # Normal hosted AF_UNIX private authenticated Xvfb; no public TCP or -ac.
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$RUNNER_TEMP/quarry-evidence/x11-preflight.txt"
+          godot --version > "$RUNNER_TEMP/quarry-evidence/godot-version.txt"
+      - name: Import exact source project (not export or publish)
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$RUNNER_TEMP/quarry-evidence/import.log" 2>&1
+      - name: Actual matched native inspection arms, sequential, no retries
+        shell: bash
+        run: |
+          set -euo pipefail
+          export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          export LIBGL_ALWAYS_SOFTWARE=1
+          for arm in off on; do
+            out="$RUNNER_TEMP/quarry-evidence/$arm"
+            mkdir -p "$out/data" "$out/config" "$out/runtime"
+            chmod 700 "$out/runtime"
+            args=(--review-quarry-far-plane --capture-dir="$out")
+            if [[ "$arm" == on ]]; then args+=(--review-quarry-source --review-quarry-compact-yard --quarry-preview-pack="$RUNNER_TEMP/quarry-external-source"); fi
+            timeout --signal=TERM --kill-after=10 150 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config" XDG_RUNTIME_DIR="$out/runtime" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --display-driver x11 --audio-driver Dummy --resolution 960x540 --script res://tests/industrial_quarry_preview_matched_views.gd -- "${args[@]}" > "$out/godot.log" 2>&1
+            test -s "$out/report.json"
+            for f in wide-quarry-horizon ground-launch-yard ground-quarry-transfer; do test -s "$out/$f.png"; done
+          done
+      - name: Verify genuine rendered pixels and exact camera parity (not visual acceptance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,pathlib,os,struct,hashlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'quarry-evidence'
+          a,b=[json.loads((root/x/'report.json').read_text()) for x in ('off','on')]
+          assert a['source_active'] is False and b['source_active'] is True
+          assert a['inspection_only'] and b['inspection_only']
+          assert a['renderer']==b['renderer']=='forward_plus' and a['render_driver']==b['render_driver']=='vulkan'
+          assert len(a['views'])==len(b['views'])==3
+          report={'renderer':a['renderer'],'driver':a['render_driver'],'software_only':True,'visual_acceptance':False,'matches':[]}
+          for x,y in zip(a['views'],b['views']):
+             keys=('label','position','target','fov','far','size','save_ok')
+             assert all(x[k]==y[k] for k in keys) and x['save_ok'] and x['far']==4500 and x['size']==[960,540]
+             files=[]
+             for arm,q in [('off',x),('on',y)]:
+                png=(root/arm/(q['label']+'.png')).read_bytes()
+                assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(960,540)
+                digest=hashlib.sha256(png).hexdigest();assert digest==q['sha256'];files.append(digest)
+             report['matches'].append({'label':x['label'],'pose_equal':True,'off_sha256':files[0],'on_sha256':files[1],'pixels_differ':files[0]!=files[1]})
+          assert any(q['pixels_differ'] for q in report['matches'])
+          (root/'matched-review.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: quarry-measured-source-actual-native-matched-raw
+          path: |
+            ${{ runner.temp }}/quarry-evidence/import.log
+            ${{ runner.temp }}/quarry-evidence/x11-preflight.txt
+            ${{ runner.temp }}/quarry-evidence/godot-version.txt
+            ${{ runner.temp }}/quarry-evidence/matched-review.json
+            ${{ runner.temp }}/quarry-evidence/off/godot.log
+            ${{ runner.temp }}/quarry-evidence/off/*.png
+            ${{ runner.temp }}/quarry-evidence/off/report.json
+            ${{ runner.temp }}/quarry-evidence/on/godot.log
+            ${{ runner.temp }}/quarry-evidence/on/*.png
+            ${{ runner.temp }}/quarry-evidence/on/report.json
+          if-no-files-found: warn
+          retention-days: 7
