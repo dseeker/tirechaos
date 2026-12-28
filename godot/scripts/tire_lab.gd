@@ -60,6 +60,13 @@ var shot_aim := 0.0
 var warmup_ticks := 0
 var outcome := "READY"
 
+# Independent QA-only far-plane control: apply to BOTH A/B source arms.
+# No runtime default or Web change; no input, gameplay, camera pose adjustment.
+func _quarry_review_far_plane()->float:
+	if full_course and "--review-quarry-far-plane" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
+		return 4500.0
+	return 600.0 if full_course else 100.0
+
 func _ready() -> void:
 	trace.start()
 	for arg in OS.get_cmdline_user_args():
@@ -71,7 +78,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current = true
 	camera.near = 0.08
-	camera.far = 600.0 if full_course else 100.0
+	camera.far = _quarry_review_far_plane()
 	lens_fx=CinematicLensFX.create_for_scene(self)
 	_build_hud()
 	debug_mesh = MeshInstance3D.new()
@@ -144,7 +151,7 @@ func _set_course(index:int)->void:
 	full_course=desired
 	_build_arena()
 	arena.set_quality(quality)
-	camera.far=600.0 if full_course else 100.0
+	camera.far = _quarry_review_far_plane()
 	camera.initialized=false
 	select_course.select(index)
 	advanced_toggle.set_pressed_no_signal(not full_course)
