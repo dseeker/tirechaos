@@ -4,6 +4,7 @@ extends Node3D
 ## bodies and actual contact/placement events. No score injection or mid-flight
 ## steering. The Dizzy Derby passenger is a cartoon articulated crash dummy.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const SpeedIntent=preload("res://scripts/speed_intentional_launch.gd")
 enum Mode { DERBY, RING, GOLF, ARTIST, SPEED }
 enum State { AIM, RUNNING, RESULT, COMPLETE }
 @export var mode:Mode=Mode.RING
@@ -115,6 +116,8 @@ var course_section:=0
 var course_limit:=120.0
 var course_width:=4.4
 var speed_total_time:=0.0
+var speed_intent_review:=false
+var speed_launch_gate:Dictionary={}
 var passenger:Array[RigidBody3D]=[]
 var joints:Array[PinJoint3D]=[]
 var spin_angle:=0.0
@@ -138,6 +141,10 @@ var trial_progress:ProgressBar
 func _ready() -> void:
 	trace.start()
 	choice.configure()
+	speed_intent_review=mode==Mode.SPEED and SpeedIntent.enabled()
+	# Preserve normal unlocked tire entitlements, but isolate altered
+	# checkpoint scoring/time from existing player records.
+	if speed_intent_review:choice.capture=true
 	_load_record()
 	_setup_lights()
 	world_node=Node3D.new();world_node.name="TrialWorld";add_child(world_node)
@@ -172,10 +179,13 @@ func _reset() -> void:
 	_build_stage()
 	event("advanced_trial",{"mode":TITLES[mode],"stages":STAGES[mode]})
 
+func _course_revision()->int:return SpeedIntent.REVISION if speed_intent_review else LONG_COURSE_REVISION
+
 func _build_stage() -> void:
 	_clear(active);_clear(props);_clear(world_node)
 	tire=null;ghost=null;guide=null;pole=null
 	passenger.clear();joints.clear();chain_bodies.clear();chain_origins.clear();chain_levels.clear();chain_contacts.clear();chain_labels.clear();hazards.clear();checkpoints.clear();checkpoint_half_widths.clear()
+	speed_launch_gate.clear()
 	course_distance=0.0;course_section=0;course_sections.clear();course_drop=0.0;next_checkpoint=0;physical_course_tiles=0;physical_course_triangles=0;chain_count=0;chain_depth=0;direct_hits=0;chain_points=0;spin_angle=0.0;dizzy=0.0;derby_spin_load=0.0;safe_stop=false;hole_strokes=0
 	if mode in [Mode.DERBY,Mode.SPEED]:ground_mat=_ground_material()
 	match mode:
@@ -185,7 +195,7 @@ func _build_stage() -> void:
 		Mode.ARTIST: _build_artist()
 		Mode.SPEED: _build_speed()
 	_aim_ready()
-	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius,"course_length":course_len+absf(lie.x),"drop":course_drop,"sections":course_sections,"course_revision":LONG_COURSE_REVISION if mode in [Mode.SPEED,Mode.DERBY] else 1,"checkpoint_half_widths":checkpoint_half_widths,"physical_course_tiles":physical_course_tiles,"physical_course_triangles":physical_course_triangles})
+	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius,"course_length":course_len+absf(lie.x),"drop":course_drop,"sections":course_sections,"course_revision":_course_revision() if mode in [Mode.SPEED,Mode.DERBY] else 1,"checkpoint_half_widths":checkpoint_half_widths,"physical_course_tiles":physical_course_tiles,"physical_course_triangles":physical_course_triangles})
 
 func _fit_tire(spec:Dictionary)->String:
 	if mode==Mode.RING:
@@ -245,6 +255,7 @@ func launch() -> bool:
 	if state!=State.AIM or not choice.valid(choice.selected_id): return false
 	choice.mark_launch()
 	shot+=1;elapsed=0.0;calm=0.0;top_speed=0.0;course_distance=0.0;course_section=0;reached=false;ring_hold=0.0;run_time=0.0
+	speed_launch_gate.clear()
 	previous_lie=lie
 	state=State.RUNNING
 	ghost.hide();guide.hide()
@@ -374,7 +385,11 @@ func _physics_process(delta:float) -> void:
 				if p.x<cp.x or last_position.x>cp.x: break
 				var t:=clampf((cp.x-last_position.x)/maxf(p.x-last_position.x,0.00001),0.0,1.0)
 				var pass_point:=last_position.lerp(p,t)
-				if absf(pass_point.z-cp.z)<=checkpoint_half_widths[next_checkpoint] and absf(pass_point.y-_height(cp.x,pass_point.z)-(0. if choice.selected_id.is_empty() else _trial_radius()))<2.1:
+				var accepted:=absf(pass_point.z-cp.z)<=checkpoint_half_widths[next_checkpoint] and absf(pass_point.y-_height(cp.x,pass_point.z)-(0. if choice.selected_id.is_empty() else _trial_radius()))<2.1
+				if speed_intent_review and next_checkpoint==0:
+					speed_launch_gate={"crossing":LabTrace.vec(pass_point),"gate":LabTrace.vec(cp),"half_width":checkpoint_half_widths[0],"accepted":accepted,"lateral_error":absf(pass_point.z-cp.z),"elapsed":elapsed,"aim":aim,"power":power,"offset":offset}
+					event("speed_launch_gate",speed_launch_gate)
+				if accepted:
 					next_checkpoint+=1
 					event("speed_checkpoint",{"checkpoint":next_checkpoint,"position":LabTrace.vec(pass_point),"time":elapsed})
 					_update_ui()
@@ -425,11 +440,13 @@ func _finish(success:bool,reason:String) -> void:
 			if success:
 				speed_total_time+=elapsed
 				points=next_checkpoint*100+maxi(0,200-int(elapsed/maxf(course_len/13.0,1.0)*100.0))
-			last_result={"checkpoints":next_checkpoint,"required":checkpoints.size(),"time":elapsed,"finished":success,"points":points,"total_time":speed_total_time,"time_target_s":course_len/13.0,"course_revision":LONG_COURSE_REVISION}
+			last_result={"checkpoints":next_checkpoint,"required":checkpoints.size(),"time":elapsed,"finished":success,"points":points,"total_time":speed_total_time,"time_target_s":course_len/13.0,"course_revision":_course_revision()}
 	score+=points
 	last_result["distance_m"]=course_distance
 	if mode in [Mode.SPEED,Mode.DERBY]:
-		last_result["course_revision"]=LONG_COURSE_REVISION
+		last_result["course_revision"]=_course_revision()
+		if speed_intent_review:
+			last_result["launch_gate"]=speed_launch_gate.duplicate(true);last_result["recordless"]=choice.recordless()
 		last_result["section_count"]=course_sections.size()
 		last_result["reached_section"]=course_section+1
 		last_result["terminal_position"]=LabTrace.vec(tire.position)
@@ -653,8 +670,13 @@ func _build_speed() -> void:
 		# First visible timing portal tests the actual release bearing
 		# before the broad physical valley begins naturally banking the tire.
 		var width:float=[5.5,5.1,4.7][stage] if j==0 else course_width*(.44 if j%3!=1 else (.42-.012*stage))
+		var label:="GATE %02d"%(j+1)
+		if speed_intent_review and j==0:
+			z+=SpeedIntent.lateral_offset(stage);width=SpeedIntent.half_width(stage)
+			label="GATE 01 / "+SpeedIntent.side(stage)
+		# One shared exact source of truth for visible posts and score plane.
 		checkpoints.append(Vector3(x,_height(x,z),z));checkpoint_half_widths.append(width)
-		_gate(x,z,width,"GATE %02d"%(j+1))
+		_gate(x,z,width,label)
 	_gate(goal.x,goal.z,course_width*.44,"FINISH")
 	_build_course_dressing()
 
@@ -1320,15 +1342,20 @@ func _update_ui() -> void:
 	score_label.text="%05d POINTS"%score
 	record_label.text=("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %05d"%best_score)+"   ·   MAX %02d KM/H"%roundi(top_speed*3.6)
 	if mode==Mode.DERBY:top_label.text+="  ·  "+DERBY_COURSES[mini(stage,2)]
-	if mode==Mode.SPEED:top_label.text+="  ·  "+SPEED_COURSES[mini(stage,2)]
+	if mode==Mode.SPEED:
+		top_label.text+="  ·  "+SPEED_COURSES[mini(stage,2)]
+		if speed_intent_review:top_label.text+=" / REVIEW"
 	if mode==Mode.GOLF:
 		top_label.text="HOLE %02d / 18  ·  PAR %d  ·  STROKES %d"%[mini(stage+1,18),par,hole_strokes]
 		score_label.text="%d TOTAL STROKES"%total_strokes
 		record_label.text="POINTS %04d   ·   "%score+("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %04d"%best_score)
-	if mode==Mode.SPEED: record_label.text="GATES %d/%d  ·  %.2f SEC  ·  %.0f M"%[next_checkpoint,checkpoints.size(),elapsed,course_distance]
+	if mode==Mode.SPEED:
+		record_label.text="GATES %d/%d  ·  %.2f SEC  ·  %.0f M"%[next_checkpoint,checkpoints.size(),elapsed,course_distance]
+		if speed_intent_review:record_label.text="GATES %d/%d  ·  %.1f S  ·  NO RECORD"%[next_checkpoint,checkpoints.size(),elapsed]
 	match state:
 		State.AIM:
 			status_label.text="LINE UP YOUR SHOT"
+			if speed_intent_review:status_label.text="FIRST GATE / AIM "+SpeedIntent.side(stage)
 			info_label.text="%.2f m/s  ·  %+.1f°   ·   OFFSET %+.2f m"%[power,aim,offset] if mode!=Mode.RING else "%.2f m/s   ·   AIM %+.1f°   ·   LOFT %.0f°"%[power,aim,pitch]
 			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.2f KM COURSE"%((goal.x-lie.x)/1000.0)
 			launch_button.text="LAUNCH ▶"
