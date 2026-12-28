@@ -1,0 +1,114 @@
+# INACTIVE REVIEW DRAFT. Do not copy to .github/workflows without root approval.
+# Once approved, one unique isolated branch push; no deploy/release/card changes.
+name: Garage Studio matched material and explicit Detail REVIEW
+on:
+  push:
+    branches: [qa/studio-surface-detail-native-once-322d080]
+    paths: [.github/workflows/studio-surface-detail-native-once.yml]
+permissions:
+  contents: read
+jobs:
+  actual-native-bracket:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REVIEW_SHA: 322d080a6a6ff07265768f9d6cefddb7280d5319
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 322d080a6a6ff07265768f9d6cefddb7280d5319
+          persist-credentials: false
+      - name: Review immutable source, fixtures and runner-local paths
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVIEW_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = 2786438fa55546ea92a48a0dc53e7c7ac3346cb8
+          out="$RUNNER_TEMP/studio-surface-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$out"
+          echo "STUDIO_OUT=$out" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          git rev-parse HEAD 'HEAD^{tree}' > "$out/exact-source.txt"
+          cat > "$out/source-fixtures.sha256" <<'HASHES'
+          50cfe41454ceb65a9ffceeb62be7b5338da25b3b9eece5e51f27e934f9bd21ec  godot/scripts/career_garage_studio.gd
+          82493373f951e4850794ec0413b6537c6ae28547fa1456cbb9c18a53ef16a7f2  godot/scripts/garage_studio_surface_review.gd
+          5347a2cf58f00e56d92608edfbddb54389efedf98516a98a5ded645456713127  godot/shaders/career_tire_studio_surface_review.gdshader
+          96a1491e988933d09772f5f6a58474c7033cd79c6765d4605d60913a33a4c7aa  godot/tests/garage_studio_surface_review_qa.gd
+          21470f5b8cee07498f08253b28d5feae1490efb44026e4ed4999406a444fb893  godot/tests/garage_studio_surface_detail_native_qa.gd
+          ece51a5287a723523cf919780d508756f490ab0028e11874454ac4a630e8965d  godot/tests/verify_studio_surface_detail_native.py
+          c0f39435bff3ca167a98b5bd615bad2d2295948726aba35c98afdc88dd99606c  godot/scripts/tire_fittings.gd
+          351fc59db449b89efb21141ccf8828f3e6db2ffe5f10b893940c06131beb2e80  godot/scripts/career_garage.gd
+          a3500e4e9db39c28e3d50dc2187f10903fe6c9c92a13f1ad7acbb5ff30894ff9  godot/scripts/garage_detail_view_review.gd
+          011a55728a58a53a5c778fe94bb33ad75fca01f5c5f09c179109b208c18c574f  godot/scripts/career_tire_studio_lighting.gd
+          5f4933e07b3e7127d3fa6cf1daeb4ed8df15d92acedaee959873a268c3d0a4e8  godot/scripts/career_tire_art.gd
+          e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45  godot/assets/career_tires/source_art/studio_small_09_1k.hdr
+          bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4  godot/shaders/career_tire_preview.gdshader
+          ca6f18d4fba1865b47e187819812f2b05dc9bae5fa6b7c4d2dbe3c4c4f48b25f  godot/assets/impact_fx/contact_chips.png.import
+          7d1dd0c1eecff2d269c02db96d3e4fcec9074316ccdb09a8bb1ea71a02ffc46a  godot/assets/impact_fx/contact_chips.png
+          HASHES
+          sha256sum -c "$out/source-fixtures.sha256"
+          git diff --exit-code HEAD
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install existing checksum pinned Godot
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Install and dynamically discover actual software Vulkan and PNG decoder
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools python3-pil
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -iname '*lvp*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          icd=""
+          for candidate in "${icds[@]}"; do
+            if VK_DRIVER_FILES="$candidate" VK_ICD_FILENAMES="$candidate" vulkaninfo --summary > "$STUDIO_OUT/icd-$(basename "$candidate").txt" 2>&1 && grep -Eiq 'llvmpipe|lavapipe' "$STUDIO_OUT/icd-$(basename "$candidate").txt" && grep -Eq 'PHYSICAL_DEVICE_TYPE_CPU' "$STUDIO_OUT/icd-$(basename "$candidate").txt"; then
+              icd="$candidate"; break
+            fi
+          done
+          test -n "$icd"
+          cp "$STUDIO_OUT/icd-$(basename "$icd").txt" "$STUDIO_OUT/software-vulkan-device.txt"
+          printf '%s\n' "$icd" > "$STUDIO_OUT/selected-icd.txt"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          /usr/bin/python3 -c 'from PIL import Image, ImageChops, ImageStat'
+      - name: Import exact source, retain raw and reject any tracked mutation
+        run: |
+          set -euo pipefail
+          timeout --kill-after=15s 8m godot --headless --path godot --editor --import --quit 2>&1 | tee "$STUDIO_OUT/import.log"
+          git status --porcelain=v1 > "$STUDIO_OUT/import-status.txt"
+          git diff HEAD > "$STUDIO_OUT/import-tracked.patch"
+          git diff --exit-code HEAD
+          sha256sum -c "$STUDIO_OUT/source-fixtures.sha256"
+          if grep -Ei '^\s*(SCRIPT ERROR|SHADER ERROR|ERROR:|FATAL)' "$STUDIO_OUT/import.log"; then exit 1; fi
+      - name: Actual direct Studio readbacks, sequential A B in fresh profiles
+        run: |
+          set -euo pipefail
+          for arm in A B; do
+            flags=(--garage-detail-view-review)
+            if [ "$arm" = B ]; then flags+=(--garage-studio-surface-review); fi
+            mkdir -p "$STUDIO_OUT/$arm"
+            profile="$RUNNER_TEMP/studio-profile-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$arm"
+            test ! -e "$profile"
+            mkdir -p "$profile"/{data,config,cache}
+            XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" timeout --kill-after=15s 4m xvfb-run -a -s '-screen 0 1280x720x24' godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --path godot --fixed-fps 60 --script tests/garage_studio_surface_detail_native_qa.gd -- --source-sha="$REVIEW_SHA" --capture-dir="$STUDIO_OUT/$arm" "${flags[@]}" 2>&1 | tee "$STUDIO_OUT/$arm/raw.log"
+            grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$STUDIO_OUT/$arm/raw.log"
+            if grep -Ei '^\s*(SCRIPT ERROR|SHADER ERROR|ERROR:|FATAL|FAIL )' "$STUDIO_OUT/$arm/raw.log"; then exit 1; fi
+            git diff --exit-code HEAD
+          done
+      - name: Decode exact real PNGs and verify reviewed native manifests
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 godot/tests/verify_studio_surface_detail_native.py --root "$STUDIO_OUT" --source-sha "$REVIEW_SHA" --gpu-report "$STUDIO_OUT/software-vulkan-device.txt" --baseline-shader-sha bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4 --surface-shader-sha 5347a2cf58f00e56d92608edfbddb54389efedf98516a98a5ded645456713127 | tee "$STUDIO_OUT/verifier.log"
+          git diff --exit-code HEAD
+          sha256sum -c "$STUDIO_OUT/source-fixtures.sha256"
+          find "$STUDIO_OUT" -type f -name '*manifest.json' -print0 | sort -z | xargs -0 sha256sum > "$STUDIO_OUT/native-manifests.sha256"
+      - name: Retain raw software-native evidence for manual visual review even if gate fails
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: studio-surface-detail-software-vulkan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/studio-surface-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
