@@ -110,7 +110,7 @@ static func _material(color:Color,metallic:float,roughness:float)->StandardMater
 	m.albedo_color=color;m.metallic=metallic;m.roughness=roughness
 	return m
 
-static func _instances(root:Node3D,name:String,mesh:Mesh,poses:Array[Transform3D],mat:Material)->void:
+static func _instances(root:Node3D,name:String,mesh:Mesh,poses:Array[Transform3D],mat:Material,retain_preview_poses:=false)->void:
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.mesh=mesh
@@ -118,6 +118,9 @@ static func _instances(root:Node3D,name:String,mesh:Mesh,poses:Array[Transform3D
 	for i in poses.size():mm.set_instance_transform(i,poses[i])
 	var visual:=MultiMeshInstance3D.new()
 	visual.name=name;visual.multimesh=mm;visual.material_override=mat
+	# The same authored transforms issued to MultiMesh, preview only.
+	# Dummy/headless renderer cannot read instance buffers back.
+	if retain_preview_poses:visual.set_meta("preview_instance_transforms",poses.duplicate())
 	root.add_child(visual)
 
 static func _section_radius(spec:Dictionary,z:float,outer:Array)->float:
@@ -137,7 +140,7 @@ static func _pose(angle:float,z:float,r:float,scale:Vector3,twist:=0.0,lean:=0.0
 # Pure preview geometry; locked items may be inspected in garage. No collider,
 # force, damage, gameplay state or actual equipment permission is implied.
 # This is stylized high-quality game art, NOT physical installation guidance.
-static func build_visual(id:String,tire_id:String)->Node3D:
+static func build_visual(id:String,tire_id:String,retain_preview_poses:=false)->Node3D:
 	var root:=Node3D.new();root.name="MechanicalFitting"
 	if id=="stock" or not compatible(id,tire_id):return root
 	var spec:=Art.lookup(tire_id)
@@ -168,7 +171,7 @@ static func build_visual(id:String,tire_id:String)->Node3D:
 			for j in keeper_count:
 				var theta:=TAU*float(j)/float(keeper_count)
 				transforms.append(_pose(theta,z,_section_radius(spec,z,outer)+size*.45,Vector3(size*1.18,size*.65,size*.75),0.0,.95 if j%2 else 0.0))
-		_instances(root,"RoundedChainLinks",link,transforms,metal)
+		_instances(root,"RoundedChainLinks",link,transforms,metal,retain_preview_poses)
 	elif id=="ice_studs":
 		# Blunt round traction caps; no pointed projectile/weapon geometry.
 		var cap:=CylinderMesh.new();cap.top_radius=.68;cap.bottom_radius=1.;cap.height=1.;cap.radial_segments=10;cap.rings=1
@@ -180,7 +183,7 @@ static func build_visual(id:String,tire_id:String)->Node3D:
 			for j in count:
 				var theta:=TAU*(float(j)+float(row)*.33)/float(count)
 				transforms.append(_pose(theta,z,_section_radius(spec,z,outer)+size*.25,Vector3(size,size*.85,size)))
-		_instances(root,"BluntMetalStuds",cap,transforms,polished)
+		_instances(root,"BluntMetalStuds",cap,transforms,polished,retain_preview_poses)
 	else:
 		var block:=BoxMesh.new();block.size=Vector3.ONE
 		var count:=(32 if id=="reinforced_tread" else 20)+4*(rank%4)
@@ -191,5 +194,5 @@ static func build_visual(id:String,tire_id:String)->Node3D:
 				var theta:=TAU*(float(j)+(0.5 if side>0.0 else 0.0))/float(count)
 				var sc:=Vector3(radius*.074,height,width*.27) if id=="reinforced_tread" else Vector3(radius*.10,height,width*.38)
 				transforms.append(_pose(theta,z,_section_radius(spec,z,outer)+height*.16,sc,side*(.20 if id=="reinforced_tread" else .45)))
-		_instances(root,"ReinforcedShoulderBlocks" if id=="reinforced_tread" else "RubberTractionCleats",block,transforms,bands)
+		_instances(root,"ReinforcedShoulderBlocks" if id=="reinforced_tread" else "RubberTractionCleats",block,transforms,bands,retain_preview_poses)
 	return root

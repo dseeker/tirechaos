@@ -175,6 +175,20 @@ func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
 	if node is MeshInstance3D and node.mesh:
 		var box:AABB=node.mesh.get_aabb()
 		for k in 8:bounds=bounds.expand(t*box.get_endpoint(k))
+	elif node is MultiMeshInstance3D and node.multimesh and node.multimesh.mesh:
+		# Exact authored preview instance poses and actual primitive vertices.
+		# MultiMesh buffer readback is unavailable on the Dummy renderer; a
+		# rotated primitive's AABB can also overestimate floor support.
+		var poses:Array=node.get_meta("preview_instance_transforms",[])
+		var mesh:Mesh=node.multimesh.mesh
+		var vertices:=PackedVector3Array()
+		for surface in mesh.get_surface_count():
+			var arrays:=mesh.surface_get_arrays(surface)
+			if arrays.size()>Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				vertices.append_array(arrays[Mesh.ARRAY_VERTEX])
+		for pose in poses:
+			var instance_transform:Transform3D=t*pose
+			for vertex in vertices:bounds=bounds.expand(instance_transform*vertex)
 	for child in node.get_children():
 		if child is Node3D:bounds=_merge_bounds(child,t,bounds)
 	return bounds
@@ -200,7 +214,7 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		fitting_level=level
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null
 		if level>0:
-			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id);model.add_child(fitting_visual)
+			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id,true);model.add_child(fitting_visual)
 	_fit_floor_and_target()
 	_pose()
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE

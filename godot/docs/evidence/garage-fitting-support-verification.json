@@ -1,0 +1,4944 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "dummy_instance_readback_diagnostic": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nMULTIMESH actual renderer forward_plus display headless count 40 buffer length 0 aabb [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]\nMULTIMESH_TRANSFORM 0 [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]\nMULTIMESH_TRANSFORM 1 [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]\nMULTIMESH_TRANSFORM 2 [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]\n",
+  "original_authored_pose_support_rows": [
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "base_min_y": -0.207499995827675,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        271.984283447266,
+        152.63655090332,
+        294.001403808594,
+        177.842651367188
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "base_min_y": -0.207499995827675,
+      "detail": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        271.984283447266,
+        152.63655090332,
+        294.001403808594,
+        177.842651367188
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 4560,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "base_min_y": -0.329323559999466,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        265.419036865234,
+        145.800155639648,
+        300.569213867188,
+        185.383193969727
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 1152,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "base_min_y": -0.329323559999466,
+      "detail": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        265.425354003906,
+        145.808776855469,
+        300.564971923828,
+        185.36701965332
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 5016,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0030411034822464,
+      "actual_min_y": -0.206041097640991,
+      "base_min_y": -0.202999994158745,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        271.82861328125,
+        152.565139770508,
+        294.048645019531,
+        177.976181030273
+      ],
+      "protrusion_below_stock_m": 0.0030411034822464,
+      "reported_min_y": -0.202999994158745,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00241671502590179,
+      "actual_min_y": -0.205416709184647,
+      "base_min_y": -0.202999994158745,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        271.858795166016,
+        152.601165771484,
+        294.019622802734,
+        177.937255859375
+      ],
+      "protrusion_below_stock_m": 0.00241671502590179,
+      "reported_min_y": -0.202999994158745,
+      "vertices": 1920,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.300000011920929,
+      "base_min_y": -0.300000011920929,
+      "detail": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        266.917144775391,
+        147.28840637207,
+        299.037994384766,
+        183.798034667969
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.300000011920929,
+      "vertices": 5928,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00102320313453674,
+      "actual_min_y": -0.301023215055466,
+      "base_min_y": -0.300000011920929,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        266.861999511719,
+        147.230575561523,
+        299.093231201172,
+        183.86262512207
+      ],
+      "protrusion_below_stock_m": 0.00102320313453674,
+      "reported_min_y": -0.300000011920929,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0035158097743988,
+      "actual_min_y": -0.293447315692902,
+      "base_min_y": -0.289931505918503,
+      "detail": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        266.891662597656,
+        147.534423828125,
+        298.871154785156,
+        183.596694946289
+      ],
+      "protrusion_below_stock_m": 0.0035158097743988,
+      "reported_min_y": -0.289931505918503,
+      "vertices": 9576,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.017114669084549,
+      "actual_min_y": -0.307046175003052,
+      "base_min_y": -0.289931505918503,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        266.223815917969,
+        146.767211914062,
+        299.501678466797,
+        184.457611083984
+      ],
+      "protrusion_below_stock_m": 0.017114669084549,
+      "reported_min_y": -0.289931505918503,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00361749529838562,
+      "actual_min_y": -0.321117490530014,
+      "base_min_y": -0.317499995231628,
+      "detail": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        264.956329345703,
+        145.910705566406,
+        300.826110839844,
+        185.505233764648
+      ],
+      "protrusion_below_stock_m": 0.00361749529838562,
+      "reported_min_y": -0.317499995231628,
+      "vertices": 6840,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0186007022857666,
+      "actual_min_y": -0.336100697517395,
+      "base_min_y": -0.317499995231628,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        264.218139648438,
+        145.072418212891,
+        301.521392822266,
+        186.459777832031
+      ],
+      "protrusion_below_stock_m": 0.0186007022857666,
+      "reported_min_y": -0.317499995231628,
+      "vertices": 33930,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00650224089622498,
+      "actual_min_y": -0.409002244472504,
+      "base_min_y": -0.402500003576279,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        260.067230224609,
+        141.103775024414,
+        305.536102294922,
+        191.188049316406
+      ],
+      "protrusion_below_stock_m": 0.00650224089622498,
+      "reported_min_y": -0.402500003576279,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0193212628364563,
+      "actual_min_y": -0.421821266412735,
+      "base_min_y": -0.402500003576279,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        259.212188720703,
+        140.382858276367,
+        306.327026367188,
+        192.063461303711
+      ],
+      "protrusion_below_stock_m": 0.0193212628364563,
+      "reported_min_y": -0.402500003576279,
+      "vertices": 35334,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00568771362304688,
+      "actual_min_y": -0.408277720212936,
+      "base_min_y": -0.40259000658989,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        260.657257080078,
+        141.225463867188,
+        305.066070556641,
+        190.948089599609
+      ],
+      "protrusion_below_stock_m": 0.00568771362304688,
+      "reported_min_y": -0.40259000658989,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00686532258987427,
+      "actual_min_y": -0.409455329179764,
+      "base_min_y": -0.40259000658989,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        260.598358154297,
+        141.160781860352,
+        305.130523681641,
+        191.023956298828
+      ],
+      "protrusion_below_stock_m": 0.00686532258987427,
+      "reported_min_y": -0.40259000658989,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00741684436798096,
+      "actual_min_y": -0.429416835308075,
+      "base_min_y": -0.421999990940094,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        258.469787597656,
+        139.946228027344,
+        307.19921875,
+        192.678588867188
+      ],
+      "protrusion_below_stock_m": 0.00741684436798096,
+      "reported_min_y": -0.421999990940094,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00580200552940369,
+      "actual_min_y": -0.427801996469498,
+      "base_min_y": -0.421999990940094,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        258.550506591797,
+        140.034133911133,
+        307.124420166016,
+        192.573760986328
+      ],
+      "protrusion_below_stock_m": 0.00580200552940369,
+      "reported_min_y": -0.421999990940094,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.00723952054977417,
+      "actual_min_y": -0.534239530563354,
+      "base_min_y": -0.52700001001358,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        253.596572875977,
+        134.612518310547,
+        312.136138916016,
+        199.161560058594
+      ],
+      "protrusion_below_stock_m": 0.00723952054977417,
+      "reported_min_y": -0.52700001001358,
+      "vertices": 1728,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0309770107269287,
+      "actual_min_y": -0.557977020740509,
+      "base_min_y": -0.52700001001358,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        252.383712768555,
+        133.353240966797,
+        313.450164794922,
+        200.728088378906
+      ],
+      "protrusion_below_stock_m": 0.0309770107269287,
+      "reported_min_y": -0.52700001001358,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0123421549797058,
+      "actual_min_y": -0.714842140674591,
+      "base_min_y": -0.702499985694885,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        242.593109130859,
+        125.71004486084,
+        322.622497558594,
+        211.464019775391
+      ],
+      "protrusion_below_stock_m": 0.0123421549797058,
+      "reported_min_y": -0.702499985694885,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0412929058074951,
+      "actual_min_y": -0.74379289150238,
+      "base_min_y": -0.702499985694885,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        241.080139160156,
+        124.25276184082,
+        324.255157470703,
+        213.448577880859
+      ],
+      "protrusion_below_stock_m": 0.0412929058074951,
+      "reported_min_y": -0.702499985694885,
+      "vertices": 33930,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0127408504486084,
+      "actual_min_y": -0.850740849971771,
+      "base_min_y": -0.837999999523163,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        229.439453125,
+        119.018684387207,
+        338.063629150391,
+        223.297637939453
+      ],
+      "protrusion_below_stock_m": 0.0127408504486084,
+      "reported_min_y": -0.837999999523163,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0402265191078186,
+      "actual_min_y": -0.878226518630981,
+      "base_min_y": -0.837999999523163,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        227.558624267578,
+        117.261772155762,
+        339.737518310547,
+        225.412063598633
+      ],
+      "protrusion_below_stock_m": 0.0402265191078186,
+      "reported_min_y": -0.837999999523163,
+      "vertices": 35334,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0143970847129822,
+      "actual_min_y": -0.872897088527679,
+      "base_min_y": -0.858500003814697,
+      "detail": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        232.452697753906,
+        117.518440246582,
+        332.183990478516,
+        222.705612182617
+      ],
+      "protrusion_below_stock_m": 0.0143970847129822,
+      "reported_min_y": -0.858500003814697,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0114099979400635,
+      "actual_min_y": -0.869910001754761,
+      "base_min_y": -0.858500003814697,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        232.610641479492,
+        117.705680847168,
+        332.012634277344,
+        222.493713378906
+      ],
+      "protrusion_below_stock_m": 0.0114099979400635,
+      "reported_min_y": -0.858500003814697,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0696971416473389,
+      "actual_min_y": -1.43469715118408,
+      "base_min_y": -1.36500000953674,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        200.746337890625,
+        72.7632446289062,
+        365.1650390625,
+        262.639312744141
+      ],
+      "protrusion_below_stock_m": 0.0696971416473389,
+      "reported_min_y": -1.36500000953674,
+      "vertices": 38142,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0184073448181152,
+      "actual_min_y": -1.38340735435486,
+      "base_min_y": -1.36500000953674,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        204.20881652832,
+        76.8522644042969,
+        361.612762451172,
+        258.385894775391
+      ],
+      "protrusion_below_stock_m": 0.0184073448181152,
+      "reported_min_y": -1.36500000953674,
+      "vertices": 1728,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.118412017822266,
+      "actual_min_y": -2.13291192054749,
+      "base_min_y": -2.01449990272522,
+      "detail": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        153.550262451172,
+        -2.43727159500122,
+        412.409118652344,
+        322.633178710938
+      ],
+      "protrusion_below_stock_m": 0.118412017822266,
+      "reported_min_y": -2.01449990272522,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0282878875732422,
+      "actual_min_y": -2.04278779029846,
+      "base_min_y": -2.01449990272522,
+      "detail": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        159.07536315918,
+        6.66298532485962,
+        406.821197509766,
+        313.581298828125
+      ],
+      "protrusion_below_stock_m": 0.0282878875732422,
+      "reported_min_y": -2.01449990272522,
+      "vertices": 1920,
+      "viewport": [
+        566,
+        330
+      ]
+    }
+  ],
+  "corrected_actual_support_rows": [
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        271.984283447266,
+        152.63655090332,
+        294.001403808594,
+        177.842651367188
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        271.984283447266,
+        152.63655090332,
+        294.001403808594,
+        177.842651367188
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        271.984283447266,
+        152.63655090332,
+        294.001403808594,
+        177.842651367188
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        271.984283447266,
+        152.63655090332,
+        294.001403808594,
+        177.842651367188
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 4560,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        265.419036865234,
+        145.800155639648,
+        300.569213867188,
+        185.383193969727
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        265.419036865234,
+        145.800155639648,
+        300.569213867188,
+        185.383193969727
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 1152,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        265.425354003906,
+        145.808776855469,
+        300.564971923828,
+        185.36701965332
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        265.425354003906,
+        145.808776855469,
+        300.564971923828,
+        185.36701965332
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 5016,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.206041097640991,
+      "actual_projection_bounds": [
+        271.827819824219,
+        152.567581176758,
+        294.049407958984,
+        177.973999023438
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        271.827819824219,
+        152.567581176758,
+        294.049407958984,
+        177.973999023438
+      ],
+      "protrusion_below_stock_m": 0.0030411034822464,
+      "reported_min_y": -0.206041097640991,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.205416709184647,
+      "actual_projection_bounds": [
+        271.858184814453,
+        152.603103637695,
+        294.020233154297,
+        177.935531616211
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        271.858184814453,
+        152.603103637695,
+        294.020233154297,
+        177.935531616211
+      ],
+      "protrusion_below_stock_m": 0.00241671502590179,
+      "reported_min_y": -0.205416709184647,
+      "vertices": 1920,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.300000011920929,
+      "actual_projection_bounds": [
+        266.917144775391,
+        147.28840637207,
+        299.037994384766,
+        183.798034667969
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        266.917144775391,
+        147.28840637207,
+        299.037994384766,
+        183.798034667969
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.300000011920929,
+      "vertices": 5928,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.301023215055466,
+      "actual_projection_bounds": [
+        266.861663818359,
+        147.231781005859,
+        299.093566894531,
+        183.861618041992
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        266.861663818359,
+        147.231781005859,
+        299.093566894531,
+        183.861618041992
+      ],
+      "protrusion_below_stock_m": 0.00102320313453674,
+      "reported_min_y": -0.301023215055466,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.293447315692902,
+      "actual_projection_bounds": [
+        266.890502929688,
+        147.538833618164,
+        298.872253417969,
+        183.592926025391
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        266.890502929688,
+        147.538833618164,
+        298.872253417969,
+        183.592926025391
+      ],
+      "protrusion_below_stock_m": 0.0035158097743988,
+      "reported_min_y": -0.293447315692902,
+      "vertices": 9576,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.307046175003052,
+      "actual_projection_bounds": [
+        266.218109130859,
+        146.789520263672,
+        299.507110595703,
+        184.438613891602
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        266.218109130859,
+        146.789520263672,
+        299.507110595703,
+        184.438613891602
+      ],
+      "protrusion_below_stock_m": 0.017114669084549,
+      "reported_min_y": -0.307046175003052,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.321117490530014,
+      "actual_projection_bounds": [
+        264.955078125,
+        145.916015625,
+        300.827301025391,
+        185.500686645508
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": true,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        264.955078125,
+        145.916015625,
+        300.827301025391,
+        185.500686645508
+      ],
+      "protrusion_below_stock_m": 0.00361749529838562,
+      "reported_min_y": -0.321117490530014,
+      "vertices": 6840,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.336100697517395,
+      "actual_projection_bounds": [
+        264.211578369141,
+        145.100799560547,
+        301.527648925781,
+        186.435653686523
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        264.211578369141,
+        145.100799560547,
+        301.527648925781,
+        186.435653686523
+      ],
+      "protrusion_below_stock_m": 0.0186007022857666,
+      "reported_min_y": -0.336100697517395,
+      "vertices": 33930,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409002244472504,
+      "actual_projection_bounds": [
+        260.064819335938,
+        141.116455078125,
+        305.538391113281,
+        191.177444458008
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        260.064819335938,
+        141.116455078125,
+        305.538391113281,
+        191.177444458008
+      ],
+      "protrusion_below_stock_m": 0.00650224089622498,
+      "reported_min_y": -0.409002244472504,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.421821266412735,
+      "actual_projection_bounds": [
+        259.204895019531,
+        140.422088623047,
+        306.333831787109,
+        192.03076171875
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        259.204895019531,
+        140.422088623047,
+        306.333831787109,
+        192.03076171875
+      ],
+      "protrusion_below_stock_m": 0.0193212628364563,
+      "reported_min_y": -0.421821266412735,
+      "vertices": 35334,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.408277720212936,
+      "actual_projection_bounds": [
+        260.655181884766,
+        141.23600769043,
+        305.068115234375,
+        190.939407348633
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        260.655181884766,
+        141.23600769043,
+        305.068115234375,
+        190.939407348633
+      ],
+      "protrusion_below_stock_m": 0.00568771362304688,
+      "reported_min_y": -0.408277720212936,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409455329179764,
+      "actual_projection_bounds": [
+        260.595855712891,
+        141.173553466797,
+        305.132995605469,
+        191.013458251953
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        260.595855712891,
+        141.173553466797,
+        305.132995605469,
+        191.013458251953
+      ],
+      "protrusion_below_stock_m": 0.00686532258987427,
+      "reported_min_y": -0.409455329179764,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.429416835308075,
+      "actual_projection_bounds": [
+        258.467010498047,
+        139.962142944336,
+        307.201873779297,
+        192.665161132812
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        258.467010498047,
+        139.962142944336,
+        307.201873779297,
+        192.665161132812
+      ],
+      "protrusion_below_stock_m": 0.00741684436798096,
+      "reported_min_y": -0.429416835308075,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.427801996469498,
+      "actual_projection_bounds": [
+        258.548309326172,
+        140.04655456543,
+        307.126495361328,
+        192.563278198242
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        258.548309326172,
+        140.04655456543,
+        307.126495361328,
+        192.563278198242
+      ],
+      "protrusion_below_stock_m": 0.00580200552940369,
+      "reported_min_y": -0.427801996469498,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.534239530563354,
+      "actual_projection_bounds": [
+        253.59407043457,
+        134.631469726562,
+        312.138641357422,
+        199.146392822266
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        253.59407043457,
+        134.631469726562,
+        312.138641357422,
+        199.146392822266
+      ],
+      "protrusion_below_stock_m": 0.00723952054977417,
+      "reported_min_y": -0.534239530563354,
+      "vertices": 1728,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.557977020740509,
+      "actual_projection_bounds": [
+        252.373153686523,
+        133.437957763672,
+        313.460754394531,
+        200.660995483398
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        252.373153686523,
+        133.437957763672,
+        313.460754394531,
+        200.660995483398
+      ],
+      "protrusion_below_stock_m": 0.0309770107269287,
+      "reported_min_y": -0.557977020740509,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.714842140674591,
+      "actual_projection_bounds": [
+        242.59065246582,
+        125.75910949707,
+        322.625061035156,
+        211.424835205078
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        242.59065246582,
+        125.75910949707,
+        322.625061035156,
+        211.424835205078
+      ],
+      "protrusion_below_stock_m": 0.0123421549797058,
+      "reported_min_y": -0.714842140674591,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.74379289150238,
+      "actual_projection_bounds": [
+        241.073028564453,
+        124.423568725586,
+        324.262603759766,
+        213.313507080078
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        241.073028564453,
+        124.423568725586,
+        324.262603759766,
+        213.313507080078
+      ],
+      "protrusion_below_stock_m": 0.0412929058074951,
+      "reported_min_y": -0.74379289150238,
+      "vertices": 33930,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.850740849971771,
+      "actual_projection_bounds": [
+        229.440032958984,
+        118.89820098877,
+        338.063293457031,
+        223.229522705078
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        229.440032958984,
+        118.89820098877,
+        338.063293457031,
+        223.229522705078
+      ],
+      "protrusion_below_stock_m": 0.0127408504486084,
+      "reported_min_y": -0.850740849971771,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.878226518630981,
+      "actual_projection_bounds": [
+        227.56217956543,
+        116.870018005371,
+        339.734588623047,
+        225.19026184082
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        227.56217956543,
+        116.870018005371,
+        339.734588623047,
+        225.19026184082
+      ],
+      "protrusion_below_stock_m": 0.0402265191078186,
+      "reported_min_y": -0.878226518630981,
+      "vertices": 35334,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.872897088527679,
+      "actual_projection_bounds": [
+        232.453628540039,
+        117.399337768555,
+        332.183380126953,
+        222.642807006836
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": true,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        232.453628540039,
+        117.399337768555,
+        332.183380126953,
+        222.642807006836
+      ],
+      "protrusion_below_stock_m": 0.0143970847129822,
+      "reported_min_y": -0.872897088527679,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.869910001754761,
+      "actual_projection_bounds": [
+        232.611312866211,
+        117.611518859863,
+        332.01220703125,
+        222.444046020508
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        232.611312866211,
+        117.611518859863,
+        332.01220703125,
+        222.444046020508
+      ],
+      "protrusion_below_stock_m": 0.0114099979400635,
+      "reported_min_y": -0.869910001754761,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.43469715118408,
+      "actual_projection_bounds": [
+        200.880905151367,
+        72.0147247314453,
+        365.029876708984,
+        262.068695068359
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        200.880905151367,
+        72.0147247314453,
+        365.029876708984,
+        262.068695068359
+      ],
+      "protrusion_below_stock_m": 0.0696971416473389,
+      "reported_min_y": -1.43469715118408,
+      "vertices": 38142,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.38340735435486,
+      "actual_projection_bounds": [
+        204.240509033203,
+        76.6590042114258,
+        361.580902099609,
+        258.241546630859
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        204.240509033203,
+        76.6590042114258,
+        361.580902099609,
+        258.241546630859
+      ],
+      "protrusion_below_stock_m": 0.0184073448181152,
+      "reported_min_y": -1.38340735435486,
+      "vertices": 1728,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.13291192054749,
+      "actual_projection_bounds": [
+        160.535934448242,
+        42.7962036132812,
+        405.575103759766,
+        287.683532714844
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": false,
+      "evaluated_actual_vertices": true,
+      "fitting": "snow_chains",
+      "fixed_eye": true,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        153.002731323242,
+        -3.50884795188904,
+        412.958984375,
+        320.526245117188
+      ],
+      "protrusion_below_stock_m": 0.118412017822266,
+      "reported_min_y": -2.13291192054749,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.04278779029846,
+      "actual_projection_bounds": [
+        158.953521728516,
+        6.38843822479248,
+        406.943511962891,
+        313.100280761719
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": false,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": true,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        158.953521728516,
+        6.38843822479248,
+        406.943511962891,
+        313.100280761719
+      ],
+      "protrusion_below_stock_m": 0.0282878875732422,
+      "reported_min_y": -2.04278779029846,
+      "vertices": 1920,
+      "viewport": [
+        566,
+        330
+      ]
+    }
+  ],
+  "local_detail_composed_support_rows": [
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        192.809524536133,
+        21.0764675140381,
+        287.995483398438,
+        135.419692993164
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        192.809524536133,
+        21.0764675140381,
+        287.995483398438,
+        135.419692993164
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 960,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        192.809524536133,
+        21.0764675140381,
+        287.995483398438,
+        135.419692993164
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        192.809524536133,
+        21.0764675140381,
+        287.995483398438,
+        135.419692993164
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 4560,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        192.757232666016,
+        20.6689682006836,
+        287.911682128906,
+        135.510543823242
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        192.757232666016,
+        20.6689682006836,
+        287.911682128906,
+        135.510543823242
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 1152,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        192.83171081543,
+        20.7171993255615,
+        287.829223632812,
+        135.414154052734
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        192.83171081543,
+        20.7171993255615,
+        287.829223632812,
+        135.414154052734
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 5016,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.206041097640991,
+      "actual_projection_bounds": [
+        191.804168701172,
+        20.9983654022217,
+        289.187530517578,
+        136.55192565918
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.804168701172,
+        20.9983654022217,
+        289.187530517578,
+        136.55192565918
+      ],
+      "protrusion_below_stock_m": 0.0030411034822464,
+      "reported_min_y": -0.206041097640991,
+      "vertices": 1344,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.205416709184647,
+      "actual_projection_bounds": [
+        191.955047607422,
+        21.2154903411865,
+        289.035217285156,
+        136.326080322266
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        191.955047607422,
+        21.2154903411865,
+        289.035217285156,
+        136.326080322266
+      ],
+      "protrusion_below_stock_m": 0.00241671502590179,
+      "reported_min_y": -0.205416709184647,
+      "vertices": 1920,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.300000011920929,
+      "actual_projection_bounds": [
+        192.73469543457,
+        21.5011863708496,
+        288.187561035156,
+        135.438079833984
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        192.73469543457,
+        21.5011863708496,
+        288.187561035156,
+        135.438079833984
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.300000011920929,
+      "vertices": 5928,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.301023215055466,
+      "actual_projection_bounds": [
+        192.562026977539,
+        21.260440826416,
+        288.355255126953,
+        135.688278198242
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        192.562026977539,
+        21.260440826416,
+        288.355255126953,
+        135.688278198242
+      ],
+      "protrusion_below_stock_m": 0.00102320313453674,
+      "reported_min_y": -0.301023215055466,
+      "vertices": 2112,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.293447315692902,
+      "actual_projection_bounds": [
+        191.898315429688,
+        21.3007850646973,
+        289.080780029297,
+        136.341827392578
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.898315429688,
+        21.3007850646973,
+        289.080780029297,
+        136.341827392578
+      ],
+      "protrusion_below_stock_m": 0.0035158097743988,
+      "reported_min_y": -0.293447315692902,
+      "vertices": 9576,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.307046175003052,
+      "actual_projection_bounds": [
+        189.593139648438,
+        17.9490165710449,
+        291.408386230469,
+        139.817138671875
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        189.593139648438,
+        17.9490165710449,
+        291.408386230469,
+        139.817138671875
+      ],
+      "protrusion_below_stock_m": 0.017114669084549,
+      "reported_min_y": -0.307046175003052,
+      "vertices": 39546,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.321117490530014,
+      "actual_projection_bounds": [
+        191.72053527832,
+        21.6754684448242,
+        289.213348388672,
+        136.298614501953
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.72053527832,
+        21.6754684448242,
+        289.213348388672,
+        136.298614501953
+      ],
+      "protrusion_below_stock_m": 0.00361749529838562,
+      "reported_min_y": -0.321117490530014,
+      "vertices": 6840,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.336100697517395,
+      "actual_projection_bounds": [
+        189.39192199707,
+        18.3183879852295,
+        291.564636230469,
+        139.785430908203
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        189.39192199707,
+        18.3183879852295,
+        291.564636230469,
+        139.785430908203
+      ],
+      "protrusion_below_stock_m": 0.0186007022857666,
+      "reported_min_y": -0.336100697517395,
+      "vertices": 33930,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409002244472504,
+      "actual_projection_bounds": [
+        191.554672241211,
+        21.227123260498,
+        289.396453857422,
+        136.645843505859
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.554672241211,
+        21.227123260498,
+        289.396453857422,
+        136.645843505859
+      ],
+      "protrusion_below_stock_m": 0.00650224089622498,
+      "reported_min_y": -0.409002244472504,
+      "vertices": 1344,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.421821266412735,
+      "actual_projection_bounds": [
+        189.468688964844,
+        18.8486957550049,
+        291.502868652344,
+        139.223831176758
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        189.468688964844,
+        18.8486957550049,
+        291.502868652344,
+        139.223831176758
+      ],
+      "protrusion_below_stock_m": 0.0193212628364563,
+      "reported_min_y": -0.421821266412735,
+      "vertices": 35334,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.408277720212936,
+      "actual_projection_bounds": [
+        191.898468017578,
+        20.9721126556396,
+        289.104156494141,
+        136.487350463867
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.898468017578,
+        20.9721126556396,
+        289.104156494141,
+        136.487350463867
+      ],
+      "protrusion_below_stock_m": 0.00568771362304688,
+      "reported_min_y": -0.408277720212936,
+      "vertices": 2112,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409455329179764,
+      "actual_projection_bounds": [
+        191.755111694336,
+        20.7651176452637,
+        289.248870849609,
+        136.70246887207
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        191.755111694336,
+        20.7651176452637,
+        289.248870849609,
+        136.70246887207
+      ],
+      "protrusion_below_stock_m": 0.00686532258987427,
+      "reported_min_y": -0.409455329179764,
+      "vertices": 1536,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.429416835308075,
+      "actual_projection_bounds": [
+        191.302627563477,
+        21.4238357543945,
+        289.60986328125,
+        136.754852294922
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.302627563477,
+        21.4238357543945,
+        289.60986328125,
+        136.754852294922
+      ],
+      "protrusion_below_stock_m": 0.00741684436798096,
+      "reported_min_y": -0.429416835308075,
+      "vertices": 960,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.427801996469498,
+      "actual_projection_bounds": [
+        191.491668701172,
+        21.6922130584717,
+        289.419036865234,
+        136.474945068359
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        191.491668701172,
+        21.6922130584717,
+        289.419036865234,
+        136.474945068359
+      ],
+      "protrusion_below_stock_m": 0.00580200552940369,
+      "reported_min_y": -0.427801996469498,
+      "vertices": 1536,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.534239530563354,
+      "actual_projection_bounds": [
+        191.943908691406,
+        20.9562206268311,
+        289.064208984375,
+        136.457672119141
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.943908691406,
+        20.9562206268311,
+        289.064208984375,
+        136.457672119141
+      ],
+      "protrusion_below_stock_m": 0.00723952054977417,
+      "reported_min_y": -0.534239530563354,
+      "vertices": 1728,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.557977020740509,
+      "actual_projection_bounds": [
+        189.735275268555,
+        17.7264595031738,
+        291.294311523438,
+        139.802352905273
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        189.735275268555,
+        17.7264595031738,
+        291.294311523438,
+        139.802352905273
+      ],
+      "protrusion_below_stock_m": 0.0309770107269287,
+      "reported_min_y": -0.557977020740509,
+      "vertices": 39546,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.714842140674591,
+      "actual_projection_bounds": [
+        191.57568359375,
+        20.9819831848145,
+        289.395416259766,
+        136.745513916016
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.57568359375,
+        20.9819831848145,
+        289.395416259766,
+        136.745513916016
+      ],
+      "protrusion_below_stock_m": 0.0123421549797058,
+      "reported_min_y": -0.714842140674591,
+      "vertices": 1344,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.74379289150238,
+      "actual_projection_bounds": [
+        189.547897338867,
+        18.0347747802734,
+        291.442993164062,
+        139.80110168457
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        189.547897338867,
+        18.0347747802734,
+        291.442993164062,
+        139.80110168457
+      ],
+      "protrusion_below_stock_m": 0.0412929058074951,
+      "reported_min_y": -0.74379289150238,
+      "vertices": 33930,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.850740849971771,
+      "actual_projection_bounds": [
+        188.307083129883,
+        23.2296466827393,
+        291.999267578125,
+        136.616439819336
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        188.307083129883,
+        23.2296466827393,
+        291.999267578125,
+        136.616439819336
+      ],
+      "protrusion_below_stock_m": 0.0127408504486084,
+      "reported_min_y": -0.850740849971771,
+      "vertices": 2112,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.878226518630981,
+      "actual_projection_bounds": [
+        186.579406738281,
+        20.849817276001,
+        293.453918457031,
+        139.223373413086
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        186.579406738281,
+        20.849817276001,
+        293.453918457031,
+        139.223373413086
+      ],
+      "protrusion_below_stock_m": 0.0402265191078186,
+      "reported_min_y": -0.878226518630981,
+      "vertices": 35334,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.872897088527679,
+      "actual_projection_bounds": [
+        191.408355712891,
+        21.374153137207,
+        289.517944335938,
+        136.693725585938
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        191.408355712891,
+        21.374153137207,
+        289.517944335938,
+        136.693725585938
+      ],
+      "protrusion_below_stock_m": 0.0143970847129822,
+      "reported_min_y": -0.872897088527679,
+      "vertices": 960,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.869910001754761,
+      "actual_projection_bounds": [
+        191.580032348633,
+        21.6184253692627,
+        289.344635009766,
+        136.439071655273
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        191.580032348633,
+        21.6184253692627,
+        289.344635009766,
+        136.439071655273
+      ],
+      "protrusion_below_stock_m": 0.0114099979400635,
+      "reported_min_y": -0.869910001754761,
+      "vertices": 1536,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.43469715118408,
+      "actual_projection_bounds": [
+        189.746444702148,
+        18.2022838592529,
+        291.283203125,
+        139.386993408203
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        189.746444702148,
+        18.2022838592529,
+        291.283203125,
+        139.386993408203
+      ],
+      "protrusion_below_stock_m": 0.0696971416473389,
+      "reported_min_y": -1.43469715118408,
+      "vertices": 38142,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.38340735435486,
+      "actual_projection_bounds": [
+        191.956832885742,
+        20.9730777740479,
+        289.051300048828,
+        136.43913269043
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        191.956832885742,
+        20.9730777740479,
+        289.051300048828,
+        136.43913269043
+      ],
+      "protrusion_below_stock_m": 0.0184073448181152,
+      "reported_min_y": -1.38340735435486,
+      "vertices": 1728,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.13291192054749,
+      "actual_projection_bounds": [
+        189.314483642578,
+        18.3934936523438,
+        291.629638671875,
+        139.809616088867
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        189.314483642578,
+        18.3934936523438,
+        291.629638671875,
+        139.809616088867
+      ],
+      "protrusion_below_stock_m": 0.118412017822266,
+      "reported_min_y": -2.13291192054749,
+      "vertices": 39546,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.04278779029846,
+      "actual_projection_bounds": [
+        191.52490234375,
+        21.5755462646484,
+        289.397644042969,
+        136.503860473633
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        191.52490234375,
+        21.5755462646484,
+        289.397644042969,
+        136.503860473633
+      ],
+      "protrusion_below_stock_m": 0.0282878875732422,
+      "reported_min_y": -2.04278779029846,
+      "vertices": 1920,
+      "viewport": [
+        481,
+        150
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        178.080947875977,
+        46.3682289123535,
+        387.490051269531,
+        297.92333984375
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        178.080947875977,
+        46.3682289123535,
+        387.490051269531,
+        297.92333984375
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        178.080947875977,
+        46.3682289123535,
+        387.490051269531,
+        297.92333984375
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        178.080947875977,
+        46.3682289123535,
+        387.490051269531,
+        297.92333984375
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 4560,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        177.965927124023,
+        45.4717292785645,
+        387.305694580078,
+        298.123199462891
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        177.965927124023,
+        45.4717292785645,
+        387.305694580078,
+        298.123199462891
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 1152,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        178.129745483398,
+        45.5778388977051,
+        387.124298095703,
+        297.9111328125
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        178.129745483398,
+        45.5778388977051,
+        387.124298095703,
+        297.9111328125
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 5016,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.206041097640991,
+      "actual_projection_bounds": [
+        175.869171142578,
+        46.1964073181152,
+        390.112579345703,
+        300.414215087891
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        175.869171142578,
+        46.1964073181152,
+        390.112579345703,
+        300.414215087891
+      ],
+      "protrusion_below_stock_m": 0.0030411034822464,
+      "reported_min_y": -0.206041097640991,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.205416709184647,
+      "actual_projection_bounds": [
+        176.201095581055,
+        46.6740798950195,
+        389.777526855469,
+        299.917388916016
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        176.201095581055,
+        46.6740798950195,
+        389.777526855469,
+        299.917388916016
+      ],
+      "protrusion_below_stock_m": 0.00241671502590179,
+      "reported_min_y": -0.205416709184647,
+      "vertices": 1920,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.300000011920929,
+      "actual_projection_bounds": [
+        177.91633605957,
+        47.3026084899902,
+        387.912628173828,
+        297.963775634766
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        177.91633605957,
+        47.3026084899902,
+        387.912628173828,
+        297.963775634766
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.300000011920929,
+      "vertices": 5928,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.301023215055466,
+      "actual_projection_bounds": [
+        177.536468505859,
+        46.7729682922363,
+        388.281585693359,
+        298.514221191406
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        177.536468505859,
+        46.7729682922363,
+        388.281585693359,
+        298.514221191406
+      ],
+      "protrusion_below_stock_m": 0.00102320313453674,
+      "reported_min_y": -0.301023215055466,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.293447315692902,
+      "actual_projection_bounds": [
+        176.076309204102,
+        46.8617286682129,
+        389.877746582031,
+        299.952026367188
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        176.076309204102,
+        46.8617286682129,
+        389.877746582031,
+        299.952026367188
+      ],
+      "protrusion_below_stock_m": 0.0035158097743988,
+      "reported_min_y": -0.293447315692902,
+      "vertices": 9576,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.307046175003052,
+      "actual_projection_bounds": [
+        171.004898071289,
+        39.4878349304199,
+        394.998474121094,
+        307.597717285156
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        171.004898071289,
+        39.4878349304199,
+        394.998474121094,
+        307.597717285156
+      ],
+      "protrusion_below_stock_m": 0.017114669084549,
+      "reported_min_y": -0.307046175003052,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.321117490530014,
+      "actual_projection_bounds": [
+        175.685180664062,
+        47.6860275268555,
+        390.169403076172,
+        299.85693359375
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        175.685180664062,
+        47.6860275268555,
+        390.169403076172,
+        299.85693359375
+      ],
+      "protrusion_below_stock_m": 0.00361749529838562,
+      "reported_min_y": -0.321117490530014,
+      "vertices": 6840,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.336100697517395,
+      "actual_projection_bounds": [
+        170.562225341797,
+        40.3004531860352,
+        395.342224121094,
+        307.527954101562
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        170.562225341797,
+        40.3004531860352,
+        395.342224121094,
+        307.527954101562
+      ],
+      "protrusion_below_stock_m": 0.0186007022857666,
+      "reported_min_y": -0.336100697517395,
+      "vertices": 33930,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409002244472504,
+      "actual_projection_bounds": [
+        175.320281982422,
+        46.6996688842773,
+        390.572204589844,
+        300.620849609375
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        175.320281982422,
+        46.6996688842773,
+        390.572204589844,
+        300.620849609375
+      ],
+      "protrusion_below_stock_m": 0.00650224089622498,
+      "reported_min_y": -0.409002244472504,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.421821266412735,
+      "actual_projection_bounds": [
+        170.731109619141,
+        41.4671325683594,
+        395.206298828125,
+        306.292449951172
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        170.731109619141,
+        41.4671325683594,
+        395.206298828125,
+        306.292449951172
+      ],
+      "protrusion_below_stock_m": 0.0193212628364563,
+      "reported_min_y": -0.421821266412735,
+      "vertices": 35334,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.408277720212936,
+      "actual_projection_bounds": [
+        176.076629638672,
+        46.1386451721191,
+        389.929168701172,
+        300.272155761719
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        176.076629638672,
+        46.1386451721191,
+        389.929168701172,
+        300.272155761719
+      ],
+      "protrusion_below_stock_m": 0.00568771362304688,
+      "reported_min_y": -0.408277720212936,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409455329179764,
+      "actual_projection_bounds": [
+        175.761245727539,
+        45.6832580566406,
+        390.24755859375,
+        300.745422363281
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        175.761245727539,
+        45.6832580566406,
+        390.24755859375,
+        300.745422363281
+      ],
+      "protrusion_below_stock_m": 0.00686532258987427,
+      "reported_min_y": -0.409455329179764,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.429416835308075,
+      "actual_projection_bounds": [
+        174.765777587891,
+        47.132438659668,
+        391.041687011719,
+        300.860656738281
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        174.765777587891,
+        47.132438659668,
+        391.041687011719,
+        300.860656738281
+      ],
+      "protrusion_below_stock_m": 0.00741684436798096,
+      "reported_min_y": -0.429416835308075,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.427801996469498,
+      "actual_projection_bounds": [
+        175.181655883789,
+        47.7228698730469,
+        390.621856689453,
+        300.244873046875
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        175.181655883789,
+        47.7228698730469,
+        390.621856689453,
+        300.244873046875
+      ],
+      "protrusion_below_stock_m": 0.00580200552940369,
+      "reported_min_y": -0.427801996469498,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.534239530563354,
+      "actual_projection_bounds": [
+        176.17658996582,
+        46.1036834716797,
+        389.841278076172,
+        300.206878662109
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        176.17658996582,
+        46.1036834716797,
+        389.841278076172,
+        300.206878662109
+      ],
+      "protrusion_below_stock_m": 0.00723952054977417,
+      "reported_min_y": -0.534239530563354,
+      "vertices": 1728,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.557977020740509,
+      "actual_projection_bounds": [
+        171.317611694336,
+        38.9982109069824,
+        394.747497558594,
+        307.565185546875
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        171.317611694336,
+        38.9982109069824,
+        394.747497558594,
+        307.565185546875
+      ],
+      "protrusion_below_stock_m": 0.0309770107269287,
+      "reported_min_y": -0.557977020740509,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.714842140674591,
+      "actual_projection_bounds": [
+        175.366500854492,
+        46.1603622436523,
+        390.569915771484,
+        300.840148925781
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        175.366500854492,
+        46.1603622436523,
+        390.569915771484,
+        300.840148925781
+      ],
+      "protrusion_below_stock_m": 0.0123421549797058,
+      "reported_min_y": -0.714842140674591,
+      "vertices": 1344,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.74379289150238,
+      "actual_projection_bounds": [
+        170.905364990234,
+        39.6765060424805,
+        395.074584960938,
+        307.562438964844
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        170.905364990234,
+        39.6765060424805,
+        395.074584960938,
+        307.562438964844
+      ],
+      "protrusion_below_stock_m": 0.0412929058074951,
+      "reported_min_y": -0.74379289150238,
+      "vertices": 33930,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.850740849971771,
+      "actual_projection_bounds": [
+        168.175567626953,
+        51.105224609375,
+        396.298400878906,
+        300.556182861328
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        168.175567626953,
+        51.105224609375,
+        396.298400878906,
+        300.556182861328
+      ],
+      "protrusion_below_stock_m": 0.0127408504486084,
+      "reported_min_y": -0.850740849971771,
+      "vertices": 2112,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.878226518630981,
+      "actual_projection_bounds": [
+        164.374694824219,
+        45.8695945739746,
+        399.498626708984,
+        306.291412353516
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        164.374694824219,
+        45.8695945739746,
+        399.498626708984,
+        306.291412353516
+      ],
+      "protrusion_below_stock_m": 0.0402265191078186,
+      "reported_min_y": -0.878226518630981,
+      "vertices": 35334,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.872897088527679,
+      "actual_projection_bounds": [
+        174.99836730957,
+        47.023136138916,
+        390.839447021484,
+        300.726196289062
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        174.99836730957,
+        47.023136138916,
+        390.839447021484,
+        300.726196289062
+      ],
+      "protrusion_below_stock_m": 0.0143970847129822,
+      "reported_min_y": -0.872897088527679,
+      "vertices": 960,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.869910001754761,
+      "actual_projection_bounds": [
+        175.376052856445,
+        47.5605354309082,
+        390.458160400391,
+        300.165954589844
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        175.376052856445,
+        47.5605354309082,
+        390.458160400391,
+        300.165954589844
+      ],
+      "protrusion_below_stock_m": 0.0114099979400635,
+      "reported_min_y": -0.869910001754761,
+      "vertices": 1536,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.43469715118408,
+      "actual_projection_bounds": [
+        171.342178344727,
+        40.0450248718262,
+        394.723083496094,
+        306.651397705078
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        171.342178344727,
+        40.0450248718262,
+        394.723083496094,
+        306.651397705078
+      ],
+      "protrusion_below_stock_m": 0.0696971416473389,
+      "reported_min_y": -1.43469715118408,
+      "vertices": 38142,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.38340735435486,
+      "actual_projection_bounds": [
+        176.205017089844,
+        46.1407699584961,
+        389.812866210938,
+        300.166107177734
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        176.205017089844,
+        46.1407699584961,
+        389.812866210938,
+        300.166107177734
+      ],
+      "protrusion_below_stock_m": 0.0184073448181152,
+      "reported_min_y": -1.38340735435486,
+      "vertices": 1728,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.13291192054749,
+      "actual_projection_bounds": [
+        170.391845703125,
+        40.4656867980957,
+        395.485198974609,
+        307.581146240234
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        170.391845703125,
+        40.4656867980957,
+        395.485198974609,
+        307.581146240234
+      ],
+      "protrusion_below_stock_m": 0.118412017822266,
+      "reported_min_y": -2.13291192054749,
+      "vertices": 39546,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.04278779029846,
+      "actual_projection_bounds": [
+        175.254791259766,
+        47.4662017822266,
+        390.574798583984,
+        300.308471679688
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        175.254791259766,
+        47.4662017822266,
+        390.574798583984,
+        300.308471679688
+      ],
+      "protrusion_below_stock_m": 0.0282878875732422,
+      "reported_min_y": -2.04278779029846,
+      "vertices": 1920,
+      "viewport": [
+        566,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        137.080963134766,
+        46.3682289123535,
+        346.490051269531,
+        297.92333984375
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        137.080963134766,
+        46.3682289123535,
+        346.490051269531,
+        297.92333984375
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 960,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.207499995827675,
+      "actual_projection_bounds": [
+        137.080963134766,
+        46.3682289123535,
+        346.490051269531,
+        297.92333984375
+      ],
+      "base_min_y": -0.207499995827675,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "child_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        137.080963134766,
+        46.3682289123535,
+        346.490051269531,
+        297.92333984375
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.207499995827675,
+      "vertices": 4560,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        136.965927124023,
+        45.4717292785645,
+        346.305694580078,
+        298.123199462891
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        136.965927124023,
+        45.4717292785645,
+        346.305694580078,
+        298.123199462891
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 1152,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.329323559999466,
+      "actual_projection_bounds": [
+        137.129745483398,
+        45.5778388977051,
+        346.124298095703,
+        297.9111328125
+      ],
+      "base_min_y": -0.329323559999466,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "adult_bike",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        137.129745483398,
+        45.5778388977051,
+        346.124298095703,
+        297.9111328125
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.329323559999466,
+      "vertices": 5016,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.206041097640991,
+      "actual_projection_bounds": [
+        134.869171142578,
+        46.1964073181152,
+        349.112579345703,
+        300.414215087891
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        134.869171142578,
+        46.1964073181152,
+        349.112579345703,
+        300.414215087891
+      ],
+      "protrusion_below_stock_m": 0.0030411034822464,
+      "reported_min_y": -0.206041097640991,
+      "vertices": 1344,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.205416709184647,
+      "actual_projection_bounds": [
+        135.201110839844,
+        46.6740798950195,
+        348.777526855469,
+        299.917388916016
+      ],
+      "base_min_y": -0.202999994158745,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "wheelbarrow",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        135.201110839844,
+        46.6740798950195,
+        348.777526855469,
+        299.917388916016
+      ],
+      "protrusion_below_stock_m": 0.00241671502590179,
+      "reported_min_y": -0.205416709184647,
+      "vertices": 1920,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.300000011920929,
+      "actual_projection_bounds": [
+        136.91633605957,
+        47.3026084899902,
+        346.91259765625,
+        297.963775634766
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        136.91633605957,
+        47.3026084899902,
+        346.91259765625,
+        297.963775634766
+      ],
+      "protrusion_below_stock_m": 0.0,
+      "reported_min_y": -0.300000011920929,
+      "vertices": 5928,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.301023215055466,
+      "actual_projection_bounds": [
+        136.536468505859,
+        46.7729682922363,
+        347.281585693359,
+        298.514221191406
+      ],
+      "base_min_y": -0.300000011920929,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "motorcycle",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        136.536468505859,
+        46.7729682922363,
+        347.281585693359,
+        298.514221191406
+      ],
+      "protrusion_below_stock_m": 0.00102320313453674,
+      "reported_min_y": -0.301023215055466,
+      "vertices": 2112,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.293447315692902,
+      "actual_projection_bounds": [
+        135.076293945312,
+        46.8617286682129,
+        348.877746582031,
+        299.952026367188
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        135.076293945312,
+        46.8617286682129,
+        348.877746582031,
+        299.952026367188
+      ],
+      "protrusion_below_stock_m": 0.0035158097743988,
+      "reported_min_y": -0.293447315692902,
+      "vertices": 9576,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.307046175003052,
+      "actual_projection_bounds": [
+        130.004913330078,
+        39.4878349304199,
+        353.998474121094,
+        307.597717285156
+      ],
+      "base_min_y": -0.289931505918503,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "mini_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        130.004913330078,
+        39.4878349304199,
+        353.998474121094,
+        307.597717285156
+      ],
+      "protrusion_below_stock_m": 0.017114669084549,
+      "reported_min_y": -0.307046175003052,
+      "vertices": 39546,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.321117490530014,
+      "actual_projection_bounds": [
+        134.685195922852,
+        47.6860275268555,
+        349.169403076172,
+        299.85693359375
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "ice_studs",
+      "fixed_eye": false,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        134.685195922852,
+        47.6860275268555,
+        349.169403076172,
+        299.85693359375
+      ],
+      "protrusion_below_stock_m": 0.00361749529838562,
+      "reported_min_y": -0.321117490530014,
+      "vertices": 6840,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.336100697517395,
+      "actual_projection_bounds": [
+        129.562240600586,
+        40.3004531860352,
+        354.342224121094,
+        307.527954101562
+      ],
+      "base_min_y": -0.317499995231628,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "luxury_car",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        129.562240600586,
+        40.3004531860352,
+        354.342224121094,
+        307.527954101562
+      ],
+      "protrusion_below_stock_m": 0.0186007022857666,
+      "reported_min_y": -0.336100697517395,
+      "vertices": 33930,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409002244472504,
+      "actual_projection_bounds": [
+        134.320281982422,
+        46.6996688842773,
+        349.572204589844,
+        300.620849609375
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        134.320281982422,
+        46.6996688842773,
+        349.572204589844,
+        300.620849609375
+      ],
+      "protrusion_below_stock_m": 0.00650224089622498,
+      "reported_min_y": -0.409002244472504,
+      "vertices": 1344,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.421821266412735,
+      "actual_projection_bounds": [
+        129.73112487793,
+        41.4671325683594,
+        354.206298828125,
+        306.292449951172
+      ],
+      "base_min_y": -0.402500003576279,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "suv",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        129.73112487793,
+        41.4671325683594,
+        354.206298828125,
+        306.292449951172
+      ],
+      "protrusion_below_stock_m": 0.0193212628364563,
+      "reported_min_y": -0.421821266412735,
+      "vertices": 35334,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.408277720212936,
+      "actual_projection_bounds": [
+        135.076629638672,
+        46.1386451721191,
+        348.929138183594,
+        300.272155761719
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        135.076629638672,
+        46.1386451721191,
+        348.929138183594,
+        300.272155761719
+      ],
+      "protrusion_below_stock_m": 0.00568771362304688,
+      "reported_min_y": -0.408277720212936,
+      "vertices": 2112,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.409455329179764,
+      "actual_projection_bounds": [
+        134.761245727539,
+        45.6832580566406,
+        349.24755859375,
+        300.745422363281
+      ],
+      "base_min_y": -0.40259000658989,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "forklift",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        134.761245727539,
+        45.6832580566406,
+        349.24755859375,
+        300.745422363281
+      ],
+      "protrusion_below_stock_m": 0.00686532258987427,
+      "reported_min_y": -0.409455329179764,
+      "vertices": 1536,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.429416835308075,
+      "actual_projection_bounds": [
+        133.765777587891,
+        47.132438659668,
+        350.041687011719,
+        300.860656738281
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        133.765777587891,
+        47.132438659668,
+        350.041687011719,
+        300.860656738281
+      ],
+      "protrusion_below_stock_m": 0.00741684436798096,
+      "reported_min_y": -0.429416835308075,
+      "vertices": 960,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.427801996469498,
+      "actual_projection_bounds": [
+        134.181655883789,
+        47.7228698730469,
+        349.621856689453,
+        300.244873046875
+      ],
+      "base_min_y": -0.421999990940094,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "skid_steer",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        134.181655883789,
+        47.7228698730469,
+        349.621856689453,
+        300.244873046875
+      ],
+      "protrusion_below_stock_m": 0.00580200552940369,
+      "reported_min_y": -0.427801996469498,
+      "vertices": 1536,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.534239530563354,
+      "actual_projection_bounds": [
+        135.17658996582,
+        46.1036834716797,
+        348.841278076172,
+        300.206878662109
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        135.17658996582,
+        46.1036834716797,
+        348.841278076172,
+        300.206878662109
+      ],
+      "protrusion_below_stock_m": 0.00723952054977417,
+      "reported_min_y": -0.534239530563354,
+      "vertices": 1728,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.557977020740509,
+      "actual_projection_bounds": [
+        130.317611694336,
+        38.9982109069824,
+        353.747497558594,
+        307.565185546875
+      ],
+      "base_min_y": -0.52700001001358,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "heavy_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        130.317611694336,
+        38.9982109069824,
+        353.747497558594,
+        307.565185546875
+      ],
+      "protrusion_below_stock_m": 0.0309770107269287,
+      "reported_min_y": -0.557977020740509,
+      "vertices": 39546,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.714842140674591,
+      "actual_projection_bounds": [
+        134.366500854492,
+        46.1603622436523,
+        349.569915771484,
+        300.840148925781
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        134.366500854492,
+        46.1603622436523,
+        349.569915771484,
+        300.840148925781
+      ],
+      "protrusion_below_stock_m": 0.0123421549797058,
+      "reported_min_y": -0.714842140674591,
+      "vertices": 1344,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.74379289150238,
+      "actual_projection_bounds": [
+        129.905364990234,
+        39.6765060424805,
+        354.074584960938,
+        307.562438964844
+      ],
+      "base_min_y": -0.702499985694885,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "tractor",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        129.905364990234,
+        39.6765060424805,
+        354.074584960938,
+        307.562438964844
+      ],
+      "protrusion_below_stock_m": 0.0412929058074951,
+      "reported_min_y": -0.74379289150238,
+      "vertices": 33930,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.850740849971771,
+      "actual_projection_bounds": [
+        127.175575256348,
+        51.105224609375,
+        355.298400878906,
+        300.556182861328
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        127.175575256348,
+        51.105224609375,
+        355.298400878906,
+        300.556182861328
+      ],
+      "protrusion_below_stock_m": 0.0127408504486084,
+      "reported_min_y": -0.850740849971771,
+      "vertices": 2112,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.878226518630981,
+      "actual_projection_bounds": [
+        123.374687194824,
+        45.8695945739746,
+        358.498626708984,
+        306.291412353516
+      ],
+      "base_min_y": -0.837999999523163,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "monster_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        123.374687194824,
+        45.8695945739746,
+        358.498626708984,
+        306.291412353516
+      ],
+      "protrusion_below_stock_m": 0.0402265191078186,
+      "reported_min_y": -0.878226518630981,
+      "vertices": 35334,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.872897088527679,
+      "actual_projection_bounds": [
+        133.99836730957,
+        47.023136138916,
+        349.839447021484,
+        300.726196289062
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "traction_lugs",
+      "fixed_eye": false,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        133.99836730957,
+        47.023136138916,
+        349.839447021484,
+        300.726196289062
+      ],
+      "protrusion_below_stock_m": 0.0143970847129822,
+      "reported_min_y": -0.872897088527679,
+      "vertices": 960,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -0.869910001754761,
+      "actual_projection_bounds": [
+        134.376068115234,
+        47.5605354309082,
+        349.458160400391,
+        300.165954589844
+      ],
+      "base_min_y": -0.858500003814697,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "quarry_loader",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        134.376068115234,
+        47.5605354309082,
+        349.458160400391,
+        300.165954589844
+      ],
+      "protrusion_below_stock_m": 0.0114099979400635,
+      "reported_min_y": -0.869910001754761,
+      "vertices": 1536,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.43469715118408,
+      "actual_projection_bounds": [
+        130.342178344727,
+        40.0450248718262,
+        353.723083496094,
+        306.651397705078
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        130.342178344727,
+        40.0450248718262,
+        353.723083496094,
+        306.651397705078
+      ],
+      "protrusion_below_stock_m": 0.0696971416473389,
+      "reported_min_y": -1.43469715118408,
+      "vertices": 38142,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -1.38340735435486,
+      "actual_projection_bounds": [
+        135.205017089844,
+        46.1407699584961,
+        348.812866210938,
+        300.166107177734
+      ],
+      "base_min_y": -1.36500000953674,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        135.205017089844,
+        46.1407699584961,
+        348.812866210938,
+        300.166107177734
+      ],
+      "protrusion_below_stock_m": 0.0184073448181152,
+      "reported_min_y": -1.38340735435486,
+      "vertices": 1728,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.13291192054749,
+      "actual_projection_bounds": [
+        129.391845703125,
+        40.4656867980957,
+        354.485198974609,
+        307.581146240234
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "snow_chains",
+      "fixed_eye": false,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 1,
+      "projection_bounds": [
+        129.391845703125,
+        40.4656867980957,
+        354.485198974609,
+        307.581146240234
+      ],
+      "protrusion_below_stock_m": 0.118412017822266,
+      "reported_min_y": -2.13291192054749,
+      "vertices": 39546,
+      "viewport": [
+        484,
+        330
+      ]
+    },
+    {
+      "actual_floor_penetration_m": 0.0,
+      "actual_min_y": -2.04278779029846,
+      "actual_projection_bounds": [
+        134.254806518555,
+        47.4662017822266,
+        349.574798583984,
+        300.308471679688
+      ],
+      "base_min_y": -2.01449990272522,
+      "detail": true,
+      "evaluated_actual_vertices": false,
+      "fitting": "reinforced_tread",
+      "fixed_eye": false,
+      "id": "ultra_mining_truck",
+      "lens": 46.0,
+      "level": 2,
+      "projection_bounds": [
+        134.254806518555,
+        47.4662017822266,
+        349.574798583984,
+        300.308471679688
+      ],
+      "protrusion_below_stock_m": 0.0282878875732422,
+      "reported_min_y": -2.04278779029846,
+      "vertices": 1920,
+      "viewport": [
+        484,
+        330
+      ]
+    }
+  ],
+  "original_protruding_variants": 25,
+  "original_max_floor_penetration_m": 0.118412017822266,
+  "corrected_max_floor_penetration_m": 0.0,
+  "corrected_min_projected_margin_px": 6.38843822479248,
+  "detail_min_projected_margin_px": 10.182861328125,
+  "direct_assertions": 922,
+  "local_detail_composed_assertions": 958,
+  "ordinary_regression_matrix": {
+    "eye": {
+      "assertions": 110,
+      "whole_log_equal_previous_release": true,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "showroom": {
+      "assertions": 25,
+      "whole_log_equal_previous_release": true,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d"
+    },
+    "customization": {
+      "assertions": 24,
+      "whole_log_equal_previous_release": true,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d"
+    },
+    "fitting": {
+      "assertions": 28,
+      "whole_log_equal_previous_release": true,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362"
+    },
+    "livery": {
+      "assertions": 21,
+      "whole_log_equal_previous_release": true,
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd"
+    },
+    "navigation": {
+      "assertions": 152,
+      "whole_log_equal_previous_release": true,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14"
+    }
+  },
+  "verified_unchanged_asset_source_blobs": 162,
+  "verified_unchanged_card_images": 45,
+  "actual_card_metrics": [
+    {
+      "id": "child_bike",
+      "design": 0,
+      "sha256": "879f44f6cbe9f31bc9b58e0f66954d2167a3a15a73e5bf29de566b790db9a259",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "adult_bike",
+      "design": 0,
+      "sha256": "304682caed390ed77df4d8e14477f87ed682f480b1ce2198937126ca2b64c072",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "wheelbarrow",
+      "design": 0,
+      "sha256": "2234d5c7d81d195e3d58f07b306d46939b13e6168e00480da271a694bb043c69",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "motorcycle",
+      "design": 0,
+      "sha256": "0d3af25f85f5e2e7837383d839e60fd68ef2bb876098fac672389f7ae709dbd3",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "mini_car",
+      "design": 0,
+      "sha256": "14aca1b38b37db2aca10af1cee292a12ca56c85042250be677b47aa920ffe059",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "luxury_car",
+      "design": 0,
+      "sha256": "5b1d1ae20ed755d4f025889952c2685f9950ead98232fa9ddf58b765d4795e09",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "suv",
+      "design": 0,
+      "sha256": "9ec0567f9a4c80bd2df1c576ce246432f6f14571bbf462cee17f6385f3361599",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "forklift",
+      "design": 0,
+      "sha256": "a4424ccaa6d0f5bf92d8d52587bc66cc0e94b14fe9db571879d85e7c60d31c29",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "skid_steer",
+      "design": 0,
+      "sha256": "8bedfa59331101061f7b519a7be28dc2128e98acb8f8284b955cc92de5b2e109",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "heavy_truck",
+      "design": 0,
+      "sha256": "102e89530f9cfa8e7c045a8b628d96f291ff803e1f4b000c4e9059f5ea93e02b",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "child_bike",
+      "design": 1,
+      "sha256": "502426ea44f726af3925728331e00dcd1903acf92f9dca1ddde77a17095ee16e",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 22.4476753474996
+    },
+    {
+      "id": "child_bike",
+      "design": 2,
+      "sha256": "a7b39f0cd30e069e69dd485170ef0e0bd60470ac8b46b20fe0ee7eef17a61adb",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 20.477179528146134
+    },
+    {
+      "id": "adult_bike",
+      "design": 1,
+      "sha256": "357c8668af0982083583434ebf63257ce868c3e70036e54d70ec7de26b533f59",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 30.31189083820663
+    },
+    {
+      "id": "adult_bike",
+      "design": 2,
+      "sha256": "9a158107615814a43441eb4b5821aa3ff3777dbda934d13d51a3a461f6e5cee5",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 24.889243310295942
+    },
+    {
+      "id": "wheelbarrow",
+      "design": 1,
+      "sha256": "55e773fdeb7ea29ac6548a04939d9625ae6663f13aaf955f3d73f0c7c0221df7",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 23.652766881902117
+    },
+    {
+      "id": "wheelbarrow",
+      "design": 2,
+      "sha256": "607c3fb82fd03492c2a61a000b2c967ee14912c1415f0a3353a8463a146be7d9",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 20.152676362319717
+    },
+    {
+      "id": "motorcycle",
+      "design": 1,
+      "sha256": "42cd0bb68bf2cc6a0c086d5c2149e5dab2f261ac1e9f5661f4544fadd3d6ead4",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 27.51565562407381
+    },
+    {
+      "id": "motorcycle",
+      "design": 2,
+      "sha256": "964b5050def408c9020dca1bc563e61b9162900637eb077c2edad5372b575426",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 22.262058415794254
+    },
+    {
+      "id": "mini_car",
+      "design": 1,
+      "sha256": "313aecf14f99732f4004418ef13be397fda40f87f6c1add7d9bc68c36e4e5a27",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 22.61233525891591
+    },
+    {
+      "id": "mini_car",
+      "design": 2,
+      "sha256": "565a87719f96abd9bce5b36aad2f352e77dec596b0bd1cef3c3e1af1d3854f5b",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 24.853851741672145
+    },
+    {
+      "id": "luxury_car",
+      "design": 1,
+      "sha256": "034192dddc00247f76eb4c15dea1a20ac031061f7a73f242ebefbf1e88d306df",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 18.439614221966316
+    },
+    {
+      "id": "luxury_car",
+      "design": 2,
+      "sha256": "9a023718793fe6e9fbd4c521d33815ec12f6eeebbb73ef33c2445e2d36539f2f",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 18.122930761479775
+    },
+    {
+      "id": "suv",
+      "design": 1,
+      "sha256": "2b8b82e209c32cdb5960b0973e3329fb38507abe375590f8876d79ce12a513ab",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 16.73556882560098
+    },
+    {
+      "id": "suv",
+      "design": 2,
+      "sha256": "c62d3ed0ec598c34e05dd1210548564d90347ab905a99bbe17441edd11955999",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 19.76113918236105
+    },
+    {
+      "id": "forklift",
+      "design": 1,
+      "sha256": "4101d19dcee10b4faf08e30b6e06b0cc44b1a5596c4fee84298e6f2f264bf4ad",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 21.230861603122186
+    },
+    {
+      "id": "forklift",
+      "design": 2,
+      "sha256": "1a1ad56ce914a3a91d340b1bbf640a079ddcf10f161ac5b21e83792a0f4077e7",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 19.750825577904532
+    },
+    {
+      "id": "skid_steer",
+      "design": 1,
+      "sha256": "9e985a4ee96c239c310c62ca1f536629d4eaddb02c8481bbf2d1f98365c52bb5",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 21.011258036441223
+    },
+    {
+      "id": "skid_steer",
+      "design": 2,
+      "sha256": "f0d8f059f4f7a74dd66e41679e4da2a53f6a9ba1aa2416eb9d4dc3fe33824eb0",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 21.957382295965637
+    },
+    {
+      "id": "heavy_truck",
+      "design": 1,
+      "sha256": "1d6c7a684365dffa87e5e1555c24976de8a24a8252be69b72eba6cd7bd372063",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 22.394256282191353
+    },
+    {
+      "id": "heavy_truck",
+      "design": 2,
+      "sha256": "ef1dc77ab8825138ace6a26de15aa3200b0b855d41fcc8e62c212e22ac8d0d17",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 19.459965662556577
+    },
+    {
+      "id": "tractor",
+      "design": 0,
+      "sha256": "7ed0d9fd649f969c5070c855481223c37b0d440635a4c824be354b05b01fe3b5",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "tractor",
+      "design": 1,
+      "sha256": "91a8123b00caabeaf490e93ba04df866ac2e81882b17c40e23ce3329166b0e6d",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 21.927746520580396
+    },
+    {
+      "id": "tractor",
+      "design": 2,
+      "sha256": "0a95f7af429deb2e5664acedfe66a2693ec711f226ff8a766a0fdf59ad29aae4",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 20.373112229789754
+    },
+    {
+      "id": "monster_truck",
+      "design": 0,
+      "sha256": "c6338bc9e6c1e2231f32fa2fecab70f7f384625c5a248898f9a49c5f05f0511d",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "monster_truck",
+      "design": 1,
+      "sha256": "abd0f10a4467bd82b0de490229e273a372e54692c42107eceb947bd27ddf9ab0",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 16.178469325584665
+    },
+    {
+      "id": "monster_truck",
+      "design": 2,
+      "sha256": "bbc4d71a16fb0adccc7f98e031a4c632fdb87bc170df42f0a1a8fb6828b2a8e2",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 13.129774569995782
+    },
+    {
+      "id": "quarry_loader",
+      "design": 0,
+      "sha256": "feb4f93dc579b90967cde84c22f3b31f3dd0670b69caac3aadbe817fa9b6cd70",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "quarry_loader",
+      "design": 1,
+      "sha256": "efe6262e2b3e0dadcc433e00c415e1af923d4e25dae130434082bfc315b34aef",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 21.150397130412504
+    },
+    {
+      "id": "quarry_loader",
+      "design": 2,
+      "sha256": "8ecf2cd1cd45910884fd4dcc5cd20493e8aed083c3852b83da23a04b6b1d95e6",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 14.862925954394054
+    },
+    {
+      "id": "mining_truck",
+      "design": 0,
+      "sha256": "45887cfe9f1629aaf821f7dcb552deda140be017d7e823ad477ad3b142dde631",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "mining_truck",
+      "design": 1,
+      "sha256": "36c3e565fcef7275ad18350a75622f41ec080309739a7e88017b965e6a3bbfe8",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 22.15570577451879
+    },
+    {
+      "id": "mining_truck",
+      "design": 2,
+      "sha256": "c0fd96f49d208d307a92b1f851fa4c0bc48119dc9d629d3ce6c4828b1fb760bd",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 23.275664527956003
+    },
+    {
+      "id": "ultra_mining_truck",
+      "design": 0,
+      "sha256": "2edb664f00ff58338bb4974c42a415b06100c518b0762fdbe4dc2cdfc30dd072",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 0.0
+    },
+    {
+      "id": "ultra_mining_truck",
+      "design": 1,
+      "sha256": "adce6012ced6d4b0edf3c7913924b5f658955e26f0b415e53faa81218e824747",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 21.110183203716268
+    },
+    {
+      "id": "ultra_mining_truck",
+      "design": 2,
+      "sha256": "7879b386a5e698fe2e3c46f95a772f1f289706de3c5448d9b367dd4405ff7ddc",
+      "dimensions": [
+        294,
+        294
+      ],
+      "changed_opaque_pixel_percent_vs_stock": 19.562607651756355
+    }
+  ],
+  "rendered_qualification": false
+}
