@@ -1,0 +1,145 @@
+name: Current preview strict actual clock native staged moving-crate trailer review
+on:
+  push:
+    branches: ['godot/future-current-preview-trailer-native-clock-qa']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 5
+      - name: Verify immutable source and staged capture harness
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 4414fe4410574488c5eaa039109e58dc894b53d3
+          test "$(git rev-parse HEAD^^)" = 15a0b5ebff14b8da39f59de5697b0ecbb8f35e71
+          test "$(git hash-object godot/scripts/impact_cinematic.gd)" = 9d4befd931f7095791e41ab3fbafe09846d8e107
+          test "$(git hash-object godot/tests/CAPTURE-CLOCK-VERIFIER-REVIEW.md)" = e0944861d5521da2fb26d8408cea6500b64b80c9
+          test "$(git hash-object godot/tests/CAPTURE_CLOCK_REVIEW.md)" = cfa6a877e1330acc67c21851961b607ed7c63339
+          test "$(git hash-object godot/tests/deterministic_capture_clock.gd)" = 01599d35f2290a659d3a4cddc18a257e78f7efac
+          test "$(git hash-object godot/tests/deterministic_capture_clock_qa.gd)" = b1f198f563bb987be48aa57c1684cc92783dbd91
+          test "$(git hash-object godot/tests/dynamic_crate_route.gd)" = fc93e0f73044a6df58f117eaf76a5368964c5c3f
+          test "$(git hash-object godot/tests/dynamic_crate_stage_probe.gd)" = 558e9a61f87404005c6465210fdec185997c796d
+          test "$(git hash-object godot/tests/dynamic_crate_trailer_take.gd)" = 20fb2fa78efa237382387c474e60afcd74786a34
+          test "$(git hash-object godot/tests/dynamic_crate_trailer_take_README.md)" = b9fc2cfea670271b646a41338bfb3254f7bb8f88
+          test "$(git hash-object godot/tests/everest_trailer_take.gd)" = a4833a0406dba01ffc3f7675103041596a4bf3c4
+          test "$(git hash-object godot/tests/everest_trailer_take_README.md)" = 4cc747ebc205ded027223983112bb8828051c7e3
+          test "$(git hash-object godot/tests/test_verify_capture_clock.py)" = 8cfe810ae2cd214e0b7c358341e0b5a4ecb714ea
+          test "$(git hash-object godot/tests/verify_capture_clock.py)" = 621dc49c91d1590e09ca7c90fe544ae8491d0b18
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/current-preview-trailer-native-clock-review.yml
+          python3 godot/tests/test_verify_capture_clock.py
+          python3 -O godot/tests/test_verify_capture_clock.py
+      - name: Install checked native CPU software renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil ffmpeg
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Actual renderer staged high-speed moving-crate capture
+        id: native_capture
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
+          # Actual low-load authored Irish stage, isolated read-only career; not the geographic survey appearance.
+          # No render override, fake target motion, image synthesis, or generated/repeated frames.
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 2100s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/dynamic_crate_trailer_take.gd -- --capture-mode --capture-stage=0 --baseline-world-preview --career-moving-props --film-focus --film-grade --capture-dir="$PWD/take/frames" --capture-source-sha=4414fe4410574488c5eaa039109e58dc894b53d3 --trace="$PWD/take/frames/runtime.jsonl" --trace-stride=1 --capture-tire-index=11 2>&1 | tee take/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
+      - name: Independent actual clock, frame and solver review before silent clip encoding
+        if: always()
+        env:
+          NATIVE_CAPTURE_OUTCOME: ${{ steps.native_capture.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          /usr/bin/python3 - <<'PY' 2>&1 | tee take/independent-review.log
+          from pathlib import Path
+          import json,hashlib,math,os,subprocess,sys
+          if not __debug__: raise RuntimeError('Independent physical and pixel assertions must remain enabled')
+          from PIL import Image,ImageDraw
+          root=Path('take/frames');files=sorted(root.glob('frame_*.png'))
+          print("RAW actual PNG count",len(files),flush=True)
+          # Contact board from actual available images even on rejection or timeout; not an accepted clip.
+          if files:
+              indices=sorted(set(round(i*(len(files)-1)/min(7,max(1,len(files)-1))) for i in range(min(7,max(1,len(files)-1))+1)))
+              board=Image.new("RGB",(640*2,390*((len(indices)+1)//2)),(20,20,20))
+              d=ImageDraw.Draw(board)
+              for i,j in enumerate(indices):
+                  im=Image.open(files[j]).convert("RGB");im.thumbnail((640,360))
+                  x,y=(i%2)*640,(i//2)*390;board.paste(im,(x,y));d.text((x+8,y+366),files[j].name+" | actual software Vulkan staged diagnostic",fill="white")
+              board.save('take/raw-contact-board.jpg',quality=90)
+          manifest=root/'take.json'
+          assert manifest.exists(),"Missing completed actual capture manifest"
+          # Additive independent strict clock witness BEFORE any previous actual
+          # PNG/trace/solver/lens assertions. The raw board above is diagnostic.
+          clock=subprocess.run([sys.executable,'godot/tests/verify_capture_clock.py','--take',str(manifest),'--expect-source-sha','4414fe4410574488c5eaa039109e58dc894b53d3'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+          Path('take/clock-review.log').write_text(clock.stdout)
+          print(clock.stdout,flush=True)
+          assert clock.returncode==0,"Independent actual capture-clock verification rejected"
+          assert os.environ.get('NATIVE_CAPTURE_OUTCOME')=='success',"Actual native capture step did not complete successfully"
+          t=json.loads(manifest.read_text());assert t['verdict']=='PASS' and not t['errors'],t['errors']
+          assert t['source_sha']=='4414fe4410574488c5eaa039109e58dc894b53d3'
+          route=t['actual_swept_route'];assert route['named_first_swept_contact'] and route['id']==t['actual_target_id'] and .02<route['cast_safe']<=route['cast_unsafe']<1.0,route
+          assert t['renderer']=='forward_plus' and t['driver']=='vulkan' and t['staged_not_natural'] and t['runtime_game_director_after_release']
+          assert len(files)==len(t['rows'])==150 and t['fps']==30 and t['frame_size']==[1280,720]
+          hashes=set();frames=[];ticks=[]
+          for i,(p,r) in enumerate(zip(files,t['rows'])):
+              assert p.name==f'frame_{i:04d}.png' and r['frame']==i and abs(r['logical_seconds']-i/30)<1e-8
+              with Image.open(p) as im: assert im.size==(1280,720);im.verify()
+              with Image.open(p) as im: im.load();assert im.size==(1280,720)
+              digest=hashlib.sha256(p.read_bytes()).hexdigest();assert digest==r['sha256']
+              assert r['draw_calls']>0 and r['primitives']>0
+              hashes.add(digest);frames.append(r['engine_process_frame']);ticks.append(r['physics_tick'])
+          assert len(hashes)>=146 and all(b==a+1 for a,b in zip(frames,frames[1:]))
+          assert sum(b>a for a,b in zip(ticks,ticks[1:]))>=135
+          assert all(b==a+4 for a,b in zip(ticks,ticks[1:])),"Actual image telemetry must advance four physics ticks per frame"
+          trace=[json.loads(line) for line in (root/'runtime.jsonl').read_text().splitlines() if line.strip()]
+          assert trace and trace[0]['event']=='session_start' and trace[-1]['event']=='session_end'
+          id=t['actual_target_id'];data=[(e['event'],e['data']) for e in trace if e['data'].get('target')==id]
+          assert any(n=='career_hit' and d['speed_mps']>=25 and d['evidence_ns']>0 and d['evidence_type'] in ('solver_manifold','solver_body_delta') for n,d in data)
+          assert any(n=='career_moving_prop_impact' and d['direct'] and d['impulse_ns']>0 for n,d in data)
+          assert any(n=='career_moving_crate_release' and d['pieces']>=3 for n,d in data)
+          assert len([w for w in t['fragment_witness'].values() if w['max_displacement_m']>=.40 and w['max_speed_mps']>=2 and w['visible_frames']>=3 and w['projected_height_px_peak']>=8])>=3
+          lens=[e['data'].get('lens',{}) for e in trace if e['event']=='sample']
+          close=[l for l in lens if l.get('profile')=='IMPACT_MOVING_ORBIT' and not l.get('deep',True) and l.get('focal_mm',0)>=40 and l.get('aperture_f',99)<=4.5 and 0.25<=l.get('focus_m',0)<=20]
+          assert len(close)>=3 and all(abs(l['ev100']-l['stage_ev100'])<.01 for l in close),"No telemetry-backed actual selective close focus"
+          print("Actual selective close-focus samples",len(close),"max focal mm",max(l['focal_mm'] for l in close),"min f-stop",min(l['aperture_f'] for l in close),"not measured raster bokeh")
+          active=[r for r in t['rows'] if r['impact_active']]
+          assert 112<=len(active)<=122 and min(r['time_factor'] for r in active)<=.35
+          assert sum(r['actual_tire_full'] for r in active)>=.85*len(active)
+          assert sum(.18<=r['tire_height_ratio']<=.90 and r['camera_distance_m']<=12 for r in active)>=.70*len(active)
+          assert t['rows'][-1]['time_factor']==1.0 and not t['rows'][-1]['impact_active']
+          print("INDEPENDENT native staged source, actual solver, physical panels, close framing, 150 unique frame sequence and cinematic recovery PASS",flush=True)
+          PY
+          # Encode only exact accepted engine frames; no music or simulated effects. Visual review still required.
+          clip="$RUNNER_TEMP/staged-crate-native-silent.mp4"
+          ffmpeg -hide_banner -loglevel error -framerate 30 -start_number 0 -i take/frames/frame_%04d.png -frames:v 150 -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an "$clip"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of json "$clip" | tee take/video-metadata.json
+          python3 -c 'import json; d=json.load(open("take/video-metadata.json"))["streams"][0]; assert (d["width"],d["height"],d["r_frame_rate"],d["nb_frames"])==(1280,720,"30/1","150") and abs(float(d["duration"])-5)<.001'
+          ffprobe -v error -select_streams a -show_entries stream=codec_type -of json "$clip" | tee take/audio-metadata.json
+          python3 -c 'import json; assert json.load(open("take/audio-metadata.json")).get("streams")==[]'
+          mv "$clip" take/staged-crate-native-silent.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staged-crate-current-preview-native-clock-actual-raw-and-review
+          path: take/
+          retention-days: 7
+          if-no-files-found: warn
+
