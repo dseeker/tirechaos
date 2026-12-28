@@ -45,6 +45,7 @@ var aim_line: MeshInstance3D
 var entities: Node3D
 var camera: Camera3D
 var lens_fx:CinematicLensFX
+var formation_optics:=preload("res://scripts/trial_formation_optics.gd").new()
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_choice:=0
@@ -318,6 +319,7 @@ func _finish_curling() -> void:
 	_refresh_ui()
 
 func _process(delta: float) -> void:
+	if formation_optics.active and not _formation_optics_allowed():formation_optics.restore()
 	if not drone_enabled and camera_choice==0 and state==State.ROLLING and is_instance_valid(active_tire):
 		var p:Vector3=active_tire.global_position
 		var v:Vector3=active_tire.linear_velocity
@@ -366,7 +368,22 @@ func _camera_ground(x:float,z:float)->float:
 	# Actual lane top and surrounding authored floor top.
 	return 0.0 if absf(z)<=3.0 and x>=-17.0 and x<=19.0 else -.37
 
+func _formation_optics_allowed()->bool:
+	if "--low-quality" in OS.get_cmdline_user_args() or not formation_optics.requested(OS.get_cmdline_user_args()):return false
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+	return formation_optics.eligible(true,is_instance_valid(lens_fx) and lens_fx.allowed,int(values.get("quality",2)),float(values.get("lens_strength",1.0)),bool(values.get("reduce_motion",false)),state==State.ROLLING and is_instance_valid(active_tire),drone_enabled and formation.active)
+
 func _update_trial_optics(dt:float)->void:
+	if _formation_optics_allowed():
+		var settings:=get_node_or_null("/root/PlayerSettings")
+		var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+		var source:CameraAttributesPhysical
+		for child in get_children():
+			if child is WorldEnvironment:source=child.camera_attributes as CameraAttributesPhysical;break
+		var native:=not WebProfile.compatibility() and RenderingServer.get_current_rendering_method()=="forward_plus"
+		formation_optics.step(camera,source,native,active_tire.global_position,selected_radius(),selected_width(),formation.elapsed,formation.elevation_deg,float(values.get("lens_strength",1.0)),dt/maxf(Engine.time_scale,.01))
+	else:formation_optics.restore()
 	# Indoor key lights are not the sun. Keep only lens curvature/dispersion.
 	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.ROLLING else "LAUNCH_WIDE",camera)
 
