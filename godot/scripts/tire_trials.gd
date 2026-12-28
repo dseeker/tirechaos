@@ -3,6 +3,7 @@ extends Node3D
 ## Physically simulated mini-games: bowling and local hot-seat curling.
 ## No path-follow or scripted target hits. Aim and power affect initial impulse only.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const RackCoherence=preload("res://scripts/bowling_rack_coherence.gd")
 enum Mode { BOWLING, CURLING }
 enum State { AIM, ROLLING, RESULT, COMPLETE }
 @export var mode: Mode=Mode.BOWLING
@@ -32,6 +33,7 @@ var roll_index:=0
 var player:=0
 var shot:=0
 var bowling_score:=0
+var bowling_coherence_review:=false
 var down_this_round:=0
 var pins: Array[RigidBody3D]=[]
 var pin_sites: Array[Vector3]=[]
@@ -81,6 +83,10 @@ var _last_preview:=Vector2(INF,INF)
 func _ready() -> void:
 	trace.start()
 	choice.configure()
+	bowling_coherence_review=mode==Mode.BOWLING and RackCoherence.enabled()
+	# Preserve unlocked stock tire entitlements, but keep this optional
+	# gameplay review out of ordinary scored records.
+	if bowling_coherence_review:choice.capture=true
 	_build_arena()
 	lens_fx=CinematicLensFX.create_for_scene(self)
 	_build_ui()
@@ -222,7 +228,12 @@ func _physics_process(delta: float) -> void:
 			for i in pins.size():
 				var p:=pins[i]
 				if is_instance_valid(p):
-					p.position=pin_sites[i]+Vector3(0,0,sin(clock*(1.1+round_index*0.33)+float(i)*0.51)*minf(float(round_index)*0.28,.92))
+					# Previous individual phase offsets could move neighbouring
+					# frozen convex pins into each other, creating free knockdowns
+					# at release even while the tire was far away. Keep the same
+					# amplitude and timing but translate the entire real rack.
+					var sway:=RackCoherence.translation(clock,round_index) if bowling_coherence_review else sin(clock*(1.1+round_index*0.33)+float(i)*0.51)*minf(float(round_index)*0.28,.92)
+					p.position=pin_sites[i]+Vector3(0,0,sway)
 		return
 	if state!=State.ROLLING or not is_instance_valid(active_tire): return
 	shot_clock+=delta
@@ -886,6 +897,7 @@ func _refresh_ui() -> void:
 	if not is_instance_valid(shot_button): return
 	if mode==Mode.BOWLING:
 		round_label.text="RACK %d / %d  ·  THROW %d / 2"%[mini(round_index+1,ROUND_LIMIT),ROUND_LIMIT,roll_index+1]
+		if bowling_coherence_review:round_label.text+=" / REVIEW"
 		score_label.text="%04d POINTS"%bowling_score
 		side_label.text="%d / 10 DOWN  ·  %s"%[down_this_round,"MOVING PINS" if round_index>0 else "STANDARD RACK"]
 	else:
