@@ -1,0 +1,164 @@
+{
+  "view": "close",
+  "renderer": "forward_plus",
+  "same_camera_all_views": true,
+  "non_playable": true,
+  "physical_tiles": [
+    0,
+    0
+  ],
+  "source_relative_only": true,
+  "datum_unresolved": true,
+  "views": {
+    "summit": {
+      "rgb_mae_8bit": 5.182662680041152,
+      "changed_pixels_percent": 52.46199845679013,
+      "frame_sha256": [
+        "ef7e1fca887d841e424b3fb016cbb063b75bf8c9ba320bb728c26b7162fc3820",
+        "bf24deb2f533c26afe24c1cec7a337e4cd6313dd380b62c516bb0cdd175623a7"
+      ],
+      "drawn_primitives": [
+        78304,
+        78304
+      ],
+      "draw_calls": [
+        14,
+        14
+      ],
+      "mesh_sha256": [
+        "176a8c135a241d6f699cf54c3551c7c3b54c327c07cc69958e00c6eb860a4085",
+        "08cf968bd292fc5efd86313d0ce9ec14f74d1c018b5c81e85609343d4d2f6907"
+      ],
+      "modified_vertices": 32979,
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          270.0,
+          3855.8603515625,
+          -270.0
+        ],
+        "target": [
+          480.0,
+          3477.8798828125,
+          -480.0
+        ]
+      }
+    },
+    "southwest_summit": {
+      "rgb_mae_8bit": 4.805511188271605,
+      "changed_pixels_percent": 75.89621913580247,
+      "frame_sha256": [
+        "fbc6515b43dfeeac316fca57bc2638b84b45abd062e16e64de40fc689c0eac1b",
+        "aac8accf5efcbadb574203cc20c3d2be54bb7db97c3a969f700fcf7b78788d7b"
+      ],
+      "drawn_primitives": [
+        152736,
+        152736
+      ],
+      "draw_calls": [
+        17,
+        17
+      ],
+      "mesh_sha256": [
+        "8543ad61466e40c05138101ea1cc3dedc318967359d9b325c772c31f768b021b",
+        "b7aa42f7a2044dd704c4b53b07744de50366c8965e0396d21a7a2cdf019009b8"
+      ],
+      "modified_vertices": 25756,
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          -690.0,
+          2989.72998046875,
+          690.0
+        ],
+        "target": [
+          -480.0,
+          2809.72998046875,
+          480.0
+        ]
+      }
+    },
+    "western_ridge": {
+      "rgb_mae_8bit": 4.066226208847737,
+      "changed_pixels_percent": 53.05015432098765,
+      "frame_sha256": [
+        "6da46a09d89907a199eef6dd06daf9fd7448b233904725be6cbbb2763e435ed0",
+        "b46bf2a86b4672a683aad24848929ec73cabb64ccf002f8fa10d515627619c35"
+      ],
+      "drawn_primitives": [
+        75488,
+        75488
+      ],
+      "draw_calls": [
+        6,
+        6
+      ],
+      "mesh_sha256": [
+        "2b69aeed48aa8459aab69a6b610bc4ea6880fa96c6a24406cae8b99468a23851",
+        "e3b5d629da212189cf0ca1f6a15eac2b9f340765d30f862564e780821ba12c56"
+      ],
+      "modified_vertices": 35295,
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          -3570.0,
+          2499.56005859375,
+          1650.0
+        ],
+        "target": [
+          -3360.0,
+          1876.75,
+          1440.0
+        ]
+      }
+    },
+    "uncovered": {
+      "rgb_mae_8bit": 0.0,
+      "changed_pixels_percent": 0.0,
+      "frame_sha256": [
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a"
+      ],
+      "drawn_primitives": [
+        74432,
+        74432
+      ],
+      "draw_calls": [
+        3,
+        3
+      ],
+      "mesh_sha256": [
+        "54cb562cea403302cb1a3fd099312fa0e7fad3542d2324d93517431acf0d88cc",
+        "54cb562cea403302cb1a3fd099312fa0e7fad3542d2324d93517431acf0d88cc"
+      ],
+      "modified_vertices": 0,
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          3150.0,
+          1396.66015625,
+          5490.0
+        ],
+        "target": [
+          3360.0,
+          1216.66015625,
+          5280.0
+        ]
+      }
+    }
+  },
+  "pass": true,
+  "note": "Paired geometry-only experimental review; same 5m tessellation in both arms. Not performance benchmark, not real game/free explore, not physical terrain, not visual/AAA acceptance."
+}

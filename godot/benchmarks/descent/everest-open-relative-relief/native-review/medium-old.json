@@ -1,0 +1,147 @@
+{
+  "arm": "old",
+  "camera": {
+    "southwest_summit": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -1130.0,
+        3209.72998046875,
+        1130.0
+      ],
+      "target": [
+        -480.0,
+        2809.72998046875,
+        480.0
+      ]
+    },
+    "summit": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -170.0,
+        3911.033203125,
+        170.0
+      ],
+      "target": [
+        480.0,
+        3477.8798828125,
+        -480.0
+      ]
+    },
+    "uncovered": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        3150.0,
+        1396.66015625,
+        5490.0
+      ],
+      "target": [
+        3360.0,
+        1216.66015625,
+        5280.0
+      ]
+    },
+    "western_ridge": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -4010.0,
+        3161.84350585938,
+        2090.0
+      ],
+      "target": [
+        -3360.0,
+        1876.75,
+        1440.0
+      ]
+    }
+  },
+  "display": "X11",
+  "frames": {
+    "southwest_summit": {
+      "draw_calls": 18,
+      "fps": 3.0,
+      "height": 540,
+      "rendered_primitives": 153088,
+      "sha256": "2c7380b4567c08fee73568e86b05e4a5a73f24cf7cb1fd6de18710f3f1cb06b1",
+      "width": 960
+    },
+    "summit": {
+      "draw_calls": 15,
+      "fps": 2.0,
+      "height": 540,
+      "rendered_primitives": 152032,
+      "sha256": "c7c466bbd0ffd91a51d7944d8adcd7c7758315c4a556e1de154b1275f697084c",
+      "width": 960
+    },
+    "uncovered": {
+      "draw_calls": 3,
+      "fps": 3.0,
+      "height": 540,
+      "rendered_primitives": 74432,
+      "sha256": "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+      "width": 960
+    },
+    "western_ridge": {
+      "draw_calls": 11,
+      "fps": 3.0,
+      "height": 540,
+      "rendered_primitives": 77248,
+      "sha256": "b3dbbd3398e2feb790b3ef9a98cef78bced95d704e1ccc38427ca17f899b7edd",
+      "width": 960
+    }
+  },
+  "headless_geometry_only": false,
+  "pack_sha256": "4ff10943951372044e6a702f017ceca40374bbce9975e2e1dd18ac4442717a62",
+  "physical_tiles": 0,
+  "renderer": "forward_plus",
+  "scenic_tiles": 64,
+  "shader": "res://shaders/everest_geospatial.gdshader",
+  "source_relative_only": true,
+  "tiles": {
+    "southwest_summit": {
+      "changed_vertices": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "8543ad61466e40c05138101ea1cc3dedc318967359d9b325c772c31f768b021b",
+      "source_qualified_posts": 29139,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "summit": {
+      "changed_vertices": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "176a8c135a241d6f699cf54c3551c7c3b54c327c07cc69958e00c6eb860a4085",
+      "source_qualified_posts": 35579,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "uncovered": {
+      "changed_vertices": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "54cb562cea403302cb1a3fd099312fa0e7fad3542d2324d93517431acf0d88cc",
+      "source_qualified_posts": 0,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "western_ridge": {
+      "changed_vertices": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "2b69aeed48aa8459aab69a6b610bc4ea6880fa96c6a24406cae8b99468a23851",
+      "source_qualified_posts": 37237,
+      "triangles": 73728,
+      "vertex_count": 37249
+    }
+  },
+  "vertical_datum_unresolved": true,
+  "view": "medium"
+}

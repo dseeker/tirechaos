@@ -1,0 +1,49 @@
+{
+  "arm": "relative",
+  "camera": {},
+  "display": "headless",
+  "frames": {},
+  "headless_geometry_only": true,
+  "pack_sha256": "4ff10943951372044e6a702f017ceca40374bbce9975e2e1dd18ac4442717a62",
+  "physical_tiles": 0,
+  "renderer": "forward_plus",
+  "scenic_tiles": 64,
+  "shader": "res://shaders/everest_geospatial.gdshader",
+  "source_relative_only": true,
+  "tiles": {
+    "southwest_summit": {
+      "changed_vertices": 25756,
+      "max_relative_displacement_m": 26.43,
+      "mesh_sha256": "b7aa42f7a2044dd704c4b53b07744de50366c8965e0396d21a7a2cdf019009b8",
+      "source_qualified_posts": 29139,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "summit": {
+      "changed_vertices": 32979,
+      "max_relative_displacement_m": 29.59,
+      "mesh_sha256": "08cf968bd292fc5efd86313d0ce9ec14f74d1c018b5c81e85609343d4d2f6907",
+      "source_qualified_posts": 35579,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "uncovered": {
+      "changed_vertices": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "54cb562cea403302cb1a3fd099312fa0e7fad3542d2324d93517431acf0d88cc",
+      "source_qualified_posts": 0,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "western_ridge": {
+      "changed_vertices": 35295,
+      "max_relative_displacement_m": 42.7,
+      "mesh_sha256": "e3b5d629da212189cf0ca1f6a15eac2b9f340765d30f862564e780821ba12c56",
+      "source_qualified_posts": 37237,
+      "triangles": 73728,
+      "vertex_count": 37249
+    }
+  },
+  "vertical_datum_unresolved": true,
+  "view": "close"
+}
