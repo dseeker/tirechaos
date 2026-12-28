@@ -1,4 +1,5 @@
 extends SubViewportContainer
+signal detail_view_changed(enabled:bool)
 ## One isolated showroom viewport, no gameplay cameras/physics. The catalog
 ## uses baked images instead of fifteen live viewports; only the inspected
 ## tire receives this actual true-scale 3D orbit.
@@ -6,6 +7,7 @@ extends SubViewportContainer
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
 const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
+const DetailView=preload("res://scripts/garage_detail_view_review.gd")
 # Actual floor-relative human eye. No per-class camera position, FOV, zoom,
 # distance or mesh normalization. Only pitch toward the real tire center.
 const HUMAN_EYE=Vector3(0.,1.65,7.25)
@@ -20,6 +22,10 @@ const FLOOR_COLOR=Color("#526069")
 # WebGL has no physical exposure calibration; fixed renderer-specific slate
 # reflectance matches the actual native tone without any per-tire variation.
 const WEB_FLOOR_COLOR=Color("#3d4a54")
+var detail_view_review:=false
+var detail_view_active:=false
+var detail_distance:=0.0
+var detail_aspect:=1.0
 var view:SubViewport
 var model:MeshInstance3D
 var camera:Camera3D
@@ -37,6 +43,7 @@ var target_center:=Vector3.ZERO
 var primary_key:DirectionalLight3D
 var contact_key:SpotLight3D
 func _ready()->void:
+	detail_view_review=DetailView.enabled()
 	mouse_filter=MOUSE_FILTER_IGNORE
 	stretch=true
 	custom_minimum_size=Vector2(330,350)
@@ -145,6 +152,7 @@ func _ready()->void:
 	camera.look_at(Vector3(0.,FLOOR_Y+.2075,0.))
 	camera.current=true
 	resized.connect(_frame_showroom)
+	if detail_view_review:view.size_changed.connect(_frame_showroom)
 	visibility_changed.connect(_visibility)
 	_frame_showroom()
 	_visibility()
@@ -168,6 +176,12 @@ func _frame_showroom()->void:
 	if not is_instance_valid(camera):return
 	camera.fov=HUMAN_FOV
 	camera.position=HUMAN_EYE
+	if detail_view_active:
+		# A narrower aspect than the explicit framing supports is a return
+		# to honest True Scale, never a hidden automatic zoom.
+		if float(view.size.x)/maxf(1.,float(view.size.y))<detail_aspect-.001:
+			detail_view_active=false;detail_distance=0.0;detail_aspect=1.0;detail_view_changed.emit(false)
+		else:camera.position=target_center+DetailView.DETAIL_DIRECTION.normalized()*detail_distance
 	if not item_id.is_empty():camera.look_at(target_center)
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
 func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
@@ -175,6 +189,20 @@ func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
 	if node is MeshInstance3D and node.mesh:
 		var box:AABB=node.mesh.get_aabb()
 		for k in 8:bounds=bounds.expand(t*box.get_endpoint(k))
+	elif node is MultiMeshInstance3D and node.multimesh and node.multimesh.mesh:
+		# Exact authored preview instance poses and actual primitive vertices.
+		# MultiMesh buffer readback is unavailable on the Dummy renderer; a
+		# rotated primitive's AABB can also overestimate floor support.
+		var poses:Array=node.get_meta("preview_instance_transforms",[])
+		var mesh:Mesh=node.multimesh.mesh
+		var vertices:=PackedVector3Array()
+		for surface in mesh.get_surface_count():
+			var arrays:=mesh.surface_get_arrays(surface)
+			if arrays.size()>Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				vertices.append_array(arrays[Mesh.ARRAY_VERTEX])
+		for pose in poses:
+			var instance_transform:Transform3D=t*pose
+			for vertex in vertices:bounds=bounds.expand(instance_transform*vertex)
 	for child in node.get_children():
 		if child is Node3D:bounds=_merge_bounds(child,t,bounds)
 	return bounds
@@ -186,11 +214,13 @@ func _fit_floor_and_target()->void:
 	target_center=Vector3(0.,model.position.y+tire_box.get_center().y,0.)
 	_frame_showroom()
 func _visibility()->void:
+	if not is_visible_in_tree() and detail_view_active:set_detail_view(false)
 	if view:view.render_target_update_mode=(SubViewport.UPDATE_ONCE if single_frame else SubViewport.UPDATE_WHEN_VISIBLE) if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 	set_process(is_visible_in_tree() and not single_frame)
 func display_tire(id:String,design:int=0,level:int=0)->void:
 	if id==item_id and design==design_id and level==fitting_level:return
 	var spec:=Art.lookup(id);var changed:=id!=item_id
+	if changed and detail_view_active:set_detail_view(false)
 	if changed:
 		item_id=id;model.mesh=Art.build(spec,128 if single_frame else 192)
 		model.scale=Vector3.ONE;angle=0.0
@@ -200,10 +230,24 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		fitting_level=level
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null
 		if level>0:
-			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id);model.add_child(fitting_visual)
+			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id,true);model.add_child(fitting_visual)
 	_fit_floor_and_target()
 	_pose()
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
+func set_detail_view(enabled:bool)->bool:
+	var previous:=detail_view_active
+	if enabled:
+		if not detail_view_review or not is_instance_valid(model) or not model.mesh or not is_instance_valid(view):return false
+		if detail_view_active:return true
+		var box:=model.mesh.get_aabb()
+		detail_aspect=minf(DetailView.DETAIL_MIN_ASPECT,float(view.size.x)/maxf(1.,float(view.size.y)))
+		detail_distance=DetailView.camera_distance(box,detail_aspect,HUMAN_FOV,box.get_center())
+		detail_view_active=true
+	else:
+		detail_view_active=false;detail_distance=0.0;detail_aspect=1.0
+	_frame_showroom()
+	if previous!=detail_view_active:detail_view_changed.emit(detail_view_active)
+	return detail_view_active==enabled
 func _pose()->void:
 	model.rotation.y=deg_to_rad(27.0)+sin(angle)*.48
 	model.rotation.x=0.0 # upright tire stays physically floor-supported
