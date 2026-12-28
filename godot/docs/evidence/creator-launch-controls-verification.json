@@ -1,0 +1,764 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "original_audit": [
+    {
+      "heading": 29.0,
+      "heading_slider": 29.0,
+      "launches": 0,
+      "layout": 1,
+      "mass": 0.0,
+      "power_model": 14.0,
+      "running": false,
+      "slider_max": 14.0,
+      "slider_value": 14.0,
+      "step": "before",
+      "tire_id": "ultra_mining_truck"
+    },
+    {
+      "heading": 29.0,
+      "heading_slider": 29.0,
+      "launches": 1,
+      "layout": 1,
+      "mass": 4700.0,
+      "power_model": 7.0,
+      "running": true,
+      "slider_max": 14.0,
+      "slider_value": 14.0,
+      "step": "launched",
+      "tire_id": "ultra_mining_truck",
+      "velocity": [
+        6.10857105255127,
+        -0.163574606180191,
+        3.38603591918945
+      ]
+    },
+    {
+      "heading": 29.0,
+      "heading_slider": 29.0,
+      "launches": 1,
+      "layout": 1,
+      "mass": 4700.0,
+      "power_model": 7.0,
+      "running": false,
+      "slider_max": 14.0,
+      "slider_value": 14.0,
+      "step": "legacy-restored",
+      "tire_id": "",
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "heading": 29.0,
+      "heading_slider": 29.0,
+      "launches": 1,
+      "layout": 1,
+      "mass": 4700.0,
+      "power_model": 7.0,
+      "running": false,
+      "slider_max": 14.0,
+      "slider_value": 14.0,
+      "step": "final",
+      "tire_id": "",
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "actual_active_checks": {
+    "developer": 83,
+    "ordinary": 38
+  },
+  "active_input": {
+    "active-dev": {
+      "assertions": 83,
+      "actual_snapshots": [
+        {
+          "heading": 30.0,
+          "heading_slider": 30.0,
+          "launches": 0,
+          "layout": 1,
+          "mass": 0.0,
+          "power_model": 7.0,
+          "running": false,
+          "slider_max": 7.0,
+          "slider_value": 7.0,
+          "step": "before",
+          "tire_id": "ultra_mining_truck"
+        },
+        {
+          "heading": 30.0,
+          "heading_slider": 30.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": true,
+          "slider_max": 7.0,
+          "slider_value": 7.0,
+          "step": "launched",
+          "tire_id": "ultra_mining_truck",
+          "velocity": [
+            5.99432373046875,
+            -0.814203023910522,
+            3.46082425117493
+          ]
+        },
+        {
+          "heading": 30.0,
+          "heading_slider": 30.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 7.0,
+          "step": "legacy-restored",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "heading": -120.0,
+          "heading_slider": -120.0,
+          "launches": 2,
+          "layout": 1,
+          "mass": 20.0,
+          "power_model": 6.5,
+          "running": false,
+          "slider_max": 7.0,
+          "slider_value": 6.5,
+          "step": "final",
+          "tire_id": "ultra_mining_truck",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "actual_launch_payloads": [
+        {
+          "heading": 30.0,
+          "mass": 4700.0,
+          "position": [
+            -8.0,
+            12.0845003128052,
+            0.0
+          ],
+          "power": 7.0,
+          "type": "Ultra Mining Truck"
+        },
+        {
+          "heading": -120.0,
+          "mass": 20.0,
+          "position": [
+            -8.0,
+            10.4700002670288,
+            0.0
+          ],
+          "power": 6.5,
+          "type": "Standard"
+        }
+      ],
+      "actual_result_payloads": [
+        {
+          "contacts": 0,
+          "position": [
+            -7.34841251373291,
+            12.0227222442627,
+            0.376194179058075
+          ],
+          "time": 0.116666666666667,
+          "total_contacts": 0
+        },
+        {
+          "contacts": 0,
+          "position": [
+            -8.13474082946777,
+            10.4597940444946,
+            -0.233378425240517
+          ],
+          "time": 0.05,
+          "total_contacts": 0
+        }
+      ],
+      "whole_log_sha256": "29347ccf5345e7dc02d14c55d89eacb54171fb1431817e851faa3f9eea6f2ae6"
+    },
+    "active-ordinary": {
+      "assertions": 38,
+      "actual_snapshots": [
+        {
+          "heading": 30.0,
+          "heading_slider": 30.0,
+          "launches": 0,
+          "layout": 1,
+          "mass": 0.0,
+          "power_model": 13.0,
+          "running": false,
+          "slider_max": 13.0,
+          "slider_value": 13.0,
+          "step": "before",
+          "tire_id": "child_bike"
+        },
+        {
+          "heading": 30.0,
+          "heading_slider": 30.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 0.360000014305115,
+          "power_model": 13.0,
+          "running": true,
+          "slider_max": 13.0,
+          "slider_value": 13.0,
+          "step": "launched",
+          "tire_id": "child_bike",
+          "velocity": [
+            11.1323146820068,
+            -0.814203023910522,
+            6.42724514007568
+          ]
+        },
+        {
+          "heading": 30.0,
+          "heading_slider": 30.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 0.360000014305115,
+          "power_model": 13.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 13.0,
+          "step": "legacy-restored",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "heading": -120.0,
+          "heading_slider": -120.0,
+          "launches": 2,
+          "layout": 1,
+          "mass": 20.0,
+          "power_model": 12.5,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 12.5,
+          "step": "final",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "actual_launch_payloads": [
+        {
+          "heading": 30.0,
+          "mass": 0.36,
+          "position": [
+            -8.0,
+            10.2775001525879,
+            0.0
+          ],
+          "power": 13.0,
+          "type": "Child's Bicycle"
+        },
+        {
+          "heading": -120.0,
+          "mass": 20.0,
+          "position": [
+            -8.0,
+            10.4700002670288,
+            0.0
+          ],
+          "power": 12.5,
+          "type": "Standard"
+        }
+      ],
+      "actual_result_payloads": [
+        {
+          "contacts": 0,
+          "position": [
+            -6.78991031646729,
+            10.2157220840454,
+            0.698646366596222
+          ],
+          "time": 0.116666666666667,
+          "total_contacts": 0
+        },
+        {
+          "contacts": 0,
+          "position": [
+            -8.25911712646484,
+            10.4597940444946,
+            -0.448804616928101
+          ],
+          "time": 0.05,
+          "total_contacts": 0
+        }
+      ],
+      "whole_log_sha256": "ccbd85979b018e7f050def3d5cafe24341fc6c16c056b749f75d4c1039d038c1"
+    },
+    "off-dev": {
+      "assertions": 22,
+      "actual_snapshots": [
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 0,
+          "layout": 1,
+          "mass": 0.0,
+          "power_model": 14.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "before",
+          "tire_id": "ultra_mining_truck"
+        },
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": true,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "launched",
+          "tire_id": "ultra_mining_truck",
+          "velocity": [
+            6.10857105255127,
+            -0.163574606180191,
+            3.38603591918945
+          ]
+        },
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "legacy-restored",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "final",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "actual_launch_payloads": [
+        {
+          "heading": 29.0,
+          "mass": 4700.0,
+          "position": [
+            -8.0,
+            12.0845003128052,
+            0.0
+          ],
+          "power": 7.0,
+          "type": "Ultra Mining Truck"
+        }
+      ],
+      "actual_result_payloads": [
+        {
+          "contacts": 0,
+          "position": [
+            -7.74576234817505,
+            12.0742874145508,
+            0.14092630147934
+          ],
+          "time": 0.05,
+          "total_contacts": 0
+        }
+      ],
+      "whole_log_sha256": "55da26c57c25b5a1a4ca64bc762fc2525d3f192b88829378e44164e19ddc6146"
+    },
+    "negative-dev": {
+      "assertions": 22,
+      "actual_snapshots": [
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 0,
+          "layout": 1,
+          "mass": 0.0,
+          "power_model": 14.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "before",
+          "tire_id": "ultra_mining_truck"
+        },
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": true,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "launched",
+          "tire_id": "ultra_mining_truck",
+          "velocity": [
+            6.10857105255127,
+            -0.163574606180191,
+            3.38603591918945
+          ]
+        },
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "legacy-restored",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "heading": 29.0,
+          "heading_slider": 29.0,
+          "launches": 1,
+          "layout": 1,
+          "mass": 4700.0,
+          "power_model": 7.0,
+          "running": false,
+          "slider_max": 14.0,
+          "slider_value": 14.0,
+          "step": "final",
+          "tire_id": "",
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "actual_launch_payloads": [
+        {
+          "heading": 29.0,
+          "mass": 4700.0,
+          "position": [
+            -8.0,
+            12.0845003128052,
+            0.0
+          ],
+          "power": 7.0,
+          "type": "Ultra Mining Truck"
+        }
+      ],
+      "actual_result_payloads": [
+        {
+          "contacts": 0,
+          "position": [
+            -7.74576234817505,
+            12.0742874145508,
+            0.14092630147934
+          ],
+          "time": 0.05,
+          "total_contacts": 0
+        }
+      ],
+      "whole_log_sha256": "55da26c57c25b5a1a4ca64bc762fc2525d3f192b88829378e44164e19ddc6146"
+    }
+  },
+  "prior_exact_regression": {
+    "active": {
+      "physics_assertions": 22,
+      "physics_whole_log_byte_identical": true,
+      "exact_ordered_physical_events": [
+        [
+          "layout_import",
+          {
+            "objects": 4
+          }
+        ],
+        [
+          "sandbox_launch",
+          {
+            "heading": 0.0,
+            "mass": 20.0,
+            "position": [
+              -8.0,
+              15.4700002670288,
+              0.0
+            ],
+            "power": 12.0,
+            "type": "Standard"
+          }
+        ],
+        [
+          "sandbox_contact",
+          {
+            "position": [
+              3.3231840133667,
+              12.2637538909912,
+              -0.0255482830107212
+            ],
+            "prop": "Prop_000",
+            "speed": 8.6363353729248
+          }
+        ],
+        [
+          "sandbox_result",
+          {
+            "contacts": 1,
+            "position": [
+              55.0210800170898,
+              0.200334891676903,
+              1.18828213214874
+            ],
+            "time": 7.27500000000015,
+            "total_contacts": 1
+          }
+        ],
+        [
+          "sandbox_launch",
+          {
+            "heading": 25.0,
+            "mass": 28.0,
+            "position": [
+              -8.0,
+              15.539999961853,
+              0.0
+            ],
+            "power": 12.0,
+            "type": "Rocket"
+          }
+        ],
+        [
+          "sandbox_result",
+          {
+            "contacts": 0,
+            "position": [
+              55.0769195556641,
+              0.302720338106155,
+              19.1748180389404
+            ],
+            "time": 5.68333333333341,
+            "total_contacts": 1
+          }
+        ]
+      ],
+      "navigation_assertions": 13,
+      "navigation_whole_log_byte_identical": false
+    },
+    "off": {
+      "physics_assertions": 22,
+      "physics_whole_log_byte_identical": true,
+      "exact_ordered_physical_events": [
+        [
+          "layout_import",
+          {
+            "objects": 4
+          }
+        ],
+        [
+          "sandbox_launch",
+          {
+            "heading": 0.0,
+            "mass": 20.0,
+            "position": [
+              -8.0,
+              15.4700002670288,
+              0.0
+            ],
+            "power": 12.0,
+            "type": "Standard"
+          }
+        ],
+        [
+          "sandbox_contact",
+          {
+            "position": [
+              3.3231840133667,
+              12.2637538909912,
+              -0.0255482830107212
+            ],
+            "prop": "Prop_000",
+            "speed": 8.6363353729248
+          }
+        ],
+        [
+          "sandbox_result",
+          {
+            "contacts": 1,
+            "position": [
+              55.0210800170898,
+              0.200334891676903,
+              1.18828213214874
+            ],
+            "time": 7.27500000000015,
+            "total_contacts": 1
+          }
+        ],
+        [
+          "sandbox_launch",
+          {
+            "heading": 25.0,
+            "mass": 28.0,
+            "position": [
+              -8.0,
+              15.539999961853,
+              0.0
+            ],
+            "power": 12.0,
+            "type": "Rocket"
+          }
+        ],
+        [
+          "sandbox_result",
+          {
+            "contacts": 0,
+            "position": [
+              55.0769195556641,
+              0.302720338106155,
+              19.1748180389404
+            ],
+            "time": 5.68333333333341,
+            "total_contacts": 1
+          }
+        ]
+      ],
+      "navigation_assertions": 13,
+      "navigation_whole_log_byte_identical": true
+    },
+    "negative": {
+      "physics_assertions": 22,
+      "physics_whole_log_byte_identical": true,
+      "exact_ordered_physical_events": [
+        [
+          "layout_import",
+          {
+            "objects": 4
+          }
+        ],
+        [
+          "sandbox_launch",
+          {
+            "heading": 0.0,
+            "mass": 20.0,
+            "position": [
+              -8.0,
+              15.4700002670288,
+              0.0
+            ],
+            "power": 12.0,
+            "type": "Standard"
+          }
+        ],
+        [
+          "sandbox_contact",
+          {
+            "position": [
+              3.3231840133667,
+              12.2637538909912,
+              -0.0255482830107212
+            ],
+            "prop": "Prop_000",
+            "speed": 8.6363353729248
+          }
+        ],
+        [
+          "sandbox_result",
+          {
+            "contacts": 1,
+            "position": [
+              55.0210800170898,
+              0.200334891676903,
+              1.18828213214874
+            ],
+            "time": 7.27500000000015,
+            "total_contacts": 1
+          }
+        ],
+        [
+          "sandbox_launch",
+          {
+            "heading": 25.0,
+            "mass": 28.0,
+            "position": [
+              -8.0,
+              15.539999961853,
+              0.0
+            ],
+            "power": 12.0,
+            "type": "Rocket"
+          }
+        ],
+        [
+          "sandbox_result",
+          {
+            "contacts": 0,
+            "position": [
+              55.0769195556641,
+              0.302720338106155,
+              19.1748180389404
+            ],
+            "time": 5.68333333333341,
+            "total_contacts": 1
+          }
+        ]
+      ],
+      "navigation_assertions": 13,
+      "navigation_whole_log_byte_identical": true
+    }
+  },
+  "shared_source_blobs": {
+    "scripts/golf_timing_hud.gd": "1e29db2afd04894dd7abc43f1cb5375181ba781c",
+    "scripts/mode_tire_selection.gd": "d4cd7d2ae1dbf035d50d3af294f8ac3e10cb447c",
+    "scripts/career_runtime.gd": "4a0b311c77ba812e2ab946de1847e0f9106fb6cb",
+    "scripts/career_progress.gd": "818bb6a2a28ce219ace6cad022c1c4c4b456c458",
+    "scripts/tire_spec.gd": "b4ad534712a30bdf69cc495de8d57f45e6dcc96b",
+    "scenes/chaos_creator.tscn": "55f9c595d9209dd52a4bd66ed3bc9d8af8b853e9"
+  },
+  "rendered_qualification": false,
+  "total_candidate_assertions": 270
+}

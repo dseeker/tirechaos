@@ -29,6 +29,8 @@ var camera_choice:=0
 var skate:=SkateCameraRig.new()
 var foley:DescentAudio
 const TireSelection=preload("res://scripts/mode_tire_selection.gd")
+const LaunchControlsReview=preload("res://scripts/creator_launch_controls_review.gd")
+const TimingControls=preload("res://scripts/golf_timing_hud.gd")
 var choice:=TireSelection.new()
 var current_tire:=0
 var tire_choice_label:Label
@@ -36,6 +38,13 @@ var legacy_picker:OptionButton
 var current_kind:=0
 var power:=2.0
 var heading:=0.0
+var launch_controls_review:=false
+var power_slider:HSlider
+var heading_slider:HSlider
+var launch_power_readout:Label
+var launch_heading_readout:Label
+var launch_meter:Control
+var launch_dial:Control
 var running:=false
 var launches:=0
 var hits:=0
@@ -56,6 +65,7 @@ var editor_panel:PanelContainer
 var editor_scroll:ScrollContainer
 
 func _ready() -> void:
+	launch_controls_review=LaunchControlsReview.enabled()
 	trace.start()
 	_setup_light()
 	terrain=Node3D.new()
@@ -258,6 +268,7 @@ func choose_tire(id:String)->bool:
 	if running or not choice.choose(id):return false
 	if is_instance_valid(legacy_picker):legacy_picker.disabled=not id.is_empty()
 	if is_instance_valid(tire_choice_label):tire_choice_label.text=choice.description().replace("SCORED CHALLENGE","SANDBOX / NO CAREER RECORD").replace("TIRE-SPECIFIC LOCAL BEST","SANDBOX / NO CAREER RECORD")
+	if launch_controls_review:_sync_launch_range()
 	return true
 func selected_spec()->Dictionary:
 	return TireSpec.SPECS[current_tire] if choice.selected_id.is_empty() else choice.spec()
@@ -268,6 +279,7 @@ func launch() -> bool:
 	var spec:Dictionary=selected_spec()
 	var actual:=not choice.selected_id.is_empty()
 	if actual:power=minf(power,float(spec.max_launch_speed))
+	if launch_controls_review:_sync_launch_range()
 	tire=RigidBody3D.new()
 	tire.name="SandboxTire"
 	tire.mass=spec.mass
@@ -460,6 +472,9 @@ func _button(box:Container,text:String,callback:Callable) -> Button:
 	return b
 func _slider(box:Container,title:String,min_v:float,max_v:float,step_v:float,val:float,cb:Callable) -> HSlider:
 	var lbl:=_label(title+"  %.1f"%val,18,CYAN)
+	if launch_controls_review:
+		if title=="POWER / M/S":launch_power_readout=lbl
+		elif title=="HEADING / DEG":launch_heading_readout=lbl
 	box.add_child(lbl)
 	var s:=HSlider.new()
 	s.min_value=min_v
@@ -470,6 +485,40 @@ func _slider(box:Container,title:String,min_v:float,max_v:float,step_v:float,val
 	s.value_changed.connect(cb)
 	box.add_child(s)
 	return s
+
+func _sync_launch_range()->void:
+	if not launch_controls_review or not is_instance_valid(power_slider):return
+	var maximum:=14. if choice.selected_id.is_empty() else minf(14.,float(choice.spec().max_launch_speed))
+	var desired:=clampf(power,power_slider.min_value,maximum)
+	power_slider.max_value=maximum;power_slider.value=desired;power=power_slider.value
+	_refresh_launch_controls()
+
+func _refresh_launch_controls()->void:
+	if not launch_controls_review or not is_instance_valid(launch_meter) or not is_instance_valid(launch_dial):return
+	launch_power_readout.text="POWER / M/S  %.1f / %.1f MAX"%[power,power_slider.max_value]
+	launch_heading_readout.text="HEADING / DEG  %.0f°"%heading
+	launch_meter.set("fraction",inverse_lerp(power_slider.min_value,power_slider.max_value,power))
+	launch_dial.set("fraction",inverse_lerp(heading_slider.min_value,heading_slider.max_value,heading))
+	launch_meter.set("enabled",not running);launch_dial.set("enabled",not running)
+	launch_meter.queue_redraw();launch_dial.queue_redraw()
+
+func _add_power_meter(column:Container)->void:
+	power_slider.hide()
+	launch_meter=TimingControls.PowerMeter.new();launch_meter.name="CreatorPowerMeter";column.add_child(launch_meter)
+	launch_meter.tooltip_text="Set exact permitted launch speed. Click or drag; focus and use arrows for 0.5 m/s steps. Launch requires the explicit footer button."
+	launch_meter.connect("selected",func(t:float):if not running:power_slider.value=lerpf(power_slider.min_value,power_slider.max_value,t))
+	launch_meter.connect("stepped",func(direction:float):if not running:power_slider.value+=direction*power_slider.step)
+	power_slider.value_changed.connect(func(_value:float):_refresh_launch_controls())
+
+func _add_heading_dial(column:Container)->void:
+	heading_slider.hide()
+	launch_dial=TimingControls.AimDial.new();launch_dial.name="CreatorAimDial";launch_dial.set("full_circle",true);column.add_child(launch_dial)
+	launch_dial.custom_minimum_size.y=132.
+	launch_dial.tooltip_text="Aim any direction around the full circle. Click or drag; focus and use arrows for one-degree steps."
+	launch_dial.connect("selected",func(t:float):if not running:heading_slider.value=lerpf(heading_slider.min_value,heading_slider.max_value,t))
+	launch_dial.connect("stepped",func(direction:float):if not running:heading_slider.value+=direction*heading_slider.step)
+	heading_slider.value_changed.connect(func(_value:float):_refresh_launch_controls())
+	_sync_launch_range()
 
 func _build_ui() -> void:
 	var canvas:=CanvasLayer.new()
@@ -548,8 +597,10 @@ func _build_ui() -> void:
 	for spec in TireSpec.SPECS:legacy_picker.add_item(spec.name)
 	legacy_picker.item_selected.connect(func(i):if not running and choice.selected_id.is_empty():current_tire=i)
 	column.add_child(legacy_picker)
-	_slider(column,"POWER / M/S",2,14,0.5,power,func(v):power=v)
-	_slider(column,"HEADING / DEG",-180,180,1,heading,func(v):heading=v)
+	power_slider=_slider(column,"POWER / M/S",2,14,0.5,power,func(v):power=v)
+	if launch_controls_review:_add_power_meter(column)
+	heading_slider=_slider(column,"HEADING / DEG",-180,180,1,heading,func(v):heading=v)
+	if launch_controls_review:_add_heading_dial(column)
 	column.add_child(_label("04   PORTABLE LAYOUT CODE",24,ORANGE))
 	code_field=LineEdit.new()
 	code_field.placeholder_text="Copy or paste code"
@@ -574,6 +625,9 @@ func _update() -> void:
 	# In-play camera gets the scene back; only live status, stop and back
 	# remain visible. Editing and code import are restored on stopping.
 	if is_instance_valid(editor_scroll):editor_scroll.visible=not running
+	if launch_controls_review:
+		choice.set_editable(not running)
+		_refresh_launch_controls()
 	if is_instance_valid(editor_panel):
 		editor_panel.anchor_bottom=0.0 if running else 1.0
 		editor_panel.offset_bottom=0.0 if running else -20.0

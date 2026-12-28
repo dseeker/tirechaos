@@ -1,0 +1,17 @@
+# Chaos Creator launch controls (held review)
+
+Default off, source-only candidate. Native test flag `-- --creator-launch-controls-review`; explicit `--no-creator-launch-controls-review` wins. Equivalent source Web query `?creator-launch-controls-review=1`; explicit `no-creator-launch-controls-review=1` wins. Actual rendered native/Web gate still pending.
+
+The published Creator power slider allows a fixed 14 m/s for every tire. The real selected ultra-mining carcass caps at 7 m/s: legal pointer/keyboard test selected 14, launched at 7 and, after Stop/reselect legacy, still displayed 14 although its authoritative model retained 7. A player cannot reliably reproduce their intended setup from the old UI.
+
+The review reuses the already established shared `GolfTimingHUD.PowerMeter` and full-circle `AimDial` vertically in Creator's existing tools scroll. The old ranges remain internal authoritative step models (0.5 m/s, 1°); only their visual controls are hidden for this opt-in arm. The meter shows the current physical speed and selected tire's ceiling (existing career spec); reselecting a tire with a lower ceiling clamps the visible and model value together. Legacy range remains 2–14. The dial is a real 360° heading input. Pointer/touch and focused keyboard inputs are supported by the existing controls. The explicit fixed Launch/Stop footer remains authoritative; no hidden automatic launch, score, steering or charge timing is added. Real in-flight tools are hidden and both input controls plus tire chooser are disabled while a body runs. Default old UI and physics remain unchanged.
+
+## Actual local headless proof (not pixels)
+
+- Original legal dev selection: 4,700 kg tire showed 14.0 m/s, spawned real body at 7.0 m/s; stale 14 display while model was 7 on return to legacy. Original audit 22 checks.
+- Active review: 83 legal input checks with dev tires, 38 with ordinary child tire and real isolated saved profile. Actual all 15 class chooser caps checked under dev entitlement, 960×540/1280×720/1920×810 meter and dial reachable, keyboard step and full circle rear-left input, actual two manual launches and Stops, no mid-flight manipulation, no save mutation.
+- Actual launch traces: dev ultra at 7.0 m/s/30°, legacy at 6.5 m/s/−120°; ordinary child at 13.0 m/s/30°, legacy at 12.5 m/s/−120°. Two real launch/result events balanced in each arm. Default and explicit-negative old UI/launch audit logs exactly byte-identical to original (22 each).
+- Existing Creator tools-reachability suite 13/13 in all three candidate arms. Fixed footer rectangles identical; the larger vertical controls push portable-code field down 162 px in scroll content, but its actual focused keyboard accessibility is proven even at 960×540. No layout width growth or clickthrough.
+- Existing original genuine Creator physics/editor suite 22/22 across all three candidate arms, whole logs byte-identical, and exact ordered layout import, both actual launches/results and physical crate contact payload parity. Existing portable layout data, actual collision, foley and repeat run unchanged.
+
+Total 270 candidate assertions; no changes to shared timing HUD, actual physics solver, tire specs/material assets, terrain or score/progression. Actual native and Web render/input comparison is the next qualification before any default change. This is separate from the held Creator scenic world proposal and other mode challenges.
