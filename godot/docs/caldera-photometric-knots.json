@@ -1,0 +1,26 @@
+{
+  "source_cie_doi": "10.25039/CIE.DS.dktna2s3",
+  "source_sha256": "ee5d5d17922ae645d4af52cacf6a50bdb9385749f9d2181ca312eb2b08febac2",
+  "source_md5": "f389958555461a7d9a7562145e8ca9c0",
+  "source_table_license": "CIE 2019, CC BY-SA 4.0; https://creativecommons.org/licenses/by-sa/4.0/",
+  "model": "Planck spectral radiance integrated against CIE V(lambda) 360\u2013830nm, 1nm, 683 lm/W; graybody emissivity 0.85 assumed, no measured lava",
+  "emissivity_assumption": 0.85,
+  "temperature_c": [
+    1000,
+    1050,
+    1100,
+    1150,
+    1200,
+    1250
+  ],
+  "luminance_nit_model": [
+    372.8361573180754,
+    761.2362870659664,
+    1478.521379728775,
+    2745.687987126724,
+    4896.751154591517,
+    8419.213706722863
+  ],
+  "max_log_interpolation_relative_error_vs_1nm_integral": 0.006569627138146239,
+  "raw_table_not_distributed": true
+}

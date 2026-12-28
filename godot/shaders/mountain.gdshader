@@ -183,6 +183,7 @@ uniform vec4 caldera_visual_extent=vec4(0.0);
 #include "res://shaders/caldera_geology_material.gdshaderinc"
 #include "res://shaders/caldera_lithofacies.gdshaderinc"
 #include "res://shaders/caldera_lava_art.gdshaderinc"
+#include "res://shaders/caldera_lava_photometric.gdshaderinc"
 #include "res://shaders/kilauea_basalt_material.gdshaderinc"
 void fragment() {
     if(caldera_clip_enabled && caldera_radial) {
@@ -501,7 +502,7 @@ void fragment() {
             vec3 lava_n=normalize(mix(ln_a,ln_b,.45));
             if(caldera_lava_ropy){lava_n=lava_ropy_normal(p,field.z,lava_n,field.x,footprint);}
             col=mix(col,lava_crust_color(scan,field),flow);
-            EMISSION=flow*(caldera_lava_radiance?lava_surface_emission(p,wind_clock,footprint,field,true):lava_emission_color(field.y)*field.x*(caldera_lava_ropy?(480.0+1960.0*field.y):(720.0+2250.0*field.y)));
+            EMISSION=flow*(caldera_lava_photometry?lava_photometric_emission(p,radial_caldera_distance(p),wind_clock,footprint,field):(caldera_lava_radiance?lava_surface_emission(p,wind_clock,footprint,field,true):lava_emission_color(field.y)*field.x*(caldera_lava_ropy?(480.0+1960.0*field.y):(720.0+2250.0*field.y))));
             ROUGHNESS=mix(ROUGHNESS,mix(clamp(texture(rock_rough,uv_lava).r*.20+.73,.80,.96),caldera_lava_ropy?.30:.48,field.x),flow);
             NORMAL_MAP=mix(NORMAL_MAP,lava_n*.5+.5,flow*(1.0-field.x*.88));
             NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,.68*(1.0-smoothstep(.07,.34,footprint)),flow);

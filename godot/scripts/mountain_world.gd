@@ -605,6 +605,7 @@ func _terrain() -> void:
 			mat.set_shader_parameter("caldera_lava_refined",CalderaLavaArt.refined(regional_profile))
 			mat.set_shader_parameter("caldera_lava_ropy",CalderaLavaArt.ropy(regional_profile))
 			mat.set_shader_parameter("caldera_lava_radiance",CalderaLavaArt.radiance(regional_profile))
+			if not WebProfile.compatibility():preload("res://scripts/caldera_lava_photometric_preview.gd").bind(mat,regional_profile)
 		ground_material=mat
 		mat.set_shader_parameter("snow_line",104.0)
 		if ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg"):
