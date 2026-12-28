@@ -6,6 +6,7 @@ extends SubViewportContainer
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
 const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
+const LightingReview=preload("res://scripts/garage_studio_lighting_review.gd")
 # Actual floor-relative human eye. No per-class camera position, FOV, zoom,
 # distance or mesh normalization. Only pitch toward the real tire center.
 const HUMAN_EYE=Vector3(0.,1.65,7.25)
@@ -36,6 +37,7 @@ var local_support:AABB
 var target_center:=Vector3.ZERO
 var primary_key:DirectionalLight3D
 var contact_key:SpotLight3D
+var lighting_review_arm:=LightingReview.Arm.BASELINE
 func _ready()->void:
 	mouse_filter=MOUSE_FILTER_IGNORE
 	stretch=true
@@ -67,8 +69,11 @@ func _ready()->void:
 		world.camera_attributes=exposure
 	var observed_studio:=SourceStudio.enabled()
 	if observed_studio:SourceStudio.apply(env,world,physical)
+	lighting_review_arm=LightingReview.effective(OS.get_cmdline_user_args(),observed_studio,physical,RenderingServer.get_current_rendering_method(),OS.has_feature("web"))
+	if lighting_review_arm!=LightingReview.Arm.BASELINE:env.ambient_light_energy=LightingReview.REVIEW_AMBIENT
 	scene.add_child(world)
 	var lights:=SourceStudio.lamps() if observed_studio else [[Vector3(-36,-44,0),Color("#f9f7f2"),3.1,52000.0],[Vector3(-22,138,0),Color("#8ec9ff"),4.4,65000.0],[Vector3(-54,70,0),Color("#fcfffa"),1.65,25000.0]]
+	if lighting_review_arm==LightingReview.Arm.KEY_RIM:lights=LightingReview.lamps(lights,lighting_review_arm)
 	for lamp in lights:
 		var light:=DirectionalLight3D.new()
 		light.rotation_degrees=lamp[0]
@@ -175,6 +180,20 @@ func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
 	if node is MeshInstance3D and node.mesh:
 		var box:AABB=node.mesh.get_aabb()
 		for k in 8:bounds=bounds.expand(t*box.get_endpoint(k))
+	elif node is MultiMeshInstance3D and node.multimesh and node.multimesh.mesh:
+		# Exact authored preview instance poses and actual primitive vertices.
+		# MultiMesh buffer readback is unavailable on the Dummy renderer; a
+		# rotated primitive's AABB can also overestimate floor support.
+		var poses:Array=node.get_meta("preview_instance_transforms",[])
+		var mesh:Mesh=node.multimesh.mesh
+		var vertices:=PackedVector3Array()
+		for surface in mesh.get_surface_count():
+			var arrays:=mesh.surface_get_arrays(surface)
+			if arrays.size()>Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				vertices.append_array(arrays[Mesh.ARRAY_VERTEX])
+		for pose in poses:
+			var instance_transform:Transform3D=t*pose
+			for vertex in vertices:bounds=bounds.expand(instance_transform*vertex)
 	for child in node.get_children():
 		if child is Node3D:bounds=_merge_bounds(child,t,bounds)
 	return bounds
@@ -200,7 +219,7 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		fitting_level=level
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null
 		if level>0:
-			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id);model.add_child(fitting_visual)
+			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id,true);model.add_child(fitting_visual)
 	_fit_floor_and_target()
 	_pose()
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE

@@ -1,0 +1,75 @@
+# REVIEW DRAFT ONLY. Stored under docs, not an enabled GitHub workflow.
+# Copy into .github/workflows only after root/user reviews exact candidate
+# and approves one actual hosted software-Vulkan capture. NO release/deploy.
+name: Garage studio matched native bracket REVIEW
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed support-fix + lighting experiment composition SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  actual-native-bracket:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+      - name: Verify exact candidate and establish runner-local paths
+        env:
+          REVIEW_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$REVIEW_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$REVIEW_SHA"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "STUDIO_OUT=$RUNNER_TEMP/studio-bracket-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install existing checksum-pinned Godot
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Install and explicitly identify actual software Vulkan
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          mkdir -p "$STUDIO_OUT"
+          icd=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          test -f "$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$STUDIO_OUT/software-vulkan-device.txt" 2>&1
+          grep -Ei 'llvmpipe|lavapipe|PHYSICAL_DEVICE_TYPE_CPU' "$STUDIO_OUT/software-vulkan-device.txt"
+      - name: Import exact source into runner
+        run: godot --headless --path godot --editor --import --quit
+      - name: Actual direct Studio readbacks, sequential A B C
+        env:
+          REVIEW_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          for arm in A B C; do
+            flags=()
+            if [ "$arm" = B ]; then flags+=(--garage-studio-lighting-review); fi
+            if [ "$arm" = C ]; then flags+=(--garage-studio-rim-light-review); fi
+            mkdir -p "$STUDIO_OUT/$arm"
+            xvfb-run -a -s '-screen 0 1280x720x24' godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --path godot --fixed-fps 60 --script tests/garage_studio_lighting_bracket_qa.gd -- --source-sha="$REVIEW_SHA" --capture-dir="$STUDIO_OUT/$arm" "${flags[@]}" 2>&1 | tee "$STUDIO_OUT/$arm/raw.log"
+          done
+      - name: Exact actual software-native manifest gate
+        env:
+          REVIEW_SHA: ${{ inputs.source_sha }}
+        run: |
+          python3 godot/tests/verify_studio_lighting_bracket_native.py --root "$STUDIO_OUT" --source-sha "$REVIEW_SHA" --gpu-report "$STUDIO_OUT/software-vulkan-device.txt"
+      - name: Retain raw software-native evidence for manual visual review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: studio-light-bracket-software-vulkan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/studio-bracket-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
