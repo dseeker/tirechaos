@@ -168,7 +168,38 @@ def native_image(path,digest):
         need(im.format=="PNG" and im.size==SIZE,"matched native 720p raw image")
         return np.asarray(im.convert("RGB"),dtype=np.int16)
 
-def verify_matched_art(folder,source):
+def verified_source_roi(doc,mask_file):
+    need(sha(mask_file)==MASK and doc["mask_sha256"]==MASK,"exact independent actual hard source mask")
+    with Image.open(mask_file) as image:
+        need(image.format=="PNG" and image.size==(769,769) and image.mode=="RGBA","exact source mask type")
+        source=np.asarray(image)
+    outputs={}
+    for name in ("positive","negative"):
+        roi=np.zeros((720,1280),dtype=bool)
+        tiles=doc["hard_source_roi"][name]
+        need(len(tiles)>=4,"missing visible hard source or zero-source control samples")
+        for tile in tiles:
+            x,y,w,h=tile["rect"]
+            need(w==h==25 and 0<=x<x+w<=1280 and 0<=y<y+h<=720 and len(tile["samples"])==5,"actual sampled tile dimensions")
+            expected=[[x,y],[x+w,y],[x,y+h],[x+w,y+h],[x+13,y+13]]
+            for sample,pixel in zip(tile["samples"],expected):
+                need(sample["pixel"]==pixel and sample["group"]=="everest_snow_surface","actual first-hit terrain sample identity")
+                wx,wy,wz=sample["world"]
+                need(all(math.isfinite(v) for v in sample["world"]+sample["normal"]) and sample["normal"][1]>=.50,"actual qualified terrain sample")
+                i,j=sample["mask_post"]
+                need(i==math.floor((wx+3840)/10+.5) and j==math.floor((wz+1920)/10+.5) and 1<=i<768 and 1<=j<768,"source coordinate registration mismatch")
+                local=source[j-1:j+2,i-1:i+2]
+                if name=="positive":
+                    need(sample["class"]=="hard_both_date" and np.all(local==[255,255,0,255]),"not actual hard-qualified both-date source")
+                else:
+                    need(sample["class"]=="hard_zero" and np.all(local==0),"not actual hard-zero control")
+            need(not roi[y:y+h,x:x+w].any(),"duplicate source tile")
+            roi[y:y+h,x:x+w]=True
+        outputs[name]=roi
+    need(not (outputs["positive"] & outputs["negative"]).any(),"overlapping source controls")
+    return outputs
+
+def verify_matched_art(folder,source,mask_file):
     replay_source(folder,source)
     d=json.loads((folder/"matched-art.json").read_text())
     need(d["accepted_source"] and d["restored"] and d["terrain_nodes"]>0 and TARGET in d["target_ids"],"matched actual target and terrain source witness")
@@ -184,9 +215,15 @@ def verify_matched_art(folder,source):
     def diff(a,b):
         return np.max(np.abs(images[a]-images[b]),axis=2)
     base_noise=diff("base_a","base_repeat")
-    report={}
+    rois=verified_source_roi(d,mask_file)
+    neg=rois["negative"]
+    snow_repeat=diff("snow_a","snow_repeat")
+    negative_noise=max(float(base_noise[neg].mean()),float(snow_repeat[neg].mean()))
+    negative_delta=max(float(diff("snow_a","base_a")[neg].mean()),float(diff("snow_repeat","base_repeat")[neg].mean()))
+    need(negative_delta<=max(.5,negative_noise*2.5),"actual hard-zero source control changed beyond repeat noise")
+    report={"hard_zero_control":{"mean_delta":negative_delta,"mean_repeat_noise":negative_noise,"actual_sampled_pixels":int(neg.sum())}}
     for name in ("snow","target"):
-        roi=mask if name=="target" else ~mask
+        roi=mask if name=="target" else rois["positive"]
         repeat=diff(name+"_a",name+"_repeat")
         ab=diff(name+"_a","base_a");ab2=diff(name+"_repeat","base_repeat")
         noise=max(float(repeat[roi].mean()),float(base_noise[roi].mean()))
@@ -201,12 +238,13 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--take-dir",type=Path,required=True)
     p.add_argument("--matched-art-dir",type=Path,required=True)
+    p.add_argument("--mask-file",type=Path,required=True)
     p.add_argument("--frozen-plume-dir",type=Path,required=True)
     p.add_argument("--expect-source-sha",required=True)
     a=p.parse_args()
     try:
         result=verify(a.take_dir,a.expect_source_sha)
-        result["separate_matched_art"]=verify_matched_art(a.matched_art_dir,a.expect_source_sha)
+        result["separate_matched_art"]=verify_matched_art(a.matched_art_dir,a.expect_source_sha,a.mask_file)
         result["separate_frozen_plume"]=verify_frozen_plume(a.frozen_plume_dir,a.expect_source_sha)
         print(json.dumps(result,indent=2))
     except (ValueError,TypeError,KeyError,OSError,IndexError,AttributeError) as e:

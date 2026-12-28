@@ -25,11 +25,51 @@ func _set_arm(g:Node3D,terrain_nodes:Array[MeshInstance3D],review:ShaderMaterial
 		mi.mesh=entry.review_mesh if art_on else entry.base_mesh
 		mi.material_override=entry.review_material if art_on else entry.base_material
 		mi.scale=entry.review_scale if art_on else Vector3.ONE
-func capture(tree:SceneTree,g:Node3D,target:RigidBody3D,folder:String,snapshot:Callable)->Dictionary:
+# Same-pose actual terrain visibility witness, source hard nearest class.
+# Require tile center and corners all hit the real physical terrain FIRST,
+# and all immediate mask neighbours qualify; this avoids edge/occluder
+# contamination and does not infer a raster mask from a decorative overlay.
+func _terrain_sample(g:Node3D,camera:Camera3D,screen:Vector2,mask:Image)->Dictionary:
+	var origin:=camera.project_ray_origin(screen)
+	var direction:=camera.project_ray_normal(screen)
+	var q:=PhysicsRayQueryParameters3D.create(origin,origin+direction*6000.,31)
+	var hit:=camera.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or not hit.collider.is_in_group("everest_snow_surface"):return {}
+	var p:Vector3=hit.position;var n:Vector3=hit.normal
+	if absf(p.y-g.world.height(p.x,p.z))>.05 or n.y<.50:return {}
+	var f:=Vector2((p.x+3840.)/10.,(p.z+1920.)/10.)
+	var ij:=Vector2i(floori(f.x+.5),floori(f.y+.5))
+	if ij.x<1 or ij.y<1 or ij.x>=768 or ij.y>=768:return {}
+	var positive:=true;var negative:=true
+	for y in range(-1,2):
+		for x in range(-1,2):
+			var c:=mask.get_pixel(ij.x+x,ij.y+y)
+			positive=positive and c.r>.99 and c.g>.99 and c.b<.01 and c.a>.99
+			negative=negative and c.r<.01 and c.g<.01 and c.b<.01 and c.a<.01
+	if not positive and not negative:return {}
+	return {"pixel":[screen.x,screen.y],"world":LabTrace.vec(p),"normal":LabTrace.vec(n),"mask_post":[ij.x,ij.y],"group":"everest_snow_surface","class":"hard_both_date" if positive else "hard_zero"}
+func _source_roi(g:Node3D,camera:Camera3D,mask:Image)->Dictionary:
+	var positive:Array[Dictionary]=[];var negative:Array[Dictionary]=[]
+	var step:=32
+	for y in range(32,688,step):
+		for x in range(32,1248,step):
+			var samples:Array[Dictionary]=[];var kind:=""
+			for off:Vector2 in [Vector2(3,3),Vector2(28,3),Vector2(3,28),Vector2(28,28),Vector2(16,16)]:
+				var s:=_terrain_sample(g,camera,Vector2(x,y)+off,mask)
+				if s.is_empty() or (not kind.is_empty() and s["class"]!=kind):break
+				kind=s["class"];samples.append(s)
+			if samples.size()!=5:continue
+			var tile:Dictionary={"rect":[x+3,y+3,25,25],"samples":samples}
+			if kind=="hard_both_date":positive.append(tile)
+			elif kind=="hard_zero":negative.append(tile)
+	return {"positive":positive,"negative":negative}
+func capture(tree:SceneTree,g:Node3D,target:RigidBody3D,folder:String,snapshot:Callable,mask_path:String)->Dictionary:
 	var result:Dictionary={"accepted_source":false,"arms":[],"reason":"invalid preconditions"}
 	if DisplayServer.get_name()=="headless" or RenderingServer.get_rendering_device()==null or not snapshot.is_valid() or not is_instance_valid(target) or DirAccess.dir_exists_absolute(folder):return result
 	var review:ShaderMaterial=g.world.visual_material
-	if review.shader.resource_path!=MaterialReview.CANDIDATE:return result
+	if review.shader.resource_path!=MaterialReview.CANDIDATE or FileAccess.get_sha256(mask_path)!=MaterialReview.MASK_SHA:return result
+	var source:=Image.new()
+	if source.load(mask_path)!=OK or source.get_size()!=Vector2i(769,769) or source.get_format()!=Image.FORMAT_RGBA8:return result
 	var base:=ShaderMaterial.new();base.shader=load(MaterialReview.BASE)
 	# Exact original shader parameter set from active review adapter. Original
 	# and candidate defaults are identical apart from newly added mask uniform.
@@ -64,6 +104,16 @@ func capture(tree:SceneTree,g:Node3D,target:RigidBody3D,folder:String,snapshot:C
 	var named_roi:=_target_roi(camera,target)
 	if not camera.get_viewport().get_visible_rect().encloses(named_roi) or named_roi.get_area()<1024.:return result
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK:return result
+	var source_roi:=_source_roi(g,camera,source)
+	result["hard_source_roi"]=source_roi
+	result["mask_sha256"]=MaterialReview.MASK_SHA
+	# Both eligible visible snow and zero-source negative control required;
+	# don't silently reinterpret sky or a sparse unqualified ROI as control.
+	if source_roi.positive.size()<4 or source_roi.negative.size()<4:
+		result["reason"]="no adequate matched actual hard-qualified/negative source ROI"
+		var rejected:=FileAccess.open(folder.path_join("matched-art.json"),FileAccess.WRITE)
+		if rejected:rejected.store_string(JSON.stringify(result,"\t")+"\n")
+		return result
 	var prior_pause:=tree.paused
 	var speeds:Array[Dictionary]=[]
 	for fx in g.find_children("*","GPUParticles3D",true,false)+g.find_children("*","CPUParticles3D",true,false):

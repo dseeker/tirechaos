@@ -98,7 +98,8 @@ on every failure.
 Independent verifier res://tests/verify_everest_combined_native_gate.py
 --take-dir <moving folder> --expect-source-sha <QA child SHA>
 --matched-art-dir <separate art folder>/matched-art-separate-replay
---frozen-plume-dir <separate plume folder>/frozen-separate-replay.
+--frozen-plume-dir <separate plume folder>/frozen-separate-replay
+--mask-file <exact qualified pack PNG>.
 The original independent clock/solver/PNG verifier remains untouched; new
 copy retains same strict conditions and adds complete conservative pair and
 actual combined shader/child binding, corrects one-shot activity witness only
@@ -109,3 +110,26 @@ photorealistic acceptance are not established by this source-only gate.
 Validation now: actual Godot4.8 --check-only both helpers/native script PASS,
 actual headless native negative RC2; Python compile PASS, exact prior red
 manifest with correct source rejects independently. No new rendered images.
+
+## Hard-qualified and hard-zero visible source controls
+The separate source-matched art arm does not treat arbitrary screen remainder,
+sky, or the area outside a target as a snow ROI. At exact real paired camera
+pose, first-hit physical ray mask31 must hit actual surveyed snow terrain
+group, match terrain height within .05m, and upward normal >=.50. Tile center
+and all four corners each map to actual 10m source posts using current exact
+registered map origin; all source post +/-1 neighbours must be hard both-date
+R255/G255/B0/A255 for positive or all zero for negative. Require >=4 disjoint
+25x25 pixel sampled tiles on each side, no source-class boundary interpolation,
+no physical occluder. Independent verifier reopens exact source PNG by explicit
+--mask-file and independently checks every recorded post, all nine actual
+class bytes, finite world positions, ray sample identities and screen tile
+bounds. Snow source delta is measured ONLY on hard-qualified visible tiles.
+The hard-zero control is compared in same baseline/snow repeats and must stay
+within repeat noise (max0.5 mean RGB channel delta or 2.5x measured repeat).
+Target change remains independent in actual conservative named target ROI.
+If the matched real paired camera offers insufficient hard-zero or qualified
+visible tiles, retain new raw rejected manifest and stop; do not broaden ROI or
+pretend separately unseen source class is on screen. A separately declared
+actual wider legal gameplay matched pose would be a later candidate, not an
+automatic retry. No actual source-ray or raster evidence from this held native
+QA source yet. Source exact Godot4.8 parser clean and old actual red rejects.

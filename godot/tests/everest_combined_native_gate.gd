@@ -14,6 +14,7 @@ const MaterialReview=preload("res://scripts/everest/everest_dated_snow_material.
 const COMPOSITION_SOURCE_SHA="a94711f49319aff66147b4a3947428ad63912934"
 var matched_art_only:=false
 var mask_file_sha:=""
+var mask_file_path:=""
 var actual_binding:Dictionary={}
 const FPS:=30
 const N:=150
@@ -204,7 +205,8 @@ func run()->void:
 		if arg.begins_with(MaterialReview.DIR):
 			if not pack.is_empty():quit(2);return
 			pack=arg.trim_prefix(MaterialReview.DIR)
-	if not pack.is_empty():mask_file_sha=FileAccess.get_sha256(pack.path_join("everest-april2024-qualified-snow-class-prior.png"))
+	if not pack.is_empty():
+		mask_file_path=pack.path_join("everest-april2024-qualified-snow-class-prior.png");mask_file_sha=FileAccess.get_sha256(mask_file_path)
 	for a in args:
 		if a.begins_with("--capture-dir="):output=a.trim_prefix("--capture-dir=")
 		if a.begins_with("--capture-source-sha="):source_sha=a.trim_prefix("--capture-source-sha=")
@@ -269,7 +271,7 @@ func run()->void:
 			var seq:ImpactCinematic=g.director.impact_cinematic
 			var envelope:=PairFrame.project(g.director,g.tire.global_position,g.tire.global_basis,g.radius,float(g.spec.width),PairFrame.target_points(target))
 			if g.hit_ids.has(EXPECTED_TARGET) and seq.active and seq.paired and envelope.full and target.linear_velocity.length()>=2. and target.global_position.distance_to(chosen.target_start)>=2. and g.snow.powder.is_empty():
-				var matched:Dictionary=await ArtWitness.new().capture(self,g,target,output.path_join("matched-art-separate-replay"),_frozen_state)
+				var matched:Dictionary=await ArtWitness.new().capture(self,g,target,output.path_join("matched-art-separate-replay"),_frozen_state,mask_file_path)
 				g.trace.close()
 				var proof:=FileAccess.open(output.path_join("matched-art-separate-replay/source.json"),FileAccess.WRITE)
 				if proof:
