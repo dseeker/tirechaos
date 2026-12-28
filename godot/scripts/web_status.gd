@@ -38,6 +38,13 @@ func _ready() -> void:
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
 
+func _ultra_qa_rect(c:Control)->Array:
+	var rect:=c.get_global_rect()
+	return [rect.position.x,rect.position.y,rect.size.x,rect.size.y]
+
+func _ultra_qa_point(point:Vector2)->Array:
+	return [point.x,point.y]
+
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
@@ -72,6 +79,62 @@ func _process(delta:float) -> void:
 		"world_preview_active":WorldPreviewProfile.active(),
 		"world_preview_flags":WorldPreviewProfile.selected()
 	}
+	# Additional read-only instrumentation on this isolated QA commit only.
+	var uv:=get_viewport().get_visible_rect().size
+	var win:=get_tree().root
+	status["ultra_active"]=win.get_node("UltrawideReview").active
+	status["ultra_viewport"]=[uv.x,uv.y]
+	status["ultra_window"]=[win.size.x,win.size.y]
+	var cam:=get_viewport().get_camera_3d()
+	if is_instance_valid(cam):
+		var mid:=cam.project_ray_normal(uv*.5)
+		var upper:=cam.project_ray_normal(uv*.5+Vector2(0,-90))
+		status["ultra_projection"]={"vertical_sample_deg":rad_to_deg(mid.angle_to(upper)),"fov":cam.fov,"keep_aspect":cam.keep_aspect}
+	if "launch_controls" in scene and is_instance_valid(scene.launch_controls):
+		status["ultra_launch_rect"]=_ultra_qa_rect(scene.launch_controls)
+		status["ultra_objective_rect"]=_ultra_qa_rect(scene.objective_column)
+		status["ultra_power_rect"]=_ultra_qa_rect(scene.power_slider)
+		status["ultra_aim_rect"]=_ultra_qa_rect(scene.aim_slider)
+		status["ultra_fire_rect"]=_ultra_qa_rect(scene.launch_button)
+		status["ultra_power"]=scene.power_slider.value
+		status["ultra_aim"]=scene.aim_slider.value
+		status["ultra_radial"]=scene._radial_launch()
+		status["ultra_dragging"]=scene.dragging
+		status["ultra_drag_start"]=_ultra_qa_point(scene.drag_start)
+		status["ultra_focus"]="power" if scene.power_slider.has_focus() else ("aim" if scene.aim_slider.has_focus() else "other")
+		if is_instance_valid(scene.career_panel) and scene.career_panel.visible:
+			var gar=scene.career_panel
+			status["ultra_garage_columns"]=gar.tire_grid.columns
+			status["ultra_garage_focus"]=gar.rows.find(get_viewport().gui_get_focus_owner())
+			status["ultra_garage_catalog"]=_ultra_qa_rect(gar.catalog_scroll)
+			status["ultra_garage_hero"]=_ultra_qa_rect(gar.hero_scroll)
+			status["ultra_garage_footer"]=_ultra_qa_rect(gar.footer_controls)
+	if scene is AvalancheGame:
+		var storm:AvalancheGame=scene
+		status["ultra_storm_title"]=_ultra_qa_rect(storm.title_card)
+		status["ultra_storm_score"]=_ultra_qa_rect(storm.score_card)
+		status["ultra_storm_dock"]=_ultra_qa_rect(storm.control_dock)
+		status["ultra_storm_center_clear"]=not storm._hud_covers(uv*Vector2(.5,.32))
+		status["ultra_storm_layout"]=storm.layout.duplicate(true)
+		status["ultra_storm_preview"]=storm.preview_mode
+		status["ultra_storm_released"]=storm.released
+		status["ultra_storm_camera"]=storm.camera_mode
+		for b in storm.planning_actions.get_children():
+			if b is Button and b.text=="CLEAR":status["ultra_clear"]=_ultra_qa_point(b.get_global_rect().get_center())
+			if b is Button and b.text=="EXAMPLE":status["ultra_example"]=_ultra_qa_point(b.get_global_rect().get_center())
+			if b is Button and b.text=="PREVIEW 5":status["ultra_preview"]=_ultra_qa_point(b.get_global_rect().get_center())
+		if storm.phase=="PLANNING" and storm.layout.is_empty():
+			var found:=false
+			for dy in [-150.,-90.,0.,90.,150.]:
+				for dx in [0.,-180.,180.,-300.,300.]:
+					var point:=uv*.5+Vector2(dx,dy)
+					if storm._hud_covers(point):continue
+					var site:=storm._pointer_site(point)
+					if site.is_finite() and storm._valid_site(site,storm.brush):
+						status["ultra_storm_pick"]=_ultra_qa_point(point)
+						status["ultra_storm_site"]=_ultra_qa_point(site)
+						found=true;break
+				if found:break
 	var ui_fonts:=get_node_or_null("/root/UIFonts")
 	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
 	# Read-only actual settings UI and viewport, available solely in ?qa=1.
@@ -158,6 +221,10 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+		status["ultra_mode_focus"]=-1
+		if navigation.hub.visible:
+			for i in navigation.hub.cards.size():
+				if navigation.hub.cards[i].has_focus():status["ultra_mode_focus"]=i;break
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed

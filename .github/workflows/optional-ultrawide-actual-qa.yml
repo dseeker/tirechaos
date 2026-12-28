@@ -1,0 +1,103 @@
+name: Optional ultrawide actual native and Web QA
+on:
+  push:
+    branches: ['godot/optional-ultrawide-actual-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact Godot and import game
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+          "$G" --headless --path godot --script res://tests/ultrawide_actual_qa.gd --check-only
+      - name: Actual equal physical native window, negative then positive, real X11 inputs
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth xdotool imagemagick mesa-vulkan-drivers
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          for ARM in baseline active; do
+            mkdir -p "review/$ARM/frames" "$RUNNER_TEMP/tc-data-$ARM"
+            FLAGS=(--v04-world-preview --ultrawide-review "--trace=$PWD/review/$ARM/actual.jsonl" --trace-stride=120)
+            if [[ "$ARM" == baseline ]]; then FLAGS+=(--no-ultrawide-review); else FLAGS+=(--expect-ultra); fi
+            XDG_DATA_HOME="$RUNNER_TEMP/tc-data-$ARM" timeout 3000 xvfb-run -a -s '-screen 0 1680x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1680x720 --position 0,0 --fixed-fps 120 --script res://tests/ultrawide_actual_qa.gd -- "${FLAGS[@]}" "--capture-dir=$PWD/review/$ARM/frames" 2>&1 | tee "review/$ARM/run.log"
+            if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' "review/$ARM/run.log"; then exit 1; fi
+          done
+          python3 - <<'PY'
+          import json,math,pathlib,struct
+          p=pathlib.Path('review');data={}
+          def near(a,b,t=.00005):return abs(a-b)<t
+          def vec(a,b,t=.00005):return math.dist(a,b)<t
+          def dims(path):
+              png=path.read_bytes()[:24];assert png[:8]==b'\x89PNG\r\n\x1a\n',path
+              return list(struct.unpack('>II',png[16:24]))
+          for arm in ('baseline','active'):
+              folder=p/arm;lines=(folder/'run.log').read_text().splitlines();active=arm=='active'
+              def take(prefix):return [json.loads(l[len(prefix):]) for l in lines if l.startswith(prefix)]
+              s=take('ULTRA_SUMMARY ')[0];d=take('ULTRA_DESCENT ');storm=take('ULTRA_STORM ');frames=take('ULTRA_FRAME ')
+              assert s['failures']==0 and s['save_preserved'] and s['candidate']==active,s
+              by={v['label']:v for v in d}
+              assert by['roll48']['tick']==48 and by['roll48']['path']>0.1
+              assert len(storm)==1 and vec(storm[0]['ray'],storm[0]['placed'],.01)
+              labels={'00-ready','01-garage','02-rolling','03-mode-hub','04-storm-planning','05-storm-pointer','06-storm-preview'}
+              assert {f['label'] for f in frames}==labels,frames
+              for f in frames:
+                  assert f['window']==[1680,720],f
+                  assert f['pixels']==[1680 if active else 1280,720],f
+                  assert vec(f['viewport'],[2100 if active else 1600,900],1.1),f
+                  assert dims(folder/'frames'/f"{f['label']}.png")==f['pixels']
+                  assert dims(folder/'frames'/f"{f['label']}-physical.png")==[1680,720]
+              data[arm]={'summary':s,'descent':by,'drag':take('ULTRA_DRAG ')[0],'garage':take('ULTRA_GARAGE ')[0],'storm':storm[0],'frames':frames}
+          a=data['baseline'];b=data['active']
+          assert a['garage']['columns']==2 and b['garage']['columns']==3
+          for label in ('ready','drag','roll48'):
+              d,e=a['descent'][label],b['descent'][label]
+              assert d['state']==e['state'] and d['tick']==e['tick'] and d['score']==e['score']
+              for k in ('power','aim','path'):assert near(d[k],e[k]),(label,k,d,e)
+              for k in ('position','velocity','spin'):assert vec(d[k],e[k]),(label,k,d,e)
+          for k in ('fov','vertical_sample_deg','horizontal_sample_deg'):assert near(a['descent']['ready']['camera'][k],b['descent']['ready']['camera'][k],.001)
+          assert vec(a['descent']['ready']['camera']['position'],b['descent']['ready']['camera']['position'])
+          assert vec(a['storm']['center_offset'],b['storm']['center_offset'],.01) and vec(a['storm']['ray'],b['storm']['ray'],.01)
+          assert near(a['drag']['power'],b['drag']['power']) and near(a['drag']['aim'],b['drag']['aim'])
+          (p/'summary.json').write_text(json.dumps(data,indent=2))
+          print('Exact matched native drag, projection, physical tick, real map placement and full physical frames')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultrawide-native-actual
+          path: review/
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Export once, compare actual two Chromium canvas inputs
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" --world-preview 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          timeout 4200 python3 godot/tools/qa_ultrawide_browser.py "$RUNNER_TEMP/web" review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultrawide-browser-actual
+          path: review/
