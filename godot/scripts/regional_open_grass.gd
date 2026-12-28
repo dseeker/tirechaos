@@ -17,6 +17,12 @@ var trails:OpenGrassTreadAtlas
 var clock:=0.
 var contact_ground:ShaderMaterial
 var ground_contact_requested:=false
+var mapped_population_requested:=false
+var mapped_population_active:=false
+# Original observed class likelihood and true contact eligibility do not
+# change. This is a separate optional visual population budget for the
+# saturated mapped Irish near-ring, under original global renderer caps.
+const MAPPED_POPULATION_SCALE:=.50
 var total_candidate_queries:=0
 var exact_root_queries:=0
 func configure(owner:Node)->void:
@@ -38,6 +44,8 @@ func configure(owner:Node)->void:
  # A separate, negative-wins dependent opt-in. Unsupported live terrain
  # materials cannot report a working bridge or receive stray parameters.
  var args:=OS.get_cmdline_user_args()
+ mapped_population_requested="--open-grass-mapped-population" in args and not "--no-open-grass-mapped-population" in args
+ mapped_population_active=mapped_population_requested and profile is IrishMappedTerrain and profile.loaded and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args
  ground_contact_requested="--open-grass-ground-contact" in args and not "--no-open-grass-ground-contact" in args
  var ground:ShaderMaterial=world.ground_material
  if ground_contact_requested and ground!=null and ground.shader!=null and ground.shader.resource_path in ["res://shaders/regional_landcover.gdshader","res://shaders/regional_landcover_web.gdshader","res://shaders/irish_mapped_landcover.gdshader","res://shaders/irish_mapped_landcover_compat.gdshader"]:
@@ -116,6 +124,7 @@ func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
    var cover:=samples[at].lerp(samples[at+1],f.x).lerp(samples[at+habitat_grid+1].lerp(samples[at+habitat_grid+2],f.x),f.y)
    var detail:float=eco.fine_noise.get_noise_2dv(p)*.5+.5
    var density:=cover.r*lerpf(.72,1.18,detail)
+   if mapped_population_active:density*=MAPPED_POPULATION_SCALE
    if chance>density:continue
    if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not eco._is_clear(p) or world.in_lake(p.x,p.y):continue
    if profile is IrishMappedTerrain and not profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:continue
@@ -133,4 +142,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","mapped_population_requested":mapped_population_requested,"mapped_population_active":mapped_population_active,"mapped_population_scale":MAPPED_POPULATION_SCALE if mapped_population_active else 1.,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}

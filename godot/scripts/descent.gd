@@ -587,6 +587,12 @@ func prepare() -> void:
 	camera.reset_transient()
 	camera.last_forward=Vector3(cos(aim),0,sin(aim))
 	camera.update_camera(0.016,tire.position,Vector3.ZERO,false,world)
+	# A legal mapped source launch must have actual on-camera turf committed
+	# before release; source probability, tire placement and collision unchanged.
+	if is_instance_valid(world.regional_upland_landscape):
+		var ecology:RegionalGroundEcology=world.regional_upland_landscape.ground_ecology
+		if is_instance_valid(ecology) and is_instance_valid(ecology.open_grass) and ecology.open_grass.mapped_population_active:
+			ecology.sync(camera.global_position,true)
 	event_label.text="LINE UP YOUR SHOT"
 	_draw_aim()
 	_update_hud()
