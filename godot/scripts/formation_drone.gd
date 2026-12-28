@@ -15,10 +15,12 @@ var elevation_deg:=0.0
 var in_front:=0.0
 var cameraman:=CameramanFormationBackend.new()
 var backend_active:=false
+var camera_safety_rejected:=false
 
 func stop() -> void:
 	active=false
 	backend_active=false
+	camera_safety_rejected=false
 	cameraman.reset()
 
 func _height_safe(p:Vector3,height_query:Callable,margin:float)->Vector3:
@@ -99,7 +101,14 @@ func step(camera:Camera3D,subject:Vector3,velocity:Vector3,radius:float,real_dt:
 		var hit:=camera.get_world_3d().direct_space_state.intersect_ray(ray)
 		if not hit.is_empty():
 			next=_height_safe(hit.position-travel.normalized()*margin,height_query,margin)
-	if backend_active:next=cameraman.safe_travel(camera,camera.global_position,next,height_query,margin)
+	camera_safety_rejected=false
+	if backend_active:
+		var safe:=cameraman.safe_travel(camera,camera.global_position,next,height_query,margin)
+		if safe.is_finite():next=safe
+		else:
+			# An impossible local escape must never write an invalid or known
+			# blocked new pose. Keep finite output and retry next real frame.
+			camera_safety_rejected=true;backend_active=false;next=camera.global_position
 	camera.global_position=next
 	# Smooth orientation too, not just position. Aim space moves with the
 	# actual body; modest lead leaves room for its motion.
@@ -116,4 +125,10 @@ func step(camera:Camera3D,subject:Vector3,velocity:Vector3,radius:float,real_dt:
 	in_front=last_offset.dot(Vector3(cos(yaw),0,sin(yaw)))
 
 func snapshot()->Dictionary:
-	return {"active":active,"seconds":elapsed,"distance_m":measured_distance,"elevation_deg":elevation_deg,"ahead_m":in_front,"backend":"cameraman" if backend_active else "legacy","cameraman":cameraman.snapshot() if backend_active else {}}
+	var result:Dictionary={"active":active,"seconds":elapsed,"distance_m":measured_distance,"elevation_deg":elevation_deg,"ahead_m":in_front,"backend":"cameraman" if backend_active else "legacy","cameraman":cameraman.snapshot() if backend_active else {}}
+	# Preserve the legacy/ordinary output schema unless a real optional
+	# safety rejection happens. Never report the rejected output as clear.
+	if camera_safety_rejected:
+		result["camera_safety_rejected"]=true
+		result["cameraman_rejected"]=cameraman.snapshot()
+	return result

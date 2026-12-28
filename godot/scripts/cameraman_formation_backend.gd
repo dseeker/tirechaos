@@ -19,6 +19,9 @@ var sweep_samples:=0
 var sweep_limited:=0
 var fallback_count:=0
 var last_clear:=true
+var has_clear_position:=false
+var recovery_count:=0
+var unresolved_count:=0
 var last_raw_offset:=Vector3.ZERO
 var last_position:=Vector3.ZERO
 var last_focus:=Vector3.ZERO
@@ -32,6 +35,7 @@ static func requested(camera:Camera3D)->bool:
 func reset()->void:
 	active=false
 	orbit_samples=0;aim_samples=0;sweep_samples=0;sweep_limited=0;fallback_count=0;last_clear=true
+	has_clear_position=false;recovery_count=0;unresolved_count=0
 	if is_instance_valid(virtual_camera):virtual_camera.previous_state_is_valid=false
 
 func _ensure(camera:Camera3D)->bool:
@@ -107,11 +111,58 @@ func _floor(position:Vector3,height_query:Callable,margin:float)->Vector3:
 	if height_query.is_valid():position.y=maxf(position.y,float(height_query.call(position.x,position.z))+margin)
 	return position
 
+# Record only positions independently confirmed clear by the actual query.
+func _remember_clear(position:Vector3)->Vector3:
+	last_clear=true;has_clear_position=true;last_position=position
+	return position
+
+func _subject_visible(camera:Camera3D,position:Vector3,margin:float)->bool:
+	if not is_instance_valid(anchor):return false
+	var origin:=anchor.global_position+Vector3.UP*minf(margin*.2,.2)
+	if origin.distance_to(position)<margin*1.5:return false
+	var ray:=PhysicsRayQueryParameters3D.create(origin,position,1)
+	return camera.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _recover_blocked(camera:Camera3D,from:Vector3,to:Vector3,height_query:Callable,margin:float)->Vector3:
+	# An overlapping start (streamed geometry, moved scenery or an unusual
+	# subject reset) can make a regular Jolt cast return a fully blocked
+	# endpoint. Only then seek a bounded sphere-clear recovery. Prefer a
+	# previous verified pose or an escape on the real subject side, rather
+	# than accepting a blocked result or jumping across a clear wall.
+	fallback_count+=1
+	var candidates:Array[Vector3]=[]
+	if has_clear_position and last_position.distance_to(from)<=12.5:
+		candidates.append(last_position)
+	var toward:=Vector3.FORWARD
+	if is_instance_valid(anchor):
+		var delta:=anchor.global_position-to;delta.y=0.0
+		if delta.length_squared()>.001:toward=delta.normalized()
+	var side:=toward.cross(Vector3.UP).normalized()
+	var directions:Array[Vector3]=[toward,Vector3.UP,side,-side,-toward,(toward+side).normalized(),(toward-side).normalized(),(-toward+side).normalized(),(-toward-side).normalized()]
+	for radius:float in [2.7,5.4,10.8]:
+		for direction in directions:candidates.append(to+direction*radius)
+	var first_clear:=Vector3.INF
+	for candidate in candidates:
+		var position:=_floor(candidate,height_query,margin)
+		if not position.is_finite() or position.distance_to(from)>12.5 or not _shape_clear(camera,position):continue
+		if not first_clear.is_finite():first_clear=position
+		if _subject_visible(camera,position,margin):
+			recovery_count+=1
+			return _remember_clear(position)
+	if first_clear.is_finite():
+		recovery_count+=1
+		return _remember_clear(first_clear)
+	# No finite clear result within the bounded recovery search. The caller
+	# must keep its existing finite output instead of applying this sentinel.
+	last_clear=false;unresolved_count+=1
+	return Vector3.INF
+
 func safe_travel(camera:Camera3D,from:Vector3,to:Vector3,height_query:Callable,margin:float)->Vector3:
 	if not is_instance_valid(virtual_camera):return to
 	var travel:=to-from
 	if travel.length()<.001:
-		last_clear=_shape_clear(camera,to);last_position=to;return to
+		if _shape_clear(camera,to):return _remember_clear(to)
+		return _recover_blocked(camera,from,to,height_query,margin)
 	var q:=PhysicsShapeQueryParameters3D.new();q.shape=probe
 	q.collision_mask=1;q.transform=Transform3D(Basis.IDENTITY,from)
 	var exclusions:Array[RID]=[]
@@ -130,9 +181,8 @@ func safe_travel(camera:Camera3D,from:Vector3,to:Vector3,height_query:Callable,m
 		var previous:=_floor(from,height_query,margin)
 		if not last_clear and _shape_clear(camera,previous):
 			result=previous;last_clear=true
-	if not last_clear:fallback_count+=1
-	last_position=result
-	return result
+	if not last_clear:return _recover_blocked(camera,from,result,height_query,margin)
+	return _remember_clear(result)
 
 func aim(camera:Camera3D,position:Vector3,focus:Vector3,real_dt:float)->Basis:
 	if not is_instance_valid(composer):return camera.global_basis
@@ -153,4 +203,4 @@ func aim(camera:Camera3D,position:Vector3,focus:Vector3,real_dt:float)->Basis:
 	return basis
 
 func snapshot()->Dictionary:
-	return {"active":active,"source_commit":SOURCE_COMMIT,"orbit_samples":orbit_samples,"aim_samples":aim_samples,"sweep_samples":sweep_samples,"sweep_limited":sweep_limited,"fallback_count":fallback_count,"sphere_clear":last_clear,"raw_offset":LabTrace.vec(last_raw_offset),"safe_position":LabTrace.vec(last_position),"actual_focus":LabTrace.vec(last_focus),"body_component":"CameramanOrbitalFollow.THREE_RING","aim_component":"CameramanRotationComposer","collision_query":"CameramanPhysicsQueries.cast_shape_filtered"}
+	return {"active":active,"source_commit":SOURCE_COMMIT,"orbit_samples":orbit_samples,"aim_samples":aim_samples,"sweep_samples":sweep_samples,"sweep_limited":sweep_limited,"fallback_count":fallback_count,"recovery_count":recovery_count,"unresolved_count":unresolved_count,"sphere_clear":last_clear,"raw_offset":LabTrace.vec(last_raw_offset),"safe_position":LabTrace.vec(last_position),"actual_focus":LabTrace.vec(last_focus),"body_component":"CameramanOrbitalFollow.THREE_RING","aim_component":"CameramanRotationComposer","collision_query":"CameramanPhysicsQueries.cast_shape_filtered"}
