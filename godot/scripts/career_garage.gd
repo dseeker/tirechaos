@@ -5,12 +5,21 @@ const Runtime=preload("res://scripts/career_runtime.gd")
 const Progress=Runtime.Progress
 const Art=Runtime.Art
 const Studio=preload("res://scripts/career_garage_studio.gd")
+const DetailView=preload("res://scripts/garage_detail_view_review.gd")
 const COPPER=Color("#efb276")
 const ICE=Color("#9dd8ed")
 const WHITE=Color("#f3f5f5")
 const MUTED=Color("#9caab6")
 const DISPLAY_FONT:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var game:Node3D
+var detail_view_review:=false
+var detail_view_active:=false
+var true_scale_button:Button
+var detail_view_button:Button
+var detail_controller_armed:Button
+var detail_controller_device:=-1
+var view_mode_row:HBoxContainer
+var hero_size_base:=""
 var body_layout:HBoxContainer
 var collection_column:VBoxContainer
 var hero_scroll:ScrollContainer
@@ -112,6 +121,7 @@ func accent_for(id:String,design_id:int)->Color:
 	var info:=Runtime.livery_preset(id,design_id)
 	var c:Color=info.get("accent",Color("#a6afb7"));return c
 func _ready()->void:
+	detail_view_review=DetailView.enabled()
 	color=Color("#101820")
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	var margin:=MarginContainer.new()
@@ -223,6 +233,13 @@ func _ready()->void:
 	hero_name=display_label("",42,WHITE);hero_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_name.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title_row.add_child(hero_name)
 	hero_rank=display_label("",20,COPPER);hero_rank.size_flags_vertical=Control.SIZE_SHRINK_CENTER;title_row.add_child(hero_rank)
 	hero_size=label("",15,MUTED);hero_size.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hero_header.add_child(hero_size)
+	if detail_view_review:
+		view_mode_row=HBoxContainer.new();view_mode_row.name="GarageInspectionViewModes";view_mode_row.add_theme_constant_override("separation",6);hero_header.add_child(view_mode_row)
+		true_scale_button=Button.new();true_scale_button.text="TRUE SCALE";button_skin(true_scale_button);true_scale_button.custom_minimum_size.y=34;true_scale_button.add_theme_font_size_override("font_size",15);true_scale_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;true_scale_button.tooltip_text="True scale: fixed human eye and lens, compare actual tire sizes";true_scale_button.pressed.connect(func():_set_detail_view(false));view_mode_row.add_child(true_scale_button)
+		detail_view_button=Button.new();detail_view_button.text="DETAIL VIEW";button_skin(detail_view_button);detail_view_button.custom_minimum_size.y=34;detail_view_button.add_theme_font_size_override("font_size",15);detail_view_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;detail_view_button.tooltip_text="Explicit close-up for current tire only; scale not comparable";detail_view_button.pressed.connect(func():_set_detail_view(true));view_mode_row.add_child(detail_view_button)
+		for control in [true_scale_button,detail_view_button]:
+			control.gui_input.connect(_detail_controller_input.bind(control))
+			control.focus_exited.connect(_cancel_detail_controller.bind(control))
 	hero_tabs=HBoxContainer.new();hero_tabs.name="GarageCustomizationTabs";hero_tabs.add_theme_constant_override("separation",6);hero_column.add_child(hero_tabs)
 	for idx in 3:
 		var tab:=Button.new();tab.text=["01  STYLE","02  FITTING","03  SPECS"][idx];button_skin(tab);tab.add_theme_font_override("font",DISPLAY_FONT);tab.add_theme_font_size_override("font_size",22);tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tab.pressed.connect(func():_select_preview_tab(idx));hero_tabs.add_child(tab);preview_tabs.append(tab)
@@ -255,6 +272,7 @@ func _ready()->void:
 		showroom_panel.add_child(hero_image)
 	else:
 		hero_studio=Studio.new()
+		if detail_view_review:hero_studio.detail_view_changed.connect(_studio_detail_changed)
 		hero_studio.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		showroom_panel.add_child(hero_studio)
 	detail_column=VBoxContainer.new();detail_column.name="GarageActiveCustomization"
@@ -341,6 +359,11 @@ func _ready()->void:
 	mode_note=label("",14,MUTED)
 	mode_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	contents.add_child(mode_note)
+	if detail_view_review:
+		true_scale_button.focus_neighbor_right=detail_view_button.get_path();detail_view_button.focus_neighbor_left=true_scale_button.get_path()
+		true_scale_button.focus_neighbor_bottom=preview_tabs[0].get_path();detail_view_button.focus_neighbor_bottom=preview_tabs[1].get_path()
+		preview_tabs[0].focus_neighbor_top=true_scale_button.get_path();preview_tabs[1].focus_neighbor_top=detail_view_button.get_path()
+		visibility_changed.connect(_detail_visibility_changed)
 	resized.connect(_responsive_layout);_responsive_layout();hide()
 func _select_preview_tab(index:int)->void:
 	if index<0 or index>=preview_panels.size():return
@@ -402,8 +425,44 @@ func _measure_inspection()->void:
 	var padding:=style_box.get_margin(SIDE_TOP)+style_box.get_margin(SIDE_BOTTOM)
 	var wanted:=minf(preferred,maxf(210.,hero_scroll.size.y-padding-2.)) if side_by_side else preferred
 	if hero_studio and absf(hero_studio.custom_minimum_size.y-wanted)>.5:hero_studio.custom_minimum_size.y=wanted
+	if detail_view_review and detail_view_active and hero_studio and not hero_studio.detail_view_active:
+		detail_view_active=false;_refresh_detail_indicator()
 	if hero_image and absf(hero_image.custom_minimum_size.y-wanted)>.5:hero_image.custom_minimum_size.y=wanted
 
+func _studio_detail_changed(enabled:bool)->void:
+	detail_view_active=enabled;_refresh_detail_indicator()
+func _detail_visibility_changed()->void:
+	if not is_visible_in_tree():_clear_detail_controller();_set_detail_view(false)
+func _clear_detail_controller()->void:
+	detail_controller_armed=null;detail_controller_device=-1
+func _notification(what:int)->void:
+	if what in [NOTIFICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:_clear_detail_controller()
+func _cancel_detail_controller(control:Button)->void:
+	if detail_controller_armed==control:_clear_detail_controller()
+func _detail_controller_input(event:InputEvent,control:Button)->void:
+	# Godot's project built-in ui_accept maps keyboard only. Scope A to these
+	# two visible, focused inspection controls; never remap gameplay/menu input.
+	if not event is InputEventJoypadButton or event.button_index!=JOY_BUTTON_A:return
+	if not is_visible_in_tree() or not control.is_visible_in_tree() or not control.has_focus() or control.disabled:return
+	control.accept_event()
+	if event.pressed:
+		detail_controller_armed=control;detail_controller_device=event.device
+	elif detail_controller_armed==control and detail_controller_device==event.device:
+		_clear_detail_controller()
+		_set_detail_view(control==detail_view_button)
+	else:_clear_detail_controller()
+func _set_detail_view(enabled:bool)->void:
+	if not detail_view_review:return
+	if enabled and inspected<0:return
+	if hero_studio and not hero_studio.set_detail_view(enabled):enabled=false
+	detail_view_active=enabled
+	_refresh_detail_indicator()
+func _refresh_detail_indicator()->void:
+	if not detail_view_review or not is_instance_valid(hero_size):return
+	hero_size.text=hero_size_base+("  •  DETAIL VIEW / NOT SCALE COMPARABLE" if detail_view_active else "  •  TRUE SCALE / FIXED EYE")
+	if is_instance_valid(true_scale_button):
+		true_scale_button.add_theme_stylebox_override("normal",style(Color("#40505b") if not detail_view_active else Color("#202b35"),COPPER if not detail_view_active else Color("#3d515f"),2 if not detail_view_active else 1,7))
+		detail_view_button.add_theme_stylebox_override("normal",style(Color("#40505b") if detail_view_active else Color("#202b35"),COPPER if detail_view_active else Color("#3d515f"),2 if detail_view_active else 1,7))
 func toggle()->void:
 	if visible:hide()
 	else:
@@ -421,7 +480,9 @@ func _inspect(index:int,equip:bool)->void:
 	inspected=index
 	for tab in preview_tabs:tab.focus_neighbor_left=rows[index].get_path()
 	var id:String=Progress.TIRE_IDS[index]
-	if preview_tire_id!=id:preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
+	if preview_tire_id!=id:
+		if detail_view_review:_set_detail_view(false)
+		preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
 	if equip and _can_equip(id) and id!=game.career.selected_id:game._select_tire(index)
 	_refresh_cards()
 func _refresh_cards()->void:
@@ -448,8 +509,11 @@ func _refresh_cards()->void:
 	var tier:=tier_for(inspected)
 	hero_rank.text="%02d  /  %s"%[inspected+1,tier.name];hero_rank.add_theme_color_override("font_color",tier.color)
 	hero_size.text="%s  •  %.3f m diameter  •  %.2f kg  •  %.3f m width"%[s.size,2.*float(s.radius),float(s.mass),float(s.width)]
-	if is_instance_valid(hero_studio):hero_size.text+="  •  TRUE SCALE / FIXED EYE"
-	if preview_tire_id!=id:preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
+	if detail_view_review:hero_size_base=hero_size.text;_refresh_detail_indicator()
+	elif is_instance_valid(hero_studio):hero_size.text+="  •  TRUE SCALE / FIXED EYE"
+	if preview_tire_id!=id:
+		if detail_view_review:_set_detail_view(false)
+		preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
 	_refresh_livery()
 	_refresh_fitting()
 	var equipped:=id==selected
