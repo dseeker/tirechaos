@@ -4,6 +4,7 @@ extends SceneTree
 const Runtime=preload("res://scripts/career_runtime.gd")
 const Fit=preload("res://scripts/impact_framing.gd")
 const Route=preload("res://tests/dynamic_crate_route.gd")
+const Clock=preload("res://tests/deterministic_capture_clock.gd")
 const FPS:=30
 const N:=150
 const SPEED:=100.0/3.6
@@ -29,12 +30,14 @@ var capture_tire_id:=""
 var capture_mass:=0.0
 var capture_radius:=0.0
 var capture_width:=0.0
+var capture_clock:=Clock.new()
 func _initialize()->void:call_deferred("run")
 func ticks(n:int)->void:
 	for i in n:await physics_frame
 func require(ok:bool,msg:String)->void:
 	if not ok:errors.append(msg);printerr(msg)
 func finish(code:int)->void:
+	capture_clock.restore()
 	ImpactCinematic.developer_fixed_capture_clock=false;Engine.time_scale=1.0
 	if is_instance_valid(g):g.career.cancel();g.trace.close()
 	quit(code)
@@ -97,7 +100,7 @@ func _read_events()->Array[Dictionary]:
 	return events
 func _manifest(events:Array[Dictionary])->void:
 	var rd:=RenderingServer.get_rendering_device()
-	var doc:Dictionary={"source_sha":source_sha,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"device":rd.get_device_name() if rd else RenderingServer.get_video_adapter_name(),"staged_not_natural":true,"staged_start":LabTrace.vec(staged_start),"staged_velocity":LabTrace.vec(staged_velocity),"staged_spin":LabTrace.vec(staged_spin),"actual_target_id":target_id,"actual_swept_route":route_witness,"target_initial":LabTrace.vec(target_start),"tire_id":capture_tire_id,"tire_mass_kg":capture_mass,"fps":FPS,"capture_start_engine_frame":capture_first_frame,"movie_writer_path":Engine.get_write_movie_path(),"frame_size":[1280,720],"runtime_game_director_after_release":true,"actual_runtime_events":events,"fragment_witness":fragment_motion,"rows":rows,"errors":errors,"verdict":"PASS" if errors.is_empty() else "REJECT"}
+	var doc:Dictionary={"source_sha":source_sha,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"device":rd.get_device_name() if rd else RenderingServer.get_video_adapter_name(),"staged_not_natural":true,"staged_start":LabTrace.vec(staged_start),"staged_velocity":LabTrace.vec(staged_velocity),"staged_spin":LabTrace.vec(staged_spin),"actual_target_id":target_id,"actual_swept_route":route_witness,"target_initial":LabTrace.vec(target_start),"tire_id":capture_tire_id,"tire_mass_kg":capture_mass,"fps":FPS,"actual_capture_clock":capture_clock.snapshot(),"capture_start_engine_frame":capture_first_frame,"movie_writer_path":Engine.get_write_movie_path(),"frame_size":[1280,720],"runtime_game_director_after_release":true,"actual_runtime_events":events,"fragment_witness":fragment_motion,"rows":rows,"errors":errors,"verdict":"PASS" if errors.is_empty() else "REJECT"}
 	var f:=FileAccess.open(output.path_join("take.json"),FileAccess.WRITE)
 	if f==null:require(false,"Manifest write failed");return
 	f.store_string(JSON.stringify(doc,"\t")+"\n");f.close()
@@ -142,15 +145,27 @@ func run()->void:
 	g.camera.update_camera(.016,staged_start,staged_velocity,true,g.world)
 	for c in g.find_children("*","CanvasLayer",true,false):
 		if not c is CinematicLensFX:c.visible=false
-	paused=true;await process_frame
-	need_fixed_delta(g.get_process_delta_time())
+	paused=true
+	if not capture_clock.begin():require(false,"Actual 120Hz editor capture clock unavailable");_manifest(_read_events());finish(2);return
+	for i in Clock.WARM_LIMIT:
+		await process_frame
+		var witness:=capture_clock.sample_process(g)
+		await RenderingServer.frame_post_draw
+		capture_clock.complete_frame(witness,true)
+		if capture_clock.ready():break
+	require(capture_clock.ready(),"Actual paused render preflight needs three consecutive 30fps frames with exactly four advancing physics ticks and unchanged scale")
+	print("CRATE_CAPTURE_WARMUP ",JSON.stringify(capture_clock.snapshot()))
 	if not errors.is_empty():_manifest(_read_events());finish(4);return
 	paused=false;g.tire.freeze=false;g.tire.linear_velocity=staged_velocity;staged_spin=g.tire.global_basis.z*(-CareerLaunchProfile.launch_spin(SPEED,capture_radius));g.tire.angular_velocity=staged_spin
 	g.pre_contact_speed=SPEED;g.pre_contact_dir=staged_velocity.normalized();g.cinematic_clock_usec=Time.get_ticks_usec()
 	for i in N:
 		await process_frame
 		if i==0:capture_first_frame=Engine.get_process_frames()
-		await RenderingServer.frame_post_draw;_snap(i)
+		var witness:=capture_clock.sample_process(g)
+		await RenderingServer.frame_post_draw
+		require(capture_clock.complete_frame(witness,false),"Actual captured frame cadence mismatch at frame %d"%i)
+		if not errors.is_empty():break
+		_snap(i)
 		if not errors.is_empty():break
 	g.trace.close()
 	var events:=_read_events();var hit:Dictionary={};var impact:Dictionary={};var release:Dictionary={}
@@ -160,7 +175,7 @@ func run()->void:
 		if row.event=="career_hit":hit=d
 		if row.event=="career_moving_prop_impact" and d.get("direct",false) and impact.is_empty():impact=d
 		if row.event=="career_moving_crate_release":release=d
-	require(rows.size()==N,"Exactly 150 actual consecutive 720p frames")
+	require(rows.size()==N and capture_clock.complete(N),"Exactly 150 actual consecutive native 720p frames, measured 5s unscaled total and exact 600 advancing physics ticks")
 	require(not hit.is_empty() and float(hit.get("speed_mps",0.0))>=SPEED*.90 and float(hit.get("evidence_ns",0.0))>0.0 and str(hit.get("evidence_type","")) in ["solver_manifold","solver_body_delta"],"Named actual solver contact >=90km/h with measured positive impulse")
 	require(not impact.is_empty() and float(impact.get("source_mass_kg",0.0))==capture_mass and float(impact.get("impulse_ns",0.0))>0 and not release.is_empty() and int(release.get("pieces",0))>=3,"Named direct actual moving crate fractures into real physical panels")
 	var visible_moving:=0
@@ -187,5 +202,3 @@ func run()->void:
 	require(full>=active.size()*.85 and close>=active.size()*.70 and visible_fragments_frames>=10 and min_ground>.30,"Close full tire and at least ten visually promising real fragment-pair frames, no terrain clipping")
 	_manifest(events);print("DYNAMIC CRATE TRAILER TAKE ","PASS" if errors.is_empty() else "REJECT"," target=",target_id," frames=",rows.size()," physical_panels_visible_moving=",visible_moving," visually_promising_frames=",visible_fragments_frames)
 	finish(0 if errors.is_empty() else 1)
-func need_fixed_delta(dt:float)->void:
-	require(absf(dt-1.0/FPS)<.002,"Run with actual --fixed-fps 30 process delta")
