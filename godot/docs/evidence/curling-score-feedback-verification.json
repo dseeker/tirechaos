@@ -1,0 +1,3740 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "actual_before_tactical": {
+    "active_stone_points": 100,
+    "after": [
+      20,
+      100
+    ],
+    "before": [
+      100,
+      0
+    ],
+    "hint": "+100 points  \u00b7  0.25 m from centre",
+    "visible": true
+  },
+  "actual_after_tactical": {
+    "active_stone_points": 100,
+    "after": [
+      20,
+      100
+    ],
+    "before": [
+      100,
+      0
+    ],
+    "hint": "STONE 100  \u00b7  0.25 m FROM CENTRE\nA -80  /  B +100  \u00b7  B LEAD SWING +180",
+    "visible": true
+  },
+  "actual_result_geometry": [
+    {
+      "canvas": [
+        960,
+        540
+      ],
+      "dock": [
+        710.0,
+        108.0
+      ],
+      "hint": [
+        476.0,
+        51.0
+      ],
+      "next_visible": true,
+      "visible": true
+    },
+    {
+      "canvas": [
+        1280,
+        720
+      ],
+      "dock": [
+        710.0,
+        108.0
+      ],
+      "hint": [
+        476.0,
+        51.0
+      ],
+      "next_visible": true,
+      "visible": true
+    },
+    {
+      "canvas": [
+        1920,
+        810
+      ],
+      "dock": [
+        710.0,
+        108.0
+      ],
+      "hint": [
+        476.0,
+        51.0
+      ],
+      "next_visible": true,
+      "visible": true
+    }
+  ],
+  "input_arms": {
+    "active": {
+      "assertions": 53,
+      "actual_results_exact": true,
+      "ordered_payloads_exact": true,
+      "actual_results": [
+        {
+          "aim": 0.0,
+          "hint": "STONE 0  \u00b7  15.55 m FROM CENTRE\nA +0  /  B +0  \u00b7  A LEAD SWING +0",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 3.0,
+          "result": {
+            "distance": 15.5507621765137,
+            "duration_s": 3.69166666666666,
+            "final_position": [
+              -7.55076169967651,
+              0.124999985098839,
+              3.38786942943869e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  -7.55076169967651,
+                  0.124999985098839,
+                  3.38786942943869e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 11.0281714439392
+          },
+          "tag": "neutral-minimum"
+        },
+        {
+          "aim": 0.0,
+          "hint": "STONE 100  \u00b7  0.04 m FROM CENTRE\nA +100  /  B +0  \u00b7  A LEAD SWING +100",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 7.25,
+          "result": {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          },
+          "tag": "A-centre"
+        },
+        {
+          "aim": 0.0,
+          "hint": "STONE 100  \u00b7  0.25 m FROM CENTRE\nA -80  /  B +100  \u00b7  B LEAD SWING +180",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 8.0,
+          "result": {
+            "distance": 0.245635032653809,
+            "duration_s": 5.98333333333342,
+            "final_position": [
+              8.24563503265381,
+              0.124999985098839,
+              -9.92621949080785e-07
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  9.41450691223145,
+                  0.124999985098839,
+                  1.15120928967372e-06
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  8.24563503265381,
+                  0.124999985098839,
+                  -9.92621949080785e-07
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              20,
+              100
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          },
+          "tag": "B-collision"
+        },
+        {
+          "aim": 0.0,
+          "hint": "2 strokes  \u00b7  par 2",
+          "hint_visible": true,
+          "mode": "golf",
+          "power": 2.0,
+          "result": {
+            "distance_m": 30.6763921584934,
+            "duration_s": 12.4583333333333,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 0,
+            "reached": false,
+            "reason": "OUT OF BOUNDS  +1 STROKE",
+            "score": 0,
+            "strokes": 2,
+            "success": false,
+            "tire_position": [
+              26.0035381317139,
+              -0.74044942855835,
+              -0.00955659151077271
+            ],
+            "top_speed_kmh": 17.9862361907959,
+            "total_par": 0,
+            "total_strokes": 2
+          },
+          "tag": "neutral-minimum"
+        },
+        {
+          "aim": 6.5,
+          "hint": "1 strokes  \u00b7  par 2",
+          "hint_visible": true,
+          "mode": "golf",
+          "power": 9.0,
+          "result": {
+            "distance_m": 21.6343266405165,
+            "duration_s": 2.84166666666666,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 125,
+            "reached": true,
+            "reason": "GREEN REACHED",
+            "score": 125,
+            "strokes": 1,
+            "success": true,
+            "tire_position": [
+              17.4552459716797,
+              0.750774145126343,
+              2.18901944160461
+            ],
+            "top_speed_kmh": 32.4,
+            "total_par": 2,
+            "total_strokes": 1
+          },
+          "tag": "deliberate-green"
+        }
+      ],
+      "exact_payloads": [
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 3.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              3.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 15.5507621765137,
+            "duration_s": 3.69166666666666,
+            "final_position": [
+              -7.55076169967651,
+              0.124999985098839,
+              3.38786942943869e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  -7.55076169967651,
+                  0.124999985098839,
+                  3.38786942943869e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 11.0281714439392
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 7.25,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              7.25,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 8.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              8.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "rigid_contact",
+          {
+            "body": "Tire_01",
+            "other": "Tire_02",
+            "relative_speed": 1.34956431388855
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.245635032653809,
+            "duration_s": 5.98333333333342,
+            "final_position": [
+              8.24563503265381,
+              0.124999985098839,
+              -9.92621949080785e-07
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  9.41450691223145,
+                  0.124999985098839,
+                  1.15120928967372e-06
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  8.24563503265381,
+                  0.124999985098839,
+                  -9.92621949080785e-07
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              20,
+              100
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          }
+        ],
+        [
+          "advanced_launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "TIRE GOLF",
+            "offset": 0.0,
+            "pitch": 45.0,
+            "position": [
+              -4.0,
+              2.4300000667572,
+              0.0
+            ],
+            "power": 2.0,
+            "radius": 0.4,
+            "recordless": true,
+            "stage": 1,
+            "tire_id": "",
+            "velocity": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "advanced_result",
+          {
+            "distance_m": 30.6763921584934,
+            "duration_s": 12.4583333333333,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 0,
+            "reached": false,
+            "reason": "OUT OF BOUNDS  +1 STROKE",
+            "score": 0,
+            "strokes": 2,
+            "success": false,
+            "tire_position": [
+              26.0035381317139,
+              -0.74044942855835,
+              -0.00955659151077271
+            ],
+            "top_speed_kmh": 17.9862361907959,
+            "total_par": 0,
+            "total_strokes": 2
+          }
+        ],
+        [
+          "advanced_launch",
+          {
+            "aim": 6.5,
+            "mass": 20.0,
+            "mode": "TIRE GOLF",
+            "offset": 0.0,
+            "pitch": 45.0,
+            "position": [
+              -4.0,
+              2.4300000667572,
+              0.0
+            ],
+            "power": 9.0,
+            "radius": 0.4,
+            "recordless": true,
+            "stage": 1,
+            "tire_id": "",
+            "velocity": [
+              8.94214725494385,
+              0.0,
+              1.01882886886597
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "advanced_result",
+          {
+            "distance_m": 21.6343266405165,
+            "duration_s": 2.84166666666666,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 125,
+            "reached": true,
+            "reason": "GREEN REACHED",
+            "score": 125,
+            "strokes": 1,
+            "success": true,
+            "tire_position": [
+              17.4552459716797,
+              0.750774145126343,
+              2.18901944160461
+            ],
+            "top_speed_kmh": 32.4,
+            "total_par": 2,
+            "total_strokes": 1
+          }
+        ]
+      ],
+      "whole_log_sha256": "2ab34c494f376841ea1f4627665d42896100885f3cc6e3469717aaddb660676d",
+      "whole_log_equal_original": false
+    },
+    "off": {
+      "assertions": 46,
+      "actual_results_exact": true,
+      "ordered_payloads_exact": true,
+      "actual_results": [
+        {
+          "aim": 0.0,
+          "hint": "+0 points  \u00b7  15.55 m from centre",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 3.0,
+          "result": {
+            "distance": 15.5507621765137,
+            "duration_s": 3.69166666666666,
+            "final_position": [
+              -7.55076169967651,
+              0.124999985098839,
+              3.38786942943869e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  -7.55076169967651,
+                  0.124999985098839,
+                  3.38786942943869e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 11.0281714439392
+          },
+          "tag": "neutral-minimum"
+        },
+        {
+          "aim": 0.0,
+          "hint": "+100 points  \u00b7  0.04 m from centre",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 7.25,
+          "result": {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          },
+          "tag": "A-centre"
+        },
+        {
+          "aim": 0.0,
+          "hint": "+100 points  \u00b7  0.25 m from centre",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 8.0,
+          "result": {
+            "distance": 0.245635032653809,
+            "duration_s": 5.98333333333342,
+            "final_position": [
+              8.24563503265381,
+              0.124999985098839,
+              -9.92621949080785e-07
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  9.41450691223145,
+                  0.124999985098839,
+                  1.15120928967372e-06
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  8.24563503265381,
+                  0.124999985098839,
+                  -9.92621949080785e-07
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              20,
+              100
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          },
+          "tag": "B-collision"
+        },
+        {
+          "aim": 0.0,
+          "hint": "2 strokes  \u00b7  par 2",
+          "hint_visible": true,
+          "mode": "golf",
+          "power": 2.0,
+          "result": {
+            "distance_m": 30.6763921584934,
+            "duration_s": 12.4583333333333,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 0,
+            "reached": false,
+            "reason": "OUT OF BOUNDS  +1 STROKE",
+            "score": 0,
+            "strokes": 2,
+            "success": false,
+            "tire_position": [
+              26.0035381317139,
+              -0.74044942855835,
+              -0.00955659151077271
+            ],
+            "top_speed_kmh": 17.9862361907959,
+            "total_par": 0,
+            "total_strokes": 2
+          },
+          "tag": "neutral-minimum"
+        },
+        {
+          "aim": 6.5,
+          "hint": "1 strokes  \u00b7  par 2",
+          "hint_visible": true,
+          "mode": "golf",
+          "power": 9.0,
+          "result": {
+            "distance_m": 21.6343266405165,
+            "duration_s": 2.84166666666666,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 125,
+            "reached": true,
+            "reason": "GREEN REACHED",
+            "score": 125,
+            "strokes": 1,
+            "success": true,
+            "tire_position": [
+              17.4552459716797,
+              0.750774145126343,
+              2.18901944160461
+            ],
+            "top_speed_kmh": 32.4,
+            "total_par": 2,
+            "total_strokes": 1
+          },
+          "tag": "deliberate-green"
+        }
+      ],
+      "exact_payloads": [
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 3.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              3.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 15.5507621765137,
+            "duration_s": 3.69166666666666,
+            "final_position": [
+              -7.55076169967651,
+              0.124999985098839,
+              3.38786942943869e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  -7.55076169967651,
+                  0.124999985098839,
+                  3.38786942943869e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 11.0281714439392
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 7.25,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              7.25,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 8.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              8.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "rigid_contact",
+          {
+            "body": "Tire_01",
+            "other": "Tire_02",
+            "relative_speed": 1.34956431388855
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.245635032653809,
+            "duration_s": 5.98333333333342,
+            "final_position": [
+              8.24563503265381,
+              0.124999985098839,
+              -9.92621949080785e-07
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  9.41450691223145,
+                  0.124999985098839,
+                  1.15120928967372e-06
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  8.24563503265381,
+                  0.124999985098839,
+                  -9.92621949080785e-07
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              20,
+              100
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          }
+        ],
+        [
+          "advanced_launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "TIRE GOLF",
+            "offset": 0.0,
+            "pitch": 45.0,
+            "position": [
+              -4.0,
+              2.4300000667572,
+              0.0
+            ],
+            "power": 2.0,
+            "radius": 0.4,
+            "recordless": true,
+            "stage": 1,
+            "tire_id": "",
+            "velocity": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "advanced_result",
+          {
+            "distance_m": 30.6763921584934,
+            "duration_s": 12.4583333333333,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 0,
+            "reached": false,
+            "reason": "OUT OF BOUNDS  +1 STROKE",
+            "score": 0,
+            "strokes": 2,
+            "success": false,
+            "tire_position": [
+              26.0035381317139,
+              -0.74044942855835,
+              -0.00955659151077271
+            ],
+            "top_speed_kmh": 17.9862361907959,
+            "total_par": 0,
+            "total_strokes": 2
+          }
+        ],
+        [
+          "advanced_launch",
+          {
+            "aim": 6.5,
+            "mass": 20.0,
+            "mode": "TIRE GOLF",
+            "offset": 0.0,
+            "pitch": 45.0,
+            "position": [
+              -4.0,
+              2.4300000667572,
+              0.0
+            ],
+            "power": 9.0,
+            "radius": 0.4,
+            "recordless": true,
+            "stage": 1,
+            "tire_id": "",
+            "velocity": [
+              8.94214725494385,
+              0.0,
+              1.01882886886597
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "advanced_result",
+          {
+            "distance_m": 21.6343266405165,
+            "duration_s": 2.84166666666666,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 125,
+            "reached": true,
+            "reason": "GREEN REACHED",
+            "score": 125,
+            "strokes": 1,
+            "success": true,
+            "tire_position": [
+              17.4552459716797,
+              0.750774145126343,
+              2.18901944160461
+            ],
+            "top_speed_kmh": 32.4,
+            "total_par": 2,
+            "total_strokes": 1
+          }
+        ]
+      ],
+      "whole_log_sha256": "1134807be48f505f0ac9768a2dc5811d5ee79cdb27ecee2491343e4b5b43209c",
+      "whole_log_equal_original": true
+    },
+    "negative": {
+      "assertions": 46,
+      "actual_results_exact": true,
+      "ordered_payloads_exact": true,
+      "actual_results": [
+        {
+          "aim": 0.0,
+          "hint": "+0 points  \u00b7  15.55 m from centre",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 3.0,
+          "result": {
+            "distance": 15.5507621765137,
+            "duration_s": 3.69166666666666,
+            "final_position": [
+              -7.55076169967651,
+              0.124999985098839,
+              3.38786942943869e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  -7.55076169967651,
+                  0.124999985098839,
+                  3.38786942943869e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 11.0281714439392
+          },
+          "tag": "neutral-minimum"
+        },
+        {
+          "aim": 0.0,
+          "hint": "+100 points  \u00b7  0.04 m from centre",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 7.25,
+          "result": {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          },
+          "tag": "A-centre"
+        },
+        {
+          "aim": 0.0,
+          "hint": "+100 points  \u00b7  0.25 m from centre",
+          "hint_visible": true,
+          "mode": "curling",
+          "power": 8.0,
+          "result": {
+            "distance": 0.245635032653809,
+            "duration_s": 5.98333333333342,
+            "final_position": [
+              8.24563503265381,
+              0.124999985098839,
+              -9.92621949080785e-07
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  9.41450691223145,
+                  0.124999985098839,
+                  1.15120928967372e-06
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  8.24563503265381,
+                  0.124999985098839,
+                  -9.92621949080785e-07
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              20,
+              100
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          },
+          "tag": "B-collision"
+        },
+        {
+          "aim": 0.0,
+          "hint": "2 strokes  \u00b7  par 2",
+          "hint_visible": true,
+          "mode": "golf",
+          "power": 2.0,
+          "result": {
+            "distance_m": 30.6763921584934,
+            "duration_s": 12.4583333333333,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 0,
+            "reached": false,
+            "reason": "OUT OF BOUNDS  +1 STROKE",
+            "score": 0,
+            "strokes": 2,
+            "success": false,
+            "tire_position": [
+              26.0035381317139,
+              -0.74044942855835,
+              -0.00955659151077271
+            ],
+            "top_speed_kmh": 17.9862361907959,
+            "total_par": 0,
+            "total_strokes": 2
+          },
+          "tag": "neutral-minimum"
+        },
+        {
+          "aim": 6.5,
+          "hint": "1 strokes  \u00b7  par 2",
+          "hint_visible": true,
+          "mode": "golf",
+          "power": 9.0,
+          "result": {
+            "distance_m": 21.6343266405165,
+            "duration_s": 2.84166666666666,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 125,
+            "reached": true,
+            "reason": "GREEN REACHED",
+            "score": 125,
+            "strokes": 1,
+            "success": true,
+            "tire_position": [
+              17.4552459716797,
+              0.750774145126343,
+              2.18901944160461
+            ],
+            "top_speed_kmh": 32.4,
+            "total_par": 2,
+            "total_strokes": 1
+          },
+          "tag": "deliberate-green"
+        }
+      ],
+      "exact_payloads": [
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 3.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              3.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 15.5507621765137,
+            "duration_s": 3.69166666666666,
+            "final_position": [
+              -7.55076169967651,
+              0.124999985098839,
+              3.38786942943869e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  -7.55076169967651,
+                  0.124999985098839,
+                  3.38786942943869e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 11.0281714439392
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 7.25,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              7.25,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 8.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              8.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "rigid_contact",
+          {
+            "body": "Tire_01",
+            "other": "Tire_02",
+            "relative_speed": 1.34956431388855
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.245635032653809,
+            "duration_s": 5.98333333333342,
+            "final_position": [
+              8.24563503265381,
+              0.124999985098839,
+              -9.92621949080785e-07
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  9.41450691223145,
+                  0.124999985098839,
+                  1.15120928967372e-06
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  8.24563503265381,
+                  0.124999985098839,
+                  -9.92621949080785e-07
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              20,
+              100
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          }
+        ],
+        [
+          "advanced_launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "TIRE GOLF",
+            "offset": 0.0,
+            "pitch": 45.0,
+            "position": [
+              -4.0,
+              2.4300000667572,
+              0.0
+            ],
+            "power": 2.0,
+            "radius": 0.4,
+            "recordless": true,
+            "stage": 1,
+            "tire_id": "",
+            "velocity": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "advanced_result",
+          {
+            "distance_m": 30.6763921584934,
+            "duration_s": 12.4583333333333,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 0,
+            "reached": false,
+            "reason": "OUT OF BOUNDS  +1 STROKE",
+            "score": 0,
+            "strokes": 2,
+            "success": false,
+            "tire_position": [
+              26.0035381317139,
+              -0.74044942855835,
+              -0.00955659151077271
+            ],
+            "top_speed_kmh": 17.9862361907959,
+            "total_par": 0,
+            "total_strokes": 2
+          }
+        ],
+        [
+          "advanced_launch",
+          {
+            "aim": 6.5,
+            "mass": 20.0,
+            "mode": "TIRE GOLF",
+            "offset": 0.0,
+            "pitch": 45.0,
+            "position": [
+              -4.0,
+              2.4300000667572,
+              0.0
+            ],
+            "power": 9.0,
+            "radius": 0.4,
+            "recordless": true,
+            "stage": 1,
+            "tire_id": "",
+            "velocity": [
+              8.94214725494385,
+              0.0,
+              1.01882886886597
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "advanced_result",
+          {
+            "distance_m": 21.6343266405165,
+            "duration_s": 2.84166666666666,
+            "goal": [
+              19.0,
+              0.230769231915474,
+              2.59999990463257
+            ],
+            "goal_radius": 1.65,
+            "hole": 1,
+            "lie": [
+              -4.0,
+              2.0,
+              0.0
+            ],
+            "par": 2,
+            "points": 125,
+            "reached": true,
+            "reason": "GREEN REACHED",
+            "score": 125,
+            "strokes": 1,
+            "success": true,
+            "tire_position": [
+              17.4552459716797,
+              0.750774145126343,
+              2.18901944160461
+            ],
+            "top_speed_kmh": 32.4,
+            "total_par": 2,
+            "total_strokes": 1
+          }
+        ]
+      ],
+      "whole_log_sha256": "1134807be48f505f0ac9768a2dc5811d5ee79cdb27ecee2491343e4b5b43209c",
+      "whole_log_equal_original": true
+    }
+  },
+  "prior_full_match": {
+    "bowling": {
+      "launch_score_pin_events_exact": true,
+      "event_count": 58,
+      "contact_telemetry_exact": false,
+      "baseline_contact_count": 73,
+      "active_contact_count": 76,
+      "exact_launch_score_pin_events": [
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 6.1746506690979,
+            "pin": "Pin_0_0",
+            "position": [
+              13.5670137405396,
+              0.131882667541504,
+              0.307002872228622
+            ],
+            "rack": 1,
+            "up_dot": -0.09629225730896
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.808497726917267,
+            "pin": "Pin_1_0",
+            "position": [
+              8.68849468231201,
+              0.136524990200996,
+              -0.267268896102905
+            ],
+            "rack": 1,
+            "up_dot": -0.101835012435913
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.865682303905487,
+            "pin": "Pin_1_1",
+            "position": [
+              8.74225521087646,
+              0.132585510611534,
+              0.341954797506332
+            ],
+            "rack": 1,
+            "up_dot": -0.0961272716522217
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.742639660835266,
+            "pin": "Pin_2_0",
+            "position": [
+              8.58434295654297,
+              0.129348888993263,
+              -1.23794329166412
+            ],
+            "rack": 1,
+            "up_dot": -0.109598636627197
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 7.17460107803345,
+            "pin": "Pin_2_1",
+            "position": [
+              15.4962997436523,
+              0.136809200048447,
+              -0.740351319313049
+            ],
+            "rack": 1,
+            "up_dot": -0.0894219875335693
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.664920628070831,
+            "pin": "Pin_2_2",
+            "position": [
+              8.67196655273438,
+              0.134434372186661,
+              1.11719334125519
+            ],
+            "rack": 1,
+            "up_dot": -0.0822762250900269
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.508984625339508,
+            "pin": "Pin_3_0",
+            "position": [
+              8.9112024307251,
+              0.132604777812958,
+              -1.29897975921631
+            ],
+            "rack": 1,
+            "up_dot": -0.110580086708069
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.862943589687347,
+            "pin": "Pin_3_1",
+            "position": [
+              9.52852916717529,
+              0.131676122546196,
+              -0.785191714763641
+            ],
+            "rack": 1,
+            "up_dot": -0.098467230796814
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.751263856887817,
+            "pin": "Pin_3_2",
+            "position": [
+              9.46270179748535,
+              0.128482431173325,
+              0.685285687446594
+            ],
+            "rack": 1,
+            "up_dot": -0.0855996608734131
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.603865087032318,
+            "pin": "Pin_3_3",
+            "position": [
+              9.30981922149658,
+              0.135026276111603,
+              1.17437195777893
+            ],
+            "rack": 1,
+            "up_dot": -0.0912556648254395
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 5.50000000000006,
+            "pins": 10,
+            "points": 300,
+            "rack": 1,
+            "score": 300,
+            "spare": false,
+            "strike": true,
+            "throw": 1,
+            "top_speed_kmh": 43.2,
+            "total": 10
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 2,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 2.49095821380615,
+            "pin": "@RigidBody3D@587",
+            "position": [
+              9.65342998504639,
+              0.135060340166092,
+              1.21840107440948
+            ],
+            "rack": 2,
+            "up_dot": -0.0888317823410034
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.951469242572784,
+            "pin": "@RigidBody3D@590",
+            "position": [
+              8.70487308502197,
+              0.131409168243408,
+              -0.715573668479919
+            ],
+            "rack": 2,
+            "up_dot": -0.102844595909119
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 3.17113256454468,
+            "pin": "@RigidBody3D@593",
+            "position": [
+              10.991943359375,
+              0.134572595357895,
+              0.759258687496185
+            ],
+            "rack": 2,
+            "up_dot": -0.0882952213287354
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.708067357540131,
+            "pin": "@RigidBody3D@596",
+            "position": [
+              8.73750305175781,
+              0.132448881864548,
+              -1.35440754890442
+            ],
+            "rack": 2,
+            "up_dot": -0.0940790176391602
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.667274236679077,
+            "pin": "@RigidBody3D@599",
+            "position": [
+              9.00237464904785,
+              0.134182527661324,
+              -0.458384454250336
+            ],
+            "rack": 2,
+            "up_dot": -0.0803812742233276
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.6657075881958,
+            "pin": "@RigidBody3D@602",
+            "position": [
+              9.99788761138916,
+              0.132450193166733,
+              0.573620319366455
+            ],
+            "rack": 2,
+            "up_dot": -0.0942280292510986
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.56037300825119,
+            "pin": "@RigidBody3D@605",
+            "position": [
+              9.17264080047607,
+              0.132652848958969,
+              -1.42117965221405
+            ],
+            "rack": 2,
+            "up_dot": -0.109481811523438
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.04593741893768,
+            "pin": "@RigidBody3D@608",
+            "position": [
+              9.78576278686523,
+              0.134256899356842,
+              -0.757974803447723
+            ],
+            "rack": 2,
+            "up_dot": -0.0806007385253906
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 2.13742518424988,
+            "pin": "@RigidBody3D@611",
+            "position": [
+              10.80104637146,
+              0.134979531168938,
+              1.20962595939636
+            ],
+            "rack": 2,
+            "up_dot": -0.0887364149093628
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.694724798202515,
+            "pin": "@RigidBody3D@614",
+            "position": [
+              9.20655727386475,
+              0.136252790689468,
+              1.59622502326965
+            ],
+            "rack": 2,
+            "up_dot": -0.0865678787231445
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 4.98333333333337,
+            "pins": 10,
+            "points": 300,
+            "rack": 2,
+            "score": 600,
+            "spare": false,
+            "strike": true,
+            "throw": 1,
+            "top_speed_kmh": 43.2,
+            "total": 10
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 3,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.674445748329163,
+            "pin": "Pin_1_0",
+            "position": [
+              8.24660015106201,
+              0.136719733476639,
+              0.848453283309937
+            ],
+            "rack": 3,
+            "up_dot": -0.0907441377639771
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.517498731613159,
+            "pin": "Pin_1_1",
+            "position": [
+              7.76629066467285,
+              0.134347885847092,
+              1.30533719062805
+            ],
+            "rack": 3,
+            "up_dot": -0.081979513168335
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.878544092178345,
+            "pin": "Pin_2_0",
+            "position": [
+              8.56067562103271,
+              0.132845610380173,
+              -0.997976064682007
+            ],
+            "rack": 3,
+            "up_dot": -0.0859847068786621
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.671901106834412,
+            "pin": "Pin_2_1",
+            "position": [
+              8.66326713562012,
+              0.132445394992828,
+              -0.45895117521286
+            ],
+            "rack": 3,
+            "up_dot": -0.0940775871276855
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.77269268035889,
+            "pin": "Pin_2_2",
+            "position": [
+              10.1304721832275,
+              0.13510474562645,
+              0.476793587207794
+            ],
+            "rack": 3,
+            "up_dot": -0.0847303867340088
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.538617670536041,
+            "pin": "Pin_3_0",
+            "position": [
+              8.68469524383545,
+              0.135667860507965,
+              -1.69904065132141
+            ],
+            "rack": 3,
+            "up_dot": -0.0991073846817017
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.01995253562927,
+            "pin": "Pin_3_1",
+            "position": [
+              9.55700397491455,
+              0.135096609592438,
+              -1.52627491950989
+            ],
+            "rack": 3,
+            "up_dot": -0.0895378589630127
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.854556202888489,
+            "pin": "Pin_3_2",
+            "position": [
+              9.46513557434082,
+              0.138642907142639,
+              -0.864702641963959
+            ],
+            "rack": 3,
+            "up_dot": -0.0865767002105713
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.39203786849976,
+            "pin": "Pin_3_3",
+            "position": [
+              9.77540397644043,
+              0.133670464158058,
+              1.40690135955811
+            ],
+            "rack": 3,
+            "up_dot": -0.0789421796798706
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 5.69166666666674,
+            "pins": 9,
+            "points": 90,
+            "rack": 3,
+            "score": 690,
+            "spare": false,
+            "strike": false,
+            "throw": 1,
+            "top_speed_kmh": 43.2,
+            "total": 9
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.4,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.400000005960464
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 2,
+            "round": 3,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 9.38139915466309,
+            "pin": "Pin_0_0",
+            "position": [
+              16.7818260192871,
+              0.132845044136047,
+              0.450415164232254
+            ],
+            "rack": 3,
+            "up_dot": -0.0860311985015869
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 4.44166666666668,
+            "pins": 1,
+            "points": 110,
+            "rack": 3,
+            "score": 800,
+            "spare": true,
+            "strike": false,
+            "throw": 2,
+            "top_speed_kmh": 43.2,
+            "total": 10
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 4,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.680816948413849,
+            "pin": "Pin_1_0",
+            "position": [
+              8.52835083007812,
+              0.132421284914017,
+              0.320706754922867
+            ],
+            "rack": 4,
+            "up_dot": -0.0940943956375122
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.00098705291748,
+            "pin": "Pin_2_0",
+            "position": [
+              8.31601715087891,
+              0.136227309703827,
+              -0.879768788814545
+            ],
+            "rack": 4,
+            "up_dot": -0.0864880084991455
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.715950310230255,
+            "pin": "Pin_2_1",
+            "position": [
+              8.59144973754883,
+              0.136623680591583,
+              -0.36959844827652
+            ],
+            "rack": 4,
+            "up_dot": -0.0919678211212158
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.540654480457306,
+            "pin": "Pin_2_2",
+            "position": [
+              8.8986644744873,
+              0.136145204305649,
+              0.370857983827591
+            ],
+            "rack": 4,
+            "up_dot": -0.0910292863845825
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.535183906555176,
+            "pin": "Pin_3_0",
+            "position": [
+              8.66485595703125,
+              0.132799908518791,
+              -1.80551469326019
+            ],
+            "rack": 4,
+            "up_dot": -0.102790236473083
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.670477986335754,
+            "pin": "Pin_3_3",
+            "position": [
+              9.44531440734863,
+              0.132843181490898,
+              0.391903847455978
+            ],
+            "rack": 4,
+            "up_dot": -0.0859715938568115
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 4.05833333333332,
+            "pins": 6,
+            "points": 60,
+            "rack": 4,
+            "score": 860,
+            "spare": false,
+            "strike": false,
+            "throw": 1,
+            "top_speed_kmh": 43.2,
+            "total": 6
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 2,
+            "round": 4,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.508074820041656,
+            "pin": "Pin_3_1",
+            "position": [
+              8.69229888916016,
+              0.132442578673363,
+              -1.5179808139801
+            ],
+            "rack": 4,
+            "up_dot": -0.0940769910812378
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.333177119493484,
+            "pin": "Pin_3_2",
+            "position": [
+              8.53591918945312,
+              0.134931579232216,
+              -0.950700223445892
+            ],
+            "rack": 4,
+            "up_dot": -0.0886960029602051
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 3.38333333333332,
+            "pins": 2,
+            "points": 20,
+            "rack": 4,
+            "score": 880,
+            "spare": false,
+            "strike": false,
+            "throw": 2,
+            "top_speed_kmh": 43.2,
+            "total": 8
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 5,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.854155361652374,
+            "pin": "Pin_2_0",
+            "position": [
+              8.2480583190918,
+              0.132314994931221,
+              -0.724150359630585
+            ],
+            "rack": 5,
+            "up_dot": -0.0918240547180176
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.493353068828583,
+            "pin": "Pin_2_1",
+            "position": [
+              8.18365287780762,
+              0.132751405239105,
+              -0.207722678780556
+            ],
+            "rack": 5,
+            "up_dot": -0.0999796390533447
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 0.343711018562317,
+            "pin": "Pin_2_2",
+            "position": [
+              8.70259475708008,
+              0.126806914806366,
+              0.291360378265381
+            ],
+            "rack": 5,
+            "up_dot": -0.0940577983856201
+          }
+        ],
+        [
+          "pin_down",
+          {
+            "displacement": 1.40183460712433,
+            "pin": "Pin_3_3",
+            "position": [
+              10.2087688446045,
+              0.132680296897888,
+              -0.210990890860558
+            ],
+            "rack": 5,
+            "up_dot": -0.0980032682418823
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 4.77500000000003,
+            "pins": 4,
+            "points": 40,
+            "rack": 5,
+            "score": 920,
+            "spare": false,
+            "strike": false,
+            "throw": 1,
+            "top_speed_kmh": 43.2,
+            "total": 4
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 20.0,
+            "mode": "bowling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.439999997615814,
+              0.0
+            ],
+            "power": 12.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 2,
+            "round": 5,
+            "tire_id": "",
+            "velocity": [
+              12.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "bowling_result",
+          {
+            "duration_s": 3.34999999999999,
+            "pins": 0,
+            "points": 0,
+            "rack": 5,
+            "score": 920,
+            "spare": false,
+            "strike": false,
+            "throw": 2,
+            "top_speed_kmh": 43.2,
+            "total": 4
+          }
+        ]
+      ]
+    },
+    ".session02": {
+      "launch_score_pin_events_exact": true,
+      "event_count": 22,
+      "contact_telemetry_exact": true,
+      "baseline_contact_count": 13,
+      "active_contact_count": 13,
+      "exact_launch_score_pin_events": [
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 6.5,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              6.5,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 3.22699069976807,
+            "duration_s": 6.34166666666677,
+            "final_position": [
+              4.77300930023193,
+              0.124999985098839,
+              4.21086410185012e-09
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  4.77300930023193,
+                  0.124999985098839,
+                  4.21086410185012e-09
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              0,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 23.4
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 8.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              8.0,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 2.1729793548584,
+            "duration_s": 5.64166666666674,
+            "final_position": [
+              5.8270206451416,
+              0.124999985098839,
+              -9.12138489184144e-08
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 10,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.27673149108887,
+                  0.124999985098839,
+                  1.1172750902233e-07
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.8270206451416,
+                  0.124999985098839,
+                  -9.12138489184144e-08
+                ],
+                "stone": "Tire_02"
+              }
+            ],
+            "scores": [
+              50,
+              10
+            ],
+            "stones": 2,
+            "top_speed_kmh": 28.8
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.15,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 2,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 2.21283030509949,
+            "duration_s": 6.01666666666676,
+            "final_position": [
+              5.91389179229736,
+              0.124999985098839,
+              0.738085865974426
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 10,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.27673149108887,
+                  0.124999985098839,
+                  1.1172750902233e-07
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.15362215042114,
+                  0.124999985098839,
+                  -0.185691267251968
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.91389179229736,
+                  0.124999985098839,
+                  0.738085865974426
+                ],
+                "stone": "Tire_03"
+              }
+            ],
+            "scores": [
+              60,
+              10
+            ],
+            "stones": 3,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": -1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": -0.15,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              -0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 2,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              -0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 2.23996591567993,
+            "duration_s": 5.81666666666675,
+            "final_position": [
+              5.8369140625,
+              0.124999985098839,
+              -0.581813395023346
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 10,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.29591083526611,
+                  0.124999985098839,
+                  0.00391955533996224
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.50164985656738,
+                  0.124999985098839,
+                  -0.0917317420244217
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.91389179229736,
+                  0.124999985098839,
+                  0.738085865974426
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.8369140625,
+                  0.124999985098839,
+                  -0.581813395023346
+                ],
+                "stone": "Tire_04"
+              }
+            ],
+            "scores": [
+              60,
+              30
+            ],
+            "stones": 4,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.15,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 3,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 2.34822535514832,
+            "duration_s": 5.75000000000008,
+            "final_position": [
+              5.67411613464355,
+              0.124999985098839,
+              0.323150664567947
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 10,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.29591083526611,
+                  0.124999985098839,
+                  0.00391955533996224
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.50164985656738,
+                  0.124999985098839,
+                  -0.0917317420244217
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.38427066802979,
+                  0.124999985098839,
+                  0.877361357212067
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.8369140625,
+                  0.124999985098839,
+                  -0.581813395023346
+                ],
+                "stone": "Tire_04"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.67411613464355,
+                  0.124999985098839,
+                  0.323150664567947
+                ],
+                "stone": "Tire_05"
+              }
+            ],
+            "scores": [
+              70,
+              30
+            ],
+            "stones": 5,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": -1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": -0.15,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              -0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 3,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              -0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 2.62913107872009,
+            "duration_s": 5.50000000000006,
+            "final_position": [
+              5.40517997741699,
+              0.124999985098839,
+              -0.423366695642471
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.32617425918579,
+                  0.124999985098839,
+                  0.00995124597102404
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.52883195877075,
+                  0.124999985098839,
+                  -0.0552053302526474
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.38427066802979,
+                  0.124999985098839,
+                  0.877361357212067
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.14862632751465,
+                  0.124999985098839,
+                  -0.769034504890442
+                ],
+                "stone": "Tire_04"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.67723989486694,
+                  0.124999985098839,
+                  0.329070538282394
+                ],
+                "stone": "Tire_05"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.40517997741699,
+                  0.124999985098839,
+                  -0.423366695642471
+                ],
+                "stone": "Tire_06"
+              }
+            ],
+            "scores": [
+              70,
+              30
+            ],
+            "stones": 6,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.15,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 4,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 2.90848565101624,
+            "duration_s": 5.13333333333338,
+            "final_position": [
+              5.13537883758545,
+              0.124999985098839,
+              0.503223419189453
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.38849258422852,
+                  0.124999985098839,
+                  0.010568923316896
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.5972580909729,
+                  0.124999985098839,
+                  -0.107539094984531
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.42541027069092,
+                  0.124999985098839,
+                  0.912185370922089
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.14829778671265,
+                  0.124999985098839,
+                  -0.769683003425598
+                ],
+                "stone": "Tire_04"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.90936613082886,
+                  0.124999985098839,
+                  0.300876498222351
+                ],
+                "stone": "Tire_05"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.40517997741699,
+                  0.124999985098839,
+                  -0.423366695642471
+                ],
+                "stone": "Tire_06"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.13537883758545,
+                  0.124999985098839,
+                  0.503223419189453
+                ],
+                "stone": "Tire_07"
+              }
+            ],
+            "scores": [
+              70,
+              30
+            ],
+            "stones": 7,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": -1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": -0.15,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              -0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 4,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              -0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 3.16445302963257,
+            "duration_s": 5.11666666666671,
+            "final_position": [
+              4.86916875839233,
+              0.124999985098839,
+              -0.46006378531456
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.38952398300171,
+                  0.124999985098839,
+                  0.0108081353828311
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.59811067581177,
+                  0.124999985098839,
+                  -0.106087379157543
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.43874597549438,
+                  0.124999985098839,
+                  0.930810213088989
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.33891868591309,
+                  0.124999985098839,
+                  -0.882540225982666
+                ],
+                "stone": "Tire_04"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.9209942817688,
+                  0.124999985098839,
+                  0.320946305990219
+                ],
+                "stone": "Tire_05"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.67194271087646,
+                  0.124999985098839,
+                  -0.440792053937912
+                ],
+                "stone": "Tire_06"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.13537883758545,
+                  0.124999985098839,
+                  0.503223419189453
+                ],
+                "stone": "Tire_07"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  4.86916875839233,
+                  0.124999985098839,
+                  -0.46006378531456
+                ],
+                "stone": "Tire_08"
+              }
+            ],
+            "scores": [
+              70,
+              40
+            ],
+            "stones": 8,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.15,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 5,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 3.52840542793274,
+            "duration_s": 4.82500000000003,
+            "final_position": [
+              4.49720239639282,
+              0.124999985098839,
+              0.424327254295349
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.45540046691895,
+                  0.124999985098839,
+                  0.0162535812705755
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.67637968063354,
+                  0.124999985098839,
+                  -0.165756553411484
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.4721851348877,
+                  0.124999940395355,
+                  0.965174734592438
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.33664560317993,
+                  0.124999985098839,
+                  -0.890036284923553
+                ],
+                "stone": "Tire_04"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.02652168273926,
+                  0.124999985098839,
+                  0.300807476043701
+                ],
+                "stone": "Tire_05"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.67194271087646,
+                  0.124999985098839,
+                  -0.440792053937912
+                ],
+                "stone": "Tire_06"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.28047370910645,
+                  0.124999985098839,
+                  0.589637339115143
+                ],
+                "stone": "Tire_07"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  4.86916875839233,
+                  0.124999985098839,
+                  -0.46006378531456
+                ],
+                "stone": "Tire_08"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  4.49720239639282,
+                  0.124999985098839,
+                  0.424327254295349
+                ],
+                "stone": "Tire_09"
+              }
+            ],
+            "scores": [
+              70,
+              40
+            ],
+            "stones": 9,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": -1.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": -0.15,
+            "player": 1,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              -0.150000005960464
+            ],
+            "power": 7.0,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 5,
+            "tire_id": "",
+            "velocity": [
+              6.99893379211426,
+              0.0,
+              -0.122166842222214
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 3.75698018074036,
+            "duration_s": 4.78333333333336,
+            "final_position": [
+              4.26805686950684,
+              0.124999985098839,
+              -0.433012634515762
+            ],
+            "in_play": true,
+            "player": 1,
+            "points": 0,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  7.45540046691895,
+                  0.124999985098839,
+                  0.0162535812705755
+                ],
+                "stone": "Tire_01"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.67637968063354,
+                  0.124999985098839,
+                  -0.165756553411484
+                ],
+                "stone": "Tire_02"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.48127222061157,
+                  0.124999940395355,
+                  0.981376111507416
+                ],
+                "stone": "Tire_03"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  6.48510456085205,
+                  0.124999985098839,
+                  -0.975999712944031
+                ],
+                "stone": "Tire_04"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  6.03477430343628,
+                  0.124999985098839,
+                  0.317569077014923
+                ],
+                "stone": "Tire_05"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.86818981170654,
+                  0.124999985098839,
+                  -0.466670095920563
+                ],
+                "stone": "Tire_06"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  5.28047370910645,
+                  0.124999985098839,
+                  0.589637339115143
+                ],
+                "stone": "Tire_07"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  5.06735277175903,
+                  0.124999985098839,
+                  -0.466572433710098
+                ],
+                "stone": "Tire_08"
+              },
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  4.49720239639282,
+                  0.124999985098839,
+                  0.424327254295349
+                ],
+                "stone": "Tire_09"
+              },
+              {
+                "in_play": true,
+                "owner": 1,
+                "position": [
+                  4.26805686950684,
+                  0.124999985098839,
+                  -0.433012634515762
+                ],
+                "stone": "Tire_10"
+              }
+            ],
+            "scores": [
+              70,
+              40
+            ],
+            "stones": 10,
+            "top_speed_kmh": 25.1999982833862
+          }
+        ],
+        [
+          "launch",
+          {
+            "aim": 0.0,
+            "mass": 10.0,
+            "mode": "curling",
+            "offset": 0.0,
+            "player": 0,
+            "position": [
+              -12.0,
+              0.159999996423721,
+              0.0
+            ],
+            "power": 7.25,
+            "radius": 0.4,
+            "recordless": true,
+            "roll": 1,
+            "round": 1,
+            "tire_id": "",
+            "velocity": [
+              7.25,
+              0.0,
+              0.0
+            ],
+            "width": 0.25
+          }
+        ],
+        [
+          "curling_result",
+          {
+            "distance": 0.0388355255126953,
+            "duration_s": 6.8166666666668,
+            "final_position": [
+              8.0388355255127,
+              0.124999985098839,
+              1.37014052881135e-10
+            ],
+            "in_play": true,
+            "player": 0,
+            "points": 100,
+            "positions": [
+              {
+                "in_play": true,
+                "owner": 0,
+                "position": [
+                  8.0388355255127,
+                  0.124999985098839,
+                  1.37014052881135e-10
+                ],
+                "stone": "Tire_01"
+              }
+            ],
+            "scores": [
+              100,
+              0
+            ],
+            "stones": 1,
+            "top_speed_kmh": 26.1
+          }
+        ]
+      ]
+    },
+    "whole_log_byte_identical": true,
+    "assertions": 60
+  },
+  "unchanged_sources": {
+    "scripts/advanced_trials.gd": "7ee770e1d9cbfbf737a23d9c1cd2f0c32bcd5627",
+    "scripts/golf_timing_hud.gd": "1e29db2afd04894dd7abc43f1cb5375181ba781c",
+    "scripts/mode_tire_selection.gd": "d4cd7d2ae1dbf035d50d3af294f8ac3e10cb447c",
+    "scripts/career_runtime.gd": "4a0b311c77ba812e2ab946de1847e0f9106fb6cb",
+    "scenes/tire_curling.tscn": "57c696ec7b4bdbfcbdfae4d9536f5c29e20d9669",
+    "scenes/tire_golf.tscn": "476937562f52c1fcf5fc073abb2e07380ee1660f"
+  },
+  "rendered_qualification": false,
+  "total_candidate_assertions": 205
+}

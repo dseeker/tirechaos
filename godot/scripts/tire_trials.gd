@@ -39,6 +39,9 @@ var pin_scored: Dictionary={}
 var stones: Array[RigidBody3D]=[]
 var owners: Dictionary={}
 var curling_score: Array[int]=[0,0]
+const CurlingFeedback=preload("res://scripts/curling_score_feedback_review.gd")
+var curling_feedback_review:=false
+var curling_score_before:Array[int]=[0,0]
 var active_tire: RigidBody3D
 var ghost: MeshInstance3D
 var aim_line: MeshInstance3D
@@ -79,6 +82,7 @@ var pin_shape: Shape3D
 var _last_preview:=Vector2(INF,INF)
 
 func _ready() -> void:
+	curling_feedback_review=mode==Mode.CURLING and CurlingFeedback.enabled()
 	trace.start()
 	choice.configure()
 	_build_arena()
@@ -101,6 +105,7 @@ func _reset() -> void:
 	stones.clear()
 	owners.clear()
 	curling_score=[0,0]
+	if curling_feedback_review:curling_score_before=[0,0]
 	active_tire=null
 	round_index=0
 	roll_index=0
@@ -139,6 +144,7 @@ func _aim_ready() -> void:
 
 func launch() -> bool:
 	if state!=State.AIM: return false
+	if curling_feedback_review:curling_score_before=curling_score.duplicate()
 	choice.mark_launch()
 	shot+=1
 	shot_clock=0.0
@@ -913,7 +919,7 @@ func _refresh_ui() -> void:
 				hint_label.text="+%d points  ·  %d / 10 rack cleared"%[last_result.points,last_result.total]
 			else:
 				status_label.text="%d POINT RING"%last_result.points if last_result.points>0 else "OUTSIDE THE HOUSE"
-				hint_label.text="+%d points  ·  %.2f m from centre"%[last_result.points,last_result.distance]
+				hint_label.text=CurlingFeedback.text(last_result.points,last_result.distance,curling_score_before,curling_score,player) if curling_feedback_review else "+%d points  ·  %.2f m from centre"%[last_result.points,last_result.distance]
 			shot_button.text="NEXT ▶"
 		State.COMPLETE:
 			status_label.text="TRIAL COMPLETE" if mode==Mode.BOWLING else ("PLAYER A WINS" if curling_score[0]>curling_score[1] else ("PLAYER B WINS" if curling_score[1]>curling_score[0] else "TIED GAME"))
