@@ -1,0 +1,331 @@
+{
+  "final-active": {
+    "sha256": "b88f14be6d07658bcdcb6dfd4565e1c22c94e9622095b4bdca770e9b9c938a46",
+    "lines": [
+      "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+      "",
+      "PASS actual original SphereMesh contact-envelope measurement",
+      "PASS actual source shell mesh 0",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 1",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 2",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "RADIAL_VISUAL_BOUNDS {\"old\":{\"closed\":false,\"gap\":0.058292031288147,\"outer\":1.0,\"outward\":true,\"triangles\":144},\"variants\":[{\"albedo_texture\":\"res://assets/terrain/rock_ground_02_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420039296150208,\"outer\":0.998916685581207,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.029341459274292,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/rock_ground_02_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/rock_ground_02_roughness.jpg\",\"size\":[1.96325123310089,1.95426213741302,1.97897505760193],\"source\":\"boulder_01\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420633554458618,\"outer\":0.998514473438263,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0293861031532288,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95920419692993,1.95361733436584,1.9835102558136],\"source\":\"rock_07\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420558452606201,\"outer\":1.0,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0291722416877747,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95843052864075,1.95142722129822,1.98664712905884],\"source\":\"rock_09\"}]}",
+      "TARGET FIELD authored placements=1521",
+      "PASS actual named high-speed capture target from unchanged full source registry",
+      "PASS same actual physical collider, mass, frozen source, layer/mask and CCD",
+      "PASS active visual-only adapter or exact original visual",
+      "PASS actual adjacent registered ice target from second capture contact",
+      "PASS actual registered ice retains sphere and gets distinct licensed ice PBR only active",
+      "RADIAL_ICE {\"base_points\":400,\"expected_mass\":266.502242433244,\"id\":\"EVEREST-TARGET-1473\",\"mass\":266.502227783203,\"material\":\"res://assets/terrain/glacial_ice_albedo.jpg\",\"radius\":2.29663896560669,\"seat\":[-58.2661209106445,3642.1298828125,-210.778305053711],\"shape\":\"SphereShape3D\",\"source\":\"rock_07\"}",
+      "PASS actual equipment recipe unaffected by rock/ice visual replacement",
+      "RADIAL_TARGET {\"active\":true,\"base_points\":500,\"bounce\":0.0799999982118607,\"friction\":0.920000016689301,\"id\":\"EVEREST-TARGET-1474\",\"lod_absolute_gap_bound_m\":0.0946895031029271,\"mass\":480.0,\"mesh_bounds_world\":[4.40944194793701,4.39367389678955,4.47297239303589],\"new_absolute_gap_bound_m\":0.0656818345391912,\"normal\":[-0.189308747649193,0.716997265815735,-0.670877933502197],\"old_absolute_gap_m\":0.131245572246371,\"radius\":2.25151824951172,\"registered\":1521,\"registry_sha\":\"00a71215de35f8507508740cfad8a3f5e57f073d45348bbd4a7ac6ec674f1667\",\"shape\":\"SphereShape3D\",\"source\":\"rock_09\",\"source_seat\":[-52.0889472961426,3647.94946289062,-206.418746948242]}",
+      "PASS actual resident source terrain collider agrees with selected target height",
+      "PASS 18 actual Jolt sphere support rays agree with exact original radius",
+      "RADIAL_COLLIDER_RAYS {\"count\":18,\"max_radius_error_m\":0.0000777244567871094,\"same_body\":true}",
+      "PASS real high-speed solver hit accepted by actual geographic ledger once and same source retired",
+      "PASS actual finite target motion under unchanged sphere contact",
+      "RADIAL_PHYSICS {\"accepted\":{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]},\"body_final_position\":[-54.3085899353027,3639.6630859375,-215.952911376953],\"body_final_velocity\":[-2.6747624874115,-7.77279615402222,-10.7666273117065],\"capture_target_center_error_m\":0.0,\"hit_count\":1,\"initial_target\":[-52.0889472961426,3647.9453125,-206.418746948242],\"initial_target_v\":[0.0,-0.245295479893684,0.0],\"max_target_displacement_m\":12.8227291107178,\"peak_target_speed_mps\":13.8835954666138,\"score\":500,\"tire_final_position\":[-54.720630645752,3644.77124023438,-211.725738525391],\"tire_final_velocity\":[-3.15126013755798,-9.19713115692139,-6.96528291702271],\"tire_mass\":205.0,\"tire_radius\":0.838,\"tire_width\":1.092,\"witnesses\":[{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]}]}",
+      "EVEREST RADIAL ART QA 29/29 failures=0"
+    ]
+  },
+  "final-negative": {
+    "sha256": "f7cddfccb43fb8478e7920e9d5dae0ec2b61bbd9881811cc696e254b6f3c0057",
+    "lines": [
+      "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+      "",
+      "PASS actual original SphereMesh contact-envelope measurement",
+      "PASS actual source shell mesh 0",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 1",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 2",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "RADIAL_VISUAL_BOUNDS {\"old\":{\"closed\":false,\"gap\":0.058292031288147,\"outer\":1.0,\"outward\":true,\"triangles\":144},\"variants\":[{\"albedo_texture\":\"res://assets/terrain/rock_ground_02_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420039296150208,\"outer\":0.998916685581207,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.029341459274292,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/rock_ground_02_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/rock_ground_02_roughness.jpg\",\"size\":[1.96325123310089,1.95426213741302,1.97897505760193],\"source\":\"boulder_01\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420633554458618,\"outer\":0.998514473438263,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0293861031532288,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95920419692993,1.95361733436584,1.9835102558136],\"source\":\"rock_07\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420558452606201,\"outer\":1.0,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0291722416877747,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95843052864075,1.95142722129822,1.98664712905884],\"source\":\"rock_09\"}]}",
+      "TARGET FIELD authored placements=1521",
+      "PASS actual named high-speed capture target from unchanged full source registry",
+      "PASS same actual physical collider, mass, frozen source, layer/mask and CCD",
+      "PASS active visual-only adapter or exact original visual",
+      "PASS actual adjacent registered ice target from second capture contact",
+      "PASS actual registered ice retains sphere and gets distinct licensed ice PBR only active",
+      "RADIAL_ICE {\"base_points\":400,\"expected_mass\":266.502242433244,\"id\":\"EVEREST-TARGET-1473\",\"mass\":266.502227783203,\"material\":\"legacy\",\"radius\":2.29663896560669,\"seat\":[-58.2661209106445,3642.1298828125,-210.778305053711],\"shape\":\"SphereShape3D\",\"source\":\"legacy\"}",
+      "PASS actual equipment recipe unaffected by rock/ice visual replacement",
+      "RADIAL_TARGET {\"active\":false,\"base_points\":500,\"bounce\":0.0799999982118607,\"friction\":0.920000016689301,\"id\":\"EVEREST-TARGET-1474\",\"lod_absolute_gap_bound_m\":0.0946895031029271,\"mass\":480.0,\"mesh_bounds_world\":[4.39013576507568,4.50303649902344,4.39013576507568],\"new_absolute_gap_bound_m\":0.0656818345391912,\"normal\":[-0.189308747649193,0.716997265815735,-0.670877933502197],\"old_absolute_gap_m\":0.131245572246371,\"radius\":2.25151824951172,\"registered\":1521,\"registry_sha\":\"00a71215de35f8507508740cfad8a3f5e57f073d45348bbd4a7ac6ec674f1667\",\"shape\":\"SphereShape3D\",\"source\":\"legacy\",\"source_seat\":[-52.0889472961426,3647.94946289062,-206.418746948242]}",
+      "PASS actual resident source terrain collider agrees with selected target height",
+      "PASS 18 actual Jolt sphere support rays agree with exact original radius",
+      "RADIAL_COLLIDER_RAYS {\"count\":18,\"max_radius_error_m\":0.0000777244567871094,\"same_body\":true}",
+      "PASS real high-speed solver hit accepted by actual geographic ledger once and same source retired",
+      "PASS actual finite target motion under unchanged sphere contact",
+      "RADIAL_PHYSICS {\"accepted\":{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]},\"body_final_position\":[-54.3085899353027,3639.6630859375,-215.952911376953],\"body_final_velocity\":[-2.6747624874115,-7.77279615402222,-10.7666273117065],\"capture_target_center_error_m\":0.0,\"hit_count\":1,\"initial_target\":[-52.0889472961426,3647.9453125,-206.418746948242],\"initial_target_v\":[0.0,-0.245295479893684,0.0],\"max_target_displacement_m\":12.8227291107178,\"peak_target_speed_mps\":13.8835954666138,\"score\":500,\"tire_final_position\":[-54.720630645752,3644.77124023438,-211.725738525391],\"tire_final_velocity\":[-3.15126013755798,-9.19713115692139,-6.96528291702271],\"tire_mass\":205.0,\"tire_radius\":0.838,\"tire_width\":1.092,\"witnesses\":[{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]}]}",
+      "EVEREST RADIAL ART QA 29/29 failures=0"
+    ]
+  },
+  "final-default": {
+    "sha256": "f7cddfccb43fb8478e7920e9d5dae0ec2b61bbd9881811cc696e254b6f3c0057",
+    "lines": [
+      "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+      "",
+      "PASS actual original SphereMesh contact-envelope measurement",
+      "PASS actual source shell mesh 0",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 1",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 2",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "RADIAL_VISUAL_BOUNDS {\"old\":{\"closed\":false,\"gap\":0.058292031288147,\"outer\":1.0,\"outward\":true,\"triangles\":144},\"variants\":[{\"albedo_texture\":\"res://assets/terrain/rock_ground_02_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420039296150208,\"outer\":0.998916685581207,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.029341459274292,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/rock_ground_02_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/rock_ground_02_roughness.jpg\",\"size\":[1.96325123310089,1.95426213741302,1.97897505760193],\"source\":\"boulder_01\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420633554458618,\"outer\":0.998514473438263,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0293861031532288,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95920419692993,1.95361733436584,1.9835102558136],\"source\":\"rock_07\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420558452606201,\"outer\":1.0,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0291722416877747,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95843052864075,1.95142722129822,1.98664712905884],\"source\":\"rock_09\"}]}",
+      "TARGET FIELD authored placements=1521",
+      "PASS actual named high-speed capture target from unchanged full source registry",
+      "PASS same actual physical collider, mass, frozen source, layer/mask and CCD",
+      "PASS active visual-only adapter or exact original visual",
+      "PASS actual adjacent registered ice target from second capture contact",
+      "PASS actual registered ice retains sphere and gets distinct licensed ice PBR only active",
+      "RADIAL_ICE {\"base_points\":400,\"expected_mass\":266.502242433244,\"id\":\"EVEREST-TARGET-1473\",\"mass\":266.502227783203,\"material\":\"legacy\",\"radius\":2.29663896560669,\"seat\":[-58.2661209106445,3642.1298828125,-210.778305053711],\"shape\":\"SphereShape3D\",\"source\":\"legacy\"}",
+      "PASS actual equipment recipe unaffected by rock/ice visual replacement",
+      "RADIAL_TARGET {\"active\":false,\"base_points\":500,\"bounce\":0.0799999982118607,\"friction\":0.920000016689301,\"id\":\"EVEREST-TARGET-1474\",\"lod_absolute_gap_bound_m\":0.0946895031029271,\"mass\":480.0,\"mesh_bounds_world\":[4.39013576507568,4.50303649902344,4.39013576507568],\"new_absolute_gap_bound_m\":0.0656818345391912,\"normal\":[-0.189308747649193,0.716997265815735,-0.670877933502197],\"old_absolute_gap_m\":0.131245572246371,\"radius\":2.25151824951172,\"registered\":1521,\"registry_sha\":\"00a71215de35f8507508740cfad8a3f5e57f073d45348bbd4a7ac6ec674f1667\",\"shape\":\"SphereShape3D\",\"source\":\"legacy\",\"source_seat\":[-52.0889472961426,3647.94946289062,-206.418746948242]}",
+      "PASS actual resident source terrain collider agrees with selected target height",
+      "PASS 18 actual Jolt sphere support rays agree with exact original radius",
+      "RADIAL_COLLIDER_RAYS {\"count\":18,\"max_radius_error_m\":0.0000777244567871094,\"same_body\":true}",
+      "PASS real high-speed solver hit accepted by actual geographic ledger once and same source retired",
+      "PASS actual finite target motion under unchanged sphere contact",
+      "RADIAL_PHYSICS {\"accepted\":{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]},\"body_final_position\":[-54.3085899353027,3639.6630859375,-215.952911376953],\"body_final_velocity\":[-2.6747624874115,-7.77279615402222,-10.7666273117065],\"capture_target_center_error_m\":0.0,\"hit_count\":1,\"initial_target\":[-52.0889472961426,3647.9453125,-206.418746948242],\"initial_target_v\":[0.0,-0.245295479893684,0.0],\"max_target_displacement_m\":12.8227291107178,\"peak_target_speed_mps\":13.8835954666138,\"score\":500,\"tire_final_position\":[-54.720630645752,3644.77124023438,-211.725738525391],\"tire_final_velocity\":[-3.15126013755798,-9.19713115692139,-6.96528291702271],\"tire_mass\":205.0,\"tire_radius\":0.838,\"tire_width\":1.092,\"witnesses\":[{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]}]}",
+      "EVEREST RADIAL ART QA 29/29 failures=0"
+    ]
+  },
+  "final-original": {
+    "sha256": "f7cddfccb43fb8478e7920e9d5dae0ec2b61bbd9881811cc696e254b6f3c0057",
+    "lines": [
+      "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+      "",
+      "PASS actual original SphereMesh contact-envelope measurement",
+      "PASS actual source shell mesh 0",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 1",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "PASS actual source shell mesh 2",
+      "PASS actual serialized LOD resource indices exact",
+      "PASS closed actual near/far geometry and clockwise outward winding",
+      "PASS analytic all-direction visual support bounded and no worse than original sphere mesh",
+      "PASS finite normal and orthogonal tangent at every actual source-derived vertex",
+      "PASS actual licensed PBR texture resources with object-local triplanar",
+      "RADIAL_VISUAL_BOUNDS {\"old\":{\"closed\":false,\"gap\":0.058292031288147,\"outer\":1.0,\"outward\":true,\"triangles\":144},\"variants\":[{\"albedo_texture\":\"res://assets/terrain/rock_ground_02_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420039296150208,\"outer\":0.998916685581207,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.029341459274292,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/rock_ground_02_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/rock_ground_02_roughness.jpg\",\"size\":[1.96325123310089,1.95426213741302,1.97897505760193],\"source\":\"boulder_01\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420633554458618,\"outer\":0.998514473438263,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0293861031532288,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95920419692993,1.95361733436584,1.9835102558136],\"source\":\"rock_07\"},{\"albedo_texture\":\"res://assets/terrain/marble_cliff_03_albedo.jpg\",\"lod\":{\"closed\":true,\"gap\":0.0420558452606201,\"outer\":1.0,\"outward\":true,\"triangles\":320},\"near\":{\"closed\":true,\"gap\":0.0291722416877747,\"outer\":1.0,\"outward\":true,\"triangles\":1280},\"normal_texture\":\"res://assets/terrain/marble_cliff_03_normal.jpg\",\"roughness_texture\":\"res://assets/terrain/marble_cliff_03_roughness.jpg\",\"size\":[1.95843052864075,1.95142722129822,1.98664712905884],\"source\":\"rock_09\"}]}",
+      "TARGET FIELD authored placements=1521",
+      "PASS actual named high-speed capture target from unchanged full source registry",
+      "PASS same actual physical collider, mass, frozen source, layer/mask and CCD",
+      "PASS active visual-only adapter or exact original visual",
+      "PASS actual adjacent registered ice target from second capture contact",
+      "PASS actual registered ice retains sphere and gets distinct licensed ice PBR only active",
+      "RADIAL_ICE {\"base_points\":400,\"expected_mass\":266.502242433244,\"id\":\"EVEREST-TARGET-1473\",\"mass\":266.502227783203,\"material\":\"legacy\",\"radius\":2.29663896560669,\"seat\":[-58.2661209106445,3642.1298828125,-210.778305053711],\"shape\":\"SphereShape3D\",\"source\":\"legacy\"}",
+      "PASS actual equipment recipe unaffected by rock/ice visual replacement",
+      "RADIAL_TARGET {\"active\":false,\"base_points\":500,\"bounce\":0.0799999982118607,\"friction\":0.920000016689301,\"id\":\"EVEREST-TARGET-1474\",\"lod_absolute_gap_bound_m\":0.0946895031029271,\"mass\":480.0,\"mesh_bounds_world\":[4.39013576507568,4.50303649902344,4.39013576507568],\"new_absolute_gap_bound_m\":0.0656818345391912,\"normal\":[-0.189308747649193,0.716997265815735,-0.670877933502197],\"old_absolute_gap_m\":0.131245572246371,\"radius\":2.25151824951172,\"registered\":1521,\"registry_sha\":\"00a71215de35f8507508740cfad8a3f5e57f073d45348bbd4a7ac6ec674f1667\",\"shape\":\"SphereShape3D\",\"source\":\"legacy\",\"source_seat\":[-52.0889472961426,3647.94946289062,-206.418746948242]}",
+      "PASS actual resident source terrain collider agrees with selected target height",
+      "PASS 18 actual Jolt sphere support rays agree with exact original radius",
+      "RADIAL_COLLIDER_RAYS {\"count\":18,\"max_radius_error_m\":0.0000777244567871094,\"same_body\":true}",
+      "PASS real high-speed solver hit accepted by actual geographic ledger once and same source retired",
+      "PASS actual finite target motion under unchanged sphere contact",
+      "RADIAL_PHYSICS {\"accepted\":{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]},\"body_final_position\":[-54.3085899353027,3639.6630859375,-215.952911376953],\"body_final_velocity\":[-2.6747624874115,-7.77279615402222,-10.7666273117065],\"capture_target_center_error_m\":0.0,\"hit_count\":1,\"initial_target\":[-52.0889472961426,3647.9453125,-206.418746948242],\"initial_target_v\":[0.0,-0.245295479893684,0.0],\"max_target_displacement_m\":12.8227291107178,\"peak_target_speed_mps\":13.8835954666138,\"score\":500,\"tire_final_position\":[-54.720630645752,3644.77124023438,-211.725738525391],\"tire_final_velocity\":[-3.15126013755798,-9.19713115692139,-6.96528291702271],\"tire_mass\":205.0,\"tire_radius\":0.838,\"tire_width\":1.092,\"witnesses\":[{\"frame\":79,\"impulse\":4982.85009765625,\"incoming\":[-5.50955247879028,-25.9500885009766,-19.5249156951904],\"point\":[-51.6446571350098,3648.76806640625,-205.629776000977]}]}",
+      "EVEREST RADIAL ART QA 29/29 failures=0"
+    ]
+  },
+  "actual_prior_capture_source": {
+    "sha256": "cecc824b25dc72488b0f32eb9d8877439bbc38bdcc9cd956dd4bf2dbfeeb7cce",
+    "source_sha": "578c01933dd174f07780cb502dfac6bea6445a88",
+    "actual_swept_route": {
+      "actual_named_swept_contact": true,
+      "category": "rock",
+      "cylinder": {
+        "conservative": false,
+        "mode": "swept",
+        "ok": true,
+        "safe": 0.884765625,
+        "time": 0.5471923828125,
+        "unsafe": 0.8876953125
+      },
+      "dem_ray_start": true,
+      "dem_ray_target": true,
+      "heading": 344.241961989472,
+      "id": "EVEREST-TARGET-1474",
+      "initial_axis": [
+        0.937750458717346,
+        -0.224951058626175,
+        -0.264615058898926
+      ],
+      "initial_clearance_m": 4.60362457043421,
+      "source_relief": {
+        "center": [
+          -52.0889472961426,
+          3644.74926757812,
+          -206.418746948242
+        ],
+        "max_grade_deg": 48.3069902337908,
+        "max_relief_site": [
+          -22.0889472961426,
+          3690.115234375,
+          -154.457214355469
+        ],
+        "relief_60m": 45.3659858667525
+      },
+      "sphere": {
+        "conservative": true,
+        "mode": "swept",
+        "ok": true,
+        "safe": 0.7822265625,
+        "time": 0.54462890625,
+        "unsafe": 0.78515625
+      },
+      "spin": [
+        -25.4334735870361,
+        7.10563659667969,
+        4.05968284606934
+      ],
+      "start": [
+        -48.2651634216309,
+        3663.87963867188,
+        -192.867919921875
+      ],
+      "target_initial": [
+        -52.0889472961426,
+        3647.9453125,
+        -206.418746948242
+      ],
+      "target_initial_velocity": [
+        0.0,
+        -0.245295479893684,
+        0.0
+      ],
+      "target_mass_kg": 480.0,
+      "velocity": [
+        -5.97466039657593,
+        -22.0,
+        -21.1731777191162
+      ]
+    },
+    "physical_witness": {
+      "actual_orbit_done": true,
+      "post_orbit_move_m": 4.54092788696289,
+      "post_velocity_angle_rad": 0.774150192737579,
+      "pre_axis_rad": 0.314653307199478,
+      "pre_clear_rows": 19,
+      "pre_drop_m": 14.4462890625,
+      "pre_horizontal_m": 12.8850841522217
+    },
+    "target_witness": {
+      "before_velocity": [
+        -0.569636702537537,
+        -2.03912615776062,
+        -2.01857805252075
+      ],
+      "hit_pos": [
+        -52.3147811889648,
+        3647.0302734375,
+        -207.272644042969
+      ],
+      "max_delta_v_mps": 12.9052753448486,
+      "max_displacement_m": 28.0267066955566,
+      "visible_frames": 82
+    },
+    "actual_physical_target_hits": [
+      {
+        "data": {
+          "base_points": 500.0,
+          "category": "rock",
+          "id": "EVEREST-TARGET-1474",
+          "normal_impulse_ns": 4982.85107421875,
+          "point": [
+            -51.6446571350098,
+            3648.76806640625,
+            -205.629776000977
+          ],
+          "score": 750.0,
+          "source": "tire",
+          "speed_mps": 32.9391059875488
+        },
+        "event": "physical_target_hit",
+        "monotonic_usec": 48287153.0,
+        "physics_tick": 106.0,
+        "seq": 82.0,
+        "trial": 1.0
+      },
+      {
+        "data": {
+          "base_points": 400.0,
+          "category": "ice",
+          "id": "EVEREST-TARGET-1473",
+          "normal_impulse_ns": 634.309204101562,
+          "point": [
+            -59.6674957275391,
+            3635.37329101562,
+            -219.204513549805
+          ],
+          "score": 1150.0,
+          "source": "tire",
+          "speed_mps": 13.6872129440308
+        },
+        "event": "physical_target_hit",
+        "monotonic_usec": 192298264.0,
+        "physics_tick": 611.0,
+        "seq": 612.0,
+        "trial": 1.0
+      }
+    ]
+  },
+  "source_texture_sha256": {
+    "assets/terrain/marble_cliff_03_albedo.jpg": "bfd6d3c0ccb10bd9c8d0d6a2383c678a1741603fd28df1bbc710098bebb30a28",
+    "assets/terrain/marble_cliff_03_normal.jpg": "205321bb1e4c02b5aeed946354f49549d5731b04d6b04c90c88831c9ff20f5a1",
+    "assets/terrain/marble_cliff_03_roughness.jpg": "bba3c0183f4e63613d5c1de08be8c794b68c1e5a993ae1333292b8cf755f36df",
+    "assets/terrain/rock_ground_02_albedo.jpg": "c8d35e03a2d2b2dfb39d686e44e45b9ceff3bdc5e9ed9e82393997b1d2a48880",
+    "assets/terrain/rock_ground_02_normal.jpg": "661b107c1abcd82c7447f8c49238b504f02e8d12aa0406c029410f8073f12ba5",
+    "assets/terrain/rock_ground_02_roughness.jpg": "c664d5b3f0050609fb8e0947853abad250dced99a15cd27beb15e074d102912f",
+    "assets/terrain/glacial_ice_albedo.jpg": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+    "assets/terrain/glacial_ice_normal.jpg": "f2c190e341fede5bec99c86757529e4df387dba8a1ab8127bcc85b7ed528a018",
+    "assets/terrain/glacial_ice_roughness.jpg": "52a806348c7ddb23f201e4c1fc677e33914f0921ba7253163533daee3c4de121"
+  },
+  "exact_geometry_output_sha256": {
+    "scripts/everest/everest_target_radial_data.gd": "b31d085ec83dca3c979933b17eef6f68aa64f564ca9d744bdc8ec6167071ac5d",
+    "docs/qa/everest_target_radial_source.json": "a416c60df2660515316c2ac203f61ef64db4b2c9526a21d05936c810ac320bab"
+  }
+}

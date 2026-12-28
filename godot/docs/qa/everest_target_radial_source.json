@@ -1,0 +1,99 @@
+{
+  "method": "actual source triangle rays from local AABB center; convex hull only when true source ray missing; compressed to unit spherical envelope, no physical shape change",
+  "directions": 642,
+  "triangles": 1280,
+  "lod_triangles": 320,
+  "max_vertex_relief_ratio": 0.025,
+  "sources": [
+    {
+      "asset": "boulder_01",
+      "path": "assets/models/boulder_upland_near.glb",
+      "sha256": "eebe74a96b37f091344eb76554b6a55e420c172af713f8a487252469ea7a2a32",
+      "source_bounds_min": [
+        -0.7483263611793518,
+        -0.07003352791070938,
+        -0.950101375579834
+      ],
+      "source_bounds_max": [
+        0.5262805819511414,
+        0.9288087487220764,
+        0.8805339336395264
+      ],
+      "source_center": [
+        -0.11102288961410522,
+        0.4293876104056835,
+        -0.03478372097015381
+      ],
+      "source_vertices": 1966,
+      "source_triangles": 2200,
+      "source_radial_min": 0.2676198660487904,
+      "source_radial_max": 0.9786098508344047,
+      "actual_mesh_rays": 642,
+      "convex_fallback_rays": 0,
+      "shell_min_vertex_radius": 0.975,
+      "shell_max_vertex_radius": 1.0,
+      "shell_global_radial_gap_bound": 0.029341555131734642,
+      "lod_global_radial_gap_bound": 0.04200392701803646
+    },
+    {
+      "asset": "rock_07",
+      "path": "assets/models/caldera_angular_stone.glb",
+      "sha256": "cd0d401fba841851354c206a0eee24d564546b7d4101d5b0528e8d314cbe5198",
+      "source_bounds_min": [
+        -0.08758752793073654,
+        -0.0017637686105445027,
+        -0.1780478060245514
+      ],
+      "source_bounds_max": [
+        0.08114661276340485,
+        0.14185582101345062,
+        0.1421935111284256
+      ],
+      "source_center": [
+        -0.0032204575836658478,
+        0.07004602620145306,
+        -0.017927147448062897
+      ],
+      "source_vertices": 2411,
+      "source_triangles": 4000,
+      "source_radial_min": 0.05065379068722373,
+      "source_radial_max": 0.172039363212654,
+      "actual_mesh_rays": 641,
+      "convex_fallback_rays": 1,
+      "shell_min_vertex_radius": 0.975,
+      "shell_max_vertex_radius": 1.0,
+      "shell_global_radial_gap_bound": 0.02938613565014314,
+      "lod_global_radial_gap_bound": 0.042063328925623145
+    },
+    {
+      "asset": "rock_09",
+      "path": "assets/models/photogrammetry_detail/rock_09.glb",
+      "sha256": "9bf52d54498c4bd8fa7d2726f909cf31b09f8b5d0a8de81aad43b19bd36fd082",
+      "source_bounds_min": [
+        -0.03700493276119232,
+        0.0,
+        -0.07231225818395615
+      ],
+      "source_bounds_max": [
+        0.03700493276119232,
+        0.03286941349506378,
+        0.07231225818395615
+      ],
+      "source_center": [
+        0.0,
+        0.01643470674753189,
+        0.0
+      ],
+      "source_vertices": 614,
+      "source_triangles": 849,
+      "source_radial_min": 0.01156650019180826,
+      "source_radial_max": 0.07471873893936279,
+      "actual_mesh_rays": 638,
+      "convex_fallback_rays": 4,
+      "shell_min_vertex_radius": 0.975,
+      "shell_max_vertex_radius": 1.0,
+      "shell_global_radial_gap_bound": 0.029172181545734643,
+      "lod_global_radial_gap_bound": 0.042055879481514236
+    }
+  ]
+}

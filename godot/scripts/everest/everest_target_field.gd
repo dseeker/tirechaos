@@ -183,7 +183,9 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 		var mat:=StandardMaterial3D.new();mat.albedo_color=Color("#87919b") if spec.category=="rock" else (Color("#8b6545") if spec.category=="crate" else Color("#d1e8ed"));mat.roughness=0.85
 		if body.get_meta("ferromagnetic",false):
 			mat.albedo_color=Color("#606973");mat.metallic=.75;mat.roughness=.38
-		mi.material_override=mat;body.add_child(mi)
+		mi.material_override=mat
+		preload("res://scripts/everest/everest_target_radial_art.gd").attach(mi,spec)
+		body.add_child(mi)
 	var p:Vector2=spec.position
 	body.position=Vector3(p.x,world.height(p.x,p.y)+r/maxf(world.normal_at(p.x,p.y).y,0.67)+0.06,p.y)
 	add_child(body)
