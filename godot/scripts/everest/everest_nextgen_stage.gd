@@ -116,7 +116,7 @@ func _spawn_companion(direction:Vector3,side:float)->void:
 	p.y=_support_y(p,a)
 	actor.position=p;actor.rotation.y=atan2(-dir.z,dir.x)
 	actor.snow_contact_sink=snow.observe_contact
-	actor.everest_target_contact_sink=func(body,point,incoming,impulse):_solver_target_contact(body,point,incoming,impulse,str(actor.name))
+	actor.everest_target_contact_sink=func(body,point,incoming,impulse,shape_index=-1):_solver_target_contact(body,point,incoming,impulse,str(actor.name),shape_index)
 	add_child(actor)
 	actor.set_meta("mechanical_fitting_id",career.resolved_fitting_id())
 	actor.linear_velocity=dir*power
@@ -385,7 +385,7 @@ func _reset_tire()->void:
 	if visual:
 		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
 	tire.snow_contact_sink=snow.observe_contact
-	tire.everest_target_contact_sink=_solver_target_contact
+	tire.everest_target_contact_sink=func(body,point,incoming,impulse,shape_index=-1):_solver_target_contact(body,point,incoming,impulse,"tire",shape_index)
 	var p:=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
 	career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,_fitting_surface(p))
 	world.request_chunks(tire.position)
@@ -440,12 +440,12 @@ func launch(requested_speed:float,aim_deg:float)->bool:
 	_refresh_controls()
 	return true
 # Actual solver manifold, no score or scene mutation in force integration.
-func _solver_target_contact(body:Node,point:Vector3,incoming:Vector3,impulse:float,source:="tire")->void:
+func _solver_target_contact(body:Node,point:Vector3,incoming:Vector3,impulse:float,source:="tire",shape_index:int=-1)->void:
 	if state!="RUNNING" or not is_instance_valid(body) or impulse<=0.0:return
 	var id:String=body.get_meta("target_id","")
 	if id.is_empty() or hit_ids.has(id):return
 	var previous:Dictionary=pending_hits.get(id,{})
-	if previous.is_empty() or impulse>float(previous.impulse):pending_hits[id]={"body":body,"point":point,"incoming":incoming,"impulse":impulse,"source":source}
+	if previous.is_empty() or impulse>float(previous.impulse):pending_hits[id]={"body":body,"point":point,"incoming":incoming,"impulse":impulse,"source":source,"material":preload("res://scripts/geographic_material_cue.gd").resolve(body,shape_index)}
 func _apply_target_hits()->void:
 	for id in pending_hits:
 		var h:Dictionary=pending_hits[id]
@@ -453,7 +453,7 @@ func _apply_target_hits()->void:
 		var category:String=h.body.get_meta("target_category","rock")
 		var speed:float=h.incoming.length()
 		if bool(ledger.call("hit",id,category,speed,float(h.impulse),elapsed)):
-			geographic_foley.target_contact(h.point,category,speed)
+			geographic_foley.target_contact(h.point,category,speed,str(h.get("material","")))
 			hit_ids[id]=true;targets.mark_hit(h.body);physical_hits+=1
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points

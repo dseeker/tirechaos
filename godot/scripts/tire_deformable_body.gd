@@ -71,7 +71,9 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 				if snow_contact_sink.is_valid() and collider.is_in_group("everest_snow_surface"):
 					snow_contact_sink.call(point,snow_previous_velocity,j,mass,deformation.radius,state.step,state.linear_velocity,deformation.width,slip)
 				if everest_target_contact_sink.is_valid() and collider.is_in_group("everest_nextgen_target"):
-					everest_target_contact_sink.call(collider,point,snow_previous_velocity,j)
+					if preload("res://scripts/geographic_material_cue.gd").allowed():
+						everest_target_contact_sink.call(collider,point,snow_previous_velocity,j,state.get_contact_collider_shape(i))
+					else:everest_target_contact_sink.call(collider,point,snow_previous_velocity,j)
 			contacts.append({"point":point,"normal":normal,"impulse":j})
 	deformation.advance(state.transform,contacts,mass,state.total_gravity.length(),state.step)
 

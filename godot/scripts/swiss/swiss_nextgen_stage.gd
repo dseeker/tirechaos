@@ -224,12 +224,12 @@ func launch(requested_speed:float,aim_deg:float)->bool:
 	_event("launch",{"id":selected_tire_id,"mass_kg":tire.mass,"radius_m":radius,"speed_mps":power,"heading":heading,"release_site":RELEASE_NAMES[release_index],"release_position":LabTrace.vec(tire.position),"shots_left":shots_left})
 	return true
 # Actual solver manifold, no score or scene mutation in force integration.
-func _solver_target_contact(body:Node,point:Vector3,incoming:Vector3,impulse:float)->void:
+func _solver_target_contact(body:Node,point:Vector3,incoming:Vector3,impulse:float,shape_index:int=-1)->void:
 	if state!="RUNNING" or not is_instance_valid(body) or impulse<=0.0:return
 	var id:String=body.get_meta("target_id","")
 	if id.is_empty() or hit_ids.has(id):return
 	var previous:Dictionary=pending_hits.get(id,{})
-	if previous.is_empty() or impulse>float(previous.impulse):pending_hits[id]={"body":body,"point":point,"incoming":incoming,"impulse":impulse}
+	if previous.is_empty() or impulse>float(previous.impulse):pending_hits[id]={"body":body,"point":point,"incoming":incoming,"impulse":impulse,"material":preload("res://scripts/geographic_material_cue.gd").resolve(body,shape_index)}
 func _apply_target_hits()->void:
 	for id in pending_hits:
 		var h:Dictionary=pending_hits[id]
@@ -237,7 +237,7 @@ func _apply_target_hits()->void:
 		var category:String=h.body.get_meta("target_category","rock")
 		var speed:float=h.incoming.length()
 		if bool(ledger.call("hit",id,category,speed,float(h.impulse),elapsed)):
-			geographic_foley.target_contact(h.point,category,speed)
+			geographic_foley.target_contact(h.point,category,speed,str(h.get("material","")))
 			hit_ids[id]=true;targets.mark_hit(h.body);physical_hits+=1
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points

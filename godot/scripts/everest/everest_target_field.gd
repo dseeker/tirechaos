@@ -155,6 +155,7 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 			total_mass+=part.mass
 			var collider:=CollisionShape3D.new()
 			collider.shape=part.shape;collider.transform=part.transform
+			preload("res://scripts/geographic_material_cue.gd").tag(collider,str(part.role))
 			body.add_child(collider)
 			if visual:
 				var mi:=MeshInstance3D.new()
@@ -177,6 +178,7 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	else:
 		var sphere:=SphereShape3D.new();sphere.radius=r;shape.shape=sphere
 		var m:=SphereMesh.new();m.radius=r;m.height=r*2.0;m.radial_segments=12;m.rings=6;mesh=m
+	preload("res://scripts/geographic_material_cue.gd").tag(shape,"metal" if body.get_meta("ferromagnetic",false) else ("wood" if spec.category=="crate" else ("stone" if spec.category=="rock" else "")))
 	body.add_child(shape)
 	if visual:
 		var mi:=MeshInstance3D.new();mi.mesh=mesh

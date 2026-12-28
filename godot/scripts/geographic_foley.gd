@@ -47,11 +47,13 @@ func pond_entry(point:Vector3,speed:float)->void:
 	effect(point,"water",speed)
 	water_entries+=1
 
-func target_contact(point:Vector3,category:String,speed:float)->void:
+func target_contact(point:Vector3,category:String,speed:float,measured_role:String="")->void:
 	# Authored target category, not an identifier guess or score magnitude.
 	var wood:bool=category in ["crate","ski_crate","chalet_crate"]
 	last_target_material="wood" if wood else "stone"
-	impact(point,0 if wood else 2,speed)
+	if preload("res://scripts/geographic_material_cue.gd").allowed() and measured_role in ["wood","metal","stone"]:
+		last_target_material=measured_role
+	impact(point,["wood","metal","stone"].find(last_target_material),speed)
 	target_hits+=1
 
 func snapshot()->Dictionary:
