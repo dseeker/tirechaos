@@ -3,6 +3,7 @@ extends Node3D
 ## Bounded local terrain and layout editor. No account, external service, or
 ## online sharing; base64 JSON layout codes can be copied to another player.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const ScenicApron=preload("res://scripts/creator_scenic_apron.gd")
 const KINDS=["Crate","Barrel","Boulder","Launch ramp"]
 const MAX_OBJECTS=100
 const START_X=-8.0
@@ -18,6 +19,7 @@ var drop:=10.0
 var roughness:=1.0
 var layout: Array[Dictionary]=[]
 var terrain: Node3D
+var scenic_apron:Node3D
 var props: Node3D
 var tire: RigidBody3D
 var camera: Camera3D
@@ -120,6 +122,7 @@ func _setup_light() -> void:
 	add_child(sun)
 	WebProfile.apply_environment(world)
 	WebProfile.apply_sun(sun)
+	if ScenicApron.enabled():ScenicApron.configure_lighting(world,sun)
 	StandaloneLighting.install(self,world,sun,"creator")
 
 func _clear_node(node:Node3D) -> void:
@@ -172,7 +175,22 @@ func _rebuild_terrain() -> void:
 	collider.add_child(shape)
 	_rebuild_props()
 	_event("terrain_rebuilt",{"drop":drop,"roughness":roughness,"vertices":mesh.get_faces().size()})
+	_refresh_scenic_apron(columns,rows,mat,ground)
 	_to_editor_camera()
+
+func _refresh_scenic_apron(columns:int,rows:int,mat:StandardMaterial3D,ground:MeshInstance3D)->void:
+	if is_instance_valid(scenic_apron):
+		remove_child(scenic_apron)
+		scenic_apron.queue_free()
+		scenic_apron=null
+	if not ScenicApron.enabled():return
+	# Sibling of Terrain, after all real physics and props have been built.
+	# Terrain always retains exactly its existing mesh and collider children.
+	var rect:=Rect2(X_MIN,Z_MIN,X_MAX-X_MIN,Z_MAX-Z_MIN)
+	var field_material:=ScenicApron.field_material(mat,rect)
+	ground.material_override=field_material
+	scenic_apron=ScenicApron.build(rect,columns,rows,height_at,field_material)
+	add_child(scenic_apron)
 
 func _rebuild_props() -> void:
 	_clear_node(props)
@@ -568,6 +586,7 @@ func _build_ui() -> void:
 		else: launch())
 	_button(shell,"BACK TO CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode("res://scenes/descent.tscn"))
 func _update() -> void:
+	if is_instance_valid(scenic_apron):ScenicApron.set_editor_guide(scenic_apron,not running)
 	choice.set_editable(not running)
 	if is_instance_valid(legacy_picker):legacy_picker.disabled=running or not choice.selected_id.is_empty()
 	if not is_instance_valid(status): return
