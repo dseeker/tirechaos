@@ -38,6 +38,10 @@ func _ready() -> void:
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
 
+func _qa_control_center(control:Control)->Array:
+	var vr:=get_viewport().get_visible_rect();var p:=control.get_global_rect().get_center()
+	return [(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
+
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
@@ -158,6 +162,26 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+	# Read-only actual public Free Exploration controls for the ground-contact
+	# review. QA exposes coordinates/state, never calls methods or changes UI.
+	if is_instance_valid(navigation) and is_instance_valid(navigation.hub) and navigation.hub.visible and navigation.hub.cards.size()>11:
+		status["free_explore_card_center"]=_qa_control_center(navigation.hub.cards[11])
+	if "exploration_panel" in scene and is_instance_valid(scene.exploration_panel):
+		var panel:FreeExplorePanel=scene.exploration_panel
+		var atlas:Dictionary={"visible":panel.visible,"stage_index":panel.stage_picker.selected,"tire_index":panel.tire_picker.selected,"busy":panel.busy}
+		if panel.visible:
+			atlas["stage_next"]=_qa_control_center(panel.stage_picker.next_button)
+			atlas["stage_load"]=_qa_control_center(panel.stage_button)
+			atlas["tire_previous"]=_qa_control_center(panel.tire_picker.previous_button)
+			atlas["x_center"]=_qa_control_center(panel.x_spin.get_line_edit())
+			atlas["z_center"]=_qa_control_center(panel.z_spin.get_line_edit())
+			atlas["x"]=panel.x_spin.value;atlas["z"]=panel.z_spin.value
+			atlas["confirm"]=_qa_control_center(panel.confirm_button)
+			atlas["valid"]=not panel.confirm_button.disabled
+		status["ground_review_explore"]=atlas
+	if "aim_slider" in scene and "power_slider" in scene and is_instance_valid(scene.aim_slider) and is_instance_valid(scene.power_slider):
+		var vr:=get_viewport().get_visible_rect();var ar:Rect2=scene.aim_slider.get_global_rect()
+		status["ground_review_launch"]={"aim_deg":scene.aim_slider.value,"power":scene.power_slider.value,"power_max":scene.power_slider.max_value,"aim_center":_qa_control_center(scene.aim_slider),"aim_rect":Array([(ar.position.x-vr.position.x)/vr.size.x,(ar.position.y-vr.position.y)/vr.size.y,ar.size.x/vr.size.x,ar.size.y/vr.size.y]),"power_center":_qa_control_center(scene.power_slider)}
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed

@@ -6,6 +6,7 @@ var g:Node3D
 var output:=""
 var stage:=0
 var candidate:=false
+var contact_bridge:=false
 var fails:=0
 var checks:=0
 var trace:Array=[]
@@ -163,11 +164,50 @@ func diagnostic(label:String,p:Vector3,v:Vector3,first:bool)->void:
  g.world.regional_upland_landscape.ground_ecology.sync(cam.global_position,true)
  await snap(label)
  g.camera.current=true;cam.queue_free();for c in layers:c.visible=layers[c]
+func ground_witness(p:Vector3,v:Vector3,eco:RegionalGroundEcology)->void:
+ if output.is_empty() or not candidate:return
+ # The actual earlier contact, after the physical tire has rolled away.
+ # No contact/grass/geometry/physics mutation. Matched pressure shader
+ # ON/OFF captures differ only by a real terrain material parameter.
+ var cam:=Camera3D.new();cam.fov=65.;cam.near=.04;cam.far=350.;g.add_child(cam);cam.attributes=g.camera.attributes
+ var dir:=Vector3(v.x,0,v.z).normalized();if dir.length_squared()<.1:dir=Vector3.RIGHT
+ var width:float=g.effective_spec().width
+ cam.global_position=p-dir*maxf(.50,width*.65)+Vector3(-dir.z,0,dir.x)*maxf(.26,width*.35)+Vector3.UP*maxf(.82,width*1.35)
+ cam.look_at(p);cam.current=true
+ var layers:Dictionary={}
+ for c in g.find_children("*","CanvasLayer",true,false):layers[c]=c.visible;c.visible=false
+ eco.sync(cam.global_position,true)
+ mark["ground_witness_pose"]=str(cam.global_transform)
+ mark["ground_witness_tire"]=LabTrace.vec(g.tire.global_position)
+ var vr:=cam.get_viewport().get_visible_rect();var center:Vector2=(cam.unproject_position(p)-vr.position)/vr.size
+ var half_width:float=float(mark.last.width_m)*.5
+ var side:=Vector3(-dir.z,0,dir.x)
+ var a:=p-side*half_width;var b:=p+side*half_width
+ a.y=g.world.surface_fx_height(a.x,a.z);b.y=g.world.surface_fx_height(b.x,b.z)
+ var auv:Vector2=(cam.unproject_position(a)-vr.position)/vr.size;var buv:Vector2=(cam.unproject_position(b)-vr.position)/vr.size
+ mark["ground_witness_uv"]=Array([center.x,center.y])
+ mark["ground_witness_loaded_edge_uv"]=Array([[auv.x,auv.y],[buv.x,buv.y]])
+ mark["ground_witness_time"]=g.time
+
+ mark["ground_witness_amount"]=eco.open_grass.trails.uploaded_amount_at(Vector2(p.x,p.z))
+ check(mark.ground_witness_amount>.075,"earlier real contact still in uploaded atlas at ground witness")
+ if contact_bridge:
+  var mat:ShaderMaterial=eco.open_grass.contact_ground
+  var before:Transform3D=g.tire.global_transform
+  var sim_time:float=g.time
+  await snap("05-ground-pressure-on")
+  mat.set_shader_parameter("open_grass_ground_contact",false)
+  await snap("06-ground-pressure-off")
+  mat.set_shader_parameter("open_grass_ground_contact",true)
+  check(before==g.tire.global_transform and sim_time==g.time,"matched ground pressure on/off has identical physics transform and clock")
+ else:await snap("05-ground-pressure-off")
+ g.camera.current=true;cam.queue_free();for c in layers:c.visible=layers[c]
 func run()->void:
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("--capture-dir="):output=arg.trim_prefix("--capture-dir=")
   if arg.begins_with("--grass-stage="):stage=int(arg.trim_prefix("--grass-stage="))
  candidate="--open-grass-tread" in OS.get_cmdline_user_args()
+ contact_bridge=candidate and "--open-grass-ground-contact" in OS.get_cmdline_user_args() and not "--no-open-grass-ground-contact" in OS.get_cmdline_user_args()
  if not output.is_empty():
   if DisplayServer.get_name()=="headless":quit(2);return
   DirAccess.make_dir_recursive_absolute(output);RenderingServer.render_loop_enabled=false
@@ -181,6 +221,13 @@ func run()->void:
   check(eco.open_grass.trails.texture.get_size()==Vector2(eco.open_grass.trails.columns*256,1024),"actual bounded source tread atlas dimensions")
   var index_size:=eco.open_grass.trails.page_index_texture.get_size()
   check(index_size.x>0 and index_size.y>0 and index_size.x<=2048 and index_size.y<=2048,"actual source page-index texture bound to regional 8m page dimensions")
+  var bridge:RegionalOpenGrass=eco.open_grass
+  check(is_instance_valid(bridge.contact_ground)==contact_bridge,"separate ground-contact opt-in has exact active/negative behavior")
+  if contact_bridge:
+   var mat:ShaderMaterial=bridge.contact_ground
+   check(mat==g.world.ground_material and mat.get_shader_parameter("tread_atlas")==bridge.trails.texture and mat.get_shader_parameter("page_index")==bridge.trails.page_index_texture,"actual live ground shares same two contact textures as individual blades")
+   check(mat.get_shader_parameter("open_grass_ground_contact")==true and mat.get_shader_parameter("meadow_turf_calibration")==true and mat.get_shader_parameter("atlas_columns")==bridge.trails.columns,"real terrain shader has opt-in contact/short-turf calibration and exact atlas layout")
+
  await snap("01-ready")
  g.launch();await ticks(2)
  check(g.state=="RUNNING","actual ordinary legal launch initiated")
@@ -215,6 +262,12 @@ func run()->void:
     mark["native_texture_amount"]=eco.open_grass.trails.uploaded_amount_at(Vector2(p.x,p.z))
     check(mark.native_texture_amount>.075,"actual uploaded source tread texture contains the earlier real contact")
    await diagnostic("03-actual-contact-diagnostic",p,v,true)
+  if i==capture_contact_tick+120 and not mark.is_empty():
+   if contact_bridge:
+    var bridge:RegionalOpenGrass=eco.open_grass
+    check(bridge.contact_ground.get_shader_parameter("tread_pages")==bridge.trails.uploaded_metadata and is_equal_approx(bridge.contact_ground.get_shader_parameter("trail_now"),bridge.trails.now),"real ground shader metadata and recovery clock equal actual uploaded source")
+   await ground_witness(Vector3(mark.point[0],mark.point[1],mark.point[2]),Vector3(mark.velocity[0],mark.velocity[1],mark.velocity[2]),eco)
+
  if candidate:
   check(eco.open_grass.trails.stats.contacts>0 and eco.open_grass.trails.stats.stamps>0 and not mark.is_empty(),"actual positive grounded tire compression and visible measured tread sample")
   check(unexpected_stamps==0 and eco.open_grass.trails.stats.airborne_writes==0,"no independent stamp without actual positive ground manifold, no airborne writes")
@@ -236,7 +289,7 @@ func run()->void:
    mark["mid_age_s"]=atlas.now-start_time;mark["mid_amount"]=atlas.amount_at(point);mark["page_present"]=atlas.pages.has(atlas._key(point));mark["before_recovery_amount"]=previous
    check(mark.mid_age_s>=OpenGrassTreadAtlas.RECOVERY*.77 and mark.page_present and mark.mid_amount<float(mark.stored),"actual sampled contacted grass recovers inside resident source page")
    if not output.is_empty():await diagnostic("04-actual-recovery-diagnostic",Vector3(mark.point[0],mark.point[1],mark.point[2]),Vector3(mark.velocity[0],mark.velocity[1],mark.velocity[2]),false)
- var final:Dictionary={"stage":stage,"route":route,"candidate":candidate,"tire_id":g.career.selected_id,"spec_width_m":spec.width,"mass_kg":spec.mass,"trace":trace,"samples":samples,"mark":mark,"contact_ticks":contact_ticks,"no_contact_ticks":no_contact_ticks,"unexpected_stamps":unexpected_stamps,"roots_checked":roots_checked,"support_error_m":support_error,"common_near_added":root_added,"common_near_removed":root_removed,"common_near_lod_changed":root_changed,"diagnostic_camera":diagnostic_camera_record,"checks":checks,"fails":fails}
+ var final:Dictionary={"stage":stage,"route":route,"candidate":candidate,"contact_bridge":contact_bridge,"tire_id":g.career.selected_id,"spec_width_m":spec.width,"mass_kg":spec.mass,"trace":trace,"samples":samples,"mark":mark,"contact_ticks":contact_ticks,"no_contact_ticks":no_contact_ticks,"unexpected_stamps":unexpected_stamps,"roots_checked":roots_checked,"support_error_m":support_error,"common_near_added":root_added,"common_near_removed":root_removed,"common_near_lod_changed":root_changed,"diagnostic_camera":diagnostic_camera_record,"checks":checks,"fails":fails}
  if candidate:final["source"]=eco.open_grass.snapshot()
  print("OPEN GRASS RESULT "+JSON.stringify(final))
  g.queue_free();for i in 3:await process_frame
