@@ -38,6 +38,7 @@ func pointer_click(p:Vector2,button:=1)->void:
 	await mouse_to(p);await xdo(["click",str(button)])
 func snap(label:String)->void:
 	if output.is_empty():return
+	var was_paused:=paused
 	paused=true
 	RenderingServer.viewport_set_active(root.get_viewport_rid(),true)
 	RenderingServer.render_loop_enabled=true
@@ -51,7 +52,7 @@ func snap(label:String)->void:
 	print("ULTRA_FRAME ",JSON.stringify({"label":label,"pixels":[pixels.x,pixels.y],"viewport":xy(root.get_visible_rect().size),"window":[window.x,window.y]}))
 	RenderingServer.render_loop_enabled=false
 	RenderingServer.viewport_set_active(root.get_viewport_rid(),false)
-	paused=false
+	paused=was_paused
 func camera_witness(cam:Camera3D)->Dictionary:
 	var center:=root.get_visible_rect().size*.5
 	var mid:=cam.project_ray_normal(center)
@@ -100,10 +101,10 @@ func run()->void:
 		await frames(15)
 		check(garage.tire_grid.columns==(3 if expect_ultra else 2),"real responsive garage columns")
 		check(visible_inside(garage.catalog_scroll) and visible_inside(garage.hero_scroll) and visible_inside(garage.mode_picker) and visible_inside(garage.stage_picker) and visible_inside(garage.footer_controls),"real garage panels and footer fit")
-		var before:=garage.rows.find(root.gui_get_focus_owner())
+		var before:int=garage.rows.find(root.gui_get_focus_owner())
 		check(before>=0,"actual selected garage card owns keyboard focus")
 		await key(KEY_RIGHT)
-		var after:=garage.rows.find(root.gui_get_focus_owner())
+		var after:int=garage.rows.find(root.gui_get_focus_owner())
 		check(before>=0 and after>=0 and after!=before,"actual keyboard arrow traverses garage cards")
 		print("ULTRA_GARAGE ",JSON.stringify({"columns":garage.tire_grid.columns,"focus_before":before,"focus_after":after,"catalog":rect(garage.catalog_scroll),"hero":rect(garage.hero_scroll),"footer":rect(garage.footer_controls)}))
 		await snap("01-garage")
