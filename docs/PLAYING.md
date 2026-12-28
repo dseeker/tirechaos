@@ -17,7 +17,7 @@
 | Aim/power sliders or mouse drag and release | Set heading across 360° and launch speed. |
 | Space | Launch or continue a result. |
 | `G` | Garage in READY; inspect earned tires and available stages/modes. |
-| `C` | Cycle camera; inspect a result (cancels auto-return). The v0.4.3 candidate starts ordinary runs in low Skate and retains human-eye Chase and available creative views. |
+| `C` | Cycle camera; inspect a result (cancels auto-return). The v0.4.3 preview starts ordinary runs in low Skate and retains human-eye Chase and available creative views. |
 | `P` | Pause a running Descent or hold its result. |
 | `V` | Highlight replay (cancels auto-return). This is in-game playback, not exported video. |
 | `R` | Restart the current stage with a fresh stage score/targets. |
@@ -28,7 +28,7 @@
 | `F9` | Return to the first mountain in career. |
 | `F10` | Open the separate tutorial / tire lab. |
 | `L` / `M` | Toggle lens effects / Foley in Descent. |
-| Esc / Main Menu / `F8` | Universal pause and mode selection. |
+| Esc / Main Menu / `F8` | Universal pause / mode selection. Close any open Garage, Atlas or Settings overlay first. |
 | `F12` | Persistent settings: quality, sound and camera comfort, plus optional Film camera preview (off by default). |
 | `F11` | Toggle fullscreen in Descent on desktop. |
 | `F7` | Save a native gameplay screenshot and local performance report. |
@@ -52,7 +52,7 @@ A successful result earns a star rating based on score and the stage's skill obj
 
 - Desktop Forward+ is the recommended visual experience. The browser version uses WebGL 2 Compatibility and lower-cost rendering while retaining the gameplay rules.
 - Use **F12** to choose Performance, Balanced or Cinematic; these profiles change native rendering resolution and quality. Independent volume and lens/comfort controls also save locally.
-- In the v0.4.3 candidate, enable **Film camera · preview** in Settings if desired. Desktop Forward+ native High/Ultra can apply restrained grade, selective physical focus/DOF and actual bounded motion-vector blur. Web Compatibility offers reduced grade only, no physical DOF or motion blur. `L`, lens strength, reduced-motion and quality settings continue to apply.
+- In the v0.4.3 preview, enable **Film camera · preview** in Settings if desired. Desktop Forward+ native High/Ultra can apply restrained grade, selective physical focus/DOF and actual bounded motion-vector blur. Web Compatibility offers reduced grade only, no physical DOF or motion blur. The Film preference alone does not turn on the Web scene lens overlay: press `L` to enable it if required. Lens strength, reduced-motion and quality settings continue to apply.
 - The garage uses a fixed human-eye mount and actual tire dimensions. A tiny child bicycle tire appears much smaller than a mining tire; thumbnails have separate readable display framing.
 - For useful feedback on your own GPU, press **F7** after normal play to save a real rendered PNG and a matching report. [Desktop GPU playtest and report directions](../godot/GPU-PLAYTEST.md) explain where those files go. Nothing is automatically uploaded.
 
