@@ -17,6 +17,9 @@ var trails:OpenGrassTreadAtlas
 var clock:=0.
 var contact_ground:ShaderMaterial
 var ground_contact_requested:=false
+var ground_leaf_preserve_requested:=false
+var ground_leaf_preserve_active:=false
+var ground_leaf_preserve_reason:="off"
 var total_candidate_queries:=0
 var exact_root_queries:=0
 func configure(owner:Node)->void:
@@ -39,10 +42,17 @@ func configure(owner:Node)->void:
  # materials cannot report a working bridge or receive stray parameters.
  var args:=OS.get_cmdline_user_args()
  ground_contact_requested="--open-grass-ground-contact" in args and not "--no-open-grass-ground-contact" in args
+ ground_leaf_preserve_requested="--open-grass-contact-leaf-preserve" in args and not "--no-open-grass-contact-leaf-preserve" in args
+ if ground_leaf_preserve_requested:ground_leaf_preserve_reason="effective native ground pressure bridge required"
  var ground:ShaderMaterial=world.ground_material
  if ground_contact_requested and ground!=null and ground.shader!=null and ground.shader.resource_path in ["res://shaders/regional_landcover.gdshader","res://shaders/regional_landcover_web.gdshader","res://shaders/irish_mapped_landcover.gdshader","res://shaders/irish_mapped_landcover_compat.gdshader"]:
   contact_ground=ground
   _bind_contact_ground()
+  if ground_leaf_preserve_requested:
+   if not OS.has_feature("web") and not low and not "--no-open-grass-tread" in args and ground.shader.resource_path in ["res://shaders/regional_landcover.gdshader","res://shaders/irish_mapped_landcover.gdshader"]:
+    ground_leaf_preserve_active=true;ground_leaf_preserve_reason="native original source turf contact material"
+    ground.set_shader_parameter("meadow_contact_leaf_preserve",true)
+   else:ground_leaf_preserve_reason="held on unsupported/negative parent or Compatibility material"
   # Match the short turf beneath individual blades. Irish field is shorter
   # and less fluorescent; Highland retains its more muted dry grass.
   material.set_shader_parameter("root_color",Color(.28,.33,.15) if stage==0 else Color(.34,.40,.20))
@@ -133,4 +143,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","ground_leaf_preserve_requested":ground_leaf_preserve_requested,"ground_leaf_preserve_active":ground_leaf_preserve_active and is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")) and bool(contact_ground.get_shader_parameter("meadow_contact_leaf_preserve")),"ground_leaf_preserve_reason":ground_leaf_preserve_reason,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}

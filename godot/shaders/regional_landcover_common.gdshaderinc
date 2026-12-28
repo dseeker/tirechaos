@@ -21,6 +21,9 @@ uniform bool open_grass_turf=false;
 // habitat, not an approximated body center or an extra track decal.
 uniform bool open_grass_ground_contact=false;
 uniform bool meadow_turf_calibration=false;
+// Independent default-off native appearance option. Same actual contact
+// map/width/time; avoid replacing living turf with mostly dark earth.
+uniform bool meadow_contact_leaf_preserve=false;
 #include "res://shaders/open_grass_contact_lookup.gdshaderinc"
 uniform sampler2D meadow_turf_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D meadow_turf_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
@@ -109,4 +112,34 @@ vec3 meadow_contact_color(vec3 base,vec2 sparse_uv,float foot,float contact){
  // optical exposure of the lower turf/soil as grass is pressed down.
  vec3 sparse=textureGrad(color_2,sparse_uv,dx,dy).rgb;
  return mix(base,sparse,contact*.88);
+}
+
+// Preserve living source turf chroma/detail and use real lower sparse turf
+// predominantly where the original habitat already indicates worn cover.
+// Native only option; no global brightness, new tint, noise, decal or mask.
+float meadow_contact_live_retention(vec4 w){
+ float living=clamp(highland?w.x+w.y*.28:w.x+w.y*.72,0.,1.);
+ float worn=clamp(w.z+w.w*.45,0.,1.);
+ return smoothstep(.18,.75,living)*(1.-.60*smoothstep(.15,.80,worn));
+}
+float meadow_contact_leaf_exposure(vec4 w,float contact){
+ return contact*mix(.55,.22,meadow_contact_live_retention(w));
+}
+vec3 meadow_contact_preserve_color(vec3 base,vec2 sparse_uv,float foot,float contact,vec4 w){
+ vec2 dx=dFdx(sparse_uv)*foot,dy=dFdy(sparse_uv)*foot;
+ if(contact<.001)return base;
+ // Actual Sparse Grass photo, no artificial color. Retained original
+ // leafy turf dominates living grass even at high real pressure.
+ vec3 sparse=textureGrad(color_2,sparse_uv,dx,dy).rgb;
+ return mix(base,sparse,meadow_contact_leaf_exposure(w,contact));
+}
+vec3 meadow_contact_preserve_normal(vec3 prior,vec3 sparse_normal,vec4 w,float contact){
+ // Actual sparse source retains real relief. Against leafy grass it is
+ // slightly less raised, but actual short-turf normals are substantially
+ // flatter: soften the real sparse normal further in living source turf.
+ // Retain genuine mapped texture structure, never a homogeneous flat strip.
+ float retention=meadow_contact_live_retention(w);
+ vec3 compressed=normalize(mix(sparse_normal,vec3(0,0,1),mix(.35,.68,retention)));
+ float amount=contact*mix(.74,.52,retention);
+ return normalize(mix(prior,compressed,amount));
 }
