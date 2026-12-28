@@ -75,10 +75,49 @@ var stable_last_tire_guard:=Vector2.INF
 var stable_tire_guard_builds:=0
 var stable_tire_guard_roots:=0
 
+# Independent diagnostic and native experimental buffer upload. No change
+# to source records, chosen strata, physics, pressure, or stream caps.
+var stable_perf_enabled:=false
+var stable_packed_requested:=false
+var stable_packed_active:=false
+var stable_perf:Dictionary={}
+func reset_stable_perf()->void:
+	stable_perf={"plan_cache_hits":0,"plan_records":{"us":0,"max_us":0,"calls":0,"instances":0},"plan_grouping":{"us":0,"max_us":0,"calls":0,"instances":0},"individual_upload_aabb":{"us":0,"max_us":0,"calls":0,"instances":0},"pack_prepare_aabb":{"us":0,"max_us":0,"calls":0,"instances":0},"pack_submit":{"us":0,"max_us":0,"calls":0,"instances":0},"group_total":{"us":0,"max_us":0,"calls":0,"instances":0},"sync_prime":{"us":0,"max_us":0,"calls":0,"instances":0},"sync_incremental":{"us":0,"max_us":0,"calls":0,"instances":0}}
+func _stable_perf_start()->int:return Time.get_ticks_usec() if stable_perf_enabled else 0
+func _stable_perf_record(category:String,started:int,count:int=0)->void:
+	if not stable_perf_enabled:return
+	var elapsed:=Time.get_ticks_usec()-started
+	var row:Dictionary=stable_perf[category];row.us+=elapsed;row.max_us=maxi(row.max_us,elapsed);row.calls+=1;row.instances+=count
+func stable_perf_snapshot()->Dictionary:
+	return {"enabled":stable_perf_enabled,"packed_requested":stable_packed_requested,"packed_active":stable_packed_active,"timing":stable_perf.duplicate(true)}
+
+# Godot 4.8 RenderingServer.multimesh_set_buffer format: 12 row-major
+# Transform3D floats, followed by 4 Custom Data floats; no vertex color.
+# Same transforms, exact custom data and same transformed AABB as setters.
+# Native only experimental path; real renderer readback still required.
+static func stable_pack_records(arr:Array,origin:Vector3,layer:int,mesh_bounds:AABB)->Dictionary:
+	var buffer:=PackedFloat32Array();buffer.resize(arr.size()*16)
+	var bounds:=AABB()
+	for i in arr.size():
+		var t:Transform3D=arr[i].pose;t.origin-=origin
+		var c:Color=arr[i].color;c.a=float(layer)*.5
+		var k:=i*16
+		buffer[k]=t.basis.x.x;buffer[k+1]=t.basis.y.x;buffer[k+2]=t.basis.z.x;buffer[k+3]=t.origin.x
+		buffer[k+4]=t.basis.x.y;buffer[k+5]=t.basis.y.y;buffer[k+6]=t.basis.z.y;buffer[k+7]=t.origin.y
+		buffer[k+8]=t.basis.x.z;buffer[k+9]=t.basis.y.z;buffer[k+10]=t.basis.z.z;buffer[k+11]=t.origin.z
+		buffer[k+12]=c.r;buffer[k+13]=c.g;buffer[k+14]=c.b;buffer[k+15]=c.a
+		var b:AABB=t*mesh_bounds;bounds=b if i==0 else bounds.merge(b)
+	return {"buffer":buffer,"bounds":bounds}
+
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
 	open_grass_enabled=("--open-grass-tread" in OS.get_cmdline_user_args()) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
 	stable_stream=("--stable-regional-ground-stream" in OS.get_cmdline_user_args() or open_grass_enabled) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
+	var args:=OS.get_cmdline_user_args()
+	stable_perf_enabled=open_grass_enabled and "--open-grass-stream-profile" in args and not "--no-open-grass-stream-profile" in args
+	stable_packed_requested="--open-grass-packed-buffer" in args and not "--no-open-grass-packed-buffer" in args
+	stable_packed_active=open_grass_enabled and stable_packed_requested and not low and not OS.has_feature("web") and not "--no-open-grass-tread" in args
+	if stable_perf_enabled:reset_stable_perf()
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
@@ -496,6 +535,7 @@ func snapshot()->Dictionary:
 		result["tire_close_guard_active"]=_stable_tire_guard_center().is_finite()
 		result["tire_close_guard_builds"]=stable_tire_guard_builds
 		result["tire_close_guard_roots"]=stable_tire_guard_roots
+		if stable_perf_enabled or stable_packed_requested:result["stable_stream_perf"]=stable_perf_snapshot()
 	return result
 
 func observe_open_grass(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:
@@ -597,8 +637,13 @@ func _stable_mesh(role:int,layer:int)->Mesh:
 	return m.near
 
 func _stable_plan(key:Vector2i,layer:int)->Dictionary:
-	if stable_plan_cache[layer].has(key):return stable_plan_cache[layer][key]
+	if stable_plan_cache[layer].has(key):
+		if stable_perf_enabled:stable_perf.plan_cache_hits+=1
+		return stable_plan_cache[layer][key]
+	var record_start:=_stable_perf_start()
 	var data:=_stable_records(key,layer)
+	if stable_perf_enabled:_stable_perf_record("plan_records",record_start,data.size())
+	var group_start:=_stable_perf_start()
 	var groups:Dictionary={};var roles:Dictionary={};var tris:=0
 	for d in data:
 		var role:int=d.role;var model:Dictionary=models[role]
@@ -608,6 +653,7 @@ func _stable_plan(key:Vector2i,layer:int)->Dictionary:
 		roles[model.kind]=int(roles.get(model.kind,0))+1
 	var plan:Dictionary={"groups":groups,"records":data,"count":data.size(),"tris":tris,"roles":roles}
 	stable_plan_cache[layer][key]=plan
+	if stable_perf_enabled:_stable_perf_record("plan_grouping",group_start,data.size())
 	return plan
 
 func _stable_global_limit()->Vector2i:return (Vector2i(165000,590000) if low else Vector2i(210000,1450000)) if open_grass_enabled else (Vector2i(4200,590000) if low else Vector2i(9500,1450000))
@@ -678,20 +724,33 @@ func _stable_add(key:Vector2i,layer:int,plan:Dictionary)->void:
 	var nodes:Array[MultiMeshInstance3D]=[]
 	var origin:=Vector3(key.x*_stable_size(layer),0.,key.y*_stable_size(layer))
 	for role:int in plan.groups:
+		var all_group_start:=_stable_perf_start()
 		var arr:Array=plan.groups[role];var mesh:=_stable_mesh(role,layer)
 		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true;mm.mesh=mesh;mm.instance_count=arr.size()
 		var bounds:=AABB()
-		for i in arr.size():
-			var t:Transform3D=arr[i].pose;t.origin-=origin
-			mm.set_instance_transform(i,t)
-			var c:Color=arr[i].color;c.a=float(layer)*.5;mm.set_instance_custom_data(i,c)
-			var b:AABB=t*mesh.get_aabb();bounds=b if i==0 else bounds.merge(b)
+		if stable_packed_active and role>=10:
+			var pack_start:=_stable_perf_start()
+			var packet:=stable_pack_records(arr,origin,layer,mesh.get_aabb())
+			bounds=packet.bounds
+			if stable_perf_enabled:_stable_perf_record("pack_prepare_aabb",pack_start,arr.size())
+			var submit_start:=_stable_perf_start()
+			mm.buffer=packet.buffer
+			if stable_perf_enabled:_stable_perf_record("pack_submit",submit_start,arr.size())
+		else:
+			var individual_start:=_stable_perf_start()
+			for i in arr.size():
+				var t:Transform3D=arr[i].pose;t.origin-=origin
+				mm.set_instance_transform(i,t)
+				var c:Color=arr[i].color;c.a=float(layer)*.5;mm.set_instance_custom_data(i,c)
+				var b:AABB=t*mesh.get_aabb();bounds=b if i==0 else bounds.merge(b)
+			if stable_perf_enabled:_stable_perf_record("individual_upload_aabb",individual_start,arr.size())
 		# Include actual transformed blade meshes + conservative wind/bend
 		# displacement. No renderer-specific distance fade or fake shadow.
 		mm.custom_aabb=bounds.grow(.5)
 		var node:=MultiMeshInstance3D.new();node.name="StableGround_%d_%d_%d_%d"%[layer,key.x,key.y,role];node.multimesh=mm
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if role<10 and ((layer==1 and (not low or role in [5,6])) or (layer==2 and not low)) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node);node.position=origin;nodes.append(node)
+		if stable_perf_enabled:_stable_perf_record("group_total",all_group_start,arr.size())
 	var part:Dictionary={"nodes":nodes,"records":plan.records,"count":plan.count,"tris":plan.tris,"roles":plan.roles}
 	stable_layers[layer][key]=part;stable_counts[layer]+=int(plan.count);stable_triangles[layer]+=int(plan.tris)
 	for d in plan.records:
@@ -813,6 +872,7 @@ func _stable_sync(pos:Vector3,force:=false,prime_now:=false)->void:
 	var elapsed_ms:=float(Time.get_ticks_usec()-start)/1000.
 	max_build_ms=maxf(max_build_ms,elapsed_ms)
 	if not prime_now and not force:max_incremental_build_ms=maxf(max_incremental_build_ms,elapsed_ms)
+	if stable_perf_enabled:_stable_perf_record("sync_prime" if prime_now or force else "sync_incremental",start)
 
 func prime_tire(pos:Vector3)->void:
 	if not stable_stream:return
