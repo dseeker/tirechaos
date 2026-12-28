@@ -106,7 +106,9 @@ func _draw()->void:
 	paint_text(Vector2(59,44),"TIRE CHAOS  /  REFORGED",22,orange,true)
 	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
 	paint_text(Vector2(25,75),"%02d  /  06   %s"%[game.biome+1,stage_name],31,CREAM,true,0,390.)
-	paint_text(Vector2(26,95),game.camera_badge.text,14,TURQUOISE,false,0,390.)
+	var actual_camera:Dictionary=game.camera_hud_status() if game.true_camera_hud else {}
+	var badge:String=actual_camera.get("badge",game.camera_badge.text)
+	paint_text(Vector2(26,95),badge,camera_cue_fit_px(font_normal,badge,390.,14) if game.true_camera_hud else 14,TURQUOISE,false,0,390.)
 	paint_text(Vector2(26,114),game.unlock_label.text,13,SECONDARY,false,0,390.)
 	if game.next_gen_career:
 		var sp:Dictionary=game.effective_spec()
@@ -155,7 +157,10 @@ func _draw()->void:
 	paint_text(Vector2(w-35,ry+76),"%.1f kN EST."%game.last_force_kn,12,CREAM,false,2)
 	line_meter(Vector2(rx,ry+83),225.,energy/10.,TURQUOISE,3.)
 	paint_text(Vector2(rx,ry+104),game.last_impact_kind,14,CREAM,false,0,225.)
-	if game.slow_time>0.:
+	if game.true_camera_hud:
+		var cue:String=actual_camera.cue
+		if not cue.is_empty():paint_text(Vector2(w*.5,158),cue,camera_cue_fit_px(font_heading,cue,camera_cue_center_span(w,ID_RIGHT),25),orange,true,1)
+	elif game.slow_time>0.:
 		paint_text(Vector2(w*.5,158),"IMPACT CAM  /  %.1f×"%game.cinematic_factor,25,orange,true,1)
 	if running or game.state=="RESULTS":
 		paint_text(Vector2(w*.5,188),game.event_label.text,25,CREAM,true,1,w*.52)

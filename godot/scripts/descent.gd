@@ -66,6 +66,7 @@ var automatic_cinematics_used:=0
 const MAX_AUTO_CINEMATICS:=3
 var cinematic_clock_usec:=0
 var cinematic_factor:=1.0
+var true_camera_hud:bool="--camera-hud-true-cue" in OS.get_cmdline_user_args() and not "--no-camera-hud-true-cue" in OS.get_cmdline_user_args()
 var last_wildlife_momentum: Dictionary={}
 var paused:=false
 var run_rest:=RunRest.new()
@@ -1691,10 +1692,13 @@ func _process(delta: float) -> void:
 		foley.update_roll(0.0,false,biome)
 		_play_replay(unscaled)
 		_update_lens_fx(unscaled)
+		_refresh_camera_hud_truth()
 		return
 	foley.update_roll(tire.linear_velocity.length(),state=="RUNNING" and not paused,biome,surface_name,tire.position,airborne>0.0,slow_time>0.0)
 	if is_instance_valid(hud_art): hud_art.refresh(unscaled)
-	if paused: return
+	if paused:
+		_refresh_camera_hud_truth()
+		return
 	if next_gen_career and state=="RESULTS" and auto_return_remaining>=0.0:
 		var countdown_step:=minf(unscaled,auto_return_remaining)
 		auto_return_elapsed+=countdown_step
@@ -2552,6 +2556,36 @@ func _label(s: String,size: int,color: Color) -> Label:
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return l
 
+# Instantaneous presentation only: no writes to the actual camera,
+# orbit sequence, tire, time factor, scoring, or player input.
+func camera_hud_status()->Dictionary:
+	var label:String=DescentCamera.LABELS[camera.shot]
+	var cue:=""
+	var prefix:String=("EXPLORE  /  NO RECORDS" if exploration_mode else ("PRACTICE" if practice_mode else "CAMPAIGN"))
+	if next_gen_career:prefix=CareerRuntimeProfile.MODES[career.mode].to_upper()
+	var running:=state=="RUNNING"
+	var automatic:=running and not paused and not replaying and camera.manual==0 and not camera.reduce_motion and slow_enabled
+	var actual_orbit:=automatic and camera.shot==DescentCamera.Shot.HERO and (impact_cinematic.active or wildlife_orbit.active)
+	if actual_orbit:
+		var elapsed:=impact_cinematic.elapsed if impact_cinematic.active else wildlife_orbit.elapsed
+		label="IMPACT ORBIT" if impact_cinematic.active else "WILDLIFE ORBIT"
+		# Handoff camera can already be easing before the slow factor ramps.
+		# Call it resuming only from the actual time-factor ramp onward.
+		if elapsed>ImpactCinematic.DURATION*.5 and cinematic_factor>ImpactCinematic.SLOW_FACTOR+.0001:label="RESUMING"
+		cue="%s  /  %.2f×"%[label,cinematic_factor]
+	elif automatic and not impact_cinematic.active and not wildlife_orbit.active and slow_time>0.0 and cinematic_factor<.999:
+		cue="SLOW MOTION  /  %.2f×"%cinematic_factor
+	var badge:=prefix+" / "+label
+	if running:badge+="  ·  "+surface_name
+	if not cue.is_empty():badge+="  ·  %.2f×"%cinematic_factor
+	return {"badge":badge,"cue":cue}
+
+func _refresh_camera_hud_truth()->void:
+	if not true_camera_hud or not is_instance_valid(camera_badge) or not is_instance_valid(impact_title):return
+	var status:=camera_hud_status()
+	camera_badge.text=status.badge
+	impact_title.text=status.cue if not status.cue.is_empty() else ("CONTACT  /  LIVE" if impact_clock>0 else "IMPACT ANALYTICS")
+
 func _update_hud() -> void:
 	if not is_instance_valid(heading) or not is_instance_valid(tire): return
 	var profile: Dictionary=MountainWorld.BIOMES[biome]
@@ -2605,6 +2639,7 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	impact_detail.text=("LAST: "+last_impact_kind+"
 %0.0f km/h  ·  %0.0f N·s"%[last_impact_speed,last_impulse]) if last_impact_kind!="—" else "Awaiting first impact"
 	impact_title.text=("CINEMATIC IMPACT  /  %.1f×"%cinematic_factor) if slow_time>0 else ("CONTACT  /  LIVE" if impact_clock>0 else "IMPACT ANALYTICS")
+	_refresh_camera_hud_truth()
 	progress_meter.value=100.0*float(stage_score)/float(profile.target)
 	score_label.text="%06d / %d" % [stage_score,profile.target]
 	metrics.text="TIRES %d  ·  %d TARGETS  ·  BEST %d"%[shots,impact_count,best_score]

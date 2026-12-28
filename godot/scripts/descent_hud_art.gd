@@ -103,6 +103,15 @@ func star(p:Vector2,r:float,col:Color) -> void:
 		pts.append(p+Vector2(cos(a),sin(a))*r*(1.0 if i%2==0 else 0.43))
 	draw_colored_polygon(pts,col)
 
+# Actual font measurement in the same logical units as _draw().
+static func camera_cue_fit_px(font:Font,text:String,max_width:float,preferred:int)->int:
+	var px:=preferred
+	while px>9 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>max_width:px-=1
+	return px
+
+static func camera_cue_center_span(virtual_width:float,identity_right:float)->float:
+	return maxf(120.,virtual_width-2.*identity_right-20.)
+
 func _draw() -> void:
 	if game==null or not is_instance_valid(game.tire) or font_heading==null: return
 	var fit:=minf(size.x/1280.0,size.y/720.0)
@@ -119,7 +128,9 @@ func _draw() -> void:
 	txt(Vector2(64,49),"TIRE CHAOS",30,ORANGE,true)
 	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
 	txt(Vector2(25,82),"%02d / 06     %s"%[game.biome+1,stage_name],32,WHITE,true)
-	txt(Vector2(25,105),game.camera_badge.text,14,BLUE)
+	var actual_camera:Dictionary=game.camera_hud_status() if game.true_camera_hud else {}
+	var badge:String=actual_camera.get("badge",game.camera_badge.text)
+	txt(Vector2(25,105),badge,camera_cue_fit_px(font_normal,badge,TOP_IDENTITY_RIGHT-35.,14) if game.true_camera_hud else 14,BLUE)
 	txt(Vector2(25,127),game.unlock_label.text,13,muted)
 	# Opposite side: objective score, tire inventory and progress.
 	ribbon(Rect2(w-TOP_SCORE_WIDTH,22,TOP_SCORE_WIDTH-24.0,117),BLUE)
@@ -181,7 +192,10 @@ func _draw() -> void:
 	txt(Vector2(rx,ry+92),"HIT ENERGY EST.   %.1f kJ"%energy,14,muted)
 	meter(Vector2(rx,ry+100),253,clampf(energy/10.0,0,1),BLUE,16)
 	txt(Vector2(rx,ry+133),"%s   ·   %.1f kN EST."%[game.last_impact_kind,game.last_force_kn],14,WHITE)
-	if game.slow_time>0.0:
+	if game.true_camera_hud:
+		var cue:String=actual_camera.cue
+		if not cue.is_empty():txt(Vector2(w*.5,160),cue,camera_cue_fit_px(font_heading,cue,camera_cue_center_span(w,TOP_IDENTITY_RIGHT),29),ORANGE,true,1)
+	elif game.slow_time>0.0:
 		txt(Vector2(w*0.5,160),"IMPACT CAM   /   0.3×",29,ORANGE,true,1)
 	if running or game.state=="RESULTS": txt(Vector2(w*0.5,194),game.event_label.text,27,WHITE,true,1)
 	elif ready: txt(Vector2(w*0.5,h-138),"PICK A DIRECTION • RELEASE TO ROLL",18,muted,true,1)
