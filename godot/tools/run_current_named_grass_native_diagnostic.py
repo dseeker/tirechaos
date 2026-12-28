@@ -1,0 +1,43 @@
+"""INACTIVE actual named OpenGrass 720p diagnostic; no automatic workflow activation."""
+import argparse, hashlib, json, os, pathlib, re, subprocess, sys
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--godot',required=True);p.add_argument('--expected-revision',required=True);p.add_argument('--output',type=pathlib.Path,required=True);p.add_argument('--execute-native',action='store_true');a=p.parse_args()
+root=pathlib.Path(__file__).resolve().parents[2];os.chdir(root)
+manifest=json.loads((root/'godot/tools/current_named_grass_native_manifest.json').read_text());revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+assert revision==a.expected_revision and len(revision)==40,'exact reviewed revision mismatch'
+assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],text=True).strip(),'tracked checkout edits'
+for path,digest in manifest['git_blobs'].items():assert subprocess.check_output(['git','hash-object',path],text=True).strip()==digest,f'unreviewed source {path}'
+for path,digest in manifest['source_asset_sha256'].items():assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,f'unreviewed source asset {path}'
+assert hashlib.sha256(pathlib.Path(a.godot).read_bytes()).hexdigest()==manifest['godot_binary_sha256'],'Godot executable hash mismatch'
+assert subprocess.check_output([a.godot,'--version'],text=True).strip()=='4.8.stable.official.6b1d9928d'
+out=a.output.resolve();cmd=[a.godot,'--path','godot','--verbose','--rendering-method','forward_plus','--rendering-driver','vulkan','--audio-driver','Dummy','--resolution','1280x720','--fixed-fps','120','--script','res://tests/open_grass_current_native_diagnostic.gd','--','--capture-mode','--v04-world-preview','--irish-mapped-foothills','--regional-ground-ecology','--stable-regional-ground-stream','--open-grass-tread','--open-grass-mapped-population','--open-grass-exact-corner-cache','--trailer-fixed-clock','--expect-open-current',f'--review-revision={revision}',f'--capture-dir={out}']
+print(json.dumps({'revision':revision,'diagnostic_only':True,'native_recovery_and_default_negative_frames_pending':True,'arm':cmd,'timeout_per_arm_s':300},indent=2),flush=True)
+if not a.execute_native:sys.exit(0)
+if not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):raise SystemExit('RED: actual native display unavailable')
+out.mkdir(parents=True,exist_ok=True)
+if any(out.iterdir()):raise SystemExit('refuse overwrite: native evidence dir must be empty')
+profile=out/'isolated-profile';profile.mkdir();env=os.environ.copy();env['XDG_DATA_HOME']=str(profile)
+(out/'command.json').write_text(json.dumps(cmd,indent=2)+'\n')
+with (out/'actual-full.log').open('wb') as log:
+ try:run=subprocess.run(['/usr/bin/time','-v','-o',str(out/'process-time.txt'),*cmd],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
+ except subprocess.TimeoutExpired:raise SystemExit('RED native diagnostic timed out, raw retained')
+if run.returncode:raise SystemExit(f'RED native diagnostic returncode {run.returncode}, raw retained')
+lines=(out/'actual-full.log').read_text(errors='replace').splitlines()
+if any(re.search(r'(^|\s)(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )',line) for line in lines):raise SystemExit('RED actual engine error or failed QA, raw retained; no whitelist')
+rows=[x for x in lines if x.startswith('CURRENT PHYSICAL ')];digest=hashlib.sha256(('\n'.join(rows)+'\n').encode()).hexdigest()
+assert len(rows)==120 and digest==manifest['expected_exact_120_physical_sha256'],'RED native actual solver/score/contact rows differ from prior complete four-arm headless gate'
+res=[json.loads(x.split(' ',3)[3]) for x in lines if x.startswith('CURRENT GAMEPLAY RESULT ')];assert len(res)==1 and res[0]['fails']==0 and res[0]['candidate'] and res[0]['physical_rows']==120,'RED actual native result missing/fail'
+ready=[json.loads(x.split(' ',3)[3]) for x in lines if x.startswith('CURRENT RESIDENCY ready_rejected_eye ')];assert len(ready)==1 and ready[0]['hash']==manifest['ready_rejected_eye_root_sha256'] and ready[0]['count']==manifest['ready_rejected_eye_root_count'],'RED actual named source READY resident cohort differs'
+assert ready[0]['all_allocated_counts_match'] and ready[0]['ecology']['blocked_near']==0,'RED actual named source READY residency'
+paired=[json.loads(x.split(' ',3)[3]) for x in lines if x.startswith('NATIVE MATCHED RESULT ')];assert len(paired)==1 and paired[0]['ok'] and paired[0]['actual_gpu_proof'] and paired[0]['invariant'],'RED actual native matched result missing/fail'
+metas=[]
+for label,state in [('on','pressure_on'),('off','same_state_uploaded_pages_masked_off'),('restored','pressure_restored')]:
+ path=out/f'grass-current-{label}.png';m=json.loads((out/f'grass-current-{label}.json').read_text());metas.append(m)
+ assert m['revision']==revision and m['visual_state']==state and m['image_size']==[1280,720] and m['renderer']=='forward_plus','RED native frame scope mismatch'
+ assert hashlib.sha256(path.read_bytes()).hexdigest()==m['png_sha256'],'RED actual PNG hash mismatch'
+ assert m['physics']['game_tick']==96 and m['native_gpu_backed_multimesh_samples']['samples']>=4 and m['native_gpu_backed_multimesh_samples']['mismatches']==0 and m['uploaded_amount']>.05,'RED actual native source contact/renderer buffer proof'
+ assert all(m['renderer_counters'][k]>0 for k in ('objects','primitives','draw_calls')),'RED actual renderer counters missing'
+ assert m['occupancy']['count']>=20000 and m['occupancy']['all_allocated_counts_match'],'RED actual fixed view source root packet'
+keys=('physics','camera_transform','camera_eye','camera_target','camera_fov','source_contact','atlas_sha','index_sha','uploaded_gpu_atlas_sha','uploaded_gpu_index_sha','atlas','occupancy','native_gpu_backed_multimesh_samples','viewport_scale','viewport_msaa','viewport_taa','window_size')
+assert all(m[k]==metas[0][k] for m in metas for k in keys),'RED actual matched native fixed state differs'
+assert metas[0]['shader_pages_sha']==metas[2]['shader_pages_sha']!=metas[1]['shader_pages_sha'],'RED actual shader mask/restore proof'
+(out/'review-pending.json').write_text(json.dumps({'revision':revision,'scope':'actual one 720p named child diagnostic, not native release acceptance','physical_rows':120,'physical_sha256':digest,'actual_native_frame_integrity_pass':True,'human_visual_review_pending':True,'full_native_default_negative_recovery_pending':True,'production_promotion':False},indent=2)+'\n')
