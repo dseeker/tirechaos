@@ -4,6 +4,7 @@ extends Node3D
 ## bodies and actual contact/placement events. No score injection or mid-flight
 ## steering. The Dizzy Derby passenger is a cartoon articulated crash dummy.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const DerbyTerrain=preload("res://scripts/derby_varied_terrain.gd")
 enum Mode { DERBY, RING, GOLF, ARTIST, SPEED }
 enum State { AIM, RUNNING, RESULT, COMPLETE }
 @export var mode:Mode=Mode.RING
@@ -120,6 +121,10 @@ var joints:Array[PinJoint3D]=[]
 var spin_angle:=0.0
 var dizzy:=0.0
 var derby_spin_load:=0.0
+var derby_risk_review:=false
+var derby_rough_load:=0.0
+var derby_peak_dizzy:=0.0
+var derby_shock_count:=0
 var safe_stop:=false
 var derby_distance:=0.0
 var ghost_cache:=Vector3(INF,INF,INF)
@@ -138,6 +143,10 @@ var trial_progress:ProgressBar
 func _ready() -> void:
 	trace.start()
 	choice.configure()
+	derby_risk_review=mode==Mode.DERBY and DerbyTerrain.enabled()
+	# Keep normal entitlement loaded but never read/write scored records for
+	# a progression containing the first experimental course.
+	if derby_risk_review:choice.capture=true
 	_load_record()
 	_setup_lights()
 	world_node=Node3D.new();world_node.name="TrialWorld";add_child(world_node)
@@ -172,10 +181,15 @@ func _reset() -> void:
 	_build_stage()
 	event("advanced_trial",{"mode":TITLES[mode],"stages":STAGES[mode]})
 
+func _derby_varied()->bool:return derby_risk_review and stage==0
+
+func _course_revision()->int:return DerbyTerrain.REVISION if _derby_varied() else LONG_COURSE_REVISION
+
 func _build_stage() -> void:
 	_clear(active);_clear(props);_clear(world_node)
 	tire=null;ghost=null;guide=null;pole=null
 	passenger.clear();joints.clear();chain_bodies.clear();chain_origins.clear();chain_levels.clear();chain_contacts.clear();chain_labels.clear();hazards.clear();checkpoints.clear();checkpoint_half_widths.clear()
+	derby_rough_load=0.0;derby_peak_dizzy=0.0;derby_shock_count=0
 	course_distance=0.0;course_section=0;course_sections.clear();course_drop=0.0;next_checkpoint=0;physical_course_tiles=0;physical_course_triangles=0;chain_count=0;chain_depth=0;direct_hits=0;chain_points=0;spin_angle=0.0;dizzy=0.0;derby_spin_load=0.0;safe_stop=false;hole_strokes=0
 	if mode in [Mode.DERBY,Mode.SPEED]:ground_mat=_ground_material()
 	match mode:
@@ -185,7 +199,7 @@ func _build_stage() -> void:
 		Mode.ARTIST: _build_artist()
 		Mode.SPEED: _build_speed()
 	_aim_ready()
-	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius,"course_length":course_len+absf(lie.x),"drop":course_drop,"sections":course_sections,"course_revision":LONG_COURSE_REVISION if mode in [Mode.SPEED,Mode.DERBY] else 1,"checkpoint_half_widths":checkpoint_half_widths,"physical_course_tiles":physical_course_tiles,"physical_course_triangles":physical_course_triangles})
+	event("stage_ready",{"stage":stage+1,"lie":LabTrace.vec(lie),"goal":LabTrace.vec(goal),"par":par,"checkpoints":checkpoints.map(func(p):return LabTrace.vec(p)),"course_width":course_width,"goal_radius":goal_radius,"target_radius":pole_target_radius,"course_length":course_len+absf(lie.x),"drop":course_drop,"sections":course_sections,"course_revision":_course_revision() if mode in [Mode.SPEED,Mode.DERBY] else 1,"checkpoint_half_widths":checkpoint_half_widths,"physical_course_tiles":physical_course_tiles,"physical_course_triangles":physical_course_triangles})
 
 func _fit_tire(spec:Dictionary)->String:
 	if mode==Mode.RING:
@@ -266,6 +280,7 @@ func launch() -> bool:
 	tire.body_entered.connect(_tire_contact)
 	if mode==Mode.DERBY:
 		spin_angle=0.0;dizzy=0.0;derby_spin_load=power/1.05;safe_stop=false
+		derby_rough_load=0.0;derby_peak_dizzy=0.0;derby_shock_count=0
 		_build_dummy(pos)
 		for p in passenger:
 			p.linear_velocity=tire.linear_velocity
@@ -328,7 +343,14 @@ func _physics_process(delta:float) -> void:
 			# Sustained comfortable rolling no longer inevitably ends in 10s.
 			# Actual spin above the safe rate and excess speed build risk.
 			derby_spin_load=lerpf(derby_spin_load,rate,1.0-exp(-delta*3.1))
-			dizzy=clampf(dizzy+delta*(maxf(0.0,derby_spin_load-14.0)*.28+pow(maxf(0.0,v.length()-9.7),2.0)*4.5-1.0),0,100)
+			if _derby_varied():
+				# Measure actual vertical acceleration changes. Smooth compound
+				# tire chatter; no per-position risk or forced motion.
+				var vertical_accel:=absf(v.y-last_velocity.y)/maxf(delta,.0001)
+				derby_rough_load=lerpf(derby_rough_load,minf(vertical_accel,15.0),1.0-exp(-delta*2.7))
+				dizzy=clampf(dizzy+delta*DerbyTerrain.risk_rate(v.length(),derby_spin_load,derby_rough_load),0,100)
+				derby_peak_dizzy=maxf(derby_peak_dizzy,dizzy)
+			else:dizzy=clampf(dizzy+delta*(maxf(0.0,derby_spin_load-14.0)*.28+pow(maxf(0.0,v.length()-9.7),2.0)*4.5-1.0),0,100)
 			if dizzy>=75.0:
 				safe_stop=true;_finish(false,"SAFETY STOP")
 			elif p.x>=goal.x or calm>2.0 or elapsed>course_limit or p.y<_height(p.x,p.z)-5.0 or absf(p.z-_course_center(p.x))>course_width*.5:
@@ -394,6 +416,8 @@ func _physics_process(delta:float) -> void:
 			sample["axle_rate"]=absf(tire.angular_velocity.dot(tire.global_basis.z))
 			sample["radians"]=spin_angle
 			sample["dummy_offset"]=passenger[0].position.distance_to(p)
+			if _derby_varied():
+				sample["dizzy"]=dizzy;sample["physical_rough_load"]=derby_rough_load;sample["lateral_m"]=p.z-_course_center(p.x);sample["shock_contacts"]=derby_shock_count
 		event("advanced_sample",sample)
 		_update_ui()
 
@@ -429,7 +453,9 @@ func _finish(success:bool,reason:String) -> void:
 	score+=points
 	last_result["distance_m"]=course_distance
 	if mode in [Mode.SPEED,Mode.DERBY]:
-		last_result["course_revision"]=LONG_COURSE_REVISION
+		last_result["course_revision"]=_course_revision()
+		if _derby_varied():
+			last_result["peak_dizzy"]=derby_peak_dizzy;last_result["shock_contacts"]=derby_shock_count;last_result["recordless"]=choice.recordless()
 		last_result["section_count"]=course_sections.size()
 		last_result["reached_section"]=course_section+1
 		last_result["terminal_position"]=LabTrace.vec(tire.position)
@@ -458,6 +484,8 @@ func _tire_contact(body:Node) -> void:
 		if approach>2.0:
 			last_derby_shock_time=elapsed
 			dizzy=clampf(dizzy+minf(7.0,approach*.8),0,100)
+			if _derby_varied():
+				derby_shock_count+=1;derby_peak_dizzy=maxf(derby_peak_dizzy,dizzy)
 			event("derby_shock",{"normal_speed":approach,"position":LabTrace.vec(p),"dizzy":dizzy})
 	if hit_cd<=0.0 and body is RigidBody3D:
 		hit_cd=0.12
@@ -503,13 +531,14 @@ func _step_chain() -> void:
 
 func _build_derby() -> void:
 	course_len=DERBY_LENGTHS[stage];course_drop=DERBY_DROPS[stage]
-	course_width=[24.0,28.0,34.0][stage]
+	course_width=34.0 if _derby_varied() else [24.0,28.0,34.0][stage]
 	course_limit=[260.0,370.0,500.0][stage]
-	course_sections=["START RIDGE","OPEN MEADOW","WOODLAND BANK","ROLLING SHELF","DEEP VALLEY","SAFE FINISH"]
+	if _derby_varied():course_sections=["START RIDGE","BANKED ROLLERS","CROSS-SLOPE MEADOW","OFFSET CRESTS","ROLLING VALLEY","SAFE FINISH"]
+	else:course_sections=["START RIDGE","OPEN MEADOW","WOODLAND BANK","ROLLING SHELF","DEEP VALLEY","SAFE FINISH"]
 	lie=Vector3(-5,_height(-5,0),0)
 	var end_z:=_course_center(course_len)
 	goal=Vector3(course_len,_height(course_len,end_z),end_z)
-	_ground(-8,course_len+5,-course_width*.5,course_width*.5,true)
+	_ground(-14.0 if _derby_varied() else -8.0,course_len+5,-course_width*.5,course_width*.5,true)
 	for i in range(1,course_sections.size()):
 		var x:=lie.x+(goal.x-lie.x)*float(i)/float(course_sections.size())
 		_gate(x,_course_center(x),course_width*.42,course_sections[i])
@@ -679,7 +708,7 @@ func _height(x:float,z:float) -> float:
 		var bank:float=lateral*lateral*(.008 if mode==Mode.DERBY else .011)
 		var edge_rock:=rim*(.8+stage*.58)*sin(x*.054+signf(lateral)*2.1+stage)*profile
 		var micro:float=(.075 if mode==Mode.DERBY else .14)*sin(x*.22+z*.073)*profile
-		return course_drop*(1.0-f)+relief+bank+edge_rock+micro
+		return course_drop*(1.0-f)+relief+bank+edge_rock+micro+(DerbyTerrain.relief(x,lateral,course_len) if _derby_varied() else 0.0)
 	if mode==Mode.GOLF:
 		var f:=clampf((x+4)/maxf(course_len+4,1.0),0.0,1.0)
 		return maxf(0.0,2.0-f*2.0)+sin(x*0.21+z*0.13)*float(stage%3)*0.10*sin(f*PI)
@@ -715,12 +744,13 @@ func _build_long_ground(x0:float,x1:float,z0:float,z1:float)->void:
 	var body:=StaticBody3D.new();body.name="PhysicalCourse";body.collision_layer=1;body.collision_mask=6
 	var pm:=PhysicsMaterial.new();pm.friction=.73;pm.bounce=.04;body.physics_material_override=pm
 	world_node.add_child(body)
-	var nz:=ceili((z1-z0)/COURSE_SPACING_M)
+	var spacing:=1.0 if _derby_varied() else COURSE_SPACING_M
+	var nz:=ceili((z1-z0)/spacing)
 	var dz:float=(z1-z0)/float(nz)
 	var start:=x0
 	while start<x1-.01:
 		var end:=minf(start+COURSE_TILE_M,x1)
-		var nx:=ceili((end-start)/COURSE_SPACING_M)
+		var nx:=ceili((end-start)/spacing)
 		var dx:float=(end-start)/float(nx)
 		var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in nx+1:
@@ -1319,7 +1349,9 @@ func _update_ui() -> void:
 	top_label.text="STAGE %02d / %02d"%[mini(stage+1,STAGES[mode]),STAGES[mode]]
 	score_label.text="%05d POINTS"%score
 	record_label.text=("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %05d"%best_score)+"   ·   MAX %02d KM/H"%roundi(top_speed*3.6)
-	if mode==Mode.DERBY:top_label.text+="  ·  "+DERBY_COURSES[mini(stage,2)]
+	if mode==Mode.DERBY:
+		top_label.text+="  ·  "+DERBY_COURSES[mini(stage,2)]
+		if derby_risk_review:top_label.text+=" / REVIEW"
 	if mode==Mode.SPEED:top_label.text+="  ·  "+SPEED_COURSES[mini(stage,2)]
 	if mode==Mode.GOLF:
 		top_label.text="HOLE %02d / 18  ·  PAR %d  ·  STROKES %d"%[mini(stage+1,18),par,hole_strokes]
