@@ -19,6 +19,8 @@ var contact_ground:ShaderMaterial
 var ground_contact_requested:=false
 var leaf_albedo_requested:=false
 var leaf_albedo:Texture2D
+var natural_form_requested:=false
+var natural_form_active:=false
 const LEAF_ALBEDO_PATH:="res://assets/irish_surface/open_grass_leaf_albedo.png"
 var total_candidate_queries:=0
 var exact_root_queries:=0
@@ -63,6 +65,11 @@ func configure(owner:Node)->void:
    material.set_shader_parameter("leaf_source_mean",Color(.4761915,.5063328,.3426212))
    material.set_shader_parameter("leaf_albedo_enabled",true)
   else:leaf_albedo=null
+ # Real measured photo silhouette requires actually loaded source albedo.
+ # Independent explicit negative and default keep existing visual path.
+ natural_form_requested="--open-grass-natural-form" in args and not "--no-open-grass-natural-form" in args
+ natural_form_active=natural_form_requested and is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled"))
+ material.set_shader_parameter("natural_form_enabled",natural_form_active)
 func _bind_contact_ground()->void:
  contact_ground.set_shader_parameter("page_index",trails.page_index_texture)
  contact_ground.set_shader_parameter("page_index_min",Vector2(trails.page_index_min))
@@ -78,6 +85,7 @@ func _bind_contact_ground()->void:
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
   var rings:PackedFloat32Array=PackedFloat32Array([0.,.55]) if low and layer>=1 else PROFILES[layer]
+  if natural_form_active and not low and layer==2:rings=PackedFloat32Array([0.,.19,.63])
   var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,material)
   models.append({"kind":"single_blade","near":mesh,"far":mesh,"near_tris":mesh.get_faces().size()/3,"far_tris":mesh.get_faces().size()/3,"height":.4})
 static func _blade_mesh(rings:PackedFloat32Array)->ArrayMesh:
@@ -146,4 +154,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","leaf_albedo_requested":leaf_albedo_requested,"leaf_albedo_active":is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled")),"leaf_albedo_path":leaf_albedo.resource_path if is_instance_valid(leaf_albedo) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","leaf_albedo_requested":leaf_albedo_requested,"leaf_albedo_active":is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled")),"leaf_albedo_path":leaf_albedo.resource_path if is_instance_valid(leaf_albedo) else "","natural_form_requested":natural_form_requested,"natural_form_active":natural_form_active,"natural_form_close_triangles":3 if low else 5,"natural_form_native_close_profile":[0.,.19,.63] if natural_form_active and not low else [],"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
