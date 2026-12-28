@@ -1,0 +1,72 @@
+name: Actual Formation final-eye and optics same-PCK browser review
+on:
+  push:
+    branches: ['godot/future-formation-optics-web-qa']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify exact candidate runtime source and read-only witness
+        run: |
+          test "$(git rev-parse HEAD^)" = 80e6d164642a42cce33705d27c216a91fdc03190
+          test "$(git hash-object godot/scripts/cameraman_formation_backend.gd)" = c4e61a0d1747418c9e6cc2a537f695ba50fe9b4d
+          test "$(git hash-object godot/scripts/formation_drone.gd)" = dad0efcc777b2a134266bae058748c73898b6ac1
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = b1b8a2c6ccf85c0f09930c1dd3458431fb505bd5
+          test "$(git hash-object godot/scripts/everest_scale_director.gd)" = 4a6e65b025eb80f9b27eba1e43a3fefbb0eae420
+          test "$(git hash-object godot/scripts/formation_optic_policy.gd)" = 99491b0206e9ee03025ee25448327f8a6099c694
+          grep -q 'qa_formation_witness_version' godot/scripts/web_status.gd
+          grep -q 'qa_lens_snapshot' godot/scripts/web_status.gd
+      - name: Verify every exact upstream source blob and MIT notice
+        run: |
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path("godot/addons/cameraman")
+          pin=json.loads((p/"PIN.json").read_text())
+          assert pin["commit"]=="abfabd2dd07f2547b009dc0aabdbf643ecb4b6a2"
+          for item in pin["files"]:
+            f=p/"LICENSE.upstream" if item["path"]=="LICENSE" else Path("godot")/item["path"]
+            data=f.read_bytes()
+            assert len(data)==item["bytes"] and hashlib.sha256(data).hexdigest()==item["sha256"]
+            assert hashlib.sha1(("blob "+str(len(data))).encode()+bytes([0])+data).hexdigest()==item["git_blob"],f
+          print("EXACT UPSTREAM ADDON BLOBS",len(pin["files"]),"MIT",pin["commit"])
+          PY
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked Godot and browser test dependencies
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          "$RUNNER_TEMP/qa-python/bin/pip" install pillow numpy playwright
+          if ! command -v google-chrome &>/dev/null && ! command -v chromium &>/dev/null; then "$RUNNER_TEMP/qa-python/bin/playwright" install --with-deps chromium; fi
+      - name: Actual game export with original Web physical-light profile and pinned Cameraman source
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/actual-web" --stage-dir "$RUNNER_TEMP/web-staging" 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/actual-web/build-manifest.json" review/
+          grep -E '^lights_and_shadows/use_physical_light_units=false$' "$RUNNER_TEMP/web-staging/project.godot"
+          cmp godot/addons/cameraman/LICENSE.upstream "$RUNNER_TEMP/web-staging/addons/cameraman/LICENSE.upstream"
+          cmp godot/addons/cameraman/PIN.json "$RUNNER_TEMP/web-staging/addons/cameraman/PIN.json"
+      - name: Public keyboard actual exported browser manual Formation A/B
+        run: |
+          set -euo pipefail
+          timeout 1200s "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_formation_optics_review.py --dist "$RUNNER_TEMP/actual-web" --out review/browser --timeout 600 2>&1 | tee review/browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-exported-browser-formation-optics
+          path: review/
