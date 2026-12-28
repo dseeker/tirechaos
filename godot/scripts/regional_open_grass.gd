@@ -21,6 +21,8 @@ var leaf_albedo_requested:=false
 var leaf_albedo:Texture2D
 var natural_form_requested:=false
 var natural_form_active:=false
+var source_area_transition_requested:=false
+var source_area_transition_active:=false
 const LEAF_ALBEDO_PATH:="res://assets/irish_surface/open_grass_leaf_albedo.png"
 var total_candidate_queries:=0
 var exact_root_queries:=0
@@ -70,6 +72,10 @@ func configure(owner:Node)->void:
  natural_form_requested="--open-grass-natural-form" in args and not "--no-open-grass-natural-form" in args
  natural_form_active=natural_form_requested and is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled"))
  material.set_shader_parameter("natural_form_enabled",natural_form_active)
+ source_area_transition_requested="--open-grass-source-area-transition" in args and not "--no-open-grass-source-area-transition" in args
+ source_area_transition_active=source_area_transition_requested and not natural_form_active and is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled")) and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args
+ material.set_shader_parameter("source_area_transition_enabled",source_area_transition_active)
+ material.set_shader_parameter("source_area_low_profile",low)
 func _bind_contact_ground()->void:
  contact_ground.set_shader_parameter("page_index",trails.page_index_texture)
  contact_ground.set_shader_parameter("page_index_min",Vector2(trails.page_index_min))
@@ -154,4 +160,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","leaf_albedo_requested":leaf_albedo_requested,"leaf_albedo_active":is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled")),"leaf_albedo_path":leaf_albedo.resource_path if is_instance_valid(leaf_albedo) else "","natural_form_requested":natural_form_requested,"natural_form_active":natural_form_active,"natural_form_close_triangles":3 if low else 5,"natural_form_native_close_profile":[0.,.19,.63] if natural_form_active and not low else [],"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","leaf_albedo_requested":leaf_albedo_requested,"leaf_albedo_active":is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled")),"leaf_albedo_path":leaf_albedo.resource_path if is_instance_valid(leaf_albedo) else "","source_area_transition_requested":source_area_transition_requested,"source_area_transition_active":source_area_transition_active and bool(material.get_shader_parameter("source_area_transition_enabled")),"natural_form_requested":natural_form_requested,"natural_form_active":natural_form_active,"natural_form_close_triangles":3 if low else 5,"natural_form_native_close_profile":[0.,.19,.63] if natural_form_active and not low else [],"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}

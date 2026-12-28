@@ -24,6 +24,10 @@ uniform vec2 close_fade=vec2(7.,13.);
 // This extra detail remains independently reversible and near-camera only.
 uniform bool leaf_albedo_enabled=false;
 uniform bool natural_form_enabled=false;
+// Exact projected source alpha width distribution and bounded radial
+// area fade, without changing original mesh, root or alpha pipeline.
+uniform bool source_area_transition_enabled=false;
+uniform bool source_area_low_profile=false;
 uniform sampler2D leaf_albedo_texture:source_color,repeat_disable,filter_linear_mipmap;
 uniform vec3 leaf_source_mean:source_color=vec3(.4761915,.5063328,.3426212);
 
@@ -58,15 +62,24 @@ void vertex(){
  // The original V3 stable stratum visibility envelope. Never select a
  // different root or LOD due to the actual camera's facing/direction.
  float remain=1.-smoothstep(limits.x,limits.y,d);
- float alive=smoothstep(INSTANCE_CUSTOM.b*.60,INSTANCE_CUSTOM.b*.60+.40,remain);
- alive*=smoothstep(.20,.55,distance(root+vec3(0.,blade_height*.8,0.),stream_camera));
+ float radial_alive=smoothstep(INSTANCE_CUSTOM.b*.60,INSTANCE_CUSTOM.b*.60+.40,remain);
+ float eye_guard=smoothstep(.20,.55,distance(root+vec3(0.,blade_height*.8,0.),stream_camera));
+ float alive=radial_alive*eye_guard;
+ float geometry_alive=alive;
+ if(source_area_transition_enabled){
+  // Width and height together approximate projected area. Preserve the
+  // original full visibility and eye guard, but distribute radial area
+  // gradually. Preserve the original linear collapse near zero.
+  float area_scale=mix(radial_alive,sqrt(max(radial_alive,0.)),smoothstep(.005,.08,radial_alive));
+  geometry_alive=area_scale*eye_guard;
+ }
  if(alive<=.001){VERTEX=root;NORMAL=vec3(0.,1.,0.);cover=0.;shade=1.;dry=0.;hue=0.;pressed=0.;}
  else{
   // Independent deterministic blade, not a tuft; varied height, yaw, and
   // broad source meadow wind/rounded-normal soft surface lighting.
   float wet=INSTANCE_CUSTOM.g;
   float tuft=noise(root.xz*.8);
-  float h=blade_height*(.59+.66*hash(root.xz+3.1))*(.76+.45*tuft)*mix(.82,1.16,wet)*alive;
+  float h=blade_height*(.59+.66*hash(root.xz+3.1))*(.76+.45*tuft)*mix(.82,1.16,wet)*geometry_alive;
   float yaw=hash(root.xz+7.9)*TAU;
   vec3 side=vec3(cos(yaw),0.,sin(yaw));
   vec3 front=vec3(-side.z,0.,side.x);
@@ -88,7 +101,7 @@ void vertex(){
    // Most leaves arch low to form a plush layered sward; a minority
    // remain more upright and elongated. Distinct from geometric tufts.
    natural_length=blade_height*mix(.83,1.28,hash(root.xz+32.3))*mix(.89,1.14,wet)*mix(1.14,1.0,basal);
-   h=natural_length*alive;
+   h=natural_length*geometry_alive;
    natural_width=clamp(natural_length*OPEN_GRASS_LEAF_ASPECT*mix(.75,1.58,hash(root.xz+64.1)),blade_width*.62,blade_width*1.58);
    pitch=mix(.18,.62,hash(root.xz+55.2))*basal;
    lean=mix(.36,1.13,hash(root.xz+11.3))*mix(.72,1.16,basal);
@@ -117,6 +130,13 @@ void vertex(){
   // Actual meadow leaf: narrow grounded stem, a fuller mid-leaf and
   // a fine tapered tip, rather than a straight wide-bottom spear.
   float shape=mix(.22,1.,smoothstep(0.,.30,t))*(1.-.94*smoothstep(.38,1.,t));
+  if(source_area_transition_enabled && !natural_form_enabled){
+   // Exact existing 3/5-triangle ring profile trapezoid integrals.
+   // Normalize measured source alpha silhouette widths to the original
+   // full-size planar leaf area, not to an arbitrary larger blade.
+   float area_norm=(layer<.5||source_area_low_profile)?.90107863:.88369366;
+   shape=open_grass_source_leaf_form(t).x*area_norm;
+  }
   vec3 blade_side=side;
   vec3 blade_front=front;
   if(natural_form_enabled){
@@ -131,11 +151,18 @@ void vertex(){
   }
   // Upstream subpixel width/coverage anti-shimmer, capped to avoid
   // oversized far grass or covering the tire in a low Skate camera.
-  float hw=.5*blade_width*shape*mix(.85,1.18,INSTANCE_CUSTOM.r)*alive;
-  if(natural_form_enabled)hw=.5*natural_width*shape*alive;
+  float hw=.5*blade_width*shape*mix(.85,1.18,INSTANCE_CUSTOM.r)*geometry_alive;
+  if(natural_form_enabled)hw=.5*natural_width*shape*geometry_alive;
   float depth=length((VIEW_MATRIX*vec4(v,1.)).xyz);
   float px=(PROJECTION_MATRIX[3][3]>.5?2.:2.*depth)/(max(.05,abs(PROJECTION_MATRIX[1][1]))*VIEWPORT_SIZE.y);
   float wide=min(max(hw,.22*px*step(.001,alive)),max(hw,(natural_form_enabled?natural_width:blade_width)*1.35));
+  if(source_area_transition_enabled){
+   // The subpixel safety floor follows the same fade area instead of
+   // holding an opaque wide stripe until the final root collapse.
+   float floor_px=.22*px*geometry_alive*step(.001,alive);
+   float visual_cap=(natural_form_enabled?natural_width:blade_width)*1.35*geometry_alive;
+   wide=min(max(hw,floor_px),max(hw,visual_cap));
+  }
   cover=hw/max(wide,.0001);
   v+=blade_side*(UV.x*2.-1.)*wide;
   VERTEX=v;
