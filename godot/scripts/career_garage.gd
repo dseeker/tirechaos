@@ -323,13 +323,13 @@ func _ready()->void:
 	mode_picker.item_selected.connect(func(_i:int):
 		var recommended:int=game.career.progress.recommended_stage(mode_picker.selected)
 		if recommended>=0:stage_picker.select(recommended)
-		_refresh_stages();_refresh_fitting())
+		_refresh_stages();_refresh_fitting();_refresh_route_context())
 	controls.add_child(mode_picker)
 	stage_picker=OptionButton.new()
 	stage_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	stage_picker.fit_to_longest_item=false
 	for n in Progress.STAGE_NAMES:stage_picker.add_item(n)
-	stage_picker.item_selected.connect(func(_i:int):_refresh_fitting())
+	stage_picker.item_selected.connect(func(_i:int):_refresh_fitting();_refresh_route_context())
 	button_skin(stage_picker)
 	controls.add_child(stage_picker)
 	var load_button:=Button.new()
@@ -548,6 +548,12 @@ func _refresh_stages()->void:
 		var available:bool=p.stage_available(i,mode)
 		stage_picker.set_item_disabled(i,not available)
 		if available and first<0:first=i
+		# Practice shares clean-tour suggestions, not the record/medal ledger.
+		if mode==Progress.Mode.PRACTICE:
+			var practice_row:String=Progress.STAGE_NAMES[i]+"   ·  NO RECORDS"
+			if available and i==recommended:practice_row+=("  ·  SUGGESTED START" if p.developer_sandbox else "  ·  CLEAN TOUR SUGGESTION")
+			stage_picker.set_item_text(i,practice_row)
+			continue
 		var stars:int=(p.mastery_stars if mode==Progress.Mode.MASTERY else p.clean_stars)[i]
 		var row:String=Progress.STAGE_NAMES[i]+"   "+"★".repeat(stars)+"☆".repeat(3-stars)
 		var prefix:String=("mastery" if mode==Progress.Mode.MASTERY else "clean")+":"+Progress.STAGE_IDS[i]+":"
@@ -566,6 +572,26 @@ func _refresh_stages()->void:
 		stage_picker.set_item_text(i,row)
 	if first>=0 and (stage_picker.selected<0 or stage_picker.is_item_disabled(stage_picker.selected)):
 		stage_picker.select(recommended if recommended>=0 else first)
+func _route_mode_name(mode:int)->String:
+	if mode==Progress.Mode.PRACTICE:return "DEV SANDBOX" if game.career.progress.developer_sandbox else "PRACTICE"
+	return String(Runtime.MODES[clampi(mode,0,Runtime.MODES.size()-1)]).to_upper()
+
+func _refresh_route_context()->void:
+	if not is_instance_valid(mode_note) or mode_picker.selected<0 or stage_picker.selected<0:return
+	var p:Runtime.Progress=game.career.progress
+	var next:int=mode_picker.selected
+	var live:int=game.career.mode
+	var actual_route:=clampi(int(game.biome),0,Progress.STAGE_NAMES.size()-1)
+	var next_route:=clampi(stage_picker.selected,0,Progress.STAGE_NAMES.size()-1)
+	var guidance:="CLEAN TOUR • Mastery unlocked. Clean runs use stock fitting." if p.mastery_unlocked() else "CLEAN TOUR • Complete all six at 2+ clean stars to earn mastery."
+	if next==Progress.Mode.MASTERY:
+		guidance="MASTERY • %d / %d equips earned • car+ only • select one in launch controls."%[p.earned_abilities().size(),Progress.ABILITY_IDS.size()]
+	elif next==Progress.Mode.PRACTICE:
+		guidance="NO AWARDS OR RECORDS. Load Mountain applies selection."
+		if p.developer_sandbox:guidance="NO AWARDS OR RECORDS. Type CHAOSDEV here to restore your real career."
+	mode_note.text="LIVE: %s / %s  •  NEXT: %s / %s  •  %s"%[_route_mode_name(live),String(Progress.STAGE_NAMES[actual_route]).to_upper(),_route_mode_name(next),String(Progress.STAGE_NAMES[next_route]).to_upper(),guidance]
+	mode_note.tooltip_text=mode_note.text
+
 func refresh(preserve_route:=false)->void:
 	var p:Runtime.Progress=game.career.progress
 	var mode:int=game.career.mode
@@ -575,18 +601,15 @@ func refresh(preserve_route:=false)->void:
 	if preserve_route and mode_picker.selected>=0 and p.stage_available(stage_picker.selected,mode_picker.selected):
 		mode=mode_picker.selected;route=stage_picker.selected
 	overview.text="%02d / 15 EARNED   ·   %02d / 18 CLEAN MEDALS"%[p.available_tires().size(),p.clean_stars.reduce(func(a,b):return a+b,0)]
-	mode_note.text="CLEAN TOUR • Complete all six at 2+ clean stars to earn mastery."
-	if p.mastery_unlocked():
-		mode_note.text="MASTERY • %d / %d equips earned • car+ only • select one in launch controls."%[p.earned_abilities().size(),Progress.ABILITY_IDS.size()]
 	if p.developer_sandbox:
 		overview.text="DEV MODE  ·  ALL 15 TIRES  /  6 MOUNTAINS"
-		mode_note.text="TEST SANDBOX • No career awards or local records. Type CHAOSDEV again here to restore your real career."
 	mode_picker.set_item_disabled(Progress.Mode.CAREER,p.developer_sandbox)
 	mode_picker.set_item_disabled(Progress.Mode.MASTERY,p.developer_sandbox or not p.mastery_unlocked())
 	mode_picker.set_item_text(Progress.Mode.PRACTICE,"DEV SANDBOX (no records)" if p.developer_sandbox else Runtime.MODES[Progress.Mode.PRACTICE])
 	mode_picker.select(mode)
 	stage_picker.select(route)
 	_refresh_stages()
+	_refresh_route_context()
 	if inspected<0 or _last_selected!=game.career.selected_id:
 		inspected=Progress.TIRE_IDS.find(game.career.selected_id);preview_tire_id=""
 	_last_selected=game.career.selected_id

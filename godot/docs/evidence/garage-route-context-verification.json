@@ -1,0 +1,263 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "released_semantic_failures": 6,
+  "candidate_actual_ui_assertions": 48,
+  "ordinary_regression_assertions": 360,
+  "actual_progress_assertions": 110,
+  "score_guard_assertions": 26,
+  "regression_whole_logs": {
+    "eye": {
+      "assertions": 110,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c",
+      "byte_identical_prior_complete_log": true
+    },
+    "showroom": {
+      "assertions": 25,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d",
+      "byte_identical_prior_complete_log": true
+    },
+    "customization": {
+      "assertions": 24,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d",
+      "byte_identical_prior_complete_log": true
+    },
+    "fitting": {
+      "assertions": 28,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362",
+      "byte_identical_prior_complete_log": true
+    },
+    "livery": {
+      "assertions": 21,
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd",
+      "byte_identical_prior_complete_log": true
+    },
+    "navigation": {
+      "assertions": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14",
+      "byte_identical_prior_complete_log": true
+    }
+  },
+  "verified_asset_and_source_blobs": 164,
+  "verified_unchanged_card_images": 45,
+  "actual_context_snapshots_before": [
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 0,
+      "next_stage": 0,
+      "note": "MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713  \u00b7  RECOMMENDED",
+        "Highland Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Dolomite Descent   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Caldera Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Swiss Alps   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Everest   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "clean"
+    },
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 1,
+      "next_stage": 0,
+      "note": "MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2606\u2606\u2606  \u00b7  RECOMMENDED",
+        "Highland Run   \u2606\u2606\u2606",
+        "Dolomite Descent   \u2606\u2606\u2606",
+        "Caldera Run   \u2606\u2606\u2606",
+        "Swiss Alps   \u2606\u2606\u2606",
+        "Everest   \u2606\u2606\u2606"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "mastery"
+    },
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713  \u00b7  RECOMMENDED",
+        "Highland Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Dolomite Descent   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Caldera Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Swiss Alps   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Everest   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "pending-practice"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713  \u00b7  RECOMMENDED",
+        "Highland Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Dolomite Descent   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Caldera Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Swiss Alps   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Everest   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "live-practice"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713  \u00b7  RECOMMENDED",
+        "Highland Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Dolomite Descent   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Caldera Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Swiss Alps   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Everest   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "reopened"
+    }
+  ],
+  "actual_context_snapshots_after": [
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 0,
+      "next_stage": 0,
+      "note": "LIVE: CLEAN CAREER / IRISH MEADOWS  \u2022  NEXT: CLEAN CAREER / IRISH MEADOWS  \u2022  CLEAN TOUR \u2022 Mastery unlocked. Clean runs use stock fitting.",
+      "rows": [
+        "Irish Meadows   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713  \u00b7  RECOMMENDED",
+        "Highland Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Dolomite Descent   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Caldera Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Swiss Alps   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Everest   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "clean"
+    },
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 1,
+      "next_stage": 0,
+      "note": "LIVE: CLEAN CAREER / IRISH MEADOWS  \u2022  NEXT: MASTERY REPLAY / IRISH MEADOWS  \u2022  MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2606\u2606\u2606  \u00b7  RECOMMENDED",
+        "Highland Run   \u2606\u2606\u2606",
+        "Dolomite Descent   \u2606\u2606\u2606",
+        "Caldera Run   \u2606\u2606\u2606",
+        "Swiss Alps   \u2606\u2606\u2606",
+        "Everest   \u2606\u2606\u2606"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "mastery"
+    },
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: CLEAN CAREER / IRISH MEADOWS  \u2022  NEXT: PRACTICE / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Load Mountain applies selection.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  CLEAN TOUR SUGGESTION",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "pending-practice"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: PRACTICE / DOLOMITE DESCENT  \u2022  NEXT: PRACTICE / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Load Mountain applies selection.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  CLEAN TOUR SUGGESTION",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "live-practice"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: PRACTICE / DOLOMITE DESCENT  \u2022  NEXT: PRACTICE / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Load Mountain applies selection.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  CLEAN TOUR SUGGESTION",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "reopened"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: DEV SANDBOX / DOLOMITE DESCENT  \u2022  NEXT: DEV SANDBOX / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Type CHAOSDEV here to restore your real career.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  SUGGESTED START",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "developer-sandbox"
+    }
+  ],
+  "rendered_qualification": false,
+  "actual_runtime_legal_rest": {
+    "assertions": 69,
+    "byte_identical_previous_completed_legal_runtime": true,
+    "sha256": "501f009843ea703a877aed76764ab24e409984652d9ded7afff7880234a05cfb",
+    "actual_result": "CAREER RUNTIME QA failures=0 final result={ \"attempt\": { \"serial\": 6, \"stage\": 0, \"tire_id\": \"child_bike\", \"mode\": 0, \"ability\": \"\" }, \"score\": 1151, \"stars\": 1, \"passed\": true, \"recorded\": true, \"hits\": 5, \"hit_goal\": 3, \"challenge_metrics\": { \"hit_count\": 5, \"hit_goal\": 3, \"hit_ids\": [\"B0-LIGHT-01\", \"B0-SITE-00\", \"B0-SITE-06\", \"B0-SITE-36\", \"B0-LIGHT-02\"], \"best_combo\": 2, \"best_speed_kmh\": 47.0951580047607, \"best_distance_m\": 314.989074707031, \"ten_hit_badge\": false, \"speed_badge\": true, \"combo_badge\": false, \"distance_badge\": true, \"volleys\": 2, \"launches\": 6, \"speed_points\": 70, \"rest_distance_points\": 42, \"style_awards\": [\"VALLEY MILESTONE\"] }, \"tires\": [\"adult_bike\"], \"abilities\": [], \"mastery_unlocked\": false, \"liveries\": [1], &\"equip_choice\": 0, &\"ability_used\": false, &\"mechanical_fitting_id\": \"stock\" }"
+  },
+  "total_candidate_assertions": 613
+}
