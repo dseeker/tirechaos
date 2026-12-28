@@ -3,6 +3,7 @@ extends SubViewportContainer
 ## uses baked images instead of fifteen live viewports; only the inspected
 ## tire receives this actual true-scale 3D orbit.
 ## The catalog may normalize thumbnails; the hero never scales actual rubber.
+const SurfaceReview=preload("res://scripts/garage_studio_surface_review.gd")
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
 const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
@@ -195,7 +196,7 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		item_id=id;model.mesh=Art.build(spec,128 if single_frame else 192)
 		model.scale=Vector3.ONE;angle=0.0
 	if changed or design!=design_id:
-		design_id=design;model.material_override=Runtime.livery_material(spec,design)
+		design_id=design;model.material_override=SurfaceReview.apply(Runtime.livery_material(spec,design))
 	if changed or level!=fitting_level:
 		fitting_level=level
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null

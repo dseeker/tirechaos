@@ -1,0 +1,341 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "source_only": true,
+  "actual_candidate_native_pixels": 0,
+  "actual_previous_native_bracket_run": 52380188457,
+  "actual_previous_zip_sha256": "06b67aecdb46366c06a617a231de8b7a9fcd7a9df5139ec9dbdf340a89b70919",
+  "previous_actual_pixel_metrics": [
+    {
+      "subject": "child_bike-stock",
+      "label": "CHILD BIKE / STOCK",
+      "mask_pixels_union_gt12": 573,
+      "mask_bounds": [
+        464,
+        252,
+        518,
+        288
+      ],
+      "arms": {
+        "A": {
+          "subject_mask_mean_luma": 72.244,
+          "p10": 51.227,
+          "p90": 114.243,
+          "contrast_p90_minus_p10": 63.016,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "B": {
+          "subject_mask_mean_luma": 72.244,
+          "p10": 51.227,
+          "p90": 114.243,
+          "contrast_p90_minus_p10": 63.016,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "C": {
+          "subject_mask_mean_luma": 70.184,
+          "p10": 51.428,
+          "p90": 107.383,
+          "contrast_p90_minus_p10": 55.956,
+          "rgb_mae_vs_A": 2.605,
+          "changed_px_gt2_pct": 39.791,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.2184,
+          "exact_image_equals_A": false
+        }
+      }
+    },
+    {
+      "subject": "child_bike-custom-fitting-01",
+      "label": "CHILD BIKE / CUSTOM + LUGS",
+      "mask_pixels_union_gt12": 588,
+      "mask_bounds": [
+        463,
+        252,
+        518,
+        288
+      ],
+      "arms": {
+        "A": {
+          "subject_mask_mean_luma": 83.059,
+          "p10": 53.213,
+          "p90": 117.243,
+          "contrast_p90_minus_p10": 64.03,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "B": {
+          "subject_mask_mean_luma": 83.059,
+          "p10": 53.213,
+          "p90": 117.243,
+          "contrast_p90_minus_p10": 64.03,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "C": {
+          "subject_mask_mean_luma": 80.975,
+          "p10": 53.098,
+          "p90": 112.172,
+          "contrast_p90_minus_p10": 59.074,
+          "rgb_mae_vs_A": 2.7285,
+          "changed_px_gt2_pct": 45.068,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.2185,
+          "exact_image_equals_A": false
+        }
+      }
+    },
+    {
+      "subject": "luxury_car-stock",
+      "label": "LUXURY CAR / STOCK",
+      "mask_pixels_union_gt12": 2076,
+      "mask_bounds": [
+        452,
+        242,
+        540,
+        299
+      ],
+      "arms": {
+        "A": {
+          "subject_mask_mean_luma": 71.177,
+          "p10": 51.213,
+          "p90": 112.456,
+          "contrast_p90_minus_p10": 61.243,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "B": {
+          "subject_mask_mean_luma": 71.177,
+          "p10": 51.213,
+          "p90": 112.456,
+          "contrast_p90_minus_p10": 61.243,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": false
+        },
+        "C": {
+          "subject_mask_mean_luma": 69.46,
+          "p10": 50.213,
+          "p90": 105.954,
+          "contrast_p90_minus_p10": 55.741,
+          "rgb_mae_vs_A": 2.5059,
+          "changed_px_gt2_pct": 36.368,
+          "changed_px_gt8_pct": 0.578,
+          "frame_rgb_mae_vs_A": 0.2221,
+          "exact_image_equals_A": false
+        }
+      }
+    },
+    {
+      "subject": "luxury_car-custom-fitting-01",
+      "label": "LUXURY CAR / CUSTOM + STUDS",
+      "mask_pixels_union_gt12": 2078,
+      "mask_bounds": [
+        452,
+        242,
+        540,
+        299
+      ],
+      "arms": {
+        "A": {
+          "subject_mask_mean_luma": 83.223,
+          "p10": 51.213,
+          "p90": 118.697,
+          "contrast_p90_minus_p10": 67.485,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "B": {
+          "subject_mask_mean_luma": 83.223,
+          "p10": 51.213,
+          "p90": 118.697,
+          "contrast_p90_minus_p10": 67.485,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "C": {
+          "subject_mask_mean_luma": 81.381,
+          "p10": 50.213,
+          "p90": 116.207,
+          "contrast_p90_minus_p10": 65.995,
+          "rgb_mae_vs_A": 2.658,
+          "changed_px_gt2_pct": 41.193,
+          "changed_px_gt8_pct": 0.241,
+          "frame_rgb_mae_vs_A": 0.2229,
+          "exact_image_equals_A": false
+        }
+      }
+    },
+    {
+      "subject": "ultra_mining_truck-stock",
+      "label": "ULTRA MINING / STOCK",
+      "mask_pixels_union_gt12": 100241,
+      "mask_bounds": [
+        292,
+        81,
+        671,
+        465
+      ],
+      "arms": {
+        "A": {
+          "subject_mask_mean_luma": 69.211,
+          "p10": 57.0,
+          "p90": 77.497,
+          "contrast_p90_minus_p10": 20.497,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "B": {
+          "subject_mask_mean_luma": 69.211,
+          "p10": 57.0,
+          "p90": 77.497,
+          "contrast_p90_minus_p10": 20.497,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "C": {
+          "subject_mask_mean_luma": 67.643,
+          "p10": 56.213,
+          "p90": 77.217,
+          "contrast_p90_minus_p10": 21.004,
+          "rgb_mae_vs_A": 2.04,
+          "changed_px_gt2_pct": 35.969,
+          "changed_px_gt8_pct": 0.316,
+          "frame_rgb_mae_vs_A": 0.5907,
+          "exact_image_equals_A": false
+        }
+      }
+    },
+    {
+      "subject": "ultra_mining_truck-custom-fitting-01",
+      "label": "ULTRA MINING / CUSTOM + CHAINS",
+      "mask_pixels_union_gt12": 106306,
+      "mask_bounds": [
+        284,
+        70,
+        672,
+        476
+      ],
+      "arms": {
+        "A": {
+          "subject_mask_mean_luma": 89.006,
+          "p10": 57.213,
+          "p90": 142.44,
+          "contrast_p90_minus_p10": 85.227,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "B": {
+          "subject_mask_mean_luma": 89.006,
+          "p10": 57.213,
+          "p90": 142.44,
+          "contrast_p90_minus_p10": 85.227,
+          "rgb_mae_vs_A": 0.0,
+          "changed_px_gt2_pct": 0.0,
+          "changed_px_gt8_pct": 0.0,
+          "frame_rgb_mae_vs_A": 0.0,
+          "exact_image_equals_A": true
+        },
+        "C": {
+          "subject_mask_mean_luma": 87.058,
+          "p10": 56.213,
+          "p90": 140.245,
+          "contrast_p90_minus_p10": 84.032,
+          "rgb_mae_vs_A": 2.3945,
+          "changed_px_gt2_pct": 39.645,
+          "changed_px_gt8_pct": 1.21,
+          "frame_rgb_mae_vs_A": 0.6726,
+          "exact_image_equals_A": false
+        }
+      }
+    }
+  ],
+  "source_checks": {
+    "composed-negative.log": {
+      "checks": 272,
+      "failures": 0,
+      "active": "false",
+      "sha256": "5e738c558f228c127e7080c58263d552750105828042214d483481a1f5b9253f"
+    },
+    "composed-default.log": {
+      "checks": 272,
+      "failures": 0,
+      "active": "false",
+      "sha256": "5e738c558f228c127e7080c58263d552750105828042214d483481a1f5b9253f"
+    },
+    "composed-active.log": {
+      "checks": 272,
+      "failures": 0,
+      "active": "true",
+      "sha256": "f16102fcada5a8e9d977bc7aac4df7e2ee59a92c337763ead631dd288326d856"
+    },
+    "legacy.log": {
+      "checks": 182,
+      "failures": 0,
+      "active": "false",
+      "sha256": "b6c824bad6c948ac075556b3c873ca4bb258c985a8cb5f7e3502b0204a182f6b"
+    },
+    "negative.log": {
+      "checks": 182,
+      "failures": 0,
+      "active": "false",
+      "sha256": "b6c824bad6c948ac075556b3c873ca4bb258c985a8cb5f7e3502b0204a182f6b"
+    },
+    "default.log": {
+      "checks": 182,
+      "failures": 0,
+      "active": "false",
+      "sha256": "b6c824bad6c948ac075556b3c873ca4bb258c985a8cb5f7e3502b0204a182f6b"
+    },
+    "first.log": {
+      "checks": 182,
+      "failures": 0,
+      "active": "true",
+      "sha256": "edebe41b5a6e02778aeb0972a5bf09718b3249aee37aaecde7258eebfb910a25"
+    }
+  },
+  "prior_regression_counts": {
+    "career_garage_human_eye_qa": 110,
+    "career_garage_showroom_qa": 25,
+    "career_fitting_physics_qa": 28,
+    "career_livery_progress_qa": 21,
+    "career_tire_art_qa": 167
+  },
+  "total": 1895,
+  "native_harness_headless_refusal": true,
+  "default_negative_identical": true,
+  "original_shader_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4",
+  "derived_shader_sha256": "5347a2cf58f00e56d92608edfbddb54389efedf98516a98a5ded645456713127"
+}
