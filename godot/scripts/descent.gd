@@ -8,6 +8,7 @@ var exploration_seat:=Vector3.ZERO
 var exploration_run_origin:=Vector2.ZERO
 const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
 const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
+const PersistentDebris=preload("res://scripts/career_persistent_debris.gd")
 const CareerImpact=preload("res://scripts/career_impact_profile.gd")
 var terrain_fx:TireTerrainFX
 var last_career_prop_impact:Dictionary={}
@@ -662,6 +663,7 @@ func launch() -> void:
 		event("career_launch_loadout",{"stock":campaign_powerups.stock.duplicate(),"variant":special_effect_type(),"consumable":career.active_power(),"tire_mass_kg":tire.mass,"stage_hit_count":career_hits.hits.size(),"stage_score":stage_score,"volley":career_hits.volleys})
 		variant_armed()
 	campaign_powerups.before_launch(self)
+	if next_gen_career and PersistentDebris.enabled():PersistentDebris.sync(world,tire.global_position)
 	tire.freeze=false
 	var spec: Dictionary=effective_spec()
 	if next_gen_career:
@@ -1535,6 +1537,8 @@ func _physics_process(delta: float) -> void:
 		_finish("OUT OF MAP")
 		return
 	world.sync_region(p,v)
+	if next_gen_career and PersistentDebris.enabled():PersistentDebris.sync(world,p)
+
 	if world.regional_profile and tick%6==0:_activate_regional_cartons(p,v)
 	_scenery_impacts(v)
 	for body in world.voxel_outcrops:
@@ -1797,7 +1801,9 @@ func _finish(reason: String) -> void:
 	if is_instance_valid(terrain_fx):terrain_fx.stop()
 	_park_light_cartons(true)
 	if is_instance_valid(world.scenery):world.scenery.freeze_motion(true)
-	for body in world.debris.get_children(): body.freeze=true
+	if next_gen_career and PersistentDebris.enabled():PersistentDebris.preserve_result(world)
+	else:
+		for body in world.debris.get_children(): body.freeze=true
 	var passed:=stage_score>=int(MountainWorld.BIOMES[biome].target) and reason=="RUN COMPLETE"
 	run_failed=reason!="RUN COMPLETE"
 	var objective_met:=challenges.finish_attempt(self)
@@ -2062,18 +2068,23 @@ func _toggle_pause() -> void:
 		tire.freeze=true
 		paused_fragments.clear()
 		for b in world.debris.get_children():
-			paused_fragments[b.name]=[b.linear_velocity,b.angular_velocity]
-			b.freeze=true
+			if next_gen_career and PersistentDebris.enabled() and PersistentDebris.managed(b):
+				PersistentDebris.park(b)
+			else:
+				paused_fragments[b.name]=[b.linear_velocity,b.angular_velocity]
+				b.freeze=true
 		event_label.text="PAUSED  •  PRESS P TO RESUME"
 	else:
 		tire.freeze=false
 		tire.linear_velocity=saved_velocity
 		tire.angular_velocity=saved_spin
 		for b in world.debris.get_children():
+			if next_gen_career and PersistentDebris.enabled() and PersistentDebris.managed(b):continue
 			if b.visible: b.freeze=false
 			if paused_fragments.has(b.name):
 				b.linear_velocity=paused_fragments[b.name][0]
 				b.angular_velocity=paused_fragments[b.name][1]
+		if next_gen_career and PersistentDebris.enabled():PersistentDebris.sync(world,tire.global_position)
 		event_label.text="DESCENT IN PROGRESS"
 	event("pause",{"paused":paused})
 
