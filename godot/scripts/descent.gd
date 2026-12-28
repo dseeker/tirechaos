@@ -269,7 +269,7 @@ func _exit_tree() -> void:
 	Engine.time_scale=1.0
 	trace.close()
 
-const CAREER_EFFECT_EVENTS=["launch","career_launch_loadout","career_launch_energy","career_finite_prop_impact","career_light_carton_impact","career_moving_prop_impact","career_moving_crate_release","impact_spectacle","career_target_resisted","career_hit","career_challenge_reward","trick_gate","route_ring_chain","wildlife_momentum","wildlife_startle","wildlife_downed","wildlife_inert_contact","fitting_stud_brittle_yield","career_variant_armed","career_ice_traction","powerup_used","size_mutator","cluster_launch","cluster_contact","power_time_slow_enter","power_time_slow_exit","magnet_enter","magnet_force","magnet_exit","ghost_armed","ghost_pass","ghost_restored","spring_rebound","rocket_boost","sticky_pickup","wood_ignited","wood_burned"]
+const CAREER_EFFECT_EVENTS=["launch","career_launch_loadout","career_launch_energy","career_finite_prop_impact","career_light_carton_impact","career_moving_prop_impact","career_moving_crate_release","impact_spectacle","career_target_resisted","career_hit","career_challenge_reward","trick_gate","route_ring_chain","wildlife_momentum","wildlife_startle","wildlife_weak_downed","wildlife_downed","wildlife_inert_contact","fitting_stud_brittle_yield","career_variant_armed","career_ice_traction","powerup_used","size_mutator","cluster_launch","cluster_contact","power_time_slow_enter","power_time_slow_exit","magnet_enter","magnet_force","magnet_exit","ghost_armed","ghost_pass","ghost_restored","spring_rebound","rocket_boost","sticky_pickup","wood_ignited","wood_burned"]
 
 func event(kind: String,data: Dictionary={}) -> void:
 	if next_gen_career and career!=null and kind in CAREER_EFFECT_EVENTS:
@@ -759,6 +759,41 @@ var pre_contact_speed:=0.0
 var pre_contact_dir:=Vector3.RIGHT
 var pre_contact_spin:=Vector3.ZERO
 
+# Optional weak *scored* contacts use the existing finite articulated lifecycle.
+# No new damage threshold, bonus, synthetic lift, or change to unscored startle.
+func _weak_credited_wildlife_response(target:DescentTarget,direct:bool,actor:RigidBody3D,solution:Dictionary,contact:Dictionary,witness:Dictionary,speed:float)->bool:
+	if not WorldPreviewProfile.enabled("--career-weak-wildlife-persistent-review") or not direct or actor!=tire:return false
+	if not is_instance_valid(target.animal_skeleton) or target.knocked_down or not career_hits.hits.has(target.target_id):return false
+	if solution.is_empty() or witness.is_empty() or contact.get("evidence")!="solver_manifold":return false
+	if float(witness.get("solver_impulse_ns",0.))<=.00001 or float(solution.closing_speed)<=.05:return false
+	var transferred:Vector3=solution.impulse
+	if not transferred.is_finite() or transferred.length_squared()<=.00000001 or not contact.point.is_finite():return false
+	if not solution.tire_after.is_finite() or not solution.animal_after.is_finite():return false
+	var internal_budget:=maxf(0.,float(solution.energy_before_j)-float(solution.energy_after_j))
+	# Replace the infinite-mass proxy response once, exactly as strong hits.
+	target.broken=true;target.collision_layer=0;target.collision_mask=0
+	target.wildlife_downed.connect(_record_wildlife_down.bind(target),CONNECT_ONE_SHOT)
+	actor.linear_velocity=solution.tire_after
+	var physical:=target.begin_impact(solution.animal_after,transferred.length(),contact.point,solution.animal_before,transferred,internal_budget)
+	last_wildlife_momentum=solution.duplicate()
+	last_wildlife_momentum.target=target.target_id
+	last_wildlife_momentum.contact_evidence=contact.evidence
+	last_wildlife_momentum.solver_impulse_ns=float(witness.solver_impulse_ns)
+	last_wildlife_momentum.solver_after=witness.solver_after
+	last_wildlife_momentum.internal_energy_budget_j=internal_budget
+	last_wildlife_momentum.local_impulse_energy_j=target.ragdoll.local_impulse_energy if physical else 0.
+	last_wildlife_momentum.initial_torque=target.ragdoll.initial_torque if physical else Vector3.ZERO
+	last_wildlife_momentum.ragdoll_momentum_error=target.ragdoll.aggregate_momentum().distance_to(solution.animal_after*solution.animal_mass) if physical else -1.
+	last_wildlife_momentum.source_actor=str(actor.name)
+	var data:=last_wildlife_momentum.duplicate()
+	for k in ["tire_before","animal_before","tire_after","animal_after","normal","impulse","solver_after","initial_torque"]:data[k]=LabTrace.vec(data[k])
+	data.contact=LabTrace.vec(contact.point)
+	data.credited_resisted=true
+	event("wildlife_momentum",data)
+	var cue:=foley.wildlife_impact(target.global_position,target.kind,speed)
+	event("wildlife_weak_downed",{"target":target.target_id,"cue":cue,"physical_bodies":target.ragdoll.bodies.size() if physical else 0,"constraints":target.ragdoll.joints.size() if physical else 0,"impulse_ns":transferred.length(),"persistent":true,"credited_resisted":true})
+	return true
+
 func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_point: Vector3=Vector3.INF,source_mass:float=0.0,source_actor:RigidBody3D=null,fragment_momentum:float=0.0,light_hit:Dictionary={}) -> void:
 	if state!="RUNNING" or not is_instance_valid(target) or target.broken: return
 	if is_instance_valid(target.moving_body):return # real solver callback only
@@ -829,9 +864,10 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 				_bonus(25+mini(45,roundi(momentum*6.0)),"SOLID IMPACT")
 				if target.kind>=3:
 					var actual_delta:float=incoming_mass*(velocity-career_body.linear_velocity).length() if is_instance_valid(career_body) else 0.0
-					target.startle_from_contact(velocity,actual_delta)
-					var cue:=foley.wildlife_impact(target.global_position,target.kind,incoming_speed)
-					event("wildlife_startle",{"target":target.target_id,"species":DescentTarget.ANIMAL_MODELS[target.kind-3],"estimated_contact_delta_ns":actual_delta,"cue":cue,"animated_avoidance":true,"visual_only":true})
+					if not _weak_credited_wildlife_response(target,direct,career_body,animal_solution,animal_contact,animal_witness,incoming_speed):
+						target.startle_from_contact(velocity,actual_delta)
+						var cue:=foley.wildlife_impact(target.global_position,target.kind,incoming_speed)
+						event("wildlife_startle",{"target":target.target_id,"species":DescentTarget.ANIMAL_MODELS[target.kind-3],"estimated_contact_delta_ns":actual_delta,"cue":cue,"animated_avoidance":true,"visual_only":true})
 				if direct:_highlight(contact_point if contact_point.is_finite() else target.global_position,incoming_speed,target)
 			return
 		awarded=_career_hit(target.target_id,"BROKEN TARGET",incoming_speed,momentum,"approach_momentum")
