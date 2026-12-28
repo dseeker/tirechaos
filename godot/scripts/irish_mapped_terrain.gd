@@ -11,6 +11,7 @@ var manifest:Dictionary={}
 var posts:PackedFloat32Array
 var classes:PackedByteArray
 var weight_bytes:PackedByteArray
+var outer_preview:Variant=null
 func configure(_index:int=0)->void:
 	stage=0;radial_launch=true
 	minimum=Vector2(-2642,-270);maximum=Vector2(238,2610)
@@ -24,6 +25,7 @@ func configure(_index:int=0)->void:
 	classes=_read("classes.bin",2250000)
 	weight_bytes=_read("weights.bin",9000000)
 	loaded=posts.size()==10000 and classes.size()==2250000 and weight_bytes.size()==9000000
+	outer_preview=preload("res://scripts/irish_measured_outer_visual.gd").try_load(self) if loaded else null
 func _read(name:String,length:int)->PackedByteArray:
 	var compressed:=FileAccess.get_file_as_bytes(ROOT+name)
 	if compressed.is_empty() or not manifest.has("files") or not manifest.files.has(name):return PackedByteArray()
@@ -64,6 +66,7 @@ func destination_positions()->Array[Vector3]:
 	for q in LOW_FIELDS:points.append(Vector3(q.x,height(q.x,q.y),q.y))
 	return points
 func surveyed_apron_height(p:Vector2)->float:
+	if outer_preview!=null:return outer_preview.visual_height(p,self)
 	# The measured 60m margin beyond the playable region is retained.
 	# Outside the source survey envelope, blend to explicitly authored,
 	# visual-only scenic relief; never claim coverage beyond the DSM.
@@ -73,3 +76,10 @@ func surveyed_apron_height(p:Vector2)->float:
 	return lerpf(h,ScenicTerrainApron.distal_height(p,self),smoothstep(70.0,1040.0,d))
 func surveyed_apron_normal(p:Vector2)->Vector3:
 	return Vector3(surveyed_apron_height(p-Vector2(2,0))-surveyed_apron_height(p+Vector2(2,0)),4.0,surveyed_apron_height(p-Vector2(0,2))-surveyed_apron_height(p+Vector2(0,2))).normalized()
+
+func surveyed_apron_bounds()->Rect2:
+	# OFF returns the original ScenicTerrainApron exact footprint.
+	return outer_preview.measured_bounds() if outer_preview!=null else Rect2(minimum-Vector2.ONE*ScenicTerrainApron.EXTRA_M,dimensions()+Vector2.ONE*ScenicTerrainApron.EXTRA_M*2.0)
+func surveyed_apron_spacing()->float:
+	# Existing surveyed apron default was 40m; measured candidate uses 30m.
+	return 30.0 if outer_preview!=null else 40.0
