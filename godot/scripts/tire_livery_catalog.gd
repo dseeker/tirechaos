@@ -81,7 +81,10 @@ static func apply(visual_root:Node3D,tire_id:Variant,design_id:int,_radius:float
 static func thumbnail_path(tire_id:Variant,design_id:int)->String:
 	var id:=id_for(tire_id)
 	if id.is_empty() or design_id<0 or design_id>2:return ""
+	var reviewed:=CareerIndividualTireSource.thumbnail_path(id,design_id)
+	if not reviewed.is_empty():return reviewed
 	var p:="res://assets/career_tires/garage/%s.png"%id if design_id==0 else "res://assets/career_tires/garage/livery/%s-%d.png"%[id,design_id]
 	# No fabricated premade bitmap; callers render actual mesh or show a
 	# stock image with explicit accent swatch until native proof is baked.
 	return p if ResourceLoader.exists(p) else ""
+

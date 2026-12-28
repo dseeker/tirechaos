@@ -21,6 +21,7 @@ MAX_PACK_BYTES = 160 * 1024 * 1024
 EXACT_DATA_TEXTURES = (
     "assets/career_tires/livery/sidewall_livery_masks.png",
     "assets/career_tires/career_tread.png",
+    "assets/career_tires/source_art/artec_motorcycle/observed_career_tread.png",
     "assets/career_tires/career_sidewall.png",
     "assets/career_tires/source_art/rubber_photo_residual.png",
     "assets/career_tires/source_art/rubber_class_photo_residual.png",

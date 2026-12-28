@@ -19,10 +19,10 @@ func _initialize()->void:
 		check(mat.get_shader_parameter("class_photo_residual")!=null,id+" loaded individually attributed source atlas")
 		check((profile.z>=2.)==(id in ["wheelbarrow","tractor"]),id+" specific photo applies only to its matching class")
 		check(mat.get_shader_parameter("source_art_v1")==(not ("--tire-source-art-baseline" in OS.get_cmdline_user_args())),id+" selected A/B arm")
-		var actual_truck:=id=="heavy_truck" and not "--tire-truck-photo-baseline" in OS.get_cmdline_user_args()
+		var actual_truck:=id=="heavy_truck" and CareerIndividualTireSource.active(id)
 		check(mat.get_shader_parameter("truck_sidewall_photo_enabled")==actual_truck,id+" independent actual truck sidewall routing")
 		if id=="heavy_truck":check(mat.get_shader_parameter("truck_sidewall_photo")!=null,id+" exact observed sidewall source loaded")
-		var expected_road: int=i-4 if i in [4,5] and not "--tire-road-photo-baseline" in OS.get_cmdline_user_args() else -1
+		var expected_road: int=i-4 if i in [4,5] and CareerIndividualTireSource.active(id) else -1
 		check(mat.get_shader_parameter("road_photo_row")==expected_road,id+" independent actual road crown photo routing")
 		if i in [4,5]:check(mat.get_shader_parameter("road_tread_photo")!=null,id+" actual independent road photo source loaded")
 		for design in 3:
@@ -32,3 +32,4 @@ func _initialize()->void:
 		check(mat.get_shader_parameter("source_art_profile")==profile and mat.get_shader_parameter("soil_sectors")!=null and mat.get_shader_parameter("truck_sidewall_photo_enabled")==actual_truck and mat.get_shader_parameter("road_photo_row")==expected_road,id+" finish does not reset source art or soil")
 		print("SOURCE ART PROFILE ",JSON.stringify({"id":id,"profile":str(profile),"radius":spec.radius,"width":spec.width,"mass":spec.mass,"inertia":str(Runtime.ring_inertia(spec)),"look_index":i}))
 	quit(bad)
+

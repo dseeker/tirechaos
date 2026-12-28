@@ -30,6 +30,7 @@ const SOURCE_ART_PROFILES=[
 static var _reference: Array[Dictionary]=[]
 static var _height: Image
 static var _pair_heights:Dictionary={}
+static var _observed_motorcycle_height:Image
 static var _cache: Dictionary={}
 
 static func references() -> Array[Dictionary]:
@@ -128,7 +129,7 @@ static func ensure_height() -> void:
 		_height=tex.get_image()
 		if _height.is_compressed(): _height.decompress()
 
-static func height_sample(index:int,u:float,v:float,kind:int=0,pair_row:int=-1) -> float:
+static func height_sample(index:int,u:float,v:float,kind:int=0,pair_row:int=-1,observed_motorcycle:bool=false) -> float:
 	ensure_height()
 	var image:Image=_height
 	var rows:=3840.
@@ -139,6 +140,12 @@ static func height_sample(index:int,u:float,v:float,kind:int=0,pair_row:int=-1) 
 			if source_image.is_compressed():source_image.decompress()
 			_pair_heights[kind]=source_image
 		image=_pair_heights[kind];index=pair_row;rows=CareerPairTireSource.atlas_height(kind)
+	elif observed_motorcycle and index==3:
+		if _observed_motorcycle_height==null:
+			var observed:Texture2D=load(CareerIndividualTireSource.MOTORCYCLE_TREAD)
+			_observed_motorcycle_height=observed.get_image()
+			if _observed_motorcycle_height.is_compressed():_observed_motorcycle_height.decompress()
+		image=_observed_motorcycle_height
 	var w:=image.get_width()
 	var x:=fposmod(u,1.0)*w-.5
 	var h:=image.get_height()
@@ -159,7 +166,8 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 	var idx:=LOOK_IDS.find(str(spec.id))
 	if idx<0: return null
 	var kind:=CareerPairTireSource.selected(str(spec.id))
-	var cache_key: String="%s/%.6f/%.6f/%d/%d"%[spec.id,float(spec.radius),float(spec.width),rings,kind]
+	var observed_motorcycle:=idx==3 and CareerIndividualTireSource.active(str(spec.id))
+	var cache_key: String="%s/%.6f/%.6f/%d/%d/%d"%[spec.id,float(spec.radius),float(spec.width),rings,kind,int(observed_motorcycle)]
 	if _cache.has(cache_key): return _cache[cache_key]
 	var p:=profile(spec)
 	var profile_points:Array[Vector2]=p.points
@@ -189,7 +197,7 @@ static func build(spec:Dictionary,rings:int=640) -> ArrayMesh:
 			var crown:=CareerPairTireSource.tread_crown(kind,pair_row,h) if outside else 0.0
 			var relief:=0.0
 			if crown>0.0:
-				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5,kind,pair_row))
+				relief=depth*crown*(1.0-height_sample(idx,u,q.y/width+.5,kind,pair_row,observed_motorcycle))
 			var v:=i*sides+j
 			var axial:=q.y
 			if kind>0 and outside:
@@ -225,6 +233,8 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 	clean.fill(Color(0,0,0,1))
 	mat.set_shader_parameter("soil_sectors",ImageTexture.create_from_image(clean))
 	mat.set_shader_parameter("tread_atlas",load(TREAD_PATH))
+	if str(spec.id)=="motorcycle" and CareerIndividualTireSource.active(str(spec.id)):
+		mat.set_shader_parameter("tread_atlas",load(CareerIndividualTireSource.MOTORCYCLE_TREAD))
 	mat.set_shader_parameter("side_atlas",load(SIDE_PATH))
 	mat.set_shader_parameter("scan_color",load("res://assets/tires/tire_scan_color.jpg"))
 	mat.set_shader_parameter("scan_normal",load("res://assets/tires/tire_scan_normal.png"))
@@ -253,9 +263,9 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 		mat.set_shader_parameter("source_art_profile",selected_profile)
 		mat.set_shader_parameter("photo_residual",load("res://assets/career_tires/source_art/rubber_photo_residual.png"))
 		mat.set_shader_parameter("class_photo_residual",load("res://assets/career_tires/source_art/rubber_class_photo_residual.png"))
-		mat.set_shader_parameter("truck_sidewall_photo_enabled",art_index==9 and not "--tire-truck-photo-baseline" in OS.get_cmdline_user_args())
+		mat.set_shader_parameter("truck_sidewall_photo_enabled",art_index==9 and CareerIndividualTireSource.active(str(spec.id)))
 		if art_index==9:mat.set_shader_parameter("truck_sidewall_photo",load("res://assets/career_tires/source_art/heavy_truck/sidewall_residual.png"))
-		var road_row: int=art_index-4 if art_index in [4,5] and not "--tire-road-photo-baseline" in OS.get_cmdline_user_args() else -1
+		var road_row: int=art_index-4 if art_index in [4,5] and CareerIndividualTireSource.active(str(spec.id)) else -1
 		mat.set_shader_parameter("road_photo_row",road_row)
 		if art_index in [4,5]:mat.set_shader_parameter("road_tread_photo",load("res://assets/career_tires/source_art/road_tread/road_tread_photo_residual.png"))
 

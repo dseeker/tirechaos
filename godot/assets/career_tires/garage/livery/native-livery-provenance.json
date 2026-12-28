@@ -1,5 +1,5 @@
 {
-  "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c",
+  "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9",
   "kind": "actual native orthographic render of exact live CareerTireArt / CareerRuntime livery material; display-only radius normalization",
   "designs": [
     1,
@@ -125,7 +125,7 @@
       "name": "Apex Circuit",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.3,
-      "sha256": "fbc76880ecf3ff7417aed6b6df458e3f77a4e1620e59fa098a2b5a9ec7339278",
+      "sha256": "42cd0bb68bf2cc6a0c086d5c2149e5dab2f261ac1e9f5661f4544fadd3d6ead4",
       "size": [
         294,
         294
@@ -133,7 +133,7 @@
       "width_m": 0.12,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -143,7 +143,7 @@
       "name": "Midnight Track",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.3,
-      "sha256": "095e99a215c77f2cacb623c1ec284f3ab7d816000a33026a5071c686092f26f9",
+      "sha256": "964b5050def408c9020dca1bc563e61b9162900637eb077c2edad5372b575426",
       "size": [
         294,
         294
@@ -151,7 +151,7 @@
       "width_m": 0.12,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -161,7 +161,7 @@
       "name": "Metro Mint",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.29,
-      "sha256": "473f1e720b0509d74af9e73229c3772d585fdb8b9ac5742d7ca0da850e2a7b92",
+      "sha256": "313aecf14f99732f4004418ef13be397fda40f87f6c1add7d9bc68c36e4e5a27",
       "size": [
         294,
         294
@@ -169,7 +169,7 @@
       "width_m": 0.175,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -179,7 +179,7 @@
       "name": "Pocket Rally",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.29,
-      "sha256": "49e3524c259207756a11d647ba4677bfb0fcef14e5423ed4b2bfb013f4248dca",
+      "sha256": "565a87719f96abd9bce5b36aad2f352e77dec596b0bd1cef3c3e1af1d3854f5b",
       "size": [
         294,
         294
@@ -187,7 +187,7 @@
       "width_m": 0.175,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -197,7 +197,7 @@
       "name": "Atelier Titanium",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.3175,
-      "sha256": "2307e7eca5eb1ed65c2a942671df5405141644dc8bdeda5473ba7d967f231c28",
+      "sha256": "034192dddc00247f76eb4c15dea1a20ac031061f7a73f242ebefbf1e88d306df",
       "size": [
         294,
         294
@@ -205,7 +205,7 @@
       "width_m": 0.226,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -215,7 +215,7 @@
       "name": "Obsidian Copper",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.3175,
-      "sha256": "74fdfa31a1e42dda14eec86e5ee26c894df54ad192020f2f4d7e2a7682c448be",
+      "sha256": "9a023718793fe6e9fbd4c521d33815ec12f6eeebbb73ef33c2445e2d36539f2f",
       "size": [
         294,
         294
@@ -223,7 +223,7 @@
       "width_m": 0.226,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -341,7 +341,7 @@
       "name": "Freightline",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.527,
-      "sha256": "ddfa053056e22d5e3893ccbf1d377ee0b75efad2ff9079d1ce77f9300e96509b",
+      "sha256": "1d6c7a684365dffa87e5e1555c24976de8a24a8252be69b72eba6cd7bd372063",
       "size": [
         294,
         294
@@ -349,7 +349,7 @@
       "width_m": 0.282,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -359,7 +359,7 @@
       "name": "Night Haul",
       "normalization": "display radius one; exact source physical mesh",
       "radius_m": 0.527,
-      "sha256": "675d57dc04eda98c6b37dfe8f61bceac6f93e40ca526949a9b50feff891cc427",
+      "sha256": "ef1dc77ab8825138ace6a26de15aa3200b0b855d41fcc8e62c212e22ac8d0d17",
       "size": [
         294,
         294
@@ -367,7 +367,7 @@
       "width_m": 0.282,
       "renderer": "forward_plus",
       "physical_light_units": true,
-      "source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+      "source_sha": "2602c54b080077952d591376d1966f46db0e0761"
     },
     {
       "actual_status": 0,
@@ -550,7 +550,7 @@
       "source_sha": "c594929bd814cd960112b9b9d1af5214c0c268d9"
     }
   ],
-  "source_mode": "mixed_verified_actual_native_individual_overlay",
+  "source_mode": "mixed_verified_actual_native",
   "prior_source_sha": "2602c54b080077952d591376d1966f46db0e0761",
   "prior_card_commit": "3fb9413b5a1f5df90c1442fc4acd5ecd51c31748",
   "changed_classes": [
@@ -560,6 +560,5 @@
     "mining_truck",
     "ultra_mining_truck"
   ],
-  "retained_count": 20,
-  "individual_source_sha": "fb7abe3ba952cfa3c8c9e18bc17d131a3699850c"
+  "retained_count": 20
 }
