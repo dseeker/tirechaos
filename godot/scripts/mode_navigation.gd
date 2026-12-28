@@ -5,6 +5,7 @@ const CAMPAIGN="res://scenes/descent.tscn"
 const NEXT_CAMPAIGN="res://scenes/descent_next_gen.tscn"
 const TRUE_SCALE_EVEREST="res://scenes/everest_nextgen_stage.tscn"
 const TRUE_SCALE_SWISS="res://scenes/swiss_nextgen_stage.tscn"
+const ControllerMenuReview=preload("res://scripts/controller_menu_review.gd")
 const DevSession=preload("res://scripts/developer_sandbox_session.gd")
 var campaign_scene:=CAMPAIGN
 var main_menu_button:Button
@@ -19,6 +20,7 @@ var restart_button:Button
 var choose_button:Button
 var developer_code:=DevSession.new()
 var dev_badge:PanelContainer
+var controller_menu:RefCounted
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -42,9 +44,14 @@ func _ready()->void:
 	hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_developer_badge()
 	get_tree().scene_changed.connect(_refresh_button)
+	if ControllerMenuReview.enabled():
+		controller_menu=ControllerMenuReview.new()
+		get_viewport().gui_focus_changed.connect(controller_menu.focus_changed)
+		get_tree().scene_changed.connect(controller_menu.cancel)
 
 func _process(_delta:float)->void:
 	_refresh_button()
+	if is_instance_valid(controller_menu):controller_menu.refresh(self)
 	if not _developer_code_surface():developer_code.reset()
 
 func _refresh_button()->void:
@@ -159,7 +166,12 @@ func _build_developer_badge()->void:
 	caption.add_theme_font_override("font",heading_font);caption.add_theme_font_size_override("font_size",19);caption.add_theme_color_override("font_color",Color("#ffcf83"))
 	dev_badge.add_child(caption);dev_badge.hide()
 
+func _notification(what:int)->void:
+	if is_instance_valid(controller_menu) and what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_PAUSED]:controller_menu.cancel()
+
 func _input(event:InputEvent)->void:
+	if is_instance_valid(controller_menu) and controller_menu.handle(self,event):
+		get_viewport().set_input_as_handled();return
 	if not event is InputEventKey or not event.pressed or event.echo:return
 	if _developer_key(event):
 		get_viewport().set_input_as_handled()
