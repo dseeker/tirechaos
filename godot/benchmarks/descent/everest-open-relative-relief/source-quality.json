@@ -1,0 +1,693 @@
+{
+  "source_sha256": "33d2a79bcf2e20bb7bf502ac6abaa4f818ecaf4c737992d008d7a4ee6c5bec30",
+  "candidate_sha256": "5be6b9d43a7316fccbd227f73e4aef960e828098204301941857c25a3619daab",
+  "source_native_spacing_m": 4,
+  "vertical_reference": "unconfirmed; no conversion",
+  "source_native_game_overlap_posts": 2658770,
+  "source_native_game_valid_posts": 1768742,
+  "native_valid_fraction_inside_game_and_source_window": 66.52482162804606,
+  "native_source_complete_3x3_game_posts": 1737092,
+  "native_source_facet_slope_deg_percentiles": [
+    0.0,
+    6.621563310623168,
+    35.04031181335449,
+    41.36130332946777,
+    48.54433345794678,
+    62.891170501708984,
+    74.26318992614746,
+    88.22264862060547
+  ],
+  "native_source_facets_gt70_deg_percent": 1.9848257769107587,
+  "native_source_facets_gt75_deg_percent": 0.8703886021734633,
+  "native_source_facets_gt80_deg_percent": 0.2360960437451793,
+  "weak_local_extremum_gate": "All 8 source neighbors valid, all four opposite-pair local plane deviations same sign and >8m, center strict extremum; inspection only; narrow real crevasse/rock can satisfy this",
+  "candidate_suspect_source_posts": 66,
+  "candidate_suspect_source_fraction_complete_core_percent": 0.003799453339258945,
+  "candidate_suspect_components": 65,
+  "candidate_suspect_components_single_post": 64,
+  "candidate_suspect_largest_component_posts": 2,
+  "candidate_suspect_min_distance_void_m": 8.0,
+  "candidate_suspect_median_distance_void_m": 22.08403811325377,
+  "source_geometry_modified": false,
+  "material_modified": false,
+  "relative_core_posts_abs_delta_ge20m": 778,
+  "relative_core_posts_ge20m_near_native_local_extremum_percent": 1.4138817480719794,
+  "separated_relative_extremes": [
+    {
+      "x_m": -3785.0,
+      "z_m": 1190.0,
+      "lat": 27.977261794113563,
+      "lon": 86.88652390241086,
+      "relative_delta_m": 42.701171875,
+      "native_pixel_raw_unconverted_m": 6777.4765625,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 1.56005859375,
+      "native_opposing_pair_max_abs_m": 17.36181640625,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 291.67104758614624,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          6715.1552734375,
+          6713.5546875,
+          6715.4130859375,
+          6716.6943359375,
+          6705.228515625
+        ],
+        [
+          6739.171875,
+          6738.4970703125,
+          6744.0859375,
+          6755.451171875,
+          6742.041015625
+        ],
+        [
+          6767.6181640625,
+          6773.09765625,
+          6777.4765625,
+          6778.7353515625,
+          6759.03125
+        ],
+        [
+          6772.9951171875,
+          6778.2646484375,
+          6782.46484375,
+          6781.732421875,
+          6771.091796875
+        ],
+        [
+          6777.19140625,
+          6782.2529296875,
+          6786.6357421875,
+          6786.5439453125,
+          6779.150390625
+        ]
+      ]
+    },
+    {
+      "x_m": -3765.0,
+      "z_m": 1245.0,
+      "lat": 27.976765490480158,
+      "lon": 86.88672721072044,
+      "relative_delta_m": 41.0625,
+      "native_pixel_raw_unconverted_m": 6858.78125,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 2.501953125,
+      "native_opposing_pair_max_abs_m": 10.908203125,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 240.86510747719356,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          6849.40625,
+          6845.8955078125,
+          6841.0546875,
+          6826.64453125,
+          6814.912109375
+        ],
+        [
+          6852.8935546875,
+          6859.45703125,
+          6855.427734375,
+          6848.4091796875,
+          6820.427734375
+        ],
+        [
+          6859.109375,
+          6862.5478515625,
+          6858.78125,
+          6850.0107421875,
+          6820.091796875
+        ],
+        [
+          6864.1015625,
+          6859.7548828125,
+          6850.189453125,
+          6836.2890625,
+          6823.982421875
+        ],
+        [
+          6862.7978515625,
+          6857.564453125,
+          6852.271484375,
+          6841.7236328125,
+          6829.8671875
+        ]
+      ]
+    },
+    {
+      "x_m": -3580.0,
+      "z_m": 1060.0,
+      "lat": 27.97843487542889,
+      "lon": 86.88860781258411,
+      "relative_delta_m": 38.88720703125,
+      "native_pixel_raw_unconverted_m": 6384.7890625,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 0.1728515625,
+      "native_opposing_pair_max_abs_m": 4.62548828125,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 328.219438790575,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          6368.1435546875,
+          6368.9287109375,
+          6367.2744140625,
+          6356.013671875,
+          6336.5869140625
+        ],
+        [
+          6375.0234375,
+          6375.79296875,
+          6377.4306640625,
+          6371.5361328125,
+          6364.7724609375
+        ],
+        [
+          6380.6337890625,
+          6382.0048828125,
+          6384.7890625,
+          6387.2275390625,
+          6384.8525390625
+        ],
+        [
+          6386.0234375,
+          6388.791015625,
+          6390.4990234375,
+          6395.4345703125,
+          6397.0263671875
+        ],
+        [
+          6391.71484375,
+          6394.86328125,
+          6396.662109375,
+          6400.767578125,
+          6403.587890625
+        ]
+      ]
+    },
+    {
+      "x_m": 860.0,
+      "z_m": 2800.0,
+      "lat": 27.962733633208384,
+      "lon": 86.93374225731219,
+      "relative_delta_m": 38.3896484375,
+      "native_pixel_raw_unconverted_m": 8380.9140625,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 4.013671875,
+      "native_opposing_pair_max_abs_m": 10.212890625,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 153.67498169838836,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          8382.7041015625,
+          8357.8701171875,
+          8340.4970703125,
+          8319.861328125,
+          8301.212890625
+        ],
+        [
+          8390.5849609375,
+          8376.53515625,
+          8357.359375,
+          8340.14453125,
+          8314.287109375
+        ],
+        [
+          8399.2080078125,
+          8392.400390625,
+          8380.9140625,
+          8357.228515625,
+          8337.7822265625
+        ],
+        [
+          8407.4169921875,
+          8401.2587890625,
+          8394.234375,
+          8377.2666015625,
+          8354.98046875
+        ],
+        [
+          8414.34765625,
+          8408.3017578125,
+          8401.5068359375,
+          8393.587890625,
+          8376.4609375
+        ]
+      ]
+    },
+    {
+      "x_m": -970.0,
+      "z_m": 310.0,
+      "lat": 27.98520265224807,
+      "lon": 86.91513954698507,
+      "relative_delta_m": -37.46337890625,
+      "native_pixel_raw_unconverted_m": 7469.9375,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 0.22265625,
+      "native_opposing_pair_max_abs_m": 9.8388671875,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 45.254833995939045,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          7453.71484375,
+          7457.662109375,
+          7465.546875,
+          7480.404296875,
+          7522.3291015625
+        ],
+        [
+          7458.033203125,
+          7460.5498046875,
+          7467.216796875,
+          7491.8935546875,
+          7520.638671875
+        ],
+        [
+          7458.5859375,
+          7462.8310546875,
+          7469.9375,
+          7494.7626953125,
+          7520.740234375
+        ],
+        [
+          7460.015625,
+          7465.72265625,
+          7473.103515625,
+          7499.0029296875,
+          7524.912109375
+        ],
+        [
+          7465.5771484375,
+          7468.916015625,
+          7487.4326171875,
+          7510.1650390625,
+          7523.654296875
+        ]
+      ]
+    },
+    {
+      "x_m": 1130.0,
+      "z_m": 2880.0,
+      "lat": 27.96201173701434,
+      "lon": 86.9364869194916,
+      "relative_delta_m": 37.24365234375,
+      "native_pixel_raw_unconverted_m": 8258.66796875,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 33.10546875,
+      "native_opposing_pair_max_abs_m": 45.951171875,
+      "native_candidate_extremum_within_8m": true,
+      "native_distance_to_void_m": 68.0,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          8201.2919921875,
+          8198.6796875,
+          8195.7646484375,
+          8192.119140625,
+          8190.8154296875
+        ],
+        [
+          8204.7880859375,
+          8203.0302734375,
+          8201.1826171875,
+          8195.62109375,
+          8194.673828125
+        ],
+        [
+          8222.791015625,
+          8227.701171875,
+          8258.66796875,
+          8202.9609375,
+          8199.4931640625
+        ],
+        [
+          8247.8662109375,
+          8249.333984375,
+          8249.9423828125,
+          8222.40234375,
+          8205.5029296875
+        ],
+        [
+          8272.5390625,
+          8265.20703125,
+          8256.267578125,
+          8247.3759765625,
+          8230.3759765625
+        ]
+      ]
+    },
+    {
+      "x_m": -1510.0,
+      "z_m": 2500.0,
+      "lat": 27.965440743936057,
+      "lon": 86.90965022262625,
+      "relative_delta_m": 35.50830078125,
+      "native_pixel_raw_unconverted_m": 6922.046875,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 0.96435546875,
+      "native_opposing_pair_max_abs_m": 8.17529296875,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 102.52804494381037,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          6906.3515625,
+          6900.5693359375,
+          6884.19140625,
+          6877.7197265625,
+          6874.65234375
+        ],
+        [
+          6912.75,
+          6914.73046875,
+          6909.673828125,
+          6904.4814453125,
+          6898.9453125
+        ],
+        [
+          6919.1162109375,
+          6920.234375,
+          6922.046875,
+          6921.9306640625,
+          6915.8974609375
+        ],
+        [
+          6924.4169921875,
+          6923.26171875,
+          6921.6943359375,
+          6917.236328125,
+          6913.1884765625
+        ],
+        [
+          6927.2431640625,
+          6924.078125,
+          6921.7119140625,
+          6919.96484375,
+          6918.8232421875
+        ]
+      ]
+    },
+    {
+      "x_m": -1635.0,
+      "z_m": 4005.0,
+      "lat": 27.951860071785564,
+      "lon": 86.90837954569135,
+      "relative_delta_m": -34.3974609375,
+      "native_pixel_raw_unconverted_m": 6368.900390625,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 5.49609375,
+      "native_opposing_pair_max_abs_m": 11.548828125,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 76.4198926981712,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          6391.3671875,
+          6370.390625,
+          6366.3408203125,
+          6361.4384765625,
+          6357.8115234375
+        ],
+        [
+          6401.19140625,
+          6380.3662109375,
+          6367.3798828125,
+          6363.19140625,
+          6359.021484375
+        ],
+        [
+          6411.607421875,
+          6392.564453125,
+          6368.900390625,
+          6365.80859375,
+          6361.8623046875
+        ],
+        [
+          6409.810546875,
+          6397.70703125,
+          6382.037109375,
+          6368.4267578125,
+          6365.99609375
+        ],
+        [
+          6425.80078125,
+          6409.0068359375,
+          6397.4912109375,
+          6386.8759765625,
+          6373.3515625
+        ]
+      ]
+    },
+    {
+      "x_m": 1280.0,
+      "z_m": 300.0,
+      "lat": 27.985292889272326,
+      "lon": 86.9380117318135,
+      "relative_delta_m": 34.10302734375,
+      "native_pixel_raw_unconverted_m": 7670.2177734375,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 4.99072265625,
+      "native_opposing_pair_max_abs_m": 16.51611328125,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 136.0,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          7671.0341796875,
+          7669.2392578125,
+          7665.115234375,
+          7659.3466796875,
+          7620.939453125
+        ],
+        [
+          7671.9013671875,
+          7671.0576171875,
+          7668.5966796875,
+          7653.8828125,
+          7621.9697265625
+        ],
+        [
+          7669.900390625,
+          7669.7119140625,
+          7670.2177734375,
+          7649.62109375,
+          7618.599609375
+        ],
+        [
+          7659.958984375,
+          7662.5078125,
+          7661.857421875,
+          7636.345703125,
+          7617.1982421875
+        ],
+        [
+          7661.017578125,
+          7656.29296875,
+          7652.1923828125,
+          7636.32421875,
+          7615.8896484375
+        ]
+      ]
+    },
+    {
+      "x_m": 950.0,
+      "z_m": -20.0,
+      "lat": 27.988180474048512,
+      "lon": 86.93465714470533,
+      "relative_delta_m": 34.02783203125,
+      "native_pixel_raw_unconverted_m": 7846.5888671875,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 1.14306640625,
+      "native_opposing_pair_max_abs_m": 7.54443359375,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 217.329243315298,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          7874.3017578125,
+          7858.3984375,
+          7828.4462890625,
+          7807.5224609375,
+          7798.2255859375
+        ],
+        [
+          7877.189453125,
+          7867.5556640625,
+          7824.408203125,
+          7809.935546875,
+          7799.5869140625
+        ],
+        [
+          7873.1806640625,
+          7870.818359375,
+          7846.5888671875,
+          7824.6455078125,
+          7809.9755859375
+        ],
+        [
+          7869.4111328125,
+          7868.1533203125,
+          7859.623046875,
+          7837.5361328125,
+          7827.01171875
+        ],
+        [
+          7868.6953125,
+          7866.4892578125,
+          7862.056640625,
+          7847.7470703125,
+          7835.0595703125
+        ]
+      ]
+    },
+    {
+      "x_m": 1310.0,
+      "z_m": 370.0,
+      "lat": 27.984661230102535,
+      "lon": 86.93831669427787,
+      "relative_delta_m": 32.427734375,
+      "native_pixel_raw_unconverted_m": 7657.943359375,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 0.2158203125,
+      "native_opposing_pair_max_abs_m": 9.04443359375,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 100.0,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          7661.7001953125,
+          7657.38671875,
+          7647.1845703125,
+          7629.4345703125,
+          7616.1640625
+        ],
+        [
+          7664.681640625,
+          7660.8427734375,
+          7656.337890625,
+          7636.43359375,
+          7621.2978515625
+        ],
+        [
+          7663.9443359375,
+          7660.7275390625,
+          7657.943359375,
+          7654.3603515625,
+          7638.0830078125
+        ],
+        [
+          7664.505859375,
+          7661.3642578125,
+          7658.5029296875,
+          7655.4755859375,
+          7651.7353515625
+        ],
+        [
+          7665.8115234375,
+          7662.689453125,
+          7659.4423828125,
+          7656.3583984375,
+          7653.25
+        ]
+      ]
+    },
+    {
+      "x_m": -2990.0,
+      "z_m": 1580.0,
+      "lat": 27.97374255016759,
+      "lon": 86.8946054077169,
+      "relative_delta_m": 32.279296875,
+      "native_pixel_raw_unconverted_m": 6762.9404296875,
+      "native_3x3_all_valid": true,
+      "native_opposing_pair_min_abs_m": 0.68798828125,
+      "native_opposing_pair_max_abs_m": 3.46923828125,
+      "native_candidate_extremum_within_8m": false,
+      "native_distance_to_void_m": 43.08131845707603,
+      "native_local_5x5_raw_unconverted_m": [
+        [
+          6753.0166015625,
+          6748.1357421875,
+          6741.0361328125,
+          6732.5224609375,
+          6725.345703125
+        ],
+        [
+          6753.33203125,
+          6755.990234375,
+          6753.7177734375,
+          6745.4228515625,
+          6732.3388671875
+        ],
+        [
+          6756.478515625,
+          6765.1318359375,
+          6762.9404296875,
+          6756.171875,
+          6747.044921875
+        ],
+        [
+          6761.2548828125,
+          6773.51953125,
+          6773.5390625,
+          6763.298828125,
+          6753.33203125
+        ],
+        [
+          6766.1572265625,
+          6774.5556640625,
+          6774.8828125,
+          6773.662109375,
+          6765.6767578125
+        ]
+      ]
+    }
+  ],
+  "artistic_rock_prior_cpu_mirror": {
+    "warning": "Existing shader artistic weighting only; not observed cover or exact GPU pixel. Old 30m morphology retained in both arms.",
+    "mean_old": 0.43096367903995925,
+    "mean_relative": 0.4356742281495831,
+    "mean_abs_change": 0.07993721726725887,
+    "absolute_change_ge_0_20_percent": 11.777453283389415,
+    "mean_old_in_abs20m_extreme": 0.6264938777112401,
+    "mean_relative_in_abs20m_extreme": 0.7117585343949155
+  },
+  "actual_original_PBR_albedo_source_stats": {
+    "snow_02_albedo": {
+      "sha256": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98",
+      "mean_srgb_luma": 0.6480883201701295,
+      "mean_srgb_channel_range": 0.007908469066023827,
+      "luma_p05_p95": [
+        0.5826415935039521,
+        0.6868408029794693
+      ]
+    },
+    "snow_03_albedo": {
+      "sha256": "5ea976f2bcfaebff4b725e4ca1fc02d4ffd9f5c2f972cb7ff10473991bf390f7",
+      "mean_srgb_luma": 0.6067056859629546,
+      "mean_srgb_channel_range": 0.029760727658867836,
+      "luma_p05_p95": [
+        0.3030039322346449,
+        0.7963458944916725
+      ]
+    },
+    "marble_cliff_03_albedo": {
+      "sha256": "bfd6d3c0ccb10bd9c8d0d6a2383c678a1741603fd28df1bbc710098bebb30a28",
+      "mean_srgb_luma": 0.5057237152494591,
+      "mean_srgb_channel_range": 0.2523576021194458,
+      "luma_p05_p95": [
+        0.3199145194619894,
+        0.683440803182125
+      ]
+    },
+    "rock_ground_02_albedo": {
+      "sha256": "c8d35e03a2d2b2dfb39d686e44e45b9ceff3bdc5e9ed9e82393997b1d2a48880",
+      "mean_srgb_luma": 0.4224917840209144,
+      "mean_srgb_channel_range": 0.09209469705820084,
+      "luma_p05_p95": [
+        0.14677020223140716,
+        0.6377215902209282
+      ]
+    },
+    "glacial_ice_albedo": {
+      "sha256": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+      "mean_srgb_luma": 0.4574289596375813,
+      "mean_srgb_channel_range": 0.09823819994926453,
+      "luma_p05_p95": [
+        0.2738502063900232,
+        0.6866031559348106
+      ]
+    }
+  }
+}
