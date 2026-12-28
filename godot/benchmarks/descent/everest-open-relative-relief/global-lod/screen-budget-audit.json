@@ -1,0 +1,2556 @@
+{
+  "encoding": "256x256 uint16le ceil cm 30m error; uint16le ceil cm 15m error; uint8 active; uint8 mixed active; row-major",
+  "error_field_bytes": 393216,
+  "error_field_sha256": "f0e0078370e21b3fb7751b42bf71c312b5c326ffce024bb233ad7a98ef4d827f",
+  "force_measured5m_within_horizontal_m": 150.0,
+  "fov_vertical_deg": 37.8492851257324,
+  "method": "Every 960m tile-center horizontal anchor; all 65,536 cells considered regardless of frustum, no height assumption; min horizontal box distance lower than Euclidean; illustrative projection heuristic and extra 1.5 margin, not camera/GPU/silhouette proof",
+  "projection_margin": 1.5,
+  "results": {
+    "1080": {
+      "all_64_camera_anchors": [
+        {
+          "anchor": [
+            0,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            43790,
+            5218,
+            16528
+          ],
+          "payload_upper_bound_bytes": 61822484,
+          "triangles": 1426367
+        },
+        {
+          "anchor": [
+            1,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            42592,
+            5418,
+            17526
+          ],
+          "payload_upper_bound_bytes": 64523984,
+          "triangles": 1497862
+        },
+        {
+          "anchor": [
+            2,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            42042,
+            5582,
+            17912
+          ],
+          "payload_upper_bound_bytes": 65678612,
+          "triangles": 1527911
+        },
+        {
+          "anchor": [
+            3,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            42629,
+            5296,
+            17611
+          ],
+          "payload_upper_bound_bytes": 64652096,
+          "triangles": 1501558
+        },
+        {
+          "anchor": [
+            4,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            43948,
+            5301,
+            16287
+          ],
+          "payload_upper_bound_bytes": 61293448,
+          "triangles": 1411974
+        },
+        {
+          "anchor": [
+            5,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            45319,
+            5504,
+            14713
+          ],
+          "payload_upper_bound_bytes": 57320592,
+          "triangles": 1305856
+        },
+        {
+          "anchor": [
+            6,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            46936,
+            5401,
+            13199
+          ],
+          "payload_upper_bound_bytes": 53372120,
+          "triangles": 1200910
+        },
+        {
+          "anchor": [
+            7,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            48394,
+            5115,
+            12027
+          ],
+          "payload_upper_bound_bytes": 50199420,
+          "triangles": 1116975
+        },
+        {
+          "anchor": [
+            0,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            42642,
+            5338,
+            17556
+          ],
+          "payload_upper_bound_bytes": 64530064,
+          "triangles": 1498252
+        },
+        {
+          "anchor": [
+            1,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            41258,
+            5381,
+            18897
+          ],
+          "payload_upper_bound_bytes": 67885172,
+          "triangles": 1587981
+        },
+        {
+          "anchor": [
+            2,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            40661,
+            5563,
+            19312
+          ],
+          "payload_upper_bound_bytes": 69158496,
+          "triangles": 1621128
+        },
+        {
+          "anchor": [
+            3,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            41322,
+            5558,
+            18656
+          ],
+          "payload_upper_bound_bytes": 67410492,
+          "triangles": 1574821
+        },
+        {
+          "anchor": [
+            4,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            42736,
+            5455,
+            17345
+          ],
+          "payload_upper_bound_bytes": 63982948,
+          "triangles": 1483679
+        },
+        {
+          "anchor": [
+            5,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            44361,
+            5514,
+            15661
+          ],
+          "payload_upper_bound_bytes": 59713712,
+          "triangles": 1369796
+        },
+        {
+          "anchor": [
+            6,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            46142,
+            5440,
+            13954
+          ],
+          "payload_upper_bound_bytes": 55306964,
+          "triangles": 1252487
+        },
+        {
+          "anchor": [
+            7,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            47861,
+            5158,
+            12517
+          ],
+          "payload_upper_bound_bytes": 51491752,
+          "triangles": 1151276
+        },
+        {
+          "anchor": [
+            0,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            42205,
+            5354,
+            17977
+          ],
+          "payload_upper_bound_bytes": 65599604,
+          "triangles": 1526847
+        },
+        {
+          "anchor": [
+            1,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            40774,
+            5454,
+            19308
+          ],
+          "payload_upper_bound_bytes": 68977912,
+          "triangles": 1617026
+        },
+        {
+          "anchor": [
+            2,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            40184,
+            5501,
+            19851
+          ],
+          "payload_upper_bound_bytes": 70347776,
+          "triangles": 1653628
+        },
+        {
+          "anchor": [
+            3,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            40574,
+            5696,
+            19266
+          ],
+          "payload_upper_bound_bytes": 68950568,
+          "triangles": 1616014
+        },
+        {
+          "anchor": [
+            4,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            41965,
+            5534,
+            18037
+          ],
+          "payload_upper_bound_bytes": 65678172,
+          "triangles": 1529191
+        },
+        {
+          "anchor": [
+            5,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            43752,
+            5462,
+            16322
+          ],
+          "payload_upper_bound_bytes": 61264944,
+          "triangles": 1411702
+        },
+        {
+          "anchor": [
+            6,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            45673,
+            5469,
+            14394
+          ],
+          "payload_upper_bound_bytes": 56409700,
+          "triangles": 1282035
+        },
+        {
+          "anchor": [
+            7,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            47515,
+            5203,
+            12818
+          ],
+          "payload_upper_bound_bytes": 52297540,
+          "triangles": 1172665
+        },
+        {
+          "anchor": [
+            0,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            42358,
+            5543,
+            17635
+          ],
+          "payload_upper_bound_bytes": 64716880,
+          "triangles": 1503380
+        },
+        {
+          "anchor": [
+            1,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            40759,
+            5477,
+            19300
+          ],
+          "payload_upper_bound_bytes": 68943480,
+          "triangles": 1616140
+        },
+        {
+          "anchor": [
+            2,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            39946,
+            5555,
+            20035
+          ],
+          "payload_upper_bound_bytes": 70764064,
+          "triangles": 1664972
+        },
+        {
+          "anchor": [
+            3,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            40325,
+            5490,
+            19721
+          ],
+          "payload_upper_bound_bytes": 70028804,
+          "triangles": 1645057
+        },
+        {
+          "anchor": [
+            4,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            41788,
+            5331,
+            18417
+          ],
+          "payload_upper_bound_bytes": 66526748,
+          "triangles": 1552309
+        },
+        {
+          "anchor": [
+            5,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            43677,
+            5499,
+            16360
+          ],
+          "payload_upper_bound_bytes": 61327244,
+          "triangles": 1413557
+        },
+        {
+          "anchor": [
+            6,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            45693,
+            5441,
+            14402
+          ],
+          "payload_upper_bound_bytes": 56380356,
+          "triangles": 1281453
+        },
+        {
+          "anchor": [
+            7,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            47533,
+            5176,
+            12827
+          ],
+          "payload_upper_bound_bytes": 52306040,
+          "triangles": 1172970
+        },
+        {
+          "anchor": [
+            0,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            43172,
+            5560,
+            16804
+          ],
+          "payload_upper_bound_bytes": 62555840,
+          "triangles": 1445880
+        },
+        {
+          "anchor": [
+            1,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            41588,
+            5421,
+            18527
+          ],
+          "payload_upper_bound_bytes": 66885784,
+          "triangles": 1561632
+        },
+        {
+          "anchor": [
+            2,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            40794,
+            5601,
+            19141
+          ],
+          "payload_upper_bound_bytes": 68476600,
+          "triangles": 1603930
+        },
+        {
+          "anchor": [
+            3,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            41067,
+            5582,
+            18887
+          ],
+          "payload_upper_bound_bytes": 67925568,
+          "triangles": 1588824
+        },
+        {
+          "anchor": [
+            4,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            42407,
+            5518,
+            17611
+          ],
+          "payload_upper_bound_bytes": 64564404,
+          "triangles": 1499667
+        },
+        {
+          "anchor": [
+            5,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            44333,
+            5549,
+            15654
+          ],
+          "payload_upper_bound_bytes": 59594820,
+          "triangles": 1367035
+        },
+        {
+          "anchor": [
+            6,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            46193,
+            5365,
+            13978
+          ],
+          "payload_upper_bound_bytes": 55291288,
+          "triangles": 1252494
+        },
+        {
+          "anchor": [
+            7,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            47853,
+            5098,
+            12585
+          ],
+          "payload_upper_bound_bytes": 51616272,
+          "triangles": 1154816
+        },
+        {
+          "anchor": [
+            0,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            44620,
+            5459,
+            15457
+          ],
+          "payload_upper_bound_bytes": 59131052,
+          "triangles": 1354561
+        },
+        {
+          "anchor": [
+            1,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            43344,
+            5585,
+            16607
+          ],
+          "payload_upper_bound_bytes": 62092900,
+          "triangles": 1433475
+        },
+        {
+          "anchor": [
+            2,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            42763,
+            5679,
+            17094
+          ],
+          "payload_upper_bound_bytes": 63341588,
+          "triangles": 1466769
+        },
+        {
+          "anchor": [
+            3,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            43035,
+            5609,
+            16892
+          ],
+          "payload_upper_bound_bytes": 62805472,
+          "triangles": 1452496
+        },
+        {
+          "anchor": [
+            4,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            44047,
+            5633,
+            15856
+          ],
+          "payload_upper_bound_bytes": 60197664,
+          "triangles": 1382762
+        },
+        {
+          "anchor": [
+            5,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            45541,
+            5476,
+            14519
+          ],
+          "payload_upper_bound_bytes": 56707044,
+          "triangles": 1290027
+        },
+        {
+          "anchor": [
+            6,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            47050,
+            5205,
+            13281
+          ],
+          "payload_upper_bound_bytes": 53408112,
+          "triangles": 1202636
+        },
+        {
+          "anchor": [
+            7,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            48519,
+            4906,
+            12111
+          ],
+          "payload_upper_bound_bytes": 50332440,
+          "triangles": 1120820
+        },
+        {
+          "anchor": [
+            0,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            46328,
+            5177,
+            14031
+          ],
+          "payload_upper_bound_bytes": 55410972,
+          "triangles": 1255631
+        },
+        {
+          "anchor": [
+            1,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            45423,
+            5384,
+            14729
+          ],
+          "payload_upper_bound_bytes": 57246904,
+          "triangles": 1304422
+        },
+        {
+          "anchor": [
+            2,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            45023,
+            5519,
+            14994
+          ],
+          "payload_upper_bound_bytes": 57990284,
+          "triangles": 1324077
+        },
+        {
+          "anchor": [
+            3,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            45229,
+            5478,
+            14829
+          ],
+          "payload_upper_bound_bytes": 57530324,
+          "triangles": 1311887
+        },
+        {
+          "anchor": [
+            4,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            45931,
+            5372,
+            14233
+          ],
+          "payload_upper_bound_bytes": 55979832,
+          "triangles": 1270596
+        },
+        {
+          "anchor": [
+            5,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            46975,
+            5184,
+            13377
+          ],
+          "payload_upper_bound_bytes": 53694608,
+          "triangles": 1210054
+        },
+        {
+          "anchor": [
+            6,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            48131,
+            4935,
+            12470
+          ],
+          "payload_upper_bound_bytes": 51254916,
+          "triangles": 1145423
+        },
+        {
+          "anchor": [
+            7,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            49316,
+            4735,
+            11485
+          ],
+          "payload_upper_bound_bytes": 48621256,
+          "triangles": 1075618
+        },
+        {
+          "anchor": [
+            0,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            47889,
+            4918,
+            12729
+          ],
+          "payload_upper_bound_bytes": 51916508,
+          "triangles": 1163029
+        },
+        {
+          "anchor": [
+            1,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            47314,
+            5039,
+            13183
+          ],
+          "payload_upper_bound_bytes": 53154088,
+          "triangles": 1195764
+        },
+        {
+          "anchor": [
+            2,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            47060,
+            5057,
+            13419
+          ],
+          "payload_upper_bound_bytes": 53794420,
+          "triangles": 1212645
+        },
+        {
+          "anchor": [
+            3,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            47168,
+            5096,
+            13272
+          ],
+          "payload_upper_bound_bytes": 53438088,
+          "triangles": 1203134
+        },
+        {
+          "anchor": [
+            4,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            47632,
+            5036,
+            12868
+          ],
+          "payload_upper_bound_bytes": 52362880,
+          "triangles": 1174630
+        },
+        {
+          "anchor": [
+            5,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            48354,
+            4880,
+            12302
+          ],
+          "payload_upper_bound_bytes": 50820492,
+          "triangles": 1133831
+        },
+        {
+          "anchor": [
+            6,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            49229,
+            4725,
+            11582
+          ],
+          "payload_upper_bound_bytes": 48867856,
+          "triangles": 1082178
+        },
+        {
+          "anchor": [
+            7,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            50147,
+            4604,
+            10785
+          ],
+          "payload_upper_bound_bytes": 46740560,
+          "triangles": 1025780
+        }
+      ],
+      "focal_px": 1575.0001660469522,
+      "payload_upper_bytes_min_median_max": [
+        46740560,
+        59654266,
+        70764064
+      ],
+      "triangle_min_median_max": [
+        1025780,
+        1368415,
+        1664972
+      ]
+    },
+    "2160": {
+      "all_64_camera_anchors": [
+        {
+          "anchor": [
+            0,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            39111,
+            5075,
+            21350
+          ],
+          "payload_upper_bound_bytes": 73805644,
+          "triangles": 1747227
+        },
+        {
+          "anchor": [
+            1,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            38243,
+            4753,
+            22540
+          ],
+          "payload_upper_bound_bytes": 76639460,
+          "triangles": 1823405
+        },
+        {
+          "anchor": [
+            2,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            37884,
+            4561,
+            23091
+          ],
+          "payload_upper_bound_bytes": 77957160,
+          "triangles": 1858900
+        },
+        {
+          "anchor": [
+            3,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            38245,
+            4787,
+            22504
+          ],
+          "payload_upper_bound_bytes": 76575660,
+          "triangles": 1821635
+        },
+        {
+          "anchor": [
+            4,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            39065,
+            5273,
+            21198
+          ],
+          "payload_upper_bound_bytes": 73540828,
+          "triangles": 1739679
+        },
+        {
+          "anchor": [
+            5,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            40116,
+            5591,
+            19829
+          ],
+          "payload_upper_bound_bytes": 70263044,
+          "triangles": 1651527
+        },
+        {
+          "anchor": [
+            6,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            41382,
+            5732,
+            18422
+          ],
+          "payload_upper_bound_bytes": 66831116,
+          "triangles": 1559403
+        },
+        {
+          "anchor": [
+            7,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            42632,
+            5781,
+            17123
+          ],
+          "payload_upper_bound_bytes": 63610428,
+          "triangles": 1473149
+        },
+        {
+          "anchor": [
+            0,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            38383,
+            4655,
+            22498
+          ],
+          "payload_upper_bound_bytes": 76457020,
+          "triangles": 1818885
+        },
+        {
+          "anchor": [
+            1,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            37449,
+            4277,
+            23810
+          ],
+          "payload_upper_bound_bytes": 79569388,
+          "triangles": 1902659
+        },
+        {
+          "anchor": [
+            2,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            37052,
+            4065,
+            24419
+          ],
+          "payload_upper_bound_bytes": 81014780,
+          "triangles": 1941575
+        },
+        {
+          "anchor": [
+            3,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            37362,
+            4408,
+            23766
+          ],
+          "payload_upper_bound_bytes": 79601600,
+          "triangles": 1903010
+        },
+        {
+          "anchor": [
+            4,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            38248,
+            4931,
+            22357
+          ],
+          "payload_upper_bound_bytes": 76294924,
+          "triangles": 1813787
+        },
+        {
+          "anchor": [
+            5,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            39432,
+            5430,
+            20674
+          ],
+          "payload_upper_bound_bytes": 72281100,
+          "triangles": 1705855
+        },
+        {
+          "anchor": [
+            6,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            40725,
+            5720,
+            19091
+          ],
+          "payload_upper_bound_bytes": 68463324,
+          "triangles": 1603227
+        },
+        {
+          "anchor": [
+            7,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            42147,
+            5820,
+            17569
+          ],
+          "payload_upper_bound_bytes": 64706812,
+          "triangles": 1502551
+        },
+        {
+          "anchor": [
+            0,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            38045,
+            4663,
+            22828
+          ],
+          "payload_upper_bound_bytes": 77254964,
+          "triangles": 1840427
+        },
+        {
+          "anchor": [
+            1,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            37130,
+            4122,
+            24284
+          ],
+          "payload_upper_bound_bytes": 80655416,
+          "triangles": 1932158
+        },
+        {
+          "anchor": [
+            2,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            36735,
+            3896,
+            24905
+          ],
+          "payload_upper_bound_bytes": 82131784,
+          "triangles": 1971852
+        },
+        {
+          "anchor": [
+            3,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            36994,
+            4047,
+            24495
+          ],
+          "payload_upper_bound_bytes": 81257968,
+          "triangles": 1947904
+        },
+        {
+          "anchor": [
+            4,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            37822,
+            4547,
+            23167
+          ],
+          "payload_upper_bound_bytes": 78123316,
+          "triangles": 1863423
+        },
+        {
+          "anchor": [
+            5,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            39091,
+            5156,
+            21289
+          ],
+          "payload_upper_bound_bytes": 73678880,
+          "triangles": 1743650
+        },
+        {
+          "anchor": [
+            6,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            40408,
+            5660,
+            19468
+          ],
+          "payload_upper_bound_bytes": 69357464,
+          "triangles": 1627332
+        },
+        {
+          "anchor": [
+            7,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            41884,
+            5888,
+            17764
+          ],
+          "payload_upper_bound_bytes": 65202444,
+          "triangles": 1515777
+        },
+        {
+          "anchor": [
+            0,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            38126,
+            4727,
+            22683
+          ],
+          "payload_upper_bound_bytes": 76982360,
+          "triangles": 1832800
+        },
+        {
+          "anchor": [
+            1,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            37275,
+            3929,
+            24332
+          ],
+          "payload_upper_bound_bytes": 80648840,
+          "triangles": 1932460
+        },
+        {
+          "anchor": [
+            2,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            36931,
+            3554,
+            25051
+          ],
+          "payload_upper_bound_bytes": 82291312,
+          "triangles": 1976936
+        },
+        {
+          "anchor": [
+            3,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            37115,
+            3556,
+            24865
+          ],
+          "payload_upper_bound_bytes": 81863348,
+          "triangles": 1965369
+        },
+        {
+          "anchor": [
+            4,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            37883,
+            4227,
+            23426
+          ],
+          "payload_upper_bound_bytes": 78636268,
+          "triangles": 1877619
+        },
+        {
+          "anchor": [
+            5,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            39034,
+            5088,
+            21414
+          ],
+          "payload_upper_bound_bytes": 73975544,
+          "triangles": 1751632
+        },
+        {
+          "anchor": [
+            6,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            40432,
+            5687,
+            19417
+          ],
+          "payload_upper_bound_bytes": 69264756,
+          "triangles": 1624683
+        },
+        {
+          "anchor": [
+            7,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            41882,
+            5930,
+            17724
+          ],
+          "payload_upper_bound_bytes": 65072552,
+          "triangles": 1512426
+        },
+        {
+          "anchor": [
+            0,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            38601,
+            5076,
+            21859
+          ],
+          "payload_upper_bound_bytes": 75088332,
+          "triangles": 1781481
+        },
+        {
+          "anchor": [
+            1,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            37816,
+            4348,
+            23372
+          ],
+          "payload_upper_bound_bytes": 78411568,
+          "triangles": 1872074
+        },
+        {
+          "anchor": [
+            2,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            37482,
+            3917,
+            24137
+          ],
+          "payload_upper_bound_bytes": 80161256,
+          "triangles": 1919418
+        },
+        {
+          "anchor": [
+            3,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            37674,
+            3837,
+            24025
+          ],
+          "payload_upper_bound_bytes": 79857924,
+          "triangles": 1911397
+        },
+        {
+          "anchor": [
+            4,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            38367,
+            4467,
+            22702
+          ],
+          "payload_upper_bound_bytes": 76952740,
+          "triangles": 1832145
+        },
+        {
+          "anchor": [
+            5,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            39408,
+            5399,
+            20729
+          ],
+          "payload_upper_bound_bytes": 72449668,
+          "triangles": 1710129
+        },
+        {
+          "anchor": [
+            6,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            40756,
+            5841,
+            18939
+          ],
+          "payload_upper_bound_bytes": 68096312,
+          "triangles": 1593366
+        },
+        {
+          "anchor": [
+            7,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            42167,
+            5953,
+            17416
+          ],
+          "payload_upper_bound_bytes": 64294068,
+          "triangles": 1491699
+        },
+        {
+          "anchor": [
+            0,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            39506,
+            5618,
+            20412
+          ],
+          "payload_upper_bound_bytes": 71678648,
+          "triangles": 1689474
+        },
+        {
+          "anchor": [
+            1,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            38777,
+            5144,
+            21615
+          ],
+          "payload_upper_bound_bytes": 74470936,
+          "triangles": 1764958
+        },
+        {
+          "anchor": [
+            2,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            38440,
+            4988,
+            22108
+          ],
+          "payload_upper_bound_bytes": 75688948,
+          "triangles": 1797599
+        },
+        {
+          "anchor": [
+            3,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            38601,
+            5000,
+            21935
+          ],
+          "payload_upper_bound_bytes": 75283872,
+          "triangles": 1786646
+        },
+        {
+          "anchor": [
+            4,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            39182,
+            5340,
+            21014
+          ],
+          "payload_upper_bound_bytes": 73147016,
+          "triangles": 1728888
+        },
+        {
+          "anchor": [
+            5,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            40212,
+            5760,
+            19564
+          ],
+          "payload_upper_bound_bytes": 69676052,
+          "triangles": 1635471
+        },
+        {
+          "anchor": [
+            6,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            41415,
+            5994,
+            18127
+          ],
+          "payload_upper_bound_bytes": 66107184,
+          "triangles": 1540052
+        },
+        {
+          "anchor": [
+            7,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            42689,
+            5947,
+            16900
+          ],
+          "payload_upper_bound_bytes": 62989640,
+          "triangles": 1456870
+        },
+        {
+          "anchor": [
+            0,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            40676,
+            6025,
+            18835
+          ],
+          "payload_upper_bound_bytes": 67929680,
+          "triangles": 1588580
+        },
+        {
+          "anchor": [
+            1,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            40049,
+            5894,
+            19593
+          ],
+          "payload_upper_bound_bytes": 69756736,
+          "triangles": 1637688
+        },
+        {
+          "anchor": [
+            2,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            39753,
+            5845,
+            19938
+          ],
+          "payload_upper_bound_bytes": 70598156,
+          "triangles": 1660223
+        },
+        {
+          "anchor": [
+            3,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            39906,
+            5783,
+            19847
+          ],
+          "payload_upper_bound_bytes": 70367092,
+          "triangles": 1654061
+        },
+        {
+          "anchor": [
+            4,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            40434,
+            5859,
+            19243
+          ],
+          "payload_upper_bound_bytes": 68890544,
+          "triangles": 1614402
+        },
+        {
+          "anchor": [
+            5,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            41277,
+            6027,
+            18232
+          ],
+          "payload_upper_bound_bytes": 66389584,
+          "triangles": 1547522
+        },
+        {
+          "anchor": [
+            6,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            42274,
+            6059,
+            17203
+          ],
+          "payload_upper_bound_bytes": 63779176,
+          "triangles": 1477858
+        },
+        {
+          "anchor": [
+            7,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            43376,
+            5906,
+            16254
+          ],
+          "payload_upper_bound_bytes": 61340208,
+          "triangles": 1412884
+        },
+        {
+          "anchor": [
+            0,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            42018,
+            6041,
+            17477
+          ],
+          "payload_upper_bound_bytes": 64507292,
+          "triangles": 1497201
+        },
+        {
+          "anchor": [
+            1,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            41517,
+            6037,
+            17982
+          ],
+          "payload_upper_bound_bytes": 65770400,
+          "triangles": 1530950
+        },
+        {
+          "anchor": [
+            2,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            41296,
+            6053,
+            18187
+          ],
+          "payload_upper_bound_bytes": 66284976,
+          "triangles": 1544698
+        },
+        {
+          "anchor": [
+            3,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            41375,
+            6104,
+            18057
+          ],
+          "payload_upper_bound_bytes": 65969616,
+          "triangles": 1536228
+        },
+        {
+          "anchor": [
+            4,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            41770,
+            6157,
+            17609
+          ],
+          "payload_upper_bound_bytes": 64842724,
+          "triangles": 1506167
+        },
+        {
+          "anchor": [
+            5,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            42440,
+            6078,
+            17018
+          ],
+          "payload_upper_bound_bytes": 63313776,
+          "triangles": 1465458
+        },
+        {
+          "anchor": [
+            6,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            43314,
+            5889,
+            16333
+          ],
+          "payload_upper_bound_bytes": 61523516,
+          "triangles": 1417833
+        },
+        {
+          "anchor": [
+            7,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            44177,
+            5825,
+            15534
+          ],
+          "payload_upper_bound_bytes": 59494036,
+          "triangles": 1363673
+        }
+      ],
+      "focal_px": 3150.0003320939045,
+      "payload_upper_bytes_min_median_max": [
+        59494036,
+        72365384,
+        82291312
+      ],
+      "triangle_min_median_max": [
+        1363673,
+        1707992,
+        1976936
+      ]
+    },
+    "540": {
+      "all_64_camera_anchors": [
+        {
+          "anchor": [
+            0,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            49312,
+            4719,
+            11505
+          ],
+          "payload_upper_bound_bytes": 48652540,
+          "triangles": 1076455
+        },
+        {
+          "anchor": [
+            1,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            48216,
+            4905,
+            12415
+          ],
+          "payload_upper_bound_bytes": 51172956,
+          "triangles": 1142843
+        },
+        {
+          "anchor": [
+            2,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            47709,
+            5223,
+            12604
+          ],
+          "payload_upper_bound_bytes": 51853708,
+          "triangles": 1160319
+        },
+        {
+          "anchor": [
+            3,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            48141,
+            4966,
+            12429
+          ],
+          "payload_upper_bound_bytes": 51192356,
+          "triangles": 1143473
+        },
+        {
+          "anchor": [
+            4,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            49586,
+            4688,
+            11262
+          ],
+          "payload_upper_bound_bytes": 47856700,
+          "triangles": 1055985
+        },
+        {
+          "anchor": [
+            5,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            51290,
+            4494,
+            9752
+          ],
+          "payload_upper_bound_bytes": 43751460,
+          "triangles": 947505
+        },
+        {
+          "anchor": [
+            6,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            52925,
+            4172,
+            8439
+          ],
+          "payload_upper_bound_bytes": 40088812,
+          "triangles": 851051
+        },
+        {
+          "anchor": [
+            7,
+            0
+          ],
+          "cell_counts_30m_15m_5m": [
+            54347,
+            3821,
+            7368
+          ],
+          "payload_upper_bound_bytes": 37010492,
+          "triangles": 770281
+        },
+        {
+          "anchor": [
+            0,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            48081,
+            5123,
+            12332
+          ],
+          "payload_upper_bound_bytes": 51021048,
+          "triangles": 1138544
+        },
+        {
+          "anchor": [
+            1,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            46645,
+            5216,
+            13675
+          ],
+          "payload_upper_bound_bytes": 54611360,
+          "triangles": 1233680
+        },
+        {
+          "anchor": [
+            2,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            46139,
+            5446,
+            13951
+          ],
+          "payload_upper_bound_bytes": 55440648,
+          "triangles": 1255374
+        },
+        {
+          "anchor": [
+            3,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            46829,
+            5271,
+            13436
+          ],
+          "payload_upper_bound_bytes": 53930472,
+          "triangles": 1215926
+        },
+        {
+          "anchor": [
+            4,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            48329,
+            4960,
+            12247
+          ],
+          "payload_upper_bound_bytes": 50551280,
+          "triangles": 1127180
+        },
+        {
+          "anchor": [
+            5,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            50165,
+            4652,
+            10719
+          ],
+          "payload_upper_bound_bytes": 46358368,
+          "triangles": 1016524
+        },
+        {
+          "anchor": [
+            6,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            52072,
+            4301,
+            9163
+          ],
+          "payload_upper_bound_bytes": 42067512,
+          "triangles": 903306
+        },
+        {
+          "anchor": [
+            7,
+            1
+          ],
+          "cell_counts_30m_15m_5m": [
+            53825,
+            3913,
+            7798
+          ],
+          "payload_upper_bound_bytes": 38215088,
+          "triangles": 801994
+        },
+        {
+          "anchor": [
+            0,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            47584,
+            4991,
+            12961
+          ],
+          "payload_upper_bound_bytes": 52618780,
+          "triangles": 1181175
+        },
+        {
+          "anchor": [
+            1,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            46007,
+            5257,
+            14272
+          ],
+          "payload_upper_bound_bytes": 56118972,
+          "triangles": 1274001
+        },
+        {
+          "anchor": [
+            2,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            45391,
+            5480,
+            14665
+          ],
+          "payload_upper_bound_bytes": 57240908,
+          "triangles": 1303509
+        },
+        {
+          "anchor": [
+            3,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            45914,
+            5584,
+            14038
+          ],
+          "payload_upper_bound_bytes": 55621664,
+          "triangles": 1260522
+        },
+        {
+          "anchor": [
+            4,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            47295,
+            5202,
+            13039
+          ],
+          "payload_upper_bound_bytes": 52731576,
+          "triangles": 1184768
+        },
+        {
+          "anchor": [
+            5,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            49399,
+            4704,
+            11433
+          ],
+          "payload_upper_bound_bytes": 48275312,
+          "triangles": 1067256
+        },
+        {
+          "anchor": [
+            6,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            51604,
+            4380,
+            9552
+          ],
+          "payload_upper_bound_bytes": 43147524,
+          "triangles": 931787
+        },
+        {
+          "anchor": [
+            7,
+            2
+          ],
+          "cell_counts_30m_15m_5m": [
+            53501,
+            3982,
+            8053
+          ],
+          "payload_upper_bound_bytes": 38943468,
+          "triangles": 821089
+        },
+        {
+          "anchor": [
+            0,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            47781,
+            5042,
+            12713
+          ],
+          "payload_upper_bound_bytes": 51880412,
+          "triangles": 1162031
+        },
+        {
+          "anchor": [
+            1,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            45931,
+            5327,
+            14278
+          ],
+          "payload_upper_bound_bytes": 56124208,
+          "triangles": 1274254
+        },
+        {
+          "anchor": [
+            2,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            45065,
+            5451,
+            15020
+          ],
+          "payload_upper_bound_bytes": 58209384,
+          "triangles": 1329092
+        },
+        {
+          "anchor": [
+            3,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            45443,
+            5750,
+            14343
+          ],
+          "payload_upper_bound_bytes": 56499180,
+          "triangles": 1283405
+        },
+        {
+          "anchor": [
+            4,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            46972,
+            4994,
+            13570
+          ],
+          "payload_upper_bound_bytes": 54050820,
+          "triangles": 1220035
+        },
+        {
+          "anchor": [
+            5,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            49308,
+            4694,
+            11534
+          ],
+          "payload_upper_bound_bytes": 48534668,
+          "triangles": 1074129
+        },
+        {
+          "anchor": [
+            6,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            51649,
+            4338,
+            9549
+          ],
+          "payload_upper_bound_bytes": 43144440,
+          "triangles": 931640
+        },
+        {
+          "anchor": [
+            7,
+            3
+          ],
+          "cell_counts_30m_15m_5m": [
+            53460,
+            4021,
+            8055
+          ],
+          "payload_upper_bound_bytes": 38963008,
+          "triangles": 821584
+        },
+        {
+          "anchor": [
+            0,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            48823,
+            4721,
+            11992
+          ],
+          "payload_upper_bound_bytes": 49797196,
+          "triangles": 1107473
+        },
+        {
+          "anchor": [
+            1,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            46932,
+            5162,
+            13442
+          ],
+          "payload_upper_bound_bytes": 53827628,
+          "triangles": 1213649
+        },
+        {
+          "anchor": [
+            2,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            46186,
+            5342,
+            14008
+          ],
+          "payload_upper_bound_bytes": 55526476,
+          "triangles": 1257943
+        },
+        {
+          "anchor": [
+            3,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            46456,
+            5416,
+            13664
+          ],
+          "payload_upper_bound_bytes": 54602488,
+          "triangles": 1233514
+        },
+        {
+          "anchor": [
+            4,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            47878,
+            4959,
+            12699
+          ],
+          "payload_upper_bound_bytes": 51750676,
+          "triangles": 1158983
+        },
+        {
+          "anchor": [
+            5,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            50114,
+            4535,
+            10887
+          ],
+          "payload_upper_bound_bytes": 46806772,
+          "triangles": 1028351
+        },
+        {
+          "anchor": [
+            6,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            52117,
+            4254,
+            9165
+          ],
+          "payload_upper_bound_bytes": 42084396,
+          "triangles": 903693
+        },
+        {
+          "anchor": [
+            7,
+            4
+          ],
+          "cell_counts_30m_15m_5m": [
+            53788,
+            3978,
+            7770
+          ],
+          "payload_upper_bound_bytes": 38161256,
+          "triangles": 800518
+        },
+        {
+          "anchor": [
+            0,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            50376,
+            4437,
+            10723
+          ],
+          "payload_upper_bound_bytes": 46317040,
+          "triangles": 1015540
+        },
+        {
+          "anchor": [
+            1,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            49065,
+            4635,
+            11836
+          ],
+          "payload_upper_bound_bytes": 49360728,
+          "triangles": 1095924
+        },
+        {
+          "anchor": [
+            2,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            48524,
+            4774,
+            12238
+          ],
+          "payload_upper_bound_bytes": 50501680,
+          "triangles": 1125910
+        },
+        {
+          "anchor": [
+            3,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            48694,
+            4817,
+            12025
+          ],
+          "payload_upper_bound_bytes": 49994192,
+          "triangles": 1112256
+        },
+        {
+          "anchor": [
+            4,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            49846,
+            4638,
+            11052
+          ],
+          "payload_upper_bound_bytes": 47298444,
+          "triangles": 1041217
+        },
+        {
+          "anchor": [
+            5,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            51435,
+            4324,
+            9777
+          ],
+          "payload_upper_bound_bytes": 43788056,
+          "triangles": 948548
+        },
+        {
+          "anchor": [
+            6,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            52967,
+            4136,
+            8433
+          ],
+          "payload_upper_bound_bytes": 40059472,
+          "triangles": 850326
+        },
+        {
+          "anchor": [
+            7,
+            5
+          ],
+          "cell_counts_30m_15m_5m": [
+            54312,
+            3938,
+            7286
+          ],
+          "payload_upper_bound_bytes": 36785332,
+          "triangles": 764461
+        },
+        {
+          "anchor": [
+            0,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            52095,
+            4149,
+            9292
+          ],
+          "payload_upper_bound_bytes": 42338148,
+          "triangles": 910719
+        },
+        {
+          "anchor": [
+            1,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            51232,
+            4270,
+            10034
+          ],
+          "payload_upper_bound_bytes": 44388864,
+          "triangles": 964762
+        },
+        {
+          "anchor": [
+            2,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            50859,
+            4437,
+            10240
+          ],
+          "payload_upper_bound_bytes": 45045668,
+          "triangles": 981829
+        },
+        {
+          "anchor": [
+            3,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            51068,
+            4449,
+            10019
+          ],
+          "payload_upper_bound_bytes": 44476784,
+          "triangles": 966652
+        },
+        {
+          "anchor": [
+            4,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            51874,
+            4187,
+            9475
+          ],
+          "payload_upper_bound_bytes": 42893644,
+          "triangles": 925137
+        },
+        {
+          "anchor": [
+            5,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            52839,
+            4141,
+            8556
+          ],
+          "payload_upper_bound_bytes": 40426300,
+          "triangles": 859855
+        },
+        {
+          "anchor": [
+            6,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            53885,
+            4004,
+            7647
+          ],
+          "payload_upper_bound_bytes": 37838360,
+          "triangles": 791940
+        },
+        {
+          "anchor": [
+            7,
+            6
+          ],
+          "cell_counts_30m_15m_5m": [
+            55052,
+            3766,
+            6718
+          ],
+          "payload_upper_bound_bytes": 35113016,
+          "triangles": 720778
+        },
+        {
+          "anchor": [
+            0,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            53591,
+            3919,
+            8026
+          ],
+          "payload_upper_bound_bytes": 38812916,
+          "triangles": 817903
+        },
+        {
+          "anchor": [
+            1,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            53055,
+            4010,
+            8471
+          ],
+          "payload_upper_bound_bytes": 40083000,
+          "triangles": 851210
+        },
+        {
+          "anchor": [
+            2,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            52804,
+            4080,
+            8652
+          ],
+          "payload_upper_bound_bytes": 40595476,
+          "triangles": 864683
+        },
+        {
+          "anchor": [
+            3,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            52984,
+            4035,
+            8517
+          ],
+          "payload_upper_bound_bytes": 40240792,
+          "triangles": 855246
+        },
+        {
+          "anchor": [
+            4,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            53459,
+            3987,
+            8090
+          ],
+          "payload_upper_bound_bytes": 39079540,
+          "triangles": 824585
+        },
+        {
+          "anchor": [
+            5,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            54119,
+            3933,
+            7484
+          ],
+          "payload_upper_bound_bytes": 37355940,
+          "triangles": 779365
+        },
+        {
+          "anchor": [
+            6,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            55001,
+            3776,
+            6759
+          ],
+          "payload_upper_bound_bytes": 35224024,
+          "triangles": 723732
+        },
+        {
+          "anchor": [
+            7,
+            7
+          ],
+          "cell_counts_30m_15m_5m": [
+            55856,
+            3564,
+            6116
+          ],
+          "payload_upper_bound_bytes": 33307224,
+          "triangles": 673692
+        }
+      ],
+      "focal_px": 787.5000830234761,
+      "payload_upper_bytes_min_median_max": [
+        33307224,
+        46582570,
+        58209384
+      ],
+      "triangle_min_median_max": [
+        673692,
+        1022437,
+        1329092
+      ]
+    }
+  },
+  "schema": "tire-chaos-everest-lod-screen-feasibility-v1",
+  "source_manifest_sha256": "1b4b42fff8a0284dd1b61ac05b8cb3af5fe72c054027b0e7dd05257d4336fde6",
+  "source_pack_sha256": "2cd19fba60d1bb10031f0efa6c23f0bbeb4833620a2cdbc84907feeb1d3dfb12",
+  "target_pixel_estimate": 1.5
+}
