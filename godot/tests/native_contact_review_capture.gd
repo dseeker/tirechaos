@@ -55,15 +55,19 @@ func capture_pair(camera:Camera3D,tire:TireDeformableBody,score:Callable,contact
 	var common:Dictionary=context.duplicate(true);common["trigger_actual_manifold"]=contact;common["capture_physical_state"]=s;common["pose"]=pose;common["camera_transform"]=str(camera.global_transform);common["camera_fov"]=camera.fov
 	var a:=common.duplicate(true);a["visual_state"]="candidate_on"
 	var b:=common.duplicate(true);b["visual_state"]="same_state_visual_isolation_off"
+	var c:=common.duplicate(true);c["visual_state"]="candidate_restored"
 	var ok_a:=await _frame(label+"-on",a)
 	off.call()
 	var ok_b:=await _frame(label+"-off",b)
 	on.call()
+	# Godot shader TIME can advance while game/solver is paused. Retain a
+	# restored ON frame so visual reviewer can spot independent temporal drift.
+	var ok_c:=await _frame(label+"-restored",c)
 	var unchanged:=state(tire,score)==s
 	camera.global_transform=transform_before;camera.fov=fov_before
 	RenderingServer.render_loop_enabled=prior_render;tree.paused=prior_pause
 	if not unchanged:errors.append("physical state changed during paired framebuffer "+label)
-	return ok_a and ok_b and unchanged
+	return ok_a and ok_b and ok_c and unchanged
 func capture_baseline(camera:Camera3D,tire:TireDeformableBody,score:Callable,contact:Dictionary,pose:Dictionary,label:String,context:Dictionary)->bool:
 	# Baseline/explicit negative must be separate executable runs at the same
 	# trigger and capture solver tick; never synthesize an 'old' screenshot.
