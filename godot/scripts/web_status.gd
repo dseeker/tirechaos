@@ -2,6 +2,9 @@ extends CanvasLayer
 ## Local browser controls plus optional read-only QA state. No network, no
 ## gameplay mutation via JS, no tracking/personal data. QA is explicitly
 ## enabled by ?qa=1 and not active in normal player sessions.
+const GarageDetailQA=preload("res://scripts/garage_detail_web_observer.gd")
+var garage_detail_qa:=GarageDetailQA.new()
+var garage_detail_qa_enabled:=false
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
@@ -23,6 +26,7 @@ func _ready() -> void:
 	layer=90
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
+	garage_detail_qa_enabled=qa and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('garage-detail-qa') === '1'"))
 	bar=HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bar.offset_left=-130
@@ -76,6 +80,7 @@ func _process(delta:float) -> void:
 	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
 	# Read-only actual settings UI and viewport, available solely in ?qa=1.
 	var graphics_settings:=get_node_or_null("/root/PlayerSettings")
+	if garage_detail_qa_enabled:status["qa_garage_detail"]=garage_detail_qa.sample(scene,graphics_settings)
 	if is_instance_valid(graphics_settings) and is_instance_valid(graphics_settings.panel):
 		status["settings_quality"]=int(graphics_settings.values["quality"])
 		status["settings_visible"]=graphics_settings.panel.visible
