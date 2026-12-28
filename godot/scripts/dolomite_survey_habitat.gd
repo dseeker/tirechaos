@@ -11,8 +11,14 @@ var dense_forest:DolomiteSurveyDenseForest
 var mapped_plateau:DolomiteMappedPlateau
 var plateau_rock_plans:=0
 var plateau_gravel_clusters:=0
+var scrub_root_mask_requested:=false
+var scrub_root_mask_active:=false
+var scrub_root_mask_evaluated:=0
+var scrub_root_mask_rejected:=0
 func configure(land:MountainWorld,detailed:bool)->bool:
 	if not DolomiteSurveyArt.initialize():return false
+	scrub_root_mask_requested=scrub_root_mask_request()
+	scrub_root_mask_active=scrub_root_mask_effective(land)
 	# Genuine mapped building bodies precede original habitat occupancy so
 	# physical trees and stones cannot overlap their actual footprint.
 	if DolomiteMappedPlateau.allowed():
@@ -141,6 +147,15 @@ func _author_mapped_plateau_details()->void:
 			_record_alpine(d);plateau_rock_plans+=1;source_talus_plans+=1;rock_classes[d.source_lithology]=int(rock_classes.get(d.source_lithology,0))+1
 			_local_talus(d,rng);plateau_gravel_clusters+=1
 
+static func scrub_root_mask_request(args:PackedStringArray=OS.get_cmdline_user_args())->bool:
+	return "--dolomite-survey-scrub-root-mask" in args and not "--no-dolomite-survey-scrub-root-mask" in args
+static func scrub_root_mask_effective(land:MountainWorld,args:PackedStringArray=OS.get_cmdline_user_args(),web:bool=OS.has_feature("web"))->bool:
+	return scrub_root_mask_request(args) and not web and WorldPreviewProfile.enabled("--dolomite-survey",args,false,web) and WorldPreviewProfile.enabled("--dolomite-survey-art",args,false,web) and land.regional_profile is DolomiteSurveyTerrain and land.regional_profile.loaded and DolomiteSurveyArt.initialize()
+func _source_scrub_root_allowed(q:Vector2)->bool:
+	# The existing center thresholds apply to every actual plant root, not
+	# only to the 100m cluster center (source atlas texels are about 4.1m).
+	var cover:=DolomiteSurveyArt.sample(q)
+	return cover.g>=.52 and cover.r<=.65 and radial.height(q.x,q.y)+900.0<=2400.0
 func _author_alpine_scrub()->void:
 	# Smaller bending plants only, no visual-only woody trees or substantial
 	# boulders. Cluster geometry follows measured CIR vegetation patches.
@@ -156,10 +171,18 @@ func _author_alpine_scrub()->void:
 				var variant:=rng.randi_range(0,1);var factor:=rng.randf_range(.45,.84)
 				var box:=scrub_sources[variant].get_aabb();var basis:=Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*factor)
 				var ground:=world.surface_fx_height(q.x,q.y);var origin:=Vector3(q.x,ground-.016,q.y)-basis*Vector3(box.get_center().x,box.position.y,box.get_center().z)
+				# Retain original cosmetic exclusion seat and all RNG draws even
+				# for a visually rejected root. Macro/target/collider plans and
+				# the following legacy root sequence remain exactly unchanged.
+				occupancy.append(Vector3(q.x,q.y,.13))
+				if scrub_root_mask_active:
+					scrub_root_mask_evaluated+=1
+					if not _source_scrub_root_allowed(q):
+						scrub_root_mask_rejected+=1;continue
 				var key:=_tile(q,SCRUB_TILE)
 				if not scrub_cells.has(key):scrub_cells[key]=[]
 				scrub_cells[key].append({"variant":variant,"pose":Transform3D(basis,origin),"ground":q,"height":ground})
-				scrub_instance_count+=1;occupancy.append(Vector3(q.x,q.y,.13))
+				scrub_instance_count+=1
 
 func _batch(mesh:Mesh,poses:Array,mat:Material,label:String,cell:Vector2i,size:float,macro:bool)->MultiMeshInstance3D:
 	var node:=super._batch(mesh,poses,mat,label,cell,size,macro)
@@ -181,4 +204,5 @@ func snapshot()->Dictionary:
 	var d:=super.snapshot();
 	if is_instance_valid(dense_forest):d["dense_forest"]=dense_forest.snapshot()
 	if is_instance_valid(mapped_plateau):d["mapped_plateau"]=mapped_plateau.snapshot();d["plateau_rock_plans"]=plateau_rock_plans;d["plateau_gravel_clusters"]=plateau_gravel_clusters
+	if scrub_root_mask_requested:d["survey_scrub_root_mask"]={"requested":true,"active":scrub_root_mask_active,"evaluated":scrub_root_mask_evaluated,"rejected":scrub_root_mask_rejected}
 	d["survey_canopy_plans"]=source_canopy_plans;d["survey_talus_plans"]=source_talus_plans;d["source_geology_classes"]=rock_classes;d["source_forest_groups"]=forest_groups;d["surveyed_game_sites"]=surveyed_targets;return d
