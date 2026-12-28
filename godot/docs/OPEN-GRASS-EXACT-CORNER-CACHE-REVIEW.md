@@ -72,3 +72,39 @@ gaming frame-time claim. Require independent meaningful complete local
 replay and actual native visual output before integration; Web and other
 profile ownership/fallback checks remain held. Do not retry memory-heavy
 runs concurrently with other lanes or dispatch a new hosted job by itself.
+
+## Later full actual local replay (positive gate now green; renderer held)
+
+When shared local memory recovered, one carefully monitored exact source
+cache-positive **full actual authored Highland mining replay** completed
+31/31. Lowest monitored available memory4,623,528 KiB; no OOM or retry.
+Compare existing independently verified exact original local full clock
+negative/positive raw and exact official native full clock run52335980541:
+all36 actual active solver physical rows exact, whole RGBA atlas
+`41c4e2a8b594860ca0bc03cce46b97f21a9ba54a4e69a2edc51e5da955c88b51`
+and page index
+`b792079e8cf8b366b07d5b0072582c04fa41ae12c90347f1ca8be37f051d79c8`
+byte identical; actual1552 contacts/1508 stamps, real recovery .257466835856262
+and 65-global-frame pause state unchanged. Actual four committed 8m CPU
+root cohorts exactly match the existing original cache-off profiling route,
+zero near denied/add/remove and original geometry caps. Actual17,272
+committed root heights/physical seats exact to authoritative height doubles,
+same prior source packet SHA a6e8266b..., and 623,845 actual visual root
+queries reuse17,882 unique per-cell exact corners.
+
+Same actual shared local host CPU profiling **READY** source records
+7.155s→3.567s (284,457 generated records each), total prime sync
+8.027s→4.245s; **moving matching tick170** source-record aggregate
+1.349s/46,104 records→.657s/46,166 (62 different planning records due
+time-budget scheduling; actual physical state and close committed cohort
+identical). Max moving incremental stable sync in sampled window
+590→333ms. Full candidate moving plus long actual recovery cumulative
+sync4.346s, 340,614 planned records/326,516 submitted group instances.
+No equivalent timed full-recovery profiling baseline; do not compare this
+aggregate with short baseline as a speedup. Actual query/CPU improvement,
+but **333ms still not real-time frame performance on this shared host**.
+Local headless source/full gameplay gate now green against the existing
+verified raw baseline, not actual cache-enabled native renderer readback
+or gaming GPU. Source branch remains held from integration pending direct
+actual native/Web visual and performance qualification and any required
+composition tests. No new hosted job by this branch.
