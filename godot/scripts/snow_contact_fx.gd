@@ -10,6 +10,8 @@ const MAX_STAMPS_WEB:=768
 var terrain:Node3D
 var visuals:=false
 var web:=false
+var photographic_powder:=false
+var peak_photographic_relief:=0.0
 var trace_count:=0
 var powder_samples:=0
 var ice_samples:=0
@@ -48,11 +50,18 @@ func configure(source:Node3D,render:bool=true,force_web:bool=false)->void:
 	terrain=source
 	visuals=render and DisplayServer.get_name()!="headless"
 	web=force_web or WebProfile.compatibility()
+	photographic_powder=not web and WorldPreviewProfile.enabled("--snow-photographic-rut")
 	rng.seed=401279
 	if visuals:
 		rut_material=ShaderMaterial.new()
 		rut_material.shader=preload("res://shaders/snow_contact_rut.gdshader")
 		rut_material.set_shader_parameter("powder_map",load("res://assets/terrain/snow_02_albedo.jpg"))
+		if photographic_powder:
+			rut_material.shader=preload("res://shaders/snow_contact_photographic_rut.gdshader")
+			for channel in ["albedo","normal","roughness"]:
+				rut_material.set_shader_parameter("fresh_"+channel,load("res://assets/terrain/snow_02_%s.jpg"%channel))
+				rut_material.set_shader_parameter("compacted_"+channel,load("res://assets/terrain/snow_03_%s.jpg"%channel))
+			rut_material.set_shader_parameter("powder_map",load("res://assets/terrain/snow_02_albedo.jpg"))
 		var cloud_material:=ShaderMaterial.new()
 		cloud_material.shader=preload("res://shaders/snow_contact_powder.gdshader")
 		var q:=QuadMesh.new()
@@ -245,30 +254,46 @@ func _update_pool(items:Array[Dictionary],node:MultiMeshInstance3D,delta:float,b
 		var b:=basis.scaled(Vector3.ONE*size) if billboard else Basis.IDENTITY.scaled(Vector3.ONE*size)
 		m.set_instance_transform(i,Transform3D(b,q.p))
 		m.set_instance_color(i,tint)
+static func photographic_profile(u:float,depth:float,compact:float)->Vector2:
+	# Cross-track displacement is an optical above-ground overlay only.
+	# Inner floor stays above collision surface; broad smooth outer berms
+	# use actual observed contact depth, not a physically excavated groove.
+	var edge:=absf(u*2.0-1.0)
+	var t:=smoothstep(.34,.66,edge)*(1.0-smoothstep(.71,.99,edge))
+	var height:=depth*lerpf(.82,1.08,compact)*t
+	return Vector2(height,t)
 func _stamp(a:Vector3,b:Vector3,width:float,depth:float,compact:float,kind:String)->void:
 	rut_count+=1
+	var photo:=photographic_powder and kind=="POWDER"
+	if photo:peak_photographic_relief=maxf(peak_photographic_relief,photographic_profile(.84,depth,compact).x)
 	if not visuals:return
 	var direction:=Vector3(b.x-a.x,0,b.z-a.z).normalized()
 	if direction.length_squared()<.1:return
 	var side:=Vector3(-direction.z,0,direction.x)
 	var length:=Vector2(b.x-a.x,b.z-a.z).length()
 	var start:=verts.size()
+	var samples:=13 if photo else NARROW
 	for row in 2:
 		var center:Vector3=a-direction*minf(.16,length*.18) if row==0 else b+direction*minf(.16,length*.18)
-		for j in NARROW:
-			var u:=float(j)/(NARROW-1)
+		for j in samples:
+			var u:=float(j)/(samples-1)
 			var q:=center+side*(u-.5)*width*1.35
 			var edge:=absf(u*2.0-1.0)
 			var ridge:=maxf(0.0,1.0-absf(edge-.67)/.34)
-			q.y=_height(q.x,q.z)+.012+depth*.82*ridge
+			var relief:=photographic_profile(u,depth,compact).x if photo else depth*.82*ridge
+			q.y=_height(q.x,q.z)+.012+relief
 			verts.append(q)
 			var ground_normal:Vector3=terrain.normal_at(q.x,q.z)
-			normals.append((ground_normal+side*signf(u-.5)*ridge*depth/maxf(.06,width)).normalized())
+			if photo:
+				var du:=.002
+				var gradient:=(photographic_profile(clampf(u+du,0,1),depth,compact).x-photographic_profile(clampf(u-du,0,1),depth,compact).x)/(2.0*du*width*1.35)
+				normals.append((ground_normal-side*gradient).normalized())
+			else:normals.append((ground_normal+side*signf(u-.5)*ridge*depth/maxf(.06,width)).normalized())
 			uvs.append(Vector2(u,distance_m+float(row)*length))
 			cross_uvs.append(Vector2(u,float(row)))
 			colors.append(Color(compact,1.0 if kind=="ICE" else 0.0,0.0,1.0))
-	for j in NARROW-1:
-		indices.append_array(PackedInt32Array([start+j,start+j+NARROW,start+j+1,start+j+1,start+j+NARROW,start+j+NARROW+1]))
+	for j in samples-1:
+		indices.append_array(PackedInt32Array([start+j,start+j+samples,start+j+1,start+j+1,start+j+samples,start+j+samples+1]))
 	distance_m+=length
 	if current_batch==0:
 		var mi:=MeshInstance3D.new()
@@ -295,3 +320,6 @@ func _stamp(a:Vector3,b:Vector3,width:float,depth:float,compact:float,kind:Strin
 		verts.clear();normals.clear();uvs.clear();cross_uvs.clear();colors.clear();indices.clear()
 func snapshot()->Dictionary:
 	return {"powder_contacts":powder_samples,"ice_contacts":ice_samples,"rut_count":rut_count,"landing_bursts":burst_count,"powder_emitted":emitted_powder,"ice_emitted":emitted_ice,"max_visual_depth_m":peak_depth,"max_visual_shoulder_relief_m":peak_depth*.82,"collision_displacement_m":0.0,"peak_pressure_pa":peak_pressure,"peak_slip_mps":peak_slip,"peak_emission_rate":peak_rate,"max_particles":peak_particles,"batches":marks.size(),"rendered":visuals,"visual_only":true}
+
+func photographic_snapshot()->Dictionary:
+	return {"enabled":photographic_powder,"peak_berm_m":peak_photographic_relief,"collision_displacement_m":0.0}
