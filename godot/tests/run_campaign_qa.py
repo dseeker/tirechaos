@@ -294,6 +294,12 @@ SUITES=[
  ("industrial_reference_art","industrial_reference_art_qa",["--industrial-reference-art"],None),
  ("industrial_reference_natural","industrial_course_qa",["--trace-stride=60","--industrial-reference-art"],"industrial_course"),
  ("lab_smoke","smoke",[],None),
+ # Append new correctness witnesses so every original round-robin assignment
+ # and its execution order remain identical. Put the longer actual mapped
+ # camera case on shard 3, not the previously slowest shard 2.
+ ("garage_route_context","garage_route_context_qa",[],None),
+ ("normal_camera_near_collinear","normal_camera_near_collinear_qa",["--capture-stage=0","--irish-mapped-foothills","--regional-ground-ecology","--trace-stride=1"],None),
+ ("navigation_input_interruption","navigation_input_interruption_probe",[],None),
 ]
 # The manifest covers every registered argument and trace-validation policy.
 # A CI shard is always a subset of this same exact registry, never a hand-
@@ -353,6 +359,15 @@ def count_assertions(logtext):
         raise RuntimeError("test tally reports failed assertions")
     return assertions
 
+def validate_normal_camera_warning_gate(logtext,assertions):
+    # The original candidate's legitimate camera fixture could pass 11
+    # state assertions while emitting thousands of engine rotation warnings.
+    # Require the actual narrow correction witness and no invalid axis.
+    if "must be normalized" in logtext:
+        raise RuntimeError("actual normal camera emitted an invalid rotation-axis warning")
+    if assertions<12:
+        raise RuntimeError("actual corrected normal-camera witness incomplete")
+
 def run_logged(command,path,timeout,env=None):
     with path.open("w",encoding="utf-8") as file:
         result=subprocess.run(command,cwd=ROOT,env=env,stdout=file,stderr=subprocess.STDOUT,timeout=timeout)
@@ -382,8 +397,8 @@ def run_suite(suite,args,out):
     impact_cadence=name in ("moving_crate_camera","impact_whole_tire_framing","ux_initial_layout")
     cmd=[args.godot,"--headless","--path",str(ROOT),"--fixed-fps","60" if impact_cadence else "120","--script",f"tests/{script}.gd","--","--low-quality",f"--trace={trace}",*extra]
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
-    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural"): cmd.append("--capture-mode")
-    if name=="regional_ground_ecology_desktop" or impact_cadence: cmd.remove("--low-quality")
+    if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural","garage_route_context"): cmd.append("--capture-mode")
+    if name in ("regional_ground_ecology_desktop","garage_route_context","navigation_input_interruption") or impact_cadence: cmd.remove("--low-quality")
     start=time.monotonic()
     try:
         # The surveyed natural-career gate can require ten independent
@@ -531,6 +546,10 @@ def run_suite(suite,args,out):
         elif policy=="creator":
             trace.with_suffix(".validation").write_text(validate_creator(trace));count+=1
         assertions=count_assertions(logtext)
+        if name=="normal_camera_near_collinear":
+            validate_normal_camera_warning_gate(logtext,assertions)
+            if not traces:
+                raise RuntimeError("missing actual normal-camera trace")
         result={"suite":name,"status":"pass","assertions":assertions,"trace_validations":count,"seconds":round(time.monotonic()-start,2)}
     except (RuntimeError,AssertionError,subprocess.TimeoutExpired,ValueError,OSError) as error:
         result={"suite":name,"status":"fail","error":str(error),"seconds":round(time.monotonic()-start,2)}
