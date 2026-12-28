@@ -4,6 +4,8 @@ extends CanvasLayer
 ## controls remain crisp and undistorted. No physics writes or time-scale
 ## changes. Sun visibility samples real collision geometry in physics ticks.
 const SUN_SAMPLE_PERIOD:=.10
+const SUN_CUT_DISTANCE_M:=3.0
+const SUN_CUT_ANGLE_RAD:=PI/9.0
 const SUN_QUERY_DISTANCE:=1800.0
 const TERRAIN_PROBE_DISTANCES:=[24.0,64.0,128.0,256.0,512.0,1024.0,1800.0]
 var rect: ColorRect
@@ -29,6 +31,9 @@ var sun_tint:=Color(1.0,.90,.76)
 var target_distortion:=0.0
 var target_fringe:=0.0
 var target_flare:=0.0
+var sun_cut_guard:=false
+var sun_cut_pose_valid:=false
+var sun_cut_pose:=Transform3D.IDENTITY
 var film_grade_strength:=0.0
 var film_grade_override:float=-1.0
 var film_motion:FilmVelocityBlur
@@ -43,6 +48,7 @@ var motion_override:float=-1.0
 
 func _ready() -> void:
 	layer=0
+	sun_cut_guard=flare_cut_guard_requested(OS.get_cmdline_user_args())
 	rect=ColorRect.new()
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -55,6 +61,27 @@ func _ready() -> void:
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rect.hide()
 	set_physics_process(false)
+
+# Separate opt-in. The explicit negative always wins.
+static func flare_cut_guard_requested(args:PackedStringArray)->bool:
+	return "--camera-flare-cut-guard" in args and not "--no-camera-flare-cut-guard" in args
+
+func _guard_sun_cut(cam:Camera3D,world:Node3D,terrain:Node3D)->void:
+	if not sun_cut_guard:return
+	if not is_instance_valid(cam):
+		sun_cut_pose_valid=false;return
+	var pose:=cam.global_transform
+	var measured:=terrain if is_instance_valid(terrain) else world
+	var changed:=cam!=sun_camera or world!=sun_world or measured!=sun_terrain
+	var cut:=sun_cut_pose_valid and (changed or pose.origin.distance_to(sun_cut_pose.origin)>SUN_CUT_DISTANCE_M or pose.basis.get_rotation_quaternion().angle_to(sun_cut_pose.basis.get_rotation_quaternion())>SUN_CUT_ANGLE_RAD)
+	sun_cut_pose=pose;sun_cut_pose_valid=true
+	if not cut:return
+	# A different ray origin/orientation cannot inherit the prior eye's
+	# unobstructed visibility. Suppress stale flare and dirt before binding
+	# shader values. Next physics tick takes a fresh actual Jolt sample;
+	# existing eased attack returns clear light without a new-view flash.
+	sun_clear_fraction=0.0;sun_probe_count=0;sun_probe_clock=0.0
+	flare=0.0;dirt=0.0;target_flare=0.0
 
 static func response(mm:float, intensity:float, tier:int, compatibility:bool, profile:String)->Vector2:
 	if tier<=0 or intensity<=.001 or profile=="LAUNCH_WIDE":return Vector2.ZERO
@@ -200,6 +227,7 @@ func _refresh_motion(dt:float,profile:String,cam:Camera3D,world:Node3D,intensity
 
 func clear()->void:
 	_detach_motion()
+	if sun_cut_guard:sun_cut_pose_valid=false
 	amount=0.0
 	distortion=0.0
 	flare=0.0
@@ -221,6 +249,7 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 	reduced_backend=compatibility or quality_tier==1
 	if not allowed or not enabled or quality_tier==0 or intensity<=.001 or profile=="LAUNCH_WIDE":
 		clear();return
+	_guard_sun_cut(cam,world,terrain)
 	_set_source(cam,world,terrain)
 	var mm:=24.0
 	if cam is DescentCamera:mm=cam.lens.focal_mm
