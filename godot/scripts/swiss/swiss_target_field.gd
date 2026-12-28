@@ -12,6 +12,7 @@ var _park_tick:=0
 var unpark_count:=0
 var last_sync:=Vector3.INF
 var source_count:=0
+var barrel_dent_records:Dictionary={}
 var visual:=false
 var _rng:=RandomNumberGenerator.new()
 var occupied:Dictionary={}
@@ -162,6 +163,10 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	if PhotogrammetryDetail.allowed() and PhotogrammetryDetail.attach_target_rock(body,spec,world,visual,4):
 		add_child(body);return body
 	if preload("res://scripts/swiss/swiss_authentic_barrel.gd").attach(body,spec,world,visual):
+		if body.has_signal("dent_changed"):
+			var id:String=spec.id
+			body.connect("dent_changed",func(patches):barrel_dent_records[id]=patches)
+			if barrel_dent_records.has(id):body.call("restore_dents",barrel_dent_records[id])
 		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius

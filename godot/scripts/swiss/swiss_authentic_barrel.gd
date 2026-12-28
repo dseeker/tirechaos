@@ -148,8 +148,9 @@ static func attach(body:RigidBody3D,spec:Dictionary,world:SwissTerrain,visual:bo
 	# candidate if enabled; metadata alone never changes the legacy mix.
 	collider.set_meta(CONTACT_META,"metal")
 	body.add_child(collider)
+	var mi:MeshInstance3D
 	if visual:
-		var mi:=MeshInstance3D.new();mi.name="BarrelSourceMesh";mi.mesh=at.mesh
+		mi=MeshInstance3D.new();mi.name="BarrelSourceMesh";mi.mesh=at.mesh
 		mi.scale=Vector3.ONE*float(at.scale);mi.position=-Vector3(at.center)*float(at.scale)
 		body.add_child(mi)
 	body.transform=at.transform
@@ -159,4 +160,8 @@ static func attach(body:RigidBody3D,spec:Dictionary,world:SwissTerrain,visual:bo
 	body.set_meta("authentic_swiss_barrel",true)
 	body.set_meta("barrel_source_scale",at.scale)
 	body.set_meta("barrel_seat_between_vertices_m",float(at.seat_upper)-float(at.seat_lower))
+	var dent_script=preload("res://scripts/swiss/swiss_barrel_dent_body.gd")
+	if dent_script.allowed():
+		body.set_script(dent_script)
+		body.call("configure_shell",at.mesh,at.center,at.scale,mi)
 	return true

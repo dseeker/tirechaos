@@ -8,6 +8,9 @@ var snow_contact_sink:Callable
 var everest_target_contact_sink:Callable
 var snow_previous_velocity:=Vector3.ZERO
 var snow_previous_angular:=Vector3.ZERO
+var _barrel_dents_active:="--swiss-authentic-barrel-dents-review" in OS.get_cmdline_user_args() and "--no-swiss-authentic-barrel-dents-review" not in OS.get_cmdline_user_args() and "--swiss-authentic-barrel-review" in OS.get_cmdline_user_args() and "--no-swiss-authentic-barrel-review" not in OS.get_cmdline_user_args()
+var _barrel_previous_origin:=Vector3.ZERO
+var _barrel_previous_frame:=-1
 # Read-only actual solver manifold for visual-only terrain effects.
 var surface_manifolds:Array[Dictionary]=[]
 # Bounded read-only real manifold cache; deferred destructible callbacks
@@ -70,6 +73,8 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 					surface_manifolds.append({"collider":collider,"point":point,"incoming":snow_previous_velocity,"velocity":state.linear_velocity,"impulse":j,"slip":slip,"dt":state.step})
 				if snow_contact_sink.is_valid() and collider.is_in_group("everest_snow_surface"):
 					snow_contact_sink.call(point,snow_previous_velocity,j,mass,deformation.radius,state.step,state.linear_velocity,deformation.width,slip)
+				if _barrel_dents_active and _barrel_previous_frame==frame-1 and collider.has_method("capture_barrel_manifold"):
+					collider.call("capture_barrel_manifold",self,point,state.get_contact_collider_position(i),normal,j,snow_previous_velocity,snow_previous_angular,_barrel_previous_origin,frame)
 				if everest_target_contact_sink.is_valid() and collider.is_in_group("everest_nextgen_target"):
 					everest_target_contact_sink.call(collider,point,snow_previous_velocity,j)
 			contacts.append({"point":point,"normal":normal,"impulse":j})
@@ -77,6 +82,7 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 
 	snow_previous_velocity=state.linear_velocity
 	snow_previous_angular=state.angular_velocity
+	if _barrel_dents_active:_barrel_previous_origin=state.transform.origin;_barrel_previous_frame=frame
 
 func fitting_tread_evidence(body:Node)->Dictionary:
 	if not is_instance_valid(body):return {}
