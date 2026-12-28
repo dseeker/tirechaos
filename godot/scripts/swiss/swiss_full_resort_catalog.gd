@@ -4,6 +4,8 @@ extends RefCounted
 ## Optional actual compound body has its declared source design mass.
 const FLAG:="--swiss-resort-full-catalog-review"
 const RADIUS_FLAG:="--swiss-resort-catalog-jolt-radius-review"
+const QUALIFIED_FLAG:="--swiss-resort-catalog-qualified14-review"
+const HELD_RECIPES:PackedStringArray=["resort_map_board","snowboard_stand","wood_toboggan"]
 const RADIUS_RECIPES:PackedStringArray=["resort_map_board","ski_lift_sheave","snow_fence","snow_groomer_track"]
 const SPACING:=160.0
 const MIN_RELEASE:=180.0
@@ -16,6 +18,11 @@ static var _cache:Dictionary={}
 
 static func allowed()->bool:return WorldPreviewProfile.enabled(FLAG)
 static func recipes()->Array:return RegionalTargetCatalog.ids(4)
+static func qualified_requested()->bool:return WorldPreviewProfile.enabled(QUALIFIED_FLAG)
+static func qualified_eligible(recipe:String)->bool:
+	# Explicit opt-in is fail-closed when the required radius correction is
+	# missing/rolled back. Never silently fall through to unqualified 17.
+	return allowed() and WorldPreviewProfile.enabled(RADIUS_FLAG) and recipe not in HELD_RECIPES
 static func stock_radius(recipe:String)->bool:
 	return allowed() and recipe in RADIUS_RECIPES and WorldPreviewProfile.enabled(RADIUS_FLAG)
 static func _quadrant(p:Vector2)->int:return (1 if p.x>=0. else 0)+(2 if p.y>=0. else 0)
@@ -199,6 +206,7 @@ static func assign_registered(placements:Dictionary,world:SwissTerrain,landmarks
 static func build_rigid(body:RigidBody3D,spec:Dictionary,world:SwissTerrain,visual:bool,landmarks:Node=null)->bool:
 	var recipe:=str(spec.get("full_resort_recipe",""))
 	if not allowed() or recipe not in recipes():return false
+	if qualified_requested() and not qualified_eligible(recipe):return false
 	var src:=source(recipe);var p:Vector2=spec.position
 	var at:=seat(world,p,src,deg_to_rad(float(posmod(str(spec.id).hash(),360))))
 	if src.is_empty() or at.is_empty() or at.spread>.09 or world.surface_kind(p.x,p.y) in ["ICE","WATER"] or not _bounds_clear(p,at.radius,landmarks,world):return false

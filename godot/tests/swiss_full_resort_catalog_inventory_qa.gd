@@ -59,7 +59,7 @@ func run()->void:
 	var start:=Time.get_ticks_msec()
 	var field:=SwissTargetField.new();root.add_child(field);field.configure(world,true,landmarks)
 	var ms:=Time.get_ticks_msec()-start
-	var registry:=registry_hash(field);var selected:Dictionary={};var counts:Dictionary={};var actual:Dictionary={};var spaced:=true;var fallback:=0;var selection_rows:Array[String]=[];var selected_info:Array[Dictionary]=[]
+	var registry:=registry_hash(field);var selected:Dictionary={};var counts:Dictionary={};var actual:Dictionary={};var spaced:=true;var fallback:=0;var fallback_valid:=true;var fallback_ids:Array[String]=[];var selection_rows:Array[String]=[];var selected_info:Array[Dictionary]=[]
 	for info in field.resort_catalog_sites:
 		var id:String=info.id;var p:Vector2=info.position
 		spaced=spaced and not selected.has(id)
@@ -75,13 +75,24 @@ func run()->void:
 				elif c is MeshInstance3D:meshes+=1
 			if body.get_meta("full_resort_gear",false) and cols==meshes and cols==geometry[recipe].components and body.get_meta("target_id")==s.id and body.get_meta("target_category")==s.category and body.get_meta("base_points")==440 and absf(body.mass-float(geometry[recipe].mass))<.001 and body.center_of_mass.distance_to(Catalog.source(recipe).com)<.00001 and body.freeze and body.collision_layer==2 and body.collision_mask==5 and body.continuous_cd:
 				actual[recipe]=int(actual.get(recipe,0))+1
-			else:fallback+=1
+			else:
+				fallback+=1;fallback_ids.append(s.id)
+				var pos:Vector2=s.position;var r:float=s.radius
+				var old_position:=Vector3(pos.x,world.height(pos.x,pos.y)+r/maxf(world.normal_at(pos.x,pos.y).y,.67)+.06,pos.y)
+				var old_shape:=Vector3(r*1.6,r*1.25,r*1.4)
+				var child:Node=body.get_child(0) if body.get_child_count()>0 else null
+				fallback_valid=fallback_valid and cols==1 and meshes==1 and child is CollisionShape3D and child.shape is BoxShape3D and child.shape.size==old_shape and body.position==old_position and absf(body.mass-float(s.mass))<.001 and body.get_meta("target_id")==s.id and body.get_meta("target_category")==s.category and body.get_meta("base_points")==440 and body.freeze and body.collision_layer==2 and body.collision_mask==5 and body.continuous_cd
 			body.free()
 	selection_rows.sort()
 	check(field.source_count==8976 and registry=="8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8","actual original compact 10m DEM registry unchanged across flags")
 	check(spaced,"all actual existing registered seats unique/disjoint and 160m apart")
-	if Catalog.allowed():check(counts.size()==17 and actual==counts and field.resort_catalog_sites.size()==68 and counts.values().all(func(n):return n==4) and fallback==0,"17 existing source designs each four actual compound bodies, same stable ids and original base score")
+	if Catalog.allowed():
+		var expected:=counts.duplicate()
+		if Catalog.qualified_requested():
+			for recipe in counts:
+				if not Catalog.qualified_eligible(recipe):expected.erase(recipe)
+		check(counts.size()==17 and actual==expected and field.resort_catalog_sites.size()==68 and counts.values().all(func(n):return n==4) and fallback==68-expected.size()*4 and fallback_valid,"same17 source selections, only approved actual compounds and exact stock fallback identities/shape/seat/mass/score")
 	else:check(counts.is_empty() and actual.is_empty() and fallback==0,"default/explicit negative leaves original registry and generic target roster")
-	print("FULL_SWISS_CATALOG_INVENTORY ",JSON.stringify({"active":Catalog.allowed(),"registry_count":field.source_count,"registry_sha":registry,"selected_counts":counts,"actual_counts":actual,"fallback":fallback,"spaced":spaced,"selected_sha":("\n".join(selection_rows)).sha256_text(),"geometry":geometry,"selection":selected_info,"configure_ms":ms}))
+	print("FULL_SWISS_CATALOG_INVENTORY ",JSON.stringify({"active":Catalog.allowed(),"registry_count":field.source_count,"registry_sha":registry,"selected_counts":counts,"actual_counts":actual,"fallback":fallback,"fallback_valid":fallback_valid,"fallback_ids":fallback_ids,"qualified_requested":Catalog.qualified_requested(),"spaced":spaced,"selected_sha":("\n".join(selection_rows)).sha256_text(),"geometry":geometry,"selection":selected_info,"configure_ms":ms}))
 	field.queue_free();world.queue_free();landmarks.queue_free();await process_frame
 	print("SWISS FULL CATALOG INVENTORY ",checks-bad,"/",checks," failures=",bad);quit(int(bad>0))
