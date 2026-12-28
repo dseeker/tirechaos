@@ -1,0 +1,75 @@
+name: Actual native Formation same-pose physical aperture review
+on:
+  push:
+    branches: ['godot/future-formation-optics-native-qa']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 3
+      - name: Verify exact candidate runtime and native harness
+        run: |
+          test "$(git rev-parse HEAD^)" = b09894461e59b3d8c439201e50c21c7fb1db2b88
+          test "$(git rev-parse HEAD^^)" = 80e6d164642a42cce33705d27c216a91fdc03190
+          test "$(git hash-object godot/scripts/cameraman_formation_backend.gd)" = c4e61a0d1747418c9e6cc2a537f695ba50fe9b4d
+          test "$(git hash-object godot/scripts/formation_drone.gd)" = dad0efcc777b2a134266bae058748c73898b6ac1
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = b1b8a2c6ccf85c0f09930c1dd3458431fb505bd5
+          test "$(git hash-object godot/scripts/everest_scale_director.gd)" = 4a6e65b025eb80f9b27eba1e43a3fefbb0eae420
+          test "$(git hash-object godot/scripts/formation_optic_policy.gd)" = 99491b0206e9ee03025ee25448327f8a6099c694
+          test "$(git hash-object godot/tests/formation_optics_native_ab.gd)" = f5b52a3e9bfaa9c4aff3a4403c5f869727a91a5a
+          test "$(git hash-object godot/tools/review_formation_optics_native.py)" = 3a85565373654c52796f8b14eb28891c849c4552
+      - name: Install checked native CPU software renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil python3-numpy
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Check exact upstream code and original notice
+        run: |
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path("godot/addons/cameraman")
+          pin=json.loads((p/"PIN.json").read_text())
+          assert pin["commit"]=="abfabd2dd07f2547b009dc0aabdbf643ecb4b6a2"
+          for item in pin["files"]:
+              f=p/"LICENSE.upstream" if item["path"]=="LICENSE" else Path("godot")/item["path"]
+              data=f.read_bytes()
+              assert len(data)==item["bytes"] and hashlib.sha256(data).hexdigest()==item["sha256"]
+              assert hashlib.sha1(("blob "+str(len(data))).encode()+bytes([0])+data).hexdigest()==item["git_blob"],f
+          print("EXACT UPSTREAM ADDON BLOBS",len(pin["files"]),"MIT",pin["commit"])
+          PY
+      - name: Actual native legal rolling and real same-pose compensated optical stills
+        run: |
+          set -euo pipefail
+          mkdir -p take/frames
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR: Parse Error|Shader compilation failed' take/import.log
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 1800s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/formation_optics_native_ab.gd -- --capture-mode --camera-cameraman-formation --camera-formation-optics --capture-dir="$PWD/take/frames" --capture-source-sha=80e6d164642a42cce33705d27c216a91fdc03190 2>&1 | tee take/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/render.log
+      - name: Independent actual-pixel aperture review, retaining raw on failure
+        if: always()
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 godot/tools/review_formation_optics_native.py --capture take/frames 2>&1 | tee take/pixel-review.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formation-optics-actual-native-same-pose
+          path: take/
