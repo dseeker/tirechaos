@@ -9,9 +9,12 @@ const VISTA_SECONDS:=1.65
 const SLAB_SECONDS:=2.25
 # Held automatic geographic impact framing only. Not a camera/physics override.
 const ImpactFrameReview=preload("res://scripts/impact_framing.gd")
+const GeographicPairFrame=preload("res://scripts/geographic_pair_framing.gd")
 const IMPACT_REVIEW_MAX_M:=11.6
 var impact_frame_review:bool="--everest-impact-framing-review" in OS.get_cmdline_user_args() and not "--no-everest-impact-framing-review" in OS.get_cmdline_user_args()
 var impact_frame_review_last:Dictionary={}
+var impact_pair_envelope_review:bool=impact_frame_review and "--everest-impact-pair-envelope-review" in OS.get_cmdline_user_args() and not "--no-everest-impact-pair-envelope-review" in OS.get_cmdline_user_args()
+var impact_pair_envelope_last:Dictionary={}
 var view:=View.SUMMIT
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_enabled:=false
@@ -163,6 +166,7 @@ func begin_impact(tire:RigidBody3D,body:Node3D,point:Vector3,incoming:Vector3,id
 
 func cancel_impact()->void:
 	if impact_frame_review:impact_frame_review_last.clear()
+	if impact_pair_envelope_review:impact_pair_envelope_last.clear()
 	if impact_cinematic.active:impact_cinematic.stop()
 	if view==View.IMPACT:
 		view=View.SKATE if manual_view in [0,3] else View.CHASE
@@ -292,6 +296,34 @@ func _review_impact_eye(p:Vector3,target:Vector3,desired:Vector3,width:float,pai
 		return {"position":desired,"mm_scale":1.0,"corrected":false,"clear":false,"reason":"range_vs_terrain"}
 	return {"position":desired,"mm_scale":1.0,"corrected":false,"clear":false,"reason":"ordinary_pose_no_new_sweep"}
 
+func _fit_actual_impact_pair(p:Vector3,tire:RigidBody3D,focus:Vector3,width:float)->Vector3:
+	var target:=impact_cinematic.tracked as RigidBody3D
+	var points:=GeographicPairFrame.target_points(target)
+	if not is_instance_valid(target) or points.is_empty():
+		impact_pair_envelope_last={"active":true,"full":false,"reason":"unsupported_actual_target_envelope"}
+		return focus
+	var actual_center:=target.global_position
+	var before:=GeographicPairFrame.project(self,p,tire.global_basis,radius,width,points)
+	var initial_pose:=global_transform
+	var original_mm:=optic.focal_mm
+	var chosen:=GeographicPairFrame.at_eye(self,global_position,p,tire.global_basis,radius,width,points,actual_center,focus,original_mm) if not before.full else {}
+	var reason:="already_full" if before.full else "unresolved_at_existing_eye"
+	var changed:=false
+	if not chosen.is_empty():
+		GeographicPairFrame.aim(self,chosen.focus)
+		optic.fit_focal_cap(float(chosen.mm_cap));fov=optic.fov_degrees()
+		var actual:=GeographicPairFrame.project(self,p,tire.global_basis,radius,width,points)
+		if actual.full:
+			focus=chosen.focus;reason="actual_pair_optical_fit";changed=true
+		else:
+			# Restore exact old optical pose if real projection differs from
+			# candidate prediction. No false claim and no camera translation.
+			global_transform=initial_pose;optic.focal_mm=original_mm;optic._apply();fov=optic.fov_degrees()
+			reason="actual_pair_fit_rejected"
+	var final:=GeographicPairFrame.project(self,p,tire.global_basis,radius,width,points)
+	impact_pair_envelope_last={"active":true,"changed":changed,"reason":reason,"before":before,"after":final,"full":final.full,"actual_target_body":str(target.get_meta("target_id","")),"actual_target_points":points.size(),"eye_unchanged":global_position==initial_pose.origin,"focal_before_mm":original_mm,"focal_after_mm":optic.focal_mm}
+	return focus
+
 func _aim_subject(p:Vector3)->void:
 	var direction:=p-global_position
 	if direction.length()>.1:look_at(p,Vector3.UP if absf(direction.normalized().dot(Vector3.UP))<.995 else forward)
@@ -408,6 +440,9 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 				for attempt in 4:
 					if is_position_in_frustum(data.target) or optic.focal_mm<=24.01:break
 					optic.fit_focal_cap(optic.focal_mm*.92);fov=optic.fov_degrees()
+			if impact_pair_envelope_review and impact_cinematic.paired:
+				focus=_fit_actual_impact_pair(p,tire,focus,review_width)
+			elif impact_pair_envelope_review:impact_pair_envelope_last.clear()
 			var envelope:=ImpactFrameReview.projected(self,p,tire.global_basis,radius,review_width)
 			var sphere:=skate.sphere_query(self,global_position);sphere.collision_mask=15
 			var sphere_clear:=get_world_3d().direct_space_state.intersect_shape(sphere,8).is_empty()
