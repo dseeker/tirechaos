@@ -105,7 +105,7 @@ func actual_contact()->Dictionary:
  if j<=.00001:return {}
  return {"point":p/j,"velocity":v/j,"impulse":j}
 func physical_row(tick:int)->Dictionary:
- return {"i":tick,"tire":LabTrace.vec(g.tire.global_position),"velocity":LabTrace.vec(g.tire.linear_velocity),"spin":LabTrace.vec(g.tire.angular_velocity),"score":g.stage_score,"state":g.state,"distance":g.distance,"time":g.time,"hits":g.career_hits.hits.size()}
+ return {"i":tick,"solver_tick":g.tick,"tire":LabTrace.vec(g.tire.global_position),"velocity":LabTrace.vec(g.tire.linear_velocity),"spin":LabTrace.vec(g.tire.angular_velocity),"score":g.stage_score,"state":g.state,"distance":g.distance,"time":g.time,"hits":g.career_hits.hits.size()}
 func near_roots(eco:RegionalGroundEcology,eye:Vector3)->Dictionary:
  var result:Dictionary={}
  for layer in 3:
@@ -231,8 +231,15 @@ func run()->void:
  await snap("01-ready")
  g.launch();await ticks(2)
  check(g.state=="RUNNING","actual ordinary legal launch initiated")
+ # Physics-frame signal timing after a paused render/pause can resume at
+ # either side of one global frame. The actual RUNNING solver tick is the
+ # witness, not the SceneTree callback count. Never interpolate/skip a row.
  for i in (360 if stage==1 else 240):
-  await physics_frame
+  var expected_tick:=i+2
+  while g.tick<expected_tick:await physics_frame
+  if g.tick!=expected_tick:
+   check(false,"actual run tick missed: expected %d got %d"%[expected_tick,g.tick])
+   quit(4);return
   var contact:=actual_contact()
   var matched_contact:=prior_contact
   prior_contact=contact
