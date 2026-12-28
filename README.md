@@ -8,7 +8,7 @@ Aim for the perfect collision, release your tire into the wild and watch gravity
 
 *Desktop-first · Godot 4.8 · Single-player & local play · Playable preview · open-world and visual development ongoing*
 
-**[Latest published preview](https://github.com/dseeker/tirechaos/releases/latest)** · [v0.4.3 release](https://github.com/dseeker/tirechaos/releases/tag/v0.4.3-preview) · [Verified build](https://github.com/dseeker/tirechaos/actions/runs/52174644895)
+**[Published previews](https://github.com/dseeker/tirechaos/releases)** · [v0.4.3 release](https://github.com/dseeker/tirechaos/releases/tag/v0.4.3-preview) · [Verified build](https://github.com/dseeker/tirechaos/actions/runs/52174644895)
 
 The v0.4.3 preview was published with a complete browser career run and verified Windows, Linux and Apple Silicon packages. New experimental game systems and source-scanned scenery are tested separately before release. Earlier captures and current browser captures are labeled individually.
 
