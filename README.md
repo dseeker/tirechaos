@@ -143,7 +143,7 @@ Everest also uses `A`/`D` for heading and `W`/`S` for launch speed. See the [com
 
 Tire Chaos is a playable Godot preview, not finished AAA art. The goal is increasingly believable open mountains, cinematic physics comedy and a satisfying, fair progression system. Near-term work includes real GPU and sound acceptance, vegetation pop-in and particle material/scale overhaul, individual source tire surface/detail replacement, denser regional material and asset detail, more polished destruction, more stable collision-coupled tire deformation, and complete geographic Everest mastery. The independent source scenery, individual source tire experiments and optional Close Action camera are not shipped in the v0.4.3 preview. Authentic source-scan scenery, connected large-scale geographic terrain, physical tire interaction, projected lens flare, subtle cinematic optics and matched reference-based reviews are independent development priorities. The goal is longer, genuinely playable courses across multiple valleys and modes, not scenery that is detailed only in isolated showcase frames. Expanded challenge content, accessibility polish, replay/video export and optional social modes come later. Current scores and settings are local; no automatic gameplay upload or paid progression is required.
 
-[**See the roadmap and verified feature coverage →**](ROADMAP.md) · [AAA quality gaps and Godot plugin evaluation](godot/AAA-QUALITY-ROADMAP.md)
+[**See the roadmap and verified feature coverage →**](ROADMAP.md) · [AAA quality gaps](godot/AAA-QUALITY-ROADMAP.md) · [Current Godot ecosystem implementation ledger](https://github.com/dseeker/tirechaos/blob/docs/roadmap-2026-12-28-afternoon/godot/docs/GODOT-ECOSYSTEM-ROADMAP.md)
 
 ---
 
