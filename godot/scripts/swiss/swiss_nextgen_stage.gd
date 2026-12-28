@@ -116,7 +116,7 @@ func _setup_stage()->void:
 	physical_hits=0;snow_releases=0;snow_peak_bodies=0;camera_samples=0;framed_samples=0;minimum_camera_clearance=99999.0;events.clear();score_events.clear();event_counts.clear()
 	if ledger!=null:ledger.call("reset",STAGE)
 	if is_instance_valid(targets):targets.clear_live();targets.queue_free()
-	targets=SwissTargetField.new();add_child(targets);targets.configure(world,visual)
+	targets=SwissTargetField.new();add_child(targets);targets.configure(world,visual,landmarks)
 	targets.enabled=target_patches_enabled
 	landmarks.configure_forest_fill(targets)
 	_event("swiss_stage_loaded",{"stage":STAGE,"true_scale":true,"elevation_datum_m":world.altitude_m(0.0),"authored_targets":targets.source_count,"mode":career.mode,"selected_tire":career.selected_id})
@@ -241,7 +241,12 @@ func _apply_target_hits()->void:
 			hit_ids[id]=true;targets.mark_hit(h.body);physical_hits+=1
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points
-			_event("physical_target_hit",{"id":id,"category":category,"speed_mps":speed,"normal_impulse_ns":h.impulse,"base_points":base_points,"score":stage_score,"point":[h.point.x,h.point.y,h.point.z]})
+			var report:Dictionary={"id":id,"category":category,"speed_mps":speed,"normal_impulse_ns":h.impulse,"base_points":base_points,"score":stage_score,"point":[h.point.x,h.point.y,h.point.z]}
+			if h.body.get_meta("resort_gear",false):
+				report["resort_recipe"]=h.body.get_meta("target_recipe")
+				report["resort_assembly_mass_kg"]=h.body.mass
+				report["resort_original_mass_kg"]=h.body.get_meta("resort_original_mass_kg")
+			_event("physical_target_hit",report)
 	pending_hits.clear()
 func _claim()->void:
 	var rewards:Dictionary=ledger.call("claim_rewards")

@@ -15,10 +15,14 @@ var source_count:=0
 var visual:=false
 var _rng:=RandomNumberGenerator.new()
 var occupied:Dictionary={}
+const ResortGear=preload("res://scripts/swiss/swiss_resort_target_family.gd")
+var resort_gear_sites:Array[Dictionary]=[]
+var resort_landmarks:Node
 
-func configure(terrain:SwissTerrain,show_visuals:bool)->void:
+func configure(terrain:SwissTerrain,show_visuals:bool,landmark_source:Node=null)->void:
 	world=terrain
 	visual=show_visuals
+	resort_landmarks=landmark_source
 	_rng.seed=62002
 	var all:Array[Vector2]=[]
 	# Distributed objects by real elevation/landcover in every physical
@@ -79,6 +83,9 @@ func configure(terrain:SwissTerrain,show_visuals:bool)->void:
 						if q.distance_to(release)>25 and altitude>1150 and altitude<2840.5 and world.normal_at(q.x,q.y).y>.68 and not world.in_lake(q.x,q.y):_register(q,all,1)
 				cell=best
 	preload("res://scripts/whimsical_target_sites.gd").assign_registered(placements,4,world.release_m,world)
+	if ResortGear.allowed():
+		resort_gear_sites=ResortGear.assign_registered(placements,world,resort_landmarks)
+		print("SWISS RESORT GEAR registered sparse replacement sites=",resort_gear_sites.size())
 	print("TARGET FIELD authored placements=",source_count)
 func _eligible(p:Vector2)->bool:
 	if world.outside_map(Vector3(p.x,world.height(p.x,p.y),p.y)) or world.in_lake(p.x,p.y):return false
@@ -156,6 +163,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	var pm:=PhysicsMaterial.new();pm.friction=0.92;pm.bounce=0.08
 	body.physics_material_override=pm
 	if preload("res://scripts/whimsical_target_sites.gd").build_rigid(body,spec,world,visual):
+		add_child(body);return body
+	if ResortGear.build_rigid(body,spec,world,visual,resort_landmarks):
 		add_child(body);return body
 	# Original target identity/mass/score remain; the optional genuine PBR
 	# scan replaces the primitive sphere and gives it a matching bounded hull.
