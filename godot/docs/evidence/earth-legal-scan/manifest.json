@@ -1,0 +1,155 @@
+{
+  "fixture-parse-red.log": {
+    "raw_sha256": "0dc66e48df8221710f9080348b124028f757b18ad4822f93e5f66efb18afbdee",
+    "gzip_sha256": "7faa88d31ffd27e6aa3d153e70b6e0519061652d82e74ba2bdf9b96d96861676",
+    "raw_bytes": 429,
+    "parts": [
+      {
+        "path": "fixture-parse-red.log.gz.part00",
+        "sha256": "7faa88d31ffd27e6aa3d153e70b6e0519061652d82e74ba2bdf9b96d96861676",
+        "bytes": 288
+      }
+    ]
+  },
+  "route0-positive.log": {
+    "raw_sha256": "7ee6a7749eae051f183d670af8c6d92c4af01e818ad8d64394a65a9a168d9ccb",
+    "gzip_sha256": "12d02958cbdc74273488e8639ecad1a5ad5054182d51bac10bae780a6f8fd71f",
+    "raw_bytes": 449262,
+    "parts": [
+      {
+        "path": "route0-positive.log.gz.part00",
+        "sha256": "251896150b3d53b2b49acc6396a7fed7dc16e187cebc85a924c1c1cc44edd635",
+        "bytes": 44000
+      },
+      {
+        "path": "route0-positive.log.gz.part01",
+        "sha256": "5976c2fab7f1bfeef288acd9ce774f1f9af376c189586331799d863c39f0db42",
+        "bytes": 44000
+      },
+      {
+        "path": "route0-positive.log.gz.part02",
+        "sha256": "6549db24d3eac785e4ae92e9e72e4a70d441d2883cb7f98b7e6a2ff14b46fcdc",
+        "bytes": 997
+      }
+    ]
+  },
+  "route1-positive.log": {
+    "raw_sha256": "084bfc2eb6b5f1d0ebcdd64e4d9473b0cf63881ab0ac5abc7b8bfe338b39b4b0",
+    "gzip_sha256": "996e7291ea72f8d7cc253a1a637a97a3fc085d4a5454576c5748bd9a5802e8e3",
+    "raw_bytes": 226770,
+    "parts": [
+      {
+        "path": "route1-positive.log.gz.part00",
+        "sha256": "0615ba1113f8b975c94bee77338957b2e2a82a8dcec944fc53adc366d29c3455",
+        "bytes": 44000
+      },
+      {
+        "path": "route1-positive.log.gz.part01",
+        "sha256": "e707ab52275b2abf579158260a6e55878feed0da74b1a6941bd840c4aa9fe1b6",
+        "bytes": 12179
+      }
+    ]
+  },
+  "route2-positive.log": {
+    "raw_sha256": "63474ce2f3dd5a190f267e9461acbceac553ad24ec13ad606c61d5a24648475c",
+    "gzip_sha256": "b6b5aaa96bc3fb1551dd9ebdd711a13c6030939ba45da3b71a80ffa5a1ff3e48",
+    "raw_bytes": 193752,
+    "parts": [
+      {
+        "path": "route2-positive.log.gz.part00",
+        "sha256": "7b071d14c56106cdebf3b2c5f688ee88762eaa05b1941dd7d9139a921e2426c4",
+        "bytes": 44000
+      },
+      {
+        "path": "route2-positive.log.gz.part01",
+        "sha256": "743d725950d07f4ce58b56870f2b1c2ac10acde90cf108d9cb70e50ad081440d",
+        "bytes": 6059
+      }
+    ]
+  },
+  "route3-positive.log": {
+    "raw_sha256": "59ea460a2ecd5707551fd1cf66109b66ec33bcfaac102f193e49317a5652e49d",
+    "gzip_sha256": "4346a2767b2794ff9665e34b8107df3dc308d00748767e97480ce7115a2e1c8e",
+    "raw_bytes": 305666,
+    "parts": [
+      {
+        "path": "route3-positive.log.gz.part00",
+        "sha256": "6ddfffebad710b7e8f4a53077a6b1ec1a9fd6ddf2126291e8eac0c7c90d4328b",
+        "bytes": 44000
+      },
+      {
+        "path": "route3-positive.log.gz.part01",
+        "sha256": "e81ae3a6362c96fa336731b976afe0b3947352da7223d83070f21487f26f6ae1",
+        "bytes": 26152
+      }
+    ]
+  },
+  "route4-positive.log": {
+    "raw_sha256": "557206bac243039b24615dd7fbe439e6077421eba675946c129dddc86dba89c1",
+    "gzip_sha256": "bcff7ba8249c36a214488bd7280e33a88bab944faaeb88657c35bebb88d2e012",
+    "raw_bytes": 391217,
+    "parts": [
+      {
+        "path": "route4-positive.log.gz.part00",
+        "sha256": "7da8de78d4bf51b3a9639644fab317db6551a1dbd7394431edbc80daa5aaf8bc",
+        "bytes": 44000
+      },
+      {
+        "path": "route4-positive.log.gz.part01",
+        "sha256": "08123d24692af01c313f3cea62bde21c17507c451e6333054e43cd65564d01f6",
+        "bytes": 37569
+      }
+    ]
+  },
+  "route5-default.log": {
+    "raw_sha256": "1a63d5b57e4edaa503b15058e2ef50769546bfbed94cb90a4c8506ed88ab3906",
+    "gzip_sha256": "93a2d82a7a90c233238606e2097d1642915a7d5df5c3bf09a23115892e98a1ab",
+    "raw_bytes": 253582,
+    "parts": [
+      {
+        "path": "route5-default.log.gz.part00",
+        "sha256": "3ed4c81715cb1ad5b1822f5159d1cd3e40cd84159bb6df9a0d74176803816789",
+        "bytes": 44000
+      },
+      {
+        "path": "route5-default.log.gz.part01",
+        "sha256": "b99343ab6c4cd377b560161c2681b445eb6bf43f54443f2f37178eb9a90ea9ac",
+        "bytes": 17131
+      }
+    ]
+  },
+  "route5-negative.log": {
+    "raw_sha256": "1a63d5b57e4edaa503b15058e2ef50769546bfbed94cb90a4c8506ed88ab3906",
+    "gzip_sha256": "93a2d82a7a90c233238606e2097d1642915a7d5df5c3bf09a23115892e98a1ab",
+    "raw_bytes": 253582,
+    "parts": [
+      {
+        "path": "route5-negative.log.gz.part00",
+        "sha256": "3ed4c81715cb1ad5b1822f5159d1cd3e40cd84159bb6df9a0d74176803816789",
+        "bytes": 44000
+      },
+      {
+        "path": "route5-negative.log.gz.part01",
+        "sha256": "b99343ab6c4cd377b560161c2681b445eb6bf43f54443f2f37178eb9a90ea9ac",
+        "bytes": 17131
+      }
+    ]
+  },
+  "route5-positive.log": {
+    "raw_sha256": "33cd5e10a5d0bdd782517ec0bc1cb33e76f5b4d840a1f53202ea66440e449ee6",
+    "gzip_sha256": "c59a71cf573fdf629f220ef12544f6230c23cecc60456650ba184c77dffea2af",
+    "raw_bytes": 346793,
+    "parts": [
+      {
+        "path": "route5-positive.log.gz.part00",
+        "sha256": "b6461e6566f5757f07c5d230bb6bd8812eff2da50e8d5e60869bd3c4ff8650e2",
+        "bytes": 44000
+      },
+      {
+        "path": "route5-positive.log.gz.part01",
+        "sha256": "a52f03e267fb39657ab8745c072c08d5a101bcd96ca6932c54dd1a7d8ebd8f8f",
+        "bytes": 30350
+      }
+    ]
+  }
+}
