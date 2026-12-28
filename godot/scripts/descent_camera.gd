@@ -35,6 +35,7 @@ var focal:=Vector3.ZERO
 var hit_point:=Vector3.ZERO
 var post_hit_chase:=0.0
 var last_forward:=Vector3.RIGHT
+const NEAR_HEADING_CROSS_SQ:=1.0e-12
 var water_shot:=false
 var water_cooldown:=0.0
 var aerial_hold:=0.0
@@ -228,6 +229,17 @@ func _ready_orbit_pose(world:MountainWorld,p:Vector3,forward:Vector3,dt0:float)-
 		pose.clear=GroundEyeCamera.line_clear(self,world,p,global_position)
 	return pose
 
+# Ground headings are planar unit vectors. Keep the existing ordinary
+# slerp exactly, but don't ask Godot to normalize a vanishing cross axis.
+# Near-parallel nlerp differs only below the microradian threshold; opposite
+# near-collinear heading needs a stable yaw rather than an invalid axis.
+static func smooth_normal_ground_heading(previous:Vector3,goal:Vector3,weight:float)->Vector3:
+	var cross_sq:=previous.cross(goal).length_squared()
+	if cross_sq>0.0 and cross_sq<NEAR_HEADING_CROSS_SQ:
+		if previous.dot(goal)>=0.0:return previous.lerp(goal,weight).normalized()
+		return EverestScaleDirector.smooth_planar_heading(previous,goal,weight)
+	return previous.slerp(goal,weight).normalized()
+
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	var real_dt:=minf(delta,0.12)
 	if running:_reset_ready_orbit()
@@ -265,7 +277,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		if not initialized: last_forward=goal
 		else:
 			var steer:=1.0-exp(-real_dt*6.2)
-			last_forward=last_forward.slerp(goal,steer).normalized()
+			last_forward=smooth_normal_ground_heading(last_forward,goal,steer)
 	var forward:=last_forward
 	var side:=forward.cross(Vector3.UP)
 	gopro_cooldown=maxf(0.0,gopro_cooldown-real_dt)
