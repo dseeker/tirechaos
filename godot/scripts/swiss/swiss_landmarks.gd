@@ -45,6 +45,7 @@ var near_trunks_visual:MultiMeshInstance3D
 var grass_batch:MultiMeshInstance3D
 var grass_material:ShaderMaterial
 var grass_padded_atlas_active:=false
+var grass_stable_prefix:=false
 var grass_mesh:Mesh
 var grass_anchor:=Vector3.ZERO
 var near_ids:Dictionary={}
@@ -89,6 +90,7 @@ func configure(terrain:SwissTerrain,visual:bool)->void:
 	for site in SwissTerrain.VALLEYS:_village(site)
 	_resort()
 	_woods()
+	grass_stable_prefix=stable_grass_prefix_effective() and mature_visual
 	if enhanced_visual and visual:
 		_configure_grass()
 		if mature_visual:
@@ -481,11 +483,21 @@ func _start_grass(p:Vector3)->void:
 	for dz in range(-6,7):
 		for dx in range(-6,7):grass_pending_cells.append(cell+Vector2i(dx,dz))
 	grass_pending_cells.sort_custom(func(a,b):return (Vector2(a)*6.+Vector2(3,3)).distance_squared_to(grass_pending_center)<(Vector2(b)*6.+Vector2(3,3)).distance_squared_to(grass_pending_center))
-func _grass_cell(k:Vector2i,cap:int)->void:
+static func stable_grass_prefix_requested(args:PackedStringArray=OS.get_cmdline_user_args())->bool:
+	return "--swiss-stable-grass-prefix" in args and not "--no-swiss-stable-grass-prefix" in args and not "--baseline-swiss-valley" in args and not "--baseline-swiss-mature" in args and not "--baseline-swiss-visual" in args
+static func stable_grass_prefix_effective(args:PackedStringArray=OS.get_cmdline_user_args(),web:bool=OS.has_feature("web"))->bool:
+	# The unchanged 600-root Web cap did not qualify full visible cohort
+	# stability in source comparison. Keep the original low profile.
+	return stable_grass_prefix_requested(args) and not web
+func _grass_cell(k:Vector2i,cap:int,web:bool=OS.has_feature("web"))->void:
 	var r:=RandomNumberGenerator.new();r.seed=posmod(k.x*73856093+k.y*19349663+48397,2147483647)
 	var d:float=(Vector2(k)*6.+Vector2(3,3)).distance_to(grass_pending_center)
 	var attempts:=34 if d<16. else (22 if d<28. else 9)
-	if OS.has_feature("web"):attempts=16 if d<16. else (10 if d<28. else 4)
+	if web:attempts=16 if d<16. else (10 if d<28. else 4)
+	# A full-visible 22m footprint plus conservative 6m-cell diagonal
+	# must use the same deterministic original near candidate prefix.
+	# Existing near density and outer 28m+ prefix remain unchanged.
+	if grass_stable_prefix and not web and d<28.:attempts=34
 	for i in attempts:
 		var q:=Vector2(k)*6.+Vector2(r.randf_range(.15,5.85),r.randf_range(.15,5.85))
 		var scale:=r.randf_range(.70,1.42);var yaw:=r.randf()*TAU;var chance:=r.randf()
@@ -537,4 +549,4 @@ func _process(delta:float)->void:
 	wind_clock+=delta/maxf(.05,Engine.time_scale)
 	grass_material.set_shader_parameter("wind_clock",wind_clock);grass_material.set_shader_parameter("tire_position",grass_subject if grass_subject.is_finite() else Vector3(-999,-999,-999));grass_material.set_shader_parameter("tire_motion",1.0)
 func art_snapshot()->Dictionary:
-	return {"architecture_base_triangles":architecture.base_triangles,"architecture_detail_triangles":architecture.detail_triangles,"foliage_lod":foliage_lod_stats,"near_fir_faces":near_fir_faces,"mid_fir_faces":mid_fir_faces,"near_fir_count":near_forest.multimesh.visible_instance_count if is_instance_valid(near_forest) else 0,"mid_fir_count":mid_forest.multimesh.visible_instance_count if is_instance_valid(mid_forest) else 0,"peak_near":peak_near_firs,"peak_mid":peak_mid_firs,"grass_faces":grass_faces,"grass_count":grass_count,"grass_padded_atlas_active":grass_padded_atlas_active,"max_grass_update_ms":max_grass_update_ms,"max_grass_slice_ms":max_grass_slice_ms,"max_grass_upload_ms":max_grass_upload_ms,"peak_grass_build_slices":peak_grass_build_slices,"tree_sites":tree_count,"additional_woodland_sites":forest_fill_count,"active_trunks":active_trunks.size(),"roof_and_house_footprints":"unchanged"}
+	return {"architecture_base_triangles":architecture.base_triangles,"architecture_detail_triangles":architecture.detail_triangles,"foliage_lod":foliage_lod_stats,"near_fir_faces":near_fir_faces,"mid_fir_faces":mid_fir_faces,"near_fir_count":near_forest.multimesh.visible_instance_count if is_instance_valid(near_forest) else 0,"mid_fir_count":mid_forest.multimesh.visible_instance_count if is_instance_valid(mid_forest) else 0,"peak_near":peak_near_firs,"peak_mid":peak_mid_firs,"grass_faces":grass_faces,"grass_count":grass_count,"grass_padded_atlas_active":grass_padded_atlas_active,"grass_stable_prefix":grass_stable_prefix,"max_grass_update_ms":max_grass_update_ms,"max_grass_slice_ms":max_grass_slice_ms,"max_grass_upload_ms":max_grass_upload_ms,"peak_grass_build_slices":peak_grass_build_slices,"tree_sites":tree_count,"additional_woodland_sites":forest_fill_count,"active_trunks":active_trunks.size(),"roof_and_house_footprints":"unchanged"}
