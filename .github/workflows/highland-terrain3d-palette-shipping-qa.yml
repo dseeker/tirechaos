@@ -1,7 +1,7 @@
-name: Optional Highland native palette and shipping public navigation proof
+name: Optional Highland native palette shipping and ordinary WM close proof
 on:
   push:
-    branches: ['godot/highland-terrain3d-palette-shipping-qa']
+    branches: ['godot/highland-terrain3d-palette-shipping-wm-qa']
 permissions:
   contents: read
   actions: read
@@ -85,7 +85,7 @@ jobs:
           bash godot/tools/install_godot_ci.sh
           export PATH="$GODOT_CI_BIN:$PATH"
           sudo apt-get -qq update
-          sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools xdotool imagemagick tesseract-ocr python3-xlib
+          sudo apt-get -qq install xvfb mesa-vulkan-drivers vulkan-tools xdotool imagemagick tesseract-ocr python3-xlib openbox x11-utils
           icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
           test -n "$icd"
           echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
@@ -120,7 +120,39 @@ jobs:
           exe="$RUNNER_TEMP/native-export/TireChaos.x86_64"
           out="$PWD/review/export-$arm"
           mkdir -p "$out"
-          export XDG_DATA_HOME="$RUNNER_TEMP/export-$arm-data" XDG_CONFIG_HOME="$RUNNER_TEMP/export-$arm-config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/export-$arm-data" XDG_CONFIG_HOME="$RUNNER_TEMP/export-$arm-config" XDG_RUNTIME_DIR="$RUNNER_TEMP/export-$arm-runtime"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          pid=; wm_pid=
+          cleanup(){
+            for p in "$pid" "$wm_pid"; do
+              if [[ -n "$p" ]]; then kill "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true; fi
+            done
+          }
+          trap cleanup EXIT
+          # Actual Godot 4.8 X11 source retrieves WM_DELETE_WINDOW using
+          # XInternAtom(...,true) during startup. Bare Xvfb has no WM and
+          # the atom is absent. Start the genuine desktop window manager
+          # first, with its normal package config/theme and Alt+F4 Close.
+          openbox --sm-disable --config-file /etc/xdg/openbox/rc.xml > "$out/openbox.log" 2>&1 &
+          wm_pid=$!
+          for i in $(seq 1 30); do
+            kill -0 "$wm_pid" || { cat "$out/openbox.log"; exit 1; }
+            if xprop -root _NET_SUPPORTING_WM_CHECK | grep -q 'window id # 0x'; then break; fi
+            sleep 1
+          done
+          sleep 2
+          kill -0 "$wm_pid"
+          xprop -root _NET_SUPPORTING_WM_CHECK | tee "$out/window-manager.log"
+          grep -q 'window id # 0x' "$out/window-manager.log"
+          # Fail early if the genuine WM failed to create the ICCCM atom.
+          /usr/bin/python3 - <<'PY0' | tee -a "$out/window-manager.log"
+          from Xlib import display
+          d=display.Display()
+          a=d.intern_atom('WM_DELETE_WINDOW',only_if_exists=True)
+          assert a, 'actual WM has not registered WM_DELETE_WINDOW'
+          print('actual WM_DELETE_WINDOW atom before Godot',a)
+          d.close()
+          PY0
           args=(--capture-mode --highland-survey --highland-survey-habitat --highland-survey-exterior --highland-survey-halo --highland-survey-exterior-edge-art --highland-observed-light --highland-observed-habitat --highland-observed-full-plants --highland-observed-cliff-lod --highland-adaptive-source-normals --highland-playable-source-trees --highland-source-canopy-root-relief --highland-regional-scan-art --highland-regional-photo-sky --highland-source-ecotones --highland-terrain3d-review)
           if [[ $arm == off ]]; then args+=(--no-highland-terrain3d); fi
           args+=(--trace="$out/trace.jsonl" --trace-stride=1)
@@ -128,8 +160,6 @@ jobs:
           # available by design, no forged progress or profile mutation.
           stdbuf -oL -eL "$exe" --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 -- "${args[@]}" > "$out/game.log" 2>&1 &
           pid=$!
-          cleanup(){ kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; }
-          trap cleanup EXIT
           # Real release templates disallow positional scene override.
           # Reuse actual normal UI F8 -> Free Exploration -> F2 public stage
           # shortcut after the map closes (no saved-progress manipulation).
@@ -270,23 +300,41 @@ jobs:
             sleep 5
           done
           test "$motion" = true
-          # The test must not turn forced cleanup into a clean lifecycle
-          # claim. Send real ICCCM WM_DELETE_WINDOW to the native X11
-          # client, requiring advertised protocol rather than relying on
-          # an absent window manager or killing the process.
-          /usr/bin/python3 - "$win" <<'PY6'
+          # Real recordless mode hub while the current source run exists;
+          # no hidden state mutation. The actual desktop OS close remains
+          # the existing public quit path (there is no in-game Quit button).
+          xdotool key --window "$win" F8
+          wait_for quit-menu 'OWN THE DESCENT|SELECT DESTINATION|PLAYGROUNDS'
+          kill -0 "$wm_pid"
+          # Require actual window-manager ownership, normal advertised
+          # protocol and actual target focus. This was reproduced locally:
+          # bare Xvfb protocol [0], real Openbox advertised WM_DELETE_WINDOW
+          # and normal Alt+F4 yielded Godot WM_CLOSE_REQUEST and OS exit 0.
+          xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW | tee -a "$out/window-manager.log"
+          /usr/bin/python3 - "$win" <<'PY6' | tee -a "$out/window-manager.log"
           import sys
-          from Xlib import display,protocol,X
-          d=display.Display(); w=d.create_resource_object('window',int(sys.argv[1]))
-          protocols=d.intern_atom('WM_PROTOCOLS'); delete=d.intern_atom('WM_DELETE_WINDOW')
+          from Xlib import display,X
+          d=display.Display(); root=d.screen().root; wid=int(sys.argv[1]); w=d.create_resource_object('window',wid)
+          protocols=d.intern_atom('WM_PROTOCOLS',only_if_exists=True)
+          delete=d.intern_atom('WM_DELETE_WINDOW',only_if_exists=True)
+          client_list=d.intern_atom('_NET_CLIENT_LIST',only_if_exists=True)
+          assert protocols and delete and client_list
+          managed=root.get_full_property(client_list,X.AnyPropertyType)
+          assert managed is not None and wid in managed.value, 'native target is not managed by the actual desktop WM'
           prop=w.get_full_property(protocols,X.AnyPropertyType)
-          assert prop is not None and delete in prop.value, 'native window does not advertise WM_DELETE_WINDOW'
-          msg=protocol.event.ClientMessage(window=w,client_type=protocols,data=(32,[delete,X.CurrentTime,0,0,0]))
-          w.send_event(msg,event_mask=0,propagate=False); d.sync(); d.close()
+          assert prop is not None and delete in prop.value, 'managed native window does not advertise WM_DELETE_WINDOW'
+          print('actual managed native target',hex(wid),'advertises WM_DELETE_WINDOW',delete)
+          d.close()
           PY6
+          timeout 30s xdotool windowactivate --sync "$win"
+          test "$(xdotool getactivewindow)" = "$win"
+          phase 'real ordinary desktop Alt+F4 close requested'
+          # Standard actual desktop key event through window manager,
+          # not an app-internal quit call or synthetic process kill.
+          xdotool key --clearmodifiers alt+F4
           for i in $(seq 1 120); do
             if ! kill -0 "$pid" 2>/dev/null; then
-              wait "$pid"; trap - EXIT
+              wait "$pid"; pid=
               # Actual trace closure and successful OS process exit required.
               python3 - "$out" <<'PY7'
           import json,sys
@@ -294,19 +342,21 @@ jobs:
           p=Path(sys.argv[1]); traces=[list(map(json.loads,t.read_text().splitlines())) for t in p.glob('trace*.jsonl')]
           assert any(any(e['event']=='launch' and e['data'].get('stage')==1 for e in es) and es[-1]['event']=='session_end' for es in traces)
           PY7
-              phase 'actual native process clean exit'; exit 0
+              phase 'actual native process clean exit'
+              kill "$wm_pid"; wait "$wm_pid" 2>/dev/null || true; wm_pid=
+              trap - EXIT; exit 0
             fi
             sleep 5
           done
-          phase 'native process did not exit after window close'; exit 1
+          phase 'native process did not exit after ordinary WM close'; exit 1
           SH
           chmod +x "$RUNNER_TEMP/native-source-smoke.sh"
           errors=0
-          if ! timeout 2400s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$RUNNER_TEMP/native-source-smoke.sh" on; then errors=$((errors+1)); fi
-          if ! timeout 2400s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$RUNNER_TEMP/native-source-smoke.sh" off; then errors=$((errors+1)); fi
+          if ! timeout 2400s xvfb-run -a -s '-screen 0 1600x900x24 -nolisten tcp' "$RUNNER_TEMP/native-source-smoke.sh" on; then errors=$((errors+1)); fi
+          if ! timeout 2400s xvfb-run -a -s '-screen 0 1600x900x24 -nolisten tcp' "$RUNNER_TEMP/native-source-smoke.sh" off; then errors=$((errors+1)); fi
           test "$errors" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: highland-terrain3d-palette-native-public-navigation-evidence
+          name: highland-terrain3d-palette-native-wm-clean-exit-evidence
           path: review/
