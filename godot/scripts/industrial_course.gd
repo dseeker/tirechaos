@@ -98,6 +98,8 @@ func build()->void:
 	art.add_details()
 	_setup_light()
 	_industrial_daylight()
+	# Independent opt-in optical-range review; no geometry, sky or exposure override.
+	set_meta("quarry_clear_air_active",preload("res://scripts/industrial_quarry_clear_air_preview.gd").apply(environment))
 	probe.position=Vector3(4,surface_height(4,0)+3,0)
 	probe.size=Vector3(38,18,30)
 
