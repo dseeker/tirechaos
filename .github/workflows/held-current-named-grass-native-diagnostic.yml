@@ -1,0 +1,132 @@
+# INACTIVE DRAFT: stored outside .github/workflows. Do not activate without
+# root review of exact revised source/runner hashes and budgets. If approved,
+# copy this byte-identical YAML to a new isolated workflow-only child.
+name: HELD current named OpenGrass 720p diagnostic
+'on':
+  push:
+    branches: ['godot/current-named-open-grass-native-diagnostic-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-current-named-open-grass-native-diagnostic
+  cancel-in-progress: false
+jobs:
+  named-grass-native-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      SOURCE_SHA: '9af7eb536d085b3ee0dcbba6ecead1baf8da02b7'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '9af7eb536d085b3ee0dcbba6ecead1baf8da02b7'
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+      - name: Exact source and actual runner identity
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          {
+            printf 'workflow activation commit=%s\n' "$GITHUB_SHA"
+            printf 'reviewed source commit=%s\n' "$SOURCE_SHA"
+            git rev-parse HEAD
+            git status --porcelain --untracked-files=no
+            printf 'runner image=%s version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            cat /etc/os-release
+            uname -a
+            nproc
+            free -m
+            for p in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.current; do if [[ -r "$p" ]]; then printf '%s ' "$p"; cat "$p"; fi; done
+            git hash-object godot/tests/open_grass_current_native_diagnostic.gd godot/tools/run_current_named_grass_native_diagnostic.py godot/tools/guard_hosted_grass_proof.py godot/tools/current_named_grass_native_manifest.json godot/tools/select_current_named_grass_software_vulkan.py godot/tools/verify_current_named_grass_native_pngs.py godot/tools/run_current_named_grass_tracked_step.sh godot/assets/impact_fx/contact_chips.png.import
+            sha256sum godot/tools/current_named_grass_native_manifest.json
+          } 2>&1 | tee review/source-runner.txt
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+      - name: Exact Godot and dynamically observed actual isolated software Vulkan
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools time unzip python3-pil
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers vulkan-tools time unzip python3-pil | tee review/packages.txt
+          /usr/bin/python3 -c 'from PIL import Image, ImageChops, ImageStat'
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          "$G" --version | tee review/godot-version.txt
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          /usr/bin/python3 godot/tools/select_current_named_grass_software_vulkan.py --output review/software-vulkan | tee review/software-selection.log
+          icd="$(/usr/bin/python3 -c 'import json;print(json.load(open("review/software-vulkan/selected-vulkan-device.json"))["icd"])')"
+          test -f "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Exact source and bounded headless import with raw tracked guard
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          bash godot/tools/run_current_named_grass_tracked_step.sh import review bash -c '
+            set -euo pipefail
+            /usr/bin/python3 godot/tools/run_current_named_grass_native_diagnostic.py --godot "$GODOT" --expected-revision "$SOURCE_SHA" --output "$RUNNER_TEMP/unused-dry" --gpu-selection "$PWD/review/software-vulkan/selected-vulkan-device.json" --gpu-summary "$PWD/review/software-vulkan/selected-vulkan-summary.log" > review/dry-plan.json
+            exec /usr/bin/python3 godot/tools/guard_hosted_grass_proof.py --output review/import-memory.jsonl --deadline-s 300 -- /usr/bin/time -v -o review/import-time.txt "$GODOT" --headless --path godot --editor --import
+          '
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/import.log; then echo validation_exit=1 > review/import-validation-exit.txt; exit 1; fi
+          echo validation_exit=0 > review/import-validation-exit.txt
+          set +e
+          /usr/bin/python3 godot/tools/run_current_named_grass_native_diagnostic.py --godot "$GODOT" --expected-revision "$SOURCE_SHA" --output "$RUNNER_TEMP/unused-dry" --gpu-selection "$PWD/review/software-vulkan/selected-vulkan-device.json" --gpu-summary "$PWD/review/software-vulkan/selected-vulkan-summary.log" > review/post-import-dry-plan.json 2>&1
+          rc=$?
+          set -e
+          printf 'post_source_preflight_exit=%s\n' "$rc" > review/post-import-source-exit.txt
+          test "$rc" = 0
+      - name: Actual one positive native 720p contact-frame diagnostic
+        id: native
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          bash godot/tools/run_current_named_grass_tracked_step.sh native review /usr/bin/python3 godot/tools/guard_hosted_grass_proof.py --output review/native-memory.jsonl --deadline-s 340 -- \
+            xvfb-run -a -s '-screen 0 1280x720x24' bash -c 'set -euo pipefail; vulkaninfo --summary > "$1" 2>&1; shift; exec "$@"' bash "$PWD/review/vulkaninfo.log" \
+            /usr/bin/python3 godot/tools/run_current_named_grass_native_diagnostic.py --godot "$GODOT" --expected-revision "$SOURCE_SHA" --output "$PWD/review/grass-native" --gpu-selection "$PWD/review/software-vulkan/selected-vulkan-device.json" --gpu-summary "$PWD/review/vulkaninfo.log" --execute-native
+      - name: Independent full PNG decode and raw contact comparison
+        if: always()
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          if [[ ! -d review/grass-native ]]; then printf 'no native output directory; native step did not produce frames\n' > review/independent-decoder-exit.txt; exit 0; fi
+          set +e
+          /usr/bin/python3 godot/tools/verify_current_named_grass_native_pngs.py --root "$PWD/review/grass-native" --expected-revision "$SOURCE_SHA" 2>&1 | tee review/independent-decoder.log
+          codes=("${PIPESTATUS[@]}")
+          set -e
+          printf 'decoder_exit=%s\ntee_exit=%s\n' "${codes[0]}" "${codes[1]}" > review/independent-decoder-exit.txt
+          test "${codes[0]}" = 0 && test "${codes[1]}" = 0
+      - name: Final tracked source evidence regardless of prior failure
+        if: always()
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then printf 'no checkout; final tracked snapshot unavailable\n' > review/final-source-exit.txt; exit 0; fi
+          set +e
+          git status --porcelain --untracked-files=no > review/final-tracked-status.txt; s=$?
+          git diff --binary HEAD -- > review/final-tracked.patch; d=$?
+          git diff --cached --binary HEAD -- > review/final-staged.patch; c=$?
+          set -e
+          printf 'status_exit=%s\npatch_exit=%s\nstaged_exit=%s\n' "$s" "$d" "$c" > review/final-source-exit.txt
+          test "$s" = 0 && test "$d" = 0 && test "$c" = 0
+          test ! -s review/final-tracked-status.txt && test ! -s review/final-tracked.patch && test ! -s review/final-staged.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-current-named-open-grass-native-diagnostic-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            review/
+            !review/**/isolated-profile/**
