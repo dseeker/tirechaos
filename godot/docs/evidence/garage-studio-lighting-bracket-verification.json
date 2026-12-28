@@ -1,0 +1,1947 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "actual_native_pixels_captured": 0,
+  "rendered_qualification": false,
+  "source_only": true,
+  "arms": {
+    "direct": {
+      "canonical_geometry": [
+        {
+          "actual_mesh_signature": "d025141f3b7863af13fa0e498018ef62f01c752242e1ecea7b0db8a5e83ffcd8",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "design": 0,
+          "fitting_id": "stock",
+          "fitting_instance_count": 0,
+          "fitting_level": 0,
+          "fitting_materials": [],
+          "fitting_primitive_signatures": [],
+          "fov": 46.0,
+          "id": "child_bike",
+          "livery_index": -1,
+          "mass_kg": 0.36,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.1525",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.023, 0.021)",
+              "compound_roughness": "0.73",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "-1",
+              "livery_ink": "(0.262251, 0.287441, 0.300544)",
+              "livery_masks": "<null>",
+              "livery_neutral": "true",
+              "livery_primary": "(0.184475, 0.208637, 0.223228)",
+              "livery_secondary": "(0.095307, 0.107023, 0.111932)",
+              "look_index": "0",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.2075",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.86, 0.61, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.055"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 0.2075,
+          "reported_support": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "d025141f3b7863af13fa0e498018ef62f01c752242e1ecea7b0db8a5e83ffcd8",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "design": 1,
+          "fitting_id": "traction_lugs",
+          "fitting_instance_count": 40,
+          "fitting_level": 1,
+          "fitting_materials": [
+            {
+              "color": "(0.1608, 0.1765, 0.1804, 1.0)",
+              "metallic": 0.0799999982118607,
+              "roughness": 0.720000028610229
+            }
+          ],
+          "fitting_primitive_signatures": [
+            "27d21f8275aa296ae19b8209fa3ecc6adaa1f717cde89d33efce833762cba08d"
+          ],
+          "fov": 46.0,
+          "id": "child_bike",
+          "livery_index": 0,
+          "mass_kg": 0.36,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.1525",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.023, 0.021)",
+              "compound_roughness": "0.73",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "0",
+              "livery_ink": "(0.806952, 0.730461, 0.651406)",
+              "livery_masks": "res://assets/career_tires/livery/sidewall_livery_masks.png",
+              "livery_neutral": "true",
+              "livery_primary": "(0.55834, 0.068478, 0.05448)",
+              "livery_secondary": "(0.879622, 0.47932, 0.114435)",
+              "look_index": "0",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.2075",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.86, 0.61, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.055"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 0.2075,
+          "reported_support": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "f0d8ada7def5a13fab24027607cdcf58ffef0b9ecc539783ded3ec4eb1661cef",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.317499995231628,
+            0.0
+          ],
+          "design": 0,
+          "fitting_id": "stock",
+          "fitting_instance_count": 0,
+          "fitting_level": 0,
+          "fitting_materials": [],
+          "fitting_primitive_signatures": [],
+          "fov": 46.0,
+          "id": "luxury_car",
+          "livery_index": -1,
+          "mass_kg": 9.98,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.2159",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.024, 0.026)",
+              "compound_roughness": "0.55",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "-1",
+              "livery_ink": "(0.262251, 0.287441, 0.300544)",
+              "livery_masks": "<null>",
+              "livery_neutral": "true",
+              "livery_primary": "(0.184475, 0.208637, 0.223228)",
+              "livery_secondary": "(0.095307, 0.107023, 0.111932)",
+              "look_index": "5",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.3175",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.76, 0.52, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.226"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.317499995231628,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 0.3175,
+          "reported_support": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "f0d8ada7def5a13fab24027607cdcf58ffef0b9ecc539783ded3ec4eb1661cef",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.317499995231628,
+            0.0
+          ],
+          "design": 1,
+          "fitting_id": "ice_studs",
+          "fitting_instance_count": 120,
+          "fitting_level": 1,
+          "fitting_materials": [
+            {
+              "color": "(0.6157, 0.651, 0.6667, 1.0)",
+              "metallic": 0.899999976158142,
+              "roughness": 0.280000001192093
+            }
+          ],
+          "fitting_primitive_signatures": [
+            "473c6a20bc163251f99e4af1aebeb29b6b4531a927e910a2d3bffa7ab070625f"
+          ],
+          "fov": 46.0,
+          "id": "luxury_car",
+          "livery_index": 10,
+          "mass_kg": 9.98,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.2159",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.024, 0.026)",
+              "compound_roughness": "0.55",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "10",
+              "livery_ink": "(0.768151, 0.791298, 0.768151)",
+              "livery_masks": "res://assets/career_tires/livery/sidewall_livery_masks.png",
+              "livery_neutral": "true",
+              "livery_primary": "(0.341914, 0.423268, 0.473532)",
+              "livery_secondary": "(0.0865, 0.147027, 0.250158)",
+              "look_index": "5",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.3175",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.76, 0.52, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.226"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.317499995231628,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 0.3175,
+          "reported_support": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "12daed103755890c48729cbb23ecfbaffcf69b370c2855b280eb19bb163dfc30",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            2.01449990272522,
+            0.0
+          ],
+          "design": 0,
+          "fitting_id": "stock",
+          "fitting_instance_count": 0,
+          "fitting_level": 0,
+          "fitting_materials": [],
+          "fitting_primitive_signatures": [],
+          "fov": 46.0,
+          "id": "ultra_mining_truck",
+          "livery_index": -1,
+          "mass_kg": 4700.0,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.8001",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.034, 0.032, 0.029)",
+              "compound_roughness": "0.81",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "-1",
+              "livery_ink": "(0.262251, 0.287441, 0.300544)",
+              "livery_masks": "<null>",
+              "livery_neutral": "true",
+              "livery_primary": "(0.184475, 0.208637, 0.223228)",
+              "livery_secondary": "(0.095307, 0.107023, 0.111932)",
+              "look_index": "14",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "2.0145",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.91, 0.98, 1.0, 0.15)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "1.495"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            2.01449990272522,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 2.0145,
+          "reported_support": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "12daed103755890c48729cbb23ecfbaffcf69b370c2855b280eb19bb163dfc30",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            2.01449990272522,
+            0.0
+          ],
+          "design": 1,
+          "fitting_id": "snow_chains",
+          "fitting_instance_count": 338,
+          "fitting_level": 1,
+          "fitting_materials": [
+            {
+              "color": "(0.5216, 0.5529, 0.5569, 1.0)",
+              "metallic": 0.879999995231628,
+              "roughness": 0.340000003576279
+            }
+          ],
+          "fitting_primitive_signatures": [
+            "3f7bde4074f64c840148e9e9f7b8a6955bfe0a63e869756d8545ea540deedeb2"
+          ],
+          "fov": 46.0,
+          "id": "ultra_mining_truck",
+          "livery_index": 28,
+          "mass_kg": 4700.0,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.8001",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.034, 0.032, 0.029)",
+              "compound_roughness": "0.81",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "28",
+              "livery_ink": "(0.806952, 0.73791, 0.571125)",
+              "livery_masks": "res://assets/career_tires/livery/sidewall_livery_masks.png",
+              "livery_neutral": "true",
+              "livery_primary": "(0.08022, 0.212231, 0.386429)",
+              "livery_secondary": "(0.545724, 0.361307, 0.082283)",
+              "look_index": "14",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "2.0145",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.91, 0.98, 1.0, 0.15)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "1.495"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            2.01449990272522,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 2.0145,
+          "reported_support": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        }
+      ],
+      "arm_results": {
+        "base": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "537d7bd2c00cd495c173cde78e94b607f4530befcc1a4c153f19bb91538237e2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.819999992847443,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 3500.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 1400.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "50e6560e18e73b298f2f7d85451b85ef383948756f9110ff84d44e7428ded651"
+        },
+        "ambient": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "537d7bd2c00cd495c173cde78e94b607f4530befcc1a4c153f19bb91538237e2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.540000021457672,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 3500.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 1400.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "5f0846abf352238ec15579dd7686f49a7df2318940cc5c5abab5a1f6f20c2f62"
+        },
+        "rim": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "537d7bd2c00cd495c173cde78e94b607f4530befcc1a4c153f19bb91538237e2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.540000021457672,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 4300.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2600.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "a275b448c55bfb8953e422bc3337e735e8c6a4b22970e807c623471a69bef11b"
+        },
+        "negative": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "537d7bd2c00cd495c173cde78e94b607f4530befcc1a4c153f19bb91538237e2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.819999992847443,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 3500.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 1400.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "50e6560e18e73b298f2f7d85451b85ef383948756f9110ff84d44e7428ded651"
+        }
+      },
+      "baseline_negative_entire_log_identical": true
+    },
+    "composed": {
+      "canonical_geometry": [
+        {
+          "actual_mesh_signature": "d025141f3b7863af13fa0e498018ef62f01c752242e1ecea7b0db8a5e83ffcd8",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "design": 0,
+          "fitting_id": "stock",
+          "fitting_instance_count": 0,
+          "fitting_level": 0,
+          "fitting_materials": [],
+          "fitting_primitive_signatures": [],
+          "fov": 46.0,
+          "id": "child_bike",
+          "livery_index": -1,
+          "mass_kg": 0.36,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.1525",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.023, 0.021)",
+              "compound_roughness": "0.73",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "-1",
+              "livery_ink": "(0.262251, 0.287441, 0.300544)",
+              "livery_masks": "<null>",
+              "livery_neutral": "true",
+              "livery_primary": "(0.184475, 0.208637, 0.223228)",
+              "livery_secondary": "(0.095307, 0.107023, 0.111932)",
+              "look_index": "0",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.2075",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.86, 0.61, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.055"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 0.2075,
+          "reported_support": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "d025141f3b7863af13fa0e498018ef62f01c752242e1ecea7b0db8a5e83ffcd8",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "design": 1,
+          "fitting_id": "traction_lugs",
+          "fitting_instance_count": 40,
+          "fitting_level": 1,
+          "fitting_materials": [
+            {
+              "color": "(0.1608, 0.1765, 0.1804, 1.0)",
+              "metallic": 0.0799999982118607,
+              "roughness": 0.720000028610229
+            }
+          ],
+          "fitting_primitive_signatures": [
+            "27d21f8275aa296ae19b8209fa3ecc6adaa1f717cde89d33efce833762cba08d"
+          ],
+          "fov": 46.0,
+          "id": "child_bike",
+          "livery_index": 0,
+          "mass_kg": 0.36,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.1525",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.023, 0.021)",
+              "compound_roughness": "0.73",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "0",
+              "livery_ink": "(0.806952, 0.730461, 0.651406)",
+              "livery_masks": "res://assets/career_tires/livery/sidewall_livery_masks.png",
+              "livery_neutral": "true",
+              "livery_primary": "(0.55834, 0.068478, 0.05448)",
+              "livery_secondary": "(0.879622, 0.47932, 0.114435)",
+              "look_index": "0",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.2075",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.86, 0.61, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.055"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.207499995827675,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [
+            "91520b720740898860c8e6421815b58e1fbb75aba09214bb2708352b17cc8c84"
+          ],
+          "radius_m": 0.2075,
+          "reported_support": [
+            [
+              -0.207388892769814,
+              -0.207499995827675,
+              -0.0274999998509884
+            ],
+            [
+              0.414888888597488,
+              0.41499999165535,
+              0.0549999997019768
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "f0d8ada7def5a13fab24027607cdcf58ffef0b9ecc539783ded3ec4eb1661cef",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.317499995231628,
+            0.0
+          ],
+          "design": 0,
+          "fitting_id": "stock",
+          "fitting_instance_count": 0,
+          "fitting_level": 0,
+          "fitting_materials": [],
+          "fitting_primitive_signatures": [],
+          "fov": 46.0,
+          "id": "luxury_car",
+          "livery_index": -1,
+          "mass_kg": 9.98,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.2159",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.024, 0.026)",
+              "compound_roughness": "0.55",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "-1",
+              "livery_ink": "(0.262251, 0.287441, 0.300544)",
+              "livery_masks": "<null>",
+              "livery_neutral": "true",
+              "livery_primary": "(0.184475, 0.208637, 0.223228)",
+              "livery_secondary": "(0.095307, 0.107023, 0.111932)",
+              "look_index": "5",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.3175",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.76, 0.52, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.226"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.317499995231628,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 0.3175,
+          "reported_support": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "f0d8ada7def5a13fab24027607cdcf58ffef0b9ecc539783ded3ec4eb1661cef",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            0.321117490530014,
+            0.0
+          ],
+          "design": 1,
+          "fitting_id": "ice_studs",
+          "fitting_instance_count": 120,
+          "fitting_level": 1,
+          "fitting_materials": [
+            {
+              "color": "(0.6157, 0.651, 0.6667, 1.0)",
+              "metallic": 0.899999976158142,
+              "roughness": 0.280000001192093
+            }
+          ],
+          "fitting_primitive_signatures": [
+            "473c6a20bc163251f99e4af1aebeb29b6b4531a927e910a2d3bffa7ab070625f"
+          ],
+          "fov": 46.0,
+          "id": "luxury_car",
+          "livery_index": 10,
+          "mass_kg": 9.98,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.2159",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.024, 0.024, 0.026)",
+              "compound_roughness": "0.55",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "10",
+              "livery_ink": "(0.768151, 0.791298, 0.768151)",
+              "livery_masks": "res://assets/career_tires/livery/sidewall_livery_masks.png",
+              "livery_neutral": "true",
+              "livery_primary": "(0.341914, 0.423268, 0.473532)",
+              "livery_secondary": "(0.0865, 0.147027, 0.250158)",
+              "look_index": "5",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "0.3175",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.76, 0.52, -1.0, 0.0)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "0.226"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -0.317499995231628,
+              -0.317499995231628,
+              -0.112999998033047
+            ],
+            [
+              0.634999990463257,
+              0.634999990463257,
+              0.225999996066093
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            0.321117490530014,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [
+            "9594b47683d2d45a19ca48ca905a4abb33aff3783994cb9b2832c51195c56583"
+          ],
+          "radius_m": 0.3175,
+          "reported_support": [
+            [
+              -0.321117490530014,
+              -0.321117490530014,
+              -0.112999998033047
+            ],
+            [
+              0.642235040664673,
+              0.642235040664673,
+              0.225999996066093
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "12daed103755890c48729cbb23ecfbaffcf69b370c2855b280eb19bb163dfc30",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            2.01449990272522,
+            0.0
+          ],
+          "design": 0,
+          "fitting_id": "stock",
+          "fitting_instance_count": 0,
+          "fitting_level": 0,
+          "fitting_materials": [],
+          "fitting_primitive_signatures": [],
+          "fov": 46.0,
+          "id": "ultra_mining_truck",
+          "livery_index": -1,
+          "mass_kg": 4700.0,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.8001",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.034, 0.032, 0.029)",
+              "compound_roughness": "0.81",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "-1",
+              "livery_ink": "(0.262251, 0.287441, 0.300544)",
+              "livery_masks": "<null>",
+              "livery_neutral": "true",
+              "livery_primary": "(0.184475, 0.208637, 0.223228)",
+              "livery_secondary": "(0.095307, 0.107023, 0.111932)",
+              "look_index": "14",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "2.0145",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.91, 0.98, 1.0, 0.15)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "1.495"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            2.01449990272522,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [],
+          "radius_m": 2.0145,
+          "reported_support": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        },
+        {
+          "actual_mesh_signature": "12daed103755890c48729cbb23ecfbaffcf69b370c2855b280eb19bb163dfc30",
+          "camera_eye": [
+            0.0,
+            1.64999997615814,
+            7.25
+          ],
+          "camera_target": [
+            0.0,
+            2.13291192054749,
+            0.0
+          ],
+          "design": 1,
+          "fitting_id": "snow_chains",
+          "fitting_instance_count": 338,
+          "fitting_level": 1,
+          "fitting_materials": [
+            {
+              "color": "(0.5216, 0.5529, 0.5569, 1.0)",
+              "metallic": 0.879999995231628,
+              "roughness": 0.340000003576279
+            }
+          ],
+          "fitting_primitive_signatures": [
+            "3f7bde4074f64c840148e9e9f7b8a6955bfe0a63e869756d8545ea540deedeb2"
+          ],
+          "fov": 46.0,
+          "id": "ultra_mining_truck",
+          "livery_index": 28,
+          "mass_kg": 4700.0,
+          "material_state": {
+            "parameters": {
+              "bead_radius": "0.8001",
+              "class_photo_residual": "res://assets/career_tires/source_art/rubber_class_photo_residual.png",
+              "compound_albedo": "(0.034, 0.032, 0.029)",
+              "compound_roughness": "0.81",
+              "contact_patch_a": "<null>",
+              "contact_patch_b": "<null>",
+              "contact_point_a": "<null>",
+              "contact_point_b": "<null>",
+              "contact_registration": "<null>",
+              "livery_index": "28",
+              "livery_ink": "(0.806952, 0.73791, 0.571125)",
+              "livery_masks": "res://assets/career_tires/livery/sidewall_livery_masks.png",
+              "livery_neutral": "true",
+              "livery_primary": "(0.08022, 0.212231, 0.386429)",
+              "livery_secondary": "(0.545724, 0.361307, 0.082283)",
+              "look_index": "14",
+              "photo_residual": "res://assets/career_tires/source_art/rubber_photo_residual.png",
+              "radius": "2.0145",
+              "scan_arm": "res://assets/tires/tire_scan_arm.jpg",
+              "scan_color": "res://assets/tires/tire_scan_color.jpg",
+              "scan_normal": "res://assets/tires/tire_scan_normal.png",
+              "side_atlas": "res://assets/career_tires/career_sidewall.png",
+              "soil_sectors": "",
+              "source_art_profile": "(0.91, 0.98, 1.0, 0.15)",
+              "source_art_v1": "true",
+              "source_art_v2": "true",
+              "thermal_char": "<null>",
+              "thermal_heat": "<null>",
+              "tire_scan_arm": "<null>",
+              "tire_scan_color": "<null>",
+              "tire_scan_enabled": "<null>",
+              "tire_scan_normal": "<null>",
+              "tread_atlas": "res://assets/career_tires/career_tread.png",
+              "width": "1.495"
+            },
+            "source_sha256": "bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          },
+          "mesh_bounds": [
+            [
+              -2.01354551315308,
+              -2.01449990272522,
+              -0.747500002384186
+            ],
+            [
+              4.02709102630615,
+              4.02899980545044,
+              1.49500000476837
+            ]
+          ],
+          "mesh_position": [
+            0.0,
+            2.13291192054749,
+            0.0
+          ],
+          "mesh_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "preview_pose_signatures": [
+            "cd6ea2552a2d2eb3639382b084a771e8ecd872501329d1b972f47b4e427cdf9c"
+          ],
+          "radius_m": 2.0145,
+          "reported_support": [
+            [
+              -2.13291192054749,
+              -2.13291192054749,
+              -0.747500002384186
+            ],
+            [
+              4.26582431793213,
+              4.26582431793213,
+              1.49500000476837
+            ]
+          ],
+          "shader": "res://shaders/career_tire_preview.gdshader",
+          "support_floor_contact_y": 0.0,
+          "viewport": [
+            960,
+            540
+          ],
+          "yaw": 0.471238911151886
+        }
+      ],
+      "arm_results": {
+        "base": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "8fdeb4aedf8d1a7f9d624596c65f0d57989803ad4ad7977a688c58587969a0d2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.819999992847443,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 3500.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 1400.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "f8647821f5a17c2f8486c67ab5a9f2e3218a049dd96d17b14772104ade45dd88"
+        },
+        "ambient": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "8fdeb4aedf8d1a7f9d624596c65f0d57989803ad4ad7977a688c58587969a0d2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.540000021457672,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 3500.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 1400.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "043d2e3a0837596e8e38273584bc245ae67b809dee038a21e354afd66d828201"
+        },
+        "rim": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "8fdeb4aedf8d1a7f9d624596c65f0d57989803ad4ad7977a688c58587969a0d2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.540000021457672,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 4300.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2600.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "1a36abae2eb5ec3193f33acb40acb92274f65726d60953a475c992aee7b0a1d2"
+        },
+        "negative": {
+          "assertions": 26,
+          "geometry_and_material_sha256": "8fdeb4aedf8d1a7f9d624596c65f0d57989803ad4ad7977a688c58587969a0d2",
+          "geometry_material_camera_exact": true,
+          "settings": {
+            "ambient": 0.819999992847443,
+            "aperture": 8.0,
+            "background_intensity": 2200.0,
+            "contact_lumens": 35000.0,
+            "contact_pos": [
+              -2.0,
+              7.5,
+              3.79999995231628
+            ],
+            "contact_shadows": true,
+            "floor": "(0.3216, 0.3765, 0.4118, 1.0)",
+            "hdr": "res://assets/career_tires/source_art/studio_small_09_1k.hdr",
+            "iso": 280.0,
+            "lights": [
+              {
+                "bias": 0.025000000372529,
+                "color": "(0.9843, 0.9725, 0.949, 1.0)",
+                "energy": 1.0,
+                "lux": 3500.0,
+                "normal_bias": 0.25,
+                "rotation": [
+                  -36.0,
+                  -43.9999961853027,
+                  0.0
+                ],
+                "shadows": true
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9176, 0.949, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 2200.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -21.9999980926514,
+                  137.999984741211,
+                  0.0
+                ],
+                "shadows": false
+              },
+              {
+                "bias": 0.100000001490116,
+                "color": "(0.9804, 1.0, 1.0, 1.0)",
+                "energy": 1.0,
+                "lux": 1400.0,
+                "normal_bias": 2.0,
+                "rotation": [
+                  -53.9999961853027,
+                  69.9999923706055,
+                  0.0
+                ],
+                "shadows": false
+              }
+            ],
+            "marker": [
+              -2.3199999332428,
+              0.0,
+              0.100000001490116
+            ],
+            "reflection_source": 2,
+            "shutter": 100.0,
+            "sky_contribution": 1.0,
+            "tonemap": 2
+          },
+          "whole_log_sha256": "f8647821f5a17c2f8486c67ab5a9f2e3218a049dd96d17b14772104ade45dd88"
+        }
+      },
+      "baseline_negative_entire_log_identical": true
+    }
+  },
+  "prior_regressions": {
+    "eye-base": {
+      "assertions": 110,
+      "whole_log_exact": true,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "eye-ambient": {
+      "assertions": 110,
+      "whole_log_exact": true,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "eye-rim": {
+      "assertions": 110,
+      "whole_log_exact": true,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "eye-negative": {
+      "assertions": 110,
+      "whole_log_exact": true,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "showroom": {
+      "assertions": 25,
+      "whole_log_exact": true,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d"
+    },
+    "fitting": {
+      "assertions": 28,
+      "whole_log_exact": true,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362"
+    },
+    "thumbnail_provenance": {
+      "assertions": 229,
+      "actual_card_images": 45
+    }
+  },
+  "verified_unchanged_asset_source_blobs": 163,
+  "verified_existing_card_images": 45,
+  "direct_assertions": 826,
+  "composed_support_assertions": 104,
+  "headless_capture_refused": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nREFUSE PIXEL CAPTURE: actual native Forward+ and exact source SHA required\n",
+  "native_validator_rejected_no_software_gpu_evidence": "Software-native gate requires observed Mesa CPU Vulkan device identity; not a user GPU claim\n",
+  "native_workflow_draft_inactive": "godot/docs/QA-STUDIO-LIGHTING-BRACKET-WORKFLOW-REVIEW.yml"
+}

@@ -6,6 +6,7 @@ extends SubViewportContainer
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
 const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
+const LightingReview=preload("res://scripts/garage_studio_lighting_review.gd")
 # Actual floor-relative human eye. No per-class camera position, FOV, zoom,
 # distance or mesh normalization. Only pitch toward the real tire center.
 const HUMAN_EYE=Vector3(0.,1.65,7.25)
@@ -36,6 +37,7 @@ var local_support:AABB
 var target_center:=Vector3.ZERO
 var primary_key:DirectionalLight3D
 var contact_key:SpotLight3D
+var lighting_review_arm:=LightingReview.Arm.BASELINE
 func _ready()->void:
 	mouse_filter=MOUSE_FILTER_IGNORE
 	stretch=true
@@ -67,8 +69,11 @@ func _ready()->void:
 		world.camera_attributes=exposure
 	var observed_studio:=SourceStudio.enabled()
 	if observed_studio:SourceStudio.apply(env,world,physical)
+	lighting_review_arm=LightingReview.effective(OS.get_cmdline_user_args(),observed_studio,physical,RenderingServer.get_current_rendering_method(),OS.has_feature("web"))
+	if lighting_review_arm!=LightingReview.Arm.BASELINE:env.ambient_light_energy=LightingReview.REVIEW_AMBIENT
 	scene.add_child(world)
 	var lights:=SourceStudio.lamps() if observed_studio else [[Vector3(-36,-44,0),Color("#f9f7f2"),3.1,52000.0],[Vector3(-22,138,0),Color("#8ec9ff"),4.4,65000.0],[Vector3(-54,70,0),Color("#fcfffa"),1.65,25000.0]]
+	if lighting_review_arm==LightingReview.Arm.KEY_RIM:lights=LightingReview.lamps(lights,lighting_review_arm)
 	for lamp in lights:
 		var light:=DirectionalLight3D.new()
 		light.rotation_degrees=lamp[0]
