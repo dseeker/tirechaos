@@ -15,6 +15,8 @@ var stage:=0
 var material:ShaderMaterial
 var trails:OpenGrassTreadAtlas
 var clock:=0.
+var contact_ground:ShaderMaterial
+var ground_contact_requested:=false
 var total_candidate_queries:=0
 var exact_root_queries:=0
 func configure(owner:Node)->void:
@@ -33,6 +35,33 @@ func configure(owner:Node)->void:
  material.set_shader_parameter("close_fade",eco._stable_ranges(2))
  material.set_shader_parameter("page_index",trails.page_index_texture);material.set_shader_parameter("page_index_min",Vector2(trails.page_index_min));material.set_shader_parameter("tread_atlas",trails.texture);material.set_shader_parameter("atlas_columns",trails.columns)
  material.set_shader_parameter("tread_pages",trails.uploaded_metadata);material.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN);material.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
+ # A separate, negative-wins dependent opt-in. Unsupported live terrain
+ # materials cannot report a working bridge or receive stray parameters.
+ var args:=OS.get_cmdline_user_args()
+ ground_contact_requested="--open-grass-ground-contact" in args and not "--no-open-grass-ground-contact" in args
+ var ground:ShaderMaterial=world.ground_material
+ if ground_contact_requested and ground!=null and ground.shader!=null and ground.shader.resource_path in ["res://shaders/regional_landcover.gdshader","res://shaders/regional_landcover_web.gdshader","res://shaders/irish_mapped_landcover.gdshader","res://shaders/irish_mapped_landcover_compat.gdshader"]:
+  contact_ground=ground
+  _bind_contact_ground()
+  # Match the short turf beneath individual blades. Irish field is shorter
+  # and less fluorescent; Highland retains its more muted dry grass.
+  material.set_shader_parameter("root_color",Color(.28,.33,.15) if stage==0 else Color(.34,.40,.20))
+  material.set_shader_parameter("tip_color",Color(.44,.53,.24) if stage==0 else Color(.47,.53,.26))
+  material.set_shader_parameter("dry_color",Color(.50,.48,.28) if stage==0 else Color(.57,.53,.32))
+  material.set_shader_parameter("blade_height",(.165 if stage==0 else .19) if low else (.175 if stage==0 else .23))
+  material.set_shader_parameter("blade_width",.014 if not low else .015)
+func _bind_contact_ground()->void:
+ contact_ground.set_shader_parameter("page_index",trails.page_index_texture)
+ contact_ground.set_shader_parameter("page_index_min",Vector2(trails.page_index_min))
+ contact_ground.set_shader_parameter("tread_atlas",trails.texture)
+ contact_ground.set_shader_parameter("atlas_columns",trails.columns)
+ contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
+ contact_ground.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN)
+ contact_ground.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
+ contact_ground.set_shader_parameter("trail_now",trails.now)
+ contact_ground.set_shader_parameter("meadow_turf_calibration",true)
+ contact_ground.set_shader_parameter("open_grass_ground_contact",true)
+
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
   var rings:PackedFloat32Array=PackedFloat32Array([0.,.55]) if low and layer>=1 else PROFILES[layer]
@@ -100,5 +129,8 @@ func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:trails.o
 func step(delta:float,eye:Vector3)->void:
  clock+=delta;trails.step(delta,eye,low)
  material.set_shader_parameter("grass_clock",clock);material.set_shader_parameter("trail_now",trails.now);material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
+ if is_instance_valid(contact_ground):
+  contact_ground.set_shader_parameter("trail_now",trails.now)
+  contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
