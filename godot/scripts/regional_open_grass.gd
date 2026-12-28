@@ -24,6 +24,14 @@ var corner_cache_active:=false
 var corner_cache_cells:=0
 var corner_cache_unique:=0
 var corner_cache_roots:=0
+const HABITAT_SAMPLE_LIMIT:=4096
+var habitat_cache_requested:=false
+var habitat_cache_active:=false
+var habitat_cache_hits:=0
+var habitat_cache_misses:=0
+var habitat_cache_resets:=0
+var habitat_sample_cache:Dictionary={}
+var habitat_source_id:=0
 func configure(owner:Node)->void:
  eco=owner;world=eco.world;geo=eco.geo;profile=eco.profile;low=eco.low;stage=eco.stage
  trails=OpenGrassTreadAtlas.new(low);trails.configure_index(Rect2(profile.minimum,profile.dimensions()))
@@ -48,6 +56,10 @@ func configure(owner:Node)->void:
  # inherited integer fine-grid diagonal; unknown overrides fail closed.
  var source_path:String=profile.get_script().resource_path
  corner_cache_active=corner_cache_requested and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args and profile.fine_spacing_m>0 and source_path in ["res://scripts/regional_terrain_scale.gd","res://scripts/irish_regional_terrain.gd","res://scripts/irish_mapped_terrain.gd"]
+ habitat_cache_requested="--open-grass-habitat-cache" in args and not "--no-open-grass-habitat-cache" in args
+ habitat_cache_active=habitat_cache_requested and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args and source_path in ["res://scripts/regional_terrain_scale.gd","res://scripts/irish_regional_terrain.gd","res://scripts/irish_mapped_terrain.gd"] and _known_habitat_source()
+ habitat_sample_cache.clear();habitat_cache_hits=0;habitat_cache_misses=0;habitat_cache_resets=0
+ habitat_source_id=geo.landcover.get_instance_id() if habitat_cache_active else 0
  ground_contact_requested="--open-grass-ground-contact" in args and not "--no-open-grass-ground-contact" in args
  var ground:ShaderMaterial=world.ground_material
  if ground_contact_requested and ground!=null and ground.shader!=null and ground.shader.resource_path in ["res://shaders/regional_landcover.gdshader","res://shaders/regional_landcover_web.gdshader","res://shaders/irish_mapped_landcover.gdshader","res://shaders/irish_mapped_landcover_compat.gdshader"]:
@@ -101,12 +113,34 @@ func _site(p:Vector2)->Color:
  var density:=clampf(.20+.82*wet-1.10*cover.a,0.,.98)*smoothstep(.72,.91,n.y)
  if stage==1:density*=.68
  return Color(density,wet,cover.a,n.y)
+func _known_habitat_source()->bool:
+ if not is_instance_valid(geo.landcover):return false
+ var art_script:Script=geo.landcover.get_script()
+ if art_script==null:return false
+ var art_path:String=art_script.resource_path
+ if profile is IrishMappedTerrain:return profile.loaded and art_path=="res://scripts/irish_mapped_landcover_art.gd"
+ return art_path=="res://scripts/regional_landcover_art.gd"
+func _grid_site(p:Vector2)->Color:
+ # Exact immutable visual samples only. Contact acceptance uses _site
+ # directly, untouched by this bounded reuse cache.
+ if not habitat_cache_active:return _site(p)
+ if habitat_sample_cache.has(p):
+  habitat_cache_hits+=1
+  return habitat_sample_cache[p]
+ if habitat_sample_cache.size()>=HABITAT_SAMPLE_LIMIT:
+  habitat_sample_cache.clear();habitat_cache_resets+=1
+ var value:=_site(p)
+ habitat_sample_cache[p]=value;habitat_cache_misses+=1
+ return value
 func contact_habitat(p:Vector2)->bool:
  if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not eco._is_clear(p) or world.in_lake(p.x,p.y):return false
  if profile is IrishMappedTerrain and not profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:return false
  return _site(p).r>.045
 func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
  var result:Array[Dictionary]=[]
+ # Fail closed if a new owner is installed during future scene changes.
+ if habitat_cache_active and (not _known_habitat_source() or geo.landcover.get_instance_id()!=habitat_source_id or world.regional_profile!=profile):
+  habitat_cache_active=false;habitat_sample_cache.clear()
  var corner:=Vector2(key)*size
  var cell_corner_cache:Dictionary={} # owned by this one exact visual cell
  var step_m:float=([1.60,.34,.075] if low else [1.30,.29,.061])[layer]
@@ -115,7 +149,9 @@ func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
  # the actual collision triangulation height and exact map exclusion.
  var habitat_grid:=maxi(1,ceili(size/2.0));var samples:=PackedColorArray()
  for z in range(habitat_grid+1):
-  for x in range(habitat_grid+1):samples.append(_site(corner+Vector2(x,z)*size/float(habitat_grid)))
+  for x in range(habitat_grid+1):
+   var sample_p:=corner+Vector2(x,z)*size/float(habitat_grid)
+   samples.append(_grid_site(sample_p) if habitat_cache_active else _site(sample_p))
  var rng:=RandomNumberGenerator.new();rng.seed=73529+stage*19231+layer*2191+key.x*73856093+key.y*19349663
  for z in grid:
   for x in grid:
@@ -148,4 +184,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","corner_cache_requested":corner_cache_requested,"corner_cache_active":corner_cache_active,"corner_cache_cells":corner_cache_cells,"corner_cache_unique":corner_cache_unique,"corner_cache_roots":corner_cache_roots,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","corner_cache_requested":corner_cache_requested,"corner_cache_active":corner_cache_active,"corner_cache_cells":corner_cache_cells,"corner_cache_unique":corner_cache_unique,"corner_cache_roots":corner_cache_roots,"habitat_cache_requested":habitat_cache_requested,"habitat_cache_active":habitat_cache_active,"habitat_cache_entries":habitat_sample_cache.size(),"habitat_cache_hits":habitat_cache_hits,"habitat_cache_misses":habitat_cache_misses,"habitat_cache_resets":habitat_cache_resets,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
