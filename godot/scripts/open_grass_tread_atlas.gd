@@ -27,7 +27,8 @@ var upload_wait:=0.0
 var focus:=Vector2.ZERO
 var subject:=Vector2.ZERO
 var last_point:=Vector2.INF
-var last_frame:=-99
+var last_observation_tick:=-99
+var active_observation_tick:=0
 var last_id:=0
 var stats:Dictionary={"contacts":0,"stamps":0,"pixels":0,"uploads":0,"peak_pages":0,"evictions":0,"page_denials":0,"no_contact_frames":0,"unsupported_frames":0,"airborne_frames":0,"airborne_writes":0,"peak_strength":0.0,"last":{},"cell_m":CELL_M}
 func _init(low:bool=false)->void:
@@ -128,11 +129,18 @@ func _stamp(a:Vector2,b:Vector2,dir:Vector2,half_width:float,half_length:float,s
    row.touched=now;touched+=1
  if touched>0:changed=true;stats.pixels+=touched;stats.stamps+=1;stats.peak_strength=maxf(stats.peak_strength,strength)
  return touched
-func clear_contact()->void:last_point=Vector2.INF;last_frame=-99
+func clear_contact()->void:last_point=Vector2.INF;last_observation_tick=-99
 func observe(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,active:bool,habitat:Callable)->void:
- if not active or not is_instance_valid(tire):clear_contact();return
+ if not active or not is_instance_valid(tire):
+  clear_contact();active_observation_tick=0;return
  var frame:=Engine.get_physics_frames();var id:=tire.get_instance_id()
- if id!=last_id:clear_contact();last_id=id
+ if id!=last_id:clear_contact();last_id=id;active_observation_tick=0
+ # Only actual active solver observations drive continuity and the periodic
+ # stationary-contact cadence. Engine's global physics counter can advance
+ # while this game is paused (e.g. photo/cinematic review) without moving
+ # the tire or advancing atlas time. Keep that global frame diagnostic only.
+ active_observation_tick+=1
+
  var point:=Vector3.ZERO;var velocity:=Vector3.ZERO;var impulse:=0.;var slip:=0.;var dt:=0.;var count:=0;var raw_ground:=0
  for m in tire.surface_manifolds:
   if not is_instance_valid(m.collider) or m.collider!=world.surface or float(m.impulse)<=.00001:continue
@@ -161,14 +169,14 @@ func observe(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,active:
  var strength:=clampf(.18+.41*smoothstep(150.,18000.,pressure)+.17*smoothstep(0.,3.5,slip)+.20*sqrt(clampf(load,0.,2.)),.08,.97)
  var b:=Vector2(point.x,point.z);subject=b
  var a:=b
- if last_point.is_finite() and frame==last_frame+1 and last_point.distance_to(b)<=travel.length()*maxf(dt,.001)*2.1+maxf(.10,radius*.22):a=last_point
+ if last_point.is_finite() and active_observation_tick==last_observation_tick+1 and last_point.distance_to(b)<=travel.length()*maxf(dt,.001)*2.1+maxf(.10,radius*.22):a=last_point
  var moved:=a.distance_to(b)
  stats.contacts+=1
  var pixels:=0
- if moved>CELL_M*.35 or not last_point.is_finite() or frame%4==0:
+ if moved>CELL_M*.35 or not last_point.is_finite() or active_observation_tick%4==0:
   pixels=_stamp(a,b,dir,width*.5,half_length,strength)
- stats.last={"frame":frame,"point":LabTrace.vec(point),"direction":[dir.x,dir.y],"width_m":width,"nominal_width_m":nominal_width,"length_m":half_length*2.,"impulse_ns":impulse,"mass_kg":tire.mass,"load_ratio":load,"slip_mps":slip,"pressure_proxy_pa":pressure,"strength":strength,"pixels":pixels,"manifolds":count,"swept_m":moved,"stored":amount_at(b),"center_delta_m":point.distance_to(tire.global_position)}
- last_point=b;last_frame=frame
+ stats.last={"frame":frame,"active_observation_tick":active_observation_tick,"point":LabTrace.vec(point),"direction":[dir.x,dir.y],"width_m":width,"nominal_width_m":nominal_width,"length_m":half_length*2.,"impulse_ns":impulse,"mass_kg":tire.mass,"load_ratio":load,"slip_mps":slip,"pressure_proxy_pa":pressure,"strength":strength,"pixels":pixels,"manifolds":count,"swept_m":moved,"stored":amount_at(b),"center_delta_m":point.distance_to(tire.global_position)}
+ last_point=b;last_observation_tick=active_observation_tick
 func step(delta:float,eye:Vector3,low:bool)->void:
  now+=delta;focus=Vector2(eye.x,eye.z);upload_wait-=delta
  if upload_wait<=0.0 and changed:
@@ -189,4 +197,4 @@ func uploaded_amount_at(p:Vector2)->float:
  var cell:=Vector2i(((p-Vector2(key)*PAGE_M)/CELL_M).floor()).clamp(Vector2i.ZERO,Vector2i(CELLS-1,CELLS-1))
  return _amount(gpu.get_pixelv(_rect(slot).position+cell),uploaded_metadata[slot].z)
 func snapshot()->Dictionary:
- var result:=stats.duplicate(true);result["pages"]=pages.size();result["recovery_s"]=RECOVERY;result["now"]=now;result["atlas_columns"]=columns;result["page_index_size"]=Array([page_index.get_width(),page_index.get_height()]) if page_index else [];return result
+ var result:=stats.duplicate(true);result["pages"]=pages.size();result["recovery_s"]=RECOVERY;result["now"]=now;result["atlas_columns"]=columns;result["active_observation_tick"]=active_observation_tick;result["page_index_size"]=Array([page_index.get_width(),page_index.get_height()]) if page_index else [];return result
