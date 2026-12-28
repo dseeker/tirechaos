@@ -32,6 +32,7 @@ var offset_value:=0.
 var launch_enabled:=true
 var charging:=false
 var charge_elapsed:=0.
+var charge_focus_guard:=false
 var configured:=false
 var built:=false
 var aim_dial:AimDial
@@ -214,6 +215,7 @@ func _ready()->void:
 	var action_box:=VBoxContainer.new();action_column=action_box;action_box.custom_minimum_size.x=180;action_box.add_theme_constant_override("separation",4);row.add_child(action_box)
 	charge_button=_button("HOLD TO\nCHARGE",true);charge_button.custom_minimum_size=Vector2(180,58);charge_button.tooltip_text="Hold, watch the moving meter, release to launch. Max does not auto-fire.";action_box.add_child(charge_button)
 	charge_button.button_down.connect(_begin_charge);charge_button.button_up.connect(_release_charge)
+	charge_button.focus_exited.connect(func():if charging and charge_focus_guard:_cancel_charge())
 	set_button=_button("LAUNCH SET POWER");set_button.custom_minimum_size=Vector2(180,40);set_button.tooltip_text="Accessible manual launch using the exact displayed settings. No timing required.";action_box.add_child(set_button);set_button.pressed.connect(_manual_launch)
 	# Input help stays in tooltips and the mode's compact footer;
 	# the shot dock does not duplicate its own numerical readouts.
@@ -274,7 +276,7 @@ func _set_offset(value:float)->void:
 	_refresh()
 func _begin_charge()->void:
 	if not launch_enabled or charging:return
-	charging=true;charge_elapsed=0.;_set_power(power_min,true);set_process(true);_refresh()
+	charging=true;charge_focus_guard=charge_button.has_focus();charge_elapsed=0.;_set_power(power_min,true);set_process(true);_refresh()
 func _process(delta:float)->void:
 	if not charging:return
 	charge_elapsed+=maxf(0.,delta)
@@ -282,14 +284,21 @@ func _process(delta:float)->void:
 	_set_power(lerpf(power_min,power_max,ratio),true)
 func _release_charge()->void:
 	if not charging:return
-	charging=false;set_process(false);_refresh()
+	# Godot can emit button_up when a modal pause interrupts a held button.
+	# That is cancellation, not a deliberate release from the player.
+	if not is_inside_tree() or get_tree().paused or (charge_focus_guard and not charge_button.has_focus()):_cancel_charge();return
+	charging=false;charge_focus_guard=false;set_process(false);_refresh()
 	if launch_enabled:launch_requested.emit()
 func _manual_launch()->void:
-	if launch_enabled and not charging:launch_requested.emit()
+	if launch_enabled and not charging and is_inside_tree() and not get_tree().paused:launch_requested.emit()
 func _cancel_charge()->void:
-	charging=false;charge_elapsed=0.;set_process(false);_refresh()
+	charging=false;charge_focus_guard=false;charge_elapsed=0.;set_process(false);_refresh()
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT and charging:_cancel_charge()
+	if what not in [NOTIFICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:return
+	if charging:_cancel_charge()
+	# A paused/modal pointer release is no longer an active aim or meter drag.
+	if is_instance_valid(aim_dial):aim_dial.dragging=false
+	if is_instance_valid(power_meter):power_meter.dragging=false
 func _ratio(value:float,low:float,high:float)->float:
 	return clampf((value-low)/maxf(.001,high-low),0.,1.)
 func _layout_for_width()->void:
