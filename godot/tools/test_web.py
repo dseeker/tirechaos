@@ -329,6 +329,9 @@ def main():
                 else:
                     shadows=validate_shadow_projection(moving)
                     assert shadows['total_projected']>ready_shadow['total_projected'],shadows
+                if args.world_preview_full and not args.vegetation_legacy:
+                    assert all(moving['actual_experimental_adapters'][k] for k in ('surface_fx_textured','material_shard_tier','stable_regional_ground_stream')),moving
+                    assert moving['regional_ground_ecology']['stable_stream'],moving
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
                 if args.vegetation_smoke:
                     expected='false' if args.vegetation_legacy else 'true'

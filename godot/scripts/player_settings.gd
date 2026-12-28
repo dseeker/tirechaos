@@ -76,7 +76,7 @@ func load_settings() -> void:
 		if not journal.is_empty():
 			browser_journal_saved=true
 			if int(journal.revision)>experimental_revision:
-				experimental_values=ExperimentalFeatures.validate(journal.values)
+				experimental_values=ExperimentalFeatures.merge_saved(experimental_values,journal.values)
 				experimental_revision=int(journal.revision)
 				browser_journal_recovered=true
 				# A quick reload interrupted IndexedDB before the last rename was
@@ -119,7 +119,7 @@ func _read_browser_experiment_journal()->Dictionary:
 	if not row is Dictionary or row.get("version")!=1 or not row.get("values") is Dictionary:return {}
 	var r:Variant=row.get("revision",null)
 	if not (r is float or r is int) or not is_finite(float(r)) or float(r)<0. or float(r)>2147483647. or floorf(float(r))!=float(r):return {}
-	return {"revision":int(r),"values":ExperimentalFeatures.validate(row.values)}
+	return {"revision":int(r),"values":row.values}
 
 func experimental_persistence_snapshot()->Dictionary:
 	# Read-only actual ConfigFile verification for browser QA. The journal

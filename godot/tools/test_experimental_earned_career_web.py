@@ -16,6 +16,16 @@ with tempfile.TemporaryDirectory() as tmp:
    page.wait_for_function(pred,timeout=300000);d=page.evaluate('window.__tireChaosStatus');rows[label]=d;print(label,json.dumps({k:v for k,v in d.items() if k.startswith('experimental_') or k.startswith('actual_') or k in ('scene','state','stage_score','shots','physics_engine','renderer')}),flush=True);return d
   def click(point):
    rect=page.locator('#canvas').bounding_box();u,v=point;assert 0<u<1 and 0<v<1,point;page.mouse.click(rect['x']+u*rect['width'],rect['y']+v*rect['height'])
+  def find_feature(d,key):
+   for _ in range(12):
+    if key in d.get('experimental_feature_centers',{}):return d
+    r=d['experimental_layout']['list'];v=d['experimental_layout']['viewport'];rect=page.locator('#canvas').bounding_box()
+    page.mouse.move(rect['x']+(r[0]+r[2]/2)/v[0]*rect['width'],rect['y']+(r[1]+r[3]/2)/v[1]*rect['height']);page.mouse.wheel(0,300);page.wait_for_timeout(600);d=page.evaluate('window.__tireChaosStatus')
+   raise AssertionError(('actual feature never visible',key,d))
+  def choose_feature(d,key,value):
+   d=find_feature(d,key);assert not d['experimental_control_disabled'][key],(key,d['experimental_features'][key])
+   click(d['experimental_feature_centers'][key]);return wait(f'()=>window.__tireChaosStatus?.experimental_features?.{key}?.saved==={str(value).lower()}',f'{key}-saved-{value}')
+  promoted_ids=('surface_fx_textured','material_shard_tier','stable_regional_ground_stream')
   def snap(name):page.screenshot(path=str(args.out/(name+'.png')),timeout=120000)
   def boot(label):
    page.goto(base+'?qa=1',wait_until='domcontentloaded',timeout=60000);page.locator('#play').click(timeout=15000)
@@ -66,11 +76,22 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['experimental_feature_centers']['avalanche_summit']);s=wait('()=>window.__tireChaosStatus?.experimental_features?.avalanche_summit?.saved===true','summit-toggle-on-pending')
    assert not s['experimental_features']['avalanche_summit']['session_requested'] and s['experimental_features']['avalanche_summit']['pending_restart']
    assert s['experimental_persistence']['browser_journal_saved'] and s['experimental_persistence']['config_matches_preferences'] and s['actual_career_file_sha256']==earned_hash,s
+   assert all(s['actual_experimental_adapters'][k] for k in promoted_ids)
+   for key in ('material_shard_tier','stable_regional_ground_stream'):
+    s=choose_feature(s,key,False)
+   # Surface precedes the dependent row. Scroll back before switching it off.
+   r=s['experimental_layout']['list'];v=s['experimental_layout']['viewport'];rect=page.locator('#canvas').bounding_box()
+   page.mouse.move(rect['x']+(r[0]+r[2]/2)/v[0]*rect['width'],rect['y']+(r[1]+r[3]/2)/v[1]*rect['height']);page.mouse.wheel(0,-5000);page.wait_for_timeout(1000)
+   s=choose_feature(page.evaluate('window.__tireChaosStatus'),'surface_fx_textured',False)
+   assert all(not s['experimental_features'][k]['saved'] and s['experimental_features'][k]['pending_restart'] for k in promoted_ids)
+   assert all(s['actual_experimental_adapters'][k] for k in promoted_ids)
+   assert s['actual_career_file_sha256']==earned_hash
    snap('02-web-experiments-pending')
    page.keyboard.press('Escape');wait('()=>window.__tireChaosStatus?.settings_visible && !window.__tireChaosStatus?.experimental_page_visible','escape-to-settings');page.keyboard.press('Escape');same=wait('()=>!window.__tireChaosStatus?.settings_visible && !window.__tireChaosStatus?.settings_tree_paused','escape-to-game')
    assert same['world_instance_id']==d['world_instance_id'] and same['shots']==d['shots'] and same['stage_score']==d['stage_score'] and same['actual_meadow_backend']['baked'] and same['actual_career_file_sha256']==earned_hash
    # No arbitrary sleep: actual rapid reload must recover the latest complete preference revision.
    d=boot('reloaded-active');assert not d['actual_meadow_backend']['baked'] and not d['experimental_features']['proton_scatter_bake']['session_requested'] and d['experimental_features']['avalanche_summit']['session_requested'] and not d['experimental_features']['avalanche_summit']['pending_restart'] and d['experimental_persistence']['config_matches_preferences'] and d['actual_career_file_sha256']==earned_hash,d
+   assert all(not d['actual_experimental_adapters'][k] and not d['experimental_features'][k]['saved'] for k in promoted_ids)
    a=menu(d,'persisted');snap('03-web-experiments-applied');click(a['experimental_back_center']);page.keyboard.press('Escape');wait('()=>!window.__tireChaosStatus?.settings_visible','applied-return')
    page.locator('#canvas').focus();page.keyboard.press('F8');h=wait('()=>window.__tireChaosStatus?.mode_hub_visible===true && !!window.__tireChaosStatus?.qa_mode_hub_scroll_center','actual-public-mode-hub')
    for _ in range(5):
@@ -88,9 +109,11 @@ with tempfile.TemporaryDirectory() as tmp:
    storm=wait('()=>window.__tireChaosStatus?.actual_storm_summit?.map===2 && window.__tireChaosStatus?.actual_storm_summit?.active===true','actual-summit-map');assert storm['actual_storm_summit']['course_m']==1390,storm;snap('04-web-summit-active')
    # Actual reloading retains preferences, then experiment-only reset through UI.
    d=boot('before-reset');assert d['actual_career_file_sha256']==earned_hash,d;a=menu(d,'reset');click(a['experimental_reset_center']);r=wait('()=>window.__tireChaosStatus?.experimental_features?.proton_scatter_bake?.saved===true && window.__tireChaosStatus?.experimental_features?.avalanche_summit?.saved===false','reset-pending');assert not r['actual_meadow_backend']['baked'] and r['experimental_features']['proton_scatter_bake']['pending_restart'] and r['experimental_persistence']['browser_journal_saved'] and r['experimental_persistence']['config_matches_preferences'] and r['actual_career_file_sha256']==earned_hash;snap('05-web-experiments-reset')
+   assert all(r['experimental_features'][k]['saved'] and r['experimental_features'][k]['pending_restart'] and not r['actual_experimental_adapters'][k] for k in promoted_ids)
    d=boot('reset-reloaded');assert d['actual_meadow_backend']['baked'] and not d['experimental_features']['avalanche_summit']['session_requested'] and d['experimental_features']['proton_scatter_bake']['session_requested'] and d['experimental_persistence']['config_matches_preferences'] and d['actual_career_file_sha256']==earned_hash,d
    invalid=[x for x in console if any(k in x.lower() for k in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
    assert not errors and not invalid,(errors,invalid)
+   assert all(d['actual_experimental_adapters'][k] and d['experimental_features'][k]['saved'] for k in promoted_ids)
    print('ACTUAL WEB EARNED CAREER SAVE BYTE HASH PRESERVED THROUGH EXPERIMENTS / RELOAD / RESET',earned_hash,flush=True)
   except BaseException:
    try:

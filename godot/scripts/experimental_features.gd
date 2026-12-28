@@ -17,6 +17,7 @@ class Definition:
 	var required_resources:PackedStringArray
 	func _init(key:StringName,label:String,description:String,enabled:bool,kind:int,yes:Array,no:Array,files:Array=[],resources:Array=[])->void:
 		id=key;title=label;detail=description;default_on=enabled;support=kind;positive=PackedStringArray(yes);negative=PackedStringArray(no);required_files=PackedStringArray(files);required_resources=PackedStringArray(resources)
+const LEGACY_VISUAL_DEFAULTS:Array[StringName]=[&"surface_fx_textured",&"material_shard_tier",&"stable_regional_ground_stream"]
 static var _items:Array[Definition]=[]
 static var _session:Dictionary={}
 static var _active:Dictionary={}
@@ -37,9 +38,9 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"surveyed_cinema_lighting","Surveyed cinema lighting","Swiss Alps and Everest: physically calibrated native outdoor lighting experiment.",false,Support.FORWARD_PLUS,["--surveyed-cinema-lighting"],["--no-surveyed-cinema-lighting"]),
 			Definition.new(&"standalone_daylight","Standalone daylight alignment","Trials and Creator: align existing photographed HDR sky sun and shadow treatment.",false,Support.FORWARD_PLUS,["--standalone-daylight-lighting"],["--no-standalone-daylight-lighting"]),
 			Definition.new(&"outdoor_contact_grade","Irish / Highland contact-grade lighting","Native SSAO and relative indirect-fill experiment; distinct from immediate contact shadows.",false,Support.FORWARD_PLUS,["--desktop-outdoor-contact-look"],["--no-desktop-outdoor-contact-look"]),
-			Definition.new(&"surface_fx_textured","Textured surface and contact effects","Real alpha-silhouette grass, dust, water, snow and impact particles instead of legacy decorative meshes.",false,Support.ANY,["--surface-fx-textured"],["--no-surface-fx-textured"],[],["res://assets/surface_fx/contact_atlas.png","res://assets/impact_fx/contact_chips.png"]),
-			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
-			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
+			Definition.new(&"surface_fx_textured","Textured surface and contact effects","Real alpha-silhouette grass, dust, water, snow and impact particles instead of legacy decorative meshes.",true,Support.ANY,["--surface-fx-textured"],["--no-surface-fx-textured"],[],["res://assets/surface_fx/contact_atlas.png","res://assets/impact_fx/contact_chips.png"]),
+			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",true,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png","res://assets/terrain/farm_wood_albedo.jpg","res://assets/models/barrel_barrel_03_diff_1k.jpg","res://assets/terrain/rock_ground_02_albedo.jpg","res://assets/tires/tire_scan_color.jpg","res://assets/terrain/grass_path_2_albedo.jpg"]),
+			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",true,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
 		]
@@ -60,6 +61,15 @@ static func validate(values:Dictionary)->Dictionary:
 	for key in result:
 		var value:Variant=values.get(key,result[key])
 		if value is bool:result[key]=value
+	return result
+
+# A partial older journal contains no statement about a missing option.
+# Merge only supplied valid known bools; explicit OFF in the ConfigFile
+# remains authoritative when a newer journal omitted that feature.
+static func merge_saved(base:Dictionary,patch:Dictionary)->Dictionary:
+	var result:=validate(base)
+	for key in result:
+		if patch.get(key,null) is bool:result[key]=patch[key]
 	return result
 
 static func begin_session(values:Dictionary)->void:
@@ -139,6 +149,7 @@ static func _requested_from(id:StringName,args:PackedStringArray,preferences:boo
 	# Existing CLI invocation semantics remain authoritative, including
 	# explicit unsupported requests whose backend intentionally proves fallback.
 	if explicit is bool:return explicit
+	if "--baseline-world-preview" in args and id in LEGACY_VISUAL_DEFAULTS:return false
 	if not preferences or _qa_baseline(args):return spec.default_on
 	if not unavailable_reason(id).is_empty():return false
 	return bool(values.get(String(id),spec.default_on))

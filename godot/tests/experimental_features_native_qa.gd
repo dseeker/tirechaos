@@ -67,7 +67,8 @@ func run()->void:
 	check(ExperimentalFeatures.requested(&"voxel_native",PackedStringArray(["--voxel-runtime-qa","--voxel-fallback"]),false)==false,"historical explicit baked voxel fallback wins")
 	check(ExperimentalFeatures.requested(&"terrain3d_swiss",PackedStringArray(["--swiss-terrain3d"]),false),"historical explicit Swiss Terrain3D request preserved even without preferences")
 	check(ExperimentalFeatures.requested(&"standalone_daylight",PackedStringArray(["--capture-mode"]),true)==false,"capture mode ignores persisted optional settings")
-	check(not ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier"]),false),"fragment tier cannot bypass its source atlas prerequisite")
+	check(not ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier","--baseline-world-preview"]),false),"explicit legacy baseline fragment cannot bypass its source atlas prerequisite")
+	check(ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(),false),"ordinary new defaults resolve actual fragment and source request together")
 	check(ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier","--surface-fx-textured"]),false),"both explicit material and source atlas flags select the real tier")
 	check(not ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier","--surface-fx-textured","--no-surface-fx-textured"]),false),"negative source atlas flag disables dependent material tier")
 	check(not ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier","--surface-fx-textured","--legacy-decorative-contact-mesh"]),false),"existing legacy impact opt-out disables dependent material tier")
@@ -131,10 +132,15 @@ func run()->void:
 	print("EXPERIMENTAL ACTUAL ENTRY ",JSON.stringify({"phase":phase,"features":st,"actual_meadow_baked":baked,"actual_meadow_layout":game.world.irish_meadow.baked_plan.layout_backend if baked else "live_placement"}))
 	if phase=="configure":
 		check(baked,"existing actual default baked meadow is active")
-		check(not SurfaceParticleAtlas.enabled() and not MaterialShardFX.enabled() and not HUDMotionReview.active() and not CartonSurfaceArt.enabled(),"real new visual adapters keep old defaults")
-		check(p.experimental_snapshot().material_shard_tier.dependency_blocked and not p.experimental_snapshot().material_shard_tier.available,"fragment control initially blocked by disabled source atlas")
+		check(SurfaceParticleAtlas.enabled() and MaterialShardFX.enabled() and ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream") and not HUDMotionReview.active() and not CartonSurfaceArt.enabled(),"three real quality adapters default ON while other reviews remain OFF")
+		check(not p.experimental_snapshot().material_shard_tier.dependency_blocked and p.experimental_snapshot().material_shard_tier.available,"default fragment control actual source prerequisite available")
 		await open_experiments(p);await snap("native-experiments-defaults")
-		for spec in ExperimentalFeatures.definitions():
+		# Invert the dependent material before turning its source OFF.
+		var ordered:=ExperimentalFeatures.definitions().duplicate()
+		var fragment:=ExperimentalFeatures.find(&"material_shard_tier")
+		ordered.erase(fragment)
+		ordered.insert(ordered.find(ExperimentalFeatures.find(&"surface_fx_textured")),fragment)
+		for spec in ordered:
 			var id:=String(spec.id)
 			var item:CheckButton=p.experimental_controls[id]
 			if spec.support==ExperimentalFeatures.Support.TERRAIN3D:
@@ -162,7 +168,7 @@ func run()->void:
 			if spec.support==ExperimentalFeatures.Support.TERRAIN3D:
 				check(not d.available and not d.saved and not d.session_requested,"held native backend stays disabled after restart "+String(spec.id))
 			else:check(d.saved==(not spec.default_on) and d.session_requested==d.saved and not d.pending_restart,"actual startup reapplies saved native feature "+String(spec.id))
-		check(SurfaceParticleAtlas.enabled() and MaterialShardFX.enabled() and HUDMotionReview.active() and CartonSurfaceArt.enabled(),"actual startup adapters honor persisted choices")
+		check(not SurfaceParticleAtlas.enabled() and not MaterialShardFX.enabled() and not ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream") and HUDMotionReview.active() and CartonSurfaceArt.enabled(),"actual startup keeps explicit OFF for default quality features and ON for other saved reviews")
 		check(game.hud_art is CinematicHUDArt,"actual game instantiates new cinematic HUD only after restart")
 		var contact_grade:=0
 		for en in game.world.find_children("*","WorldEnvironment",true,false):
@@ -193,7 +199,7 @@ func run()->void:
 		await open_experiments(p);await click(p.experimental_reset)
 		check(p.experimental_values==ExperimentalFeatures.defaults() and p.values.master==.65,"actual experiments-only reset keeps ordinary volume unchanged")
 		check(not ExperimentalFeatures.runtime_requested(&"proton_scatter_bake"),"reset is pending, does not mutate live backend")
-		check(SurfaceParticleAtlas.enabled() and MaterialShardFX.enabled() and p.experimental_snapshot().material_shard_tier.dependency_blocked,"reset preserves active effects until restart while next fragment request is blocked")
+		check(not SurfaceParticleAtlas.enabled() and not MaterialShardFX.enabled() and p.experimental_snapshot().material_shard_tier.next_effective and not p.experimental_snapshot().material_shard_tier.dependency_blocked,"reset restores enabled next-startup default without mutating current visual effects")
 		check(career_hash()==before_hash,"experiment reset preserves actual career save")
 		await snap("native-experiments-reset-pending")
 	elif phase=="defaults":

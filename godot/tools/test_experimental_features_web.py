@@ -24,7 +24,9 @@ with tempfile.TemporaryDirectory() as tmp:
   def choose_feature(d,key,value):
    d=find_feature(d,key);assert not d['experimental_control_disabled'][key],(key,d['experimental_features'][key])
    click(d['experimental_feature_centers'][key]);return wait(f'()=>window.__tireChaosStatus?.experimental_features?.{key}?.saved==={str(value).lower()}',f'{key}-saved-{value}')
-  new_ids=('surface_fx_textured','material_shard_tier','stable_regional_ground_stream','hud_motion_review','real_carton_material')
+  promoted_ids=('surface_fx_textured','material_shard_tier','stable_regional_ground_stream')
+  review_ids=('hud_motion_review','real_carton_material')
+  new_ids=promoted_ids+review_ids
   def snap(name):page.screenshot(path=str(args.out/(name+'.png')),timeout=120000)
   def boot(label):
    page.goto(base+'?qa=1',wait_until='domcontentloaded',timeout=60000);page.locator('#play').click(timeout=15000)
@@ -48,22 +50,41 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['experimental_feature_centers']['avalanche_summit']);s=wait('()=>window.__tireChaosStatus?.experimental_features?.avalanche_summit?.saved===true','summit-toggle-on-pending')
    assert not s['experimental_features']['avalanche_summit']['session_requested'] and s['experimental_features']['avalanche_summit']['pending_restart']
    assert s['experimental_persistence']['browser_journal_saved'] and s['experimental_persistence']['config_matches_preferences'],s
-   assert s['experimental_features']['material_shard_tier']['dependency_blocked'] and s['experimental_control_disabled']['material_shard_tier']
-   assert all(s['actual_experimental_adapters'][k] is False for k in new_ids)
-   for key in new_ids:
-    s=choose_feature(s,key,True);assert s['experimental_features'][key]['pending_restart'] and not s['actual_experimental_adapters'][key]
-   # Return to the top with real wheel input, then disable and restore the
-   # source prerequisite without silently erasing the fragment preference.
-   r=s['experimental_layout']['list'];v=s['experimental_layout']['viewport'];rect=page.locator('#canvas').bounding_box()
-   page.mouse.move(rect['x']+(r[0]+r[2]/2)/v[0]*rect['width'],rect['y']+(r[1]+r[3]/2)/v[1]*rect['height']);page.mouse.wheel(0,-5000);page.wait_for_timeout(1000);s=page.evaluate('window.__tireChaosStatus')
-   s=choose_feature(s,'surface_fx_textured',False);m=s['experimental_features']['material_shard_tier'];assert m['saved'] and m['dependency_blocked'] and not m['next_effective'] and s['experimental_control_disabled']['material_shard_tier']
+   assert not s['experimental_features']['material_shard_tier']['dependency_blocked']
+   assert all(s['actual_experimental_adapters'][k] is True for k in promoted_ids)
+   assert all(s['actual_experimental_adapters'][k] is False for k in review_ids)
+   def to_top(s):
+    r=s['experimental_layout']['list'];v=s['experimental_layout']['viewport'];rect=page.locator('#canvas').bounding_box()
+    page.mouse.move(rect['x']+(r[0]+r[2]/2)/v[0]*rect['width'],rect['y']+(r[1]+r[3]/2)/v[1]*rect['height']);page.mouse.wheel(0,-5000);page.wait_for_timeout(1000)
+    return page.evaluate('window.__tireChaosStatus')
+   # Actual saved dependent ON survives explicit source OFF and back ON.
+   s=choose_feature(to_top(s),'surface_fx_textured',False);m=s['experimental_features']['material_shard_tier'];assert m['saved'] and m['dependency_blocked'] and not m['next_effective'] and s['experimental_control_disabled']['material_shard_tier']
    s=choose_feature(s,'surface_fx_textured',True);m=s['experimental_features']['material_shard_tier'];assert m['saved'] and not m['dependency_blocked'] and m['next_effective']
+   # Invert material before source, then the remaining two reviews.
+   s=choose_feature(s,'material_shard_tier',False)
+   s=choose_feature(to_top(s),'surface_fx_textured',False)
+   s=choose_feature(s,'stable_regional_ground_stream',False)
+   for key in review_ids:s=choose_feature(s,key,True)
+   assert all(s['experimental_features'][k]['pending_restart'] for k in new_ids)
+   assert all(s['actual_experimental_adapters'][k] is True for k in promoted_ids)
+   assert all(s['actual_experimental_adapters'][k] is False for k in review_ids)
    snap('02-web-experiments-pending')
    page.keyboard.press('Escape');wait('()=>window.__tireChaosStatus?.settings_visible && !window.__tireChaosStatus?.experimental_page_visible','escape-to-settings');page.keyboard.press('Escape');same=wait('()=>!window.__tireChaosStatus?.settings_visible && !window.__tireChaosStatus?.settings_tree_paused','escape-to-game')
    assert same['world_instance_id']==d['world_instance_id'] and same['shots']==d['shots'] and same['stage_score']==d['stage_score'] and same['actual_meadow_backend']['baked']
    # No arbitrary sleep: actual rapid reload must recover the latest complete preference revision.
    d=boot('reloaded-active');assert not d['actual_meadow_backend']['baked'] and not d['experimental_features']['proton_scatter_bake']['session_requested'] and d['experimental_features']['avalanche_summit']['session_requested'] and not d['experimental_features']['avalanche_summit']['pending_restart'] and d['experimental_persistence']['config_matches_preferences'],d
-   assert all(d['actual_experimental_adapters'][k] is True and d['experimental_features'][k]['runtime_effective'] and not d['experimental_features'][k]['pending_restart'] for k in new_ids),d
+   assert all(d['actual_experimental_adapters'][k] is False and not d['experimental_features'][k]['saved'] for k in promoted_ids),d
+   assert all(d['actual_experimental_adapters'][k] is True and d['experimental_features'][k]['saved'] for k in review_ids),d
+   assert all(not d['experimental_features'][k]['pending_restart'] for k in new_ids),d
+   # Deliberately emulate an older partial preference journal at a newer
+   # revision. This changes isolated QA settings storage only, never career or live game.
+   revision=d['experimental_persistence']['revision']
+   page.evaluate("(row)=>localStorage.setItem('tirechaos.experimental.features.v1',JSON.stringify(row))",{"version":1,"revision":revision+1,"values":{"hud_motion_review":True}})
+   d=boot('partial-newer-journal');assert all(not d['experimental_features'][k]['saved'] and not d['actual_experimental_adapters'][k] for k in promoted_ids),d
+   assert d['experimental_persistence']['config_matches_preferences'],d
+   revision=d['experimental_persistence']['revision']
+   page.evaluate("(row)=>localStorage.setItem('tirechaos.experimental.features.v1',JSON.stringify(row))",{"version":1,"revision":revision-1,"values":{"surface_fx_textured":True}})
+   d=boot('stale-journal');assert all(not d['experimental_features'][k]['saved'] and not d['actual_experimental_adapters'][k] for k in promoted_ids),d
    assert d['actual_experimental_adapters']['cinematic_hud_instance']
    a=menu(d,'persisted');snap('03-web-experiments-applied');click(a['experimental_back_center']);page.keyboard.press('Escape');wait('()=>!window.__tireChaosStatus?.settings_visible','applied-return')
    page.locator('#canvas').focus();page.keyboard.press('F8');h=wait('()=>window.__tireChaosStatus?.mode_hub_visible===true && !!window.__tireChaosStatus?.qa_mode_hub_scroll_center','actual-public-mode-hub')
@@ -83,7 +104,8 @@ with tempfile.TemporaryDirectory() as tmp:
    # Actual reloading retains preferences, then experiment-only reset through UI.
    d=boot('before-reset');a=menu(d,'reset');click(a['experimental_reset_center']);r=wait('()=>window.__tireChaosStatus?.experimental_features?.proton_scatter_bake?.saved===true && window.__tireChaosStatus?.experimental_features?.avalanche_summit?.saved===false','reset-pending');assert not r['actual_meadow_backend']['baked'] and r['experimental_features']['proton_scatter_bake']['pending_restart'] and r['experimental_persistence']['browser_journal_saved'] and r['experimental_persistence']['config_matches_preferences'];snap('05-web-experiments-reset')
    d=boot('reset-reloaded');assert d['actual_meadow_backend']['baked'] and not d['experimental_features']['avalanche_summit']['session_requested'] and d['experimental_features']['proton_scatter_bake']['session_requested'] and d['experimental_persistence']['config_matches_preferences'],d
-   assert all(d['actual_experimental_adapters'][k] is False and not d['experimental_features'][k]['saved'] for k in new_ids),d
+   assert all(d['actual_experimental_adapters'][k] is True and d['experimental_features'][k]['saved'] for k in promoted_ids),d
+   assert all(d['actual_experimental_adapters'][k] is False and not d['experimental_features'][k]['saved'] for k in review_ids),d
    invalid=[x for x in console if any(k in x.lower() for k in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
    assert not errors and not invalid,(errors,invalid)
    print('ACTUAL WEB EXPERIMENTAL SETTINGS / PERSISTENCE / BACKENDS / RESET PASSED',flush=True)

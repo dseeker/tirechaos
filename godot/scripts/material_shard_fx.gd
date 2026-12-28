@@ -30,8 +30,14 @@ var actual_tumbled:=0
 var source_kind:=0
 var rolling:=false
 var metrics:Dictionary={}
+static var _sources_available:=-1
 static func enabled()->bool:
-	return ExperimentalFeatures.runtime_requested(&"material_shard_tier")
+	if not ExperimentalFeatures.runtime_requested(&"material_shard_tier") or not SurfaceParticleAtlas.enabled():return false
+	if _sources_available<0:
+		_sources_available=1
+		for source in SOURCE_PATHS:
+			if not ResourceLoader.exists(source):_sources_available=0;break
+	return _sources_available==1
 
 static func _outline(variant:int)->PackedVector2Array:
 	# Jagged, tapered and distinctly asymmetric silhouettes, no cuboids.
