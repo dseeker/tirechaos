@@ -1,0 +1,95 @@
+# INACTIVE DRAFT: stored outside .github/workflows. Do not activate without
+# root review of exact source/runner hashes and budgets. If approved, copy
+# this exact YAML to a new isolated workflow-only branch named below.
+name: HELD native grass contact-frame proof
+'on':
+  push:
+    branches: ['godot/native-grass-hosted-proof-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-native-grass-contact-proof
+  cancel-in-progress: false
+jobs:
+  grass-native-frame-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: '4e9b5fc453af923f1310ea0001a9160491451ccc'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '4e9b5fc453af923f1310ea0001a9160491451ccc'
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+      - name: Exact source and actual runner identity
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          {
+            printf 'workflow activation commit=%s\n' "$GITHUB_SHA"
+            printf 'reviewed source commit=%s\n' "$SOURCE_SHA"
+            git rev-parse HEAD
+            git status --porcelain --untracked-files=no
+            printf 'runner image=%s version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            cat /etc/os-release
+            uname -a
+            nproc
+            free -m
+            for p in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.current; do if [[ -r "$p" ]]; then printf '%s ' "$p"; cat "$p"; fi; done
+            git hash-object godot/tests/solver_grass_flatten_native_frame_qa.gd godot/tools/run_hosted_grass_proof_draft.py godot/tools/guard_hosted_grass_proof.py godot/tools/hosted_grass_proof_manifest.json
+            sha256sum godot/tools/hosted_grass_proof_manifest.json
+          } 2>&1 | tee review/source-runner.txt
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          # Same OS lineage as actual successful hosted reference; rolling
+          # GitHub image build/version recorded above, not presumed pinned.
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+      - name: Exact Godot and native Vulkan dependencies
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools time unzip
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers vulkan-tools time unzip | tee review/packages.txt
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          "$G" --version | tee review/godot-version.txt
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+      - name: Exact source and bounded headless import only
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python3 godot/tools/run_hosted_grass_proof_draft.py --godot "$GODOT" --expected-revision "$SOURCE_SHA" --output "$RUNNER_TEMP/unused-dry" > review/dry-plan.json
+          python3 godot/tools/guard_hosted_grass_proof.py --output review/import-memory.jsonl --deadline-s 300 -- /usr/bin/time -v -o review/import-time.txt "$GODOT" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/import.log; then exit 1; fi
+          # A tracked import-sidecar or other source change is RED, not
+          # silently restored/ignored after the source hash preflight.
+          git status --porcelain --untracked-files=no | tee review/import-tracked-status.txt
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Actual native grass-only aligned stock/positive/negative frame proof
+        timeout-minutes: 19
+        run: |
+          set -euo pipefail
+          # Prior actual hosted renderer was llvmpipe CPU software Vulkan;
+          # retain actual adapter evidence, never claim physical GPU speed.
+          python3 godot/tools/guard_hosted_grass_proof.py --output review/native-memory.jsonl --deadline-s 1100 -- \
+            xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'set -euo pipefail; vulkaninfo --summary > "$1" 2>&1; shift; exec "$@"' bash "$PWD/review/vulkaninfo.log" \
+            python3 godot/tools/run_hosted_grass_proof_draft.py --godot "$GODOT" --expected-revision "$SOURCE_SHA" --output "$PWD/review/grass-native" --execute-native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-native-grass-contact-frame-proof-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            review/
+            !review/**/isolated-profile/**
