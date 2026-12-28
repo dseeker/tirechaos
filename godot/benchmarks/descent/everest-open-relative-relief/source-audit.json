@@ -1,0 +1,50 @@
+{
+  "dataset_doi": "10.5281/zenodo.6979691",
+  "source_name": "pleiades-khumbu-2017",
+  "sha256": "33d2a79bcf2e20bb7bf502ac6abaa4f818ecaf4c737992d008d7a4ee6c5bec30",
+  "file_size_bytes": 91262018,
+  "source_crs_epsg": 32645,
+  "source_spacing_m": 4,
+  "source_vertical_reference": "WGS84 vertical reference to confirm from GeoTIFF/producer",
+  "current_game_vertical_reference": "EGM2008 geoid; no automatic ellipsoid-to-geoid correction applied",
+  "raster_registration": "Area",
+  "geotransform": [
+    473954.0,
+    4.0,
+    0.0,
+    3101266.0,
+    0.0,
+    -4.0
+  ],
+  "raster_shape": [
+    4478,
+    5093
+  ],
+  "source_nodata": "-9999.0",
+  "source_window_pixels": [
+    3705,
+    866,
+    1388,
+    1923
+  ],
+  "source_window_valid_percent": 66.46543959741099,
+  "game_original_posts_valid_percent": 47.47384517555148,
+  "game_summit_original_post_valid": true,
+  "game_quadrant_valid_percent": [
+    98.53975121687398,
+    31.2984496124031,
+    45.790939922480625,
+    13.604736328125
+  ],
+  "source_height_min_max_m_in_unconverted_datum": [
+    5811.8427734375,
+    8818.099609375
+  ],
+  "native_adjacent_abs_slope_percentiles": [
+    0.56689453125,
+    1.136474609375,
+    2.620341796874982
+  ],
+  "release_ready": false,
+  "reason": "Coverage diagnostic only: inspect stereo voids/outliers and coregistration; establish EGM2008 correction; preserve GLO30 physical authority until separate real mesh and route verification."
+}
