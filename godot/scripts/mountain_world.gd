@@ -60,6 +60,7 @@ var regional_profile:RegionalTerrainScale
 var dolomite_survey_fallback_status:=""
 var highland_survey_art:RefCounted
 var highland_survey_ecology:Node3D
+var highland_survey_open_grass_status:Dictionary={"requested":false,"active":false,"reason":"off"}
 var highland_survey_exterior:Node3D
 var highland_playable_canopy:HighlandPlayableCanopy
 var regional_landcover_art:RegionalLandcoverArt
@@ -358,11 +359,18 @@ func build(index: int, detailed: bool = true) -> void:
 			push_warning("Playable source canopy not activated: "+actual_trees.status)
 			actual_trees.free()
 	if highland_survey_art!=null:
-		var habitat_plants:Node3D=load("res://scripts/highland_survey_ecology.gd").new()
-		if habitat_plants.setup(self,highland_survey_art,WebProfile.compatibility()):
+		highland_survey_open_grass_status=HighlandSurveyOpenGrassEcology.selection(self,highland_survey_art)
+		var habitat_plants:Node3D=HighlandSurveyOpenGrassEcology.new() if highland_survey_open_grass_status.active else load("res://scripts/highland_survey_ecology.gd").new()
+		if not habitat_plants.setup(self,highland_survey_art,WebProfile.compatibility()):
+			habitat_plants.free();habitat_plants=null
+			if highland_survey_open_grass_status.active:
+				highland_survey_open_grass_status.active=false
+				highland_survey_open_grass_status.reason="original ecology fallback after source adapter setup failure"
+				habitat_plants=load("res://scripts/highland_survey_ecology.gd").new()
+				if not habitat_plants.setup(self,highland_survey_art,WebProfile.compatibility()):habitat_plants.free();habitat_plants=null
+		if is_instance_valid(habitat_plants):
 			highland_survey_ecology=habitat_plants;add_child(habitat_plants)
 			habitat_plants.sync(Vector3(-12,height(-12,0),0),true)
-		else:habitat_plants.free()
 	if is_instance_valid(voxel_outcrop):voxel_outcrops.append(voxel_outcrop)
 	if regional_profile is CalderaRadialRegion and not "--caldera-single-arch" in OS.get_cmdline_user_args():
 		var family_start:=Time.get_ticks_usec()
@@ -715,6 +723,7 @@ func _terrain() -> void:
 		surface.add_child(shape)
 
 func sync_region(p:Vector3,v:Vector3=Vector3.ZERO)->void:
+	if highland_survey_ecology is HighlandSurveyOpenGrassEcology:highland_survey_ecology.prime_tire(p)
 	if is_instance_valid(caldera_lava_geometry):caldera_lava_geometry.sync_focus(p)
 	if is_instance_valid(regional_stream):regional_stream.sync(p,v)
 	if is_instance_valid(highland_playable_canopy):highland_playable_canopy.sync(p,v)

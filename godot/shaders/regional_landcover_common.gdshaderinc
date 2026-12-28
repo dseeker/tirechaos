@@ -14,6 +14,16 @@ uniform sampler2D color_2:source_color,repeat_enable,filter_linear_mipmap_anisot
 uniform sampler2D color_3:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D macro_15:source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D macro_90:source_color,repeat_enable,filter_linear_mipmap;
+// Actual existing licensed ambientCG Grass005 PBR source; only opted-in
+// individual blade field. No green blanket over mapped bare/rock/withered ground.
+uniform bool open_grass_turf=false;
+// Separately reversible opt-in. Ground reflects the actual compressed
+// habitat, not an approximated body center or an extra track decal.
+uniform bool open_grass_ground_contact=false;
+uniform bool meadow_turf_calibration=false;
+#include "res://shaders/open_grass_contact_lookup.gdshaderinc"
+uniform sampler2D meadow_turf_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow_turf_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 varying vec3 world_p;
 varying vec3 world_n;
 vec2 cover_field_uv(vec3 p){
@@ -62,4 +72,41 @@ vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
   return mix(c,vec3(lum),highland?.24:.35)*tone*(highland?.94:.76);
  }
  return mix(c,vec3(lum),.18)*(highland?vec3(.96,.98,1.0):vec3(.91,1.0,.94));
+}
+
+float meadow_turf_weight(vec4 w,float dist){
+ if(!open_grass_turf||distant_backdrop)return 0.0;
+ float green=highland?w.x:w.x+w.y*.72;
+ float weight=meadow_turf_calibration?(highland?.60:.80):(highland?.34:.63);
+ return smoothstep(.18,.75,green)*(1.0-smoothstep(14.0,65.0,dist))*weight;
+}
+vec2 meadow_turf_uv(vec2 p){return terrain_uv(p,1.35,.17);}
+vec3 meadow_turf_color_blend(vec3 base,vec2 p,vec4 w,float dist){
+ float k=meadow_turf_weight(w,dist);
+ if(k<.001)return base;
+ return mix(base,texture(meadow_turf_color,meadow_turf_uv(p)).rgb,k);
+}
+vec3 meadow_turf_normal_decode(vec2 p){
+ vec2 xy=transpose(cover_rotation(.17))*(texture(meadow_turf_normal,meadow_turf_uv(p)).xy*2.0-1.0);
+ xy*=min(1.0,.999/max(length(xy),.001));
+ return vec3(xy,sqrt(max(.001,1.0-dot(xy,xy))));
+}
+
+// Atlas lookup in unwarped metric world coordinates: no extension of the
+// loaded tire width. Avoid per-fragment atlas work on the legacy shader,
+// in distant scenic aprons, or where the contact would be subpixel.
+float meadow_contact_amount(vec3 p,float dist){
+ if(!open_grass_ground_contact||distant_backdrop||dist>=36.0)return 0.0;
+ return clamp(trodden(p.xz).z,0.0,1.0)*(1.0-smoothstep(24.0,36.0,dist));
+}
+vec3 meadow_contact_color(vec3 base,vec2 sparse_uv,float foot,float contact){
+ // Calculate gradients before the discontinuous atlas/footprint branch,
+ // retaining correct source mip footprints along a very narrow trail.
+ vec2 dx=dFdx(sparse_uv)*foot,dy=dFdy(sparse_uv)*foot;
+ if(contact<.001)return base;
+ // Existing source color_2 on both regions is real Sparse Grass; preserve
+ // its photographed detail, never a solid line of paint. This is purely
+ // optical exposure of the lower turf/soil as grass is pressed down.
+ vec3 sparse=textureGrad(color_2,sparse_uv,dx,dy).rgb;
+ return mix(base,sparse,contact*.88);
 }

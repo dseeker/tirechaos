@@ -76,6 +76,12 @@ func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:floa
 	run_count+=1
 	peak=maxf(peak,strength)
 	run_peak=maxf(run_peak,strength)
+	# In the explicit single-blade source pass, the actual independent
+	# ground-contact atlas lays grass down. Keep legacy score/event counters
+	# but do not paint a second projected body-centre strip over the tread.
+	if kind=="GRASS" and is_instance_valid(world.regional_upland_landscape):
+		var eco:RegionalGroundEcology=world.regional_upland_landscape.ground_ecology
+		if is_instance_valid(eco) and eco.open_grass_enabled:return
 	if DisplayServer.get_name()=="headless" or kind in ["POWDER","ICE"]: return
 	var dir:=Vector3(b.x-a.x,0,b.z-a.z).normalized()
 	if dir.length_squared()<0.01: return

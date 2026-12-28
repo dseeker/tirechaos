@@ -76,7 +76,7 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	if WorldPreviewProfile.enabled("--regional-woodland-groves"):_author_grove_extension()
 	if PhotogrammetryDetail.allowed():_author_scan_deadwood()
 	_build_macro_batches()
-	if WorldPreviewProfile.enabled("--regional-ground-ecology") or (profile is IrishMappedTerrain and DisplayServer.get_name()!="headless" and not "--mapped-art-legacy" in OS.get_cmdline_user_args()):
+	if WorldPreviewProfile.enabled("--regional-ground-ecology") or ("--open-grass-tread" in OS.get_cmdline_user_args() and not "--no-regional-ground-ecology" in OS.get_cmdline_user_args()) or (profile is IrishMappedTerrain and DisplayServer.get_name()!="headless" and not "--mapped-art-legacy" in OS.get_cmdline_user_args()):
 		ground_ecology=RegionalGroundEcology.new()
 		ground_ecology.name="RegionalGroundEcology"
 		add_child(ground_ecology)
@@ -616,6 +616,7 @@ func _deactivate(i:int)->void:
 	if group.resident==0:group.node.multimesh.mesh=models[d.sku].ultra_far;group.tier=0
 
 func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
+	if is_instance_valid(ground_ecology):ground_ecology.prime_tire(position)
 	if plans.is_empty():return
 	var p:=Vector2(position.x,position.z)
 	var radius:=(145.0 if stage==0 else 190.0)+clampf(velocity.length()*.75,0.0,100.0)
