@@ -1,0 +1,3837 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "flag": "--swiss-resort-full-catalog-review",
+  "inventory": {
+    "active2": {
+      "output": {
+        "active": true,
+        "actual_counts": {
+          "lift_seat": 4,
+          "lodge_chair": 4,
+          "lodge_wood_box": 4,
+          "ski_rack": 4,
+          "ski_tuning_bench": 4,
+          "snow_cannon_shell": 4,
+          "snow_fence": 4,
+          "snow_groomer_track": 4,
+          "snow_shovel_rack": 4,
+          "snowboard_stand": 4,
+          "snowshoe_pair": 4,
+          "trail_poles": 4
+        },
+        "configure_ms": 46959,
+        "fallback": 0,
+        "geometry": {
+          "lift_seat": {
+            "bounds": [
+              1.00899994373322,
+              0.889500081539154,
+              0.532999992370605
+            ],
+            "com": [
+              4.76837147544984e-09,
+              -0.0333242602646351,
+              0.073816604912281
+            ],
+            "components": 7,
+            "geometry_sha": "3eae7591eb3687c1f231d7477c001419df20b55375830ab8a282a9cacdb03e58",
+            "mass": 75.0
+          },
+          "lodge_chair": {
+            "bounds": [
+              0.519999980926514,
+              0.99429839849472,
+              0.572252869606018
+            ],
+            "com": [
+              -1.56854329524947e-09,
+              0.0333120748400688,
+              0.0749569162726402
+            ],
+            "components": 9,
+            "geometry_sha": "4adae8469655bfb2715927ecf4369c0d469d56438efe2f0010483954cb082b7f",
+            "mass": 19.0
+          },
+          "lodge_wood_box": {
+            "bounds": [
+              0.839999973773956,
+              0.595000028610229,
+              0.620000004768372
+            ],
+            "com": [
+              0.0,
+              -0.224317416548729,
+              0.0273869037628174
+            ],
+            "components": 7,
+            "geometry_sha": "bf18b6bdc9e78426d003758974c685e9539591ddb10461040e8799baedcff824",
+            "mass": 49.0
+          },
+          "resort_map_board": {
+            "bounds": [
+              1.04999995231628,
+              1.3899998664856,
+              0.600000023841858
+            ],
+            "com": [
+              0.0,
+              0.234960913658142,
+              -0.00476341228932142
+            ],
+            "components": 6,
+            "geometry_sha": "c80042b83efd1c95629806011b3efeca386b04e16eaf05fbaad3bb61440d933d",
+            "mass": 37.0
+          },
+          "ski_boots": {
+            "bounds": [
+              0.720000028610229,
+              0.705000042915344,
+              0.617449998855591
+            ],
+            "com": [
+              2.98023228317845e-09,
+              -0.220644906163216,
+              -0.0400773361325264
+            ],
+            "components": 10,
+            "geometry_sha": "9b76d5040319e77c19bd53c229d94571f588ac50673ae0ae8961d60e6b1d735b",
+            "mass": 5.0
+          },
+          "ski_goggles_case": {
+            "bounds": [
+              0.486226111650467,
+              0.24499998986721,
+              0.236342862248421
+            ],
+            "com": [
+              0.0,
+              -0.326974332332611,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "3af833991995c471667bd886505bc5bd8b22d97a4432e6e6c75a7d60c95155c2",
+            "mass": 1.1
+          },
+          "ski_lift_sheave": {
+            "bounds": [
+              0.920000016689301,
+              0.825000286102295,
+              0.360000014305115
+            ],
+            "com": [
+              0.0,
+              -0.0667949393391609,
+              -8.04237861203039e-14
+            ],
+            "components": 4,
+            "geometry_sha": "a47a7f5f667ceb5912faaa077c78e0d26b4ac4d602aa7d9cdcde011a7f8ff3e2",
+            "mass": 32.0
+          },
+          "ski_rack": {
+            "bounds": [
+              0.960000038146973,
+              1.69599747657776,
+              0.393610119819641
+            ],
+            "com": [
+              -6.47876585713192e-10,
+              0.0986390337347984,
+              -0.013308716006577
+            ],
+            "components": 8,
+            "geometry_sha": "151396541bfed5b3093ca37465261acbc3e1f82a3fd64440d343cc28a09bce5c",
+            "mass": 46.0
+          },
+          "ski_tuning_bench": {
+            "bounds": [
+              1.25,
+              0.928058266639709,
+              0.479999989271164
+            ],
+            "com": [
+              0.0,
+              0.0116017311811447,
+              0.0
+            ],
+            "components": 7,
+            "geometry_sha": "10743dfc6eea7db16d09c4bfad5552da82e327b4207232de766338372cb4adda",
+            "mass": 32.0
+          },
+          "snow_cannon_shell": {
+            "bounds": [
+              0.829999983310699,
+              1.20114624500275,
+              1.06094813346863
+            ],
+            "com": [
+              0.0,
+              -0.158258825540543,
+              -0.0887352377176285
+            ],
+            "components": 5,
+            "geometry_sha": "114f61e744281fab1c3d199aa36acf47d4b70b303e4560eb3e6bce93a0deb4dd",
+            "mass": 88.0
+          },
+          "snow_fence": {
+            "bounds": [
+              1.25,
+              1.18026065826416,
+              0.338963001966476
+            ],
+            "com": [
+              0.0,
+              0.155324056744576,
+              -0.0277857780456543
+            ],
+            "components": 6,
+            "geometry_sha": "10267a5aeace8150f2015878bd225e92fac81a43ad9dc946155e82667e194765",
+            "mass": 36.0
+          },
+          "snow_groomer_track": {
+            "bounds": [
+              1.18320000171661,
+              0.627500057220459,
+              0.740000009536743
+            ],
+            "com": [
+              0.0,
+              -0.0285911988466978,
+              0.0
+            ],
+            "components": 5,
+            "geometry_sha": "0f65330293366a949eae0f26eedcfd77bf28aa38ed885b7f7ec33580da7c1e7c",
+            "mass": 51.0
+          },
+          "snow_shovel_rack": {
+            "bounds": [
+              0.839999973773956,
+              1.26460003852844,
+              0.419999986886978
+            ],
+            "com": [
+              6.20881748791824e-11,
+              -0.140451937913895,
+              -0.00910930708050728
+            ],
+            "components": 10,
+            "geometry_sha": "6e182b78ed24889b7b3a6fc8d9cba80d3f031f0e7873fdfd2de11ef28c8cd748",
+            "mass": 15.0
+          },
+          "snowboard_stand": {
+            "bounds": [
+              0.839999973773956,
+              1.50906896591187,
+              0.409999996423721
+            ],
+            "com": [
+              4.38269448510553e-10,
+              -0.121708154678345,
+              0.0283936057239771
+            ],
+            "components": 7,
+            "geometry_sha": "797adb5a520a9844c44be3dcf982a160ab1d3f1fc8f80d70ff5b61717699b633",
+            "mass": 34.0
+          },
+          "snowshoe_pair": {
+            "bounds": [
+              0.631600022315979,
+              0.150000005960464,
+              0.689499974250793
+            ],
+            "com": [
+              0.0,
+              -0.416173845529556,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "92d4b54b30b68628f2c9785097e7bc17bc206a425c53e23054c2f2d822da3e9d",
+            "mass": 3.2
+          },
+          "trail_poles": {
+            "bounds": [
+              0.599499940872192,
+              1.28999996185303,
+              0.400000005960464
+            ],
+            "com": [
+              0.0286370348185301,
+              -0.0846531316637993,
+              0.0198705475777388
+            ],
+            "components": 11,
+            "geometry_sha": "87c9b8bd97b2b8b744f12b14440ec3a8ac0b1bb333ab74d48e163f701b0b7c6d",
+            "mass": 7.0
+          },
+          "wood_toboggan": {
+            "bounds": [
+              1.51999998092651,
+              0.269500017166138,
+              0.589999973773956
+            ],
+            "com": [
+              -0.0439621694386005,
+              -0.427277266979218,
+              0.0
+            ],
+            "components": 6,
+            "geometry_sha": "28f008049dc6b91a40dfb637c197ee664faa5e35c9580e6c4acad47a50d7d7fb",
+            "mass": 16.0
+          }
+        },
+        "registry_count": 8976,
+        "registry_sha": "8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8",
+        "selected_counts": {
+          "lift_seat": 4,
+          "lodge_chair": 4,
+          "lodge_wood_box": 4,
+          "ski_rack": 4,
+          "ski_tuning_bench": 4,
+          "snow_cannon_shell": 4,
+          "snow_fence": 4,
+          "snow_groomer_track": 4,
+          "snow_shovel_rack": 4,
+          "snowboard_stand": 4,
+          "snowshoe_pair": 4,
+          "trail_poles": 4
+        },
+        "selected_sha": "a32d18f6803c48376303831815794dac9bdd2d7728d430d2009aa3033df71029",
+        "selection": [
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0175",
+            "original_mass_kg": 8.0,
+            "position": "(-1436.263, -4927.559)",
+            "radius_m": 0.590542316436768,
+            "recipe": "ski_rack",
+            "support_spread_m": 0.0705903711314022
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7615",
+            "original_mass_kg": 8.0,
+            "position": "(2460.711, 4752.407)",
+            "radius_m": 0.515130639076233,
+            "recipe": "ski_rack",
+            "support_spread_m": 0.0698838783027895
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1284",
+            "original_mass_kg": 8.0,
+            "position": "(3521.761, -3564.735)",
+            "radius_m": 0.700789868831635,
+            "recipe": "ski_rack",
+            "support_spread_m": 0.0739129195917485
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6310",
+            "original_mass_kg": 8.0,
+            "position": "(-4788.286, 3069.111)",
+            "radius_m": 0.571014583110809,
+            "recipe": "ski_rack",
+            "support_spread_m": 0.0704236626625061
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-8048",
+            "original_mass_kg": 8.08160177831671,
+            "position": "(605.211, -111.9999)",
+            "radius_m": 0.6368368268013,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 0.040250401943922
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8358",
+            "original_mass_kg": 8.0,
+            "position": "(-440.9551, -334.9349)",
+            "radius_m": 0.732625007629395,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 0.0400654936529463
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3934",
+            "original_mass_kg": 8.0,
+            "position": "(-3221.097, 184.0543)",
+            "radius_m": 0.751494765281677,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 0.0403294298739638
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7704",
+            "original_mass_kg": 8.0,
+            "position": "(4117.618, 4724.014)",
+            "radius_m": 0.630699038505554,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 0.040097857141518
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-4882",
+            "original_mass_kg": 8.0,
+            "position": "(-3707.098, 1282.836)",
+            "radius_m": 0.658120453357697,
+            "recipe": "lift_seat",
+            "support_spread_m": 0.116082290045597
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-2414",
+            "original_mass_kg": 8.0,
+            "position": "(-4083.202, -1668.279)",
+            "radius_m": 0.682112872600555,
+            "recipe": "lift_seat",
+            "support_spread_m": 0.117070046107983
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3622",
+            "original_mass_kg": 8.0,
+            "position": "(362.2629, -746.7723)",
+            "radius_m": 0.648678600788116,
+            "recipe": "lift_seat",
+            "support_spread_m": 0.116549512946222
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5566",
+            "original_mass_kg": 8.0,
+            "position": "(253.411, 2030.349)",
+            "radius_m": 0.649544596672058,
+            "recipe": "lift_seat",
+            "support_spread_m": 0.117738007808839
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7807",
+            "original_mass_kg": 8.0,
+            "position": "(810.5305, -426.0635)",
+            "radius_m": 0.611677408218384,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 0.115910119799082
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5349",
+            "original_mass_kg": 8.0,
+            "position": "(-3981.936, 2162.689)",
+            "radius_m": 0.552775204181671,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 0.113843828439713
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3554",
+            "original_mass_kg": 8.0,
+            "position": "(-716.407, -598.2477)",
+            "radius_m": 0.555802345275879,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 0.113923095283099
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7752",
+            "original_mass_kg": 8.0,
+            "position": "(4923.189, 4764.682)",
+            "radius_m": 0.587140798568726,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 0.114510390107171
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-1458",
+            "original_mass_kg": 8.0,
+            "position": "(-2807.625, -2980.253)",
+            "radius_m": 0.751562774181366,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.0874484198866412
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8110",
+            "original_mass_kg": 8.0,
+            "position": "(1597.661, -471.9328)",
+            "radius_m": 0.792794108390808,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.0212400642485591
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6353",
+            "original_mass_kg": 8.0,
+            "position": "(-4254.357, 3525.208)",
+            "radius_m": 0.655857503414154,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.0207663082910585
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5038",
+            "original_mass_kg": 8.0,
+            "position": "(53.74719, 1525.834)",
+            "radius_m": 0.838827550411224,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.0236635625333292
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7098",
+            "original_mass_kg": 8.0,
+            "position": "(1682.927, 4274.532)",
+            "radius_m": 0.422829508781433,
+            "recipe": "lodge_chair",
+            "support_spread_m": 6.90634406055324e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0950",
+            "original_mass_kg": 8.0,
+            "position": "(-2802.125, -3697.682)",
+            "radius_m": 0.450637727975845,
+            "recipe": "lodge_chair",
+            "support_spread_m": 0.0234982094771112
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-6386",
+            "original_mass_kg": 8.0,
+            "position": "(-3562.503, 3316.404)",
+            "radius_m": 0.472032487392426,
+            "recipe": "lodge_chair",
+            "support_spread_m": 3.71510031982325e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0258",
+            "original_mass_kg": 8.0,
+            "position": "(375.5861, -5226.616)",
+            "radius_m": 0.475288063287735,
+            "recipe": "lodge_chair",
+            "support_spread_m": 0.000123523357615341
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-1896",
+            "original_mass_kg": 8.0,
+            "position": "(-4402.905, -2687.661)",
+            "radius_m": 0.496945530176163,
+            "recipe": "trail_poles",
+            "support_spread_m": 5.96782592765521e-05
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-4549",
+            "original_mass_kg": 8.0,
+            "position": "(78.758, 839.0579)",
+            "radius_m": 0.457487881183624,
+            "recipe": "trail_poles",
+            "support_spread_m": 8.80556763149798e-06
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6855",
+            "original_mass_kg": 8.0,
+            "position": "(-3576.09, 3981.875)",
+            "radius_m": 0.435802310705185,
+            "recipe": "trail_poles",
+            "support_spread_m": 5.2786577725783e-05
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3163",
+            "original_mass_kg": 8.0,
+            "position": "(998.6709, -1125.406)",
+            "radius_m": 0.438638895750046,
+            "recipe": "trail_poles",
+            "support_spread_m": 2.67024151980877e-05
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7276",
+            "original_mass_kg": 8.0,
+            "position": "(-4692.946, 4699.228)",
+            "radius_m": 0.489239573478699,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.103443575906567
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0947",
+            "original_mass_kg": 8.0,
+            "position": "(-3357.314, -3827.362)",
+            "radius_m": 0.501677691936493,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.104710399453324
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7748",
+            "original_mass_kg": 8.0,
+            "position": "(5132.553, 4853.476)",
+            "radius_m": 0.482356697320938,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.10463279018586
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3239",
+            "original_mass_kg": 8.0,
+            "position": "(3087.584, -1083.482)",
+            "radius_m": 0.511058986186981,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.105534223170253
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0246",
+            "original_mass_kg": 8.0,
+            "position": "(-172.8219, -5119.7)",
+            "radius_m": 0.570148646831512,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.106413933033764
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2811",
+            "original_mass_kg": 8.0,
+            "position": "(4331.538, -1823.141)",
+            "radius_m": 0.627076864242554,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.111498808411852
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5727",
+            "original_mass_kg": 8.0,
+            "position": "(3573.542, 2346.388)",
+            "radius_m": 0.522015333175659,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.105000019073486
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7267",
+            "original_mass_kg": 8.0,
+            "position": "(-4862.027, 4665.886)",
+            "radius_m": 0.622501373291016,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.109747696114937
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8522",
+            "original_mass_kg": 11.9386693214242,
+            "position": "(2108.123, -369.0705)",
+            "radius_m": 0.70958799123764,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.119380212211581
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0984",
+            "original_mass_kg": 8.0,
+            "position": "(-1973.09, -3764.304)",
+            "radius_m": 0.693450450897217,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.11763444308599
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5917",
+            "original_mass_kg": 8.0,
+            "position": "(-2925.943, 2560.74)",
+            "radius_m": 0.719198882579803,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.119448923471282
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7717",
+            "original_mass_kg": 8.0,
+            "position": "(4598.575, 4548.882)",
+            "radius_m": 0.718245923519135,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.119364134676289
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0515",
+            "original_mass_kg": 8.0,
+            "position": "(-2930.221, -4392.364)",
+            "radius_m": 0.696174919605255,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.015913589872298
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3800",
+            "original_mass_kg": 8.0,
+            "position": "(4066.48, -241.0307)",
+            "radius_m": 0.685605645179749,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.00622519728494808
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7335",
+            "original_mass_kg": 8.0,
+            "position": "(-3313.011, 4474.825)",
+            "radius_m": 0.751578867435455,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.00667319752392359
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-4744",
+            "original_mass_kg": 8.0,
+            "position": "(3529.741, 823.5571)",
+            "radius_m": 0.701763093471527,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.0129038089753521
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-6074",
+            "original_mass_kg": 8.0,
+            "position": "(471.8377, 2528.372)",
+            "radius_m": 0.73269134759903,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 0.0531131596580963
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2157",
+            "original_mass_kg": 8.0,
+            "position": "(1166.901, -2589.258)",
+            "radius_m": 0.738316059112549,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 5.0567365178722e-05
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0075",
+            "original_mass_kg": 8.0,
+            "position": "(-3064.384, -4696.128)",
+            "radius_m": 0.676937818527222,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 0.00251706262497464
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5436",
+            "original_mass_kg": 8.0,
+            "position": "(-2448.461, 2005.364)",
+            "radius_m": 0.680612564086914,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 9.73553687799722e-06
+          }
+        ],
+        "spaced": true
+      },
+      "assertions": [
+        "PASS actual existing catalog geometry ski_rack",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass ski_rack",
+        "PASS actual existing catalog geometry snowboard_stand",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass snowboard_stand",
+        "PASS actual existing catalog geometry lift_seat",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass lift_seat",
+        "PASS actual existing catalog geometry snow_shovel_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_shovel_rack",
+        "PASS actual existing catalog geometry snow_fence",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass snow_fence",
+        "PASS actual existing catalog geometry ski_boots",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass ski_boots",
+        "PASS actual existing catalog geometry lodge_chair",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass lodge_chair",
+        "PASS actual existing catalog geometry trail_poles",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass trail_poles",
+        "PASS actual existing catalog geometry snowshoe_pair",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass snowshoe_pair",
+        "PASS actual existing catalog geometry ski_goggles_case",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_goggles_case",
+        "PASS actual existing catalog geometry wood_toboggan",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass wood_toboggan",
+        "PASS actual existing catalog geometry lodge_wood_box",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass lodge_wood_box",
+        "PASS actual existing catalog geometry snow_groomer_track",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass snow_groomer_track",
+        "PASS actual existing catalog geometry ski_tuning_bench",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass ski_tuning_bench",
+        "PASS actual existing catalog geometry resort_map_board",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass resort_map_board",
+        "PASS actual existing catalog geometry snow_cannon_shell",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass snow_cannon_shell",
+        "PASS actual existing catalog geometry ski_lift_sheave",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass ski_lift_sheave",
+        "PASS 17 source-matched distinct actual compound geometries",
+        "PASS actual original compact 10m DEM registry unchanged across flags",
+        "PASS all actual existing registered seats unique/disjoint and 160m apart",
+        "FAIL 17 existing source designs each four actual compound bodies, same stable ids and original base score",
+        "SWISS FULL CATALOG INVENTORY 22/38 failures=16"
+      ],
+      "raw_log_sha256": "e11d508150067821cf9593f345d08ef2784d87c2305fa3910df25e2de3f9e1a0"
+    },
+    "active3": {
+      "output": {
+        "active": true,
+        "actual_counts": {
+          "lift_seat": 4,
+          "lodge_chair": 4,
+          "lodge_wood_box": 4,
+          "resort_map_board": 4,
+          "ski_boots": 4,
+          "ski_goggles_case": 4,
+          "ski_lift_sheave": 4,
+          "ski_rack": 4,
+          "ski_tuning_bench": 4,
+          "snow_cannon_shell": 4,
+          "snow_fence": 4,
+          "snow_groomer_track": 4,
+          "snow_shovel_rack": 4,
+          "snowboard_stand": 4,
+          "snowshoe_pair": 4,
+          "trail_poles": 4,
+          "wood_toboggan": 4
+        },
+        "configure_ms": 1982,
+        "fallback": 0,
+        "geometry": {
+          "lift_seat": {
+            "bounds": [
+              1.00899994373322,
+              0.889500081539154,
+              0.532999992370605
+            ],
+            "com": [
+              4.76837147544984e-09,
+              -0.0333242602646351,
+              0.073816604912281
+            ],
+            "components": 7,
+            "geometry_sha": "3eae7591eb3687c1f231d7477c001419df20b55375830ab8a282a9cacdb03e58",
+            "mass": 75.0,
+            "max_bounds_error_m": 3.72529029846191e-09,
+            "max_corner_error_m": 3.72529029846191e-09
+          },
+          "lodge_chair": {
+            "bounds": [
+              0.519999980926514,
+              0.99429839849472,
+              0.572252869606018
+            ],
+            "com": [
+              -1.56854329524947e-09,
+              0.0333120748400688,
+              0.0749569162726402
+            ],
+            "components": 9,
+            "geometry_sha": "4adae8469655bfb2715927ecf4369c0d469d56438efe2f0010483954cb082b7f",
+            "mass": 19.0,
+            "max_bounds_error_m": 2.50339508056641e-05,
+            "max_corner_error_m": 2.50339508056641e-05
+          },
+          "lodge_wood_box": {
+            "bounds": [
+              0.839999973773956,
+              0.595000028610229,
+              0.620000004768372
+            ],
+            "com": [
+              0.0,
+              -0.224317416548729,
+              0.0273869037628174
+            ],
+            "components": 7,
+            "geometry_sha": "bf18b6bdc9e78426d003758974c685e9539591ddb10461040e8799baedcff824",
+            "mass": 49.0,
+            "max_bounds_error_m": 1.49011611938477e-08,
+            "max_corner_error_m": 1.49011611938477e-08
+          },
+          "resort_map_board": {
+            "bounds": [
+              1.04999995231628,
+              1.3899998664856,
+              0.600000023841858
+            ],
+            "com": [
+              0.0,
+              0.234960913658142,
+              -0.00476341228932142
+            ],
+            "components": 6,
+            "geometry_sha": "c80042b83efd1c95629806011b3efeca386b04e16eaf05fbaad3bb61440d933d",
+            "mass": 37.0,
+            "max_bounds_error_m": 2.98023223876953e-08,
+            "max_corner_error_m": 2.98023223876953e-08
+          },
+          "ski_boots": {
+            "bounds": [
+              0.720000028610229,
+              0.705000042915344,
+              0.617449998855591
+            ],
+            "com": [
+              2.98023228317845e-09,
+              -0.220644906163216,
+              -0.0400773361325264
+            ],
+            "components": 10,
+            "geometry_sha": "9b76d5040319e77c19bd53c229d94571f588ac50673ae0ae8961d60e6b1d735b",
+            "mass": 5.0,
+            "max_bounds_error_m": 3.72529029846191e-09,
+            "max_corner_error_m": 3.72529029846191e-09
+          },
+          "ski_goggles_case": {
+            "bounds": [
+              0.486226111650467,
+              0.24499998986721,
+              0.236342862248421
+            ],
+            "com": [
+              0.0,
+              -0.326974332332611,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "3af833991995c471667bd886505bc5bd8b22d97a4432e6e6c75a7d60c95155c2",
+            "mass": 1.1,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_lift_sheave": {
+            "bounds": [
+              0.920000016689301,
+              0.825000286102295,
+              0.360000014305115
+            ],
+            "com": [
+              0.0,
+              -0.0667949393391609,
+              -8.04237861203039e-14
+            ],
+            "components": 4,
+            "geometry_sha": "a47a7f5f667ceb5912faaa077c78e0d26b4ac4d602aa7d9cdcde011a7f8ff3e2",
+            "mass": 32.0,
+            "max_bounds_error_m": 3.33200098623365e-08,
+            "max_corner_error_m": 3.33200098623365e-08
+          },
+          "ski_rack": {
+            "bounds": [
+              0.960000038146973,
+              1.69599747657776,
+              0.393610119819641
+            ],
+            "com": [
+              -6.47876585713192e-10,
+              0.0986390337347984,
+              -0.013308716006577
+            ],
+            "components": 8,
+            "geometry_sha": "151396541bfed5b3093ca37465261acbc3e1f82a3fd64440d343cc28a09bce5c",
+            "mass": 46.0,
+            "max_bounds_error_m": 3.00342506420748e-08,
+            "max_corner_error_m": 3.00342506420748e-08
+          },
+          "ski_tuning_bench": {
+            "bounds": [
+              1.25,
+              0.928058266639709,
+              0.479999989271164
+            ],
+            "com": [
+              0.0,
+              0.0116017311811447,
+              0.0
+            ],
+            "components": 7,
+            "geometry_sha": "10743dfc6eea7db16d09c4bfad5552da82e327b4207232de766338372cb4adda",
+            "mass": 32.0,
+            "max_bounds_error_m": 7.45058059692383e-09,
+            "max_corner_error_m": 7.45058059692383e-09
+          },
+          "snow_cannon_shell": {
+            "bounds": [
+              0.829999983310699,
+              1.20114624500275,
+              1.06094813346863
+            ],
+            "com": [
+              0.0,
+              -0.158258825540543,
+              -0.0887352377176285
+            ],
+            "components": 5,
+            "geometry_sha": "114f61e744281fab1c3d199aa36acf47d4b70b303e4560eb3e6bce93a0deb4dd",
+            "mass": 88.0,
+            "max_bounds_error_m": 7.45058059692383e-09,
+            "max_corner_error_m": 7.45058059692383e-09
+          },
+          "snow_fence": {
+            "bounds": [
+              1.25,
+              1.18026065826416,
+              0.338963001966476
+            ],
+            "com": [
+              0.0,
+              0.155324056744576,
+              -0.0277857780456543
+            ],
+            "components": 6,
+            "geometry_sha": "10267a5aeace8150f2015878bd225e92fac81a43ad9dc946155e82667e194765",
+            "mass": 36.0,
+            "max_bounds_error_m": 1.62124633789062e-05,
+            "max_corner_error_m": 1.62124633789062e-05
+          },
+          "snow_groomer_track": {
+            "bounds": [
+              1.18320000171661,
+              0.627500057220459,
+              0.740000009536743
+            ],
+            "com": [
+              0.0,
+              -0.0285911988466978,
+              0.0
+            ],
+            "components": 5,
+            "geometry_sha": "0f65330293366a949eae0f26eedcfd77bf28aa38ed885b7f7ec33580da7c1e7c",
+            "mass": 51.0,
+            "max_bounds_error_m": 2.98023223876953e-08,
+            "max_corner_error_m": 2.98023223876953e-08
+          },
+          "snow_shovel_rack": {
+            "bounds": [
+              0.839999973773956,
+              1.26460003852844,
+              0.419999986886978
+            ],
+            "com": [
+              6.20881748791824e-11,
+              -0.140451937913895,
+              -0.00910930708050728
+            ],
+            "components": 10,
+            "geometry_sha": "6e182b78ed24889b7b3a6fc8d9cba80d3f031f0e7873fdfd2de11ef28c8cd748",
+            "mass": 15.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowboard_stand": {
+            "bounds": [
+              0.839999973773956,
+              1.50906896591187,
+              0.409999996423721
+            ],
+            "com": [
+              4.38269448510553e-10,
+              -0.121708154678345,
+              0.0283936057239771
+            ],
+            "components": 7,
+            "geometry_sha": "797adb5a520a9844c44be3dcf982a160ab1d3f1fc8f80d70ff5b61717699b633",
+            "mass": 34.0,
+            "max_bounds_error_m": 7.45058059692383e-09,
+            "max_corner_error_m": 7.45058059692383e-09
+          },
+          "snowshoe_pair": {
+            "bounds": [
+              0.631600022315979,
+              0.150000005960464,
+              0.689499974250793
+            ],
+            "com": [
+              0.0,
+              -0.416173845529556,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "92d4b54b30b68628f2c9785097e7bc17bc206a425c53e23054c2f2d822da3e9d",
+            "mass": 3.2,
+            "max_bounds_error_m": 1.11758708953857e-08,
+            "max_corner_error_m": 1.11758708953857e-08
+          },
+          "trail_poles": {
+            "bounds": [
+              0.599499940872192,
+              1.28999996185303,
+              0.400000005960464
+            ],
+            "com": [
+              0.0286370348185301,
+              -0.0846531316637993,
+              0.0198705475777388
+            ],
+            "components": 11,
+            "geometry_sha": "87c9b8bd97b2b8b744f12b14440ec3a8ac0b1bb333ab74d48e163f701b0b7c6d",
+            "mass": 7.0,
+            "max_bounds_error_m": 1.66600049311683e-08,
+            "max_corner_error_m": 1.66600049311683e-08
+          },
+          "wood_toboggan": {
+            "bounds": [
+              1.51999998092651,
+              0.269500017166138,
+              0.589999973773956
+            ],
+            "com": [
+              -0.0439621694386005,
+              -0.427277266979218,
+              0.0
+            ],
+            "components": 6,
+            "geometry_sha": "28f008049dc6b91a40dfb637c197ee664faa5e35c9580e6c4acad47a50d7d7fb",
+            "mass": 16.0,
+            "max_bounds_error_m": 3.00342506420748e-08,
+            "max_corner_error_m": 3.00342506420748e-08
+          }
+        },
+        "registry_count": 8976,
+        "registry_sha": "8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8",
+        "selected_counts": {
+          "lift_seat": 4,
+          "lodge_chair": 4,
+          "lodge_wood_box": 4,
+          "resort_map_board": 4,
+          "ski_boots": 4,
+          "ski_goggles_case": 4,
+          "ski_lift_sheave": 4,
+          "ski_rack": 4,
+          "ski_tuning_bench": 4,
+          "snow_cannon_shell": 4,
+          "snow_fence": 4,
+          "snow_groomer_track": 4,
+          "snow_shovel_rack": 4,
+          "snowboard_stand": 4,
+          "snowshoe_pair": 4,
+          "trail_poles": 4,
+          "wood_toboggan": 4
+        },
+        "selected_sha": "eaec3cf044ba15cffb151164b97603633eb6e64a1361673b27def90a7ca1a2c3",
+        "selection": [
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0175",
+            "original_mass_kg": 8.0,
+            "position": "(-1436.263, -4927.559)",
+            "radius_m": 0.590542316436768,
+            "recipe": "ski_rack",
+            "support_spread_m": 5.81305670266374e-05
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7615",
+            "original_mass_kg": 8.0,
+            "position": "(2460.711, 4752.407)",
+            "radius_m": 0.515130639076233,
+            "recipe": "ski_rack",
+            "support_spread_m": 9.61144439770578e-06
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1284",
+            "original_mass_kg": 8.0,
+            "position": "(3521.761, -3564.735)",
+            "radius_m": 0.700789868831635,
+            "recipe": "ski_rack",
+            "support_spread_m": 9.29026959397561e-05
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6310",
+            "original_mass_kg": 8.0,
+            "position": "(-4788.286, 3069.111)",
+            "radius_m": 0.571014583110809,
+            "recipe": "ski_rack",
+            "support_spread_m": 6.02871550654527e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-8048",
+            "original_mass_kg": 8.08160177831671,
+            "position": "(605.211, -111.9999)",
+            "radius_m": 0.6368368268013,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 1.59521121076978e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8358",
+            "original_mass_kg": 8.0,
+            "position": "(-440.9551, -334.9349)",
+            "radius_m": 0.732625007629395,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 1.34771703415026e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3934",
+            "original_mass_kg": 8.0,
+            "position": "(-3221.097, 184.0543)",
+            "radius_m": 0.751494765281677,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 2.27552779961115e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7704",
+            "original_mass_kg": 8.0,
+            "position": "(4117.618, 4724.014)",
+            "radius_m": 0.630699038505554,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 0.000179322259441506
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-4882",
+            "original_mass_kg": 8.0,
+            "position": "(-3707.098, 1282.836)",
+            "radius_m": 0.658120453357697,
+            "recipe": "lift_seat",
+            "support_spread_m": 6.1967331021151e-05
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-2414",
+            "original_mass_kg": 8.0,
+            "position": "(-4083.202, -1668.279)",
+            "radius_m": 0.682112872600555,
+            "recipe": "lift_seat",
+            "support_spread_m": 6.41283838831441e-05
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3622",
+            "original_mass_kg": 8.0,
+            "position": "(362.2629, -746.7723)",
+            "radius_m": 0.648678600788116,
+            "recipe": "lift_seat",
+            "support_spread_m": 2.37612496221118e-05
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5566",
+            "original_mass_kg": 8.0,
+            "position": "(253.411, 2030.349)",
+            "radius_m": 0.649544596672058,
+            "recipe": "lift_seat",
+            "support_spread_m": 0.00207804538285927
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7807",
+            "original_mass_kg": 8.0,
+            "position": "(810.5305, -426.0635)",
+            "radius_m": 0.611677408218384,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 2.33400412525953e-05
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5349",
+            "original_mass_kg": 8.0,
+            "position": "(-3981.936, 2162.689)",
+            "radius_m": 0.552775204181671,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 9.92520585896273e-05
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3554",
+            "original_mass_kg": 8.0,
+            "position": "(-716.407, -598.2477)",
+            "radius_m": 0.555802345275879,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 2.1298156298144e-05
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7752",
+            "original_mass_kg": 8.0,
+            "position": "(4923.189, 4764.682)",
+            "radius_m": 0.587140798568726,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 0.000202329748390184
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8110",
+            "original_mass_kg": 8.0,
+            "position": "(1597.661, -471.9328)",
+            "radius_m": 0.792794108390808,
+            "recipe": "snow_fence",
+            "support_spread_m": 3.25315457985198e-05
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6353",
+            "original_mass_kg": 8.0,
+            "position": "(-4254.357, 3525.208)",
+            "radius_m": 0.655857503414154,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.000105937035982606
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5038",
+            "original_mass_kg": 8.0,
+            "position": "(53.74719, 1525.834)",
+            "radius_m": 0.838827550411224,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.0343454681881212
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0925",
+            "original_mass_kg": 8.0,
+            "position": "(-3079.858, -3633.651)",
+            "radius_m": 0.741749703884125,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.000919155116207548
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7613",
+            "original_mass_kg": 8.0,
+            "position": "(2234.565, 4394.496)",
+            "radius_m": 0.522974669933319,
+            "recipe": "ski_boots",
+            "support_spread_m": 4.95153403790027e-06
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1549",
+            "original_mass_kg": 8.0,
+            "position": "(-733.4512, -2975.533)",
+            "radius_m": 0.492868036031723,
+            "recipe": "ski_boots",
+            "support_spread_m": 2.28961897619229e-05
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-1188",
+            "original_mass_kg": 8.0,
+            "position": "(1605.022, -3715.271)",
+            "radius_m": 0.614475011825562,
+            "recipe": "ski_boots",
+            "support_spread_m": 0.028033213862841
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5857",
+            "original_mass_kg": 8.0,
+            "position": "(-4020.745, 3013.526)",
+            "radius_m": 0.512440979480743,
+            "recipe": "ski_boots",
+            "support_spread_m": 9.13004557787644e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7098",
+            "original_mass_kg": 8.0,
+            "position": "(1682.927, 4274.532)",
+            "radius_m": 0.422829508781433,
+            "recipe": "lodge_chair",
+            "support_spread_m": 7.53260786723331e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0950",
+            "original_mass_kg": 8.0,
+            "position": "(-2802.125, -3697.682)",
+            "radius_m": 0.450637727975845,
+            "recipe": "lodge_chair",
+            "support_spread_m": 0.0234987544006344
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-6386",
+            "original_mass_kg": 8.0,
+            "position": "(-3562.503, 3316.404)",
+            "radius_m": 0.472032487392426,
+            "recipe": "lodge_chair",
+            "support_spread_m": 4.24646930241579e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0258",
+            "original_mass_kg": 8.0,
+            "position": "(375.5861, -5226.616)",
+            "radius_m": 0.475288063287735,
+            "recipe": "lodge_chair",
+            "support_spread_m": 0.000132807612772012
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-1896",
+            "original_mass_kg": 8.0,
+            "position": "(-4402.905, -2687.661)",
+            "radius_m": 0.496945530176163,
+            "recipe": "trail_poles",
+            "support_spread_m": 0.000147905553831151
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-4549",
+            "original_mass_kg": 8.0,
+            "position": "(78.758, 839.0579)",
+            "radius_m": 0.457487881183624,
+            "recipe": "trail_poles",
+            "support_spread_m": 2.20833633193251e-05
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6855",
+            "original_mass_kg": 8.0,
+            "position": "(-3576.09, 3981.875)",
+            "radius_m": 0.435802310705185,
+            "recipe": "trail_poles",
+            "support_spread_m": 8.21375070927388e-05
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3163",
+            "original_mass_kg": 8.0,
+            "position": "(998.6709, -1125.406)",
+            "radius_m": 0.438638895750046,
+            "recipe": "trail_poles",
+            "support_spread_m": 3.55267475242727e-05
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7276",
+            "original_mass_kg": 8.0,
+            "position": "(-4692.946, 4699.228)",
+            "radius_m": 0.489239573478699,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.000175906054209918
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0947",
+            "original_mass_kg": 8.0,
+            "position": "(-3357.314, -3827.362)",
+            "radius_m": 0.501677691936493,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 9.32168277358869e-05
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7748",
+            "original_mass_kg": 8.0,
+            "position": "(5132.553, 4853.476)",
+            "radius_m": 0.482356697320938,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.000200078991156261
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3239",
+            "original_mass_kg": 8.0,
+            "position": "(3087.584, -1083.482)",
+            "radius_m": 0.511058986186981,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 7.4806396924032e-05
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0608",
+            "original_mass_kg": 8.0,
+            "position": "(-654.7811, -4345.717)",
+            "radius_m": 0.315619736909866,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 6.56277296684493e-05
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1252",
+            "original_mass_kg": 8.0,
+            "position": "(2857.673, -3893.3)",
+            "radius_m": 0.301515519618988,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 8.56163653679687e-05
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-5719",
+            "original_mass_kg": 8.0,
+            "position": "(3514.637, 2198.962)",
+            "radius_m": 0.243142753839493,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 0.0
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3889",
+            "original_mass_kg": 8.0,
+            "position": "(-4725.684, 82.80171)",
+            "radius_m": 0.332904011011124,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 4.39396907268019e-05
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5454",
+            "original_mass_kg": 8.0,
+            "position": "(-1922.513, 1954.744)",
+            "radius_m": 0.918741226196289,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 4.53373502296017e-05
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5117",
+            "original_mass_kg": 8.0,
+            "position": "(1155.888, 1244.88)",
+            "radius_m": 0.917990624904633,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 0.0157031478363479
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2546",
+            "original_mass_kg": 8.0,
+            "position": "(-1607.841, -1723.932)",
+            "radius_m": 0.918505012989044,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 5.6680212765059e-05
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8119",
+            "original_mass_kg": 8.0,
+            "position": "(1739.167, -371.2228)",
+            "radius_m": 0.83782970905304,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 4.13016146012524e-05
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0246",
+            "original_mass_kg": 8.0,
+            "position": "(-172.8219, -5119.7)",
+            "radius_m": 0.570148646831512,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.01852943949973
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2811",
+            "original_mass_kg": 8.0,
+            "position": "(4331.538, -1823.141)",
+            "radius_m": 0.627076864242554,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.000170602717844304
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-4822",
+            "original_mass_kg": 8.0,
+            "position": "(5075.426, 619.8688)",
+            "radius_m": 0.633440852165222,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.00173732974417362
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7267",
+            "original_mass_kg": 8.0,
+            "position": "(-4862.027, 4665.886)",
+            "radius_m": 0.622501373291016,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.00018248327432957
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3722",
+            "original_mass_kg": 8.0,
+            "position": "(2604.963, -595.3348)",
+            "radius_m": 0.723415911197662,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.0321147358200733
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5611",
+            "original_mass_kg": 8.0,
+            "position": "(1384.269, 2078.637)",
+            "radius_m": 0.729006171226501,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 5.12588874244102e-05
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3539",
+            "original_mass_kg": 8.0,
+            "position": "(-1529.073, -658.4709)",
+            "radius_m": 0.727715730667114,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 3.50012198850891e-05
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6849",
+            "original_mass_kg": 8.0,
+            "position": "(-3558.344, 4269.058)",
+            "radius_m": 0.725566029548645,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.00237540795728819
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0515",
+            "original_mass_kg": 8.0,
+            "position": "(-2930.221, -4392.364)",
+            "radius_m": 0.696174919605255,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.0177572433335627
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3800",
+            "original_mass_kg": 8.0,
+            "position": "(4066.48, -241.0307)",
+            "radius_m": 0.685605645179749,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 1.02463582152268e-06
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7335",
+            "original_mass_kg": 8.0,
+            "position": "(-3313.011, 4474.825)",
+            "radius_m": 0.751578867435455,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.000142133558824753
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-4744",
+            "original_mass_kg": 8.0,
+            "position": "(3529.741, 823.5571)",
+            "radius_m": 0.701763093471527,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.00667467442849556
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-4710",
+            "original_mass_kg": 8.0,
+            "position": "(2805.457, 653.2087)",
+            "radius_m": 0.65104603767395,
+            "recipe": "resort_map_board",
+            "support_spread_m": 4.73196994335012e-05
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0543",
+            "original_mass_kg": 8.0,
+            "position": "(-1950.971, -4517.722)",
+            "radius_m": 0.587172746658325,
+            "recipe": "resort_map_board",
+            "support_spread_m": 1.54230625639684e-05
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3890",
+            "original_mass_kg": 8.0,
+            "position": "(-4525.569, 357.9103)",
+            "radius_m": 0.642179071903229,
+            "recipe": "resort_map_board",
+            "support_spread_m": 0.000151549988004263
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3293",
+            "original_mass_kg": 8.0,
+            "position": "(3661.71, -1096.746)",
+            "radius_m": 0.700467169284821,
+            "recipe": "resort_map_board",
+            "support_spread_m": 4.87192122591296e-05
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-6074",
+            "original_mass_kg": 8.0,
+            "position": "(471.8377, 2528.372)",
+            "radius_m": 0.73269134759903,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 0.0531169715895885
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2157",
+            "original_mass_kg": 8.0,
+            "position": "(1166.901, -2589.258)",
+            "radius_m": 0.738316059112549,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 8.21355176867655e-05
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0075",
+            "original_mass_kg": 8.0,
+            "position": "(-3064.384, -4696.128)",
+            "radius_m": 0.676937818527222,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 0.00252453433927258
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5436",
+            "original_mass_kg": 8.0,
+            "position": "(-2448.461, 2005.364)",
+            "radius_m": 0.680612564086914,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 8.6056048530736e-05
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7711",
+            "original_mass_kg": 8.0,
+            "position": "(4593.007, 4652.231)",
+            "radius_m": 0.585943758487701,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 0.000144318056072734
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8556",
+            "original_mass_kg": 8.0,
+            "position": "(2092.952, -331.1703)",
+            "radius_m": 0.588721215724945,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 3.68130871493122e-05
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-1416",
+            "original_mass_kg": 8.0,
+            "position": "(-4204.344, -2831.385)",
+            "radius_m": 0.596706807613373,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 0.000174955606098592
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6932",
+            "original_mass_kg": 8.0,
+            "position": "(-1204.595, 3807.876)",
+            "radius_m": 0.618492603302002,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 8.71716490564722e-05
+          }
+        ],
+        "spaced": true
+      },
+      "assertions": [
+        "PASS actual existing catalog geometry ski_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_rack",
+        "PASS actual existing catalog geometry snowboard_stand",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowboard_stand",
+        "PASS actual existing catalog geometry lift_seat",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lift_seat",
+        "PASS actual existing catalog geometry snow_shovel_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_shovel_rack",
+        "PASS actual existing catalog geometry snow_fence",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass snow_fence",
+        "PASS actual existing catalog geometry ski_boots",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_boots",
+        "PASS actual existing catalog geometry lodge_chair",
+        "FAIL all physical child hull points/visual bounds match and finite declared mass lodge_chair",
+        "PASS actual existing catalog geometry trail_poles",
+        "PASS all physical child hull points/visual bounds match and finite declared mass trail_poles",
+        "PASS actual existing catalog geometry snowshoe_pair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowshoe_pair",
+        "PASS actual existing catalog geometry ski_goggles_case",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_goggles_case",
+        "PASS actual existing catalog geometry wood_toboggan",
+        "PASS all physical child hull points/visual bounds match and finite declared mass wood_toboggan",
+        "PASS actual existing catalog geometry lodge_wood_box",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_wood_box",
+        "PASS actual existing catalog geometry snow_groomer_track",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_groomer_track",
+        "PASS actual existing catalog geometry ski_tuning_bench",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_tuning_bench",
+        "PASS actual existing catalog geometry resort_map_board",
+        "PASS all physical child hull points/visual bounds match and finite declared mass resort_map_board",
+        "PASS actual existing catalog geometry snow_cannon_shell",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_cannon_shell",
+        "PASS actual existing catalog geometry ski_lift_sheave",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_lift_sheave",
+        "PASS 17 source-matched distinct actual compound geometries",
+        "PASS actual original compact 10m DEM registry unchanged across flags",
+        "PASS all actual existing registered seats unique/disjoint and 160m apart",
+        "PASS 17 existing source designs each four actual compound bodies, same stable ids and original base score",
+        "SWISS FULL CATALOG INVENTORY 36/38 failures=2"
+      ],
+      "raw_log_sha256": "7b76b5369c45507772d657856ecee6fef8b599e88beba5241b055f3215e4be9f"
+    },
+    "active4": {
+      "output": {
+        "active": true,
+        "actual_counts": {
+          "lift_seat": 4,
+          "lodge_chair": 4,
+          "lodge_wood_box": 4,
+          "resort_map_board": 4,
+          "ski_boots": 4,
+          "ski_goggles_case": 4,
+          "ski_lift_sheave": 4,
+          "ski_rack": 4,
+          "ski_tuning_bench": 4,
+          "snow_cannon_shell": 4,
+          "snow_fence": 4,
+          "snow_groomer_track": 4,
+          "snow_shovel_rack": 4,
+          "snowboard_stand": 4,
+          "snowshoe_pair": 4,
+          "trail_poles": 4,
+          "wood_toboggan": 4
+        },
+        "configure_ms": 2396,
+        "fallback": 0,
+        "geometry": {
+          "lift_seat": {
+            "bounds": [
+              1.00899994373322,
+              0.889500081539154,
+              0.532999992370605
+            ],
+            "com": [
+              4.76837147544984e-09,
+              -0.0333242602646351,
+              0.073816604912281
+            ],
+            "components": 7,
+            "geometry_sha": "3eae7591eb3687c1f231d7477c001419df20b55375830ab8a282a9cacdb03e58",
+            "mass": 75.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "lodge_chair": {
+            "bounds": [
+              0.519999980926514,
+              0.994273543357849,
+              0.572249948978424
+            ],
+            "com": [
+              -1.56854329524947e-09,
+              0.0333120748400688,
+              0.0749569162726402
+            ],
+            "components": 9,
+            "geometry_sha": "d6b7d401e151de9cbbdebc6fec916fce3df232b11994ca4d1e04dcf867536afa",
+            "mass": 19.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "lodge_wood_box": {
+            "bounds": [
+              0.839999973773956,
+              0.594999969005585,
+              0.620000004768372
+            ],
+            "com": [
+              0.0,
+              -0.224317416548729,
+              0.0273869037628174
+            ],
+            "components": 7,
+            "geometry_sha": "bf18b6bdc9e78426d003758974c685e9539591ddb10461040e8799baedcff824",
+            "mass": 49.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "resort_map_board": {
+            "bounds": [
+              1.04999995231628,
+              1.3899998664856,
+              0.599999964237213
+            ],
+            "com": [
+              0.0,
+              0.234960913658142,
+              -0.00476341228932142
+            ],
+            "components": 6,
+            "geometry_sha": "c80042b83efd1c95629806011b3efeca386b04e16eaf05fbaad3bb61440d933d",
+            "mass": 37.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_boots": {
+            "bounds": [
+              0.720000028610229,
+              0.704999983310699,
+              0.617449998855591
+            ],
+            "com": [
+              2.98023228317845e-09,
+              -0.220644906163216,
+              -0.0400773361325264
+            ],
+            "components": 10,
+            "geometry_sha": "9b76d5040319e77c19bd53c229d94571f588ac50673ae0ae8961d60e6b1d735b",
+            "mass": 5.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_goggles_case": {
+            "bounds": [
+              0.486226111650467,
+              0.24499998986721,
+              0.236342862248421
+            ],
+            "com": [
+              0.0,
+              -0.326974332332611,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "3af833991995c471667bd886505bc5bd8b22d97a4432e6e6c75a7d60c95155c2",
+            "mass": 1.1,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_lift_sheave": {
+            "bounds": [
+              0.919999957084656,
+              0.825000286102295,
+              0.360000014305115
+            ],
+            "com": [
+              0.0,
+              -0.0667949393391609,
+              -8.04237861203039e-14
+            ],
+            "components": 4,
+            "geometry_sha": "a47a7f5f667ceb5912faaa077c78e0d26b4ac4d602aa7d9cdcde011a7f8ff3e2",
+            "mass": 32.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_rack": {
+            "bounds": [
+              0.960000038146973,
+              1.69599747657776,
+              0.393610119819641
+            ],
+            "com": [
+              -6.47876585713192e-10,
+              0.0986390337347984,
+              -0.013308716006577
+            ],
+            "components": 8,
+            "geometry_sha": "151396541bfed5b3093ca37465261acbc3e1f82a3fd64440d343cc28a09bce5c",
+            "mass": 46.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_tuning_bench": {
+            "bounds": [
+              1.25,
+              0.928058266639709,
+              0.479999989271164
+            ],
+            "com": [
+              0.0,
+              0.0116017311811447,
+              0.0
+            ],
+            "components": 7,
+            "geometry_sha": "10743dfc6eea7db16d09c4bfad5552da82e327b4207232de766338372cb4adda",
+            "mass": 32.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_cannon_shell": {
+            "bounds": [
+              0.829999983310699,
+              1.20114624500275,
+              1.06094813346863
+            ],
+            "com": [
+              0.0,
+              -0.158258825540543,
+              -0.0887352377176285
+            ],
+            "components": 5,
+            "geometry_sha": "114f61e744281fab1c3d199aa36acf47d4b70b303e4560eb3e6bce93a0deb4dd",
+            "mass": 88.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_fence": {
+            "bounds": [
+              1.25,
+              1.18029236793518,
+              0.338966280221939
+            ],
+            "com": [
+              0.0,
+              0.155324056744576,
+              -0.0277857780456543
+            ],
+            "components": 6,
+            "geometry_sha": "a6d49666607caf7a8d9dc6633cf5033cc004851752ba72228b91cb5338ed1ee2",
+            "mass": 36.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_groomer_track": {
+            "bounds": [
+              1.18320000171661,
+              0.627500057220459,
+              0.740000009536743
+            ],
+            "com": [
+              0.0,
+              -0.0285911988466978,
+              0.0
+            ],
+            "components": 5,
+            "geometry_sha": "0f65330293366a949eae0f26eedcfd77bf28aa38ed885b7f7ec33580da7c1e7c",
+            "mass": 51.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_shovel_rack": {
+            "bounds": [
+              0.839999973773956,
+              1.26460003852844,
+              0.419999986886978
+            ],
+            "com": [
+              6.20881748791824e-11,
+              -0.140451937913895,
+              -0.00910930708050728
+            ],
+            "components": 10,
+            "geometry_sha": "6e182b78ed24889b7b3a6fc8d9cba80d3f031f0e7873fdfd2de11ef28c8cd748",
+            "mass": 15.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowboard_stand": {
+            "bounds": [
+              0.839999973773956,
+              1.50906896591187,
+              0.409999996423721
+            ],
+            "com": [
+              4.38269448510553e-10,
+              -0.121708154678345,
+              0.0283936057239771
+            ],
+            "components": 7,
+            "geometry_sha": "797adb5a520a9844c44be3dcf982a160ab1d3f1fc8f80d70ff5b61717699b633",
+            "mass": 34.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowshoe_pair": {
+            "bounds": [
+              0.631600022315979,
+              0.149999976158142,
+              0.689499974250793
+            ],
+            "com": [
+              0.0,
+              -0.416173845529556,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "92d4b54b30b68628f2c9785097e7bc17bc206a425c53e23054c2f2d822da3e9d",
+            "mass": 3.2,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "trail_poles": {
+            "bounds": [
+              0.599499940872192,
+              1.28999996185303,
+              0.399999976158142
+            ],
+            "com": [
+              0.0286370348185301,
+              -0.0846531316637993,
+              0.0198705475777388
+            ],
+            "components": 11,
+            "geometry_sha": "87c9b8bd97b2b8b744f12b14440ec3a8ac0b1bb333ab74d48e163f701b0b7c6d",
+            "mass": 7.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "wood_toboggan": {
+            "bounds": [
+              1.51999998092651,
+              0.269500017166138,
+              0.589999973773956
+            ],
+            "com": [
+              -0.0439621694386005,
+              -0.427277266979218,
+              0.0
+            ],
+            "components": 6,
+            "geometry_sha": "28f008049dc6b91a40dfb637c197ee664faa5e35c9580e6c4acad47a50d7d7fb",
+            "mass": 16.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          }
+        },
+        "registry_count": 8976,
+        "registry_sha": "8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8",
+        "selected_counts": {
+          "lift_seat": 4,
+          "lodge_chair": 4,
+          "lodge_wood_box": 4,
+          "resort_map_board": 4,
+          "ski_boots": 4,
+          "ski_goggles_case": 4,
+          "ski_lift_sheave": 4,
+          "ski_rack": 4,
+          "ski_tuning_bench": 4,
+          "snow_cannon_shell": 4,
+          "snow_fence": 4,
+          "snow_groomer_track": 4,
+          "snow_shovel_rack": 4,
+          "snowboard_stand": 4,
+          "snowshoe_pair": 4,
+          "trail_poles": 4,
+          "wood_toboggan": 4
+        },
+        "selected_sha": "eaec3cf044ba15cffb151164b97603633eb6e64a1361673b27def90a7ca1a2c3",
+        "selection": [
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0175",
+            "original_mass_kg": 8.0,
+            "position": "(-1436.263, -4927.559)",
+            "radius_m": 0.590542316436768,
+            "recipe": "ski_rack",
+            "support_spread_m": 5.81305670266374e-05
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7615",
+            "original_mass_kg": 8.0,
+            "position": "(2460.711, 4752.407)",
+            "radius_m": 0.515130639076233,
+            "recipe": "ski_rack",
+            "support_spread_m": 9.61144439770578e-06
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1284",
+            "original_mass_kg": 8.0,
+            "position": "(3521.761, -3564.735)",
+            "radius_m": 0.700789868831635,
+            "recipe": "ski_rack",
+            "support_spread_m": 9.29026959397561e-05
+          },
+          {
+            "assembly_mass_kg": 46.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6310",
+            "original_mass_kg": 8.0,
+            "position": "(-4788.286, 3069.111)",
+            "radius_m": 0.571014583110809,
+            "recipe": "ski_rack",
+            "support_spread_m": 6.02871550654527e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-8048",
+            "original_mass_kg": 8.08160177831671,
+            "position": "(605.211, -111.9999)",
+            "radius_m": 0.6368368268013,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 1.59521121076978e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8358",
+            "original_mass_kg": 8.0,
+            "position": "(-440.9551, -334.9349)",
+            "radius_m": 0.732625007629395,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 1.34771703415026e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3934",
+            "original_mass_kg": 8.0,
+            "position": "(-3221.097, 184.0543)",
+            "radius_m": 0.751494765281677,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 2.27552779961115e-05
+          },
+          {
+            "assembly_mass_kg": 34.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7704",
+            "original_mass_kg": 8.0,
+            "position": "(4117.618, 4724.014)",
+            "radius_m": 0.630699038505554,
+            "recipe": "snowboard_stand",
+            "support_spread_m": 0.000179322259441506
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-4882",
+            "original_mass_kg": 8.0,
+            "position": "(-3707.098, 1282.836)",
+            "radius_m": 0.658120453357697,
+            "recipe": "lift_seat",
+            "support_spread_m": 6.1967331021151e-05
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-2414",
+            "original_mass_kg": 8.0,
+            "position": "(-4083.202, -1668.279)",
+            "radius_m": 0.682112872600555,
+            "recipe": "lift_seat",
+            "support_spread_m": 6.41283838831441e-05
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3622",
+            "original_mass_kg": 8.0,
+            "position": "(362.2629, -746.7723)",
+            "radius_m": 0.648678600788116,
+            "recipe": "lift_seat",
+            "support_spread_m": 2.37612496221118e-05
+          },
+          {
+            "assembly_mass_kg": 75.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5566",
+            "original_mass_kg": 8.0,
+            "position": "(253.411, 2030.349)",
+            "radius_m": 0.649544596672058,
+            "recipe": "lift_seat",
+            "support_spread_m": 0.00207804538285927
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7807",
+            "original_mass_kg": 8.0,
+            "position": "(810.5305, -426.0635)",
+            "radius_m": 0.611677408218384,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 2.33400412525953e-05
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5349",
+            "original_mass_kg": 8.0,
+            "position": "(-3981.936, 2162.689)",
+            "radius_m": 0.552775204181671,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 9.92520585896273e-05
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3554",
+            "original_mass_kg": 8.0,
+            "position": "(-716.407, -598.2477)",
+            "radius_m": 0.555802345275879,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 2.1298156298144e-05
+          },
+          {
+            "assembly_mass_kg": 15.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7752",
+            "original_mass_kg": 8.0,
+            "position": "(4923.189, 4764.682)",
+            "radius_m": 0.587140798568726,
+            "recipe": "snow_shovel_rack",
+            "support_spread_m": 0.000202329748390184
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8110",
+            "original_mass_kg": 8.0,
+            "position": "(1597.661, -471.9328)",
+            "radius_m": 0.792794108390808,
+            "recipe": "snow_fence",
+            "support_spread_m": 3.25315457985198e-05
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6353",
+            "original_mass_kg": 8.0,
+            "position": "(-4254.357, 3525.208)",
+            "radius_m": 0.655857503414154,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.000105937035982606
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5038",
+            "original_mass_kg": 8.0,
+            "position": "(53.74719, 1525.834)",
+            "radius_m": 0.838827550411224,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.0343454681881212
+          },
+          {
+            "assembly_mass_kg": 36.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0925",
+            "original_mass_kg": 8.0,
+            "position": "(-3079.858, -3633.651)",
+            "radius_m": 0.741749703884125,
+            "recipe": "snow_fence",
+            "support_spread_m": 0.000918765324058768
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7613",
+            "original_mass_kg": 8.0,
+            "position": "(2234.565, 4394.496)",
+            "radius_m": 0.522974669933319,
+            "recipe": "ski_boots",
+            "support_spread_m": 4.95153403790027e-06
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1549",
+            "original_mass_kg": 8.0,
+            "position": "(-733.4512, -2975.533)",
+            "radius_m": 0.492868036031723,
+            "recipe": "ski_boots",
+            "support_spread_m": 2.28961897619229e-05
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-1188",
+            "original_mass_kg": 8.0,
+            "position": "(1605.022, -3715.271)",
+            "radius_m": 0.614475011825562,
+            "recipe": "ski_boots",
+            "support_spread_m": 0.0280332132564354
+          },
+          {
+            "assembly_mass_kg": 5.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5857",
+            "original_mass_kg": 8.0,
+            "position": "(-4020.745, 3013.526)",
+            "radius_m": 0.512440919876099,
+            "recipe": "ski_boots",
+            "support_spread_m": 9.13004557787644e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-7098",
+            "original_mass_kg": 8.0,
+            "position": "(1682.927, 4274.532)",
+            "radius_m": 0.422829508781433,
+            "recipe": "lodge_chair",
+            "support_spread_m": 7.53263295791839e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0950",
+            "original_mass_kg": 8.0,
+            "position": "(-2802.125, -3697.682)",
+            "radius_m": 0.450637727975845,
+            "recipe": "lodge_chair",
+            "support_spread_m": 0.0234987544006344
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-6386",
+            "original_mass_kg": 8.0,
+            "position": "(-3562.503, 3316.404)",
+            "radius_m": 0.47202655673027,
+            "recipe": "lodge_chair",
+            "support_spread_m": 4.2466581703593e-05
+          },
+          {
+            "assembly_mass_kg": 19.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0258",
+            "original_mass_kg": 8.0,
+            "position": "(375.5861, -5226.616)",
+            "radius_m": 0.475281804800034,
+            "recipe": "lodge_chair",
+            "support_spread_m": 0.000130581967880516
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-1896",
+            "original_mass_kg": 8.0,
+            "position": "(-4402.905, -2687.661)",
+            "radius_m": 0.496945530176163,
+            "recipe": "trail_poles",
+            "support_spread_m": 0.000147905553831151
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-4549",
+            "original_mass_kg": 8.0,
+            "position": "(78.758, 839.0579)",
+            "radius_m": 0.457487881183624,
+            "recipe": "trail_poles",
+            "support_spread_m": 2.20833633193251e-05
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6855",
+            "original_mass_kg": 8.0,
+            "position": "(-3576.09, 3981.875)",
+            "radius_m": 0.43580225110054,
+            "recipe": "trail_poles",
+            "support_spread_m": 8.21375070927388e-05
+          },
+          {
+            "assembly_mass_kg": 7.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3163",
+            "original_mass_kg": 8.0,
+            "position": "(998.6709, -1125.406)",
+            "radius_m": 0.438638895750046,
+            "recipe": "trail_poles",
+            "support_spread_m": 3.55267475242727e-05
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7276",
+            "original_mass_kg": 8.0,
+            "position": "(-4692.946, 4699.228)",
+            "radius_m": 0.489239573478699,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.000175906054209918
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0947",
+            "original_mass_kg": 8.0,
+            "position": "(-3357.314, -3827.362)",
+            "radius_m": 0.501677691936493,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 9.32168277358869e-05
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-7748",
+            "original_mass_kg": 8.0,
+            "position": "(5132.553, 4853.476)",
+            "radius_m": 0.482356697320938,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 0.000200078991156261
+          },
+          {
+            "assembly_mass_kg": 3.2,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-3239",
+            "original_mass_kg": 8.0,
+            "position": "(3087.584, -1083.482)",
+            "radius_m": 0.511058986186981,
+            "recipe": "snowshoe_pair",
+            "support_spread_m": 7.4806396924032e-05
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0608",
+            "original_mass_kg": 8.0,
+            "position": "(-654.7811, -4345.717)",
+            "radius_m": 0.315619736909866,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 6.56277296684493e-05
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-1252",
+            "original_mass_kg": 8.0,
+            "position": "(2857.673, -3893.3)",
+            "radius_m": 0.301515519618988,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 8.56163653679687e-05
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-5719",
+            "original_mass_kg": 8.0,
+            "position": "(3514.637, 2198.962)",
+            "radius_m": 0.243142753839493,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 0.0
+          },
+          {
+            "assembly_mass_kg": 1.1,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3889",
+            "original_mass_kg": 8.0,
+            "position": "(-4725.684, 82.80171)",
+            "radius_m": 0.332904011011124,
+            "recipe": "ski_goggles_case",
+            "support_spread_m": 4.39396907268019e-05
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5454",
+            "original_mass_kg": 8.0,
+            "position": "(-1922.513, 1954.744)",
+            "radius_m": 0.918741226196289,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 4.53373502296017e-05
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5117",
+            "original_mass_kg": 8.0,
+            "position": "(1155.888, 1244.88)",
+            "radius_m": 0.917990624904633,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 0.0157031478363479
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2546",
+            "original_mass_kg": 8.0,
+            "position": "(-1607.841, -1723.932)",
+            "radius_m": 0.918505012989044,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 5.6680212765059e-05
+          },
+          {
+            "assembly_mass_kg": 16.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8119",
+            "original_mass_kg": 8.0,
+            "position": "(1739.167, -371.2228)",
+            "radius_m": 0.83782970905304,
+            "recipe": "wood_toboggan",
+            "support_spread_m": 4.13016146012524e-05
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0246",
+            "original_mass_kg": 8.0,
+            "position": "(-172.8219, -5119.7)",
+            "radius_m": 0.570148646831512,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.01852943949973
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2811",
+            "original_mass_kg": 8.0,
+            "position": "(4331.538, -1823.141)",
+            "radius_m": 0.627076804637909,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.000170602717844304
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-4822",
+            "original_mass_kg": 8.0,
+            "position": "(5075.426, 619.8688)",
+            "radius_m": 0.633440852165222,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.00173732974417362
+          },
+          {
+            "assembly_mass_kg": 49.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7267",
+            "original_mass_kg": 8.0,
+            "position": "(-4862.027, 4665.886)",
+            "radius_m": 0.622501313686371,
+            "recipe": "lodge_wood_box",
+            "support_spread_m": 0.00018248327432957
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3722",
+            "original_mass_kg": 8.0,
+            "position": "(2604.963, -595.3348)",
+            "radius_m": 0.723415911197662,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.0321147387544443
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-5611",
+            "original_mass_kg": 8.0,
+            "position": "(1384.269, 2078.637)",
+            "radius_m": 0.729006171226501,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 5.12588874244102e-05
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-3539",
+            "original_mass_kg": 8.0,
+            "position": "(-1529.073, -658.4709)",
+            "radius_m": 0.727715730667114,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 3.50012198850891e-05
+          },
+          {
+            "assembly_mass_kg": 51.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6849",
+            "original_mass_kg": 8.0,
+            "position": "(-3558.344, 4269.058)",
+            "radius_m": 0.725566029548645,
+            "recipe": "snow_groomer_track",
+            "support_spread_m": 0.00237540795728819
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-0515",
+            "original_mass_kg": 8.0,
+            "position": "(-2930.221, -4392.364)",
+            "radius_m": 0.696174919605255,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.0177572433335627
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3800",
+            "original_mass_kg": 8.0,
+            "position": "(4066.48, -241.0307)",
+            "radius_m": 0.685605645179749,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 1.02463582152268e-06
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7335",
+            "original_mass_kg": 8.0,
+            "position": "(-3313.011, 4474.825)",
+            "radius_m": 0.751578867435455,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.000142133558824753
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-4744",
+            "original_mass_kg": 8.0,
+            "position": "(3529.741, 823.5571)",
+            "radius_m": 0.701763093471527,
+            "recipe": "ski_tuning_bench",
+            "support_spread_m": 0.00667467442849556
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-4710",
+            "original_mass_kg": 8.0,
+            "position": "(2805.457, 653.2087)",
+            "radius_m": 0.65104603767395,
+            "recipe": "resort_map_board",
+            "support_spread_m": 4.73196994335012e-05
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0543",
+            "original_mass_kg": 8.0,
+            "position": "(-1950.971, -4517.722)",
+            "radius_m": 0.587172746658325,
+            "recipe": "resort_map_board",
+            "support_spread_m": 1.54230625639684e-05
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3890",
+            "original_mass_kg": 8.0,
+            "position": "(-4525.569, 357.9103)",
+            "radius_m": 0.642179071903229,
+            "recipe": "resort_map_board",
+            "support_spread_m": 0.000151693642692408
+          },
+          {
+            "assembly_mass_kg": 37.0,
+            "category": "chalet_crate",
+            "id": "SWISS-TARGET-3293",
+            "original_mass_kg": 8.0,
+            "position": "(3661.71, -1096.746)",
+            "radius_m": 0.700467169284821,
+            "recipe": "resort_map_board",
+            "support_spread_m": 4.87192122591296e-05
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "ski_crate",
+            "id": "SWISS-TARGET-6074",
+            "original_mass_kg": 8.0,
+            "position": "(471.8377, 2528.372)",
+            "radius_m": 0.73269134759903,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 0.0531169715895885
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-2157",
+            "original_mass_kg": 8.0,
+            "position": "(1166.901, -2589.258)",
+            "radius_m": 0.738316059112549,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 8.21355176867655e-05
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-0075",
+            "original_mass_kg": 8.0,
+            "position": "(-3064.384, -4696.128)",
+            "radius_m": 0.676937818527222,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 0.00252453433927258
+          },
+          {
+            "assembly_mass_kg": 88.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-5436",
+            "original_mass_kg": 8.0,
+            "position": "(-2448.461, 2005.364)",
+            "radius_m": 0.680612564086914,
+            "recipe": "snow_cannon_shell",
+            "support_spread_m": 8.6056048530736e-05
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-7711",
+            "original_mass_kg": 8.0,
+            "position": "(4593.007, 4652.231)",
+            "radius_m": 0.585943698883057,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 0.000144318056072734
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-8556",
+            "original_mass_kg": 8.0,
+            "position": "(2092.952, -331.1703)",
+            "radius_m": 0.588721215724945,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 3.68130871493122e-05
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-1416",
+            "original_mass_kg": 8.0,
+            "position": "(-4204.344, -2831.385)",
+            "radius_m": 0.596706748008728,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 0.000174955606098592
+          },
+          {
+            "assembly_mass_kg": 32.0,
+            "category": "resort_barrel",
+            "id": "SWISS-TARGET-6932",
+            "original_mass_kg": 8.0,
+            "position": "(-1204.595, 3807.876)",
+            "radius_m": 0.618492603302002,
+            "recipe": "ski_lift_sheave",
+            "support_spread_m": 8.71716490564722e-05
+          }
+        ],
+        "spaced": true
+      },
+      "assertions": [
+        "PASS actual existing catalog geometry ski_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_rack",
+        "PASS actual existing catalog geometry snowboard_stand",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowboard_stand",
+        "PASS actual existing catalog geometry lift_seat",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lift_seat",
+        "PASS actual existing catalog geometry snow_shovel_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_shovel_rack",
+        "PASS actual existing catalog geometry snow_fence",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_fence",
+        "PASS actual existing catalog geometry ski_boots",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_boots",
+        "PASS actual existing catalog geometry lodge_chair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_chair",
+        "PASS actual existing catalog geometry trail_poles",
+        "PASS all physical child hull points/visual bounds match and finite declared mass trail_poles",
+        "PASS actual existing catalog geometry snowshoe_pair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowshoe_pair",
+        "PASS actual existing catalog geometry ski_goggles_case",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_goggles_case",
+        "PASS actual existing catalog geometry wood_toboggan",
+        "PASS all physical child hull points/visual bounds match and finite declared mass wood_toboggan",
+        "PASS actual existing catalog geometry lodge_wood_box",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_wood_box",
+        "PASS actual existing catalog geometry snow_groomer_track",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_groomer_track",
+        "PASS actual existing catalog geometry ski_tuning_bench",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_tuning_bench",
+        "PASS actual existing catalog geometry resort_map_board",
+        "PASS all physical child hull points/visual bounds match and finite declared mass resort_map_board",
+        "PASS actual existing catalog geometry snow_cannon_shell",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_cannon_shell",
+        "PASS actual existing catalog geometry ski_lift_sheave",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_lift_sheave",
+        "PASS 17 source-matched distinct actual compound geometries",
+        "PASS actual original compact 10m DEM registry unchanged across flags",
+        "PASS all actual existing registered seats unique/disjoint and 160m apart",
+        "PASS 17 existing source designs each four actual compound bodies, same stable ids and original base score",
+        "SWISS FULL CATALOG INVENTORY 38/38 failures=0"
+      ],
+      "raw_log_sha256": "10b08440c5940256e0bd7c6c5ceaff2a15b3c46859a1e18ba8cdb02e13628d9a"
+    },
+    "negative": {
+      "output": {
+        "active": false,
+        "actual_counts": {},
+        "configure_ms": 553,
+        "fallback": 0,
+        "geometry": {
+          "lift_seat": {
+            "bounds": [
+              1.00899994373322,
+              0.889500081539154,
+              0.532999992370605
+            ],
+            "com": [
+              4.76837147544984e-09,
+              -0.0333242602646351,
+              0.073816604912281
+            ],
+            "components": 7,
+            "geometry_sha": "3eae7591eb3687c1f231d7477c001419df20b55375830ab8a282a9cacdb03e58",
+            "mass": 75.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "lodge_chair": {
+            "bounds": [
+              0.519999980926514,
+              0.994273543357849,
+              0.572249948978424
+            ],
+            "com": [
+              -1.56854329524947e-09,
+              0.0333120748400688,
+              0.0749569162726402
+            ],
+            "components": 9,
+            "geometry_sha": "d6b7d401e151de9cbbdebc6fec916fce3df232b11994ca4d1e04dcf867536afa",
+            "mass": 19.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "lodge_wood_box": {
+            "bounds": [
+              0.839999973773956,
+              0.594999969005585,
+              0.620000004768372
+            ],
+            "com": [
+              0.0,
+              -0.224317416548729,
+              0.0273869037628174
+            ],
+            "components": 7,
+            "geometry_sha": "bf18b6bdc9e78426d003758974c685e9539591ddb10461040e8799baedcff824",
+            "mass": 49.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "resort_map_board": {
+            "bounds": [
+              1.04999995231628,
+              1.3899998664856,
+              0.599999964237213
+            ],
+            "com": [
+              0.0,
+              0.234960913658142,
+              -0.00476341228932142
+            ],
+            "components": 6,
+            "geometry_sha": "c80042b83efd1c95629806011b3efeca386b04e16eaf05fbaad3bb61440d933d",
+            "mass": 37.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_boots": {
+            "bounds": [
+              0.720000028610229,
+              0.704999983310699,
+              0.617449998855591
+            ],
+            "com": [
+              2.98023228317845e-09,
+              -0.220644906163216,
+              -0.0400773361325264
+            ],
+            "components": 10,
+            "geometry_sha": "9b76d5040319e77c19bd53c229d94571f588ac50673ae0ae8961d60e6b1d735b",
+            "mass": 5.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_goggles_case": {
+            "bounds": [
+              0.486226111650467,
+              0.24499998986721,
+              0.236342862248421
+            ],
+            "com": [
+              0.0,
+              -0.326974332332611,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "3af833991995c471667bd886505bc5bd8b22d97a4432e6e6c75a7d60c95155c2",
+            "mass": 1.1,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_lift_sheave": {
+            "bounds": [
+              0.919999957084656,
+              0.825000286102295,
+              0.360000014305115
+            ],
+            "com": [
+              0.0,
+              -0.0667949393391609,
+              -8.04237861203039e-14
+            ],
+            "components": 4,
+            "geometry_sha": "a47a7f5f667ceb5912faaa077c78e0d26b4ac4d602aa7d9cdcde011a7f8ff3e2",
+            "mass": 32.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_rack": {
+            "bounds": [
+              0.960000038146973,
+              1.69599747657776,
+              0.393610119819641
+            ],
+            "com": [
+              -6.47876585713192e-10,
+              0.0986390337347984,
+              -0.013308716006577
+            ],
+            "components": 8,
+            "geometry_sha": "151396541bfed5b3093ca37465261acbc3e1f82a3fd64440d343cc28a09bce5c",
+            "mass": 46.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_tuning_bench": {
+            "bounds": [
+              1.25,
+              0.928058266639709,
+              0.479999989271164
+            ],
+            "com": [
+              0.0,
+              0.0116017311811447,
+              0.0
+            ],
+            "components": 7,
+            "geometry_sha": "10743dfc6eea7db16d09c4bfad5552da82e327b4207232de766338372cb4adda",
+            "mass": 32.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_cannon_shell": {
+            "bounds": [
+              0.829999983310699,
+              1.20114624500275,
+              1.06094813346863
+            ],
+            "com": [
+              0.0,
+              -0.158258825540543,
+              -0.0887352377176285
+            ],
+            "components": 5,
+            "geometry_sha": "114f61e744281fab1c3d199aa36acf47d4b70b303e4560eb3e6bce93a0deb4dd",
+            "mass": 88.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_fence": {
+            "bounds": [
+              1.25,
+              1.18029236793518,
+              0.338966280221939
+            ],
+            "com": [
+              0.0,
+              0.155324056744576,
+              -0.0277857780456543
+            ],
+            "components": 6,
+            "geometry_sha": "a6d49666607caf7a8d9dc6633cf5033cc004851752ba72228b91cb5338ed1ee2",
+            "mass": 36.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_groomer_track": {
+            "bounds": [
+              1.18320000171661,
+              0.627500057220459,
+              0.740000009536743
+            ],
+            "com": [
+              0.0,
+              -0.0285911988466978,
+              0.0
+            ],
+            "components": 5,
+            "geometry_sha": "0f65330293366a949eae0f26eedcfd77bf28aa38ed885b7f7ec33580da7c1e7c",
+            "mass": 51.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_shovel_rack": {
+            "bounds": [
+              0.839999973773956,
+              1.26460003852844,
+              0.419999986886978
+            ],
+            "com": [
+              6.20881748791824e-11,
+              -0.140451937913895,
+              -0.00910930708050728
+            ],
+            "components": 10,
+            "geometry_sha": "6e182b78ed24889b7b3a6fc8d9cba80d3f031f0e7873fdfd2de11ef28c8cd748",
+            "mass": 15.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowboard_stand": {
+            "bounds": [
+              0.839999973773956,
+              1.50906896591187,
+              0.409999996423721
+            ],
+            "com": [
+              4.38269448510553e-10,
+              -0.121708154678345,
+              0.0283936057239771
+            ],
+            "components": 7,
+            "geometry_sha": "797adb5a520a9844c44be3dcf982a160ab1d3f1fc8f80d70ff5b61717699b633",
+            "mass": 34.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowshoe_pair": {
+            "bounds": [
+              0.631600022315979,
+              0.149999976158142,
+              0.689499974250793
+            ],
+            "com": [
+              0.0,
+              -0.416173845529556,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "92d4b54b30b68628f2c9785097e7bc17bc206a425c53e23054c2f2d822da3e9d",
+            "mass": 3.2,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "trail_poles": {
+            "bounds": [
+              0.599499940872192,
+              1.28999996185303,
+              0.399999976158142
+            ],
+            "com": [
+              0.0286370348185301,
+              -0.0846531316637993,
+              0.0198705475777388
+            ],
+            "components": 11,
+            "geometry_sha": "87c9b8bd97b2b8b744f12b14440ec3a8ac0b1bb333ab74d48e163f701b0b7c6d",
+            "mass": 7.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "wood_toboggan": {
+            "bounds": [
+              1.51999998092651,
+              0.269500017166138,
+              0.589999973773956
+            ],
+            "com": [
+              -0.0439621694386005,
+              -0.427277266979218,
+              0.0
+            ],
+            "components": 6,
+            "geometry_sha": "28f008049dc6b91a40dfb637c197ee664faa5e35c9580e6c4acad47a50d7d7fb",
+            "mass": 16.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          }
+        },
+        "registry_count": 8976,
+        "registry_sha": "8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8",
+        "selected_counts": {},
+        "selected_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "selection": [],
+        "spaced": true
+      },
+      "assertions": [
+        "PASS actual existing catalog geometry ski_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_rack",
+        "PASS actual existing catalog geometry snowboard_stand",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowboard_stand",
+        "PASS actual existing catalog geometry lift_seat",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lift_seat",
+        "PASS actual existing catalog geometry snow_shovel_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_shovel_rack",
+        "PASS actual existing catalog geometry snow_fence",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_fence",
+        "PASS actual existing catalog geometry ski_boots",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_boots",
+        "PASS actual existing catalog geometry lodge_chair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_chair",
+        "PASS actual existing catalog geometry trail_poles",
+        "PASS all physical child hull points/visual bounds match and finite declared mass trail_poles",
+        "PASS actual existing catalog geometry snowshoe_pair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowshoe_pair",
+        "PASS actual existing catalog geometry ski_goggles_case",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_goggles_case",
+        "PASS actual existing catalog geometry wood_toboggan",
+        "PASS all physical child hull points/visual bounds match and finite declared mass wood_toboggan",
+        "PASS actual existing catalog geometry lodge_wood_box",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_wood_box",
+        "PASS actual existing catalog geometry snow_groomer_track",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_groomer_track",
+        "PASS actual existing catalog geometry ski_tuning_bench",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_tuning_bench",
+        "PASS actual existing catalog geometry resort_map_board",
+        "PASS all physical child hull points/visual bounds match and finite declared mass resort_map_board",
+        "PASS actual existing catalog geometry snow_cannon_shell",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_cannon_shell",
+        "PASS actual existing catalog geometry ski_lift_sheave",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_lift_sheave",
+        "PASS 17 source-matched distinct actual compound geometries",
+        "PASS actual original compact 10m DEM registry unchanged across flags",
+        "PASS all actual existing registered seats unique/disjoint and 160m apart",
+        "PASS default/explicit negative leaves original registry and generic target roster",
+        "SWISS FULL CATALOG INVENTORY 38/38 failures=0"
+      ],
+      "raw_log_sha256": "eb765124dc2e018368678d0c3f7ae70a9871108bb34314fa128d24e6f0b5b44d"
+    },
+    "default": {
+      "output": {
+        "active": false,
+        "actual_counts": {},
+        "configure_ms": 452,
+        "fallback": 0,
+        "geometry": {
+          "lift_seat": {
+            "bounds": [
+              1.00899994373322,
+              0.889500081539154,
+              0.532999992370605
+            ],
+            "com": [
+              4.76837147544984e-09,
+              -0.0333242602646351,
+              0.073816604912281
+            ],
+            "components": 7,
+            "geometry_sha": "3eae7591eb3687c1f231d7477c001419df20b55375830ab8a282a9cacdb03e58",
+            "mass": 75.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "lodge_chair": {
+            "bounds": [
+              0.519999980926514,
+              0.994273543357849,
+              0.572249948978424
+            ],
+            "com": [
+              -1.56854329524947e-09,
+              0.0333120748400688,
+              0.0749569162726402
+            ],
+            "components": 9,
+            "geometry_sha": "d6b7d401e151de9cbbdebc6fec916fce3df232b11994ca4d1e04dcf867536afa",
+            "mass": 19.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "lodge_wood_box": {
+            "bounds": [
+              0.839999973773956,
+              0.594999969005585,
+              0.620000004768372
+            ],
+            "com": [
+              0.0,
+              -0.224317416548729,
+              0.0273869037628174
+            ],
+            "components": 7,
+            "geometry_sha": "bf18b6bdc9e78426d003758974c685e9539591ddb10461040e8799baedcff824",
+            "mass": 49.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "resort_map_board": {
+            "bounds": [
+              1.04999995231628,
+              1.3899998664856,
+              0.599999964237213
+            ],
+            "com": [
+              0.0,
+              0.234960913658142,
+              -0.00476341228932142
+            ],
+            "components": 6,
+            "geometry_sha": "c80042b83efd1c95629806011b3efeca386b04e16eaf05fbaad3bb61440d933d",
+            "mass": 37.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_boots": {
+            "bounds": [
+              0.720000028610229,
+              0.704999983310699,
+              0.617449998855591
+            ],
+            "com": [
+              2.98023228317845e-09,
+              -0.220644906163216,
+              -0.0400773361325264
+            ],
+            "components": 10,
+            "geometry_sha": "9b76d5040319e77c19bd53c229d94571f588ac50673ae0ae8961d60e6b1d735b",
+            "mass": 5.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_goggles_case": {
+            "bounds": [
+              0.486226111650467,
+              0.24499998986721,
+              0.236342862248421
+            ],
+            "com": [
+              0.0,
+              -0.326974332332611,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "3af833991995c471667bd886505bc5bd8b22d97a4432e6e6c75a7d60c95155c2",
+            "mass": 1.1,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_lift_sheave": {
+            "bounds": [
+              0.919999957084656,
+              0.825000286102295,
+              0.360000014305115
+            ],
+            "com": [
+              0.0,
+              -0.0667949393391609,
+              -8.04237861203039e-14
+            ],
+            "components": 4,
+            "geometry_sha": "a47a7f5f667ceb5912faaa077c78e0d26b4ac4d602aa7d9cdcde011a7f8ff3e2",
+            "mass": 32.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_rack": {
+            "bounds": [
+              0.960000038146973,
+              1.69599747657776,
+              0.393610119819641
+            ],
+            "com": [
+              -6.47876585713192e-10,
+              0.0986390337347984,
+              -0.013308716006577
+            ],
+            "components": 8,
+            "geometry_sha": "151396541bfed5b3093ca37465261acbc3e1f82a3fd64440d343cc28a09bce5c",
+            "mass": 46.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "ski_tuning_bench": {
+            "bounds": [
+              1.25,
+              0.928058266639709,
+              0.479999989271164
+            ],
+            "com": [
+              0.0,
+              0.0116017311811447,
+              0.0
+            ],
+            "components": 7,
+            "geometry_sha": "10743dfc6eea7db16d09c4bfad5552da82e327b4207232de766338372cb4adda",
+            "mass": 32.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_cannon_shell": {
+            "bounds": [
+              0.829999983310699,
+              1.20114624500275,
+              1.06094813346863
+            ],
+            "com": [
+              0.0,
+              -0.158258825540543,
+              -0.0887352377176285
+            ],
+            "components": 5,
+            "geometry_sha": "114f61e744281fab1c3d199aa36acf47d4b70b303e4560eb3e6bce93a0deb4dd",
+            "mass": 88.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_fence": {
+            "bounds": [
+              1.25,
+              1.18029236793518,
+              0.338966280221939
+            ],
+            "com": [
+              0.0,
+              0.155324056744576,
+              -0.0277857780456543
+            ],
+            "components": 6,
+            "geometry_sha": "a6d49666607caf7a8d9dc6633cf5033cc004851752ba72228b91cb5338ed1ee2",
+            "mass": 36.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_groomer_track": {
+            "bounds": [
+              1.18320000171661,
+              0.627500057220459,
+              0.740000009536743
+            ],
+            "com": [
+              0.0,
+              -0.0285911988466978,
+              0.0
+            ],
+            "components": 5,
+            "geometry_sha": "0f65330293366a949eae0f26eedcfd77bf28aa38ed885b7f7ec33580da7c1e7c",
+            "mass": 51.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snow_shovel_rack": {
+            "bounds": [
+              0.839999973773956,
+              1.26460003852844,
+              0.419999986886978
+            ],
+            "com": [
+              6.20881748791824e-11,
+              -0.140451937913895,
+              -0.00910930708050728
+            ],
+            "components": 10,
+            "geometry_sha": "6e182b78ed24889b7b3a6fc8d9cba80d3f031f0e7873fdfd2de11ef28c8cd748",
+            "mass": 15.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowboard_stand": {
+            "bounds": [
+              0.839999973773956,
+              1.50906896591187,
+              0.409999996423721
+            ],
+            "com": [
+              4.38269448510553e-10,
+              -0.121708154678345,
+              0.0283936057239771
+            ],
+            "components": 7,
+            "geometry_sha": "797adb5a520a9844c44be3dcf982a160ab1d3f1fc8f80d70ff5b61717699b633",
+            "mass": 34.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "snowshoe_pair": {
+            "bounds": [
+              0.631600022315979,
+              0.149999976158142,
+              0.689499974250793
+            ],
+            "com": [
+              0.0,
+              -0.416173845529556,
+              0.0
+            ],
+            "components": 4,
+            "geometry_sha": "92d4b54b30b68628f2c9785097e7bc17bc206a425c53e23054c2f2d822da3e9d",
+            "mass": 3.2,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "trail_poles": {
+            "bounds": [
+              0.599499940872192,
+              1.28999996185303,
+              0.399999976158142
+            ],
+            "com": [
+              0.0286370348185301,
+              -0.0846531316637993,
+              0.0198705475777388
+            ],
+            "components": 11,
+            "geometry_sha": "87c9b8bd97b2b8b744f12b14440ec3a8ac0b1bb333ab74d48e163f701b0b7c6d",
+            "mass": 7.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          },
+          "wood_toboggan": {
+            "bounds": [
+              1.51999998092651,
+              0.269500017166138,
+              0.589999973773956
+            ],
+            "com": [
+              -0.0439621694386005,
+              -0.427277266979218,
+              0.0
+            ],
+            "components": 6,
+            "geometry_sha": "28f008049dc6b91a40dfb637c197ee664faa5e35c9580e6c4acad47a50d7d7fb",
+            "mass": 16.0,
+            "max_bounds_error_m": 0.0,
+            "max_corner_error_m": 0.0
+          }
+        },
+        "registry_count": 8976,
+        "registry_sha": "8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8",
+        "selected_counts": {},
+        "selected_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "selection": [],
+        "spaced": true
+      },
+      "assertions": [
+        "PASS actual existing catalog geometry ski_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_rack",
+        "PASS actual existing catalog geometry snowboard_stand",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowboard_stand",
+        "PASS actual existing catalog geometry lift_seat",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lift_seat",
+        "PASS actual existing catalog geometry snow_shovel_rack",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_shovel_rack",
+        "PASS actual existing catalog geometry snow_fence",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_fence",
+        "PASS actual existing catalog geometry ski_boots",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_boots",
+        "PASS actual existing catalog geometry lodge_chair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_chair",
+        "PASS actual existing catalog geometry trail_poles",
+        "PASS all physical child hull points/visual bounds match and finite declared mass trail_poles",
+        "PASS actual existing catalog geometry snowshoe_pair",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snowshoe_pair",
+        "PASS actual existing catalog geometry ski_goggles_case",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_goggles_case",
+        "PASS actual existing catalog geometry wood_toboggan",
+        "PASS all physical child hull points/visual bounds match and finite declared mass wood_toboggan",
+        "PASS actual existing catalog geometry lodge_wood_box",
+        "PASS all physical child hull points/visual bounds match and finite declared mass lodge_wood_box",
+        "PASS actual existing catalog geometry snow_groomer_track",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_groomer_track",
+        "PASS actual existing catalog geometry ski_tuning_bench",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_tuning_bench",
+        "PASS actual existing catalog geometry resort_map_board",
+        "PASS all physical child hull points/visual bounds match and finite declared mass resort_map_board",
+        "PASS actual existing catalog geometry snow_cannon_shell",
+        "PASS all physical child hull points/visual bounds match and finite declared mass snow_cannon_shell",
+        "PASS actual existing catalog geometry ski_lift_sheave",
+        "PASS all physical child hull points/visual bounds match and finite declared mass ski_lift_sheave",
+        "PASS 17 source-matched distinct actual compound geometries",
+        "PASS actual original compact 10m DEM registry unchanged across flags",
+        "PASS all actual existing registered seats unique/disjoint and 160m apart",
+        "PASS default/explicit negative leaves original registry and generic target roster",
+        "SWISS FULL CATALOG INVENTORY 38/38 failures=0"
+      ],
+      "raw_log_sha256": "8bf7cada222fc36a3f6e3e02266fc5ab97ad09044eb0c74c3ba98a8c6d344549"
+    }
+  },
+  "physics": {
+    "contacts": [
+      {
+        "accepted": {
+          "frame": 42,
+          "impulse": 5.16202640533447,
+          "incoming": [
+            7.73351860046387,
+            -0.509179353713989,
+            0.101560972630978
+          ],
+          "point": [
+            3514.52954101562,
+            558.567016601562,
+            2198.95629882812
+          ]
+        },
+        "after_ticks": 90,
+        "below_ticks": 0,
+        "body_monitor": false,
+        "contact_report_limit": 0,
+        "hit_count": 1,
+        "id": "SWISS-TARGET-5719",
+        "mass_kg": 1.10000002384186,
+        "max_target_displacement_m": 1.43853867053986,
+        "min_hull_support_m": -0.01055908203125,
+        "original_mass_kg": 8.0,
+        "peak_target_speed_mps": 2.47555756568909,
+        "recipe": "ski_goggles_case",
+        "score": 440,
+        "settle_ticks": 0,
+        "source_support_m": 0.0150146484375,
+        "start": [
+          3511.9375,
+          558.838623046875,
+          2198.9619140625
+        ],
+        "target_before_launch": [
+          3514.63745117188,
+          558.857788085938,
+          2198.9619140625
+        ],
+        "target_source_seat": [
+          3514.63745117188,
+          558.857788085938,
+          2198.9619140625
+        ],
+        "tire": "adult_bike",
+        "tire_mass_kg": 1.10000002384186,
+        "witness_count": 1
+      },
+      {
+        "accepted": {
+          "frame": 182,
+          "impulse": 169.17024230957,
+          "incoming": [
+            9.78035545349121,
+            0.118578359484673,
+            0.0707059949636459
+          ],
+          "point": [
+            2460.4912109375,
+            549.188659667969,
+            4752.54150390625
+          ]
+        },
+        "after_ticks": 90,
+        "below_ticks": 0,
+        "body_monitor": false,
+        "contact_report_limit": 0,
+        "hit_count": 1,
+        "id": "SWISS-TARGET-7615",
+        "mass_kg": 46.0,
+        "max_target_displacement_m": 1.10649704933167,
+        "min_hull_support_m": -0.00576197384907573,
+        "original_mass_kg": 8.0,
+        "peak_target_speed_mps": 3.46152973175049,
+        "recipe": "ski_rack",
+        "score": 440,
+        "settle_ticks": 20,
+        "source_support_m": 0.0151789185920279,
+        "start": [
+          2457.99438476562,
+          549.642517089844,
+          4752.4052734375
+        ],
+        "target_before_launch": [
+          2460.71069335938,
+          549.435668945312,
+          4752.4072265625
+        ],
+        "target_source_seat": [
+          2460.7109375,
+          549.450866699219,
+          4752.4072265625
+        ],
+        "tire": "heavy_truck",
+        "tire_mass_kg": 55.3400001525879,
+        "witness_count": 2
+      },
+      {
+        "accepted": {
+          "frame": 297,
+          "impulse": 544.96240234375,
+          "incoming": [
+            8.3009614944458,
+            -1.61929285526276,
+            5.16637802124023
+          ],
+          "point": [
+            471.451690673828,
+            1297.62902832031,
+            2528.41723632812
+          ]
+        },
+        "after_ticks": 90,
+        "below_ticks": 0,
+        "body_monitor": false,
+        "contact_report_limit": 0,
+        "hit_count": 1,
+        "id": "SWISS-TARGET-6074",
+        "mass_kg": 88.0,
+        "max_target_displacement_m": 4.05047845840454,
+        "min_hull_support_m": -0.00311462196259527,
+        "original_mass_kg": 8.0,
+        "peak_target_speed_mps": 6.3933253288269,
+        "recipe": "snow_cannon_shell",
+        "score": 440,
+        "settle_ticks": 0,
+        "source_support_m": 0.0150836855173111,
+        "start": [
+          469.574676513672,
+          1298.21826171875,
+          2526.97387695312
+        ],
+        "target_before_launch": [
+          471.837738037109,
+          1297.11267089844,
+          2528.37182617188
+        ],
+        "target_source_seat": [
+          471.837738037109,
+          1297.11267089844,
+          2528.37182617188
+        ],
+        "tire": "monster_truck",
+        "tire_mass_kg": 205.0,
+        "witness_count": 3
+      }
+    ],
+    "assertions": [
+      "PASS explicit optional catalog positive for compact physics fixture",
+      "PASS actual full registered source field and 17 recipe placements",
+      "PASS actual registered recipe seat with resident tile clearance ski_goggles_case",
+      "PASS ski_goggles_case actual source terrain ray",
+      "PASS ski_goggles_case actual frozen source compound in normal local target sync",
+      "PASS ski_goggles_case actual fourth-tick unpark, unmonitored body original settings",
+      "PASS ski_goggles_case actual normal terrain seat and clear ray to same compound",
+      "PASS ski_goggles_case actual Jolt solver contact accepted once, existing 440 score and ID",
+      "PASS ski_goggles_case actual finite target displacement and strict unmonitored terrain support through impact",
+      "PASS actual registered recipe seat with resident tile clearance ski_rack",
+      "PASS ski_rack actual source terrain ray",
+      "PASS ski_rack actual frozen source compound in normal local target sync",
+      "PASS ski_rack actual fourth-tick unpark, unmonitored body original settings",
+      "PASS ski_rack actual normal terrain seat and clear ray to same compound",
+      "PASS ski_rack actual Jolt solver contact accepted once, existing 440 score and ID",
+      "PASS ski_rack actual finite target displacement and strict unmonitored terrain support through impact",
+      "PASS actual registered recipe seat with resident tile clearance snow_cannon_shell",
+      "PASS snow_cannon_shell actual source terrain ray",
+      "PASS snow_cannon_shell actual frozen source compound in normal local target sync",
+      "PASS snow_cannon_shell actual fourth-tick unpark, unmonitored body original settings",
+      "PASS snow_cannon_shell actual normal terrain seat and clear ray to same compound",
+      "PASS snow_cannon_shell actual Jolt solver contact accepted once, existing 440 score and ID",
+      "PASS snow_cannon_shell actual finite target displacement and strict unmonitored terrain support through impact",
+      "PASS ordinary career save unchanged",
+      "SWISS FULL CATALOG PHYSICS 24/24 failures=0"
+    ],
+    "raw_log_sha256": "0e6af7161434ab6271fe1ce7b2a117fb95c0c97bbb0f813e8bf52c26e3827f5a"
+  },
+  "source_sha256": {
+    "scripts/regional_target_catalog.gd": "3818e8d3e700dbd35e8e5d53801cd2da3f565c8ebd0394bc0945d912130f3244",
+    "scripts/swiss/swiss_terrain.gd": "c538f85a56a7f61c65b9371d2ab1218f921c5abcfcdd2dbf981a737e0bc27025",
+    "scripts/swiss/swiss_survey_detail.gd": "1119a69be138632a63f95e1d80c88226ee4c703a9afaeaa93a93a52be7604d1d",
+    "scripts/swiss/swiss_full_resort_catalog.gd": "2ab5349e743f0565ccb80cd241029c3f35d84e2589c43b716860d2b20e24a9ca",
+    "scripts/swiss/swiss_target_field.gd": "1bb74f3d5893bba8a55bdc9025a22b0bf5ac60147d50a6b2860ab20dead791e7",
+    "scripts/swiss/swiss_nextgen_stage.gd": "91620d298ea8fdef78e32d44db1fc5a7431aa51e4f052c4fc2b30affb30de581",
+    "tests/swiss_full_resort_catalog_inventory_qa.gd": "539e8c547cbf72bb372d50b8390947e31fdc9504e905a42074e03ad80be5a757",
+    "tests/swiss_full_resort_catalog_physics_qa.gd": "918e1f5a40aa2ec45b231c46646747d5fe0d1e623e949c40957ff1a3a87b28ae"
+  }
+}
