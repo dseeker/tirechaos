@@ -124,6 +124,22 @@ func step(camera:Camera3D,subject:Vector3,velocity:Vector3,radius:float,real_dt:
 	elevation_deg=rad_to_deg(atan2(last_offset.y,Vector2(last_offset.x,last_offset.z).length()))
 	in_front=last_offset.dot(Vector3(cos(yaw),0,sin(yaw)))
 
+# Some game modes apply a second readability/LOS correction after the
+# formation controller. The actual optional output must remain sphere-safe
+# after that correction as well, not merely at the earlier virtual pose.
+func reconcile_final_eye(camera:Camera3D,from:Vector3,to:Vector3,height_query:Callable,margin:float)->Vector3:
+	if not backend_active and not camera_safety_rejected:return to
+	if from==to and not camera_safety_rejected:return to
+	var safe:=cameraman.safe_travel(camera,from,to,height_query,margin)
+	if safe.is_finite():
+		backend_active=true;camera_safety_rejected=false
+		last_offset=safe-last_subject;measured_distance=last_offset.length()
+		elevation_deg=rad_to_deg(atan2(last_offset.y,Vector2(last_offset.x,last_offset.z).length()))
+		in_front=last_offset.dot(Vector3(cos(yaw),0,sin(yaw)))
+		return safe
+	backend_active=false;camera_safety_rejected=true
+	return from
+
 func snapshot()->Dictionary:
 	var result:Dictionary={"active":active,"seconds":elapsed,"distance_m":measured_distance,"elevation_deg":elevation_deg,"ahead_m":in_front,"backend":"cameraman" if backend_active else "legacy","cameraman":cameraman.snapshot() if backend_active else {}}
 	# Preserve the legacy/ordinary output schema unless a real optional

@@ -312,8 +312,10 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		skate.reset()
 		view=View.FORMATION
 		formation.step(self,p,v,radius,dt,Callable(terrain,"height"))
-		global_position=_readable_camera_position(p,global_position,dt)
-		if visibility_guard_active:_aim_subject(p)
+		var prior_eye:=global_position
+		var proposed_eye:=_readable_camera_position(p,prior_eye,dt)
+		global_position=formation.reconcile_final_eye(self,prior_eye,proposed_eye,Callable(terrain,"height"),maxf(.45,radius*.4))
+		if visibility_guard_active or global_position.distance_squared_to(proposed_eye)>.000001:_aim_subject(p)
 		optic.step(dt,physical,28.0,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
 		fov=optic.fov_degrees()
 		relative_position=global_position-p

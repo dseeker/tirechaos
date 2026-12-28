@@ -56,10 +56,24 @@ var visibility_last:Dictionary={}
 
 # Final eye repair after smoothing, not just the pre-smoothing destination.
 # Camera/intended lens only; visibility details included in actual traces.
-func ensure_subject_visible(world:MountainWorld,subject:Vector3,radius:float=-1.0)->bool:
+func ensure_subject_visible(world:MountainWorld,subject:Vector3,radius:float=-1.0,formation_guard:FormationDrone=null)->bool:
 	if not CameraSubjectVisibility.allowed():return false
 	var r:=subject_radius if radius<0.0 else radius
-	var result:=CameraSubjectVisibility.resolve(self,world,subject,r,global_position)
+	var prior:=global_position
+	var result:=CameraSubjectVisibility.resolve(self,world,subject,r,prior)
+	if formation_guard!=null and (formation_guard.backend_active or formation_guard.camera_safety_rejected):
+		var proposed:Vector3=result.position
+		var surface_height:=func(x:float,z:float)->float:return CameraSubjectVisibility.surface(world,Vector3(x,0,z))
+		var actual:=formation_guard.reconcile_final_eye(self,prior,proposed,surface_height,maxf(.45,r*.4))
+		if actual!=proposed or formation_guard.camera_safety_rejected:
+			# The old LOS ray is narrower than the optional physical eye probe.
+			# Report actual visibility after a conservative sphere-limited
+			# correction, rather than inheriting the rejected proposal's clear.
+			var actual_line:=CameraSubjectVisibility.line_test(self,world,CameraSubjectVisibility.subject_point(world,subject,r),actual)
+			result.position=actual;result.clear=bool(actual_line.clear) and not formation_guard.camera_safety_rejected
+			result.corrected=actual.distance_to(prior)>.001;result.delta_m=actual.distance_to(prior)
+			result.strategy="formation_sphere_guard_rejected" if formation_guard.camera_safety_rejected else "formation_sphere_guard_limited"
+			result.queries=int(result.queries)+1;result.samples=int(result.samples)+int(actual_line.samples)
 	global_position=result.position
 	visibility_last={"clear":result.clear,"strategy":result.strategy,"queries":result.queries,"terrain_samples":result.samples,"correction_m":result.delta_m}
 	if result.corrected:visibility_corrections+=1
@@ -238,7 +252,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		water_shot=false
 		formation.step(self,p,v,subject_radius,real_dt,world.height)
 		focal=p
-		if ensure_subject_visible(world,p):
+		if ensure_subject_visible(world,p,-1.0,formation):
 			var direction:=p-global_position
 			if direction.length()>.1:look_at(p,Vector3.UP if absf(direction.normalized().dot(Vector3.UP))<.995 else Vector3.FORWARD)
 			formation.last_offset=global_position-p;formation.measured_distance=formation.last_offset.length()
