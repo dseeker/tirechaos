@@ -1,0 +1,413 @@
+{
+  "parent": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "godot": "4.8.stable.official.6b1d9928d",
+  "status": "default-off source-only actual legal programmatic UI Jolt parity",
+  "raw_record_format": "exact JSON string after named marker, without newline; sha256 over UTF-8 bytes",
+  "observations": {
+    "unmodified": {
+      "ACTUAL_CRATE_AIM": [
+        {
+          "sha256": "b08f19bcc6bfbd121f07dd239d3b815655c0e449cc6fe9984e352d2f083d18f8",
+          "raw": "{\"crate\":\"(625.3547, 322.6665, 13.3998)\",\"heading_deg\":0.0,\"id\":\"B1-SITE-75\",\"moving\":false,\"origin\":\"(622.9547, 323.6375, 13.3998)\",\"power\":10.0,\"tire_mass_kg\":55.3400001525879}"
+        }
+      ],
+      "ACTUAL_CRATE_BODY_ENTERED": [
+        {
+          "sha256": "b68ad800ee014e51ec2a6957262063d55951f39ce59a05ce542b7198fe6bcb1a",
+          "raw": "{\"cached_previous_v\":\"(-1.330613, 3.633914, 0.422756)\",\"current_v\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"tire_pos\":\"(624.4338, 323.06, 13.43521)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_MANIFOLD": [
+        {
+          "sha256": "a078cc759fd32381627640be657e6550ce0cdbaf13d1bbe2341bdcf73f64dc04",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":439.224487304688,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.29069)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        },
+        {
+          "sha256": "16865e6da9cdef73373674c1945cddec1709387795bea3ce3fef7f98d903dd9a",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":267.719299316406,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.57269)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_PREVIOUS_TICKS": [
+        {
+          "sha256": "934a6764e463e520b1b51377dd0f11eee746f9e76f92c70b0e0ca4298bb3450c",
+          "raw": "[{\"cached\":\"(9.390401, -3.994994, 0.200987)\",\"frame\":20,\"game_pre_dir\":\"(0.92288, -0.384582, 0.019753)\",\"game_pre_speed\":10.1865692138672,\"pos\":\"(623.8996, 323.2808, 13.42002)\",\"v\":\"(9.390401, -3.994994, 0.200987)\"},{\"cached\":\"(9.379837, -4.072333, 0.200761)\",\"frame\":21,\"game_pre_dir\":\"(0.920009, -0.391403, 0.019691)\",\"game_pre_speed\":10.2068605422974,\"pos\":\"(623.9778, 323.2468, 13.42169)\",\"v\":\"(9.379837, -4.072333, 0.200761)\"},{\"cached\":\"(9.369285, -4.149585, 0.200535)\",\"frame\":22,\"game_pre_dir\":\"(0.917103, -0.398168, 0.019629)\",\"game_pre_speed\":10.2276849746704,\"pos\":\"(624.0558, 323.2122, 13.42336)\",\"v\":\"(9.369285, -4.149585, 0.200535)\"},{\"cached\":\"(9.358745, -4.22675, 0.200309)\",\"frame\":23,\"game_pre_dir\":\"(0.914162, -0.404876, 0.019566)\",\"game_pre_speed\":10.2490367889404,\"pos\":\"(624.1339, 323.177, 13.42503)\",\"v\":\"(9.358745, -4.22675, 0.200309)\"},{\"cached\":\"(9.348216, -4.303828, 0.200084)\",\"frame\":24,\"game_pre_dir\":\"(0.911189, -0.411526, 0.019503)\",\"game_pre_speed\":10.2709121704102,\"pos\":\"(624.2117, 323.1412, 13.4267)\",\"v\":\"(9.348216, -4.303828, 0.200084)\"},{\"cached\":\"(9.3377, -4.38082, 0.199859)\",\"frame\":25,\"game_pre_dir\":\"(0.908184, -0.418119, 0.019438)\",\"game_pre_speed\":10.2933044433594,\"pos\":\"(624.2896, 323.1047, 13.42836)\",\"v\":\"(9.3377, -4.38082, 0.199859)\"},{\"cached\":\"(9.327195, -4.457725, 0.199634)\",\"frame\":26,\"game_pre_dir\":\"(0.905148, -0.424654, 0.019373)\",\"game_pre_speed\":10.3162088394165,\"pos\":\"(624.3672, 323.0675, 13.43003)\",\"v\":\"(9.327195, -4.457725, 0.199634)\"},{\"cached\":\"(9.316702, -4.534544, 0.199409)\",\"frame\":27,\"game_pre_dir\":\"(0.902083, -0.43113, 0.019308)\",\"game_pre_speed\":10.3396196365356,\"pos\":\"(624.4449, 323.0298, 13.43169)\",\"v\":\"(9.316702, -4.534544, 0.199409)\"},{\"cached\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"pos\":\"(624.4338, 323.06, 13.43521)\",\"v\":\"(-1.330613, 3.633914, 0.422756)\"},{\"cached\":\"(-1.170506, 3.114828, 0.371888)\",\"frame\":29,\"game_pre_dir\":\"(-0.341806, 0.933475, 0.108597)\",\"game_pre_speed\":3.89288854598999,\"pos\":\"(624.424, 323.086, 13.43831)\",\"v\":\"(-1.170506, 3.114828, 0.371888)\"}]"
+        }
+      ],
+      "ACTUAL_CRATE_SPLIT": [
+        {
+          "sha256": "0a9f49f810a177ffe04689afc73f8f9c4de0b55de4e7e0a59a432938c4433b68",
+          "raw": "{\"contact\":true,\"first_hits\":1,\"first_score\":205,\"pieces\":8,\"witness\":{\"capture_dissipation_j\":0.0,\"captured_payload_kg\":0.0,\"fragment_mass_kg\":6.0,\"fragment_velocities\":[\"(-1.940713, 4.01184, -1.137528)\",\"(-0.033448, 4.421816, 1.341478)\",\"(-2.972877, 3.407233, 0.810826)\",\"(-0.545255, 4.493501, -0.885607)\",\"(-1.185932, 3.906124, 2.146838)\",\"(-2.668723, 3.686084, -0.628791)\",\"(0.158682, 4.597962, 0.432088)\",\"(-2.528207, 3.473221, 1.643199)\"],\"impulse\":\"(-8.787355, 23.99833, 2.791877)\",\"initial_tire_mass_kg\":55.3400001525879,\"initial_translation_j\":419.327285749785,\"momentum_error_ns\":0.00000786419968790142,\"normal\":\"(-0.341806, 0.933475, 0.108597)\",\"original_tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"original_translation_j\":419.327285749785,\"post_translation_j\":388.882723722721,\"source_actor\":\"RollingTire\",\"tire_after\":\"(-1.171824, 3.200261, 0.372306)\",\"tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"tire_mass_kg\":55.3400001525879}}"
+        }
+      ],
+      "ACTUAL_CRATE_PERSISTENCE": [
+        {
+          "sha256": "a38e61d24609a470650e7f68b49beebe8cdbaff8d1d29efbcde37f0b97295dca",
+          "raw": "{\"frozen_ready\":8,\"frozen_result\":8,\"id\":\"B1-SITE-75\",\"pieces\":8,\"same\":8}"
+        }
+      ],
+      "PERSISTENT_DEBRIS_SAVED": [
+        {
+          "sha256": "b6e9d0f6acc9fe553618f74484a3b8f5a92c5e102b46cf67d45334ed665f016e",
+          "raw": "{\"active\":false,\"id\":468520544531,\"pose\":\"[X: (0.615506, -0.147462, 0.774214), Y: (-0.720193, 0.293763, 0.628511), Z: (-0.320116, -0.944436, 0.074612), O: (625.4952, 322.2552, 14.69359)]\",\"saved\":{}}"
+        }
+      ],
+      "ACTUAL_CRATE_SECOND_CONTACT": [
+        {
+          "sha256": "a29e256c4ab6188b19a73eef978ea26436d1e7b59fb52d38d8bf52c37a7fcb7a",
+          "raw": "{\"after_contact_displacement_m\":0.0,\"after_contact_peak_speed_mps\":0.0,\"coll_layer\":8,\"contact\":true,\"displacement_m\":0.0,\"frozen_ready\":true,\"frozen_running\":true,\"id\":468520544531,\"mass_kg\":0.75,\"nearby\":true,\"same_pose\":true,\"score\":0}"
+        }
+      ],
+      "ACTUAL_CRATE_SUMMARY": [
+        {
+          "sha256": "d72e6bf9100f683ff56d0b97117e74e756d8eda8bdc4278b423d6d8aa159f140",
+          "raw": "{\"broken\":true,\"contact\":true,\"id\":\"B1-SITE-75\",\"max_fragment_displacement_m\":2.03510308265686,\"max_fragment_speed_mps\":5.44400262832642,\"pieces\":8,\"state\":\"RUNNING\"}"
+        }
+      ],
+      "CRATE_ACTUAL_AUDIT": [
+        {
+          "sha256": "6ef74935bb2b6fa681948e5826f26c59a63b85f73644722f0bae8ca00b574196",
+          "raw": "13/13 failures=0"
+        }
+      ],
+      "assertions": [
+        "actual public Free Exploration Highland map via normal hub route",
+        "actual legal Atlas launch seat with clear ray to crate",
+        "no injected velocity or score",
+        "normal SPACE launch",
+        "actual crate collision fractures and releases physical pieces",
+        "actual debris displaced by genuine contact",
+        "ordinary continue keeps original retired crate",
+        "actual persistent debris body identities",
+        "first original score, hit and released pieces exact",
+        "second legal map launch has clear physical ray to same persistent fragment",
+        "subsequent actual running tire physically contacts same persistent fragment",
+        "explicit/default legacy retained frozen obstacle",
+        "ordinary career save unchanged"
+      ],
+      "failed_assertions": []
+    },
+    "active": {
+      "ACTUAL_CRATE_AIM": [
+        {
+          "sha256": "b08f19bcc6bfbd121f07dd239d3b815655c0e449cc6fe9984e352d2f083d18f8",
+          "raw": "{\"crate\":\"(625.3547, 322.6665, 13.3998)\",\"heading_deg\":0.0,\"id\":\"B1-SITE-75\",\"moving\":false,\"origin\":\"(622.9547, 323.6375, 13.3998)\",\"power\":10.0,\"tire_mass_kg\":55.3400001525879}"
+        }
+      ],
+      "ACTUAL_CRATE_BODY_ENTERED": [
+        {
+          "sha256": "b68ad800ee014e51ec2a6957262063d55951f39ce59a05ce542b7198fe6bcb1a",
+          "raw": "{\"cached_previous_v\":\"(-1.330613, 3.633914, 0.422756)\",\"current_v\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"tire_pos\":\"(624.4338, 323.06, 13.43521)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_MANIFOLD": [
+        {
+          "sha256": "a078cc759fd32381627640be657e6550ce0cdbaf13d1bbe2341bdcf73f64dc04",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":439.224487304688,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.29069)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        },
+        {
+          "sha256": "16865e6da9cdef73373674c1945cddec1709387795bea3ce3fef7f98d903dd9a",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":267.719299316406,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.57269)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_PREVIOUS_TICKS": [
+        {
+          "sha256": "934a6764e463e520b1b51377dd0f11eee746f9e76f92c70b0e0ca4298bb3450c",
+          "raw": "[{\"cached\":\"(9.390401, -3.994994, 0.200987)\",\"frame\":20,\"game_pre_dir\":\"(0.92288, -0.384582, 0.019753)\",\"game_pre_speed\":10.1865692138672,\"pos\":\"(623.8996, 323.2808, 13.42002)\",\"v\":\"(9.390401, -3.994994, 0.200987)\"},{\"cached\":\"(9.379837, -4.072333, 0.200761)\",\"frame\":21,\"game_pre_dir\":\"(0.920009, -0.391403, 0.019691)\",\"game_pre_speed\":10.2068605422974,\"pos\":\"(623.9778, 323.2468, 13.42169)\",\"v\":\"(9.379837, -4.072333, 0.200761)\"},{\"cached\":\"(9.369285, -4.149585, 0.200535)\",\"frame\":22,\"game_pre_dir\":\"(0.917103, -0.398168, 0.019629)\",\"game_pre_speed\":10.2276849746704,\"pos\":\"(624.0558, 323.2122, 13.42336)\",\"v\":\"(9.369285, -4.149585, 0.200535)\"},{\"cached\":\"(9.358745, -4.22675, 0.200309)\",\"frame\":23,\"game_pre_dir\":\"(0.914162, -0.404876, 0.019566)\",\"game_pre_speed\":10.2490367889404,\"pos\":\"(624.1339, 323.177, 13.42503)\",\"v\":\"(9.358745, -4.22675, 0.200309)\"},{\"cached\":\"(9.348216, -4.303828, 0.200084)\",\"frame\":24,\"game_pre_dir\":\"(0.911189, -0.411526, 0.019503)\",\"game_pre_speed\":10.2709121704102,\"pos\":\"(624.2117, 323.1412, 13.4267)\",\"v\":\"(9.348216, -4.303828, 0.200084)\"},{\"cached\":\"(9.3377, -4.38082, 0.199859)\",\"frame\":25,\"game_pre_dir\":\"(0.908184, -0.418119, 0.019438)\",\"game_pre_speed\":10.2933044433594,\"pos\":\"(624.2896, 323.1047, 13.42836)\",\"v\":\"(9.3377, -4.38082, 0.199859)\"},{\"cached\":\"(9.327195, -4.457725, 0.199634)\",\"frame\":26,\"game_pre_dir\":\"(0.905148, -0.424654, 0.019373)\",\"game_pre_speed\":10.3162088394165,\"pos\":\"(624.3672, 323.0675, 13.43003)\",\"v\":\"(9.327195, -4.457725, 0.199634)\"},{\"cached\":\"(9.316702, -4.534544, 0.199409)\",\"frame\":27,\"game_pre_dir\":\"(0.902083, -0.43113, 0.019308)\",\"game_pre_speed\":10.3396196365356,\"pos\":\"(624.4449, 323.0298, 13.43169)\",\"v\":\"(9.316702, -4.534544, 0.199409)\"},{\"cached\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"pos\":\"(624.4338, 323.06, 13.43521)\",\"v\":\"(-1.330613, 3.633914, 0.422756)\"},{\"cached\":\"(-1.170506, 3.114828, 0.371888)\",\"frame\":29,\"game_pre_dir\":\"(-0.341806, 0.933475, 0.108597)\",\"game_pre_speed\":3.89288854598999,\"pos\":\"(624.424, 323.086, 13.43831)\",\"v\":\"(-1.170506, 3.114828, 0.371888)\"}]"
+        }
+      ],
+      "ACTUAL_CRATE_SPLIT": [
+        {
+          "sha256": "0a9f49f810a177ffe04689afc73f8f9c4de0b55de4e7e0a59a432938c4433b68",
+          "raw": "{\"contact\":true,\"first_hits\":1,\"first_score\":205,\"pieces\":8,\"witness\":{\"capture_dissipation_j\":0.0,\"captured_payload_kg\":0.0,\"fragment_mass_kg\":6.0,\"fragment_velocities\":[\"(-1.940713, 4.01184, -1.137528)\",\"(-0.033448, 4.421816, 1.341478)\",\"(-2.972877, 3.407233, 0.810826)\",\"(-0.545255, 4.493501, -0.885607)\",\"(-1.185932, 3.906124, 2.146838)\",\"(-2.668723, 3.686084, -0.628791)\",\"(0.158682, 4.597962, 0.432088)\",\"(-2.528207, 3.473221, 1.643199)\"],\"impulse\":\"(-8.787355, 23.99833, 2.791877)\",\"initial_tire_mass_kg\":55.3400001525879,\"initial_translation_j\":419.327285749785,\"momentum_error_ns\":0.00000786419968790142,\"normal\":\"(-0.341806, 0.933475, 0.108597)\",\"original_tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"original_translation_j\":419.327285749785,\"post_translation_j\":388.882723722721,\"source_actor\":\"RollingTire\",\"tire_after\":\"(-1.171824, 3.200261, 0.372306)\",\"tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"tire_mass_kg\":55.3400001525879}}"
+        }
+      ],
+      "ACTUAL_CRATE_PERSISTENCE": [
+        {
+          "sha256": "a38e61d24609a470650e7f68b49beebe8cdbaff8d1d29efbcde37f0b97295dca",
+          "raw": "{\"frozen_ready\":8,\"frozen_result\":8,\"id\":\"B1-SITE-75\",\"pieces\":8,\"same\":8}"
+        }
+      ],
+      "PERSISTENT_DEBRIS_SAVED": [
+        {
+          "sha256": "fdb86815c92d05f2d384dc7e7f7a9b019381f1fd3d67190cc75131c82ad4688d",
+          "raw": "{\"active\":true,\"id\":468671539475,\"pose\":\"[X: (0.615506, -0.147462, 0.774214), Y: (-0.720193, 0.293763, 0.628511), Z: (-0.320116, -0.944436, 0.074612), O: (625.4952, 322.2552, 14.69359)]\",\"saved\":{\"parked\":true,\"pose\":\"[X: (0.615506, -0.147462, 0.774214), Y: (-0.720193, 0.293763, 0.628511), Z: (-0.320116, -0.944436, 0.074612), O: (625.4952, 322.2552, 14.69359)]\",\"sleeping\":true,\"spin\":\"(0.0, 0.0, 0.0)\",\"velocity\":\"(0.0, 0.0, 0.0)\"}}"
+        }
+      ],
+      "ACTUAL_CRATE_SECOND_CONTACT": [
+        {
+          "sha256": "d5368f4733e9c9ae34f02e56daebc75a3a589ef880bff8bda06f9b8c3a3ab7a3",
+          "raw": "{\"after_contact_displacement_m\":0.0434784926474094,\"after_contact_peak_speed_mps\":1.69957113265991,\"coll_layer\":8,\"contact\":true,\"displacement_m\":0.0376868322491646,\"frozen_ready\":true,\"frozen_running\":false,\"id\":468671539475,\"mass_kg\":0.75,\"nearby\":true,\"same_pose\":false,\"score\":0}"
+        }
+      ],
+      "ACTUAL_CRATE_SUMMARY": [
+        {
+          "sha256": "d72e6bf9100f683ff56d0b97117e74e756d8eda8bdc4278b423d6d8aa159f140",
+          "raw": "{\"broken\":true,\"contact\":true,\"id\":\"B1-SITE-75\",\"max_fragment_displacement_m\":2.03510308265686,\"max_fragment_speed_mps\":5.44400262832642,\"pieces\":8,\"state\":\"RUNNING\"}"
+        }
+      ],
+      "CRATE_ACTUAL_AUDIT": [
+        {
+          "sha256": "62c058deabe6bbc4d9f690474463b2ed3e47363747c227180db61ea2bf3048f3",
+          "raw": "18/18 failures=0"
+        }
+      ],
+      "assertions": [
+        "actual public Free Exploration Highland map via normal hub route",
+        "actual legal Atlas launch seat with clear ray to crate",
+        "no injected velocity or score",
+        "normal SPACE launch",
+        "actual crate collision fractures and releases physical pieces",
+        "actual debris displaced by genuine contact",
+        "ordinary continue keeps original retired crate",
+        "actual persistent debris body identities",
+        "ordinary-career READY unfreeze gate assessed against actual retained solver body IDs (exploration Continue route, not career UI)",
+        "first original score, hit and released pieces exact",
+        "second legal map launch has clear physical ray to same persistent fragment",
+        "actual result retains exact finite fragment pose and saved solver motion",
+        "subsequent actual running tire physically contacts same persistent fragment",
+        "same finite fragment physically responds after actual secondary solver contact",
+        "mass/layers, retired source and no duplicate score preserved",
+        "actual pause preserves same active fragment exact real solver motion",
+        "actual resume preserves pose/motion/sleep with no impulse",
+        "ordinary career save unchanged"
+      ],
+      "failed_assertions": []
+    },
+    "negative": {
+      "ACTUAL_CRATE_AIM": [
+        {
+          "sha256": "b08f19bcc6bfbd121f07dd239d3b815655c0e449cc6fe9984e352d2f083d18f8",
+          "raw": "{\"crate\":\"(625.3547, 322.6665, 13.3998)\",\"heading_deg\":0.0,\"id\":\"B1-SITE-75\",\"moving\":false,\"origin\":\"(622.9547, 323.6375, 13.3998)\",\"power\":10.0,\"tire_mass_kg\":55.3400001525879}"
+        }
+      ],
+      "ACTUAL_CRATE_BODY_ENTERED": [
+        {
+          "sha256": "b68ad800ee014e51ec2a6957262063d55951f39ce59a05ce542b7198fe6bcb1a",
+          "raw": "{\"cached_previous_v\":\"(-1.330613, 3.633914, 0.422756)\",\"current_v\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"tire_pos\":\"(624.4338, 323.06, 13.43521)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_MANIFOLD": [
+        {
+          "sha256": "a078cc759fd32381627640be657e6550ce0cdbaf13d1bbe2341bdcf73f64dc04",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":439.224487304688,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.29069)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        },
+        {
+          "sha256": "16865e6da9cdef73373674c1945cddec1709387795bea3ce3fef7f98d903dd9a",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":267.719299316406,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.57269)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_PREVIOUS_TICKS": [
+        {
+          "sha256": "934a6764e463e520b1b51377dd0f11eee746f9e76f92c70b0e0ca4298bb3450c",
+          "raw": "[{\"cached\":\"(9.390401, -3.994994, 0.200987)\",\"frame\":20,\"game_pre_dir\":\"(0.92288, -0.384582, 0.019753)\",\"game_pre_speed\":10.1865692138672,\"pos\":\"(623.8996, 323.2808, 13.42002)\",\"v\":\"(9.390401, -3.994994, 0.200987)\"},{\"cached\":\"(9.379837, -4.072333, 0.200761)\",\"frame\":21,\"game_pre_dir\":\"(0.920009, -0.391403, 0.019691)\",\"game_pre_speed\":10.2068605422974,\"pos\":\"(623.9778, 323.2468, 13.42169)\",\"v\":\"(9.379837, -4.072333, 0.200761)\"},{\"cached\":\"(9.369285, -4.149585, 0.200535)\",\"frame\":22,\"game_pre_dir\":\"(0.917103, -0.398168, 0.019629)\",\"game_pre_speed\":10.2276849746704,\"pos\":\"(624.0558, 323.2122, 13.42336)\",\"v\":\"(9.369285, -4.149585, 0.200535)\"},{\"cached\":\"(9.358745, -4.22675, 0.200309)\",\"frame\":23,\"game_pre_dir\":\"(0.914162, -0.404876, 0.019566)\",\"game_pre_speed\":10.2490367889404,\"pos\":\"(624.1339, 323.177, 13.42503)\",\"v\":\"(9.358745, -4.22675, 0.200309)\"},{\"cached\":\"(9.348216, -4.303828, 0.200084)\",\"frame\":24,\"game_pre_dir\":\"(0.911189, -0.411526, 0.019503)\",\"game_pre_speed\":10.2709121704102,\"pos\":\"(624.2117, 323.1412, 13.4267)\",\"v\":\"(9.348216, -4.303828, 0.200084)\"},{\"cached\":\"(9.3377, -4.38082, 0.199859)\",\"frame\":25,\"game_pre_dir\":\"(0.908184, -0.418119, 0.019438)\",\"game_pre_speed\":10.2933044433594,\"pos\":\"(624.2896, 323.1047, 13.42836)\",\"v\":\"(9.3377, -4.38082, 0.199859)\"},{\"cached\":\"(9.327195, -4.457725, 0.199634)\",\"frame\":26,\"game_pre_dir\":\"(0.905148, -0.424654, 0.019373)\",\"game_pre_speed\":10.3162088394165,\"pos\":\"(624.3672, 323.0675, 13.43003)\",\"v\":\"(9.327195, -4.457725, 0.199634)\"},{\"cached\":\"(9.316702, -4.534544, 0.199409)\",\"frame\":27,\"game_pre_dir\":\"(0.902083, -0.43113, 0.019308)\",\"game_pre_speed\":10.3396196365356,\"pos\":\"(624.4449, 323.0298, 13.43169)\",\"v\":\"(9.316702, -4.534544, 0.199409)\"},{\"cached\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"pos\":\"(624.4338, 323.06, 13.43521)\",\"v\":\"(-1.330613, 3.633914, 0.422756)\"},{\"cached\":\"(-1.170506, 3.114828, 0.371888)\",\"frame\":29,\"game_pre_dir\":\"(-0.341806, 0.933475, 0.108597)\",\"game_pre_speed\":3.89288854598999,\"pos\":\"(624.424, 323.086, 13.43831)\",\"v\":\"(-1.170506, 3.114828, 0.371888)\"}]"
+        }
+      ],
+      "ACTUAL_CRATE_SPLIT": [
+        {
+          "sha256": "0a9f49f810a177ffe04689afc73f8f9c4de0b55de4e7e0a59a432938c4433b68",
+          "raw": "{\"contact\":true,\"first_hits\":1,\"first_score\":205,\"pieces\":8,\"witness\":{\"capture_dissipation_j\":0.0,\"captured_payload_kg\":0.0,\"fragment_mass_kg\":6.0,\"fragment_velocities\":[\"(-1.940713, 4.01184, -1.137528)\",\"(-0.033448, 4.421816, 1.341478)\",\"(-2.972877, 3.407233, 0.810826)\",\"(-0.545255, 4.493501, -0.885607)\",\"(-1.185932, 3.906124, 2.146838)\",\"(-2.668723, 3.686084, -0.628791)\",\"(0.158682, 4.597962, 0.432088)\",\"(-2.528207, 3.473221, 1.643199)\"],\"impulse\":\"(-8.787355, 23.99833, 2.791877)\",\"initial_tire_mass_kg\":55.3400001525879,\"initial_translation_j\":419.327285749785,\"momentum_error_ns\":0.00000786419968790142,\"normal\":\"(-0.341806, 0.933475, 0.108597)\",\"original_tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"original_translation_j\":419.327285749785,\"post_translation_j\":388.882723722721,\"source_actor\":\"RollingTire\",\"tire_after\":\"(-1.171824, 3.200261, 0.372306)\",\"tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"tire_mass_kg\":55.3400001525879}}"
+        }
+      ],
+      "ACTUAL_CRATE_PERSISTENCE": [
+        {
+          "sha256": "a38e61d24609a470650e7f68b49beebe8cdbaff8d1d29efbcde37f0b97295dca",
+          "raw": "{\"frozen_ready\":8,\"frozen_result\":8,\"id\":\"B1-SITE-75\",\"pieces\":8,\"same\":8}"
+        }
+      ],
+      "PERSISTENT_DEBRIS_SAVED": [
+        {
+          "sha256": "1006c0250bebc403832b51822157504fe3d0c52da9f94766904fd348ee4155d6",
+          "raw": "{\"active\":false,\"id\":468671539475,\"pose\":\"[X: (0.615506, -0.147462, 0.774214), Y: (-0.720193, 0.293763, 0.628511), Z: (-0.320116, -0.944436, 0.074612), O: (625.4952, 322.2552, 14.69359)]\",\"saved\":{}}"
+        }
+      ],
+      "ACTUAL_CRATE_SECOND_CONTACT": [
+        {
+          "sha256": "02d7761e67eae2520649a384fa5e1c987f1b6f33eb696cdd50f88fd38d472244",
+          "raw": "{\"after_contact_displacement_m\":0.0,\"after_contact_peak_speed_mps\":0.0,\"coll_layer\":8,\"contact\":true,\"displacement_m\":0.0,\"frozen_ready\":true,\"frozen_running\":true,\"id\":468671539475,\"mass_kg\":0.75,\"nearby\":true,\"same_pose\":true,\"score\":0}"
+        }
+      ],
+      "ACTUAL_CRATE_SUMMARY": [
+        {
+          "sha256": "d72e6bf9100f683ff56d0b97117e74e756d8eda8bdc4278b423d6d8aa159f140",
+          "raw": "{\"broken\":true,\"contact\":true,\"id\":\"B1-SITE-75\",\"max_fragment_displacement_m\":2.03510308265686,\"max_fragment_speed_mps\":5.44400262832642,\"pieces\":8,\"state\":\"RUNNING\"}"
+        }
+      ],
+      "CRATE_ACTUAL_AUDIT": [
+        {
+          "sha256": "0b339b15c05f2192303fefd02c1debc6a5cd0d27816ddabbc58d4c00d6ef59ba",
+          "raw": "14/14 failures=0"
+        }
+      ],
+      "assertions": [
+        "actual public Free Exploration Highland map via normal hub route",
+        "actual legal Atlas launch seat with clear ray to crate",
+        "no injected velocity or score",
+        "normal SPACE launch",
+        "actual crate collision fractures and releases physical pieces",
+        "actual debris displaced by genuine contact",
+        "ordinary continue keeps original retired crate",
+        "actual persistent debris body identities",
+        "ordinary-career READY unfreeze gate assessed against actual retained solver body IDs (exploration Continue route, not career UI)",
+        "first original score, hit and released pieces exact",
+        "second legal map launch has clear physical ray to same persistent fragment",
+        "subsequent actual running tire physically contacts same persistent fragment",
+        "explicit/default legacy retained frozen obstacle",
+        "ordinary career save unchanged"
+      ],
+      "failed_assertions": []
+    },
+    "default": {
+      "ACTUAL_CRATE_AIM": [
+        {
+          "sha256": "b08f19bcc6bfbd121f07dd239d3b815655c0e449cc6fe9984e352d2f083d18f8",
+          "raw": "{\"crate\":\"(625.3547, 322.6665, 13.3998)\",\"heading_deg\":0.0,\"id\":\"B1-SITE-75\",\"moving\":false,\"origin\":\"(622.9547, 323.6375, 13.3998)\",\"power\":10.0,\"tire_mass_kg\":55.3400001525879}"
+        }
+      ],
+      "ACTUAL_CRATE_BODY_ENTERED": [
+        {
+          "sha256": "b68ad800ee014e51ec2a6957262063d55951f39ce59a05ce542b7198fe6bcb1a",
+          "raw": "{\"cached_previous_v\":\"(-1.330613, 3.633914, 0.422756)\",\"current_v\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"tire_pos\":\"(624.4338, 323.06, 13.43521)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_MANIFOLD": [
+        {
+          "sha256": "a078cc759fd32381627640be657e6550ce0cdbaf13d1bbe2341bdcf73f64dc04",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":439.224487304688,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.29069)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        },
+        {
+          "sha256": "16865e6da9cdef73373674c1945cddec1709387795bea3ce3fef7f98d903dd9a",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":267.719299316406,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.57269)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_PREVIOUS_TICKS": [
+        {
+          "sha256": "934a6764e463e520b1b51377dd0f11eee746f9e76f92c70b0e0ca4298bb3450c",
+          "raw": "[{\"cached\":\"(9.390401, -3.994994, 0.200987)\",\"frame\":20,\"game_pre_dir\":\"(0.92288, -0.384582, 0.019753)\",\"game_pre_speed\":10.1865692138672,\"pos\":\"(623.8996, 323.2808, 13.42002)\",\"v\":\"(9.390401, -3.994994, 0.200987)\"},{\"cached\":\"(9.379837, -4.072333, 0.200761)\",\"frame\":21,\"game_pre_dir\":\"(0.920009, -0.391403, 0.019691)\",\"game_pre_speed\":10.2068605422974,\"pos\":\"(623.9778, 323.2468, 13.42169)\",\"v\":\"(9.379837, -4.072333, 0.200761)\"},{\"cached\":\"(9.369285, -4.149585, 0.200535)\",\"frame\":22,\"game_pre_dir\":\"(0.917103, -0.398168, 0.019629)\",\"game_pre_speed\":10.2276849746704,\"pos\":\"(624.0558, 323.2122, 13.42336)\",\"v\":\"(9.369285, -4.149585, 0.200535)\"},{\"cached\":\"(9.358745, -4.22675, 0.200309)\",\"frame\":23,\"game_pre_dir\":\"(0.914162, -0.404876, 0.019566)\",\"game_pre_speed\":10.2490367889404,\"pos\":\"(624.1339, 323.177, 13.42503)\",\"v\":\"(9.358745, -4.22675, 0.200309)\"},{\"cached\":\"(9.348216, -4.303828, 0.200084)\",\"frame\":24,\"game_pre_dir\":\"(0.911189, -0.411526, 0.019503)\",\"game_pre_speed\":10.2709121704102,\"pos\":\"(624.2117, 323.1412, 13.4267)\",\"v\":\"(9.348216, -4.303828, 0.200084)\"},{\"cached\":\"(9.3377, -4.38082, 0.199859)\",\"frame\":25,\"game_pre_dir\":\"(0.908184, -0.418119, 0.019438)\",\"game_pre_speed\":10.2933044433594,\"pos\":\"(624.2896, 323.1047, 13.42836)\",\"v\":\"(9.3377, -4.38082, 0.199859)\"},{\"cached\":\"(9.327195, -4.457725, 0.199634)\",\"frame\":26,\"game_pre_dir\":\"(0.905148, -0.424654, 0.019373)\",\"game_pre_speed\":10.3162088394165,\"pos\":\"(624.3672, 323.0675, 13.43003)\",\"v\":\"(9.327195, -4.457725, 0.199634)\"},{\"cached\":\"(9.316702, -4.534544, 0.199409)\",\"frame\":27,\"game_pre_dir\":\"(0.902083, -0.43113, 0.019308)\",\"game_pre_speed\":10.3396196365356,\"pos\":\"(624.4449, 323.0298, 13.43169)\",\"v\":\"(9.316702, -4.534544, 0.199409)\"},{\"cached\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"pos\":\"(624.4338, 323.06, 13.43521)\",\"v\":\"(-1.330613, 3.633914, 0.422756)\"},{\"cached\":\"(-1.170506, 3.114828, 0.371888)\",\"frame\":29,\"game_pre_dir\":\"(-0.341806, 0.933475, 0.108597)\",\"game_pre_speed\":3.89288854598999,\"pos\":\"(624.424, 323.086, 13.43831)\",\"v\":\"(-1.170506, 3.114828, 0.371888)\"}]"
+        }
+      ],
+      "ACTUAL_CRATE_SPLIT": [
+        {
+          "sha256": "0a9f49f810a177ffe04689afc73f8f9c4de0b55de4e7e0a59a432938c4433b68",
+          "raw": "{\"contact\":true,\"first_hits\":1,\"first_score\":205,\"pieces\":8,\"witness\":{\"capture_dissipation_j\":0.0,\"captured_payload_kg\":0.0,\"fragment_mass_kg\":6.0,\"fragment_velocities\":[\"(-1.940713, 4.01184, -1.137528)\",\"(-0.033448, 4.421816, 1.341478)\",\"(-2.972877, 3.407233, 0.810826)\",\"(-0.545255, 4.493501, -0.885607)\",\"(-1.185932, 3.906124, 2.146838)\",\"(-2.668723, 3.686084, -0.628791)\",\"(0.158682, 4.597962, 0.432088)\",\"(-2.528207, 3.473221, 1.643199)\"],\"impulse\":\"(-8.787355, 23.99833, 2.791877)\",\"initial_tire_mass_kg\":55.3400001525879,\"initial_translation_j\":419.327285749785,\"momentum_error_ns\":0.00000786419968790142,\"normal\":\"(-0.341806, 0.933475, 0.108597)\",\"original_tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"original_translation_j\":419.327285749785,\"post_translation_j\":388.882723722721,\"source_actor\":\"RollingTire\",\"tire_after\":\"(-1.171824, 3.200261, 0.372306)\",\"tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"tire_mass_kg\":55.3400001525879}}"
+        }
+      ],
+      "ACTUAL_CRATE_PERSISTENCE": [
+        {
+          "sha256": "a38e61d24609a470650e7f68b49beebe8cdbaff8d1d29efbcde37f0b97295dca",
+          "raw": "{\"frozen_ready\":8,\"frozen_result\":8,\"id\":\"B1-SITE-75\",\"pieces\":8,\"same\":8}"
+        }
+      ],
+      "PERSISTENT_DEBRIS_SAVED": [
+        {
+          "sha256": "1006c0250bebc403832b51822157504fe3d0c52da9f94766904fd348ee4155d6",
+          "raw": "{\"active\":false,\"id\":468671539475,\"pose\":\"[X: (0.615506, -0.147462, 0.774214), Y: (-0.720193, 0.293763, 0.628511), Z: (-0.320116, -0.944436, 0.074612), O: (625.4952, 322.2552, 14.69359)]\",\"saved\":{}}"
+        }
+      ],
+      "ACTUAL_CRATE_SECOND_CONTACT": [
+        {
+          "sha256": "02d7761e67eae2520649a384fa5e1c987f1b6f33eb696cdd50f88fd38d472244",
+          "raw": "{\"after_contact_displacement_m\":0.0,\"after_contact_peak_speed_mps\":0.0,\"coll_layer\":8,\"contact\":true,\"displacement_m\":0.0,\"frozen_ready\":true,\"frozen_running\":true,\"id\":468671539475,\"mass_kg\":0.75,\"nearby\":true,\"same_pose\":true,\"score\":0}"
+        }
+      ],
+      "ACTUAL_CRATE_SUMMARY": [
+        {
+          "sha256": "d72e6bf9100f683ff56d0b97117e74e756d8eda8bdc4278b423d6d8aa159f140",
+          "raw": "{\"broken\":true,\"contact\":true,\"id\":\"B1-SITE-75\",\"max_fragment_displacement_m\":2.03510308265686,\"max_fragment_speed_mps\":5.44400262832642,\"pieces\":8,\"state\":\"RUNNING\"}"
+        }
+      ],
+      "CRATE_ACTUAL_AUDIT": [
+        {
+          "sha256": "0b339b15c05f2192303fefd02c1debc6a5cd0d27816ddabbc58d4c00d6ef59ba",
+          "raw": "14/14 failures=0"
+        }
+      ],
+      "assertions": [
+        "actual public Free Exploration Highland map via normal hub route",
+        "actual legal Atlas launch seat with clear ray to crate",
+        "no injected velocity or score",
+        "normal SPACE launch",
+        "actual crate collision fractures and releases physical pieces",
+        "actual debris displaced by genuine contact",
+        "ordinary continue keeps original retired crate",
+        "actual persistent debris body identities",
+        "ordinary-career READY unfreeze gate assessed against actual retained solver body IDs (exploration Continue route, not career UI)",
+        "first original score, hit and released pieces exact",
+        "second legal map launch has clear physical ray to same persistent fragment",
+        "subsequent actual running tire physically contacts same persistent fragment",
+        "explicit/default legacy retained frozen obstacle",
+        "ordinary career save unchanged"
+      ],
+      "failed_assertions": []
+    },
+    "remote": {
+      "ACTUAL_CRATE_AIM": [
+        {
+          "sha256": "b08f19bcc6bfbd121f07dd239d3b815655c0e449cc6fe9984e352d2f083d18f8",
+          "raw": "{\"crate\":\"(625.3547, 322.6665, 13.3998)\",\"heading_deg\":0.0,\"id\":\"B1-SITE-75\",\"moving\":false,\"origin\":\"(622.9547, 323.6375, 13.3998)\",\"power\":10.0,\"tire_mass_kg\":55.3400001525879}"
+        }
+      ],
+      "ACTUAL_CRATE_BODY_ENTERED": [
+        {
+          "sha256": "b68ad800ee014e51ec2a6957262063d55951f39ce59a05ce542b7198fe6bcb1a",
+          "raw": "{\"cached_previous_v\":\"(-1.330613, 3.633914, 0.422756)\",\"current_v\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"tire_pos\":\"(624.4338, 323.06, 13.43521)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_MANIFOLD": [
+        {
+          "sha256": "a078cc759fd32381627640be657e6550ce0cdbaf13d1bbe2341bdcf73f64dc04",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":439.224487304688,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.29069)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        },
+        {
+          "sha256": "16865e6da9cdef73373674c1945cddec1709387795bea3ce3fef7f98d903dd9a",
+          "raw": "{\"dt\":0.00833333376795053,\"impulse\":267.719299316406,\"incoming\":\"(9.316702, -4.534544, 0.199409)\",\"point\":\"(624.9446, 322.8622, 13.57269)\",\"slip\":11.5031280517578,\"velocity\":\"(-1.330613, 3.633914, 0.422756)\"}"
+        }
+      ],
+      "ACTUAL_CRATE_PREVIOUS_TICKS": [
+        {
+          "sha256": "934a6764e463e520b1b51377dd0f11eee746f9e76f92c70b0e0ca4298bb3450c",
+          "raw": "[{\"cached\":\"(9.390401, -3.994994, 0.200987)\",\"frame\":20,\"game_pre_dir\":\"(0.92288, -0.384582, 0.019753)\",\"game_pre_speed\":10.1865692138672,\"pos\":\"(623.8996, 323.2808, 13.42002)\",\"v\":\"(9.390401, -3.994994, 0.200987)\"},{\"cached\":\"(9.379837, -4.072333, 0.200761)\",\"frame\":21,\"game_pre_dir\":\"(0.920009, -0.391403, 0.019691)\",\"game_pre_speed\":10.2068605422974,\"pos\":\"(623.9778, 323.2468, 13.42169)\",\"v\":\"(9.379837, -4.072333, 0.200761)\"},{\"cached\":\"(9.369285, -4.149585, 0.200535)\",\"frame\":22,\"game_pre_dir\":\"(0.917103, -0.398168, 0.019629)\",\"game_pre_speed\":10.2276849746704,\"pos\":\"(624.0558, 323.2122, 13.42336)\",\"v\":\"(9.369285, -4.149585, 0.200535)\"},{\"cached\":\"(9.358745, -4.22675, 0.200309)\",\"frame\":23,\"game_pre_dir\":\"(0.914162, -0.404876, 0.019566)\",\"game_pre_speed\":10.2490367889404,\"pos\":\"(624.1339, 323.177, 13.42503)\",\"v\":\"(9.358745, -4.22675, 0.200309)\"},{\"cached\":\"(9.348216, -4.303828, 0.200084)\",\"frame\":24,\"game_pre_dir\":\"(0.911189, -0.411526, 0.019503)\",\"game_pre_speed\":10.2709121704102,\"pos\":\"(624.2117, 323.1412, 13.4267)\",\"v\":\"(9.348216, -4.303828, 0.200084)\"},{\"cached\":\"(9.3377, -4.38082, 0.199859)\",\"frame\":25,\"game_pre_dir\":\"(0.908184, -0.418119, 0.019438)\",\"game_pre_speed\":10.2933044433594,\"pos\":\"(624.2896, 323.1047, 13.42836)\",\"v\":\"(9.3377, -4.38082, 0.199859)\"},{\"cached\":\"(9.327195, -4.457725, 0.199634)\",\"frame\":26,\"game_pre_dir\":\"(0.905148, -0.424654, 0.019373)\",\"game_pre_speed\":10.3162088394165,\"pos\":\"(624.3672, 323.0675, 13.43003)\",\"v\":\"(9.327195, -4.457725, 0.199634)\"},{\"cached\":\"(9.316702, -4.534544, 0.199409)\",\"frame\":27,\"game_pre_dir\":\"(0.902083, -0.43113, 0.019308)\",\"game_pre_speed\":10.3396196365356,\"pos\":\"(624.4449, 323.0298, 13.43169)\",\"v\":\"(9.316702, -4.534544, 0.199409)\"},{\"cached\":\"(-1.330613, 3.633914, 0.422756)\",\"frame\":28,\"game_pre_dir\":\"(0.898989, -0.437548, 0.019241)\",\"game_pre_speed\":10.3635311126709,\"pos\":\"(624.4338, 323.06, 13.43521)\",\"v\":\"(-1.330613, 3.633914, 0.422756)\"},{\"cached\":\"(-1.170506, 3.114828, 0.371888)\",\"frame\":29,\"game_pre_dir\":\"(-0.341806, 0.933475, 0.108597)\",\"game_pre_speed\":3.89288854598999,\"pos\":\"(624.424, 323.086, 13.43831)\",\"v\":\"(-1.170506, 3.114828, 0.371888)\"}]"
+        }
+      ],
+      "ACTUAL_CRATE_SPLIT": [
+        {
+          "sha256": "0a9f49f810a177ffe04689afc73f8f9c4de0b55de4e7e0a59a432938c4433b68",
+          "raw": "{\"contact\":true,\"first_hits\":1,\"first_score\":205,\"pieces\":8,\"witness\":{\"capture_dissipation_j\":0.0,\"captured_payload_kg\":0.0,\"fragment_mass_kg\":6.0,\"fragment_velocities\":[\"(-1.940713, 4.01184, -1.137528)\",\"(-0.033448, 4.421816, 1.341478)\",\"(-2.972877, 3.407233, 0.810826)\",\"(-0.545255, 4.493501, -0.885607)\",\"(-1.185932, 3.906124, 2.146838)\",\"(-2.668723, 3.686084, -0.628791)\",\"(0.158682, 4.597962, 0.432088)\",\"(-2.528207, 3.473221, 1.643199)\"],\"impulse\":\"(-8.787355, 23.99833, 2.791877)\",\"initial_tire_mass_kg\":55.3400001525879,\"initial_translation_j\":419.327285749785,\"momentum_error_ns\":0.00000786419968790142,\"normal\":\"(-0.341806, 0.933475, 0.108597)\",\"original_tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"original_translation_j\":419.327285749785,\"post_translation_j\":388.882723722721,\"source_actor\":\"RollingTire\",\"tire_after\":\"(-1.171824, 3.200261, 0.372306)\",\"tire_before\":\"(-1.330613, 3.633914, 0.422756)\",\"tire_mass_kg\":55.3400001525879}}"
+        }
+      ],
+      "ACTUAL_CRATE_PERSISTENCE": [
+        {
+          "sha256": "a38e61d24609a470650e7f68b49beebe8cdbaff8d1d29efbcde37f0b97295dca",
+          "raw": "{\"frozen_ready\":8,\"frozen_result\":8,\"id\":\"B1-SITE-75\",\"pieces\":8,\"same\":8}"
+        }
+      ],
+      "PERSISTENT_DEBRIS_REMOTE": [
+        {
+          "sha256": "9436f653cd1cd49718b94efbcaf0b0ecaf7b15ad803abbf5082a124b18e59071",
+          "raw": "{\"all_parked\":true,\"body_count\":8,\"distance_m\":1817.18933105469,\"first_hits\":1,\"first_score\":205,\"state\":\"RUNNING\"}"
+        }
+      ],
+      "CRATE_PARK_ROUTE_AUDIT": [
+        {
+          "sha256": "6ef74935bb2b6fa681948e5826f26c59a63b85f73644722f0bae8ca00b574196",
+          "raw": "13/13 failures=0"
+        }
+      ],
+      "assertions": [
+        "actual public Free Exploration Highland map via normal hub route",
+        "actual legal Atlas launch seat with clear ray to crate",
+        "no injected velocity or score",
+        "normal SPACE launch",
+        "actual crate collision fractures and releases physical pieces",
+        "actual debris displaced by genuine contact",
+        "ordinary continue keeps original retired crate",
+        "actual persistent debris body identities",
+        "ordinary-career READY unfreeze gate assessed against actual retained solver body IDs (exploration Continue route, not career UI)",
+        "first original score, hit and released pieces exact",
+        "actual legal remote Atlas placement retires original physics tile",
+        "actual ordinary release at remotely resident terrain",
+        "all old physical fragment identities/motion parked unchanged over nonresident original terrain throughout live remote launch"
+      ],
+      "failed_assertions": []
+    }
+  }
+}
