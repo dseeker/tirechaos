@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 import time
+from campaign_shard_plan import load_shard_plan, validate_loaded_plan
 
 ROOT=Path(__file__).resolve().parents[1]
 # A suite name, actual script, command-line args, trace policy.
@@ -297,16 +298,19 @@ SUITES=[
 ]
 # The manifest covers every registered argument and trace-validation policy.
 # A CI shard is always a subset of this same exact registry, never a hand-
-# curated list of suites. Round-robin disperses adjacent heavy terrain tests.
+# curated list of suites. The default round-robin disperses adjacent heavy
+# terrain tests; an explicitly validated exact plan may change only ordering.
 SUMMARY_SCHEMA=2
 
 def registry_digest():
     return hashlib.sha256(json.dumps(SUITES,separators=(",",":"),sort_keys=True).encode()).hexdigest()
 
-def select_suites(only=None,shard=None):
+def select_suites(only=None,shard=None,plan=None):
     names=[s[0] for s in SUITES]
     if not names or len(set(names))!=len(names):
         raise ValueError("Empty suite registry or duplicate suite name")
+    if plan is not None and (only is not None or shard is None):
+        raise ValueError("Explicit shard plan requires --shard only")
     if only is not None and shard is not None:
         raise ValueError("Select either --only or --shard, not both")
     if only is not None:
@@ -317,6 +321,12 @@ def select_suites(only=None,shard=None):
         index,count=shard
         if not 1<=index<=count<=len(SUITES):
             raise ValueError("Shard must use INDEX/COUNT, 1 <= INDEX <= COUNT <= suite count")
+        if plan is not None:
+            checked=validate_loaded_plan(plan,registry_digest(),names)
+            if count!=checked.shard_count:
+                raise ValueError("Shard count does not match explicit plan")
+            by_name={suite[0]:suite for suite in SUITES}
+            return [by_name[name] for name in checked.assignments[index-1]]
         return SUITES[index-1::count]
     return SUITES.copy()
 
@@ -545,9 +555,17 @@ def main():
     selection=parser.add_mutually_exclusive_group()
     selection.add_argument("--only",nargs="+",help="Run just named suites (not full gate coverage)")
     selection.add_argument("--shard",type=parse_shard,help="Complete registry partition, 1-based INDEX/COUNT")
+    parser.add_argument("--shard-plan",type=Path,help="Explicit exact-registry partition; only with --shard and matching --jobs")
     args=parser.parse_args()
+    plan=None
     try:
-        chosen=select_suites(args.only,args.shard)
+        if args.shard_plan is not None:
+            if args.shard is None:
+                raise ValueError("--shard-plan requires --shard")
+            plan=load_shard_plan(args.shard_plan,registry_digest(),[s[0] for s in SUITES])
+            if args.jobs!=plan.workers_per_shard:
+                raise ValueError("--jobs must match the explicit shard plan")
+        chosen=select_suites(args.only,args.shard,plan)
     except ValueError as error:
         parser.error(str(error))
     out=args.out.resolve()
@@ -569,6 +587,9 @@ def main():
              "assertions":sum(r.get("assertions",0) for r in results),
              "trace_validations":sum(r.get("trace_validations",0) for r in results),
              "results":results}
+    if plan is not None:
+        summary["partition_plan_sha256"]=plan.sha256
+        summary["workers_per_shard"]=args.jobs
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
     return int(summary["passed"]!=summary["suites"])

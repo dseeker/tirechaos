@@ -6,6 +6,7 @@ import json
 import math
 import re
 from run_campaign_qa import SUMMARY_SCHEMA, SUITES, registry_digest, select_suites
+from campaign_shard_plan import load_shard_plan, validate_loaded_plan
 
 def require(condition, message):
     # Explicit checks remain enforced with Python -O.
@@ -18,11 +19,14 @@ def valid_count(value, minimum=0):
 def valid_seconds(value):
     return type(value) in (float,int) and math.isfinite(value) and value>=0
 
-def validate(summaries, source_commit, shard_count):
+def validate(summaries, source_commit, shard_count, plan=None):
     require(bool(re.fullmatch(r"[a-f0-9]{40}",source_commit)), "Invalid expected source SHA")
     require(1<=shard_count<=len(SUITES), "Invalid shard count")
     require(len(summaries)==shard_count, "Missing or unexpected shard summary")
     registry=registry_digest()
+    if plan is not None:
+        plan=validate_loaded_plan(plan,registry,[s[0] for s in SUITES])
+        require(shard_count==plan.shard_count,"Mismatched explicit shard plan count")
     seen_shards=set()
     results_by_name={}
     for summary in summaries:
@@ -36,7 +40,12 @@ def validate(summaries, source_commit, shard_count):
         require(summary.get("shard_count")==shard_count,"Mismatched shard count")
         require(summary.get("source_commit")==source_commit,"Stale or wrong source commit")
         require(summary.get("registry_sha256")==registry,"Mismatched registry or suite arguments")
-        expected=[s[0] for s in select_suites(shard=(index,shard_count))]
+        if plan is None:
+            require("partition_plan_sha256" not in summary and "workers_per_shard" not in summary,"Unexpected explicit plan metadata in default shard")
+        else:
+            require(summary.get("partition_plan_sha256")==plan.sha256,"Missing or mismatched explicit partition plan")
+            require(valid_count(summary.get("workers_per_shard"),1) and summary.get("workers_per_shard")==plan.workers_per_shard,"Mismatched explicit plan worker count")
+        expected=[s[0] for s in select_suites(shard=(index,shard_count),plan=plan)]
         results=summary.get("results")
         require(isinstance(results,list) and all(isinstance(r,dict) for r in results),"Malformed suite results")
         require([r.get("suite") for r in results]==expected,f"Missing, duplicate, reordered, or unexpected suite in shard {index}")
@@ -54,10 +63,15 @@ def validate(summaries, source_commit, shard_count):
     require(set(results_by_name)==set(expected_names) and len(results_by_name)==len(expected_names),
             "Manifest does not cover every native suite")
     results=[results_by_name[name] for name in expected_names]
-    return {"schema":SUMMARY_SCHEMA,"source_commit":source_commit,"registry_sha256":registry,
+    merged={"schema":SUMMARY_SCHEMA,"source_commit":source_commit,"registry_sha256":registry,
             "selection":"complete_sharded_registry","shard_count":shard_count,"suites":len(results),
             "passed":len(results),"assertions":sum(r["assertions"] for r in results),
             "trace_validations":sum(r["trace_validations"] for r in results),"results":results}
+
+    if plan is not None:
+        merged["partition_plan_sha256"]=plan.sha256
+        merged["workers_per_shard"]=plan.workers_per_shard
+    return merged
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -65,9 +79,11 @@ def main():
     parser.add_argument("--commit",required=True)
     parser.add_argument("--shards",required=True,type=int)
     parser.add_argument("--out",required=True,type=Path)
+    parser.add_argument("--shard-plan",type=Path,help="Explicit partition used by all runner shards")
     args=parser.parse_args()
+    plan=load_shard_plan(args.shard_plan,registry_digest(),[s[0] for s in SUITES]) if args.shard_plan is not None else None
     summaries=[json.loads(path.read_text()) for path in sorted(args.dir.rglob("summary.json"))]
-    merged=validate(summaries,args.commit,args.shards)
+    merged=validate(summaries,args.commit,args.shards,plan)
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(merged,indent=2)+"\n")
     print(f"PASS exact native registry {merged['passed']}/{merged['suites']} suites, {merged['assertions']} assertions, {merged['trace_validations']} validations, {args.shards} shards, commit {args.commit}")
