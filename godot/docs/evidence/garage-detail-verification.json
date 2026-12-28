@@ -1,0 +1,155 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "actual_projection_assertions": 507,
+  "actual_ui_assertions": 33,
+  "explicit_default_negative_ui_assertions": 6,
+  "regression_assertions": 1080,
+  "regression_logs": {
+    "active-eye": {
+      "assertions": 110,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c",
+      "byte_identical_released_log": true
+    },
+    "active-showroom": {
+      "assertions": 25,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d",
+      "byte_identical_released_log": true
+    },
+    "active-customization": {
+      "assertions": 24,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d",
+      "byte_identical_released_log": true
+    },
+    "active-fitting": {
+      "assertions": 28,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362",
+      "byte_identical_released_log": true
+    },
+    "active-livery": {
+      "assertions": 21,
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd",
+      "byte_identical_released_log": true
+    },
+    "active-navigation": {
+      "assertions": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14",
+      "byte_identical_released_log": true
+    },
+    "off-eye": {
+      "assertions": 110,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c",
+      "byte_identical_released_log": true
+    },
+    "off-showroom": {
+      "assertions": 25,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d",
+      "byte_identical_released_log": true
+    },
+    "off-customization": {
+      "assertions": 24,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d",
+      "byte_identical_released_log": true
+    },
+    "off-fitting": {
+      "assertions": 28,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362",
+      "byte_identical_released_log": true
+    },
+    "off-livery": {
+      "assertions": 21,
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd",
+      "byte_identical_released_log": true
+    },
+    "off-navigation": {
+      "assertions": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14",
+      "byte_identical_released_log": true
+    },
+    "negative-eye": {
+      "assertions": 110,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c",
+      "byte_identical_released_log": true
+    },
+    "negative-showroom": {
+      "assertions": 25,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d",
+      "byte_identical_released_log": true
+    },
+    "negative-customization": {
+      "assertions": 24,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d",
+      "byte_identical_released_log": true
+    },
+    "negative-fitting": {
+      "assertions": 28,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362",
+      "byte_identical_released_log": true
+    },
+    "negative-livery": {
+      "assertions": 21,
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd",
+      "byte_identical_released_log": true
+    },
+    "negative-navigation": {
+      "assertions": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14",
+      "byte_identical_released_log": true
+    }
+  },
+  "verified_asset_and_source_blobs": 163,
+  "verified_unchanged_card_images": 45,
+  "actual_projection_rows": 135,
+  "minimum_projection_margin_px": 14.47737121582,
+  "ui": [
+    {
+      "canvas": [
+        1280,
+        720
+      ],
+      "detail_visible": 1.0,
+      "inner": [
+        566.0,
+        330.0
+      ],
+      "row": [
+        598.0,
+        38.0
+      ],
+      "true_visible": 1.0
+    },
+    {
+      "canvas": [
+        1920,
+        810
+      ],
+      "detail_visible": 1.0,
+      "inner": [
+        484.0,
+        330.0
+      ],
+      "row": [
+        936.0,
+        38.0
+      ],
+      "true_visible": 1.0
+    },
+    {
+      "canvas": [
+        960,
+        540
+      ],
+      "detail_visible": 1.0,
+      "inner": [
+        481.0,
+        150.0
+      ],
+      "row": [
+        513.0,
+        38.0
+      ],
+      "true_visible": 1.0
+    }
+  ],
+  "rendered_qualification": false,
+  "compact_composition_local_only": true
+}
