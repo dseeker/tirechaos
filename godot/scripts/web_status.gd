@@ -38,6 +38,14 @@ func _ready() -> void:
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
 
+func _map_rect(c:Control)->Array:
+	var rect:=c.get_global_rect()
+	return [rect.position.x,rect.position.y,rect.size.x,rect.size.y]
+
+func _map_center(c:Control)->Array:
+	var p:=c.get_global_rect().get_center()
+	return [p.x,p.y]
+
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
@@ -72,6 +80,33 @@ func _process(delta:float) -> void:
 		"world_preview_active":WorldPreviewProfile.active(),
 		"world_preview_flags":WorldPreviewProfile.selected()
 	}
+	# Additional read-only instrumentation on this isolated screenshot QA.
+	var vv:=get_viewport().get_visible_rect().size
+	status["map_viewport"]=[vv.x,vv.y]
+	status["map_ultra_active"]=get_tree().root.get_node("UltrawideReview").active
+	status["map_controls"]={}
+	for k in ["launch_controls","launch_button","power_slider","aim_slider","objective_column","title_card","score_card","control_dock","editor_panel","metrics_label","dock_panel","shot_button","trial_controls"]:
+		if k in scene:
+			var c:Variant=scene.get(k)
+			if is_instance_valid(c) and c is Control:
+				status["map_controls"][k]={"rect":_map_rect(c),"visible":c.is_visible_in_tree()}
+	if "career_panel" in scene and is_instance_valid(scene.career_panel) and scene.career_panel.visible:
+		var gar=scene.career_panel
+		status["map_garage_columns"]=gar.tire_grid.columns
+		status["map_garage_focus"]=gar.rows.find(get_viewport().gui_get_focus_owner())
+		status["map_garage_inspected"]=gar.inspected
+		status["map_garage_tab"]=gar.active_preview_tab
+		status["map_garage_tabs"]=[]
+		for tab in gar.preview_tabs:status["map_garage_tabs"].append(_map_center(tab))
+		status["map_garage_rects"]=[_map_rect(gar.catalog_scroll),_map_rect(gar.hero_scroll),_map_rect(gar.footer_controls)]
+	if "exploration_panel" in scene and is_instance_valid(scene.exploration_panel):
+		var atlas=scene.exploration_panel
+		status["map_atlas_visible"]=atlas.visible
+		status["map_atlas_choice"]=is_instance_valid(atlas.choice_overlay)
+		if atlas.visible:
+			status["map_atlas_rects"]=[_map_rect(atlas.map),_map_rect(atlas.cancel_button)]
+			status["map_atlas_mountain"]=_map_center(atlas.stage_picker.open_button)
+			status["map_atlas_tire"]=_map_center(atlas.tire_picker.open_button)
 	var ui_fonts:=get_node_or_null("/root/UIFonts")
 	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
 	# Read-only actual settings UI and viewport, available solely in ?qa=1.
@@ -158,6 +193,19 @@ func _process(delta:float) -> void:
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
+		status["map_hub_visible"]=navigation.hub.visible
+		status["map_pause_visible"]=navigation.pause_panel.visible
+		status["map_mode_focus"]=-1
+		if navigation.hub.visible:
+			var hub=navigation.hub
+			for i in hub.cards.size():
+				if hub.cards[i].has_focus():status["map_mode_focus"]=i;break
+			var art:TextureRect=hub.hero_art
+			if art.texture!=null:
+				var source:=art.texture.get_size()
+				var crop_h:=minf(source.y,source.x*art.size.y/maxf(art.size.x,1.))
+				var top:=(source.y-crop_h)*.5
+				status["map_hero"]={"anchor_left":art.anchor_left,"source":[source.x,source.y],"visible_source_y":[top,source.y-top],"hero":_map_rect(hub.hero),"art":_map_rect(art),"cta":_map_rect(hub.hero_cta),"title":_map_rect(hub.hero_title)}
 	if "lens_fx" in scene and is_instance_valid(scene.lens_fx):
 		status["lens_optics"]=scene.lens_fx.snapshot()
 		status["lens_toggle"]=scene.lens_fx.allowed

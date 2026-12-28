@@ -1,0 +1,98 @@
+name: Optional ultrawide hero and actual major screen map
+on:
+  push:
+    branches: ['godot/optional-ultrawide-screen-map-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact Godot and import game
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          timeout 900 "$G" --headless --path godot --editor --import 2>&1 | tee review/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' review/import.log; then exit 1; fi
+          "$G" --headless --path godot --script res://tests/ultrawide_screen_map_qa.gd --check-only
+      - name: Actual native hero fallback and all public mode UI traversal
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth xdotool imagemagick mesa-vulkan-drivers
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          for ARM in baseline active; do
+            mkdir -p "review/$ARM/frames" "$RUNNER_TEMP/tc-data-$ARM"
+            FLAGS=(--v04-world-preview --ultrawide-review)
+            if [[ "$ARM" == baseline ]]; then FLAGS+=(--no-ultrawide-review); else FLAGS+=(--expect-ultra); fi
+            XDG_DATA_HOME="$RUNNER_TEMP/tc-data-$ARM" timeout 4500 xvfb-run -a -s '-screen 0 1680x720x24' "$G" --path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1680x720 --position 0,0 --fixed-fps 120 --script res://tests/ultrawide_screen_map_qa.gd -- "${FLAGS[@]}" "--capture-dir=$PWD/review/$ARM/frames" 2>&1 | tee "review/$ARM/run.log"
+            if grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' "review/$ARM/run.log"; then exit 1; fi
+          done
+          python3 - <<'PY'
+          import json,math,pathlib,struct
+          p=pathlib.Path('review');data={}
+          def dims(path):
+              png=path.read_bytes()[:24];assert png[:8]==b'\x89PNG\r\n\x1a\n',path
+              return list(struct.unpack('>II',png[16:24]))
+          for arm in ('baseline','active'):
+              folder=p/arm;lines=(folder/'run.log').read_text().splitlines();active=arm=='active'
+              def take(prefix):return [json.loads(l[len(prefix):]) for l in lines if l.startswith(prefix)]
+              s=take('MAP_SUMMARY ')[0];hero=take('MAP_HERO ');surfaces=take('MAP_SURFACE ');frames=take('ULTRA_FRAME ')
+              assert s['failures']==0 and s['save_preserved'] and s['candidate']==active,s
+              assert len(frames)==(24 if active else 1),frames
+              assert len(surfaces)==(12 if active else 0),surfaces
+              assert len(hero)==(3 if active else 1),hero
+              labels={f['label'] for f in frames}
+              assert len(labels)==len(frames)
+              for f in frames:
+                  normal=f['label']=='01-hero-normal'
+                  assert f['window']==[1280 if normal else 1680,720],f
+                  assert f['pixels']==[1680 if active and not normal else 1280,720],f
+                  assert math.dist(f['viewport'],[2100 if active and not normal else 1600,900])<1.1,f
+                  assert dims(folder/'frames'/f"{f['label']}.png")==f['pixels']
+                  assert dims(folder/'frames'/f"{f['label']}-physical.png")==[1680,720]
+              data[arm]={'summary':s,'hero':{h['label']:h for h in hero},'surfaces':surfaces,'frames':frames}
+          base=data['baseline']['hero']['wide'];normal=data['active']['hero']['normal'];wide=data['active']['hero']['wide']
+          for k in ('anchor_left','source','visible_source_y','hero','cta','title'):
+              if isinstance(base[k],list):assert math.dist(base[k],normal[k])<.1,(k,base[k],normal[k])
+              else:assert abs(base[k]-normal[k])<.00001
+          # Original optional hero drift is time-dependent (±7 logical pixels).
+          assert math.dist(base['art'][1:],normal['art'][1:])<.1 and abs(base['art'][0]-normal['art'][0])<=14.1
+          assert wide['anchor_left']>.20 and wide['visible_source_y'][0]<62.
+          (p/'summary.json').write_text(json.dumps(data,indent=2))
+          print('Actual native menu hero framing, legacy/16:9 parity, and 12 public modes captured')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultrawide-screen-map-native-actual
+          path: review/
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Same exported PCK actual public Chromium major screen map
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" --world-preview 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          timeout 5400 python3 godot/tools/qa_ultrawide_screen_map_browser.py "$RUNNER_TEMP/web" review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultrawide-screen-map-browser-actual
+          path: review/
