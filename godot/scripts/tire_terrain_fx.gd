@@ -26,6 +26,8 @@ var presentation:Dictionary={}
 var smoothed_visual_alpha:=0.0
 const SURFACE_ATLAS=preload("res://scripts/surface_particle_atlas.gd")
 const ROLLING_ATLAS=preload("res://scripts/rolling_surface_particles.gd")
+const MAPPED_PARTICLE_POLICY=preload("res://scripts/mapped_surface_particle_policy.gd")
+var mapped_particle_solver_tick:=-1
 var surface_sprites:Node3D
 
 static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool)->Dictionary:
@@ -94,6 +96,7 @@ func reset_run()->void:
 		if item.get_parent()==self:item.queue_free()
 	dust_contact_frames=0
 	presentation.clear();smoothed_visual_alpha=0.
+	mapped_particle_solver_tick=-1
 	if is_instance_valid(surface_sprites):surface_sprites.reset()
 	if is_instance_valid(dust):dust.restart();dust.emitting=false
 
@@ -196,21 +199,45 @@ func _observe_actual_surface_sprites(world:MountainWorld,tire:TireDeformableBody
 	# Leave the accepted terrain patch/hold event path above unchanged.
 	# New textured sprite births use actual positive terrain manifold points
 	# (never target fragments, tire-center proxies, water or unsupported air).
+	var mapped:=world.regional_profile is IrishMappedTerrain and MAPPED_PARTICLE_POLICY.requested(OS.get_cmdline_user_args())
 	var best:Dictionary={}
 	for m in tire.surface_manifolds:
 		if not is_instance_valid(m.collider) or m.collider!=world.surface or float(m.impulse)<=0. or not m.point.is_finite():continue
 		if best.is_empty() or float(m.impulse)>float(best.impulse):best=m
 	if best.is_empty() or world.outside_map(tire.global_position):
-		surface_sprites.no_contact();return
+		if mapped:surface_sprites.mapped_rejection("no_ground_solver_contact",-1,dt)
+		else:surface_sprites.no_contact()
+		return
 	var point:Vector3=best.point;var kind:=world.surface_kind(point.x,point.z)
+	var context:Dictionary={}
+	if mapped:
+		# Integrator serial ensures a sleeping/stale patch cannot retrigger.
+		var serial:=tire.fitting_contact_tick
+		var source:=world.regional_profile as IrishMappedTerrain
+		var cls:int=source.class_at(Vector2(point.x,point.z))
+		if serial==mapped_particle_solver_tick:
+			surface_sprites.mapped_rejection("stale_solver_serial",cls,dt);return
+		mapped_particle_solver_tick=serial
+		kind=MAPPED_PARTICLE_POLICY.role_for_class(cls)
+		if kind.is_empty():
+			surface_sprites.mapped_rejection("non_loose_source_class",cls,dt);return
+		var step:float=best.dt;var incoming:Vector3=best.incoming
+		if not incoming.is_finite() or not is_finite(step) or step<=0.0 or world.outside_map(point):
+			surface_sprites.mapped_rejection("invalid_solver_source",cls,dt);return
+		context={"source_class":cls,"solver_serial":serial,"actual_step_s":step,"actual_incoming":incoming,"receiver":world}
 	if not kind in ["DIRT","GRASS","GRAVEL","MUD","BASALT","POWDER","ICE"]:
 		surface_sprites.no_contact();return
 	var normal:=world.normal_at(point.x,point.z)
 	var velocity:Vector3=best.velocity;var forward:=velocity.slide(normal)
 	var speed:=forward.length();var slip:=float(best.slip);var impulse:=float(best.impulse)
-	var load_ratio:=impulse/maxf(.0001,tire.mass*9.82*dt)
+	var actual_dt:float=context.get("actual_step_s",dt)
+	var load_ratio:=impulse/maxf(.0001,tire.mass*9.82*actual_dt)
+	if mapped:
+		var incoming:Vector3=context.actual_incoming
+		context.actual_incoming_tangent=incoming.slide(normal)
+		context.high_slip=MAPPED_PARTICLE_POLICY.qualifies(slip,impulse,tire.mass,actual_dt)
 	var pres:=rolling_presentation(kind,speed,slip,load_ratio,float(spec.radius),float(spec.width),tire.mass)
-	surface_sprites.observe(kind,point,normal,forward,speed,slip,load_ratio,impulse,float(spec.radius),float(spec.width),tire.mass,dt,pres)
+	surface_sprites.observe(kind,point,normal,forward,speed,slip,load_ratio,impulse,float(spec.radius),float(spec.width),tire.mass,actual_dt,pres,context)
 
 # Hard contact rubber is separate from fine ordinary rolling dust. Model
 # irregular tiny torn elastomer chips, not a row of recognizable 3D boxes.
