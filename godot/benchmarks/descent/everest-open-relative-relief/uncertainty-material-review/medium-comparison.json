@@ -1,0 +1,244 @@
+{
+  "view": "medium",
+  "renderer": "forward_plus",
+  "same_camera": true,
+  "nonplayable": true,
+  "material_geometry_identical": true,
+  "no_observed_chroma_or_absolute_datum": true,
+  "views": {
+    "summit": {
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          -170.0,
+          3911.033203125,
+          170.0
+        ],
+        "target": [
+          480.0,
+          3477.8798828125,
+          -480.0
+        ]
+      },
+      "source_qualified_posts": [
+        35579,
+        35569,
+        35569
+      ],
+      "changed_vertices": [
+        32979,
+        32966,
+        32966
+      ],
+      "mesh_sha256": [
+        "09730646899f630fd65cd5eedc2e6ad0d2a33314d59868ba27d62a2a276797fa",
+        "c1613a1159985811855068d2884d08c45d0fda36fb7029e315d12bad5c28187c",
+        "c1613a1159985811855068d2884d08c45d0fda36fb7029e315d12bad5c28187c"
+      ],
+      "frame_sha256": [
+        "d6ef893df2e32aaac8058dcb058adea01ca64b8e5da4d5143073e079cda56fe3",
+        "fd8ace2e09174ebbbc3e83557912ab5db9f27e4f29a478d46ef478e534fd5a9d",
+        "ba64d359c20a3d941f708dbcdfb87abe0137499ca8ca4b15c4f666073a03d14c"
+      ],
+      "prior_measured_pixel_identical": true,
+      "quality_rgb_mae_8bit": 3.3436213991769545e-05,
+      "material_rgb_mae_8bit": 0.06917309670781893,
+      "quality_changed_pixels_percent": 0.006751543209876543,
+      "material_changed_pixels_percent": 6.018711419753087,
+      "mean_srgb_channel_range_8bit": [
+        19.921934799382715,
+        19.92193287037037,
+        19.98622299382716
+      ],
+      "drawn_primitives": [
+        152032,
+        152032,
+        152032
+      ],
+      "draw_calls": [
+        15,
+        15,
+        15
+      ]
+    },
+    "southwest_summit": {
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          -1130.0,
+          3209.72998046875,
+          1130.0
+        ],
+        "target": [
+          -480.0,
+          2809.72998046875,
+          480.0
+        ]
+      },
+      "source_qualified_posts": [
+        29139,
+        29048,
+        29048
+      ],
+      "changed_vertices": [
+        25756,
+        25515,
+        25515
+      ],
+      "mesh_sha256": [
+        "f35ef5a33c0c78bc28e17e4c65aeb13fe4469af6bbafe249d623f0a95b325bf9",
+        "ed7c4c5d59a1a0074e95bc7dd642fd2e1f0c20ab30243f0f2aa7f7ff43a93806",
+        "ed7c4c5d59a1a0074e95bc7dd642fd2e1f0c20ab30243f0f2aa7f7ff43a93806"
+      ],
+      "frame_sha256": [
+        "65f1322974bb0f13e60e21966b3ac5cb1a949813554c999f4c5719fcb5f1f3aa",
+        "558a8529cc3e1613d6721b26200fc651e65a53288486ec50d5692259883e8f68",
+        "bb5ae0181afed82332e1430400daa1a8d139b9387616036142f8352b71146fc0"
+      ],
+      "prior_measured_pixel_identical": true,
+      "quality_rgb_mae_8bit": 0.15889981995884775,
+      "material_rgb_mae_8bit": 0.9127514146090535,
+      "quality_changed_pixels_percent": 4.1288580246913575,
+      "material_changed_pixels_percent": 48.722800925925924,
+      "mean_srgb_channel_range_8bit": [
+        2.766579861111111,
+        2.7654243827160494,
+        3.2114409722222224
+      ],
+      "drawn_primitives": [
+        153088,
+        153088,
+        153088
+      ],
+      "draw_calls": [
+        18,
+        18,
+        18
+      ]
+    },
+    "western_ridge": {
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          -4010.0,
+          3161.84350585938,
+          2090.0
+        ],
+        "target": [
+          -3360.0,
+          1876.75,
+          1440.0
+        ]
+      },
+      "source_qualified_posts": [
+        37237,
+        37203,
+        37203
+      ],
+      "changed_vertices": [
+        35295,
+        35190,
+        35190
+      ],
+      "mesh_sha256": [
+        "7973e714df22fe78f86969cd38bfb0d829b91a437c3afd6303a41ed712d18ee3",
+        "d7f183a612e5c1a51708431c49fe448b2f1a49c83b88985f7c72a0d14634b3cd",
+        "d7f183a612e5c1a51708431c49fe448b2f1a49c83b88985f7c72a0d14634b3cd"
+      ],
+      "frame_sha256": [
+        "6fd3ce9d5b84c2a6f0e03461e4b0e9a52b321908afc62e2ee45366a78247371c",
+        "e83ff1a1d6058a3737b8b55e9289e4d7681a3a82fbeef549be542a299917246f",
+        "90b9c7a846247700df537c7e0e089d0e5ec7ef2aa4e5606c7bcc86b2b78e6900"
+      ],
+      "prior_measured_pixel_identical": true,
+      "quality_rgb_mae_8bit": 0.0038001543209876545,
+      "material_rgb_mae_8bit": 0.05626864711934156,
+      "quality_changed_pixels_percent": 0.028935185185185182,
+      "material_changed_pixels_percent": 8.79610339506173,
+      "mean_srgb_channel_range_8bit": [
+        12.213261959876544,
+        12.213850308641975,
+        12.088655478395061
+      ],
+      "drawn_primitives": [
+        77248,
+        77248,
+        77248
+      ],
+      "draw_calls": [
+        11,
+        11,
+        11
+      ]
+    },
+    "uncovered": {
+      "pose": {
+        "far": 12000.0,
+        "focal_mm": 35.0,
+        "fov": 37.8492851257324,
+        "near": 0.119999997317791,
+        "position": [
+          3150.0,
+          1396.66015625,
+          5490.0
+        ],
+        "target": [
+          3360.0,
+          1216.66015625,
+          5280.0
+        ]
+      },
+      "source_qualified_posts": [
+        0,
+        0,
+        0
+      ],
+      "changed_vertices": [
+        0,
+        0,
+        0
+      ],
+      "mesh_sha256": [
+        "af0a5a3618951b5e9ff7850c3d27cc683d937ea96d809e95d89c0b6993c75382",
+        "af0a5a3618951b5e9ff7850c3d27cc683d937ea96d809e95d89c0b6993c75382",
+        "af0a5a3618951b5e9ff7850c3d27cc683d937ea96d809e95d89c0b6993c75382"
+      ],
+      "frame_sha256": [
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a"
+      ],
+      "prior_measured_pixel_identical": true,
+      "quality_rgb_mae_8bit": 0.0,
+      "material_rgb_mae_8bit": 0.0,
+      "quality_changed_pixels_percent": 0.0,
+      "material_changed_pixels_percent": 0.0,
+      "mean_srgb_channel_range_8bit": [
+        5.609265046296296,
+        5.609265046296296,
+        5.609265046296296
+      ],
+      "drawn_primitives": [
+        74432,
+        74432,
+        74432
+      ],
+      "draw_calls": [
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "pass": true,
+  "note": "Technical qualification only. Source diagnostic uncertainty is not proven error; quality fallback not physical; material is artistic existing PBR, not verified dated chroma. Same tessellation and no hardware benchmark."
+}

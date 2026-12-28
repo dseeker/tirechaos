@@ -1,0 +1,153 @@
+{
+  "arm": "measured",
+  "camera": {
+    "southwest_summit": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -1130.0,
+        3209.72998046875,
+        1130.0
+      ],
+      "target": [
+        -480.0,
+        2809.72998046875,
+        480.0
+      ]
+    },
+    "summit": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -170.0,
+        3911.033203125,
+        170.0
+      ],
+      "target": [
+        480.0,
+        3477.8798828125,
+        -480.0
+      ]
+    },
+    "uncovered": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        3150.0,
+        1396.66015625,
+        5490.0
+      ],
+      "target": [
+        3360.0,
+        1216.66015625,
+        5280.0
+      ]
+    },
+    "western_ridge": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -4010.0,
+        3161.84350585938,
+        2090.0
+      ],
+      "target": [
+        -3360.0,
+        1876.75,
+        1440.0
+      ]
+    }
+  },
+  "display": "X11",
+  "frames": {
+    "southwest_summit": {
+      "draw_calls": 18,
+      "fps": 3.0,
+      "height": 540,
+      "rendered_primitives": 153088,
+      "sha256": "65f1322974bb0f13e60e21966b3ac5cb1a949813554c999f4c5719fcb5f1f3aa",
+      "width": 960
+    },
+    "summit": {
+      "draw_calls": 15,
+      "fps": 2.0,
+      "height": 540,
+      "rendered_primitives": 152032,
+      "sha256": "d6ef893df2e32aaac8058dcb058adea01ca64b8e5da4d5143073e079cda56fe3",
+      "width": 960
+    },
+    "uncovered": {
+      "draw_calls": 3,
+      "fps": 2.0,
+      "height": 540,
+      "rendered_primitives": 74432,
+      "sha256": "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+      "width": 960
+    },
+    "western_ridge": {
+      "draw_calls": 11,
+      "fps": 4.0,
+      "height": 540,
+      "rendered_primitives": 77248,
+      "sha256": "6fd3ce9d5b84c2a6f0e03461e4b0e9a52b321908afc62e2ee45366a78247371c",
+      "width": 960
+    }
+  },
+  "headless_geometry_only": false,
+  "material_override_tiles": [],
+  "material_review_artistic_only": true,
+  "pack_sha256": "30f1adc11c99be922cd7f840fecd3d07b1ee06a24e7178aa3552b6843d66c766",
+  "physical_tiles": 0,
+  "renderer": "forward_plus",
+  "scenic_tiles": 64,
+  "shader": "res://shaders/everest_geospatial.gdshader",
+  "source_relative_only": true,
+  "tiles": {
+    "southwest_summit": {
+      "changed_vertices": 25756,
+      "material_active_posts": 26454,
+      "max_relative_displacement_m": 26.43,
+      "mesh_sha256": "f35ef5a33c0c78bc28e17e4c65aeb13fe4469af6bbafe249d623f0a95b325bf9",
+      "source_qualified_posts": 29139,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "summit": {
+      "changed_vertices": 32979,
+      "material_active_posts": 34062,
+      "max_relative_displacement_m": 29.59,
+      "mesh_sha256": "09730646899f630fd65cd5eedc2e6ad0d2a33314d59868ba27d62a2a276797fa",
+      "source_qualified_posts": 35579,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "uncovered": {
+      "changed_vertices": 0,
+      "material_active_posts": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "af0a5a3618951b5e9ff7850c3d27cc683d937ea96d809e95d89c0b6993c75382",
+      "source_qualified_posts": 0,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "western_ridge": {
+      "changed_vertices": 35295,
+      "material_active_posts": 36355,
+      "max_relative_displacement_m": 42.7,
+      "mesh_sha256": "7973e714df22fe78f86969cd38bfb0d829b91a437c3afd6303a41ed712d18ee3",
+      "source_qualified_posts": 37237,
+      "triangles": 73728,
+      "vertex_count": 37249
+    }
+  },
+  "vertical_datum_unresolved": true,
+  "view": "medium"
+}

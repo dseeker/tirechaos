@@ -1,0 +1,86 @@
+{
+  "dimension": 193,
+  "encoding": "int16le measured cm then int16le uncertainty cm then three uint8 arrays original qualified, quality qualified, material weight (0..255), row-major",
+  "inward_guard_m": 7.5,
+  "inward_taper_m": 30,
+  "local_spacing_m": 5,
+  "native_diagnostic_centers": 66,
+  "old_resource_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "original_relative_pack_sha256": "4ff10943951372044e6a702f017ceca40374bbce9975e2e1dd18ac4442717a62",
+  "quality_audit_sha256": "494b1ac3eb81fefbdc106cbae1fa700a18f446be1c490f8e06c9261ab3be591b",
+  "schema": "tire-chaos-everest-uncertainty-material-review-v1",
+  "source_doi": "10.5281/zenodo.6979691",
+  "source_license": "CC BY 4.0",
+  "source_native_spacing_m": 4,
+  "source_sha256": "33d2a79bcf2e20bb7bf502ac6abaa4f818ecaf4c737992d008d7a4ee6c5bec30",
+  "spectral_material": "artistic existing source PBR only; no observed cover/chroma",
+  "stage_manifest_sha256": "81c669ff3c2556dcb4329b5ac5e0be9d8ba995956e5a26189e5ac1b0b9270c8f",
+  "tiles": {
+    "southwest_summit": {
+      "bytes": 260743,
+      "diagnostic_uncertain_posts_removed": 91,
+      "geometry_changed_vs_measured_posts": 1236,
+      "key": [
+        3,
+        2
+      ],
+      "material_active_posts": 26454,
+      "max_uncertainty_relative_delta_cm": 1340,
+      "measured_modified_posts": 25756,
+      "original_qualified_posts": 29139,
+      "quality_modified_posts": 25515,
+      "quality_qualified_posts": 29048,
+      "sha256": "53db1ccc923dc0bb88f615420f04a91cfee5b9ffaeaacfb1d2524695979b54b8"
+    },
+    "summit": {
+      "bytes": 260743,
+      "diagnostic_uncertain_posts_removed": 10,
+      "geometry_changed_vs_measured_posts": 97,
+      "key": [
+        4,
+        1
+      ],
+      "material_active_posts": 34062,
+      "max_uncertainty_relative_delta_cm": 145,
+      "measured_modified_posts": 32979,
+      "original_qualified_posts": 35579,
+      "quality_modified_posts": 32966,
+      "quality_qualified_posts": 35569,
+      "sha256": "65948d2d1a0905ce373ee4aa77b112c837af5cd27190ffc2fd374882b0fda3f8"
+    },
+    "uncovered": {
+      "bytes": 260743,
+      "diagnostic_uncertain_posts_removed": 0,
+      "geometry_changed_vs_measured_posts": 0,
+      "key": [
+        7,
+        7
+      ],
+      "material_active_posts": 0,
+      "max_uncertainty_relative_delta_cm": 0,
+      "measured_modified_posts": 0,
+      "original_qualified_posts": 0,
+      "quality_modified_posts": 0,
+      "quality_qualified_posts": 0,
+      "sha256": "67d6b1041ee9b88047804d9b053790287af6b1cc2158fe1cce3d3f05c98c7a89"
+    },
+    "western_ridge": {
+      "bytes": 260743,
+      "diagnostic_uncertain_posts_removed": 34,
+      "geometry_changed_vs_measured_posts": 524,
+      "key": [
+        0,
+        3
+      ],
+      "material_active_posts": 36355,
+      "max_uncertainty_relative_delta_cm": 2081,
+      "measured_modified_posts": 35295,
+      "original_qualified_posts": 37237,
+      "quality_modified_posts": 35190,
+      "quality_qualified_posts": 37203,
+      "sha256": "83a8e9bd4924287e8ac9be6e9d8dac9b9f14cf1e4c07b5a097cb0380a7894fcd"
+    }
+  },
+  "uncertainty_radius_m": 12,
+  "vertical_datum": "unresolved: relative relief only"
+}
