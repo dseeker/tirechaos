@@ -1,0 +1,17 @@
+# Optional wide trial launch dock
+
+The first actual exported browser screen-map (unreleased ultrawide review) exposed a real problem: Bowling's ready tire touches the lower-center shot dock and much of Curling's ready tire is covered by it. The marked throw start, immediate lane and aiming guide should remain visible during setup.
+
+This candidate is presentation-only and defaults **off**. Native: add `-- --trial-corner-dock-review`; explicit `--no-trial-corner-dock-review` wins. Web candidate: `?trial-corner-dock-review=1`. The viewport must already offer at least 1850 logical pixels (e.g. the separate optional ultrawide expansion). This is not a request to change camera field of view, renderer, or shipping defaults.
+
+- Bowling/Curling only. At wide logical sizes the existing full set of timing controls moves to a right-bottom panel, capped at 900 logical pixels, 24 pixels in from the right and the original bottom margin. READY, ROLLING and RESULT use their existing widths capped only when needed. The center layout is untouched when disabled, explicit negative, or standard-width; resize down and back restores the original anchor/growth.
+- Same live tire selector, gauge/dial, charging/manual launch, offset step controls, next button, focus objects, values, callbacks and event connections. No duplicate control, world/camera transform, score, solver, launch, input threshold/quantization or save changes.
+- No registry/default/release change. This option is separate from the current formal release gate.
+
+## Evidence and gate
+
+Actual pre-change exported Chromium screen-map run 52326437066, artifact 18062699078, screenshots active-17-bowling.png and active-18-curling.png, physical 1680 × 720, demonstrates the issue. No post-change actual game image is claimed.
+
+Isolated Godot 4.8 control test (exact changed source methods and exact GolfTimingHUD, real engine widgets; stand-in arena/mode/tire labels) passed 23/23 in each of active, default and explicit conflicting-negative arms (69 total). At logical 2100 × 900 the actual measured dock changes from (535,665,1030,217) to (1176,665,900,217). At 1600 × 900 both return exactly (285,665,1030,217), with original center-growth setting. Real mouse power selection produced 8.25, keyboard aim step 0.25 degrees, real offset button 0.05 m, real manual shot-control button emitted one launch request. All six primary controls were inside the dock; same node IDs and values survived resize; rolling summary and result button stayed accessible. This is a local layout/input harness, not a game-physics or rendered acceptance.
+
+Before merging or advertising: one paired exact native and exported Web run (same PCK for both web arms), ordinary 16:9 negative/active and physical ultrawide, both real modes, actual pointer+keyboard. Capture ready/setup/rolling/result at matched camera and world states, confirm tire silhouette/start guide/target not under dock for fixed and representative compatible tire choices and all legal lateral starts; quantify viewport/panel, selection and focus rectangles and screen-space projected tire bounds. Check actual aim/charge/power/offset quantization, manual launch, Tab/Enter, next, escape/F8 return; compare matched launch physics and score traces with negative. Verify no hidden controls, clipping, overlap or browser/engine errors. If giant compatible tire silhouette still intersects a corner, keep default off and refine after actual evidence. No simulation or substitute image qualifies.

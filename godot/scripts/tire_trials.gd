@@ -15,6 +15,11 @@ const STONES_PER_SIDE=5
 const TRACK_LIMIT=3.0
 const TIRE_RADIUS=0.4
 const TIRE_WIDTH=0.25
+const CORNER_DOCK_FLAG:="--trial-corner-dock-review"
+const CORNER_DOCK_NEGATIVE:="--no-trial-corner-dock-review"
+const CORNER_DOCK_MIN_VIEWPORT:=1850.0
+const CORNER_DOCK_MAX_WIDTH:=900.0
+const CORNER_DOCK_MARGIN:=24.0
 const ORANGE=Color("#ff9152")
 const CYAN=Color("#70ddf2")
 const CREAM=Color("#eaf3f8")
@@ -26,6 +31,9 @@ var timing_hud:Control
 var dock_panel:PanelContainer
 var dock_tire_row:HBoxContainer
 var dock_summary:VBoxContainer
+var corner_dock_review:=false
+var _corner_dock_active:=false
+var _center_dock_grow:=Control.GROW_DIRECTION_BOTH
 var state: State=State.AIM
 var round_index:=0
 var roll_index:=0
@@ -79,6 +87,7 @@ var pin_shape: Shape3D
 var _last_preview:=Vector2(INF,INF)
 
 func _ready() -> void:
+	corner_dock_review=_request_corner_dock_review()
 	trace.start()
 	choice.configure()
 	_build_arena()
@@ -86,6 +95,12 @@ func _ready() -> void:
 	_build_ui()
 	_reset()
 	set_physics_process(true)
+
+func _request_corner_dock_review()->bool:
+	var args:=OS.get_cmdline_user_args()
+	if CORNER_DOCK_NEGATIVE in args:return false
+	if CORNER_DOCK_FLAG in args:return true
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('trial-corner-dock-review') === '1'"))
 
 func _exit_tree() -> void:
 	trace.close()
@@ -812,6 +827,7 @@ func _build_ui() -> void:
 	hint_label=_label("",17,CYAN);notes.add_child(hint_label)
 	var bottom:=PanelContainer.new();dock_panel=bottom
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_center_dock_grow=bottom.grow_horizontal
 	bottom.grow_vertical=Control.GROW_DIRECTION_BEGIN
 	bottom.offset_left=-515;bottom.offset_right=515;bottom.offset_top=-224;bottom.offset_bottom=-18
 	var dock_style:=_style(Color("#102030e8"),ORANGE);dock_style.content_margin_top=7;dock_style.content_margin_bottom=7;bottom.add_theme_stylebox_override("panel",dock_style)
@@ -862,9 +878,24 @@ func _sync_timing_hud(available:bool)->void:
 	timing_hud.visible=available;shot_button.visible=state in [State.RESULT,State.COMPLETE]
 	dock_tire_row.visible=available;dock_summary.visible=not available
 	var width:=1030. if available else (570. if state==State.ROLLING else 710.)
-	width=minf(width,get_viewport().get_visible_rect().size.x-32.)
+	var logical_width:=get_viewport().get_visible_rect().size.x
+	width=minf(width,logical_width-32.)
 	var height:=224. if available else (82. if state==State.ROLLING else 92.)
-	dock_panel.offset_left=-width*.5;dock_panel.offset_right=width*.5;dock_panel.offset_top=-height;dock_panel.offset_bottom=-18.
+	# Presentation only: keep the actual shot controls/connections and their
+	# input steps. The ready tire and guide occupy the lower left of the
+	# wide camera; put the dock in the otherwise empty lower-right.
+	var corner:=corner_dock_review and logical_width>=CORNER_DOCK_MIN_VIEWPORT
+	if corner!=_corner_dock_active:
+		dock_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT if corner else Control.PRESET_CENTER_BOTTOM,true)
+		dock_panel.grow_horizontal=Control.GROW_DIRECTION_BEGIN if corner else _center_dock_grow
+		_corner_dock_active=corner
+	if corner:
+		width=minf(width,CORNER_DOCK_MAX_WIDTH)
+		dock_panel.offset_left=-CORNER_DOCK_MARGIN-width
+		dock_panel.offset_right=-CORNER_DOCK_MARGIN
+	else:
+		dock_panel.offset_left=-width*.5;dock_panel.offset_right=width*.5
+	dock_panel.offset_top=-height;dock_panel.offset_bottom=-18.
 func _slider(parent:Container,title:String,min_v:float,max_v:float,initial:float,tick:float,callback:Callable) -> HSlider:
 	var box:=VBoxContainer.new()
 	box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
