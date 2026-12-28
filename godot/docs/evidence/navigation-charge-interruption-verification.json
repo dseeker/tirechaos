@@ -1,0 +1,676 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "default_on_correctness": true,
+  "original_pointer_failures": 3,
+  "original_keyboard_focus_witness": [
+    "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+    "",
+    "KEYCHARGE held true shot 0",
+    "KEYCHARGE pointer down menu false shot 1 paused false",
+    "KEYCHARGE pointer up menu false shot 1 paused true",
+    "KEYCHARGE resumed false shot 1 paused false"
+  ],
+  "final_direct_assertions": 51,
+  "ordinary_exact_whole_log_assertions": 253,
+  "total_candidate_assertions": 304,
+  "original_actual_snapshots": [
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": true,
+      "power": 3.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "popup-open"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 3.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "popup-esc"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "hub-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": true,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "hub-opened"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": true,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "hub-released-behind-modal"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "hub-resumed"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "pause-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": true,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "pause-opened"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": true,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "pause-released-behind-modal"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "pause-resumed"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "settings-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": true,
+      "shot": 1,
+      "state": 1,
+      "tag": "settings-opened"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": true,
+      "shot": 1,
+      "state": 1,
+      "tag": "settings-released-behind-modal"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "settings-resumed"
+    }
+  ],
+  "final_actual_snapshots": [
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": true,
+      "power": 3.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "popup-open"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 3.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "popup-esc"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "hub-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": true,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "hub-opened"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": true,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "hub-released-behind-modal"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_curling.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.0,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "hub-resumed"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "pause-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": true,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "pause-opened"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": true,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "pause-released-behind-modal"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "pause-resumed"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.416666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "settings-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": true,
+      "shot": 0,
+      "state": 0,
+      "tag": "settings-opened"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": true,
+      "popup": false,
+      "power": 5.25,
+      "settings": true,
+      "shot": 0,
+      "state": 0,
+      "tag": "settings-released-behind-modal"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 5.25,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "settings-resumed"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.216666666666667,
+      "charging": true,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 3.5,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "keyboard-held"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 3.75,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "keyboard-menu-mouse-down"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.0,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 3.75,
+      "settings": false,
+      "shot": 0,
+      "state": 0,
+      "tag": "keyboard-resumed"
+    },
+    {
+      "camera": 0,
+      "charge_elapsed": 0.216666666666667,
+      "charging": false,
+      "hub": false,
+      "mode": "res://scenes/tire_golf.tscn",
+      "pause": false,
+      "paused": false,
+      "popup": false,
+      "power": 3.5,
+      "settings": false,
+      "shot": 1,
+      "state": 1,
+      "tag": "keyboard-deliberate-release"
+    }
+  ],
+  "ordinary_regressions": {
+    "timing": {
+      "assertions": 27,
+      "whole_log_byte_identical": true,
+      "sha256": "f91754843c450a73dc3c328ca3d6372cd682345b41061b810b94fbf52411ebb3"
+    },
+    "mode-integration": {
+      "assertions": 14,
+      "whole_log_byte_identical": true,
+      "sha256": "deede53197d28a10bda1ad0ceb4598243164511fce9ac83529f40de1c511eef9"
+    },
+    "navigation": {
+      "assertions": 152,
+      "whole_log_byte_identical": true,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14"
+    },
+    "actual_result_mode_2": {
+      "assertions": 20,
+      "whole_log_byte_identical": true,
+      "sha256": "9ae149f5aac6df1ed4b52df0d10f0e3e750d1cfcacef65ac88e8eda9c6a21c5b"
+    },
+    "actual_result_mode_3": {
+      "assertions": 20,
+      "whole_log_byte_identical": true,
+      "sha256": "0c7400c78055831968b16f49db580a57ae18a95e2fb6aa8776f41f602f76ea43"
+    },
+    "actual_result_mode_8": {
+      "assertions": 20,
+      "whole_log_byte_identical": true,
+      "sha256": "1a39b4de62cbdb158e6d250d5030ff2895e60dfaf375e61924ab01c4ce294939"
+    }
+  },
+  "actual_launch_and_camera_traces": {
+    "1": {
+      "launches": [],
+      "actual_camera_changes": [],
+      "note": "popup and drag-only scene"
+    },
+    "2": {
+      "launches": [
+        {
+          "aim": 0.0,
+          "mass": 10.0,
+          "mode": "curling",
+          "offset": 0.0,
+          "player": 0,
+          "position": [
+            -12.0,
+            0.159999996423721,
+            0.0
+          ],
+          "power": 5.0,
+          "radius": 0.4,
+          "recordless": true,
+          "roll": 1,
+          "round": 1,
+          "tire_id": "",
+          "velocity": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "width": 0.25
+        }
+      ],
+      "actual_camera_changes": [
+        {
+          "formation": true
+        }
+      ],
+      "note": "fresh deliberate physical probe run ends intentionally"
+    },
+    "3": {
+      "launches": [
+        {
+          "aim": 0.0,
+          "mass": 20.0,
+          "mode": "TIRE GOLF",
+          "offset": 0.0,
+          "pitch": 45.0,
+          "position": [
+            -4.0,
+            2.4300000667572,
+            0.0
+          ],
+          "power": 5.25,
+          "radius": 0.4,
+          "recordless": true,
+          "stage": 1,
+          "tire_id": "",
+          "velocity": [
+            5.25,
+            0.0,
+            0.0
+          ],
+          "width": 0.25
+        }
+      ],
+      "actual_camera_changes": [
+        {
+          "formation": true
+        }
+      ],
+      "note": "fresh deliberate physical probe run ends intentionally"
+    },
+    "4": {
+      "launches": [
+        {
+          "aim": 0.0,
+          "mass": 20.0,
+          "mode": "TIRE GOLF",
+          "offset": 0.0,
+          "pitch": 45.0,
+          "position": [
+            -4.0,
+            2.4300000667572,
+            0.0
+          ],
+          "power": 5.25,
+          "radius": 0.4,
+          "recordless": true,
+          "stage": 1,
+          "tire_id": "",
+          "velocity": [
+            5.25,
+            0.0,
+            0.0
+          ],
+          "width": 0.25
+        }
+      ],
+      "actual_camera_changes": [
+        {
+          "formation": true
+        }
+      ],
+      "note": "fresh deliberate physical probe run ends intentionally"
+    },
+    "5": {
+      "launches": [
+        {
+          "aim": 0.0,
+          "mass": 20.0,
+          "mode": "TIRE GOLF",
+          "offset": 0.0,
+          "pitch": 45.0,
+          "position": [
+            -4.0,
+            2.4300000667572,
+            0.0
+          ],
+          "power": 3.5,
+          "radius": 0.4,
+          "recordless": true,
+          "stage": 1,
+          "tire_id": "",
+          "velocity": [
+            3.5,
+            0.0,
+            0.0
+          ],
+          "width": 0.25
+        }
+      ],
+      "actual_camera_changes": [],
+      "note": "fresh deliberate physical probe run ends intentionally"
+    }
+  },
+  "unchanged_source_blobs": {
+    "scripts/mode_navigation.gd": "e3ac5ed2a12ac6786071f57a45e1f9b6bd915053",
+    "scripts/player_settings.gd": "fe514b00ec7df6b58cee1d7a94ea3c79db97e501",
+    "scripts/tire_trials.gd": "b3dbf413bfd41552b144b492975b4e0585136481",
+    "scripts/advanced_trials.gd": "7ee770e1d9cbfbf737a23d9c1cd2f0c32bcd5627",
+    "scripts/mode_tire_selection.gd": "d4cd7d2ae1dbf035d50d3af294f8ac3e10cb447c"
+  },
+  "rendered_qualification": false
+}
