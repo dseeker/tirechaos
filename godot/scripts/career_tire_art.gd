@@ -138,7 +138,7 @@ static func height_sample(index:int,u:float,v:float,kind:int=0,pair_row:int=-1) 
 			var source_image:Image=tex.get_image()
 			if source_image.is_compressed():source_image.decompress()
 			_pair_heights[kind]=source_image
-		image=_pair_heights[kind];index=pair_row;rows=512.
+		image=_pair_heights[kind];index=pair_row;rows=CareerPairTireSource.atlas_height(kind)
 	var w:=image.get_width()
 	var x:=fposmod(u,1.0)*w-.5
 	var h:=image.get_height()
@@ -237,6 +237,7 @@ static func material(spec:Dictionary,design_id:int=-1) -> ShaderMaterial:
 		var kind:=CareerPairTireSource.selected(str(spec.id))
 		var pair_row:=CareerPairTireSource.tread_row(kind,str(spec.id))
 		mat.set_shader_parameter("pair_tread_row",pair_row)
+		mat.set_shader_parameter("pair_tread_atlas_height",CareerPairTireSource.atlas_height(kind))
 		mat.set_shader_parameter("pair_observed_enabled",false)
 		if kind>0 and pair_row>=0:
 			mat.set_shader_parameter("tread_atlas",load(CareerPairTireSource.tread_path(kind)))

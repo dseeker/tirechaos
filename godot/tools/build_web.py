@@ -36,6 +36,10 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/source_art/loader_suv_v1/suv-residual.png",
     "assets/career_tires/source_art/loader_suv_v1/quarry_loader-residual.png",
     "assets/career_tires/source_art/farm_v1/farm_tread.png",
+    "assets/career_tires/source_art/giant_v3/giant_tread.png",
+    "assets/career_tires/source_art/giant_v3/monster_truck-residual.png",
+    "assets/career_tires/source_art/giant_v3/mining_truck-residual.png",
+    "assets/career_tires/source_art/giant_v3/ultra_mining_truck-residual.png",
     "assets/elevation/everest/everest_survey_relief.png",
 )
 EXACT_DATA_PARAMS = {

@@ -30,6 +30,9 @@ func _initialize()->void:
 		var tread:Texture2D=material.get_shader_parameter("tread_atlas")
 		var old_photo:Texture2D=material.get_shader_parameter("class_photo_residual")
 		var row_value:=int(material.get_shader_parameter(prefix+"_tread_row"))
+		var atlas_height:=512.
+		if prefix=="pair":atlas_height=float(material.get_shader_parameter("pair_tread_atlas_height"))
+		elif prefix=="giant" and row_value>=0:atlas_height=768.
 		var gains:=Vector3.ZERO
 		if photo_enabled:
 			match prefix:
@@ -37,7 +40,8 @@ func _initialize()->void:
 				"bike":gains=Vector3(.19,1.04,.28)
 				"industrial":gains=Vector3(.24,1.10,.30)
 				"loader_suv":gains=Vector3(.23,1.08,.30)
-		rows.append({"id":spec.id,"physical_spec":spec,"vertex":v.to_byte_array().hex_encode().sha256_text(),"normal":n.to_byte_array().hex_encode().sha256_text(),"tread":texture_record(tread),"retained_photo":texture_record(old_photo),"profile":str(material.get_shader_parameter("source_art_profile")),"tread_row":row_value,"observed_enabled":photo_enabled,"observed":observed,"observed_settings":str(observed_settings),"gain":str(gains)})
+				"giant":gains=Vector3(.28,1.18,.32)
+		rows.append({"id":spec.id,"physical_spec":spec,"vertex":v.to_byte_array().hex_encode().sha256_text(),"normal":n.to_byte_array().hex_encode().sha256_text(),"tread":texture_record(tread),"retained_photo":texture_record(old_photo),"profile":str(material.get_shader_parameter("source_art_profile")),"tread_row":row_value,"atlas_height":atlas_height,"observed_enabled":photo_enabled,"observed":observed,"observed_settings":str(observed_settings),"gain":str(gains)})
 	print("PAIRS EXACT ",JSON.stringify(rows))
 	quit()
 

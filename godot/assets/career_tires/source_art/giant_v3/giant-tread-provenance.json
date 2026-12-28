@@ -1,0 +1,40 @@
+{
+  "authored_not_measured": true,
+  "atlas_size": [
+    1536,
+    768
+  ],
+  "rows": [
+    {
+      "id": "monster_truck",
+      "row": 0,
+      "nominal_depth_m": 0.045,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.48658854166666665,
+      "groove_fraction": 0.34466145833333334,
+      "row_sha256": "1f05c1d69804b716db1303a860496a3dde7e71b90f20406d4c0cf3a721973b98"
+    },
+    {
+      "id": "mining_truck",
+      "row": 1,
+      "nominal_depth_m": 0.09,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.5630859375,
+      "groove_fraction": 0.25685221354166665,
+      "row_sha256": "8e88170c358f2bb4a9129397a4b4ff4a898388e31856d1295105d270a734a96b"
+    },
+    {
+      "id": "ultra_mining_truck",
+      "row": 2,
+      "nominal_depth_m": 0.125,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.5311848958333333,
+      "groove_fraction": 0.21617838541666667,
+      "row_sha256": "348c2270331ad9b0c05170d361c5d7e8e86346c4b1617abd6ea4cedb1d5e7dcc"
+    }
+  ],
+  "atlas_sha256": "8e13c255b5f6ca7fe481ec5a6fd4f531a571baf84c14077eaa3731009cb5bc52"
+}

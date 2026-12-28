@@ -1,0 +1,99 @@
+{
+  "sources": [
+    {
+      "id": "monster_truck",
+      "source_file": "monster.jpg",
+      "author": "TaurusEmerald",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:BKT_Monster_Truck_Tire.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/25/BKT_Monster_Truck_Tire.jpg",
+      "original_sha256": "9d66dd905d6556eed28b15bf563ce8d47eac6951876fc77dfacccebba16e4940",
+      "exif_oriented_size": [
+        2732,
+        2732
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          1200,
+          345,
+          1365,
+          420
+        ],
+        "crop_rgb_sha256": "5af5266b50a77e78073750ac97e653cb1784d3041389b150993267da9380c5db",
+        "crop_png_sha256": "29612c35e857c9d4d2103ff78ef9b43191aa56d30a3ee3ce2ddb4676fb88836e",
+        "path": "monster_truck-crown-source-crop.png"
+      },
+      "sidewall": {
+        "crop_exif_xyxy": [
+          710,
+          1040,
+          850,
+          1160
+        ],
+        "crop_rgb_sha256": "f6533e63febfc9f7532715ed361ec82c30c0aff2fc25b9a854755c1e1275633e",
+        "crop_png_sha256": "2a23cdde3a856689cc9354692d8f844da958cf72126e3a99ddb4c060b84414b8",
+        "path": "monster_truck-sidewall-source-crop.png"
+      },
+      "output_file": "monster_truck-residual.png",
+      "output_sha256": "7c5978e1c9f9869c9b01cf3723a2b2c11eb7fb01c2af5c0f68f24606e3318bc8"
+    },
+    {
+      "id": "mining_truck",
+      "source_file": "haul.jpg",
+      "author": "MINING.com",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Caterpillar_Tinaja_Hills_Demonstration_%26_Learning_Center_(21998671164).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Caterpillar_Tinaja_Hills_Demonstration_%26_Learning_Center_%2821998671164%29.jpg",
+      "original_sha256": "facd6fd38e76807a1c62349930c870255f2a865400860e7e8c112acb3c2db9e7",
+      "exif_oriented_size": [
+        2688,
+        1520
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          2345,
+          495,
+          2400,
+          535
+        ],
+        "crop_rgb_sha256": "ec2dca1b039a6769a49d08d915c74b2fb2c2a66adb417d7f0f7631d29e8c69b0",
+        "crop_png_sha256": "1ec64c9705ebae17a2dc3cd2c96ca63e26fe66e6b64e21df71a9b798e38a05e3",
+        "path": "mining_truck-crown-source-crop.png"
+      },
+      "output_file": "mining_truck-residual.png",
+      "output_sha256": "26cbe1a2fe22471081c17b2ab708069d389af7d54cc82e8fae0ff89805006705"
+    },
+    {
+      "id": "ultra_mining_truck",
+      "source_file": "ultra.jpg",
+      "author": "Michael Movchin",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:BAUMA13_1156.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/BAUMA13_1156.JPG",
+      "original_sha256": "65debbe058a16fbd3886739d111e62e4678952c2931b8b1b13f3135d3630b849",
+      "exif_oriented_size": [
+        2848,
+        4272
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          1290,
+          2370,
+          1370,
+          2460
+        ],
+        "crop_rgb_sha256": "6c0ae073409d549d5d104082868d7abff8235684113a554a972c4ad881cfbfa6",
+        "crop_png_sha256": "0d8b8d19cf0b961cf6755b606ac2ec328e79f484a85488cb07054118cf394240",
+        "path": "ultra_mining_truck-crown-source-crop.png"
+      },
+      "output_file": "ultra_mining_truck-residual.png",
+      "output_sha256": "51e1c6dd0ce5cace5447456243fc5af4aed72d56692e285da39ebb4569009df0"
+    }
+  ]
+}

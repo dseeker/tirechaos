@@ -23,6 +23,7 @@ uniform int road_photo_row=-1;
 uniform sampler2D pair_observed_rubber:filter_linear,repeat_enable;
 uniform bool pair_observed_enabled=false;
 uniform int pair_tread_row=-1;
+uniform float pair_tread_atlas_height=512.;
 uniform vec3 pair_observed_settings=vec3(0.);
 uniform vec3 pair_mold_gains=vec3(0.);
 const vec2 SCAN_METRES=vec2(.2258,.0551);
@@ -136,7 +137,7 @@ void fragment() {
 	float v=tire_pos.z/width+0.5;
 	float radial=(length(tire_pos.xy)-bead_radius)/max(radius-bead_radius,0.001);
 	float front=step(0.0,tire_pos.z);
-	vec2 tread_uv=pair_tread_row>=0?vec2(fract(u),(float(pair_tread_row)*256.+8.+clamp(v,0.,1.)*240.)/512.):look_uv(u,v);
+	vec2 tread_uv=pair_tread_row>=0?vec2(fract(u),(float(pair_tread_row)*256.+8.+clamp(v,0.,1.)*240.)/pair_tread_atlas_height):look_uv(u,v);
 	vec2 side_uv=look_uv(mix(1.0-u,u,front),radial);
 	vec4 tread=texture(tread_atlas,tread_uv);
 	vec4 side=texture(side_atlas,side_uv);
