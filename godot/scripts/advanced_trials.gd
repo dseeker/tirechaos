@@ -120,6 +120,7 @@ var joints:Array[PinJoint3D]=[]
 var spin_angle:=0.0
 var dizzy:=0.0
 var derby_spin_load:=0.0
+var derby_time_review:=false
 var safe_stop:=false
 var derby_distance:=0.0
 var ghost_cache:=Vector3(INF,INF,INF)
@@ -138,6 +139,8 @@ var trial_progress:ProgressBar
 func _ready() -> void:
 	trace.start()
 	choice.configure()
+	derby_time_review=mode==Mode.DERBY and DerbySafeTime.enabled()
+	if derby_time_review:choice.capture=true
 	_load_record()
 	_setup_lights()
 	world_node=Node3D.new();world_node.name="TrialWorld";add_child(world_node)
@@ -286,6 +289,9 @@ func advance() -> void:
 	elif state==State.RESULT:
 		if mode==Mode.GOLF and not reached:
 			_aim_ready()
+			return
+		if derby_time_review and not last_result.get("qualified",false):
+			_build_stage()
 			return
 		if mode==Mode.SPEED and not last_result.get("finished",false):
 			_build_stage()
@@ -437,6 +443,10 @@ func _finish(success:bool,reason:String) -> void:
 	last_result["top_speed_kmh"]=top_speed*3.6
 	last_result["duration_s"]=elapsed
 	last_result["success"]=success;last_result["reason"]=reason;last_result["score"]=score
+	if derby_time_review:
+		last_result["qualified"]=DerbySafeTime.qualified(stage,success,safe_stop,elapsed)
+		last_result["qualification_target_s"]=DerbySafeTime.target(stage)
+		last_result["qualification_status"]="SAFE TIME QUALIFIED" if last_result.qualified else ("SAFE FINISH / TIME MISSED" if success else reason+" / RETRY")
 	event("advanced_result",last_result)
 	_save_record()
 	_update_ui()
@@ -1319,7 +1329,11 @@ func _update_ui() -> void:
 	top_label.text="STAGE %02d / %02d"%[mini(stage+1,STAGES[mode]),STAGES[mode]]
 	score_label.text="%05d POINTS"%score
 	record_label.text=("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %05d"%best_score)+"   ·   MAX %02d KM/H"%roundi(top_speed*3.6)
-	if mode==Mode.DERBY:top_label.text+="  ·  "+DERBY_COURSES[mini(stage,2)]
+	if mode==Mode.DERBY:
+		top_label.text+="  ·  "+DERBY_COURSES[mini(stage,2)]
+		if derby_time_review:
+			top_label.text+=" / TIME REVIEW"
+			record_label.text="NO LOCAL RECORD  ·  SAFE TIME ≤ %.0f s"%DerbySafeTime.target(stage)
 	if mode==Mode.SPEED:top_label.text+="  ·  "+SPEED_COURSES[mini(stage,2)]
 	if mode==Mode.GOLF:
 		top_label.text="HOLE %02d / 18  ·  PAR %d  ·  STROKES %d"%[mini(stage+1,18),par,hole_strokes]
@@ -1341,6 +1355,10 @@ func _update_ui() -> void:
 			status_label.text=last_result.reason
 			info_label.text=["%d spins  ·  +%d points","Combo ×%d  ·  +%d points","%d strokes  ·  par %d","%d objects  ·  depth %d","%d gates  ·  %.2f sec"][mode] % [[last_result.get("spins",0),last_result.points],[combo,last_result.points],[hole_strokes,par],[chain_count,chain_depth],[next_checkpoint,elapsed]][mode]
 			launch_button.text="NEXT SHOT" if mode==Mode.GOLF and not reached else ("RETRY COURSE" if mode==Mode.SPEED and not last_result.get("finished",false) else "CONTINUE ▶")
+			if derby_time_review:
+				status_label.text=last_result.qualification_status
+				info_label.text+="  ·  %.1f / %.0f s"%[elapsed,DerbySafeTime.target(stage)]
+				launch_button.text="CONTINUE ▶" if last_result.qualified else "RETRY COURSE"
 		State.COMPLETE:
 			status_label.text="TRIAL COMPLETE"
 			info_label.text="FINAL SCORE %d"%score
