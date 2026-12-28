@@ -71,9 +71,13 @@ void scan_terrain(vec3 p,vec3 n,float layer,float metric,out vec3 col,out vec3 a
 }
 void scan_ground(vec3 p,float layer,float metric,out vec3 col,out vec3 arm,out vec3 perturb){scan_projection(p.xz,layer,metric,vec3(1,0,0),vec3(0,0,1),col,arm,perturb);}
 vec3 source_macro_chroma(vec3 col,vec2 p,float footprint){
- if(!sentinel_chroma_enabled||any(lessThan(p,sentinel_chroma_bounds.xy))||any(greaterThanEqual(p,sentinel_chroma_bounds.zw)))return col;
+ if(!sentinel_chroma_enabled)return col;
  vec2 uv=(p-sentinel_chroma_bounds.xy)/(sentinel_chroma_bounds.zw-sentinel_chroma_bounds.xy);
- vec4 data=texture(sentinel_chroma_map,uv);
+ // Take derivatives before any per-fragment spatial rejection, to keep
+ // the data mip footprint well defined at the measured crop edge.
+ vec2 uv_dx=dFdx(uv),uv_dy=dFdy(uv);
+ if(any(lessThan(p,sentinel_chroma_bounds.xy))||any(greaterThanEqual(p,sentinel_chroma_bounds.zw)))return col;
+ vec4 data=textureGrad(sentinel_chroma_map,uv,uv_dx,uv_dy);
  // Zero confidence is original material; linear/mip filtering interpolates
  // premultiplied source confidence, not fabricated colored missing pixels.
  if(data.a<=.00392)return col;
