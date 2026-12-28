@@ -4,6 +4,7 @@ extends Node3D
 ## bodies and actual contact/placement events. No score injection or mid-flight
 ## steering. The Dizzy Derby passenger is a cartoon articulated crash dummy.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const GolfScenery=preload("res://scripts/golf_country_club.gd")
 enum Mode { DERBY, RING, GOLF, ARTIST, SPEED }
 enum State { AIM, RUNNING, RESULT, COMPLETE }
 @export var mode:Mode=Mode.RING
@@ -547,6 +548,7 @@ func _build_golf() -> void:
 	var goal_z:float=(1. if stage%2==0 else -1.)*(2.60+minf(.50,float(stage)*.035))
 	goal=Vector3(course_len-3,_height(course_len-3,goal_z),goal_z)
 	goal_radius=1.65-float(stage%6)*0.10
+	if GolfScenery.enabled():ground_mat=GolfScenery.fairway_material(stage)
 	_ground(-7,course_len+3,-course_width,course_width)
 	_terrain_disc(goal,goal_radius,Color("#68b86e"),0.027,true)
 	_terrain_disc(goal,0.24,Color("#eaf3f8"),0.035,false)
@@ -569,7 +571,11 @@ func _build_golf() -> void:
 		if stage>=6:
 			var ramp:=_box(world_node,Vector3(2.0,0.18,1.4),Vector3(x+1.8,_height(x+1.8,z*0.60)+0.42,z*0.60),warning_mat,true)
 			ramp.rotation.z=0.21
-	_golf_surroundings()
+	if GolfScenery.enabled():
+		# Replace only the old visual side boxes/trees. The actual field,
+		# green/hazard discs, solid obstacles and score remain above.
+		world_node.add_child(GolfScenery.build(Rect2(-7.0,-course_width,course_len+10.0,course_width*2.0),_height,stage))
+	else:_golf_surroundings()
 func _golf_surroundings()->void:
 	var turf:=_outdoor_material("leafy_grass",Color("#65875b"),Color("#4b6742"),3.3)
 	for side in [-1,1]:
@@ -1040,7 +1046,7 @@ func _terrain_disc(center:Vector3,radius:float,color:Color,lift:float,textured:b
 		mat.albedo_texture=load("res://assets/terrain/leafy_grass_albedo.jpg")
 		mat.normal_enabled=true
 		mat.normal_texture=load("res://assets/terrain/leafy_grass_normal.jpg")
-	mi.material_override=mat
+	mi.material_override=GolfScenery.green_material(stage) if mode==Mode.GOLF and textured and GolfScenery.enabled() else mat
 	world_node.add_child(mi)
 
 func _gate(x:float,z:float,width:float,text:String) -> void:
