@@ -2,6 +2,7 @@ class_name SwissTargetField
 extends Node3D
 ## Authored game debris, not satellite-surveyed objects. Deterministic field
 ## clusters in terrain gullies and open slopes, not a lane or moving target.
+const CrateSourceArt=preload("res://scripts/swiss/swiss_crate_source_art.gd")
 var world:SwissTerrain
 var placements:Dictionary={}
 var live:Dictionary={}
@@ -19,6 +20,7 @@ var occupied:Dictionary={}
 func configure(terrain:SwissTerrain,show_visuals:bool)->void:
 	world=terrain
 	visual=show_visuals
+	if visual and CrateSourceArt.allowed():CrateSourceArt.prepare()
 	_rng.seed=62002
 	var all:Array[Vector2]=[]
 	# Distributed objects by real elevation/landcover in every physical
@@ -171,7 +173,7 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 		var sphere:=SphereShape3D.new();sphere.radius=r;shape.shape=sphere
 		var m:=SphereMesh.new();m.radius=r;m.height=r*2.0;m.radial_segments=12;m.rings=6;mesh=m
 	body.add_child(shape)
-	if visual:
+	if visual and not CrateSourceArt.attach(body,spec,self):
 		var mi:=MeshInstance3D.new();mi.mesh=mesh
 		var mat:=StandardMaterial3D.new();mat.albedo_color=Color("#87919b") if spec.category=="rock" else (Color("#a54443") if spec.category=="resort_barrel" else Color("#8b6545"));mat.roughness=0.85
 		mi.material_override=mat;body.add_child(mi)
