@@ -11,6 +11,11 @@ uniform vec2 source_span=vec2(2980.);
 uniform vec2 source_size=vec2(597.);
 uniform bool distant_backdrop=false;
 uniform bool source_ecotones=false;
+// Optional real 10m multi-date surface-reflectance chromaticity data.
+// This is linear confidence-premultiplied data, not a source-color texture.
+uniform bool sentinel_chroma_enabled=false;
+uniform sampler2D sentinel_chroma_map:filter_linear_mipmap,repeat_disable;
+uniform vec4 sentinel_chroma_bounds;
 uniform vec3 source_leaf_linear_rgb=vec3(.1290884,.1393510,.0568768);
 varying vec3 world_p;
 varying vec3 world_n;
@@ -65,6 +70,22 @@ void scan_terrain(vec3 p,vec3 n,float layer,float metric,out vec3 col,out vec3 a
  col=t.x*cx+t.y*cy+t.z*cz;arm=t.x*ax+t.y*ay+t.z*az;perturb=t.x*px+t.y*py+t.z*pz;
 }
 void scan_ground(vec3 p,float layer,float metric,out vec3 col,out vec3 arm,out vec3 perturb){scan_projection(p.xz,layer,metric,vec3(1,0,0),vec3(0,0,1),col,arm,perturb);}
+vec3 source_macro_chroma(vec3 col,vec2 p,float footprint){
+ if(!sentinel_chroma_enabled||any(lessThan(p,sentinel_chroma_bounds.xy))||any(greaterThanEqual(p,sentinel_chroma_bounds.zw)))return col;
+ vec2 uv=(p-sentinel_chroma_bounds.xy)/(sentinel_chroma_bounds.zw-sentinel_chroma_bounds.xy);
+ vec4 data=texture(sentinel_chroma_map,uv);
+ // Zero confidence is original material; linear/mip filtering interpolates
+ // premultiplied source confidence, not fabricated colored missing pixels.
+ if(data.a<=.00392)return col;
+ vec3 c=data.rgb*(1.5/data.a);vec3 l=vec3(.2126,.7152,.0722);
+ float lum=dot(col,l);vec3 target=c*(lum/max(dot(c,l),.0001));
+ // The calibrated source color is only a macro chroma guide. Keep actual
+ // source scan luminance and independent PBR details; no shadow or
+ // absolute satellite brightness is baked into the surface.
+ vec2 edge=min(p-sentinel_chroma_bounds.xy,sentinel_chroma_bounds.zw-p);
+ float weight=.72*data.a*smoothstep(.10,.65,footprint)*smoothstep(0.,60.,min(edge.x,edge.y));
+ return mix(col,target,weight);
+}
 void scan_palette(vec3 p,vec3 n,vec4 w,vec4 e,vec4 plant,float footprint,out vec3 col,out vec3 arm,out vec3 perturb){
  vec3 c0,c1,c2,c3,c4,c5,c6,c7,a0,a1,a2,a3,a4,a5,a6,a7,d0,d1,d2,d3,d4,d5,d6,d7;
  // Provider spans: grass 2.51m, heath 2m, mud 1.3m, mossy rock 3m, scree 3m.
@@ -86,5 +107,6 @@ void scan_palette(vec3 p,vec3 n,vec4 w,vec4 e,vec4 plant,float footprint,out vec
  col=w.x*grass+w.y*mix(c1,c5,g*.6)+w.z*c2+w.w*mix(mix(c3,c4,talus),mix(c6,c7,talus),r);
  arm=w.x*mix(a0,a5,g)+w.y*mix(a1,a5,g*.6)+w.z*a2+w.w*mix(mix(a3,a4,talus),mix(a6,a7,talus),r);
  perturb=w.x*mix(d0,d5,g)+w.y*mix(d1,d5,g*.6)+w.z*d2+w.w*mix(mix(d3,d4,talus),mix(d6,d7,talus),r);
+ col=source_macro_chroma(col,p.xz,footprint);
  perturb-=n*dot(n,perturb);perturb*=1.-smoothstep(.20,1.8,footprint);
 }

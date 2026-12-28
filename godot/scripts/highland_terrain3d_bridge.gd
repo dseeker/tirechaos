@@ -28,6 +28,7 @@ var roles:=PackedInt32Array([0,0,0,0])
 var parity_max:=0.0
 var build_ms:=0.0
 var guard_updates:=0
+var source_chroma_active:=false
 var packed_hashes:Array[String]=[]
 var tile_eligibility:Texture2D
 var eligible_tiles:Dictionary={}
@@ -189,9 +190,16 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
  for uniform in shader.get_shader_uniform_list():uniform_names.append(str(uniform.name))
  if not "highland_contact_bounds" in uniform_names or not "scan_diff" in uniform_names or not "highland_tile_eligibility" in uniform_names:return _fail("generated source shader failed validation")
  m.shader_override=shader
- for key in ["habitat_weights","plant_likelihood","geom_exposure","survey_light_normals","scan_diff","scan_normal","scan_arm","source_min","source_span","source_size","source_ecotones","source_leaf_linear_rgb"]:
+ for key in ["habitat_weights","plant_likelihood","geom_exposure","survey_light_normals","scan_diff","scan_normal","scan_arm","source_min","source_span","source_size","source_ecotones","source_leaf_linear_rgb","sentinel_chroma_enabled","sentinel_chroma_map","sentinel_chroma_bounds"]:
   var value:Variant=surface_mat.get_shader_parameter(key)
   if value!=null:m.set_shader_param(key,value)
+ # Hold original renderer rather than exposing mismatched material across
+ # the ownership seam if any explicitly requested geographic chroma
+ # resource was not accepted by the active official material.
+ if bool(surface_mat.get_shader_parameter("sentinel_chroma_enabled")):
+  for key in ["sentinel_chroma_enabled","sentinel_chroma_map","sentinel_chroma_bounds"]:
+   if not _accepted_shader_param(m,key,surface_mat.get_shader_parameter(key)):return _fail("official shader source chroma parameter not accepted "+key)
+  source_chroma_active=true
  m.set_shader_param("highland_visual_extent",EXTENT)
  m.set_shader_param("highland_tile_eligibility",tile_eligibility)
  if not _accepted_shader_param(m,"highland_tile_eligibility",tile_eligibility) or not _accepted_shader_param(m,"highland_visual_extent",EXTENT):return _fail("official shader ownership uniforms not accepted")
@@ -286,4 +294,4 @@ func uses_plugin_visual(q:Vector2)->bool:
  var k:=Vector2i(floori(grid.x),floori(grid.y));var local:=(grid-Vector2(k))*TILE
  return eligible_tiles.has(k) and minf(minf(local.x,TILE-local.x),minf(local.y,TILE-local.y))>=.05
 func snapshot()->Dictionary:
- return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"visible_material_authority":"verified_original_eight_layer_palette","eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"pinned_invalid_region_guard":true,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}
+ return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"visible_material_authority":"verified_original_eight_layer_palette","source_chroma_active":source_chroma_active,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"pinned_invalid_region_guard":true,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}

@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "source_dtm_sha256": "42af5e89998f09d538021396cadc52ff845115ad983128f13aae57e392a0c97c",
+  "sources_sha256": "6fad3a442d2e50aeb08f5b04b352d08f13b2f82dff4496b8b58930b482ab8a4c",
+  "image": "chroma_confidence.png",
+  "pixel_sha256": "583d55f153e45adbce06fcfc483f12ed2b21c557b6c76d6d4da2f7e6859bd610",
+  "png_sha256": "dfe411aa7890f5f2f6d62698eb1c485fa31725b28430dbb7ad13bdd27a5391b7",
+  "size_wh": [
+    301,
+    300
+  ],
+  "bng_pixel_edge_bounds": [
+    213470,
+    755010,
+    216480,
+    758010
+  ],
+  "world_pixel_edge_bounds_xz": [
+    -1686.474990800023,
+    -2016.475663598976,
+    1323.525009199977,
+    983.5243364010239
+  ],
+  "native_rgb_spacing_m": 10,
+  "native_scl_spacing_m": 20,
+  "reprojection": "nearest to 10m EPSG:27700; no source detail invented",
+  "conservative_mask": {
+    "scl_valid_land": [
+      4,
+      5
+    ],
+    "uncertain_buffer_cells": 2,
+    "rgb_exclusive_interval": [
+      0.003,
+      0.5
+    ],
+    "luminance_min": 0.015
+  },
+  "pixel_count": 90300,
+  "valid_land_pixels": 81099,
+  "at_least_two_observations": 75588,
+  "observation_histogram": [
+    9201,
+    5511,
+    5790,
+    22122,
+    29588,
+    18088
+  ],
+  "observations": [
+    {
+      "id": "S2A_T30VUH_20240521T113318_L2A",
+      "valid_pixels": 76139,
+      "scl_counts": {
+        "2": 9530,
+        "4": 69597,
+        "5": 9637,
+        "6": 1400,
+        "7": 136
+      }
+    },
+    {
+      "id": "S2A_T30VUH_20240531T113404_L2A",
+      "valid_pixels": 49592,
+      "scl_counts": {
+        "2": 1425,
+        "3": 10604,
+        "4": 29271,
+        "5": 24257,
+        "6": 944,
+        "7": 2707,
+        "8": 7697,
+        "9": 12561,
+        "10": 834
+      }
+    },
+    {
+      "id": "S2A_T30VUH_20240603T114351_L2A",
+      "valid_pixels": 61103,
+      "scl_counts": {
+        "2": 3676,
+        "3": 6323,
+        "4": 61160,
+        "5": 4584,
+        "6": 1141,
+        "7": 357,
+        "8": 7239,
+        "9": 5820
+      }
+    },
+    {
+      "id": "S2A_T30VUH_20240723T114349_L2A",
+      "valid_pixels": 46029,
+      "scl_counts": {
+        "2": 2018,
+        "3": 31218,
+        "4": 46306,
+        "5": 2579,
+        "6": 1105,
+        "7": 159,
+        "8": 4339,
+        "9": 2576
+      }
+    },
+    {
+      "id": "S2B_T30VUH_20240906T114349_L2A",
+      "valid_pixels": 59386,
+      "scl_counts": {
+        "2": 26184,
+        "4": 56437,
+        "5": 6139,
+        "6": 1540
+      }
+    }
+  ],
+  "encoding": "RGBA8 linear data; RGB = chromaticity * quantized alpha / 1.5, A = min(valid observations,3)/3, round to uint8; invalid all-zero",
+  "ratio_scale": 1.5,
+  "max_rgb_quantization_error": 0.008823503719722292,
+  "usage_limit": "Relative source RGB chromaticity only. Not absolute albedo, aerial photo, baked hillshade, texture normals or field-censused species; preserve original PBR luminance and independent CC0 material detail. No terrain, physics or save change.",
+  "attribution": "Contains modified Copernicus Sentinel data (2024). Source provider ESA Copernicus, Element84 Earth Search Collection-1."
+}
