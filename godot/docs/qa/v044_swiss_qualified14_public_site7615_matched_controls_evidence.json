@@ -1,0 +1,309 @@
+{
+  "exact_source_commit": "fbee07f36eadff62a396fd20a179049dfca55522",
+  "actual_game_runs": 3,
+  "scope": "full public Swiss stage active/stock/explicit-all-negative site7615, native headless 2m survey; no native renderer or completion",
+  "logs": {
+    "active": {
+      "original_raw_sha256": "40d99064f589545beed3926125c3902902b78a8e620f3f172d5f34a9e653e818",
+      "original_raw_bytes": 3068,
+      "public_log_with_private_profile_path_redacted": "Exact candidate fbee07f36eadff62a396fd20a179049dfca55522\nAvailable memory MiB=5610\nFresh profile=[isolated temporary test profile]\nUTC start=2026-12-28T21:15:15Z\nGodot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nPASS actual public exploration mode card\nWORLD TOUR PROFILE active=false native_export=false flags=[\"--swiss-survey-detail\"]\nTARGET FIELD authored placements=8977\nSWISS FOREST authentic terrain habitat additional physical tree sites=10291\nPASS actual public exploration read-only career\nPASS actual source body candidate/default selection\nPASS same predeclared compact source world seat in full stage\nPASS public keyboard aim matches predetermined 5-degree route\nPASS public actual Atlas placement accepted, frozen correct tire and exact release\nPASS same actual regional target in scene\nPASS ordinary actual unmonitored target contact configuration retained\nPASS actual resident layer1 source terrain support before legal launch\nPASS actual public keyboard launch power within quarter m/s\nPASS existing public SPACE launch accepted, no injected pose/velocity\nPASS actual same target solver credit once and unchanged base440\nPASS actual finite physical target displacement\nPASS actual same body stays resident and supported by true terrain rays through90 post-contact ticks\nPASS ordinary career save bytes unchanged\nSWISS PUBLIC ROUTE ACTUAL {\"active\":true,\"actual_release\":[2457.99438476562,549.642517089844,4752.4052734375],\"below_ticks\":0,\"first_support\":{\"actual_support_m\":0.01519775390625,\"algebraic_support_m\":0.0151789185920279,\"normal\":[-0.0330621115863323,0.999427318572998,0.00721022393554449],\"ok\":true,\"point\":[2460.51098632812,548.961486816406,4752.74658203125],\"points\":64,\"ray_error_m\":0.0000188353142220876,\"resident\":true},\"heading\":90.0,\"hit\":{\"category\":\"chalet_crate\",\"evidence_ns\":169.816390991211,\"launch\":1,\"speed_mps\":9.78133296966553},\"id\":\"SWISS-TARGET-7615\",\"max_displacement_m\":1.11428999900818,\"max_ray_error_m\":0.0000316205105264089,\"min_actual_support_m\":-0.0057373046875,\"missing_support_ticks\":0,\"peak_target_speed_mps\":3.45758557319641,\"post_contact_ticks\":90,\"power\":10.0,\"recipe\":\"ski_rack\",\"registry_count\":8977,\"release\":[2457.99438476562,4752.4052734375],\"resident_peak\":9,\"rows\":[{\"data\":{\"base_points\":440,\"category\":\"chalet_crate\",\"id\":\"SWISS-TARGET-7615\",\"normal_impulse_ns\":169.816390991211,\"point\":[2460.4912109375,549.189025878906,4752.53759765625],\"score\":494,\"speed_mps\":9.78133296966553},\"event\":\"physical_target_hit\",\"time\":0.225}],\"score\":494,\"state\":\"RUNNING\",\"survey_detail\":true,\"worst_support\":{\"actual_support_m\":-0.0057373046875,\"algebraic_support_m\":-0.00571969151496887,\"normal\":[-0.0330621115863323,0.999427318572998,0.00721022393554449],\"ok\":true,\"point\":[2461.48193359375,548.97802734375,4752.00927734375],\"points\":64,\"ray_error_m\":0.0000176131725311279,\"resident\":true,\"tick\":86}}\nSWISS PUBLIC ROUTE 15/15 failures=0\n\nreal\t0m22.791s\nuser\t0m19.995s\nsys\t0m2.580s\n\nExit status=0\nUTC end=2026-12-28T21:15:38Z\n",
+      "actual_result": {
+        "active": true,
+        "actual_release": [
+          2457.99438476562,
+          549.642517089844,
+          4752.4052734375
+        ],
+        "below_ticks": 0,
+        "first_support": {
+          "actual_support_m": 0.01519775390625,
+          "algebraic_support_m": 0.0151789185920279,
+          "normal": [
+            -0.0330621115863323,
+            0.999427318572998,
+            0.00721022393554449
+          ],
+          "ok": true,
+          "point": [
+            2460.51098632812,
+            548.961486816406,
+            4752.74658203125
+          ],
+          "points": 64,
+          "ray_error_m": 1.88353142220876e-05,
+          "resident": true
+        },
+        "heading": 90.0,
+        "hit": {
+          "category": "chalet_crate",
+          "evidence_ns": 169.816390991211,
+          "launch": 1,
+          "speed_mps": 9.78133296966553
+        },
+        "id": "SWISS-TARGET-7615",
+        "max_displacement_m": 1.11428999900818,
+        "max_ray_error_m": 3.16205105264089e-05,
+        "min_actual_support_m": -0.0057373046875,
+        "missing_support_ticks": 0,
+        "peak_target_speed_mps": 3.45758557319641,
+        "post_contact_ticks": 90,
+        "power": 10.0,
+        "recipe": "ski_rack",
+        "registry_count": 8977,
+        "release": [
+          2457.99438476562,
+          4752.4052734375
+        ],
+        "resident_peak": 9,
+        "rows": [
+          {
+            "data": {
+              "base_points": 440,
+              "category": "chalet_crate",
+              "id": "SWISS-TARGET-7615",
+              "normal_impulse_ns": 169.816390991211,
+              "point": [
+                2460.4912109375,
+                549.189025878906,
+                4752.53759765625
+              ],
+              "score": 494,
+              "speed_mps": 9.78133296966553
+            },
+            "event": "physical_target_hit",
+            "time": 0.225
+          }
+        ],
+        "score": 494,
+        "state": "RUNNING",
+        "survey_detail": true,
+        "worst_support": {
+          "actual_support_m": -0.0057373046875,
+          "algebraic_support_m": -0.00571969151496887,
+          "normal": [
+            -0.0330621115863323,
+            0.999427318572998,
+            0.00721022393554449
+          ],
+          "ok": true,
+          "point": [
+            2461.48193359375,
+            548.97802734375,
+            4752.00927734375
+          ],
+          "points": 64,
+          "ray_error_m": 1.76131725311279e-05,
+          "resident": true,
+          "tick": 86
+        }
+      }
+    },
+    "stock": {
+      "original_raw_sha256": "10a5ccbaf3ebcbff409e5c7c05e216c6891235e331d5cacc103561be7cccae2a",
+      "original_raw_bytes": 3079,
+      "public_log_with_private_profile_path_redacted": "Exact candidate fbee07f36eadff62a396fd20a179049dfca55522\nArm=stock\nAvailable memory MiB=5264\nFresh profile=[isolated temporary test profile]\nUTC start=2026-12-28T21:17:37Z\nGodot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nPASS actual public exploration mode card\nWORLD TOUR PROFILE active=false native_export=false flags=[\"--swiss-survey-detail\"]\nTARGET FIELD authored placements=8977\nSWISS FOREST authentic terrain habitat additional physical tree sites=10291\nPASS actual public exploration read-only career\nPASS actual source body candidate/default selection\nPASS same predeclared compact source world seat in full stage\nPASS public keyboard aim matches predetermined 5-degree route\nPASS public actual Atlas placement accepted, frozen correct tire and exact release\nPASS same actual regional target in scene\nPASS ordinary actual unmonitored target contact configuration retained\nPASS actual resident layer1 source terrain support before legal launch\nPASS actual public keyboard launch power within quarter m/s\nPASS existing public SPACE launch accepted, no injected pose/velocity\nPASS actual same target solver credit once and unchanged base440\nPASS actual finite physical target displacement\nPASS actual same body stays resident and supported by true terrain rays through90 post-contact ticks\nPASS ordinary career save bytes unchanged\nSWISS PUBLIC ROUTE ACTUAL {\"active\":false,\"actual_release\":[2457.99438476562,549.642517089844,4752.4052734375],\"below_ticks\":0,\"first_support\":{\"actual_support_m\":0.23291015625,\"algebraic_support_m\":0.232889139930194,\"normal\":[-0.0330621115863323,0.999427318572998,0.00721022393554449],\"ok\":true,\"point\":[2461.11303710938,549.2041015625,4752.05517578125],\"points\":8,\"ray_error_m\":0.0000210163198062219,\"resident\":true},\"heading\":90.0,\"hit\":{\"category\":\"chalet_crate\",\"evidence_ns\":52.6711540222168,\"launch\":1,\"speed_mps\":9.91632843017578},\"id\":\"SWISS-TARGET-7615\",\"max_displacement_m\":5.20073556900024,\"max_ray_error_m\":0.0000311136245727539,\"min_actual_support_m\":-0.00103759765625,\"missing_support_ticks\":0,\"peak_target_speed_mps\":13.5044078826904,\"post_contact_ticks\":90,\"power\":10.0,\"recipe\":\"ski_rack\",\"registry_count\":8977,\"release\":[2457.99438476562,4752.4052734375],\"resident_peak\":9,\"rows\":[{\"data\":{\"base_points\":440,\"category\":\"chalet_crate\",\"id\":\"SWISS-TARGET-7615\",\"normal_impulse_ns\":52.6711540222168,\"point\":[2460.33129882812,549.471496582031,4752.26416015625],\"score\":494,\"speed_mps\":9.91632843017578},\"event\":\"physical_target_hit\",\"time\":0.2}],\"score\":494,\"state\":\"RUNNING\",\"survey_detail\":true,\"worst_support\":{\"actual_support_m\":-0.00103759765625,\"algebraic_support_m\":-0.0010164638661081,\"normal\":[-0.0330621115863323,0.999427318572998,0.00721022393554449],\"ok\":true,\"point\":[2466.27490234375,549.135192871094,4752.85400390625],\"points\":8,\"ray_error_m\":0.0000211337901419029,\"resident\":true,\"tick\":111}}\nSWISS PUBLIC ROUTE 15/15 failures=0\n\nreal\t0m18.977s\nuser\t0m17.069s\nsys\t0m1.885s\n\nExit status=0\nUTC end=2026-12-28T21:17:56Z\n",
+      "actual_result": {
+        "active": false,
+        "actual_release": [
+          2457.99438476562,
+          549.642517089844,
+          4752.4052734375
+        ],
+        "below_ticks": 0,
+        "first_support": {
+          "actual_support_m": 0.23291015625,
+          "algebraic_support_m": 0.232889139930194,
+          "normal": [
+            -0.0330621115863323,
+            0.999427318572998,
+            0.00721022393554449
+          ],
+          "ok": true,
+          "point": [
+            2461.11303710938,
+            549.2041015625,
+            4752.05517578125
+          ],
+          "points": 8,
+          "ray_error_m": 2.10163198062219e-05,
+          "resident": true
+        },
+        "heading": 90.0,
+        "hit": {
+          "category": "chalet_crate",
+          "evidence_ns": 52.6711540222168,
+          "launch": 1,
+          "speed_mps": 9.91632843017578
+        },
+        "id": "SWISS-TARGET-7615",
+        "max_displacement_m": 5.20073556900024,
+        "max_ray_error_m": 3.11136245727539e-05,
+        "min_actual_support_m": -0.00103759765625,
+        "missing_support_ticks": 0,
+        "peak_target_speed_mps": 13.5044078826904,
+        "post_contact_ticks": 90,
+        "power": 10.0,
+        "recipe": "ski_rack",
+        "registry_count": 8977,
+        "release": [
+          2457.99438476562,
+          4752.4052734375
+        ],
+        "resident_peak": 9,
+        "rows": [
+          {
+            "data": {
+              "base_points": 440,
+              "category": "chalet_crate",
+              "id": "SWISS-TARGET-7615",
+              "normal_impulse_ns": 52.6711540222168,
+              "point": [
+                2460.33129882812,
+                549.471496582031,
+                4752.26416015625
+              ],
+              "score": 494,
+              "speed_mps": 9.91632843017578
+            },
+            "event": "physical_target_hit",
+            "time": 0.2
+          }
+        ],
+        "score": 494,
+        "state": "RUNNING",
+        "survey_detail": true,
+        "worst_support": {
+          "actual_support_m": -0.00103759765625,
+          "algebraic_support_m": -0.0010164638661081,
+          "normal": [
+            -0.0330621115863323,
+            0.999427318572998,
+            0.00721022393554449
+          ],
+          "ok": true,
+          "point": [
+            2466.27490234375,
+            549.135192871094,
+            4752.85400390625
+          ],
+          "points": 8,
+          "ray_error_m": 2.11337901419029e-05,
+          "resident": true,
+          "tick": 111
+        }
+      }
+    },
+    "negative": {
+      "original_raw_sha256": "bb1eb63bc2518a9718fbfac48d30826dc5c89d73f4fb15e5766a0ae66d1f877b",
+      "original_raw_bytes": 3085,
+      "public_log_with_private_profile_path_redacted": "Exact candidate fbee07f36eadff62a396fd20a179049dfca55522\nArm=negative\nAvailable memory MiB=5579\nFresh profile=[isolated temporary test profile]\nUTC start=2026-12-28T21:17:56Z\nGodot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nPASS actual public exploration mode card\nWORLD TOUR PROFILE active=false native_export=false flags=[\"--swiss-survey-detail\"]\nTARGET FIELD authored placements=8977\nSWISS FOREST authentic terrain habitat additional physical tree sites=10291\nPASS actual public exploration read-only career\nPASS actual source body candidate/default selection\nPASS same predeclared compact source world seat in full stage\nPASS public keyboard aim matches predetermined 5-degree route\nPASS public actual Atlas placement accepted, frozen correct tire and exact release\nPASS same actual regional target in scene\nPASS ordinary actual unmonitored target contact configuration retained\nPASS actual resident layer1 source terrain support before legal launch\nPASS actual public keyboard launch power within quarter m/s\nPASS existing public SPACE launch accepted, no injected pose/velocity\nPASS actual same target solver credit once and unchanged base440\nPASS actual finite physical target displacement\nPASS actual same body stays resident and supported by true terrain rays through90 post-contact ticks\nPASS ordinary career save bytes unchanged\nSWISS PUBLIC ROUTE ACTUAL {\"active\":false,\"actual_release\":[2457.99438476562,549.642517089844,4752.4052734375],\"below_ticks\":0,\"first_support\":{\"actual_support_m\":0.23291015625,\"algebraic_support_m\":0.232889139930194,\"normal\":[-0.0330621115863323,0.999427318572998,0.00721022393554449],\"ok\":true,\"point\":[2461.11303710938,549.2041015625,4752.05517578125],\"points\":8,\"ray_error_m\":0.0000210163198062219,\"resident\":true},\"heading\":90.0,\"hit\":{\"category\":\"chalet_crate\",\"evidence_ns\":52.6711540222168,\"launch\":1,\"speed_mps\":9.91632843017578},\"id\":\"SWISS-TARGET-7615\",\"max_displacement_m\":5.20073556900024,\"max_ray_error_m\":0.0000311136245727539,\"min_actual_support_m\":-0.00103759765625,\"missing_support_ticks\":0,\"peak_target_speed_mps\":13.5044078826904,\"post_contact_ticks\":90,\"power\":10.0,\"recipe\":\"ski_rack\",\"registry_count\":8977,\"release\":[2457.99438476562,4752.4052734375],\"resident_peak\":9,\"rows\":[{\"data\":{\"base_points\":440,\"category\":\"chalet_crate\",\"id\":\"SWISS-TARGET-7615\",\"normal_impulse_ns\":52.6711540222168,\"point\":[2460.33129882812,549.471496582031,4752.26416015625],\"score\":494,\"speed_mps\":9.91632843017578},\"event\":\"physical_target_hit\",\"time\":0.2}],\"score\":494,\"state\":\"RUNNING\",\"survey_detail\":true,\"worst_support\":{\"actual_support_m\":-0.00103759765625,\"algebraic_support_m\":-0.0010164638661081,\"normal\":[-0.0330621115863323,0.999427318572998,0.00721022393554449],\"ok\":true,\"point\":[2466.27490234375,549.135192871094,4752.85400390625],\"points\":8,\"ray_error_m\":0.0000211337901419029,\"resident\":true,\"tick\":111}}\nSWISS PUBLIC ROUTE 15/15 failures=0\n\nreal\t0m20.991s\nuser\t0m19.204s\nsys\t0m1.859s\n\nExit status=0\nUTC end=2026-12-28T21:18:17Z\n",
+      "actual_result": {
+        "active": false,
+        "actual_release": [
+          2457.99438476562,
+          549.642517089844,
+          4752.4052734375
+        ],
+        "below_ticks": 0,
+        "first_support": {
+          "actual_support_m": 0.23291015625,
+          "algebraic_support_m": 0.232889139930194,
+          "normal": [
+            -0.0330621115863323,
+            0.999427318572998,
+            0.00721022393554449
+          ],
+          "ok": true,
+          "point": [
+            2461.11303710938,
+            549.2041015625,
+            4752.05517578125
+          ],
+          "points": 8,
+          "ray_error_m": 2.10163198062219e-05,
+          "resident": true
+        },
+        "heading": 90.0,
+        "hit": {
+          "category": "chalet_crate",
+          "evidence_ns": 52.6711540222168,
+          "launch": 1,
+          "speed_mps": 9.91632843017578
+        },
+        "id": "SWISS-TARGET-7615",
+        "max_displacement_m": 5.20073556900024,
+        "max_ray_error_m": 3.11136245727539e-05,
+        "min_actual_support_m": -0.00103759765625,
+        "missing_support_ticks": 0,
+        "peak_target_speed_mps": 13.5044078826904,
+        "post_contact_ticks": 90,
+        "power": 10.0,
+        "recipe": "ski_rack",
+        "registry_count": 8977,
+        "release": [
+          2457.99438476562,
+          4752.4052734375
+        ],
+        "resident_peak": 9,
+        "rows": [
+          {
+            "data": {
+              "base_points": 440,
+              "category": "chalet_crate",
+              "id": "SWISS-TARGET-7615",
+              "normal_impulse_ns": 52.6711540222168,
+              "point": [
+                2460.33129882812,
+                549.471496582031,
+                4752.26416015625
+              ],
+              "score": 494,
+              "speed_mps": 9.91632843017578
+            },
+            "event": "physical_target_hit",
+            "time": 0.2
+          }
+        ],
+        "score": 494,
+        "state": "RUNNING",
+        "survey_detail": true,
+        "worst_support": {
+          "actual_support_m": -0.00103759765625,
+          "algebraic_support_m": -0.0010164638661081,
+          "normal": [
+            -0.0330621115863323,
+            0.999427318572998,
+            0.00721022393554449
+          ],
+          "ok": true,
+          "point": [
+            2466.27490234375,
+            549.135192871094,
+            4752.85400390625
+          ],
+          "points": 8,
+          "ray_error_m": 2.11337901419029e-05,
+          "resident": true,
+          "tick": 111
+        }
+      }
+    }
+  },
+  "canonical_results_sha256": {
+    "active": "97852b52193c2062c5bbe71955916f0aebe0a50a381963cc328c5fc4adc43f05",
+    "stock": "b55b116d22905b947a7c91172231d6430ad427e6a449648ad2070539c6450733",
+    "negative": "b55b116d22905b947a7c91172231d6430ad427e6a449648ad2070539c6450733"
+  },
+  "stock_and_negative_structured_rows_identical": true,
+  "active_diff_keys": [
+    "active",
+    "first_support",
+    "hit",
+    "max_displacement_m",
+    "max_ray_error_m",
+    "min_actual_support_m",
+    "peak_target_speed_mps",
+    "rows",
+    "worst_support"
+  ]
+}
