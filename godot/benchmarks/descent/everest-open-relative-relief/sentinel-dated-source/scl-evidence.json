@@ -1,0 +1,153 @@
+{
+  "threshold_fraction": 0.7,
+  "allowed_scl_classes": [
+    5,
+    11
+  ],
+  "date_status": {
+    "S2A_T45RVL_20240401T045819_L2A": {
+      "stage_posts": 147456,
+      "measured_overlap_posts": 66067,
+      "stage_class_histogram": {
+        "2": 1175,
+        "5": 4667,
+        "6": 10,
+        "8": 14121,
+        "9": 1826,
+        "11": 125657
+      },
+      "measured_overlap_class_histogram": {
+        "2": 876,
+        "8": 681,
+        "9": 196,
+        "11": 64314
+      },
+      "valid_stage_fraction": 0.8838161892361112,
+      "valid_measured_overlap_fraction": 0.9734663296350674,
+      "qualified_for_RGB": true,
+      "source_window": {
+        "window_pixels": [
+          4439,
+          109,
+          389,
+          389
+        ],
+        "decoded_native_dtype": "uint8",
+        "array_sha256": "eadec187f31ac9f3050b40f9e8899bcd4bccd6484f9306ee553103ab249ce1a2",
+        "independent_GDAL_window_identical": true,
+        "actual_tile_ranges": [
+          {
+            "tx": 8,
+            "ty": 0,
+            "offset": 1193146,
+            "bytes": 8074,
+            "sha256": "6bc56fd2f9f26089f209b6e4c1b0107ed750642c7cfae6be90dcefb9906499f5"
+          },
+          {
+            "tx": 9,
+            "ty": 0,
+            "offset": 1201228,
+            "bytes": 4976,
+            "sha256": "840ba4acaf6bc75208174911d1530803e74c098d1748edcf8adc3a3c272e7635"
+          }
+        ],
+        "actual_remote_total_bytes": 3570094,
+        "native_shape": [
+          5490,
+          5490
+        ],
+        "actual_tiff_transform": [
+          20,
+          0,
+          399960,
+          0,
+          -20,
+          3100020
+        ],
+        "native_block_shape": [
+          512,
+          512
+        ],
+        "compression": "Deflate predictor horizontal",
+        "range_parts_count": 3
+      },
+      "scl_npz_sha256": "87f537e6c85dccea7fe6971c242c288964edfd1de9cbfe8f6b66966d4c881bbd"
+    },
+    "S2B_T45RVL_20240317T045840_L2A": {
+      "stage_posts": 147456,
+      "measured_overlap_posts": 66067,
+      "stage_class_histogram": {
+        "2": 9841,
+        "3": 38,
+        "4": 1,
+        "5": 14787,
+        "6": 12,
+        "7": 203,
+        "8": 7540,
+        "9": 196,
+        "11": 114838
+      },
+      "measured_overlap_class_histogram": {
+        "2": 6541,
+        "3": 38,
+        "5": 576,
+        "7": 68,
+        "8": 1332,
+        "9": 45,
+        "11": 57467
+      },
+      "valid_stage_fraction": 0.8790757921006944,
+      "valid_measured_overlap_fraction": 0.8785475350780269,
+      "qualified_for_RGB": true,
+      "source_window": {
+        "window_pixels": [
+          4439,
+          109,
+          389,
+          389
+        ],
+        "decoded_native_dtype": "uint8",
+        "array_sha256": "9060dbbefb96ff556af55e1d825f3524493094165f0518678f7fac66cab94b21",
+        "independent_GDAL_window_identical": true,
+        "actual_tile_ranges": [
+          {
+            "tx": 8,
+            "ty": 0,
+            "offset": 1425951,
+            "bytes": 12682,
+            "sha256": "3017713bcec8ea57588081eecb6a809a093a5d815821be71234545ffd1063cfe"
+          },
+          {
+            "tx": 9,
+            "ty": 0,
+            "offset": 1438641,
+            "bytes": 10086,
+            "sha256": "e73e24e444a0873c7b0bbae47aabd4322b3df72498638ad56c52df3d775ea4ea"
+          }
+        ],
+        "actual_remote_total_bytes": 4079284,
+        "native_shape": [
+          5490,
+          5490
+        ],
+        "actual_tiff_transform": [
+          20,
+          0,
+          399960,
+          0,
+          -20,
+          3100020
+        ],
+        "native_block_shape": [
+          512,
+          512
+        ],
+        "compression": "Deflate predictor horizontal",
+        "range_parts_count": 3
+      },
+      "scl_npz_sha256": "c43924dd7b7b1ba5f5b8b3d66b706aef7175c915a690997021fa86dc058bad1f"
+    }
+  },
+  "note": "Only source native 20m SCL windows; full tile cloud is not local validity.",
+  "range_requested_bytes": 68586
+}

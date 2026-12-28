@@ -1,0 +1,95 @@
+{
+  "actual_renderer": "forward_plus",
+  "same_camera": true,
+  "all_geometry_equal": true,
+  "date": "2024-04-01",
+  "source_valid_posts": 509856,
+  "no_source_luma": true,
+  "views": {
+    "summit": {
+      "prior_quality_exact": true,
+      "mean_rgb_diff_8bit": 1.2399864969135803,
+      "changed_pixels_percent": 44.01601080246913,
+      "mean_channel_range_8bit": [
+        6.378993055555555,
+        7.0739274691358025
+      ],
+      "frame_sha256": [
+        "19199d6889f4cfe8f8cc651a849c168f9e1b479fd85d725e48d1c198680bd690",
+        "13ceb9026bf3917473ba92eb80a8e8a0c6e8c1a015d7d5e440efb2ae357468c7"
+      ],
+      "draw_calls": [
+        14,
+        14
+      ],
+      "primitives": [
+        78304,
+        78304
+      ]
+    },
+    "southwest_summit": {
+      "prior_quality_exact": true,
+      "mean_rgb_diff_8bit": 3.1510378086419752,
+      "changed_pixels_percent": 70.01215277777779,
+      "mean_channel_range_8bit": [
+        3.75319637345679,
+        5.017625385802469
+      ],
+      "frame_sha256": [
+        "aac8accf5efcbadb574203cc20c3d2be54bb7db97c3a969f700fcf7b78788d7b",
+        "4c38bde5bc82fd489a855eb8cbaf94fffab7870027def5287bd86eb036ec78be"
+      ],
+      "draw_calls": [
+        17,
+        17
+      ],
+      "primitives": [
+        152736,
+        152736
+      ]
+    },
+    "western_ridge": {
+      "prior_quality_exact": true,
+      "mean_rgb_diff_8bit": 0.5889589763374485,
+      "changed_pixels_percent": 53.76601080246913,
+      "mean_channel_range_8bit": [
+        7.793420138888889,
+        7.535216049382716
+      ],
+      "frame_sha256": [
+        "d8c8a05728f9f1bec1141d4660d71d775011e3717740753c34cd9d6178f4fcab",
+        "f977632b16402cd16d940ddc9bc49cb8d48029c61191be604866aea96e0c18d1"
+      ],
+      "draw_calls": [
+        6,
+        6
+      ],
+      "primitives": [
+        75488,
+        75488
+      ]
+    },
+    "uncovered": {
+      "prior_quality_exact": true,
+      "mean_rgb_diff_8bit": 0.0,
+      "changed_pixels_percent": 0.0,
+      "mean_channel_range_8bit": [
+        5.609265046296296,
+        5.609265046296296
+      ],
+      "frame_sha256": [
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+        "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a"
+      ],
+      "draw_calls": [
+        3,
+        3
+      ],
+      "primitives": [
+        74432,
+        74432
+      ]
+    }
+  },
+  "pass": true
+}

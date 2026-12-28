@@ -1,0 +1,46 @@
+{
+  "schema": "tire-chaos-everest-dated-macro-reference-v1",
+  "selected_item": "S2A_T45RVL_20240401T045819_L2A",
+  "source_date": "2024-04-01",
+  "independent_crosscheck_item": "S2B_T45RVL_20240317T045840_L2A",
+  "crosscheck_date": "2024-03-17",
+  "source_date_not_2017_DEM": true,
+  "attribution": "Contains modified Copernicus Sentinel data [2024]",
+  "source_metadata_sha256": "84699535b2b442ee8259b7c5ab8d1c40743208d30883d9dd4012a8f8bca747ef",
+  "relative_geometry_source_sha256": "5be6b9d43a7316fccbd227f73e4aef960e828098204301941857c25a3619daab",
+  "source_april_rgb_npz_sha256": "5874f1b263184a068a01935df0b325622c6ae777c08bc1fe3f91b0a555baba84",
+  "source_march_rgb_npz_sha256": "966d14045e15267ce8dda7b731525ef2541d1d7ef07ad3f880b278da7dde707f",
+  "source_native_rgb_spacing_m": 10,
+  "source_native_SCL_spacing_m": 20,
+  "source_local_sampling": "nearest source pixel center mapping, no interpolation across invalid or class boundaries",
+  "local_origin_x_z_m": [
+    -3840,
+    -1920
+  ],
+  "local_spacing_m": 10,
+  "dimensions": [
+    769,
+    769
+  ],
+  "local_valid_posts": 509856,
+  "local_valid_fraction": 0.8621738667243867,
+  "local_valid_measured_relative_overlap_fraction": 0.9530031532637223,
+  "class_valid_counts": {
+    "5": 18700,
+    "11": 491156
+  },
+  "native_dates_shared_valid_pixels": 437989,
+  "native_dates_conflicting_class_pixels": 40419,
+  "native_dates_conflicting_class_fraction": 0.09228313953090146,
+  "native_dates_conflict_not_blended": true,
+  "chroma_alpha_encoding": "0 invalid, 255 strict valid; RGB normalized reflectance ratios; invalid zero. Not source luminance, not photograph.",
+  "class_encoding": "0 invalid, 128 SCL5 nonvegetated, 255 SCL11 snow/ice; this 2024 classification is not 2017 snow state.",
+  "files": {
+    "april1-local-chroma.png": "c75860892ff1c89c951d4c960d010dce7ec0dd23a427d3200a92a76195a94fac",
+    "april1-local-class.png": "97abd5e2c637bb5ac1e3ad0bf621945d6518c66b8eb5e2639e18c4d3f4a0044e",
+    "april1-local-data.npz": "539bc1b5efad06b4421f3e61851cdab332dfc288248cd23c240c2d1e33b3f520",
+    "date-class-conflict.npz": "dcc5f2353f70986fb87a11918d5bf2d2e175065222cd03019ce50394562c6507"
+  },
+  "actual_range_requested_bytes": 21012348,
+  "no_runtime_shader": true
+}

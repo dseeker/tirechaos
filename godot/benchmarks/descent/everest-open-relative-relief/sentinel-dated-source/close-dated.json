@@ -1,0 +1,161 @@
+{
+  "arm": "dated",
+  "camera": {
+    "southwest_summit": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -690.0,
+        2989.72998046875,
+        690.0
+      ],
+      "target": [
+        -480.0,
+        2809.72998046875,
+        480.0
+      ]
+    },
+    "summit": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        270.0,
+        3855.8603515625,
+        -270.0
+      ],
+      "target": [
+        480.0,
+        3477.8798828125,
+        -480.0
+      ]
+    },
+    "uncovered": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        3150.0,
+        1396.66015625,
+        5490.0
+      ],
+      "target": [
+        3360.0,
+        1216.66015625,
+        5280.0
+      ]
+    },
+    "western_ridge": {
+      "far": 12000.0,
+      "focal_mm": 35.0,
+      "fov": 37.8492851257324,
+      "near": 0.119999997317791,
+      "position": [
+        -3570.0,
+        2499.56005859375,
+        1650.0
+      ],
+      "target": [
+        -3360.0,
+        1876.75,
+        1440.0
+      ]
+    }
+  },
+  "dated_class_soft_slope_prior_only": true,
+  "dated_reference_manifest_sha256": "12c7b5055a429128794fa1d6202201852d4e0386f24b79259e8c217597b92d6b",
+  "dated_source_date": "2024-04-01",
+  "dated_source_luma_not_used": true,
+  "dated_source_valid_posts": 509856,
+  "display": "X11",
+  "frames": {
+    "southwest_summit": {
+      "draw_calls": 17,
+      "fps": 2.0,
+      "height": 540,
+      "rendered_primitives": 152736,
+      "sha256": "4c38bde5bc82fd489a855eb8cbaf94fffab7870027def5287bd86eb036ec78be",
+      "width": 960
+    },
+    "summit": {
+      "draw_calls": 14,
+      "fps": 1.0,
+      "height": 540,
+      "rendered_primitives": 78304,
+      "sha256": "13ceb9026bf3917473ba92eb80a8e8a0c6e8c1a015d7d5e440efb2ae357468c7",
+      "width": 960
+    },
+    "uncovered": {
+      "draw_calls": 3,
+      "fps": 2.0,
+      "height": 540,
+      "rendered_primitives": 74432,
+      "sha256": "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+      "width": 960
+    },
+    "western_ridge": {
+      "draw_calls": 6,
+      "fps": 2.0,
+      "height": 540,
+      "rendered_primitives": 75488,
+      "sha256": "f977632b16402cd16d940ddc9bc49cb8d48029c61191be604866aea96e0c18d1",
+      "width": 960
+    }
+  },
+  "headless_geometry_only": false,
+  "material_override_tiles": [
+    "summit",
+    "southwest_summit",
+    "western_ridge"
+  ],
+  "pack_sha256": "30f1adc11c99be922cd7f840fecd3d07b1ee06a24e7178aa3552b6843d66c766",
+  "physical_tiles": 0,
+  "renderer": "forward_plus",
+  "scenic_tiles": 64,
+  "shader": "res://shaders/everest_geospatial.gdshader",
+  "source_relative_only": true,
+  "tiles": {
+    "southwest_summit": {
+      "changed_vertices": 25515,
+      "material_active_posts": 26454,
+      "max_relative_displacement_m": 25.83,
+      "mesh_sha256": "ed7c4c5d59a1a0074e95bc7dd642fd2e1f0c20ab30243f0f2aa7f7ff43a93806",
+      "source_qualified_posts": 29048,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "summit": {
+      "changed_vertices": 32966,
+      "material_active_posts": 34062,
+      "max_relative_displacement_m": 29.59,
+      "mesh_sha256": "c1613a1159985811855068d2884d08c45d0fda36fb7029e315d12bad5c28187c",
+      "source_qualified_posts": 35569,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "uncovered": {
+      "changed_vertices": 0,
+      "material_active_posts": 0,
+      "max_relative_displacement_m": 0.0,
+      "mesh_sha256": "af0a5a3618951b5e9ff7850c3d27cc683d937ea96d809e95d89c0b6993c75382",
+      "source_qualified_posts": 0,
+      "triangles": 73728,
+      "vertex_count": 37249
+    },
+    "western_ridge": {
+      "changed_vertices": 35190,
+      "material_active_posts": 36355,
+      "max_relative_displacement_m": 42.7,
+      "mesh_sha256": "d7f183a612e5c1a51708431c49fe448b2f1a49c83b88985f7c72a0d14634b3cd",
+      "source_qualified_posts": 37203,
+      "triangles": 73728,
+      "vertex_count": 37249
+    }
+  },
+  "vertical_datum_unresolved": true,
+  "view": "close"
+}

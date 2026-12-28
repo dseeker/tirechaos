@@ -1,0 +1,378 @@
+{
+  "attribution": "Contains modified Copernicus Sentinel data [2024]",
+  "dates": {
+    "S2A_T45RVL_20240401T045819_L2A": {
+      "source_windows": {
+        "red": {
+          "window_pixels": [
+            8880,
+            220,
+            773,
+            773
+          ],
+          "decoded_native_dtype": "uint16",
+          "array_sha256": "32d7c6fbe4d77620039bd328aa69418f598755fb1d3549c8df60e4b7e3e0d7fb",
+          "independent_GDAL_window_identical": true,
+          "actual_tile_ranges": [
+            {
+              "tx": 8,
+              "ty": 0,
+              "offset": 75661081,
+              "bytes": 1730479,
+              "sha256": "118bd697b8ec753a28902c0b45d7a84cfed0b8f3d4e62a706f148ab58651952f"
+            },
+            {
+              "tx": 9,
+              "ty": 0,
+              "offset": 77391568,
+              "bytes": 1704841,
+              "sha256": "5d5969993c9c60bb998d1bc3045fc7ae9d223aff135cda5ffdab33874528a350"
+            }
+          ],
+          "actual_remote_total_bytes": 242515421,
+          "native_shape": [
+            10980,
+            10980
+          ],
+          "actual_tiff_transform": [
+            10,
+            0,
+            399960,
+            0,
+            -10,
+            3100020
+          ],
+          "native_block_shape": [
+            1024,
+            1024
+          ],
+          "actual_GDAL_scale": 0.0001,
+          "actual_GDAL_offset": -0.1,
+          "compression": "Deflate predictor horizontal",
+          "range_parts_count": 3
+        },
+        "green": {
+          "window_pixels": [
+            8880,
+            220,
+            773,
+            773
+          ],
+          "decoded_native_dtype": "uint16",
+          "array_sha256": "caae9418ec4ff115ea67d6a78e786e0d35526952fb9ac6a24f9a3d9f89204bfd",
+          "independent_GDAL_window_identical": true,
+          "actual_tile_ranges": [
+            {
+              "tx": 8,
+              "ty": 0,
+              "offset": 74399692,
+              "bytes": 1737712,
+              "sha256": "e8038747f8620d6f7440f253ad4babf30f1e14573334eb002ff8c61502b9b682"
+            },
+            {
+              "tx": 9,
+              "ty": 0,
+              "offset": 76137412,
+              "bytes": 1719337,
+              "sha256": "918e63a2f71fdcc162b556207d27cf2630b87b675398e653598b958bfd3bbf7a"
+            }
+          ],
+          "actual_remote_total_bytes": 238609814,
+          "native_shape": [
+            10980,
+            10980
+          ],
+          "actual_tiff_transform": [
+            10,
+            0,
+            399960,
+            0,
+            -10,
+            3100020
+          ],
+          "native_block_shape": [
+            1024,
+            1024
+          ],
+          "actual_GDAL_scale": 0.0001,
+          "actual_GDAL_offset": -0.1,
+          "compression": "Deflate predictor horizontal",
+          "range_parts_count": 3
+        },
+        "blue": {
+          "window_pixels": [
+            8880,
+            220,
+            773,
+            773
+          ],
+          "decoded_native_dtype": "uint16",
+          "array_sha256": "1844762da73a54d02cc52af5769a6e260f117a42ef64821952363666c55a0c16",
+          "independent_GDAL_window_identical": true,
+          "actual_tile_ranges": [
+            {
+              "tx": 8,
+              "ty": 0,
+              "offset": 73420827,
+              "bytes": 1744199,
+              "sha256": "96708b6a59c4ce1be91ec7ce954b31d11076b1da4afcb298b1240e18a1579a5d"
+            },
+            {
+              "tx": 9,
+              "ty": 0,
+              "offset": 75165034,
+              "bytes": 1730333,
+              "sha256": "88330838c331f99a491e96784a3fe8249c3513f1c0bba44cae2d3f34a027f6c3"
+            }
+          ],
+          "actual_remote_total_bytes": 234609912,
+          "native_shape": [
+            10980,
+            10980
+          ],
+          "actual_tiff_transform": [
+            10,
+            0,
+            399960,
+            0,
+            -10,
+            3100020
+          ],
+          "native_block_shape": [
+            1024,
+            1024
+          ],
+          "actual_GDAL_scale": 0.0001,
+          "actual_GDAL_offset": -0.1,
+          "compression": "Deflate predictor horizontal",
+          "range_parts_count": 3
+        }
+      },
+      "stage_posts": 589018,
+      "valid_stage_posts": 509786,
+      "valid_stage_fraction": 0.8654845862095896,
+      "valid_measured_overlap_fraction": 0.9544282615197647,
+      "valid_rgb_npz_sha256": "5874f1b263184a068a01935df0b325622c6ae777c08bc1fe3f91b0a555baba84",
+      "calibrated_reflectance_rgb_p01_p50_p99": [
+        [
+          0.12079999595880508,
+          0.10749999433755875,
+          0.0762999877333641
+        ],
+        [
+          0.7854999303817749,
+          0.7878999710083008,
+          0.7823999524116516
+        ],
+        [
+          1.1382999420166016,
+          1.1431999206542969,
+          1.1430999040603638
+        ]
+      ],
+      "source_chroma_rgb_median": [
+        0.3352886438369751,
+        0.3344963788986206,
+        0.3305307626724243
+      ],
+      "valid_class_histogram": {
+        "5": 18668,
+        "11": 491118
+      },
+      "date": "2024-04-01T05:01:03.297000Z"
+    },
+    "S2B_T45RVL_20240317T045840_L2A": {
+      "source_windows": {
+        "red": {
+          "window_pixels": [
+            8880,
+            220,
+            773,
+            773
+          ],
+          "decoded_native_dtype": "uint16",
+          "array_sha256": "f26cc84c7de472e798941e7964e260ce989890526363d275cdb58e440b319df7",
+          "independent_GDAL_window_identical": true,
+          "actual_tile_ranges": [
+            {
+              "tx": 8,
+              "ty": 0,
+              "offset": 75702914,
+              "bytes": 1733960,
+              "sha256": "890b86a1a5a7e0a28ef446d47303515da904e09abdee66071d76fb479e434ae4"
+            },
+            {
+              "tx": 9,
+              "ty": 0,
+              "offset": 77436882,
+              "bytes": 1721708,
+              "sha256": "348200e1050404943dec299ad61a23518f8b4bab19283c7a93a1cecb1b52bc72"
+            }
+          ],
+          "actual_remote_total_bytes": 241845454,
+          "native_shape": [
+            10980,
+            10980
+          ],
+          "actual_tiff_transform": [
+            10,
+            0,
+            399960,
+            0,
+            -10,
+            3100020
+          ],
+          "native_block_shape": [
+            1024,
+            1024
+          ],
+          "actual_GDAL_scale": 0.0001,
+          "actual_GDAL_offset": -0.1,
+          "compression": "Deflate predictor horizontal",
+          "range_parts_count": 3
+        },
+        "green": {
+          "window_pixels": [
+            8880,
+            220,
+            773,
+            773
+          ],
+          "decoded_native_dtype": "uint16",
+          "array_sha256": "e65c9357ad5a6982dde68b334fd6af05fb1fce79ec2dc093482b0c19b1dbac5c",
+          "independent_GDAL_window_identical": true,
+          "actual_tile_ranges": [
+            {
+              "tx": 8,
+              "ty": 0,
+              "offset": 74188923,
+              "bytes": 1745121,
+              "sha256": "484798d7ac6ec2e3c0df40d6bea2b610d55109bece7f9d78d44704b8d8abde77"
+            },
+            {
+              "tx": 9,
+              "ty": 0,
+              "offset": 75934052,
+              "bytes": 1734919,
+              "sha256": "1b9268129df5aad85ef6694d7e34e653a49d2c26f16281329d9d1d3e016e7813"
+            }
+          ],
+          "actual_remote_total_bytes": 236974952,
+          "native_shape": [
+            10980,
+            10980
+          ],
+          "actual_tiff_transform": [
+            10,
+            0,
+            399960,
+            0,
+            -10,
+            3100020
+          ],
+          "native_block_shape": [
+            1024,
+            1024
+          ],
+          "actual_GDAL_scale": 0.0001,
+          "actual_GDAL_offset": -0.1,
+          "compression": "Deflate predictor horizontal",
+          "range_parts_count": 3
+        },
+        "blue": {
+          "window_pixels": [
+            8880,
+            220,
+            773,
+            773
+          ],
+          "decoded_native_dtype": "uint16",
+          "array_sha256": "de266251f6a924c39a7b70097d877b2d04b1a13c3858fc68898e747fa8cc8091",
+          "independent_GDAL_window_identical": true,
+          "actual_tile_ranges": [
+            {
+              "tx": 8,
+              "ty": 0,
+              "offset": 73079096,
+              "bytes": 1750442,
+              "sha256": "c3105e02680cd7b64b86cd33f60ba9f382efc8e58136ea4495c3b9f1b1b4075d"
+            },
+            {
+              "tx": 9,
+              "ty": 0,
+              "offset": 74829546,
+              "bytes": 1743255,
+              "sha256": "92dee827ed8ee7da05a15c37e27c88af5b35254bc43a184e166d61cbec20dfca"
+            }
+          ],
+          "actual_remote_total_bytes": 232764768,
+          "native_shape": [
+            10980,
+            10980
+          ],
+          "actual_tiff_transform": [
+            10,
+            0,
+            399960,
+            0,
+            -10,
+            3100020
+          ],
+          "native_block_shape": [
+            1024,
+            1024
+          ],
+          "actual_GDAL_scale": 0.0001,
+          "actual_GDAL_offset": -0.1,
+          "compression": "Deflate predictor horizontal",
+          "range_parts_count": 3
+        }
+      },
+      "stage_posts": 589018,
+      "valid_stage_posts": 483222,
+      "valid_stage_fraction": 0.8203857946616232,
+      "valid_measured_overlap_fraction": 0.8187541882309292,
+      "valid_rgb_npz_sha256": "966d14045e15267ce8dda7b731525ef2541d1d7ef07ad3f880b278da7dde707f",
+      "calibrated_reflectance_rgb_p01_p50_p99": [
+        [
+          0.09039998799562454,
+          0.06969999521970749,
+          0.02829999476671219
+        ],
+        [
+          0.592799961566925,
+          0.6059999465942383,
+          0.6023999452590942
+        ],
+        [
+          1.1151999235153198,
+          1.1415998935699463,
+          1.173699975013733
+        ]
+      ],
+      "source_chroma_rgb_median": [
+        0.3314337730407715,
+        0.33587712049484253,
+        0.3332350254058838
+      ],
+      "valid_class_histogram": {
+        "5": 58451,
+        "11": 424771
+      },
+      "date": "2024-03-17T05:01:03.394000Z"
+    }
+  },
+  "note": "Dated valid-only macro chroma; no orthoimage, class inference, geometry, runtime or absolute source claim. RGB calibrated using exact STAC native scale/offset; invalid zero with explicit mask.",
+  "range_requested_bytes": 21012348,
+  "historical_unselected_composite_diagnostic": {
+    "not_used_for_material": true,
+    "reason": "Different dates disagree in 9.23% of shared valid SCL classes. Final material uses April1 only; no date blend. Previous acquisition comparison array retained only as rejected historical diagnostic.",
+    "former_array_sha256": "cca735dec62d05f8b55deed344669e7db7024edc5786794d92b6dc3b89a7f16b",
+    "former_png_sha256": "f95f905bc803c4e1536e6ff6326329df5280391dc9a884c0c3fc1c50075cbadd"
+  },
+  "selected_reference_date": "2024-04-01",
+  "march_crosscheck_separate": true,
+  "cross_date_class_conflicts": 40419,
+  "shared_valid_pixels": 437989,
+  "class_conflict_fraction": 0.09228313953090146
+}
