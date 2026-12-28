@@ -1,0 +1,257 @@
+name: Isolated Everest actual native matched art source diagnostics
+on:
+  push:
+    branches: ['godot/future-everest-native-art-diagnostic-qa']
+permissions:
+  contents: read
+jobs:
+  native-art:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify immutable source and external QA-only mask pack
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          {
+            test "$(git rev-parse HEAD^)" = dbbc1e79a7c0fbe1fd8e012ee5a3eca86950a12b
+            test "$(git rev-parse HEAD^{tree})" != f21b188313d9c466bcb0973833558e30b3fb2a3b
+            test "$(git rev-parse 'HEAD^^{tree}')" = f21b188313d9c466bcb0973833558e30b3fb2a3b
+            test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/everest-native-art-diagnostic-review.yml
+            pin() { local actual; actual=$(git hash-object "$1"); test "$actual" = "$2"; printf '%s %s\n' "$actual" "$1"; }
+            pin godot/scripts/impact_cinematic.gd 9d4befd931f7095791e41ab3fbafe09846d8e107
+            pin godot/scripts/everest_scale_director.gd 56289b790f7873a99286b1fcd5bafa7ba24a0de0
+            pin godot/tests/deterministic_capture_clock.gd 01599d35f2290a659d3a4cddc18a257e78f7efac
+            pin godot/tests/verify_capture_clock.py 621dc49c91d1590e09ca7c90fe544ae8491d0b18
+            pin godot/tests/everest_ballistic_route.gd b50b435dc9d57460e79c4d35abff151b0bdd7cab
+            pin godot/tests/everest_ballistic_route_qa.gd d3d63993c880ca7bf24c63683757909f9c9c3d6f
+            pin godot/tests/everest_impact_framing_route_qa.gd fdc0e288118592df308f475817b192fe1a0864a4
+            pin godot/tests/everest_ballistic_native_take.gd 7e9aae15d995b2736dde16c47ded59ee58d78e75
+            pin godot/tests/verify_everest_ballistic_native_take.py 5561e1bc5b3f251570c92d8f459fa901f23bf9c6
+            pin godot/docs/EVEREST_BALLISTIC_NATIVE_TAKE_DRAFT.md 53318251e9bda30b8cca4f583c6146a3b9f8ea6d
+            pin godot/scripts/everest/everest_nextgen_stage.gd 9434a94ffd11a37fce3ecfde2caa8866d9fec5b5
+            pin godot/scripts/everest/everest_terrain.gd e093d009479be2927fa1fc7b9da7fbb5080d35d3
+            pin godot/scripts/everest/everest_target_field.gd af315c0802a4b24488700fc938e3ad5aef3641a3
+            pin godot/scripts/everest_snow_avalanche.gd 7473131669c9088b63fdd2a54c99e082865349b6
+            pin godot/scripts/snow_contact_fx.gd ed5a18955565e6178b0700b2ff2452176ecba6f8
+            pin godot/scripts/impact_framing.gd 3c02cf172e07234cb819b8550cec3ad4d9999c6b
+            pin godot/scripts/tire_deformable_body.gd dbcec11e4095a37a8b3df551e465e042190e90f9
+            pin godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+            pin godot/scenes/everest_nextgen_stage.tscn 8ffd1be81bb2eb7acb0f1ac9d45de50be216c249
+            pin godot/assets/elevation/everest/everest_dem_30m.tres a1b3d00c6de51d6217b35bd0048155a95b354a90
+            pin godot/assets/elevation/everest/everest_survey_relief.png 1cbac2ac19f448c7c23dd6d8a628f8fa09ae03f8
+            pin godot/shaders/everest_geospatial.gdshader 7bb6ad6ac9f09c4427cf274b01f50b7a89ad63b7
+            pin godot/assets/terrain/snow_02_albedo.jpg fe43d94fc7227aa5dd765d7280374bfdc5830954
+            pin godot/assets/terrain/snow_02_normal.jpg 24eff97756d9fd8aa6cf55202875185c8e8dd3b0
+            pin godot/assets/terrain/marble_cliff_03_albedo.jpg 4e825788a9e0fe05cd51dcc103bdf1060aa2c936
+            pin godot/assets/terrain/marble_cliff_03_normal.jpg 6a7c8386659314a66d185000c0015214c76d6d9e
+            pin godot/docs/EVEREST_IMPACT_PAIR_ENVELOPE_REVIEW.md 4a0517474ccee8f1208d9555f0161d5de5a7ca67
+            pin godot/scripts/geographic_pair_framing.gd fba48cbc3fd66af0b25e1f1da6604f3bf15a6541
+            pin godot/tests/everest_impact_pair_envelope_qa.gd 3de2f425a2681a18ab3763797b306d198623c284
+            pin godot/docs/EVEREST-DATED-SNOW-CLASS-REVIEW.md ecfc59df4863d8feb209111df392111d54991cbe
+            pin godot/scripts/everest/everest_dated_snow_material.gd dcfbbc51ca00afe7d8f7107986e8e55654a379ca
+            pin godot/shaders/everest_geospatial_dated_snow.gdshader ab649a1550bbe530e616df82b2e8949e2af2ab25
+            pin godot/tests/everest_dated_snow_material_source_test.gd 206139c8b444101de43f77aa32fd3d295732c7cb
+            pin godot/docs/EVEREST-TARGET-RADIAL-ART-REVIEW.md f92740cad17956c69499b5eaae1ebaf3c1b5bd45
+            pin godot/docs/qa/everest_target_radial_art_evidence.json f6a0c1ce2292d366a515ca383b7b312b19e578dd
+            pin godot/docs/qa/everest_target_radial_source.json fa713a4d4ebfe8d4e625d3b989c0e18cd39718b8
+            pin godot/scripts/everest/everest_target_radial_art.gd b7c7856e2c33c6e6a3f03cb4a978a98dd8dab2ab
+            pin godot/scripts/everest/everest_target_radial_data.gd 769756480203f82278344f7bd2001fd36e2b0d67
+            pin godot/tests/everest_target_radial_art_qa.gd a4b88947e7f0ce0384a5440397a62d61c58f1b7f
+            pin godot/tools/derive_everest_target_radial_shell.py 20bf79a571f0e2d5d2710d45f1ba452e701263a4
+            pin godot/docs/EVEREST-PLUME-LIVE-WITNESS.md 011b3ae1f8e9a3914781a566e63a372438e9094b
+            pin godot/tests/everest_ballistic_native_plume_witness_take.gd 04d2f3303c3f8c8d67b96232fc51f6813a286523
+            pin godot/tests/snow_plume_live_witness.gd 90ffc7c8e513fb7c353330eb15db08dda139563a
+            pin godot/tests/verify_snow_plume_witness.py 7e8ba54e349329e1e213d1aa57fab77af21aac99
+            pin godot/tests/everest_art_matched_native_witness.gd 267c26a5cb88f173ef0d67cf5589ded2a915ae9a
+            pin godot/tests/verify_everest_combined_native_gate.py 1bd559aa5fc2e93529562b1b6f51fa50022d82c5
+            pin godot/tests/everest_wide_source_control_native.gd 68a8d01fbdfb1ed116468c7451fce196637cc599
+            pin godot/tests/everest_headless_hard_source_roi_qa.gd 8d529e0de0dc496e9542ca01e72e5d93818fb8a1
+            pin godot/tests/everest_wide_source_control_qa.gd 4c3cb2c95f8456b7980584aefe448dff0aa6fd5e
+            pin godot/docs/EVEREST-COMBINED-NATIVE-GATE-REVIEW.md 395d527ad8fb67b0ce6de22b18bf9e4002c81874
+            pin qa-assets/everest-dated-snow-class-prior/everest-april2024-qualified-snow-class-prior.png edb95bfca616e47dd6098b5cb329f520559b8b05
+            pin qa-assets/everest-dated-snow-class-prior/dated-snow-class-prior-manifest.json 6b2ad3391638cfaa8fe97f1fd16799733264942b
+            pin qa-assets/everest-dated-snow-class-prior/build_dated_snow_mask.py 49b07a1143bd8f5dba7d6e60fb6eee332fc81f35
+            pin qa-assets/everest-dated-snow-class-prior/relative-review-manifest.json 2fd559fe71856c66c20f27c4a1e0eb48c6333235
+            pin qa-assets/everest-dated-snow-class-prior/README.md e53c829a4eea2f019fd03476d7e85651312509b7
+            pin godot/tests/everest_combined_native_gate.gd 0df41a33a5cd5db972e0ec8e9f81b1e2f1fbfda9
+            pin godot/tests/everest_combined_source_observation_qa.gd c0b2d6e9fd31e22bd27711f481d1f492423e8c47
+            pin godot/assets/terrain/snow_02_roughness.jpg 6ba62318ff68ab96c53fccd4ae4f7f371aa834ea
+            pin godot/assets/terrain/snow_03_albedo.jpg 2f8cfc0cd191137240c505e928ddb5489106fb32
+            pin godot/assets/terrain/snow_03_normal.jpg f1dacdc6b2def266b1c624266729d272d01f85e6
+            pin godot/assets/terrain/snow_03_roughness.jpg a21b3c8b218069483580f15a1ecdd003a0f13c0c
+            pin godot/assets/terrain/marble_cliff_03_roughness.jpg 5253d67a4015b3e2a734758edb02cf242882369a
+            pin godot/assets/terrain/rock_ground_02_albedo.jpg 43fcf535db91403ba9c8b3e5f3302b7e4c78b48a
+            pin godot/assets/terrain/rock_ground_02_normal.jpg 9a619e7450f2c51259dbd6753182c077212467a8
+            pin godot/assets/terrain/rock_ground_02_roughness.jpg 9e27642d15da0ece9053ce36978e72f1195ca523
+            pin godot/assets/terrain/glacial_ice_albedo.jpg 1aae9b922d9eb54017e485049c2cf3b9f3d7b4ce
+            pin godot/assets/terrain/glacial_ice_normal.jpg 8a0e65c389fa2cde8a24dda6f04c42ad30f27879
+            pin godot/assets/terrain/glacial_ice_roughness.jpg 8ade9ee374d55c97add5798591ab41042f0abb31
+            pin godot/assets/impact_fx/contact_chips.png.import e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+            pin godot/assets/impact_fx/contact_chips.png f06535c0eb8d193a51f82bbf3bc06dc59d9ed669
+            echo "7d1dd0c1eecff2d269c02db96d3e4fcec9074316ccdb09a8bb1ea71a02ffc46a  godot/assets/impact_fx/contact_chips.png" | sha256sum -c -
+            echo "8a3df0453da3e1558938ea280d5874299943f694208ed0b3c3bde4343308fc95  qa-assets/everest-dated-snow-class-prior/everest-april2024-qualified-snow-class-prior.png" | sha256sum -c -
+            echo "c930128a0c502065046e7be78b9579581a9979ee5132ea3438f8dc9e256ad344  qa-assets/everest-dated-snow-class-prior/dated-snow-class-prior-manifest.json" | sha256sum -c -
+            echo "95a0f1b12ec5c6bbfe205c0dbc55deb30f9574e41ac51e04a3a5ada44d1d5a09  qa-assets/everest-dated-snow-class-prior/build_dated_snow_mask.py" | sha256sum -c -
+            echo "4ff10943951372044e6a702f017ceca40374bbce9975e2e1dd18ac4442717a62  qa-assets/everest-dated-snow-class-prior/relative-review-manifest.json" | sha256sum -c -
+            printf 'Pinned actual source %s workflow %s\n' "$(git rev-parse HEAD^)" "$(git rev-parse HEAD)"
+          } 2>&1 | tee take/source-pins.log
+      - name: Install checked native CPU software renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil python3-numpy
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          # Select actual Mesa software ICD by parsed manifest and qualified
+          # same GPU block, never filesystem order or independent OR strings.
+          cat > take/select-cpu-device.py <<'PY'
+          import json,os,re,subprocess
+          from pathlib import Path
+          def qualified(text):
+              parts=re.split(r"(?m)^\s*GPU(\d+):\s*$",text)
+              result=[]
+              for i in range(1,len(parts),2):
+                  index=int(parts[i]);block=parts[i+1]
+                  kind=re.search(r"(?m)^\s*deviceType\s*=\s*(.+?)\s*$",block)
+                  name=re.search(r"(?m)^\s*deviceName\s*=\s*(.+?)\s*$",block)
+                  if kind and name and kind.group(1)=="PHYSICAL_DEVICE_TYPE_CPU" and re.search("llvmpipe|lavapipe",name.group(1),re.I):
+                      result.append({"index":index,"device_name":name.group(1),"device_type":kind.group(1)})
+              return result
+          if __name__=="__main__":
+              choices=[]
+              for p in sorted(Path("/usr/share/vulkan/icd.d").glob("*.json")):
+                  m=json.loads(p.read_text())
+                  library=str(m.get("ICD",{}).get("library_path",""))
+                  if "lvp" not in p.name.lower() and "lvp" not in Path(library).name.lower():continue
+                  env=dict(os.environ,VK_DRIVER_FILES=str(p),VK_ICD_FILENAMES=str(p))
+                  r=subprocess.run(["vulkaninfo","--summary"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=40)
+                  Path("take/vulkan-icd-"+p.name+".log").write_text(r.stdout)
+                  if r.returncode==0:
+                      for dev in qualified(r.stdout):choices.append({**dev,"icd":str(p),"library":library})
+              if len(choices)!=1:raise RuntimeError("Need one unambiguous actual CPU Mesa device: "+repr(choices))
+              d=choices[0];Path("take/selected-device.json").write_text(json.dumps(d,indent=2)+"\n")
+              with open(os.environ["GITHUB_ENV"],"a") as f:
+                  for k,v in {"VK_DRIVER_FILES":d["icd"],"VK_ICD_FILENAMES":d["icd"],"GODOT_GPU_INDEX":d["index"]}.items():f.write(f"{k}={v}\n")
+              print(json.dumps(d,indent=2))
+          PY
+          /usr/bin/python3 take/select-cpu-device.py | tee take/device-selection.log
+          # Record actual command exit, tracked status and binary patch
+          # before and after. Never restore, checkout or clean dirty files.
+          cat > take/run-checked.sh <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          stage="$1"; shift
+          git status --porcelain=v1 --untracked-files=no > "take/$stage-tracked-before.txt"
+          git diff --no-ext-diff --binary HEAD -- > "take/$stage-tracked-before.patch"
+          if test -s "take/$stage-tracked-before.txt" || test -s "take/$stage-tracked-before.patch"; then
+            printf 'blocked: tracked source dirty before %s\n' "$stage" | tee "take/$stage-exit.txt"
+            exit 1
+          fi
+          set +e
+          "$@" 2>&1 | tee "take/$stage.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf 'command_rc=%s tee_rc=%s\n' "${statuses[0]}" "${statuses[1]}" | tee "take/$stage-exit.txt"
+          git status --porcelain=v1 --untracked-files=no > "take/$stage-tracked-after.txt"
+          git diff --no-ext-diff --binary HEAD -- > "take/$stage-tracked-after.patch"
+          if test "${statuses[0]}" != 0 || test "${statuses[1]}" != 0; then exit 1; fi
+          if test -s "take/$stage-tracked-after.txt" || test -s "take/$stage-tracked-after.patch"; then exit 1; fi
+          if grep -Ei 'SCRIPT ERROR:|Shader compilation failed|Shader .*error|ERROR: .*shader|Failed to load script|Parse Error:|ERROR: The axis .* must be normalized' "take/$stage.log"; then exit 1; fi
+          if [ "$stage" != import ]; then
+            /usr/bin/python3 - "$stage" <<'PY'
+          import json,re,sys
+          from pathlib import Path
+          d=json.loads(Path("take/selected-device.json").read_text())
+          text=Path("take/"+sys.argv[1]+".log").read_text()
+          lines=[line for line in text.splitlines() if re.search(r"Vulkan.*Forward\+.*Using Device #"+str(d["index"])+r":",line) and d["device_name"].casefold() in line.casefold()]
+          if len(lines)!=1:raise RuntimeError("Actual Godot native selected device/index does not match qualified CPU Mesa device")
+          print(lines[0])
+          PY
+          fi
+          SH
+          chmod +x take/run-checked.sh
+      - name: Import and verify actual software Vulkan device
+        id: import_source
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          /usr/bin/python3 - <<'PY'
+          import importlib.util,json
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("device_selection","take/select-cpu-device.py")
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          expected=json.loads(Path("take/selected-device.json").read_text())
+          actual=m.qualified(Path("take/device.log").read_text())
+          if actual!=[{k:expected[k] for k in ("index","device_name","device_type")}]:raise RuntimeError("Rechecked actual CPU device/index mismatch")
+          PY
+          XDG_DATA_HOME="$RUNNER_TEMP/import-data" XDG_CONFIG_HOME="$RUNNER_TEMP/import-cfg" take/run-checked.sh import timeout 600s "$GODOT" --headless --path godot --editor --import --quit
+      - name: Actual separate close named target and positive snow matched art
+        id: close_art
+        run: |
+          set -euo pipefail
+          XDG_DATA_HOME="$RUNNER_TEMP/close-data" XDG_CONFIG_HOME="$RUNNER_TEMP/close-cfg" take/run-checked.sh close-render timeout 1000s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$GODOT_GPU_INDEX" --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/everest_combined_native_gate.gd -- --capture-mode --capture-stage=5 --true-scale-everest --everest-survey-relief --everest-impact-framing-review --everest-impact-pair-envelope-review --everest-target-radial-art-review --review-everest-dated-snow-class --everest-dated-snow-pack="$PWD/qa-assets/everest-dated-snow-class-prior" --film-focus --film-grade --capture-source-sha=dbbc1e79a7c0fbe1fd8e012ee5a3eca86950a12b --trace-stride=1 --everest-art-matched-diagnostic --capture-dir="$PWD/take/close" --trace="$PWD/take/close/runtime.jsonl"
+      - name: Actual independent VISTA hard-zero source control
+        id: wide_art
+        if: always() && steps.import_source.outcome == 'success'
+        run: |
+          set -euo pipefail
+          XDG_DATA_HOME="$RUNNER_TEMP/wide-data" XDG_CONFIG_HOME="$RUNNER_TEMP/wide-cfg" take/run-checked.sh wide-render timeout 900s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$GODOT_GPU_INDEX" --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script tests/everest_wide_source_control_native.gd -- --capture-mode --capture-stage=5 --true-scale-everest --everest-survey-relief --everest-impact-framing-review --everest-impact-pair-envelope-review --everest-target-radial-art-review --review-everest-dated-snow-class --everest-dated-snow-pack="$PWD/qa-assets/everest-dated-snow-class-prior" --film-focus --film-grade --capture-source-sha=dbbc1e79a7c0fbe1fd8e012ee5a3eca86950a12b --trace-stride=1 --capture-dir="$PWD/take/wide" --trace="$PWD/take/wide/runtime.jsonl"
+      - name: Independent actual close and wide source raster review
+        if: always()
+        env:
+          CLOSE_OUTCOME: ${{ steps.close_art.outcome }}
+          WIDE_OUTCOME: ${{ steps.wide_art.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          git status --porcelain=v1 --untracked-files=no > take/final-tracked-status.txt
+          git diff --no-ext-diff --binary HEAD -- > take/final-tracked.patch
+          /usr/bin/python3 - <<'PY' 2>&1 | tee take/art-independent-review.log
+          from pathlib import Path
+          import os,sys,json
+          from PIL import Image,ImageDraw
+          if not __debug__: raise RuntimeError("Independent technical assertions must be active")
+          sys.path.insert(0,"godot/tests")
+          from verify_everest_combined_native_gate import verify_matched_art,verify_wide_control
+          source="dbbc1e79a7c0fbe1fd8e012ee5a3eca86950a12b"
+          mask=Path("qa-assets/everest-dated-snow-class-prior/everest-april2024-qualified-snow-class-prior.png")
+          dirs=[("close",Path("take/close/matched-art-separate-replay"),verify_matched_art,"CLOSE_OUTCOME"),("wide",Path("take/wide/wide-terrain-control"),verify_wide_control,"WIDE_OUTCOME")]
+          failures=[]
+          if Path("take/final-tracked-status.txt").stat().st_size or Path("take/final-tracked.patch").stat().st_size:failures.append("Tracked source changed; no cleanup")
+          for label,folder,verifier,outcome in dirs:
+              files=sorted(folder.glob("*.png"))
+              print(label,"actual raw PNG count",len(files),flush=True)
+              if files:
+                  board=Image.new("RGB",(640*2,390*((len(files)+1)//2)),(20,20,20)); draw=ImageDraw.Draw(board)
+                  for i,p in enumerate(files):
+                      with Image.open(p) as raw:
+                          im=raw.convert("RGB")
+                          im.thumbnail((640,360))
+                      x,y=(i%2)*640,(i//2)*390
+                      board.paste(im,(x,y))
+                      draw.text((x+8,y+366),label+" "+p.name+" | actual software Vulkan diagnostic",fill="white")
+                  board.save("take/"+label+"-actual-contact-board.jpg",quality=90)
+              try:
+                  if os.environ.get(outcome)!="success": raise ValueError("actual native replay failed")
+                  print(label,json.dumps(verifier(folder,source,mask),indent=2),flush=True)
+              except Exception as exc:
+                  failures.append(label+": "+str(exc))
+          if failures: raise RuntimeError("; ".join(failures))
+          print("Actual technical matched-art gate PASS, independent human visual review still mandatory. No footage/clip/encoding.",flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-everest-native-art-close-wide-actual-raw
+          path: take/
+          retention-days: 7
+          if-no-files-found: warn
