@@ -3,6 +3,7 @@ extends Node3D
 ## Dust-only continuous terrain presentation. Ground emission requires the tire's
 ## true terrain body contact and a loaded ground-facing manifold, not speed
 ## alone. No effect on grip, force, score or tire wear state.
+const MaterialChips=preload("res://scripts/material_impact_chips.gd")
 const NATIVE_DUST:=42
 const LOW_DUST:=22
 const ROCK_CAP:=3
@@ -144,6 +145,28 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 		return metrics.duplicate(true)
 	return {}
 
+## Visual variant group retains the existing burst cap (one group node
+## per event, not per mesh variant). Public for a small resource-only fixture.
+func build_material_rock_burst(count:int,strength:float,incoming:Vector3,radius:float)->Node3D:
+	var burst:=Node3D.new();burst.name="MaterialRubberBurst"
+	add_child(burst);burst.add_to_group(ROCK_GROUP)
+	var amounts:=MaterialChips.split(count,low_cost)
+	var sized:=clampf(radius/.30,.65,2.3)
+	for i in amounts.size():
+		var rubber:=CPUParticles3D.new()
+		rubber.name="MaterialRubber_%d"%i
+		rubber.amount=amounts[i];rubber.one_shot=true;rubber.explosiveness=.98;rubber.lifetime=.65
+		rubber.local_coords=false;rubber.emitting=false;rubber.spread=76
+		rubber.direction=(-incoming.normalized()*.45+Vector3.UP).normalized()
+		rubber.initial_velocity_min=2.0;rubber.initial_velocity_max=4.5+strength*2.1
+		rubber.gravity=Vector3(0,-9.82,0)
+		rubber.scale_amount_min=.4*sized;rubber.scale_amount_max=(1.0+strength*.2)*sized
+		rubber.angular_velocity_min=-180;rubber.angular_velocity_max=180
+		rubber.angle_min=-180;rubber.angle_max=180
+		rubber.mesh=MaterialChips.mesh("rubber",i)
+		burst.add_child(rubber)
+	return burst
+
 func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,time:float)->Dictionary:
 	if impulse<=0.0 or incoming.length()<1.2:return {}
 	if last_rock_position.is_finite() and p.distance_to(last_rock_position)<1.25 and time-last_rock_time<.3:return {}
@@ -152,11 +175,18 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	var count:=clampi(roundi(22*strength),28,72)
 	if low_cost:count=mini(count,30)
 	var data:Dictionary={"position":LabTrace.vec(p),"speed_mps":incoming.length(),"impulse_ns":impulse,"visual_strength":strength,"particles":count,"visual_only":true,"low_cost":low_cost}
+	if MaterialChips.enabled():data["chip_backend"]="material_shaped_pbr"
 	if DisplayServer.get_name()=="headless":return data
 	var active:Array[Node]=[]
 	for node in get_tree().get_nodes_in_group(ROCK_GROUP):
 		if node.get_parent()==self and not node.is_queued_for_deletion():active.append(node)
 	while active.size()>=ROCK_CAP:active.pop_front().queue_free()
+	if MaterialChips.enabled():
+		var burst:=build_material_rock_burst(count,strength,incoming,radius)
+		burst.global_position=p
+		for child in burst.get_children():child.emitting=true
+		get_tree().create_timer(1.05,false).timeout.connect(func():if is_instance_valid(burst):burst.queue_free())
+		return data
 	var rubber:=CPUParticles3D.new()
 	rubber.amount=count
 	rubber.one_shot=true

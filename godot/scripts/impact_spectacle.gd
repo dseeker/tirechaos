@@ -3,6 +3,7 @@ extends Node3D
 ## Art-directed, non-colliding burst: physical fragments remain independently
 ## solver-driven. Strong first-tire minimum, compressed energy escalation,
 ## bounded active bursts/particles and no points or added physical momentum.
+const MaterialChips=preload("res://scripts/material_impact_chips.gd")
 const GROUP="career_impact_spectacle"
 const LIVE_CAP:=4
 const DURATION:=1.35
@@ -29,7 +30,11 @@ static func profile(energy:float,impulse:float,low_cost:bool,radius_m:float=.4)-
 	var optical_depth:=clampf(.55+.16*log(1.0+e)+.04*log(1.0+j),.65,1.35)
 	var dust_alpha:=1.0-exp(-optical_depth/sqrt(float(dust))*.78)
 	var dust_quad_m:=clampf(radius*.92*lerpf(1.,1.30,smoothstep(1.5,3.8,intensity)),.14,.60)
-	return {"dust_alpha":dust_alpha,"dust_quad_m":dust_quad_m,"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
+	var result:Dictionary={"dust_alpha":dust_alpha,"dust_quad_m":dust_quad_m,"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
+	if MaterialChips.enabled():
+		result["chip_backend"]="material_shaped_pbr"
+		result["chip_radius_m"]=radius
+	return result
 
 static func create(world:Node3D,p:Vector3,direction:Vector3,material_kind:int,settings:Dictionary)->void:
 	if DisplayServer.get_name()=="headless":return
@@ -76,13 +81,25 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->void:
 	var quad:=QuadMesh.new();quad.size=Vector2.ONE*float(s.dust_quad_m)
 	var cloud:=ShaderMaterial.new();cloud.shader=preload("res://shaders/impact_dust.gdshader");cloud.set_shader_parameter("tint",tint)
 	quad.material=cloud;dust.mesh=quad;dust.emitting=true
-	var chips:=emitter(s.chips,(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
-	chips.scale_amount_min=.45;chips.scale_amount_max=1.0+strength*.22
-	chips.angular_velocity_min=-190;chips.angular_velocity_max=190
-	chips.angle_min=-180;chips.angle_max=180
-	var piece:=BoxMesh.new();piece.size=Vector3(.12,.018,.044) if kind==0 else Vector3(.075,.055,.05)
-	piece.material=LabArena.material(tint.lightened(.11),.25 if kind==1 else 0,.88)
-	chips.mesh=piece;chips.emitting=true
+	if MaterialChips.enabled():
+		var amounts:=MaterialChips.split(s.chips,s.low_cost)
+		var sized:=MaterialChips.radius_scale(float(s.get("chip_radius_m",.4)))
+		for i in amounts.size():
+			var chips:=emitter(amounts[i],(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
+			chips.name="MaterialChip_%d"%i
+			chips.scale_amount_min=.45*sized;chips.scale_amount_max=(1.0+strength*.22)*sized
+			chips.angular_velocity_min=-190;chips.angular_velocity_max=190
+			chips.angle_min=-180;chips.angle_max=180
+			chips.mesh=MaterialChips.mesh(MaterialChips.impact_role(kind),i)
+			chips.emitting=true
+	else:
+		var chips:=emitter(s.chips,(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
+		chips.scale_amount_min=.45;chips.scale_amount_max=1.0+strength*.22
+		chips.angular_velocity_min=-190;chips.angular_velocity_max=190
+		chips.angle_min=-180;chips.angle_max=180
+		var piece:=BoxMesh.new();piece.size=Vector3(.12,.018,.044) if kind==0 else Vector3(.075,.055,.05)
+		piece.material=LabArena.material(tint.lightened(.11),.25 if kind==1 else 0,.88)
+		chips.mesh=piece;chips.emitting=true
 	var streak:=emitter(s.streaks,(dir+Vector3.UP*.24).normalized(),.33,51,Vector2(3.0,6.0+strength*3.1),Vector3.ZERO)
 	streak.scale_amount_min=.6;streak.scale_amount_max=1.3
 	var line:=QuadMesh.new();line.size=Vector2(.23,.035)
