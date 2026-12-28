@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#d9d9d9}canvas{display:block;width:640px;height:480px;outline:none}</style></head><body><canvas width="640" height="480" id="canvas" tabindex="0"></canvas><script src="index.js"></script><script>
+const choice=new URLSearchParams(location.search).get('arm')||'default';
+const args=['--','--web-stable-shadows'];if(choice==='active'||choice==='negative')args.push('--web-stable-shape-bounds');if(choice==='negative')args.push('--no-web-stable-shape-bounds');
+const cfg={args,canvas:document.getElementById('canvas'),canvasResizePolicy:0,emscriptenPoolSize:8,ensureCrossOriginIsolationHeaders:false,executable:'index',experimentalVK:false,focusCanvas:true,gdextensionLibs:[],godotPoolSize:4};
+window.__fixtureError=null;const engine=new Engine(cfg);engine.startGame({args}).catch(e=>{window.__fixtureError=String(e);console.error(e)});
+</script></body></html>

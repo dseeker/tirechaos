@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
+const WebNativeSamplingReview=preload("res://scripts/web_native_sampling_review.gd")
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
@@ -178,14 +179,16 @@ func _apply(key:String) -> void:
 				for environment in get_tree().get_nodes_in_group(StandaloneLighting.ENV_GROUP):
 					StandaloneLighting.apply_budget(environment,quality)
 		elif key=="quality" and DisplayServer.get_name()!="headless":
-			apply_compatibility_viewport(viewport,quality,OS.has_feature("web"))
+			apply_compatibility_viewport(viewport,quality,OS.has_feature("web"),WebNativeSamplingReview.enabled())
 
-static func compatibility_quality(index:int,web:bool)->Dictionary:
+static func compatibility_quality(index:int,web:bool,native_sampling_review:=false)->Dictionary:
 	var tier:=clampi(index,0,QUALITY_SCALES.size()-1)
-	return {"scale":WEB_QUALITY_SCALES[tier] if web else QUALITY_SCALES[tier],"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
+	var scale:float=WEB_QUALITY_SCALES[tier] if web else QUALITY_SCALES[tier]
+	if web and native_sampling_review and tier==2: scale=1.0
+	return {"scale":scale,"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
 
-static func apply_compatibility_viewport(viewport:Viewport,index:int,web:bool)->void:
-	var p:=compatibility_quality(index,web)
+static func apply_compatibility_viewport(viewport:Viewport,index:int,web:bool,native_sampling_review:=false)->void:
+	var p:=compatibility_quality(index,web,native_sampling_review)
 	viewport.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.scaling_3d_scale=p.scale
 	viewport.msaa_3d=p.msaa
@@ -283,6 +286,8 @@ func _build_menu() -> void:
 	var options:=OptionButton.new()
 	options.add_theme_font_size_override("font_size",19)
 	var quality_labels:Array=["Performance • 75% / SMAA","Balanced • 90% / TAA","High • native / TAA + 2× MSAA","Ultra • TAA + 4× MSAA / up to 115%"] if DesktopVisualQuality.active() else (["Performance • 60%","Balanced • 70%","High • 80% (WebGL)"] if OS.has_feature("web") else ["Performance • 60% / AA off","Balanced • 80% / 2× MSAA","High • native / 4× MSAA"])
+	if OS.has_feature("web") and WebNativeSamplingReview.enabled():
+		quality_labels[2]="High • native resolution (WebGL review)"
 	for text in quality_labels:options.add_item(text)
 	options.custom_minimum_size=Vector2(330,42)
 	options.item_selected.connect(func(index:int):set_value("quality",index))

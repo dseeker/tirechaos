@@ -1,0 +1,173 @@
+"""Held focused actual Web replay, no default run or workflow integration."""
+import argparse
+import functools
+import hashlib
+import http.server
+import json
+from pathlib import Path
+import tempfile
+import threading
+import time
+
+from validate_web_temporal_review import validate_capture, exact_pose_pairs
+from test_web import validate_terminal, validate_shadow_projection
+from measure_web_temporal_raster import measure
+
+ARMS = {
+    "circle": [
+        ("stock", [], ""),
+        ("positive", ["--web-stable-shape-bounds"], ""),
+        ("negative", ["--web-stable-shape-bounds", "--no-web-stable-shape-bounds"], ""),
+    ],
+    "sampling": [
+        ("stock", [], ""),
+        ("positive", [], "&web-native-sampling-review=1"),
+        ("negative", [], "&web-native-sampling-review=1&no-web-native-sampling-review=1"),
+    ],
+}
+
+
+def sha(path):
+    digest=hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):digest.update(chunk)
+    return digest.hexdigest()
+
+
+def stage_shell(source, target, flags):
+    target.mkdir()
+    for path in source.iterdir():
+        if path.name!="index.html":
+            (target/path.name).symlink_to(path.resolve(), target_is_directory=path.is_dir())
+    shell=(source/"index.html").read_text()
+    if flags:
+        # Exact pre-existing launcher structure, only explicit constant args.
+        needle='const previewArgs = WORLD_PREVIEW_EXPORT\n      ? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview"]}\n      : {};'
+        assert shell.count(needle)==1, "unexpected launcher: no arbitrary rewriting"
+        constants=", ".join(json.dumps(f) for f in flags)
+        replacement='const previewArgs = WORLD_PREVIEW_EXPORT\n      ? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview", '+constants+']}\n      : {args: [...(GODOT_CONFIG.args || []), "--", '+constants+']};'
+        shell=shell.replace(needle,replacement)
+    (target/"index.html").write_text(shell)
+
+
+def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle):
+    arm_dir.mkdir()
+    context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1)
+    page=context.new_page()
+    events=[]; failures=[]; samples={}
+    page.on("console",lambda msg:events.append(f"{msg.type}: {msg.text}"))
+    page.on("pageerror",lambda e:failures.append(str(e)))
+    page.on("requestfailed",lambda req:failures.append(str(req.failure)))
+    page.on("response",lambda rsp:failures.append(f"{rsp.status} {rsp.url}") if rsp.status>=400 else None)
+    def wait(expr,label,limit=timeout):
+        page.wait_for_function(expr,timeout=limit*1000)
+        data=page.evaluate("window.__tireChaosStatus")
+        samples[label]=data
+        return data
+    try:
+        page.goto(url,wait_until="domcontentloaded",timeout=60000)
+        page.locator("#play").click(timeout=15000)
+        ready=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shadow_projection?.hero_visible===true',"ready")
+        assert ready["renderer"]=="gl_compatibility" and ready["physics_engine"]=="Jolt Physics"
+        assert ready["settings_quality"]==2 and abs(ready["render_scale"]-scale)<1e-5
+        validate_shadow_projection(ready,require_hero=True)
+        samples["device"]=page.evaluate("""()=>{let canvas=document.querySelector('#canvas');let gl=canvas.getContext('webgl2');if(!gl) return null;let ext=gl.getExtension('WEBGL_debug_renderer_info');return {user_agent:navigator.userAgent,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),canvas:[canvas.width,canvas.height],pixel_ratio:window.devicePixelRatio,gpu_timer_available:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')}}""")
+        assert samples["device"] and samples["device"]["renderer"]
+        # The observer captures every actual post-draw; no game pause or control.
+        wait('()=>window.__tireChaosTemporal?.ready===60 || !!window.__tireChaosTemporal?.error',"ready_capture")
+        assert page.evaluate("window.__tireChaosTemporal.error")== ""
+        page.locator("#canvas").focus()
+        page.keyboard.press("Space")
+        moving=wait('()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4',"moving")
+        validate_shadow_projection(moving)
+        wait('()=>window.__tireChaosTemporal?.running===60 || !!window.__tireChaosTemporal?.error',"moving_capture")
+        payload=page.evaluate("window.__tireChaosTemporal")
+        # Save unaltered actual raw evidence even on validation failure.
+        (arm_dir/"capture.json").write_text(json.dumps(payload))
+        witness=validate_capture(payload,mode,scale,arm_dir,expected_circle)
+        (arm_dir/"validated.json").write_text(json.dumps(witness,indent=2))
+        if mode=="images":(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
+        impact=wait('()=>window.__tireChaosStatus?.stage_score>0 && window.__tireChaosStatus?.career_unique_hits>0 && window.__tireChaosStatus?.audio_events>0',"impact")
+        assert impact["run_id"]==1
+        deadline=time.monotonic()+max(timeout,2700)
+        last_tick=-1; last_progress=time.monotonic()
+        while True:
+            result=page.evaluate("window.__tireChaosStatus")
+            events_map=result.get("qa_descent_events",{})
+            if events_map.get("career_auto_countdown",{}).get("run_id")==1:break
+            tick=result.get("tick",-1)
+            if tick>last_tick:last_tick=tick;last_progress=time.monotonic()
+            if time.monotonic()>deadline or time.monotonic()-last_progress>90:raise TimeoutError("actual natural route did not finish")
+            page.wait_for_timeout(5000)
+        samples["result"]=result
+        validate_terminal(events_map["run_complete"],events_map["career_auto_countdown"],ready)
+        returned=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1',"auto_ready")
+        countdown=events_map["career_auto_countdown"]
+        autoreturn=returned["qa_descent_events"]["career_auto_return"]
+        assert autoreturn["frame"]>=countdown["frame"] and abs(autoreturn["data"]["delay_real_s"]-3)<.02
+        assert "career_auto_cancel" not in returned["qa_descent_events"] and returned["stage_score"]==countdown["data"]["score"] and returned["career_unique_hits"]==countdown["data"]["hits"] and returned["tire_speed"]==0
+        bad=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
+        assert not bad and not failures,(bad,failures)
+        return witness,samples["device"]
+    finally:
+        try:
+            if not (arm_dir/"capture.json").exists():
+                payload=page.evaluate("window.__tireChaosTemporal")
+                (arm_dir/"capture.json").write_text(json.dumps(payload))
+        except Exception as error:
+            failures.append(str(error))
+        (arm_dir/"status.json").write_text(json.dumps(samples,indent=2))
+        (arm_dir/"console.json").write_text(json.dumps({"events":events,"failures":failures},indent=2))
+        context.close()
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--dist",type=Path,required=True)
+    parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--pck-sha256",required=True)
+    parser.add_argument("--experiment",choices=ARMS,required=True)
+    parser.add_argument("--mode",choices=("images","timing"),required=True)
+    parser.add_argument("--device",choices=("software","hardware"),required=True)
+    parser.add_argument("--chromium")
+    parser.add_argument("--timeout",type=int,default=300)
+    parser.add_argument("--order",choices=("forward","reverse"),default="forward")
+    args=parser.parse_args()
+    args.out.mkdir(parents=True,exist_ok=False)
+    assert sha(args.dist/"index.pck")==args.pck_sha256
+    from playwright.sync_api import sync_playwright
+    results={}; devices={}
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        for arm,flags,_ in ARMS[args.experiment]:
+            stage_shell(args.dist,folder/arm,flags)
+            assert sha(folder/arm/"index.pck")==args.pck_sha256
+        server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            with sync_playwright() as pw:
+                options=["--no-sandbox","--disable-dev-shm-usage"]
+                if args.device=="software":options+=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]
+                browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=options)
+                arms=ARMS[args.experiment]
+                if args.order=="reverse":arms=list(reversed(arms))
+                for arm,_,query in arms:
+                    scale=1.0 if args.experiment=="sampling" and arm=="positive" else .8
+                    url=f"http://127.0.0.1:{server.server_port}/{arm}/?qa=1&temporal-review={args.mode}{query}"
+                    results[arm],devices[arm]=arm_run(browser,url,args.out/arm,args.mode,scale,args.timeout,args.experiment=="circle" and arm=="positive")
+                browser.close()
+        finally:server.shutdown()
+    assert devices["stock"]==devices["positive"]==devices["negative"],"actual devices differ"
+    if args.device=="hardware":
+        assert not any(x in devices["stock"]["renderer"].lower() for x in ("swiftshader","llvmpipe","software")), "hardware request fell back to software"
+    # Exact-pose match counts only. Unmatched raw rows are not paired comparisons.
+    pairs={arm:len(exact_pose_pairs(results["stock"]["rows"],results[arm]["rows"])) for arm in ("positive","negative")}
+    report={"pck_sha256":args.pck_sha256,"device_kind":args.device,"devices":devices,"mode":args.mode,"exact_pose_pairs":pairs,
+            "timing_diagnostics":{k:r["timing_diagnostics"] for k,r in results.items()},
+            "temporal_quality_accepted":False,"hardware_performance_accepted":False,
+            "note":"No automatic appearance or performance acceptance; paired frame/geometry review and independent device repeats required. GPU timer availability is not an actual GPU timing sample."}
+    (args.out/"summary.json").write_text(json.dumps(report,indent=2))
+
+
+if __name__=="__main__":
+    main()

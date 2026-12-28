@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Local browser controls plus optional read-only QA state. No network, no
 ## gameplay mutation via JS, no tracking/personal data. QA is explicitly
 ## enabled by ?qa=1 and not active in normal player sessions.
+const TemporalQA=preload("res://scripts/web_temporal_review_qa.gd")
+var temporal_qa:RefCounted
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
@@ -23,6 +25,11 @@ func _ready() -> void:
 	layer=90
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
+	if qa:
+		var temporal_mode:=str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('temporal-review') || ''"))
+		if temporal_mode in ["images","timing"]:
+			temporal_qa=TemporalQA.new()
+			temporal_qa.attach(self,temporal_mode)
 	bar=HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bar.offset_left=-130
