@@ -587,6 +587,11 @@ func prepare() -> void:
 	camera.reset_transient()
 	camera.last_forward=Vector3(cos(aim),0,sin(aim))
 	camera.update_camera(0.016,tire.position,Vector3.ZERO,false,world)
+	# Named source only: actual READY camera turf residency before legal release.
+	if is_instance_valid(world.regional_upland_landscape):
+		var ecology:RegionalGroundEcology=world.regional_upland_landscape.ground_ecology
+		if is_instance_valid(ecology) and is_instance_valid(ecology.open_grass) and ecology.open_grass.mapped_population_active:
+			ecology.sync(camera.global_position,true)
 	event_label.text="LINE UP YOUR SHOT"
 	_draw_aim()
 	_update_hud()
@@ -1539,6 +1544,11 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
 	world.step_life(delta,tire.position,motion)
+	# Optional source blade material only, driven by actual active solver contact.
+	if is_instance_valid(world.regional_upland_landscape):
+		var eco:RegionalGroundEcology=world.regional_upland_landscape.ground_ecology
+		if is_instance_valid(eco) and eco.open_grass_enabled and tire is TireDeformableBody:
+			eco.observe_open_grass(tire,effective_spec(),state=="RUNNING")
 	var wildlife_cue:=foley.wildlife_ambient(world,camera.global_position)
 	if not wildlife_cue.is_empty(): event("wildlife_audio",{"target":wildlife_cue.id,"cue":wildlife_cue.cue,"position":LabTrace.vec(wildlife_cue.position),"distance":wildlife_cue.distance})
 	if state!="RUNNING": return
