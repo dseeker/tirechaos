@@ -1,0 +1,663 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "cards": [
+    {
+      "path": "godot/assets/career_tires/garage/adult_bike.png",
+      "sha": "ed3b7775ae373b1e307fb19af8caef11a372d230"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/child_bike.png",
+      "sha": "a7d1dbe3b8877d433b0f357c3330d130c39a0643"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/forklift.png",
+      "sha": "4ff2823a6b0f5976b166fb30df1b0f189e7cfea6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/heavy_truck.png",
+      "sha": "b98904b5687f059aedf4ea6697676f8d34142b53"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-1.png",
+      "sha": "19337e27099ff161bec6fceccb290383605a41b8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-2.png",
+      "sha": "99689e111bd04cdd195ebbd13f8855285a6ddf34"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-1.png",
+      "sha": "351e82224f5f4928ca9e5b3b9e40accdeb4037ee"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-2.png",
+      "sha": "f66437a6d76b1f389c5374e3c24908f723eb6a61"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-1.png",
+      "sha": "2dd0f8d40add975e443d7bc786df7ffa20636260"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-2.png",
+      "sha": "805c683ea234238aad13d9812730aa8c3834d6f8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-1.png",
+      "sha": "f14b2d40d97b4623b05b7090839fa2dc735a2f9c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-2.png",
+      "sha": "18fe257dd72d072dd94f93c958d304c300d8394d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-1.png",
+      "sha": "1cd2f5b07b850634875fe37690d553f35e6e6750"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-2.png",
+      "sha": "dfa8ffb11c7bb99d79e6ec8b19c8aeeb141a4f71"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-1.png",
+      "sha": "88c3c64ca7d0d33e61cee1c34114668f2b3f16ff"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-2.png",
+      "sha": "352efe189e0a9317c8eb60392d3332e9c5adf66b"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-1.png",
+      "sha": "8899d4007d9bce6282ecab860e8992bfa4c06b2a"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-2.png",
+      "sha": "e593df75ed04464ed3c6e3ad62e7737eaee3cd45"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-1.png",
+      "sha": "57f7b2dc2515f5a267a531c5bb9e96061735fd5c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-2.png",
+      "sha": "31a9d41ec2c472e87b32e09c12bccd4846818eaf"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-1.png",
+      "sha": "367a166cdcb6ce81f5702df51e3899f07fd3cbb9"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-2.png",
+      "sha": "1cfa065c9e32467171a40f069a4c8220699d8a30"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-1.png",
+      "sha": "00eea644e48d8126d152201c154dacad2789d1a3"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-2.png",
+      "sha": "ac687b03a3a45c2ca1d82e5b94f588c114775d59"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-1.png",
+      "sha": "5f607a397b47fe149bbd7f43ba814a5ecaa77460"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-2.png",
+      "sha": "7c017dc51f879580d962dda9991ac7ae147a8c68"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-1.png",
+      "sha": "46b940b411559181c76eb3c93c804187b1de50ba"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-2.png",
+      "sha": "1a5a9dc05f5e5cfa9ac9b088f5bd7a9b462f85c3"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-1.png",
+      "sha": "1514d2229142453fe42bab0dd36d0aee31eebe1c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-2.png",
+      "sha": "6e0b36aeb84727f673ddd4f0d561bd5952809d0f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-1.png",
+      "sha": "724bfadc9a23d0090888db5ed09c0c2b0390ef8e"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-2.png",
+      "sha": "629e8552f23439bf11ab95ddbece569ae88a9225"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-1.png",
+      "sha": "c1014a0c1e3ddb8991ce614dc31ea4351a5f51cc"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-2.png",
+      "sha": "72f9075b25e3b632e2e7c5b05a0cd9d2c9e0b4eb"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/luxury_car.png",
+      "sha": "90ea28d98ac7f5f48afdf2cbf64b5b8e021173c6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mini_car.png",
+      "sha": "acc0f024eca330649e0d2f6cae942da85090bac3"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mining_truck.png",
+      "sha": "8ed551c1d4aa6d56473e24097d9997c0c9bc80c8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/monster_truck.png",
+      "sha": "08776dbf0dda8326babfd8b2a89f2635b8d03a67"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/motorcycle.png",
+      "sha": "1042001d422cdc60bad70eaba5f95d270e341872"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/quarry_loader.png",
+      "sha": "5c501f07a71c5e7147b901278ca0ec0e5c9cef47"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/skid_steer.png",
+      "sha": "2d8edef582dae12a312787b14b03a3d3be4c380f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/suv.png",
+      "sha": "9a3861de89ff0910ad5d7fec565815f10f4f83b9"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/tractor.png",
+      "sha": "c5331cba7ec814e9965723da41bd186892c40b4f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/ultra_mining_truck.png",
+      "sha": "a12ca323308f9b60881e33df1b7decfe58664f00"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/wheelbarrow.png",
+      "sha": "8d7d5b1694c3a27e1c527bbdd47cf425038875f0"
+    }
+  ],
+  "studio_related_source_asset_blobs": [
+    {
+      "path": "godot/assets/career_tires/README.md",
+      "sha": "06850ce4f245f007694cf8eab542f65ccbbde84d"
+    },
+    {
+      "path": "godot/assets/career_tires/career_sidewall.png",
+      "sha": "516ae30e05a385b14954a69917077724344df2b3"
+    },
+    {
+      "path": "godot/assets/career_tires/career_sidewall.png.import",
+      "sha": "5bab974fa4b2081947889c0a6ebbe7d03ea2f449"
+    },
+    {
+      "path": "godot/assets/career_tires/career_tread.png",
+      "sha": "16d7a2c7f26f7603b11f40fe8db85a31ff4ae104"
+    },
+    {
+      "path": "godot/assets/career_tires/career_tread.png.import",
+      "sha": "c57c234712c5a1313d546df11ff183518a9e1762"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/README.md",
+      "sha": "227406d4905a3c720fdc87824cb86e9a746ea656"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/adult_bike.png",
+      "sha": "ed3b7775ae373b1e307fb19af8caef11a372d230"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/adult_bike.png.import",
+      "sha": "f106b3071637c7b0a1479bdab49f2b52cad871fd"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/child_bike.png",
+      "sha": "a7d1dbe3b8877d433b0f357c3330d130c39a0643"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/child_bike.png.import",
+      "sha": "e6d9ecacfb74eafdce07d54ed7e6738983397123"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/combined-card-provenance.json",
+      "sha": "784f7a78fd024901d406165dcb101487d1e11ff5"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/forklift.png",
+      "sha": "4ff2823a6b0f5976b166fb30df1b0f189e7cfea6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/forklift.png.import",
+      "sha": "470378118bd0ff0ddf720b7393ffa21b2d745b24"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/heavy_truck.png",
+      "sha": "b98904b5687f059aedf4ea6697676f8d34142b53"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/heavy_truck.png.import",
+      "sha": "9977ff33d523d2a255da38ab0a3c24e3be631727"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/README.md",
+      "sha": "eaf55f05c3321edf1682c048837f21dfe979aae4"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-1.png",
+      "sha": "19337e27099ff161bec6fceccb290383605a41b8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-1.png.import",
+      "sha": "5c2da7867d2ac3310b53031689806c8df23d212c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-2.png",
+      "sha": "99689e111bd04cdd195ebbd13f8855285a6ddf34"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/adult_bike-2.png.import",
+      "sha": "0834953292315a040d2ed7db1e1c84ba8dc8dd31"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-1.png",
+      "sha": "351e82224f5f4928ca9e5b3b9e40accdeb4037ee"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-1.png.import",
+      "sha": "beff3835aa315c03d1656c3e7063d856264637a9"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-2.png",
+      "sha": "f66437a6d76b1f389c5374e3c24908f723eb6a61"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/child_bike-2.png.import",
+      "sha": "b20aa4f20d5a3abd7d8bb61419724fa1c45018f8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-1.png",
+      "sha": "2dd0f8d40add975e443d7bc786df7ffa20636260"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-1.png.import",
+      "sha": "b52f63851522a0cdc09b6af4eff85bae4da77afe"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-2.png",
+      "sha": "805c683ea234238aad13d9812730aa8c3834d6f8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/forklift-2.png.import",
+      "sha": "bee4a0067ba7165eeeb6033aa9d89994acdf7c49"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-1.png",
+      "sha": "f14b2d40d97b4623b05b7090839fa2dc735a2f9c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-1.png.import",
+      "sha": "0021deba281b0a6070bbd4847b1a35ba095a5177"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-2.png",
+      "sha": "18fe257dd72d072dd94f93c958d304c300d8394d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/heavy_truck-2.png.import",
+      "sha": "7c0d4f89bd20b412a2d71dc69c8de20a3d44a49a"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-1.png",
+      "sha": "1cd2f5b07b850634875fe37690d553f35e6e6750"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-1.png.import",
+      "sha": "0b41d9d6dbe323c2037826c0ffbff213a8fc10b8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-2.png",
+      "sha": "dfa8ffb11c7bb99d79e6ec8b19c8aeeb141a4f71"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/luxury_car-2.png.import",
+      "sha": "8500b1ad0477e9237b71bffd05c2ec0c34528a7f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-1.png",
+      "sha": "88c3c64ca7d0d33e61cee1c34114668f2b3f16ff"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-1.png.import",
+      "sha": "feb1d84321199fa371d5283ba66815c4cea6e0d1"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-2.png",
+      "sha": "352efe189e0a9317c8eb60392d3332e9c5adf66b"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mini_car-2.png.import",
+      "sha": "0f187b228761f2fcf9f25cf19218635e322688a6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-1.png",
+      "sha": "8899d4007d9bce6282ecab860e8992bfa4c06b2a"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-1.png.import",
+      "sha": "050103bc3c56ce0a5e0cf34869979068fd9a5120"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-2.png",
+      "sha": "e593df75ed04464ed3c6e3ad62e7737eaee3cd45"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/mining_truck-2.png.import",
+      "sha": "f4411ee4a731e63f6d7557eb63ee2eaf31d6dbae"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-1.png",
+      "sha": "57f7b2dc2515f5a267a531c5bb9e96061735fd5c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-1.png.import",
+      "sha": "ca19dea5f98d7277cad6fad746b42ad13cc1c668"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-2.png",
+      "sha": "31a9d41ec2c472e87b32e09c12bccd4846818eaf"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/monster_truck-2.png.import",
+      "sha": "653dd804ded00d9e678fa457ed7722056097d8b6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-1.png",
+      "sha": "367a166cdcb6ce81f5702df51e3899f07fd3cbb9"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-1.png.import",
+      "sha": "a03231dd1b62ee1c042ce98cf3ed29999a934e4e"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-2.png",
+      "sha": "1cfa065c9e32467171a40f069a4c8220699d8a30"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/motorcycle-2.png.import",
+      "sha": "651691282050adcd98f0f6e47619b4677b24c930"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/native-livery-provenance.json",
+      "sha": "723f584f6d82af9ae83c424e5ab2947afd958ffa"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-1.png",
+      "sha": "00eea644e48d8126d152201c154dacad2789d1a3"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-1.png.import",
+      "sha": "0cff6bf330a96e0b7670c390c5e5a5563000665e"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-2.png",
+      "sha": "ac687b03a3a45c2ca1d82e5b94f588c114775d59"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/quarry_loader-2.png.import",
+      "sha": "92e4a837d28bfd2192faab807f8a8ea35b14f04f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-1.png",
+      "sha": "5f607a397b47fe149bbd7f43ba814a5ecaa77460"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-1.png.import",
+      "sha": "fcf236391225f0544e3b324bb901172972a5a940"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-2.png",
+      "sha": "7c017dc51f879580d962dda9991ac7ae147a8c68"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/skid_steer-2.png.import",
+      "sha": "e005b1eb23e9c899901779d67d3b3ff50f363900"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-1.png",
+      "sha": "46b940b411559181c76eb3c93c804187b1de50ba"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-1.png.import",
+      "sha": "7850877f9fa37e2f9dccc3494a7119a69e3fab81"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-2.png",
+      "sha": "1a5a9dc05f5e5cfa9ac9b088f5bd7a9b462f85c3"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/suv-2.png.import",
+      "sha": "4a86aaf8b465634316d5ee1a9c819799826a8fb9"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-1.png",
+      "sha": "1514d2229142453fe42bab0dd36d0aee31eebe1c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-1.png.import",
+      "sha": "f6eee8f550c8bad3024c02b8f32d086077dbf03c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-2.png",
+      "sha": "6e0b36aeb84727f673ddd4f0d561bd5952809d0f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/tractor-2.png.import",
+      "sha": "f4276cff0757217db2b2f76f7f087a72e9c96447"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-1.png",
+      "sha": "724bfadc9a23d0090888db5ed09c0c2b0390ef8e"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-1.png.import",
+      "sha": "54130f21f269c48b69eb045dcbe56f98a1747607"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-2.png",
+      "sha": "629e8552f23439bf11ab95ddbece569ae88a9225"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/ultra_mining_truck-2.png.import",
+      "sha": "7d0a32818cb81d7836bc1be21342607ad370bc95"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-1.png",
+      "sha": "c1014a0c1e3ddb8991ce614dc31ea4351a5f51cc"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-1.png.import",
+      "sha": "ef44262f8c41dfcfd2d0654567014590c6b22c78"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-2.png",
+      "sha": "72f9075b25e3b632e2e7c5b05a0cd9d2c9e0b4eb"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/livery/wheelbarrow-2.png.import",
+      "sha": "838e5cae43c2458beaf890d095527dae1639642c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/luxury_car.png",
+      "sha": "90ea28d98ac7f5f48afdf2cbf64b5b8e021173c6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/luxury_car.png.import",
+      "sha": "a6f4f15a412a392548db2a01c22eb3027fd3c58d"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mini_car.png",
+      "sha": "acc0f024eca330649e0d2f6cae942da85090bac3"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mini_car.png.import",
+      "sha": "fed2319300bd8e85e1a833b716290e068dbb17b4"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mining_truck.png",
+      "sha": "8ed551c1d4aa6d56473e24097d9997c0c9bc80c8"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/mining_truck.png.import",
+      "sha": "6b5c8b0bf1a2d847c315f3e0e8a1b44fa4dddad5"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/monster_truck.png",
+      "sha": "08776dbf0dda8326babfd8b2a89f2635b8d03a67"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/monster_truck.png.import",
+      "sha": "f30f29ac0cde218c629fdcef771d6b2a2c3bca3c"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/motorcycle.png",
+      "sha": "1042001d422cdc60bad70eaba5f95d270e341872"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/motorcycle.png.import",
+      "sha": "d3e092a5ec21a1320dec24bb726cd325acc5dc72"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/native-stock-provenance.json",
+      "sha": "9c241cb58a22163745725fce6f57524bb806f9bf"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/quarry_loader.png",
+      "sha": "5c501f07a71c5e7147b901278ca0ec0e5c9cef47"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/quarry_loader.png.import",
+      "sha": "6908ef5b0b267d81575c3f2bf676fab91ed8f1e6"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/skid_steer.png",
+      "sha": "2d8edef582dae12a312787b14b03a3d3be4c380f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/skid_steer.png.import",
+      "sha": "417748a35fcbe5cf23f05d1163f925a6f178a066"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/suv.png",
+      "sha": "9a3861de89ff0910ad5d7fec565815f10f4f83b9"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/suv.png.import",
+      "sha": "3cbcb63e53e8f5c9608272e575edcfb3d10eed59"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/tractor.png",
+      "sha": "c5331cba7ec814e9965723da41bd186892c40b4f"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/tractor.png.import",
+      "sha": "6757b8eb71b5c070e80ff48969228051c86bc2f2"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/ultra_mining_truck.png",
+      "sha": "a12ca323308f9b60881e33df1b7decfe58664f00"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/ultra_mining_truck.png.import",
+      "sha": "4392c3b69adda0a34c64f43fe530f7c1ba42ab27"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/wheelbarrow.png",
+      "sha": "8d7d5b1694c3a27e1c527bbdd47cf425038875f0"
+    },
+    {
+      "path": "godot/assets/career_tires/garage/wheelbarrow.png.import",
+      "sha": "09e87e5536aeb9e6952826808df4d6842d698010"
+    },
+    {
+      "path": "godot/assets/career_tires/livery/README.md",
+      "sha": "c891e6d3edff45e4072648fe7ddb6341e2c86ec7"
+    },
+    {
+      "path": "godot/assets/career_tires/livery/designs.json",
+      "sha": "dfdf2ca1443ed210d377346bcecc6121d7533e0f"
+    },
+    {
+      "path": "godot/assets/career_tires/livery/sidewall_livery_masks.png",
+      "sha": "699b8439cbf397baa3ee528091639f65edb5053c"
+    },
+    {
+      "path": "godot/assets/career_tires/livery/sidewall_livery_masks.png.import",
+      "sha": "1eddfad25498546c56f9425d4c15c42b941a038a"
+    },
+    {
+      "path": "godot/assets/career_tires/reference_profiles.json",
+      "sha": "8745a6bb63025ac87c77328a857313a45561fd12"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/NOTICE.md",
+      "sha": "588f6b2b5ecd8fa28b71d4ea71d532ecab8f9ecd"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_class_photo_residual.png",
+      "sha": "fd4c38ab8567f6647d17d85409ade56436affb9e"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_class_photo_residual.png.import",
+      "sha": "8c298bbf770999e9a8f7ce65b9a9ea875b9d29eb"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_photo_residual.png",
+      "sha": "1da57b27495a5fce3b61ac43c27794f6a92a55ac"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/rubber_photo_residual.png.import",
+      "sha": "da8831860c03f003ef54565901c96595ee4094ec"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/studio_small_09_1k.hdr",
+      "sha": "e9a2d2272ceee33041dbfefaff72f510d86a164c"
+    },
+    {
+      "path": "godot/assets/career_tires/source_art/studio_small_09_1k.hdr.import",
+      "sha": "03d287c34776150de645f11bd80ef3d47d176364"
+    },
+    {
+      "path": "godot/scripts/career_garage_studio.gd",
+      "sha": "8803cf2d26f55f19e08d8144f98e42cedd7e3d7a"
+    },
+    {
+      "path": "godot/scripts/career_progress.gd",
+      "sha": "818bb6a2a28ce219ace6cad022c1c4c4b456c458"
+    },
+    {
+      "path": "godot/scripts/career_runtime.gd",
+      "sha": "4a0b311c77ba812e2ab946de1847e0f9106fb6cb"
+    },
+    {
+      "path": "godot/scripts/career_tire_art.gd",
+      "sha": "df04be240ce197cc0d9d4d7ccc504be1bb25f60b"
+    },
+    {
+      "path": "godot/scripts/career_tire_studio_lighting.gd",
+      "sha": "9c0af0c5b55cdade72b1057e98e2d59d51d8c9f2"
+    },
+    {
+      "path": "godot/scripts/tire_fittings.gd",
+      "sha": "b396e66ef0acaecc13f90077730d0592e44b4e91"
+    },
+    {
+      "path": "godot/scripts/tire_livery_catalog.gd",
+      "sha": "76cbf5f172dd37f40bcf74a95d9e490d9d79e70a"
+    }
+  ]
+}

@@ -5,12 +5,23 @@ const Runtime=preload("res://scripts/career_runtime.gd")
 const Progress=Runtime.Progress
 const Art=Runtime.Art
 const Studio=preload("res://scripts/career_garage_studio.gd")
+const CompactLayout=preload("res://scripts/garage_compact_layout_review.gd")
 const COPPER=Color("#efb276")
 const ICE=Color("#9dd8ed")
 const WHITE=Color("#f3f5f5")
 const MUTED=Color("#9caab6")
 const DISPLAY_FONT:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var game:Node3D
+var garage_margin:MarginContainer
+var garage_contents:VBoxContainer
+var garage_breadcrumb:Label
+var garage_heading:Label
+var garage_back:Button
+var garage_collection_heading:Label
+var garage_footer_heading:Label
+var garage_load:Button
+var compact_layout_review:=false
+var compact_layout:=false
 var body_layout:HBoxContainer
 var collection_column:VBoxContainer
 var hero_scroll:ScrollContainer
@@ -114,11 +125,12 @@ func accent_for(id:String,design_id:int)->Color:
 func _ready()->void:
 	color=Color("#101820")
 	mouse_filter=Control.MOUSE_FILTER_STOP
-	var margin:=MarginContainer.new()
+	var margin:=MarginContainer.new();garage_margin=margin
+	compact_layout_review=CompactLayout.enabled()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["top","bottom","left","right"]:margin.add_theme_constant_override("margin_"+edge,30)
 	add_child(margin)
-	var contents:=VBoxContainer.new()
+	var contents:=VBoxContainer.new();garage_contents=contents
 	contents.add_theme_constant_override("separation",10)
 	margin.add_child(contents)
 	var top:=HBoxContainer.new()
@@ -126,17 +138,17 @@ func _ready()->void:
 	var heading:=VBoxContainer.new()
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.size_flags_stretch_ratio=1.1
 	top.add_child(heading)
-	var breadcrumb:=label("TIRE CHAOS    /    CAREER COLLECTION",15,COPPER)
+	var breadcrumb:=label("TIRE CHAOS    /    CAREER COLLECTION",15,COPPER);garage_breadcrumb=breadcrumb
 	breadcrumb.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	heading.add_child(breadcrumb)
-	heading.add_child(display_label("THE GARAGE",49,WHITE))
+	garage_heading=display_label("THE GARAGE",49,WHITE);heading.add_child(garage_heading)
 	overview=label("",19,ICE)
 	overview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	overview.size_flags_horizontal=Control.SIZE_EXPAND_FILL;overview.size_flags_stretch_ratio=.9
 	overview.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	overview.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	top.add_child(overview)
-	var back:=Button.new()
+	var back:=Button.new();garage_back=back
 	back.text="RETURN  [Esc]"
 	button_skin(back)
 	back.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -154,7 +166,7 @@ func _ready()->void:
 	var collection:=collection_column
 	collection.size_flags_horizontal=Control.SIZE_EXPAND_FILL;collection.size_flags_stretch_ratio=.88
 	body_layout.add_child(collection)
-	collection.add_child(display_label("01   /   TIRE COLLECTION",23,ICE))
+	garage_collection_heading=display_label("01   /   TIRE COLLECTION",23,ICE);collection.add_child(garage_collection_heading)
 	collection.add_child(label("Select an earned tire or inspect any locked class.",13,MUTED))
 	catalog_scroll=ScrollContainer.new()
 	catalog_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -315,7 +327,7 @@ func _ready()->void:
 	var controls:=footer_controls
 	controls.add_theme_constant_override("separation",12)
 	contents.add_child(controls)
-	controls.add_child(display_label("NEXT DESCENT",22,COPPER))
+	garage_footer_heading=display_label("NEXT DESCENT",22,COPPER);controls.add_child(garage_footer_heading)
 	mode_picker=OptionButton.new()
 	mode_picker.fit_to_longest_item=false
 	for n in Runtime.MODES.slice(0,3):mode_picker.add_item(n)
@@ -329,10 +341,12 @@ func _ready()->void:
 	stage_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	stage_picker.fit_to_longest_item=false
 	for n in Progress.STAGE_NAMES:stage_picker.add_item(n)
-	stage_picker.item_selected.connect(func(_i:int):_refresh_fitting())
+	stage_picker.item_selected.connect(func(_i:int):
+		_refresh_fitting()
+		if compact_layout_review:stage_picker.tooltip_text=stage_picker.get_item_text(stage_picker.selected))
 	button_skin(stage_picker)
 	controls.add_child(stage_picker)
-	var load_button:=Button.new()
+	var load_button:=Button.new();garage_load=load_button
 	load_button.text="LOAD MOUNTAIN  →"
 	button_skin(load_button,true)
 	load_button.pressed.connect(func():
@@ -341,6 +355,7 @@ func _ready()->void:
 	mode_note=label("",14,MUTED)
 	mode_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	contents.add_child(mode_note)
+	if compact_layout_review:garage_margin.minimum_size_changed.connect(_schedule_measured_layout)
 	resized.connect(_responsive_layout);_responsive_layout();hide()
 func _select_preview_tab(index:int)->void:
 	if index<0 or index>=preview_panels.size():return
@@ -354,17 +369,45 @@ func _select_preview_tab(index:int)->void:
 func _responsive_layout()->void:
 	if not is_instance_valid(tire_grid) or not is_instance_valid(hero_scroll):return
 	var w:=size.x if size.x>10. else 1600.;var h:=size.y if size.y>10. else 900.
-	overview.add_theme_font_size_override("font_size",19 if w>=1200. else 17)
+	compact_layout=compact_layout_review and CompactLayout.compact(w,h)
+	var edge_margin:=12 if compact_layout else 30
+	if compact_layout_review:
+		for edge in ["top","bottom","left","right"]:garage_margin.add_theme_constant_override("margin_"+edge,edge_margin)
+		# Keep compact labels legible while reclaiming the fixed header/footer
+		# height for the actual studio. Every wide value is restored on resize.
+		garage_contents.add_theme_constant_override("separation",6 if compact_layout else 10)
+		garage_breadcrumb.add_theme_font_size_override("font_size",13 if compact_layout else 15)
+		garage_heading.add_theme_font_size_override("font_size",37 if compact_layout else 49)
+		garage_collection_heading.add_theme_font_size_override("font_size",20 if compact_layout else 23)
+		garage_footer_heading.add_theme_font_size_override("font_size",19 if compact_layout else 22)
+		hero_name.add_theme_font_size_override("font_size",32 if compact_layout else 42)
+		hero_rank.add_theme_font_size_override("font_size",17 if compact_layout else 20)
+		hero_size.add_theme_font_size_override("font_size",13 if compact_layout else 15)
+		for b in [garage_back,garage_load,mode_picker,stage_picker]:
+			b.add_theme_font_size_override("font_size",16 if compact_layout else 18)
+			b.custom_minimum_size.y=36. if compact_layout else 42.
+		for tab in preview_tabs:
+			tab.add_theme_font_size_override("font_size",18 if compact_layout else 22)
+			tab.custom_minimum_size.y=34. if compact_layout else 42.
+		# Selected route text may be much wider than its control. Keep the
+		# complete option and tooltip, not an unbounded minimum width.
+		for picker in [mode_picker,stage_picker]:
+			picker.clip_text=compact_layout
+			picker.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if compact_layout else TextServer.OVERRUN_NO_TRIMMING
+		mode_picker.custom_minimum_size.x=125. if compact_layout else 0.
+		stage_picker.custom_minimum_size.x=180. if compact_layout else 0.
+		garage_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overview.add_theme_font_size_override("font_size",14 if compact_layout else (19 if w>=1200. else 17))
 	var columns:=3 if w>=1860. else (2 if w>=980. else 1)
 	tire_grid.columns=columns
 	hero_scroll.custom_minimum_size.x=clampf(w*.34,350.,540.)
 	hero_column.custom_minimum_size.x=hero_scroll.custom_minimum_size.x
-	var available:=maxf(190.,w-60.-20.-hero_scroll.custom_minimum_size.x)
+	var available:=maxf(190.,w-float(edge_margin*2)-20.-hero_scroll.custom_minimum_size.x)
 	var card_width:=clampf((available-10.*float(columns-1)-18.)/float(columns),175.,292.)
-	card_height_floor=270. if h>=760. else 232.
+	card_height_floor=205. if compact_layout else (270. if h>=760. else 232.)
 	for i in rows.size():
 		rows[i].custom_minimum_size=Vector2(card_width,card_height_floor)
-		thumbnails[i].custom_minimum_size.y=170. if h>=760. else 136.
+		thumbnails[i].custom_minimum_size.y=116. if compact_layout else (170. if h>=760. else 136.)
 		rows[i].focus_neighbor_left=rows[i-1].get_path() if i%columns>0 else NodePath()
 		rows[i].focus_neighbor_right=rows[i+1].get_path() if i%columns<columns-1 and i+1<rows.size() else preview_tabs[0].get_path()
 		rows[i].focus_neighbor_top=rows[i-columns].get_path() if i>=columns else NodePath()
@@ -393,16 +436,22 @@ func _measure_inspection()->void:
 		var h:=maxf(card_height_floor,ceilf(card_insets[i].get_combined_minimum_size().y+2.))
 		if absf(rows[i].custom_minimum_size.y-h)>.5:rows[i].custom_minimum_size.y=h
 	var needed:=showroom_panel.get_combined_minimum_size().x+detail_column.get_combined_minimum_size().x+float(showroom_split.get_theme_constant("separation"))+18.
-	var side_by_side:=hero_scroll.size.x>=maxf(690.,needed)
+	var side_by_side:=not compact_layout and hero_scroll.size.x>=maxf(690.,needed)
 	if showroom_split.vertical==side_by_side:showroom_split.vertical=not side_by_side
 	var studio_index:=0 if side_by_side else 1
 	if showroom_panel.get_index()!=studio_index:showroom_split.move_child(showroom_panel,studio_index)
-	var preferred:=clampf(size.y*.375,330.,390.)
+	var preferred:=clampf(size.y*.42,210.,270.) if compact_layout else clampf(size.y*.375,330.,390.)
 	var style_box:StyleBox=showroom_panel.get_theme_stylebox("panel")
 	var padding:=style_box.get_margin(SIDE_TOP)+style_box.get_margin(SIDE_BOTTOM)
-	var wanted:=minf(preferred,maxf(210.,hero_scroll.size.y-padding-2.)) if side_by_side else preferred
+	var wanted:=minf(preferred,maxf(120.,hero_scroll.size.y-padding-2.)) if compact_layout else (minf(preferred,maxf(210.,hero_scroll.size.y-padding-2.)) if side_by_side else preferred)
 	if hero_studio and absf(hero_studio.custom_minimum_size.y-wanted)>.5:hero_studio.custom_minimum_size.y=wanted
 	if hero_image and absf(hero_image.custom_minimum_size.y-wanted)>.5:hero_image.custom_minimum_size.y=wanted
+	# A transient child minimum during aspect/resolution change can clamp
+	# the anchored margin wider than its parent. Once measured minima fit,
+	# re-anchor the actual container so it cannot retain that stale width.
+	if compact_layout and garage_margin.get_combined_minimum_size().x<=size.x and absf(garage_margin.size.x-size.x)>.5:
+		garage_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		garage_margin.queue_sort()
 
 func toggle()->void:
 	if visible:hide()
@@ -566,6 +615,9 @@ func _refresh_stages()->void:
 		stage_picker.set_item_text(i,row)
 	if first>=0 and (stage_picker.selected<0 or stage_picker.is_item_disabled(stage_picker.selected)):
 		stage_picker.select(recommended if recommended>=0 else first)
+	if compact_layout_review:
+		mode_picker.tooltip_text=mode_picker.get_item_text(mode_picker.selected) if mode_picker.selected>=0 else ""
+		stage_picker.tooltip_text=stage_picker.get_item_text(stage_picker.selected) if stage_picker.selected>=0 else ""
 func refresh(preserve_route:=false)->void:
 	var p:Runtime.Progress=game.career.progress
 	var mode:int=game.career.mode

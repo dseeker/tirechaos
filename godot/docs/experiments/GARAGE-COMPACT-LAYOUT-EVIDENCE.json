@@ -1,0 +1,2001 @@
+{
+  "result": "GREEN",
+  "actual_responsive": {
+    "GARAGE_FIXED": {
+      "active": [
+        {
+          "actual": [
+            1280.0,
+            720.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            602.0,
+            390.0
+          ],
+          "columns": 2,
+          "dim": [
+            1280,
+            720
+          ],
+          "footer": [
+            30.0,
+            618.0,
+            1220.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            594.0,
+            2038.0
+          ],
+          "hero_scroll": [
+            652.0,
+            288.0,
+            598.0,
+            306.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            960.0,
+            720.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            387.0,
+            390.0
+          ],
+          "columns": 1,
+          "dim": [
+            960,
+            720
+          ],
+          "footer": [
+            30.0,
+            618.0,
+            900.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            379.0,
+            3830.0
+          ],
+          "hero_scroll": [
+            437.0,
+            288.0,
+            493.0,
+            306.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            960.0,
+            540.0
+          ],
+          "catalog": [
+            12.0,
+            153.0,
+            403.0,
+            294.0
+          ],
+          "columns": 1,
+          "dim": [
+            960,
+            540
+          ],
+          "footer": [
+            12.0,
+            463.0,
+            936.0,
+            39.0
+          ],
+          "grid": [
+            12.0,
+            153.0,
+            395.0,
+            3530.0
+          ],
+          "hero_scroll": [
+            435.0,
+            219.0,
+            513.0,
+            228.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            1920.0,
+            810.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            904.0,
+            480.0
+          ],
+          "columns": 3,
+          "dim": [
+            1920,
+            810
+          ],
+          "footer": [
+            30.0,
+            708.0,
+            1860.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            896.0,
+            1440.0
+          ],
+          "hero_scroll": [
+            954.0,
+            288.0,
+            936.0,
+            396.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            2560.0,
+            1080.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            1091.0,
+            750.0
+          ],
+          "columns": 3,
+          "dim": [
+            2560,
+            1080
+          ],
+          "footer": [
+            30.0,
+            978.0,
+            2500.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            1083.0,
+            1440.0
+          ],
+          "hero_scroll": [
+            1141.0,
+            288.0,
+            1389.0,
+            666.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        }
+      ],
+      "legacy_exact": [
+        {
+          "actual": [
+            1280.0,
+            720.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            602.0,
+            390.0
+          ],
+          "columns": 2,
+          "dim": [
+            1280,
+            720
+          ],
+          "footer": [
+            30.0,
+            618.0,
+            1220.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            594.0,
+            2038.0
+          ],
+          "hero_scroll": [
+            652.0,
+            288.0,
+            598.0,
+            306.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            960.0,
+            720.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            387.0,
+            390.0
+          ],
+          "columns": 1,
+          "dim": [
+            960,
+            720
+          ],
+          "footer": [
+            30.0,
+            618.0,
+            900.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            379.0,
+            3830.0
+          ],
+          "hero_scroll": [
+            437.0,
+            288.0,
+            493.0,
+            306.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            960.0,
+            540.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            502.0,
+            210.0
+          ],
+          "columns": 1,
+          "dim": [
+            960,
+            540
+          ],
+          "footer": [
+            30.0,
+            438.0,
+            1162.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            494.0,
+            3830.0
+          ],
+          "hero_scroll": [
+            552.0,
+            288.0,
+            640.0,
+            126.0
+          ],
+          "ratios": {
+            "back": 0.0,
+            "fitting_tab": 0.923444976076555,
+            "load": 0.0,
+            "mode_picker": 1.0,
+            "specs_tab": 0.0,
+            "stage_picker": 0.977810650887574,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            1920.0,
+            810.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            904.0,
+            480.0
+          ],
+          "columns": 3,
+          "dim": [
+            1920,
+            810
+          ],
+          "footer": [
+            30.0,
+            708.0,
+            1860.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            168.0,
+            896.0,
+            1440.0
+          ],
+          "hero_scroll": [
+            954.0,
+            288.0,
+            936.0,
+            396.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        },
+        {
+          "actual": [
+            2560.0,
+            1080.0
+          ],
+          "catalog": [
+            30.0,
+            204.0,
+            1091.0,
+            750.0
+          ],
+          "columns": 3,
+          "dim": [
+            2560,
+            1080
+          ],
+          "footer": [
+            30.0,
+            978.0,
+            2500.0,
+            42.0
+          ],
+          "grid": [
+            30.0,
+            204.0,
+            1083.0,
+            1440.0
+          ],
+          "hero_scroll": [
+            1141.0,
+            288.0,
+            1389.0,
+            666.0
+          ],
+          "ratios": {
+            "back": 1.0,
+            "fitting_tab": 1.0,
+            "load": 1.0,
+            "mode_picker": 1.0,
+            "specs_tab": 1.0,
+            "stage_picker": 1.0,
+            "style_tab": 1.0
+          }
+        }
+      ]
+    },
+    "GARAGE_DETAIL": {
+      "active": [
+        {
+          "detail": [
+            652.0,
+            288.0,
+            590.0,
+            233.0
+          ],
+          "dim": [
+            1280,
+            720
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            652.0,
+            288.0,
+            598.0,
+            306.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            652.0,
+            533.0,
+            590.0,
+            346.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            437.0,
+            288.0,
+            485.0,
+            233.0
+          ],
+          "dim": [
+            960,
+            720
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            437.0,
+            288.0,
+            493.0,
+            306.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            437.0,
+            533.0,
+            485.0,
+            346.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            435.0,
+            214.0,
+            505.0,
+            233.0
+          ],
+          "dim": [
+            960,
+            540
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            435.0,
+            219.0,
+            513.0,
+            228.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            435.0,
+            459.0,
+            505.0,
+            226.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            1474.0,
+            288.0,
+            416.0,
+            346.0
+          ],
+          "dim": [
+            1920,
+            810
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            954.0,
+            288.0,
+            936.0,
+            396.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            954.0,
+            288.0,
+            508.0,
+            346.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            1910.0,
+            288.0,
+            620.0,
+            406.0
+          ],
+          "dim": [
+            2560,
+            1080
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            1141.0,
+            288.0,
+            1389.0,
+            666.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            1141.0,
+            288.0,
+            757.0,
+            406.0
+          ],
+          "spec_number": 1.0
+        }
+      ],
+      "legacy_exact": [
+        {
+          "detail": [
+            652.0,
+            288.0,
+            590.0,
+            233.0
+          ],
+          "dim": [
+            1280,
+            720
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            652.0,
+            288.0,
+            598.0,
+            306.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            652.0,
+            533.0,
+            590.0,
+            346.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            437.0,
+            288.0,
+            485.0,
+            233.0
+          ],
+          "dim": [
+            960,
+            720
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            437.0,
+            288.0,
+            493.0,
+            306.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            437.0,
+            533.0,
+            485.0,
+            346.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            552.0,
+            169.0,
+            632.0,
+            245.0
+          ],
+          "dim": [
+            960,
+            540
+          ],
+          "equip": 0.645569620253165,
+          "fitting_apply": 0.645569620253165,
+          "fitting_button": 0.0,
+          "fitting_gate": 0.645569620253165,
+          "hero_scroll": [
+            552.0,
+            288.0,
+            640.0,
+            126.0
+          ],
+          "inspected": 14,
+          "livery_apply": 0.645569620253165,
+          "livery_button": 0.0,
+          "livery_gate": 0.645569620253165,
+          "showroom": [
+            552.0,
+            426.0,
+            632.0,
+            346.0
+          ],
+          "spec_number": 0.0
+        },
+        {
+          "detail": [
+            1474.0,
+            288.0,
+            416.0,
+            346.0
+          ],
+          "dim": [
+            1920,
+            810
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            954.0,
+            288.0,
+            936.0,
+            396.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            954.0,
+            288.0,
+            508.0,
+            346.0
+          ],
+          "spec_number": 1.0
+        },
+        {
+          "detail": [
+            1910.0,
+            288.0,
+            620.0,
+            406.0
+          ],
+          "dim": [
+            2560,
+            1080
+          ],
+          "equip": 1.0,
+          "fitting_apply": 1.0,
+          "fitting_button": 1.0,
+          "fitting_gate": 1.0,
+          "hero_scroll": [
+            1141.0,
+            288.0,
+            1389.0,
+            666.0
+          ],
+          "inspected": 14,
+          "livery_apply": 1.0,
+          "livery_button": 1.0,
+          "livery_gate": 1.0,
+          "showroom": [
+            1141.0,
+            288.0,
+            757.0,
+            406.0
+          ],
+          "spec_number": 1.0
+        }
+      ]
+    },
+    "GARAGE_COMPACT_STUDIO": {
+      "active": [
+        {
+          "dim": [
+            960,
+            540
+          ],
+          "inner": [
+            447.0,
+            229.0,
+            481.0,
+            210.0
+          ],
+          "panel": [
+            435.0,
+            221.0,
+            505.0,
+            226.0
+          ],
+          "ratio": 1.0,
+          "scroll": [
+            435.0,
+            219.0,
+            513.0,
+            228.0
+          ]
+        }
+      ],
+      "legacy_exact": [
+        {
+          "dim": [
+            960,
+            540
+          ],
+          "inner": [
+            564.0,
+            296.0,
+            608.0,
+            330.0
+          ],
+          "panel": [
+            552.0,
+            288.0,
+            632.0,
+            346.0
+          ],
+          "ratio": 0.235091827028609,
+          "scroll": [
+            552.0,
+            288.0,
+            640.0,
+            126.0
+          ]
+        }
+      ]
+    },
+    "GARAGE_MODE_ACTUAL": {
+      "active": [
+        {
+          "equip_disabled": true,
+          "equip_text": "UNAVAILABLE IN THIS MODE",
+          "inspected": 14,
+          "live_mode": 0,
+          "mode_note": "MASTERY \u2022 10 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+          "picker_mode": 1,
+          "route": 0
+        }
+      ],
+      "legacy_exact": [
+        {
+          "equip_disabled": true,
+          "equip_text": "UNAVAILABLE IN THIS MODE",
+          "inspected": 14,
+          "live_mode": 0,
+          "mode_note": "MASTERY \u2022 10 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+          "picker_mode": 1,
+          "route": 0
+        }
+      ]
+    }
+  },
+  "active_earned": {
+    "fitting": 1,
+    "fitting_calls": 1,
+    "livery": 2,
+    "livery_calls": 1,
+    "mode": 2,
+    "resolved_fitting": "traction_lugs",
+    "route": 2,
+    "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+    "stage_calls": 1
+  },
+  "actual_career_runtime": {
+    "actual_attempts": [
+      "CAREER REAL attempt 0 qualified before false aim 0.0 power 13.0 score 795 distance 314.95751953125 cause 0 path 357.438506654464 shots 4 unique hits 2",
+      "CAREER REAL attempt 1 qualified before false aim -30.0 power 13.0 score 941 distance 13.0583212971687 cause 0 path 19.4147416119085 shots 3 unique hits 3",
+      "CAREER REAL attempt 2 qualified before false aim 30.0 power 13.0 score 988 distance 14.7581053450704 cause 0 path 21.4237413624505 shots 2 unique hits 4",
+      "CAREER REAL attempt 3 qualified before false aim -6.0 power 13.0 score 1138 distance 314.989074707031 cause 0 path 319.857389435172 shots 1 unique hits 5",
+      "CAREER REAL attempt 4 qualified before true aim 70.0 power 2.0 score 1138 distance 314.965850830078 cause 0 path 329.495147677138 shots 0 unique hits 5",
+      "CAREER REAL attempt 5 qualified before true aim -70.0 power 2.0 score 1151 distance 21.4645881652832 cause 1 path 24.6472162590508 shots 4 unique hits 5"
+    ],
+    "log_sha256": "501f009843ea703a877aed76764ab24e409984652d9ded7afff7880234a05cfb",
+    "passed_checks": 69,
+    "terminal": "CAREER RUNTIME QA failures=0 final result={ \"attempt\": { \"serial\": 6, \"stage\": 0, \"tire_id\": \"child_bike\", \"mode\": 0, \"ability\": \"\" }, \"score\": 1151, \"stars\": 1, \"passed\": true, \"recorded\": true, \"hits\": 5, \"hit_goal\": 3, \"challenge_metrics\": { \"hit_count\": 5, \"hit_goal\": 3, \"hit_ids\": [\"B0-LIGHT-01\", \"B0-SITE-00\", \"B0-SITE-06\", \"B0-SITE-36\", \"B0-LIGHT-02\"], \"best_combo\": 2, \"best_speed_kmh\": 47.0951580047607, \"best_distance_m\": 314.989074707031, \"ten_hit_badge\": false, \"speed_badge\": true, \"combo_badge\": false, \"distance_badge\": true, \"volleys\": 2, \"launches\": 6, \"speed_points\": 70, \"rest_distance_points\": 42, \"style_awards\": [\"VALLEY MILESTONE\"] }, \"tires\": [\"adult_bike\"], \"abilities\": [], \"mastery_unlocked\": false, \"liveries\": [1], &\"equip_choice\": 0, &\"ability_used\": false, &\"mechanical_fitting_id\": \"stock\" }"
+  },
+  "compact_actual_projection": [
+    {
+      "bounds": [
+        233.800094604492,
+        97.4918212890625,
+        247.079803466797,
+        112.663642883301
+      ],
+      "design": 1,
+      "diameter_m": 0.41499999165535,
+      "diameter_px": 13.6207046508789,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "child_bike",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        233.800094604492,
+        97.4918212890625,
+        247.079803466797,
+        112.663642883301
+      ],
+      "design": 2,
+      "diameter_m": 0.41499999165535,
+      "diameter_px": 13.6207046508789,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "child_bike",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        233.800094604492,
+        97.4918212890625,
+        247.079803466797,
+        112.663642883301
+      ],
+      "design": 0,
+      "diameter_m": 0.41499999165535,
+      "diameter_px": 13.6207046508789,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "child_bike",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.007247924805,
+        93.2663421630859,
+        250.639465332031,
+        117.089218139648
+      ],
+      "design": 1,
+      "diameter_m": 0.658647119998932,
+      "diameter_px": 21.7521743774414,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "adult_bike",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.007247924805,
+        93.2663421630859,
+        250.639465332031,
+        117.089218139648
+      ],
+      "design": 2,
+      "diameter_m": 0.658647119998932,
+      "diameter_px": 21.7521743774414,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "adult_bike",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.007247924805,
+        93.2663421630859,
+        250.639465332031,
+        117.089218139648
+      ],
+      "design": 0,
+      "diameter_m": 0.658647119998932,
+      "diameter_px": 21.7521743774414,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "adult_bike",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        233.484481811523,
+        97.4975051879883,
+        247.441009521484,
+        112.7119140625
+      ],
+      "design": 1,
+      "diameter_m": 0.40599998831749,
+      "diameter_px": 13.3221282958984,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "wheelbarrow",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        233.484481811523,
+        97.4975051879883,
+        247.441009521484,
+        112.7119140625
+      ],
+      "design": 2,
+      "diameter_m": 0.40599998831749,
+      "diameter_px": 13.3221282958984,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "wheelbarrow",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        233.484481811523,
+        97.4975051879883,
+        247.441009521484,
+        112.7119140625
+      ],
+      "design": 0,
+      "diameter_m": 0.40599998831749,
+      "diameter_px": 13.3221282958984,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "wheelbarrow",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.434310913086,
+        94.1364440917969,
+        250.344436645508,
+        116.258125305176
+      ],
+      "design": 1,
+      "diameter_m": 0.600000023841858,
+      "diameter_px": 19.78662109375,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "motorcycle",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.434310913086,
+        94.1364440917969,
+        250.344436645508,
+        116.258125305176
+      ],
+      "design": 2,
+      "diameter_m": 0.600000023841858,
+      "diameter_px": 19.78662109375,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "motorcycle",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.434310913086,
+        94.1364440917969,
+        250.344436645508,
+        116.258125305176
+      ],
+      "design": 0,
+      "diameter_m": 0.600000023841858,
+      "diameter_px": 19.78662109375,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "motorcycle",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.356811523438,
+        94.3669128417969,
+        250.496047973633,
+        116.082366943359
+      ],
+      "design": 1,
+      "diameter_m": 0.579931497573853,
+      "diameter_px": 19.1151885986328,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "mini_car",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.356811523438,
+        94.3669128417969,
+        250.496047973633,
+        116.082366943359
+      ],
+      "design": 2,
+      "diameter_m": 0.579931497573853,
+      "diameter_px": 19.1151885986328,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "mini_car",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        230.356811523438,
+        94.3669128417969,
+        250.496047973633,
+        116.082366943359
+      ],
+      "design": 0,
+      "diameter_m": 0.579931497573853,
+      "diameter_px": 19.1151885986328,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "mini_car",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        229.130905151367,
+        93.3264389038086,
+        251.73698425293,
+        117.269241333008
+      ],
+      "design": 1,
+      "diameter_m": 0.634999990463257,
+      "diameter_px": 20.9590377807617,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "luxury_car",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        229.130905151367,
+        93.3264389038086,
+        251.73698425293,
+        117.269241333008
+      ],
+      "design": 2,
+      "diameter_m": 0.634999990463257,
+      "diameter_px": 20.9590377807617,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "luxury_car",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        229.130905151367,
+        93.3264389038086,
+        251.73698425293,
+        117.269241333008
+      ],
+      "design": 0,
+      "diameter_m": 0.634999990463257,
+      "diameter_px": 20.9590377807617,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "luxury_car",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        226.1142578125,
+        90.3883361816406,
+        254.649673461914,
+        120.559936523438
+      ],
+      "design": 1,
+      "diameter_m": 0.805000007152557,
+      "diameter_px": 26.6784591674805,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "suv",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        226.1142578125,
+        90.3883361816406,
+        254.649673461914,
+        120.559936523438
+      ],
+      "design": 2,
+      "diameter_m": 0.805000007152557,
+      "diameter_px": 26.6784591674805,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "suv",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        226.1142578125,
+        90.3883361816406,
+        254.649673461914,
+        120.559936523438
+      ],
+      "design": 0,
+      "diameter_m": 0.805000007152557,
+      "diameter_px": 26.6784591674805,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "suv",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        226.462783813477,
+        90.4680786132812,
+        254.220703125,
+        120.381271362305
+      ],
+      "design": 1,
+      "diameter_m": 0.805180013179779,
+      "diameter_px": 26.6845397949219,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "forklift",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        226.462783813477,
+        90.4680786132812,
+        254.220703125,
+        120.381271362305
+      ],
+      "design": 2,
+      "diameter_m": 0.805180013179779,
+      "diameter_px": 26.6845397949219,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "forklift",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        226.462783813477,
+        90.4680786132812,
+        254.220703125,
+        120.381271362305
+      ],
+      "design": 0,
+      "diameter_m": 0.805180013179779,
+      "diameter_px": 26.6845397949219,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "forklift",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        225.125595092773,
+        89.6584320068359,
+        255.680816650391,
+        121.47151184082
+      ],
+      "design": 1,
+      "diameter_m": 0.843999981880188,
+      "diameter_px": 27.99609375,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "skid_steer",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        225.125595092773,
+        89.6584320068359,
+        255.680816650391,
+        121.47151184082
+      ],
+      "design": 2,
+      "diameter_m": 0.843999981880188,
+      "diameter_px": 27.99609375,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "skid_steer",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        225.125595092773,
+        89.6584320068359,
+        255.680816650391,
+        121.47151184082
+      ],
+      "design": 0,
+      "diameter_m": 0.843999981880188,
+      "diameter_px": 27.99609375,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "skid_steer",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        222.023498535156,
+        86.2718048095703,
+        258.413360595703,
+        125.213996887207
+      ],
+      "design": 1,
+      "diameter_m": 1.05400002002716,
+      "diameter_px": 35.1233139038086,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "heavy_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        222.023498535156,
+        86.2718048095703,
+        258.413360595703,
+        125.213996887207
+      ],
+      "design": 2,
+      "diameter_m": 1.05400002002716,
+      "diameter_px": 35.1233139038086,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "heavy_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        222.023498535156,
+        86.2718048095703,
+        258.413360595703,
+        125.213996887207
+      ],
+      "design": 0,
+      "diameter_m": 1.05400002002716,
+      "diameter_px": 35.1233139038086,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "heavy_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        215.195587158203,
+        80.5766754150391,
+        264.970397949219,
+        132.403625488281
+      ],
+      "design": 1,
+      "diameter_m": 1.40499997138977,
+      "diameter_px": 47.1398391723633,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "tractor",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        215.195587158203,
+        80.5766754150391,
+        264.970397949219,
+        132.403625488281
+      ],
+      "design": 2,
+      "diameter_m": 1.40499997138977,
+      "diameter_px": 47.1398391723633,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "tractor",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        215.195587158203,
+        80.5766754150391,
+        264.970397949219,
+        132.403625488281
+      ],
+      "design": 0,
+      "diameter_m": 1.40499997138977,
+      "diameter_px": 47.1398391723633,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "tractor",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        206.833724975586,
+        76.2744827270508,
+        275.166168212891,
+        140.218399047852
+      ],
+      "design": 1,
+      "diameter_m": 1.67599999904633,
+      "diameter_px": 56.4846572875977,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "monster_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        206.833724975586,
+        76.2744827270508,
+        275.166168212891,
+        140.218399047852
+      ],
+      "design": 2,
+      "diameter_m": 1.67599999904633,
+      "diameter_px": 56.4846572875977,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "monster_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        206.833724975586,
+        76.2744827270508,
+        275.166168212891,
+        140.218399047852
+      ],
+      "design": 0,
+      "diameter_m": 1.67599999904633,
+      "diameter_px": 56.4846572875977,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "monster_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        208.817489624023,
+        75.442497253418,
+        271.249877929688,
+        139.102279663086
+      ],
+      "design": 1,
+      "diameter_m": 1.71700000762939,
+      "diameter_px": 57.9021911621094,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "quarry_loader",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        208.817489624023,
+        75.442497253418,
+        271.249877929688,
+        139.102279663086
+      ],
+      "design": 2,
+      "diameter_m": 1.71700000762939,
+      "diameter_px": 57.9021911621094,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "quarry_loader",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        208.817489624023,
+        75.442497253418,
+        271.249877929688,
+        139.102279663086
+      ],
+      "design": 0,
+      "diameter_m": 1.71700000762939,
+      "diameter_px": 57.9021911621094,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "quarry_loader",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        191.013336181641,
+        52.5517196655273,
+        286.101623535156,
+        159.449569702148
+      ],
+      "design": 1,
+      "diameter_m": 2.73000001907349,
+      "diameter_px": 93.0068817138672,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "mining_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        191.013336181641,
+        52.5517196655273,
+        286.101623535156,
+        159.449569702148
+      ],
+      "design": 2,
+      "diameter_m": 2.73000001907349,
+      "diameter_px": 93.0068817138672,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "mining_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        191.013336181641,
+        52.5517196655273,
+        286.101623535156,
+        159.449569702148
+      ],
+      "design": 0,
+      "diameter_m": 2.73000001907349,
+      "diameter_px": 93.0068817138672,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "mining_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        164.129379272461,
+        15.5325212478638,
+        311.760040283203,
+        190.676376342773
+      ],
+      "design": 1,
+      "diameter_m": 4.02899980545044,
+      "diameter_px": 137.146453857422,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 0,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "ultra_mining_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        164.129379272461,
+        15.5325212478638,
+        311.760040283203,
+        190.676376342773
+      ],
+      "design": 2,
+      "diameter_m": 4.02899980545044,
+      "diameter_px": 137.146453857422,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 1,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "ultra_mining_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    },
+    {
+      "bounds": [
+        164.129379272461,
+        15.5325212478638,
+        311.760040283203,
+        190.676376342773
+      ],
+      "design": 0,
+      "diameter_m": 4.02899980545044,
+      "diameter_px": 137.146453857422,
+      "eye": [
+        0.0,
+        1.64999997615814,
+        7.25
+      ],
+      "fitting": 2,
+      "floor_contact": 0.0,
+      "fov": 46.0,
+      "id": "ultra_mining_truck",
+      "view": [
+        481.0,
+        210.0
+      ]
+    }
+  ],
+  "unchanged_existing_suites": {
+    "showroom": {
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d",
+      "summary": "CAREER GARAGE SHOWROOM QA checks=25 failures=0"
+    },
+    "customization": {
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d",
+      "summary": "CAREER CUSTOMIZATION UI QA 24 checks, 0 failures"
+    },
+    "eye": {
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c",
+      "summary": "CAREER GARAGE HUMAN EYE QA checks=110 failures=0 child_to_ultra_projected_ratio=10.0689710437186"
+    },
+    "fitting": {
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362",
+      "summary": "CAREER FITTING PHYSICS QA 28 checks, 0 failures"
+    },
+    "livery": {
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd",
+      "summary": "CAREER LIVERY PROGRESSION QA 21 checks, 0 failures"
+    },
+    "navigation": {
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14",
+      "summary": "NAVIGATION FOCUS QA 152 assertions, 0 failures"
+    }
+  },
+  "card_blobs_exact": 45,
+  "studio_related_blobs_exact": 119
+}
