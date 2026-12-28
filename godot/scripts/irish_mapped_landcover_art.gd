@@ -13,6 +13,9 @@ func weights(loc:Vector2,_h:float,_n:Vector3)->Color:
 	return image.get_pixel(cell.x,cell.y)
 func _shader(web:bool)->Shader:
 	if _legacy_material() or _padded_fallback():return super._shader(web)
+	var mapped:=profile as IrishMappedTerrain
+	if not web and mapped!=null and mapped.outer_preview!=null and mapped.outer_preview.color_ready:
+		return preload("res://shaders/irish_mapped_measured_outer.gdshader")
 	return preload("res://shaders/irish_mapped_landcover_compat.gdshader") if web else preload("res://shaders/irish_mapped_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:
 	var mat:=super.material(web)
@@ -24,6 +27,9 @@ func material(web:bool)->ShaderMaterial:
 		mat.set_shader_parameter("landcover_size",Vector2(padded.get_size()))
 	elif not _legacy_material():
 		mat.set_shader_parameter("mapped_landcover_weights",mat.get_shader_parameter("landcover_weights"))
+		if mat.shader.resource_path=="res://shaders/irish_mapped_measured_outer.gdshader":
+			var mapped:=profile as IrishMappedTerrain
+			mapped.outer_preview.bind_color(mat)
 	return mat
 
 func _legacy_material()->bool:
