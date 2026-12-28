@@ -16,8 +16,13 @@ if kind=='studio':
   assert (x['normal_hash']!=y['normal_hash'])==changed
   assert bool(y['texture'])==changed
  for x in ('baseline','candidate'):
-  assert len(list((root/x/'studio').glob('*.png')))==3
-  assert len(list((root/x/'studio/crown').glob('*.png')))==3
+  expected={f'{i+1:02d}-{row["id"]}.png' for i,row in enumerate(a)}
+  crowns={f'{i+1:02d}-{row["id"]}.png' for i,row in enumerate(a) if row['id'] in target}
+  for directory in ('studio','studio/detail','studio/macro','studio/crown'):
+   expected_here=crowns if directory.endswith('/crown') else expected
+   images=list((root/x/directory).glob('*.png'))
+   assert {p.name for p in images}==expected_here,(x,directory)
+   assert all(p.stat().st_size>0 for p in images),(x,directory)
 
 elif kind=='world':
  a,b=[read(x,'fixed-world-scale.json') for x in ('baseline','candidate')]
