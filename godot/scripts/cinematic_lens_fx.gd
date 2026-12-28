@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Scene-only optical pass. The HUD is on layer 1 (settings on 100), so
 ## controls remain crisp and undistorted. No physics writes or time-scale
 ## changes. Sun visibility samples real collision geometry in physics ticks.
+const PHOTO_DUST_MASK:="res://assets/camera_optics/photographic_sensor_dust_mask.png"
 const SUN_SAMPLE_PERIOD:=.10
 const SUN_QUERY_DISTANCE:=1800.0
 const TERRAIN_PROBE_DISTANCES:=[24.0,64.0,128.0,256.0,512.0,1024.0,1800.0]
@@ -13,6 +14,9 @@ var amount:=0.0
 var distortion:=0.0
 var flare:=0.0
 var dirt:=0.0
+var photographic_dust_mask:Texture2D
+var photographic_dust_active:=false
+var photographic_dust_strength:=0.0
 var quality_tier:=0
 var sun_uv:=Vector2(-2.0,-2.0)
 var sun_clear_fraction:=0.0
@@ -49,12 +53,21 @@ func _ready() -> void:
 	rect.focus_mode=Control.FOCUS_NONE
 	material=ShaderMaterial.new()
 	material.shader=preload("res://shaders/lens_fringe.gdshader")
+	# Default/reduced tiers keep the existing inexpensive procedural path.
+	if photographic_dust_requested(OS.get_cmdline_user_args()) and not WebProfile.compatibility():
+		if ResourceLoader.exists(PHOTO_DUST_MASK):
+			photographic_dust_mask=load(PHOTO_DUST_MASK) as Texture2D
+			if photographic_dust_mask!=null:material.set_shader_parameter("photographic_dust_mask",photographic_dust_mask)
 	rect.material=material
 	add_child(rect)
 	# Anchoring after parenting also covers resized/letterboxed viewports.
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rect.hide()
 	set_physics_process(false)
+
+# Independent review flag; optical comfort and scene L still take precedence.
+static func photographic_dust_requested(args:PackedStringArray)->bool:
+	return "--camera-photographic-dust" in args and not "--no-camera-photographic-dust" in args
 
 static func response(mm:float, intensity:float, tier:int, compatibility:bool, profile:String)->Vector2:
 	if tier<=0 or intensity<=.001 or profile=="LAUNCH_WIDE":return Vector2.ZERO
@@ -204,6 +217,11 @@ func clear()->void:
 	distortion=0.0
 	flare=0.0
 	dirt=0.0
+	photographic_dust_strength=0.0
+	photographic_dust_active=false
+	if is_instance_valid(material):
+		material.set_shader_parameter("photographic_dust_active",false)
+		material.set_shader_parameter("photographic_dust_strength",0.0)
 	target_distortion=0.0
 	target_fringe=0.0
 	target_flare=0.0
@@ -246,6 +264,10 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 	# the last flare across the picture. Occlusion transitions ease briefly.
 	flare=lerpf(flare,target_flare,1.0-exp(-clampf(dt,0.0,.12)*12.0)) if on_sensor(sun_uv) else 0.0
 	dirt=flare*.045 if not reduced_backend else 0.0
+	photographic_dust_active=not reduced_backend and is_instance_valid(photographic_dust_mask) and RenderingServer.get_current_rendering_method()=="forward_plus"
+	# Do not leave photo contamination glowing during eased flare occlusion.
+	# The previous procedural expression remains unchanged when not opted in.
+	photographic_dust_strength=minf(flare,target_flare)*.034 if photographic_dust_active else 0.0
 	set_physics_process(is_instance_valid(sun_light) and on_sensor(sun_uv) and direct_sun_strength()>.001)
 	if not on_sensor(sun_uv):
 		sun_clear_fraction=0.0
@@ -260,11 +282,18 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 	material.set_shader_parameter("sun_strength",flare)
 	material.set_shader_parameter("sun_tint",sun_tint)
 	material.set_shader_parameter("dirt_strength",dirt)
+	material.set_shader_parameter("photographic_dust_active",photographic_dust_active)
+	material.set_shader_parameter("photographic_dust_strength",photographic_dust_strength)
 	material.set_shader_parameter("reduced_backend",reduced_backend)
 	rect.visible=absf(distortion)+amount+flare+film_grade_strength>.00008
 
 func snapshot()->Dictionary:
-	return {"profile":last_profile,"visible":is_instance_valid(rect) and rect.visible,"distortion":distortion,"fringe":amount,"flare":flare,"dirt":dirt,"target_distortion":target_distortion,"target_fringe":target_fringe,"target_flare":target_flare,"sun_uv":[sun_uv.x,sun_uv.y],"sun_clear_fraction":sun_clear_fraction,"sun_probes":sun_probe_count,"tier":quality_tier,"reduced_backend":reduced_backend,"film_grade_strength":film_grade_strength,"film_motion":film_motion.snapshot() if is_instance_valid(film_motion) else {}}
+	var result:Dictionary={"profile":last_profile,"visible":is_instance_valid(rect) and rect.visible,"distortion":distortion,"fringe":amount,"flare":flare,"dirt":dirt,"target_distortion":target_distortion,"target_fringe":target_fringe,"target_flare":target_flare,"sun_uv":[sun_uv.x,sun_uv.y],"sun_clear_fraction":sun_clear_fraction,"sun_probes":sun_probe_count,"tier":quality_tier,"reduced_backend":reduced_backend,"film_grade_strength":film_grade_strength,"film_motion":film_motion.snapshot() if is_instance_valid(film_motion) else {}}
+	# Keep legacy/default and explicit-negative telemetry unchanged.
+	if is_instance_valid(photographic_dust_mask):
+		result["photographic_dust_active"]=photographic_dust_active
+		result["photographic_dust_strength"]=photographic_dust_strength
+	return result
 
 # Shared installation/settings contract for visual-only standalone controllers.
 # Explicit renderer defaults and command-line overrides remain deterministic.

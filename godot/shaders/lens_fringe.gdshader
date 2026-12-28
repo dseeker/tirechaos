@@ -9,6 +9,11 @@ uniform vec2 sun_uv=vec2(-2.0);
 uniform float sun_strength : hint_range(0.0,1.0)=0.0;
 uniform vec4 sun_tint : source_color=vec4(1.0,.90,.76,1.0);
 uniform float dirt_strength : hint_range(0.0,0.08)=0.0;
+// Sensor-plane dust derived from a real, public-domain optical reference.
+// This is linear mask data, not a display-sRGB color texture.
+uniform sampler2D photographic_dust_mask : filter_linear, repeat_disable;
+uniform bool photographic_dust_active=false;
+uniform float photographic_dust_strength : hint_range(0.0,0.034)=0.0;
 uniform bool reduced_backend=false;
 uniform float film_grade_strength : hint_range(0.0,1.0)=0.0;
 
@@ -112,11 +117,20 @@ void fragment() {
 			// Stable authored lens-plane contamination, visible only under
 			// strong incident light and local bright/veiling highlights.
 			vec2 lens_plane=(uv-.5)*aspect_vec;
-			float dust=stable_dust(lens_plane,20.0,.19)*.55
-				+stable_dust(lens_plane,9.0,.24)*.45;
 			float highlight=smoothstep(.47,.96,luma(mid)+halo*3.0);
 			float edge=smoothstep(.08,.60,rr);
-			result+=sun_tint.rgb*dirt_strength*energy*dust*highlight*edge;
+			if(photographic_dust_active) {
+				// Crop, rather than stretch, the real 3:2 sensor map. Dirt
+				// stays fixed to the optical plane and only scatters bright light.
+				vec2 span=vec2(min(1.0,aspect/1.5),min(1.0,1.5/aspect));
+				vec2 dust_uv=(uv-.5)*span+.5;
+				float dust=texture(photographic_dust_mask,dust_uv).r;
+				result+=sun_tint.rgb*photographic_dust_strength*energy*dust*highlight*edge;
+			} else {
+				float dust=stable_dust(lens_plane,20.0,.19)*.55
+					+stable_dust(lens_plane,9.0,.24)*.45;
+				result+=sun_tint.rgb*dirt_strength*energy*dust*highlight*edge;
+			}
 		}
 		result+=energy*(sun_tint.rgb*(core+halo)+ghost_color);
 	}
