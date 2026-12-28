@@ -246,6 +246,10 @@ func _apply_target_hits()->void:
 				report["resort_recipe"]=h.body.get_meta("target_recipe")
 				report["resort_assembly_mass_kg"]=h.body.mass
 				report["resort_original_mass_kg"]=h.body.get_meta("resort_original_mass_kg")
+			if h.body.get_meta("light_resort_gear",false):
+				report["light_resort_recipe"]=h.body.get_meta("target_recipe")
+				report["light_resort_assembly_mass_kg"]=h.body.mass
+				report["light_resort_original_mass_kg"]=h.body.get_meta("light_resort_original_mass_kg")
 			_event("physical_target_hit",report)
 	pending_hits.clear()
 func _claim()->void:

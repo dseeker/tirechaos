@@ -16,6 +16,8 @@ var visual:=false
 var _rng:=RandomNumberGenerator.new()
 var occupied:Dictionary={}
 const ResortGear=preload("res://scripts/swiss/swiss_resort_target_family.gd")
+const LightGear=preload("res://scripts/swiss/swiss_light_resort_family.gd")
+var light_gear_sites:Array[Dictionary]=[]
 var resort_gear_sites:Array[Dictionary]=[]
 var resort_landmarks:Node
 
@@ -86,6 +88,9 @@ func configure(terrain:SwissTerrain,show_visuals:bool,landmark_source:Node=null)
 	if ResortGear.allowed():
 		resort_gear_sites=ResortGear.assign_registered(placements,world,resort_landmarks)
 		print("SWISS RESORT GEAR registered sparse replacement sites=",resort_gear_sites.size())
+	if LightGear.allowed():
+		light_gear_sites=LightGear.assign_registered(placements,world,resort_landmarks,resort_gear_sites)
+		print("SWISS LIGHT RESORT GEAR registered sparse replacement sites=",light_gear_sites.size())
 	print("TARGET FIELD authored placements=",source_count)
 func _eligible(p:Vector2)->bool:
 	if world.outside_map(Vector3(p.x,world.height(p.x,p.y),p.y)) or world.in_lake(p.x,p.y):return false
@@ -165,6 +170,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	if preload("res://scripts/whimsical_target_sites.gd").build_rigid(body,spec,world,visual):
 		add_child(body);return body
 	if ResortGear.build_rigid(body,spec,world,visual,resort_landmarks):
+		add_child(body);return body
+	if LightGear.build_rigid(body,spec,world,visual,resort_landmarks):
 		add_child(body);return body
 	# Original target identity/mass/score remain; the optional genuine PBR
 	# scan replaces the primitive sphere and gives it a matching bounded hull.
