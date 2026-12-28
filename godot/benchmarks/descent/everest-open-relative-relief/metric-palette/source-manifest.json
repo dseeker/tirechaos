@@ -1,0 +1,174 @@
+{
+  "schema": "tire-chaos-everest-palette-source-v1",
+  "license": "CC0 1.0",
+  "license_url": "https://polyhaven.com/our-api",
+  "technical_standard": "https://docs.polyhaven.com/en/technical-standards/textures",
+  "role": "Geology-informed analogs only; NOT Everest photographic mapping",
+  "source_cap": 22020096,
+  "planned_bytes": 20281654,
+  "source_files": [
+    {
+      "asset": "marble_cliff_04",
+      "source_scale_m": [
+        12.656517028808594,
+        12.65639877319336
+      ],
+      "channel": "diff",
+      "name": "marble_cliff_04_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_cliff_04/marble_cliff_04_diff_1k.jpg",
+      "bytes": 1026521,
+      "provider_md5": "9ecd75e972387f05ff6d0b4583c5f38f",
+      "sha256": "5ca430dabb5f29790bcf2086763c84566b6c5aaf0bcf65e7aab484d71c33fb7c",
+      "image_mode": "RGB",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_04",
+      "source_scale_m": [
+        12.656517028808594,
+        12.65639877319336
+      ],
+      "channel": "nor_gl",
+      "name": "marble_cliff_04_nor_gl_1k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/marble_cliff_04/marble_cliff_04_nor_gl_1k.png",
+      "bytes": 5712605,
+      "provider_md5": "0901797d1023daffedfbfe8dd3dfeb55",
+      "sha256": "938129ab7710344d4db1027a945cd6487ddcac02e848ecd47ec3156a3febb65f",
+      "image_mode": "RGB",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_04",
+      "source_scale_m": [
+        12.656517028808594,
+        12.65639877319336
+      ],
+      "channel": "rough",
+      "name": "marble_cliff_04_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_cliff_04/marble_cliff_04_rough_1k.jpg",
+      "bytes": 651873,
+      "provider_md5": "2bec03aef35d102e8324621fcf423c06",
+      "sha256": "a90e01a8a1f653aaca3b764023ddb95921f27122eae96e2b03e7b4ffef6e4668",
+      "image_mode": "L",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_04",
+      "source_scale_m": [
+        12.656517028808594,
+        12.65639877319336
+      ],
+      "channel": "disp",
+      "name": "marble_cliff_04_disp_1k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/marble_cliff_04/marble_cliff_04_disp_1k.png",
+      "bytes": 1467209,
+      "provider_md5": "c7dcf988847800db053776aa254b2736",
+      "sha256": "5a5904c83892a0605ea857a05fb876075ea7d15a002045906e5b32f789c4b2bd",
+      "image_mode": "I;16",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_05",
+      "source_scale_m": [
+        20.0020694732666,
+        20.001800537109375
+      ],
+      "channel": "diff",
+      "name": "marble_cliff_05_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_cliff_05/marble_cliff_05_diff_1k.jpg",
+      "bytes": 987798,
+      "provider_md5": "84d207d6f6d8a52c41da48144b951eab",
+      "sha256": "06d39eeb7243e5dd1aa8a5e2f4acb6e62fc3457ceb066bfa73743c977336baa4",
+      "image_mode": "RGB",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_05",
+      "source_scale_m": [
+        20.0020694732666,
+        20.001800537109375
+      ],
+      "channel": "nor_gl",
+      "name": "marble_cliff_05_nor_gl_1k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/marble_cliff_05/marble_cliff_05_nor_gl_1k.png",
+      "bytes": 6468391,
+      "provider_md5": "ea9cc46cdd1f5a483610ec7009363125",
+      "sha256": "5eebef7d078b5c4da89a8e6f962b7f7481b10dcfe78f66bb28f8a4637ca2d04a",
+      "image_mode": "RGBA",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_05",
+      "source_scale_m": [
+        20.0020694732666,
+        20.001800537109375
+      ],
+      "channel": "rough",
+      "name": "marble_cliff_05_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_cliff_05/marble_cliff_05_rough_1k.jpg",
+      "bytes": 550656,
+      "provider_md5": "105bba43b8ddc9a889e41a94ff36f6c9",
+      "sha256": "529a099d6043a228576b84c607d89a8a22967842f0bd66a324cb701c718bc2c4",
+      "image_mode": "L",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "marble_cliff_05",
+      "source_scale_m": [
+        20.0020694732666,
+        20.001800537109375
+      ],
+      "channel": "disp",
+      "name": "marble_cliff_05_disp_1k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/marble_cliff_05/marble_cliff_05_disp_1k.png",
+      "bytes": 1527163,
+      "provider_md5": "37d2dc5682cc393c854021b50f065086",
+      "sha256": "ff42aabd9538c79e6b433b4669c855f4101a7661faf2c2905cb011a1fd3c59ef",
+      "image_mode": "I;16",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "snow_02",
+      "source_scale_m": [
+        2.0,
+        2.0
+      ],
+      "channel": "disp",
+      "name": "snow_02_disp_1k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/snow_02/snow_02_disp_1k.png",
+      "bytes": 1889438,
+      "provider_md5": "ac190f15723eb0850917e8812b7a6808",
+      "sha256": "7ea857f5b1f4c3f4cf99471fbd9e4b5885d25e5e79296a9d9aedd39bbf7035c4",
+      "image_mode": "RGBA",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "read_network_bytes_this_run": 20281654
+}

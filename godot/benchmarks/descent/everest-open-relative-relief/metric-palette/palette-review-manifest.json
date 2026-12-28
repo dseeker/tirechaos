@@ -1,0 +1,126 @@
+{
+  "files": {
+    "marble_cliff_04_albedo_height.png": {
+      "bytes": 2630948,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "34837b36ad036d5a7dda0ff38a26fbdd93f85a597a6b78cc596d9c5cd3b11f2f"
+    },
+    "marble_cliff_04_normal_roughness.png": {
+      "bytes": 2677709,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "5ce86a9cdbb968836a6ece382091924fc21d8e3ed69f4cf2cef42d9b65653700"
+    },
+    "marble_cliff_05_albedo_height.png": {
+      "bytes": 2682032,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "8abc0fc6650c0297b4bbcf8892cdaf98a820eece6e8ba7b556585b42bbba741f"
+    },
+    "marble_cliff_05_normal_roughness.png": {
+      "bytes": 2576073,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "90b57f08900830bcdf01b38af2d184128b17cc9ad3fefc9a95ed4ae106fa9fa4"
+    },
+    "snow_02_height.png": {
+      "bytes": 326543,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "ca6aca27af1e95e981e70a1539d81bfef2c72643b80333f80364afea44d1ea76"
+    },
+    "southwest_summit_shape.png": {
+      "bytes": 33295,
+      "dimensions": [
+        193,
+        193
+      ],
+      "sha256": "514575c95e048fbce69048e4c3dab038c0701c21b6f1c8a7c4d58cca8495a22c"
+    },
+    "summit_shape.png": {
+      "bytes": 57467,
+      "dimensions": [
+        193,
+        193
+      ],
+      "sha256": "a3db84c15a845994a058593a7b1d31581464c3a55c92ae8d3a9cf5b30975066e"
+    },
+    "uncovered_shape.png": {
+      "bytes": 224,
+      "dimensions": [
+        193,
+        193
+      ],
+      "sha256": "a2133d7b5a8eb81505da3afbb2284335be5412dade21419a809b9942752a5b52"
+    },
+    "western_ridge_shape.png": {
+      "bytes": 65972,
+      "dimensions": [
+        193,
+        193
+      ],
+      "sha256": "5f444fc2acf8a44f52a51ddbdc941a7cd155715b2d2c4c1d5a1b709c9edb593b"
+    }
+  },
+  "height_normalization": {
+    "marble_cliff_04": [
+      37251.0,
+      53473.0
+    ],
+    "marble_cliff_05": [
+      49694.0,
+      58060.0
+    ],
+    "snow_02": [
+      105.0,
+      178.0
+    ]
+  },
+  "quality_pack_sha256": "30f1adc11c99be922cd7f840fecd3d07b1ee06a24e7178aa3552b6843d66c766",
+  "relative_sha256": "5be6b9d43a7316fccbd227f73e4aef960e828098204301941857c25a3619daab",
+  "schema": "tire-chaos-everest-isolated-palette-v1",
+  "source_manifest_sha256": "767f829f09406ef44e9b0d77fa05d8184dc55273d2b3b8dc8541f573cf0c28ce",
+  "source_role": "Geology-informed analog material; NOT mapped facies",
+  "tiles": {
+    "southwest_summit": {
+      "active_posts": 13871,
+      "full_posts": 6420,
+      "qualified_shape_posts": 15645,
+      "slope15_above60_posts": 686,
+      "strong_concavity_posts": 4306
+    },
+    "summit": {
+      "active_posts": 24692,
+      "full_posts": 17129,
+      "qualified_shape_posts": 26174,
+      "slope15_above60_posts": 1996,
+      "strong_concavity_posts": 8791
+    },
+    "uncovered": {
+      "active_posts": 0,
+      "full_posts": 0,
+      "qualified_shape_posts": 0,
+      "slope15_above60_posts": 0,
+      "strong_concavity_posts": 0
+    },
+    "western_ridge": {
+      "active_posts": 30896,
+      "full_posts": 25390,
+      "qualified_shape_posts": 31829,
+      "slope15_above60_posts": 4014,
+      "strong_concavity_posts": 10586
+    }
+  },
+  "topographic_role": "Actual native4m source sampled 5m, relative slope and concavity only; datum unresolved"
+}

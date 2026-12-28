@@ -1,0 +1,180 @@
+{
+  "same_geometry": true,
+  "same_camera": true,
+  "native_software": true,
+  "visual_acceptance": "human review required",
+  "views": {
+    "close": {
+      "summit": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 5.077779063786008,
+        "changed_pixels_percent": 39.998842592592595,
+        "luma_std": [
+          21.740870912124656,
+          19.396637995139944
+        ],
+        "frame_sha256": [
+          "19199d6889f4cfe8f8cc651a849c168f9e1b479fd85d725e48d1c198680bd690",
+          "0579d2d7763d1144e5e109d4f5a4f2412fff176e7b41a4269d33e2562360f300"
+        ],
+        "draw_calls": [
+          14,
+          14
+        ],
+        "primitives": [
+          78304,
+          78304
+        ]
+      },
+      "southwest_summit": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 9.006722608024692,
+        "changed_pixels_percent": 51.10050154320987,
+        "luma_std": [
+          15.273668929257369,
+          14.505129382015994
+        ],
+        "frame_sha256": [
+          "aac8accf5efcbadb574203cc20c3d2be54bb7db97c3a969f700fcf7b78788d7b",
+          "6070738fbfe4999878ffa8b6d8dc5918bd105fb23db056cdf6148c3211b41e6a"
+        ],
+        "draw_calls": [
+          17,
+          17
+        ],
+        "primitives": [
+          152736,
+          152736
+        ]
+      },
+      "western_ridge": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 3.4238271604938273,
+        "changed_pixels_percent": 56.94097222222222,
+        "luma_std": [
+          39.40018242041309,
+          38.19010857599652
+        ],
+        "frame_sha256": [
+          "d8c8a05728f9f1bec1141d4660d71d775011e3717740753c34cd9d6178f4fcab",
+          "870e69c18137566058ab459992ffb8a0e7ae7b488faf021f1296a9f7c180e281"
+        ],
+        "draw_calls": [
+          6,
+          6
+        ],
+        "primitives": [
+          75488,
+          75488
+        ]
+      },
+      "uncovered": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 0.0,
+        "changed_pixels_percent": 0.0,
+        "luma_std": [
+          21.795900784269495,
+          21.795900784269495
+        ],
+        "frame_sha256": [
+          "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+          "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a"
+        ],
+        "draw_calls": [
+          3,
+          3
+        ],
+        "primitives": [
+          74432,
+          74432
+        ]
+      }
+    },
+    "medium": {
+      "summit": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 0.09924961419753087,
+        "changed_pixels_percent": 1.2783564814814816,
+        "luma_std": [
+          23.08921191419805,
+          23.05510413892526
+        ],
+        "frame_sha256": [
+          "fd8ace2e09174ebbbc3e83557912ab5db9f27e4f29a478d46ef478e534fd5a9d",
+          "2659fc69dd23dc7b6ccf851fee7c18f7bba07275b642891242c14bc91ce4f3fc"
+        ],
+        "draw_calls": [
+          15,
+          15
+        ],
+        "primitives": [
+          152032,
+          152032
+        ]
+      },
+      "southwest_summit": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 2.4458584104938272,
+        "changed_pixels_percent": 17.7397762345679,
+        "luma_std": [
+          10.509045712629055,
+          11.044194586781773
+        ],
+        "frame_sha256": [
+          "558a8529cc3e1613d6721b26200fc651e65a53288486ec50d5692259883e8f68",
+          "779364ef02936e6a132fa36c8c501cdeffd96b8b94f81add49bf0630b348bdcc"
+        ],
+        "draw_calls": [
+          18,
+          18
+        ],
+        "primitives": [
+          153088,
+          153088
+        ]
+      },
+      "western_ridge": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 0.5046829989711934,
+        "changed_pixels_percent": 9.59837962962963,
+        "luma_std": [
+          35.16240239640086,
+          35.00765587070129
+        ],
+        "frame_sha256": [
+          "e83ff1a1d6058a3737b8b55e9289e4d7681a3a82fbeef549be542a299917246f",
+          "b313ad4a754d798ba47e5dba272df10b1a854e56b230b6dc8c9a567529a2f79b"
+        ],
+        "draw_calls": [
+          11,
+          11
+        ],
+        "primitives": [
+          77248,
+          77248
+        ]
+      },
+      "uncovered": {
+        "prior_quality_exact": true,
+        "mean_rgb_diff_8bit": 0.0,
+        "changed_pixels_percent": 0.0,
+        "luma_std": [
+          21.795900784269495,
+          21.795900784269495
+        ],
+        "frame_sha256": [
+          "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a",
+          "ba2b62a2e9d317218f9bf3ba31331c17605eb84c761396298f8318107da9036a"
+        ],
+        "draw_calls": [
+          3,
+          3
+        ],
+        "primitives": [
+          74432,
+          74432
+        ]
+      }
+    }
+  }
+}
