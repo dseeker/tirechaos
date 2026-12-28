@@ -1,0 +1,65 @@
+name: Cameraman sweep recovery focused actual native contracts
+on:
+  push:
+    branches: ['godot/future-cameraman-sweep-recovery-qa']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [active,negative]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify exact candidate runtime source
+        run: |
+          test "$(git rev-parse HEAD^)" = b9c5bc61f59a9c1dcd13fbafa58245a2de0b2055
+          test "$(git hash-object godot/scripts/cameraman_formation_backend.gd)" = c4e61a0d1747418c9e6cc2a537f695ba50fe9b4d
+          test "$(git hash-object godot/scripts/formation_drone.gd)" = 3467ed848efbe8805d0fadcb0314b2ffff82f9b2
+          test "$(git hash-object godot/tests/cameraman_sweep_safety_qa.gd)" = 12abf27b021aaeda10b69d520638a473008f6ba1
+      - name: Check exact upstream code and original notice
+        run: |
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path("godot/addons/cameraman")
+          pin=json.loads((p/"PIN.json").read_text())
+          assert pin["commit"]=="abfabd2dd07f2547b009dc0aabdbf643ecb4b6a2"
+          for item in pin["files"]:
+            f=p/"LICENSE.upstream" if item["path"]=="LICENSE" else Path("godot")/item["path"]
+            data=f.read_bytes()
+            assert len(data)==item["bytes"] and hashlib.sha256(data).hexdigest()==item["sha256"]
+            assert hashlib.sha1(("blob "+str(len(data))).encode()+bytes([0])+data).hexdigest()==item["git_blob"],f
+          print("EXACT UPSTREAM ADDON BLOBS",len(pin["files"]),"MIT",pin["commit"])
+          PY
+      - name: Set checked engine paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Import and run actual game regressions
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          bash godot/tools/install_godot_ci.sh
+          suite='${{ matrix.suite }}'
+          export CAMERAMAN_QA_ARGS="--camera-cameraman-formation"
+          if [[ "$suite" == negative ]]; then export CAMERAMAN_QA_ARGS="--camera-cameraman-formation --no-camera-cameraman-formation"; fi
+          case "$suite" in
+            active) tests=(cameraman_sweep_safety formation_modes avalanche_camera everest_director moving_crate_camera impact_whole_tire_framing skate_modes ground_eye_camera ready_camera_aim_sweep) ;;
+            negative) tests=(cameraman_sweep_safety formation_modes skate_modes ground_eye_camera) ;;
+          esac
+          python3 godot/tests/run_cameraman_qa.py --godot "$GODOT_CI_BIN/godot" --out review --timeout 1500 --only "${tests[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cameraman-recovery-native-${{ matrix.suite }}
+          path: review/
