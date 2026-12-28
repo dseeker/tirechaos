@@ -1138,6 +1138,14 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 		event("score",{"target":target.target_id,"target_type":target.display_name(),"points":points,"combo":combo,"multiplier":multiplier,"direct":data.direct,"score":stage_score,"position":LabTrace.vec(point)})
 		challenges.target_hit(self,target,data.direct)
 	var measured:Dictionary={"target":target.target_id,"kind":"steel_barrel" if body.is_barrel else "timber_crate","direct":data.direct,"first_scored_hit":new_hit,"source_mass_kg":actor.mass,"body_mass_kg":body.mass,"impulse_ns":data.impulse_ns,"relative_energy_estimate_j":data.relative_energy_j,"body_before":LabTrace.vec(data.body_before),"body_after":LabTrace.vec(data.body_after),"body_spin":LabTrace.vec(data.body_spin),"dent_depth_m":data.get("dent_depth_m",0.0),"evidence_type":data.evidence_type,"position":LabTrace.vec(point),"visual_dent_rigid_collider":body.is_barrel}
+	if body.plastic_review:
+		measured["visual_dent_rigid_collider"]=body.plastic_revision==0
+		measured["plastic_collision_proxy"]="bounded_rigid_height_bands" if body.plastic_revision>0 else "original_cylinder"
+		measured["plastic_normal_impulse_ns"]=data.get("plastic_normal_impulse_ns",0.0)
+		measured["plastic_normal_energy_estimate_j"]=data.get("plastic_normal_energy_estimate_j",0.0)
+		measured["plastic_revision"]=body.plastic_revision
+		measured["plastic_clipped_bands"]=body.plastic_clipped_bands
+		measured["plastic_state_preserved"]=body.plastic_state_preserved
 	measured.fracture_gate=gate
 	event("career_moving_prop_impact",measured)
 	if gate.stud_assisted:event("fitting_stud_moving_crate_yield",{"target":target.target_id,"original_yield_j":24.0,"yield_j":gate.threshold_j,"relative_energy_j":gate.relative_energy_j,"impulse_ns":gate.impulse_ns,"measured_tread_work_j":gate.measured_tread_work_j,"score_boost":false})
@@ -1541,7 +1549,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(body) and p.distance_squared_to(body.global_position)<pow(body.radius_m*2.0+2.0,2.0):body.observe_manifolds(tire)
 	top_speed=maxf(top_speed,v.length())
 	pre_contact_speed=v.length()
-	if DescentTarget.MovingProp.enabled():tire.set_meta("career_pre_impact_v",v)
+	if DescentTarget.MovingProp.enabled() or DescentTarget.MovingProp.plastic_enabled():tire.set_meta("career_pre_impact_v",v)
 	pre_contact_spin=tire.angular_velocity
 	if v.length()>0.4: pre_contact_dir=v.normalized()
 	if exploration_mode:distance=maxf(distance,Vector2(p.x,p.z).distance_to(exploration_run_origin))

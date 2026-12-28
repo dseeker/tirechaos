@@ -107,7 +107,7 @@ func _ready() -> void:
 	# WIP only: real ordinary crates and barrels displace under the solver
 	# even below the material yield threshold. Catalog objects retain their
 	# separately authored finite-fragment behavior until reviewed.
-	if kind in [0,1] and prop_catalog_id.is_empty() and MovingProp.enabled():
+	if prop_catalog_id.is_empty() and MovingProp.use_for_kind(kind):
 		var game=get_parent().get_parent().get_parent()
 		if is_instance_valid(game) and "next_gen_career" in game and game.next_gen_career:
 			collision_layer=0;collision_mask=0

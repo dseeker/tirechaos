@@ -1,9 +1,13 @@
 class_name CareerMovableProp
 extends RigidBody3D
 ## Real finite Jolt body; steel shell dents are persistent VISUAL plastic
-## deformation. The rigid cylinder collider does not physically crumple.
+## deformation. Legacy preserves its cylinder; the optional plastic review
+## installs conservative local rigid contact bands after a genuine impact.
 signal solver_contact(data:Dictionary)
 const FLAG="--career-moving-props"
+const PLASTIC_FLAG="--career-plastic-barrel-review"
+const PLASTIC_NEGATIVE="--no-career-plastic-barrel-review"
+const PlasticProxy=preload("res://scripts/plastic_barrel_proxy.gd")
 const BARREL_RADIUS=.42
 const BARREL_HEIGHT=1.0
 const BARREL_MASS=19.0
@@ -26,8 +30,20 @@ var dents:Array[Dictionary]=[]
 var pieces:Array[Dictionary]=[]
 var original_material:Material
 var physical_contact_count:=0
+var plastic_review:=false
+var plastic_revision:=0
+var plastic_clipped_bands:=0
+var plastic_state_preserved:=true
+var plastic_shapes:Array[CollisionShape3D]=[]
 
 static func enabled()->bool:return FLAG in OS.get_cmdline_user_args()
+
+static func plastic_enabled()->bool:
+	var args:=OS.get_cmdline_user_args()
+	return PLASTIC_FLAG in args and PLASTIC_NEGATIVE not in args
+
+static func use_for_kind(kind:int)->bool:
+	return kind in [0,1] and (enabled() or (kind==1 and plastic_enabled()))
 
 static func crate_panels()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
@@ -57,9 +73,16 @@ static func crate_inertia()->Vector3:
 
 func setup(barrel:bool,material:Material)->void:
 	is_barrel=barrel
+	plastic_review=barrel and plastic_enabled()
 	original_material=material
 	mass=BARREL_MASS if barrel else CRATE_MASS
 	inertia=Vector3(mass*(BARREL_RADIUS*BARREL_RADIUS*.5+BARREL_HEIGHT*BARREL_HEIGHT/12.),mass*BARREL_RADIUS*BARREL_RADIUS,mass*(BARREL_RADIUS*BARREL_RADIUS*.5+BARREL_HEIGHT*BARREL_HEIGHT/12.)) if barrel else crate_inertia()
+	# The original cylinder's center is the origin. Keep that mass center
+	# and the existing explicit inertia through the asymmetric plastic proxy;
+	# this bounded model does not simulate material redistribution.
+	if plastic_review:
+		center_of_mass_mode=RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+		center_of_mass=Vector3.ZERO
 	freeze=true;continuous_cd=true;contact_monitor=true;max_contacts_reported=16
 	collision_layer=2;collision_mask=1|2|4|8
 	linear_damp=.06;angular_damp=.08
@@ -73,6 +96,7 @@ func setup(barrel:bool,material:Material)->void:
 	else:
 		var box:=BoxShape3D.new();box.size=CRATE_SIZE;c.shape=box
 	add_child(c)
+	if plastic_review:plastic_shapes.append(c)
 	if barrel:
 		shell=MeshInstance3D.new();shell.name="PlasticDentVisual";shell.material_override=material
 		add_child(shell);rebuild_shell()
@@ -105,7 +129,8 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 	for i in state.get_contact_count():
 		var actor:=state.get_contact_collider_object(i) as RigidBody3D
 		if not _is_actor(actor):continue
-		var j:=state.get_contact_impulse(i).length()
+		var impulse_vector:=state.get_contact_impulse(i)
+		var j:=impulse_vector.length()
 		if j<.045 or j<=float(best.get("impulse_ns",0.0)):continue
 		var now:=Engine.get_physics_frames()
 		if now-int(last_actor_ticks.get(actor.get_instance_id(),-999))<12:continue
@@ -122,6 +147,18 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 			"relative_speed":relative_v.length(),"contact":point,"local_contact":state.transform.affine_inverse()*point,
 			"body_before":prev_v,"body_after":state.linear_velocity,"body_spin":state.angular_velocity,
 			"pose":state.transform,"evidence_type":"solver_manifold"}
+		if plastic_review:
+			# get_contact_local_position() is world-coordinate in Godot 4.8.
+			# Only the measured impulse along the shell's radial side normal
+			# and estimated closing energy contribute to inward plastic yield.
+			# A cap hit or glancing/separating motion cannot dent the side.
+			var local:Vector3=best.local_contact
+			var radial:=Vector3(local.x,0.,local.z)
+			var eligible:=absf(local.y)<.42 and radial.length()>=.24
+			var outward:Vector3=state.transform.basis*radial.normalized() if eligible else Vector3.ZERO
+			var normal_speed:=maxf(0.,-relative_v.dot(outward))
+			best["plastic_normal_impulse_ns"]=absf(impulse_vector.dot(outward))
+			best["plastic_normal_energy_estimate_j"]=.5*reduced*normal_speed*normal_speed
 	prev_v=state.linear_velocity;prev_w=state.angular_velocity
 	if is_instance_valid(source):prior_source_velocity=source.linear_velocity
 	if not best.is_empty():
@@ -132,8 +169,65 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 func _deliver(data:Dictionary)->void:
 	if retired or parked:return
 	if is_barrel:
-		data["dent_depth_m"]=dent(data.local_contact,data.impulse_ns,data.relative_energy_j)
+		if plastic_review:
+			# _deliver is deferred from _integrate_forces; collider replacement
+			# is outside the solver callback. The first contact already happened
+			# against the unchanged cylinder. No transform or velocity writes.
+			data["dent_depth_m"]=_plastic_dent(data.local_contact,float(data.get("plastic_normal_impulse_ns",0.)),float(data.get("plastic_normal_energy_estimate_j",0.)))
+			data["plastic_revision"]=plastic_revision
+			data["plastic_clipped_bands"]=plastic_clipped_bands
+			data["plastic_state_preserved"]=plastic_state_preserved
+		else:data["dent_depth_m"]=dent(data.local_contact,data.impulse_ns,data.relative_energy_j)
 	solver_contact.emit(data)
+
+func _plastic_dent(local:Vector3,impulse:float,energy:float)->float:
+	if not plastic_review or not local.is_finite() or not is_finite(impulse) or not is_finite(energy) or impulse<.08 or energy<.08:return 0.
+	var angle:=atan2(local.z,local.x)
+	var y:=clampf(local.y,-.40,.40)
+	var depth:=clampf(sqrt(energy)*.009+impulse*.0012,.003,BARREL_RADIUS*.28)
+	var width:=clampf(.23+sqrt(energy)*.013,.23,.90)
+	# Merge repeat hits only at the actual nearby patch. If the bounded
+	# eight-patch budget is spent, retain old damage rather than repaint it
+	# at an unrelated new location or report a phantom deformation.
+	var nearest:=-1
+	var distance:=INF
+	for i in dents.size():
+		var patch:Dictionary=dents[i]
+		var d:=pow(wrapf(angle-float(patch.angle),-PI,PI)/maxf(width,float(patch.width)),2.)+pow((y-float(patch.y))/(.14+maxf(width,float(patch.width))*.14),2.)
+		if d<.5 and d<distance:nearest=i;distance=d
+	if nearest>=0:
+		var patch:Dictionary=dents[nearest]
+		if depth<=float(patch.depth) and width<=float(patch.width):return 0.
+		patch.depth=maxf(float(patch.depth),depth);patch.width=maxf(float(patch.width),width)
+	elif dents.size()<8:dents.append({"angle":angle,"y":y,"depth":depth,"width":width})
+	else:return 0.
+	rebuild_shell()
+	_rebuild_plastic_proxy()
+	return depth
+
+func _rebuild_plastic_proxy()->void:
+	var bands:=PlasticProxy.make_bands(BARREL_RADIUS,BARREL_HEIGHT,dents)
+	var clipped:=0
+	for band in bands:
+		if band.clipped:clipped+=1
+	# Avoid replacing the exact cylinder for a sub-4mm contact approximation.
+	if clipped==0:return
+	var replacements:Array[CollisionShape3D]=[]
+	for band in bands:
+		var collider:=CollisionShape3D.new();collider.shape=band.shape;collider.position.y=band.y
+		replacements.append(collider)
+	var prior_pose:=global_transform
+	var prior_linear:=linear_velocity
+	var prior_angular:=angular_velocity
+	var prior_mass:=mass
+	var prior_inertia:=inertia
+	for old in plastic_shapes:
+		remove_child(old);old.queue_free()
+	for replacement in replacements:add_child(replacement)
+	plastic_shapes=replacements
+	plastic_clipped_bands=clipped
+	plastic_revision+=1
+	plastic_state_preserved=plastic_state_preserved and global_transform==prior_pose and linear_velocity==prior_linear and angular_velocity==prior_angular and mass==prior_mass and inertia==prior_inertia
 
 # Barrel dent is derived from actual solver impulse and local position; caps
 # preserve ring silhouette and the original rigid collision envelope.
