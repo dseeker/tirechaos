@@ -69,16 +69,40 @@ func run()->void:
 	await key(KEY_F12)
 	check(settings.panel.visible and paused and focused()==settings.controls["master"],"F12 from focused hub opens settings and master focus")
 	var setting_first:Control=settings.controls["master"]
-	var visited:Dictionary={}
-	var setting_count:=2
+	# Verify the actual visible controls in visual order, including all
+	# three footer actions. Never infer the count from the old two-button
+	# layout or read the focus links to manufacture the expected traversal.
+	var setting_order:Array[Control]=[]
 	for control in settings.controls.values():
-		if control is Control and control.focus_mode!=Control.FOCUS_NONE:setting_count+=1
-	for i in setting_count:
+		if control is Control and control.focus_mode!=Control.FOCUS_NONE:setting_order.append(control)
+	var footer:Control=settings.experimental_button.get_parent()
+	var restore:=footer.get_child(0) as Button if footer.get_child_count()>0 else null
+	check(is_instance_valid(restore) and restore.text=="RESTORE DEFAULTS" and footer.get_child_count()==3 and footer.get_child(1)==settings.experimental_button and footer.get_child(2)==settings.return_button,"actual visible settings footer has Restore Defaults, Experimental Features and Return in visual order")
+	if not is_instance_valid(restore):quit(1);return
+	setting_order.append(restore);setting_order.append(settings.experimental_button);setting_order.append(settings.return_button)
+	check(setting_order[0]==setting_first and setting_order.size()>3,"actual complete settings order starts with master volume")
+	var visited:Dictionary={}
+	for i in setting_order.size():
 		var focus:=focused()
-		check(is_instance_valid(focus) and settings.panel.is_ancestor_of(focus),"settings Tab stays inside top modal "+str(i))
+		check(is_instance_valid(focus) and settings.panel.is_ancestor_of(focus) and settings.settings_column.is_ancestor_of(focus) and focus.is_visible_in_tree() and focus==setting_order[i] and not visited.has(focus),"settings Tab stays inside top modal at exact visual control "+str(i)+" "+str(setting_order[i].name))
 		visited[focus]=true
 		await key(KEY_TAB)
-	check(focused()==setting_first and visited.size()==setting_count,"settings keyboard cycle covers each control and returns")
+	check(focused()==setting_first and visited.size()==setting_order.size(),"settings keyboard cycle covers each control and returns")
+	await key(KEY_TAB,true)
+	check(focused()==settings.return_button,"settings Shift+Tab wraps from master to actual Return action")
+	await key(KEY_TAB,true)
+	check(focused()==settings.experimental_button,"settings Shift+Tab reaches actual Experimental Features action")
+	await key(KEY_ENTER)
+	var experiment_first:Control
+	for feature in settings.experimental_controls.values():
+		if not feature.disabled:experiment_first=feature;break
+	check(settings.panel.visible and settings.experimental_visible and not settings.settings_column.visible and paused and is_instance_valid(experiment_first) and focused()==experiment_first,"actual keyboard Enter opens Experimental Features and focuses first enabled switch")
+	await key(KEY_ESCAPE)
+	check(settings.panel.visible and not settings.experimental_visible and settings.settings_column.visible and paused and focused()==settings.experimental_button,"actual Escape leaves experiments and restores exact prior settings action")
+	await key(KEY_TAB)
+	check(focused()==settings.return_button,"settings Tab advances to Return after experiments close")
+	await key(KEY_TAB)
+	check(focused()==setting_first,"settings Tab returns to master after experiments close")
 	await key(KEY_F8)
 	check(settings.panel.visible and nav.hub.visible and paused,"F8 does not change hidden underlying mode while settings is open")
 	var quality:OptionButton=settings.controls["quality"]
