@@ -54,8 +54,8 @@ with tempfile.TemporaryDirectory() as td:
                 def click(logical,status):page.mouse.click(*point(logical,status))
                 def center(rect):return [rect[0]+rect[2]/2,rect[1]+rect[3]/2]
                 def check_hero(s,wide):
-                    h=s['map_hero'];assert h['source']==[1280,356] and s['map_mode_focus']==0
-                    assert (0.20<h['anchor_left']<.40 and h['visible_source_y'][0]<62) if wide else abs(h['anchor_left'])<.00001,h
+                    h=s['map_hero'];assert h['source']==[1024,284] and s['map_mode_focus']==0
+                    assert (0.20<h['anchor_left']<.40 and h['visible_source_y'][0]/h['source'][1]<62/356) if wide else abs(h['anchor_left'])<.00001,h
                     assert all(inside(h[k],s['map_viewport']) for k in ('hero','cta','title')),h
                 def check_controls(s,keys,label):
                     for key in keys:

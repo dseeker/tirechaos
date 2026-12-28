@@ -1,0 +1,29 @@
+name: Optional ultrawide screen map browser retake
+on:
+  push:
+    branches: ['godot/optional-ultrawide-screen-map-web-qa']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Same exported PCK actual public Chromium major screen map
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git rev-parse HEAD | tee review/commit.txt
+          python3 godot/tools/build_web.py --godot "$HOME/.local/bin/godot" --output "$RUNNER_TEMP/web" --world-preview 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/web/build-manifest.json" review/
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          timeout 5400 python3 godot/tools/qa_ultrawide_screen_map_browser.py "$RUNNER_TEMP/web" review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultrawide-screen-map-browser-actual
+          path: review/
