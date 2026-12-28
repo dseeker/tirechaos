@@ -169,19 +169,19 @@ func configure(p:HighlandSurveyTerrain,a:HighlandSurveyArt,r:RegionalTerrainStre
   if(mesh_edge<.05||!highland_owned_tile(ivec2(floor((v_vertex.xz-highland_visual_extent.xy)/160.))))discard;
  """
  var suffix:="""
-  vec2 outer_margin=min(v_vertex.xz-highland_visual_extent.xy,highland_visual_extent.zw-v_vertex.xz);
-  float inner_margin=length(v_vertex.xz-clamp(v_vertex.xz,highland_contact_bounds.xy,highland_contact_bounds.zw));
-  float fade=smoothstep(0.0,64.0,min(min(min(outer_margin.x,outer_margin.y),inner_margin),highland_owner_edge(v_vertex.xz)));
-  // Shared original source PBR on the complementary edge. Native plugin
-  // assets and controls become fully visible only beyond transition band.
-  if(fade<.99999){
-   vec3 hn=source_legacy_normal(v_vertex,w_normal,length(VERTEX));
-   vec3 col,arm,delta;float footprint=max(length(dFdx(v_vertex)),length(dFdy(v_vertex)));
-   scan_palette(v_vertex,hn,source_weights(v_vertex),texture(geom_exposure,source_uv(v_vertex.xz)),texture(plant_likelihood,source_uv(v_vertex.xz)),footprint,col,arm,delta);
-   ALBEDO=mix(col,ALBEDO,fade);ROUGHNESS=mix(clamp(arm.g,.35,1.),ROUGHNESS,fade);SPECULAR=mix(.5,SPECULAR,fade);AO=mix(arm.r,AO,fade);
-   NORMAL=normalize(mix(mat3(VIEW_MATRIX)*normalize(hn+delta),NORMAL,fade));NORMAL_MAP_DEPTH*=fade;
-  }
+  // The actual matched native views showed flat gray and pale patches
+  // where the four-role native material took over. The original verified
+  // eight-layer projected photographic palette remains the sole visible
+  // material across all owned tiles, not merely their edge.
+  // Terrain3D still owns the qualified visual geometry, exact source
+  // heightmap, and source control/asset data. Collision remains original.
+  vec3 hn=source_legacy_normal(v_vertex,w_normal,length(VERTEX));
+  vec3 col,arm,delta;float footprint=max(length(dFdx(v_vertex)),length(dFdy(v_vertex)));
+  scan_palette(v_vertex,hn,source_weights(v_vertex),texture(geom_exposure,source_uv(v_vertex.xz)),texture(plant_likelihood,source_uv(v_vertex.xz)),footprint,col,arm,delta);
+  ALBEDO=col;ROUGHNESS=clamp(arm.g,.35,1.);METALLIC=0.;SPECULAR=.5;AO=arm.r;AO_LIGHT_AFFECT=0.;
+  NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(hn+delta));NORMAL_MAP=vec3(.5,.5,1.);NORMAL_MAP_DEPTH=0.;
  """
+
  var safe_code:=Terrain3DInvalidRegionGuard.apply_generated(shader.code)
  if safe_code.is_empty():return _fail("pinned generated shader invalid-region safety markers mismatch")
  shader.code=safe_code.replace(vertex_entry,geometry_header).replace(geometry_set,vertex_fix).replace(entry,insert).replace(end,end+suffix)
@@ -286,4 +286,4 @@ func uses_plugin_visual(q:Vector2)->bool:
  var k:=Vector2i(floori(grid.x),floori(grid.y));var local:=(grid-Vector2(k))*TILE
  return eligible_tiles.has(k) and minf(minf(local.x,TILE-local.x),minf(local.y,TILE-local.y))>=.05
 func snapshot()->Dictionary:
- return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"pinned_invalid_region_guard":true,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}
+ return {"enabled":enabled,"status":status,"source_hash":SOURCE_HASH,"archive_sha256":ARCHIVE_HASH,"regions":terrain.data.get_regions_active().size() if enabled else 0,"collision_mode":int(terrain.collision.mode) if enabled else -1,"spacing_m":SPACING,"guard":str(guard),"guard_updates":guard_updates,"source_post_parity_max_m":parity_max,"role_base_counts":Array(roles),"source_packed_role_hashes":packed_hashes,"build_ms":build_ms,"original_physics_authority":true,"native_texture_height_displacement":false,"visible_material_authority":"verified_original_eight_layer_palette","eligible_source_tiles":eligible_tiles.size(),"retained_source_tiers":retained_tiers,"eligible_source_max_p95_4m":source_max_eligible_p95,"eligible_source_max_error_4m":source_max_eligible_error,"native_mesh_size":160,"native_max_lod_spacing_m":8.0,"source_edge_plateau_m":12.0,"pinned_invalid_region_guard":true,"uniform_acceptance_evidence":"official_storage_headless" if DisplayServer.get_name()=="headless" else "active_native_readback"}
