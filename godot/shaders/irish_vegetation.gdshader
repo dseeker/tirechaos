@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled,diffuse_burley,specular_schlick_ggx;
 uniform sampler2D plant_color:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D plant_padded_color:source_color,filter_linear_mipmap_anisotropic;
+uniform bool use_padded_plant_color=false;
 uniform sampler2D plant_normal:hint_normal,filter_linear_mipmap_anisotropic;
 uniform sampler2D plant_orm:filter_linear_mipmap_anisotropic;
 uniform float wind_clock=0.0;
@@ -31,6 +33,9 @@ void vertex(){
 }
 void fragment(){
  vec4 tex=texture(plant_color,UV);
+ // The original alpha and its .42-preserved mips remain authoritative.
+ // Only RGB is supplied by the existing nearest-valid source padding.
+ if(use_padded_plant_color)tex.rgb=texture(plant_padded_color,UV).rgb;
  // Real photographed alpha silhouette; no grey transparent cards.
  ALPHA=tex.a;
  ALPHA_SCISSOR_THRESHOLD=.42;

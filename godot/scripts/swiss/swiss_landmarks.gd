@@ -44,6 +44,7 @@ var mid_forest:MultiMeshInstance3D
 var near_trunks_visual:MultiMeshInstance3D
 var grass_batch:MultiMeshInstance3D
 var grass_material:ShaderMaterial
+var grass_padded_atlas_active:=false
 var grass_mesh:Mesh
 var grass_anchor:=Vector3.ZERO
 var near_ids:Dictionary={}
@@ -441,6 +442,7 @@ func _configure_grass()->void:
 	grass_material=ShaderMaterial.new()
 	grass_material.shader=preload("res://shaders/irish_vegetation_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/irish_vegetation.gdshader")
 	grass_material.set_shader_parameter("plant_color",preload("res://assets/irish_surface/grass_medium_02_color.png"))
+	grass_padded_atlas_active=IrishMeadowArt.configure_padded_grass(grass_material,"grass_medium_02")
 	if not WebProfile.compatibility():
 		grass_material.set_shader_parameter("plant_normal",preload("res://assets/irish_surface/grass_medium_02_normal.jpg"))
 		grass_material.set_shader_parameter("plant_orm",preload("res://assets/irish_surface/grass_medium_02_orm.jpg"))
@@ -535,4 +537,4 @@ func _process(delta:float)->void:
 	wind_clock+=delta/maxf(.05,Engine.time_scale)
 	grass_material.set_shader_parameter("wind_clock",wind_clock);grass_material.set_shader_parameter("tire_position",grass_subject if grass_subject.is_finite() else Vector3(-999,-999,-999));grass_material.set_shader_parameter("tire_motion",1.0)
 func art_snapshot()->Dictionary:
-	return {"architecture_base_triangles":architecture.base_triangles,"architecture_detail_triangles":architecture.detail_triangles,"foliage_lod":foliage_lod_stats,"near_fir_faces":near_fir_faces,"mid_fir_faces":mid_fir_faces,"near_fir_count":near_forest.multimesh.visible_instance_count if is_instance_valid(near_forest) else 0,"mid_fir_count":mid_forest.multimesh.visible_instance_count if is_instance_valid(mid_forest) else 0,"peak_near":peak_near_firs,"peak_mid":peak_mid_firs,"grass_faces":grass_faces,"grass_count":grass_count,"max_grass_update_ms":max_grass_update_ms,"max_grass_slice_ms":max_grass_slice_ms,"max_grass_upload_ms":max_grass_upload_ms,"peak_grass_build_slices":peak_grass_build_slices,"tree_sites":tree_count,"additional_woodland_sites":forest_fill_count,"active_trunks":active_trunks.size(),"roof_and_house_footprints":"unchanged"}
+	return {"architecture_base_triangles":architecture.base_triangles,"architecture_detail_triangles":architecture.detail_triangles,"foliage_lod":foliage_lod_stats,"near_fir_faces":near_fir_faces,"mid_fir_faces":mid_fir_faces,"near_fir_count":near_forest.multimesh.visible_instance_count if is_instance_valid(near_forest) else 0,"mid_fir_count":mid_forest.multimesh.visible_instance_count if is_instance_valid(mid_forest) else 0,"peak_near":peak_near_firs,"peak_mid":peak_mid_firs,"grass_faces":grass_faces,"grass_count":grass_count,"grass_padded_atlas_active":grass_padded_atlas_active,"max_grass_update_ms":max_grass_update_ms,"max_grass_slice_ms":max_grass_slice_ms,"max_grass_upload_ms":max_grass_upload_ms,"peak_grass_build_slices":peak_grass_build_slices,"tree_sites":tree_count,"additional_woodland_sites":forest_fill_count,"active_trunks":active_trunks.size(),"roof_and_house_footprints":"unchanged"}

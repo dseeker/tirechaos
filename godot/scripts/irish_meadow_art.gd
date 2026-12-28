@@ -55,6 +55,19 @@ static func turf_material(web:bool=false)->ShaderMaterial:
 		mat.set_shader_parameter("short_"+role,load("res://assets/terrain/short_grass_"+suffix+".jpg"))
 	return mat
 
+static func configure_padded_grass(material:ShaderMaterial,id:String,args:PackedStringArray=OS.get_cmdline_user_args())->bool:
+	# Use existing licensed valid-color padding, but keep the exact original
+	# alpha texture/mip coverage because this shader scissor is .42, not .34.
+	material.set_shader_parameter("use_padded_plant_color",false)
+	if "--meadow-padded-grass-atlas" not in args or "--no-meadow-padded-grass-atlas" in args or id not in ["grass_medium_01","grass_medium_02"]:return false
+	var path:="res://assets/models/upland_ground/"+id+"_padded_color.png"
+	if not ResourceLoader.exists(path):return false
+	var color:=load(path) as Texture2D
+	if color==null:return false
+	material.set_shader_parameter("plant_padded_color",color)
+	material.set_shader_parameter("use_padded_plant_color",true)
+	return true
+
 func _variants(id:String,wind:float,web:bool=false)->Array[Mesh]:
 	var source:Node=load(ROOT+id+".glb").instantiate()
 	var out:Array[Mesh]=[]
@@ -63,6 +76,7 @@ func _variants(id:String,wind:float,web:bool=false)->Array[Mesh]:
 		var m:=ShaderMaterial.new()
 		m.shader=preload("res://shaders/irish_vegetation_web.gdshader") if web else preload("res://shaders/irish_vegetation.gdshader")
 		m.set_shader_parameter("plant_color",load(ROOT+id+"_color.png"))
+		configure_padded_grass(m,id)
 		if not web:
 			m.set_shader_parameter("plant_normal",load(ROOT+id+"_normal.jpg"))
 			m.set_shader_parameter("plant_orm",load(ROOT+id+"_orm.jpg"))
