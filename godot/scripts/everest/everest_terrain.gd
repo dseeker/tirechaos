@@ -63,6 +63,10 @@ func build()->void:
 		var physical_units:=bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))
 		visual_material.set_shader_parameter("snow_renderer_gain",.83 if physical_units else .58)
 		visual_material.set_shader_parameter("rock_renderer_gain",.90 if physical_units else .70)
+	# Optional dated source material only. Same exact surveyed mesh/collider.
+	var base_material:=visual_material
+	visual_material=preload("res://scripts/everest/everest_dated_snow_material.gd").select(base_material,survey_relief_visual)
+	set_meta("dated_snow_material_active",visual_material!=base_material)
 	for z in CHUNKS:
 		for x in CHUNKS:
 			var key:=Vector2i(x,z)
