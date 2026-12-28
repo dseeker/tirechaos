@@ -120,6 +120,7 @@ var joints:Array[PinJoint3D]=[]
 var spin_angle:=0.0
 var dizzy:=0.0
 var derby_spin_load:=0.0
+var ring_goal_review:=false
 var safe_stop:=false
 var derby_distance:=0.0
 var ghost_cache:=Vector3(INF,INF,INF)
@@ -138,6 +139,8 @@ var trial_progress:ProgressBar
 func _ready() -> void:
 	trace.start()
 	choice.configure()
+	ring_goal_review=mode==Mode.RING and RingLandingGoal.enabled()
+	if ring_goal_review:choice.capture=true
 	_load_record()
 	_setup_lights()
 	world_node=Node3D.new();world_node.name="TrialWorld";add_child(world_node)
@@ -286,6 +289,9 @@ func advance() -> void:
 	elif state==State.RESULT:
 		if mode==Mode.GOLF and not reached:
 			_aim_ready()
+			return
+		if ring_goal_review and not last_result.get("landed",false):
+			_build_stage()
 			return
 		if mode==Mode.SPEED and not last_result.get("finished",false):
 			_build_stage()
@@ -1326,6 +1332,9 @@ func _update_ui() -> void:
 		score_label.text="%d TOTAL STROKES"%total_strokes
 		record_label.text="POINTS %04d   ·   "%score+("NO LOCAL RECORD" if choice.recordless() else "LOCAL BEST %04d"%best_score)
 	if mode==Mode.SPEED: record_label.text="GATES %d/%d  ·  %.2f SEC  ·  %.0f M"%[next_checkpoint,checkpoints.size(),elapsed,course_distance]
+	if ring_goal_review:
+		top_label.text+=" / LANDING REVIEW"
+		record_label.text="NO LOCAL RECORD  ·  LAND TO ADVANCE"
 	match state:
 		State.AIM:
 			status_label.text="LINE UP YOUR SHOT"
@@ -1341,6 +1350,7 @@ func _update_ui() -> void:
 			status_label.text=last_result.reason
 			info_label.text=["%d spins  ·  +%d points","Combo ×%d  ·  +%d points","%d strokes  ·  par %d","%d objects  ·  depth %d","%d gates  ·  %.2f sec"][mode] % [[last_result.get("spins",0),last_result.points],[combo,last_result.points],[hole_strokes,par],[chain_count,chain_depth],[next_checkpoint,elapsed]][mode]
 			launch_button.text="NEXT SHOT" if mode==Mode.GOLF and not reached else ("RETRY COURSE" if mode==Mode.SPEED and not last_result.get("finished",false) else "CONTINUE ▶")
+			if ring_goal_review:launch_button.text="CONTINUE ▶" if last_result.landed else "RETRY TOSS"
 		State.COMPLETE:
 			status_label.text="TRIAL COMPLETE"
 			info_label.text="FINAL SCORE %d"%score
