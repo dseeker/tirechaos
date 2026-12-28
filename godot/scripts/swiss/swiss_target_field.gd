@@ -161,6 +161,8 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	# scan replaces the primitive sphere and gives it a matching bounded hull.
 	if PhotogrammetryDetail.allowed() and PhotogrammetryDetail.attach_target_rock(body,spec,world,visual,4):
 		add_child(body);return body
+	if preload("res://scripts/swiss/swiss_authentic_barrel.gd").attach(body,spec,world,visual):
+		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh
