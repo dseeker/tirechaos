@@ -1,0 +1,14 @@
+# Independent additive actual capture-clock verification
+
+This verifier is an independent Python review of the exact Godot capture-clock manifest emitted by source 9835d258ac1b494dd84e476789b49e415c526708. It is not a movie renderer, temporal interpolator, physics witness, or pixel verifier. It accepts actual take.json or an existing raw ZIP containing exactly one frames/take.json; it does not extract any member. A required caller-provided expected source SHA binds the capture to the exact run under review, not merely the verifier's own source.
+
+```sh
+python3 godot/tests/verify_capture_clock.py --take ./frames/take.json --expect-source-sha ACTUAL_SOURCE_COMMIT_SHA
+python3 godot/tests/test_verify_capture_clock.py
+```
+
+Independently checks final three consecutive actual accepted 1x warm samples, exact actual advancing process frame and four physics ticks, sample/post-draw IDs, positive finite scaled/unscaled observations and previous completed frame scale, and all 150 frame rows against the actual corresponding image telemetry IDs and post scale. Cumulative actual measured time must be strictly within .002 seconds of 5 seconds and agree with recomputation; actual advancing ticks must total exactly 600, including the first image interval after warmup. Strict types reject booleans as numbers/IDs; invalid/missing/duplicate JSON fields, nonfinite values, malformed ZIP and oversized manifest fail closed. No merely declared 30 fps substitutes for actual per-frame cadence.
+
+The exact Godot source sets the scene tree paused before warmup and resumes before release, but its clock schema does **not** include an independently observed per-row pause flag. The external verifier confirms last-three actual cadence and unchanged 1x scale; pause scope is established by exact source, not a separate manifest boolean. It likewise does not establish PNG existence, uniqueness, hash match, decode, real tire contact, fragment movement, optics/framing or actual simulation-node evidence. All existing independent actual PNG/trace/solver/decode/scene criteria remain mandatory in addition.
+
+Pure synthetic verifier tests 8/8 normal and 8/8 Python -O, with many malformed/negative timing, cumulative drift, duplicate and mismatch subcases; no synthetic row is gameplay or actual raster evidence. Actual historic rejected run 52358043929 raw ZIP SHA-256 de35eb465167ee9a06a0a4d978df9dd34e72dc9c8d23a58d41196f94d6d05208 (source eb7e00ff3ac50c7fa6486421a66ca1dfd916b244) and run 52360980678 SHA-256 3ff0626e29143885490d5dd204267a90e163d3d0464838c1ec92211c646950e5 (source 85a70e36a0cc4d68bda22f249bf6ed3622069bbf) both contained zero PNGs and no actual clock schema. Both raw ZIPs and exact contained take.json bytes reject with correct historical SHA for missing actual_capture_clock, and also reject when given current expected SHA. No actual new rendered capture, workflow or dispatch was run.
