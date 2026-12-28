@@ -144,6 +144,28 @@ func _process(delta:float) -> void:
 				var choices:Array[bool]=[]
 				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
 				status["garage_available_stages"]=choices
+				status["qa_pair_garage_inspected"]=CareerProgress.TIRE_IDS[garage.inspected] if garage.inspected>=0 else ""
+				var view:Rect2=garage.get_viewport().get_visible_rect()
+				var card_clip:Rect2=garage.catalog_scroll.get_global_rect()
+				var centers:Dictionary={}
+				for i in garage.rows.size():
+					var row:Button=garage.rows[i]
+					var clipped:=row.get_global_rect().intersection(card_clip).intersection(view)
+					if clipped.size.x>40 and clipped.size.y>minf(125.,row.size.y*.65):
+						var center:=clipped.get_center()
+						centers[CareerProgress.TIRE_IDS[i]]=[(center.x-view.position.x)/view.size.x,(center.y-view.position.y)/view.size.y]
+				status["qa_pair_cards"]=centers
+				status["qa_pair_card_scroll"]=qa_center(card_clip,view)
+				status["qa_pair_card_scroll_value"]=garage.catalog_scroll.get_v_scroll_bar().value
+				status["qa_pair_hero_scroll"]=qa_center(garage.hero_scroll.get_global_rect(),view)
+				var action:Rect2=garage.hero_action.get_global_rect().intersection(garage.hero_scroll.get_global_rect()).intersection(view)
+				if action.size.x>40 and action.size.y>18 and not garage.hero_action.disabled:status["qa_pair_equip"]=qa_center(action,view)
+				if is_instance_valid(garage.hero_studio):
+					var studio=garage.hero_studio
+					status["qa_pair_garage_model"]=qa_tire_source(studio.model)
+					status["qa_pair_garage_model"]["id"]=studio.item_id
+					status["qa_pair_garage_model"]["design"]=studio.design_id
+
 				for button in garage.find_children("*","Button",true,false):
 					if button.text.begins_with("LOAD MOUNTAIN"):
 						var rect:Rect2=button.get_global_rect()
@@ -168,6 +190,22 @@ func _process(delta:float) -> void:
 		status["camera_ground_eye"]=scene.camera.ground_eye_last
 	if "terrain_fx" in scene and is_instance_valid(scene.terrain_fx):
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
+	if "tire_visual" in scene and is_instance_valid(scene.tire_visual):
+		status["qa_pair_live"]=qa_tire_source(scene.tire_visual)
+		status["qa_pair_live"]["mass"]=scene.tire.mass
+		status["qa_pair_live"]["inertia"]=str(scene.tire.inertia)
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))
+
+func qa_center(rect:Rect2,view:Rect2)->Array:
+	var p:=rect.get_center()
+	return [(p.x-view.position.x)/view.size.x,(p.y-view.position.y)/view.size.y]
+func qa_tire_source(model:MeshInstance3D)->Dictionary:
+	if not is_instance_valid(model) or model.mesh==null or not model.material_override is ShaderMaterial:return {}
+	var mat:ShaderMaterial=model.material_override
+	var tex:Texture2D=mat.get_shader_parameter("pair_observed_rubber")
+	var truck:Texture2D=mat.get_shader_parameter("truck_sidewall_photo")
+	var atlas:Texture2D=mat.get_shader_parameter("tread_atlas")
+	var retained:Texture2D=mat.get_shader_parameter("class_photo_residual")
+	return {"actual_mesh":str(model.mesh.get_aabb().size),"mesh_size":[model.mesh.get_aabb().size.x,model.mesh.get_aabb().size.y,model.mesh.get_aabb().size.z],"retained_photo":retained.resource_path if retained!=null else "","source_enabled":bool(mat.get_shader_parameter("pair_observed_enabled")),"tread_row":int(mat.get_shader_parameter("pair_tread_row")),"tread_atlas":atlas.resource_path if atlas!=null else "","source":tex.resource_path if tex!=null else "","look":mat.get_shader_parameter("look_index"),"truck_actual_source":bool(mat.get_shader_parameter("truck_sidewall_photo_enabled")),"truck_texture":truck.resource_path if truck!=null else ""}

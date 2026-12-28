@@ -1,0 +1,58 @@
+name: Combined four-pair actual exported Web legal gameplay
+on:
+  push:
+    branches: ['qa/future-combined-tire-pairs-actual-native-web']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked Godot and browser test dependencies
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          "$RUNNER_TEMP/qa-python/bin/pip" install playwright
+          if ! command -v google-chrome &>/dev/null && ! command -v chromium &>/dev/null; then "$RUNNER_TEMP/qa-python/bin/playwright" install --with-deps chromium; fi
+      - name: Actual game export and exact imported source data
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/actual-web" --stage-dir "$RUNNER_TEMP/web-staging" 2>&1 | tee review/build.log
+          cp "$RUNNER_TEMP/actual-web/build-manifest.json" review/
+          grep -E '^lights_and_shadows/use_physical_light_units=false$' "$RUNNER_TEMP/web-staging/project.godot"
+      - name: Public pointer and keyboard actual source garage and legal rolling A/B
+        run: |
+          set -u -o pipefail
+          failed=0
+          for target in child_bike adult_bike wheelbarrow suv forklift skid_steer tractor quarry_loader; do
+            mkdir -p "review/browser/$target"
+            timeout 1100s "$RUNNER_TEMP/qa-python/bin/python" godot/tools/test_web_pair_tire_source.py --dist "$RUNNER_TEMP/actual-web" --out "review/browser/$target" --target "$target" 2>&1 | tee "review/browser/$target/actual.log" || failed=1
+          done
+          python3 - <<'PY' || failed=1
+          import json,pathlib
+          roots=list(pathlib.Path("review/browser").glob("*/actual-browser-proof.json"))
+          assert len(roots)==8,roots
+          data=[json.loads(p.read_text()) for p in roots]
+          assert len({d["target"] for d in data})==8
+          assert len({d["pck_sha256"] for d in data})==1
+          assert all(d["same_pck_two_qa_html_arms"] and all("actual_rolling" in d["arms"][arm] for arm in ("baseline","candidate")) for d in data)
+          print("PASS one exact exported PCK and eight actual legal launch pairs",data[0]["pck_sha256"])
+          PY
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pair-final-web-eight-classes
+          path: review/
