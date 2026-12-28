@@ -33,11 +33,14 @@ var handoff_probe:=SphereShape3D.new()
 # Actual display frame wall clock, independent from Engine.time_scale.
 # Headless fixed-step tests use the deterministic unscaled engine frame;
 # clamp suspended-tab gaps instead of teleporting the camera on resume.
+# Only source-only developer capture harness may enable this in an editor build.
+# Never read player settings or CLI flags here: default and shipped gameplay remain wall-clock.
+static var developer_fixed_capture_clock:=false
 static func frame_dt(delta:float,previous_usec:int)->Dictionary:
 	var now:=Time.get_ticks_usec()
 	var deterministic:=delta/maxf(Engine.time_scale,.01)
 	var measured:=float(now-previous_usec)/1000000.0 if previous_usec>0 else deterministic
-	var dt:=deterministic if DisplayServer.get_name()=="headless" else measured
+	var dt:=deterministic if DisplayServer.get_name()=="headless" or (OS.has_feature("editor") and developer_fixed_capture_clock) else measured
 	return {"dt":clampf(dt,0.0,.5),"now":now}
 
 func reset()->void:
