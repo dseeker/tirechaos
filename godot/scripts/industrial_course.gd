@@ -312,6 +312,13 @@ func _exterior_height(x:float,z:float)->float:
 	return terrain_value(cx,cz)-minf(d*.38,15.0)+smoothstep(4.0,45.0,d)*(2.2*sin(x*.047+z*.035)+1.2*sin(z*.09))+smoothstep(32.0,180.0,d)*(12.0+9.0*sin(x*.015+z*.012)+7.0*sin(z*.024-x*.009))
 
 func _build_exterior()->void:
+	# Internal playable terrain/landmarks/support bodies are built exactly as
+	# before. This external development pack can replace ONLY render scenery.
+	# Explicit flags + exact source checks fail closed to the original exterior.
+	var candidate = preload("res://scripts/industrial_quarry_source_preview.gd").build(self, surface_height, surface_gradient, ground_shader, wall, steel, dark)
+	if candidate != null:
+		set_meta("quarry_source_preview_active",true)
+		return
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# The ring shares the actual course edge coordinates exactly, then
 	# slopes into a non-playable skyline beyond the physical failing edge.
