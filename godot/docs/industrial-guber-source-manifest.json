@@ -1,0 +1,67 @@
+{
+  "actual_network_bytes_this_run": 2810615,
+  "attribution": "Federal Office of Topography swisstopo",
+  "byte_cap": 3145728,
+  "core_bbox_lv95": [
+    2660100,
+    1197350,
+    2660900,
+    1198150
+  ],
+  "elevation_datum": "LN02 (EPSG:5728, verify per file)",
+  "files": [
+    {
+      "actual_sha256": "93568556a690811d406696db219f5d28a3b4a8219024e1bd60f54c3fa7f2f8e6",
+      "bytes": 1252575,
+      "file": "swissalti3d_2022_2660-1197_2_2056_5728.tif",
+      "gsd_m": 2.0,
+      "item": "swissalti3d_2022_2660-1197",
+      "proj_epsg": 2056,
+      "provider_multihash_sha256": "122093568556A690811D406696DB219F5D28A3B4A8219024E1BD60F54C3FA7F2F8E6",
+      "source_catalog_sha256": "cb45a66a8927112397b9a4eef641e7ff3bab7e3ab5c803a2128ba3ad02bc48a1",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2660-1197/swissalti3d_2022_2660-1197_2_2056_5728.tif"
+    },
+    {
+      "actual_sha256": "30d6a5e8e150397955a9c38e897914234a73636e2b9fa3f0f9bfe875db763be8",
+      "bytes": 1209537,
+      "file": "swissalti3d_2022_2660-1198_2_2056_5728.tif",
+      "gsd_m": 2.0,
+      "item": "swissalti3d_2022_2660-1198",
+      "proj_epsg": 2056,
+      "provider_multihash_sha256": "122030D6A5E8E150397955A9C38E897914234A73636E2B9FA3F0F9BFE875DB763BE8",
+      "source_catalog_sha256": "cb45a66a8927112397b9a4eef641e7ff3bab7e3ab5c803a2128ba3ad02bc48a1",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2660-1198/swissalti3d_2022_2660-1198_2_2056_5728.tif"
+    },
+    {
+      "actual_sha256": "92909187b61174c652efc36c3f236f495227d8e4bf14d136380f024e33ab3dba",
+      "bytes": 176510,
+      "file": "swissimage-dop10_2021_2660-1197_2_2056.tif",
+      "gsd_m": 2.0,
+      "item": "swissimage-dop10_2021_2660-1197",
+      "proj_epsg": 2056,
+      "provider_multihash_sha256": "122092909187B61174C652EFC36C3F236F495227D8E4BF14D136380F024E33AB3DBA",
+      "source_catalog_sha256": "8f544f4d5011d581c5e068cd57d8f1e90bb5f4678caf81334f52602faf0ce65b",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2660-1197/swissimage-dop10_2021_2660-1197_2_2056.tif"
+    },
+    {
+      "actual_sha256": "8f386c3ccf63794cf2cb0cb567befc506df5ad01e899b40b07b6bdd0e60f1b81",
+      "bytes": 171993,
+      "file": "swissimage-dop10_2021_2660-1198_2_2056.tif",
+      "gsd_m": 2.0,
+      "item": "swissimage-dop10_2021_2660-1198",
+      "proj_epsg": 2056,
+      "provider_multihash_sha256": "12208F386C3CCF63794CF2CB0CB567BEFC506DF5AD01E899B40B07B6BDD0E60F1B81",
+      "source_catalog_sha256": "8f544f4d5011d581c5e068cd57d8f1e90bb5f4678caf81334f52602faf0ce65b",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2660-1198/swissimage-dop10_2021_2660-1198_2_2056.tif"
+    }
+  ],
+  "license_terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+  "projected_epsg": 2056,
+  "schema": "tire-chaos-guber-bounded-source-v1",
+  "source_location_lv95": [
+    2660500,
+    1197700
+  ],
+  "source_roles": "2022 2m bare-earth terrain; 2021 2m dated RGB ortho; not exact reference author assets",
+  "verified_source_bytes": 2810615
+}
