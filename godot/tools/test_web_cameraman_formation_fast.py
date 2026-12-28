@@ -3,7 +3,7 @@
 Public pointer/keyboard only; read-only existing ?qa status. Exact physical
 parity is separately proven at fixed native/GL timestep, not claimed here.
 """
-import argparse,functools,http.server,json,pathlib,shutil,tempfile,threading,hashlib
+import argparse,functools,http.server,json,pathlib,shutil,tempfile,threading,hashlib,urllib.request
 import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -37,7 +37,19 @@ with tempfile.TemporaryDirectory() as tmp:
         (world/"index.html").write_text(html)
     handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp)
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),handler)
+    serve_thread=threading.Thread(target=server.serve_forever,name="actual-web-test-http",daemon=True)
+    serve_thread.start()
     try:
+        # A real bounded loopback request verifies the serving thread before
+        # Chromium. Never enter browser navigation with an unserved socket.
+        for arm in ("baseline","candidate"):
+            url=f"http://127.0.0.1:{server.server_port}/{arm}/index.html"
+            with urllib.request.urlopen(url,timeout=10) as response:
+                served=response.read().decode("utf-8")
+                assert response.status==200 and served==(root/arm/"index.html").read_text(),arm
+            with urllib.request.urlopen(urllib.request.Request(url.replace("index.html","index.pck"),method="HEAD"),timeout=10) as response:
+                assert response.status==200 and int(response.headers["Content-Length"])==(a.dist/"index.pck").stat().st_size,arm
+        print("HTTP server ready: both actual HTML arms and exact PCK size",flush=True)
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=a.chromium,headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
             for arm in ("baseline","candidate"):
@@ -102,7 +114,11 @@ with tempfile.TemporaryDirectory() as tmp:
                 print(arm,"closing",flush=True)
                 page.close()
             browser.close()
-    finally:server.shutdown()
+    finally:
+        server.shutdown()
+        serve_thread.join(timeout=10)
+        server.server_close()
+        assert not serve_thread.is_alive(),"QA HTTP serving thread failed to shut down"
 result={"actual_exported_web":True,"pck_sha256":pck_sha,"same_pck_two_qa_html_arms":True,"exact_physical_frame_parity_claim":False,"arms":summary}
 (a.out/"actual-browser-formation-proof.json").write_text(json.dumps(result,indent=2))
 assert all("sample" in summary[arm] for arm in ("baseline","candidate")),summary
