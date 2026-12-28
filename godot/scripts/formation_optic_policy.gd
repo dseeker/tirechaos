@@ -24,14 +24,19 @@ static func requested(reduced:bool,strength:float)->bool:
 	var args:=OS.get_cmdline_user_args()
 	return not reduced and strength>.001 and FLAG in args and not OFF_FLAG in args
 
-static func intent(elapsed:float,elevation_deg:float,strength:float)->Dictionary:
+static func intent(elapsed:float,elevation_deg:float,strength:float,native_portrait:bool=false)->Dictionary:
 	# Match the existing real 8.5s Formation close/far excursion, and widen
 	# the high orbital reveal instead of always pointing telephoto at dirt.
 	var near_cycle:=.5+.5*cos(elapsed*TAU/8.5)
 	var close_phase:=smoothstep(.18,.88,near_cycle)
 	var low_reveal:=lerpf(1.0,.15,smoothstep(24.0,55.0,elevation_deg))
 	var detail:=clampf(close_phase*low_reveal*clampf(strength,0.0,1.0),0.0,1.0)
-	return {"detail":detail,"mm":lerpf(WIDE_MM,DETAIL_MM,detail),"aperture":lerpf(WIDE_F,DETAIL_F,detail),"wide":detail<.22}
+	# Extend only the deliberate close end to portrait optics. Godot's
+	# physical bokeh kernel has a small radius at 50mm/5m; stronger
+	# aperture/70–75mm at the existing safe eye gives real depth separation.
+	# Preserve the exact old wide and intermediate reveal response.
+	var portrait:=smoothstep(.60,.99,detail) if native_portrait else 0.0
+	return {"detail":detail,"mm":lerpf(WIDE_MM,DETAIL_MM,detail)+25.0*portrait,"aperture":lerpf(WIDE_F,DETAIL_F,detail)-.7*portrait,"wide":detail<.22}
 
 static func geometric_cap(camera:Camera3D,subject:Vector3,radius:float)->float:
 	var vp:=camera.get_viewport().get_visible_rect().size
@@ -48,7 +53,8 @@ static func geometric_cap(camera:Camera3D,subject:Vector3,radius:float)->float:
 
 static func apply(camera:Camera3D,lens:CinematicLens,physical:CameraAttributesPhysical,subject:Vector3,radius:float,elapsed:float,elevation_deg:float,strength:float,dt:float,snap:bool=false,prefix:String="FORMATION",sync_clip:bool=true)->Dictionary:
 	if not is_instance_valid(physical):return {}
-	var plan:=intent(elapsed,elevation_deg,strength)
+	var native_portrait:=RenderingServer.get_current_rendering_method()=="forward_plus" and not OS.has_feature("web")
+	var plan:=intent(elapsed,elevation_deg,strength,native_portrait)
 	var raw_cap:=geometric_cap(camera,subject,radius)
 	var recentered:=false
 	# Only if even the existing safe wide floor cannot contain the tire
