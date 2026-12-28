@@ -11,6 +11,7 @@ const VERTICES := 252916
 const TRIANGLES := 504216
 const Compact := preload("res://scripts/industrial_quarry_preview_adapter.gd")
 const OuterRing := preload("res://scripts/industrial_quarry_outer_ring_preview.gd")
+const MeasuredMaterial := preload("res://scripts/industrial_quarry_measured_material_preview.gd")
 
 static func build(parent: Node3D, old_height: Callable, old_normal: Callable, ground: Material, wall: Material, roof: Material, footing: Material) -> Node3D:
 	if not START in OS.get_cmdline_user_args() or OS.has_feature("web") or not Compact.FEATURE in OS.get_cmdline_user_args(): return null
@@ -58,7 +59,8 @@ static func build(parent: Node3D, old_height: Callable, old_normal: Callable, gr
 		st.set_normal(n[i]); st.set_uv(uv[i]); st.add_vertex(v[i])
 	for i in idx: st.add_index(i)
 	st.generate_tangents()
-	var terrain := MeshInstance3D.new(); terrain.name="ExteriorSourceOnlyVisual"; terrain.mesh=st.commit(); terrain.material_override=ground
+	var terrain := MeshInstance3D.new(); terrain.name="ExteriorSourceOnlyVisual"; terrain.mesh=st.commit(); terrain.material_override=MeasuredMaterial.select(ground)
+	terrain.set_meta("measured_exterior_material_active",terrain.material_override!=ground)
 	terrain.set_meta("measured_2m_samples",counts[2]); terrain.set_meta("authored_near_samples",counts[3]); terrain.set_meta("actual_source_edge_blend_samples",counts[4]); terrain.set_meta("measured_10m_samples",counts[5]); terrain.set_meta("outer_authored_horizon",false)
 	scratch.add_child(terrain)
 	# Independent opt-in. Absent/missing/corrupt extension retains exact inner review.
