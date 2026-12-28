@@ -5,6 +5,7 @@ extends Node3D
 ## steering. The Dizzy Derby passenger is a cartoon articulated crash dummy.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const GolfScenery=preload("res://scripts/golf_country_club.gd")
+const GolfHazards=preload("res://scripts/golf_hazard_art.gd")
 enum Mode { DERBY, RING, GOLF, ARTIST, SPEED }
 enum State { AIM, RUNNING, RESULT, COMPLETE }
 @export var mode:Mode=Mode.RING
@@ -548,7 +549,9 @@ func _build_golf() -> void:
 	var goal_z:float=(1. if stage%2==0 else -1.)*(2.60+minf(.50,float(stage)*.035))
 	goal=Vector3(course_len-3,_height(course_len-3,goal_z),goal_z)
 	goal_radius=1.65-float(stage%6)*0.10
-	if GolfScenery.enabled():ground_mat=GolfScenery.fairway_material(stage)
+	if GolfScenery.enabled():
+		ground_mat=GolfScenery.fairway_material(stage)
+		if GolfHazards.enabled():GolfHazards.edge_blend(ground_mat,stage,Rect2(-7.0,-course_width,course_len+10.0,course_width*2.0))
 	_ground(-7,course_len+3,-course_width,course_width)
 	_terrain_disc(goal,goal_radius,Color("#68b86e"),0.027,true)
 	_terrain_disc(goal,0.24,Color("#eaf3f8"),0.035,false)
@@ -566,11 +569,14 @@ func _build_golf() -> void:
 		var x:=minf(5.0+float(i)*course_len/4.0,goal.x-7.5)
 		var h:=Vector3(x,_height(x,z),z)
 		hazards.append(h)
-		_terrain_disc(h,1.25,Color("#c5a678"),0.027,false)
-		_box(world_node,Vector3(1.0,0.9,1.0),Vector3(x+2,_height(x+2,-z)+0.45,-z),metal_mat,true)
+		if GolfHazards.enabled():GolfHazards.bunker(world_node,h,_golf_mesh_height,stage)
+		else:_terrain_disc(h,1.25,Color("#c5a678"),0.027,false)
+		var barrier:=_box(world_node,Vector3(1.0,0.9,1.0),Vector3(x+2,_height(x+2,-z)+0.45,-z),metal_mat,true)
+		if GolfHazards.enabled():GolfHazards.dress_box(barrier,false)
 		if stage>=6:
 			var ramp:=_box(world_node,Vector3(2.0,0.18,1.4),Vector3(x+1.8,_height(x+1.8,z*0.60)+0.42,z*0.60),warning_mat,true)
 			ramp.rotation.z=0.21
+			if GolfHazards.enabled():GolfHazards.dress_box(ramp,true)
 	if GolfScenery.enabled():
 		# Replace only the old visual side boxes/trees. The actual field,
 		# green/hazard discs, solid obstacles and score remain above.
