@@ -140,6 +140,7 @@ func _build_hero()->void:
 	hero.name="CareerHero"
 	content.add_child(hero)
 	hero_art=_attach_art(hero,0,true)
+	hero.resized.connect(_frame_ultrawide_hero_art)
 	hero_shade=_gradient_rect(hero,true)
 	hero_shade.name="CareerShade"
 	hero_inner=VBoxContainer.new()
@@ -335,6 +336,7 @@ func _responsive_layout()->void:
 		shade.gradient.offsets=PackedFloat32Array([0.0,.40,.73,1.0])
 		shade.gradient.colors=PackedColorArray([Color(.025,.045,.065,.98),Color(.025,.045,.065,.91),Color(.04,.065,.08,.37),Color(.04,.065,.08,.03)])
 	_schedule_hero_measure()
+	_frame_ultrawide_hero_art.call_deferred()
 	for i in section_grids.size():
 		var preferred:int=GROUPS[i][2].size()
 		section_grids[i].columns=preferred if width>=1250.0 else (mini(2,preferred) if width>=760.0 else 1)
@@ -342,6 +344,19 @@ func _responsive_layout()->void:
 		cards[i].custom_minimum_size.y=205 if width>=1200.0 else 178
 	_link_focus()
 	_schedule_artwork()
+
+# At a wider canvas, full-card aspect-cover unnecessarily crops the
+# existing gameplay-rendered source vertically (including the tire).
+# Keep the original covered image and gradient, but cap the art region to
+# 5:1 and anchor it right. The original source is 1280x356; at 21:9 this
+# is intended to retain its tire crest instead of cropping it. Legacy/16:9 never change.
+func _frame_ultrawide_hero_art()->void:
+	if not is_inside_tree() or not is_instance_valid(hero_art) or not is_instance_valid(hero):return
+	var review:=get_node_or_null("/root/UltrawideReview")
+	var left:=0.0
+	if is_instance_valid(review) and bool(review.get("active")) and get_viewport_rect().size.x>1601. and hero.size.x>1. and hero.size.y>1.:
+		left=clampf(1.-5.*hero.size.y/hero.size.x,0.,.95)
+	if not is_equal_approx(hero_art.anchor_left,left):hero_art.set_anchor(SIDE_LEFT,left,true)
 
 # The hero is a Button with independently anchored art and copy. A VBox
 # inside a Button does not propagate its combined minimum to its parent.
