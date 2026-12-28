@@ -42,6 +42,7 @@ var last_clearance:=0.0
 var lens:=CinematicLens.new()
 var reduce_motion:=false
 var lens_effect_strength:=1.0
+var formation_optics_last:Dictionary={}
 var interest_id:=""
 var interest_point:=Vector3.ZERO
 var interest_score:=0.0
@@ -122,6 +123,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	formation_optics_last.clear()
 	_reset_ready_orbit()
 	skate.reset()
 	formation.stop()
@@ -151,6 +153,7 @@ func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	water_cooldown=2.1
 
 func cycle() -> void:
+	formation_optics_last.clear()
 	_reset_ready_orbit()
 	skate.reset()
 	gopro_anchored=false
@@ -258,9 +261,13 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			formation.last_offset=global_position-p;formation.measured_distance=formation.last_offset.length()
 			formation.elevation_deg=rad_to_deg(atan2(formation.last_offset.y,Vector2(formation.last_offset.x,formation.last_offset.z).length()))
 			formation.in_front=formation.last_offset.dot(Vector3(cos(formation.yaw),0,sin(formation.yaw)))
-		apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
+		if FormationOpticPolicy.requested(reduce_motion,lens_effect_strength):
+			formation_optics_last=FormationOpticPolicy.apply(self,lens,world.exposure,p,subject_radius,formation.elapsed,formation.elevation_deg,lens_effect_strength,real_dt,not initialized)
+		else:formation_optics_last.clear()
+		if formation_optics_last.is_empty():apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
 		initialized=true
 		return
+	formation_optics_last.clear()
 	formation.stop()
 	hit_time=maxf(0.0,hit_time-real_dt)
 	water_cooldown=maxf(0.0,water_cooldown-real_dt)
@@ -544,7 +551,9 @@ func ensure_framed(subject: Vector3) -> void:
 		if position.distance_to(focal)>.1: look_at(focal,Vector3.UP)
 
 func lens_snapshot() -> Dictionary:
-	return lens.snapshot()
+	var result:=lens.snapshot()
+	if not formation_optics_last.is_empty():result["formation_optics"]=formation_optics_last
+	return result
 
 func restore_lens(data: Dictionary,world: MountainWorld) -> void:
 	lens.restore(data,world.exposure)

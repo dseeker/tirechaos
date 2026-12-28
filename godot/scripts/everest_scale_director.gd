@@ -21,6 +21,7 @@ var physical:CameraAttributesPhysical
 var initialized:=false
 var reduce_motion:=false
 var lens_strength:=1.0
+var formation_optics_last:Dictionary={}
 var forward:=Vector3.RIGHT
 var relative_position:=Vector3.ZERO
 var relative_focus:=Vector3.ZERO
@@ -72,6 +73,7 @@ func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAt
 	reset()
 
 func reset() -> void:
+	formation_optics_last.clear()
 	skate.reset();automatic_cinematics=0
 	formation.stop()
 	impact_cinematic.reset()
@@ -163,6 +165,7 @@ func cancel_impact()->void:
 		if view==View.SKATE:skate.resume(self)
 
 func cycle_camera() -> void:
+	formation_optics_last.clear()
 	# Explicit C selection. The moving subject and snow simulation are
 	# never interrupted, and the next view starts at the actual camera pose.
 	manual_view=(manual_view+1)%4
@@ -177,6 +180,8 @@ func cycle_camera() -> void:
 		relative_focus=Vector3.ZERO
 
 func telemetry() -> Dictionary:
+	var optical:=optic.snapshot()
+	if not formation_optics_last.is_empty():optical["formation_optics"]=formation_optics_last
 	return {
 		"altitude_m":altitude,"drop_m":maxf(0.0,start_altitude-altitude),
 		"max_drop_m":maxf(0.0,start_altitude-lowest_altitude),"path_m":path_metres,
@@ -185,7 +190,7 @@ func telemetry() -> Dictionary:
 		"airtime_s":airborne_seconds,"longest_airtime_s":longest_airborne,
 		"camera":NAMES[view],"skate":skate.snapshot(),"manual_camera":manual_view,"slab_releases":releases,"last_slab_severity":slab_severity,
 		"visibility_guard_active":visibility_guard_active,"visibility_guard_frames":visibility_guard_frames,"visibility_guard_before_px":visibility_guard_before_px,
-		"near_m":camera_near,"far_m":FAR_METRES,"lens":optic.snapshot(),"formation":formation.snapshot(),"impact_active":impact_cinematic.active,"impact_elapsed_real_s":impact_cinematic.elapsed,"impact_factor":impact_cinematic.time_factor()
+		"near_m":camera_near,"far_m":FAR_METRES,"lens":optical,"formation":formation.snapshot(),"impact_active":impact_cinematic.active,"impact_elapsed_real_s":impact_cinematic.elapsed,"impact_factor":impact_cinematic.time_factor()
 	}
 
 func _terrain_safe(p:Vector3,desired:Vector3) -> Vector3:
@@ -306,6 +311,7 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if not running or reduce_motion or formation_enabled:cancel_impact()
 	impact_cinematic.step_clock(real_dt)
 	if not running:
+		formation_optics_last.clear()
 		ground_eye_view(source,tire,dt,false);return
 	ground_eye_last={}
 	if formation_enabled:
@@ -316,13 +322,18 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		var proposed_eye:=_readable_camera_position(p,prior_eye,dt)
 		global_position=formation.reconcile_final_eye(self,prior_eye,proposed_eye,Callable(terrain,"height"),maxf(.45,radius*.4))
 		if visibility_guard_active or global_position.distance_squared_to(proposed_eye)>.000001:_aim_subject(p)
-		optic.step(dt,physical,28.0,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
-		fov=optic.fov_degrees()
+		if FormationOpticPolicy.requested(reduce_motion,lens_strength):
+			formation_optics_last=FormationOpticPolicy.apply(self,optic,physical,p,radius,formation.elapsed,formation.elevation_deg,lens_strength,dt,not initialized,"EVEREST_FORMATION",false)
+		else:formation_optics_last.clear()
+		if formation_optics_last.is_empty():
+			optic.step(dt,physical,28.0,9.0,maxf(.25,-to_local(p).z),true,"EVEREST_FORMATION_DRONE",not initialized)
+			fov=optic.fov_degrees()
 		relative_position=global_position-p
 		relative_focus=Vector3.ZERO
 		tracked_position=p
 		initialized=true
 		return
+	formation_optics_last.clear()
 	formation.stop()
 	var horizontal:=Vector3(v.x,0.0,v.z)
 	var heading:=forward
