@@ -1,0 +1,381 @@
+{
+  "parent": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "godot": "4.8.stable.official.6b1d9928d",
+  "status": "HELD: source geometry qualifies, unmonitored Jolt terrain support fails",
+  "raw_record_format": "exact JSON string after named marker, without newline; sha256 over UTF-8 bytes",
+  "observations": {
+    "original-active-unobserved": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "700184decb2a8143be86bdb2bccab5fe7602953b36ef17576951c22216cf369b",
+        "raw": "{\"after\":[5029.5498046875,509.268737792969,-469.488739013672],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":87,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":6.65134477615356,\"final_velocity\":[0.184575453400612,-10.8664836883545,0.266274273395538],\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.6300201416016,\"launch\":1,\"speed_mps\":8.94546508789062}},\"mass\":8.0,\"min_center_clearance_m\":-6.54328891871864,\"peak_mps\":10.8713121414185,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.6300201416016,\"incoming\":[5.01161766052246,-0.880157709121704,7.35733366012573],\"point\":[5029.17724609375,515.946899414062,-469.910736083984]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "1c580b3a43ee06f29000210afcf216d5480b7d742cc74d29f31ff7c7770863e5",
+        "raw": "15/16 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "original-negative-unobserved": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "436b64a286722ad4dc424369a77032d3076ee5884e7a3a3b1998d3a246b5e148",
+        "raw": "{\"active\":false,\"density_max\":0.0,\"density_min\":0.0,\"marked\":[],\"max_clearance_m\":0.0,\"max_extent_ratio\":0.0,\"min_clearance_m\":0.0,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"6da1af344a9300bda138951ad64a8422194a238ee24b311936083c0994f8fbe3\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "3416d74c26c497dc46c333731e4fe3b3c1dad14940e842b98bb29edd16b261bf",
+        "raw": "{\"after\":[5029.99951171875,516.23779296875,-468.702758789062],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,516.595275878906,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":1.4732164144516,\"final_velocity\":[0.0,0.0,0.0],\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":20.9449424743652,\"launch\":1,\"speed_mps\":8.96387100219727}},\"mass\":8.0,\"min_center_clearance_m\":0.437398755486356,\"peak_mps\":3.9990861415863,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"unobserved\":true,\"variant\":\"stock\",\"witnesses\":[{\"impulse\":20.9449424743652,\"incoming\":[4.85295867919922,-0.977511644363403,7.472900390625],\"point\":[5028.86181640625,516.234436035156,-470.400054931641]},{\"impulse\":1.94290995597839,\"incoming\":[3.4434928894043,-0.39586278796196,4.74382019042969],\"point\":[5028.89013671875,516.267700195312,-470.316619873047]},{\"impulse\":1.9737628698349,\"incoming\":[3.26938796043396,-0.537745177745819,4.50058174133301],\"point\":[5028.90478515625,516.283264160156,-470.280334472656]},{\"impulse\":2.12230372428894,\"incoming\":[3.14611864089966,-0.692988395690918,4.25645971298218],\"point\":[5028.9208984375,516.298278808594,-470.24853515625]},{\"impulse\":4.8432559967041,\"incoming\":[3.93401265144348,-0.142619132995605,2.59356546401978],\"point\":[5029.76171875,516.047607421875,-469.848907470703]},{\"impulse\":0.510757029056549,\"incoming\":[3.41999340057373,0.500281274318695,1.70991599559784],\"point\":[5029.82177734375,516.06689453125,-469.815338134766]},{\"impulse\":0.202216312289238,\"incoming\":[3.32933616638184,0.536552011966705,1.57890963554382],\"point\":[5029.85205078125,516.081909179688,-469.801696777344]},{\"impulse\":0.13282185792923,\"incoming\":[3.3093466758728,0.476023435592651,1.55508172512054],\"point\":[5029.880859375,516.096313476562,-469.787322998047]},{\"impulse\":0.115249343216419,\"incoming\":[3.29478526115417,0.407942563295364,1.53905367851257],\"point\":[5029.908203125,516.10986328125,-469.772216796875]},{\"impulse\":0.096976064145565,\"incoming\":[3.28144145011902,0.337881594896317,1.52505707740784],\"point\":[5029.9345703125,516.122131347656,-469.756408691406]},{\"impulse\":0.0783780589699745,\"incoming\":[3.26954817771912,0.265819132328033,1.51313757896423],\"point\":[5029.9599609375,516.132934570312,-469.740020751953]},{\"impulse\":0.0603941008448601,\"incoming\":[3.25930261611938,0.191747605800629,1.50333881378174],\"point\":[5029.984375,516.142272949219,-469.723083496094]},{\"impulse\":0.0610771588981152,\"incoming\":[3.19040155410767,0.159272119402885,1.4419025182724],\"point\":[5030.00732421875,516.152404785156,-469.706359863281]},{\"impulse\":0.0445055216550827,\"incoming\":[3.18086767196655,0.0822721272706985,1.43449020385742],\"point\":[5030.02978515625,516.160827636719,-469.689361572266]},{\"impulse\":0.0270166750997305,\"incoming\":[3.17314410209656,0.00393032655119896,1.42871928215027],\"point\":[5030.05126953125,516.167602539062,-469.672119140625]},{\"impulse\":0.0122042316943407,\"incoming\":[3.1675112247467,-0.0758612379431725,1.42483007907867],\"point\":[5030.07275390625,516.172729492188,-469.654754638672]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "c48943d545fc10b7282ba26f1e0746b674d3a577b4c4a1ce98dc465e3d91ced6",
+        "raw": "16/16 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "original-active-monitored": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "9d806cb225482c0b394974cfaa40a44a0a2c57b3c5e81641c67ad0739110b8b8",
+        "raw": "{\"after\":[5029.5283203125,515.856872558594,-469.531707763672],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{\"1\":180,\"4\":1},\"cue\":\"wood\",\"distance_m\":0.478059440851212,\"final_velocity\":[-0.0461407452821732,-0.00269567500799894,-0.0762923881411552],\"ground_ticks\":180,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":27.3387355804443,\"launch\":1,\"speed_mps\":8.94546508789062}},\"mass\":8.0,\"min_center_clearance_m\":0.0412933370525934,\"peak_mps\":1.21706175804138,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":27.3387355804443,\"incoming\":[5.01161766052246,-0.880157709121704,7.35733366012573],\"point\":[5029.1826171875,515.952026367188,-469.908081054688]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "c48943d545fc10b7282ba26f1e0746b674d3a577b4c4a1ce98dc465e3d91ced6",
+        "raw": "16/16 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "original-negative-monitored": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "436b64a286722ad4dc424369a77032d3076ee5884e7a3a3b1998d3a246b5e148",
+        "raw": "{\"active\":false,\"density_max\":0.0,\"density_min\":0.0,\"marked\":[],\"max_clearance_m\":0.0,\"max_extent_ratio\":0.0,\"min_clearance_m\":0.0,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"6da1af344a9300bda138951ad64a8422194a238ee24b311936083c0994f8fbe3\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "42cac76e3bd486305936066d989433d664718bf2e9d3a597a5bc5642bfc3bda9",
+        "raw": "{\"after\":[5030.2333984375,516.203674316406,-468.681579589844],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,516.595275878906,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{\"1\":160,\"4\":45},\"cue\":\"wood\",\"distance_m\":1.62608575820923,\"final_velocity\":[0.0,0.0,0.0],\"ground_ticks\":160,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":20.9449424743652,\"launch\":1,\"speed_mps\":8.96387100219727}},\"mass\":8.0,\"min_center_clearance_m\":0.442510519739244,\"peak_mps\":4.08224296569824,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"variant\":\"stock\",\"witnesses\":[{\"impulse\":20.9449424743652,\"incoming\":[4.85295867919922,-0.977511644363403,7.472900390625],\"point\":[5028.86181640625,516.234436035156,-470.400054931641]},{\"impulse\":1.94290995597839,\"incoming\":[3.4434928894043,-0.39586278796196,4.74382019042969],\"point\":[5028.89013671875,516.267700195312,-470.316619873047]},{\"impulse\":1.9737628698349,\"incoming\":[3.26938796043396,-0.537745177745819,4.50058174133301],\"point\":[5028.90478515625,516.283264160156,-470.280334472656]},{\"impulse\":2.12230372428894,\"incoming\":[3.14611864089966,-0.692988395690918,4.25645971298218],\"point\":[5028.9208984375,516.298278808594,-470.24853515625]},{\"impulse\":5.40128898620605,\"incoming\":[3.93729376792908,-0.0608364902436733,2.59572863578796],\"point\":[5029.73876953125,516.063293457031,-469.879302978516]},{\"impulse\":1.84521734714508,\"incoming\":[3.45687556266785,0.3118816614151,1.96465265750885],\"point\":[5029.79931640625,516.090393066406,-469.843505859375]},{\"impulse\":2.06302618980408,\"incoming\":[3.45140314102173,0.233764290809631,1.95864653587341],\"point\":[5029.82568359375,516.096069335938,-469.822204589844]},{\"impulse\":0.283453494310379,\"incoming\":[2.83700060844421,0.714114129543304,1.20640301704407],\"point\":[5029.89453125,516.106262207031,-469.770629882812]},{\"impulse\":0.0182550065219402,\"incoming\":[2.67096304893494,0.828544914722443,1.02008819580078],\"point\":[5029.91552734375,516.113708496094,-469.760009765625]},{\"impulse\":0.0048581468872726,\"incoming\":[2.66706585884094,0.748029887676239,1.01738893985748],\"point\":[5029.9365234375,516.120422363281,-469.749298095703]},{\"impulse\":0.00306156487204134,\"incoming\":[2.66437745094299,0.666136860847473,1.01602685451508],\"point\":[5029.95703125,516.126220703125,-469.738586425781]},{\"impulse\":0.00124418805353343,\"incoming\":[2.66183137893677,0.584145724773407,1.0148206949234],\"point\":[5029.97705078125,516.131286621094,-469.727783203125]},{\"impulse\":0.000391051231417805,\"incoming\":[2.65949869155884,0.501966238021851,1.0138486623764],\"point\":[5029.9970703125,516.135498046875,-469.716949462891]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "c48943d545fc10b7282ba26f1e0746b674d3a577b4c4a1ce98dc465e3d91ced6",
+        "raw": "16/16 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "gravity-original": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "ce5513d5b7a1ddc6cf13a6c3b538a18f7931cd39777742abce6fab6a349cc0d6",
+        "raw": "{\"min_center\":0.0509938992472598,\"monitor\":false,\"position\":[5029.27783203125,515.884704589844,-469.917297363281],\"report_limit\":0,\"trace\":[[0,0.0659018568923102,0.0818333327770233],[6,0.052083682291709,0.304070651531219],[12,0.0516157724050572,0.146156251430511],[18,0.0509938992472598,0.111453346908092],[24,0.051664303918642,0.0301047544926405],[30,0.0517235219522263,0.000369920948287472]],\"unobserved\":true,\"v\":[-0.0000242389760387596,-0.00000617353725829162,-0.0000399280143028591],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "51493ba5f9a429e5500a4831f46e81b1ab2478b0f7e04b44cb739a4900b7e6cf",
+        "raw": "{\"after\":[5029.40283203125,515.862976074219,-469.713470458984],\"altitude\":1515.83351220561,\"before\":[5029.27783203125,515.884704589844,-469.917297363281],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":0.240088596940041,\"final_velocity\":[0.0,0.0,0.0],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.0093460083008,\"launch\":1,\"speed_mps\":8.94467544555664}},\"mass\":8.0,\"min_center_clearance_m\":0.039201954604323,\"min_hull_clearance_m\":-0.0184158667834708,\"peak_mps\":1.00913083553314,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.29736328125,516.286071777344,-471.426910400391],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.0093460083008,\"incoming\":[5.01488304138184,-0.866599261760712,7.35575771331787],\"point\":[5029.18115234375,515.939758300781,-469.901000976562]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "76b3777e11023d3af91e46be95f08c129abe8c0ce12aaecd3ce40bac345a93c5",
+        "raw": "17/17 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "compare-custom": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "351c06d4d10ffb9445c6f09f423871b4fbc7ecb438a50a3828ec8bb7e96670dc",
+        "raw": "{\"com_local\":[0.0,0.0,0.0],\"inverse_inertia\":[91.0030364990234,1.13646876811981,1.14428865909576],\"inverse_tensor\":[[64.4091949462891,-8.93522834777832,-40.0736503601074],[-8.93522930145264,2.38167238235474,5.65791893005371],[-40.0736541748047,5.65791893005371,26.4929389953613]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "a34bd312d15abbc9adeb3ad526b92bbb81efcfdbb50ac822e9ad88ef28d77ee1",
+        "raw": "{\"min_center\":0.0665732436110602,\"monitor\":false,\"position\":[5029.2705078125,515.900085449219,-469.932037353516],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "060a8c9b8d41f3065c9f7c119d6713da6cad1069fbe0c022ffc3a70b0625f341",
+        "raw": "{\"after\":[5029.5498046875,509.268737792969,-469.488739013672],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":87,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":6.65134477615356,\"final_velocity\":[0.184575453400612,-10.8664836883545,0.266274273395538],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.6300201416016,\"launch\":1,\"speed_mps\":8.94546508789062}},\"mass\":8.0,\"min_center_clearance_m\":-6.54328891871864,\"min_hull_clearance_m\":-6.60494137348451,\"peak_mps\":10.8713121414185,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.6300201416016,\"incoming\":[5.01161766052246,-0.880157709121704,7.35733366012573],\"point\":[5029.17724609375,515.946899414062,-469.910736083984]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "0197d3d3e753e71ab0fca60f10efe7a2dc5fa38e56bf43f5afafcd68f0b10a0f",
+        "raw": "16/17 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "compare-auto": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "17744722641ef1c740aa0147ed6ab58f85e33705848ac48b98310ab6fffef31a",
+        "raw": "{\"com_local\":[-0.0000230181358347181,0.0000600391795160249,0.0000228489716391778],\"inverse_inertia\":[91.0031890869141,1.13646876811981,1.14428949356079],\"inverse_tensor\":[[64.4093170166016,-8.93524646759033,-40.0737152099609],[-8.93524646759033,2.38167500495911,5.65792846679688],[-40.0737152099609,5.65792846679688,26.4929733276367]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "a34bd312d15abbc9adeb3ad526b92bbb81efcfdbb50ac822e9ad88ef28d77ee1",
+        "raw": "{\"min_center\":0.0665732436110602,\"monitor\":false,\"position\":[5029.2705078125,515.900085449219,-469.932037353516],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "009f0230cc36809a302e78ab99e5707c0f10de093486775a1b2b5141e76b076f",
+        "raw": "{\"after\":[5029.41162109375,515.861328125,-469.716003417969],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":0.260833591222763,\"final_velocity\":[0.00000000023283064365387,0.00000000186264514923096,-0.0000000000291038304567337],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.8397521972656,\"launch\":1,\"speed_mps\":8.94546508789062}},\"mass\":8.0,\"min_center_clearance_m\":0.0364549374635317,\"min_hull_clearance_m\":-0.0347827672958374,\"peak_mps\":0.870323002338409,\"score\":440,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.8397521972656,\"incoming\":[5.01161766052246,-0.880157709121704,7.35733366012573],\"point\":[5029.1796875,515.947631835938,-469.911224365234]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "76b3777e11023d3af91e46be95f08c129abe8c0ce12aaecd3ce40bac345a93c5",
+        "raw": "17/17 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "auto-immediate-repeat": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "17744722641ef1c740aa0147ed6ab58f85e33705848ac48b98310ab6fffef31a",
+        "raw": "{\"com_local\":[-0.0000230181358347181,0.0000600391795160249,0.0000228489716391778],\"inverse_inertia\":[91.0031890869141,1.13646876811981,1.14428949356079],\"inverse_tensor\":[[64.4093170166016,-8.93524646759033,-40.0737152099609],[-8.93524646759033,2.38167500495911,5.65792846679688],[-40.0737152099609,5.65792846679688,26.4929733276367]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "a34bd312d15abbc9adeb3ad526b92bbb81efcfdbb50ac822e9ad88ef28d77ee1",
+        "raw": "{\"min_center\":0.0665732436110602,\"monitor\":false,\"position\":[5029.2705078125,515.900085449219,-469.932037353516],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "70b5a9f638f86b302221bb4acfbb3a77fe894d923cd09a9be90e9eb7dbdd925b",
+        "raw": "{\"after\":[5029.41162109375,515.861328125,-469.716003417969],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":0.260833591222763,\"final_velocity\":[0.00000000023283064365387,0.00000000186264514923096,-0.0000000000291038304567337],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.8397521972656,\"launch\":1,\"speed_mps\":8.94546508789062}},\"mass\":8.0,\"min_center_clearance_m\":0.0364549374635317,\"min_hull_clearance_m\":-0.0347827672958374,\"peak_mps\":0.870323002338409,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":0,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.8397521972656,\"incoming\":[5.01161766052246,-0.880157709121704,7.35733366012573],\"point\":[5029.1796875,515.947631835938,-469.911224365234]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "95e86a0e77b779479d2a60cb352fa557f197e2ea83bb0d229ac02b3b2f99b17e",
+        "raw": "18/18 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "auto-settle": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "17744722641ef1c740aa0147ed6ab58f85e33705848ac48b98310ab6fffef31a",
+        "raw": "{\"com_local\":[-0.0000230181358347181,0.0000600391795160249,0.0000228489716391778],\"inverse_inertia\":[91.0031890869141,1.13646876811981,1.14428949356079],\"inverse_tensor\":[[64.4093170166016,-8.93524646759033,-40.0737152099609],[-8.93524646759033,2.38167500495911,5.65792846679688],[-40.0737152099609,5.65792846679688,26.4929733276367]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "c92bc1dc2989ecdef8b1331091f4f5c08afc173e5cc90ea0b730c0b7dd144fb4",
+        "raw": "{\"min_center\":0.051268942699835,\"monitor\":false,\"position\":[5029.2783203125,515.885620117188,-469.916381835938],\"report_limit\":0,\"ticks\":36,\"trace\":[[0,0.0659018568923102,0.0818333327770233],[6,0.052083682291709,0.303675770759583],[12,0.0516169838509768,0.130438134074211],[18,0.0518984460036336,0.104014210402966],[24,0.0526872865573296,0.0322933755815029],[30,0.0526745661441055,0.00421236688271165]],\"unobserved\":true,\"v\":[-0.0000204903244593879,0.00000145815101859625,-0.00002778376074275],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "e025b545babb823c7a18b602c4ac92a9aa7cbced3de62ede256c9e29ee0fdfe5",
+        "raw": "{\"after\":[5029.466796875,515.860778808594,-469.620361328125],\"altitude\":1515.83351220561,\"before\":[5029.2783203125,515.885620117188,-469.916381835938],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"wood\",\"distance_m\":0.351807683706284,\"final_velocity\":[0.0386334285140038,-0.0161900892853737,0.0370317995548248],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.1966762542725,\"launch\":1,\"speed_mps\":8.94607067108154}},\"mass\":8.0,\"min_center_clearance_m\":0.043155489853234,\"min_hull_clearance_m\":-0.0201774591196227,\"peak_mps\":1.03848910331726,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":0,\"slope_y\":0.99354213476181,\"start\":[5028.2978515625,516.286010742188,-471.425994873047],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.1966762542725,\"incoming\":[5.01196098327637,-0.880029916763306,7.35785150527954],\"point\":[5029.18310546875,515.940490722656,-469.8994140625]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "95e86a0e77b779479d2a60cb352fa557f197e2ea83bb0d229ac02b3b2f99b17e",
+        "raw": "18/18 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "auto-speed25": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "17744722641ef1c740aa0147ed6ab58f85e33705848ac48b98310ab6fffef31a",
+        "raw": "{\"com_local\":[-0.0000230181358347181,0.0000600391795160249,0.0000228489716391778],\"inverse_inertia\":[91.0031890869141,1.13646876811981,1.14428949356079],\"inverse_tensor\":[[64.4093170166016,-8.93524646759033,-40.0737152099609],[-8.93524646759033,2.38167500495911,5.65792846679688],[-40.0737152099609,5.65792846679688,26.4929733276367]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "a34bd312d15abbc9adeb3ad526b92bbb81efcfdbb50ac822e9ad88ef28d77ee1",
+        "raw": "{\"min_center\":0.0665732436110602,\"monitor\":false,\"position\":[5029.2705078125,515.900085449219,-469.932037353516],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "6850a362a72c443a84205747c1c9a50242a7be9600d8121af57c0c951d937258",
+        "raw": "{\"after\":[5029.2783203125,515.885620117188,-469.916381835938],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"contact_layers\":{},\"cue\":\"\",\"distance_m\":0.0222801100462675,\"final_velocity\":[0.0,0.0,0.0],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{},\"mass\":8.0,\"min_center_clearance_m\":0.051268942699835,\"min_hull_clearance_m\":-0.0122056357649853,\"peak_mps\":0.408485293388367,\"requested_speed_mps\":25.0,\"score\":0,\"seat_index\":0,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "f734c0af3213032b1078b16d6dfc8be9acc1579ffa84ee0527161f92b29c0957",
+        "raw": "15/18 failures 3"
+      },
+      "failed_assertions": [
+        "actual tire Jolt hit accepted exactly once through genuine stage ledger at selected terrain site",
+        "actual finite displacement, original 440pt and retirement",
+        "original actual wood cue follows retained chalet category"
+      ]
+    },
+    "auto-tangent25": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "17744722641ef1c740aa0147ed6ab58f85e33705848ac48b98310ab6fffef31a",
+        "raw": "{\"com_local\":[-0.0000230181358347181,0.0000600391795160249,0.0000228489716391778],\"inverse_inertia\":[91.0031890869141,1.13646876811981,1.14428949356079],\"inverse_tensor\":[[64.4093170166016,-8.93524646759033,-40.0737152099609],[-8.93524646759033,2.38167500495911,5.65792846679688],[-40.0737152099609,5.65792846679688,26.4929733276367]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "a34bd312d15abbc9adeb3ad526b92bbb81efcfdbb50ac822e9ad88ef28d77ee1",
+        "raw": "{\"min_center\":0.0665732436110602,\"monitor\":false,\"position\":[5029.2705078125,515.900085449219,-469.932037353516],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "d0ae4cc7488b3a7a68872948270dede23bc3b926971ff6d3e3e4f4f9fcaaa1c3",
+        "raw": "{\"after\":[5031.267578125,515.685974121094,-467.557434082031],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.8994140625,-469.932037353516],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":0.39886474609375,\"closest_xz_m\":0.0327241793274879,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[0.540102124214172,-0.0839155167341232,0.837405502796173],\"distance_m\":3.11007809638977,\"final_velocity\":[0.374504327774048,0.0730515271425247,0.353647768497467],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":84.3272247314453,\"launch\":1,\"speed_mps\":24.4951419830322}},\"mass\":8.0,\"min_center_clearance_m\":0.0489276367934508,\"min_hull_clearance_m\":-0.0219259499313011,\"peak_mps\":7.83711194992065,\"requested_speed_mps\":25.0,\"score\":440,\"seat_index\":0,\"slope_y\":0.99354213476181,\"start\":[5028.291015625,516.287170410156,-471.440155029297],\"tangent\":true,\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":84.3272247314453,\"incoming\":[13.290714263916,-2.06162333488464,20.4723873138428],\"point\":[5029.19140625,515.925659179688,-469.923675537109]},{\"impulse\":9.10369300842285,\"incoming\":[10.5534229278564,3.45594096183777,15.3431901931763],\"point\":[5029.31494140625,515.903259277344,-469.984649658203]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "95e86a0e77b779479d2a60cb352fa557f197e2ea83bb0d229ac02b3b2f99b17e",
+        "raw": "18/18 failures 0"
+      },
+      "failed_assertions": []
+    },
+    "auto-seat1": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "d290bfe53f5290b7a81ed52f2ea408b2b73276bc53c40c1f685e0f6d101c7284",
+        "raw": "{\"com_local\":[-0.000269080483121797,0.0000239616310864221,0.0000724750716472045],\"inverse_inertia\":[71.0018157958984,0.887909770011902,0.894140303134918],\"inverse_tensor\":[[37.5925750732422,7.75146722793579,34.1734161376953],[7.75146675109863,2.51160097122192,7.21400833129883],[34.173412322998,7.21400880813599,32.6796836853027]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "be6af1b102bdbb23dfc380d0241bb4421abb53ed25309c712f1d66f17ee9016d",
+        "raw": "{\"min_center\":0.0750642407874693,\"monitor\":false,\"position\":[3498.919921875,636.699340820312,876.43359375],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "58a3470877fd98f67924642a0991b96e920a3d97d558a0e1750a9547db52f5ae",
+        "raw": "{\"after\":[3499.24145507812,631.362426757812,876.248046875],\"altitude\":1636.62427657953,\"before\":[3498.919921875,636.698669433594,876.43359375],\"below_ground_ticks\":72,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":0.42254638671875,\"closest_xz_m\":0.134528189897537,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[0.669130623340607,0.0,-0.743144810199738],\"distance_m\":5.34914016723633,\"final_velocity\":[0.197029784321785,-9.80074214935303,-0.0597886554896832],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-4748\",\"ledger\":{\"SWISS-TARGET-4748\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.2695198059082,\"launch\":1,\"speed_mps\":8.88311672210693}},\"mass\":8.0,\"min_center_clearance_m\":-5.27702237742778,\"min_hull_clearance_m\":-5.41887011095241,\"peak_mps\":9.80290508270264,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":1,\"slope_y\":0.990231931209564,\"start\":[3497.71557617188,636.934326171875,877.771240234375],\"tangent\":false,\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.2695198059082,\"incoming\":[5.64814615249634,-0.140658602118492,-6.85481071472168],\"point\":[3498.94506835938,636.727111816406,876.487426757812]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "8edf9c006551ef420f3848e5d572ff3389033ed16e084d369cdb147d92cf0bb8",
+        "raw": "17/18 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "auto24-seat0": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "7b00798b79e981169ff6eed7d66faebee6e21733050164d42d8d196b2205fb26",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0315129295886436,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.023957300285474,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"5e75b5a83cf7f79cc00c99ec07c9a7e5844eeb5202ba7b50975490c0699b8f00\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "17744722641ef1c740aa0147ed6ab58f85e33705848ac48b98310ab6fffef31a",
+        "raw": "{\"com_local\":[-0.0000230181358347181,0.0000600391795160249,0.0000228489716391778],\"inverse_inertia\":[91.0031890869141,1.13646876811981,1.14428949356079],\"inverse_tensor\":[[64.4093170166016,-8.93524646759033,-40.0737152099609],[-8.93524646759033,2.38167500495911,5.65792846679688],[-40.0737152099609,5.65792846679688,26.4929733276367]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "576f03b3799b71b77ac2235da61791ed931033711b9cf39008178d14674ff848",
+        "raw": "{\"min_center\":0.0865927748610602,\"monitor\":false,\"position\":[5029.2705078125,515.920104980469,-469.932037353516],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "824e201a4e2d29076f930ce6c7696ceef58e1d641f9f9eed38c0973f83133299",
+        "raw": "{\"after\":[5029.5537109375,509.427215576172,-469.411926269531],\"altitude\":1515.83351220561,\"before\":[5029.2705078125,515.91943359375,-469.932037353516],\"below_ground_ticks\":85,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":0.4656982421875,\"closest_xz_m\":0.102651931345463,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[0.544639050960541,0.0,0.838670551776886],\"distance_m\":6.51917266845703,\"final_velocity\":[0.16364112496376,-10.7554349899292,0.313061535358429],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-3858\",\"ledger\":{\"SWISS-TARGET-3858\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.5253925323486,\"launch\":1,\"speed_mps\":8.94546508789062}},\"mass\":8.0,\"min_center_clearance_m\":-6.38738533410651,\"min_hull_clearance_m\":-6.49651612013804,\"peak_mps\":10.7612342834473,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":0,\"slope_y\":0.99354213476181,\"start\":[5028.2900390625,516.287353515625,-471.441650390625],\"tangent\":false,\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.5253925323486,\"incoming\":[5.01161766052246,-0.880157709121704,7.35733366012573],\"point\":[5029.17822265625,515.94873046875,-469.909088134766]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "8edf9c006551ef420f3848e5d572ff3389033ed16e084d369cdb147d92cf0bb8",
+        "raw": "17/18 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "auto24-seat1": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "7b00798b79e981169ff6eed7d66faebee6e21733050164d42d8d196b2205fb26",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0315129295886436,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.023957300285474,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"5e75b5a83cf7f79cc00c99ec07c9a7e5844eeb5202ba7b50975490c0699b8f00\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "d290bfe53f5290b7a81ed52f2ea408b2b73276bc53c40c1f685e0f6d101c7284",
+        "raw": "{\"com_local\":[-0.000269080483121797,0.0000239616310864221,0.0000724750716472045],\"inverse_inertia\":[71.0018157958984,0.887909770011902,0.894140303134918],\"inverse_tensor\":[[37.5925750732422,7.75146722793579,34.1734161376953],[7.75146675109863,2.51160097122192,7.21400833129883],[34.173412322998,7.21400880813599,32.6796836853027]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "d8c4c4c93bcc091409f0aa0e0edad8c5b8d2392ad3835067187c49b4a470c3c9",
+        "raw": "{\"min_center\":0.0950227368812193,\"monitor\":false,\"position\":[3498.919921875,636.719299316406,876.43359375],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "5be936e7c1f39cc7e6fd429aecd14f8a411543fa86f0e7eca10cab54dbf1d54e",
+        "raw": "{\"after\":[3499.34008789062,630.818054199219,876.080627441406],\"altitude\":1636.62427657953,\"before\":[3498.919921875,636.718627929688,876.43359375],\"below_ground_ticks\":78,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":0.45013427734375,\"closest_xz_m\":0.137063816189766,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[0.669130623340607,0.0,-0.743144810199738],\"distance_m\":5.92603540420532,\"final_velocity\":[0.267731219530106,-10.283878326416,-0.192934468388557],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-4748\",\"ledger\":{\"SWISS-TARGET-4748\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.6949977874756,\"launch\":1,\"speed_mps\":8.88311672210693}},\"mass\":8.0,\"min_center_clearance_m\":-5.81541049075167,\"min_hull_clearance_m\":-5.95445339447178,\"peak_mps\":10.2891721725464,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":1,\"slope_y\":0.990231931209564,\"start\":[3497.71557617188,636.934326171875,877.771240234375],\"tangent\":false,\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.6949977874756,\"incoming\":[5.64814615249634,-0.140658602118492,-6.85481071472168],\"point\":[3498.94750976562,636.731323242188,876.484436035156]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "8edf9c006551ef420f3848e5d572ff3389033ed16e084d369cdb147d92cf0bb8",
+        "raw": "17/18 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "stable-seat0": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "3118a94c556a9b1da06a44b97c34973454cdf712363eb6f03eaeb45346e39718",
+        "raw": "{\"active\":true,\"density_max\":937.445802775607,\"density_min\":527.212167050854,\"marked\":[\"SWISS-TARGET-0285\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-1035\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-4304\",\"SWISS-TARGET-4742\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6629\",\"SWISS-TARGET-7091\",\"SWISS-TARGET-7209\",\"SWISS-TARGET-7583\"],\"max_clearance_m\":0.00402379671140807,\"max_extent_ratio\":1.00000037301211,\"min_clearance_m\":0.00395965166899259,\"minimum_separation_m\":399.355346679688,\"placement_sha\":\"3a1ea11d7a5017bade899f18279ec4dffbbbe83bc9ffacc22118406f3e87717e\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0285\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-1035\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-4304\",\"SWISS-TARGET-4742\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6629\",\"SWISS-TARGET-7091\",\"SWISS-TARGET-7209\",\"SWISS-TARGET-7583\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "6f0dbe4e3aa448a624a5486a02f2e304fc1b4af60d58ad8a51e314104c51acc5",
+        "raw": "{\"com_local\":[-0.0000933686169446446,0.0000874059114721604,-0.0000476336208521388],\"inverse_inertia\":[102.365875244141,1.27857351303101,1.28717076778412],\"inverse_tensor\":[[65.6072387695312,-2.70229578018188,-48.5904350280762],[-2.70229601860046,1.37376093864441,2.04071831703186],[-48.5904350280762,2.04071831703186,37.950626373291]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "12ffb178cace0a02100f2141a99953d90745781db337c8168fd87e1d22fd5485",
+        "raw": "{\"min_center\":0.0610787779369275,\"monitor\":false,\"position\":[1854.19116210938,569.985717773438,4423.01171875],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "56129f567618fe5ae19e9b357b97e113a974666e256c434e35d46b640ef4c935",
+        "raw": "{\"after\":[1854.07482910156,569.971435546875,4422.8583984375],\"altitude\":1569.9246389955,\"before\":[1854.19116210938,569.985046386719,4423.01171875],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":0.46173095703125,\"closest_xz_m\":0.112211301922798,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[-0.606677532196045,0.0,-0.794948101043701],\"distance_m\":0.19293974339962,\"final_velocity\":[0.0,0.0,0.0],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-7583\",\"ledger\":{\"SWISS-TARGET-7583\":{\"category\":\"chalet_crate\",\"evidence_ns\":23.0980854034424,\"launch\":1,\"speed_mps\":8.7100772857666}},\"mass\":8.0,\"min_center_clearance_m\":0.0205932798708091,\"min_hull_clearance_m\":-0.0593206805679074,\"peak_mps\":1.11520433425903,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":0,\"slope_y\":0.993786096572876,\"start\":[1855.283203125,570.056762695312,4424.4423828125],\"tangent\":false,\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":23.0980854034424,\"incoming\":[-5.1043119430542,0.879428625106812,-7.00271701812744],\"point\":[1854.16345214844,570.008117675781,4423.076171875]},{\"impulse\":0.619026303291321,\"incoming\":[-5.1043119430542,0.879428625106812,-7.00271701812744],\"point\":[1854.17175292969,570.007385253906,4423.07080078125]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "8edf9c006551ef420f3848e5d572ff3389033ed16e084d369cdb147d92cf0bb8",
+        "raw": "17/18 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "held-auto-seat1": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "8839307fca2b93d5f14c83d33c6bd28f1e3a0350139ba714c93aa5f26e69a017",
+        "raw": "{\"active\":true,\"density_max\":936.198345099395,\"density_min\":496.297399677314,\"marked\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"max_clearance_m\":0.0115239159167686,\"max_extent_ratio\":1.00000035374317,\"min_clearance_m\":0.00396975252078846,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"7aeb2dbdc4e17fb911736fb55214223973438c00e36043ac00148189fb63c647\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "d290bfe53f5290b7a81ed52f2ea408b2b73276bc53c40c1f685e0f6d101c7284",
+        "raw": "{\"com_local\":[-0.000269080483121797,0.0000239616310864221,0.0000724750716472045],\"inverse_inertia\":[71.0018157958984,0.887909770011902,0.894140303134918],\"inverse_tensor\":[[37.5925750732422,7.75146722793579,34.1734161376953],[7.75146675109863,2.51160097122192,7.21400833129883],[34.173412322998,7.21400880813599,32.6796836853027]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "be6af1b102bdbb23dfc380d0241bb4421abb53ed25309c712f1d66f17ee9016d",
+        "raw": "{\"min_center\":0.0750642407874693,\"monitor\":false,\"position\":[3498.919921875,636.699340820312,876.43359375],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"fallen_deadwood\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "58a3470877fd98f67924642a0991b96e920a3d97d558a0e1750a9547db52f5ae",
+        "raw": "{\"after\":[3499.24145507812,631.362426757812,876.248046875],\"altitude\":1636.62427657953,\"before\":[3498.919921875,636.698669433594,876.43359375],\"below_ground_ticks\":72,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":0.42254638671875,\"closest_xz_m\":0.134528189897537,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[0.669130623340607,0.0,-0.743144810199738],\"distance_m\":5.34914016723633,\"final_velocity\":[0.197029784321785,-9.80074214935303,-0.0597886554896832],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-4748\",\"ledger\":{\"SWISS-TARGET-4748\":{\"category\":\"chalet_crate\",\"evidence_ns\":26.2695198059082,\"launch\":1,\"speed_mps\":8.88311672210693}},\"mass\":8.0,\"min_center_clearance_m\":-5.27702237742778,\"min_hull_clearance_m\":-5.41887011095241,\"peak_mps\":9.80290508270264,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":1,\"slope_y\":0.990231931209564,\"start\":[3497.71557617188,636.934326171875,877.771240234375],\"tangent\":false,\"unobserved\":true,\"variant\":\"fallen_deadwood\",\"witnesses\":[{\"impulse\":26.2695198059082,\"incoming\":[5.64814615249634,-0.140658602118492,-6.85481071472168],\"point\":[3498.94506835938,636.727111816406,876.487426757812]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "8edf9c006551ef420f3848e5d572ff3389033ed16e084d369cdb147d92cf0bb8",
+        "raw": "17/18 failures 1"
+      },
+      "failed_assertions": [
+        "actual finite body stays above heightfield and sees physical terrain contact"
+      ]
+    },
+    "held-negative": {
+      "DEADWOOD_REGISTRY": {
+        "sha256": "436b64a286722ad4dc424369a77032d3076ee5884e7a3a3b1998d3a246b5e148",
+        "raw": "{\"active\":false,\"density_max\":0.0,\"density_min\":0.0,\"marked\":[],\"max_clearance_m\":0.0,\"max_extent_ratio\":0.0,\"min_clearance_m\":0.0,\"minimum_separation_m\":192.946563720703,\"placement_sha\":\"6da1af344a9300bda138951ad64a8422194a238ee24b311936083c0994f8fbe3\",\"registry_sha\":\"8ff8bb8248c07775fc4715d1d234cb557cccef7aa1c75105d6f56b399abc74e8\",\"selected\":[\"SWISS-TARGET-0011\",\"SWISS-TARGET-0285\",\"SWISS-TARGET-0292\",\"SWISS-TARGET-0387\",\"SWISS-TARGET-0681\",\"SWISS-TARGET-0761\",\"SWISS-TARGET-1203\",\"SWISS-TARGET-1204\",\"SWISS-TARGET-1282\",\"SWISS-TARGET-1355\",\"SWISS-TARGET-1792\",\"SWISS-TARGET-1817\",\"SWISS-TARGET-2279\",\"SWISS-TARGET-2836\",\"SWISS-TARGET-2841\",\"SWISS-TARGET-2844\",\"SWISS-TARGET-3309\",\"SWISS-TARGET-3339\",\"SWISS-TARGET-3827\",\"SWISS-TARGET-3858\",\"SWISS-TARGET-4748\",\"SWISS-TARGET-4796\",\"SWISS-TARGET-6193\",\"SWISS-TARGET-6622\"],\"support_error_m\":0.0}"
+      },
+      "DEADWOOD_INERTIA": {
+        "sha256": "8f87c74253d250f0962de74e54b029dfd649ebdbfe4fdd8fb96670d71536374b",
+        "raw": "{\"com_local\":[0.0,0.0,0.0],\"inverse_inertia\":[0.808394074440002,0.629992961883545,0.690738141536713],\"inverse_tensor\":[[0.808394074440002,0.0,0.0],[0.0,0.629992961883545,0.0],[0.0,0.0,0.690738141536713]],\"mass\":8.0}"
+      },
+      "DEADWOOD_SETTLE": {
+        "sha256": "a52e709712f6267347006beffb86348c17347cc5bd6144f8f6d70cceb942ca74",
+        "raw": "{\"min_center\":0.792959748599969,\"monitor\":false,\"position\":[3498.919921875,637.417236328125,876.43359375],\"report_limit\":0,\"ticks\":0,\"trace\":[],\"unobserved\":true,\"v\":[0.0,0.0,0.0],\"variant\":\"stock\"}"
+      },
+      "DEADWOOD_HIT": {
+        "sha256": "5432df337159d0bba7cf29e0e3ce72c07be8a45e519607afc36eb848758d2489",
+        "raw": "{\"after\":[3499.78662109375,637.026672363281,874.932373046875],\"altitude\":1636.62427657953,\"before\":[3498.919921875,637.416564941406,876.43359375],\"below_ground_ticks\":0,\"category\":\"chalet_crate\",\"closest_center_vertical_m\":-0.38885498046875,\"closest_xz_m\":0.65063863992691,\"contact_layers\":{},\"cue\":\"wood\",\"direction\":[0.669130623340607,0.0,-0.743144810199738],\"distance_m\":1.77675187587738,\"final_velocity\":[0.0,0.0,0.0],\"floor_ray_fail\":0,\"floor_ray_pass\":18,\"ground_ticks\":0,\"id\":\"SWISS-TARGET-4748\",\"ledger\":{\"SWISS-TARGET-4748\":{\"category\":\"chalet_crate\",\"evidence_ns\":22.5677795410156,\"launch\":1,\"speed_mps\":8.91574859619141}},\"mass\":8.0,\"min_center_clearance_m\":0.457854687734653,\"min_hull_clearance_m\":-0.0041161884118992,\"peak_mps\":3.73906588554382,\"requested_speed_mps\":9.0,\"score\":440,\"seat_index\":1,\"slope_y\":0.990231931209564,\"start\":[3497.71557617188,636.934326171875,877.771240234375],\"tangent\":false,\"unobserved\":true,\"variant\":\"stock\",\"witnesses\":[{\"impulse\":22.5677795410156,\"incoming\":[5.83080291748047,-0.0665202438831329,-6.74447059631348],\"point\":[3498.33935546875,636.95068359375,876.941589355469]},{\"impulse\":5.21789979934692,\"incoming\":[4.08535814285278,0.119873650372028,-4.54501008987427],\"point\":[3498.40234375,637.0224609375,876.779724121094]},{\"impulse\":0.73973274230957,\"incoming\":[3.81832265853882,0.0335347652435303,-4.2788610458374],\"point\":[3498.41772460938,637.037353515625,876.745971679688]},{\"impulse\":0.48344886302948,\"incoming\":[3.81514096260071,-0.0483265183866024,-4.27529525756836],\"point\":[3498.43994140625,637.035888671875,876.709106445312]},{\"impulse\":1.1208233833313,\"incoming\":[3.79050993919373,-0.0886148884892464,-4.16678380966187],\"point\":[3498.46533203125,637.041015625,876.676025390625]},{\"impulse\":0.963826954364777,\"incoming\":[3.76808452606201,-0.14156186580658,-4.08920574188232],\"point\":[3498.49609375,637.046691894531,876.644653320312]},{\"impulse\":0.448152154684067,\"incoming\":[3.71925830841064,-0.166344940662384,-3.93265557289124],\"point\":[3498.53100585938,637.052673339844,876.615539550781]},{\"impulse\":0.524044215679169,\"incoming\":[3.69270539283752,-0.223276928067207,-3.85909152030945],\"point\":[3498.57104492188,637.056701660156,876.587219238281]},{\"impulse\":0.514675140380859,\"incoming\":[3.65956282615662,-0.277276694774628,-3.77280855178833],\"point\":[3498.61474609375,637.057678222656,876.559692382812]},{\"impulse\":0.42757385969162,\"incoming\":[3.62560606002808,-0.333492040634155,-3.68856716156006],\"point\":[3498.66162109375,637.054809570312,876.53271484375]},{\"impulse\":0.240904420614243,\"incoming\":[3.59650993347168,-0.395469069480896,-3.61857104301453],\"point\":[3498.71069335938,637.047485351562,876.506164550781]},{\"impulse\":5.27678966522217,\"incoming\":[4.10909223556519,1.3900660276413,-2.08274340629578],\"point\":[3499.15942382812,636.875427246094,876.315795898438]},{\"impulse\":0.268168270587921,\"incoming\":[3.548907995224,1.51082420349121,-1.15088272094727],\"point\":[3499.2275390625,636.908752441406,876.309204101562]},{\"impulse\":0.553447067737579,\"incoming\":[3.54595065116882,1.42773187160492,-1.14992368221283],\"point\":[3499.26000976562,636.925537109375,876.304260253906]},{\"impulse\":0.793356657028198,\"incoming\":[3.54299569129944,1.34470868110657,-1.14896535873413],\"point\":[3499.29125976562,636.94189453125,876.2978515625]},{\"impulse\":0.467962801456451,\"incoming\":[3.48395657539368,1.28933417797089,-1.06707465648651],\"point\":[3499.32104492188,636.957397460938,876.29052734375]},{\"impulse\":0.0706710815429688,\"incoming\":[3.4088876247406,1.23959517478943,-0.972113490104675],\"point\":[3499.34912109375,636.972045898438,876.282653808594]},{\"impulse\":0.0330994129180908,\"incoming\":[3.38701343536377,1.16541624069214,-0.947003126144409],\"point\":[3499.37622070312,636.985656738281,876.273742675781]},{\"impulse\":0.00758867431432009,\"incoming\":[3.37117838859558,1.08886110782623,-0.930001258850098],\"point\":[3499.40234375,636.998107910156,876.263793945312]},{\"impulse\":0.471221089363098,\"incoming\":[3.28980040550232,-0.952983021736145,-0.896234512329102],\"point\":[3499.92724609375,636.924926757812,875.962585449219]},{\"impulse\":0.190791487693787,\"incoming\":[3.26608419418335,-0.993013024330139,-0.928563177585602],\"point\":[3499.935546875,636.910461425781,875.9501953125]},{\"impulse\":0.308710336685181,\"incoming\":[3.19316744804382,-0.866348564624786,-1.10722839832306],\"point\":[3499.94262695312,636.900207519531,875.937316894531]}]}"
+      },
+      "SWISS_FALLEN_LOG_QA": {
+        "sha256": "95e86a0e77b779479d2a60cb352fa557f197e2ea83bb0d229ac02b3b2f99b17e",
+        "raw": "18/18 failures 0"
+      },
+      "failed_assertions": []
+    }
+  }
+}
