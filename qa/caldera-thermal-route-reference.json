@@ -1,0 +1,99 @@
+{
+  "source_candidate": "5012f45c02273031ed2edfe7076bc9674135ad14",
+  "original_fixture_blob": "0cd2d2ce78f745edd94445087eb8d62209a84ba9",
+  "source_field_sha256": "e9e979fc743cda67a744dc52a34a60efcf3668e38b62f2cc057f6ba08d4c5973",
+  "prior_exact_solver_sha256": "d83e86c5f2180d3e46f48ba5f5bea49c6836095753351112ae763c9502a91aca",
+  "prior_exact_solver_rows": 1561,
+  "contact_rows": [
+    {
+      "actual_terrain_contact": true,
+      "angular_velocity": [
+        0.475935250520706,
+        -0.228217616677284,
+        -0.363779753446579
+      ],
+      "clock": 9.34166666666678,
+      "contact_count": 8,
+      "distance": 44.9693603515625,
+      "frozen": false,
+      "heat": 0.6,
+      "mass_kg": 9.97999954223633,
+      "path": 97.5383054430131,
+      "position": [
+        32.6398086547852,
+        750.110046386719,
+        5.84916639328003
+      ],
+      "score": 225,
+      "source_sdf": -5.04557609558105,
+      "state": "RUNNING",
+      "step": 1120,
+      "time_scale": 1.0,
+      "velocity": [
+        6.59370803833008,
+        -3.90780544281006,
+        -2.2588574886322
+      ]
+    },
+    {
+      "actual_terrain_contact": true,
+      "angular_velocity": [
+        1.13243937492371,
+        -0.0855148807168007,
+        1.74132430553436
+      ],
+      "clock": 9.75000000000009,
+      "contact_count": 13,
+      "distance": 47.0279350280762,
+      "frozen": false,
+      "heat": 1.00833333333333,
+      "mass_kg": 9.97999954223633,
+      "path": 100.016295664245,
+      "position": [
+        34.7835655212402,
+        749.234619140625,
+        5.08574390411377
+      ],
+      "score": 225,
+      "source_sdf": -7.15336322784424,
+      "state": "RUNNING",
+      "step": 1169,
+      "time_scale": 1.0,
+      "velocity": [
+        3.92795968055725,
+        -0.660204231739044,
+        -1.43583858013153
+      ]
+    }
+  ],
+  "terminal_row": {
+    "actual_terrain_contact": true,
+    "angular_velocity": [
+      1.58502135860772e-08,
+      9.19345488625822e-10,
+      3.06619529766294e-09
+    ],
+    "clock": 13.0083333333332,
+    "contact_count": 3,
+    "distance": 48.6247062683105,
+    "frozen": true,
+    "heat": 4.26666666666667,
+    "mass_kg": 9.97999954223633,
+    "path": 101.835886219193,
+    "position": [
+      36.4205284118652,
+      749.062866210938,
+      4.43581247329712
+    ],
+    "score": 350,
+    "source_sdf": -8.78540992736816,
+    "state": "RESULTS",
+    "step": 1560,
+    "time_scale": 1.0,
+    "velocity": [
+      -1.60694388351423e-10,
+      5.98453439581981e-11,
+      1.79163694991047e-09
+    ]
+  }
+}
