@@ -1,0 +1,32 @@
+# Rolling material continuity: optional audio seam review
+
+Independent source-only review based on public v0.4.3 / 6ec0c924. `--rolling-material-crossfade-review` default off; explicit `--no-rolling-material-crossfade-review` wins (including both args). No new sound, music, asset, external generator, plugin, bus, physics, or impact-mix changes.
+
+## Concrete source issue
+
+Existing `DescentAudio.update_roll` immediately reassigns the spatial rolling player's WAV and calls `play()` at every recognized surface change. Compact mode calls this each rendered frame, geographic contact adapter from actual physics ticks. The five recorded contact loops are 44.1kHz PCM, seam-safe loop boundaries start/end at zero, but arbitrary contact changes are not necessarily at a loop boundary. Midframe absolute sample 95th percentile, normalized PCM: GRASS .07904, DIRT .09875, BASALT .12668, POWDER .06805, WATER .24112. Immediate replacement can cut such arbitrary-phase content to zero/initial faded attack and repeated material oscillations can keep restarting that attack. This is measured PCM/source behavior and a plausible audible continuity problem, **not an audition or proof of a particular heard click**.
+
+Godot [AudioStreamPlayer3D](https://docs.godotengine.org/en/4.8/classes/class_audiostreamplayer3d.html) schedules play on the next physics frame and exposes linear/db gain/position/pitch. [Audio buses](https://docs.godotengine.org/en/4.8/tutorials/audio/audio_buses.html) support existing independent volume controls. [AudioStreamRandomizer](https://docs.godotengine.org/en/4.8/classes/class_audiostreamrandomizer.html) picks/varies streams; not a dual-loop overlap/crossfade solution, not introduced into the praised impact mix. Existing [audio stream docs](https://docs.godotengine.org/en/4.8/tutorials/audio/audio_streams.html) distinguish Web sample playback; actual native and Web listening/latency acceptance still needed.
+
+## Review change: bounded dual spatial loop
+
+Two actual spatial players (old original plus one secondary) use existing Rolling bus, unit size8m, max distance42m, same original speed gain (-43 + .90×speed, clamped -45 to -12dB), same pitch and .63 slow pitch multiplier, both follow actual tire position. Original 19 licensed bank, seven different rolling streams, 12 impact voices, 3 wildlife voices, region ambience, wind, splash and impact gain/pitch responses untouched. Existing PlayerSettings Master/Rolling/Impact/Ambience routing and volume/mute retained.
+
+Equal-power material overlap cos/sin over ~140ms of bounded monotonic real time (explicit fixtureable override and at most50ms per update on long frames, independent of Engine.time_scale). Reversals toward an already loaded A/B stream only change the overlap target and never reassign or replay its WAV. A new third unseen material must persist35ms after initial two slots filled: suppress rapid terrain chatter, collapse existing mix toward the louder slot before replacing only a slot at -80dB. Latest stable material wins; initial empty slot need not dwell. Both slots stay bounded, and source phase of an already loaded stream is retained by not calling play again. Headless checks actual resource assignments/gain state, not actual audio backend phase or sample-accurate scheduling. Equal-power mixing can sum correlated amplitudes, but existing -12dB maximum rolling source leaves headroom; real mix listening still needed.
+
+Airborne, running=false (result, pause, replay) and mute immediately silence both rolling players at -80dB. While inactive, do not churn new unseen audio; the latest requested material is retained and loaded only when sound resumes, with ~45ms smooth attack. Existing wind/ambience and impact/wildlife paths unchanged, including direct mute stops. The secondary follows the same scene process/pause mode as the original. Actual contact decision, speed, physics, scoring and movement inputs untouched. The explicit test elapsed argument is optional; the normal call sites continue using their existing signature and the bounded monotonic clock.
+
+Source recording provenance: existing BigSoundBank CC0/public-domain original field recordings and locally generated non-musical contact resonance, documented in `godot/assets/audio/field/SOURCES.md`. No new audio files or music. Separately observed material-specific issue (not changed in this lane): current geographic `target_contact` classifies only crate-like categories as wood and everything else as stone, so `resort_barrel` uses stone instead of metal; future actual material-identity cue audit recommended.
+
+## Actual inexpensive QA on Godot 4.8
+
+Actual WAV and AudioStreamPlayer3D resource state, not playback rendering/listening. Active24/24: equal-power actual slot DB, legacy gain and speed/slow pitch/position, same bank/voice counts, no same material replacement, real resource reversal, third material latest request, 100 rapid two-material requests cause no reload, 180 rapid cross-bank requests no repeated silent-player churn (only latest settled new stream installs), max2 players and unsafe replacements0, immediate silent states and exact existing impact/water event counts. Explicit negative8/8 and unflagged8/8 exact old single player, immediate surface/pitch and mute.
+
+Actual tiny Jolt floor/contact adapter fixture (no full terrain or public player scene): active15/15 vs existing explicit negative13/13 and default13/13. All actual arms identical 107 terrain contact frames, 73 airborne frames silent, one landing power 3.4884343 and unchanged contact/pond/impact counters; active routes requested surface to dual-player state and no unsafe replacement. All six final logs clean of script warnings/errors.
+
+From godot/:
+- `godot --headless --path . --script tests/rolling_material_crossfade_qa.gd -- --rolling-material-crossfade-review`; append explicit negative, then separately unflagged.
+- `godot --headless --path . --script tests/rolling_crossfade_geographic_qa.gd -- --rolling-material-crossfade-review`.
+- Existing `tests/geographic_foley_qa.gd` runs unflagged or with both positive and negative.
+
+Next: actual matched native and Web player run listening to repeated grass/dirt, snow/ice, shoreline seams (including muted/pause/slow and first-frame audio), verify no audible click/dropout/duplicate loudness and frame/audio cost. No actual output audio was captured or listened to in these local resource/state tests. Do not turn on by default until the praised original sound remains accepted.

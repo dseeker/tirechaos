@@ -3,7 +3,10 @@ extends Node3D
 # Hybrid non-musical Foley: licensed real field recordings for surface detail,
 # material contact, splashes and ambience, plus original synthetic tire resonance.
 var samples: Array[AudioStreamWAV]=[]
+const RollingMaterialFade=preload("res://scripts/rolling_material_crossfade.gd")
 var roll: AudioStreamPlayer3D
+var roll_secondary:AudioStreamPlayer3D
+var rolling_fade:RollingMaterialFade
 var ambience: AudioStreamPlayer
 var wind: AudioStreamPlayer
 var field_beds: Dictionary={}
@@ -27,6 +30,7 @@ var muted:=false:
 			for voice in voices+wildlife_voices:
 				if is_instance_valid(voice): voice.stop()
 			if is_instance_valid(roll): roll.volume_db=-80
+			if rolling_fade!=null:rolling_fade.silence()
 			if is_instance_valid(ambience): ambience.volume_db=-80
 			if is_instance_valid(wind): wind.volume_db=-80
 
@@ -59,6 +63,12 @@ func _ready() -> void:
 	roll.max_distance=42.0
 	roll.volume_db=-80
 	add_child(roll)
+	if RollingMaterialFade.enabled():
+		roll_secondary=AudioStreamPlayer3D.new();roll_secondary.name="RollingMaterialSecondary"
+		roll_secondary.bus="Rolling";roll_secondary.unit_size=8.0;roll_secondary.max_distance=42.0;roll_secondary.volume_db=-80
+		add_child(roll_secondary)
+		rolling_fade=RollingMaterialFade.new();rolling_fade.configure(roll,roll_secondary,surfaces)
+
 	ambience=AudioStreamPlayer.new()
 	ambience.stream=field_beds["meadow"]
 	ambience.bus="Ambience"
@@ -237,14 +247,20 @@ func effect(p: Vector3,kind:String,power:float) -> void:
 	var cue:AudioStreamWAV=small_splash if kind=="water" and power<8.0 else effects[kind]
 	_play_voice(p,cue,clampf(-23.0+power*0.91,-23.0,-4.5),clampf(0.88+power*0.009,0.8,1.22))
 
-func update_roll(speed: float,running: bool,biome: int,surface: String="GRASS",p:Vector3=Vector3.ZERO,airborne:=false,slow:=false) -> void:
-	if surfaces.has(surface) and surface!=output_surface:
-		output_surface=surface
-		roll.stream=surfaces[surface]
-		if DisplayServer.get_name()!="headless": roll.play()
-	roll.global_position=p
-	roll.volume_db=clampf(-43.0+speed*0.90,-45.0,-12.0) if running and not airborne and not muted else -80.0
-	roll.pitch_scale=clampf(0.54+speed*0.056,0.5,1.78)*(0.63 if slow else 1.0)
+func update_roll(speed: float,running: bool,biome: int,surface: String="GRASS",p:Vector3=Vector3.ZERO,airborne:=false,slow:=false,review_real_dt:float=-1.0) -> void:
+	if rolling_fade!=null:
+		if surfaces.has(surface):output_surface=surface
+		var gain:=clampf(-43.0+speed*0.90,-45.0,-12.0)
+		var pitch:=clampf(0.54+speed*0.056,0.5,1.78)*(0.63 if slow else 1.0)
+		rolling_fade.update(output_surface,gain,pitch,p,running and not airborne and not muted,rolling_fade.time_step(review_real_dt))
+	else:
+		if surfaces.has(surface) and surface!=output_surface:
+			output_surface=surface
+			roll.stream=surfaces[surface]
+			if DisplayServer.get_name()!="headless": roll.play()
+		roll.global_position=p
+		roll.volume_db=clampf(-43.0+speed*0.90,-45.0,-12.0) if running and not airborne and not muted else -80.0
+		roll.pitch_scale=clampf(0.54+speed*0.056,0.5,1.78)*(0.63 if slow else 1.0)
 	var bed: String="meadow" if biome<=0 else ("alpine" if biome in [1,2,4] else "gale")
 	if active_bed!=bed:
 		active_bed=bed
