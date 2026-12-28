@@ -20,11 +20,14 @@
     "godot/scripts/web_profile.gd": "b9910829aafa0ce8214987e39acb0bfda73ffe07",
     "godot/shaders/regional_open_grass.gdshader": "b32c9722e0a52df6d56af5298abb9157141fdb3a",
     "godot/shaders/open_grass_contact_lookup.gdshaderinc": "466e998559dc71f3bba747e7cff81d4afd81598e",
-    "godot/tests/open_grass_current_native_diagnostic.gd": "d88521a77878acd54a3cc7d93445ef1613f63f87",
+    "godot/tests/open_grass_current_native_diagnostic.gd": "5f0103600fdeb23f61d48bdf7ee7de6b1eec4dec",
     "godot/tests/open_grass_current_gameplay_qa.gd": "967920b44dcfc177fe4b1d352cdaf47a0f0ad019",
     "godot/tools/guard_hosted_grass_proof.py": "da5364ae077ebea4da60eb29087f7df18b2d0e08",
     "godot/assets/impact_fx/contact_chips.png.import": "e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3",
-    "godot/tools/run_current_named_grass_native_diagnostic.py": "2519c5fddfab744a1e3b9fba53267cd4ef0afcc6"
+    "godot/tools/run_current_named_grass_native_diagnostic.py": "0fcd5668628eb0756e394446aa20265cdee06439",
+    "godot/tools/select_current_named_grass_software_vulkan.py": "203ba0ef151cee77ae84b1e21e16dca5c12b5c19",
+    "godot/tools/verify_current_named_grass_native_pngs.py": "4c7834e93cca6e6e5d39de6dc358a446272f3ca2",
+    "godot/tools/run_current_named_grass_tracked_step.sh": "199d33ba7f6bdf5991271c06e2059ab944cae03b"
   },
   "source_asset_sha256": {
     "godot/assets/elevation/irish_mapped/height.bin": "3526eaf574b02acbbb96fe3708ada9b512b707a265a42efee48bdf5504194e3a",
