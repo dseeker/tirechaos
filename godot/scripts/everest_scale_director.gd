@@ -7,6 +7,11 @@ const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB REL
 const FAR_METRES:=12000.0
 const VISTA_SECONDS:=1.65
 const SLAB_SECONDS:=2.25
+# Held automatic geographic impact framing only. Not a camera/physics override.
+const ImpactFrameReview=preload("res://scripts/impact_framing.gd")
+const IMPACT_REVIEW_MAX_M:=11.6
+var impact_frame_review:bool="--everest-impact-framing-review" in OS.get_cmdline_user_args() and not "--no-everest-impact-framing-review" in OS.get_cmdline_user_args()
+var impact_frame_review_last:Dictionary={}
 var view:=View.SUMMIT
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_enabled:=false
@@ -157,6 +162,7 @@ func begin_impact(tire:RigidBody3D,body:Node3D,point:Vector3,incoming:Vector3,id
 	return true
 
 func cancel_impact()->void:
+	if impact_frame_review:impact_frame_review_last.clear()
 	if impact_cinematic.active:impact_cinematic.stop()
 	if view==View.IMPACT:
 		view=View.SKATE if manual_view in [0,3] else View.CHASE
@@ -247,6 +253,44 @@ func _readable_camera_position(p:Vector3,desired:Vector3,dt:float)->Vector3:
 	visibility_guard_active=visibility_guard_latched
 	if visibility_guard_active:visibility_guard_frames+=1
 	return resolved if visibility_guard_active else desired
+
+func _impact_review_width(tire:RigidBody3D)->float:
+	if tire is TireDeformableBody:return maxf(.05,tire.deformation.width)
+	return 0.0
+
+func _impact_review_clear(p:Vector3,target:Vector3,eye:Vector3,min_subject:float,paired:bool)->Dictionary:
+	# Test actual final optical eye; the previous real world eye is swept
+	# around the current subject, not a Cartesian chord through the tire.
+	if not eye.is_finite() or eye.y<_height(eye)+.35 or eye.distance_to(p)<min_subject:
+		return {"clear":false,"reason":"ground_or_tire_extent"}
+	if not skate.visible(self,terrain,Callable(),p,eye):
+		return {"clear":false,"reason":"terrain_los"}
+	if paired and not skate.visible(self,terrain,Callable(),target,eye):
+		return {"clear":false,"reason":"paired_terrain_los"}
+	var space:=get_world_3d().direct_space_state
+	var q:=skate.sphere_query(self,eye);q.collision_mask=15
+	if not space.intersect_shape(q,8).is_empty():
+		return {"clear":false,"reason":"final_sphere_overlap"}
+	var arc:=impact_cinematic._handoff_arc_clear(self,terrain,p,global_position,eye,min_subject)
+	if not arc.clear:return {"clear":false,"reason":arc.reason}
+	return {"clear":true,"reason":"actual_swept_clear","samples":arc.samples}
+
+func _review_impact_eye(p:Vector3,target:Vector3,desired:Vector3,width:float,paired:bool)->Dictionary:
+	var radial:=desired-p
+	var old_m:=radial.length()
+	var subject:=sqrt(radius*radius+width*width*.25)+.20
+	var min_m:=maxf(2.7,radius*3.4)
+	var distance:=clampf(old_m,min_m,IMPACT_REVIEW_MAX_M)
+	if old_m>.001 and absf(distance-old_m)>.055:
+		# Same existing director azimuth and optical aim. Only accept a real
+		# safe range change, never a camera cut or replacement subject.
+		var eye:=impact_cinematic.terrain_safe(self,terrain,p,p+radial.normalized()*distance,radius)
+		if eye.distance_to(p)<=12.0 and eye.distance_to(p)>=min_m-.05:
+			var tested:=_impact_review_clear(p,target,eye,subject,paired)
+			if tested.clear:return {"position":eye,"mm_scale":clampf(eye.distance_to(p)/old_m,.65,1.35),"corrected":true,"clear":true,"reason":tested.reason,"sweep_samples":tested.samples}
+			return {"position":desired,"mm_scale":1.0,"corrected":false,"clear":false,"reason":tested.reason}
+		return {"position":desired,"mm_scale":1.0,"corrected":false,"clear":false,"reason":"range_vs_terrain"}
+	return {"position":desired,"mm_scale":1.0,"corrected":false,"clear":false,"reason":"ordinary_pose_no_new_sweep"}
 
 func _aim_subject(p:Vector3)->void:
 	var direction:=p-global_position
@@ -340,14 +384,35 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		var chase_focus:=p+forward*distance*.13+Vector3.UP*clampf(v.y*.025,-distance*.1,distance*.06)
 		var handoff:=GroundEyeCamera.fixed_pose(self,terrain,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M)
 		chase=handoff.position;chase_focus=p
-		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM)
-		global_position=_readable_camera_position(p,data.position,dt)
+		var review_width:=_impact_review_width(tire) if impact_frame_review else 0.0
+		var review_active:=impact_frame_review and review_width>0.0
+		var data:=impact_cinematic.pose(dt,self,terrain,p,radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM,review_active,review_width)
+		var review:Dictionary={}
+		var eye:Vector3=data.position
+		var requested_mm:float=data.mm
+		if review_active:
+			review=_review_impact_eye(p,data.target,eye,review_width,impact_cinematic.paired)
+			eye=review.position;requested_mm=clampf(requested_mm*float(review.mm_scale),24.0,80.0)
+		global_position=_readable_camera_position(p,eye,dt)
 		var focus:Vector3=p if visibility_guard_active else data.focus
 		var aim:=focus-global_position
 		if aim.length()>.1:look_at(focus,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)
-		optic.step(dt,physical,data.mm,lerpf(9.0,float(data.aperture),lens_strength),maxf(.25,-to_local(p.lerp(data.target,.35 if impact_cinematic.paired else 0.0)).z),data.wide,"EVEREST_MOVING_IMPACT",not initialized)
+		optic.step(dt,physical,requested_mm,lerpf(9.0,float(data.aperture),lens_strength),maxf(.25,-to_local(p.lerp(data.target,.35 if impact_cinematic.paired else 0.0)).z),data.wide,"EVEREST_MOVING_IMPACT",not initialized)
 		fov=optic.fov_degrees()
-		if not is_position_in_frustum(p):look_at(p,Vector3.UP if absf((p-global_position).normalized().dot(Vector3.UP))<.995 else forward)
+		if review_active:
+			var fitted:=ImpactFrameReview.fit(self,focus,p,tire.global_basis,radius,review_width,optic)
+			focus=fitted.focus
+			# Preserve the actual tracked target in the same authored view.
+			# If needed, a real wide lens cap only; no tire/target transform.
+			if impact_cinematic.paired:
+				for attempt in 4:
+					if is_position_in_frustum(data.target) or optic.focal_mm<=24.01:break
+					optic.fit_focal_cap(optic.focal_mm*.92);fov=optic.fov_degrees()
+			var envelope:=ImpactFrameReview.projected(self,p,tire.global_basis,radius,review_width)
+			var sphere:=skate.sphere_query(self,global_position);sphere.collision_mask=15
+			var sphere_clear:=get_world_3d().direct_space_state.intersect_shape(sphere,8).is_empty()
+			impact_frame_review_last={"range_corrected":review.corrected,"range_clear":review.clear,"range_reason":review.reason,"actual_eye_matches":global_position.distance_to(eye)<.01,"actual_final_sphere_clear":sphere_clear,"actual_subject_los":skate.visible(self,terrain,Callable(),p,global_position),"actual_full":envelope.full,"actual_pair_framed":not impact_cinematic.paired or is_position_in_frustum(data.target),"distance_m":global_position.distance_to(p),"handoff":impact_cinematic.handoff_safety.duplicate(true)}
+		elif not is_position_in_frustum(p):look_at(p,Vector3.UP if absf((p-global_position).normalized().dot(Vector3.UP))<.995 else forward)
 		view=View.IMPACT
 		relative_position=global_position-p;relative_focus=focus-p;tracked_position=p;initialized=true
 		if impact_cinematic.elapsed>=ImpactCinematic.DURATION:cancel_impact()
