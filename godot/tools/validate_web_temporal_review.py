@@ -60,6 +60,7 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False):
         require(vec(row.get("viewport"),2) and min(row["viewport"]) > 0, "viewport")
         require(all(number(row.get(k)) for k in ("near","far","fov")) and 0 < row["near"] < row["far"] and 0 < row["fov"] < 180, "camera")
         require(type(row.get("world")) is str and bool(row["world"]), "scene")
+        require(type(row.get("engine_version")) is str and row["engine_version"].startswith("4.8.") and row.get("render_method")=="gl_compatibility", "actual engine/renderer")
         shadow = row.get("shadow")
         require(type(shadow) is dict and shadow.get("backend") == "world_ground_projected_mesh" and shadow.get("shadow_map_enabled") is False, "shadow backend")
         require(type(shadow.get("oriented_shape_bounds")) is bool and shadow["oriented_shape_bounds"]==expected_circle, "actual circle adapter state")

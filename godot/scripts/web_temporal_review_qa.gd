@@ -118,6 +118,7 @@ func _after_draw()->void:
 	var out_size:=viewport.get_visible_rect().size
 	var row:Dictionary={
 		"phase":phase,"process_frame":frame,"physics_frame":physics,
+		"engine_version":str(Engine.get_version_info().string),"render_method":RenderingServer.get_current_rendering_method(),
 		"tick":int(scene.tick),"run_id":int(scene.run_id),"time_usec":Time.get_ticks_usec(),"scene_time":float(scene.time),
 		"distance":float(scene.distance),"score":int(scene.stage_score),
 		"hits":scene.career_hits.hits.size(),"world":scene.scene_file_path,

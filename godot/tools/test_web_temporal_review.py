@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import threading
 import time
+import re
 
 from validate_web_temporal_review import validate_capture, exact_pose_pairs
 from test_web import validate_terminal, validate_shadow_projection
@@ -132,9 +133,14 @@ def main():
     parser.add_argument("--chromium")
     parser.add_argument("--timeout",type=int,default=300)
     parser.add_argument("--order",choices=("forward","reverse"),default="forward")
+    parser.add_argument("--arm",choices=("stock","positive","negative"),help="isolated one-arm QA only")
+    parser.add_argument("--source-sha",help="exact checked-out QA source, required with --arm")
     args=parser.parse_args()
+    if args.arm and (not args.source_sha or re.fullmatch(r"[0-9a-f]{40}",args.source_sha) is None):
+        parser.error("--arm requires exact lowercase --source-sha")
     args.out.mkdir(parents=True,exist_ok=False)
-    assert sha(args.dist/"index.pck")==args.pck_sha256
+    export_hashes={name:sha(args.dist/name) for name in ("index.pck","index.js","index.wasm","index.html")}
+    assert export_hashes["index.pck"]==args.pck_sha256
     from playwright.sync_api import sync_playwright
     results={}; devices={}
     with tempfile.TemporaryDirectory() as tmp:
@@ -151,12 +157,26 @@ def main():
                 browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=options)
                 arms=ARMS[args.experiment]
                 if args.order=="reverse":arms=list(reversed(arms))
+                if args.arm:arms=[x for x in arms if x[0]==args.arm]
                 for arm,_,query in arms:
                     scale=1.0 if args.experiment=="sampling" and arm=="positive" else .8
                     url=f"http://127.0.0.1:{server.server_port}/{arm}/?qa=1&temporal-review={args.mode}{query}"
                     results[arm],devices[arm]=arm_run(browser,url,args.out/arm,args.mode,scale,args.timeout,args.experiment=="circle" and arm=="positive")
                 browser.close()
         finally:server.shutdown()
+    if args.arm:
+        # Single-arm success witness. Missing manifest on a failed arm is RED
+        # and all available raw arm logs remain in the artifact directory.
+        arm=args.arm
+        root=args.out/arm
+        files={str(p.relative_to(root)):sha(p) for p in sorted(root.iterdir()) if p.is_file()}
+        actual_versions=sorted({row["engine_version"] for row in results[arm]["rows"]})
+        manifest={"source_sha":args.source_sha,"experiment":args.experiment,"mode":args.mode,
+            "device_kind":args.device,"arm":arm,"pck_sha256":args.pck_sha256,"export_hashes":export_hashes,
+            "device":devices[arm],"engine_versions":actual_versions,"files":files,
+            "temporal_quality_accepted":False,"hardware_performance_accepted":False}
+        (args.out/"arm-manifest.json").write_text(json.dumps(manifest,indent=2))
+        return
     assert devices["stock"]==devices["positive"]==devices["negative"],"actual devices differ"
     if args.device=="hardware":
         assert not any(x in devices["stock"]["renderer"].lower() for x in ("swiftshader","llvmpipe","software")), "hardware request fell back to software"

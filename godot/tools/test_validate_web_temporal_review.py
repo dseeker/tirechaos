@@ -14,7 +14,7 @@ def fixture(mode="timing"):
     tf={"origin":[0,0,0],"basis":[[1,0,0],[0,1,0],[0,0,1]]}
     for i in range(120):
         running=i>=60
-        row={"phase":"RUNNING" if running else "READY","process_frame":i+2,"physics_frame":i*4,"tick":i if running else 0,"run_id":1 if running else 0,"time_usec":1_000_000+i*33333,"scene_time":i/30,"distance":i*.1 if running else 0,"score":0,"hits":0,"quality":2,"scale":.8,"physics_paused":False,"time_scale":1,"tire":copy.deepcopy(tf),"camera":copy.deepcopy(tf),"velocity":[1,0,0],"angular_velocity":[1,0,0],"viewport":[2,2],"near":.1,"far":10,"fov":60,"world":"fixture-only","shadow":{"backend":"world_ground_projected_mesh","shadow_map_enabled":False,"capacity":14,"peak_queries_per_tick":60,"hero_mesh_visible":False,"oriented_shape_bounds":False}}
+        row={"phase":"RUNNING" if running else "READY","process_frame":i+2,"physics_frame":i*4,"tick":i if running else 0,"run_id":1 if running else 0,"time_usec":1_000_000+i*33333,"scene_time":i/30,"distance":i*.1 if running else 0,"score":0,"hits":0,"quality":2,"scale":.8,"physics_paused":False,"time_scale":1,"tire":copy.deepcopy(tf),"camera":copy.deepcopy(tf),"velocity":[1,0,0],"angular_velocity":[1,0,0],"viewport":[2,2],"near":.1,"far":10,"fov":60,"world":"fixture-only","engine_version":"4.8.synthetic-only","render_method":"gl_compatibility","shadow":{"backend":"world_ground_projected_mesh","shadow_map_enabled":False,"capacity":14,"peak_queries_per_tick":60,"hero_mesh_visible":False,"oriented_shape_bounds":False}}
         if mode=="images":row.update(png=png,image_process_frame=i+2,image_physics_frame=i*4,image_size=[2,2],terrain_probe_points=[])
         rows.append(row)
     return {"mode":mode,"ready":60,"running":60,"error":"","rows":rows}
