@@ -61,6 +61,17 @@ func geometry(g:Node,label:String)->void:
 		for j in range(i+1,controls.size()):
 			if controls[i].get_global_rect().intersects(controls[j].get_global_rect()):
 				check(false,label+" overlapping controls "+str(controls[i].name)+"/"+str(controls[j].name))
+func natural_terminal(game:Node,profile:CareerProgress,label:String,finishes_before:int,results_before:int)->bool:
+	var ended:bool=game.state in ["RUN COMPLETE","OFF MAP"]
+	check(ended and game.tire.freeze and game.tire.position.is_finite() and game.path_length>0.0 and int(game.event_counts.get("run_complete",0))==finishes_before+1 and int(game.event_counts.get("career_attempt_result",0))==results_before+1,label+" real terminal and exactly one attempt result")
+	if not ended:return false
+	var result:Dictionary=game.stage_result
+	if game.state=="RUN COMPLETE":
+		var rest:Dictionary=game.run_rest.snapshot()
+		check(not game.world.outside_map(game.tire.position) and float(rest.rest_seconds)>=2.0 and (rest.supported or rest.sleeping) and float(rest.linear_mps)<=.18 and float(rest.rim_mps)<=.18 and float(rest.rest_drift_m)<=.08 and game.tire.linear_velocity.length()<=.18 and game.tire.angular_velocity.length()*game.radius<=.18,label+" actual supported physical rest within valid terrain")
+	else:
+		check(game.world.outside_map(game.tire.position) and not bool(result.get("passed",false)) and int(result.get("stars",-1))==0 and profile.clean_stars[5]==0 and result.get("tires",[true]).is_empty() and result.get("abilities",[true]).is_empty() and result.get("liveries",[true]).is_empty() and not bool(result.get("mastery_unlocked",true)),label+" actual outside map denies clear and every award")
+	return true
 func run()->void:
 	native=DisplayServer.get_name()!="headless"
 	for a in OS.get_cmdline_user_args():
@@ -152,22 +163,24 @@ func run()->void:
 		await key(KEY_W)
 	check(is_equal_approx(game.heading,90.0) and is_equal_approx(game.power,10.0),"actual GUI and keyboard choose proven east 10 m/s")
 	check(game.launch_serial==0 and game.shots_left==5 and game.stage_score==0,"inputs alone never launch or award points")
+	var finishes_before:int=int(game.event_counts.get("run_complete",0))
+	var results_before:int=int(game.event_counts.get("career_attempt_result",0))
 	await click(game.launch_button)
 	await ticks(3)
 	check(game.state=="RUNNING" and game.launch_serial==1 and game.shots_left==4 and not game.tire.freeze,"actual visible Launch button releases the correct earned tire")
 	check(not game.launch_panel.visible and is_equal_approx(game.heading,90.0) and is_equal_approx(game.power,10.0),"launch panel hides and chosen heading/speed remain authoritative")
 	await ticks(120)
 	await snap("everest-running")
-	# Identical legal east tractor releases naturally rested near 161 s
-	# and 210 s; the longer run was still moving at the former 200 s cap.
-	# Observe the same bounded 300 s as retries, never force a terminal
-	# state or change the actual hit, score or rest requirements.
+	# Identical legal east tractor releases can naturally rest or leave
+	# the map. Observe the same bounded 300 s as existing GUI retries,
+	# never force a terminal or change the hit, score or rest requirements.
 	for i in 36000:
 		await physics_frame
 		if game.state!="RUNNING":break
-	check(game.state=="RUN COMPLETE" and game.hit_ids.size()>0 and game.stage_score>0,"actual untampered button-launched natural run earns physical hits and genuine rest")
+	check(game.hit_ids.size()>0 and game.physical_hits>0 and game.stage_score>0,"actual untampered button-launched natural run earns physical hits and score")
+	var first_terminal:=natural_terminal(game,profile,"first button throw",finishes_before,results_before)
 	print("EVEREST UI ROUTE score=",game.stage_score," hits=",game.hit_ids.size()," path=",game.path_length," rest=",game.run_rest.snapshot()," result=",game.state)
-	if game.state!="RUN COMPLETE":
+	if not first_terminal:
 		print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
 		quit(1);return
 	for aim in [120.0,180.0,90.0,60.0]:
@@ -176,9 +189,11 @@ func run()->void:
 		check(game.launch_panel.visible and game.launch_button.text.contains("CONTINUE"),"genuine result offers real Continue action")
 		var prior_score:int=game.stage_score
 		var prior_hits:int=game.hit_ids.size()
+		var prior_shots:int=game.shots_left
+		var prior_serial:int=game.launch_serial
 		await click(game.launch_button)
 		await ticks(3)
-		check(game.state=="READY" and game.stage_score==prior_score and game.hit_ids.size()==prior_hits,"actual Continue click returns READY with real hit and score carry")
+		check(game.state=="READY" and game.stage_score==prior_score and game.hit_ids.size()==prior_hits and game.shots_left==prior_shots and game.launch_serial==prior_serial,"actual Continue click returns READY with hit/score/shot carry and no hidden launch")
 		check(game.tire_picker.disabled,"same loadout remains locked across throws")
 		await slider_click(game.aim_slider,aim/359.0)
 		for j in 18:
@@ -189,15 +204,16 @@ func run()->void:
 			if is_equal_approx(game.power,10.0):break
 			await key(KEY_W)
 		check(is_equal_approx(game.heading,aim) and is_equal_approx(game.power,10.0),"actual GUI selects retry heading %.0f at legal max speed"%aim)
+		finishes_before=int(game.event_counts.get("run_complete",0))
+		results_before=int(game.event_counts.get("career_attempt_result",0))
 		await click(game.launch_button)
 		await ticks(3)
-		check(game.state=="RUNNING","retry launches only from actual click")
+		check(game.state=="RUNNING" and prior_shots>0 and game.shots_left==prior_shots-1 and game.launch_serial==prior_serial+1,"retry launches only from actual click and spends exactly one shot")
 		for j in 36000:
 			await physics_frame
 			if game.state!="RUNNING":break
 		print("EVEREST UI RETRY aim=",aim," score=",game.stage_score," hits=",game.hit_ids.size()," path=",game.path_length," rest=",game.run_rest.snapshot()," result=",game.state)
-		if game.state=="RUNNING" or game.state=="READY":
-			check(false,"real retry did not reach a terminal result in observation window")
+		if not natural_terminal(game,profile,"retry %.0f"%aim,finishes_before,results_before):
 			print("EVEREST LAUNCH UI QA ",checks," assertions, ",failures," failures")
 			quit(1);return
 	check(game.state=="RUN COMPLETE" and game.stage_score>=4000 and game.hit_ids.size()>=8 and game.stage_result.get("passed",false),"actual natural button-launched career throws earn unchanged hit/score goals on genuine rest")

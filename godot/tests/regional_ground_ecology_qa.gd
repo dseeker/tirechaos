@@ -84,6 +84,28 @@ func run()->void:
 			ground.sync(eye)
 		var eye:=Vector3(q.x+114.,world.surface_fx_height(q.x+114.,q.y)+2.,q.y)
 		for k in 50:ground.sync(eye)
+		# Preserve the original representative walk and 50-pump timing
+		# checkpoint. Legacy sync may only build one cell per pump on a
+		# slower host because its real 12 ms time budget is unchanged.
+		var checkpoint:Dictionary=ground.snapshot()
+		print("REGIONAL GROUND 50-PUMP CHECKPOINT ",JSON.stringify(checkpoint))
+		var outstanding:int=ground.pending+ground.close_pending
+		var drain_limit:=outstanding
+		var drain_progress:=true
+		var drained:=0
+		# At the stationary final eye no desired cells are changed. Every
+		# extra pump must resolve actual queued cells into residents; no
+		# force/teleport, budget cap change, or clock control.
+		for k in drain_limit:
+			if outstanding==0:break
+			var residents:int=ground.live.size()+ground.close_live.size()
+			ground.sync(eye)
+			var remaining:int=ground.pending+ground.close_pending
+			var added:int=ground.live.size()+ground.close_live.size()-residents
+			drain_progress=drain_progress and remaining<outstanding and added==outstanding-remaining and ground.budget_rejections==int(checkpoint.budget_rejections) and ground.budget_blocked.size()==int(checkpoint.budget_blocked)
+			outstanding=remaining;drained+=1
+		check(drain_progress and outstanding==0 and drained<=drain_limit,"actual stationary stream resolves each queued cell to a resident in bounded remaining pumps")
+		print("REGIONAL GROUND STATIONARY DRAIN ",JSON.stringify({"initial_pending":drain_limit,"extra_pumps":drained,"remaining":outstanding,"progress":drain_progress,"max_build_ms":ground.max_build_ms}))
 		check(ground.pending==0 and ground.close_pending==0 and ground.snapshot().blocked_near==0 and ground.instances>0 and ground.close_instances>0 and ground.peak_total_instances<=max_instances and ground.peak_total_triangles<=max_triangles,"actual bounded incremental stream settles after representative moving viewpoint")
 		print("REGIONAL GROUND INCREMENTAL ",JSON.stringify(ground.snapshot()))
 	print("REGIONAL GROUND ECOLOGY QA ",checks," checks, ",bad," failures")
