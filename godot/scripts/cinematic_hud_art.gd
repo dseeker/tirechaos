@@ -35,6 +35,35 @@ func refresh(dt:float)->void:
 	visual_tween=0.0 if motion_reduced else float(Tween.interpolate_value(1.0,-1.0,minf(impact_age,.60),.60,Tween.TRANS_CUBIC,Tween.EASE_OUT))
 	queue_redraw()
 
+# Same fixed identity ribbon; compact mode/spacing before sacrificing real camera, surface or slow factor.
+static func _badge_px(font:Font,text:String,max_width:float)->int:
+	for px in range(14,10,-1):
+		if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x<=max_width:return px
+	return 11
+static func camera_badge_display(font:Font,badge:String)->Dictionary:
+	const MAX_WIDTH:=390.0
+	var text:=badge
+	var px:=_badge_px(font,text,MAX_WIDTH)
+	if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>MAX_WIDTH:
+		text=text.replace("FREE EXPLORATION (NO RECORDS)","EXPLORE (NO RECORDS)").replace("  ·  "," · ").replace("  /  "," / ")
+		px=_badge_px(font,text,MAX_WIDTH)
+	if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>MAX_WIDTH:
+		# Keep explicit slow status and actual multiplier in the smaller ribbon.
+		text=text.replace("SLOW MOTION ","SLOW ")
+		px=_badge_px(font,text,MAX_WIDTH)
+	# Forward compatibility with a future unusually long mode: shorten only
+	# its prefix before allowing the generic paint_text ellipsis to trim cues.
+	if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>MAX_WIDTH:
+		var split:=text.find(" / ")
+		if split>0:
+			var mode:=text.left(split);var rest:=text.substr(split)
+			while mode.length()>1 and font.get_string_size(mode+"…"+rest,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>MAX_WIDTH:mode=mode.left(-1)
+			text=mode+"…"+rest
+	return {"text":text,"px":px,"width":font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x}
+static func camera_footer_text(compatibility:bool)->String:
+	# L toggles the existing scene optics overlay; Web/GL offers reduced effects only.
+	return "C  CAMERA    L  OPTICS (REDUCED)    P  PAUSE    M  AUDIO" if compatibility else "C  CAMERA    L  OPTICS    P  PAUSE    M  AUDIO"
+
 func paint_text(at:Vector2,s:String,px:int,col:Color=CREAM,heading:bool=false,align:int=0,max_width:float=0.)->void:
 	var f:=font_heading if heading else font_normal
 	if max_width>0.0:
@@ -106,7 +135,8 @@ func _draw()->void:
 	paint_text(Vector2(59,44),"TIRE CHAOS  /  REFORGED",22,orange,true)
 	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
 	paint_text(Vector2(25,75),"%02d  /  06   %s"%[game.biome+1,stage_name],31,CREAM,true,0,390.)
-	paint_text(Vector2(26,95),game.camera_badge.text,14,TURQUOISE,false,0,390.)
+	var badge:=camera_badge_display(font_normal,game.camera_badge.text)
+	paint_text(Vector2(26,95),badge.text,badge.px,TURQUOISE,false,0,390.)
 	paint_text(Vector2(26,114),game.unlock_label.text,13,SECONDARY,false,0,390.)
 	if game.next_gen_career:
 		var sp:Dictionary=game.effective_spec()
@@ -164,7 +194,7 @@ func _draw()->void:
 	if game.tire_index==TireSpec.Type.ROCKET and running:
 		paint_text(Vector2(w*.5,h-45.),"PRESS B IN MID-AIR" if game.powers.boost_left else "ROCKET BOOST SPENT",19,TURQUOISE,true,1)
 	if running and not game.paused:
-		paint_text(Vector2(w*.5,h-15.),"C  CAMERA      P  PAUSE      M  AUDIO",12,SECONDARY,false,1)
+		paint_text(Vector2(w*.5,h-15.),camera_footer_text(WebProfile.compatibility()),12,SECONDARY,false,1)
 
 func visual_snapshot()->Dictionary:
 	var fit:=minf(size.x/1280.,size.y/720.) if size.x>0 and size.y>0 else 1.
