@@ -19,6 +19,11 @@ var contact_ground:ShaderMaterial
 var ground_contact_requested:=false
 var total_candidate_queries:=0
 var exact_root_queries:=0
+var corner_cache_requested:=false
+var corner_cache_active:=false
+var corner_cache_cells:=0
+var corner_cache_unique:=0
+var corner_cache_roots:=0
 func configure(owner:Node)->void:
  eco=owner;world=eco.world;geo=eco.geo;profile=eco.profile;low=eco.low;stage=eco.stage
  trails=OpenGrassTreadAtlas.new(low);trails.configure_index(Rect2(profile.minimum,profile.dimensions()))
@@ -38,6 +43,11 @@ func configure(owner:Node)->void:
  # A separate, negative-wins dependent opt-in. Unsupported live terrain
  # materials cannot report a working bridge or receive stray parameters.
  var args:=OS.get_cmdline_user_args()
+ corner_cache_requested="--open-grass-exact-corner-cache" in args and not "--no-open-grass-exact-corner-cache" in args
+ # Only the existing immutable authored/mapped profiles using the exact
+ # inherited integer fine-grid diagonal; unknown overrides fail closed.
+ var source_path:String=profile.get_script().resource_path
+ corner_cache_active=corner_cache_requested and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args and profile.fine_spacing_m>0 and source_path in ["res://scripts/regional_terrain_scale.gd","res://scripts/irish_regional_terrain.gd","res://scripts/irish_mapped_terrain.gd"]
  ground_contact_requested="--open-grass-ground-contact" in args and not "--no-open-grass-ground-contact" in args
  var ground:ShaderMaterial=world.ground_material
  if ground_contact_requested and ground!=null and ground.shader!=null and ground.shader.resource_path in ["res://shaders/regional_landcover.gdshader","res://shaders/regional_landcover_web.gdshader","res://shaders/irish_mapped_landcover.gdshader","res://shaders/irish_mapped_landcover_compat.gdshader"]:
@@ -98,6 +108,7 @@ func contact_habitat(p:Vector2)->bool:
 func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
  var result:Array[Dictionary]=[]
  var corner:=Vector2(key)*size
+ var cell_corner_cache:Dictionary={} # owned by this one exact visual cell
  var step_m:float=([1.60,.34,.075] if low else [1.30,.29,.061])[layer]
  var grid:=maxi(1,roundi(size/step_m));step_m=size/float(grid)
  # Shared exact habitat sample every two metres. Each accepted root uses
@@ -119,10 +130,14 @@ func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
    if chance>density:continue
    if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not eco._is_clear(p) or world.in_lake(p.x,p.y):continue
    if profile is IrishMappedTerrain and not profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:continue
-   var h:=world.surface_fx_height(p.x,p.y);exact_root_queries+=1
+   var h:=profile.visual_collision_height_cached(p.x,p.y,cell_corner_cache) if corner_cache_active else world.surface_fx_height(p.x,p.y)
+   exact_root_queries+=1
+   if corner_cache_active:corner_cache_roots+=1
    if not is_finite(h):continue
    # Direct actual ground support seat, no GPU root translation/clumping.
    result.append({"role":ROLE_BASE+layer,"p":p,"pose":Transform3D(Basis.IDENTITY,Vector3(p.x,h-.008,p.y)),"color":Color(hue,cover.g,rank,1.),"rank":rank})
+ if corner_cache_active:
+  corner_cache_cells+=1;corner_cache_unique+=cell_corner_cache.size()
  return result
 func set_camera(pos:Vector3)->void:material.set_shader_parameter("stream_camera",pos)
 func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:trails.observe(world,tire,spec,active,contact_habitat)
@@ -133,4 +148,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","corner_cache_requested":corner_cache_requested,"corner_cache_active":corner_cache_active,"corner_cache_cells":corner_cache_cells,"corner_cache_unique":corner_cache_unique,"corner_cache_roots":corner_cache_roots,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
