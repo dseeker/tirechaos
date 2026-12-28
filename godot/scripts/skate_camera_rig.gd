@@ -19,6 +19,17 @@ var sway:=0.0
 var safety_count:=0
 var last:Dictionary={}
 var probe:=SphereShape3D.new()
+# Optional READY-to-Skate horizontal arc only for the largest tires.
+# Camera eye remains one absolute world-ground height, never radius scaled.
+const LAUNCH_ARC_FLAG:="--camera-skate-launch-arc"
+const LAUNCH_ARC_OFF:="--no-camera-skate-launch-arc"
+const LAUNCH_ARC_MIN_RADIUS:=1.15
+const LAUNCH_ARC_MAX_SECONDS:=2.5
+var launch_arc_pending:=false
+var launch_arc_active:=false
+var launch_arc_elapsed:=0.0
+static func launch_arc_requested(args:PackedStringArray)->bool:
+	return LAUNCH_ARC_FLAG in args and not LAUNCH_ARC_OFF in args
 
 static func comfort(cam:Camera3D)->bool:
 	var settings:=cam.get_node_or_null("/root/PlayerSettings")
@@ -26,11 +37,13 @@ static func comfort(cam:Camera3D)->bool:
 
 func reset()->void:
 	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
+	launch_arc_pending=false;launch_arc_active=false;launch_arc_elapsed=0.0
 
-func resume(cam:Camera3D)->void:
+func resume(cam:Camera3D,launch_handoff:bool=false)->void:
 	position=cam.global_position;motion=Vector3.ZERO
 	focal=position-cam.global_basis.z*DISTANCE_M
 	active=true;first_step=true
+	launch_arc_pending=launch_handoff and launch_arc_requested(OS.get_cmdline_user_args());launch_arc_active=false;launch_arc_elapsed=0.0
 
 static func spring(current:float,speed:float,target:float,rate:float,dt:float)->Vector2:
 	# Closed form critically damped spring, stable across frame rates.
@@ -112,6 +125,29 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 	var z:=spring(position.z,motion.z,desired.z,10.0,dt)
 	var candidate:=Vector3(x.x,position.y,z.x)
 	motion.x=x.y;motion.z=z.y
+	if launch_arc_pending:
+		launch_arc_pending=false;launch_arc_active=subject_radius>=LAUNCH_ARC_MIN_RADIUS
+	if launch_arc_active:
+		# The READY eye may be on the opposite side of the wheel from the
+		# rolling mount. Straight XY interpolation cuts through the giant.
+		# Use a bounded horizontal arc around the current *actual* body,
+		# preserving the same world-ground eye and fixed nominal 4.8m mount.
+		launch_arc_elapsed+=dt
+		var from_offset:=Vector2(position.x-p.x,position.z-p.z)
+		var to_offset:=Vector2(desired.x-p.x,desired.z-p.z)
+		if from_offset.length()>.1 and to_offset.length()>.1:
+			var current_angle:=atan2(from_offset.y,from_offset.x)
+			var target_angle:=atan2(to_offset.y,to_offset.x)
+			var error:=angle_difference(current_angle,target_angle)
+			var target_r:=maxf(DISTANCE_M,to_offset.length())
+			var radial:=move_toward(from_offset.length(),target_r,dt*5.0)
+			var angle_step:=clampf(error,-dt*(12.0 if comfort else 15.0)/maxf(DISTANCE_M,radial),dt*(12.0 if comfort else 15.0)/maxf(DISTANCE_M,radial))
+			var angle:=current_angle+angle_step
+			candidate.x=p.x+cos(angle)*radial;candidate.z=p.z+sin(angle)*radial
+			motion.x=(candidate.x-position.x)/dt;motion.z=(candidate.z-position.z)/dt
+			if (absf(error)<.08 and absf(from_offset.length()-target_r)<.25) or launch_arc_elapsed>=LAUNCH_ARC_MAX_SECONDS:
+				launch_arc_active=false;motion.x*=.35;motion.z*=.35
+		else:launch_arc_active=false
 	var floor_y:=terrain_y(cam,terrain,provider,candidate,p)
 	var previous_floor:=terrain_y(cam,terrain,provider,old_pos,p)
 	# Feed the real ground's planar-height change into the independent
@@ -188,5 +224,6 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 		var direct:=p-position
 		if direct.length()>.1:cam.look_at(p,Vector3.UP if absf(direct.normalized().dot(Vector3.UP))<.995 else forward)
 	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
+	if launch_arc_elapsed>0.0:last["launch_arc_active"]=launch_arc_active;last["launch_arc_elapsed"]=launch_arc_elapsed
 
 func snapshot()->Dictionary:return last.duplicate()

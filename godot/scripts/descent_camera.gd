@@ -293,7 +293,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		if shot==Shot.GOPRO:
 			gopro_cooldown=5.0
 			gopro_anchored=false
-		if desired==Shot.SKATE and initialized:skate.resume(self)
+		if desired==Shot.SKATE and initialized:skate.resume(self,running and shot==Shot.LAUNCH and career_scale_framing)
 		shot=desired
 		shot_age=0.0
 	if shot==Shot.SKATE and running:
