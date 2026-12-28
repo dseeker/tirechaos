@@ -1,0 +1,1964 @@
+{
+  "active_progression": {
+    "log_sha256": "9d90fc81bb94a7546ac8d2264bfc86e0d750ccd450ec64451f1d277030a1b79c",
+    "summary": "RING LANDING GOAL QA 142 assertions, 0 failures",
+    "actual_rows": [
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 0.025,
+        "result": {
+          "combo": 0,
+          "distance": 8.261962890625,
+          "distance_m": 1.68420613793569,
+          "duration_s": 2.15,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.33,
+          "tire_position": [
+            -3.76189303398132,
+            0.120000086724758,
+            -0.0338499918580055
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 1
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          10.75,
+          0.0,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 2.20833333333333,
+        "result": {
+          "combo": 1,
+          "distance": 0.0115554658696055,
+          "distance_m": 12.9162019464384,
+          "duration_s": 2.08333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "RING LANDED",
+          "score": 100,
+          "success": true,
+          "target_radius": 0.33,
+          "tire_position": [
+            4.48844957351685,
+            0.111799813807011,
+            -0.000341235310770571
+          ],
+          "top_speed_kmh": 38.7
+        },
+        "stage": 1
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 4.325,
+        "result": {
+          "combo": 0,
+          "distance": 8.89941120147705,
+          "distance_m": 1.37369250723714,
+          "duration_s": 1.66666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            -0.618290483951569
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 100,
+          "success": false,
+          "target_radius": 0.305,
+          "tire_position": [
+            -4.07543706893921,
+            0.120000094175339,
+            0.0345065705478191
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 2
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          11.0,
+          3.5,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 7.82500000000018,
+        "result": {
+          "combo": 1,
+          "distance": 0.230145066976547,
+          "distance_m": 13.6122433947166,
+          "duration_s": 2.24999999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            0.607721030712128
+          ],
+          "reason": "RING LANDED",
+          "score": 200,
+          "success": true,
+          "target_radius": 0.305,
+          "tire_position": [
+            4.99322128295898,
+            0.120000094175339,
+            0.732750475406647
+          ],
+          "top_speed_kmh": 39.6
+        },
+        "stage": 2
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 10.1083333333334,
+        "result": {
+          "combo": 0,
+          "distance": 9.20626449584961,
+          "distance_m": 1.38245419809937,
+          "duration_s": 1.66666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            -0.924345254898071
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 200,
+          "success": false,
+          "target_radius": 0.28,
+          "tire_position": [
+            -4.06117725372314,
+            0.120000094175339,
+            -0.0143188983201981
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 3
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          11.25,
+          5.25,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 12.8833333333332,
+        "result": {
+          "combo": 1,
+          "distance": 0.0787270218133926,
+          "distance_m": 13.9394354195974,
+          "duration_s": 2.15833333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            0.930203378200531
+          ],
+          "reason": "RING LANDED",
+          "score": 300,
+          "success": true,
+          "target_radius": 0.28,
+          "tire_position": [
+            5.17855787277222,
+            0.120000101625919,
+            0.93535989522934
+          ],
+          "top_speed_kmh": 40.5000034332275
+        },
+        "stage": 3
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 15.0749999999998,
+        "result": {
+          "combo": 0,
+          "distance": 9.52115535736084,
+          "distance_m": 1.35775065526832,
+          "duration_s": 1.625,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            -0.591567993164062
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 300,
+          "success": false,
+          "target_radius": 0.255,
+          "tire_position": [
+            -4.10518026351929,
+            0.120000101625919,
+            -0.0402533859014511
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 4
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          11.5,
+          7.0,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 22.2833333333327,
+        "result": {
+          "combo": 1,
+          "distance": 0.24313348531723,
+          "distance_m": 14.6594246631139,
+          "duration_s": 2.29999999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.19243633747101
+          ],
+          "reason": "RING LANDED",
+          "score": 400,
+          "success": true,
+          "target_radius": 0.255,
+          "tire_position": [
+            5.60552549362183,
+            0.113141812384129,
+            1.32233321666718
+          ],
+          "top_speed_kmh": 41.4
+        },
+        "stage": 4
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 24.6166666666659,
+        "result": {
+          "combo": 0,
+          "distance": 9.85124397277832,
+          "distance_m": 1.41405495763684,
+          "duration_s": 1.74166666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            1.5780862569809
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 400,
+          "success": false,
+          "target_radius": 0.23,
+          "tire_position": [
+            -4.02397775650024,
+            0.120000101625919,
+            -0.000284251291304827
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 5
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          11.75,
+          8.5,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 29.4166666666656,
+        "result": {
+          "combo": 1,
+          "distance": 0.218720644712448,
+          "distance_m": 15.0567770422786,
+          "duration_s": 2.22499999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            1.52201461791992
+          ],
+          "reason": "RING LANDED",
+          "score": 500,
+          "success": true,
+          "target_radius": 0.23,
+          "tire_position": [
+            5.89176464080811,
+            0.111430682241917,
+            1.62720477581024
+          ],
+          "top_speed_kmh": 42.2999965667725
+        },
+        "stage": 5
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 31.6749999999988,
+        "result": {
+          "combo": 0,
+          "distance": 10.1678848266602,
+          "distance_m": 1.32185743856826,
+          "duration_s": 1.58333333333333,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.0,
+            0.0,
+            0.86864447593689
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 500,
+          "success": false,
+          "target_radius": 0.205,
+          "tire_position": [
+            -4.13070583343506,
+            0.120000101625919,
+            -7.67317251302302e-05
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 6
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          11.75,
+          8.25,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 35.033333333332,
+        "result": {
+          "combo": 1,
+          "distance": 0.187666937708855,
+          "distance_m": 17.9189585121276,
+          "duration_s": 4.31666666666667,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            6.0,
+            0.0,
+            -1.59193277359009
+          ],
+          "reason": "RING LANDED",
+          "score": 600,
+          "success": true,
+          "target_radius": 0.205,
+          "tire_position": [
+            6.12957906723022,
+            0.120000012218952,
+            -1.4561824798584
+          ],
+          "top_speed_kmh": 42.2999965667725
+        },
+        "stage": 6
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 39.3833333333317,
+        "result": {
+          "combo": 0,
+          "distance": 10.4745588302612,
+          "distance_m": 1.32334868481848,
+          "duration_s": 1.58333333333333,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            0.972831189632416
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 600,
+          "success": false,
+          "target_radius": 0.18,
+          "tire_position": [
+            -4.12876081466675,
+            0.1200001090765,
+            -0.00560107175260782
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 7
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          12.0,
+          8.0,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 43.6083333333315,
+        "result": {
+          "combo": 1,
+          "distance": 0.138183653354645,
+          "distance_m": 18.7617828040093,
+          "duration_s": 4.14166666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            -1.57634830474854
+          ],
+          "reason": "RING LANDED",
+          "score": 700,
+          "success": true,
+          "target_radius": 0.18,
+          "tire_position": [
+            6.31588506698608,
+            0.120000086724758,
+            -1.43908071517944
+          ],
+          "top_speed_kmh": 43.2
+        },
+        "stage": 7
+      },
+      {
+        "actual_ring_hold": 0.0,
+        "button": "RETRY TOSS",
+        "input": [
+          2.0,
+          0.0,
+          20.0
+        ],
+        "label": "untouched_minimum",
+        "release_clock": 47.7833333333313,
+        "result": {
+          "combo": 0,
+          "distance": 10.8052082061768,
+          "distance_m": 1.32185703115101,
+          "duration_s": 1.58333333333333,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            1.26696264743805
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 700,
+          "success": false,
+          "target_radius": 0.155,
+          "tire_position": [
+            -4.13067245483398,
+            0.120000101625919,
+            -5.28200239102716e-08
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 8
+      },
+      {
+        "actual_ring_hold": 0.283333333333333,
+        "button": "CONTINUE \u25b6",
+        "input": [
+          12.25,
+          7.75,
+          55.0
+        ],
+        "label": "deliberate_timed",
+        "release_clock": 50.6749999999978,
+        "result": {
+          "combo": 1,
+          "distance": 0.0685603097081184,
+          "distance_m": 19.2449110888356,
+          "duration_s": 3.97499999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -1.56355369091034
+          ],
+          "reason": "RING LANDED",
+          "score": 800,
+          "success": true,
+          "target_radius": 0.155,
+          "tire_position": [
+            6.58525419235229,
+            0.114309012889862,
+            -1.49659788608551
+          ],
+          "top_speed_kmh": 44.1
+        },
+        "stage": 8
+      }
+    ]
+  },
+  "ordinary_minimum_attempts": {
+    "log_sha256": "3eda64ec5b57f864a070b7f74b303a34be0e2f0cdaad55858a43891866f33ec9",
+    "summary": "RING BASELINE minimum miss eight-stage old progression failures 0",
+    "actual_rows": [
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 8.261962890625,
+          "distance_m": 1.68420613793569,
+          "duration_s": 2.15,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.33,
+          "tire_position": [
+            -3.76189303398132,
+            0.120000086724758,
+            -0.0338499918580055
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 1
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 8.8662805557251,
+          "distance_m": 1.39933297407697,
+          "duration_s": 1.73333333333333,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            -0.0031458749435842
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.305,
+          "tire_position": [
+            -4.06607055664062,
+            0.120000094175339,
+            -0.0642318725585938
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 2
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.20928764343262,
+          "distance_m": 1.37369250723714,
+          "duration_s": 1.66666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            -0.754375278949738
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.28,
+          "tire_position": [
+            -4.07543706893921,
+            0.120000094175339,
+            0.0345065705478191
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 3
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.50106239318848,
+          "distance_m": 1.41378961190003,
+          "duration_s": 1.74166666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.20550286769867
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.255,
+          "tire_position": [
+            -4.02424144744873,
+            0.120000101625919,
+            -0.000254766986472532
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 4
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.86786556243896,
+          "distance_m": 1.38245419809937,
+          "duration_s": 1.66666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            -1.4614509344101
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.23,
+          "tire_position": [
+            -4.06117725372314,
+            0.120000094175339,
+            -0.0143188983201981
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 5
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.88954639434814,
+          "distance_m": 1.61739894185303,
+          "duration_s": 2.04166666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.0,
+            0.0,
+            0.0820385739207268
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.205,
+          "tire_position": [
+            -3.88585495948792,
+            0.120000086724758,
+            -0.188146114349365
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 6
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 10.5032720565796,
+          "distance_m": 1.35775065526832,
+          "duration_s": 1.625,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            1.39186203479767
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.18,
+          "tire_position": [
+            -4.10518026351929,
+            0.120000101625919,
+            -0.0402533859014511
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 7
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 10.7466268539429,
+          "distance_m": 1.37554704205832,
+          "duration_s": 1.61666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -0.762735486030579
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.155,
+          "tire_position": [
+            -4.11502599716187,
+            0.120000094175339,
+            0.060795284807682
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 8
+      }
+    ]
+  },
+  "negative_minimum_attempts": {
+    "log_sha256": "3eda64ec5b57f864a070b7f74b303a34be0e2f0cdaad55858a43891866f33ec9",
+    "summary": "RING BASELINE minimum miss eight-stage old progression failures 0",
+    "actual_rows": [
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 8.261962890625,
+          "distance_m": 1.68420613793569,
+          "duration_s": 2.15,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.33,
+          "tire_position": [
+            -3.76189303398132,
+            0.120000086724758,
+            -0.0338499918580055
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 1
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 8.8662805557251,
+          "distance_m": 1.39933297407697,
+          "duration_s": 1.73333333333333,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            -0.0031458749435842
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.305,
+          "tire_position": [
+            -4.06607055664062,
+            0.120000094175339,
+            -0.0642318725585938
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 2
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.20928764343262,
+          "distance_m": 1.37369250723714,
+          "duration_s": 1.66666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            -0.754375278949738
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.28,
+          "tire_position": [
+            -4.07543706893921,
+            0.120000094175339,
+            0.0345065705478191
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 3
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.50106239318848,
+          "distance_m": 1.41378961190003,
+          "duration_s": 1.74166666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.20550286769867
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.255,
+          "tire_position": [
+            -4.02424144744873,
+            0.120000101625919,
+            -0.000254766986472532
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 4
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.86786556243896,
+          "distance_m": 1.38245419809937,
+          "duration_s": 1.66666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            -1.4614509344101
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.23,
+          "tire_position": [
+            -4.06117725372314,
+            0.120000094175339,
+            -0.0143188983201981
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 5
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 9.88954639434814,
+          "distance_m": 1.61739894185303,
+          "duration_s": 2.04166666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.0,
+            0.0,
+            0.0820385739207268
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.205,
+          "tire_position": [
+            -3.88585495948792,
+            0.120000086724758,
+            -0.188146114349365
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 6
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 10.5032720565796,
+          "distance_m": 1.35775065526832,
+          "duration_s": 1.625,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            1.39186203479767
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.18,
+          "tire_position": [
+            -4.10518026351929,
+            0.120000101625919,
+            -0.0402533859014511
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 7
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "result": {
+          "combo": 0,
+          "distance": 10.7466268539429,
+          "distance_m": 1.37554704205832,
+          "duration_s": 1.61666666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -0.762735486030579
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.155,
+          "tire_position": [
+            -4.11502599716187,
+            0.120000094175339,
+            0.060795284807682
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 8
+      }
+    ]
+  },
+  "published_manual": {
+    "log_sha256": "c02a206fcaea2fa40a8dd0fc2a5c936daf2c13022ccc2a22c2632915cf093b26",
+    "summary": "MANUAL RING QA 18/18",
+    "actual_rows": [
+      {
+        "stage": 1,
+        "settings": "power=10.75 aim=0.0",
+        "result": {
+          "combo": 1,
+          "distance": 0.0540695190429688,
+          "distance_m": 12.9247144472465,
+          "duration_s": 2.08333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "RING LANDED",
+          "score": 100,
+          "success": true,
+          "target_radius": 0.33,
+          "tire_position": [
+            4.45550680160522,
+            0.111801467835903,
+            -0.0307224411517382
+          ],
+          "top_speed_kmh": 38.7
+        }
+      },
+      {
+        "stage": 2,
+        "settings": "power=10.9293263407517 aim=3.62001040820932",
+        "result": {
+          "combo": 2,
+          "distance": 0.0830978155136108,
+          "distance_m": 13.4697706086445,
+          "duration_s": 2.13333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 200,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            0.616518914699554
+          ],
+          "reason": "RING LANDED",
+          "score": 300,
+          "success": true,
+          "target_radius": 0.305,
+          "tire_position": [
+            4.87728071212769,
+            0.120002180337906,
+            0.647063434123993
+          ],
+          "top_speed_kmh": 39.6
+        }
+      },
+      {
+        "stage": 3,
+        "settings": "power=11.3582020396692 aim=5.31716160716065",
+        "result": {
+          "combo": 3,
+          "distance": 0.123563334345818,
+          "distance_m": 13.9646360922015,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 300,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            0.907616496086121
+          ],
+          "reason": "RING LANDED",
+          "score": 600,
+          "success": true,
+          "target_radius": 0.28,
+          "tire_position": [
+            5.20520067214966,
+            0.120000101625919,
+            0.972429275512695
+          ],
+          "top_speed_kmh": 40.5000034332275
+        }
+      },
+      {
+        "stage": 4,
+        "settings": "power=11.5387384557476 aim=6.90793646477689",
+        "result": {
+          "combo": 4,
+          "distance": 0.244247019290924,
+          "distance_m": 14.6393831931055,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 400,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.20166504383087
+          ],
+          "reason": "RING LANDED",
+          "score": 1000,
+          "success": true,
+          "target_radius": 0.255,
+          "tire_position": [
+            5.61138343811035,
+            0.113141871988773,
+            1.32403206825256
+          ],
+          "top_speed_kmh": 41.4
+        }
+      },
+      {
+        "stage": 5,
+        "settings": "power=11.7204511161246 aim=8.39979821680195",
+        "result": {
+          "combo": 5,
+          "distance": 0.218393057584763,
+          "distance_m": 15.0505292048329,
+          "duration_s": 2.22499999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 500,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            1.52036154270172
+          ],
+          "reason": "RING LANDED",
+          "score": 1500,
+          "success": true,
+          "target_radius": 0.23,
+          "tire_position": [
+            5.89661455154419,
+            0.111438915133476,
+            1.61543083190918
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 6,
+        "settings": "power=11.6282973200791 aim=8.2758928270752",
+        "result": {
+          "combo": 6,
+          "distance": 0.182281464338303,
+          "distance_m": 17.9190240836251,
+          "duration_s": 4.40833333333334,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 600,
+          "pole_position": [
+            6.0,
+            0.0,
+            -1.56195819377899
+          ],
+          "reason": "RING LANDED",
+          "score": 2100,
+          "success": true,
+          "target_radius": 0.205,
+          "tire_position": [
+            6.17757558822632,
+            0.120000034570694,
+            -1.5208066701889
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 7,
+        "settings": "power=12.0325988632165 aim=8.05910376862694",
+        "result": {
+          "combo": 7,
+          "distance": 0.125935614109039,
+          "distance_m": 15.5841202548181,
+          "duration_s": 2.26666666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 700,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            1.46634674072266
+          ],
+          "reason": "RING LANDED",
+          "score": 2800,
+          "success": true,
+          "target_radius": 0.18,
+          "tire_position": [
+            6.31878900527954,
+            0.1200001090765,
+            1.59087288379669
+          ],
+          "top_speed_kmh": 43.2
+        }
+      },
+      {
+        "stage": 8,
+        "settings": "power=12.184984890355 aim=7.85331336573728",
+        "result": {
+          "combo": 8,
+          "distance": 0.0592797324061394,
+          "distance_m": 19.2340323048993,
+          "duration_s": 3.99166666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 800,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -1.55289340019226
+          ],
+          "reason": "RING LANDED",
+          "score": 3600,
+          "success": true,
+          "target_radius": 0.155,
+          "tire_position": [
+            6.62309074401855,
+            0.114335313439369,
+            -1.49829578399658
+          ],
+          "top_speed_kmh": 44.1
+        }
+      }
+    ]
+  },
+  "active_manual": {
+    "log_sha256": "c02a206fcaea2fa40a8dd0fc2a5c936daf2c13022ccc2a22c2632915cf093b26",
+    "summary": "MANUAL RING QA 18/18",
+    "actual_rows": [
+      {
+        "stage": 1,
+        "settings": "power=10.75 aim=0.0",
+        "result": {
+          "combo": 1,
+          "distance": 0.0540695190429688,
+          "distance_m": 12.9247144472465,
+          "duration_s": 2.08333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "RING LANDED",
+          "score": 100,
+          "success": true,
+          "target_radius": 0.33,
+          "tire_position": [
+            4.45550680160522,
+            0.111801467835903,
+            -0.0307224411517382
+          ],
+          "top_speed_kmh": 38.7
+        }
+      },
+      {
+        "stage": 2,
+        "settings": "power=10.9293263407517 aim=3.62001040820932",
+        "result": {
+          "combo": 2,
+          "distance": 0.0830978155136108,
+          "distance_m": 13.4697706086445,
+          "duration_s": 2.13333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 200,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            0.616518914699554
+          ],
+          "reason": "RING LANDED",
+          "score": 300,
+          "success": true,
+          "target_radius": 0.305,
+          "tire_position": [
+            4.87728071212769,
+            0.120002180337906,
+            0.647063434123993
+          ],
+          "top_speed_kmh": 39.6
+        }
+      },
+      {
+        "stage": 3,
+        "settings": "power=11.3582020396692 aim=5.31716160716065",
+        "result": {
+          "combo": 3,
+          "distance": 0.123563334345818,
+          "distance_m": 13.9646360922015,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 300,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            0.907616496086121
+          ],
+          "reason": "RING LANDED",
+          "score": 600,
+          "success": true,
+          "target_radius": 0.28,
+          "tire_position": [
+            5.20520067214966,
+            0.120000101625919,
+            0.972429275512695
+          ],
+          "top_speed_kmh": 40.5000034332275
+        }
+      },
+      {
+        "stage": 4,
+        "settings": "power=11.5387384557476 aim=6.90793646477689",
+        "result": {
+          "combo": 4,
+          "distance": 0.244247019290924,
+          "distance_m": 14.6393831931055,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 400,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.20166504383087
+          ],
+          "reason": "RING LANDED",
+          "score": 1000,
+          "success": true,
+          "target_radius": 0.255,
+          "tire_position": [
+            5.61138343811035,
+            0.113141871988773,
+            1.32403206825256
+          ],
+          "top_speed_kmh": 41.4
+        }
+      },
+      {
+        "stage": 5,
+        "settings": "power=11.7204511161246 aim=8.39979821680195",
+        "result": {
+          "combo": 5,
+          "distance": 0.218393057584763,
+          "distance_m": 15.0505292048329,
+          "duration_s": 2.22499999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 500,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            1.52036154270172
+          ],
+          "reason": "RING LANDED",
+          "score": 1500,
+          "success": true,
+          "target_radius": 0.23,
+          "tire_position": [
+            5.89661455154419,
+            0.111438915133476,
+            1.61543083190918
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 6,
+        "settings": "power=11.6282973200791 aim=8.2758928270752",
+        "result": {
+          "combo": 6,
+          "distance": 0.182281464338303,
+          "distance_m": 17.9190240836251,
+          "duration_s": 4.40833333333334,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 600,
+          "pole_position": [
+            6.0,
+            0.0,
+            -1.56195819377899
+          ],
+          "reason": "RING LANDED",
+          "score": 2100,
+          "success": true,
+          "target_radius": 0.205,
+          "tire_position": [
+            6.17757558822632,
+            0.120000034570694,
+            -1.5208066701889
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 7,
+        "settings": "power=12.0325988632165 aim=8.05910376862694",
+        "result": {
+          "combo": 7,
+          "distance": 0.125935614109039,
+          "distance_m": 15.5841202548181,
+          "duration_s": 2.26666666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 700,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            1.46634674072266
+          ],
+          "reason": "RING LANDED",
+          "score": 2800,
+          "success": true,
+          "target_radius": 0.18,
+          "tire_position": [
+            6.31878900527954,
+            0.1200001090765,
+            1.59087288379669
+          ],
+          "top_speed_kmh": 43.2
+        }
+      },
+      {
+        "stage": 8,
+        "settings": "power=12.184984890355 aim=7.85331336573728",
+        "result": {
+          "combo": 8,
+          "distance": 0.0592797324061394,
+          "distance_m": 19.2340323048993,
+          "duration_s": 3.99166666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 800,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -1.55289340019226
+          ],
+          "reason": "RING LANDED",
+          "score": 3600,
+          "success": true,
+          "target_radius": 0.155,
+          "tire_position": [
+            6.62309074401855,
+            0.114335313439369,
+            -1.49829578399658
+          ],
+          "top_speed_kmh": 44.1
+        }
+      }
+    ]
+  },
+  "ordinary_manual": {
+    "log_sha256": "c02a206fcaea2fa40a8dd0fc2a5c936daf2c13022ccc2a22c2632915cf093b26",
+    "summary": "MANUAL RING QA 18/18",
+    "actual_rows": [
+      {
+        "stage": 1,
+        "settings": "power=10.75 aim=0.0",
+        "result": {
+          "combo": 1,
+          "distance": 0.0540695190429688,
+          "distance_m": 12.9247144472465,
+          "duration_s": 2.08333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "RING LANDED",
+          "score": 100,
+          "success": true,
+          "target_radius": 0.33,
+          "tire_position": [
+            4.45550680160522,
+            0.111801467835903,
+            -0.0307224411517382
+          ],
+          "top_speed_kmh": 38.7
+        }
+      },
+      {
+        "stage": 2,
+        "settings": "power=10.9293263407517 aim=3.62001040820932",
+        "result": {
+          "combo": 2,
+          "distance": 0.0830978155136108,
+          "distance_m": 13.4697706086445,
+          "duration_s": 2.13333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 200,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            0.616518914699554
+          ],
+          "reason": "RING LANDED",
+          "score": 300,
+          "success": true,
+          "target_radius": 0.305,
+          "tire_position": [
+            4.87728071212769,
+            0.120002180337906,
+            0.647063434123993
+          ],
+          "top_speed_kmh": 39.6
+        }
+      },
+      {
+        "stage": 3,
+        "settings": "power=11.3582020396692 aim=5.31716160716065",
+        "result": {
+          "combo": 3,
+          "distance": 0.123563334345818,
+          "distance_m": 13.9646360922015,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 300,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            0.907616496086121
+          ],
+          "reason": "RING LANDED",
+          "score": 600,
+          "success": true,
+          "target_radius": 0.28,
+          "tire_position": [
+            5.20520067214966,
+            0.120000101625919,
+            0.972429275512695
+          ],
+          "top_speed_kmh": 40.5000034332275
+        }
+      },
+      {
+        "stage": 4,
+        "settings": "power=11.5387384557476 aim=6.90793646477689",
+        "result": {
+          "combo": 4,
+          "distance": 0.244247019290924,
+          "distance_m": 14.6393831931055,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 400,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.20166504383087
+          ],
+          "reason": "RING LANDED",
+          "score": 1000,
+          "success": true,
+          "target_radius": 0.255,
+          "tire_position": [
+            5.61138343811035,
+            0.113141871988773,
+            1.32403206825256
+          ],
+          "top_speed_kmh": 41.4
+        }
+      },
+      {
+        "stage": 5,
+        "settings": "power=11.7204511161246 aim=8.39979821680195",
+        "result": {
+          "combo": 5,
+          "distance": 0.218393057584763,
+          "distance_m": 15.0505292048329,
+          "duration_s": 2.22499999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 500,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            1.52036154270172
+          ],
+          "reason": "RING LANDED",
+          "score": 1500,
+          "success": true,
+          "target_radius": 0.23,
+          "tire_position": [
+            5.89661455154419,
+            0.111438915133476,
+            1.61543083190918
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 6,
+        "settings": "power=11.6282973200791 aim=8.2758928270752",
+        "result": {
+          "combo": 6,
+          "distance": 0.182281464338303,
+          "distance_m": 17.9190240836251,
+          "duration_s": 4.40833333333334,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 600,
+          "pole_position": [
+            6.0,
+            0.0,
+            -1.56195819377899
+          ],
+          "reason": "RING LANDED",
+          "score": 2100,
+          "success": true,
+          "target_radius": 0.205,
+          "tire_position": [
+            6.17757558822632,
+            0.120000034570694,
+            -1.5208066701889
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 7,
+        "settings": "power=12.0325988632165 aim=8.05910376862694",
+        "result": {
+          "combo": 7,
+          "distance": 0.125935614109039,
+          "distance_m": 15.5841202548181,
+          "duration_s": 2.26666666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 700,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            1.46634674072266
+          ],
+          "reason": "RING LANDED",
+          "score": 2800,
+          "success": true,
+          "target_radius": 0.18,
+          "tire_position": [
+            6.31878900527954,
+            0.1200001090765,
+            1.59087288379669
+          ],
+          "top_speed_kmh": 43.2
+        }
+      },
+      {
+        "stage": 8,
+        "settings": "power=12.184984890355 aim=7.85331336573728",
+        "result": {
+          "combo": 8,
+          "distance": 0.0592797324061394,
+          "distance_m": 19.2340323048993,
+          "duration_s": 3.99166666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 800,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -1.55289340019226
+          ],
+          "reason": "RING LANDED",
+          "score": 3600,
+          "success": true,
+          "target_radius": 0.155,
+          "tire_position": [
+            6.62309074401855,
+            0.114335313439369,
+            -1.49829578399658
+          ],
+          "top_speed_kmh": 44.1
+        }
+      }
+    ]
+  },
+  "negative_manual": {
+    "log_sha256": "c02a206fcaea2fa40a8dd0fc2a5c936daf2c13022ccc2a22c2632915cf093b26",
+    "summary": "MANUAL RING QA 18/18",
+    "actual_rows": [
+      {
+        "stage": 1,
+        "settings": "power=10.75 aim=0.0",
+        "result": {
+          "combo": 1,
+          "distance": 0.0540695190429688,
+          "distance_m": 12.9247144472465,
+          "duration_s": 2.08333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 100,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "RING LANDED",
+          "score": 100,
+          "success": true,
+          "target_radius": 0.33,
+          "tire_position": [
+            4.45550680160522,
+            0.111801467835903,
+            -0.0307224411517382
+          ],
+          "top_speed_kmh": 38.7
+        }
+      },
+      {
+        "stage": 2,
+        "settings": "power=10.9293263407517 aim=3.62001040820932",
+        "result": {
+          "combo": 2,
+          "distance": 0.0830978155136108,
+          "distance_m": 13.4697706086445,
+          "duration_s": 2.13333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 200,
+          "pole_position": [
+            4.80000019073486,
+            0.0,
+            0.616518914699554
+          ],
+          "reason": "RING LANDED",
+          "score": 300,
+          "success": true,
+          "target_radius": 0.305,
+          "tire_position": [
+            4.87728071212769,
+            0.120002180337906,
+            0.647063434123993
+          ],
+          "top_speed_kmh": 39.6
+        }
+      },
+      {
+        "stage": 3,
+        "settings": "power=11.3582020396692 aim=5.31716160716065",
+        "result": {
+          "combo": 3,
+          "distance": 0.123563334345818,
+          "distance_m": 13.9646360922015,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 300,
+          "pole_position": [
+            5.09999990463257,
+            0.0,
+            0.907616496086121
+          ],
+          "reason": "RING LANDED",
+          "score": 600,
+          "success": true,
+          "target_radius": 0.28,
+          "tire_position": [
+            5.20520067214966,
+            0.120000101625919,
+            0.972429275512695
+          ],
+          "top_speed_kmh": 40.5000034332275
+        }
+      },
+      {
+        "stage": 4,
+        "settings": "power=11.5387384557476 aim=6.90793646477689",
+        "result": {
+          "combo": 4,
+          "distance": 0.244247019290924,
+          "distance_m": 14.6393831931055,
+          "duration_s": 2.28333333333333,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 400,
+          "pole_position": [
+            5.40000009536743,
+            0.0,
+            1.20166504383087
+          ],
+          "reason": "RING LANDED",
+          "score": 1000,
+          "success": true,
+          "target_radius": 0.255,
+          "tire_position": [
+            5.61138343811035,
+            0.113141871988773,
+            1.32403206825256
+          ],
+          "top_speed_kmh": 41.4
+        }
+      },
+      {
+        "stage": 5,
+        "settings": "power=11.7204511161246 aim=8.39979821680195",
+        "result": {
+          "combo": 5,
+          "distance": 0.218393057584763,
+          "distance_m": 15.0505292048329,
+          "duration_s": 2.22499999999999,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 500,
+          "pole_position": [
+            5.69999980926514,
+            0.0,
+            1.52036154270172
+          ],
+          "reason": "RING LANDED",
+          "score": 1500,
+          "success": true,
+          "target_radius": 0.23,
+          "tire_position": [
+            5.89661455154419,
+            0.111438915133476,
+            1.61543083190918
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 6,
+        "settings": "power=11.6282973200791 aim=8.2758928270752",
+        "result": {
+          "combo": 6,
+          "distance": 0.182281464338303,
+          "distance_m": 17.9190240836251,
+          "duration_s": 4.40833333333334,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 600,
+          "pole_position": [
+            6.0,
+            0.0,
+            -1.56195819377899
+          ],
+          "reason": "RING LANDED",
+          "score": 2100,
+          "success": true,
+          "target_radius": 0.205,
+          "tire_position": [
+            6.17757558822632,
+            0.120000034570694,
+            -1.5208066701889
+          ],
+          "top_speed_kmh": 42.2999965667725
+        }
+      },
+      {
+        "stage": 7,
+        "settings": "power=12.0325988632165 aim=8.05910376862694",
+        "result": {
+          "combo": 7,
+          "distance": 0.125935614109039,
+          "distance_m": 15.5841202548181,
+          "duration_s": 2.26666666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 700,
+          "pole_position": [
+            6.30000019073486,
+            0.0,
+            1.46634674072266
+          ],
+          "reason": "RING LANDED",
+          "score": 2800,
+          "success": true,
+          "target_radius": 0.18,
+          "tire_position": [
+            6.31878900527954,
+            0.1200001090765,
+            1.59087288379669
+          ],
+          "top_speed_kmh": 43.2
+        }
+      },
+      {
+        "stage": 8,
+        "settings": "power=12.184984890355 aim=7.85331336573728",
+        "result": {
+          "combo": 8,
+          "distance": 0.0592797324061394,
+          "distance_m": 19.2340323048993,
+          "duration_s": 3.99166666666666,
+          "flatness": 1.0,
+          "landed": true,
+          "points": 800,
+          "pole_position": [
+            6.59999990463257,
+            0.0,
+            -1.55289340019226
+          ],
+          "reason": "RING LANDED",
+          "score": 3600,
+          "success": true,
+          "target_radius": 0.155,
+          "tire_position": [
+            6.62309074401855,
+            0.114335313439369,
+            -1.49829578399658
+          ],
+          "top_speed_kmh": 44.1
+        }
+      }
+    ]
+  }
+}

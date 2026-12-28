@@ -1,0 +1,1288 @@
+{
+  "result": "GREEN",
+  "actual_assertion_suites": {
+    "nav-active": "MINIGAME REVIEW NAV QA 89 assertions, 0 failures",
+    "nav-off": "MINIGAME REVIEW NAV QA 83 assertions, 0 failures",
+    "nav-negative": "MINIGAME REVIEW NAV QA 83 assertions, 0 failures",
+    "nav-mixed": "MINIGAME REVIEW NAV QA 87 assertions, 0 failures",
+    "active-bowling": "BOWLING RACK REVIEW 106 assertions, 0 failures",
+    "active-speed": "SPEED INTENT REVIEW 96 assertions, 0 failures",
+    "active-derby-terrain": "DERBY VARIED TERRAIN REVIEW 41 assertions, 0 failures",
+    "active-derby-time": "DERBY TIME QA 83 assertions, 0 failures",
+    "active-artist": "ARTIST GOALS REVIEW 169 assertions, 0 failures",
+    "active-ring": "RING LANDING GOAL QA 142 assertions, 0 failures",
+    "active-ring-manual": "MANUAL RING QA 18/18",
+    "off-advanced": "ADVANCED TRIALS QA 189 assertions, 0 failures",
+    "negative-advanced": "ADVANCED TRIALS QA 189 assertions, 0 failures",
+    "off-tire": "TIRE TRIALS QA 60 assertions, 0 failures",
+    "negative-tire": "TIRE TRIALS QA 60 assertions, 0 failures",
+    "off-long": "LONG TRIALS QA 65 assertions, 0 failures",
+    "negative-long": "LONG TRIALS QA 65 assertions, 0 failures",
+    "off-ring-manual": "MANUAL RING QA 18/18",
+    "negative-ring-manual": "MANUAL RING QA 18/18",
+    "derby-terrain-only": "DERBY VARIED TERRAIN REVIEW 41 assertions, 0 failures",
+    "derby-time-only": "DERBY TIME QA 83 assertions, 0 failures"
+  },
+  "ordinary_parity": {
+    "advanced": {
+      "result_count": 41,
+      "result_sha256": "c95fa8e0c0b59771bbaf27f53416e2f38f042036ef8c910210e4ff787cf0bfdf",
+      "ordinary_record_sha256": "d080609b5d9a0e1617ceaf3f0d5bee174355087960f3991bc8ddb526c3edf1a8"
+    },
+    "tire": {
+      "result_count": 19,
+      "result_sha256": "83d751a81863bd4e34bb3b338a9b40f6cac8450fa76e28b9219e46614146b66c"
+    },
+    "long": {
+      "result_count": 7,
+      "result_sha256": "431cc74caba415f6733c44519635961c991717878b5958c8c11b6484f448d29f",
+      "ordinary_record_sha256": "a17353ee8b7689b4930c81e54c7139a0275a63ca63448c45bf431e65a242325c"
+    },
+    "ring-manual": {
+      "result_count": 8,
+      "result_sha256": "1553203fc7441f899562645f2e90d5848eb260dd07e47955caef2938365e3f8e"
+    }
+  },
+  "independent_active_parity": {
+    "active-bowling": {
+      "rows": 17,
+      "sha256": "0609df6ee4a3d8e6c4e4d7a1c12a65a404c4c068f7006ccd74ba0ae4bf2d4d7b"
+    },
+    "active-speed": {
+      "rows": 11,
+      "sha256": "e06a9a543f693bd22169b48dbd27881b8ec35cdbfb2ec5abafc47194ad313b11"
+    },
+    "active-artist": {
+      "rows": 18,
+      "sha256": "4efa6a2091dc451ebf9c00c1a20bf81c0c413aa0226322ed948d06339b42fb01"
+    },
+    "active-ring": {
+      "rows": 16,
+      "sha256": "e937d3da0695b1705cc1593202373f07d8824309ab7ac42b67ef2ba1c7c8a09c"
+    },
+    "derby-terrain-only": {
+      "rows": 5,
+      "sha256": "f150f9eb7811d2694ee5569ef91c7162d7b6db152afed73485e7d56917782a82"
+    },
+    "derby-time-only": {
+      "rows": 7,
+      "sha256": "6be8abc2bc481a70aed70819580caed7335177ec83e72bda8e9d5aaeb572ad2a"
+    },
+    "active-derby-terrain": {
+      "rows": 5,
+      "sha256_without_time_metadata": "f150f9eb7811d2694ee5569ef91c7162d7b6db152afed73485e7d56917782a82"
+    },
+    "active-derby-time": {
+      "rows": 7,
+      "first_stage_revision": 4,
+      "actual_routes": [
+        {
+          "button": "RETRY COURSE",
+          "input": 2.0,
+          "label": "untouched_minimum",
+          "past_deadline_still_running": true,
+          "result": {
+            "course_revision": 4,
+            "distance_m": 665.947295040824,
+            "dizzy": 26.5636141849499,
+            "duration_s": 182.649999999998,
+            "horizontal_goal_m": 655.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "peak_dizzy": 26.5636141849499,
+            "points": 9900,
+            "qualification_status": "SAFE FINISH / TIME MISSED",
+            "qualification_target_s": 172.0,
+            "qualified": false,
+            "radians": 621.207666086165,
+            "reached_section": 6,
+            "reason": "DERBY FINISHED",
+            "recordless": true,
+            "safety_stop": false,
+            "score": 9900,
+            "section_count": 6,
+            "shock_contacts": 0,
+            "spins": 98,
+            "success": true,
+            "terminal_position": [
+              650.027648925781,
+              1.27370929718018,
+              -4.22290802001953
+            ],
+            "top_speed_kmh": 19.2053855895996
+          },
+          "stage": 1,
+          "status": "SAFE FINISH / TIME MISSED"
+        },
+        {
+          "button": "RETRY COURSE",
+          "input": 13.0,
+          "label": "over_power",
+          "past_deadline_still_running": false,
+          "result": {
+            "course_revision": 4,
+            "distance_m": 54.8361378163099,
+            "dizzy": 75.0358348591792,
+            "duration_s": 4.62500000000002,
+            "horizontal_goal_m": 655.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "peak_dizzy": 75.0358348591792,
+            "points": 800,
+            "qualification_status": "SAFETY STOP / RETRY",
+            "qualification_target_s": 172.0,
+            "qualified": false,
+            "radians": 50.3468951384227,
+            "reached_section": 1,
+            "reason": "SAFETY STOP",
+            "recordless": true,
+            "safety_stop": true,
+            "score": 10700,
+            "section_count": 6,
+            "shock_contacts": 2,
+            "spins": 8,
+            "success": false,
+            "terminal_position": [
+              48.9438285827637,
+              84.0247573852539,
+              0.641417860984802
+            ],
+            "top_speed_kmh": 47.3967636108398
+          },
+          "stage": 1,
+          "status": "SAFETY STOP / RETRY"
+        },
+        {
+          "button": "CONTINUE \u25b6",
+          "input": 9.0,
+          "label": "deliberate_safe",
+          "past_deadline_still_running": false,
+          "result": {
+            "course_revision": 4,
+            "distance_m": 665.78161162138,
+            "dizzy": 42.6531992692123,
+            "duration_s": 152.775000000025,
+            "horizontal_goal_m": 655.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "peak_dizzy": 42.6531992692123,
+            "points": 9800,
+            "qualification_status": "SAFE TIME QUALIFIED",
+            "qualification_target_s": 172.0,
+            "qualified": true,
+            "radians": 615.517974599203,
+            "reached_section": 6,
+            "reason": "DERBY FINISHED",
+            "recordless": true,
+            "safety_stop": false,
+            "score": 20500,
+            "section_count": 6,
+            "shock_contacts": 0,
+            "spins": 97,
+            "success": true,
+            "terminal_position": [
+              650.022705078125,
+              1.0976973772049,
+              -1.06325459480286
+            ],
+            "top_speed_kmh": 32.9994003295898
+          },
+          "stage": 1,
+          "status": "SAFE TIME QUALIFIED"
+        },
+        {
+          "button": "RETRY COURSE",
+          "input": 2.0,
+          "label": "untouched_minimum",
+          "past_deadline_still_running": true,
+          "result": {
+            "course_revision": 3,
+            "distance_m": 1071.90822395682,
+            "dizzy": 0.0,
+            "duration_s": 259.991666666595,
+            "horizontal_goal_m": 1055.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "points": 15800,
+            "qualification_status": "SAFE FINISH / TIME MISSED",
+            "qualification_target_s": 245.0,
+            "qualified": false,
+            "radians": 990.879037632547,
+            "reached_section": 6,
+            "reason": "DERBY FINISHED",
+            "safety_stop": false,
+            "score": 36300,
+            "section_count": 6,
+            "spins": 157,
+            "success": true,
+            "terminal_position": [
+              1050.02880859375,
+              1.20668148994446,
+              2.55355787277222
+            ],
+            "top_speed_kmh": 23.2196319580078
+          },
+          "stage": 2,
+          "status": "SAFE FINISH / TIME MISSED"
+        },
+        {
+          "button": "CONTINUE \u25b6",
+          "input": 9.0,
+          "label": "deliberate_safe",
+          "past_deadline_still_running": false,
+          "result": {
+            "course_revision": 3,
+            "distance_m": 1075.60999095067,
+            "dizzy": 0.0,
+            "duration_s": 231.558333333287,
+            "horizontal_goal_m": 1055.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "points": 15800,
+            "qualification_status": "SAFE TIME QUALIFIED",
+            "qualification_target_s": 245.0,
+            "qualified": true,
+            "radians": 987.898875204718,
+            "reached_section": 6,
+            "reason": "DERBY FINISHED",
+            "safety_stop": false,
+            "score": 52100,
+            "section_count": 6,
+            "spins": 157,
+            "success": true,
+            "terminal_position": [
+              1050.00793457031,
+              1.13684058189392,
+              0.143621578812599
+            ],
+            "top_speed_kmh": 33.2499298095703
+          },
+          "stage": 2,
+          "status": "SAFE TIME QUALIFIED"
+        },
+        {
+          "button": "RETRY COURSE",
+          "input": 2.0,
+          "label": "untouched_minimum",
+          "past_deadline_still_running": true,
+          "result": {
+            "course_revision": 3,
+            "distance_m": 1532.32452573813,
+            "dizzy": 0.0,
+            "duration_s": 348.208333333181,
+            "horizontal_goal_m": 1505.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "points": 22500,
+            "qualification_status": "SAFE FINISH / TIME MISSED",
+            "qualification_target_s": 337.0,
+            "qualified": false,
+            "radians": 1409.89233446519,
+            "reached_section": 6,
+            "reason": "DERBY FINISHED",
+            "safety_stop": false,
+            "score": 74600,
+            "section_count": 6,
+            "spins": 224,
+            "success": true,
+            "terminal_position": [
+              1500.00207519531,
+              1.18695378303528,
+              -1.94406116008759
+            ],
+            "top_speed_kmh": 25.9268760681152
+          },
+          "stage": 3,
+          "status": "SAFE FINISH / TIME MISSED"
+        },
+        {
+          "button": "CONTINUE \u25b6",
+          "input": 9.0,
+          "label": "deliberate_safe",
+          "past_deadline_still_running": false,
+          "result": {
+            "course_revision": 3,
+            "distance_m": 1532.5837279819,
+            "dizzy": 0.0,
+            "duration_s": 324.883333333202,
+            "horizontal_goal_m": 1505.0,
+            "joints": 7,
+            "passenger_bodies": 7,
+            "points": 22400,
+            "qualification_status": "SAFE TIME QUALIFIED",
+            "qualification_target_s": 337.0,
+            "qualified": true,
+            "radians": 1404.09659978152,
+            "reached_section": 6,
+            "reason": "DERBY FINISHED",
+            "safety_stop": false,
+            "score": 97000,
+            "section_count": 6,
+            "spins": 223,
+            "success": true,
+            "terminal_position": [
+              1500.0146484375,
+              1.16970860958099,
+              -0.725411832332611
+            ],
+            "top_speed_kmh": 33.301713180542
+          },
+          "stage": 3,
+          "status": "SAFE TIME QUALIFIED"
+        }
+      ]
+    }
+  },
+  "navigation": {
+    "nav-active": [
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": true
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 2,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": true,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": false
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 3,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": true,
+          "derby_time": true,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "NO LOCAL RECORD  \u00b7  SAFE TIME \u2264 172 s",
+        "guidance_visible": true,
+        "mode": 6,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": true,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": true,
+          "speed": false
+        },
+        "guidance": "NO LOCAL RECORD  \u00b7  LAND TO ADVANCE",
+        "guidance_visible": true,
+        "mode": 7,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": true,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "POINTS 0000   \u00b7   LOCAL BEST 0000",
+        "guidance_visible": true,
+        "mode": 8,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": true,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "GOAL 8 OBJ \u00b7 CHAIN 4+ \u00b7 NO RECORD",
+        "guidance_visible": true,
+        "mode": 9,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": true,
+        "status_text": "TARGET 8 OBJECTS / CHAIN 4+",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": true
+        },
+        "guidance": "GATE 1 \u00b7 AIM RIGHT \u00b7 NO RECORD",
+        "guidance_visible": true,
+        "mode": 10,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": true,
+        "status_text": "FIRST GATE / AIM RIGHT",
+        "status_visible": false
+      }
+    ],
+    "nav-off": [
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": false
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 2,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": false
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 3,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 6,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 7,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "POINTS 0000   \u00b7   LOCAL BEST 0000",
+        "guidance_visible": true,
+        "mode": 8,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 9,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "GATES 0/14  \u00b7  0.00 SEC  \u00b7  0 M",
+        "guidance_visible": true,
+        "mode": 10,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      }
+    ],
+    "nav-negative": [
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": false
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 2,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": false
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 3,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 6,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 7,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "POINTS 0000   \u00b7   LOCAL BEST 0000",
+        "guidance_visible": true,
+        "mode": 8,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 9,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "GATES 0/14  \u00b7  0.00 SEC  \u00b7  0 M",
+        "guidance_visible": true,
+        "mode": 10,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      }
+    ],
+    "nav-mixed": [
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": true
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 2,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": true,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "bowling": false
+        },
+        "guidance": "",
+        "guidance_visible": false,
+        "mode": 3,
+        "offset": 0.0,
+        "power": 3.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": true,
+          "derby_time": true,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "NO LOCAL RECORD  \u00b7  SAFE TIME \u2264 172 s",
+        "guidance_visible": true,
+        "mode": 6,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": true,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": true,
+          "speed": false
+        },
+        "guidance": "NO LOCAL RECORD  \u00b7  LAND TO ADVANCE",
+        "guidance_visible": true,
+        "mode": 7,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": true,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "POINTS 0000   \u00b7   LOCAL BEST 0000",
+        "guidance_visible": true,
+        "mode": 8,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "LOCAL BEST 00000   \u00b7   MAX 00 KM/H",
+        "guidance_visible": true,
+        "mode": 9,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      },
+      {
+        "aim": 0.0,
+        "flags": {
+          "artist": false,
+          "derby_terrain": false,
+          "derby_time": false,
+          "ring": false,
+          "speed": false
+        },
+        "guidance": "GATES 0/14  \u00b7  0.00 SEC  \u00b7  0 M",
+        "guidance_visible": true,
+        "mode": 10,
+        "offset": 0.0,
+        "power": 2.0,
+        "recordless": false,
+        "status_text": "LINE UP YOUR SHOT",
+        "status_visible": false
+      }
+    ]
+  },
+  "actual_trace_statistics": {
+    "nav-active": {
+      "sessions": 9,
+      "events": 39,
+      "launches": 1,
+      "results": 1,
+      "types": {
+        "session_start": 9,
+        "trial_mode": 3,
+        "session_end": 9,
+        "stage_ready": 7,
+        "advanced_trial": 6,
+        "advanced_launch": 1,
+        "advanced_sample": 3,
+        "advanced_result": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/True": 1
+      },
+      "trace_sha256": "6e3f0898d8732ad2f7bfdfd9505c82f167c82bfc263774a80cf67ab12ae1819e"
+    },
+    "nav-off": {
+      "sessions": 9,
+      "events": 39,
+      "launches": 1,
+      "results": 1,
+      "types": {
+        "session_start": 9,
+        "trial_mode": 3,
+        "session_end": 9,
+        "stage_ready": 7,
+        "advanced_trial": 6,
+        "advanced_launch": 1,
+        "advanced_sample": 3,
+        "advanced_result": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/False": 1
+      },
+      "trace_sha256": "5af12f37096e7871bb41ce1488f9e9c07014788a62657f601770e48ebfd27d1a"
+    },
+    "nav-negative": {
+      "sessions": 9,
+      "events": 39,
+      "launches": 1,
+      "results": 1,
+      "types": {
+        "session_start": 9,
+        "trial_mode": 3,
+        "session_end": 9,
+        "stage_ready": 7,
+        "advanced_trial": 6,
+        "advanced_launch": 1,
+        "advanced_sample": 3,
+        "advanced_result": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/False": 1
+      },
+      "trace_sha256": "9a9c8b6aab5a44c9ab1ea92b9b2780aa2aa032dc8f3b513449a780d0a083e5b2"
+    },
+    "nav-mixed": {
+      "sessions": 9,
+      "events": 39,
+      "launches": 1,
+      "results": 1,
+      "types": {
+        "session_start": 9,
+        "trial_mode": 3,
+        "session_end": 9,
+        "stage_ready": 7,
+        "advanced_trial": 6,
+        "advanced_launch": 1,
+        "advanced_sample": 3,
+        "advanced_result": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/True": 1
+      },
+      "trace_sha256": "4dac776235cc9f70ab0694a17a5a9a96a9bc2f996014baaad20148a2f1937ecd"
+    },
+    "active-bowling": {
+      "sessions": 15,
+      "events": 537,
+      "launches": 18,
+      "results": 18,
+      "types": {
+        "session_start": 15,
+        "trial_mode": 15,
+        "launch": 18,
+        "sample": 225,
+        "bowling_result": 17,
+        "session_end": 15,
+        "rigid_contact": 142,
+        "pin_down": 89,
+        "curling_result": 1
+      },
+      "actual_launch_record_modes": {
+        "bowling/True": 17,
+        "curling/False": 1
+      },
+      "trace_sha256": "9f42ce1f839247ca5a8dded2365c2c9d99f1be3e3ae8b13142a9c3a0e535df4d"
+    },
+    "active-speed": {
+      "sessions": 1,
+      "events": 775,
+      "launches": 11,
+      "results": 11,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 11,
+        "advanced_trial": 2,
+        "advanced_launch": 11,
+        "advanced_sample": 624,
+        "speed_launch_gate": 11,
+        "speed_checkpoint": 79,
+        "course_section": 24,
+        "advanced_result": 11,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "SPEED DEMON/True": 11
+      },
+      "trace_sha256": "650b57ea60b992016f79fef51ce7346bfc1ebff059b05cf5a2f2991733c8b757"
+    },
+    "active-derby-terrain": {
+      "sessions": 1,
+      "events": 1302,
+      "launches": 5,
+      "results": 5,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 6,
+        "advanced_trial": 6,
+        "derby_dummy": 5,
+        "advanced_launch": 5,
+        "advanced_sample": 1252,
+        "course_section": 20,
+        "advanced_result": 5,
+        "derby_shock": 1,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "DIZZY DERBY/True": 5
+      },
+      "trace_sha256": "de716ae3c2d58e17f4a0b7fdbdcc7ac433e442e500022ba00b571be015edb923"
+    },
+    "active-derby-time": {
+      "sessions": 2,
+      "events": 3074,
+      "launches": 7,
+      "results": 7,
+      "types": {
+        "session_start": 2,
+        "stage_ready": 8,
+        "advanced_trial": 2,
+        "derby_dummy": 7,
+        "advanced_launch": 7,
+        "advanced_sample": 3006,
+        "course_section": 30,
+        "advanced_result": 7,
+        "derby_shock": 3,
+        "session_end": 2
+      },
+      "actual_launch_record_modes": {
+        "DIZZY DERBY/True": 7
+      },
+      "trace_sha256": "3b268edd02658bb6c36b418bc68f903bd8a224eb4f42834da0488aa5d55bd62d"
+    },
+    "active-artist": {
+      "sessions": 1,
+      "events": 633,
+      "launches": 18,
+      "results": 18,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 18,
+        "advanced_trial": 1,
+        "advanced_launch": 18,
+        "advanced_sample": 278,
+        "advanced_result": 18,
+        "artist_direct": 14,
+        "advanced_contact": 38,
+        "artist_rigid_link": 130,
+        "artist_cascade": 116,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "AVALANCHE ARTIST/True": 18
+      },
+      "trace_sha256": "ff6dc7775f931493dad7bb6457f6c8c313410572461ddf304c03c38661bb1885"
+    },
+    "active-ring": {
+      "sessions": 2,
+      "events": 123,
+      "launches": 16,
+      "results": 16,
+      "types": {
+        "session_start": 2,
+        "stage_ready": 17,
+        "advanced_trial": 2,
+        "advanced_launch": 16,
+        "advanced_sample": 68,
+        "advanced_result": 16,
+        "session_end": 2
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/True": 16
+      },
+      "trace_sha256": "a3bc656fb33b522b82958bea8dba2b32ee1b664f32f07a22de8ef9c6445a7c6c"
+    },
+    "active-ring-manual": {
+      "sessions": 1,
+      "events": 66,
+      "launches": 8,
+      "results": 8,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 8,
+        "advanced_trial": 1,
+        "advanced_launch": 8,
+        "advanced_sample": 39,
+        "advanced_result": 8,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/True": 8
+      },
+      "trace_sha256": "eb3a26c41a8e533e55ee57e7b9f3183f86dac9dd76116f54f85e53c7cda7c68a"
+    },
+    "off-advanced": {
+      "sessions": 5,
+      "events": 1964,
+      "launches": 42,
+      "results": 42,
+      "types": {
+        "session_start": 5,
+        "stage_ready": 38,
+        "advanced_trial": 5,
+        "derby_dummy": 3,
+        "advanced_launch": 42,
+        "advanced_sample": 1533,
+        "course_section": 28,
+        "advanced_result": 42,
+        "derby_shock": 1,
+        "session_end": 5,
+        "artist_direct": 7,
+        "advanced_contact": 8,
+        "artist_rigid_link": 95,
+        "artist_cascade": 87,
+        "speed_checkpoint": 65
+      },
+      "actual_launch_record_modes": {
+        "DIZZY DERBY/False": 3,
+        "RING TOSS EXTREME/False": 8,
+        "TIRE GOLF/False": 22,
+        "AVALANCHE ARTIST/False": 5,
+        "SPEED DEMON/False": 4
+      },
+      "trace_sha256": "37672c36bc3cb91cacbd824f498bf69c05de829d64f890179a00cd3c17573a77"
+    },
+    "negative-advanced": {
+      "sessions": 5,
+      "events": 1964,
+      "launches": 42,
+      "results": 42,
+      "types": {
+        "session_start": 5,
+        "stage_ready": 38,
+        "advanced_trial": 5,
+        "derby_dummy": 3,
+        "advanced_launch": 42,
+        "advanced_sample": 1533,
+        "course_section": 28,
+        "advanced_result": 42,
+        "derby_shock": 1,
+        "session_end": 5,
+        "artist_direct": 7,
+        "advanced_contact": 8,
+        "artist_rigid_link": 95,
+        "artist_cascade": 87,
+        "speed_checkpoint": 65
+      },
+      "actual_launch_record_modes": {
+        "DIZZY DERBY/False": 3,
+        "RING TOSS EXTREME/False": 8,
+        "TIRE GOLF/False": 22,
+        "AVALANCHE ARTIST/False": 5,
+        "SPEED DEMON/False": 4
+      },
+      "trace_sha256": "d54be52752d4c45b2fa7534d4da1493a6bb999ce08821ba08aad9ab36094e4c2"
+    },
+    "off-tire": {
+      "sessions": 2,
+      "events": 367,
+      "launches": 19,
+      "results": 19,
+      "types": {
+        "session_start": 2,
+        "trial_mode": 3,
+        "launch": 19,
+        "sample": 193,
+        "rigid_contact": 87,
+        "pin_down": 42,
+        "bowling_result": 8,
+        "session_end": 2,
+        "curling_result": 11
+      },
+      "actual_launch_record_modes": {
+        "bowling/False": 8,
+        "curling/False": 11
+      },
+      "trace_sha256": "a874f8e81e2122bd3428cca898e975a50b294c45dcb787bc2491a6c7c0c6eb23"
+    },
+    "negative-tire": {
+      "sessions": 2,
+      "events": 369,
+      "launches": 19,
+      "results": 19,
+      "types": {
+        "session_start": 2,
+        "trial_mode": 3,
+        "launch": 19,
+        "sample": 193,
+        "rigid_contact": 89,
+        "pin_down": 42,
+        "bowling_result": 8,
+        "session_end": 2,
+        "curling_result": 11
+      },
+      "actual_launch_record_modes": {
+        "bowling/False": 8,
+        "curling/False": 11
+      },
+      "trace_sha256": "16189e8933c23a999472f9706294ef3de753158852cfbec88725f91edef54062"
+    },
+    "off-long": {
+      "sessions": 2,
+      "events": 2021,
+      "launches": 7,
+      "results": 7,
+      "types": {
+        "session_start": 2,
+        "stage_ready": 8,
+        "advanced_trial": 3,
+        "advanced_launch": 7,
+        "advanced_sample": 1888,
+        "speed_checkpoint": 65,
+        "course_section": 33,
+        "advanced_result": 7,
+        "session_end": 2,
+        "derby_dummy": 4,
+        "derby_shock": 2
+      },
+      "actual_launch_record_modes": {
+        "SPEED DEMON/False": 3,
+        "DIZZY DERBY/False": 4
+      },
+      "trace_sha256": "90777ef7cd1957cf768d891816af20110bfea5057b348ff3c6c338c96665cceb"
+    },
+    "negative-long": {
+      "sessions": 2,
+      "events": 2021,
+      "launches": 7,
+      "results": 7,
+      "types": {
+        "session_start": 2,
+        "stage_ready": 8,
+        "advanced_trial": 3,
+        "advanced_launch": 7,
+        "advanced_sample": 1888,
+        "speed_checkpoint": 65,
+        "course_section": 33,
+        "advanced_result": 7,
+        "session_end": 2,
+        "derby_dummy": 4,
+        "derby_shock": 2
+      },
+      "actual_launch_record_modes": {
+        "SPEED DEMON/False": 3,
+        "DIZZY DERBY/False": 4
+      },
+      "trace_sha256": "1efe2d88c79f1fe44b3032e00e3f869bbe3667d517b2f243f6ae86904c2b5b3e"
+    },
+    "off-ring-manual": {
+      "sessions": 1,
+      "events": 66,
+      "launches": 8,
+      "results": 8,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 8,
+        "advanced_trial": 1,
+        "advanced_launch": 8,
+        "advanced_sample": 39,
+        "advanced_result": 8,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/False": 8
+      },
+      "trace_sha256": "93feaad60c10e19a685c4a97e90049a427501b82587b4d98384bda55796a7383"
+    },
+    "negative-ring-manual": {
+      "sessions": 1,
+      "events": 66,
+      "launches": 8,
+      "results": 8,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 8,
+        "advanced_trial": 1,
+        "advanced_launch": 8,
+        "advanced_sample": 39,
+        "advanced_result": 8,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "RING TOSS EXTREME/False": 8
+      },
+      "trace_sha256": "0882805c253e24e29ef345b9e46b7a050b897955f1c1a9751728695ee4184810"
+    },
+    "derby-terrain-only": {
+      "sessions": 1,
+      "events": 1302,
+      "launches": 5,
+      "results": 5,
+      "types": {
+        "session_start": 1,
+        "stage_ready": 6,
+        "advanced_trial": 6,
+        "derby_dummy": 5,
+        "advanced_launch": 5,
+        "advanced_sample": 1252,
+        "course_section": 20,
+        "advanced_result": 5,
+        "derby_shock": 1,
+        "session_end": 1
+      },
+      "actual_launch_record_modes": {
+        "DIZZY DERBY/True": 5
+      },
+      "trace_sha256": "99401b736305181a42cc70a51ebe2d70c770d394615efbd088eb9d686bb766bb"
+    },
+    "derby-time-only": {
+      "sessions": 2,
+      "events": 3075,
+      "launches": 7,
+      "results": 7,
+      "types": {
+        "session_start": 2,
+        "stage_ready": 8,
+        "advanced_trial": 2,
+        "derby_dummy": 7,
+        "advanced_launch": 7,
+        "advanced_sample": 3008,
+        "course_section": 30,
+        "advanced_result": 7,
+        "derby_shock": 2,
+        "session_end": 2
+      },
+      "actual_launch_record_modes": {
+        "DIZZY DERBY/True": 7
+      },
+      "trace_sha256": "577ce58842332ad67ab5b607e7f62bbecb4f06889d86e4cfbc09aaed8239a5e4"
+    }
+  },
+  "total_trace_events": 19881,
+  "total_actual_launches": 251,
+  "total_trace_sessions": 82
+}

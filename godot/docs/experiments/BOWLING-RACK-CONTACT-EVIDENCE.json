@@ -1,0 +1,873 @@
+{
+  "corrected_same_phase_after": [
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "launch_clock": 0.05833333333333,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [],
+      "rack": 4,
+      "result": {
+        "duration_s": 15.6666666666664,
+        "pins": 0,
+        "points": 0,
+        "rack": 4,
+        "score": 0,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 11.0430192947388,
+        "total": 0
+      },
+      "tire_max_x": 4.13930034637451,
+      "tire_pin_direct_count": 0,
+      "wait_ticks": 0
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "launch_clock": 0.05833333333333,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [],
+      "rack": 5,
+      "result": {
+        "duration_s": 15.6666666666664,
+        "pins": 0,
+        "points": 0,
+        "rack": 5,
+        "score": 0,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 11.0430192947388,
+        "total": 0
+      },
+      "tire_max_x": 4.13930034637451,
+      "tire_pin_direct_count": 0,
+      "wait_ticks": 0
+    }
+  ],
+  "exact_public_before": [
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 0.00833333333333333,
+        "pins": [
+          "@RigidBody3D@506",
+          "@RigidBody3D@509"
+        ],
+        "tire_x": -11.9750356674194
+      },
+      "launch_clock": 0.05833333333333,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.124573767185211,
+      "pin_pin_pairs": [
+        "@RigidBody3D@506/@RigidBody3D@509",
+        "@RigidBody3D@503/@RigidBody3D@506",
+        "@RigidBody3D@497/@RigidBody3D@500",
+        "@RigidBody3D@494/@RigidBody3D@497",
+        "@RigidBody3D@488/@RigidBody3D@497",
+        "@RigidBody3D@488/@RigidBody3D@500",
+        "@RigidBody3D@494/@RigidBody3D@509",
+        "@RigidBody3D@494/@RigidBody3D@512"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 15.6666666666664,
+        "pins": 7,
+        "points": 70,
+        "rack": 4,
+        "score": 70,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 11.0430192947388,
+        "total": 7
+      },
+      "tire_max_x": 4.13930034637451,
+      "tire_pin_direct_count": 0,
+      "wait_ticks": 0
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 0.00833333333333333,
+        "pins": [
+          "@RigidBody3D@810",
+          "@RigidBody3D@813"
+        ],
+        "tire_x": -11.9750356674194
+      },
+      "launch_clock": 0.05833333333333,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.0886442065238953,
+      "pin_pin_pairs": [
+        "@RigidBody3D@810/@RigidBody3D@813",
+        "@RigidBody3D@807/@RigidBody3D@813",
+        "@RigidBody3D@807/@RigidBody3D@810",
+        "@RigidBody3D@801/@RigidBody3D@804",
+        "@RigidBody3D@798/@RigidBody3D@801",
+        "@RigidBody3D@813/@RigidBody3D@816",
+        "@RigidBody3D@792/@RigidBody3D@801",
+        "@RigidBody3D@792/@RigidBody3D@804",
+        "@RigidBody3D@795/@RigidBody3D@804",
+        "@RigidBody3D@798/@RigidBody3D@813"
+      ],
+      "rack": 5,
+      "result": {
+        "duration_s": 15.6666666666664,
+        "pins": 7,
+        "points": 70,
+        "rack": 5,
+        "score": 70,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 11.0430192947388,
+        "total": 7
+      },
+      "tire_max_x": 4.13930034637451,
+      "tire_pin_direct_count": 0,
+      "wait_ticks": 0
+    }
+  ],
+  "final_actual_gameplay": [
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "input": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "label": "same_phase_minimum",
+      "launch_clock": 0.0583333333333333,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [],
+      "rack": 4,
+      "result": {
+        "duration_s": 15.6666666666664,
+        "pins": 0,
+        "points": 0,
+        "rack": 4,
+        "score": 0,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 11.0430192947388,
+        "total": 0
+      },
+      "tire_max_x": 4.13930034637451,
+      "tire_pin_direct_count": 0
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "input": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "label": "same_phase_minimum",
+      "launch_clock": 0.0583333333333333,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [],
+      "rack": 5,
+      "result": {
+        "duration_s": 15.6666666666664,
+        "pins": 0,
+        "points": 0,
+        "rack": 5,
+        "score": 0,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 11.0430192947388,
+        "total": 0
+      },
+      "tire_max_x": 4.13930034637451,
+      "tire_pin_direct_count": 0
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "input": [
+        12.0,
+        0.0,
+        -2.0
+      ],
+      "label": "wrong_side_moving_rack",
+      "launch_clock": 0.425,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999911785126,
+      "pin_pin_pairs": [],
+      "rack": 4,
+      "result": {
+        "duration_s": 3.34999999999999,
+        "pins": 0,
+        "points": 0,
+        "rack": 4,
+        "score": 0,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 0
+      },
+      "tire_max_x": 14.225700378418,
+      "tire_pin_direct_count": 0
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.88333333333333,
+        "pins": [
+          "@RigidBody3D@2907",
+          "@RigidBody3D@2910"
+        ],
+        "tire_x": 7.148362159729
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.651814043521881
+      ],
+      "label": "aligned_moving_rack",
+      "launch_clock": 0.425,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999911785126,
+      "pin_pin_pairs": [
+        "@RigidBody3D@2907/@RigidBody3D@2910",
+        "@RigidBody3D@2907/@RigidBody3D@2913",
+        "@RigidBody3D@2907/@RigidBody3D@2919",
+        "@RigidBody3D@2910/@RigidBody3D@2916",
+        "@RigidBody3D@2913/@RigidBody3D@2922",
+        "@RigidBody3D@2919/@RigidBody3D@2928",
+        "@RigidBody3D@2919/@RigidBody3D@2931",
+        "@RigidBody3D@2907/@RigidBody3D@2931",
+        "@RigidBody3D@2916/@RigidBody3D@2925",
+        "@RigidBody3D@2922/@RigidBody3D@2934",
+        "@RigidBody3D@2913/@RigidBody3D@2934",
+        "@RigidBody3D@2910/@RigidBody3D@2925",
+        "@RigidBody3D@2925/@RigidBody3D@2928",
+        "@RigidBody3D@2910/@RigidBody3D@2928",
+        "@RigidBody3D@2931/@RigidBody3D@2934"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 7.12500000000014,
+        "pins": 10,
+        "points": 300,
+        "rack": 4,
+        "score": 300,
+        "spare": false,
+        "strike": true,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2005281448364,
+      "tire_pin_direct_count": 2
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "input": [
+        12.0,
+        0.0,
+        -2.0
+      ],
+      "label": "wrong_side_moving_rack",
+      "launch_clock": 0.325,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [],
+      "rack": 5,
+      "result": {
+        "duration_s": 3.34999999999999,
+        "pins": 0,
+        "points": 0,
+        "rack": 5,
+        "score": 0,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 0
+      },
+      "tire_max_x": 14.225700378418,
+      "tire_pin_direct_count": 0
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.88333333333333,
+        "pins": [
+          "@RigidBody3D@3515",
+          "@RigidBody3D@3518"
+        ],
+        "tire_x": 7.14484262466431
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.651254653930664
+      ],
+      "label": "aligned_moving_rack",
+      "launch_clock": 0.325,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [
+        "@RigidBody3D@3515/@RigidBody3D@3518",
+        "@RigidBody3D@3515/@RigidBody3D@3521",
+        "@RigidBody3D@3515/@RigidBody3D@3527",
+        "@RigidBody3D@3518/@RigidBody3D@3524",
+        "@RigidBody3D@3521/@RigidBody3D@3530",
+        "@RigidBody3D@3527/@RigidBody3D@3539",
+        "@RigidBody3D@3527/@RigidBody3D@3536",
+        "@RigidBody3D@3524/@RigidBody3D@3533",
+        "@RigidBody3D@3530/@RigidBody3D@3542",
+        "@RigidBody3D@3521/@RigidBody3D@3542",
+        "@RigidBody3D@3518/@RigidBody3D@3533",
+        "@RigidBody3D@3539/@RigidBody3D@3542"
+      ],
+      "rack": 5,
+      "result": {
+        "duration_s": 5.10833333333338,
+        "pins": 10,
+        "points": 300,
+        "rack": 5,
+        "score": 300,
+        "spare": false,
+        "strike": true,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.204122543335,
+      "tire_pin_direct_count": 2
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.93333333333333,
+        "pins": [
+          "@RigidBody3D@3825",
+          "@RigidBody3D@3831"
+        ],
+        "tire_x": 7.58124351501465
+      },
+      "input": [
+        12.0,
+        0.0,
+        1.03181404352188
+      ],
+      "label": "spare_first_glance",
+      "launch_clock": 0.425,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999911785126,
+      "pin_pin_pairs": [
+        "@RigidBody3D@3825/@RigidBody3D@3831",
+        "@RigidBody3D@3825/@RigidBody3D@3834",
+        "@RigidBody3D@3825/@RigidBody3D@3843",
+        "@RigidBody3D@3831/@RigidBody3D@3840",
+        "@RigidBody3D@3834/@RigidBody3D@3846"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 5.55000000000007,
+        "pins": 6,
+        "points": 60,
+        "rack": 4,
+        "score": 60,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 6
+      },
+      "tire_max_x": 12.9891548156738,
+      "tire_pin_direct_count": 3
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.89166666666666,
+        "pins": [
+          "@RigidBody3D@3819",
+          "@RigidBody3D@3822"
+        ],
+        "tire_x": 7.20911598205566
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.650178790092468
+      ],
+      "label": "spare_real_second",
+      "launch_clock": 6.00833333333342,
+      "min_pin_x": 7.40050506591797,
+      "pin_gap_m": 0.548289775848389,
+      "pin_pin_pairs": [
+        "@RigidBody3D@3819/@RigidBody3D@3822",
+        "@RigidBody3D@3822/@RigidBody3D@3828"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 5.94166666666675,
+        "pins": 3,
+        "points": 30,
+        "rack": 4,
+        "score": 90,
+        "spare": false,
+        "strike": false,
+        "throw": 2,
+        "top_speed_kmh": 43.2,
+        "total": 9
+      },
+      "tire_max_x": 14.2429075241089,
+      "tire_pin_direct_count": 1
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 2.0,
+        "pins": [
+          "@RigidBody3D@4140",
+          "@RigidBody3D@4149"
+        ],
+        "tire_x": 8.15630531311035
+      },
+      "input": [
+        12.0,
+        0.0,
+        1.37181404352188
+      ],
+      "label": "spare_first_glance",
+      "launch_clock": 0.425,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999911785126,
+      "pin_pin_pairs": [
+        "@RigidBody3D@4140/@RigidBody3D@4149"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 4.09999999999999,
+        "pins": 3,
+        "points": 30,
+        "rack": 4,
+        "score": 30,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 3
+      },
+      "tire_max_x": 14.2197360992432,
+      "tire_pin_direct_count": 2
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.89166666666666,
+        "pins": [
+          "@RigidBody3D@4125",
+          "@RigidBody3D@4128"
+        ],
+        "tire_x": 7.20911645889282
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.650189578533173
+      ],
+      "label": "spare_real_second",
+      "launch_clock": 4.55833333333335,
+      "min_pin_x": 7.40051126480103,
+      "pin_gap_m": 0.529996633529663,
+      "pin_pin_pairs": [
+        "@RigidBody3D@4125/@RigidBody3D@4128",
+        "@RigidBody3D@4125/@RigidBody3D@4131",
+        "@RigidBody3D@4125/@RigidBody3D@4137",
+        "@RigidBody3D@4137/@RigidBody3D@4146",
+        "@RigidBody3D@4128/@RigidBody3D@4134",
+        "@RigidBody3D@4134/@RigidBody3D@4143",
+        "@RigidBody3D@4134/@RigidBody3D@4146",
+        "@RigidBody3D@4128/@RigidBody3D@4143"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 6.58333333333345,
+        "pins": 7,
+        "points": 170,
+        "rack": 4,
+        "score": 200,
+        "spare": true,
+        "strike": false,
+        "throw": 2,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2190322875977,
+      "tire_pin_direct_count": 1
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.88333333333333,
+        "pins": [
+          "Pin_0_0",
+          "Pin_1_0"
+        ],
+        "tire_x": 7.1594295501709
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.0
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 0.025,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [
+        "Pin_0_0/Pin_1_0",
+        "Pin_0_0/Pin_1_1",
+        "Pin_0_0/Pin_2_1",
+        "Pin_1_0/Pin_2_0",
+        "Pin_1_1/Pin_2_2",
+        "Pin_2_1/Pin_3_1",
+        "Pin_2_1/Pin_3_2",
+        "Pin_2_2/Pin_3_3",
+        "Pin_2_0/Pin_3_0",
+        "Pin_1_0/Pin_3_0",
+        "Pin_3_2/Pin_3_3"
+      ],
+      "rack": 1,
+      "result": {
+        "duration_s": 5.70000000000007,
+        "pins": 9,
+        "points": 90,
+        "rack": 1,
+        "score": 90,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 9
+      },
+      "tire_max_x": 14.2193517684937,
+      "tire_pin_direct_count": 1
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "input": [
+        12.0,
+        0.0,
+        -0.791832625865936
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 5.75833333333341,
+      "min_pin_x": 8.67086791992188,
+      "pin_gap_m": 100.0,
+      "pin_pin_pairs": [],
+      "rack": 1,
+      "result": {
+        "duration_s": 3.73333333333332,
+        "pins": 1,
+        "points": 110,
+        "rack": 1,
+        "score": 200,
+        "spare": true,
+        "strike": false,
+        "throw": 2,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2256984710693,
+      "tire_pin_direct_count": 1
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.88333333333333,
+        "pins": [
+          "Pin_0_0",
+          "Pin_1_0"
+        ],
+        "tire_x": 7.15560293197632
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.243486315011978
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 9.5250000000001,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [
+        "Pin_0_0/Pin_1_0",
+        "Pin_0_0/Pin_1_1",
+        "Pin_0_0/Pin_2_1",
+        "Pin_1_0/Pin_2_0",
+        "Pin_1_1/Pin_2_2",
+        "Pin_2_1/Pin_3_1",
+        "Pin_2_1/Pin_3_2",
+        "@RigidBody3D@4447/Pin_2_0",
+        "Pin_2_2/Pin_3_3",
+        "Pin_1_1/Pin_3_3",
+        "@RigidBody3D@4447/Pin_1_0",
+        "@RigidBody3D@4447/Pin_3_1",
+        "Pin_3_2/Pin_3_3"
+      ],
+      "rack": 2,
+      "result": {
+        "duration_s": 5.40833333333339,
+        "pins": 10,
+        "points": 300,
+        "rack": 2,
+        "score": 500,
+        "spare": false,
+        "strike": true,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2160062789917,
+      "tire_pin_direct_count": 2
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.88333333333333,
+        "pins": [
+          "@RigidBody3D@4458",
+          "@RigidBody3D@4461"
+        ],
+        "tire_x": 7.15211582183838
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.523666143417358
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 14.9666666666665,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [
+        "@RigidBody3D@4458/@RigidBody3D@4461",
+        "@RigidBody3D@4458/@RigidBody3D@4464",
+        "@RigidBody3D@4458/@RigidBody3D@4470",
+        "@RigidBody3D@4461/@RigidBody3D@4467",
+        "@RigidBody3D@4464/@RigidBody3D@4473",
+        "@RigidBody3D@4470/@RigidBody3D@4478",
+        "@RigidBody3D@4470/@RigidBody3D@4481",
+        "@RigidBody3D@4458/@RigidBody3D@4481",
+        "@RigidBody3D@4467/Pin_3_0",
+        "@RigidBody3D@4473/@RigidBody3D@4484",
+        "@RigidBody3D@4464/@RigidBody3D@4484",
+        "@RigidBody3D@4478/Pin_3_0",
+        "@RigidBody3D@4481/@RigidBody3D@4484"
+      ],
+      "rack": 3,
+      "result": {
+        "duration_s": 5.19166666666671,
+        "pins": 10,
+        "points": 300,
+        "rack": 3,
+        "score": 800,
+        "spare": false,
+        "strike": true,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2183723449707,
+      "tire_pin_direct_count": 3
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.88333333333333,
+        "pins": [
+          "Pin_0_0",
+          "Pin_1_0"
+        ],
+        "tire_x": 7.14829158782959
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.589879930019379
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 21.4166666666661,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999971389771,
+      "pin_pin_pairs": [
+        "Pin_0_0/Pin_1_0",
+        "Pin_0_0/Pin_1_1",
+        "Pin_0_0/Pin_2_1",
+        "Pin_1_0/Pin_2_0",
+        "Pin_1_1/Pin_2_2",
+        "Pin_2_1/Pin_3_1",
+        "Pin_2_1/Pin_3_2",
+        "@RigidBody3D@4501/Pin_2_0",
+        "Pin_2_2/Pin_3_3",
+        "Pin_1_1/Pin_3_3",
+        "@RigidBody3D@4501/Pin_1_0",
+        "Pin_1_0/Pin_1_1"
+      ],
+      "rack": 4,
+      "result": {
+        "duration_s": 5.30833333333339,
+        "pins": 10,
+        "points": 300,
+        "rack": 4,
+        "score": 1100,
+        "spare": false,
+        "strike": true,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2060899734497,
+      "tire_pin_direct_count": 2
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {
+        "elapsed": 1.89166666666666,
+        "pins": [
+          "@RigidBody3D@4512",
+          "@RigidBody3D@4515"
+        ],
+        "tire_x": 7.20495414733887
+      },
+      "input": [
+        12.0,
+        0.0,
+        0.863426029682159
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 26.7583333333325,
+      "min_pin_x": 7.40000009536743,
+      "pin_gap_m": 0.529999911785126,
+      "pin_pin_pairs": [
+        "@RigidBody3D@4512/@RigidBody3D@4515",
+        "@RigidBody3D@4512/@RigidBody3D@4518",
+        "@RigidBody3D@4512/@RigidBody3D@4524",
+        "@RigidBody3D@4518/@RigidBody3D@4527",
+        "@RigidBody3D@4524/@RigidBody3D@4532",
+        "@RigidBody3D@4524/@RigidBody3D@4535",
+        "@RigidBody3D@4515/@RigidBody3D@4521",
+        "@RigidBody3D@4527/@RigidBody3D@4538",
+        "@RigidBody3D@4512/@RigidBody3D@4535",
+        "@RigidBody3D@4518/@RigidBody3D@4538",
+        "@RigidBody3D@4521/Pin_3_0"
+      ],
+      "rack": 5,
+      "result": {
+        "duration_s": 5.80833333333341,
+        "pins": 9,
+        "points": 90,
+        "rack": 5,
+        "score": 1190,
+        "spare": false,
+        "strike": false,
+        "throw": 1,
+        "top_speed_kmh": 43.2,
+        "total": 9
+      },
+      "tire_max_x": 14.2058153152466,
+      "tire_pin_direct_count": 2
+    },
+    {
+      "collider_diameter_m": 0.314794331789017,
+      "first_pin_pair": {},
+      "input": [
+        12.0,
+        0.0,
+        0.0697200447320938
+      ],
+      "label": "normal_five_rack_progression",
+      "launch_clock": 32.5999999999988,
+      "min_pin_x": 8.84207153320312,
+      "pin_gap_m": 100.0,
+      "pin_pin_pairs": [],
+      "rack": 5,
+      "result": {
+        "duration_s": 4.37500000000001,
+        "pins": 1,
+        "points": 110,
+        "rack": 5,
+        "score": 1300,
+        "spare": true,
+        "strike": false,
+        "throw": 2,
+        "top_speed_kmh": 43.2,
+        "total": 10
+      },
+      "tire_max_x": 14.2244834899902,
+      "tire_pin_direct_count": 1
+    }
+  ],
+  "final_actual_sweeps": [
+    {
+      "authored_amplitude": 0.0,
+      "diameter": 0.314794331789017,
+      "min_gap": 0.529999971389771,
+      "rack": 1,
+      "sway_max": 0.0,
+      "sway_min": 0.0
+    },
+    {
+      "authored_amplitude": 0.28,
+      "diameter": 0.314794331789017,
+      "min_gap": 0.529999971389771,
+      "rack": 2,
+      "sway_max": 0.279999315738678,
+      "sway_min": -0.279996067285538
+    },
+    {
+      "authored_amplitude": 0.56,
+      "diameter": 0.314794331789017,
+      "min_gap": 0.529999911785126,
+      "rack": 3,
+      "sway_max": 0.559999406337738,
+      "sway_min": -0.559994578361511
+    },
+    {
+      "authored_amplitude": 0.84,
+      "diameter": 0.314794331789017,
+      "min_gap": 0.529999911785126,
+      "rack": 4,
+      "sway_max": 0.839995443820953,
+      "sway_min": -0.839976191520691
+    },
+    {
+      "authored_amplitude": 0.92,
+      "diameter": 0.314794331789017,
+      "min_gap": 0.529999911785126,
+      "rack": 5,
+      "sway_max": 0.919997751712799,
+      "sway_min": -0.919979870319366
+    }
+  ],
+  "provenance": "Actual Godot 4.8/Jolt fixed 120fps legal late rack fixtures, recordless. Public exact b3dbf413bfd41552b144b492975b4e0585136481; corrected candidate source. Not an image/render or injected body state.",
+  "raw_log_sha256": {
+    "active-probe.log": "ba055015568ba38ad9b68e1fc043d25bbbbf3706e7c0cc2633e7f5ad302598fa",
+    "baseline-negative.log": "20cc1fa7dde0651c0f4ca3f495f117f1b75cc189d4519ea1889b174f8d1fc2a9",
+    "baseline-off.log": "0bc08ff62dba5a828e091aea4d002862675c2bfb2f6aba44b56f7e864b595b19",
+    "baseline-probe.log": "52c4288d06229f37c389155cadbf96d17fde630609d13e55a52ef5ecb71179da",
+    "review-final.log": "0624a978255aef4ff8855f18619d8b8f93f9b231a7bca86ca6c0745f33f067a4"
+  },
+  "strict_verifier_source_result": "GREEN"
+}
