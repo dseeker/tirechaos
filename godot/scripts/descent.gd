@@ -1030,13 +1030,23 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		var masses:Array[float]=[]
 		for chunk in released_fragments:masses.append(chunk.mass)
 		var incoming:=pre_contact_dir*pre_contact_speed if direct else velocity
+		var fracture_witness:Dictionary={}
+		var fracture_normal:Vector3=hit-career_body.global_position
+		# Review only ordinary static-proxy direct finite fragment release.
+		# Preserve existing score/yield gating. The measured normal and
+		# approaching velocity replace only the post-rebound response input.
+		if direct and career_body is TireDeformableBody and career_body.static_fracture_review:
+			var fracture_input:Dictionary=career_body.static_fracture_input(target,incoming,fracture_normal)
+			incoming=fracture_input.incoming
+			fracture_normal=fracture_input.normal
+			fracture_witness=fracture_input.witness
 		# Sticky capture joins a stationary fragment to the moving carcass
 		# inelastically before the remaining loose debris impulse. Scale the
 		# incoming velocity by original/final mass to conserve initial
 		# translational momentum instead of conjuring energy from the scrap.
 		var merged_mass:float=career_body.mass
 		var merged_velocity:=incoming*(initial_mass/merged_mass)
-		var solution:=CareerImpact.solve(merged_mass,merged_velocity,hit-career_body.global_position,masses)
+		var solution:=CareerImpact.solve(merged_mass,merged_velocity,fracture_normal,masses)
 		if not solution.is_empty():
 			career_body.linear_velocity=solution.tire_after
 			for i in released_fragments.size():
@@ -1047,10 +1057,19 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 			solution.original_tire_before=incoming
 			solution.original_translation_j=.5*initial_mass*incoming.length_squared()
 			solution.capture_dissipation_j=maxf(0.0,solution.original_translation_j-solution.initial_translation_j)
+			if direct and career_body is TireDeformableBody and career_body.static_fracture_review:
+				solution.fracture_contact_evidence="solver_manifold" if not fracture_witness.is_empty() else "legacy_missing_recent_manifold"
+				if not fracture_witness.is_empty():
+					solution.fracture_contact_point=fracture_witness.point
+					solution.fracture_solver_after=fracture_witness.solver_after
+					solution.fracture_proxy_impulse_ns=fracture_witness.solver_impulse_ns
+					solution.fracture_witness_frame=fracture_witness.frame
 			last_career_prop_impact=solution.duplicate(true)
 			var packed:=solution.duplicate(true)
 			packed.erase("fragment_velocities")
 			for k in ["tire_before","tire_after","normal","impulse","original_tire_before"]: packed[k]=LabTrace.vec(packed[k])
+			for k in ["fracture_contact_point","fracture_solver_after"]:
+				if packed.has(k):packed[k]=LabTrace.vec(packed[k])
 			packed.target=target.target_id
 			event("career_finite_prop_impact",packed)
 			if direct:
