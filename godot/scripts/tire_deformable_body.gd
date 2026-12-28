@@ -23,6 +23,23 @@ func wildlife_contact_witness(target:Node)->Dictionary:
 	if witness.is_empty() or Engine.get_physics_frames()-int(witness.frame)>3:return {}
 	return witness.duplicate()
 
+# Independent review: a direct static prop proxy rebounds before its
+# deferred release callback. Keep the actual earlier manifold, never infer
+# its approach direction from already-rebounded current tire velocity.
+const STATIC_FRACTURE_FLAG:="--career-static-fracture-manifold-review"
+var static_fracture_review:=WorldPreviewProfile.enabled(STATIC_FRACTURE_FLAG)
+var static_fracture_witnesses:Dictionary={}
+func static_fracture_witness(target:Node)->Dictionary:
+	if not static_fracture_review or not is_instance_valid(target):return {}
+	var witness:Dictionary=static_fracture_witnesses.get(target.get_instance_id(),{})
+	if witness.is_empty() or Engine.get_physics_frames()-int(witness.frame)>3:return {}
+	return witness.duplicate()
+
+func static_fracture_input(target:Node,legacy_incoming:Vector3,legacy_normal:Vector3)->Dictionary:
+	var witness:=static_fracture_witness(target)
+	if witness.is_empty():return {"incoming":legacy_incoming,"normal":legacy_normal,"witness":{}}
+	return {"incoming":witness.incoming,"normal":witness.normal,"witness":witness}
+
 func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 	var contacts:Array[Dictionary]=[]
 	surface_manifolds.clear()
@@ -32,6 +49,9 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 	var frame:=Engine.get_physics_frames()
 	for id in wildlife_witnesses.keys():
 		if frame-int(wildlife_witnesses[id].frame)>3:wildlife_witnesses.erase(id)
+	if static_fracture_review:
+		for id in static_fracture_witnesses.keys():
+			if frame-int(static_fracture_witnesses[id].frame)>3:static_fracture_witnesses.erase(id)
 	var center:=state.transform.origin
 	for i in state.get_contact_count():
 		var point:=state.get_contact_local_position(i) # world, per class reference
@@ -60,6 +80,15 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 						var k:=collider.get_instance_id();var work:=.5*j*approach
 						var old:Dictionary=fitting_contact_manifolds.get(k,{})
 						if old.is_empty() or work>=float(old.normal_work_j):fitting_contact_manifolds[k]={"tick":fitting_contact_tick,"impulse_ns":j,"normal_approach_mps":approach,"normal_work_j":work,"point":point,"tread_contact":true}
+				if static_fracture_review and collider is DescentTarget and collider.kind<3 and not collider.broken:
+					var approach:=snow_previous_velocity.dot(normal)
+					if snow_previous_velocity.is_finite() and approach>.05:
+						var id:int=collider.get_instance_id()
+						var earlier:Dictionary=static_fracture_witnesses.get(id,{})
+						# Strongest qualifying contact in this short collision
+						# window; separating/rebound samples cannot erase it.
+						if earlier.is_empty() or j>float(earlier.solver_impulse_ns):
+							static_fracture_witnesses[id]={"frame":frame,"point":point,"normal":normal,"incoming":snow_previous_velocity,"solver_after":state.linear_velocity,"solver_impulse_ns":j}
 				if collider.is_in_group("wildlife_proxy"):
 					var id:int=collider.get_instance_id()
 					var old:Dictionary=wildlife_witnesses.get(id,{})
