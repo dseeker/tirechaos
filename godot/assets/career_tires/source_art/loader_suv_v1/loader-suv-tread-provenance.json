@@ -1,0 +1,30 @@
+{
+  "authored_not_measured": true,
+  "atlas_size": [
+    1536,
+    512
+  ],
+  "rows": [
+    {
+      "id": "suv",
+      "row": 0,
+      "nominal_depth_m": 0.009,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.6105794270833333,
+      "groove_fraction": 0.21318359375,
+      "row_sha256": "4f4e5654b441b268d11242861a8c82446d61607484fe498fd4b53e12f57cf421"
+    },
+    {
+      "id": "quarry_loader",
+      "row": 1,
+      "nominal_depth_m": 0.055,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.6623046875,
+      "groove_fraction": 0.15104166666666666,
+      "row_sha256": "9c3fdec8655c4fb72782afe3f8673836706c033e4e5dd372212735bf976b04d0"
+    }
+  ],
+  "atlas_sha256": "6eeac3020de1e82566a39293fa1e38f1de9ff41ebe30bbabdcf4f6d58eb652e4"
+}

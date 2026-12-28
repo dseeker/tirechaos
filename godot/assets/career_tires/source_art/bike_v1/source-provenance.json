@@ -1,0 +1,82 @@
+{
+  "sources": [
+    {
+      "id": "child_bike",
+      "source_file": "child-bike.jpg",
+      "author": "Rifkymoch",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ban_sepeda_anak.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Ban_sepeda_anak.jpg",
+      "original_sha256": "35279c21e6ca71a6d4f35f1f82a467b56ce45b25a649fa3cae25db8648eda267",
+      "exif_oriented_size": [
+        3872,
+        2592
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          1720,
+          1000,
+          2090,
+          1510
+        ],
+        "crop_rgb_sha256": "40cda1c68c68df79217a64c589e14638ef12878d21c0ab1e2cdcc5cfe0db90b1",
+        "crop_png_sha256": "870fa1ee037b0f672279849cb3ae75ef12b7939a43c82220e32276b16925af8a",
+        "path": "child_bike-crown-source-crop.png"
+      },
+      "sidewall": {
+        "crop_exif_xyxy": [
+          1500,
+          1300,
+          1570,
+          1540
+        ],
+        "crop_rgb_sha256": "1d4fa43431a13645e9cfc5abee3d3aa89804c00f7cdce6b36b1ebb2d94ac03e3",
+        "crop_png_sha256": "48a3b9131d3662a062eab2e755c7a336258d97a063251f180928e14da3473041",
+        "path": "child_bike-sidewall-source-crop.png"
+      },
+      "output_file": "child_bike-residual.png",
+      "output_sha256": "095dfffd86df0178e28a8e99a9140bd43449584a1c0b59ee5c2a3d3c26adab16"
+    },
+    {
+      "id": "adult_bike",
+      "source_file": "adult-bike.jpg",
+      "author": "Vogler",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Schwalbe_Marathon_47-559.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Schwalbe_Marathon_47-559.jpg",
+      "original_sha256": "01d1a21bbf2e4a6b9b10401f1df94e55e51877018005ddc23fde615498bd1307",
+      "exif_oriented_size": [
+        3295,
+        3024
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          1900,
+          260,
+          2060,
+          315
+        ],
+        "crop_rgb_sha256": "117838d93c790999cd1cb4f600884b479273b953c87aa2476c229c6ce644b509",
+        "crop_png_sha256": "5110a1bdf4e89ad0903878baf697194550b82acf43e70bdf82ea31223af6ccde",
+        "path": "adult_bike-crown-source-crop.png"
+      },
+      "sidewall": {
+        "crop_exif_xyxy": [
+          1480,
+          205,
+          1740,
+          300
+        ],
+        "crop_rgb_sha256": "b84d8a98ca335c89c7e2e6e64638974ad13c0eaf684cce4f4f214a5ce2799760",
+        "crop_png_sha256": "709b68c55b35e0d3240bf73856ad230323d40643e0c171d5b042ad4fad34984f",
+        "path": "adult_bike-sidewall-source-crop.png"
+      },
+      "output_file": "adult_bike-residual.png",
+      "output_sha256": "02b3f19bd28d1155481b707eb699937754a2ca2003e6e1c1ce35a19a09fc5480"
+    }
+  ]
+}

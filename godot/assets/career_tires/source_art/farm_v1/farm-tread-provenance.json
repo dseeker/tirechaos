@@ -1,0 +1,30 @@
+{
+  "authored_not_measured": true,
+  "atlas_size": [
+    1536,
+    512
+  ],
+  "rows": [
+    {
+      "id": "wheelbarrow",
+      "row": 0,
+      "nominal_depth_m": 0.003,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.5899739583333333,
+      "groove_fraction": 0.2546875,
+      "row_sha256": "3c55b7328ffc86db0ebd65e62bab267ece5b6a74031fefc9b6bbd7717289e63b"
+    },
+    {
+      "id": "tractor",
+      "row": 1,
+      "nominal_depth_m": 0.038,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.4192708333333333,
+      "groove_fraction": 0.46341145833333336,
+      "row_sha256": "4dac54e4495bb3efa3c5933bac4bc3db8b712dd9f401b3f4a35e593021f442ca"
+    }
+  ],
+  "atlas_sha256": "d9aa9752a69aedc4bda04c2e9316bd6f9d42de43b1322e03785bdf8fbf9aaa33"
+}

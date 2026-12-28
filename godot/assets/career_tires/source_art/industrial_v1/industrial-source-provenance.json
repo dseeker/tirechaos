@@ -1,0 +1,82 @@
+{
+  "sources": [
+    {
+      "id": "forklift",
+      "source_file": "forklift-rolling.jpg",
+      "author": "Airman 1st Class Erica Fowler, 375th Air Mobility Wing",
+      "license": "US Government public domain",
+      "license_url": "https://www.dvidshub.net/about/copyright",
+      "source_page": "https://www.dvidshub.net/image/1748418/375th-logistics-readiness-squadron",
+      "download_url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/1502/1748418/2000w_q95.jpg",
+      "original_sha256": "28649ffeab07aa1ae25c4c598f39374d50a5a6e3765e72669d8578e7bb9e2336",
+      "exif_oriented_size": [
+        2000,
+        2500
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          525,
+          2100,
+          845,
+          2400
+        ],
+        "crop_rgb_sha256": "7c9946f80c382f388e47cdd3f52d90c3194cc7931387cd352d7e2d250e467097",
+        "crop_png_sha256": "3ca1fc99e2d6613e5e645e57f37ee55de75a2875fb37553e1bf70fe615e650f6",
+        "path": "forklift-crown-source-crop.png"
+      },
+      "sidewall": {
+        "crop_exif_xyxy": [
+          250,
+          1870,
+          400,
+          2200
+        ],
+        "crop_rgb_sha256": "a539fae2fb5a41ae5e3c51129f3a8d09da0cebfb05173361c551aad1d6ff37d2",
+        "crop_png_sha256": "4acf7f0bb31908142480a65d08fffec3347dcd636ed33cd316607a6d439a570c",
+        "path": "forklift-sidewall-source-crop.png"
+      },
+      "output_file": "forklift-residual.png",
+      "output_sha256": "b6ee8872e4e4ac1e49ced15b7bbb3aa32c7b9a5c6c4ebd97ab999a9de294bcfc"
+    },
+    {
+      "id": "skid_steer",
+      "source_file": "skidsteer-cc0.jpg",
+      "author": "Raysonho @ Open Grid Scheduler / Grid Engine",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:BobcatS770SkidSteerLoader.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/86/BobcatS770SkidSteerLoader.jpg",
+      "original_sha256": "3cc30d6999085f4e6c4ec3e0736ecb581c081c13e7c54be1e150ec9ec47bed0f",
+      "exif_oriented_size": [
+        4928,
+        3264
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          1160,
+          2200,
+          1230,
+          2240
+        ],
+        "crop_rgb_sha256": "00f2eb89d7659daa8f59322562a85918f530f261fa1779c546a49352c9976e4d",
+        "crop_png_sha256": "736dd6823f261bb1a129227282aee5bb6ad14b5ece78b3173836279090936a8a",
+        "path": "skid_steer-crown-source-crop.png"
+      },
+      "sidewall": {
+        "crop_exif_xyxy": [
+          1700,
+          2200,
+          1750,
+          2260
+        ],
+        "crop_rgb_sha256": "ea81897b664ead4ff74dfb2468caf0300f63fbd8684c80f39d55f16caa37d6ea",
+        "crop_png_sha256": "1f88d43936d33ae81e8bbef36603d2bc89483818ddf758025b12da9b782702c6",
+        "path": "skid_steer-sidewall-source-crop.png"
+      },
+      "output_file": "skid_steer-residual.png",
+      "output_sha256": "472d3fdab0cff602d988667bc35a9cecc03aa51541492b121bb1fca6b8a0f3ee"
+    }
+  ]
+}

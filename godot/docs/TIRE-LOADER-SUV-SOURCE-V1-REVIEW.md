@@ -1,0 +1,9 @@
+# SUV and quarry loader artwork source-only review
+
+Default OFF, explicit `--tire-loader-suv-source-v1`; negative `--no-tire-loader-suv-source-v1` restores exact legacy geometry and material linkage. No gameplay, progression, collider, asset thumbnail, persistence or livery changes. Separate from giant/bicycle/industrial source, carton and camera work.
+
+SUV 265/70R17: real class AT tire unmarked molded sidewall only; muddy source crown deliberately rejected and neutral, independent original five-lane staggered pads with smaller shoulder slots. Quarry loader 23.5-25: real same-class work exposed tire shoulder and sidewall, distinct broad severe-service continuously contacting center with deep wide transverse channels and original bead guard. Exact existing radii, width, bead seat, crown wall, nominal 9mm / 55mm tread depths, hollow inner liner and deformation remain. Both original stock meshes intentionally distinct and dark rubber, no manufacturer design or marks copied.
+
+Source photo luminance is not calibrated; both original photos have attribution and same CC BY-SA asset licenses. Loader source is dusty; bounded residual intentionally retains only medium-scale scuffing. The SUV crown photo channel is neutral. Original data tread atlas is independently authored and underlying actual Poly Haven PBR remains. Native imported lossless, exact Web staging retention configured.
+
+Local Godot 4.8 headless checks: 167/167 all 15 class assertions independently baseline, active and explicit negative; actual vertex, normal, bound texture and size per-class hash test active changed only SUV and quarry loader, explicit negative exactly baseline for all 15. Technical source import checks, not rendered real game or Web pass. Actual native same-pose macro + world human-eye comparative captures and legal launch/physics/browser gate remain required; no new heavy hosted runs in current review queue.

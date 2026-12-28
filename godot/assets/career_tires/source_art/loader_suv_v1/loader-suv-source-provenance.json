@@ -1,0 +1,71 @@
+{
+  "sources": [
+    {
+      "id": "suv",
+      "source_file": "../suv.jpg",
+      "author": "Ceat-Limited",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:CEAT_CrossDrive_AT_Tyres.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/11/CEAT_CrossDrive_AT_Tyres.jpg",
+      "original_sha256": "2ec7b41a31ce58034ec7a36f26b239d87c3e71b2ce44e907f5da55ad85d4a056",
+      "exif_oriented_size": [
+        5831,
+        4480
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "sidewall": {
+        "crop_exif_xyxy": [
+          4510,
+          3100,
+          4570,
+          3210
+        ],
+        "crop_rgb_sha256": "f55478a304a0e523a78287c8d161f606a36cebe45692de7efcf8547544e97422",
+        "crop_png_sha256": "630cc76b0616f9d24affc6c11a7e89230c43a3adf823a8fff8dfdab3197bdde1",
+        "path": "suv-sidewall-source-crop.png"
+      },
+      "output_file": "suv-residual.png",
+      "output_sha256": "74c3f85c28f04d538404cbd60397927dd60d10e9932f70d4c11ff685985e0ab3"
+    },
+    {
+      "id": "quarry_loader",
+      "source_file": "quarry.jpg",
+      "author": "Matthew T Rader, MatthewTRader.com",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Caterpillar_950k_Wheel_Loader.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Caterpillar_950k_Wheel_Loader.jpg",
+      "original_sha256": "3401cff131215c96336650286ebea6f0d92ef1a46f3e044ad779ed952ac01f88",
+      "exif_oriented_size": [
+        5650,
+        3767
+      ],
+      "changes": "EXIF orientation, cropped verified unbranded rubber, linear luminance log/high-pass with bounded contrast, mirrored periodic tile, resized to 256x256. R crown and G sidewall (neutral if absent). Independent image under original license; no game-code relicensing, no inference of PBR or physical size.",
+      "crown": {
+        "crop_exif_xyxy": [
+          4410,
+          2570,
+          4460,
+          2695
+        ],
+        "crop_rgb_sha256": "3e1597156e3e821467d12c24e1280504f4ca97f923130ae4d28559efc460db6f",
+        "crop_png_sha256": "62246b38c5fbad2ec7a4983296cb1f0fb29bdf8fe02d8a2464a13affd7506476",
+        "path": "quarry_loader-crown-source-crop.png"
+      },
+      "sidewall": {
+        "crop_exif_xyxy": [
+          3810,
+          2395,
+          3950,
+          2450
+        ],
+        "crop_rgb_sha256": "959a546034987e764171f372780750103aa4342c4ef37f74c8f6a48557dafa70",
+        "crop_png_sha256": "5ccbbbb9dcf3f493d2f45943539ec6717951d4ea08f881e2745128ccd1aaff9e",
+        "path": "quarry_loader-sidewall-source-crop.png"
+      },
+      "output_file": "quarry_loader-residual.png",
+      "output_sha256": "3d3621ad314284daf2bf97d7ae9ee99a660a399949694c9dbe5881efc747217b"
+    }
+  ]
+}
