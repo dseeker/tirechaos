@@ -20,11 +20,16 @@ var batch_indices:=PackedInt32Array()
 var batches: Array[MeshInstance3D]=[]
 var material: ShaderMaterial
 var snow_fx:SnowContactFX
+const EarthTrack=preload("res://scripts/earth_contact_track.gd")
+var earth_track:Node3D
+var earth_enabled:=false
 func _ready() -> void:
+	earth_enabled=not WebProfile.compatibility() and WorldPreviewProfile.enabled("--solver-earth-track")
 	material=ShaderMaterial.new()
 	material.shader=preload("res://shaders/tire_track.gdshader")
 func reset_run() -> void:
 	if is_instance_valid(snow_fx):snow_fx.reset_contact()
+	if is_instance_valid(earth_track):earth_track.reset_contact()
 	run_count=0
 	run_peak=0.0
 	previous=Vector3.INF
@@ -34,6 +39,14 @@ func grid_height(world: MountainWorld,x:float,z:float) -> float:
 	# Use the actual collision triangulation for both ordinary and dense
 	# regional tiles. Hardcoded legacy 2m interpolation cuts through 1m relief.
 	return world.surface_fx_height(x,z)
+func _earth_scope(world:MountainWorld)->bool:
+	if not earth_enabled or world.biome>2:return false
+	# Current optional OpenGrass contact atlas may bind ground material too.
+	# Keep composed backend held until overlap and renderer are validated.
+	# Current formal source has no OpenGrass owner. An explicit alternate
+	# request fails closed until an actual compatible backend is composed.
+	if "--open-grass-tread" in OS.get_cmdline_user_args():return false
+	return true
 func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Dictionary:
 	var p:=tire.position
 	var v:=tire.linear_velocity
@@ -47,6 +60,11 @@ func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Di
 			for manifold in tire.surface_manifolds:
 				if is_instance_valid(manifold.collider) and manifold.collider==world.surface:
 					snow_fx.observe(manifold.point,manifold.velocity,manifold.incoming,manifold.impulse,tire.mass,spec.radius,spec.width,manifold.slip,manifold.dt)
+	if _earth_scope(world) and tire is TireDeformableBody:
+		if not is_instance_valid(earth_track):
+			earth_track=EarthTrack.new();add_child(earth_track);earth_track.configure()
+		earth_track.observe(world,tire,spec)
+	elif is_instance_valid(earth_track):earth_track.reset_contact()
 	var result: Dictionary={}
 	if contact and soft>0.0 and not world.outside_map(p):
 		var normal:=world.normal_at(p.x,p.z)
@@ -76,6 +94,7 @@ func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:floa
 	run_count+=1
 	peak=maxf(peak,strength)
 	run_peak=maxf(run_peak,strength)
+	if is_instance_valid(earth_track) and _earth_scope(world) and kind=="DIRT" and EarthTrack.eligible(world,b):return
 	if DisplayServer.get_name()=="headless" or kind in ["POWDER","ICE"]: return
 	var dir:=Vector3(b.x-a.x,0,b.z-a.z).normalized()
 	if dir.length_squared()<0.01: return

@@ -1586,6 +1586,8 @@ func _physics_process(delta: float) -> void:
 	if not wear_event.is_empty(): event("tire_surface_transfer",wear_event)
 	var deform_event:=tire.deformation.trace_sample(time)
 	if not deform_event.is_empty(): event("tire_deformation",deform_event)
+	if is_instance_valid(world.regional_upland_landscape) and is_instance_valid(world.regional_upland_landscape.ground_ecology):
+		world.regional_upland_landscape.ground_ecology.observe_solver_grass(tire,effective_spec())
 	var mark: Dictionary=world.trail.step_contact(world,tire,effective_spec())
 	if not mark.is_empty() and (mark.count==1 or mark.impact_impulse>30.0):
 		event("tire_track",mark)

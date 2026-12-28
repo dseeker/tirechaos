@@ -72,10 +72,14 @@ var stable_tire:=Vector3.INF
 var stable_last_tire_guard:=Vector2.INF
 var stable_tire_guard_builds:=0
 var stable_tire_guard_roots:=0
+const SolverGrassFlatten=preload("res://scripts/solver_grass_flatten.gd")
+var solver_flatten:RefCounted
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
 	stable_stream=ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream")
+	if SolverGrassFlatten.allowed(owner):
+		solver_flatten=SolverGrassFlatten.new();solver_flatten.configure(self)
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
@@ -84,6 +88,8 @@ func configure(owner:RegionalUplandLandscape)->bool:
 
 func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=preload("res://shaders/regional_ground_ecology.gdshader")
+	if solver_flatten!=null and kind in ["grass","turf"]:
+		m.shader=preload("res://shaders/regional_ground_ecology_solver_flatten.gdshader");solver_flatten.bind(m)
 	m.set_shader_parameter("plant_color",color);m.set_shader_parameter("plant_normal",normal)
 	m.set_shader_parameter("use_normal",not low and normal!=null)
 	m.set_shader_parameter("height_m",h);m.set_shader_parameter("wind_response",wind)
@@ -470,6 +476,7 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 	var camera:=get_viewport().get_camera_3d()
 	var eye:=camera.global_position if is_instance_valid(camera) else tire
+	if solver_flatten!=null:solver_flatten.step(delta,eye)
 	if stable_stream:
 		_stable_set_camera(eye)
 		# Actual free camera teleport/orbit jump gets world-anchored near cells
@@ -479,6 +486,9 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 	if next_sync<.15:return
 	next_sync=0.
 	sync(eye)
+
+func observe_solver_grass(tire:TireDeformableBody,spec:Dictionary)->void:
+	if solver_flatten!=null:solver_flatten.observe(tire,spec)
 
 func snapshot()->Dictionary:
 	var blocked_near:=0
