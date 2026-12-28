@@ -19,6 +19,8 @@ uniform bool truck_sidewall_photo_enabled=false;
 // Independent actual class-relevant road tire crown rubber photos, not PBR.
 uniform sampler2D road_tread_photo:filter_linear,repeat_enable;
 uniform int road_photo_row=-1;
+// Optional authored utility/agricultural shape atlas, existing photo residual untouched.
+uniform int farm_tread_row=-1;
 const vec2 SCAN_METRES=vec2(.2258,.0551);
 
 uniform float radius=0.4;
@@ -130,7 +132,7 @@ void fragment() {
 	float v=tire_pos.z/width+0.5;
 	float radial=(length(tire_pos.xy)-bead_radius)/max(radius-bead_radius,0.001);
 	float front=step(0.0,tire_pos.z);
-	vec2 tread_uv=look_uv(u,v);
+	vec2 tread_uv=farm_tread_row>=0?vec2(fract(u),(float(farm_tread_row)*256.+8.+clamp(v,0.,1.)*240.)/512.):look_uv(u,v);
 	vec2 side_uv=look_uv(mix(1.0-u,u,front),radial);
 	vec4 tread=texture(tread_atlas,tread_uv);
 	vec4 side=texture(side_atlas,side_uv);
@@ -303,3 +305,4 @@ void fragment() {
 		EMISSION+=vec3(.055,.009,.001)*thermal_heat*damage*blister;
 	}
 }
+

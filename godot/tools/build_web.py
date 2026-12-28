@@ -26,6 +26,7 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/source_art/rubber_class_photo_residual.png",
     "assets/career_tires/source_art/heavy_truck/sidewall_residual.png",
     "assets/career_tires/source_art/road_tread/road_tread_photo_residual.png",
+    "assets/career_tires/source_art/farm_v1/farm_tread.png",
     "assets/elevation/everest/everest_survey_relief.png",
 )
 EXACT_DATA_PARAMS = {
@@ -186,3 +187,4 @@ if __name__=="__main__":
     else:
         with tempfile.TemporaryDirectory(prefix="tire-chaos-web-") as temp:
             build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)
+
