@@ -40,8 +40,13 @@ func _ready() -> void:
 	layer=100
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	_ensure_audio_buses()
-	load_settings()
+	# Canonical settings load first; resolve restart-only display geometry
+	# before applying quality to the actual viewport and building the menu.
+	load_settings(false)
 	ExperimentalFeatures.begin_session(experimental_values)
+	var ultrawide:=get_node_or_null("/root/UltrawideReview")
+	if is_instance_valid(ultrawide):ultrawide.apply_startup_request()
+	apply_all()
 	_build_menu()
 	if DesktopVisualQuality.active(): get_tree().root.size_changed.connect(_resize_native_viewport)
 
@@ -57,7 +62,7 @@ func _ensure_audio_buses() -> void:
 			AudioServer.set_bus_name(idx,name)
 			AudioServer.set_bus_send(idx,"Master")
 
-func load_settings() -> void:
+func load_settings(apply_now:=true) -> void:
 	values=DEFAULTS.duplicate()
 	experimental_values=ExperimentalFeatures.defaults()
 	experimental_revision=0
@@ -82,7 +87,7 @@ func load_settings() -> void:
 				# A quick reload interrupted IndexedDB before the last rename was
 				# durable. Replay only these booleans into the full ConfigFile.
 				save_settings()
-	apply_all()
+	if apply_now:apply_all()
 
 func save_settings() -> Error:
 	var config:=ConfigFile.new()
@@ -472,6 +477,7 @@ func _sync_experimental_controls()->void:
 		elif locked:label.text="Locked by the current launch / QA arguments • current "+("ON" if d.runtime_effective else "OFF")
 		elif d.pending_restart:label.text="RESTART REQUIRED • current request: "+("ON" if d.runtime_effective else "OFF")+" • next: "+("ON" if d.next_effective else "OFF")
 		else:label.text="Available • current session request: "+("ON" if d.runtime_effective else "OFF")+" • default "+("ON" if d.default_on else "OFF")
+		if d.has("backend_active"):label.text+=" • "+("viewport active" if d.backend_active else "original viewport")
 		label.add_theme_color_override("font_color",Color("#ffbc8f") if not available or locked or d.pending_restart else Color("#9fe4cf"))
 		if not toggle.disabled:items.append(toggle)
 	items.append(experimental_reset);items.append(experimental_back)

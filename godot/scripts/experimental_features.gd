@@ -23,6 +23,7 @@ static var _active:Dictionary={}
 static var _effective:Dictionary={}
 static var _latched:=false
 static var _web_hud_opt_in:=-1
+static var _web_ultrawide_opt_in:=-1
 
 static func definitions()->Array[Definition]:
 	if _items.is_empty():
@@ -41,7 +42,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
-			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
+			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"]),
+			Definition.new(&"ultrawide_review","Ultrawide horizontal expansion","Reveal more horizontal scenery on wide displays; preserves camera vertical framing and uses the existing Canvas Items scale. Applies after restart.",false,Support.ANY,["--ultrawide-review"],["--no-ultrawide-review"])
 		]
 	return _items
 
@@ -90,6 +92,9 @@ static func cli_decision(id:StringName,args:PackedStringArray=OS.get_cmdline_use
 	if id==&"hud_motion_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args():
 		if _web_hud_opt_in<0:_web_hud_opt_in=int(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('hud-motion-review') === '1'")))
 		if _web_hud_opt_in==1:return true
+	if id==&"ultrawide_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args():
+		if _web_ultrawide_opt_in<0:_web_ultrawide_opt_in=int(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('ultrawide-review') === '1'")))
+		if _web_ultrawide_opt_in==1:return true
 	return null
 
 static func _qa_baseline(args:PackedStringArray)->bool:
@@ -100,6 +105,9 @@ static func _qa_baseline(args:PackedStringArray)->bool:
 static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
+	if id==&"ultrawide_review":
+		var tree:=Engine.get_main_loop() as SceneTree
+		if tree==null or tree.root==null or tree.root.content_scale_mode!=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS:return "Requires existing Canvas Items scale mode • original viewport retained"
 	var web:=OS.has_feature("web")
 	var renderer:=RenderingServer.get_current_rendering_method()
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
@@ -171,7 +179,12 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
 	if dependency_blocked and base_available:reason="Enable Textured surface and contact effects first • saved fragment choice is retained"
-	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
+	var result:Dictionary={"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
+	if id==&"ultrawide_review":
+		var tree:=Engine.get_main_loop() as SceneTree
+		var adapter:Node=tree.root.get_node_or_null("UltrawideReview") if tree!=null and tree.root!=null else null
+		result["backend_active"]=is_instance_valid(adapter) and bool(adapter.get("active"))
+	return result
 
 static func snapshot(saved:Dictionary)->Dictionary:
 	var result:Dictionary={}
