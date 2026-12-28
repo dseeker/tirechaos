@@ -56,7 +56,9 @@
     "godot/assets/irish_surface/grass_medium_01.glb": "84da62172126a60d394706332a6e4c4386f5243e8df9de738edecfba85994c8b",
     "godot/assets/elevation/irish_mapped/weights.bin": "9abae02ec854a08ee5ae143d88860f3be1cbc5eab134c95e9007fafeccda8dd3",
     "godot/assets/elevation/irish_mapped/hedges.bin": "0cf8502d347de940ac34816d4a056eecc0eceb178e820fffef55ede8b682830d",
-    "godot/assets/elevation/irish_mapped/hedge_clusters.bin": "9150607a8ba99322bf6ec235ce8fcc770cd965ab64e3ce259ef83777e2bf7fbc"
+    "godot/assets/elevation/irish_mapped/hedge_clusters.bin": "9150607a8ba99322bf6ec235ce8fcc770cd965ab64e3ce259ef83777e2bf7fbc",
+    "godot/assets/impact_fx/contact_chips.png": "7d1dd0c1eecff2d269c02db96d3e4fcec9074316ccdb09a8bb1ea71a02ffc46a",
+    "godot/assets/impact_fx/contact_chips.png.import": "ca6f18d4fba1865b47e187819812f2b05dc9bae5fa6b7c4d2dbe3c4c4f48b25f"
   },
   "godot_archive_sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
   "godot_binary_sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
