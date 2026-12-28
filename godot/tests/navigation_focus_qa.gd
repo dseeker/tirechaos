@@ -93,10 +93,35 @@ func run()->void:
 	await key(KEY_TAB,true)
 	check(focused()==settings.experimental_button,"settings Shift+Tab reaches actual Experimental Features action")
 	await key(KEY_ENTER)
+	check(settings.panel.visible and settings.experimental_visible and not settings.settings_column.visible and paused,"actual keyboard Enter opens Experimental Features")
 	var experiment_first:Control
 	for feature in settings.experimental_controls.values():
 		if not feature.disabled:experiment_first=feature;break
-	check(settings.panel.visible and settings.experimental_visible and not settings.settings_column.visible and paused and is_instance_valid(experiment_first) and focused()==experiment_first,"actual keyboard Enter opens Experimental Features and focuses first enabled switch")
+	var feature_state:Dictionary=settings.experimental_snapshot()
+	var launch_args:=OS.get_cmdline_user_args()
+	# The actual registry intentionally locks every preference during a
+	# capture/baseline QA launch. Assert the real effective lock and focus
+	# graph rather than requiring an enabled control that cannot exist.
+	# In an ordinary launch, a missing enabled switch is still a failure.
+	var capture_baseline:bool="--capture-mode" in launch_args or "--baseline-world-preview" in launch_args
+	check(feature_state.size()==ExperimentalFeatures.definitions().size() and settings.experimental_controls.size()==feature_state.size() and not feature_state.is_empty(),"actual experiment UI contains every typed registry definition")
+	if capture_baseline:
+		for spec in ExperimentalFeatures.definitions():
+			var id:=String(spec.id)
+			var item:CheckButton=settings.experimental_controls.get(id)
+			var d:Dictionary=feature_state.get(id,{})
+			check(is_instance_valid(item) and d.get("cli_locked",false) and item.disabled and item.focus_mode==Control.FOCUS_NONE,"actual capture baseline locks and removes focus from "+id)
+		check(experiment_first==null and focused()==settings.experimental_back and settings.experimental_back.is_visible_in_tree(),"actual capture baseline has no enabled switch and focuses visible Back")
+		await key(KEY_TAB)
+		check(focused()==settings.experimental_reset,"actual capture experiment Tab reaches Reset, skipping locked switches")
+		await key(KEY_TAB)
+		check(focused()==settings.experimental_back,"actual capture experiment Tab wraps only the visible actions")
+		await key(KEY_TAB,true)
+		check(focused()==settings.experimental_reset,"actual capture experiment Shift+Tab reaches Reset")
+		await key(KEY_TAB,true)
+		check(focused()==settings.experimental_back,"actual capture experiment Shift+Tab reverses to Back")
+	else:
+		check(is_instance_valid(experiment_first) and focused()==experiment_first and not experiment_first.disabled and experiment_first.focus_mode!=Control.FOCUS_NONE and experiment_first.is_visible_in_tree(),"ordinary actual Experimental Features focuses first enabled switch")
 	await key(KEY_ESCAPE)
 	check(settings.panel.visible and not settings.experimental_visible and settings.settings_column.visible and paused and focused()==settings.experimental_button,"actual Escape leaves experiments and restores exact prior settings action")
 	await key(KEY_TAB)
