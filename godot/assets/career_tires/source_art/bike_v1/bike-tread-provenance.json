@@ -1,0 +1,30 @@
+{
+  "authored_not_measured": true,
+  "atlas_size": [
+    1536,
+    512
+  ],
+  "rows": [
+    {
+      "id": "child_bike",
+      "row": 0,
+      "nominal_depth_m": 0.0018,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.617333984375,
+      "groove_fraction": 0.24169921875,
+      "row_sha256": "89e1903fdf3fc52c27d722b3ae543cf2c5ffeb07481527987d82eb3afa27e081"
+    },
+    {
+      "id": "adult_bike",
+      "row": 1,
+      "nominal_depth_m": 0.0016,
+      "min": 0.0,
+      "max": 1.0,
+      "plateau_fraction": 0.7228732638888888,
+      "groove_fraction": 0.09848090277777778,
+      "row_sha256": "83ad408165a9fe9e5962deb4bac8d5a8323a86368c23522bc030a14581b2caf3"
+    }
+  ],
+  "atlas_sha256": "f77280743779dc0d3a4a9dfb9eb490b76ac38835f012468e3514a0c150dca458"
+}
