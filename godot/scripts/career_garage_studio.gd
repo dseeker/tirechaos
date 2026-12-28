@@ -6,10 +6,17 @@ extends SubViewportContainer
 const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
 const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
-# Actual floor-relative human eye. No per-class camera position, FOV, zoom,
-# distance or mesh normalization. Only pitch toward the real tire center.
+# Default actual floor-relative human eye. No per-class camera position,
+# FOV, zoom, distance or mesh normalization. Only pitch toward the real tire
+# center. The explicitly labeled opt-in detail fit is a separate view.
 const HUMAN_EYE=Vector3(0.,1.65,7.25)
 const HUMAN_FOV=46.
+# Optional, presentation-only inspection camera. Never changes the true-scale
+# default or the selected mesh/material/fitment/physical tire.
+const DETAIL_FLAG:="--garage-detail-review"
+const DETAIL_NEGATIVE:="--no-garage-detail-review"
+const DETAIL_MARGIN:=1.22
+const DETAIL_START_YAW:=-24.0
 const FLOOR_Y=0.
 const METER_MARKER=Vector3(-2.32,0.,.10)
 # Common matte floor and one fixed real studio area-like spot. The actual eye,
@@ -36,6 +43,17 @@ var local_support:AABB
 var target_center:=Vector3.ZERO
 var primary_key:DirectionalLight3D
 var contact_key:SpotLight3D
+var detail_mode:=false
+var detail_yaw_deg:=DETAIL_START_YAW
+var detail_center:=Vector3.ZERO
+var detail_radius:=0.0
+
+static func detail_available()->bool:
+	var args:=OS.get_cmdline_user_args()
+	if DETAIL_NEGATIVE in args:return false
+	if DETAIL_FLAG in args:return true
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('garage-detail-review') === '1'"))
+
 func _ready()->void:
 	mouse_filter=MOUSE_FILTER_IGNORE
 	stretch=true
@@ -145,6 +163,9 @@ func _ready()->void:
 	camera.look_at(Vector3(0.,FLOOR_Y+.2075,0.))
 	camera.current=true
 	resized.connect(_frame_showroom)
+	# Detail fit follows the actual SubViewport dimensions after a container
+	# resize. Off/negative retains exactly the original callback behavior.
+	if detail_available():view.size_changed.connect(_frame_showroom)
 	visibility_changed.connect(_visibility)
 	_frame_showroom()
 	_visibility()
@@ -163,13 +184,89 @@ func _add_meter_marker(scene:Node3D)->void:
 	var label:=Label3D.new();label.text="1 m";label.font_size=40;label.pixel_size=.0035;label.modulate=Color("#eadcc4");label.outline_size=4;label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	label.position=METER_MARKER+Vector3(.12,1.10,.04);scene.add_child(label)
 func _frame_showroom()->void:
-	# Resizing the viewport is not a zoom operation. Same vertical FOV,
-	# eye point and perspective projection for every tire and screen size.
+	# Default resizing is not a zoom operation. Same vertical FOV, eye point
+	# and perspective projection for every tire and screen size. Only an
+	# explicitly selected detail fit uses its measured viewport aspect.
 	if not is_instance_valid(camera):return
 	camera.fov=HUMAN_FOV
 	camera.position=HUMAN_EYE
-	if not item_id.is_empty():camera.look_at(target_center)
+	if detail_mode and detail_radius>0.0 and is_instance_valid(view):_frame_detail()
+	elif not item_id.is_empty():camera.look_at(target_center)
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
+# User-requested camera only. Both native and Web use this same conservative
+# sphere fit to the actual unscaled rubber and visible attachment geometry.
+# No mesh scaling, tire/fitting changes, gameplay camera or save mutations.
+func set_detail_mode(enabled:bool)->void:
+	var requested:=enabled and detail_available()
+	if detail_mode==requested:return
+	detail_mode=requested
+	if detail_mode:
+		detail_yaw_deg=DETAIL_START_YAW
+		_measure_detail_radius()
+	_frame_showroom()
+
+func turn_detail_camera(delta_deg:float)->void:
+	if not detail_mode or not detail_available():return
+	detail_yaw_deg=wrapf(detail_yaw_deg+delta_deg,-180.,180.)
+	_frame_showroom() # immediate user-only camera move; Web redraws once
+
+func _frame_detail()->void:
+	# KEEP_HEIGHT uses a vertical FOV. Use the tighter actual horizontal/
+	# vertical half angle so even a narrow showroom retains the real shape.
+	var aspect:=maxf(float(view.size.x)/maxf(float(view.size.y),1.),.05)
+	var vertical_half:=deg_to_rad(HUMAN_FOV*.5)
+	var half_angle:=minf(vertical_half,atan(tan(vertical_half)*aspect))
+	var distance:=maxf(detail_radius*DETAIL_MARGIN/maxf(sin(half_angle),.01),detail_radius+camera.near+.04)
+	var yaw:=deg_to_rad(detail_yaw_deg)
+	var direction:=Vector3(sin(yaw),.18,cos(yaw)).normalized()
+	camera.position=detail_center+direction*distance
+	camera.look_at(detail_center)
+
+func _aabb_radius(box:AABB,transform:Transform3D,center:Vector3,radius:float)->float:
+	var result:=radius
+	for i in 8:result=maxf(result,(transform*box.get_endpoint(i)-center).length())
+	return result
+
+func _attachment_radius(node:Node3D,parent_transform:Transform3D,center:Vector3,radius:float)->float:
+	var t:=parent_transform*node.transform
+	var result:=radius
+	if node is MeshInstance3D and node.mesh:
+		result=_aabb_radius(node.mesh.get_aabb(),t,center,result)
+	elif node is MultiMeshInstance3D and node.multimesh:
+		# Exact existing CPU poses are recorded for this opt-in showroom only,
+		# before GPU upload/readback or a first Web UPDATE_ONCE redraw.
+		var metadata:Variant=node.get_meta("garage_visual_bounds") if node.has_meta("garage_visual_bounds") else null
+		if metadata is AABB:
+			result=_aabb_radius(metadata,t,center,result)
+		else:
+			# Compatibility with an older fitting visual without the metadata.
+			var batch:MultiMesh=node.multimesh
+			if batch.mesh and batch.transform_format==MultiMesh.TRANSFORM_3D:
+				var count:=batch.instance_count if batch.visible_instance_count<0 else mini(batch.instance_count,batch.visible_instance_count)
+				var box:=batch.mesh.get_aabb()
+				for i in count:result=_aabb_radius(box,t*batch.get_instance_transform(i),center,result)
+	for child in node.get_children():
+		if child is Node3D:result=_attachment_radius(child,t,center,result)
+	return result
+
+func _measure_detail_radius()->void:
+	detail_radius=0.0
+	if not is_instance_valid(model) or not model.mesh:return
+	# The showroom model rotates about its actual vertical axis. This
+	# rotation-invariant centre/radius contains every pose without moving it.
+	var center:=Vector3(0.,local_support.get_center().y,0.)
+	detail_center=model.position+center
+	for surface in model.mesh.get_surface_count():
+		var arrays:=model.mesh.surface_get_arrays(surface)
+		if arrays.size()<=Mesh.ARRAY_VERTEX:continue
+		var raw:Variant=arrays[Mesh.ARRAY_VERTEX]
+		if not raw is PackedVector3Array:continue
+		var vertices:PackedVector3Array=raw
+		for v in vertices:detail_radius=maxf(detail_radius,v.distance_to(center))
+	if detail_radius<=0.0:detail_radius=_aabb_radius(local_support,Transform3D.IDENTITY,center,0.)
+	if is_instance_valid(fitting_visual):
+		detail_radius=_attachment_radius(fitting_visual,Transform3D.IDENTITY,center,detail_radius)
+
 func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
 	var t:=parent_transform*node.transform
 	if node is MeshInstance3D and node.mesh:
@@ -184,6 +281,7 @@ func _fit_floor_and_target()->void:
 	# Actual unscaled outer mesh (plus fitting when previewed) touches floor.
 	model.position=Vector3(0.,FLOOR_Y-local_support.position.y,0.)
 	target_center=Vector3(0.,model.position.y+tire_box.get_center().y,0.)
+	if detail_mode:_measure_detail_radius()
 	_frame_showroom()
 func _visibility()->void:
 	if view:view.render_target_update_mode=(SubViewport.UPDATE_ONCE if single_frame else SubViewport.UPDATE_WHEN_VISIBLE) if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
@@ -200,7 +298,7 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		fitting_level=level
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null
 		if level>0:
-			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id);model.add_child(fitting_visual)
+			fitting_visual=Runtime.Fittings.build_visual(Runtime.Fittings.id_for_level(id,level),id,detail_available());model.add_child(fitting_visual)
 	_fit_floor_and_target()
 	_pose()
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
