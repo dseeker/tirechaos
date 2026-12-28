@@ -1,0 +1,171 @@
+name: Held Swiss independent existing-source native inspection QA
+# INACTIVE at qa/; never merge, deploy, publish or release. Unique future branch only.
+on:
+  push:
+    branches:
+      - 'qa/swiss-independent-native-v044-review-r2'
+permissions:
+  contents: read
+concurrency:
+  group: swiss-independent-held-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  independent-matched-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 4
+      - name: Require exact immutable source and inactive-only staging
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD~3)" = 15a0b5ebff14b8da39f59de5697b0ecbb8f35e71
+          test "$(git rev-parse HEAD~3^{tree})" = 749c36871af7921f8440556a7a37547fca04288e
+          test "$(git rev-parse HEAD~2)" = e279d908e750284ad6eb0bcd25681285ff79d1cb
+          test "$(git rev-parse HEAD~2^{tree})" = 053345ab922a6e6106ab664b41df69b1bf779a46
+          test "$(git diff --name-only HEAD~3 HEAD~2)" = godot/assets/impact_fx/contact_chips.png.import
+          test "$(git rev-parse HEAD~3:godot/assets/impact_fx/contact_chips.png.import)" = d0df3a8f773d4ffc1267204a3cb54470b0f4aaf0
+          test "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          mkdir -p "$RUNNER_TEMP/swiss-evidence"
+          git diff --binary HEAD~3 HEAD~2 -- godot/assets/impact_fx/contact_chips.png.import > "$RUNNER_TEMP/swiss-evidence/known-import-uid-only.patch"
+          git diff --binary HEAD -- > "$RUNNER_TEMP/swiss-evidence/pre-setup-tracked.patch"
+          git status --short --untracked-files=all > "$RUNNER_TEMP/swiss-evidence/pre-setup-status.txt"
+          git diff --exit-code HEAD --
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/swiss-independent-source-native-v044-review.yml'
+          cmp -s qa/swiss-independent-source-native-v044-review.inactive.yml .github/workflows/swiss-independent-source-native-v044-review.yml
+          printf '%s\n' godot/docs/SWISS-INDEPENDENT-EXISTING-SOURCE-FLAGS-REVIEW.md godot/docs/ALL-STAGE-SOURCE-VISUAL-GAP-AUDIT.md godot/tests/swiss_independent_source_matched_views.gd qa/swiss-independent-source-blobs.json qa/swiss-independent-source-native-v044-review.inactive.yml qa/verify_swiss_independent_source_review.py | sort > "$RUNNER_TEMP/expected-stage-paths.txt"
+          git diff --name-only HEAD~2 HEAD^ | sort > "$RUNNER_TEMP/actual-stage-paths.txt"
+          diff -u "$RUNNER_TEMP/expected-stage-paths.txt" "$RUNNER_TEMP/actual-stage-paths.txt"
+          python3 - <<'PY'
+          import json,subprocess
+          j=json.load(open('qa/swiss-independent-source-blobs.json'))
+          assert j['official_source_commit']=='15a0b5ebff14b8da39f59de5697b0ecbb8f35e71' and j['official_source_tree']=='749c36871af7921f8440556a7a37547fca04288e' and len(j['files'])==23
+          for p,h in j['files'].items():
+              assert subprocess.check_output(['git','hash-object',p],text=True).strip()==h,p
+          print('exact 23 existing source/QA paths; no data acquisition')
+          PY
+          mkdir -p "$RUNNER_TEMP/swiss-evidence"
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact Godot and normal private X11
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/swiss-evidence/setup.log") 2>&1
+          bash godot/tools/install_godot_ci.sh
+          export PATH="$GODOT_CI_BIN:$PATH"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          mkdir -p "$RUNNER_TEMP/swiss-vulkan-xdg"; chmod 700 "$RUNNER_TEMP/swiss-vulkan-xdg"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/swiss-vulkan-xdg"
+          # Actual Vulkan device discovery. Mesa ICD names/library suffixes vary.
+          # Enumerate ordinary installed ICDs, independently inspect each device
+          # summary; select first sorted ICD with confirmed actual CPU llvmpipe/lavapipe.
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";gpu_candidates="$RUNNER_TEMP/swiss-evidence/vulkan-candidates.tsv"
+          : > "$gpu_candidates"
+          for icd in "${icds[@]}"; do
+            log="$RUNNER_TEMP/swiss-evidence/vulkan-$(basename "$icd").log"
+            if timeout 20 env VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1; then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):
+                  print(m.group(1));break
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$gpu_candidates"
+              if [[ -z "$selected" && -n "$gpu" ]];then selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$gpu_candidates";fi
+          done
+          test -n "$selected";test -n "$selected_gpu"
+          cp "$RUNNER_TEMP/swiss-evidence/vulkan-$(basename "$selected").log" "$RUNNER_TEMP/swiss-evidence/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" | tee "$RUNNER_TEMP/swiss-evidence/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "SWISS_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$RUNNER_TEMP/swiss-evidence/x11-preflight.txt"
+          godot --version > "$RUNNER_TEMP/swiss-evidence/godot-version.txt"
+      - name: Import exact source (no export or publish)
+        run: |
+          set -euo pipefail
+          git diff --binary HEAD -- > "$RUNNER_TEMP/swiss-evidence/pre-import-tracked.patch"
+          git status --short --untracked-files=all > "$RUNNER_TEMP/swiss-evidence/pre-import-status.txt"
+          git diff --exit-code HEAD --
+          status=0
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$RUNNER_TEMP/swiss-evidence/import.log" 2>&1 || status=$?
+          git diff --binary HEAD -- > "$RUNNER_TEMP/swiss-evidence/post-import-tracked.patch"
+          git status --short --untracked-files=all > "$RUNNER_TEMP/swiss-evidence/post-import-status.txt"
+          printf '%s\n' "$status" > "$RUNNER_TEMP/swiss-evidence/import-exit-status.txt"
+          git diff --exit-code HEAD --
+          test "$status" = 0
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|Shader error' "$RUNNER_TEMP/swiss-evidence/import.log"
+      - name: Existing exact source, seam, local Jolt and material data guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --binary HEAD -- > "$RUNNER_TEMP/swiss-evidence/pre-fixture-tracked.patch"
+          git diff --exit-code HEAD --
+          for script in swiss_adaptive_crag_lod_qa swiss_photo_macro_qa swiss_surface_detail_qa; do
+            iso="$RUNNER_TEMP/swiss-source-$script"; mkdir -p "$iso/data" "$iso/config" "$iso/runtime"; chmod 700 "$iso/runtime"
+            status=0
+            timeout --signal=TERM --kill-after=10 100 env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_RUNTIME_DIR="$iso/runtime" godot --headless --path godot --fixed-fps 120 --script "res://tests/$script.gd" > "$RUNNER_TEMP/swiss-evidence/$script.log" 2>&1 || status=$?
+            git diff --binary HEAD -- > "$RUNNER_TEMP/swiss-evidence/$script-tracked.patch"
+            git status --short --untracked-files=all > "$RUNNER_TEMP/swiss-evidence/$script-status.txt"
+            printf '%s\n' "$status" > "$RUNNER_TEMP/swiss-evidence/$script-exit-status.txt"
+            git diff --exit-code HEAD --
+            test "$status" = 0;test -s "$RUNNER_TEMP/swiss-evidence/$script.log"
+          done
+          # Separate long natural career route suite is NOT included in this renderer job.
+      - name: Five sequential actual native matched arms (no retries)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$SWISS_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          git diff --binary HEAD -- > "$RUNNER_TEMP/swiss-evidence/pre-native-tracked.patch"
+          git diff --exit-code HEAD --
+          export LIBGL_ALWAYS_SOFTWARE=1
+          for pair in crag:baseline crag:crag material:baseline material:photo material:surface; do
+            suite="${pair%:*}";arm="${pair#*:}";out="$RUNNER_TEMP/swiss-evidence/$suite-$arm";iso="$RUNNER_TEMP/swiss-render-$suite-$arm"
+            mkdir -p "$out" "$iso/data" "$iso/config" "$iso/runtime";chmod 700 "$iso/runtime"
+            args=(--v04-world-preview --true-scale-swiss --swiss-survey-detail --no-swiss-terrain3d --independent-suite="$suite" --independent-arm="$arm" --capture-dir="$out")
+            case "$arm" in
+              baseline) args+=(--no-swiss-survey-crags --no-swiss-photo-macro --no-swiss-surface-detail);;
+              crag) args+=(--swiss-survey-crags --no-swiss-photo-macro --no-swiss-surface-detail);;
+              photo) args+=(--no-swiss-survey-crags --swiss-photo-macro --no-swiss-surface-detail);;
+              surface) args+=(--no-swiss-survey-crags --no-swiss-photo-macro --swiss-surface-detail);;
+            esac
+            status=0
+            timeout --signal=TERM --kill-after=10 420 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_RUNTIME_DIR="$iso/runtime" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script res://tests/swiss_independent_source_matched_views.gd -- "${args[@]}" > "$out/godot.log" 2>&1 || status=$?
+            git diff --binary HEAD -- > "$out/tracked-source.patch"
+            git status --short --untracked-files=all > "$out/tracked-source-status.txt"
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git diff --exit-code HEAD --
+            test "$status" = 0
+            grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$out/godot.log"
+            test -s "$out/report.json"
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 5
+          done
+      - name: Real image, camera, geometry, material and exact collision review
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 qa/verify_swiss_independent_source_review.py "$RUNNER_TEMP/swiss-evidence"
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: swiss-independent-existing-source-actual-native-matched-raw
+          path: ${{ runner.temp }}/swiss-evidence/
+          if-no-files-found: warn
+          retention-days: 7
