@@ -1,0 +1,875 @@
+{
+  "public_control_audit": {
+    "log_sha256": "0eb5451f3da5a90de562e00eb9364d3732900334af85e8a48640adc3db0eae33",
+    "summary": "INTENT_CHECKS 202 failures 0",
+    "actual_rows": [
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 3.0,
+        "mode": "tire_bowling",
+        "power": 3.0,
+        "result": {
+          "duration_s": 15.6666666666664,
+          "pins": 0,
+          "points": 0,
+          "rack": 1,
+          "score": 0,
+          "spare": false,
+          "strike": false,
+          "throw": 1,
+          "top_speed_kmh": 11.0430192947388,
+          "total": 0
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 2.5,
+        "hold_seconds": 1.75,
+        "initial_speed": 13.0,
+        "mode": "tire_bowling",
+        "power": 13.0,
+        "result": {
+          "duration_s": 5.17500000000005,
+          "pins": 1,
+          "points": 10,
+          "rack": 1,
+          "score": 10,
+          "spare": false,
+          "strike": false,
+          "throw": 1,
+          "top_speed_kmh": 46.8,
+          "total": 1
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 3.0,
+        "mode": "tire_curling",
+        "power": 3.0,
+        "result": {
+          "distance": 15.5507621765137,
+          "duration_s": 3.69166666666666,
+          "final_position": [
+            -7.55076169967651,
+            0.124999985098839,
+            3.38786942943869e-10
+          ],
+          "in_play": true,
+          "player": 0,
+          "points": 0,
+          "positions": [
+            {
+              "in_play": true,
+              "owner": 0,
+              "position": [
+                -7.55076169967651,
+                0.124999985098839,
+                3.38786942943869e-10
+              ],
+              "stone": "Tire_01"
+            }
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "stones": 1,
+          "top_speed_kmh": 11.0281714439392
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 2.5,
+        "hold_seconds": 1.75,
+        "initial_speed": 10.25,
+        "mode": "tire_curling",
+        "power": 10.25,
+        "result": {
+          "distance": 11.0915479660034,
+          "duration_s": 5.75000000000008,
+          "final_position": [
+            19.0023803710938,
+            0.124999985098839,
+            1.40359008312225
+          ],
+          "in_play": false,
+          "player": 0,
+          "points": 0,
+          "positions": [
+            {
+              "in_play": false,
+              "owner": 0,
+              "position": [
+                19.0023803710938,
+                0.124999985098839,
+                1.40359008312225
+              ],
+              "stone": "Tire_01"
+            }
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "stones": 1,
+          "top_speed_kmh": 36.9
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "ring_toss",
+        "power": 2.0,
+        "result": {
+          "combo": 0,
+          "distance": 8.50344085693359,
+          "distance_m": 1.4989420302154,
+          "duration_s": 1.89166666666666,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.33,
+          "tire_position": [
+            -4.00224781036377,
+            0.120000101625919,
+            -0.1424211114645
+          ],
+          "top_speed_kmh": 15.4211242675781
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 7.0,
+        "hold_seconds": 1.75,
+        "initial_speed": 13.0,
+        "mode": "ring_toss",
+        "power": 13.0,
+        "result": {
+          "combo": 0,
+          "distance": 4.27815437316895,
+          "distance_m": 14.0964507199083,
+          "duration_s": 3.07499999999999,
+          "flatness": 1.0,
+          "landed": false,
+          "points": 0,
+          "pole_position": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "reason": "MISSED THE POLE",
+          "score": 0,
+          "success": false,
+          "target_radius": 0.33,
+          "tire_position": [
+            8.52138042449951,
+            0.120000086724758,
+            1.45983076095581
+          ],
+          "top_speed_kmh": 46.8
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "tire_golf",
+        "power": 2.0,
+        "result": {
+          "distance_m": 30.6785989925265,
+          "duration_s": 12.4583333333333,
+          "goal": [
+            19.0,
+            0.230769231915474,
+            2.59999990463257
+          ],
+          "goal_radius": 1.65,
+          "hole": 1,
+          "lie": [
+            -4.0,
+            2.0,
+            0.0
+          ],
+          "par": 2,
+          "points": 0,
+          "reached": false,
+          "reason": "OUT OF BOUNDS  +1 STROKE",
+          "score": 0,
+          "strokes": 2,
+          "success": false,
+          "tire_position": [
+            26.0056457519531,
+            -0.74054229259491,
+            -0.00434119440615177
+          ],
+          "top_speed_kmh": 17.9865674972534,
+          "total_par": 0,
+          "total_strokes": 2
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 36.0,
+        "hold_seconds": 1.75,
+        "initial_speed": 13.0,
+        "mode": "tire_golf",
+        "power": 13.0,
+        "result": {
+          "distance_m": 14.1191004887223,
+          "duration_s": 1.19166666666666,
+          "goal": [
+            19.0,
+            0.230769231915474,
+            2.59999990463257
+          ],
+          "goal_radius": 1.65,
+          "hole": 1,
+          "lie": [
+            -4.0,
+            2.0,
+            0.0
+          ],
+          "par": 2,
+          "points": 0,
+          "reached": false,
+          "reason": "OUT OF BOUNDS  +1 STROKE",
+          "score": 0,
+          "strokes": 2,
+          "success": false,
+          "tire_position": [
+            7.54909515380859,
+            1.39652299880981,
+            8.04301357269287
+          ],
+          "top_speed_kmh": 46.8,
+          "total_par": 0,
+          "total_strokes": 2
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "avalanche_artist",
+        "power": 2.0,
+        "result": {
+          "chain_depth": 0,
+          "direct": 0,
+          "distance_m": 9.03720716875978,
+          "duration_s": 12.4999999999999,
+          "objects": 0,
+          "one_tire": true,
+          "points": 0,
+          "reason": "CHAIN COMPLETE",
+          "score": 0,
+          "success": false,
+          "top_speed_kmh": 7.4983380317688
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 7.0,
+        "hold_seconds": 1.75,
+        "initial_speed": 13.0,
+        "mode": "avalanche_artist",
+        "power": 13.0,
+        "result": {
+          "chain_depth": 7,
+          "direct": 4,
+          "distance_m": 19.4704432617873,
+          "duration_s": 2.97499999999999,
+          "objects": 11,
+          "one_tire": true,
+          "points": 530,
+          "reason": "CHAIN COMPLETE",
+          "score": 530,
+          "success": true,
+          "top_speed_kmh": 46.8
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "speed_demon",
+        "power": 2.0,
+        "result": {
+          "checkpoints": 14,
+          "course_revision": 3,
+          "distance_m": 1256.7446584329,
+          "duration_s": 69.2916666666679,
+          "finished": true,
+          "horizontal_goal_m": 1203.0,
+          "points": 1525,
+          "reached_section": 7,
+          "reason": "FINISH",
+          "required": 14,
+          "score": 1525,
+          "section_count": 7,
+          "success": true,
+          "terminal_position": [
+            1199.06091308594,
+            0.813355267047882,
+            0.948979616165161
+          ],
+          "time": 69.2916666666679,
+          "time_target_s": 92.3076923076923,
+          "top_speed_kmh": 80.7397064208984,
+          "total_time": 69.2916666666679
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 7.0,
+        "hold_seconds": 1.75,
+        "initial_speed": 13.0,
+        "mode": "speed_demon",
+        "power": 13.0,
+        "result": {
+          "checkpoints": 14,
+          "course_revision": 3,
+          "distance_m": 1257.28850238025,
+          "duration_s": 63.5583333333304,
+          "finished": true,
+          "horizontal_goal_m": 1203.0,
+          "points": 1532,
+          "reached_section": 7,
+          "reason": "FINISH",
+          "required": 14,
+          "score": 1532,
+          "section_count": 7,
+          "success": true,
+          "terminal_position": [
+            1199.02587890625,
+            0.990608155727386,
+            3.8999240398407
+          ],
+          "time": 63.5583333333304,
+          "time_target_s": 92.3076923076923,
+          "top_speed_kmh": 81.2255973815918,
+          "total_time": 63.5583333333304
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "speed_demon",
+        "power": 2.0,
+        "result": {
+          "checkpoints": 21,
+          "course_revision": 3,
+          "distance_m": 2050.54975144379,
+          "duration_s": 81.6750000000111,
+          "finished": true,
+          "horizontal_goal_m": 1953.0,
+          "points": 2246,
+          "reached_section": 7,
+          "reason": "FINISH",
+          "required": 21,
+          "score": 2246,
+          "section_count": 7,
+          "success": true,
+          "terminal_position": [
+            1949.20727539062,
+            0.925414025783539,
+            1.30220377445221
+          ],
+          "time": 81.6750000000111,
+          "time_target_s": 150.0,
+          "top_speed_kmh": 106.213485717773,
+          "total_time": 81.6750000000111
+        },
+        "stage": 2,
+        "variant": "minimum"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "speed_demon",
+        "power": 2.0,
+        "result": {
+          "checkpoints": 30,
+          "course_revision": 3,
+          "distance_m": 2964.65542899258,
+          "duration_s": 94.7000000000214,
+          "finished": true,
+          "horizontal_goal_m": 2803.0,
+          "points": 3157,
+          "reached_section": 7,
+          "reason": "FINISH",
+          "required": 30,
+          "score": 3157,
+          "section_count": 7,
+          "success": true,
+          "terminal_position": [
+            2799.03564453125,
+            1.14277613162994,
+            -1.07191050052643
+          ],
+          "time": 94.7000000000214,
+          "time_target_s": 215.384615384615,
+          "top_speed_kmh": 129.202322387695,
+          "total_time": 94.7000000000214
+        },
+        "stage": 3,
+        "variant": "minimum"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "dizzy_derby",
+        "power": 2.0,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 664.216756457463,
+          "dizzy": 0.0,
+          "duration_s": 187.899999999993,
+          "horizontal_goal_m": 655.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 9900,
+          "radians": 619.734814652797,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 9900,
+          "section_count": 6,
+          "spins": 98,
+          "success": true,
+          "terminal_position": [
+            650.023193359375,
+            1.12660813331604,
+            0.0247352737933397
+          ],
+          "top_speed_kmh": 17.7120740890503
+        },
+        "stage": 1,
+        "variant": "minimum"
+      },
+      {
+        "aim": 7.0,
+        "hold_seconds": 1.75,
+        "initial_speed": 13.0,
+        "mode": "dizzy_derby",
+        "power": 13.0,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 22.8145989626646,
+          "dizzy": 75.1515814997325,
+          "duration_s": 1.8,
+          "horizontal_goal_m": 655.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 300,
+          "radians": 21.0361198981603,
+          "reached_section": 1,
+          "reason": "SAFETY STOP",
+          "safety_stop": true,
+          "score": 300,
+          "section_count": 6,
+          "spins": 3,
+          "success": false,
+          "terminal_position": [
+            17.331521987915,
+            88.4458770751953,
+            3.32329344749451
+          ],
+          "top_speed_kmh": 47.2970832824707
+        },
+        "stage": 1,
+        "variant": "charge"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "dizzy_derby",
+        "power": 2.0,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 1074.4413720388,
+          "dizzy": 0.0,
+          "duration_s": 257.366666666597,
+          "horizontal_goal_m": 1055.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 15900,
+          "radians": 993.074323215088,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 15900,
+          "section_count": 6,
+          "spins": 158,
+          "success": true,
+          "terminal_position": [
+            1050.02941894531,
+            1.15968263149261,
+            1.07097506523132
+          ],
+          "top_speed_kmh": 24.081346321106
+        },
+        "stage": 2,
+        "variant": "minimum"
+      },
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "dizzy_derby",
+        "power": 2.0,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 1533.01590269431,
+          "dizzy": 0.0,
+          "duration_s": 350.258333333179,
+          "horizontal_goal_m": 1505.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 22500,
+          "radians": 1410.63248369694,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 22500,
+          "section_count": 6,
+          "spins": 224,
+          "success": true,
+          "terminal_position": [
+            1500.03051757812,
+            1.20864009857178,
+            -1.98292446136475
+          ],
+          "top_speed_kmh": 26.7918296813965
+        },
+        "stage": 3,
+        "variant": "minimum"
+      }
+    ]
+  },
+  "varied_terrain_minimum": {
+    "log_sha256": "845dbc12e4c93fdcb9d77c5734e7a009ed89480589acf1ac84e50751db00e827",
+    "summary": "INTENT_CHECKS 10 failures 0",
+    "actual_rows": [
+      {
+        "aim": 0.0,
+        "hold_seconds": 0.0,
+        "initial_speed": 2.0,
+        "mode": "dizzy_derby",
+        "power": 2.0,
+        "result": {
+          "course_revision": 4,
+          "distance_m": 665.947295040824,
+          "dizzy": 26.5636141849499,
+          "duration_s": 182.649999999998,
+          "horizontal_goal_m": 655.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "peak_dizzy": 26.5636141849499,
+          "points": 9900,
+          "radians": 621.207666086165,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "recordless": true,
+          "safety_stop": false,
+          "score": 9900,
+          "section_count": 6,
+          "shock_contacts": 0,
+          "spins": 98,
+          "success": true,
+          "terminal_position": [
+            650.027648925781,
+            1.27370929718018,
+            -4.22290802001953
+          ],
+          "top_speed_kmh": 19.2053855895996
+        },
+        "stage": 1,
+        "variant": "minimum"
+      }
+    ]
+  },
+  "active_time_review": {
+    "log_sha256": "11d8e53bb8357153230aff3430682434a4b8e3fcffc08d5cec1dd80bb5d7fa7a",
+    "summary": "DERBY TIME QA 83 assertions, 0 failures",
+    "actual_rows": [
+      {
+        "button": "RETRY COURSE",
+        "input": 2.0,
+        "label": "untouched_minimum",
+        "past_deadline_still_running": true,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 663.643863705918,
+          "dizzy": 0.0,
+          "duration_s": 180.15,
+          "horizontal_goal_m": 655.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 9900,
+          "qualification_status": "SAFE FINISH / TIME MISSED",
+          "qualification_target_s": 172.0,
+          "qualified": false,
+          "radians": 618.900955270727,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 9900,
+          "section_count": 6,
+          "spins": 98,
+          "success": true,
+          "terminal_position": [
+            650.021789550781,
+            1.20097661018372,
+            -2.92810082435608
+          ],
+          "top_speed_kmh": 19.2324239730835
+        },
+        "stage": 1,
+        "status": "SAFE FINISH / TIME MISSED"
+      },
+      {
+        "button": "RETRY COURSE",
+        "input": 13.0,
+        "label": "over_power",
+        "past_deadline_still_running": false,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 26.0489807501435,
+          "dizzy": 75.0627660796911,
+          "duration_s": 2.09166666666666,
+          "horizontal_goal_m": 655.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 300,
+          "qualification_status": "SAFETY STOP / RETRY",
+          "qualification_target_s": 172.0,
+          "qualified": false,
+          "radians": 23.9997954448064,
+          "reached_section": 1,
+          "reason": "SAFETY STOP",
+          "safety_stop": true,
+          "score": 10200,
+          "section_count": 6,
+          "spins": 3,
+          "success": false,
+          "terminal_position": [
+            20.6299381256104,
+            87.7497711181641,
+            1.59680962562561
+          ],
+          "top_speed_kmh": 47.346068572998
+        },
+        "stage": 1,
+        "status": "SAFETY STOP / RETRY"
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "input": 9.0,
+        "label": "deliberate_safe",
+        "past_deadline_still_running": false,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 666.051807362586,
+          "dizzy": 0.0,
+          "duration_s": 158.72500000002,
+          "horizontal_goal_m": 655.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 9800,
+          "qualification_status": "SAFE TIME QUALIFIED",
+          "qualification_target_s": 172.0,
+          "qualified": true,
+          "radians": 613.468531020481,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 20000,
+          "section_count": 6,
+          "spins": 97,
+          "success": true,
+          "terminal_position": [
+            650.015014648438,
+            1.21698570251465,
+            -3.4263551235199
+          ],
+          "top_speed_kmh": 32.9994003295898
+        },
+        "stage": 1,
+        "status": "SAFE TIME QUALIFIED"
+      },
+      {
+        "button": "RETRY COURSE",
+        "input": 2.0,
+        "label": "untouched_minimum",
+        "past_deadline_still_running": true,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 1071.90822395682,
+          "dizzy": 0.0,
+          "duration_s": 259.991666666595,
+          "horizontal_goal_m": 1055.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 15800,
+          "qualification_status": "SAFE FINISH / TIME MISSED",
+          "qualification_target_s": 245.0,
+          "qualified": false,
+          "radians": 990.879037632547,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 35800,
+          "section_count": 6,
+          "spins": 157,
+          "success": true,
+          "terminal_position": [
+            1050.02880859375,
+            1.20668148994446,
+            2.55355787277222
+          ],
+          "top_speed_kmh": 23.2196319580078
+        },
+        "stage": 2,
+        "status": "SAFE FINISH / TIME MISSED"
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "input": 9.0,
+        "label": "deliberate_safe",
+        "past_deadline_still_running": false,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 1075.60999095067,
+          "dizzy": 0.0,
+          "duration_s": 231.558333333287,
+          "horizontal_goal_m": 1055.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 15800,
+          "qualification_status": "SAFE TIME QUALIFIED",
+          "qualification_target_s": 245.0,
+          "qualified": true,
+          "radians": 987.898875204718,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 51600,
+          "section_count": 6,
+          "spins": 157,
+          "success": true,
+          "terminal_position": [
+            1050.00793457031,
+            1.13684058189392,
+            0.143621578812599
+          ],
+          "top_speed_kmh": 33.2499298095703
+        },
+        "stage": 2,
+        "status": "SAFE TIME QUALIFIED"
+      },
+      {
+        "button": "RETRY COURSE",
+        "input": 2.0,
+        "label": "untouched_minimum",
+        "past_deadline_still_running": true,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 1532.32452573813,
+          "dizzy": 0.0,
+          "duration_s": 348.208333333181,
+          "horizontal_goal_m": 1505.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 22500,
+          "qualification_status": "SAFE FINISH / TIME MISSED",
+          "qualification_target_s": 337.0,
+          "qualified": false,
+          "radians": 1409.89233446519,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 74100,
+          "section_count": 6,
+          "spins": 224,
+          "success": true,
+          "terminal_position": [
+            1500.00207519531,
+            1.18695378303528,
+            -1.94406116008759
+          ],
+          "top_speed_kmh": 25.9268760681152
+        },
+        "stage": 3,
+        "status": "SAFE FINISH / TIME MISSED"
+      },
+      {
+        "button": "CONTINUE \u25b6",
+        "input": 9.0,
+        "label": "deliberate_safe",
+        "past_deadline_still_running": false,
+        "result": {
+          "course_revision": 3,
+          "distance_m": 1532.5837279819,
+          "dizzy": 0.0,
+          "duration_s": 324.883333333202,
+          "horizontal_goal_m": 1505.0,
+          "joints": 7,
+          "passenger_bodies": 7,
+          "points": 22400,
+          "qualification_status": "SAFE TIME QUALIFIED",
+          "qualification_target_s": 337.0,
+          "qualified": true,
+          "radians": 1404.09659978152,
+          "reached_section": 6,
+          "reason": "DERBY FINISHED",
+          "safety_stop": false,
+          "score": 96500,
+          "section_count": 6,
+          "spins": 223,
+          "success": true,
+          "terminal_position": [
+            1500.0146484375,
+            1.16970860958099,
+            -0.725411832332611
+          ],
+          "top_speed_kmh": 33.301713180542
+        },
+        "stage": 3,
+        "status": "SAFE TIME QUALIFIED"
+      }
+    ]
+  }
+}

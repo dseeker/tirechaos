@@ -1,0 +1,44 @@
+# Dizzy Derby: varied physical Meadow Ramble / risk review
+
+Independent source-only first-course experiment based on exact public v0.4.3 commit `6ec0c924093cedbd232500f708386eab801c0448`. No public release/default change, no hosted dispatch, no actual surveyed region, no new asset binaries. This is a fictional terrain design for a cartoon articulated foam dummy, not a medical model or injury claim. Stage 1 only; stages 2 and 3 geometry/rules remain original.
+
+## Why, actual published baseline
+
+The exact published shipping run 52174644895, native shard 1 artifact 18002955344, source6ec, proved all six normal long routes (65 assertions, 0 failures and 2 trace validations). Complete raw `long_trials.log` SHA256 `8262bb1166b3a1498c3346e8296ce9b343833153383ab835531b648a56db666e`. Speed Demon ran 1,256.86m/65.60s/80.85km/h/14 gates; 2,050.50m/78.28s/106.04km/h/21; 2,964.60m/91.57s/129.35km/h/30. Derby ran 664.53m/151.8s/33.0km/h/97 actual spins; 1,072.74m/234.26s/33.26/156; 1,535.48m/323.15s/33.30/224. All normal Derby runs had 0 dizziness, and a 14m/s actual launch on prior stage3 failed at 13.50m/0.983s. Long distance is already real; the priority is distinct terrain, meaningful risk and player decisions rather than artificially extending distance or claiming a backdrop as playable surface.
+
+## Independent feature flag
+
+Native `-- --derby-varied-terrain-review`, negative `--no-derby-varied-terrain-review` wins. Default and negative retain exact original mode. Web source supports matching query keys `=1`; actual Web export is still pending. Experimental Derby mode deliberately loads normal tire entitlements first but sets capture/recordless for entire session, so no regular local record is read/scored or persisted even if the player advances into unchanged higher courses. Explicit review HUD label. Stage 1 only uses revision 4, later stages revision 3. No new custom score values or points multiplier. Existing actual axle spin points and natural finish rule retained. No mid-run direction control, pull, injected velocity, teleport, hidden rails, artificial wall or new form of collision scoring.
+
+## Real terrain and risk
+
+Stage 1 actual physical width 24→34m, actual same 650m finish (655m horizontal from start), 1m sampled collision/render mesh instead of 2m. Start apron also extends 6m behind original course. Actual terrain colliders are 5 tiles of the original `PhysicalCourse` body using exact rendered mesh triangles; rolling shelves alternate across the width, localized flank rollers/crests and cross-slope camber create physical deviations through surface normals. No added side-collider walls. The center is gentler, flanks can redirect the tire; still open physical drop outside the course. Course section names reflect actual terrain. Existing material assets only, geometry fictional. Existing scenery outside course remains visual and is not claimed to collide or be physically traversable.
+
+Dizziness is actual measured axle rate, current physical tire speed, and smoothed measured change in vertical velocity; comfortable motion recovers slowly, high speeds generate cumulative risk and actual contact normal-approach shocks still add load. It is not a scripted position marker or model of human injury. `peak_dizzy`, `shock_contacts`, actual lateral and rough-load trace samples retained only for active review. Actual risk threshold still 75%; real foam dummy joints and unmodified physics remain in place. Normal force is intentional 9m/s test input, not a new auto-winning default; player starts at 2m/s neutral aim. Distinct test launches chosen through normal UI controls including real Space event.
+
+## Exact final active gameplay and ordinary rollback evidence
+
+Final Godot 4.8 headless fixed 120fps actual `tests/derby_varied_terrain_review.gd`: 41/41 assertions. Actual 30 vertical Jolt rays reached the new actual concave terrain within max 0.000051m of expected authored surface elevation; outside rays empty, only original body/5 physical tiles, 45,492 actual triangles. Four naturally finished full routes, one genuine cumulative safety stop, actual public Space launch input, no body injection. The baseline and conflicting-negative original all-long suite both 65/65; all seven published exact result lines (six successes and genuine safety stop) SHA256 `431cc74caba415f6733c44519635961c991717878b5958c8c11b6484f448d29f` are byte-equal to published original evidence. Normal off/negative record SHA256 `a17353ee8b7689b4930c81e54c7139a0275a63ca63448c45bf431e65a242325c` equal. Active run pre-existing normal record sentinel SHA256 `6789056a1af1117d12d55f592b9fa3442e3e3d3e04dfb3e1cf769d1a58b4b2e7` remained byte-identical after all runs. No hosted dispatch.
+
+| Actual launch choice | Actual distance / duration | Peak dizzy / outcome | Max lateral deviation / Jolt course-contact frames |
+|---|---|---|---|
+| 9 m/s, neutral | 665.81m / 152.86s | 40.22%, finish | 4.50m / 12,338 of 18,343 |
+| 9 m/s, +5°, +1.3m | 667.49m / 157.16s | 39.06%, finish | 9.32m / 13,521 of 18,859 |
+| 9 m/s, −5°, −1.3m | 671.14m / 163.80s | 36.91%, finish | 10.20m / 14,366 of 19,656 |
+| 10.75 m/s, +4°, +0.8m | 666.42m / 151.82s | 52.23%, finish | 5.13m / 12,156 of 18,218 |
+| 14 m/s, neutral | 25.99m / 1.91s | 75.11%, safety stop | 0.28m / 10 of 229 |
+
+Every real articulated dummy remained finite and harnessed, maximum body offset about 0.38m, 7 actual bodies and 7 joints. Successful routes show measured longest no-course-contact intervals of 0.317–0.383 s; no normal-speed special hard shock threshold >2m/s normal approach was crossed in these tests (not falsely claimed). Opposite legal launch headings produce substantially different actual lateral travel; intermediate power yields higher continuous measured dizziness, no baseline zero-meter trick. High-risk actual course contacts remain measurable before airborne safety stop (do not demand same sustained contact fraction as completed route). The normal v0.4.3 default minimum launch control remains 2m/s. Trace sample plots and actual frame board are separate review evidence.
+
+## Actual rendered comparison and critique
+
+`tests/derby_varied_terrain_capture.gd` captures actual first-course scene native Mesa llvmpipe GL Compatibility 960x540 fixed 120fps, temporary local nonphysical light units/TAA disabled, project restored (not committed). Actual ready and public Space-launched gameplay at fixed physics ticks1200/3600. Third frame explicit camera fixture with identical absolute overview camera, no tire simulation injection; actual real physical state at same tick. Default and simultaneously negative render metadata and PNG bytes identical all four; active physical path and follow camera naturally differ, not a pure camera-only comparison. Active tick1200: 74.83m, 22.51km/h, dizzy12.00%, genuine airborne visible shadow separation; tick3600: 188.00m, 20.91km/h, dizzy18.42%. Baseline tick1200 78.93m and 24.65km/h, dizzy0; baseline tick3600 196.61m and 17.24km/h, dizzy0. Both baseline and active can bounce; new behavior is not a claim that bouncing was absent before.
+
+| Actual frame | Off and negative SHA256 | Active SHA256 |
+|---|---|---|
+| Ready | 0eea27878257a6c2e309b35c7744c3a09d4527042c319f746d4f3a67dc2ecc80 | 1ba23f117588b36a76fe2468ef5ebf31c6f96d89dd2a6864c859f326a25698ba |
+| Skate tick1200 | 5e7ad548ffc5de508dd1dec095777b1f166eb0dc0942bab377a7f63421fdb1c0 | 071c75250b6022e79596f60dc536b3e458b404d145ca0446de77bda7c22b4275 |
+| Overview tick1200 | 294320f0fd5fb16e9c9abb52599863374cf140a52a2a6e441778cc68ef86f0c6 | 0f2fb8abc0517044296daf02f042eb45744116c9c0c01dd8e202cae3d084a644 |
+| Skate tick3600 | 06fdb6ddc833f4bb7aa6a5a15c80c320df56315d965e1cc894a60cb451d75b59 | df88567e95171785601dfa9ce9cf9b40363d766026cf301088e265b701f4b53d |
+
+Actual images show wider, rounded physical corridor and deeper lateral relief, visible active launch apron extending behind camera, review/NO LOCAL RECORD label, progressively nonzero risk. Side/horizon remain bright pale green in this local Compatibility renderer, sharp material seam, sparse older trees and uniform ground texture; actual art remains stylized, not photoreal. This is a physics/route challenge, not a final material redesign. Later imagery work should improve near/far material coherence, sparse mature woodland/credible course signage, and native Forward+/actual exported Web quality/performance. Negative render emitted one existing-style ObjectDB exit warning (6 instances, exit0); no generalized shutdown cleanup claim. Both baseline and active scene frames actual. `tests/verify_derby_varied_terrain_review.py` returned GREEN with published/default/negative original route exact identity, normal record bytes, active unchanged record sentinel, and all four actual framebuffer default/negative byte comparisons, and four successful natural experimental route outcomes + one genuine safety stop.

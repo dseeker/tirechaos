@@ -392,6 +392,7 @@ func _build_experimental_menu(card:PanelContainer)->void:
 		if key=="proton_scatter_bake":list.add_child(_label("WORLD & EXPERIENCE BACKENDS",23,Color("#ffac75"),true))
 		if key=="surveyed_cinema_lighting":list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",23,Color("#ffac75"),true))
 		if key=="surface_fx_textured":list.add_child(_label("SURFACES, IMPACTS & HUD",23,Color("#ffac75"),true))
+		if key=="bowling_rack_coherence_review":list.add_child(_label("MINIGAME PRACTICE • NO LOCAL RECORDS",23,Color("#ffac75"),true))
 		var row:=PanelContainer.new()
 		var row_skin:=StyleBoxFlat.new()
 		row_skin.bg_color=Color("#1c3539");row_skin.border_color=Color("#3a5557")

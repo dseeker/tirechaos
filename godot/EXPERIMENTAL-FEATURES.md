@@ -21,8 +21,14 @@ Changing a switch writes only the existing `user://tirechaos-settings.cfg` **exp
 | Stable regional vegetation stream | Off | Tire-seat prefetch and near-root retention on supported regional ground ecology | Native and Web; no change to physical terrain or scoring |
 | Cinematic HUD refinement | Off | Actual compact contrast-refined HUD and launch controls, not simulated telemetry | Native and Web; reduced-motion remains authoritative; explicit legacy URL review stays locked |
 | Source-textured cardboard | Off | Actual sourced albedo, normal and roughness on existing lightweight carton panels | Native and Web; original geometry, mass and collision remain |
+| Bowling • coherent moving racks | Off | Real pin-rack spacing prevents spontaneous contact at late racks | Bowling practice; no local records |
+| Speed Demon • intentional launch | Off | Alternating opening gate requires a deliberate launch aim | Speed Demon practice; no local records |
+| Dizzy Derby • varied terrain | Off | Real stage-one width and rolling risk | Derby practice; no local records; independent of safe time |
+| Dizzy Derby • safe time goal | Off | Actual timed safe finish qualification and retry | Derby practice; no local records; independent of terrain |
+| Ring • land to advance | Off | Genuine pole landing advances; missed landing retries | Ring practice; no local records |
+| Chaos Artist • cascade goals | Off | Real contact-chain count and depth goals | Artist practice; no local records |
 
-Explicit negatives override positives, saved choices and Web HUD review query. The text reports effective **requests**, not a guarantee of successful backend instantiation in every scene. The original source-asset and runtime fallback checks still determine the actual backend.
+Explicit negatives override positives, saved choices and Web HUD review query. The six practice reviews retain each historical native CLI and positive/negative Web query. A native or URL explicit negative wins all positive requests. Each practice review is independently restart-latched and only its owning mini-game becomes recordless; ordinary modes and career remain unchanged. Practice records are deliberately not published as official results pending a versioned record migration. The text reports effective **requests**, not a guarantee of successful backend instantiation in every scene. The original source-asset and runtime fallback checks still determine the actual backend.
 
 ## Existing engine and add-on inventory
 

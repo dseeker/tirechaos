@@ -17,6 +17,15 @@ class Definition:
 	var required_resources:PackedStringArray
 	func _init(key:StringName,label:String,description:String,enabled:bool,kind:int,yes:Array,no:Array,files:Array=[],resources:Array=[])->void:
 		id=key;title=label;detail=description;default_on=enabled;support=kind;positive=PackedStringArray(yes);negative=PackedStringArray(no);required_files=PackedStringArray(files);required_resources=PackedStringArray(resources)
+const MINI_REVIEW_QUERY:Dictionary={
+	&"bowling_rack_coherence_review":"bowling-rack-coherence-review",
+	&"speed_intentional_launch_review":"speed-intentional-launch-review",
+	&"derby_varied_terrain_review":"derby-varied-terrain-review",
+	&"derby_safe_time_review":"derby-safe-time-review",
+	&"ring_landing_goal_review":"ring-landing-goal-review",
+	&"artist_chain_goals_review":"artist-chain-goals-review",
+}
+static var _mini_web_decisions:Dictionary={}
 static var _items:Array[Definition]=[]
 static var _session:Dictionary={}
 static var _active:Dictionary={}
@@ -41,7 +50,13 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
-			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
+			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"]),
+			Definition.new(&"bowling_rack_coherence_review","Bowling • coherent moving racks","Practice only, no local records. Keeps late moving pin racks physically separated until actual tire contact.",false,Support.ANY,["--bowling-rack-coherence-review"],["--no-bowling-rack-coherence-review"]),
+			Definition.new(&"speed_intentional_launch_review","Speed Demon • intentional launch","Practice only, no local records. Aim at the alternating opening gate; the remaining physical course is unchanged.",false,Support.ANY,["--speed-intentional-launch-review"],["--no-speed-intentional-launch-review"]),
+			Definition.new(&"derby_varied_terrain_review","Dizzy Derby • varied terrain","Practice only, no local records. Stage one has wider real rolling geometry and risk; independent of safe time.",false,Support.ANY,["--derby-varied-terrain-review"],["--no-derby-varied-terrain-review"]),
+			Definition.new(&"derby_safe_time_review","Dizzy Derby • safe time goal","Practice only, no local records. Finish before the displayed time while staying safe; independent of terrain.",false,Support.ANY,["--derby-safe-time-review"],["--no-derby-safe-time-review"]),
+			Definition.new(&"ring_landing_goal_review","Ring • land to advance","Practice only, no local records. A genuine pole landing advances; a miss retries the same stage.",false,Support.ANY,["--ring-landing-goal-review"],["--no-ring-landing-goal-review"]),
+			Definition.new(&"artist_chain_goals_review","Chaos Artist • cascade goals","Practice only, no local records. Meet the displayed actual contact-chain count and depth to advance.",false,Support.ANY,["--artist-chain-goals-review"],["--no-artist-chain-goals-review"])
 		]
 	return _items
 
@@ -78,9 +93,30 @@ static func _flag_matches(flag:String,args:PackedStringArray)->bool:
 		if arg.begins_with(flag):return true
 	return false
 
+# Mini-game helpers historically let either the explicit CLI or URL negative
+# veto all positive requests. No preference write or scene reload here.
+static func mini_review_override(id:StringName,args:PackedStringArray,web_positive:=false,web_negative:=false)->Variant:
+	if not MINI_REVIEW_QUERY.has(id):return null
+	var stem:String=MINI_REVIEW_QUERY[id]
+	if "--no-"+stem in args or web_negative:return false
+	if "--"+stem in args or web_positive:return true
+	return null
+
+static func _current_mini_web_decision(id:StringName)->Vector2i:
+	if not OS.has_feature("web"):return Vector2i.ZERO
+	if not _mini_web_decisions.has(id):
+		var stem:String=MINI_REVIEW_QUERY[id]
+		var positive:bool=JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s') === '1'"%stem)==true
+		var negative:bool=JavaScriptBridge.eval("new URLSearchParams(location.search).get('no-%s') === '1'"%stem)==true
+		_mini_web_decisions[id]=Vector2i(int(positive),int(negative))
+	return _mini_web_decisions[id]
+
 static func cli_decision(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args())->Variant:
 	var spec:=find(id)
 	if spec==null:return null
+	if MINI_REVIEW_QUERY.has(id):
+		var web:=_current_mini_web_decision(id) if args==OS.get_cmdline_user_args() else Vector2i.ZERO
+		return mini_review_override(id,args,web.x==1,web.y==1)
 	for flag in spec.negative:
 		if _flag_matches(flag,args):return false
 	for flag in spec.positive:
