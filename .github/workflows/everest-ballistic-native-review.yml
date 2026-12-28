@@ -1,0 +1,154 @@
+name: Current surveyed Everest actual ballistic native trailer review
+on:
+  push:
+    branches: ['godot/future-everest-ballistic-native-capture-qa']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 5
+      - name: Verify immutable regional source and staged capture harness
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          {
+            test "$(git rev-parse HEAD^)" = 578c01933dd174f07780cb502dfac6bea6445a88
+            test "$(git rev-parse HEAD^^)" = 66395e6236e081b096560df13ae4282c173b486d
+            test "$(git rev-parse HEAD^^^)" = 18e3d3453c0673a4afe45d127381fb831956b162
+            test "$(git rev-parse HEAD^^^^)" = 15a0b5ebff14b8da39f59de5697b0ecbb8f35e71
+            test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/everest-ballistic-native-review.yml
+            pin() { local actual; actual=$(git hash-object "$1"); test "$actual" = "$2"; printf '%s %s\n' "$actual" "$1"; }
+            pin godot/scripts/impact_cinematic.gd 9d4befd931f7095791e41ab3fbafe09846d8e107
+            pin godot/scripts/everest_scale_director.gd fbee73879ca738274113a6e79b0a6e26b8ef01d5
+            pin godot/tests/deterministic_capture_clock.gd 01599d35f2290a659d3a4cddc18a257e78f7efac
+            pin godot/tests/verify_capture_clock.py 621dc49c91d1590e09ca7c90fe544ae8491d0b18
+            pin godot/tests/everest_ballistic_route.gd b50b435dc9d57460e79c4d35abff151b0bdd7cab
+            pin godot/tests/everest_ballistic_route_qa.gd d3d63993c880ca7bf24c63683757909f9c9c3d6f
+            pin godot/tests/everest_impact_framing_route_qa.gd fdc0e288118592df308f475817b192fe1a0864a4
+            pin godot/tests/everest_ballistic_native_take.gd 7e9aae15d995b2736dde16c47ded59ee58d78e75
+            pin godot/tests/verify_everest_ballistic_native_take.py 5561e1bc5b3f251570c92d8f459fa901f23bf9c6
+            pin godot/docs/EVEREST_BALLISTIC_NATIVE_TAKE_DRAFT.md 53318251e9bda30b8cca4f583c6146a3b9f8ea6d
+            pin godot/scripts/everest/everest_nextgen_stage.gd 9434a94ffd11a37fce3ecfde2caa8866d9fec5b5
+            pin godot/scripts/everest/everest_terrain.gd f7b62077649c850657f014d426027d091eca659b
+            pin godot/scripts/everest/everest_target_field.gd 3c2f05c2bd1a4f783f7b4da6d175f15f84514a14
+            pin godot/scripts/everest_snow_avalanche.gd 7473131669c9088b63fdd2a54c99e082865349b6
+            pin godot/scripts/snow_contact_fx.gd ed5a18955565e6178b0700b2ff2452176ecba6f8
+            pin godot/scripts/impact_framing.gd 3c02cf172e07234cb819b8550cec3ad4d9999c6b
+            pin godot/scripts/tire_deformable_body.gd dbcec11e4095a37a8b3df551e465e042190e90f9
+            pin godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+            pin godot/scenes/everest_nextgen_stage.tscn 8ffd1be81bb2eb7acb0f1ac9d45de50be216c249
+            pin godot/assets/elevation/everest/everest_dem_30m.tres a1b3d00c6de51d6217b35bd0048155a95b354a90
+            pin godot/assets/elevation/everest/everest_survey_relief.png 1cbac2ac19f448c7c23dd6d8a628f8fa09ae03f8
+            pin godot/shaders/everest_geospatial.gdshader 7bb6ad6ac9f09c4427cf274b01f50b7a89ad63b7
+            pin godot/assets/terrain/snow_02_albedo.jpg fe43d94fc7227aa5dd765d7280374bfdc5830954
+            pin godot/assets/terrain/snow_02_normal.jpg 24eff97756d9fd8aa6cf55202875185c8e8dd3b0
+            pin godot/assets/terrain/marble_cliff_03_albedo.jpg 4e825788a9e0fe05cd51dcc103bdf1060aa2c936
+            pin godot/assets/terrain/marble_cliff_03_normal.jpg 6a7c8386659314a66d185000c0015214c76d6d9e
+            printf 'Pinned actual source %s workflow %s\n' "$(git rev-parse HEAD^)" "$(git rev-parse HEAD)"
+          } 2>&1 | tee take/source-pins.log
+      - name: Install checked native CPU software renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth libvulkan1 python3-pil python3-numpy ffmpeg
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          icd=$(find /usr/share/vulkan/icd.d -name '*lvp*.json' | head -1)
+          test -n "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xdg"; chmod 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+      - name: Actual native regional Everest airborne shock capture
+        id: native_capture
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          vulkaninfo --summary 2>&1 | tee take/device.log
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|llvmpipe|lavapipe' take/device.log
+          XDG_DATA_HOME="$RUNNER_TEMP/import-data" XDG_CONFIG_HOME="$RUNNER_TEMP/import-cfg" timeout 600s "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee take/import.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed' take/import.log
+          # Actual measured regional GLO-30 Everest and current survey relief option; no legacy authored baseline or replacement decoration.
+          # Actual editor-only bounded 30fps clock, game solver/director and active target, no fake snow or image substitution.
+          XDG_DATA_HOME="$RUNNER_TEMP/native-data" XDG_CONFIG_HOME="$RUNNER_TEMP/native-cfg" timeout 1260s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script tests/everest_ballistic_native_take.gd -- --capture-mode --capture-stage=5 --true-scale-everest --everest-survey-relief --everest-impact-framing-review --film-focus --film-grade --capture-dir="$PWD/take/frames" --capture-source-sha=578c01933dd174f07780cb502dfac6bea6445a88 --trace="$PWD/take/frames/runtime.jsonl" --trace-stride=1 2>&1 | tee take/render.log
+          ! grep -E 'SCRIPT ERROR:|Shader compilation failed|ERROR: The axis .* must be normalized' take/render.log
+      - name: Independent actual surveyed source, clock, Jolt, camera, snow and raw frame review
+        if: always()
+        env:
+          NATIVE_CAPTURE_OUTCOME: ${{ steps.native_capture.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p take
+          /usr/bin/python3 - <<'PY' 2>&1 | tee take/independent-review.log
+          from pathlib import Path
+          import hashlib,json,os,subprocess,sys
+          if not __debug__: raise RuntimeError("Independent technical assertions must be active")
+          from PIL import Image,ImageDraw
+          root=Path("take/frames"); files=sorted(root.glob("frame_*.png"))
+          print("RAW actual PNG count",len(files),flush=True)
+          # Diagnostic board only from available actual frames; no synthetic image replacements.
+          if files:
+              indices=sorted(set(round(i*(len(files)-1)/min(7,max(1,len(files)-1))) for i in range(min(7,max(1,len(files)-1))+1)))
+              board=Image.new("RGB",(640*2,390*((len(indices)+1)//2)),(20,20,20)); draw=ImageDraw.Draw(board)
+              for i,j in enumerate(indices):
+                  with Image.open(files[j]) as raw: im=raw.convert("RGB")
+                  im.thumbnail((640,360)); x,y=(i%2)*640,(i//2)*390; board.paste(im,(x,y))
+                  draw.text((x+8,y+366),files[j].name+" | actual software Vulkan staged Everest diagnostic",fill="white")
+              board.save("take/raw-contact-board.jpg",quality=90)
+          manifest=root/"take.json"
+          assert manifest.exists(),"Missing completed actual capture manifest"
+          source="578c01933dd174f07780cb502dfac6bea6445a88"
+          clock=subprocess.run([sys.executable,"godot/tests/verify_capture_clock.py","--take",str(manifest),"--expect-source-sha",source],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+          Path("take/clock-review.log").write_text(clock.stdout); print(clock.stdout,flush=True)
+          assert clock.returncode==0,"Independent actual capture clock rejected"
+          assert os.environ.get("NATIVE_CAPTURE_OUTCOME")=="success","Actual native capture step did not complete successfully"
+          t=json.loads(manifest.read_text())
+          assert t["verdict"]=="PASS" and not t["errors"] and t["source_sha"]==source
+          assert t["renderer"]=="forward_plus" and t["driver"]=="vulkan" and t["true_scale_regional_dem"] and t["survey_relief_visual"] and t["source_current_survey_texture"]
+          route=t["actual_swept_route"]
+          assert route["id"]=="EVEREST-TARGET-1474" and route["actual_named_swept_contact"] and route["dem_ray_start"] and route["dem_ray_target"]
+          for name in ("sphere","cylinder"):
+              sweep=route[name]
+              assert sweep["ok"] and sweep["mode"]=="swept" and 0<=sweep["safe"]<sweep["unsafe"]<1.0,(name,sweep)
+          assert len(files)==len(t["rows"])==150 and t["fps"]==30 and t["frame_size"]==[1280,720]
+          hashes=set(); frames=[]; ticks=[]
+          for i,(p,r) in enumerate(zip(files,t["rows"])):
+              assert p.name==f"frame_{i:04d}.png" and r["frame"]==i and abs(r["logical_seconds"]-i/30)<1e-8
+              with Image.open(p) as im: assert im.size==(1280,720); im.verify()
+              with Image.open(p) as im: im.load(); assert im.size==(1280,720)
+              digest=hashlib.sha256(p.read_bytes()).hexdigest(); assert digest==r["sha256"]
+              assert r["draw_calls"]>0 and r["primitives"]>0
+              hashes.add(digest); frames.append(r["engine_process_frame"]); ticks.append(r["physics_tick"])
+          print("Exact raw distinct image hashes",len(hashes),"of150",flush=True)
+          assert len(hashes)>=146 and all(b==a+1 for a,b in zip(frames,frames[1:]))
+          assert all(b==a+4 for a,b in zip(ticks,ticks[1:]))
+          actual=subprocess.run([sys.executable,"godot/tests/verify_everest_ballistic_native_take.py","--take-dir",str(root),"--expect-source-sha",source],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+          Path("take/everest-technical-verifier.log").write_text(actual.stdout); print(actual.stdout,flush=True)
+          assert actual.returncode==0,"Independent actual regional/solver/body/target/snow/LOS/raw-image verification rejected"
+          print("Actual technical gate PASS; independent full visual review still mandatory, not a portrait/bokeh or GPU claim",flush=True)
+          PY
+      - name: Encode and independently decode only accepted actual silent engine frames
+        run: |
+          set -euo pipefail
+          clip="$RUNNER_TEMP/everest-ballistic-native-silent.mp4"
+          ffmpeg -hide_banner -loglevel error -framerate 30 -start_number 0 -i take/frames/frame_%04d.png -frames:v 150 -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart -an "$clip"
+          ffmpeg -hide_banner -loglevel error -xerror -i "$clip" -map 0:v:0 -f null -
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of json "$clip" | tee take/video-metadata.json
+          /usr/bin/python3 -c 'import json; d=json.load(open("take/video-metadata.json"))["streams"][0]; assert (d["width"],d["height"],d["r_frame_rate"],d["nb_frames"])==(1280,720,"30/1","150") and abs(float(d["duration"])-5)<.001'
+          ffprobe -v error -select_streams a -show_entries stream=codec_type -of json "$clip" | tee take/audio-metadata.json
+          /usr/bin/python3 -c 'import json; assert json.load(open("take/audio-metadata.json")).get("streams")==[]'
+          mv "$clip" take/everest-ballistic-native-silent.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staged-everest-current-survey-native-actual-raw-and-review
+          path: take/
+          retention-days: 7
+          if-no-files-found: warn
