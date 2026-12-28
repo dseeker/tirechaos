@@ -1,0 +1,36 @@
+{
+  "atlas_sha256": "e982e09bc2a82b9c5c2103b2323fea659e046351221d582fb21646151e92350a",
+  "dimensions": [
+    384,
+    960
+  ],
+  "tile_size": 96,
+  "columns": 4,
+  "rows": [
+    "dust",
+    "grass_blade",
+    "dry_soil",
+    "wet_mud",
+    "snow_powder",
+    "snow_grain",
+    "water_drop",
+    "water_mist",
+    "molten_drop",
+    "dark_smoke"
+  ],
+  "source_license": "Poly Haven source CC0; new original procedural sprite masks and transforms MIT with the game, no proprietary inputs",
+  "original_asset_sources": "res://assets/ASSET-SOURCES.md",
+  "source_urls": {
+    "grass_atlas_alpha.png": "https://polyhaven.com/a/grass_medium_02",
+    "grass_atlas_albedo.jpg": "https://polyhaven.com/a/grass_medium_02",
+    "grass_path_2_albedo.jpg": "https://polyhaven.com/a/grass_path_2",
+    "snow_02_albedo.jpg": "https://polyhaven.com/a/snow_02"
+  },
+  "inputs": {
+    "grass_atlas_alpha.png": "c96abf8da86aa750ff6425b8ded78aa98cf61858834e3557ad2dcc5348359337",
+    "grass_atlas_albedo.jpg": "70c0e294fd94b980d01ed91bde30ab19fe7eeed1f2717088cc88ab20bb115c87",
+    "grass_path_2_albedo.jpg": "e6b353085d0fc0062832e70cfdf1b77f8b886a1fbb303541479e4f99a3b3ee79",
+    "snow_02_albedo.jpg": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98"
+  },
+  "method": "Grass actual provider atlas excerpts; dry/mud/snow grain actual existing PBR color source crops with authored fine irregular alpha; soft dust, powder, mist, smoke and water/molten drops strictly authored original procedural sprite shapes, four phase/shape frames each; no observed fluid simulations or photographic flipbook claim."
+}

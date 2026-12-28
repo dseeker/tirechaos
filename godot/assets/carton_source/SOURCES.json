@@ -1,0 +1,13 @@
+{
+  "source": "https://ambientcg.com/view?id=Cardboard001",
+  "official_download": "https://ambientcg.com/get?file=Cardboard001_1K-JPG.zip",
+  "license": "CC0; actual provider height-field photogrammetry cardboard surface. Original handling ink SVG MIT, no brand/trademark. No derived photograph reconstruction.",
+  "archive_sha256": "59c1f49dcac80ece23a95b4445127a4d56e3e05b9ffd0b051fd793bb2afc2230",
+  "inputs": {
+    "Cardboard001_1K-JPG_Color.jpg": "fe21687752fde80f9738d8a9609df1f2cfbeede343507963932a49f9527b336f",
+    "Cardboard001_1K-JPG_NormalGL.jpg": "911bd808638272c671c250c22d17ce338c2a293439ca60d645c73295a8b6f87a",
+    "Cardboard001_1K-JPG_Roughness.jpg": "915fca7319a44c4dd436d30a34373b59ae7450fa2d0526428903c65aece1bf6c"
+  },
+  "scale_m_per_tile": 0.38,
+  "scale_note": "Art calibration only; official data metadata contains no measured dimensions. Physical hull/panel dimensions unchanged."
+}

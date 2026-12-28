@@ -182,6 +182,8 @@ def main():
     p.add_argument('--shadow-smoke-only',action='store_true',help='Local focused actual READY/moving shadow A/B; not full campaign gate')
     p.add_argument('--settings-smoke-only',action='store_true',help='Focused actual Web settings UI/budget smoke; not full campaign gate')
     p.add_argument('--skate-smoke',action='store_true',help='Actual default Skate Cam and manual human-eye on exported Compatibility')
+    p.add_argument('--vegetation-smoke',action='store_true',help='Actual moving browser camera vegetation root-stream stability and reset')
+    p.add_argument('--vegetation-legacy',action='store_true',help='Explicit isolated legacy vegetation comparison export only')
     p.add_argument('--film-smoke',action='store_true',help='Actual Web film preview settings and reduced grade; no unsupported temporal blur or DOF')
     p.add_argument('--lens-smoke', action='store_true', help='Exercise opt-in reduced optical pass through the real keyboard; not a terminal gate')
     p.add_argument('--legacy-shadowmaps',action='store_true',help='Local comparison wrapper must explicitly pass --web-shadowmaps')
@@ -328,6 +330,18 @@ def main():
                     shadows=validate_shadow_projection(moving)
                     assert shadows['total_projected']>ready_shadow['total_projected'],shadows
                 page.screenshot(path=str(args.out/'03-rolling.png'), timeout=120000)
+                if args.vegetation_smoke:
+                    expected='false' if args.vegetation_legacy else 'true'
+                    v0=wait('()=>window.__tireChaosStatus?.regional_ground_ecology?.stable_stream==='+expected+' && window.__tireChaosStatus?.regional_ground_ecology?.total_instances>0','vegetation_actual_start')
+                    start=v0['regional_ground_ecology']
+                    assert start['low'] and start['total_instances']<=4200 and start['total_triangles']<=590000,start
+                    for distance in [12,22,32]:
+                        v=wait(f'()=>window.__tireChaosStatus?.run_id==={moving["run_id"]} && window.__tireChaosStatus?.distance>={distance} && window.__tireChaosStatus?.regional_ground_ecology?.total_instances>0',f'vegetation_actual_{distance}m')
+                        ec=v['regional_ground_ecology']
+                        assert ec['stable_stream']==(not args.vegetation_legacy) and ec['total_instances']<=4200 and ec['total_triangles']<=590000 and ec['peak_total_instances']<=4200 and ec['peak_total_triangles']<=590000,ec
+                        if not args.vegetation_legacy: assert ec['near_stream_removed']==0,ec
+                        print('ACTUAL WEB VEGETATION',distance,json.dumps(ec),flush=True)
+                        page.screenshot(path=str(args.out/f'vegetation-{distance}m.png'),timeout=120000)
                 if args.skate_smoke:
                     skate=wait('()=>window.__tireChaosStatus?.camera_mode_label==="SKATE CAM" && window.__tireChaosStatus?.camera_skate?.ground_eye_m >= .27 && window.__tireChaosStatus?.camera_skate?.ground_eye_m < 1.3 && window.__tireChaosStatus?.camera_skate?.framed===true && window.__tireChaosStatus?.camera_skate?.camera_sphere_clear===true && window.__tireChaosStatus?.camera_actual_fov>65','actual_default_skate')
                     assert skate['run_id']==moving['run_id'] and skate['renderer']=='gl_compatibility',skate
@@ -359,6 +373,19 @@ def main():
                     samples['rolling_visual']=preview_rolling_visual_metrics(args.out/'03-rolling.png')
                     print('rolling_visual',json.dumps(samples['rolling_visual']),flush=True)
                 impact=wait('()=>window.__tireChaosStatus?.stage_score > 0 && window.__tireChaosStatus?.audio_events > 0 && window.__tireChaosStatus?.career_unique_hits > 0','impact')
+                if args.vegetation_smoke:
+                    assert impact['run_id']==moving['run_id'] and impact['stage_score']>0,impact
+                    page.locator('#canvas').focus();page.keyboard.press('r')
+                    reset=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.stage_score===0 && window.__tireChaosStatus?.regional_ground_ecology?.total_instances>0','vegetation_actual_reset')
+                    assert reset['regional_ground_ecology']['stable_stream']==(not args.vegetation_legacy),reset
+                    invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
+                    assert not failures and not invalid,(failures,invalid)
+                    page.screenshot(path=str(args.out/'vegetation-reset.png'),timeout=120000)
+                    delta=impact['regional_ground_ecology']['near_stream_added']-start['near_stream_added']
+                    print('ACTUAL WEB VEGETATION NEAR ADD DELTA',delta,flush=True)
+                    assert delta<=10 and impact['regional_ground_ecology']['near_stream_removed']==0 and impact['regional_ground_ecology']['blocked_near']==0,(start,impact['regional_ground_ecology'])
+                    print('ACTUAL WEB VEGETATION MOVEMENT/REAL HIT/RESET PASSED',flush=True)
+                    return
                 if args.skate_smoke:
                     assert impact['career_unique_hits']>0 and impact['stage_score']>0,impact
                     page.locator('#canvas').focus();page.keyboard.press('r')

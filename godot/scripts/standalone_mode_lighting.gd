@@ -65,7 +65,7 @@ static func install(owner:Node,en:WorldEnvironment,sun:DirectionalLight3D,mode:S
 	if not en.has_meta(AUTHORED_META):
 		en.set_meta(MODE_META,mode)
 		en.set_meta(AUTHORED_META,DesktopVisualQuality.outdoor_effects(env))
-		var candidate:=FLAG in OS.get_cmdline_user_args()
+		var candidate:=ExperimentalFeatures.runtime_requested(&"standalone_daylight")
 		en.set_meta(CANDIDATE_META,candidate)
 		var aligned:=align_photometric_sun(en,sun,mode) if candidate else false
 		en.set_meta(SOURCE_ALIGNED_META,aligned)

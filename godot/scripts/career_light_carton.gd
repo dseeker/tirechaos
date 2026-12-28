@@ -16,7 +16,7 @@ var prior_velocity:=Vector3.ZERO
 var prior_spin:=Vector3.ZERO
 var target:Node3D
 var game:Node3D
-var board:StandardMaterial3D
+var board:Material
 var parked_velocity:=Vector3.ZERO
 var parked_spin:=Vector3.ZERO
 var parked:=true
@@ -71,16 +71,19 @@ func build(owner_target:Node3D)->void:
 	hull.size=SIZE
 	collision.shape=hull
 	add_child(collision)
-	board=LabArena.material(Color("#b18c59"),0,.92)
+	var refined:=CartonSurfaceArt.enabled()
+	var seed:=absi(hash(str(owner_target.get("target_id"))))
+	board=CartonSurfaceArt.material(seed) if refined else LabArena.material(Color("#b18c59"),0,.92)
 	for p in panels():add_panel_visual(self,p.size,p.offset,board)
-	var tape:=LabArena.material(Color("#c7ac82"),0,.82)
+	var tape:Material=CartonSurfaceArt.material(seed,true) if refined else LabArena.material(Color("#c7ac82"),0,.82)
 	add_panel_visual(self,Vector3(.064,.001,SIZE.z-.01),Vector3(0,SIZE.y*.5+.0005,0),tape)
 
 static func add_panel_visual(parent:Node3D,size:Vector3,offset:Vector3,material:Material)->void:
 	var visual:=MeshInstance3D.new()
-	var mesh:=BoxMesh.new()
-	mesh.size=size
-	visual.mesh=mesh
+	if CartonSurfaceArt.enabled() and material is ShaderMaterial and material.shader==CartonSurfaceArt.SHADER:
+		visual.mesh=CartonSurfaceArt.mesh(size,offset,bool(material.get_shader_parameter("tape")))
+	else:
+		var mesh:=BoxMesh.new();mesh.size=size;visual.mesh=mesh
 	visual.material_override=material
 	visual.position=offset
 	parent.add_child(visual)

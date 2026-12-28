@@ -1,0 +1,3 @@
+# Optional real cardboard material review
+
+`--real-carton-material` is a visual-only source refinement of the genuine low-mass breakable supply cartons. Real torn corrugated CC0 AmbientCG color/GL normal/roughness maps, muted kraft color, original handling arrows/barcode ink, source paper-derived tape. Closed original six 3mm shell visual extents are retained with per-face UV. Same actual hull, .18kg mass, inertia, friction/bounce, seam thresholds, rigid panel release and score. This fixes environmental carton art, not decorative airborne particles. Actual native and exported Web validation required before integration.

@@ -686,7 +686,7 @@ func _terrain() -> void:
 			if exterior.setup(regional_profile,highland_survey_art,"--highland-survey-halo" in OS.get_cmdline_user_args()):
 				highland_survey_exterior=exterior;add_child(exterior)
 			else:exterior.free()
-		if regional_profile is CalderaRadialRegion and "--caldera-terrain3d" in OS.get_cmdline_user_args():
+		if regional_profile is CalderaRadialRegion and ExperimentalFeatures.runtime_requested(&"terrain3d_caldera"):
 			caldera_clipmap=CalderaTerrain3DBridge.new()
 			add_child(caldera_clipmap)
 			caldera_clipmap.configure(regional_profile,mat)
@@ -1174,7 +1174,7 @@ func _fixed_obstacles() -> void:
 			if clear>=18.0 and n.y>=.80:
 				var arch:=VoxelSnowOutcrop.new();arch.name="FixedBoulder_%02d"%i
 				var arch_radius:=5.2
-				if arch.configure(arch_radius,"--voxel-fallback" in OS.get_cmdline_user_args(),true):
+				if arch.configure(arch_radius,not ExperimentalFeatures.runtime_requested(&"voxel_native"),true):
 					add_child(arch)
 					var outward:=Vector3(x-50.0,0,z).normalized() if regional_profile is CalderaRadialRegion else Vector3.RIGHT
 					var forward:=outward.slide(n).normalized()
@@ -1190,7 +1190,7 @@ func _fixed_obstacles() -> void:
 		if biome==4 and i==16:
 			var outcrop:=VoxelSnowOutcrop.new()
 			outcrop.name="FixedBoulder_%02d"%i
-			if outcrop.configure(radius,"--voxel-fallback" in OS.get_cmdline_user_args()):
+			if outcrop.configure(radius,not ExperimentalFeatures.runtime_requested(&"voxel_native")):
 				add_child(outcrop);outcrop.position=pos;voxel_outcrop=outcrop
 				continue
 			outcrop.free()
@@ -1275,7 +1275,7 @@ func _add_caldera_arch_family()->void:
 					min_gap=minf(min_gap,gap);max_gap=maxf(max_gap,gap)
 			if max_gap>maxf(.40,radius*.18) or min_gap<-maxf(.88,radius*.30):continue
 			var arch:=VoxelSnowOutcrop.new();arch.name=old.name
-			if not arch.configure(radius,"--voxel-fallback" in OS.get_cmdline_user_args(),true,variants[branch]):arch.free();continue
+			if not arch.configure(radius,not ExperimentalFeatures.runtime_requested(&"voxel_native"),true,variants[branch]):arch.free();continue
 			remove_child(old);old.queue_free()
 			add_child(arch);arch.basis=basis;arch.position=seat
 			arch.set_meta("lava_clearance_m",clear);arch.set_meta("seat_normal_y",n.y)

@@ -1,0 +1,39 @@
+# Experimental features
+
+Open **Settings → Experimental Features** from the main menu, pause menu, or F12 on desktop. Browser players use the visible Settings button. These are individually reversible, actual optional engine or rendering paths, not promises of unimplemented plugins. The normal audio, quality, film and comfort settings remain independent.
+
+Changing a switch writes only the existing `user://tirechaos-settings.cfg` **experimental** section. It never replaces earned career data, current tire physics, or mode records. On Web, a versioned origin-local journal of only the boolean experimental preferences protects rapid reloads from asynchronous IndexedDB synchronization; the canonical ConfigFile is reconciled on startup. No career or ordinary volume data is mirrored. The next **application restart** (browser: reload the tab) applies the new preferences. The settings page distinguishes saved preferences, the current startup-latched effective request, the next startup request, and pending restart. For dependent material fragments, disabling textured surface effects retains the saved choice but temporarily disables the control and the effective fragments request; enabling the prerequisite restores the choice at the next startup. Reset Experiments restores only the opt-in backend defaults. Unsupported renderer, missing extension/resources, or unavailable browser storage is shown and the control is disabled. A backend can still choose its existing safe fallback after source validation; a requested switch is not a claim that the optional backend successfully loaded.
+
+| Switch | Default | Actual runtime path | Availability / fallback |
+| --- | --- | --- | --- |
+| Baked meadow scatter | On when data exists | Existing Proton Scatter-derived bake / live layout | Native and browser, live layout if unavailable |
+| Summit Avalanche | Off | Existing Mountain Storm summit terrain and separate record namespace | Native and browser |
+| Terrain3D • Swiss Alps | Off | Official pinned native GPU clipmap, visual-only away from tire | Temporarily held pending proven native rendered stability; authoritative surveyed mesh fallback |
+| Terrain3D • Caldera | Off | Official pinned native GPU clipmap, authored radial/eroded profiles | Temporarily held pending proven native rendered stability; authoritative terrain and lava remain |
+| Voxel Tools | On when addon exists | Actual native Transvoxel editable outcrop geometry/colliders | Native only; exact baked states otherwise |
+| Photogrammetry | Off | Representative real source scans and measured hulls at existing targets | Native source data only |
+| Everest survey relief | Off | Actual 30 m DEM visual posts and derived surface material | Native source asset; existing physical DEM unchanged |
+| Surveyed cinema lighting | Off | Existing native Swiss/Everest physically calibrated environment | Forward+ physical units |
+| Standalone daylight | Off | Existing Trials/Creator photographed HDR source-sun alignment | Forward+ physical units |
+| Irish/Highland contact-grade lighting | Off | Existing native local indirect-fill/SSAO experiment | Forward+ physical units |
+| Textured surface and contact effects | Off | Source-alpha atlas for rolling/impact particles and material-aware contact effects | Native and Web; explicit legacy impact diagnostics retained |
+| Material-specific impact fragments | Off | Irregular solid textured fragments plus fine contact particles | Native and Web; requires textured surface effects. Existing legacy-decorative opt-out wins. |
+| Stable regional vegetation stream | Off | Tire-seat prefetch and near-root retention on supported regional ground ecology | Native and Web; no change to physical terrain or scoring |
+| Cinematic HUD refinement | Off | Actual compact contrast-refined HUD and launch controls, not simulated telemetry | Native and Web; reduced-motion remains authoritative; explicit legacy URL review stays locked |
+| Source-textured cardboard | Off | Actual sourced albedo, normal and roughness on existing lightweight carton panels | Native and Web; original geometry, mass and collision remain |
+
+Explicit negatives override positives, saved choices and Web HUD review query. The text reports effective **requests**, not a guarantee of successful backend instantiation in every scene. The original source-asset and runtime fallback checks still determine the actual backend.
+
+## Existing engine and add-on inventory
+
+- Godot **4.8**, built-in Forward+ native renderer and WebGL Compatibility exporter. Jolt is the existing core 120 Hz physics engine, not a cosmetic or unsafe runtime switch.
+- [Terrain3D](https://github.com/TokisanGames/Terrain3D) **v1.1.0-stable**, MIT, pinned official archive SHA-256 `51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243`. Existing native bridges instantiate Terrain3D through ClassDB and import actual authored/surveyed datasets. Plugin collision is disabled; the local mesh/collision remains authoritative. Browser intentionally omits the extension. **Both desktop user switches are temporarily held**: actual official Terrain3D first-draw software Vulkan crashes are under separate investigation. Native headless mesh/physics validation does not establish GPU draw stability; hardware stability is unverified. Existing explicit diagnostic CLI remains available and does not change ordinary safe defaults.
+- [Voxel Tools](https://github.com/Zylann/godot_voxel) **v1.7x**, MIT, pinned official archive SHA-256 `600737572a5e25541ba6f503e842a3717ba19afafa5474510a6ceff995a1d2d8`. Native runtime can edit actual voxel mesh states and matching colliders. Browser fallback uses pre-baked corresponding states generated by the same native mesher.
+- [Proton Scatter](https://github.com/HungryProton/scatter) **4.2.0**, existing editor workflow, plus Tire Chaos Meadow Bake **0.1**. The player runs deterministic baked cells or live placement, not the editor plug-in as an arbitrary runtime renderer. The switch is accurately labeled as the bake, not the add-on itself.
+
+## Adding the next optional backend
+
+1. Add a typed `ExperimentalFeatures.Definition` with stable key, user-facing title/detail, safe previous default, explicit positive/negative CLI aliases, actual platform capability and real resource requirements. Do not register an unavailable, unconnected placeholder.
+2. Replace only the existing runtime request predicate with `ExperimentalFeatures.runtime_requested(&"stable_key")`. This startup-latched constant-time read preserves ongoing physics and supports hot-path callers. Each backend still validates its own actual source and falls back safely; never substitute an unrelated feature to satisfy telemetry. Existing CLI explicit flags and capture/baseline QA win over saved preferences.
+3. Keep the menu description tied to actual functionality and scope. No third-party install occurs from the runtime settings screen. Native optional extension installation remains the pinned build/development workflow.
+4. Exercise the actual public Settings controls, save/reset with old settings intact, application restart, real loaded backend evidence and exported browser fallback. Compare actual screenshots where visual claims are made. Keep new features safe-off until verified; existing safe-on backends preserve their prior defaults.

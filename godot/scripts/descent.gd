@@ -310,7 +310,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--scatter-baked="):meadow_path=arg.trim_prefix("--scatter-baked=")
 	var meadow_resource:MeadowScatterBake
-	if next_gen_career and biome==0 and not OS.get_cmdline_user_args().has("--scatter-live") and ResourceLoader.exists(meadow_path):
+	if next_gen_career and biome==0 and ExperimentalFeatures.runtime_requested(&"proton_scatter_bake") and ResourceLoader.exists(meadow_path):
 		meadow_resource=load(meadow_path) as MeadowScatterBake
 		world.defer_meadow_art=is_instance_valid(meadow_resource)
 	world.enable_regional_caldera=next_gen_career and (not capture_mode or "--regional-caldera" in OS.get_cmdline_user_args() or "--regional-scale" in OS.get_cmdline_user_args())
@@ -1236,13 +1236,18 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius))
+	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
-	event("impact_spectacle",fx)
-	ImpactSpectacle.create(world,point,direction,material_kind,fx)
+	if ImpactContactAtlas.enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
+		var actual:=ImpactSpectacle.create(world,point,direction,material_kind,fx)
+		if not actual.is_empty():fx.actual_bound_chip_mesh=actual
+		event("impact_spectacle",fx)
+	else:
+		event("impact_spectacle",fx)
+		ImpactSpectacle.create(world,point,direction,material_kind,fx)
 
 func _curved_barrel_shard(size: Vector3) -> ArrayMesh:
 	# Two curved surfaces with dark cut edges, matching the painted cylinder
@@ -1290,13 +1295,17 @@ func _particles(p: Vector3,c: Color) -> void:
 	fx.initial_velocity_max=5.0
 	fx.scale_amount_min=0.4
 	fx.scale_amount_max=1.4
-	var mesh:=SphereMesh.new()
-	mesh.radius=0.062
-	mesh.height=0.124
-	mesh.radial_segments=5
-	mesh.rings=3
-	mesh.material=LabArena.material(c.lightened(0.25),0,1)
-	fx.mesh=mesh
+	if ImpactContactAtlas.enabled():
+		fx.mesh=ImpactContactAtlas.quad(ImpactContactAtlas.MINERAL,.035,.026,c.lightened(.12),.9)
+		fx.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		var mesh:=SphereMesh.new()
+		mesh.radius=0.062
+		mesh.height=0.124
+		mesh.radial_segments=5
+		mesh.rings=3
+		mesh.material=LabArena.material(c.lightened(0.25),0,1)
+		fx.mesh=mesh
 	world.add_child(fx)
 	fx.position=p
 	fx.emitting=true
@@ -1445,6 +1454,7 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	var water_level:=world.water_surface_at(p.x,p.z) if water_site>=0 else -999.0
 	var above:=p.y-radius-water_level
 	var wet:=water_site>=0 and above<0.0
+	if is_instance_valid(terrain_fx):terrain_fx.note_water_contact(wet,delta)
 	if in_water and (water_site!=active_water_site or above>0.15):
 		in_water=false
 		event("water_exit",{"pond":active_water_site,"position":LabTrace.vec(p)})
@@ -1482,7 +1492,15 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	if surface=="LAVA" and clearance<0.28:
 		heat+=delta
 		tire.linear_velocity*=maxf(0.0,1.0-delta*1.35)
-		if is_instance_valid(world.caldera_vfx):world.caldera_vfx.observe_tire(p,radius,v.length(),heat,true,delta,rubber)
+		if is_instance_valid(world.caldera_vfx):
+			if SurfaceParticleAtlas.enabled():
+				var verified_lava:=Vector3.INF;var largest:=0.
+				for m in tire.surface_manifolds:
+					if not is_instance_valid(m.collider) or m.collider!=world.surface or float(m.impulse)<=largest or not m.point.is_finite():continue
+					if world.surface_kind(m.point.x,m.point.z)!="LAVA":continue
+					verified_lava=m.point;largest=float(m.impulse)
+				world.caldera_vfx.observe_tire(p,radius,v.length(),heat,true,delta,rubber,verified_lava)
+			else:world.caldera_vfx.observe_tire(p,radius,v.length(),heat,true,delta,rubber)
 		if heat>0.9 and not heat_warning:
 			heat_warning=true
 			event("lava_overheat",{"seconds":heat,"position":LabTrace.vec(p)})
@@ -1495,7 +1513,7 @@ func _terrain_gameplay(p: Vector3,v: Vector3,delta: float) -> void:
 	dust_cooldown=maxf(0.0,dust_cooldown-delta)
 	if v.length()>4.0 and clearance<0.16 and dust_cooldown<=0:
 		dust_cooldown=0.25
-		if not is_instance_valid(terrain_fx) or surface not in ["GRASS","DIRT"]:
+		if (not SurfaceParticleAtlas.enabled() or not is_instance_valid(terrain_fx)) and (not is_instance_valid(terrain_fx) or surface not in ["GRASS","DIRT"]):
 			_dust_cloud(Vector3(p.x,world.height(p.x,p.z)+0.18,p.z),false)
 
 func _scenery_impacts(after:Vector3)->void:
@@ -1648,10 +1666,15 @@ func _feathers(p: Vector3,palette: int,v: Vector3) -> void:
 	fx.angular_velocity_max=165
 	fx.scale_amount_min=0.65
 	fx.scale_amount_max=1.4
-	var mesh:=BoxMesh.new()
-	mesh.size=Vector3(0.014,0.11,0.042)
-	mesh.material=LabArena.material([Color("#78818a"),Color("#3c3e42"),Color("#8b7256")][palette],0.0,0.95)
-	fx.mesh=mesh
+	var feather_tint:Color=[Color("#78818a"),Color("#3c3e42"),Color("#8b7256")][palette]
+	if ImpactContactAtlas.enabled():
+		fx.mesh=ImpactContactAtlas.quad(ImpactContactAtlas.FEATHER,.11,.045,feather_tint,.93)
+		fx.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		var mesh:=BoxMesh.new()
+		mesh.size=Vector3(0.014,0.11,0.042)
+		mesh.material=LabArena.material(feather_tint,0.0,0.95)
+		fx.mesh=mesh
 	world.add_child(fx)
 	fx.position=p
 	fx.emitting=true
@@ -2243,7 +2266,7 @@ func _hud() -> void:
 	mid.hide()
 	motion.hide()
 	impact_card.hide()
-	hud_art=DescentHUDArt.new()
+	hud_art=CinematicHUDArt.new() if HUDMotionReview.active() else DescentHUDArt.new()
 	hud_art.game=self
 	root.add_child(hud_art)
 	hud_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2264,6 +2287,9 @@ func _hud() -> void:
 	style.content_margin_right=18
 	style.content_margin_top=12
 	style.content_margin_bottom=10
+	if HUDMotionReview.active():
+		style=HUDMotionReview.panel_style(HUDMotionReview.ACCENT,.77)
+		bottom.theme=HUDMotionReview.control_theme()
 	bottom.add_theme_stylebox_override("panel",style)
 	root.add_child(bottom)
 	var col:=VBoxContainer.new()
@@ -2290,11 +2316,13 @@ func _hud() -> void:
 	line.add_child(modes_button)
 	power_slider=_slider(line,"LAUNCH POWER",2,14,speed)
 	power_readout=power_slider.get_parent().get_child(0)
+	if HUDMotionReview.active():HUDMotionReview.decorate_slider(power_slider,HUDMotionReview.ACCENT)
 	power_slider.value_changed.connect(func(v: float):
 		speed=v
 		_draw_aim())
 	aim_slider=_slider(line,"DIRECTION °",-180,180,0)
 	aim_readout=aim_slider.get_parent().get_child(0)
+	if HUDMotionReview.active():HUDMotionReview.decorate_slider(aim_slider,HUDMotionReview.CYAN)
 	aim_slider.value_changed.connect(func(v: float):
 		aim=deg_to_rad(v-90.0 if _radial_launch() else v)
 		if state=="READY":
@@ -2328,6 +2356,7 @@ func _hud() -> void:
 	line.add_child(replay_button)
 	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
 	if exploration_mode:controls.text="DRAG / RELEASE  ·  SPACE Release / Continue  ·  F7 Explore Map  ·  C Camera  ·  P Pause  ·  V Replay  ·  F12 Settings  ·  NO CAREER RECORDS"
+	if HUDMotionReview.active():controls.add_theme_constant_override("outline_size",2)
 	col.add_child(controls)
 	var special_row:=HBoxContainer.new()
 	special_row.add_theme_constant_override("separation",10)
@@ -2354,6 +2383,7 @@ func _hud() -> void:
 	timing_meter.custom_minimum_size=Vector2(95,18)
 	special_row.add_child(timing_meter)
 	var special_hint:=_label("ONE EARNED EQUIP  •  Q ACTION / B BOOST" if next_gen_career else "PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
+	if HUDMotionReview.active():special_hint.add_theme_constant_override("outline_size",2)
 	special_row.add_child(special_hint)
 	if exploration_mode:
 		career_equip_menu.hide();timing_button.hide();timing_meter.hide();special_hint.hide()
@@ -2406,6 +2436,7 @@ func _objective_label(px:int,tint:Color)->Label:
 	label.add_theme_color_override("font_shadow_color",Color(0,0,0,0.92))
 	label.add_theme_constant_override("shadow_offset_x",2)
 	label.add_theme_constant_override("shadow_offset_y",2)
+	if HUDMotionReview.active():label.add_theme_constant_override("outline_size",2)
 	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	return label

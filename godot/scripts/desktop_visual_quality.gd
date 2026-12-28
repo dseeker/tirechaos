@@ -98,7 +98,7 @@ static func apply_outdoor_contact_look(environment:Environment,biome:int,detaile
 static func try_outdoor_contact_look(environment:Environment,biome:int,detailed:bool)->bool:
 	# Headless reports dummy renderer: allow source QA to call the pure resource
 	# policy directly, not pretend a rendered Forward+ frame was produced.
-	return apply_outdoor_contact_look(environment,biome,detailed,RenderingServer.get_current_rendering_method(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)),OUTDOOR_CONTACT_FLAG in OS.get_cmdline_user_args())
+	return apply_outdoor_contact_look(environment,biome,detailed,RenderingServer.get_current_rendering_method(),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)),ExperimentalFeatures.runtime_requested(&"outdoor_contact_grade"))
 
 # Deliberate A/B pilot: do not touch the previous WebGL/Compatibility scene,
 # physical camera EV, authored terrain, physics, or records.
@@ -107,7 +107,7 @@ static func surveyed_allowed(requested:bool,renderer:String,web:bool,physical:bo
 
 static func surveyed_enabled()->bool:
 	var renderer:="forward_plus" if DisplayServer.get_name()=="headless" else RenderingServer.get_current_rendering_method()
-	return surveyed_allowed(SURVEYED_FLAG in OS.get_cmdline_user_args(),renderer,OS.has_feature("web"),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
+	return surveyed_allowed(ExperimentalFeatures.runtime_requested(&"surveyed_cinema_lighting"),renderer,OS.has_feature("web"),bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)))
 
 static func install_surveyed(owner:Node,en:WorldEnvironment,sun:DirectionalLight3D,stage:int)->bool:
 	if not surveyed_enabled() or stage not in [4,5]:return false

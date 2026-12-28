@@ -16,9 +16,8 @@ const NX=520
 const NZ=120
 const HEIGHT_CACHE_SIZE=(NX+1)*(NZ+1)
 
-static var _enabled:bool=FLAG in OS.get_cmdline_user_args()
 static var _legacy_queries:bool="--storm-benchmark-legacy-height" in OS.get_cmdline_user_args()
-static func enabled()->bool:return _enabled
+static func enabled()->bool:return ExperimentalFeatures.runtime_requested(&"avalanche_summit")
 static func legacy_queries()->bool:return _legacy_queries
 
 static func _smooth_integral(x:float,center:float,half_width:float)->float:

@@ -7,15 +7,24 @@ var born:=0.0
 var duration:=1.55
 var drops: MultiMesh
 var mist: MultiMesh
+var sheets: MultiMesh
 var launch_velocities:=PackedVector3Array()
 var launch_offsets:=PackedVector3Array()
 var sizes:=PackedFloat32Array()
 var mist_velocities:=PackedVector3Array()
 var strength:=1.0
+const ATLAS=preload("res://scripts/surface_particle_atlas.gd")
+var textured:=false
+var web:=false
+var visual_drops:=0
+var visual_mist:=0
+var visual_sheets:=0
+var visual_peak_area_px2:=0.
 
 func configure(p: Vector3,v: Vector3,radius: float,skip: bool,clock: float) -> void:
 	position=p+Vector3.UP*0.024
 	born=clock
+	textured=ATLAS.enabled();web=WebProfile.compatibility()
 	var horizontal:=Vector3(v.x,0,v.z)
 	var heading:=horizontal.normalized() if horizontal.length()>0.1 else Vector3.RIGHT
 	var side:=heading.cross(Vector3.UP)
@@ -34,7 +43,7 @@ func configure(p: Vector3,v: Vector3,radius: float,skip: bool,clock: float) -> v
 	mat.shader=preload("res://shaders/lake_spray.gdshader")
 	mat.render_priority=3
 	ball.material=mat
-	drops=_multimesh(ball,count,"Ballistic spray")
+	drops=_multimesh(ATLAS.quad(ATLAS.WATER_DROP,web,1.,.028) if textured else ball,count,"Ballistic spray")
 	for i in count:
 		var theta:=r.randf()*TAU
 		var radial:=heading*cos(theta)+side*sin(theta)
@@ -51,17 +60,19 @@ func configure(p: Vector3,v: Vector3,radius: float,skip: bool,clock: float) -> v
 	mist_mat.set_shader_parameter("mist",true)
 	mist_mat.render_priority=4
 	quad.material=mist_mat
-	mist=_multimesh(quad,24+int(9*strength),"Fine atomized mist")
+	mist=_multimesh(ATLAS.quad(ATLAS.WATER_MIST,web,.67,.055) if textured else quad,24+int(9*strength),"Fine atomized mist")
 	for i in mist.instance_count:
 		var theta:=r.randf()*TAU
 		var radial:=heading*cos(theta)+side*sin(theta)
 		mist_velocities.append(radial*r.randf_range(.7,1.9)*strength+heading*horizontal.length()*.09+Vector3.UP*r.randf_range(1.1,2.1)*strength)
+	if textured:sheets=_multimesh(ATLAS.quad(ATLAS.WATER_MIST,web,.84,.025),8 if web else 12,"Transient physical entry sheet")
 	step(clock)
 
 func _multimesh(mesh: Mesh,count: int,label: String) -> MultiMesh:
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.use_colors=true
+	mm.use_custom_data=textured
 	mm.mesh=mesh
 	mm.instance_count=count
 	var mi:=MultiMeshInstance3D.new()
@@ -74,6 +85,7 @@ func _multimesh(mesh: Mesh,count: int,label: String) -> MultiMesh:
 func step(clock: float) -> bool:
 	var age:=maxf(0.0,clock-born)
 	if age>=duration: return false
+	if textured:return _step_textured(age)
 	for i in launch_velocities.size():
 		var v:=launch_velocities[i]
 		var p:=launch_offsets[i]+v*age+Vector3.DOWN*4.91*age*age
@@ -99,3 +111,52 @@ func step(clock: float) -> bool:
 		mist.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),p))
 		mist.set_instance_color(i,Color(1,1,1,fade))
 	return true
+
+func _step_textured(age:float)->bool:
+	# Same genuine recorded fluid contact + ballistics (no toy 3D droplets).
+	# Render only bounded fine velocity-aligned drop streaks and softer mist.
+	var camera:=get_viewport().get_camera_3d()
+	var dc:=0;var mc:=0;var coverage:=0.
+	var cap:=64 if web else 144
+	for i in launch_velocities.size():
+		if dc>=cap:break
+		var v:=launch_velocities[i]
+		var p:=launch_offsets[i]+v*age+Vector3.DOWN*4.91*age*age
+		var now_v:=v+Vector3.DOWN*9.82*age
+		var fade:=clampf(1.-age/1.4,0.,1.)*smoothstep(.0,.07,p.y)
+		if p.y<.015 or fade<=.01:continue
+		var size:=clampf(sizes[i]*.43,.007,.029)
+		var length:=size*clampf(1.4+now_v.length()*.10,1.4,3.3)
+		if not ATLAS.within_camera(camera,global_position+p,size,20. if web else 32.):continue
+		ATLAS.write(drops,dc,p,now_v,size,length,Color(1.,1.,1.,minf(1.,fade*1.22)),i%4);dc+=1
+		coverage+=ATLAS.projected_area(camera,global_position+p,size,length)
+	for i in mist_velocities.size():
+		if mc>=(12 if web else 20):break
+		var v:=mist_velocities[i];var p:=v*age*exp(-age*.52)+Vector3.UP*.13
+		var size:=clampf(.14+age*strength*.43,.14,.58)
+		var fade:=smoothstep(.0,.08,age)*(1.-smoothstep(.35,1.25,age))
+		if fade<=.01 or not ATLAS.within_camera(camera,global_position+p,size,20. if web else 32.):continue
+		ATLAS.write(mist,mc,p,v,size,size*1.7,Color(.74,.89,.98,minf(1.,fade*.96)),mini(3,floori(age/1.25*4.)));mc+=1
+		coverage+=ATLAS.projected_area(camera,global_position+p,size,size*1.7)
+	var sc:=0
+	# Short connected spray sheet at the same actual source entry. The
+	# closest evenly spaced recorded spray velocities carry translucent
+	# elongated masks for the first 0.3s, then atomize into existing drops.
+	# No additional water contact, force, score or impulse.
+	if sheets!=null and age<.34:
+		var width:=clampf(.065+age*strength*.32,.065,.22)
+		var length:=clampf(.12+age*strength*.92,.12,.58)
+		for i in sheets.instance_count:
+			var j:=mini(launch_velocities.size()-1, floori(float(i)*launch_velocities.size()/float(sheets.instance_count)))
+			var v:=launch_velocities[j];var off:=launch_offsets[j]
+			var p:=off+v*age*.66+Vector3.DOWN*4.91*age*age+Vector3.UP*.035
+			var alpha:=smoothstep(.0,.035,age)*(1.-smoothstep(.14,.34,age))
+			if p.y<.015 or alpha<.01 or not ATLAS.within_camera(camera,global_position+p,width,20. if web else 32.):continue
+			ATLAS.write(sheets,sc,p,v,width,length,Color(.68,.87,.99,alpha*.67),i%4);sc+=1
+			coverage+=ATLAS.projected_area(camera,global_position+p,width,length)
+	if sheets!=null:sheets.visible_instance_count=sc
+	drops.visible_instance_count=dc;mist.visible_instance_count=mc;visual_drops=dc;visual_mist=mc;visual_sheets=sc;visual_peak_area_px2=maxf(visual_peak_area_px2,coverage)
+	return true
+
+func textured_snapshot()->Dictionary:
+	return {"visual_only":true,"physical_colliders":0,"enabled":textured,"actual_water_entry_record":true,"ballistic_source_count":launch_velocities.size(),"visible_drops":visual_drops,"visible_mist":visual_mist,"visible_entry_sheet":visual_sheets,"peak_projected_transparent_px2":visual_peak_area_px2,"native_soft_depth":textured and not web}
