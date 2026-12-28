@@ -11,6 +11,7 @@ const MAX_QUERIES_PER_TICK:=60
 const GROUND_MASK:=1
 const SHADER=preload("res://shaders/web_projected_ground_shadow.gdshader")
 var sun:DirectionalLight3D
+var oriented_shape_bounds:=false
 var scope:Node
 var registry:Dictionary={}
 var shape_bounds:Dictionary={}
@@ -24,6 +25,10 @@ var peak_active:=0
 var total_projected:=0
 static func enabled()->bool:
 	return (OS.has_feature("web") or "--web-stable-shadows" in OS.get_cmdline_user_args()) and not "--web-shadowmaps" in OS.get_cmdline_user_args()
+# Independent optional improvement to the existing Web/Compatibility
+# projector. Do not select or disable a shadow backend with this flag.
+static func oriented_bounds_requested(args:PackedStringArray,compatibility:bool)->bool:
+	return compatibility and "--web-stable-shape-bounds" in args and not "--no-web-stable-shape-bounds" in args
 static func install(light:DirectionalLight3D)->void:
 	if not enabled():return
 	light.shadow_enabled=false
@@ -33,6 +38,7 @@ static func install(light:DirectionalLight3D)->void:
 	light.add_child(system)
 func _ready()->void:
 	add_to_group("web_projected_ground_shadows")
+	oriented_shape_bounds=oriented_bounds_requested(OS.get_cmdline_user_args(),OS.has_feature("web") or RenderingServer.get_current_rendering_method()=="gl_compatibility" or DisplayServer.get_name()=="headless")
 	top_level=true;global_transform=Transform3D.IDENTITY
 	scope=sun
 	while scope.get_parent()!=null and not scope.get_parent() is Viewport:scope=scope.get_parent()
@@ -78,10 +84,33 @@ func _shape_aabb(shape:Shape3D)->AABB:
 		for p in shape.points:a=a.expand(p)
 	if shape_bounds.size()>=512:shape_bounds.clear()
 	shape_bounds[id]=a;return a
+# Support bounds of rotationally symmetric primitives. Transforming the
+# corners of their *box* AABB instead makes a rolling round wheel appear
+# to grow/shrink by sqrt(2). This is only the visual projector estimate;
+# never change the actual physics shape, transform, mass, or collision.
+func _oriented_primitive_aabb(shape:Shape3D,pose:Transform3D)->AABB:
+	if not (shape is CylinderShape3D or shape is SphereShape3D or shape is CapsuleShape3D):return AABB()
+	var extent:=Vector3.ZERO
+	for axis in 3:
+		var x:float=pose.basis.x[axis];var y:float=pose.basis.y[axis];var z:float=pose.basis.z[axis]
+		if shape is CylinderShape3D:
+			extent[axis]=shape.radius*sqrt(x*x+z*z)+shape.height*.5*absf(y)
+		elif shape is SphereShape3D:
+			extent[axis]=shape.radius*sqrt(x*x+y*y+z*z)
+		elif shape is CapsuleShape3D:
+			extent[axis]=shape.radius*sqrt(x*x+y*y+z*z)+maxf(0.0,shape.height*.5-shape.radius)*absf(y)
+	if not extent.is_finite() or not pose.origin.is_finite():return AABB()
+	return AABB(pose.origin-extent,extent*2.0)
+
 func _body_aabb(body:PhysicsBody3D)->AABB:
 	var first:=true;var result:=AABB()
 	for n in body.get_children():
 		if not n is CollisionShape3D or n.disabled or n.shape==null:continue
+		if oriented_shape_bounds:
+			var oriented:=_oriented_primitive_aabb(n.shape,n.global_transform)
+			if oriented.size.length_squared()>=.0001:
+				result=oriented if first else result.merge(oriented);first=false
+				continue
 		var a:=_shape_aabb(n.shape)
 		if a.size.length_squared()<.0001:continue
 		for i in 8:
