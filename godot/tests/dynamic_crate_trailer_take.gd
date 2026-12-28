@@ -3,6 +3,7 @@ extends SceneTree
 ## This is not a normal career run. No gameplay or camera production mutation after staged release.
 const Runtime=preload("res://scripts/career_runtime.gd")
 const Fit=preload("res://scripts/impact_framing.gd")
+const Route=preload("res://tests/dynamic_crate_route.gd")
 const FPS:=30
 const N:=150
 const SPEED:=100.0/3.6
@@ -13,6 +14,7 @@ var trace_path:=""
 var tire_index:=11 # 205 kg Monster Truck: readable scale against physical timber fragments.
 var target:DescentTarget
 var target_id:=""
+var route_witness:Dictionary={}
 var target_start:=Vector3.ZERO
 var staged_start:=Vector3.ZERO
 var staged_velocity:=Vector3.ZERO
@@ -36,32 +38,6 @@ func finish(code:int)->void:
 	ImpactCinematic.developer_fixed_capture_clock=false;Engine.time_scale=1.0
 	if is_instance_valid(g):g.career.cancel();g.trace.close()
 	quit(code)
-func _choose_crate()->Dictionary:
-	var radius:float=g.effective_spec().radius
-	var targets:Array[DescentTarget]=[]
-	for node in g.world.targets.get_children():
-		if node is DescentTarget and node.kind==0 and not node.broken and is_instance_valid(node.moving_body):targets.append(node)
-	targets.sort_custom(func(a:DescentTarget,b:DescentTarget):return a.target_id<b.target_id)
-	for item in targets:
-		var body:RigidBody3D=item.moving_body
-		var site:=body.global_position
-		if g.world.normal_at(site.x,site.z).y<.83:continue
-		for heading:float in [0.,15.,-15.,45.,-45.,90.,-90.,180.]:
-			var h:=deg_to_rad(heading);var dir:=Vector3(cos(h),0,sin(h))
-			var start:=site-dir*(radius+8.0)
-			start.y=CareerLaunchProfile.seated_y(g.world,start.x,start.z,g.effective_spec(),h)
-			if g.world.normal_at(start.x,start.z).y<.83:continue
-			var clear_grade:=true
-			for i in range(1,8):
-				var sample:=start.lerp(site,float(i)/8.0)
-				if g.world.normal_at(sample.x,sample.z).y<.78:clear_grade=false;break
-			if not clear_grade:continue
-			# Central physical line of sight must see this precise authored target, not a blocking hill/prop.
-			var q:=PhysicsRayQueryParameters3D.create(start,site,3);q.exclude=[g.tire.get_rid()]
-			var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(q)
-			if hit.is_empty() or hit.collider!=body:continue
-			return {"target":item,"heading_deg":heading,"start":start,"direction":dir}
-	return {}
 func _register_fragments()->void:
 	var seq:ImpactCinematic=g.impact_cinematic
 	if seq.trigger_id!=target_id:return
@@ -121,7 +97,7 @@ func _read_events()->Array[Dictionary]:
 	return events
 func _manifest(events:Array[Dictionary])->void:
 	var rd:=RenderingServer.get_rendering_device()
-	var doc:Dictionary={"source_sha":source_sha,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"device":rd.get_device_name() if rd else RenderingServer.get_video_adapter_name(),"staged_not_natural":true,"staged_start":LabTrace.vec(staged_start),"staged_velocity":LabTrace.vec(staged_velocity),"staged_spin":LabTrace.vec(staged_spin),"actual_target_id":target_id,"target_initial":LabTrace.vec(target_start),"tire_id":capture_tire_id,"tire_mass_kg":capture_mass,"fps":FPS,"capture_start_engine_frame":capture_first_frame,"movie_writer_path":Engine.get_write_movie_path(),"frame_size":[1280,720],"runtime_game_director_after_release":true,"actual_runtime_events":events,"fragment_witness":fragment_motion,"rows":rows,"errors":errors,"verdict":"PASS" if errors.is_empty() else "REJECT"}
+	var doc:Dictionary={"source_sha":source_sha,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"device":rd.get_device_name() if rd else RenderingServer.get_video_adapter_name(),"staged_not_natural":true,"staged_start":LabTrace.vec(staged_start),"staged_velocity":LabTrace.vec(staged_velocity),"staged_spin":LabTrace.vec(staged_spin),"actual_target_id":target_id,"actual_swept_route":route_witness,"target_initial":LabTrace.vec(target_start),"tire_id":capture_tire_id,"tire_mass_kg":capture_mass,"fps":FPS,"capture_start_engine_frame":capture_first_frame,"movie_writer_path":Engine.get_write_movie_path(),"frame_size":[1280,720],"runtime_game_director_after_release":true,"actual_runtime_events":events,"fragment_witness":fragment_motion,"rows":rows,"errors":errors,"verdict":"PASS" if errors.is_empty() else "REJECT"}
 	var f:=FileAccess.open(output.path_join("take.json"),FileAccess.WRITE)
 	if f==null:require(false,"Manifest write failed");return
 	f.store_string(JSON.stringify(doc,"\t")+"\n");f.close()
@@ -131,7 +107,7 @@ func run()->void:
 		if a.begins_with("--capture-source-sha="):source_sha=a.trim_prefix("--capture-source-sha=")
 		if a.begins_with("--capture-tire-index="):tire_index=a.trim_prefix("--capture-tire-index=").to_int()
 		if a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
-	if output.is_empty() or source_sha.length()!=40 or trace_path!=output.path_join("runtime.jsonl") or not tire_index in [11,14] or not OS.has_feature("editor") or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan":finish(2);return
+	if output.is_empty() or source_sha.length()!=40 or trace_path!=output.path_join("runtime.jsonl") or not CareerMovableProp.enabled() or not tire_index in [11,14] or not OS.has_feature("editor") or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan":finish(2);return
 	if DirAccess.dir_exists_absolute(output) or DirAccess.make_dir_recursive_absolute(output)!=OK:finish(2);return
 	ImpactCinematic.developer_fixed_capture_clock=true;Engine.time_scale=1.0
 	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("reduce_motion",false,false)
@@ -144,13 +120,14 @@ func run()->void:
 	if not g.career.read_only or g.state!="READY" or g.trace.file==null or g.tire.mass<200.0:finish(3);return
 	capture_tire_id=g.career.selected_id;capture_mass=g.tire.mass;var spec:Dictionary=g.effective_spec();capture_radius=spec.radius;capture_width=spec.width
 	if capture_tire_id!=Runtime.Progress.TIRE_IDS[tire_index]:finish(3);return
-	var chosen:=_choose_crate()
+	var chosen:=Route.choose(g)
 	if chosen.is_empty():require(false,"No unobstructed actual authored dynamic crate approach");_manifest(_read_events());finish(4);return
 	target=chosen.target;target_id=target.target_id;target_start=target.moving_body.global_position
+	route_witness={"id":target_id,"cast_safe":chosen.safe,"cast_unsafe":chosen.unsafe,"heading_deg":chosen.heading_deg,"staged_approach":LabTrace.vec(chosen.start),"named_first_swept_contact":true}
 	var direction:Vector3=chosen.direction;var heading:=deg_to_rad(float(chosen.heading_deg));staged_start=chosen.start
 	g.aim_slider.value=chosen.heading_deg;g.power_slider.value=11;g.slow_enabled=true;g.launch();await ticks(2)
 	if g.state!="RUNNING" or g.stage_score!=0 or not g.career_hits.hits.is_empty():require(false,"Staged release must start with zero actual hits/score");_manifest(_read_events());finish(4);return
-	staged_velocity=direction.slide(g.world.normal_at(staged_start.x,staged_start.z)).normalized()*SPEED
+	staged_velocity=chosen.tangent*SPEED
 	g.tire.freeze=true;g.tire.global_position=staged_start;g.tire.rotation=Vector3(0,-heading,0)
 	# Initialize tracking to the declared staged pose; no phantom distance or swept contact from the teleport.
 	g.last_position=staged_start;g.last_x=staged_start.x
@@ -179,7 +156,7 @@ func run()->void:
 	var events:=_read_events();var hit:Dictionary={};var impact:Dictionary={};var release:Dictionary={}
 	for row in events:
 		var d:Dictionary=row.get("data",{})
-		if d.get("target","")!=target_id:continue
+		if str(d.get("target",""))!=target_id:continue
 		if row.event=="career_hit":hit=d
 		if row.event=="career_moving_prop_impact" and d.get("direct",false) and impact.is_empty():impact=d
 		if row.event=="career_moving_crate_release":release=d
