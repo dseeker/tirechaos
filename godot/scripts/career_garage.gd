@@ -54,6 +54,10 @@ var hero_metric_tags:Array[Label]=[]
 var statuses:Array[Label]=[]
 var hero_studio:SubViewportContainer
 var hero_image:TextureRect
+var showroom_scale_button:Button
+var showroom_detail_button:Button
+var showroom_view_note:Label
+var showroom_turn_row:HBoxContainer
 var hero_name:Label
 var hero_rank:Label
 var hero_gate:Label
@@ -257,6 +261,9 @@ func _ready()->void:
 		hero_studio=Studio.new()
 		hero_studio.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		showroom_panel.add_child(hero_studio)
+		# Optional real camera controls; the normal/negative/headless garage
+		# retains the exact original hierarchy and comparison camera.
+		if Studio.detail_available():_build_showroom_view_controls(hero)
 	detail_column=VBoxContainer.new();detail_column.name="GarageActiveCustomization"
 	detail_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;detail_column.size_flags_stretch_ratio=.9
 	detail_column.add_theme_constant_override("separation",8)
@@ -342,6 +349,74 @@ func _ready()->void:
 	mode_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	contents.add_child(mode_note)
 	resized.connect(_responsive_layout);_responsive_layout();hide()
+func _build_showroom_view_controls(parent:VBoxContainer)->void:
+	var block:=VBoxContainer.new()
+	block.name="GarageShowroomView"
+	block.add_theme_constant_override("separation",4)
+	parent.add_child(block)
+	parent.move_child(block,showroom_split.get_index())
+	var modes:=HBoxContainer.new()
+	modes.add_theme_constant_override("separation",7)
+	block.add_child(modes)
+	var group:=ButtonGroup.new()
+	group.allow_unpress=false
+	showroom_scale_button=Button.new()
+	showroom_scale_button.text="1:1 SCALE"
+	showroom_scale_button.tooltip_text="Fixed human-eye camera and real class sizes; compare tires directly"
+	showroom_detail_button=Button.new()
+	showroom_detail_button.text="DETAIL FIT"
+	showroom_detail_button.tooltip_text="Fit the actual selected tire in the showroom; apparent sizes are not comparable"
+	for pick in [showroom_scale_button,showroom_detail_button]:
+		button_skin(pick)
+		pick.toggle_mode=true
+		pick.button_group=group
+		pick.add_theme_font_size_override("font_size",16)
+		pick.custom_minimum_size.y=36
+		pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		modes.add_child(pick)
+	showroom_scale_button.pressed.connect(func():_set_showroom_detail(false))
+	showroom_detail_button.pressed.connect(func():_set_showroom_detail(true))
+	showroom_view_note=label("TRUE SCALE / FIXED EYE",13,ICE)
+	showroom_view_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	block.add_child(showroom_view_note)
+	showroom_turn_row=HBoxContainer.new()
+	showroom_turn_row.add_theme_constant_override("separation",7)
+	block.add_child(showroom_turn_row)
+	for turn in [-1,1]:
+		var pick:=Button.new()
+		pick.text="TURN LEFT" if turn<0 else "TURN RIGHT"
+		pick.tooltip_text="Orbit the isolated showroom camera only"
+		button_skin(pick)
+		pick.add_theme_font_size_override("font_size",15)
+		pick.custom_minimum_size.y=34
+		pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		pick.pressed.connect(func():hero_studio.turn_detail_camera(float(turn)*30.))
+		showroom_turn_row.add_child(pick)
+	_refresh_showroom_view_controls()
+
+func _refresh_showroom_view_controls()->void:
+	if not is_instance_valid(showroom_scale_button) or not is_instance_valid(hero_studio):return
+	var detail:bool=hero_studio.detail_mode
+	showroom_scale_button.set_pressed_no_signal(not detail)
+	showroom_detail_button.set_pressed_no_signal(detail)
+	showroom_view_note.text="DETAIL FIT • NOT COMPARABLE SCALE" if detail else "TRUE SCALE / FIXED EYE"
+	showroom_view_note.add_theme_color_override("font_color",COPPER if detail else ICE)
+	showroom_turn_row.visible=detail
+
+func _set_showroom_detail(enabled:bool)->void:
+	if not is_instance_valid(hero_studio) or not Studio.detail_available():return
+	hero_studio.set_detail_mode(enabled)
+	_refresh_showroom_view_controls()
+	_refresh_showroom_caption()
+	_schedule_measured_layout()
+
+func _refresh_showroom_caption()->void:
+	if inspected<0 or not is_instance_valid(hero_size):return
+	var spec:=Art.lookup(Progress.TIRE_IDS[inspected])
+	hero_size.text="%s  •  %.3f m diameter  •  %.2f kg  •  %.3f m width"%[spec.size,2.*float(spec.radius),float(spec.mass),float(spec.width)]
+	if is_instance_valid(hero_studio):
+		hero_size.text+="  •  "+("DETAIL FIT / NOT COMPARABLE SCALE" if hero_studio.detail_mode else "TRUE SCALE / FIXED EYE")
+
 func _select_preview_tab(index:int)->void:
 	if index<0 or index>=preview_panels.size():return
 	var changed:=active_preview_tab!=index
@@ -408,6 +483,8 @@ func toggle()->void:
 	if visible:hide()
 	else:
 		inspected=-1;preview_tire_id="";_select_preview_tab(0)
+		# Reopening the garage always starts with the true-size comparison.
+		if is_instance_valid(showroom_scale_button):_set_showroom_detail(false)
 		show()
 		refresh()
 		hero_scroll.scroll_vertical=0
@@ -447,8 +524,7 @@ func _refresh_cards()->void:
 	hero_name.text=s.name.to_upper()
 	var tier:=tier_for(inspected)
 	hero_rank.text="%02d  /  %s"%[inspected+1,tier.name];hero_rank.add_theme_color_override("font_color",tier.color)
-	hero_size.text="%s  •  %.3f m diameter  •  %.2f kg  •  %.3f m width"%[s.size,2.*float(s.radius),float(s.mass),float(s.width)]
-	if is_instance_valid(hero_studio):hero_size.text+="  •  TRUE SCALE / FIXED EYE"
+	_refresh_showroom_caption()
 	if preview_tire_id!=id:preview_tire_id=id;preview_design=game.career.livery_for(id);fitting_preview=game.career.fitting_preference_for(id)
 	_refresh_livery()
 	_refresh_fitting()
