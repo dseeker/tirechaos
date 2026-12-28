@@ -3,6 +3,8 @@ extends RefCounted
 ## Original registered target identity/mass/category/score remain immutable.
 ## Optional actual compound body has its declared source design mass.
 const FLAG:="--swiss-resort-full-catalog-review"
+const RADIUS_FLAG:="--swiss-resort-catalog-jolt-radius-review"
+const RADIUS_RECIPES:PackedStringArray=["resort_map_board","ski_lift_sheave","snow_fence","snow_groomer_track"]
 const SPACING:=160.0
 const MIN_RELEASE:=180.0
 const HEAVY_RELEASE:=400.0
@@ -14,6 +16,8 @@ static var _cache:Dictionary={}
 
 static func allowed()->bool:return WorldPreviewProfile.enabled(FLAG)
 static func recipes()->Array:return RegionalTargetCatalog.ids(4)
+static func stock_radius(recipe:String)->bool:
+	return allowed() and recipe in RADIUS_RECIPES and WorldPreviewProfile.enabled(RADIUS_FLAG)
 static func _quadrant(p:Vector2)->int:return (1 if p.x>=0. else 0)+(2 if p.y>=0. else 0)
 
 static func source(recipe:String)->Dictionary:
@@ -34,13 +38,17 @@ static func source(recipe:String)->Dictionary:
 			# builder parameter (some thin rails differ by 16–25 microns).
 			var b:=AABB(local.keys()[0],Vector3.ZERO)
 			for q:Vector3 in local:b=b.expand(q)
-			var box:=BoxShape3D.new();box.size=b.size;box.margin=MARGIN;shape=box
+			var box:=BoxShape3D.new();box.size=b.size
+			if not stock_radius(recipe):box.margin=MARGIN
+			shape=box
 			shape_transform=tr*Transform3D(Basis.IDENTITY,b.get_center())
 			for q:Vector3 in local:points.append(tr*q)
 		else:
 			# Primitive source pieces are convex. Use actual visual vertices,
 			# not the lossy simplified source proxy; Jolt computes their hull.
-			var convex:=ConvexPolygonShape3D.new();convex.points=PackedVector3Array(local.keys());convex.margin=MARGIN;shape=convex
+			var convex:=ConvexPolygonShape3D.new();convex.points=PackedVector3Array(local.keys())
+			if not stock_radius(recipe):convex.margin=MARGIN
+			shape=convex
 			for q:Vector3 in convex.points:points.append(tr*q)
 		part.shape=shape;part.shape_transform=shape_transform;parts.append(part)
 		var local_center:=visual.get_aabb().get_center()*scale

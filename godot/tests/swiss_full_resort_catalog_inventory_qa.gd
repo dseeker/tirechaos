@@ -24,7 +24,7 @@ func run()->void:
 	for recipe in Catalog.recipes():
 		var src:=Catalog.source(recipe);check(not src.is_empty(),"actual existing catalog geometry "+recipe)
 		if src.is_empty():quit(1);return
-		var valid:=true;var mass:=0.;var points:Array[String]=[];var max_point_error:=0.;var max_bounds_error:=0.
+		var valid:=true;var mass:=0.;var points:Array[String]=[];var max_point_error:=0.;var max_bounds_error:=0.;var margins:Array[float]=[]
 		for part in src.parts:
 			mass+=float(part.mass)
 			var visual_points:Dictionary={};var visual_box:=AABB()
@@ -43,10 +43,12 @@ func run()->void:
 				max_point_error=maxf(max_point_error,nearest);valid=valid and nearest<.00001
 				points.append(str((part.transform*q).snapped(Vector3.ONE*.0001)))
 			max_bounds_error=maxf(max_bounds_error,maxf(hull_box.position.distance_to(visual_box.position),hull_box.end.distance_to(visual_box.end)))
-			valid=valid and hull.size()>=4 and max_bounds_error<.00001 and part.shape.margin<=.00101 and part.material!=null
+			var expected_margin:float=BoxShape3D.new().margin if Catalog.stock_radius(recipe) else Catalog.MARGIN
+			margins.append(part.shape.margin)
+			valid=valid and hull.size()>=4 and max_bounds_error<.00001 and absf(part.shape.margin-expected_margin)<.000001 and part.material!=null
 		points.sort();var signature:="\n".join(points).sha256_text()
 		check(valid and absf(mass-float(RegionalTargetCatalog.ASSEMBLED_KG[recipe]))<.001 and src.com.is_finite(),"all physical child hull points/visual bounds match and finite declared mass "+recipe)
-		geometry[recipe]={"components":src.parts.size(),"mass":mass,"bounds":vec(src.bounds.size),"com":vec(src.com),"geometry_sha":signature,"max_corner_error_m":max_point_error,"max_bounds_error_m":max_bounds_error}
+		geometry[recipe]={"components":src.parts.size(),"mass":mass,"bounds":vec(src.bounds.size),"com":vec(src.com),"geometry_sha":signature,"max_corner_error_m":max_point_error,"max_bounds_error_m":max_bounds_error,"shape_margin_caps_m":margins}
 		geometry_rows.append(signature)
 	check(geometry_rows.duplicate().size()==17 and geometry_rows.all(func(q):return geometry_rows.count(q)==1),"17 source-matched distinct actual compound geometries")
 	var world:=SwissTerrain.new();root.add_child(world)
