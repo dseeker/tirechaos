@@ -5,6 +5,10 @@ extends Node3D
 ## the plant positions. Entire field is cosmetic, no generated collider.
 const CELL:=16.0
 const GRID:=22
+const LEGACY_DETAIL_INNER_LOW:=280
+const LEGACY_DETAIL_INNER_NATIVE:=360
+const LEGACY_DETAIL_OUTER_LOW:=95
+const LEGACY_DETAIL_OUTER_NATIVE:=185
 const CLEAR:=8.0
 const CLOSE_CELL:=8.0
 const CLOSE_GRID:=18
@@ -53,6 +57,9 @@ var stable_layers:Array[Dictionary]=[{}, {}, {}]
 var stable_natural_empty:Array[Dictionary]=[{}, {}, {}]
 var stable_plan_cache:Array[Dictionary]=[{}, {}, {}]
 var stable_core_cache:Dictionary={}
+var ranked_flora_requested:=false
+var ranked_flora_active:=false
+var ranked_flora_stats:Dictionary={"cells":0,"rank_candidates":0,"source_candidates":0,"terrain_queries":0,"accepted_detail":0,"retained_flora":0,"fallbacks":0}
 var stable_reclaimed_hold:Array[Dictionary]=[{}, {}, {}]
 var stable_counts:Array[int]=[0,0,0]
 var stable_triangles:Array[int]=[0,0,0]
@@ -87,13 +94,15 @@ func _stable_perf_record(category:String,started:int,count:int=0)->void:
 	var elapsed:=Time.get_ticks_usec()-started
 	var row:Dictionary=stable_perf[category];row.us+=elapsed;row.max_us=maxi(row.max_us,elapsed);row.calls+=1;row.instances+=count
 func stable_perf_snapshot()->Dictionary:
-	return {"enabled":stable_perf_enabled,"timing":stable_perf.duplicate(true)}
+	return {"enabled":stable_perf_enabled,"timing":stable_perf.duplicate(true),"ranked_flora_requested":ranked_flora_requested,"ranked_flora_active":ranked_flora_active and _ranked_flora_known_source(),"ranked_flora":ranked_flora_stats.duplicate()}
 
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
 	open_grass_enabled=("--open-grass-tread" in OS.get_cmdline_user_args()) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
 	stable_stream=("--stable-regional-ground-stream" in OS.get_cmdline_user_args() or open_grass_enabled) and not ("--legacy-ground-stream" in OS.get_cmdline_user_args())
 	var args:=OS.get_cmdline_user_args()
+	ranked_flora_requested="--open-grass-ranked-flora" in args and not "--no-open-grass-ranked-flora" in args
+	ranked_flora_active=ranked_flora_requested and open_grass_enabled and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args and _ranked_flora_known_source()
 	stable_perf_enabled=open_grass_enabled and "--open-grass-stream-profile" in args and not "--no-open-grass-stream-profile" in args
 	if stable_perf_enabled:reset_stable_perf()
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
@@ -276,9 +285,9 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 			var orientation:=Basis(Vector3.UP,yaw).scaled(Vector3(factor*(1.45 if role<5 or role>=7 else 1.10),factor,factor*(1.45 if role<5 or role>=7 else 1.10)))
 			var pose:=Transform3D(orientation,root)
 			groups.append({"role":role,"p":p,"pose":pose,"color":Color(hue,wet,fade,1.),"wet":wet,"patch":patch,"cover":cover,"grove":grove,"rank":rank})
-	if tier==2 and groups.size()>(280 if low else 360):
+	if tier==2 and groups.size()>(LEGACY_DETAIL_INNER_LOW if low else LEGACY_DETAIL_INNER_NATIVE):
 		groups.sort_custom(func(a,b):return a.rank<b.rank)
-		groups.resize(280 if low else 360)
+		groups.resize(LEGACY_DETAIL_INNER_LOW if low else LEGACY_DETAIL_INNER_NATIVE)
 	return groups
 
 func _remove(key:Vector2i)->void:
@@ -514,6 +523,7 @@ func snapshot()->Dictionary:
 		result["tire_close_guard_builds"]=stable_tire_guard_builds
 		result["tire_close_guard_roots"]=stable_tire_guard_roots
 		if stable_perf_enabled:result["stable_stream_perf"]=stable_perf_snapshot()
+		if ranked_flora_requested:result["ranked_flora"]={"requested":true,"active":ranked_flora_active and _ranked_flora_known_source(),"counters":ranked_flora_stats.duplicate()}
 	return result
 
 func observe_open_grass(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:
@@ -584,9 +594,94 @@ func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	# Existing actual ferns/heather retain the exact stable V3 root IDs,
 	# roles and rank allocation. Legacy grouped grass/turf is not rendered.
 	if layer<2:
-		for d in _legacy_stable_records(key,layer):
+		var flora:Array[Dictionary]=_ranked_flora_detail(key) if layer==1 and ranked_flora_active and _ranked_flora_known_source() else _legacy_stable_records(key,layer)
+		for d in flora:
 			if d.role in [5,6]:data.append(d)
 	return data
+
+func _ranked_flora_known_source()->bool:
+	if not is_instance_valid(geo) or not is_instance_valid(world) or world.regional_profile!=profile or not is_instance_valid(geo.landcover):return false
+	var source:Script=profile.get_script();var art:Script=geo.landcover.get_script()
+	if source==null or art==null:return false
+	if source.resource_path=="res://scripts/irish_mapped_terrain.gd":
+		return profile is IrishMappedTerrain and profile.loaded and art.resource_path=="res://scripts/irish_mapped_landcover_art.gd"
+	return source.resource_path in ["res://scripts/regional_terrain_scale.gd","res://scripts/irish_regional_terrain.gd"] and art.resource_path=="res://scripts/regional_landcover_art.gd"
+
+func _ranked_flora_candidates(key:Vector2i)->Array[Dictionary]:
+	# Original RNG draw order, exact rank and coordinate values. If either
+	# rank or position is tied, the original opaque sort/core behavior wins.
+	var all:Array[Dictionary]=[];var ranks:Dictionary={};var positions:Dictionary={}
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=562773+stage*33529+key.x*73856093+key.y*19349663
+	var origin:=Vector2(key)*CELL
+	for x in GRID:
+		for z in GRID:
+			var p:=origin+Vector2(x+rng.randf(),z+rng.randf())*(CELL/GRID)
+			var chance:=rng.randf();var selector:=rng.randf();var size:=rng.randf();var yaw:=rng.randf()*TAU;var fade:=rng.randf();var hue:=rng.randf();var rank:=rng.randf()
+			if ranks.has(rank) or positions.has(p):return []
+			ranks[rank]=true;positions[p]=true
+			all.append({"p":p,"chance":chance,"size":size,"yaw":yaw,"fade":fade,"hue":hue,"rank":rank})
+	all.sort_custom(func(a,b):return a.rank<b.rank)
+	return all
+
+func _ranked_flora_detail(key:Vector2i)->Array[Dictionary]:
+	var selected:Array[Dictionary]=[]
+	ranked_flora_stats.cells+=1
+	var candidates:=_ranked_flora_candidates(key)
+	# Exact bound: old tier2 truncation is 360/280; at most 36 sparse
+	# positions are removed, then only 185/95 non-core rows can survive.
+	# Unique positions/ranks established above. Even the worst removed
+	# prefix cannot make original tier2 cutoff relevant (221<360,131<280).
+	var core:Dictionary={}
+	for d in _stable_core_records(key):core[d.p]=true
+	var limit:=LEGACY_DETAIL_OUTER_LOW if low else LEGACY_DETAIL_OUTER_NATIVE
+	if candidates.is_empty() or core.size()+limit>(LEGACY_DETAIL_INNER_LOW if low else LEGACY_DETAIL_INNER_NATIVE):
+		ranked_flora_stats.fallbacks+=1
+		for d in _legacy_stable_records(key,1):
+			if d.role in [5,6]:selected.append(d)
+		return selected
+	ranked_flora_stats.rank_candidates+=candidates.size()
+	var accepted:=0
+	for d in candidates:
+		var p:Vector2=d.p
+		if core.has(p):continue
+		ranked_flora_stats.source_candidates+=1
+		# Exact original tier2 source eligibility. All accepted nonflora
+		# still count against the same global rank cap before role filtering.
+		if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or not _is_clear(p) or world.in_lake(p.x,p.y):continue
+		if profile is IrishMappedTerrain and not profile.class_at(p) in [1,2,3,4,6,7,8,9,10,11,17,18,19,23]:continue
+		ranked_flora_stats.terrain_queries+=1
+		var h:=world.surface_fx_height(p.x,p.y)
+		var n:=profile.normal_at(p.x,p.y)
+		if n.y<.72:continue
+		var cover:Color
+		var altitude:=clampf((h-profile.valley_y)/profile.drop,0.0,1.35)
+		var broad:=geo.broad_noise.get_noise_2dv(p)
+		if is_instance_valid(geo.landcover):cover=geo.landcover.weights(p,h,n)
+		else:cover=geo._habitat(p,h,n).cover
+		var wet:float=clampf(cover.g+cover.b*.35 if stage==0 else cover.r+cover.b*.35,0.,1.)
+		var grove:=_grove(p)
+		var patch:=habitat_noise.get_noise_2dv(p)*.5+.5
+		var density:=clampf(.42+.30*patch+.22*wet-.75*cover.a+.13*grove,0.07,.88)*smoothstep(.72,.93,n.y)
+		if float(d.chance)>density:continue
+		accepted+=1
+		var heath:bool=stage==1 and altitude<.82 and cover.a<.55 and broad>-.25 and patch>.53
+		var fern:bool=altitude<(.58 if stage==0 else .38) and wet>.17 and cover.a<.38 and grove>.22 and patch>.43
+		var role:=0;var factor:=0.
+		# Other original base roles are only 0..4,7..9. For retained 5/6,
+		# overriding factor is exact; nonflora detail noise/pose is unused.
+		if fern and float(d.fade)<.13:
+			role=6;factor=lerpf(.45,.86,float(d.size))
+		elif heath and float(d.fade)<.24:
+			role=5;factor=lerpf(.67,1.20,float(d.size))
+		if role in [5,6]:
+			var root:=Vector3(p.x,h-.025,p.y)
+			var orientation:=Basis(Vector3.UP,float(d.yaw)).scaled(Vector3(factor*(1.45 if role<5 or role>=7 else 1.10),factor,factor*(1.45 if role<5 or role>=7 else 1.10)))
+			selected.append({"role":role,"p":p,"pose":Transform3D(orientation,root),"color":Color(float(d.hue),wet,float(d.fade),1.),"wet":wet,"patch":patch,"cover":cover,"grove":grove,"rank":d.rank})
+		if accepted>=limit:break
+	ranked_flora_stats.accepted_detail+=accepted
+	ranked_flora_stats.retained_flora+=selected.size()
+	return selected
 
 func _legacy_stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	if layer==0:return _stable_core_records(key)
@@ -603,7 +698,7 @@ func _legacy_stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	for d in records(key,2):
 		if not core.has(d.p):data.append(d)
 	data.sort_custom(func(a,b):return a.rank<b.rank)
-	data.resize(mini(data.size(),95 if low else 185))
+	data.resize(mini(data.size(),LEGACY_DETAIL_OUTER_LOW if low else LEGACY_DETAIL_OUTER_NATIVE))
 	return data
 
 func _stable_mesh(role:int,layer:int)->Mesh:
