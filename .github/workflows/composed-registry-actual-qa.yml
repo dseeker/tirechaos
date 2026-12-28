@@ -1,0 +1,239 @@
+name: Focused composed reversible registry actual native and Web
+on:
+  push:
+    branches: ['godot/future-v044-composed-registry-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  configure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_OUTPUT=$RUNNER_TEMP/composed-registry-evidence" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Pinned actual Godot and native extensions
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 godot/tools/install_voxel_tools.py --project godot
+          python3 godot/tools/install_terrain3d_pinned.py
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+      - name: Actual source import
+        run: |
+          set -euo pipefail
+          mkdir -p "$EXPERIMENTAL_OUTPUT"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$EXPERIMENTAL_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$EXPERIMENTAL_OUTPUT/import.log"
+      - name: Actual configure UI, dependency round trip and clean native exit (1280x720)
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/native-configure-profile"
+          dir="$profile/godot/app_userdata/Tire Chaos- Reforged"
+          mkdir -p "$dir"
+          printf '[format]\nversion=1\n[settings]\nmaster=0.65\n' > "$dir/tirechaos-settings.cfg"
+          XDG_DATA_HOME="$profile" timeout 800 xvfb-run -a -s '-screen 0 1280x720x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_composed_lifecycle_qa.gd -- --v04-world-preview --composed-qa-phase=configure-new 2>&1 | tee "$EXPERIMENTAL_OUTPUT/configure.log"
+          ! grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/configure.log"
+          cp "$dir/tirechaos-settings.cfg" "$EXPERIMENTAL_OUTPUT/actual-ui-settings.cfg"
+          (cd "$EXPERIMENTAL_OUTPUT"; sha256sum actual-ui-settings.cfg > actual-ui-settings.sha256)
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: composed-registry-configure
+          path: ${{ runner.temp }}/composed-registry-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  ordinary:
+    needs: configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_OUTPUT=$RUNNER_TEMP/composed-registry-evidence" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Pinned actual Godot and native extensions
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 godot/tools/install_voxel_tools.py --project godot
+          python3 godot/tools/install_terrain3d_pinned.py
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+      - name: Actual source import
+        run: |
+          set -euo pipefail
+          mkdir -p "$EXPERIMENTAL_OUTPUT"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$EXPERIMENTAL_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$EXPERIMENTAL_OUTPUT/import.log"
+      - uses: actions/download-artifact@v7
+        with:
+          name: composed-registry-configure
+          path: ${{ runner.temp }}/actual-composed-ui-profile
+      - name: Verify the exact preference bytes produced by prior real UI
+        run: |
+          (cd "$RUNNER_TEMP/actual-composed-ui-profile"; sha256sum -c actual-ui-settings.sha256)
+      - name: Actual restart, contradictory negatives, reset, defaults and clean exits at three sizes
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/ordinary-profile"
+          dir="$profile/godot/app_userdata/Tire Chaos- Reforged"
+          mkdir -p "$dir"
+          cp "$RUNNER_TEMP/actual-composed-ui-profile/actual-ui-settings.cfg" "$dir/tirechaos-settings.cfg"
+          failed=0
+          run_phase() {
+            local phase="$1" size="$2"; shift 2
+            local screen="${size}x24"
+            local rc=0
+            XDG_DATA_HOME="$profile" timeout 800 xvfb-run -a -s "-screen 0 $screen" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution "$size" --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_composed_lifecycle_qa.gd -- --v04-world-preview --composed-qa-phase="$phase" "$@" 2>&1 | tee "$EXPERIMENTAL_OUTPUT/$phase.log" || rc=$?
+            echo "$phase exit=$rc" | tee -a "$EXPERIMENTAL_OUTPUT/exit-status.txt"
+            if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/$phase.log"; then failed=1; fi
+          }
+          run_phase verify-new 960x540
+          run_phase negative 1440x540 --surface-fx-textured --no-surface-fx-textured --material-shard-tier --legacy-decorative-contact-mesh --stable-regional-ground-stream --legacy-ground-stream --hud-motion-review --no-hud-motion-review --real-carton-material --no-real-carton-material
+          rc=0
+          XDG_DATA_HOME="$profile" timeout 800 xvfb-run -a -s '-screen 0 1440x540x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1440x540 --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_features_layout_qa.gd -- --v04-world-preview 2>&1 | tee "$EXPERIMENTAL_OUTPUT/actual-layout-focus.log" || rc=$?
+          echo "layout-focus exit=$rc" | tee -a "$EXPERIMENTAL_OUTPUT/exit-status.txt"
+          if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/actual-layout-focus.log"; then failed=1; fi
+          run_phase reset-new 1280x720
+          run_phase defaults-new 960x540
+          exit "$failed"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: composed-registry-ordinary
+          path: ${{ runner.temp }}/composed-registry-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  swiss:
+    needs: configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_OUTPUT=$RUNNER_TEMP/composed-registry-evidence" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Pinned actual Godot and native extensions
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          python3 godot/tools/install_voxel_tools.py --project godot
+          python3 godot/tools/install_terrain3d_pinned.py
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+          echo "VK_ICD_FILENAMES=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp[^/]*\.json$' | head -1)" >> "$GITHUB_ENV"
+      - name: Actual source import
+        run: |
+          set -euo pipefail
+          mkdir -p "$EXPERIMENTAL_OUTPUT"
+          godot --headless --path godot --editor --import --quit 2>&1 | tee "$EXPERIMENTAL_OUTPUT/import.log"
+          ! grep -E 'SCRIPT ERROR: Parse Error|Failed to load script' "$EXPERIMENTAL_OUTPUT/import.log"
+      - uses: actions/download-artifact@v7
+        with:
+          name: composed-registry-configure
+          path: ${{ runner.temp }}/actual-composed-ui-profile
+      - name: Verify the exact preference bytes produced by prior real UI
+        run: |
+          (cd "$RUNNER_TEMP/actual-composed-ui-profile"; sha256sum -c actual-ui-settings.sha256)
+      - name: Matched actual Swiss source previews, real public G return and clean native process exit
+        run: |
+          set -euo pipefail
+          failed=0
+          for variant in default configured; do
+            profile="$RUNNER_TEMP/swiss-$variant-profile"
+            dir="$profile/godot/app_userdata/Tire Chaos- Reforged"
+            mkdir -p "$dir"
+            if [[ "$variant" == default ]]; then
+              printf '[format]\nversion=1\n[settings]\nmaster=0.65\n' > "$dir/tirechaos-settings.cfg"
+            else
+              cp "$RUNNER_TEMP/actual-composed-ui-profile/actual-ui-settings.cfg" "$dir/tirechaos-settings.cfg"
+            fi
+            rc=0
+            XDG_DATA_HOME="$profile" timeout 800 xvfb-run -a -s '-screen 0 960x540x24' godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 960x540 --audio-driver Dummy --fixed-fps 60 --script res://tests/experimental_composed_lifecycle_qa.gd -- --v04-world-preview --composed-qa-phase="swiss-$variant" 2>&1 | tee "$EXPERIMENTAL_OUTPUT/swiss-$variant.log" || rc=$?
+            echo "$variant exit=$rc" | tee -a "$EXPERIMENTAL_OUTPUT/exit-status.txt"
+            if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR|FAIL ' "$EXPERIMENTAL_OUTPUT/swiss-$variant.log"; then failed=1; fi
+          done
+          for kind in REGISTERED LIVE; do
+            baseline="$(awk -v k="$kind" '$1=="SWISS" && $2==k && $3=="TARGET" && $4=="HASH" {print $5}' "$EXPERIMENTAL_OUTPUT/swiss-default.log")"
+            candidate="$(awk -v k="$kind" '$1=="SWISS" && $2==k && $3=="TARGET" && $4=="HASH" {print $5}' "$EXPERIMENTAL_OUTPUT/swiss-configured.log")"
+            echo "$kind baseline=$baseline candidate=$candidate" | tee -a "$EXPERIMENTAL_OUTPUT/paired-hashes.txt"
+            [[ -n "$baseline" && "$baseline" == "$candidate" ]] || failed=1
+          done
+          diff <(grep '^SWISS SELECTED SOURCE ' "$EXPERIMENTAL_OUTPUT/swiss-default.log") <(grep '^SWISS SELECTED SOURCE ' "$EXPERIMENTAL_OUTPUT/swiss-configured.log") || failed=1
+          exit "$failed"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: composed-registry-swiss
+          path: ${{ runner.temp }}/composed-registry-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "EXPERIMENTAL_OUTPUT=$RUNNER_TEMP/composed-registry-evidence" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Actual separate exported WebGL game, no native extension
+        run: |
+          set -euo pipefail
+          mkdir -p "$EXPERIMENTAL_OUTPUT"
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/composed-web-dist" --stage-dir "$RUNNER_TEMP/composed-web-stage"
+          test ! -d "$RUNNER_TEMP/composed-web-stage/addons/terrain_3d"
+          test ! -d "$RUNNER_TEMP/composed-web-stage/addons/zylann.voxel"
+          sha256sum "$RUNNER_TEMP/composed-web-dist/"*.pck > "$EXPERIMENTAL_OUTPUT/actual-pck.sha256"
+      - name: Install actual browser input test runner
+        run: |
+          python3 -m venv "$RUNNER_TEMP/composed-web-venv"
+          "$RUNNER_TEMP/composed-web-venv/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then "$RUNNER_TEMP/composed-web-venv/bin/python" -m playwright install chromium; fi
+      - name: Natural earned career, actual new settings, dependency and genuine persisted save hash across reloads
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/composed-web-venv/bin/python" godot/tools/test_experimental_earned_career_web.py --dist "$RUNNER_TEMP/composed-web-dist" --out "$EXPERIMENTAL_OUTPUT" | tee "$EXPERIMENTAL_OUTPUT/actual-browser.log"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: composed-registry-browser
+          path: ${{ runner.temp }}/composed-registry-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
