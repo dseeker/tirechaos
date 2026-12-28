@@ -1,0 +1,1309 @@
+{
+  "candidate_count": 18,
+  "candidates": [
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        -22.0,
+        -46.0
+      ],
+      "distance_from_old_site_m": 16.1245154965971,
+      "exact_min_y": 72.23567199707031,
+      "floor_y": 72.94312286376953,
+      "footprint_m": [
+        8,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7074508666992188,
+      "old_site": [
+        -8,
+        -54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          -26.0,
+          -48.0,
+          72.4730453491211
+        ],
+        [
+          -24.0,
+          -48.0,
+          72.5383071899414
+        ],
+        [
+          -22.0,
+          -48.0,
+          72.5268325805664
+        ],
+        [
+          -20.0,
+          -48.0,
+          72.44766235351562
+        ],
+        [
+          -18.0,
+          -48.0,
+          72.23567199707031
+        ],
+        [
+          -18.0,
+          -46.0,
+          72.43622589111328
+        ],
+        [
+          -18.0,
+          -44.0,
+          72.54501342773438
+        ],
+        [
+          -20.0,
+          -44.0,
+          72.81922149658203
+        ],
+        [
+          -22.0,
+          -44.0,
+          72.91888427734375
+        ],
+        [
+          -24.0,
+          -44.0,
+          72.94312286376953
+        ],
+        [
+          -26.0,
+          -44.0,
+          72.89500427246094
+        ],
+        [
+          -26.0,
+          -46.0,
+          72.72575378417969
+        ]
+      ],
+      "physical_collision": false,
+      "primary": true,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        -28.0,
+        -38.0
+      ],
+      "distance_from_old_site_m": 25.612496949731394,
+      "exact_min_y": 72.6496810913086,
+      "floor_y": 72.97502899169922,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.325347900390625,
+      "old_site": [
+        -8,
+        -54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          -30.0,
+          -40.0,
+          72.70894622802734
+        ],
+        [
+          -28.0,
+          -40.0,
+          72.87327575683594
+        ],
+        [
+          -26.0,
+          -40.0,
+          72.97502899169922
+        ],
+        [
+          -26.0,
+          -38.0,
+          72.8993148803711
+        ],
+        [
+          -26.0,
+          -36.0,
+          72.93450927734375
+        ],
+        [
+          -28.0,
+          -36.0,
+          72.88612365722656
+        ],
+        [
+          -30.0,
+          -36.0,
+          72.77023315429688
+        ],
+        [
+          -30.0,
+          -38.0,
+          72.6496810913086
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        -28.0,
+        -30.0
+      ],
+      "distance_from_old_site_m": 31.240998703626616,
+      "exact_min_y": 73.14839935302734,
+      "floor_y": 73.55252838134766,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.4041290283203125,
+      "old_site": [
+        -8,
+        -54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          -30.0,
+          -32.0,
+          73.1574478149414
+        ],
+        [
+          -28.0,
+          -32.0,
+          73.19108581542969
+        ],
+        [
+          -26.0,
+          -32.0,
+          73.14839935302734
+        ],
+        [
+          -26.0,
+          -30.0,
+          73.28964233398438
+        ],
+        [
+          -26.0,
+          -28.0,
+          73.41555786132812
+        ],
+        [
+          -28.0,
+          -28.0,
+          73.52606201171875
+        ],
+        [
+          -30.0,
+          -28.0,
+          73.55252838134766
+        ],
+        [
+          -30.0,
+          -30.0,
+          73.36882781982422
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "equipment cabinet"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        84.0,
+        64.0
+      ],
+      "distance_from_old_site_m": 39.81205847478876,
+      "exact_min_y": 46.2945442199707,
+      "floor_y": 46.9837760925293,
+      "footprint_m": [
+        8,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.6892318725585938,
+      "old_site": [
+        45,
+        56
+      ],
+      "perimeter_xyz_ground": [
+        [
+          80.0,
+          62.0,
+          46.774925231933594
+        ],
+        [
+          82.0,
+          62.0,
+          46.51087951660156
+        ],
+        [
+          84.0,
+          62.0,
+          46.376956939697266
+        ],
+        [
+          86.0,
+          62.0,
+          46.3316650390625
+        ],
+        [
+          88.0,
+          62.0,
+          46.2945442199707
+        ],
+        [
+          88.0,
+          64.0,
+          46.42698287963867
+        ],
+        [
+          88.0,
+          66.0,
+          46.601707458496094
+        ],
+        [
+          86.0,
+          66.0,
+          46.88565444946289
+        ],
+        [
+          84.0,
+          66.0,
+          46.80654525756836
+        ],
+        [
+          82.0,
+          66.0,
+          46.774810791015625
+        ],
+        [
+          80.0,
+          66.0,
+          46.9837760925293
+        ],
+        [
+          80.0,
+          64.0,
+          46.73388671875
+        ]
+      ],
+      "physical_collision": false,
+      "primary": true,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        46.0,
+        52.0
+      ],
+      "distance_from_old_site_m": 4.123105625617661,
+      "exact_min_y": 56.653038024902344,
+      "floor_y": 57.349388122558594,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.69635009765625,
+      "old_site": [
+        45,
+        56
+      ],
+      "perimeter_xyz_ground": [
+        [
+          44.0,
+          50.0,
+          57.29851531982422
+        ],
+        [
+          46.0,
+          50.0,
+          57.02285385131836
+        ],
+        [
+          48.0,
+          50.0,
+          56.66532897949219
+        ],
+        [
+          48.0,
+          52.0,
+          56.653038024902344
+        ],
+        [
+          48.0,
+          54.0,
+          56.667518615722656
+        ],
+        [
+          46.0,
+          54.0,
+          57.07658386230469
+        ],
+        [
+          44.0,
+          54.0,
+          57.349388122558594
+        ],
+        [
+          44.0,
+          52.0,
+          57.31240463256836
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        34.0,
+        56.0
+      ],
+      "distance_from_old_site_m": 11.0,
+      "exact_min_y": 59.59151840209961,
+      "floor_y": 60.33427429199219,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7427558898925781,
+      "old_site": [
+        45,
+        56
+      ],
+      "perimeter_xyz_ground": [
+        [
+          32.0,
+          54.0,
+          59.7734260559082
+        ],
+        [
+          34.0,
+          54.0,
+          59.727012634277344
+        ],
+        [
+          36.0,
+          54.0,
+          59.59151840209961
+        ],
+        [
+          36.0,
+          56.0,
+          59.91929244995117
+        ],
+        [
+          36.0,
+          58.0,
+          60.25413513183594
+        ],
+        [
+          34.0,
+          58.0,
+          60.30341339111328
+        ],
+        [
+          32.0,
+          58.0,
+          60.33427429199219
+        ],
+        [
+          32.0,
+          56.0,
+          60.05281066894531
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "equipment cabinet"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        136.0,
+        -86.0
+      ],
+      "distance_from_old_site_m": 40.45985664828782,
+      "exact_min_y": 29.281837463378906,
+      "floor_y": 29.99953842163086,
+      "footprint_m": [
+        8,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7177009582519531,
+      "old_site": [
+        110,
+        -55
+      ],
+      "perimeter_xyz_ground": [
+        [
+          132.0,
+          -88.0,
+          29.281837463378906
+        ],
+        [
+          134.0,
+          -88.0,
+          29.481712341308594
+        ],
+        [
+          136.0,
+          -88.0,
+          29.72563934326172
+        ],
+        [
+          138.0,
+          -88.0,
+          29.984882354736328
+        ],
+        [
+          140.0,
+          -88.0,
+          29.962533950805664
+        ],
+        [
+          140.0,
+          -86.0,
+          29.759668350219727
+        ],
+        [
+          140.0,
+          -84.0,
+          29.538164138793945
+        ],
+        [
+          138.0,
+          -84.0,
+          29.726703643798828
+        ],
+        [
+          136.0,
+          -84.0,
+          29.8167724609375
+        ],
+        [
+          134.0,
+          -84.0,
+          29.908489227294922
+        ],
+        [
+          132.0,
+          -84.0,
+          29.99953842163086
+        ],
+        [
+          132.0,
+          -86.0,
+          29.530790328979492
+        ]
+      ],
+      "physical_collision": false,
+      "primary": true,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        108.0,
+        -54.0
+      ],
+      "distance_from_old_site_m": 2.23606797749979,
+      "exact_min_y": 41.32668685913086,
+      "floor_y": 42.03290939331055,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7062225341796875,
+      "old_site": [
+        110,
+        -55
+      ],
+      "perimeter_xyz_ground": [
+        [
+          106.0,
+          -56.0,
+          41.664520263671875
+        ],
+        [
+          108.0,
+          -56.0,
+          41.53466796875
+        ],
+        [
+          110.0,
+          -56.0,
+          41.32668685913086
+        ],
+        [
+          110.0,
+          -54.0,
+          41.5161018371582
+        ],
+        [
+          110.0,
+          -52.0,
+          41.71131896972656
+        ],
+        [
+          108.0,
+          -52.0,
+          41.867591857910156
+        ],
+        [
+          106.0,
+          -52.0,
+          42.03290939331055
+        ],
+        [
+          106.0,
+          -54.0,
+          41.8444938659668
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        116.0,
+        -50.0
+      ],
+      "distance_from_old_site_m": 7.810249675906654,
+      "exact_min_y": 40.72902297973633,
+      "floor_y": 41.51901626586914,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7899932861328125,
+      "old_site": [
+        110,
+        -55
+      ],
+      "perimeter_xyz_ground": [
+        [
+          114.0,
+          -52.0,
+          41.22031021118164
+        ],
+        [
+          116.0,
+          -52.0,
+          41.008522033691406
+        ],
+        [
+          118.0,
+          -52.0,
+          40.72902297973633
+        ],
+        [
+          118.0,
+          -50.0,
+          40.90504455566406
+        ],
+        [
+          118.0,
+          -48.0,
+          41.01799774169922
+        ],
+        [
+          116.0,
+          -48.0,
+          41.273006439208984
+        ],
+        [
+          114.0,
+          -48.0,
+          41.51901626586914
+        ],
+        [
+          114.0,
+          -50.0,
+          41.392276763916016
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "equipment cabinet"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        166.0,
+        54.0
+      ],
+      "distance_from_old_site_m": 14.0,
+      "exact_min_y": 26.285621643066406,
+      "floor_y": 27.037439346313477,
+      "footprint_m": [
+        8,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7518177032470703,
+      "old_site": [
+        180,
+        54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          162.0,
+          52.0,
+          26.732580184936523
+        ],
+        [
+          164.0,
+          52.0,
+          26.613868713378906
+        ],
+        [
+          166.0,
+          52.0,
+          26.50679588317871
+        ],
+        [
+          168.0,
+          52.0,
+          26.40632438659668
+        ],
+        [
+          170.0,
+          52.0,
+          26.285621643066406
+        ],
+        [
+          170.0,
+          54.0,
+          26.46346092224121
+        ],
+        [
+          170.0,
+          56.0,
+          26.658876419067383
+        ],
+        [
+          168.0,
+          56.0,
+          26.7861385345459
+        ],
+        [
+          166.0,
+          56.0,
+          26.879283905029297
+        ],
+        [
+          164.0,
+          56.0,
+          26.959022521972656
+        ],
+        [
+          162.0,
+          56.0,
+          27.037439346313477
+        ],
+        [
+          162.0,
+          54.0,
+          26.890338897705078
+        ]
+      ],
+      "physical_collision": false,
+      "primary": true,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        174.0,
+        62.0
+      ],
+      "distance_from_old_site_m": 10.0,
+      "exact_min_y": 26.481576919555664,
+      "floor_y": 27.27267837524414,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7911014556884766,
+      "old_site": [
+        180,
+        54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          172.0,
+          60.0,
+          26.89811134338379
+        ],
+        [
+          174.0,
+          60.0,
+          26.710342407226562
+        ],
+        [
+          176.0,
+          60.0,
+          26.481576919555664
+        ],
+        [
+          176.0,
+          62.0,
+          26.680288314819336
+        ],
+        [
+          176.0,
+          64.0,
+          26.876996994018555
+        ],
+        [
+          174.0,
+          64.0,
+          27.099014282226562
+        ],
+        [
+          172.0,
+          64.0,
+          27.27267837524414
+        ],
+        [
+          172.0,
+          62.0,
+          27.08797264099121
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        166.0,
+        46.0
+      ],
+      "distance_from_old_site_m": 16.1245154965971,
+      "exact_min_y": 25.529264450073242,
+      "floor_y": 26.28942108154297,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7601566314697266,
+      "old_site": [
+        180,
+        54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          164.0,
+          44.0,
+          25.950422286987305
+        ],
+        [
+          166.0,
+          44.0,
+          25.7478084564209
+        ],
+        [
+          168.0,
+          44.0,
+          25.529264450073242
+        ],
+        [
+          168.0,
+          46.0,
+          25.783493041992188
+        ],
+        [
+          168.0,
+          48.0,
+          26.013395309448242
+        ],
+        [
+          166.0,
+          48.0,
+          26.161592483520508
+        ],
+        [
+          164.0,
+          48.0,
+          26.28942108154297
+        ],
+        [
+          164.0,
+          46.0,
+          26.127134323120117
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "equipment cabinet"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        244.0,
+        -54.0
+      ],
+      "distance_from_old_site_m": 0.0,
+      "exact_min_y": 12.130338668823242,
+      "floor_y": 12.546077728271484,
+      "footprint_m": [
+        8,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.4157390594482422,
+      "old_site": [
+        244,
+        -54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          240.0,
+          -56.0,
+          12.301689147949219
+        ],
+        [
+          242.0,
+          -56.0,
+          12.33268928527832
+        ],
+        [
+          244.0,
+          -56.0,
+          12.38899040222168
+        ],
+        [
+          246.0,
+          -56.0,
+          12.463014602661133
+        ],
+        [
+          248.0,
+          -56.0,
+          12.546077728271484
+        ],
+        [
+          248.0,
+          -54.0,
+          12.384292602539062
+        ],
+        [
+          248.0,
+          -52.0,
+          12.23262882232666
+        ],
+        [
+          246.0,
+          -52.0,
+          12.18609619140625
+        ],
+        [
+          244.0,
+          -52.0,
+          12.149454116821289
+        ],
+        [
+          242.0,
+          -52.0,
+          12.130338668823242
+        ],
+        [
+          240.0,
+          -52.0,
+          12.135110855102539
+        ],
+        [
+          240.0,
+          -54.0,
+          12.207488059997559
+        ]
+      ],
+      "physical_collision": false,
+      "primary": true,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        244.0,
+        -46.0
+      ],
+      "distance_from_old_site_m": 8.0,
+      "exact_min_y": 11.7857666015625,
+      "floor_y": 12.012072563171387,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.22630596160888672,
+      "old_site": [
+        244,
+        -54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          242.0,
+          -48.0,
+          12.012072563171387
+        ],
+        [
+          244.0,
+          -48.0,
+          11.976786613464355
+        ],
+        [
+          246.0,
+          -48.0,
+          11.959660530090332
+        ],
+        [
+          246.0,
+          -46.0,
+          11.866480827331543
+        ],
+        [
+          246.0,
+          -44.0,
+          11.7857666015625
+        ],
+        [
+          244.0,
+          -44.0,
+          11.884142875671387
+        ],
+        [
+          242.0,
+          -44.0,
+          12.00009536743164
+        ],
+        [
+          242.0,
+          -46.0,
+          11.99244213104248
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        244.0,
+        -62.0
+      ],
+      "distance_from_old_site_m": 8.0,
+      "exact_min_y": 12.60447883605957,
+      "floor_y": 13.134302139282227,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.5298233032226562,
+      "old_site": [
+        244,
+        -54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          242.0,
+          -64.0,
+          12.92809772491455
+        ],
+        [
+          244.0,
+          -64.0,
+          13.02309513092041
+        ],
+        [
+          246.0,
+          -64.0,
+          13.134302139282227
+        ],
+        [
+          246.0,
+          -62.0,
+          12.959969520568848
+        ],
+        [
+          246.0,
+          -60.0,
+          12.784900665283203
+        ],
+        [
+          244.0,
+          -60.0,
+          12.687110900878906
+        ],
+        [
+          242.0,
+          -60.0,
+          12.60447883605957
+        ],
+        [
+          242.0,
+          -62.0,
+          12.758452415466309
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "equipment cabinet"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        278.0,
+        48.0
+      ],
+      "distance_from_old_site_m": 20.8806130178211,
+      "exact_min_y": 5.329617977142334,
+      "floor_y": 5.957644939422607,
+      "footprint_m": [
+        8,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.6280269622802734,
+      "old_site": [
+        298,
+        54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          274.0,
+          46.0,
+          5.401965618133545
+        ],
+        [
+          276.0,
+          46.0,
+          5.329617977142334
+        ],
+        [
+          278.0,
+          46.0,
+          5.358519077301025
+        ],
+        [
+          280.0,
+          46.0,
+          5.499655246734619
+        ],
+        [
+          282.0,
+          46.0,
+          5.744729518890381
+        ],
+        [
+          282.0,
+          48.0,
+          5.821703910827637
+        ],
+        [
+          282.0,
+          50.0,
+          5.957644939422607
+        ],
+        [
+          280.0,
+          50.0,
+          5.711294174194336
+        ],
+        [
+          278.0,
+          50.0,
+          5.573294639587402
+        ],
+        [
+          276.0,
+          50.0,
+          5.530459403991699
+        ],
+        [
+          274.0,
+          50.0,
+          5.587265968322754
+        ],
+        [
+          274.0,
+          48.0,
+          5.460081100463867
+        ]
+      ],
+      "physical_collision": false,
+      "primary": true,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        322.0,
+        58.0
+      ],
+      "distance_from_old_site_m": 24.331050121192877,
+      "exact_min_y": 23.477088928222656,
+      "floor_y": 23.87318992614746,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.3961009979248047,
+      "old_site": [
+        298,
+        54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          320.0,
+          56.0,
+          23.477088928222656
+        ],
+        [
+          322.0,
+          56.0,
+          23.65781593322754
+        ],
+        [
+          324.0,
+          56.0,
+          23.816381454467773
+        ],
+        [
+          324.0,
+          58.0,
+          23.85725975036621
+        ],
+        [
+          324.0,
+          60.0,
+          23.87318992614746
+        ],
+        [
+          322.0,
+          60.0,
+          23.757644653320312
+        ],
+        [
+          320.0,
+          60.0,
+          23.6123104095459
+        ],
+        [
+          320.0,
+          58.0,
+          23.54842758178711
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "service module"
+    },
+    {
+      "all_posts_measured_source": false,
+      "center": [
+        322.0,
+        50.0
+      ],
+      "distance_from_old_site_m": 24.331050121192877,
+      "exact_min_y": 22.984769821166992,
+      "floor_y": 23.70178985595703,
+      "footprint_m": [
+        4,
+        4
+      ],
+      "height_domain": "authored transition; not measured quarry structure",
+      "max_perimeter_skirt_m": 0.7170200347900391,
+      "old_site": [
+        298,
+        54
+      ],
+      "perimeter_xyz_ground": [
+        [
+          320.0,
+          48.0,
+          22.984769821166992
+        ],
+        [
+          322.0,
+          48.0,
+          23.261554718017578
+        ],
+        [
+          324.0,
+          48.0,
+          23.498472213745117
+        ],
+        [
+          324.0,
+          50.0,
+          23.614524841308594
+        ],
+        [
+          324.0,
+          52.0,
+          23.70178985595703
+        ],
+        [
+          322.0,
+          52.0,
+          23.50181007385254
+        ],
+        [
+          320.0,
+          52.0,
+          23.277223587036133
+        ],
+        [
+          320.0,
+          50.0,
+          23.145326614379883
+        ]
+      ],
+      "physical_collision": false,
+      "primary": false,
+      "type": "equipment cabinet"
+    }
+  ],
+  "clearance_m": 4,
+  "largest_candidate_skirt_m": 0.7911014556884766,
+  "max_distance_m": 64,
+  "max_footprint_relief_m": 0.8,
+  "measured_count": 0,
+  "no_height_edits": true,
+  "notes": "Fictional compact modular yard visuals, not real structures or exact site plan. Measured mask describes terrain only. Existing interior collider-supported pads cannot be hidden; separate material/stepped facing must keep physical envelope readable. No gameplay or runtime changes. Primary set of six compact objects, one per old shed; twelve alternatives retained but not automatically instantiated. All near-course placements are authored transition terrain, not actual building locations.",
+  "old_shed_count": 6,
+  "optional_candidates_count": 12,
+  "patch_sha256": "5c6d42aef27158eb998d40085274682db4e6ac327c871cbf396ccae196217a4a",
+  "primary_count": 6,
+  "rejected": [],
+  "schema": "tire-chaos-guber-compact-yard-source-plan-v1",
+  "source_only_nonplayable": true
+}
