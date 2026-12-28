@@ -10,6 +10,7 @@ const PLAN_SHA := "b11921a987c87f666b3c12c30eb6bbd934d4fbb73a65f3759e689b46ea702
 const VERTICES := 252916
 const TRIANGLES := 504216
 const Compact := preload("res://scripts/industrial_quarry_preview_adapter.gd")
+const OuterRing := preload("res://scripts/industrial_quarry_outer_ring_preview.gd")
 
 static func build(parent: Node3D, old_height: Callable, old_normal: Callable, ground: Material, wall: Material, roof: Material, footing: Material) -> Node3D:
 	if not START in OS.get_cmdline_user_args() or OS.has_feature("web") or not Compact.FEATURE in OS.get_cmdline_user_args(): return null
@@ -59,5 +60,8 @@ static func build(parent: Node3D, old_height: Callable, old_normal: Callable, gr
 	st.generate_tangents()
 	var terrain := MeshInstance3D.new(); terrain.name="ExteriorSourceOnlyVisual"; terrain.mesh=st.commit(); terrain.material_override=ground
 	terrain.set_meta("measured_2m_samples",counts[2]); terrain.set_meta("authored_near_samples",counts[3]); terrain.set_meta("actual_source_edge_blend_samples",counts[4]); terrain.set_meta("measured_10m_samples",counts[5]); terrain.set_meta("outer_authored_horizon",false)
-	scratch.add_child(terrain); scratch.add_to_group("industrial_exterior_render_only"); parent.add_child(scratch)
+	scratch.add_child(terrain)
+	# Independent opt-in. Absent/missing/corrupt extension retains exact inner review.
+	if OuterRing.build(scratch,v,n,uv,ground)!=null:scratch.set_meta("measured_outer_ring_active",true)
+	scratch.add_to_group("industrial_exterior_render_only"); parent.add_child(scratch)
 	return scratch
