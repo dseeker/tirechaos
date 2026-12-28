@@ -4,6 +4,7 @@ extends RigidBody3D
 ## deformation. The rigid cylinder collider does not physically crumple.
 signal solver_contact(data:Dictionary)
 const FLAG="--career-moving-props"
+const CratePanelArt=preload("res://scripts/career_crate_panel_art.gd")
 const BARREL_RADIUS=.42
 const BARREL_HEIGHT=1.0
 const BARREL_MASS=19.0
@@ -78,7 +79,7 @@ func setup(barrel:bool,material:Material)->void:
 		add_child(shell);rebuild_shell()
 	else:
 		for panel in crate_panels():
-			var mesh:=BoxMesh.new();mesh.size=panel.size
+			var mesh:=CratePanelArt.mesh_for(panel.size)
 			var v:=MeshInstance3D.new();v.mesh=mesh;v.position=panel.offset;v.material_override=material;add_child(v)
 
 func bind_sources(tire:RigidBody3D,debris:Node3D)->void:
@@ -252,7 +253,7 @@ func fracture(data:Dictionary,parent:Node3D,runtime:RefCounted=null)->Dictionary
 		body.contact_monitor=true;body.max_contacts_reported=8
 		body.physics_material_override=physics_material_override
 		var c:=CollisionShape3D.new();var box:=BoxShape3D.new();box.size=panel.size-Vector3.ONE*.002;c.shape=box;body.add_child(c)
-		var visual:=MeshInstance3D.new();var mesh:=BoxMesh.new();mesh.size=panel.size;visual.mesh=mesh;visual.material_override=original_material;body.add_child(visual)
+		var visual:=MeshInstance3D.new();visual.mesh=CratePanelArt.mesh_for(panel.size);visual.material_override=original_material;body.add_child(visual)
 		parent.add_child(body)
 		var r:=p.basis*Vector3(panel.offset)
 		body.global_transform=Transform3D(p.basis,p.origin+r)
