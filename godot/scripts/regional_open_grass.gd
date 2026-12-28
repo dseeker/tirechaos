@@ -17,6 +17,9 @@ var trails:OpenGrassTreadAtlas
 var clock:=0.
 var contact_ground:ShaderMaterial
 var ground_contact_requested:=false
+var leaf_albedo_requested:=false
+var leaf_albedo:Texture2D
+const LEAF_ALBEDO_PATH:="res://assets/irish_surface/open_grass_leaf_albedo.png"
 var total_candidate_queries:=0
 var exact_root_queries:=0
 func configure(owner:Node)->void:
@@ -50,6 +53,16 @@ func configure(owner:Node)->void:
   material.set_shader_parameter("dry_color",Color(.50,.48,.28) if stage==0 else Color(.57,.53,.32))
   material.set_shader_parameter("blade_height",(.165 if stage==0 else .19) if low else (.175 if stage==0 else .23))
   material.set_shader_parameter("blade_width",.014 if not low else .015)
+ # Actual photographic leaf texture: independently opt-in/negative wins.
+ # No geometry, placement, contact atlas or source lighting changes.
+ leaf_albedo_requested="--open-grass-leaf-albedo" in args and not "--no-open-grass-leaf-albedo" in args
+ if leaf_albedo_requested and ResourceLoader.exists(LEAF_ALBEDO_PATH):
+  leaf_albedo=load(LEAF_ALBEDO_PATH) as Texture2D
+  if leaf_albedo!=null and leaf_albedo.get_size()==Vector2(32,256):
+   material.set_shader_parameter("leaf_albedo_texture",leaf_albedo)
+   material.set_shader_parameter("leaf_source_mean",Color(.4761915,.5063328,.3426212))
+   material.set_shader_parameter("leaf_albedo_enabled",true)
+  else:leaf_albedo=null
 func _bind_contact_ground()->void:
  contact_ground.set_shader_parameter("page_index",trails.page_index_texture)
  contact_ground.set_shader_parameter("page_index_min",Vector2(trails.page_index_min))
@@ -133,4 +146,4 @@ func step(delta:float,eye:Vector3)->void:
   contact_ground.set_shader_parameter("trail_now",trails.now)
   contact_ground.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 func snapshot()->Dictionary:
- return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
+ return {"enabled":true,"ground_contact_requested":ground_contact_requested,"ground_contact_active":is_instance_valid(contact_ground) and bool(contact_ground.get_shader_parameter("open_grass_ground_contact")),"ground_contact_shader":contact_ground.shader.resource_path if is_instance_valid(contact_ground) else "","leaf_albedo_requested":leaf_albedo_requested,"leaf_albedo_active":is_instance_valid(leaf_albedo) and bool(material.get_shader_parameter("leaf_albedo_enabled")),"leaf_albedo_path":leaf_albedo.resource_path if is_instance_valid(leaf_albedo) else "","upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}

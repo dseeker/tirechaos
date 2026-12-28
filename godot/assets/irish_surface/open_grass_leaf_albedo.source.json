@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "asset": "Poly Haven Grass Medium 02",
+  "source_url": "https://polyhaven.com/a/grass_medium_02",
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "original_diffuse_md5": "4bb5230e09358d60dd767331685b2d36",
+  "original_alpha_md5": "b231cd6a1b5eb7ae21e7c2e626f8318c",
+  "source_derivative": "grass_medium_02_color.png",
+  "source_derivative_sha256": "8e3cac3d23ea6103a698c1b51bb6dec2886494aa9f9030ef15392a44d68d63e2",
+  "existing_source_notice": "README.md and source-hashes.txt",
+  "source_component_bbox_xywh": [
+    288,
+    942,
+    507,
+    50
+  ],
+  "component_connectivity": 4,
+  "component_alpha_threshold_exclusive": 160,
+  "component_texels": 10150,
+  "valid_alpha_threshold_inclusive": 235,
+  "valid_max_rgb_threshold_exclusive": 45,
+  "valid_component_texels": 9259,
+  "source_x_range_inclusive": [
+    289,
+    793
+  ],
+  "mapping": "UV.y root rightmost x to tip leftmost x; UV.x central 14 through 86 percent of valid vertical interval. Exact nearest valid source x and y; no filtering, color invention, alpha padding or repaint. Existing blade mesh defines silhouette.",
+  "output_size": [
+    32,
+    256
+  ],
+  "output_sha256": "3c1bae324c8523f893a614e8cacdf6130d84190a0f046da8f773323dbde58c5c",
+  "output_rgb_pixel_sha256": "dcd7516a1855aa78880ff49835adff0d8b26a6d2dcce88877abdba0bb519e89e",
+  "source_coordinate_le_u16_sha256": "83f4a27343c41b8f7d9b2cc8c7129aa7f350a6817cdd0fec0977ba5a36c8de5c",
+  "unique_source_texels": 3450,
+  "output_mean_rgb_0_255": [
+    121.4288330078125,
+    129.1148681640625,
+    87.368408203125
+  ],
+  "all_output_pixels_match_valid_source": true,
+  "witnesses": [
+    {
+      "out_xy": [
+        0,
+        0
+      ],
+      "source_xy": [
+        793,
+        984
+      ],
+      "rgb": [
+        87,
+        80,
+        70
+      ]
+    },
+    {
+      "out_xy": [
+        16,
+        32
+      ],
+      "source_xy": [
+        730,
+        975
+      ],
+      "rgb": [
+        114,
+        127,
+        84
+      ]
+    },
+    {
+      "out_xy": [
+        8,
+        128
+      ],
+      "source_xy": [
+        540,
+        958
+      ],
+      "rgb": [
+        124,
+        137,
+        91
+      ]
+    },
+    {
+      "out_xy": [
+        31,
+        200
+      ],
+      "source_xy": [
+        398,
+        954
+      ],
+      "rgb": [
+        153,
+        138,
+        83
+      ]
+    },
+    {
+      "out_xy": [
+        16,
+        255
+      ],
+      "source_xy": [
+        289,
+        978
+      ],
+      "rgb": [
+        127,
+        118,
+        113
+      ]
+    }
+  ]
+}

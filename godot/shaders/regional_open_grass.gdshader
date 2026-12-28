@@ -20,6 +20,12 @@ uniform vec3 stream_camera;
 uniform vec2 core_fade=vec2(40.,54.);
 uniform vec2 detail_fade=vec2(12.,21.);
 uniform vec2 close_fade=vec2(7.,13.);
+// Actual connected photographed Grass Medium 02 leaf albedo derivative.
+// This extra detail remains independently reversible and near-camera only.
+uniform bool leaf_albedo_enabled=false;
+uniform sampler2D leaf_albedo_texture:source_color,repeat_disable,filter_linear_mipmap;
+uniform vec3 leaf_source_mean:source_color=vec3(.4761915,.5063328,.3426212);
+
 #include "res://shaders/open_grass_contact_lookup.gdshaderinc"
 varying float t;
 varying float dry;
@@ -27,6 +33,7 @@ varying float cover;
 varying float shade;
 varying float hue;
 varying float pressed;
+varying float leaf_detail;
 float hash(vec2 p) {
  vec3 q=fract(vec3(p.xyx)*.1031);
  q+=dot(q,q.yzx+33.33);
@@ -42,6 +49,7 @@ void vertex(){
  float layer=INSTANCE_CUSTOM.a*2.;
  vec2 limits=layer<.5?core_fade:(layer<1.5?detail_fade:close_fade);
  float d=distance(root.xz,stream_camera.xz);
+ leaf_detail=1.0-smoothstep(8.0,18.0,d);
  // The original V3 stable stratum visibility envelope. Never select a
  // different root or LOD due to the actual camera's facing/direction.
  float remain=1.-smoothstep(limits.x,limits.y,d);
@@ -98,6 +106,21 @@ void fragment(){
  vec3 tip=mix(tip_color,dry_color,dry);
  vec3 c=mix(root_color,tip,smoothstep(0.,.85,t));
  ALBEDO=mix(mix(root_color,tip,.45),c,clamp(cover*1.5,0.,1.))*shade*mix(.91,1.09,hue);
+ if(leaf_albedo_enabled){
+  // Existing real mesh UV.y is physiological root-to-tip; alternate the
+  // transverse UV with the existing deterministic hue to avoid one repeat.
+  vec2 leaf_uv=vec2(mix(UV.x,1.0-UV.x,step(.5,hue)),t);
+  vec2 dx=dFdx(leaf_uv),dy=dFdy(leaf_uv);
+  if(leaf_detail>.001){
+   vec3 real_leaf=textureGrad(leaf_albedo_texture,leaf_uv,dx,dy).rgb;
+   // Preserve the established overall local palette and moisture while
+   // retaining actual relative photographed leaf reflectance/veins. No
+   // procedural micro-noise, generated normal or new silhouette.
+   vec3 relative=clamp(real_leaf/max(leaf_source_mean,vec3(.02)),vec3(.52),vec3(1.48));
+   ALBEDO*=mix(vec3(1.),relative,.65*leaf_detail*(1.-dry*.4));
+  }
+ }
+
  AO=mix(.65,1.,smoothstep(0.,.7,t));
  AO_LIGHT_AFFECT=.8;
  // Built-in V3 diffuse and backlight produce consistent native/GL
