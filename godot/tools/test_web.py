@@ -316,6 +316,35 @@ def main():
                     assert garage['garage_selected_stage']==0,garage
                     assert garage['garage_available_stages']==[True,False,False,False,False,False],garage
                     page.screenshot(path=str(args.out/'02c-garage.png'),timeout=120000)
+                    if args.world_preview_full:
+                        # Exported Compatibility renderer: real pointer activates
+                        # actual visible Detail / True Scale; read-only QA status.
+                        assert garage['controller_menu_active'] is False,garage
+                        initial=garage['garage_detail'];studio=initial['actual_studio']
+                        assert initial['enabled'] is True and initial['active'] is False and 'TRUE SCALE' in initial['label'],initial
+                        assert studio['detail'] is False and studio['scale']==[1,1,1] and math.isclose(studio['fov'],46,abs_tol=1e-6),studio
+                        assert all(math.isclose(x,y,abs_tol=1e-6) for x,y in zip(studio['camera_position'],[0,1.65,7.25])),studio
+                        assert studio['tire']==garage['career_selected_tire'] and min(studio['viewport'])>0,studio
+                        controls=('career_selected_tire','actual_career_file_sha256','career_mode','stage_score','shots','world_instance_id')
+                        before={k:garage[k] for k in controls}
+                        click_settings_point(initial['detail_center'])
+                        detail=wait('()=>window.__tireChaosStatus?.garage_detail?.active === true && window.__tireChaosStatus?.garage_detail?.actual_studio?.detail === true','garage_web_detail_actual')
+                        close=detail['garage_detail']['actual_studio']
+                        assert 'NOT SCALE COMPARABLE' in detail['garage_detail']['label'] and close['camera_position']!=studio['camera_position'],detail
+                        assert close['fov']==studio['fov'] and close['scale']==studio['scale'] and close['tire']==studio['tire'] and {k:detail[k] for k in controls}==before,detail
+                        page.screenshot(path=str(args.out/'02d-garage-detail.png'),timeout=120000)
+                        click_settings_point(detail['garage_detail']['true_center'])
+                        true=wait('()=>window.__tireChaosStatus?.garage_detail?.active === false && window.__tireChaosStatus?.garage_detail?.actual_studio?.detail === false','garage_web_true_restored')
+                        assert true['garage_detail']['actual_studio']['camera_position']==studio['camera_position'] and {k:true[k] for k in controls}==before,true
+                        # Reopen while Detail is active: no persistent camera change.
+                        click_settings_point(true['garage_detail']['detail_center'])
+                        wait('()=>window.__tireChaosStatus?.garage_detail?.active===true','garage_web_detail_before_close')
+                        page.locator('#canvas').focus();page.keyboard.press('Escape')
+                        wait('()=>window.__tireChaosStatus?.garage_visible===false','garage_web_detail_closed')
+                        page.locator('#canvas').focus();page.keyboard.press('g')
+                        garage=wait('()=>window.__tireChaosStatus?.garage_visible===true && window.__tireChaosStatus?.garage_detail?.active===false','garage_web_reopen_true')
+                        assert garage['garage_detail']['actual_studio']['camera_position']==studio['camera_position'] and {k:garage[k] for k in controls}==before,garage
+                        page.screenshot(path=str(args.out/'02e-garage-true-restored.png'),timeout=120000)
                     rect=page.locator('#canvas').bounding_box()
                     u,v=garage['garage_load_center_normalized']
                     assert 0<u<1 and 0<v<1,garage
@@ -470,6 +499,34 @@ def main():
                 assert ready['stage_score']==countdown['data']['score'] and ready['career_unique_hits']==countdown['data']['hits'],ready
                 assert ready['run_id']==1 and ready['tire_speed']==0,ready
                 page.screenshot(path=str(args.out/'06-auto-ready.png'), timeout=120000)
+                if args.world_preview_full:
+                    # Same isolated browser context with its real existing saved
+                    # preferences. Query switches are session-only. This proves
+                    # actual exported flag precedence and ordinary input, NOT
+                    # physical-controller hardware/Gamepad API acceptance.
+                    saved={k:v['saved'] for k,v in ready['experimental_features'].items()}
+                    assert saved and False in saved.values(),saved
+                    for label,query,controller,detail_enabled in (
+                        ('active_controller_hidden_detail','&controller-menu-review=1&no-garage-detail-view-review=1',True,False),
+                        ('explicit_negatives','&controller-menu-review=1&no-controller-menu-review=1&garage-detail-view-review=1&no-garage-detail-view-review=1',False,False),
+                        ('session_flags_cleared','',False,True)):
+                        page.goto(base+'?qa=1'+query,wait_until='domcontentloaded',timeout=60000)
+                        page.locator('#play').click(timeout=15000)
+                        current=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.world_targets>0 && window.__tireChaosStatus?.controller_menu_active!==undefined','garage_web_flags_'+label+'_ready')
+                        assert current['renderer']=='gl_compatibility' and current['controller_menu_active'] is controller,current
+                        assert {k:v['saved'] for k,v in current['experimental_features'].items()}==saved,current
+                        assert current['settings_quality']==ready['settings_quality'] and current['settings_film_value']==ready['settings_film_value'],current
+                        page.locator('#canvas').focus();page.keyboard.press('g')
+                        flagged=wait('()=>window.__tireChaosStatus?.garage_visible===true && window.__tireChaosStatus?.garage_detail!==undefined','garage_web_flags_'+label)
+                        d=flagged['garage_detail']
+                        assert d['enabled'] is detail_enabled and d['active'] is False and d['actual_studio']['detail'] is False and d['actual_studio']['scale']==[1,1,1],d
+                        assert ('true_center' in d)==detail_enabled and ('detail_center' in d)==detail_enabled,d
+                        assert all(math.isclose(x,y,abs_tol=1e-6) for x,y in zip(d['actual_studio']['camera_position'],[0,1.65,7.25])),d
+                        assert flagged['controller_menu_active'] is controller and flagged['career_selected_tire']==current['career_selected_tire'] and flagged['actual_career_file_sha256']==current['actual_career_file_sha256'],flagged
+                        page.screenshot(path=str(args.out/('07-garage-'+label+'.png')),timeout=120000)
+                        page.locator('#canvas').focus();page.keyboard.press('Escape')
+                        wait('()=>window.__tireChaosStatus?.garage_visible===false','garage_web_flags_'+label+'_closed')
+                    print('ACTUAL WEB GARAGE DETAIL / TRUE SCALE AND SESSION FLAG PRECEDENCE; SAVED OFF VALUES PRESERVED',flush=True)
                 invalid=[s for s in events if any(x in s.lower() for x in ('script error','shader error','failed to compile','uncaught runtimeerror','webgl: invalid_operation','webgl: context lost'))]
                 assert not failures and not invalid,(failures,invalid)
                 print('WEB WORLD TOUR FULL TERMINAL PASSED' if args.world_preview_full else 'WEB SMOKE PASSED',flush=True)

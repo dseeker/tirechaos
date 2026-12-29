@@ -35,6 +35,23 @@
 
 Other modes have on-screen instructions. Everest's geographic stage has visible earned-tire selection, direction and power sliders and the same orange Launch button. Use the mouse or `A`/`D` for direction, `W`/`S` for speed, Space to release, `C` for camera, `R` to reset the stage and `G` or Garage to return to the career garage. The golden direction indicator shows the chosen heading, not a predicted route. Avalanche keeps its selected camera instead of cutting on each impact.
 
+### Optional v0.4.6 menu controller and Garage inspection
+
+This section describes the **v0.4.6 candidate**, not the earlier v0.4.5 public build. The new Garage control starts in **True Scale**, preserving the same human-eye height and lens for all 15 tires. Select **Detail View** for a close-up; it changes inspection camera position only. Choose **True Scale**, inspect another tire, or close and reopen the Garage to restore the normal view.
+
+The menu-controller review is **off by default**. When enabled, D-pad moves focus, A accepts a focused visible action, and B returns one layer in the currently owned menu. The scope is menus only, not ordinary gameplay launches, motion or power. Physical-controller and exported browser input qualification are still pending; keyboard and mouse remain recommended.
+
+These two switches affect only the current launch session, not saved settings or records:
+
+| Choice | Desktop executable user arguments (after `--`) | Browser URL query (after the game URL) |
+| --- | --- | --- |
+| Enable menu controller review | `--controller-menu-review` | `?controller-menu-review=1` |
+| Turn menu controller review off (default) | `--no-controller-menu-review` or omit positive | `?no-controller-menu-review=1` or use the plain URL |
+| Hide the new Garage Detail control | `--no-garage-detail-view-review` | `?no-garage-detail-view-review=1` |
+| Restore the Garage Detail control (default) | Omit negative | Use the plain URL |
+
+For example, after downloading the candidate's Windows build and opening PowerShell in its extracted folder, run `.\TireChaos.exe -- --controller-menu-review`. On Linux, run `./TireChaos.x86_64 -- --controller-menu-review`. For an extracted Apple Silicon `.app`, use `open /path/to/TireChaos.app --args -- --controller-menu-review`. Once this candidate is published, the equivalent [browser controller opt-in](https://dseeker.github.io/tirechaos/?controller-menu-review=1) and [browser Detail opt-out](https://dseeker.github.io/tirechaos/?no-garage-detail-view-review=1) will apply on the current Web build. Explicit negative switches win if both positive and negative are supplied. Multiple browser query switches can be joined with `&`. A regular launch or the plain URL restores the default session behavior. Existing persistent Settings remain independent.
+
 ## Career stages & rewards
 
 | Stage | Score goal | Unique physical hits |

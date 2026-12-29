@@ -300,11 +300,82 @@ SUITES=[
  ("garage_route_context","garage_route_context_qa",[],None),
  ("normal_camera_near_collinear","normal_camera_near_collinear_qa",["--capture-stage=0","--irish-mapped-foothills","--regional-ground-ecology","--trace-stride=1"],None),
  ("navigation_input_interruption","navigation_input_interruption_probe",[],None),
+ # Exact optional controller + Garage composition witness arms. Append only;
+ # the existing 276 suite tuples, order, sharding, trace policies and budgets
+ # stay byte-identical. Old-defect lifecycle source audit belongs to history.
+ ("review_controller_modes_active","controller_menu_navigation_audit",["--controller-menu-review"],None),
+ ("review_controller_modes_default","controller_menu_navigation_audit",["--audit-original"],None),
+ ("review_controller_modes_negative","controller_menu_navigation_audit",["--controller-menu-review","--no-controller-menu-review","--audit-original"],None),
+ ("review_controller_nested_active","controller_menu_nested_qa",["--controller-menu-review"],None),
+ ("review_controller_nested_default","controller_menu_nested_qa",["--audit-original"],None),
+ ("review_controller_nested_negative","controller_menu_nested_qa",["--controller-menu-review","--no-controller-menu-review","--audit-original"],None),
+ ("review_controller_launch_active","controller_interrupted_launch_qa",["--controller-menu-review"],None),
+ ("review_controller_launch_default","controller_interrupted_launch_qa",[],None),
+ ("review_controller_launch_negative","controller_interrupted_launch_qa",["--controller-menu-review","--no-controller-menu-review"],None),
+ ("review_controller_lifecycle_active","controller_menu_lifecycle_qa",["--controller-menu-review"],None),
+ ("review_controller_lifecycle_default","controller_menu_lifecycle_qa",[],None),
+ ("review_controller_lifecycle_negative","controller_menu_lifecycle_qa",["--controller-menu-review","--no-controller-menu-review"],None),
+ ("review_controller_explore_active","controller_explore_menu_qa",["--controller-menu-review"],None),
+ ("review_controller_explore_negative","controller_explore_menu_qa",["--controller-menu-review","--no-controller-menu-review","--audit-original"],None),
+ ("review_composition_active","garage_detail_controller_composition_qa",["--controller-menu-review"],None),
+ ("review_composition_default","garage_detail_controller_composition_qa",[],None),
+ ("review_composition_negative_central","garage_detail_controller_composition_qa",["--controller-menu-review","--no-controller-menu-review"],None),
+ ("review_composition_negative_detail_active","garage_detail_controller_composition_qa",["--controller-menu-review","--no-garage-detail-view-review"],None),
+ ("review_composition_negative_detail_default","garage_detail_controller_composition_qa",["--no-garage-detail-view-review"],None),
+ ("review_composition_active_1600","garage_detail_controller_composition_qa",["--controller-menu-review","--dimensions=1600x900"],None),
+ ("review_composition_default_1600","garage_detail_controller_composition_qa",["--dimensions=1600x900"],None),
+ ("review_detail_independent_original_ui","garage_detail_view_ui_qa",[],None),
+ ("review_detail_independent_original_ui_negative","garage_detail_view_ui_qa",["--no-garage-detail-view-review"],None),
+ ("review_geometry_active","garage_detail_studio_geometry_qa",["--controller-menu-review"],None),
+ ("review_fitting_support_active","garage_fitting_actual_support_qa",["--controller-menu-review"],None),
+ ("review_fitting_metadata_active","garage_fitting_preview_metadata_qa",["--controller-menu-review"],None),
+ ("review_composition_route_active","garage_route_context_qa",["--controller-menu-review"],None),
+ ("review_composition_route_default","garage_route_context_qa",[],None),
+ ("review_composition_route_negative","garage_route_context_qa",["--controller-menu-review","--no-controller-menu-review"],None),
+ ("review_composition_hud_active","navigation_input_interruption_probe",["--controller-menu-review"],None),
+ ("review_composition_hud_default","navigation_input_interruption_probe",[],None),
+ ("review_composition_hud_negative","navigation_input_interruption_probe",["--controller-menu-review","--no-controller-menu-review"],None),
 ]
 # The manifest covers every registered argument and trace-validation policy.
 # A CI shard is always a subset of this same exact registry, never a hand-
 # curated list of suites. Round-robin disperses adjacent heavy terrain tests.
 SUMMARY_SCHEMA=2
+# New suites use their independently verified plain actual headless command,
+# not the ordinary capture/low-quality/trace/fixed simulation test path.
+REVIEW_EXACT_HEADLESS={
+ "review_controller_modes_active":168,
+ "review_controller_modes_default":168,
+ "review_controller_modes_negative":168,
+ "review_controller_nested_active":31,
+ "review_controller_nested_default":30,
+ "review_controller_nested_negative":30,
+ "review_controller_launch_active":20,
+ "review_controller_launch_default":20,
+ "review_controller_launch_negative":20,
+ "review_controller_lifecycle_active":18,
+ "review_controller_lifecycle_default":4,
+ "review_controller_lifecycle_negative":4,
+ "review_controller_explore_active":10,
+ "review_controller_explore_negative":10,
+ "review_composition_active":32,
+ "review_composition_default":30,
+ "review_composition_negative_central":30,
+ "review_composition_negative_detail_active":5,
+ "review_composition_negative_detail_default":5,
+ "review_composition_active_1600":32,
+ "review_composition_default_1600":30,
+ "review_detail_independent_original_ui":23,
+ "review_detail_independent_original_ui_negative":4,
+ "review_geometry_active":675,
+ "review_fitting_support_active":106,
+ "review_fitting_metadata_active":60,
+ "review_composition_route_active":48,
+ "review_composition_route_default":48,
+ "review_composition_route_negative":48,
+ "review_composition_hud_active":51,
+ "review_composition_hud_default":51,
+ "review_composition_hud_negative":51,
+}
 
 def registry_digest():
     return hashlib.sha256(json.dumps(SUITES,separators=(",",":"),sort_keys=True).encode()).hexdigest()
@@ -399,6 +470,11 @@ def run_suite(suite,args,out):
     # The sandbox flow and ordinary standalone records verify actual saved profiles.
     if name not in ("persistence","developer_sandbox_flow","standalone_mode_tire_records","advanced_trials","world_preview_profile","irish_mapped_stage","irish_mapped_leaf_stage","irish_mapped_natural","garage_route_context"): cmd.append("--capture-mode")
     if name in ("regional_ground_ecology_desktop","garage_route_context","navigation_input_interruption") or impact_cadence: cmd.remove("--low-quality")
+    if name in REVIEW_EXACT_HEADLESS:
+        cmd=[args.godot,"--headless","--path",str(ROOT),"--script",f"tests/{script}.gd","--",*extra]
+        env["XDG_CONFIG_HOME"]=str(out/"isolated-config"/name)
+        runtime=out/"isolated-runtime"/name; runtime.mkdir(parents=True,exist_ok=True,mode=0o700)
+        env["XDG_RUNTIME_DIR"]=str(runtime)
     start=time.monotonic()
     try:
         # The surveyed natural-career gate can require ten independent
@@ -546,6 +622,11 @@ def run_suite(suite,args,out):
         elif policy=="creator":
             trace.with_suffix(".validation").write_text(validate_creator(trace));count+=1
         assertions=count_assertions(logtext)
+        if name in REVIEW_EXACT_HEADLESS:
+            if assertions!=REVIEW_EXACT_HEADLESS[name] or len(re.findall(r"^PASS ",logtext,re.M))!=assertions:
+                raise RuntimeError(f"Exact review assertion count changed: {name} {assertions} expected {REVIEW_EXACT_HEADLESS[name]}")
+            if re.search(r"^FAIL |SCRIPT ERROR:|Parse Error",logtext,re.M|re.I):
+                raise RuntimeError(f"Actual review error marker: {name}")
         if name=="normal_camera_near_collinear":
             validate_normal_camera_warning_gate(logtext,assertions)
             if not traces:

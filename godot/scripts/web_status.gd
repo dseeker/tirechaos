@@ -172,6 +172,18 @@ func _process(delta:float) -> void:
 				var choices:Array[bool]=[]
 				for i in garage.stage_picker.item_count:choices.append(not garage.stage_picker.is_item_disabled(i))
 				status["garage_available_stages"]=choices
+				# Read-only actual optional inspection controls for exported Web QA.
+				# Do not synthesize UI actions, alter camera or mutate player saves.
+				if "detail_view_review" in garage:
+					var inspect:Dictionary={"enabled":garage.detail_view_review,"active":garage.detail_view_active,"label":garage.hero_size.text}
+					var viewport_rect:Rect2=garage.get_viewport().get_visible_rect()
+					if is_instance_valid(garage.true_scale_button) and garage.true_scale_button.is_visible_in_tree() and viewport_rect.encloses(garage.true_scale_button.get_global_rect()):inspect["true_center"]=_normalized_center(garage.true_scale_button,viewport_rect)
+					if is_instance_valid(garage.detail_view_button) and garage.detail_view_button.is_visible_in_tree() and viewport_rect.encloses(garage.detail_view_button.get_global_rect()):inspect["detail_center"]=_normalized_center(garage.detail_view_button,viewport_rect)
+					if is_instance_valid(garage.hero_studio) and is_instance_valid(garage.hero_studio.camera) and is_instance_valid(garage.hero_studio.model) and garage.hero_studio.model.mesh:
+						var studio=garage.hero_studio
+						var eye:Vector3=studio.camera.position;var unit_scale:Vector3=studio.model.scale
+						inspect["actual_studio"]={"camera_position":[eye.x,eye.y,eye.z],"fov":studio.camera.fov,"scale":[unit_scale.x,unit_scale.y,unit_scale.z],"detail":studio.detail_view_active,"tire":studio.item_id,"viewport":[studio.view.size.x,studio.view.size.y]}
+					status["garage_detail"]=inspect
 				for button in garage.find_children("*","Button",true,false):
 					if button.text.begins_with("LOAD MOUNTAIN"):
 						var rect:Rect2=button.get_global_rect()
@@ -184,6 +196,7 @@ func _process(delta:float) -> void:
 		status["mode_cards"]=scene.mode_hub.cards.size()
 	var navigation:=get_node_or_null("/root/ModeNavigation")
 	if is_instance_valid(navigation) and is_instance_valid(navigation.hub):
+		status["controller_menu_active"]=is_instance_valid(navigation.controller_menu)
 		status["mode_hub_visible"]=navigation.hub.visible or bool(status.get("mode_hub_visible",false))
 		status["mode_cards"]=navigation.hub.cards.size()
 		if navigation.hub.visible and navigation.hub.cards.size()>1:
