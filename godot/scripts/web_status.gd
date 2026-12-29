@@ -67,6 +67,14 @@ func _hard_impact_legal_after_draw()->void:
 	if is_instance_valid(scene) and "state" in scene and scene.state=="READY":
 		hard_impact_legal_launch_qa.arm_after_draw(scene)
 	var q:Dictionary={"actual_controls":hard_impact_legal_launch_qa.controls(scene),"actual_input":hard_impact_legal_launch_qa.input_witness(),"actual_space":hard_impact_space.duplicate(true),"actual_contact":hard_impact_legal_launch_qa.contact_witness()}
+	# Explicit standalone QA-only evidence. No render setting changed.
+	var v:=Engine.get_version_info()
+	q["engine_identity"]={"major":int(v.major),"minor":int(v.minor),"patch":int(v.patch),"status":str(v.status),"build":str(v.build),"hash":str(v.hash)}
+	q["render_method"]=RenderingServer.get_current_rendering_method()
+	q["render_driver"]=RenderingServer.get_current_rendering_driver_name()
+	q["adapter_name"]=RenderingServer.get_video_adapter_name()
+	q["adapter_vendor"]=RenderingServer.get_video_adapter_vendor()
+	q["graphics_api"]=RenderingServer.get_video_adapter_api_version()
 	JavaScriptBridge.eval("window.__tireChaosMaterialLegalRoute="+JSON.stringify(q))
 
 func _process(delta:float) -> void:

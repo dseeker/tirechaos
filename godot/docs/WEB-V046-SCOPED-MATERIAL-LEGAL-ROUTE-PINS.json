@@ -1,0 +1,127 @@
+{
+  "actual_source_pins": {
+    "VERSION": {
+      "mode": "100644",
+      "sha": "81880c590f01f76d4221d5f642c7ca4c2f236172"
+    },
+    "assets/impact_fx/contact_chips.png": {
+      "mode": "100644",
+      "sha": "f06535c0eb8d193a51f82bbf3bc06dc59d9ed669"
+    },
+    "assets/terrain/farm_wood_albedo.jpg": {
+      "mode": "100644",
+      "sha": "1b90b4128424e9ed4e7c8a0db0824c58255f1c6e"
+    },
+    "export_presets.cfg": {
+      "mode": "100644",
+      "sha": "6b242bf82aca1108f26ad76d7e183cb523a0a0f1"
+    },
+    "project.godot": {
+      "mode": "100644",
+      "sha": "ea29b8f6ef9dd252b7752f0157e5d4985cf7238f"
+    },
+    "scenes/descent_next_gen.tscn": {
+      "mode": "100644",
+      "sha": "e46edd712bde173482446aec750f237d56f24bb5"
+    },
+    "scripts/career_launch_profile.gd": {
+      "mode": "100644",
+      "sha": "bc61402df9c7005819b3f9684875c3b2a2b79a11"
+    },
+    "scripts/descent.gd": {
+      "mode": "100644",
+      "sha": "c93d1b180df27e025340efc77b55611ae9fd08c7"
+    },
+    "scripts/experimental_features.gd": {
+      "mode": "100644",
+      "sha": "0710b390b38d465beb601caf38163c599414e466"
+    },
+    "scripts/impact_contact_atlas.gd": {
+      "mode": "100644",
+      "sha": "4171a102069e6c6c03f02471818e6cb8cafd9dd1"
+    },
+    "scripts/impact_spectacle.gd": {
+      "mode": "100644",
+      "sha": "58dda6513888c072ad761b310d286a7433bbf491"
+    },
+    "scripts/material_contact_review_semantic_qa.gd": {
+      "mode": "100644",
+      "sha": "729cee11115b23bb53765bb49dd1e779abbc4f40"
+    },
+    "scripts/material_shard_fx.gd": {
+      "mode": "100644",
+      "sha": "1916950ef5e1da8811d77a2d677de6c927bf157b"
+    },
+    "scripts/mode_navigation.gd": {
+      "mode": "100644",
+      "sha": "2044246f38f3150874b9d5916324638e273cd9ed"
+    },
+    "scripts/player_settings.gd": {
+      "mode": "100644",
+      "sha": "fe514b00ec7df6b58cee1d7a94ea3c79db97e501"
+    },
+    "scripts/tire_terrain_fx.gd": {
+      "mode": "100644",
+      "sha": "80a49ff26ae64dbba16dce7e84154dd8e1e65dc7"
+    },
+    "scripts/web_hard_impact_contact_capture_qa.gd": {
+      "mode": "100644",
+      "sha": "27083360f80d17116693eb8708f9f86031d52d3c"
+    },
+    "scripts/web_hard_impact_scope_review_qa.gd": {
+      "mode": "100644",
+      "sha": "95cc230244a19fb11344f5a0d02fbd421519f245"
+    },
+    "scripts/web_legal_launch_route_qa.gd": {
+      "mode": "100644",
+      "sha": "8d322bd1bbb94b86a35d4ff7f3e075153ee0af5d"
+    },
+    "scripts/web_profile.gd": {
+      "mode": "100644",
+      "sha": "b9910829aafa0ce8214987e39acb0bfda73ffe07"
+    },
+    "scripts/web_status.gd": {
+      "mode": "100644",
+      "sha": "606343021321b8e7d29c2eeb32a0ee96d51ea919"
+    },
+    "scripts/world_preview_profile.gd": {
+      "mode": "100644",
+      "sha": "bd6af2403c2ec5095af41bef101e27dd502be19d"
+    },
+    "shaders/impact_contact_sprite_web.gdshader": {
+      "mode": "100644",
+      "sha": "b14034babdb02c319e1b0f58d2a98e004c232965"
+    },
+    "tools/build_web.py": {
+      "mode": "100644",
+      "sha": "20cefcf549dee2ccb92eb12132e252af0d6aa4b0"
+    },
+    "tools/compare_web_hard_impact_contact_capture.py": {
+      "mode": "100644",
+      "sha": "5827a327f21841b6296a3ff54de029c67c8cee72"
+    },
+    "tools/install_godot_ci.sh": {
+      "mode": "100755",
+      "sha": "cf1d9581ed76023307c967929f9d8d0c9dddc6ae"
+    },
+    "tools/test_web.py": {
+      "mode": "100644",
+      "sha": "6933a8fe02506a7e967680a4463b7a44fcfc249a"
+    },
+    "tools/validate_web_legal_launch_route.py": {
+      "mode": "100644",
+      "sha": "34e9b470204aa5ef76ac7512fb9e571be2cddc5e"
+    },
+    "web/shell.html": {
+      "mode": "100644",
+      "sha": "f12698c6b4edc714d3a54f00a1dfa59589bf6784"
+    }
+  },
+  "composition_godot_tree": "ec0bf20a400cee26bee4370be37173789eb940ba",
+  "composition_tracked_godot_blobs": 3667,
+  "composition_tree": "e3ffae16b3dd4dfd96ed53ee0ee52ba08f4f6fe0",
+  "exact_current_public": "440c9b90f74aeed8bd1e540b7c3cb5632999c4ed",
+  "held_legal_material_composition": "f6c8085e84c74bc3bc015952c207e4982001b1c0",
+  "held_scope": "c446a49435c4b0468906e4cf4911cd15c5bfb8bd",
+  "parent_web_status_blob": "aff1bafee4433bd9a16db40a48263c7ddae1b9cf"
+}
