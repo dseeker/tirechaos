@@ -12,7 +12,19 @@ func check(ok:bool,label:String)->void:
 func _initialize()->void:
 	call_deferred("_run")
 func _run()->void:
-	var requested:=OS.get_cmdline_user_args().has("--expect-hybrid")
+	var args:=OS.get_cmdline_user_args()
+	var requested:=args.has("--expect-hybrid")
+	var settings=root.get_node("PlayerSettings")
+	if args.has("--seed-saved-false"):
+		check(settings.set_experimental_value("surface_fx_textured",false),"actual UI setter saves false")
+		check(settings.experimental_persistence_snapshot().config_matches_preferences,"actual ConfigFile persisted preference")
+		print("ROLLING HYBRID SAVED FALSE BASE ",FileAccess.get_sha256("user://tirechaos-settings.cfg"))
+		quit(0 if fails==0 else 1);return
+	var saved_hash:=""
+	if args.has("--expect-saved-false"):
+		var config:=ConfigFile.new()
+		check(config.load("user://tirechaos-settings.cfg")==OK and config.get_value("experimental","surface_fx_textured",true)==false and settings.experimental_values["surface_fx_textured"]==false,"actual restarted saved false preserved")
+		saved_hash=FileAccess.get_sha256("user://tirechaos-settings.cfg")
 	var fx:=TireTerrainFX.new()
 	root.add_child(fx);fx.initialize(false);fx.build_rolling_dust()
 	check(fx.rolling_fine_dust_hybrid==requested,"exact explicit hybrid selection")
@@ -44,5 +56,6 @@ func _run()->void:
 	else:
 		check(not requested,"no hybrid without surface-texture dependency")
 	fx.queue_free()
+	if not saved_hash.is_empty():check(FileAccess.get_sha256("user://tirechaos-settings.cfg")==saved_hash,"hybrid flag leaves actual saved bytes unchanged")
 	print("ROLLING HYBRID SOURCE ",checks-fails,"/",checks)
 	quit(0 if fails==0 else 1)
