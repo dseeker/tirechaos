@@ -4,6 +4,8 @@ extends "res://tests/swiss_source_photometric_meter.gd"
 ## Original official RED gates remain untouched. No runtime source edits.
 const Pixel=preload("res://tests/helpers/framebuffer_projection.gd")
 const SCENIC_ARMS:=["stock","exposure","ambient","balanced","negative"]
+const PRIOR_ACTUAL_VIEW_SOURCE:="res://docs/qa/swiss-complete-native-prior-all-actual.json"
+const PRIOR_ACTUAL_VIEW_SHA:="6e0a3e86c5ff9e4d5425283229645071f6065fc308468db9a820a81052a20483"
 func apply_scene_arm()->void:
  var en:WorldEnvironment=game.find_children("*","WorldEnvironment",true,false)[0]
  var e:=en.environment;var sun:DirectionalLight3D=game.find_children("*","DirectionalLight3D",true,false)[0]
@@ -84,10 +86,23 @@ func run()->void:
  # adds parked tire readability at the existing near shoulder. No injection.
  assert(game.select_release(4));for i in 4:await physics_frame
  assert(world.release_m==SwissTerrain.SOUTHWEST_RIDGE_M and game.tire.freeze)
- var near:=SwissTerrain.SOUTHWEST_RIDGE_M;var target:=Vector3(near.x+20,world.height(near.x+20,near.y)+1.2,near.y)
- await shot("05-near-ground-contact",near,Vector3(-6,4,0),target,65.0,world._chunk_key(Vector3(near.x,0,near.y)),false)
+ # Prior exact camera was computed from unloaded coarse ground; actual
+ # ordinary parked release activates the finer physical source first.
+ # Preserve actual historic camera pose, never claim old coarse ground
+ # equals the newly active authoritative 2m ground height.
+ assert(FileAccess.get_sha256(PRIOR_ACTUAL_VIEW_SOURCE)==PRIOR_ACTUAL_VIEW_SHA)
+ var prior:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(PRIOR_ACTUAL_VIEW_SOURCE))
+ var prior_view:Dictionary={}
+ for q in prior.rows:
+  if q.name=="05-near-ground-contact":prior_view=q
+ assert(not prior_view.is_empty() and prior_view.eye_world==[-406.0,1574.92407226562,460.0] and prior_view.target_world==[-380.0,1570.94799804688,460.0])
+ var near:=SwissTerrain.SOUTHWEST_RIDGE_M;var actual_ground:=Vector3(near.x,world.height(near.x,near.y),near.y)
+ var eye:=Vector3(prior_view.eye_world[0],prior_view.eye_world[1],prior_view.eye_world[2]);var target:=Vector3(prior_view.target_world[0],prior_view.target_world[1],prior_view.target_world[2])
+ await shot("05-near-ground-contact",near,eye-actual_ground,target,65.0,world._chunk_key(Vector3(near.x,0,near.y)),false)
+ assert(game.director.global_position==eye and rows[-1].ground_world==LabTrace.vec(actual_ground))
+ var near_ground_source:={"prior_exact_report_sha":PRIOR_ACTUAL_VIEW_SHA,"old_unloaded_coarse_ground":prior_view.ground_world,"active_current_survey_ground":LabTrace.vec(actual_ground),"current_survey_query":world.survey_height_at(near.x,near.y),"source_same_eye_target":true}
  var tire:=actual_tire_projection();view_landmarks.append(actual_view_landmark_witness("05-near-ground-contact"))
  assert(rows.size()==2 and meter_env()==active_env and landmark_source_seat_witness()==landmarks_before)
- var report:Dictionary={"suite":"swiss-calibrated-source-scene-exposure-ambient","scene_arm":meter_arm,"actual_native_inspection_only":true,"renderer":RenderingServer.get_current_rendering_method(),"render_driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"requested_cpu_index":requested_cpu_index,"draw_frames_each":DRAW_FRAMES,"source_hashes":SOURCE_SHA,"coarse_all_tiles":coarse,"initial_collision":initial_shapes,"initial_fine_keys":initial_keys,"material":materials,"original_environment":original_env,"active_environment":active_env,"actual_meter":meter_result,"rows":rows,"no_launch_no_score":true,"no_test_geometry_remaining":true,"landmark_source_seat_witness":landmarks_before,"landmark_actual_view_witnesses":view_landmarks,"actual_parked_tire_projection":tire}
+ var report:Dictionary={"suite":"swiss-calibrated-source-scene-exposure-ambient","scene_arm":meter_arm,"actual_native_inspection_only":true,"renderer":RenderingServer.get_current_rendering_method(),"render_driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"requested_cpu_index":requested_cpu_index,"draw_frames_each":DRAW_FRAMES,"source_hashes":SOURCE_SHA,"coarse_all_tiles":coarse,"initial_collision":initial_shapes,"initial_fine_keys":initial_keys,"material":materials,"original_environment":original_env,"active_environment":active_env,"actual_meter":meter_result,"rows":rows,"no_launch_no_score":true,"no_test_geometry_remaining":true,"landmark_source_seat_witness":landmarks_before,"landmark_actual_view_witnesses":view_landmarks,"actual_parked_tire_projection":tire,"actual_near_ground_source":near_ground_source}
  var f:=FileAccess.open(out.path_join("report.json"),FileAccess.WRITE);assert(f!=null);f.store_string(JSON.stringify(report,"\t")+"\n");f.close()
  game.queue_free();await process_frame;await RenderingServer.frame_post_draw;quit(0)

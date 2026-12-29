@@ -40,7 +40,7 @@ for a in arms:
  device=json.loads((p/"actual-selected-device-proof.json").read_text()); assert device["actual_name"]==device["actual_report_name"]==device["selected_cpu_name"]==r["adapter"] and device["actual_index"]==device["requested_index"]==r["requested_cpu_index"]
  b=R["stock"];assert r["source_hashes"]==b["source_hashes"] and r["coarse_all_tiles"]==b["coarse_all_tiles"] and r["initial_collision"]==b["initial_collision"] and r["initial_fine_keys"]==b["initial_fine_keys"] and r["material"]==b["material"]
  assert r["original_environment"]==b["original_environment"] and r["actual_meter"]["environment"]==r["active_environment"]
- assert r["landmark_source_seat_witness"]==b["landmark_source_seat_witness"] and r["actual_parked_tire_projection"]==b["actual_parked_tire_projection"]
+ assert r["landmark_source_seat_witness"]==b["landmark_source_seat_witness"] and r["actual_parked_tire_projection"]==b["actual_parked_tire_projection"] and r["actual_near_ground_source"]==b["actual_near_ground_source"]
  assert r["landmark_actual_view_witnesses"]==b["landmark_actual_view_witnesses"]
  assert tuple(v["label"] for v in r["landmark_actual_view_witnesses"])==names
  for v in r["landmark_actual_view_witnesses"]:assert v["near_source_matched_actual_gpu_instances"]==v["near_source_expected_active"] and v["max_active_trunk_root_height_error_m"]<.002
@@ -81,7 +81,14 @@ if A.prior:
  prev=json.loads(A.prior.read_text());assert prev["arm"]=="all" and prev["source_hashes"]==R["stock"]["source_hashes"] and prev["initial_collision"]==R["stock"]["initial_collision"]
  for q in R["stock"]["rows"]:
   v=next(x for x in prev["rows"] if x["name"]==q["name"])
-  for field in ("camera_forward","eye_world","focus_m","frustum_far","frustum_near","ground_world","physical_focal_mm","physical_vertical_fov_deg","source_xz_m","target_world","terrain_altitude_m","photo_source_reference"):assert q[field]==v[field]
+  fields=("camera_forward","eye_world","focus_m","frustum_far","frustum_near","physical_focal_mm","physical_vertical_fov_deg","source_xz_m","target_world","photo_source_reference")
+  for field in fields:assert q[field]==v[field],(q["name"],field)
+  if q["name"]=="03-bergwinkel-valley":assert q["ground_world"]==v["ground_world"] and q["terrain_altitude_m"]==v["terrain_altitude_m"]
+  else:
+   proof=R["stock"]["actual_near_ground_source"]
+   assert proof["source_same_eye_target"] and proof["prior_exact_report_sha"]==sha(A.prior)=="6e0a3e86c5ff9e4d5425283229645071f6065fc308468db9a820a81052a20483"
+   assert proof["old_unloaded_coarse_ground"]==v["ground_world"] and proof["active_current_survey_ground"]==q["ground_world"] and abs(proof["current_survey_query"]-q["ground_world"][1])<.001
+   assert abs(q["ground_world"][1]-1570.82409667969)<.0002 # exact actual prior local Jolt support witness, representational only
 def deltas(a,b):
  x=IM[a,b];y=IM["stock",b]; diff=x-y
  return {"whole_max_channel_delta_ge8_fraction":float((abs(diff).max(2)>=8).mean()),"mean_abs_rgb8":float(abs(diff).mean()),"display_luma_delta":float((diff@np.array([.2126,.7152,.0722])).mean()),"fraction_any_channel_ge250":float((x.max(2)>=250).mean())}
