@@ -144,6 +144,16 @@ func _resize_boundary()->void:
 		if is_instance_valid(control):_apply_minimum(control,entry.original)
 		else:_minimum_controls.erase(id)
 
+func cancel_native_hub_reflow(hub:Control)->bool:
+	# One exact actual native open Hub owns the layout operation. Never cancel
+	# ordinary, Web, headless, embedded Hub or an unrelated modal.
+	var args:=OS.get_cmdline_user_args()
+	if not OS.has_feature("ios") or DisplayServer.get_name()=="headless" or "--native-touch-safe-area-review" not in args or "--no-native-touch-safe-area-review" in args:return false
+	var nav:Variant=get_parent()
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not is_instance_valid(hub) or not hub.is_visible_in_tree() or nav.hub!=hub or not nav.menu_open:return false
+	_boundary()
+	return true
+
 func _boundary()->void:
 	_cancel()
 	_cancel_world()

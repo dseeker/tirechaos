@@ -1,0 +1,27 @@
+# Native iPad Universal Hub safe-area pilot — held source review
+
+Direct native-only parent `6e80857304d52b3de8963388059fc1c2644d0e96`, tree `892e034824be60fe0b097f5eee5a003056437705`. No Web product source, renderer, physics, terrain, assets, preferences, project, preset, workflow, signing or release settings changed. This candidate is not the public release or any qualified physical iPad build.
+
+Borrow exact arithmetic policy `c14ab50fadeca57250fc88f2eaced27dc782c19b` from held4c254 (actual isolated parser/27/27). Adapt prior isolated owner `2242cb4b3dd3df47b979df64606f2fe3d5ffed42` from held3db (actual isolated parser/24/24) to the independently audited Universal Hub nested layout. Those previous isolated checks do not qualify this new owner or runtime integration.
+
+- Only explicit CLI `--native-touch-safe-area-review` on actual non-headless iOS while existing touch-first mode is active; explicit negative wins. No new saved preference, exported product default, CLI forcing touch, or automatic scale reduction. Ordinary, native default/negative, and Web do not instantiate the pilot owner. Physical iOS launch arguments would require actual device/Xcode review; retail defaults unchanged.
+- The persistent ModeNavigation creates one gated owner. It registers only while the Universal Hub is shown, and unregisters before pause/resume hides it or a scene change leaves it. No periodic owner while gameplay runs. No embedded Descent Hub or other modal scope. Actual content root is `HubSafeArea`, child of the explicitly provided full-rect untransformed direct CanvasLayer `UniversalModeHub` ColorRect with STOP mouse filter. Verify actual root identity, full parent anchors/zero offsets/global rect and transform, exact child parent, identity CanvasLayer transform. Keep the parent dimmer/STOP unchanged; no reparent/viewport/camera changes and no recursive double inset. Original direct-child owner contract remains available, no broad scanning.
+- Native owner requires actual callback returning true. Binder `cancel_native_hub_reflow` narrowly verifies actual iOS/full opt-in/negative, active existing touch and exact visible nav Hub/menu context before calling existing `_boundary` (GUI/charge/world/map-pair cancellation etc.). No synthetic event, launch, score or settings changes. Stop on refused callback, invalid identity or outside ownership. Deferred generation rejects stale scheduled sampling across unregister/re-register. Callback before real offsets; no cancellation or writes for unchanged fingerprint. If actual shell minimum exceeds safe extent, stop and restore only owned old offsets if possible; fault disables further registration for this session rather than accumulate old offsets. No hidden clipping. This is a conservative review path, not a responsive solution for every safe rectangle.
+- Hub responsive layout uses actual shell size only while its explicitly gated pilot owns it, with coalesced post-offset shell resize; previous root size code unchanged elsewhere. Original header/card/scroll/art, Return, focus and callbacks remain. Full-screen backdrop stays root size; existing artistic inner margin unchanged.
+- Stage validator updates only exact three edited runtime pins and adds exactly two helper pins. Export preset, device identity, unchanged-asset/quality/Web scope, native source flags and all other source invariants remain exactly from 6e80857.
+
+## Expected source-only exact pins
+
+- `godot/scripts/mode_navigation.gd`: `46421033f20aad4f8ed5b7f93c642f382ba72754`
+- `godot/scripts/mode_hub.gd`: `7f4e27291cdc014dd1fc979b7350236d5b868b5a`
+- `godot/scripts/touch_first_controls.gd`: `3162df6104fa9bcc2c09c1b2f7f7e53cedd06b8b`
+- `godot/scripts/native_touch_safe_area_policy.gd`: `c14ab50fadeca57250fc88f2eaced27dc782c19b`
+- `godot/scripts/native_touch_safe_area_owner_review.gd`: `001ec3be3c51b9ded9b23d106d0730bf22bca774`
+- `godot/tests/native_touch_safe_area_hub_pilot_qa.gd`: `d0cb3832f9c7effb9f7d051b505995c023da75fa`
+- `godot/tools/prepare_ios_stage.py`: `d119c694c6bfdb62b73b5364e2a8ec9eb8c01706`
+
+## Pending actual review
+
+Source-only fixture `native_touch_safe_area_hub_pilot_qa.gd` runs deterministic geometric planning and real Godot isolated full-screen ColorRect/inner Control scene instances; it uses synthetic data only in the pure geometry fixture and never claims actual iOS or calls game runtime native setters. Tests actual headless opt-in no-op, explicit nested vs absent parent contract, nonblocking/double-inset rejection, real Control offsets actual safe interior, backdrop/STOP/viewport invariant, baseline restoration and minimum-fit gate. Expected 38 checks; no parser or fixture execution yet, no host/export. Existing prior 27/24 arithmetic tests and combined298+199 source checks are not reruns of this candidate.
+
+After actual isolated parser/fixture, full project source/strict ordinary/explicit-negative headless navigation and source pins require separate bounded review. Physical iPad still must validate actual native root safe-area API, landscape left/right/portrait/Stage Manager, same-size inset change, actual active callback and owner lifetime, all 12 cards and Return reachable with true clipped 44pt physical sizes, no hidden selection, existing actual scroll and focus, full backdrop STOP and unmodified gameplay world/viewport/quality/persistence. If header/Back cannot fit safe area, don't lower physical minimum or claim success; responsive redesign is separately reviewed. No default/profile promotion before those device gates.

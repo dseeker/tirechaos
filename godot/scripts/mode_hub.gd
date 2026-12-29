@@ -40,6 +40,8 @@ var section_grids:Array[GridContainer]=[]
 var artwork:Array[Dictionary]=[]
 var scroll:ScrollContainer
 var shell:MarginContainer
+var _native_safe_area_pilot:=false
+var _native_shell_layout_pending:=false
 var content:VBoxContainer
 var masthead:Label
 var footer_controls:Label
@@ -317,10 +319,33 @@ func _link_focus()->void:
 			item.focus_neighbor_top=item.get_path_to(above[roundi(normalized*float(above.size()-1))])
 			item.focus_neighbor_bottom=item.get_path_to(below[roundi(normalized*float(below.size()-1))])
 
+func set_native_safe_area_pilot(active:bool)->void:
+	# Only the explicit native Universal Hub owner calls this after its real gate.
+	if active and not OS.has_feature("ios"):return
+	if not is_instance_valid(shell) or _native_safe_area_pilot==active:return
+	_native_safe_area_pilot=active
+	if active:
+		if not shell.resized.is_connected(_schedule_native_shell_layout):shell.resized.connect(_schedule_native_shell_layout)
+	else:
+		if shell.resized.is_connected(_schedule_native_shell_layout):shell.resized.disconnect(_schedule_native_shell_layout)
+	_responsive_layout()
+
+func _schedule_native_shell_layout()->void:
+	if not _native_safe_area_pilot or _native_shell_layout_pending:return
+	_native_shell_layout_pending=true
+	_apply_native_shell_layout.call_deferred()
+
+func _apply_native_shell_layout()->void:
+	_native_shell_layout_pending=false
+	if _native_safe_area_pilot:_responsive_layout()
+
 func _responsive_layout()->void:
 	if not is_instance_valid(shell):return
-	var width:=size.x
-	if width<1.0:width=get_viewport_rect().size.x
+	var layout_size:Vector2=shell.size if _native_safe_area_pilot else size
+	var width:=layout_size.x
+	if width<1.0:
+		if _native_safe_area_pilot:return
+		width=get_viewport_rect().size.x
 	var margin:=36 if width>=1200.0 else 20
 	for edge in ["left","right"]:shell.add_theme_constant_override("margin_"+edge,margin)
 	for edge in ["top","bottom"]:shell.add_theme_constant_override("margin_"+edge,18)
@@ -339,7 +364,7 @@ func _responsive_layout()->void:
 	# Retain the same art, cards, and callbacks. The short touch landscape
 	# can fit two real cards at 680px, which removes excess swipe distance.
 	var touch:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
-	var short_touch:=touch and width>=680.0 and size.y<=520.0
+	var short_touch:=touch and width>=680.0 and layout_size.y<=520.0
 	if is_instance_valid(footer_controls):
 		footer_controls.text="SWIPE TO BROWSE  •  TAP TO PLAY" if touch else "↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK"
 	for i in section_grids.size():

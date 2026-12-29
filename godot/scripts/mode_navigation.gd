@@ -7,6 +7,7 @@ const TRUE_SCALE_EVEREST="res://scenes/everest_nextgen_stage.tscn"
 const TRUE_SCALE_SWISS="res://scenes/swiss_nextgen_stage.tscn"
 const ControllerMenuReview=preload("res://scripts/controller_menu_review.gd")
 const DevSession=preload("res://scripts/developer_sandbox_session.gd")
+const NativeSafeAreaOwner=preload("res://scripts/native_touch_safe_area_owner_review.gd")
 var campaign_scene:=CAMPAIGN
 var main_menu_button:Button
 var pause_panel:ColorRect
@@ -22,6 +23,7 @@ var developer_code:=DevSession.new()
 var dev_badge:PanelContainer
 var controller_menu:RefCounted
 var touch_review:TouchFirstControls
+var native_hub_safe_area:Variant
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -48,6 +50,10 @@ func _ready()->void:
 		touch_review=TouchFirstControls.new()
 		touch_review.name="TouchFirstControls"
 		add_child(touch_review)
+		if NativeSafeAreaOwner.requested(OS.get_cmdline_user_args(),OS.has_feature("ios"),true,DisplayServer.get_name()=="headless"):
+			native_hub_safe_area=NativeSafeAreaOwner.new()
+			native_hub_safe_area.name="NativeHubSafeAreaReview"
+			add_child(native_hub_safe_area)
 	get_tree().scene_changed.connect(_refresh_button)
 	if ControllerMenuReview.enabled():
 		controller_menu=ControllerMenuReview.new()
@@ -209,6 +215,7 @@ func _open()->bool:
 
 func open_pause()->void:
 	if not _open():return
+	_stop_native_hub_safe_area()
 	hub.hide()
 	pause_panel.show()
 	resume_button.grab_focus()
@@ -217,10 +224,22 @@ func open_modes()->void:
 	if not _open():return
 	pause_panel.hide()
 	hub.show()
+	_start_native_hub_safe_area()
 	if not hub.cards.is_empty():hub.cards[0].grab_focus()
+
+func _start_native_hub_safe_area()->void:
+	if not is_instance_valid(native_hub_safe_area) or not is_instance_valid(touch_review) or not is_instance_valid(hub.shell):return
+	if native_hub_safe_area.register_native_root(get_tree().root,hub.shell,true,touch_review.cancel_native_hub_reflow.bind(hub),hub):
+		hub.set_native_safe_area_pilot(true)
+
+func _stop_native_hub_safe_area()->void:
+	if not is_instance_valid(native_hub_safe_area):return
+	native_hub_safe_area.unregister_native_root()
+	if is_instance_valid(hub):hub.set_native_safe_area_pilot(false)
 
 func resume()->void:
 	if not menu_open:return
+	_stop_native_hub_safe_area()
 	menu_open=false
 	pause_panel.hide()
 	hub.hide()
