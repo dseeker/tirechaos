@@ -1,0 +1,166 @@
+name: Held dedicated iPad landscape layout and tiny engine geometry QA
+# INACTIVE: unique push-only branch, exact sparse source, no game/owner/browser.
+on:
+  push:
+    branches:
+      - godot/future-ipad-landscape-stretch-engine-tiny-qa-20261229
+permissions:
+  contents: read
+concurrency:
+  group: held-ipad-landscape-stretch-engine-tiny-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QA_SOURCE: 9bdbcf7be24df3d87565569c335c3e73363b0ec9
+  QA_TREE: dce00c00b93d8a90954413ec8459a97e98de0926
+  QA_BRANCH: refs/heads/godot/future-ipad-landscape-stretch-engine-tiny-qa-20261229
+  QA_WORKFLOW: .github/workflows/future-ipad-landscape-stretch-engine-tiny-qa.yml
+  ENGINE_VERSION: 4.8.stable.official.6b1d9928d
+  ENGINE_ZIP_SHA256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+  ENGINE_BINARY_SHA256: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+jobs:
+  tiny-native-engine:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-ipad-landscape-stretch-engine-tiny-qa-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Prepare isolated engine and source roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-ipad-landscape-stretch-engine-tiny-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT"/{logs,project/tests,project/scripts,engine,xdg-data,xdg-cache,xdg-config}
+          printf '%s\n' "TC_ROOT=$ROOT" "XDG_DATA_HOME=$ROOT/xdg-data" "XDG_CACHE_HOME=$ROOT/xdg-cache" "XDG_CONFIG_HOME=$ROOT/xdg-config" "GODOT_SILENCE_ROOT_WARNING=1" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /godot/scripts/ipad_web_portrait_layout_policy.gd
+            /godot/scripts/ipad_web_responsive_layout_policy.gd
+            /godot/tests/ipad_web_responsive_layout_policy_qa.gd
+            /godot/tests/ipad_web_landscape_stretch_engine_probe.gd
+            /.github/workflows/future-ipad-landscape-stretch-engine-tiny-qa.yml
+      - name: Exact event child, exact sparse source and independent project copies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/logs/event-child-identity.txt"
+          git checkout --detach "$QA_SOURCE"
+          cat > "$TC_ROOT/logs/source-pins.txt" <<'PINS'
+          godot/scripts/ipad_web_portrait_layout_policy.gd 25ad19c35636ef379b844f193dbf6af1cbc5d400
+          godot/scripts/ipad_web_responsive_layout_policy.gd 948a859d5f018548b5fffb050354e22d10f992d8
+          godot/tests/ipad_web_responsive_layout_policy_qa.gd ff3f0487b5fdecaa4ca732b23a20907e90753b17
+          godot/tests/ipad_web_landscape_stretch_engine_probe.gd a95d2aef4c7772c61e468cf82c13d397e459f546
+          PINS
+          find . -path './.git' -prune -o -type f -print | sort > "$TC_ROOT/logs/sparse-files.txt"
+          awk '{print "./"$1}' "$TC_ROOT/logs/source-pins.txt" | sort > "$TC_ROOT/logs/expected-sparse-files.txt"
+          cmp "$TC_ROOT/logs/sparse-files.txt" "$TC_ROOT/logs/expected-sparse-files.txt"
+          while read -r path digest; do
+            test "$(git rev-parse "$QA_SOURCE:$path")" = "$digest"
+            test "$(git hash-object "$path")" = "$digest"
+            relative="${path#godot/}"
+            cp "$path" "$TC_ROOT/project/$relative"
+            test "$(git hash-object "$TC_ROOT/project/$relative")" = "$digest"
+          done < "$TC_ROOT/logs/source-pins.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/pre-source-status.txt"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          cat > "$TC_ROOT/project/project.godot" <<'GODOT'
+          config_version=5
+          [application]
+          config/name="Isolated Tablet Landscape Policy and Stretch Engine Probe"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          GODOT
+          (cd "$TC_ROOT/project"; sha256sum project.godot scripts/*.gd tests/*.gd) > "$TC_ROOT/logs/source-before-sha256.txt"
+      - name: Download official exact Godot editor only and verify archive and actual engine
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="$TC_ROOT/engine/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fL --connect-timeout 15 --max-time 150 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' -o "$ARCHIVE" 2>&1 | tee "$TC_ROOT/logs/download.log"
+          sha256sum "$ARCHIVE" | tee "$TC_ROOT/logs/official-editor-archive-sha256.txt"
+          test "$(sha256sum "$ARCHIVE" | cut -d' ' -f1)" = "$ENGINE_ZIP_SHA256"
+          unzip -t "$ARCHIVE" 2>&1 | tee "$TC_ROOT/logs/editor-zip-crc.txt"
+          unzip -q "$ARCHIVE" -d "$TC_ROOT/engine"
+          GODOT="$TC_ROOT/engine/Godot_v4.8-stable_linux.x86_64"
+          test -x "$GODOT"
+          sha256sum "$GODOT" > "$TC_ROOT/logs/editor-binary-sha256.txt"
+          test "$(cut -d' ' -f1 "$TC_ROOT/logs/editor-binary-sha256.txt")" = "$ENGINE_BINARY_SHA256"
+          "$GODOT" --version 2>&1 | tee "$TC_ROOT/logs/engine-version.txt"
+          test "$(cat "$TC_ROOT/logs/engine-version.txt")" = "$ENGINE_VERSION"
+          printf '%s\n' "GODOT=$GODOT" >> "$GITHUB_ENV"
+      - name: Actual exact native policy and landscape transform fixtures
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          : > "$TC_ROOT/logs/status.txt"
+          for arm in policy geometry; do
+            if [[ "$arm" = policy ]]; then
+              fixture=ipad_web_responsive_layout_policy_qa.gd
+              marker='IPAD RESPONSIVE LANDSCAPE POLICY CHECKS 26/26'
+            else
+              fixture=ipad_web_landscape_stretch_engine_probe.gd
+              marker='LANDSCAPE STRETCH ENGINE CHECKS 89/89'
+            fi
+            set +e
+            timeout --signal=TERM --kill-after=3 15 "$GODOT" --headless --path "$TC_ROOT/project" --check-only --script "res://tests/$fixture" > "$TC_ROOT/logs/$arm-parse.log" 2>&1
+            parse_rc=$?
+            cat "$TC_ROOT/logs/$arm-parse.log"
+            actual_rc=125
+            if [[ "$parse_rc" = 0 ]] && ! grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$TC_ROOT/logs/$arm-parse.log"; then
+              timeout --signal=TERM --kill-after=3 15 "$GODOT" --headless --path "$TC_ROOT/project" --script "res://tests/$fixture" > "$TC_ROOT/logs/$arm-actual.log" 2>&1
+              actual_rc=$?
+              cat "$TC_ROOT/logs/$arm-actual.log"
+            fi
+            set -e
+            printf '%s_parse_rc=%s\n%s_actual_rc=%s\n' "$arm" "$parse_rc" "$arm" "$actual_rc" >> "$TC_ROOT/logs/status.txt"
+            if [[ "$parse_rc" != 0 || "$actual_rc" != 0 ]]; then
+              status=1
+            elif grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$TC_ROOT/logs/$arm-parse.log" "$TC_ROOT/logs/$arm-actual.log"; then
+              status=1
+            elif [[ "$(grep -Fxc "$marker" "$TC_ROOT/logs/$arm-actual.log" || true)" != 1 ]]; then
+              status=1
+            elif [[ "$arm" = geometry ]] && { [[ "$(grep -c '^ACTUAL LANDSCAPE STRETCH ' "$TC_ROOT/logs/$arm-actual.log" || true)" != 8 ]] || [[ "$(grep -c '^ACTUAL LANDSCAPE CAMERA HALF FIELD ' "$TC_ROOT/logs/$arm-actual.log" || true)" != 2 ]]; }; then
+              status=1
+            fi
+          done
+          test "$status" = 0
+      - name: Verify source guard after any result
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-source-status.txt"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          while read -r path digest; do
+            test "$(git hash-object "$path")" = "$digest"
+            relative="${path#godot/}"
+            test "$(git hash-object "$TC_ROOT/project/$relative")" = "$digest"
+          done < "$TC_ROOT/logs/source-pins.txt"
+          (cd "$TC_ROOT/project"; sha256sum project.godot scripts/*.gd tests/*.gd) > "$TC_ROOT/logs/source-after-sha256.txt"
+          cmp "$TC_ROOT/logs/source-before-sha256.txt" "$TC_ROOT/logs/source-after-sha256.txt"
+          echo "source_drift=0" >> "$TC_ROOT/logs/status.txt"
+      - name: Retain every raw native engine receipt even RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ipad-landscape-stretch-engine-tiny-actual-${{ github.run_id }}
+          path: |
+            ${{ env.TC_ROOT }}/logs
+            ${{ env.TC_ROOT }}/project/project.godot
+            ${{ env.TC_ROOT }}/project/scripts/*.gd
+            ${{ env.TC_ROOT }}/project/tests/*.gd
+          if-no-files-found: warn
+          retention-days: 7
