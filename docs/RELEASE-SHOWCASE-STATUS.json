@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "scope": "inert source review snapshot; authoritative later actual capture/publication status must match an independently verified published tag and commit",
+  "review_base_commit": "440c9b90f74aeed8bd1e540b7c3cb5632999c4ed",
+  "production_changes_activated": false,
+  "versions": [
+    {
+      "tag": "v0.4.5-preview",
+      "source_commit": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+      "game_release_verified": true,
+      "media_status": "pending-editorial-no-accepted-core-takes",
+      "editorial_accepted": false,
+      "public_showcase_video": null,
+      "accepted_categories": [],
+      "missing_categories": [
+        "everest-impact",
+        "physical-impact",
+        "surface-snow-water",
+        "avalanche-motion",
+        "trial"
+      ],
+      "notes": "Actual native impact captures technically passed but editorial rejected; staged Vista technical red. Earlier gameplay historical only; no false current montage."
+    },
+    {
+      "tag": "v0.4.6-preview",
+      "source_commit": "440c9b90f74aeed8bd1e540b7c3cb5632999c4ed",
+      "game_release_verified": false,
+      "formal_preview_workflow_run": 52573358846,
+      "media_status": "not-published-no-accepted-release-matched-capture",
+      "editorial_accepted": false,
+      "public_showcase_video": null,
+      "accepted_categories": [],
+      "missing_categories": [
+        "everest-impact",
+        "physical-impact",
+        "surface-snow-water",
+        "avalanche-motion",
+        "trial"
+      ],
+      "notes": "Corrected exact formal preview source; native verification green, Web/platform gates and public tag still pending at review snapshot. Prior #73 Web red superseded by explicit bool conversion correction, not a public version. Candidate source QA capture attempts do not constitute accepted release footage. No v0.4.5 gameplay reused and no future optional optics/UX/art relabeled as v0.4.6.",
+      "superseded_preview_run": 52562772108,
+      "native_preview_verification": {
+        "suites_passed": 308,
+        "assertions": 9819,
+        "trace_validations": 100,
+        "scope": "candidate #74 native only; no public tag"
+      }
+    }
+  ]
+}
