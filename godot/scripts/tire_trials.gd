@@ -76,6 +76,7 @@ var display_font: Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var rubber: ShaderMaterial
 var pin_mesh: ArrayMesh
 var pin_shape: Shape3D
+var bowling_pin_finish_review:=false
 var _last_preview:=Vector2(INF,INF)
 
 func _ready() -> void:
@@ -510,7 +511,8 @@ func _build_arena() -> void:
 		_deco_box(Vector3(0.07,0.012,5.9),Vector3(6.7,0.009,0),white)
 		for j in 10:
 			_deco_box(Vector3(0.32,0.012,0.075),Vector3(10.6,0.008,-2.7+j*0.6),stripe)
-		pin_mesh=_make_pin_mesh()
+		bowling_pin_finish_review=StandaloneLighting.active() and ExperimentalFeatures.runtime_requested(&"bowling_pin_finish") and ResourceLoader.exists("res://shaders/bowling_pin_finish.gdshader")
+		pin_mesh=_make_pin_mesh(true,64 if bowling_pin_finish_review else 32)
 		pin_shape=_make_pin_mesh(false).create_convex_shape(true,true)
 	else:
 		var ring_colors: Array[Color]=[Color("#f8f6df"),Color("#d04e55"),Color("#dde9e9"),Color("#2868a8")]
@@ -585,7 +587,7 @@ func _deco_box(size:Vector3,pos:Vector3,mat:Material) -> MeshInstance3D:
 	mesh.position=pos
 	return mesh
 
-func _make_pin_mesh(visible_mesh:=true) -> ArrayMesh:
+func _make_pin_mesh(visible_mesh:=true,visual_segments:=32) -> ArrayMesh:
 	# Lathed, tapered real pin silhouette, with a red neck band. The
 	# corresponding convex hull drives actual chain reactions.
 	var profile: Array[Vector2]=[
@@ -599,10 +601,12 @@ func _make_pin_mesh(visible_mesh:=true) -> ArrayMesh:
 		profile.append(Vector2(0,0.41))
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Denser render silhouette only. Physics always uses all original 32 sectors.
+	var segments:=visual_segments if visible_mesh else 32
 	for r in range(profile.size()-1):
-		for a in 32:
-			var theta:=TAU*float(a)/32.0
-			var next_theta:=TAU*float(a+1)/32.0
+		for a in segments:
+			var theta:=TAU*float(a)/float(segments)
+			var next_theta:=TAU*float(a+1)/float(segments)
 			var tris: Array=[[r,theta],[r+1,next_theta],[r+1,theta],[r,theta],[r,next_theta],[r+1,next_theta]] if visible_mesh else [[r,theta],[r+1,theta],[r+1,next_theta],[r,theta],[r+1,next_theta],[r,next_theta]]
 			for v in tris:
 				var p:=profile[v[0]]
@@ -623,8 +627,13 @@ func _rack() -> void:
 	pins.clear()
 	pin_sites.clear()
 	pin_scored.clear()
-	var mat:=_material(Color.WHITE,0.0,0.31)
-	mat.vertex_color_use_as_albedo=true
+	var stock_mat:=_material(Color.WHITE,0.0,0.31)
+	stock_mat.vertex_color_use_as_albedo=true
+	var mat:Material=stock_mat
+	if bowling_pin_finish_review:
+		var coated:=ShaderMaterial.new()
+		coated.shader=load("res://shaders/bowling_pin_finish.gdshader") as Shader
+		if coated.shader!=null:mat=coated
 	for row in 4:
 		for col in row+1:
 			var pin:=RigidBody3D.new()
