@@ -5,10 +5,11 @@ Chromium touch emulation is not a physical iPad/Safari/M1 device claim.
 Only actual CDP touchStart/Move/End/Cancel gestures on real UI geometry.
 Refuse unsealed exports, non-active adapter, missing target or false proof.
 """
-import argparse, base64, functools, hashlib, http.server, json, math, pathlib, shutil, tempfile, threading, time
+import argparse, functools, hashlib, http.server, json, math, pathlib, shutil, tempfile, threading, time
 from urllib.parse import urlsplit, unquote
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from web_touch_cdp_stream import InitialResponseStream
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 UA="Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1"
@@ -603,27 +604,11 @@ class TouchDriver:
    self.wait(lambda x:state(x).get("hub_visible"),"matrix-return-confirmed-"+num)
    assert_zero_input_fallback(self.read())
   return self.read()
-def verify_browser_bodies(cdp,network,inventory,base,evidence):
- for name in ("index.html","index.js","index.pck","index.wasm"):
-  candidates=[(k,v) for k,v in network["response"].items() if v["url"].startswith(base) and (unquote(urlsplit(v["url"]).path).removeprefix("/tirechaos/") or "index.html")==name and v["status"]==200 and k in network["finished"]]
-  assert candidates,("missing actual CDP response body",name)
-  request_id,info=candidates[-1];body=cdp.send("Network.getResponseBody",{"requestId":request_id})
-  h=hashlib.sha256();size=0;data=body["body"]
-  if body["base64Encoded"]:
-   for j in range(0,len(data),4*1024*1024):
-    chunk=base64.b64decode(data[j:j+4*1024*1024],validate=True);h.update(chunk);size+=len(chunk)
-  else:
-   chunk=data.encode("utf-8");h.update(chunk);size=len(chunk)
-  rec={"path":name,"request_id":request_id,"actual_status":info["status"],"actual_sha256":h.hexdigest(),"actual_bytes":size,"expected":inventory[name]}
-  evidence.append(rec)
-  assert size==inventory[name]["bytes"] and h.hexdigest()==inventory[name]["sha256"],rec
-  del data,body
- return evidence
 def main():
  p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
  seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914" and seal["runtime_tree"]=="cd0cd457349f1acf15edc28958931065fa9d10d0" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
- server_log=[];network=[];console=[];errors=[];driver=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes}
+ server_log=[];network=[];console=[];errors=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   class Handler(http.server.SimpleHTTPRequestHandler):
@@ -641,14 +626,12 @@ def main():
     def response(r):
      if r.url.startswith(base):network.append({"url":r.url,"status":r.status,"headers":r.headers})
     page.on("response",response);driver=TouchDriver(page,a.out,a.profile)
-    network_cdp={"response":{},"finished":set()};driver.cdp.send("Network.enable",{"maxTotalBufferSize":640*1024*1024,"maxResourceBufferSize":400*1024*1024})
-    driver.cdp.on("Network.responseReceived",lambda row:network_cdp["response"].__setitem__(row["requestId"],row["response"]))
-    driver.cdp.on("Network.loadingFinished",lambda row:network_cdp["finished"].add(row["requestId"]))
+    stream=InitialResponseStream(driver.cdp,inventory,base)
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")
     page.goto(base+query,wait_until="domcontentloaded",timeout=60000)
     first=driver.play_document("initial")
     # Browser response bytes independently verified before any reload.
-    verify_browser_bodies(driver.cdp,network_cdp,inventory,base,actual_bodies)
+    verify_started=time.monotonic();stream.verify(actual_bodies);result['actual_initial_response_finalize_seconds']=time.monotonic()-verify_started
     if a.profile=="ordinary-inherited":
      assert not a.all_modes and not a.persistence
      driver.expectation(first,"absent",None,False,"actual-ordinary-inherited-stays-off")
@@ -675,7 +658,9 @@ def main():
    result["actual_actions"]=driver.actions if driver else []
    result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
-   result["actual_browser_response_sha256"]=actual_bodies
+   if stream is not None:
+    report=stream.snapshot();result["actual_browser_response_sha256"]=report["actual_browser_response_sha256"];result["actual_cdp_stream_report"]=report
+   else:result["actual_browser_response_sha256"]=actual_bodies
    result["actual_state_evidence"]=driver.evidence if driver else []
    result["actual_screenshots"]=driver.screens if driver else []
    result["last_actual_state"]=driver.last if driver else None
