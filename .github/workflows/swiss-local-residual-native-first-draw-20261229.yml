@@ -1,0 +1,362 @@
+name: Isolated Swiss measured local normal native first draw and fresh source review
+# One separately approved workflow-only child; no main, dispatch, Pages or release.
+on:
+  push:
+    branches:
+      - godot/future-swiss-local-residual-native-first-draw-run-20261229
+permissions:
+  contents: read
+concurrency:
+  group: swiss-local-residual-native-first-draw-20261229
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: 'a605a16d4fa075408179e460aace450eeae4b4b6'
+  EXACT_TREE: 'bf6ddccd927c36c3eb82eb1bd749ca77b7600223'
+  WORKFLOW_PATH: .github/workflows/swiss-local-residual-native-first-draw-20261229.yml
+
+jobs:
+  native-source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-swiss-local-residual-native-first-draw-run-20261229' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Initialize isolated raw evidence
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence";mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 7
+          persist-credentials: false
+
+      - name: Verify exact original source, reversible candidate, actual local source and UID only
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence"
+          exec > >(tee "$raw/provenance.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1;test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-swiss-local-residual-native-first-draw-run-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = 333079de12e3d3060382371c5887a512ecddf71d
+          test "$(git rev-parse HEAD~2^{tree})" = 967c7ea5e3a5312521682191ae45da92258eea2d
+          test "$(git rev-parse HEAD~3)" = cf97de17cbebff788a657a86bcd19cbf762316d8
+          test "$(git rev-parse HEAD~3^{tree})" = 110da404721e278fdb42c3aa685d40985be2a52c
+          test "$(git rev-parse HEAD~4)" = d826fb6a73e987d2972eaa30828b46b760ef457d
+          test "$(git rev-parse HEAD~4^{tree})" = 1a3718f0ce8ef57d8216bc6798bff141c98372be
+          test "$(git rev-parse HEAD~5)" = d1f98a83e1b9ca82085debf4da34568031a995c6
+          test "$(git rev-parse HEAD~5^{tree})" = 3a20f5016998866226791efd311e7e6e0a607777
+          test "$(git rev-parse HEAD~6)" = a03888ca39db3a1d408dfcca55c02ece1f3dced8
+          test "$(git rev-parse HEAD~6^{tree})" = f0dfc23c5b1aea87c94ce9bf847088a9351a5d39
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$WORKFLOW_PATH")"
+          test "$(git diff --name-only HEAD~3 HEAD~2)" = godot/assets/impact_fx/contact_chips.png.import
+          git diff --binary HEAD~3 HEAD~2 -- godot/assets/impact_fx/contact_chips.png.import > "$raw/known-import-uid-only.patch"
+          printf '%s\n' 'Original real local source-rock attempt parser RED prior to stage; only typed bool declaration successor actual source pass; both raw preserved, archive SHA256 8f94d904171b16f4c471bf8e9d56e88914910f96fc15252cbc3a5695d11266f0' 'Separate source-light Swiss official 52570262551-1 RED, raw artifact18168209014 SHA256 b9be2552af84cd8b7c136584ef7d3d6f92746990166c22ba5d4a67fd2ce0b85f preserved' 'Separate source-light Swiss official 52581425026-1 RED, raw artifact18171652063 SHA256 5c5a31e9faeff0206a35b379e1b33293c05febb5d0afccacb64fdb89006cb47b preserved; actual diagnostic only' 'Original active native official 52590556737-1 RED: actual stock/negative 120 tick prefix exact; native include identifier collision and stale same-world placement witness, raw preserved' > "$raw/prior-red-identity.txt"
+          for entry in \
+            'godot/shaders/swiss_surface_detail.gdshaderinc 201ff83dcaada488df9d5323d48010aa8a57808f' \
+            'godot/shaders/swiss_surface_common.gdshaderinc 24a4ed08953a69a362a5de933e6bae671222b907' \
+            'godot/tests/swiss_local_residual_shader_first_draw_preflight.gd 7a51bf77b9e53e8e89efc7f28f784028c1be52e8' \
+            'docs/SWISS-LOCAL-RESIDUAL-NATIVE-FIRST-DRAW-CORRECTION.md 2711a44aef6b49a6ee62d84ce809af0bc3b0d012' \
+            'docs/ACTUAL-SWISS-LOCAL-RESIDUAL-NATIVE-RED-52590556737.json ace14aa3034d16834a09e3185911ebf49b6ab374' \
+            'docs/ACQUIRED-NEAR-RIDGE-SOURCE-MANIFEST.json f56b1a81213f519cb1bb0b4c1352d2ce0aa06470' \
+            'docs/ACTUAL-LOCAL-REAL-ROCK-PARSER-RED.txt ca49688fcb82418272d1345a9a22b932a73219fd' \
+            'docs/ACTUAL-LOCAL-REAL-ROCK-SOURCE-WITNESS.json 82aaba50908af31ae2f5b29d8ca11a66abc0721f' \
+            'docs/NEAR-RIDGE-ACTUAL-SOURCE-METRICS.json a9fef368d7af8a163391fdb47cf0751825010cb0' \
+            'docs/SWISS-LOCAL-MEASURED-RESIDUAL.md 2ac870376e603232e893542070104bed06a03806' \
+            'docs/SWISS-LOCAL-RESIDUAL-ACTIVE-NATIVE-PROPOSAL.md 4e10db2b8226f13e897c89a4d5c7c6a3bd25ac11' \
+            'docs/SWISS-LOCAL-RESIDUAL-ACTUAL-FALLBACK-ROUTE.json 29db78aebf276859bb754847ca37a4fed3c0071d' \
+            'docs/SWISS-LOCAL-RESIDUAL-METRICS.json 2c0ce9d5b050509f671663e119f40904066db6d3' \
+            'godot/assets/elevation/swiss/local_residual/normal_delta.res a111a8a7e8ca7b4f887e27977d2845d4284f4fd2' \
+            'godot/assets/elevation/swiss/local_residual/source-metrics.json 2c0ce9d5b050509f671663e119f40904066db6d3' \
+            'godot/assets/impact_fx/contact_chips.png.import e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3' \
+            'godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f' \
+            'godot/scripts/experimental_features.gd 95fab6dbe37746ecfdc798b84112d317bb8c719b' \
+            'godot/scripts/swiss/swiss_local_residual.gd a82bdabcd4bca65913ab91a11f11568befc46b83' \
+            'godot/scripts/swiss/swiss_surface_detail.gd 7fccc798b814b682e5fd44aa30f1adb859725ed5' \
+            'godot/scripts/swiss/swiss_terrain.gd 46ee33d3c6508e1df0dec1387739f88bdbe5969e' \
+            'godot/shaders/swiss_geospatial.gdshader 68abd3c350a393f7919f2b71a71b59772f075150' \
+            'godot/shaders/swiss_geospatial_detail.gdshader f2898309f461f3a39b2570f66d3f30285e3d4493' \
+            'godot/shaders/swiss_geospatial_detail_local_residual.gdshader eb1a4135ed215faa6bdea625d7a7febe5d400083' \
+            'godot/shaders/swiss_geospatial_local_residual.gdshader ff672b8c71350184ed8d6203a70fc0aebb7b6c0d' \
+            'godot/shaders/swiss_geospatial_web.gdshader 1c6c374a77cd82240915bb456cb29d2c7493ce03' \
+            'godot/shaders/swiss_local_residual.gdshaderinc 3cc19fc36d748be6ab29e4fac9464c5b1c02ee3f' \
+            'godot/tests/compare_swiss_local_residual_source_routes.py 5fdc094f02a71dcd13090d7a16815a639b3c4087' \
+            'godot/tests/helpers/framebuffer_projection.gd ece0eaa777e398d536c095c2c58bfcb6c598f507' \
+            'godot/tests/swiss_local_residual_active_native_qa.gd 0bcfb8d5097d928141c0af1f5f8c54673cd1716d' \
+            'godot/tests/swiss_local_residual_real_rock_source_qa.gd f300871ea487b2197df072fac85d6c70895b7d21' \
+            'godot/tests/swiss_local_residual_saved_pref_qa.gd 8891ba29dc5d9712fc88d1ca010cbab1b6b1556c' \
+            'godot/tests/swiss_local_residual_source_qa.gd 4ce60796ace5b13054a063f2c3dcc41bcf8ec027' \
+            'godot/tests/swiss_local_residual_source_route.gd 96e828fb3c2612da647a2d3d5a0acaf7de6c9e22' \
+            'godot/tools/build_swiss_local_residual_resource.gd e61cd5056cfdb18501228b0fe633e2b0538bae51' \
+            'godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae' \
+            'qa/build_swiss_local_residual.py 09f6931540b1aa83d40fd9630c62d55f591112f2' \
+            'qa/derive_swiss_near_ridge_crop.py 93793ffdf00f219227428f7f3085f764c2ef271a' \
+            'qa/run_swiss_meter_fail_fast.py d2b15c49bc6a149363c1ee1d79a312b9a5f31ae6' \
+            'qa/verify_swiss_local_residual.py 380e0f2dc87c91db762f73d59fbbfcc80e3e463d' \
+            'qa/verify_swiss_local_residual_active_native.py 88510f520a9794797071f79706d55e498669c9f2'; do
+            read -r path oid <<< "$entry";test "$(git hash-object "$path")" = "$oid";printf '%s %s\n' "$oid" "$path"
+          done
+          test "$(sha256sum godot/assets/elevation/swiss/local_residual/normal_delta.res|cut -d' ' -f1)" = c75cc35fa0aad23ee5e54641918008b54778411bd7409aa809d8642e3a6397f3
+          test "$(sha256sum docs/ACTUAL-LOCAL-REAL-ROCK-SOURCE-WITNESS.json|cut -d' ' -f1)" = 0dcb42c0fabe5c7a190da454fdb601cc34da25417b2de61f12050f77446b45cd
+          test "$(sha256sum docs/SWISS-LOCAL-RESIDUAL-ACTUAL-FALLBACK-ROUTE.json|cut -d' ' -f1)" = 198750ac0972cced089d39e6e5e4c6afce0accc94fe2c9a1ed642a3d45905c17
+          test "$(sha256sum godot/project.godot|cut -d' ' -f1)" = ee3536e20431934c61ba4b422f9cf80914db169d077e174d70a3eafb2fa3f9e5
+          test "$(sha256sum docs/ACTUAL-SWISS-LOCAL-RESIDUAL-NATIVE-RED-52590556737.json|cut -d' ' -f1)" = 2a08cbf142020827cbe3866d01b9283c196c38d6b59740e72c4daa94202eb026
+          git status --short --untracked-files=all > "$raw/pre-setup-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-setup-tracked.patch";git diff --cached --binary > "$raw/pre-setup-staged.patch"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          python3 -m py_compile qa/verify_swiss_local_residual_active_native.py qa/run_swiss_meter_fail_fast.py
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install checked Godot and genuine CPU Vulkan/private X11
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence"
+          exec > >(tee "$raw/setup.log") 2>&1
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+          sha256sum "$(command -v godot)" > "$raw/godot-executable-sha256.txt"
+          grep -F '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a' "$raw/godot-executable-sha256.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy
+          mkdir -p "$RUNNER_TEMP/swiss-local-residual-active-native-vulkan";chmod 700 "$RUNNER_TEMP/swiss-local-residual-active-native-vulkan"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/swiss-local-residual-active-native-vulkan"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";valid_cpu=0;: > "$raw/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$raw/vulkan-$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          valid=[]
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):valid.append(m.group(1))
+          assert len(valid)<=1,'ambiguous actual CPU Vulkan index'
+          if valid:print(valid[0])
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$raw/vulkan-candidates.tsv"
+              if [[ -n "$gpu" ]];then valid_cpu=$((valid_cpu+1));selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$raw/vulkan-candidates.tsv";fi
+          done
+          test "$valid_cpu" = 1;test -n "$selected";test -n "$selected_gpu"
+          cp "$raw/vulkan-$(basename "$selected").log" "$raw/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$raw/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "SWISS_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$raw/x11-preflight.txt"
+
+      - name: Tiny real native first draw of exact original and corrected shader paths before game import
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence";out="$raw/tiny-first-draw";tiny="$RUNNER_TEMP/swiss-local-residual-tiny-native-project"
+          mkdir -p "$out" "$tiny/shaders" "$tiny/assets/elevation/swiss/local_residual" "$tiny/runtime";chmod 700 "$tiny/runtime"
+          cp godot/shaders/{swiss_geospatial.gdshader,swiss_geospatial_local_residual.gdshader,swiss_geospatial_detail.gdshader,swiss_geospatial_detail_local_residual.gdshader,swiss_surface_common.gdshaderinc,swiss_surface_detail.gdshaderinc,swiss_local_residual.gdshaderinc} "$tiny/shaders/"
+          cp godot/assets/elevation/swiss/local_residual/normal_delta.res "$tiny/assets/elevation/swiss/local_residual/"
+          cp godot/tests/swiss_local_residual_shader_first_draw_preflight.gd "$tiny/preflight.gd"
+          cat > "$tiny/project.godot" <<'GODOT'
+          config_version=5
+          [application]
+          config/name="Exact isolated native first draw witness"
+          [display]
+          window/size/viewport_width=320
+          window/size/viewport_height=180
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          lights_and_shadows/use_physical_light_units=true
+          GODOT
+          test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES";[[ "$SWISS_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          status=0
+          timeout --signal=TERM --kill-after=5 120 python3 qa/run_swiss_meter_fail_fast.py --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 320x180x24 -nolisten tcp' env XDG_RUNTIME_DIR="$tiny/runtime" LIBGL_ALWAYS_SOFTWARE=1 bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+320x180 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path "$tiny" --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 320x180 --fixed-fps 60 --script res://preflight.gd -- --selected-cpu-index="$SWISS_CPU_GPU_INDEX" --capture-dir="$out" || status=$?
+          printf '%s\n' "$status" > "$out/exit-status.txt";test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)' "$out/godot.log"
+          /usr/bin/python3 - "$raw" "$out" "$tiny" "$SWISS_CPU_GPU_INDEX" <<'PY'
+          import json,pathlib,re,hashlib,sys
+          from PIL import Image
+          root,out,tiny=map(pathlib.Path,sys.argv[1:4]);idx=sys.argv[4]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2));n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          q=json.load(open(out/'report.json'));log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower()==q['adapter'].strip().lower() and q['requested_cpu_index']==int(idx)
+          assert q['renderer']=='forward_plus' and q['driver']=='vulkan' and q['actual_native_tiny_first_draw'] is True and not q['actual_gameplay_claim'] and not q['actual_art_acceptance']
+          cap=q['actual_device_texture_stage_limit'];assert cap>=12 and len(q['rows'])==4
+          names=['swiss_geospatial.gdshader','swiss_geospatial_local_residual.gdshader','swiss_geospatial_detail.gdshader','swiss_geospatial_detail_local_residual.gdshader']
+          for i,(row,need,name) in enumerate(zip(q['rows'],(11,12,16,17),names)):
+              assert row['path']=='res://shaders/'+name
+              if cap<need:
+                  assert i>=2 and row['capacity_fallback_unrendered'] is True and row['required_samplers']==need;continue
+              assert row['actual_draw'] is True and row['actual_source_plane_not_gameplay'] is True and row['actual_sampler_count']==need and len(set(row['actual_sampler_names']))==need and ('swiss_local_normal_delta' in row['actual_sampler_names'])==bool(i%2)
+              assert row['source_shader_sha']==hashlib.sha256((tiny/'shaders'/name).read_bytes()).hexdigest()
+              if i%2:
+                  tx=row['actual_texture_binding'];assert tx['actual_runtime_texture_readback_sha']=='718bf8616f3d38536575075b187e331a66b71d8fe2d83e21b846d81c11f9b5d3' and tx['actual_runtime_texture_mips']==8 and tx['actual_runtime_readback_not_user_gpu_proof'] is True
+              png=out/f'shader-{i}.png';assert hashlib.sha256(png.read_bytes()).hexdigest()==row['raw_png_sha256'];im=Image.open(png);im.load();assert im.size==(320,180)
+          (out/'actual-independent-preflight-proof.json').write_text(json.dumps({'actual_index':int(idx),'actual_adapter':gpu,'actual_capacity':cap,'actual_draw_count':sum(bool(x.get('actual_draw')) for x in q['rows']),'source_only_not_art':True},indent=2)+'\n')
+          PY
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+
+      - name: Import exact source, parse active source fixtures and actual headless CPU resource gates
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence"
+          git status --short --untracked-files=all > "$raw/pre-import-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-import-tracked.patch"
+          git diff --cached --binary > "$raw/pre-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          status=0
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit"
+          git status --short --untracked-files=all > "$raw/post-import-status.txt"
+          git diff --binary HEAD -- > "$raw/post-import-tracked.patch"
+          git diff --cached --binary > "$raw/post-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          for script in swiss_local_residual_active_native_qa swiss_local_residual_saved_pref_qa swiss_local_residual_real_rock_source_qa;do
+            status=0
+            timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --script "res://tests/$script.gd" --check-only > "$raw/$script-parse.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$raw/$script-parse.exit";test "$status" = 0
+            ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/$script-parse.log"
+          done
+          status=0
+          timeout --signal=TERM --kill-after=5 20 godot --headless --path godot --script res://tests/swiss_local_residual_source_qa.gd > "$raw/local-residual-source-qa.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/local-residual-source-qa.exit";test "$status" = 0
+          grep -F 'SWISS LOCAL RESIDUAL SOURCE CPU QA 25 assertions, 0 failures' "$raw/local-residual-source-qa.log"
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/local-residual-source-qa.log"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+
+      - name: Three tiny actual persisted preference restarts, saved OFF profile preserved
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence";pref="$RUNNER_TEMP/swiss-local-residual-prefs"
+          mkdir -p "$raw/saved" "$pref/data" "$pref/config" "$pref/cache" "$pref/runtime";chmod 700 "$pref/runtime"
+          for a in write-on write-off verify-off;do
+            status=0
+            timeout --signal=TERM --kill-after=5 25 python3 qa/run_swiss_meter_fail_fast.py --log "$raw/saved/$a.log" -- env XDG_DATA_HOME="$pref/data" XDG_CONFIG_HOME="$pref/config" XDG_CACHE_HOME="$pref/cache" XDG_RUNTIME_DIR="$pref/runtime" godot --headless --path godot --script res://tests/swiss_local_residual_saved_pref_qa.gd -- --save-arm="$a" --capture-path="$raw/saved/$a.json" || status=$?
+            printf '%s\n' "$status" > "$raw/saved/$a.exit";test "$status" = 0;test -s "$raw/saved/$a.json"
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+          done
+          mapfile -t configs < <(find "$pref/data" -type f -name tirechaos-settings.cfg);test "${#configs[@]}" = 1
+          cp "${configs[0]}" "$raw/saved/verified-off.cfg"
+          python3 - "$raw/saved" <<'PY'
+          import json,hashlib,pathlib,sys
+          p=pathlib.Path(sys.argv[1]);q={a:json.load(open(p/f'{a}.json')) for a in ('write-on','write-off','verify-off')}
+          assert q['write-on']['before'] is False and q['write-on']['startup_active'] is False and q['write-on']['persisted'] is True and q['write-off']['before'] is True and q['write-off']['startup_active'] is True and q['write-off']['persisted'] is False and q['verify-off']['before'] is False and q['verify-off']['startup_active'] is False and q['verify-off']['persisted'] is False and all(x['active_still_latched'] for x in q.values())
+          assert q['write-off']['actual_profile_sha']==q['verify-off']['actual_profile_sha']==hashlib.sha256((p/'verified-off.cfg').read_bytes()).hexdigest()
+          PY
+
+      - name: Three actual active native same-host ordinary physical routes and fixed source near far seam
+        timeout-minutes: 23
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$SWISS_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          arm_failures=0
+          for arm in stock positive negative;do
+            out="$raw/$arm";iso="$RUNNER_TEMP/swiss-local-residual-$arm";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            cp -a "$RUNNER_TEMP/swiss-local-residual-prefs/data/." "$iso/data/"
+            flags=(--v04-world-preview --true-scale-swiss --swiss-survey-detail --no-swiss-terrain3d --no-swiss-surface-detail --surveyed-cinema-lighting --route-arm="$arm" --selected-cpu-index="$SWISS_CPU_GPU_INDEX" --capture-dir="$out")
+            case "$arm" in
+              stock) ;;
+              positive) flags+=(--swiss-local-residual-review);;
+              negative) flags+=(--swiss-local-residual-review --no-swiss-local-residual-review);;
+              *) exit 2;;
+            esac
+            git status --short --untracked-files=all > "$out/pre-status.txt"
+            git diff --binary HEAD -- > "$out/pre-tracked.patch"
+            git diff --cached --binary > "$out/pre-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            status=0
+            timeout --signal=TERM --kill-after=10 420 python3 qa/run_swiss_meter_fail_fast.py --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 120 --script res://tests/swiss_local_residual_active_native_qa.gd -- "${flags[@]}" || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git status --short --untracked-files=all > "$out/post-status.txt"
+            git diff --binary HEAD -- > "$out/post-tracked.patch"
+            git diff --cached --binary > "$out/post-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            if [[ "$status" != 0 ]];then arm_failures=1;continue;fi
+            python3 - "$raw" "$out" "$SWISS_CPU_GPU_INDEX" <<'PYDEVICE' || arm_failures=1
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            if grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)' "$out/godot.log";then arm_failures=1;fi
+            test -s "$out/report.json" || arm_failures=1
+            test -s "$out/native-binding.json" || arm_failures=1
+            test -s "$out/actual-physical-route.json" || arm_failures=1
+            test -s "$out/actual-source-candidates.json" || arm_failures=1
+            test -s "$out/actual-fresh-parked-source.json" || arm_failures=1
+            test -s "$out/x11-live.txt" || arm_failures=1
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 3 || arm_failures=1
+          done
+          test "$arm_failures" = 0
+
+      - name: Independent final tracked source guard
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence";mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - name: Independently verify nine actual native frames, real active texture, source and physical route parity
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-local-residual-active-native-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 /usr/bin/python3 qa/verify_swiss_local_residual_active_native.py "$raw" docs/ACTUAL-LOCAL-REAL-ROCK-SOURCE-WITNESS.json docs/SWISS-LOCAL-RESIDUAL-ACTUAL-FALLBACK-ROUTE.json docs/ACTUAL-SWISS-LOCAL-RESIDUAL-NATIVE-RED-52590556737.json > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit"
+          test "$status" = 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: swiss-local-residual-active-native-actual-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/swiss-local-residual-active-native-evidence
+          if-no-files-found: error
+          retention-days: 7
+
