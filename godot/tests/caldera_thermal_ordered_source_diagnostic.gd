@@ -9,6 +9,8 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--ropy-diagnostic-output="):output_path=arg.trim_prefix("--ropy-diagnostic-output=")
 	assert(not output_path.is_empty())
+	var partial:=FileAccess.open(output_path+".partial.jsonl",FileAccess.WRITE);assert(partial!=null)
+	partial.store_line(JSON.stringify({"kind":"header","source":"thermal-candidate"}));partial.flush()
 	var sdf_rows:Array[Dictionary]=[];var field_rows:Array[Dictionary]=[]
 	var f:=PackedStringArray([P.FLAG]);assert(P.policy(f,true,true,true,true));assert(not P.policy(PackedStringArray([]),true,true,true,true))
 	for a in [P.NEGATIVE,"--no-caldera-lava-ropy","--no-caldera-lava-ropy-radiance","--no-caldera-lava-art-refined","--caldera-lava-geometry","--caldera-lava-reservoir"]:
@@ -41,7 +43,9 @@ func run()->void:
 			for x in range(floori(pool.x-pool.z-4),ceili(pool.x+pool.z+4),3):points[Vector2i(x,z)]=true
 	for pi:Vector2i in points:
 		var p:=Vector2(pi);var sdf:=profile.lava_signed_distance(p.x,p.y);tested+=1
-		sdf_rows.append({"x":pi.x,"z":pi.y,"sdf":sdf})
+		var sr:={"x":pi.x,"z":pi.y,"sdf":sdf};sdf_rows.append(sr)
+		partial.store_line(JSON.stringify({"kind":"sdf","row":sr}))
+		if sdf_rows.size()%128==0:partial.flush()
 		if sdf>=0.0:
 			outside+=1;assert(P.emission(p,sdf,3.0,.07,Vector4(1,1,1,1))==Vector3.ZERO);continue
 		inside+=1
@@ -53,20 +57,23 @@ func run()->void:
 			var pair:Array=pairs[i]
 			var field:=CalderaLavaArt.ropy_field(p,sdf,pair[0],pair[1]);field_hash.update(var_to_bytes(field))
 			var components:=PackedFloat32Array([field.x,field.y,field.z,field.w])
-			field_rows.append({"x":pi.x,"z":pi.y,"pair":i,"clock":pair[0],"footprint":pair[1],"f32_le_hex":components.to_byte_array().hex_encode(),"values":[field.x,field.y,field.z,field.w]})
+			var fr:={"x":pi.x,"z":pi.y,"pair":i,"clock":pair[0],"footprint":pair[1],"f32_le_hex":components.to_byte_array().hex_encode(),"values":[field.x,field.y,field.z,field.w]};field_rows.append(fr)
+			partial.store_line(JSON.stringify({"kind":"field","row":fr}));partial.flush()
 			var old:=CalderaLavaArt.liquid_skin(p,pair[0],pair[1],field)*1880.;var e:=P.emission(p,sdf,pair[0],pair[1],field)
 			assert(e.is_finite() and e.x>=0 and e.y>=0 and e.z>=0 and P.dot_luma(e)<=P.KNOTS[5]+.02 and P.dot_luma(e)<=P.KNOTS[5]*field.x+.02)
 			if field.x==0.:assert(e==Vector3.ZERO)
 			else:
 				emissive+=1;assert(old.x>0 and e.x>0);hue_error=maxf(hue_error,(old/old.x).distance_to(e/e.x));old_lumas.append(P.dot_luma(old));new_lumas.append(P.dot_luma(e))
 			max_channel=maxf(max_channel,maxf(e.x,maxf(e.y,e.z)));max_luma=maxf(max_luma,P.dot_luma(e))
-	assert(tested>50000 and inside>500 and outside>50000 and emissive>500 and pools.all(func(n):return n>10) and hue_error<.00001 and max_channel<32768.)
+	partial.flush();partial.close()
+	var prior_guard_ok:=tested>50000 and inside>500 and outside>50000 and emissive>500 and pools.all(func(n):return n>10) and hue_error<.00001 and max_channel<32768.
 	old_lumas.sort();new_lumas.sort()
-	var report:Dictionary={"enabled":expected,"authored_sdf_sample_points":tested,"inside_points":inside,"outside_exact_zero":outside,"all_five_pool_samples":pools,"existing_ropy_field_samples_sha256":field_hash.finish().hex_encode(),"positive_emission_samples":emissive,"old_luma_median_nits_model":old_lumas[old_lumas.size()/2],"new_luma_median_nits_model":new_lumas[new_lumas.size()/2],"old_luma_p90_model":old_lumas[roundi((old_lumas.size()-1)*.9)],"new_luma_p90_model":new_lumas[roundi((new_lumas.size()-1)*.9)],"new_max_luma_nits_model":max_luma,"new_max_channel":max_channel,"max_original_hue_ratio_error":hue_error,"native_only_uniform":true,"old_field_and_sdf_read_only":true,"source_only_no_render":true}
-	assert(tested==53854 and inside==2236 and outside==51618 and emissive==2979 and field_rows.size()==6708)
+	var nonempty:=not old_lumas.is_empty() and not new_lumas.is_empty()
+	var report:Dictionary={"enabled":expected,"authored_sdf_sample_points":tested,"inside_points":inside,"outside_exact_zero":outside,"all_five_pool_samples":pools,"existing_ropy_field_samples_sha256":field_hash.finish().hex_encode(),"positive_emission_samples":emissive,"old_luma_median_nits_model":old_lumas[old_lumas.size()/2] if nonempty else null,"new_luma_median_nits_model":new_lumas[new_lumas.size()/2] if nonempty else null,"old_luma_p90_model":old_lumas[roundi((old_lumas.size()-1)*.9)] if nonempty else null,"new_luma_p90_model":new_lumas[roundi((new_lumas.size()-1)*.9)] if nonempty else null,"new_max_luma_nits_model":max_luma,"new_max_channel":max_channel,"max_original_hue_ratio_error":hue_error,"native_only_uniform":true,"old_field_and_sdf_read_only":true,"source_only_no_render":true}
+	var expected_counts_ok:=tested==53854 and inside==2236 and outside==51618 and emissive==2979 and field_rows.size()==6708
 	sdf_rows.sort_custom(func(a,b):return a.z<b.z if a.z!=b.z else a.x<b.x)
 	field_rows.sort_custom(func(a,b):return a.z<b.z if a.z!=b.z else (a.x<b.x if a.x!=b.x else a.pair<b.pair))
-	var ordered:={"points":tested,"inside":inside,"outside":outside,"emissive":emissive,"rows":field_rows,"sdf_rows":sdf_rows,"legacy_variant_insertion_sha256":report.existing_ropy_field_samples_sha256,"actual_thermal_source_report":report}
+	var ordered:={"points":tested,"inside":inside,"outside":outside,"emissive":emissive,"rows":field_rows,"sdf_rows":sdf_rows,"legacy_variant_insertion_sha256":report.existing_ropy_field_samples_sha256,"actual_thermal_source_report":report,"expected_counts_ok":expected_counts_ok,"prior_guard_ok":prior_guard_ok}
 	var file:=FileAccess.open(output_path,FileAccess.WRITE);assert(file!=null);file.store_string(JSON.stringify(ordered)+"\n");file.close()
-	print("CALDERA_THERMAL_PHOTOMETRY_SOURCE ",JSON.stringify(report));quit(0)
+	print("CALDERA_THERMAL_PHOTOMETRY_SOURCE ",JSON.stringify(report));quit(int(not prior_guard_ok or not expected_counts_ok))
 

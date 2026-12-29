@@ -14,3 +14,7 @@ The separate expanded candidate test preserves every original source model/featu
 4. Only after independent review of actual raw numerical differences can a separate source/test correction or new native diagnostic be reviewed. Maintain prior 1561 physical route parity evidence and the exact native shaft/contact reference; do not silently substitute new route thresholds or wave the red.
 
 No workflow added; no hosted retry, native frames, gameplay/render quality, source geometry change, particle change, default switch or deployment.
+
+## Raw-on-red successor (no test relaxation)
+
+The initial source-only 1318 candidate remains immutable. In this successor each independent test flushes a partial JSONL stream during actual sampling, before applicable per-point assertions; aggregate checks retain exactly the same numerical/count thresholds but write the complete sorted observed output first and exit nonzero on any failure. Missing, added and changed coordinate/moment rows are compared explicitly, including threshold flips; process exit and fixture guards are independently fail-closed. A partial/truncated stream is diagnostic only and never qualifies. The comparator retains all available per-point deltas on cross-host disagreement or membership change. Actual prior reference self-check and synthetic changed-membership, missing-field, truncated-partial negative controls passed; no new candidate-host execution or render approval.
