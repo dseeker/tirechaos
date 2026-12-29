@@ -3,6 +3,7 @@ import copy
 import unittest
 from aggregate_web_circle_raster import compare_arms
 from test_validate_web_temporal_review import fixture
+from validate_web_temporal_review import ENGINE_IDENTITY, ENGINE_STRING
 
 
 def synthetic():
@@ -10,7 +11,7 @@ def synthetic():
     for row in rows:
         row["png_sha256"]="a"*64
         row["shadow"].update(hero_mesh_visible=True,hero_mesh_bounds={"size":[1,1,1]},hero_strength=.39,hero_mesh_world_points=[[0,0,0],[1,0,0],[0,0,1]])
-    result={"manifest":{"device":{"renderer":"synthetic SwiftShader","browser_version":"synthetic 1"},"engine_versions":["4.8.synthetic-only"]},"route":{"synthetic":True},"rows":rows,"raster":{}}
+    result={"manifest":{"device":{"renderer":"synthetic SwiftShader","browser_version":"synthetic 1"},"engine_versions":[ENGINE_STRING],"engine_identity":dict(ENGINE_IDENTITY)},"route":{"synthetic":True},"rows":rows,"raster":{}}
     out={name:copy.deepcopy(result) for name in ("stock","positive","negative")}
     for row in out["positive"]["rows"]:
         row["shadow"]["oriented_shape_bounds"]=True
@@ -33,7 +34,7 @@ class Aggregate(unittest.TestCase):
         x=synthetic();x["positive"]["rows"][61]["camera"]["origin"][0]=.01;self.rejection(x)
         x=synthetic();r=x["positive"]["rows"];r[61],r[62]=r[62],r[61];self.rejection(x)
     def test_renderer_version_and_route(self):
-        for key in ("device","engine_versions"):
+        for key in ("device","engine_versions","engine_identity"):
             x=synthetic();x["positive"]["manifest"][key]=None;self.rejection(x)
         x=synthetic();x["negative"]["route"]={"different":True};self.rejection(x)
         x=synthetic();x["positive"]["manifest"]["device"]["browser_version"]="synthetic 2";self.rejection(x)

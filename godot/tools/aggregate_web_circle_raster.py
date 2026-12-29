@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from validate_web_temporal_review import validate_capture, exact_pose_pairs, require
+from validate_web_temporal_review import validate_capture, exact_pose_pairs, require, validate_engine_console, ENGINE_IDENTITY
 from measure_web_temporal_raster import measure
 from test_web import validate_terminal
 from web_export_provenance import (CORE_FILES, CIRCLE_FLAGS, verify_export,
@@ -56,7 +56,11 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
     for name in expected:
         require(HASH.fullmatch(manifest["files"][name]) is not None and sha(folder/name)==manifest["files"][name],"raw file digest "+name)
     capture=read(folder/"capture.json")
-    witness=validate_capture(capture,"images",.8,expected_circle=arm=="positive")
+    require(manifest["aligned_launch"] is True,"actual aligned matrix arm required")
+    witness=validate_capture(capture,"images",.8,expected_circle=arm=="positive",require_aligned=True)
+    require(manifest["alignment"]==witness["alignment"],"actual aligned launch manifest binding")
+    require(manifest["engine_identity"]==ENGINE_IDENTITY and all(r["engine_identity"]==manifest["engine_identity"] for r in witness["rows"]),
+            "exact actual structured engine manifest binding")
     require(witness==read(folder/"validated.json"),"independent actual manifest check")
     del capture
     require(len(manifest["engine_versions"])==1 and {r["engine_version"] for r in witness["rows"]}==set(manifest["engine_versions"]),"actual engine version")
@@ -71,6 +75,7 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
     verify_transport(status["transport"],expected_served)
     route=route_witness(status)
     console=read(folder/"console.json")
+    validate_engine_console(console["events"],manifest["device"])
     invalid=[s for s in console["events"] if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
     require(not invalid and not console["failures"],"actual console/request errors")
     return {"manifest":manifest,"rows":witness["rows"],"route":route,"raster":diag["summary"]}
@@ -82,7 +87,7 @@ def compare_arms(arms):
     out={}
     for name in ("positive","negative"):
         arm=arms[name]
-        require(arm["manifest"]["device"]==stock["manifest"]["device"] and arm["manifest"]["engine_versions"]==stock["manifest"]["engine_versions"],"exact software renderer/browser/version differs")
+        require(arm["manifest"]["device"]==stock["manifest"]["device"] and arm["manifest"]["engine_versions"]==stock["manifest"]["engine_versions"] and arm["manifest"]["engine_identity"]==stock["manifest"]["engine_identity"],"exact software renderer/browser/version differs")
         require(arm["route"]==stock["route"],"actual physical terminal/score/hits differ")
         pairs=exact_pose_pairs(stock["rows"],arm["rows"])
         phases={phase:sum(a["phase"]==phase for a,b in pairs) for phase in ("READY","RUNNING")}
