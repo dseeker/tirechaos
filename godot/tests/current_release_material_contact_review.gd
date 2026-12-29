@@ -22,6 +22,8 @@ var rows:Array[Dictionary]=[]
 var errors:Array[String]=[]
 var first_hit:=-1
 var expected_frame:=-1
+var streamed_rows:FileAccess
+var native_last_draw:=-1
 func _initialize()->void:call_deferred("run")
 func ticks(n:int)->void:
 	for i in n:await physics_frame
@@ -38,10 +40,11 @@ func read_events()->Array:
 				result.append({"event":q.event,"physics_tick":q.physics_tick,"data":q.data})
 	return result
 func report(code:int)->void:
+	if streamed_rows!=null:streamed_rows.close()
 	if is_instance_valid(g):
 		g.trace.close()
 		var events:=read_events()
-		var o:Dictionary={"revision":revision,"arm":arm,"physics_only":physics_only,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),"api":RenderingServer.get_video_adapter_api_version(),"actual_surface_atlas":SurfaceParticleAtlas.enabled(),"actual_chip_atlas":ImpactContactAtlas.enabled(),"actual_material_shards":MaterialShardFX.enabled(),"staged_once_not_natural":true,"initial":initial,"camera":camera_record,"fps":FPS,"physics_hz":Engine.physics_ticks_per_second,"first_hit_frame":first_hit,"rows":rows,"actual_events":events,"errors":errors,"verdict":"PASS" if code==0 and errors.is_empty() else "REJECT"}
+		var o:Dictionary={"revision":revision,"arm":arm,"physics_only":physics_only,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),"api":RenderingServer.get_video_adapter_api_version(),"actual_surface_atlas":SurfaceParticleAtlas.enabled(),"actual_chip_atlas":ImpactContactAtlas.enabled(),"actual_material_shards":MaterialShardFX.enabled(),"staged_once_not_natural":true,"initial":initial,"camera":camera_record,"fps":FPS,"physics_hz":Engine.physics_ticks_per_second,"first_hit_frame":first_hit,"last_actual_draw_frame":native_last_draw,"rows":rows,"actual_events":events,"errors":errors,"verdict":"PASS" if code==0 and errors.is_empty() else "REJECT"}
 		var f:=FileAccess.open(output.path_join("take.json"),FileAccess.WRITE)
 		if f!=null:f.store_string(JSON.stringify(o,"\t")+"\n");f.close()
 		g.career.cancel()
@@ -74,6 +77,8 @@ func projected_box(tr:Transform3D,box:AABB)->Dictionary:
 	if found!=8:return {}
 	var clipped:bool=hi.x<0 or hi.y<0 or lo.x>1 or lo.y>1
 	return {"uv":[lo.x,lo.y,hi.x,hi.y],"height_raw_px":(hi.y-lo.y)*720.,"width_raw_px":(hi.x-lo.x)*1280.,"outside":clipped}
+func sha_bytes(data:PackedByteArray)->String:
+	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(data);return h.finish().hex_encode()
 func actual_shards()->Array:
 	var all:Array=[]
 	for p in get_nodes_in_group(MaterialShardFX.GROUP):
@@ -88,7 +93,7 @@ func actual_shards()->Array:
 			for i in mini(mm.visible_instance_count,5):
 				var tr:Transform3D=node.global_transform*mm.get_instance_transform(i)
 				examples.append({"position":vec(tr.origin),"rotation_basis_x":vec(tr.basis.x),"projected":projected_box(tr,mesh.get_aabb())})
-			meshes.append({"mesh_type":mesh.get_class(),"vertices":arr[Mesh.ARRAY_VERTEX].size(),"normals":arr[Mesh.ARRAY_NORMAL].size(),"uv":arr[Mesh.ARRAY_TEX_UV].size(),"actual_texture":mat.albedo_texture.resource_path if is_instance_valid(mat) and is_instance_valid(mat.albedo_texture) else "","emission":mat.emission_enabled if is_instance_valid(mat) else true,"shadow":node.cast_shadow,"actual_visible":mm.visible_instance_count,"actual_allocated":mm.instance_count,"examples":examples})
+			meshes.append({"mesh_type":mesh.get_class(),"actual_geometry_sha256":sha_bytes(var_to_bytes(arr)),"actual_mesh_aabb_m":vec(mesh.get_aabb().size),"vertices":arr[Mesh.ARRAY_VERTEX].size(),"normals":arr[Mesh.ARRAY_NORMAL].size(),"uv":arr[Mesh.ARRAY_TEX_UV].size(),"actual_texture":mat.albedo_texture.resource_path if is_instance_valid(mat) and is_instance_valid(mat.albedo_texture) else "","emission":mat.emission_enabled if is_instance_valid(mat) else true,"shadow":node.cast_shadow,"actual_visible":mm.visible_instance_count,"actual_allocated":mm.instance_count,"examples":examples})
 		d["actual_mesh_bindings"]=meshes;all.append(d)
 	return all
 func actual_effects()->Dictionary:
@@ -148,6 +153,8 @@ func run()->void:
 	if output.is_empty() or revision.length()!=40 or trace_path!=output.path_join("runtime.jsonl") or arm not in ["stock","atlas","solid","negative"] or not CareerMovableProp.enabled() or (physics_only!=(DisplayServer.get_name()=="headless")):quit(2);return
 	if not physics_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan"):quit(2);return
 	if DirAccess.dir_exists_absolute(output) or DirAccess.make_dir_recursive_absolute(output)!=OK:quit(2);return
+	streamed_rows=FileAccess.open(output.path_join("rows.jsonl"),FileAccess.WRITE)
+	if streamed_rows==null:quit(2);return
 	Engine.time_scale=1.;RenderingServer.render_loop_enabled=false
 	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("reduce_motion",false,false)
 	if not need(check_arm(),"actual requested registry/surface/contact/material adapters"):report(2);return
@@ -186,15 +193,28 @@ func run()->void:
 	paused=false;g.tire.freeze=false;g.tire.linear_velocity=velocity;g.tire.angular_velocity=spin;g.pre_contact_speed=SPEED;g.pre_contact_dir=velocity.normalized();g.cinematic_clock_usec=Time.get_ticks_usec()
 	for frame in FRAME_COUNT:
 		await process_frame
-		if not physics_only:await RenderingServer.frame_post_draw
+		var rendered:bool=not physics_only and RenderingServer.render_loop_enabled
+		if rendered:await RenderingServer.frame_post_draw
+		if rendered:native_last_draw=frame
 		if expected_frame<0:expected_frame=Engine.get_process_frames()
 		if not need(Engine.get_process_frames()==expected_frame+frame and root.get_camera_3d()==inspect and is_equal_approx(Engine.time_scale,1.),"actual frame cadence/fixed inspection camera/no slow motion frame "+str(frame)):break
 		if first_hit<0 and g.career_hits.hits.has(target_id):first_hit=frame
-		var row:Dictionary={"physical":actual_physical(frame),"camera_transform":str(inspect.global_transform),"actual_tire_center_framed":inspect.is_position_in_frustum(g.tire.global_position),"actual_target_center_framed":inspect.is_position_in_frustum(site),"effects":actual_effects() if not physics_only else {}}
-		if not physics_only and (frame==0 or (first_hit>=0 and frame-first_hit in [0,2,5,9])):
+		var row:Dictionary={"physical":actual_physical(frame),"camera_transform":str(inspect.global_transform),"actual_tire_center_framed":inspect.is_position_in_frustum(g.tire.global_position),"actual_target_center_framed":inspect.is_position_in_frustum(site),"native_rendered_frame":rendered,"effects":actual_effects() if rendered else {}}
+		if rendered:
+			var radius:float=spec.radius;var width:float=spec.width
+			row["actual_tire_projected_box"]=projected_box(g.tire.global_transform,AABB(Vector3(-radius,-radius,-width*.5),Vector3(radius*2.,radius*2.,width)))
+		if rendered and (frame==0 or (first_hit>=0 and frame-first_hit in [0,2,5,9])):
 			if not need(save_frame(frame,row),"actual native PNG "+str(frame)):break
-		rows.append(row)
+		rows.append(row);streamed_rows.store_line(JSON.stringify(row));streamed_rows.flush()
+		# Every actual frame from staged start through the final required
+		# contact capture is drawn and effect state is sampled continuously.
+		# Only the already-reviewed remaining physical solver rows are then
+		# observed without drawing. Never claim these as visual samples.
+		if rendered and first_hit>=0 and frame==first_hit+9:
+			RenderingServer.render_loop_enabled=false
+			print("NATIVE DRAW DISABLED only after actual frame ",frame," remaining physical rows ",FRAME_COUNT-frame-1)
 		if not need(g.state=="RUNNING","actual ordinary physical solver still running"):break
+	need(native_last_draw==(-1 if physics_only else first_hit+9),"actual contiguous drawn contact window ends only after final captured frame")
 	need(first_hit>=1 and first_hit+9<FRAME_COUNT and rows.size()==FRAME_COUNT and g.career_hits.hits.has(target_id),"actual direct target hit and bounded observation complete")
 	need(not rows.is_empty() and bool(rows.back().physical.target_broken) and rows.back().physical.fragments.size()>=3,"actual separate released physical panels")
 	report(0)
