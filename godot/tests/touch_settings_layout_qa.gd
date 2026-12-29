@@ -45,7 +45,8 @@ func reveal(c:Control)->bool:
 		var r:=visible(scroll)
 		if r.size.y<80:return false
 		var sign_y:=1.0 if c.get_global_rect().get_center().y<r.get_center().y else -1.0
-		var p:=r.get_center();var q:=p+Vector2(0,sign_y*r.size.y*.32)
+		var p:=r.get_center()-Vector2(0,sign_y*r.size.y*.30)
+		var q:=r.get_center()+Vector2(0,sign_y*r.size.y*.30)
 		var before:=scroll.scroll_vertical
 		await touch(p,8,true);await drag(q,8,q-p);await touch(q,8,false)
 		print("SETTINGS RAW SCROLL ",before," -> ",scroll.scroll_vertical," target ",c.name," visible ",visible(c))
@@ -64,6 +65,10 @@ func button(node:Node,caption:String)->Button:
 		var result:=button(child,caption)
 		if is_instance_valid(result):return result
 	return null
+func config_hash()->String:
+	return FileAccess.get_sha256("user://tirechaos-settings.cfg") if FileAccess.file_exists("user://tirechaos-settings.cfg") else "absent"
+func unchanged_master(settings:Variant,master:Slider,value:float,hash:String)->bool:
+	return is_equal_approx(settings.values.master,value) and is_equal_approx(master.value,value) and config_hash()==hash
 func run()->void:
 	if OS.get_environment("TOUCH_JOURNEY_ISOLATED")!="1" or OS.get_environment("XDG_DATA_HOME").is_empty():
 		check(false,"explicit isolated QA profile required");finish();return
@@ -96,13 +101,37 @@ func run()->void:
 	check(settings.return_button.get_signal_connection_list("pressed").size()==1,"same original Return callback exactly once")
 	var return_id:int=settings.return_button.get_instance_id()
 	var old_quality:int=settings.values.quality
-	var master:Control=settings.controls["master"]
+	var master:Slider=settings.controls["master"]
 	var before:float=settings.values.master
 	if not await reveal(master):check(false,"actual master volume reachable");finish();return
+	var scroll:ScrollContainer=settings.touch_settings_scroll
+	var bar:=scroll.get_v_scroll_bar()
+	if bar.max_value>bar.page+.1:
+		var clipped:=visible(master)
+		var vertical:=clipped.get_center()
+		var old_scroll:=scroll.scroll_vertical
+		var previous_hash:=config_hash()
+		var scroll_direction:float=-1.0 if float(scroll.scroll_vertical)<bar.max_value-bar.page-20.0 else 1.0
+		var end:=vertical+Vector2(0,32.0*scroll_direction)
+		await touch(vertical,3,true)
+		check(unchanged_master(settings,master,before,previous_hash),"vertical slider press changes neither original value nor disk")
+		await drag(end,3,end-vertical)
+		check(unchanged_master(settings,master,before,previous_hash),"dominant vertical slider drag no transient value or disk mutation")
+		await touch(end,3,false)
+		check(unchanged_master(settings,master,before,previous_hash) and scroll.scroll_vertical!=old_scroll,"actual vertical slider swipe moves ScrollContainer without changing value or disk")
+		print("SETTINGS SLIDER VERTICAL ",old_scroll,"->",scroll.scroll_vertical," value ",before," hash ",previous_hash)
+	else:
+		check(bar.max_value<=bar.page+.1,"actual viewport has no vertical scroll capacity; direct slider behavior retained")
+	if not await reveal(master):check(false,"master reachable again through actual scrolling");finish();return
 	var r:=visible(master)
-	var p:=r.position+Vector2(r.size.x*(.25 if before>.5 else .75),r.size.y*.5)
-	await touch(p,0,true);await touch(p,0,false)
-	check(absf(settings.values.master-before)>.01 and is_equal_approx(settings.values.master,master.value),"actual visible original master changes via ScreenTouch")
+	var p:=r.position+Vector2(r.size.x*(.75 if before>.5 else .25),r.size.y*.5)
+	var horizontal_end:=r.position+Vector2(r.size.x*(.25 if before>.5 else .75),r.size.y*.5)
+	await touch(p,4,true);await drag(horizontal_end,4,horizontal_end-p);await touch(horizontal_end,4,false)
+	check(absf(settings.values.master-before)>.01 and is_equal_approx(settings.values.master,master.value),"actual visible original master changes via dominant horizontal ScreenDrag")
+	var prior_tap:float=settings.values.master
+	var tap_at:=r.position+Vector2(r.size.x*(.25 if prior_tap>.5 else .75),r.size.y*.5)
+	await touch(tap_at,0,true);await touch(tap_at,0,false)
+	check(absf(settings.values.master-prior_tap)>.01 and is_equal_approx(settings.values.master,master.value),"actual ordinary slider tap-release changes original value")
 	var quality:OptionButton=settings.controls["quality"]
 	if not await tap(quality):finish();return
 	var choice:Control=review.get_node_or_null("TouchChoiceSheet")
