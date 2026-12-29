@@ -12,6 +12,9 @@ from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
+MODE_GROUPS={"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11")}
+ALL_MATRIX_MODE_IDS=tuple(f"{n:02d}" for n in range(2,13))
+assert sorted(n for group in MODE_GROUPS.values() for n in group)==list(ALL_MATRIX_MODE_IDS)
 UA="Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1"
 LAND=(1180,820);PORTRAIT=(820,1180);DPR=2;MIN_TARGET_CSS=44.0
 BAD=("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost")
@@ -74,7 +77,7 @@ def assert_zero_input_fallback(x):
 class TouchDriver:
  def __init__(self,page,out,profile):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.fingers={};self.last=None
+  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.fingers={};self.last=None
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -545,12 +548,15 @@ class TouchDriver:
   x=self.wait(lambda x:state(x).get("touch_site_index",-1)==-1 and state(x).get("layout")==before,"actual-world-drag-cancel-"+mode)
   self.tap(self.point(x,*pt));x=self.wait(lambda x:state(x).get("layout")==before+1,"actual-once-world-placement-"+mode)
   self.snap("matrix-"+mode+"-placement")
- def matrix(self):
+ def matrix(self,requested=ALL_MATRIX_MODE_IDS):
   # All current real destination cards in the actual Mode Hub. No future
   # Atlas or future camera. Free Exploration confirms its actual map and
   # navigates out; placement only when separately enabled/verified.
   specs=[("02","avalanche.tscn","avalanche"),("03","tire_bowling.tscn","trial"),("04","tire_curling.tscn","trial"),("05","chaos_creator.tscn","creator"),("06","tire_lab.tscn","lab"),("07","dizzy_derby.tscn","trial"),("08","ring_toss.tscn","trial"),("09","tire_golf.tscn","trial"),("10","avalanche_artist.tscn","trial"),("11","speed_demon.tscn","trial"),("12","descent_explore.tscn","explore")]
+  expected=tuple(requested);assert expected and len(set(expected))==len(expected) and set(expected)<=set(ALL_MATRIX_MODE_IDS)
+  assert not self.completed_modes,("matrix group already started",self.completed_modes)
   for num,path,kind in specs:
+   if num not in expected:continue
    x=self.read()
    if not state(x).get("hub_visible"):
     self.tap_key("nav/main_menu_button","matrix-hub-"+num)
@@ -603,12 +609,17 @@ class TouchDriver:
    self.tap_key("nav/main_menu_button","matrix-return-hub-"+num)
    self.wait(lambda x:state(x).get("hub_visible"),"matrix-return-confirmed-"+num)
    assert_zero_input_fallback(self.read())
+   self.completed_modes.append(num)
+   print("Actual mode route complete",num,kind,flush=True)
+  assert sorted(self.completed_modes)==sorted(expected),(self.completed_modes,expected)
   return self.read()
 def main():
- p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
+ if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
+ requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
  seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914" and seal["runtime_tree"]=="cd0cd457349f1acf15edc28958931065fa9d10d0" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
- server_log=[];network=[];console=[];errors=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes}
+ server_log=[];network=[];console=[];errors=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   class Handler(http.server.SimpleHTTPRequestHandler):
@@ -632,15 +643,22 @@ def main():
     first=driver.play_document("initial")
     # Browser response bytes independently verified before any reload.
     verify_started=time.monotonic();stream.verify(actual_bodies);result['actual_initial_response_finalize_seconds']=time.monotonic()-verify_started
+    assert all(r['stream_enabled'] and r['streamed_bytes']>0 and r['stream_events']>0 and not r['small_body_retrieved'] for r in actual_bodies if r['path'] in ('index.pck','index.wasm')),('actual large incremental data mandatory',actual_bodies)
     if a.profile=="ordinary-inherited":
      assert not a.all_modes and not a.persistence
      driver.expectation(first,"absent",None,False,"actual-ordinary-inherited-stays-off")
      assert not first["profile"] and not first["touch_profile"] and not first["shell"]
      driver.snap("ordinary-inherited-current")
-    else:
+    elif a.route_group=="full":
      driver.core()
      if a.all_modes:driver.matrix()
      if a.persistence:driver.preference_restarts()
+    elif a.route_group=="core":driver.core()
+    elif a.route_group in MODE_GROUPS:
+     driver.ready();driver.matrix(requested_modes)
+    elif a.route_group=="preferences":
+     driver.ready();driver.preference_restarts()
+    else:raise AssertionError(a.route_group)
     final=driver.read()
     if a.profile!="ordinary-inherited":assert_zero_input_fallback(final)
     trusted=[x for x in final["dom"] if x.get("trusted") and x.get("pointerType")=="touch"];assert trusted
@@ -651,13 +669,15 @@ def main():
     for name in ("index.html","index.js","index.pck","index.wasm"):
      rows=[x for x in network if (unquote(urlsplit(x["url"]).path).removeprefix("/tirechaos/") or "index.html")==name and x["status"]==200]
      assert rows and any(x["headers"].get("x-qa-sealed-file-sha256")==inventory[name]["sha256"] for x in rows),(name,rows)
-    browser.close();result["status"]="GREEN";result["actual_touch_core"]=a.profile!="ordinary-inherited";result["actual_all_modes"]=a.all_modes;result["actual_same_origin_persistence"]=a.persistence;result["actual_ordinary_inherited"]=a.profile=="ordinary-inherited"
+    assert sorted(driver.completed_modes)==sorted(requested_modes),(driver.completed_modes,requested_modes)
+    browser.close();result["status"]="GREEN";result["actual_touch_core"]=a.profile!="ordinary-inherited" and a.route_group in ("full","core");result["actual_all_modes"]=a.route_group=="full" and a.all_modes;result["actual_same_origin_persistence"]=a.persistence or a.route_group=="preferences";result["actual_ordinary_inherited"]=a.profile=="ordinary-inherited";result["actual_group_complete"]=True
   finally:
    server.shutdown()
    result["source_export_exact_after"]=verify_dist(a.dist.resolve(),seal)==inventory
    result["actual_actions"]=driver.actions if driver else []
    result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
+   result["actual_completed_mode_ids"]=driver.completed_modes if driver else []
    if stream is not None:
     report=stream.snapshot();result["actual_browser_response_sha256"]=report["actual_browser_response_sha256"];result["actual_cdp_stream_report"]=report
    else:result["actual_browser_response_sha256"]=actual_bodies

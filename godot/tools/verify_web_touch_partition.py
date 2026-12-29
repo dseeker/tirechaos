@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
+import argparse,hashlib,json,pathlib,struct
+RUNTIME="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914"
+RTREE="cd0cd457349f1acf15edc28958931065fa9d10d0"
+GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":()}
+assert sorted(n for ids in GROUPS.values() for n in ids)==[f"{i:02d}" for i in range(2,13)]
+PROTECTED={"index.html","index.js","index.pck","index.wasm"}
+def sha_file(p):
+    h=hashlib.sha256()
+    with p.open("rb") as f:
+        for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
+    return h.hexdigest()
+def screen_manifest(rows,folder):
+    assert rows,"no actual route screenshots"
+    for r in rows:
+        path=pathlib.PurePosixPath(r["path"]);assert len(path.parts)==1 and path.suffix==".png"
+        f=folder/path.name;assert f.is_file() and sha_file(f)==r["sha256"]
+        with f.open("rb") as stream:h=stream.read(24)
+        assert h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR"
+        assert list(struct.unpack(">II",h[16:24]))==r["pixel_size"]
+def verify_route(folder,group,seal,qa):
+    actual=folder/"browser/actual-touch-e2e.json";x=json.loads(actual.read_text());ids=list(GROUPS[group])
+    assert x["status"]=="GREEN" and x["actual_group_complete"] is True and x["route_group"]==group and x["profile"]=="dedicated-ipad"
+    assert x["runtime_commit"]==RUNTIME and x["runtime_tree"]==RTREE and x["qa_commit"]==qa
+    assert x["source_export_exact_after"] is True and x["actual_hardware_ipad"] is False and x["public_media_eligible"] is False
+    assert sorted(x["requested_mode_ids"])==sorted(ids) and sorted(x["actual_completed_mode_ids"])==sorted(ids)
+    assert x["actual_touch_core"]==(group=="core") and x["actual_same_origin_persistence"]==(group=="preferences") and not x["actual_all_modes"]
+    body=x["actual_browser_response_sha256"];assert len(body)==4 and {r["path"] for r in body}==PROTECTED
+    assert x.get("actual_cdp_stream_report",{}).get("stream_errors")==[]
+    for r in body:
+        n=r["path"];expected=seal["files"][n]
+        assert r["expected"]==expected and r["actual_sha256"]==expected["sha256"] and r["actual_bytes"]==expected["bytes"] and r["actual_status"]==200
+        assert r["loading_finished"] and not r["loading_failed"] and not r["cached"]
+        if n in ("index.html","index.js"):assert r["small_body_retrieved"] and r["small_body_hard_cap"]==1024*1024 and r["streamed_bytes"]==0 and r["actual_bytes"]<=1024*1024
+        else:assert not r["small_body_retrieved"] and r["stream_enabled"] and r["streamed_bytes"]>0 and r["stream_events"]>0
+    assert x["actual_actions"] and x["actual_measured_touch_targets"] and x["actual_state_evidence"] and x["actual_dom_cancel_witnesses"]
+    assert all(r["qualifies"] for r in x["actual_measured_touch_targets"])
+    labels={w["label"] for w in x["actual_state_evidence"]}
+    for w in x["actual_state_evidence"]:
+        state=w["actual"]["q"]["state"]
+        assert state["renderer"]=="gl_compatibility" and state["physics_engine"]=="Jolt Physics" and state["physics_hz"]==120 and state["settings_values"]["quality"]==2 and state["actual_render_scale_3d"]==1.0,(group,w["label"],state)
+    if group=="core":
+        assert {"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-garage","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}<=labels,labels
+    elif group=="preferences":
+        assert {"actual-absent-default-on","actual-same-origin-restart-explicitFalse","actual-same-origin-restart-explicitTrue","actual-same-origin-restart-inheritNone"}<=labels,labels
+    else:
+        for n in ids:assert {"matrix-select-"+n,"matrix-return-confirmed-"+n}<=labels,(n,labels)
+    screen_manifest(x["actual_screenshots"],actual.parent)
+    return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--routes",type=pathlib.Path,required=True);p.add_argument("--qa",required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
+    result={"runtime":RUNTIME,"runtime_tree":RTREE,"qa":a.qa,"actual_hardware_ipad":False,"public_media_eligible":False,"status":"RED","groups":[]}
+    try:
+        seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]==RUNTIME and seal["runtime_tree"]==RTREE and seal["qa_commit"]==a.qa
+        assert seal["build_profile"]=="dedicated-ipad" and seal["artifact_manifest_verified"] and seal["qa_only"] and not seal["public_media_eligible"]
+        expected_names={"tablet-web-touch-partition-"+g+"-raw" for g in GROUPS}
+        actual_names={p.name for p in a.routes.iterdir() if p.is_dir()}
+        if actual_names!=expected_names:result["artifact_set_mismatch"]={"actual":sorted(actual_names),"expected":sorted(expected_names)}
+        for group in GROUPS:
+            try:result["groups"].append(verify_route(a.routes/("tablet-web-touch-partition-"+group+"-raw"),group,seal,a.qa))
+            except Exception as exc:result["groups"].append({"group":group,"status":"RED","error":repr(exc)})
+        assert "artifact_set_mismatch" not in result
+        assert all(r["status"]=="GREEN" for r in result["groups"])
+        assert len({r["actual_pck_sha256"] for r in result["groups"]})==1
+        assert sorted(n for r in result["groups"] for n in r["completed_mode_ids"])==[f"{i:02d}" for i in range(2,13)]
+        assert sum(r["actual_core"] for r in result["groups"])==sum(r["actual_persistence"] for r in result["groups"])==1
+        result.update(status="GREEN",actual_full_partitioned_touch_matrix=True,actual_mode_count=11,actual_pck_sha256=seal["files"]["index.pck"]["sha256"])
+    except Exception as exc:
+        result["aggregate_error"]=repr(exc)
+    finally:
+        a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(result,indent=2)+"\n")
+    print(json.dumps(result,indent=2));assert result["status"]=="GREEN"
+if __name__=="__main__":main()
