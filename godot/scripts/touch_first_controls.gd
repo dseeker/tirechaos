@@ -134,7 +134,7 @@ func _input(event:InputEvent)->void:
 	if not _valid(control) or _modal!=_navigation_modal():
 		_cancel()
 		get_viewport().set_input_as_handled();return
-	var local:=control.get_global_transform_with_canvas().affine_inverse()*event.position
+	var local:Vector2=control.get_global_transform_with_canvas().affine_inverse()*event.position
 	if event is InputEventScreenDrag:
 		var delta:Vector2=event.position-_last
 		_last=event.position
