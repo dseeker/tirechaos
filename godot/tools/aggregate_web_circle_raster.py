@@ -7,6 +7,8 @@ import re
 from validate_web_temporal_review import validate_capture, exact_pose_pairs, require
 from measure_web_temporal_raster import measure
 from test_web import validate_terminal
+from web_export_provenance import (CORE_FILES, CIRCLE_FLAGS, verify_export,
+    expected_shell, expected_served_files, verify_transport)
 
 ARMS=("stock","positive","negative")
 HASH=re.compile(r"^[0-9a-f]{64}$")
@@ -39,12 +41,15 @@ def route_witness(status):
     return {"complete":complete["data"],"countdown":countdown["data"],"ready":{k:ready_after[k] for k in ("state","shots","stage_score","career_unique_hits","run_id","tire_speed")}}
 
 
-def verify_arm(root, arm, source_sha, export_hashes):
+def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected_served):
     manifest=read(root/"arm-manifest.json")
     require(manifest["source_sha"]==source_sha and manifest["experiment"]=="circle" and manifest["mode"]=="images" and manifest["device_kind"]=="software" and manifest["arm"]==arm,"exact isolated arm manifest")
     require(manifest["export_hashes"]==export_hashes and manifest["pck_sha256"]==export_hashes["index.pck"],"exact shared export")
+    require(manifest["export_provenance"]==export_provenance,"exact full exported build manifest")
+    verify_transport(manifest["transport"],expected_served)
     require(manifest["temporal_quality_accepted"] is False and manifest["hardware_performance_accepted"] is False,"no prior acceptance")
     require(type(manifest["device"]) is dict and any(token in str(manifest["device"].get("renderer","")).lower() for token in ("swiftshader","llvmpipe","software")),"actual software renderer")
+    require(type(manifest["device"].get("browser_version")) is str and bool(manifest["device"]["browser_version"].strip()),"actual Playwright browser.version")
     folder=root/arm
     expected={f"ready-{i:03d}.png" for i in range(60)}|{f"running-{i:03d}.png" for i in range(60,120)}|{"capture.json","validated.json","raster-diagnostics.json","status.json","console.json"}
     require(set(manifest["files"])==expected and {x.name for x in folder.iterdir() if x.is_file()}==expected,"exact raw artifact files")
@@ -62,6 +67,8 @@ def verify_arm(root, arm, source_sha, export_hashes):
     require(diag==read(folder/"raster-diagnostics.json"),"independent actual raster diagnostics")
     status=read(folder/"status.json")
     require(status["device"]==manifest["device"] and status["ready"]["renderer"]=="gl_compatibility" and status["ready"]["physics_engine"]=="Jolt Physics","actual renderer/solver")
+    require(status["transport"]==manifest["transport"],"actual raw HTTP/navigation provenance")
+    verify_transport(status["transport"],expected_served)
     route=route_witness(status)
     console=read(folder/"console.json")
     invalid=[s for s in console["events"] if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
@@ -110,11 +117,15 @@ def main():
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
     require(SOURCE.fullmatch(args.source_sha) is not None,"source SHA")
-    export={name:sha(args.export/name) for name in ("index.pck","index.js","index.wasm","index.html")}
-    arms={arm:verify_arm(getattr(args,arm),arm,args.source_sha,export) for arm in ARMS}
+    provenance=verify_export(args.export)
+    export={name:provenance["files"][name]["sha256"] for name in CORE_FILES}
+    arms={arm:verify_arm(getattr(args,arm),arm,args.source_sha,export,provenance,
+        expected_served_files(provenance,expected_shell(args.export,CIRCLE_FLAGS[arm]))) for arm in ARMS}
     result=compare_arms(arms)
     result["source_sha"]=args.source_sha
     result["export_hashes"]=export
+    result["export_provenance"]=provenance
+    result["actual_transports"]={arm:arms[arm]["manifest"]["transport"] for arm in ARMS}
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(result,indent=2))
 

@@ -13,6 +13,8 @@ import re
 from validate_web_temporal_review import validate_capture, exact_pose_pairs
 from test_web import validate_terminal, validate_shadow_projection
 from measure_web_temporal_raster import measure
+from web_export_provenance import (CORE_FILES, verify_export, expected_shell,
+    expected_served_files, verify_served_files, verify_transport, digest_bytes)
 
 ARMS = {
     "circle": [
@@ -40,18 +42,9 @@ def stage_shell(source, target, flags):
     for path in source.iterdir():
         if path.name!="index.html":
             (target/path.name).symlink_to(path.resolve(), target_is_directory=path.is_dir())
-    shell=(source/"index.html").read_text()
-    if flags:
-        # Exact pre-existing launcher structure, only explicit constant args.
-        needle='const previewArgs = WORLD_PREVIEW_EXPORT\n      ? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview"]}\n      : {};'
-        assert shell.count(needle)==1, "unexpected launcher: no arbitrary rewriting"
-        constants=", ".join(json.dumps(f) for f in flags)
-        replacement='const previewArgs = WORLD_PREVIEW_EXPORT\n      ? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview", '+constants+']}\n      : {args: [...(GODOT_CONFIG.args || []), "--", '+constants+']};'
-        shell=shell.replace(needle,replacement)
-    (target/"index.html").write_text(shell)
+    (target/"index.html").write_bytes(expected_shell(source,flags))
 
-
-def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle):
+def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_served):
     arm_dir.mkdir()
     context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1)
     page=context.new_page()
@@ -66,7 +59,17 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle):
         samples[label]=data
         return data
     try:
-        page.goto(url,wait_until="domcontentloaded",timeout=60000)
+        # Independently stream every actual local HTTP output, not merely the
+        # four primary files. Reserved build-manifest and temporary launcher
+        # are both bound to the exact original export. Then record the
+        # actual Playwright navigation response from the browser itself.
+        samples["transport"]={"served_files":verify_served_files(url.split("?",1)[0],expected_served)}
+        response=page.goto(url,wait_until="domcontentloaded",timeout=60000)
+        assert response is not None,"missing actual browser navigation response"
+        samples["transport"]["navigation"]={"status":response.status,
+            "exact_url":response.url==url,"method":response.request.method,
+            "body":digest_bytes(response.body())}
+        verify_transport(samples["transport"],expected_served)
         page.locator("#play").click(timeout=15000)
         ready=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shadow_projection?.hero_visible===true',"ready")
         assert ready["renderer"]=="gl_compatibility" and ready["physics_engine"]=="Jolt Physics"
@@ -74,6 +77,8 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle):
         validate_shadow_projection(ready,require_hero=True)
         samples["device"]=page.evaluate("""()=>{let canvas=document.querySelector('#canvas');let gl=canvas.getContext('webgl2');if(!gl) return null;let ext=gl.getExtension('WEBGL_debug_renderer_info');return {user_agent:navigator.userAgent,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),canvas:[canvas.width,canvas.height],pixel_ratio:window.devicePixelRatio,gpu_timer_available:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')}}""")
         assert samples["device"] and samples["device"]["renderer"]
+        assert isinstance(browser.version,str) and browser.version.strip(),"actual Playwright browser.version required"
+        samples["device"]["browser_version"]=browser.version
         # The observer captures every actual post-draw; no game pause or control.
         wait('()=>window.__tireChaosTemporal?.ready===60 || !!window.__tireChaosTemporal?.error',"ready_capture")
         assert page.evaluate("window.__tireChaosTemporal.error")== ""
@@ -109,7 +114,7 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle):
         assert "career_auto_cancel" not in returned["qa_descent_events"] and returned["stage_score"]==countdown["data"]["score"] and returned["career_unique_hits"]==countdown["data"]["hits"] and returned["tire_speed"]==0
         bad=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
         assert not bad and not failures,(bad,failures)
-        return witness,samples["device"]
+        return witness,samples["device"],samples["transport"]
     finally:
         try:
             if not (arm_dir/"capture.json").exists():
@@ -139,15 +144,19 @@ def main():
     if args.arm and (not args.source_sha or re.fullmatch(r"[0-9a-f]{40}",args.source_sha) is None):
         parser.error("--arm requires exact lowercase --source-sha")
     args.out.mkdir(parents=True,exist_ok=False)
-    export_hashes={name:sha(args.dist/name) for name in ("index.pck","index.js","index.wasm","index.html")}
+    export_provenance=verify_export(args.dist)
+    export_hashes={name:export_provenance["files"][name]["sha256"] for name in CORE_FILES}
     assert export_hashes["index.pck"]==args.pck_sha256
     from playwright.sync_api import sync_playwright
-    results={}; devices={}
+    results={}; devices={}; transports={}; served={}
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         for arm,flags,_ in ARMS[args.experiment]:
             stage_shell(args.dist,folder/arm,flags)
             assert sha(folder/arm/"index.pck")==args.pck_sha256
+            shell=expected_shell(args.dist,flags)
+            assert (folder/arm/"index.html").read_bytes()==shell
+            served[arm]=expected_served_files(export_provenance,shell)
         server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp))
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
@@ -161,7 +170,7 @@ def main():
                 for arm,_,query in arms:
                     scale=1.0 if args.experiment=="sampling" and arm=="positive" else .8
                     url=f"http://127.0.0.1:{server.server_port}/{arm}/?qa=1&temporal-review={args.mode}{query}"
-                    results[arm],devices[arm]=arm_run(browser,url,args.out/arm,args.mode,scale,args.timeout,args.experiment=="circle" and arm=="positive")
+                    results[arm],devices[arm],transports[arm]=arm_run(browser,url,args.out/arm,args.mode,scale,args.timeout,args.experiment=="circle" and arm=="positive",served[arm])
                 browser.close()
         finally:server.shutdown()
     if args.arm:
@@ -173,6 +182,7 @@ def main():
         actual_versions=sorted({row["engine_version"] for row in results[arm]["rows"]})
         manifest={"source_sha":args.source_sha,"experiment":args.experiment,"mode":args.mode,
             "device_kind":args.device,"arm":arm,"pck_sha256":args.pck_sha256,"export_hashes":export_hashes,
+            "export_provenance":export_provenance,"transport":transports[arm],
             "device":devices[arm],"engine_versions":actual_versions,"files":files,
             "temporal_quality_accepted":False,"hardware_performance_accepted":False}
         (args.out/"arm-manifest.json").write_text(json.dumps(manifest,indent=2))
@@ -183,6 +193,7 @@ def main():
     # Exact-pose match counts only. Unmatched raw rows are not paired comparisons.
     pairs={arm:len(exact_pose_pairs(results["stock"]["rows"],results[arm]["rows"])) for arm in ("positive","negative")}
     report={"pck_sha256":args.pck_sha256,"device_kind":args.device,"devices":devices,"mode":args.mode,"exact_pose_pairs":pairs,
+            "export_provenance":export_provenance,"transports":transports,
             "timing_diagnostics":{k:r["timing_diagnostics"] for k,r in results.items()},
             "temporal_quality_accepted":False,"hardware_performance_accepted":False,
             "note":"No automatic appearance or performance acceptance; paired frame/geometry review and independent device repeats required. GPU timer availability is not an actual GPU timing sample."}
