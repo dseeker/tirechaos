@@ -2,7 +2,7 @@
 
 Updated 2026-12-29. Scope: all seven environments, all fifteen tire classes and all game modes. Desktop Forward+ is the visual target; Web Compatibility must remain playable. This is a living dependency and implementation register, not a claim that installing an add-on makes a game AAA.
 
-## Current release and next priorities — 29 Dec 2026, 17:54 CET
+## Current release and next priorities — 29 Dec 2026, 17:56 CET
 
 | Workstream | Verified now | Next gate |
 |---|---|---|
@@ -58,13 +58,13 @@ One player-facing **Settings → Experimental Features** registry. Each implemen
 
 ## Implementation and release sequencing
 
-* v0.4.3: finish the currently held camera release gates; do not mix speculative new systems into it.
-* v0.5: persistent settings registry, source-scanned terrain and tire art, landscape lighting/shadow stability, terrain/foliage candidates, authentic impacts and textured debris (native + Web A/B).
-* v0.6: cinematic camera plugin and optical controls, weather/water, local snow/mud deformation and fracture/denting, physical wildlife, full scene coverage.
-* v0.7: integrated UI/HUD, 3D garage and individual liveries/fittings, controls/accessibility, audio refinements; full navigation and 16:9/ultrawide/lower-res checks.
-* v0.8: all-stage/mode content depth, varied targets, progression and challenges, long 360° terrain traversal, stable Avalanche scale, replay director and staged real video.
-* v0.9: performance profiling on actual physical GPUs, platform-specific quality presets and native/Web compatibility, release packaging, marketing captures and regression closure.
-* v1.0: release only after acceptance across all requirements, stage visual references and user desktop feedback, all mode/UX/physics gates, real distribution checks.
+* v0.4.6: release stability, garage ergonomics and controller option; exact exported browser Detail regression must be fixed, all native/Web/desktop/Mac gates passed and public media matched to source. v0.4.5 remains the only verified public release.
+* v0.5: environment overhaul — source-scanned terrain and tire art, landscape lighting/shadow stability, richer ground geometry/materials and vegetation, water/snow/lava across every map; persistent settings and native/Web A/B. Initiate authentic impact/debris art in parallel.
+* v0.6: destruction and surface interaction — varied physically responsive objects, momentum exchange and fracture/denting, physical wildlife, local snow/mud deformation, tire fittings and visibly differentiated tire art. Continue weather/water and cinematic optical controls where they support these effects.
+* v0.7: deeper gameplay — career progression, tire unlocks and rewards, long branching mountain runs, 360° terrain traversal, stable Avalanche scale, mini-game challenge balancing and all-mode navigation; continue 3D garage and individual liveries.
+* v0.8: cinematic and UI polish — complete all-mode camera coverage, optical controls, replay director, polished integrated UI/HUD and menus, refined audio, full navigation and 16:9/ultrawide/lower-res checks; fresh staged real video.
+* v0.9: full playtesting, accessibility checks, performance profiling on actual physical GPUs, platform-specific quality presets and native/Web compatibility, release packaging, marketing captures and regression closure.
+* v1.0: release only after acceptance across all requirements, stage visual references and user desktop feedback, all mode/UX/physics gates, real distribution checks and current marketing package.
 
 Milestone ordering can overlap in parallel; bump releases only on exact passed source, not a calendar deadline. Each candidate must add a row to the implementation ledger: actual upstream commit/license, changed files, flag, default/current/fallback, supported platforms, actual baseline/candidate traces and matched screenshots, frame-time/memory measurement (hardware named), correctness gates, remaining issues, commit and release. A source-only comparison is not a running-game comparison. Native software rendering is not a GPU benchmark. Maintain screenshot audit boards per stage and mode, including close interaction, distant horizon, day/night where applicable, all UI flows and actual user-visible upgrade differences.
 
