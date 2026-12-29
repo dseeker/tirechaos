@@ -1,0 +1,333 @@
+{
+  "official_run": 52559695810,
+  "artifact_id": 18161541825,
+  "raw_zip_sha256": "2898e542fc9e8ef1ff015ebc3ac558cc7be3874bfa1ddbefbcd44337211a3430",
+  "actual_workflow_verdict": "RED comparator",
+  "arms": {
+    "stock": {
+      "verdict": "PASS",
+      "physical_rows": 36,
+      "streamed_exact": true,
+      "first_hit": 3,
+      "last_actual_draw": 12,
+      "actual_flags": [
+        false,
+        false,
+        false
+      ],
+      "physical_sha256": "26c2e8b0681833f0fc868270e67e16f6a2cca3d55e1145a4faa03c2548228ce8",
+      "selected_event_sha256": "4ced4c19dd5ee86ecfbaba5a5fb2189da3c2576100d6166e531405a57552a533",
+      "actual_camera": {
+        "actual_exposure_iso": 125.0,
+        "eye": [
+          96.8850631713867,
+          12.6634120941162,
+          -7.55476951599121
+        ],
+        "far": 4000.0,
+        "fov": 62.0,
+        "inspection_fixed_not_game_camera": true,
+        "logical_viewport": [
+          1600.0,
+          900.0
+        ],
+        "near": 0.0399999991059303,
+        "projected_source_staged_start_uv": [
+          0.818207859992981,
+          0.429208159446716
+        ],
+        "projected_source_target_uv": [
+          0.401001662015915,
+          0.604049324989319
+        ],
+        "source_no_terrain_occlusion": true,
+        "source_staged_start": [
+          94.6470642089844,
+          12.1005611419678,
+          -3.15476965904236
+        ],
+        "target": [
+          97.456901550293,
+          11.6613006591797,
+          -3.15476965904236
+        ],
+        "transform": "[X: (-0.99166, 0.0, 0.12888), Y: (0.028393, 0.975431, 0.218467), Z: (-0.125713, 0.220304, -0.967296), O: (96.88506, 12.66341, -7.55477)]"
+      },
+      "actual_live_chip_rows": 10,
+      "actual_live_chip_types": [
+        "BoxMesh"
+      ],
+      "actual_live_chip_ages": [
+        0.0333333333333333,
+        0.0666666666666667,
+        0.1,
+        0.133333333333333,
+        0.166666666666667,
+        0.2,
+        0.233333333333333,
+        0.266666666666667,
+        0.3,
+        0.333333333333333
+      ],
+      "actual_live_chip_emitting_rows": 10,
+      "actual_live_reported": {
+        "aabb_m": [
+          0.119999997317791,
+          0.0179999992251396,
+          0.0439999997615814
+        ],
+        "actual_max_extent_m": 0.200708365722559,
+        "actual_particle_count": 73,
+        "actual_scale_max": 1.6725697517395,
+        "texture_only": false,
+        "type": "BoxMesh",
+        "visual_only": true
+      },
+      "actual_runtime_emitted_impact_chip_witness": [
+        {}
+      ],
+      "actual_wood_visible_peak": 0,
+      "actual_wood_tumble_peak": 0,
+      "actual_wood_geometry_variants": [],
+      "actual_texture_paths": [],
+      "actual_wood_projected_px_minmax": [],
+      "actual_wood_projected_relative_tire_height_minmax": [],
+      "actual_rolling_solver_ticks_in_drawn_window": 0,
+      "png": {
+        "0": "9b84b9e5db3dbbc7f634db622ac434a9844014b205868f821d3a0788ef967448",
+        "3": "42dbe31135b389027faa59aa457bc306907b51d70d44b1ae199d035b0dd163be",
+        "5": "9dbc85c5bdb65cde0c98969c80b044a0f03ab02f86070d36be9a0b834c19a26f",
+        "8": "f2c26c46d563137109f45fe800d8342ac859883e051d60ab07d4ba1f5364167c",
+        "12": "df2de25eb444883ec5d076014ad028630e4ab5023fdbaa974bba47a4dd1665f3"
+      }
+    },
+    "solid": {
+      "verdict": "PASS",
+      "physical_rows": 36,
+      "streamed_exact": true,
+      "first_hit": 3,
+      "last_actual_draw": 12,
+      "actual_flags": [
+        true,
+        true,
+        true
+      ],
+      "physical_sha256": "26c2e8b0681833f0fc868270e67e16f6a2cca3d55e1145a4faa03c2548228ce8",
+      "selected_event_sha256": "4ced4c19dd5ee86ecfbaba5a5fb2189da3c2576100d6166e531405a57552a533",
+      "actual_camera": {
+        "actual_exposure_iso": 125.0,
+        "eye": [
+          96.8850631713867,
+          12.6634120941162,
+          -7.55476951599121
+        ],
+        "far": 4000.0,
+        "fov": 62.0,
+        "inspection_fixed_not_game_camera": true,
+        "logical_viewport": [
+          1600.0,
+          900.0
+        ],
+        "near": 0.0399999991059303,
+        "projected_source_staged_start_uv": [
+          0.818207859992981,
+          0.429208159446716
+        ],
+        "projected_source_target_uv": [
+          0.401001662015915,
+          0.604049324989319
+        ],
+        "source_no_terrain_occlusion": true,
+        "source_staged_start": [
+          94.6470642089844,
+          12.1005611419678,
+          -3.15476965904236
+        ],
+        "target": [
+          97.456901550293,
+          11.6613006591797,
+          -3.15476965904236
+        ],
+        "transform": "[X: (-0.99166, 0.0, 0.12888), Y: (0.028393, 0.975431, 0.218467), Z: (-0.125713, 0.220304, -0.967296), O: (96.88506, 12.66341, -7.55477)]"
+      },
+      "actual_live_chip_rows": 0,
+      "actual_live_chip_types": [],
+      "actual_live_chip_ages": [],
+      "actual_live_chip_emitting_rows": 0,
+      "actual_live_reported": {},
+      "actual_runtime_emitted_impact_chip_witness": [
+        {
+          "aabb_m": [
+            0.0439950004220009,
+            0.0628499984741211,
+            0.0
+          ],
+          "actual_max_extent_m": 0.0819204511959697,
+          "actual_particle_count": 47,
+          "actual_scale_max": 1.3034280538559,
+          "air_presentation": {
+            "legacy": false,
+            "ring_peak_opacity": 0.24,
+            "streak_opacity": 0.42
+          },
+          "medium_shards": {
+            "actual_peak_visible": 26,
+            "actual_tumbled": 0,
+            "actual_visible": 26,
+            "count": 26,
+            "emission": false,
+            "kind": 0,
+            "material": "weathered wood splinter",
+            "max_extent_m": 0.166943226715262,
+            "mesh_type": "ArrayMesh closed jagged solid",
+            "mesh_variants": 3,
+            "min_extent_m": 0.0722797615973283,
+            "opaque_rough_material": true,
+            "physical_colliders": 0,
+            "radius_m": 0.838,
+            "rolling_contact": false,
+            "shadow_casting": false,
+            "source_energy_j": 4337.09432997462,
+            "source_impulse_ns": 233.751586914062,
+            "texture": "res://assets/terrain/farm_wood_albedo.jpg",
+            "triangles_per_variant": 32,
+            "visual_only": true
+          },
+          "shadow_casting": false,
+          "source_atlas": "res://assets/impact_fx/contact_chips.png",
+          "sprite_shader": "res://shaders/impact_contact_sprite.gdshader",
+          "texture_only": true,
+          "type": "QuadMesh",
+          "visual_only": true
+        }
+      ],
+      "actual_wood_visible_peak": 26,
+      "actual_wood_tumble_peak": 26,
+      "actual_wood_geometry_variants": [
+        "8a91ff6a0f0d42d0699ec817b2425db6895577b2c66b7c99ef2a924803bd0cf3",
+        "99304459fc597057fd435797009f75d830062b3fd02a34828888ba7482d135e3",
+        "cc9698cef43183c3f40d3e444c9b9b0b2feacec8b7839d67ba395e6271e322b5"
+      ],
+      "actual_texture_paths": [
+        "res://assets/terrain/farm_wood_albedo.jpg"
+      ],
+      "actual_wood_projected_px_minmax": [
+        1.54104709625244,
+        24.4288301467896
+      ],
+      "actual_wood_projected_relative_tire_height_minmax": [
+        0.0045737513747269535,
+        0.0858722794796611
+      ],
+      "actual_rolling_solver_ticks_in_drawn_window": 0,
+      "png": {
+        "0": "9b84b9e5db3dbbc7f634db622ac434a9844014b205868f821d3a0788ef967448",
+        "3": "2555ec5401ab986568b6f846756dcf742ef2f7d823839fd470f0fb1128392747",
+        "5": "2b08d0726bd2aab220b35ca3dc52a786283cb3d2c740be010338cbea464ebfb8",
+        "8": "5af68221a0fcadc3f12904f1076eb164a3b2dfbed3d4e6aafd8fa16fea2c30b7",
+        "12": "b6f09d928a9190017b80ed6879d5bbd4a0bde74ed8c789f1c133b5ff3a44cdf2"
+      }
+    },
+    "negative": {
+      "verdict": "PASS",
+      "physical_rows": 36,
+      "streamed_exact": true,
+      "first_hit": 3,
+      "last_actual_draw": 12,
+      "actual_flags": [
+        false,
+        false,
+        false
+      ],
+      "physical_sha256": "26c2e8b0681833f0fc868270e67e16f6a2cca3d55e1145a4faa03c2548228ce8",
+      "selected_event_sha256": "4ced4c19dd5ee86ecfbaba5a5fb2189da3c2576100d6166e531405a57552a533",
+      "actual_camera": {
+        "actual_exposure_iso": 125.0,
+        "eye": [
+          96.8850631713867,
+          12.6634120941162,
+          -7.55476951599121
+        ],
+        "far": 4000.0,
+        "fov": 62.0,
+        "inspection_fixed_not_game_camera": true,
+        "logical_viewport": [
+          1600.0,
+          900.0
+        ],
+        "near": 0.0399999991059303,
+        "projected_source_staged_start_uv": [
+          0.818207859992981,
+          0.429208159446716
+        ],
+        "projected_source_target_uv": [
+          0.401001662015915,
+          0.604049324989319
+        ],
+        "source_no_terrain_occlusion": true,
+        "source_staged_start": [
+          94.6470642089844,
+          12.1005611419678,
+          -3.15476965904236
+        ],
+        "target": [
+          97.456901550293,
+          11.6613006591797,
+          -3.15476965904236
+        ],
+        "transform": "[X: (-0.99166, 0.0, 0.12888), Y: (0.028393, 0.975431, 0.218467), Z: (-0.125713, 0.220304, -0.967296), O: (96.88506, 12.66341, -7.55477)]"
+      },
+      "actual_live_chip_rows": 10,
+      "actual_live_chip_types": [
+        "BoxMesh"
+      ],
+      "actual_live_chip_ages": [
+        0.0333333333333333,
+        0.0666666666666667,
+        0.1,
+        0.133333333333333,
+        0.166666666666667,
+        0.2,
+        0.233333333333333,
+        0.266666666666667,
+        0.3,
+        0.333333333333333
+      ],
+      "actual_live_chip_emitting_rows": 10,
+      "actual_live_reported": {
+        "aabb_m": [
+          0.119999997317791,
+          0.0179999992251396,
+          0.0439999997615814
+        ],
+        "actual_max_extent_m": 0.200708365722559,
+        "actual_particle_count": 73,
+        "actual_scale_max": 1.6725697517395,
+        "texture_only": false,
+        "type": "BoxMesh",
+        "visual_only": true
+      },
+      "actual_runtime_emitted_impact_chip_witness": [
+        {}
+      ],
+      "actual_wood_visible_peak": 0,
+      "actual_wood_tumble_peak": 0,
+      "actual_wood_geometry_variants": [],
+      "actual_texture_paths": [],
+      "actual_wood_projected_px_minmax": [],
+      "actual_wood_projected_relative_tire_height_minmax": [],
+      "actual_rolling_solver_ticks_in_drawn_window": 0,
+      "png": {
+        "0": "9b84b9e5db3dbbc7f634db622ac434a9844014b205868f821d3a0788ef967448",
+        "3": "552c472bcbaf32dcdb03ef9b09eb830da77f7f6deb21f821fac9d888c79561ed",
+        "5": "2510dee230e394773970f466fda88dd13fda98a698a1889d8cccd3ecffa33c14",
+        "8": "445611362ac22b91a65aa69e12d5de2dee16fbfd9b7af36d8a29be94ddadd67c",
+        "12": "f9e6c073965fe60df010f7147ee697623b87cfdf69287a8139f89afb71c0b92f"
+      }
+    }
+  },
+  "actual_display_board_sha256": {
+    "matched-full-frames5-8-12.png": "4a84cf34ebd88e6f16715ae2f8b77c9c06c197725165a03794c5458fed5a526a",
+    "matched-close-frames5-8-12.png": "ab63ad0babfa39a39317275730674de95f013e69ca208ee24cd0cf8ccb67a2fa"
+  }
+}

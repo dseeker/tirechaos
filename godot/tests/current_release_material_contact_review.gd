@@ -4,6 +4,7 @@ extends SceneTree
 ## No production clock, physical, score, particle, source art or camera edits.
 const Runtime=preload("res://scripts/career_runtime.gd")
 const Route=preload("res://tests/dynamic_crate_route.gd")
+const SemanticChip=preload("res://scripts/material_contact_review_semantic_qa.gd")
 const FPS:=30
 const FRAME_COUNT:=36
 const SPEED:=100./3.6
@@ -99,15 +100,10 @@ func actual_shards()->Array:
 func actual_effects()->Dictionary:
 	var bursts:Array=[]
 	for b in get_nodes_in_group(ImpactSpectacle.GROUP):
-		if not b is ImpactSpectacle or b.get_child_count()<2:continue
-		var chips:=b.get_child(1) as CPUParticles3D
-		if chips==null or chips.mesh==null:continue
-		var mat:Material=chips.mesh.surface_get_material(0);var shader_path:="";var source_atlas:=""
-		if mat is ShaderMaterial:
-			shader_path=mat.shader.resource_path
-			var tex:Variant=mat.get_shader_parameter("chip_atlas")
-			if tex is Texture2D:source_atlas=tex.resource_path
-		bursts.append({"reported":b.actual_chip_sprite.duplicate(true),"actual_mesh":chips.mesh.get_class(),"actual_source_atlas":source_atlas,"actual_shader":shader_path,"actual_amount":chips.amount,"actual_emitting":chips.emitting,"actual_shadow":chips.cast_shadow,"actual_age":b.age,"position":vec(b.global_position)})
+		if not b is ImpactSpectacle:continue
+		var witness:Dictionary=SemanticChip.resolve(b)
+		if not need(bool(witness.get("valid",false)),"exactly one semantically matched actual chip emitter"):continue
+		bursts.append(witness)
 	var rolling:Dictionary={};var pools:Array=[];var dust:Dictionary={}
 	if is_instance_valid(g.terrain_fx):
 		rolling=g.terrain_fx.textured_snapshot();dust=g.terrain_fx.rolling_dust_snapshot()

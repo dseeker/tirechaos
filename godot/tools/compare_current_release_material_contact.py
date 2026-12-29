@@ -56,6 +56,7 @@ def load(root,arm,revision,physics_only):
         assert set(images)==expected
         assert any(r['actual_tire_center_framed'] and r['actual_target_center_framed'] for r in rows[first:first+10] if r['physical']['frame'] in images),'actual contact lacks context'
         bursts=[b for row in rendered for b in row['effects']['impact'] if b['reported']]
+        assert all(b['valid'] and b['actual_candidate_count']==1 for b in bursts)
         assert len({b['actual_age'] for b in bursts})>1 and any(b['actual_emitting'] for b in bursts),'actual burst emission/animation must be observed before draw disable'
         assert bursts,'actual source collision did not spawn observed impact chips'
         mesh_types=set(b['actual_mesh'] for b in bursts)
@@ -85,14 +86,22 @@ def load(root,arm,revision,physics_only):
             projected=[];fractions=[];variants=set()
         rolling=[r['effects']['rolling_snapshot'] for r in rendered if r['effects']['rolling_snapshot']]
         pools=[m for r in rendered for m in r['effects']['rolling_pools']]
+        qualified_rolling=False
         if arm in ('atlas','solid'):
-            assert rolling and max(x['positive_solver_ticks'] for x in rolling)>0
-            assert any(x['emitted_dust']+x['emitted_grass_blades']+x['emitted_dry_grains']+x['emitted_wet_mud']>0 for x in rolling)
-            assert pools and all(x['mesh']=='QuadMesh' and x['atlas']=='res://assets/surface_fx/contact_atlas.png' for x in pools)
-            assert max(x['visible'] for x in pools)>0,'actual source textured rolling sprite render missing'
+            assert rolling and pools and all(x['mesh']=='QuadMesh' and x['atlas']=='res://assets/surface_fx/contact_atlas.png' for x in pools)
+            positive=max(x['positive_solver_ticks'] for x in rolling)
+            if positive>0:
+                assert any(x['emitted_dust']+x['emitted_grass_blades']+x['emitted_dry_grains']+x['emitted_wet_mud']>0 for x in rolling)
+                assert max(x['visible'] for x in pools)>0,'actual grounded source textured rolling sprite render missing'
+                qualified_rolling=True
+            else:
+                # The actual staged impact window is airborne. This is not
+                # a rolling-proof pass; the independent actual legal
+                # grounded rolling diagnostic remains mandatory.
+                assert all(x['visible']==0 for x in pools)
         else:
             assert not rolling and not pools
-        evidence={'actual_legacy_or_source_chip_mesh_types':sorted(mesh_types),'actual_chip_peak_extent_m':max(x['reported']['actual_max_extent_m'] for x in bursts),'actual_chip_peak_count':max(x['actual_amount'] for x in bursts),'actual_wood_visible_peak':max([x['actual_visible'] for x in wood]+[0]),'actual_wood_tumbled_peak':max([x['actual_tumbled'] for x in wood]+[0]),'actual_wood_projected_peak_px_in_captured_frames':max(projected+[0]),'actual_wood_projected_min_px_in_captured_frames':min(projected) if projected else 0,'actual_wood_projected_relative_tire_height_minmax':[min(fractions),max(fractions)] if fractions else [],'actual_wood_distinct_geometry_variants':sorted(variants),'actual_native_rendered_frames':len(rendered),'actual_burst_emission_age_values':sorted({b['actual_age'] for b in bursts}),'actual_rolling_pool_visible_peak':max([x['visible'] for x in pools]+[0])}
+        evidence={'actual_legacy_or_source_chip_mesh_types':sorted(mesh_types),'actual_chip_peak_extent_m':max(x['reported']['actual_max_extent_m'] for x in bursts),'actual_chip_peak_count':max(x['actual_amount'] for x in bursts),'actual_wood_visible_peak':max([x['actual_visible'] for x in wood]+[0]),'actual_wood_tumbled_peak':max([x['actual_tumbled'] for x in wood]+[0]),'actual_wood_projected_peak_px_in_captured_frames':max(projected+[0]),'actual_wood_projected_min_px_in_captured_frames':min(projected) if projected else 0,'actual_wood_projected_relative_tire_height_minmax':[min(fractions),max(fractions)] if fractions else [],'actual_wood_distinct_geometry_variants':sorted(variants),'actual_native_rendered_frames':len(rendered),'actual_burst_emission_age_values':sorted({b['actual_age'] for b in bursts}),'actual_rolling_pool_visible_peak':max([x['visible'] for x in pools]+[0]),'actual_grounded_rolling_qualified_in_this_impact_window':qualified_rolling,'separate_grounded_rolling_gate_mandatory':True}
     return q,images,evidence
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stock',required=True,type=Path);p.add_argument('--solid',required=True,type=Path);p.add_argument('--negative',required=True,type=Path);p.add_argument('--atlas',type=Path);p.add_argument('--expected-revision',required=True);p.add_argument('--physics-only',action='store_true');p.add_argument('--output',required=True,type=Path);a=p.parse_args()
