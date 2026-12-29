@@ -1,7 +1,9 @@
 extends CanvasLayer
-## Local browser controls plus optional read-only QA state. No network, no
+## Local browser controls plus optional QA state. No network, no arbitrary
 ## gameplay mutation via JS, no tracking/personal data. QA is explicitly
 ## enabled by ?qa=1 and not active in normal player sessions.
+const TemporalQA=preload("res://scripts/web_temporal_review_qa.gd")
+var temporal_qa:RefCounted
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
@@ -17,12 +19,20 @@ func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
 	descent_events[kind]={"run_id":run,"frame":Engine.get_process_frames(),"data":data.duplicate(true)}
 
 func _ready() -> void:
+	set_process_input(false)
 	if not OS.has_feature("web"):
 		set_process(false)
 		return
 	layer=90
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
+	if qa:
+		var temporal_mode:=str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('temporal-review') || ''"))
+		if temporal_mode in ["images","timing"]:
+			var aligned:=temporal_mode=="images" and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('temporal-aligned-launch') === '1'"))
+			temporal_qa=TemporalQA.new()
+			temporal_qa.attach(self,temporal_mode,aligned)
+			set_process_input(aligned)
 	bar=HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bar.offset_left=-130
@@ -37,6 +47,10 @@ func _ready() -> void:
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
+
+func _input(event:InputEvent)->void:
+	if is_instance_valid(temporal_qa) and temporal_qa.capture_launch_input(event):
+		get_viewport().set_input_as_handled()
 
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
