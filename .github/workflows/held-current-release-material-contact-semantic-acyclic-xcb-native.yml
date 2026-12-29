@@ -1,0 +1,161 @@
+# Held workflow-only child. Activate once, only after independent review.
+name: HELD current release material contact acyclic semantic native comparison (separate CPU and XCB validation)
+'on':
+  push:
+    branches: ['godot/current-release-material-contact-semantic-acyclic-xcb-native-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-current-release-material-contact-semantic-acyclic-xcb-native
+  cancel-in-progress: false
+jobs:
+  native-material-comparison:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/current-release-material-contact-semantic-acyclic-xcb-native-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_SOURCE: '658ec02d3a80509288a226ae3854a6a3ab1e5453'
+      QA_TREE: '261b97722456c7e45a8339264565293e3863f696'
+      QA_WORKFLOW: '.github/workflows/held-current-release-material-contact-semantic-acyclic-xcb-native.yml'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Exact checked out source and immutable workflow-only child
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/godot/current-release-material-contact-semantic-acyclic-xcb-native-run'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tests/current_release_material_contact_review.gd)" = 517cce4fca19803d531f82e02b5202f6fcc324d2
+          test "$(git hash-object godot/scripts/material_contact_review_semantic_qa.gd)" = 729cee11115b23bb53765bb49dd1e779abbc4f40
+          test "$(git hash-object godot/tests/test_material_contact_review_semantic.gd)" = ba67116591fa5c34758a6a03e784c86c9f8d105d
+          test "$(git hash-object godot/tests/test_actual_native_semantic_row_ownership.gd)" = 512f0499f2162cf99c1ba73f2efb8ae6f62e48f0
+          test "$(git hash-object godot/tests/dynamic_crate_route.gd)" = fc93e0f73044a6df58f117eaf76a5368964c5c3f
+          test "$(git hash-object godot/tools/compare_current_release_material_contact.py)" = b4bf1e9d68ad9b2f9fc562d84e73ad74cc2abd35
+          test "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          test "$(git hash-object godot/scripts/career_movable_prop.gd)" = 8d3d4e60e0537063c23b036e7e4cd550f706d531
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = b285106250d572b8c116ffd0e15dffd77fa87626
+          test "$(git hash-object godot/scripts/material_shard_fx.gd)" = 9dff75bc6ce59e9c38e16695c7b66b0ec3ad9628
+          test "$(git hash-object godot/scripts/player_settings.gd)" = fe514b00ec7df6b58cee1d7a94ea3c79db97e501
+          cat > review/expected-source-assets.sha256 <<'EOF'
+          7d1dd0c1eecff2d269c02db96d3e4fcec9074316ccdb09a8bb1ea71a02ffc46a  godot/assets/impact_fx/contact_chips.png
+          019698992dea0123a6a278c7118fa17c9ed038f368afec3305d8eabbc46fa1f9  godot/assets/impact_fx/SOURCES.json
+          e982e09bc2a82b9c5c2103b2323fea659e046351221d582fb21646151e92350a  godot/assets/surface_fx/contact_atlas.png
+          5f621ce6901ca9f41bdb5ddaa045a9f6a23fba07b691417e9814210e30da8faf  godot/assets/surface_fx/SOURCES.json
+          e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942  godot/assets/terrain/farm_wood_albedo.jpg
+          EOF
+          sha256sum -c review/expected-source-assets.sha256 | tee review/source-asset-identity.log
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD HEAD^ HEAD^{tree} > review/source-runner.txt
+          git status --porcelain --untracked-files=all -- godot > review/pre-import-total-source-status.txt
+          cat /etc/os-release >> review/source-runner.txt
+          uname -a >> review/source-runner.txt
+          free -m >> review/source-runner.txt
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+      - name: Exact Godot and actually observed software Vulkan CPU adapter
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil | tee review/packages.txt
+          /usr/bin/python3 -c 'from PIL import Image, ImageChops, ImageStat'
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          "$G" --version | tee review/godot-version.txt
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | sort)
+          printf '%s\n' "${icds[@]}" > review/vulkan-candidate-list.txt
+          valid=()
+          for icd in "${icds[@]}"; do
+            name="$(basename "$icd")"
+            if env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "review/$name.log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "review/$name.log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "review/$name.log"; then valid+=("$icd"); fi
+          done
+          test "${#valid[@]}" = 1
+          icd="${valid[0]}"
+          sha256sum "$icd" > review/actual-selected-icd.sha256
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Fresh actual import and exact parser without tracked source changes
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          trap 'git status --porcelain --untracked-files=all -- godot > review/import-final-total-source-status.txt; git diff --binary HEAD -- > review/import-final-tracked.patch' EXIT
+          timeout --signal=TERM --kill-after=5 300 /usr/bin/time -v -o review/import-time.txt "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/import.log
+          timeout 40s "$GODOT" --headless --path godot --check-only --script res://scripts/material_contact_review_semantic_qa.gd 2>&1 | tee review/semantic-observer-parser.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/semantic-observer-parser.log
+          timeout 40s "$GODOT" --headless --path godot --check-only --script res://tests/current_release_material_contact_review.gd 2>&1 | tee review/native-actual-parser.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/native-actual-parser.log
+          timeout 30s "$GODOT" --headless --path godot --script res://tests/test_material_contact_review_semantic.gd 2>&1 | tee review/semantic-synthetic-ownership.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/semantic-synthetic-ownership.log
+          test "$(grep -c '^PASS ' review/semantic-synthetic-ownership.log)" = 4
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sha256sum -c review/expected-source-assets.sha256 | tee review/post-import-source-asset-identity.log
+      - name: Actual native stock, solid and explicit-negative matched contact arms
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in stock solid negative; do
+            out="$PWD/review/$arm"
+            profile="$RUNNER_TEMP/actual-material-$arm"
+            test ! -e "$out" && test ! -e "$profile"
+            mkdir -p "$profile"/{config,data,cache}
+            flags=()
+            if [[ "$arm" == solid || "$arm" == negative ]]; then flags+=(--surface-fx-textured --material-shard-tier); fi
+            if [[ "$arm" == negative ]]; then flags+=(--no-surface-fx-textured --no-material-shard-tier); fi
+            args=(--path godot --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/current_release_material_contact_review.gd -- --capture-mode --capture-stage=0 --baseline-world-preview --career-moving-props "--contact-review-arm=$arm" "--review-revision=$QA_SOURCE" "--capture-dir=$out" "--trace=$out/runtime.jsonl" --trace-stride=1 "${flags[@]}")
+            printf '%q ' "$GODOT" "${args[@]}" > "review/$arm-command.txt"
+            git status --porcelain --untracked-files=all -- godot > "review/$arm-pre-source-status.txt"
+            set +e
+            timeout --signal=TERM --kill-after=5 215 /usr/bin/time -v -o "review/$arm-time.txt" env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" xvfb-run -a -s '-screen 0 1280x720x24' bash -c 'set -euo pipefail; xdpyinfo > "$1" 2>&1; grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1"; shift; env -u DISPLAY -u WAYLAND_DISPLAY vulkaninfo --summary > "$1" 2>&1; shift; exec "$@"' bash "$PWD/review/$arm-xdpyinfo.log" "$PWD/review/$arm-vulkaninfo.log" "$GODOT" "${args[@]}" > "review/$arm-native.log" 2>&1
+            status=$?
+            set -e
+            printf '%s\n' "$status" > "review/$arm-exit.txt"
+            git status --porcelain --untracked-files=all -- godot > "review/$arm-post-source-status.txt"
+            test -z "$(git status --porcelain --untracked-files=no)"
+            if [[ "$status" != 0 ]] || ! grep -Eq 'dimensions:[[:space:]]+1280x720 pixels' "review/$arm-xdpyinfo.log" || ! grep -Eiq 'Vulkan.*(llvmpipe|lavapipe)' "review/$arm-native.log" || grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/$arm-native.log" || ! grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "review/$arm-vulkaninfo.log" || ! grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "review/$arm-vulkaninfo.log"; then failed=1; break; fi
+          done
+          test "$failed" = 0
+      - name: Independent full PNG decode, physical and actual mesh/material comparator
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          /usr/bin/python3 godot/tools/compare_current_release_material_contact.py --stock "$PWD/review/stock" --solid "$PWD/review/solid" --negative "$PWD/review/negative" --expected-revision "$QA_SOURCE" --output "$PWD/review/native-comparison.json" 2>&1 | tee review/native-comparator.log
+          echo 'Actual technical parity and source mesh/material/PNG evidence only. Human visual critique required.'
+      - name: Final exact tracked source regardless of prior failure
+        if: always()
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git status --porcelain --untracked-files=all -- godot > review/final-total-source-status.txt
+          git status --porcelain --untracked-files=no > review/final-tracked-status.txt
+          git diff --binary HEAD -- > review/final-tracked.patch
+          git diff --cached --binary HEAD -- > review/final-staged.patch
+          test ! -s review/final-tracked-status.txt && test ! -s review/final-tracked.patch && test ! -s review/final-staged.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-current-release-material-contact-semantic-acyclic-xcb-native-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: review/
