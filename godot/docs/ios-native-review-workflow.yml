@@ -1,0 +1,61 @@
+# HELD example only. Not an active GitHub workflow.
+# Copy into .github/workflows only after exact review; no production dependency.
+name: iPadOS unsigned device review (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Real monotonic Apple numeric build number
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: bash godot/tools/build_ios_project.sh --check
+      - name: Explicit identity availability
+        env:
+          TC_IOS_TEAM_ID: ${{ vars.TC_IOS_TEAM_ID }}
+          TC_IOS_BUNDLE_ID: ${{ vars.TC_IOS_BUNDLE_ID }}
+          TC_IOS_BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          if [[ -z "$TC_IOS_TEAM_ID" || -z "$TC_IOS_BUNDLE_ID" || -z "$TC_IOS_BUILD_NUMBER" ]]; then
+            echo "BLOCKED: actual unsigned device export awaits team, bundle and build configuration. Static check only."
+          else
+            echo "Device compile eligibility requires actual source/toolchain/test gates; no signature or IPA."
+          fi
+  unsigned_device:
+    needs: static
+    if: ${{ vars.TC_IOS_TEAM_ID != '' && vars.TC_IOS_BUNDLE_ID != '' && inputs.build_number != '' }}
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      TC_IOS_TEAM_ID: ${{ vars.TC_IOS_TEAM_ID }}
+      TC_IOS_BUNDLE_ID: ${{ vars.TC_IOS_BUNDLE_ID }}
+      TC_IOS_BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install pinned native toolchain
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tc-ios-logs"
+          GODOT_IOS_ROOT="$RUNNER_TEMP/tc-ios-toolchain" bash godot/tools/install_godot_ios_ci.sh 2>&1 | tee "$RUNNER_TEMP/tc-ios-logs/install.log"
+      - name: Build unsigned iPhoneOS device project
+        shell: bash
+        run: |
+          export PATH="$RUNNER_TEMP/tc-ios-toolchain/bin:$PATH"
+          bash godot/tools/build_ios_project.sh "$RUNNER_TEMP/tc-ios-result"
+      - name: Preserve raw logs and any structurally verified project
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ipad-native-unsigned-review-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/tc-ios-logs
+            ${{ runner.temp }}/tc-ios-result
+          if-no-files-found: warn
+          retention-days: 7
