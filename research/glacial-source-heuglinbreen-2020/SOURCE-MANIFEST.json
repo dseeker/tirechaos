@@ -1,0 +1,63 @@
+{
+  "dataset_doi": "10.18710/KLISS5",
+  "version": [
+    1,
+    0
+  ],
+  "title": "Drone-based mapping of crevassed glaciers in Svalbard",
+  "authors": [
+    "Hann, Richard"
+  ],
+  "license": {
+    "name": "CC0 1.0",
+    "uri": "http://creativecommons.org/publicdomain/zero/1.0",
+    "iconUri": "https://licensebuttons.net/p/zero/1.0/88x31.png",
+    "rightsIdentifier": "CC0-1.0",
+    "rightsIdentifierScheme": "SPDX",
+    "schemeUri": "https://spdx.org/licenses/",
+    "languageCode": "en"
+  },
+  "source_archive_id": 188611,
+  "source_archive_size": 2406219339,
+  "source_archive_url": "https://dataverse.no/api/access/datafile/188611",
+  "official_archive_md5": "e0c537d02e3387743f6a364daa3db0b5",
+  "full_archive_md5_verified": false,
+  "exact_member CRC+SHA verified": true,
+  "scope": "Representative genuine Svalbard, not Mt Everest. Exact stored ZIP member ranges only, not full archive.",
+  "files": [
+    {
+      "member": "04_Models/OBJ/Heuglinbreen_Spring_2020_Model.mtl",
+      "size": 238,
+      "crc32": "3758fcb1",
+      "sha256": "5ada4ea0c07000fe3065a968ee8a6b2574f3bc0a965ca94ced4ee93921d8bbea",
+      "official_byte_range": [
+        218732592,
+        218732829
+      ],
+      "local_filename": "Heuglinbreen_Spring_2020_Model.mtl"
+    },
+    {
+      "member": "04_Models/OBJ/Heuglinbreen_Spring_2020_Model.jpg",
+      "size": 19865616,
+      "crc32": "97b71c94",
+      "sha256": "bb4e94e016032bdc3590de779706b5e30ee5052bff6412701713673950c1f537",
+      "official_byte_range": [
+        198866898,
+        218732513
+      ],
+      "local_filename": "Heuglinbreen_Spring_2020_Model.jpg"
+    },
+    {
+      "member": "04_Models/OBJ/Heuglinbreen_Spring_2020_Model.obj",
+      "size": 161234625,
+      "crc32": "4abb560f",
+      "sha256": "35ec6902c761b7afe2445cc0f89731deab1232b481594083a93b0f4411bb5fd0",
+      "official_byte_range": [
+        218732908,
+        379967532
+      ],
+      "local_filename": "Heuglinbreen_Spring_2020_Model.obj"
+    }
+  ],
+  "total_range_bytes": 181428241
+}

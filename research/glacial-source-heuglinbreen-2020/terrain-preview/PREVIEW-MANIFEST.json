@@ -1,0 +1,79 @@
+{
+  "actual_source": "CC0 Richard Hann DOI10.18710/KLISS5 Heuglinbreen Spring2020 (Svalbard, not Mt Everest)",
+  "visual_renderer": "Blender actual 4.3.2 Cycles CPU 16 spp, no denoise. Both original open terrain crops at exact metric scale",
+  "actual_views": [
+    {
+      "file": "low-stretch-westwall-267431-lit0.png",
+      "sha256": "a39b035a47de7f4ca2c06992a3ea5a9a36ad0096cb8d8b5de640094f910d39a7",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-westwall-267431-lit1.png",
+      "sha256": "63fc14f734998b7273e9f0686ebbf7da7c65cd4db746f9a3a5de0cabef83346a",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-westwall-267431-lit2.png",
+      "sha256": "5b494817373ae53289eb0d030c2dda26e8727a99faa81b9d251ebcfd5963a00c",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-westwall-267431-source-photo-only.png",
+      "sha256": "2b8591c3fe1ccf83c1f0b1e09d850bdb1b9c0544e154b0d1ac2fdd9657390443",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-crevassefield-1711846-lit0.png",
+      "sha256": "e925d202b08a05897954f21e2a5f25120ee438d42454898ba4723bb823fe64e6",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-crevassefield-1711846-lit1.png",
+      "sha256": "c3e938329b6579fd6bf20989e76ca71aeb399bbe9400d154e39e9b795be1634d",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-crevassefield-1711846-lit2.png",
+      "sha256": "44a1683009cfed2b5433907eef6cff4dcf0013c039c0dfddc07a3ae173c0c49e",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "low-stretch-crevassefield-1711846-source-photo-only.png",
+      "sha256": "85d2bfa3fe8be781a4c609f1e51f03803f1fc467d6b533063ae77bf41eaf19a4",
+      "size": [
+        960,
+        720
+      ],
+      "mode": "RGB"
+    }
+  ],
+  "board_sha256": "4358f846d6918639be23d6fd2c4dfd35467f67106493fd110e6aefa7e14734af"
+}

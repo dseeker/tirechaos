@@ -1,0 +1,58 @@
+[
+  {
+    "file": "serac-645425.glb",
+    "source_original_face_and_uv_corner_match": true,
+    "actual_faces": 1831,
+    "actual_source_position_max_abs_m": 4.026814529378697e-06,
+    "actual_uv_original_decimal_max_abs": 2.9796600298226394e-08,
+    "source_derived_normal_independent_max_abs": 5.327382870956576e-07,
+    "actual_source_decoded_pixels_byte_exact": true,
+    "texture_size": [
+      187,
+      201
+    ],
+    "texture_sha256": "85c58101a4c94a677f5abf76fdb2459b74ec4ac757a61c401756cd0d7be424cf"
+  },
+  {
+    "file": "crevasse-ridge-609790.glb",
+    "source_original_face_and_uv_corner_match": true,
+    "actual_faces": 2788,
+    "actual_source_position_max_abs_m": 3.723725414239709e-06,
+    "actual_uv_original_decimal_max_abs": 2.9796600298226394e-08,
+    "source_derived_normal_independent_max_abs": 2.591302247001437e-06,
+    "actual_source_decoded_pixels_byte_exact": true,
+    "texture_size": [
+      197,
+      204
+    ],
+    "texture_sha256": "5519feded28fe4dff2716d2dff8c87938aaa2ae1942767490d05d281ffd56525"
+  },
+  {
+    "file": "front-cliff-18196.glb",
+    "source_original_face_and_uv_corner_match": true,
+    "actual_faces": 2955,
+    "actual_source_position_max_abs_m": 6.789573014920336e-07,
+    "actual_uv_original_decimal_max_abs": 2.9800415024539006e-08,
+    "source_derived_normal_independent_max_abs": 5.678357376387444e-07,
+    "actual_source_decoded_pixels_byte_exact": true,
+    "texture_size": [
+      168,
+      166
+    ],
+    "texture_sha256": "5e71532ca17f4e504c36cac3696112149ad4617e7b2601a8f6350037147ff25d"
+  },
+  {
+    "file": "embedded-serac-506583.glb",
+    "source_original_face_and_uv_corner_match": true,
+    "actual_faces": 1486,
+    "actual_source_position_max_abs_m": 1.910811063599027e-06,
+    "actual_uv_original_decimal_max_abs": 2.9773712162395327e-08,
+    "source_derived_normal_independent_max_abs": 2.3491990963631082e-07,
+    "actual_source_decoded_pixels_byte_exact": true,
+    "texture_size": [
+      203,
+      204
+    ],
+    "texture_sha256": "95bc3386d369ab55e84fbd390f412be0752b99ef767d951bc4206670c7b8b752"
+  }
+]

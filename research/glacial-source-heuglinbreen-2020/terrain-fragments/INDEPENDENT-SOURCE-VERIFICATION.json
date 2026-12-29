@@ -1,0 +1,30 @@
+[
+  {
+    "file": "low-stretch-westwall-267431.glb",
+    "source_original_face_and_uv_corner_match": true,
+    "actual_faces": 10358,
+    "actual_source_position_max_abs_m": 3.8095702166174306e-06,
+    "actual_uv_original_decimal_max_abs": 3.459167480408809e-08,
+    "source_derived_normal_independent_max_abs": 4.6489680505246156e-07,
+    "actual_source_decoded_pixels_byte_exact": true,
+    "texture_size": [
+      1184,
+      1059
+    ],
+    "texture_sha256": "3e30c6b2053fb3916262927b84bdad38c505fa4b234e916851a3dfbdd16f2bd3"
+  },
+  {
+    "file": "low-stretch-crevassefield-1711846.glb",
+    "source_original_face_and_uv_corner_match": true,
+    "actual_faces": 6818,
+    "actual_source_position_max_abs_m": 1.9045410084572723e-06,
+    "actual_uv_original_decimal_max_abs": 4.0580749538499106e-08,
+    "source_derived_normal_independent_max_abs": 2.1938846893332364e-07,
+    "actual_source_decoded_pixels_byte_exact": true,
+    "texture_size": [
+      875,
+      843
+    ],
+    "texture_sha256": "bb3d8dff0aaf7a00421f3551555b446a7361ffdf0fe4606fe6d6b69409656504"
+  }
+]

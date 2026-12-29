@@ -1,0 +1,104 @@
+{
+  "scope": "Blender actual imported UV-linked source geometry and true decoded source texture CPU Cycles render, not in-game native capture",
+  "frames": [
+    {
+      "name": "crevasse-ridge-609790-view0.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "87c9fcfb75d4c8afb16bf4ff465a47e50127f8f1be3206d4d5a4778ac4b0909b"
+    },
+    {
+      "name": "crevasse-ridge-609790-view1.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "23f2973f58f3f5b27ba3c44e21e16d58572763030266310bbfa3d96bc2e384c3"
+    },
+    {
+      "name": "crevasse-ridge-609790-view2.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "2e17192d473d609bf9d79541fe6b953cee0863c3a6898186de158ffd44339b14"
+    },
+    {
+      "name": "embedded-serac-506583-view0.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "1fd3a6b5f7cc366554e1c1d0f0bd7738683b8e66a4b151d628e97d5512782776"
+    },
+    {
+      "name": "embedded-serac-506583-view1.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "11af1beb2e84ae4317c582eaf11af43b4450451d3fa648ca23c9aff3e0254088"
+    },
+    {
+      "name": "embedded-serac-506583-view2.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "2b3466ac452b82d8a028e56019bd2dccad4f7f4c5ecc0347d0721fe32c5d850d"
+    },
+    {
+      "name": "front-cliff-18196-view0.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "e181e07739201d517563b7f5c251a6eae97b40cd3d141a26fec0f70c37e2f40b"
+    },
+    {
+      "name": "front-cliff-18196-view1.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "5b4b335b0064e40197298ffb45f99ad9b57b4476103930401317b952f2050fd4"
+    },
+    {
+      "name": "front-cliff-18196-view2.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "e50be27332bfb92b050b262f3ac58ecf744c31da629c8b6f76dbf8ce916c5900"
+    },
+    {
+      "name": "embedded-serac-506583-buried0.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "19884c3d35e9193876527d8dc1c9667be02140117fdae1645f4a8b750b139a4f"
+    },
+    {
+      "name": "embedded-serac-506583-buried1.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "2d3536ff021391911edf9d48ced9337997dd0c53abc84e3826f341e6ce8cf100"
+    }
+  ],
+  "actual_edge_burial": {
+    "seed": 506583,
+    "boundary_vertices": 90,
+    "plane": 0.3632445025444031,
+    "actual_top": 0.9642778038978577,
+    "actual_exposed_height_m": 0.6010333013534546,
+    "actual_exposed_vertex_fraction": 0.21419518377693283,
+    "geometry_modified": false,
+    "authored_neutral_inspection_plane": true
+  },
+  "verdict": "Actual icy color improved, source crevasses authentic; vertical texture stretch from original UV/source mapping, open underside. HOLD free loose body/hero shot; potential terrain-attached source surface in context only."
+}

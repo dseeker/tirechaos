@@ -1,0 +1,130 @@
+{
+  "source_doi": "https://doi.org/10.18710/KLISS5",
+  "source_license": "CC0-1.0",
+  "credit": "Richard Hann; NTNU / DataverseNO; Heuglinbreen Spring2020 (representative Svalbard, not Mt Everest)",
+  "source_obj_sha256": "35ec6902c761b7afe2445cc0f89731deab1232b481594083a93b0f4411bb5fd0",
+  "source_atlas_sha256": "bb4e94e016032bdc3590de779706b5e30ee5052bff6412701713673950c1f537",
+  "source_vertices": 931935,
+  "source_uv_count": 931300,
+  "source_faces": 1846955,
+  "source_normals": 0,
+  "source_atlas_size": [
+    16384,
+    16384
+  ],
+  "scope": "Actual source photographed UV diffuse mapped measured continuous open terrain regions at original metric scale, screened low UV stretch; representative Svalbard, no Everest geographic mapping, no source PBR or replacement collision claim.",
+  "variants": [
+    {
+      "source_doi": "https://doi.org/10.18710/KLISS5",
+      "source_license": "CC0-1.0",
+      "source_credit": "Richard Hann; NTNU / DataverseNO; Heuglinbreen Spring2020 (representative Svalbard, not Mt Everest)",
+      "source_seed_face_1_based": 267431,
+      "source_crop_radius_m": 80.0,
+      "source_center": [
+        -1868.2473089999999,
+        419.7129095,
+        59.32312950000001
+      ],
+      "uniform_normalization_factor": 1.0,
+      "source_metric_scale_retained": true,
+      "quality_screen": {
+        "good_source_face_area_fraction": 0.9738513231277466,
+        "steep_source_area_fraction": 0.45881447196006775,
+        "steep_good_area_fraction": 0.9495474696159363,
+        "uv_anisotropy_p90": 3.654910087585449,
+        "source_px_per_m_p10": 2.127721071243286,
+        "face_aspect_p90": 6.069778919219971
+      },
+      "source_texture_rect_pixels": [
+        4322,
+        15102,
+        5506,
+        16161
+      ],
+      "source_uv_chart_count": 1,
+      "source_uv_mapping_max_residual": 3.459167480408809e-08,
+      "source_normals_derived": true,
+      "open_surface_not_solid": true,
+      "no_source_pbr_maps": true,
+      "vertices": 5434,
+      "faces": 10358,
+      "open_boundary_edges": 508,
+      "nonmanifold_edges": 0,
+      "source_dimensions_m": [
+        153.84559000000013,
+        120.13029499999999,
+        49.648361
+      ],
+      "game_dimensions_m": [
+        153.84559631347656,
+        49.64836120605469,
+        120.13029479980469
+      ],
+      "max_game_radius_m": 92.33284759521484,
+      "actual_texture_size": [
+        1184,
+        1059
+      ],
+      "texture_sha256": "3e30c6b2053fb3916262927b84bdad38c505fa4b234e916851a3dfbdd16f2bd3",
+      "glb_bytes": 1126352,
+      "glb_sha256": "e77efbf94f925e91c18a0314e122782aaae9f21f847fe110ed4fc40c414db227",
+      "lineage_sha256": "4a8797883c73e3c5b2a4c071d71f44ff817dc1cc3b9386bded61d76e82a79093"
+    },
+    {
+      "source_doi": "https://doi.org/10.18710/KLISS5",
+      "source_license": "CC0-1.0",
+      "source_credit": "Richard Hann; NTNU / DataverseNO; Heuglinbreen Spring2020 (representative Svalbard, not Mt Everest)",
+      "source_seed_face_1_based": 1711846,
+      "source_crop_radius_m": 55.0,
+      "source_center": [
+        146.91617100000002,
+        105.7242695,
+        79.6406195
+      ],
+      "uniform_normalization_factor": 1.0,
+      "source_metric_scale_retained": true,
+      "quality_screen": {
+        "good_source_face_area_fraction": 0.9678084850311279,
+        "steep_source_area_fraction": 0.39409688115119934,
+        "steep_good_area_fraction": 0.9273898005485535,
+        "uv_anisotropy_p90": 3.2904951572418213,
+        "source_px_per_m_p10": 2.365335702896118,
+        "face_aspect_p90": 6.161580562591553
+      },
+      "source_texture_rect_pixels": [
+        13890,
+        2434,
+        14765,
+        3277
+      ],
+      "source_uv_chart_count": 1,
+      "source_uv_mapping_max_residual": 4.0580749538499106e-08,
+      "source_normals_derived": true,
+      "open_surface_not_solid": true,
+      "no_source_pbr_maps": true,
+      "vertices": 3585,
+      "faces": 6818,
+      "open_boundary_edges": 350,
+      "nonmanifold_edges": 0,
+      "source_dimensions_m": [
+        92.72690600000001,
+        109.75363899999999,
+        32.115159000000006
+      ],
+      "game_dimensions_m": [
+        92.7269058227539,
+        32.11515808105469,
+        109.7536392211914
+      ],
+      "max_game_radius_m": 61.327537536621094,
+      "actual_texture_size": [
+        875,
+        843
+      ],
+      "texture_sha256": "bb3d8dff0aaf7a00421f3551555b446a7361ffdf0fe4606fe6d6b69409656504",
+      "glb_bytes": 651108,
+      "glb_sha256": "1a640aa550eb6a6112fcb46b585c0a1d103df8af024272940c0fff7ae3fae503",
+      "lineage_sha256": "e3990617ffdcdf8f2a1e8fe1fa72264231e6116f5ca3f1f65715a6e21e956c2a"
+    }
+  ]
+}
