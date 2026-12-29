@@ -1,0 +1,108 @@
+name: Isolated Caldera thermal matched native review
+# Approval is by committing exactly this wrapper as the only child of the
+# immutable QA source. No dispatch, release, Pages, or default-branch trigger.
+on:
+  push:
+    branches:
+      - godot/future-caldera-thermal-native-match-qa-20261229
+permissions:
+  contents: read
+concurrency:
+  group: caldera-thermal-native-match-20261229
+  cancel-in-progress: false
+
+env:
+  CALDERA_EXACT_APPROVED_QA_PARENT_SHA: '379c796fbde6253153f641374dc235716f60ba06'
+  CALDERA_EXACT_APPROVED_QA_PARENT_TREE: '870914448e70d1bf0369a889085fe7de7088ae52'
+  CALDERA_EXACT_APPROVED_WORKFLOW_PATH: .github/workflows/caldera-thermal-native-match-20261229.yml
+
+jobs:
+  native-thermal-match:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-caldera-thermal-native-match-qa-20261229' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Initialize raw evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/caldera-thermal-evidence"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            > "$RUNNER_TEMP/caldera-thermal-evidence/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+
+      - name: Verify the exact workflow-only child and all QA inputs
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-thermal-evidence"
+          exec > >(tee "$raw/wrapper-provenance.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-caldera-thermal-native-match-qa-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$CALDERA_EXACT_APPROVED_QA_PARENT_SHA"
+          test "$(git rev-parse HEAD^^{tree})" = "$CALDERA_EXACT_APPROVED_QA_PARENT_TREE"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $CALDERA_EXACT_APPROVED_QA_PARENT_SHA"
+          test "$(git rev-parse HEAD~2)" = d449e066d8ed3d01ccf7959b5d31150d006c7ace
+          test "$(git rev-parse HEAD~3)" = 5012f45c02273031ed2edfe7076bc9674135ad14
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$CALDERA_EXACT_APPROVED_WORKFLOW_PATH")"
+          for entry in \
+            'godot/docs/CALDERA-THERMAL-INACTIVE-NATIVE-REVIEW.md 756ef17408a9094924f2e63e3dc40252c84b0592' \
+            'godot/tests/caldera_thermal_native_matched_views.gd ed51afd1eb3328e32fe492e41efb710625509434' \
+            'qa/caldera-thermal-route-reference.json 680a219e4f624b95bb895df1c88c8d54ac8aaea0' \
+            'qa/run_caldera_thermal_native_review.inactive.sh 1b6a730c6e5c7a08fa8084b48c970ab9ae37f496' \
+            'qa/verify_caldera_thermal_native_review.py 44eed09912cca52b3a5ddfa4a8e0db9c397741b3'; do
+            read -r path oid <<< "$entry"
+            test "$(git hash-object "$path")" = "$oid"
+            printf '%s %s\n' "$oid" "$path"
+          done
+          git status --short --untracked-files=all > "$raw/wrapper-initial-status.txt"
+          git diff --binary HEAD -- > "$raw/wrapper-initial-tracked.patch"
+          git diff --exit-code HEAD --
+          bash -n qa/run_caldera_thermal_native_review.inactive.sh
+
+      - name: Execute the guarded native diagnostic once
+        timeout-minutes: 39
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-thermal-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=20 2220 \
+            bash qa/run_caldera_thermal_native_review.inactive.sh \
+            > "$raw/wrapper-run.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/wrapper-run-exit-status.txt"
+          test "$status" = 0
+
+      - name: Independent final tracked source guard
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-thermal-evidence"
+          mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/wrapper-final-head.txt"
+          git status --short --untracked-files=all > "$raw/wrapper-final-status.txt"
+          git diff --binary HEAD -- > "$raw/wrapper-final-tracked.patch"
+          git diff --cached --binary > "$raw/wrapper-final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        timeout-minutes: 2
+        with:
+          name: caldera-thermal-native-matched-actual-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/caldera-thermal-evidence
+          if-no-files-found: error
+          retention-days: 7
