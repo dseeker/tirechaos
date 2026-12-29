@@ -14,4 +14,11 @@ assert physics(old['rows'])==p0[:-1] and q['stock']['rows'][-1]['source_state']=
 for x in q.values():
  assert x['actual_first_result']==old['actual_first_result'] and x['actual_second_result']==old['actual_second_result'] and x['actual_second_body_entered']==old['actual_second_body_entered']
 assert q['stock']['rows']==q['negative']['rows']
-report={'source_commit':q['positive']['source_commit'],'actual_physics_rows_exact_each':len(p0),'old_current_stock_rolling_rows_exact':len(p0)-1,'actual_natural_result_frame_observed':True,'actual_stock_negative_full_camera_rows_equal':True,'actual_physics_sha256':hashlib.sha256(json.dumps(p0,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'positive_actual_windows':reports['positive']['candidate_windows'],'technical_native':False,'editorial_accepted':False,'public_media_eligible':False};print(json.dumps(report,indent=2));(a.root/'independent-parity.json').write_text(json.dumps(report,indent=2)+'\n')
+# The only intended trace difference is manual camera-selection information.
+# Retain exact physical event names, data, trial, and physics tick; exclude
+# monotonic wall-time and sequence counters shifted solely by camera events.
+def physical_trace(path):
+ return [{k:e[k] for k in ('event','trial','physics_tick','data')} for e in map(json.loads,path.read_text().splitlines()) if e['event']!='camera_manual']
+t0=physical_trace(a.root/'stock/route-proof/runtime.jsonl')
+assert t0==physical_trace(a.root/'positive/route-proof/runtime.jsonl')==physical_trace(a.root/'negative/route-proof/runtime.jsonl')==physical_trace(a.current_stock.parent/'runtime.jsonl')
+report={'source_commit':q['positive']['source_commit'],'actual_physics_rows_exact_each':len(p0),'old_current_stock_rolling_rows_exact':len(p0)-1,'actual_natural_result_frame_observed':True,'actual_stock_negative_full_camera_rows_equal':True,'actual_non_camera_source_trace_events_exact':len(t0),'actual_physics_sha256':hashlib.sha256(json.dumps(p0,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'positive_actual_windows':reports['positive']['candidate_windows'],'technical_native':False,'editorial_accepted':False,'public_media_eligible':False};print(json.dumps(report,indent=2));(a.root/'independent-parity.json').write_text(json.dumps(report,indent=2)+'\n')
