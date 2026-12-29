@@ -319,15 +319,22 @@ func _set_ring_compact_reflow(enabled:bool)->void:
 		loft_box.add_child(loft_inline)
 		loft_input.reparent(loft_inline,false)
 		loft_steps.reparent(loft_inline,false)
-		loft_box.custom_minimum_size.x=200.
-		loft_caption.add_theme_font_size_override("font_size",15)
-		loft_input.custom_minimum_size=Vector2(98,38)
+		loft_box.custom_minimum_size.x=222.
+		# The compact numeric input identifies itself; no extra caption row.
+		loft_caption.hide()
+		loft_input.prefix="LOFT"
+		loft_input.custom_minimum_size=Vector2(124,44)
 		loft_input.get_line_edit().add_theme_font_size_override("font_size",18)
-		loft_minus.custom_minimum_size=Vector2(45,34)
-		loft_plus.custom_minimum_size=Vector2(45,34)
+		loft_minus.custom_minimum_size=Vector2(45,44)
+		loft_plus.custom_minimum_size=Vector2(45,44)
 		loft_minus.text="−1°"
 		loft_plus.text="+1°"
 		loft_steps.add_theme_constant_override("separation",4)
+		custom_minimum_size.y=184.
+		power_meter.custom_minimum_size.y=54.
+		offset_minus.custom_minimum_size=Vector2(44,44)
+		offset_plus.custom_minimum_size=Vector2(44,44)
+		set_button.custom_minimum_size.y=44.
 	else:
 		loft_input.reparent(loft_box,false)
 		loft_steps.reparent(loft_box,false)
@@ -338,7 +345,8 @@ func _set_ring_compact_reflow(enabled:bool)->void:
 		loft_box.reparent(control_row,false)
 		control_row.move_child(loft_box,2)
 		loft_box.custom_minimum_size.x=170.
-		loft_caption.add_theme_font_size_override("font_size",18)
+		loft_caption.show()
+		loft_input.prefix=""
 		loft_input.custom_minimum_size=Vector2(170,40)
 		loft_input.get_line_edit().add_theme_font_size_override("font_size",20)
 		loft_minus.custom_minimum_size=Vector2(80,34)
@@ -346,6 +354,11 @@ func _set_ring_compact_reflow(enabled:bool)->void:
 		loft_minus.text="− 1°"
 		loft_plus.text="+ 1°"
 		loft_steps.add_theme_constant_override("separation",6)
+		custom_minimum_size.y=166.
+		power_meter.custom_minimum_size.y=62.
+		offset_minus.custom_minimum_size=Vector2(43,30)
+		offset_plus.custom_minimum_size=Vector2(43,30)
+		set_button.custom_minimum_size.y=40.
 	ring_compact_reflow=enabled
 	if keep_focus and is_instance_valid(focus):focus.grab_focus()
 
@@ -364,7 +377,7 @@ func _layout_for_width()->void:
 	_set_ring_compact_reflow(reflow)
 	custom_minimum_size.x=620.0 if reflow else ((560.0 if offset_enabled else 495.0)+(178.0 if has_loft else 0.0))
 	control_row.add_theme_constant_override("separation",8 if compact else 14)
-	aim_column.custom_minimum_size.x=(223.0 if offset_enabled else 145.0) if compact else 238.0
+	aim_column.custom_minimum_size.x=(225.0 if reflow else 223.0) if compact and offset_enabled else (145.0 if compact else 238.0)
 	aim_dial.custom_minimum_size.x=145.0 if compact else 228.0
 	power_meter.custom_minimum_size.x=145.0 if compact else 240.0
 	action_column.custom_minimum_size.x=158.0 if compact else 180.0

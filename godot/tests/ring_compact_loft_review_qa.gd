@@ -41,6 +41,15 @@ func measure(g:AdvancedTireTrials,label:String)->bool:
 	var menu_clear:bool=fits(nav.main_menu_button,v) and not nav.main_menu_button.get_global_rect().intersects(dock.get_global_rect())
 	var reflow:=expected and v.size.x<900.
 	var actual_parent:=h.loft_box.get_parent()
+	if reflow:
+		var stage_panel:=g.top_label.get_parent().get_parent() as Control
+		var score_panel:=g.score_label.get_parent().get_parent() as Control
+		var header_clear:bool=not stage_panel.get_global_rect().intersects(dock.get_global_rect()) and not score_panel.get_global_rect().intersects(dock.get_global_rect())
+		check(header_clear and dock.size.y<=v.size.y*.64,"actual compact dock leaves header separate and bounds height "+label)
+		check(h.offset_minus.size.x>=44. and h.offset_minus.size.y>=44. and h.offset_plus.size.x>=44. and h.offset_plus.size.y>=44. and h.loft_input.size.y>=44. and h.loft_minus.size.x>=44. and h.loft_minus.size.y>=44. and h.loft_plus.size.x>=44. and h.loft_plus.size.y>=44. and h.set_button.size.y>=44. and h.power_meter.size.y>=44.,"actual compact pointer minimum targets 44px "+label)
+		check(not h.loft_caption.visible and h.loft_input.prefix=="LOFT","actual compact input retains visible loft identification without a second heading row "+label)
+	else:
+		check(h.loft_caption.visible and h.loft_input.prefix=="" and h.custom_minimum_size.y==166. and h.power_meter.custom_minimum_size.y==62.,"actual original wide control layout restored "+label)
 	check(h.ring_compact_reflow==reflow and actual_parent==(h.power_column if reflow else h.control_row),"actual independent responsive policy and real existing loft parent "+label)
 	check(all_inside,"actual "+label+" all aim/power/offset/loft/charge/manual-launch targets inside viewport and dock")
 	check(no_overlap and menu_clear,"actual "+label+" pointer targets separate and universal navigation safe")
@@ -122,10 +131,14 @@ func run()->void:
 	check(absf(g.power-10.75)<.01 and absf(h.power_value-10.75)<.01 and g.state==AdvancedTireTrials.State.AIM and g.shot==0,"actual power meter pointer sets 10.75m/s with no automatic shot")
 	var intended:=state_values(g)
 	if expected and width<900:
+		# Focus is obtained by genuine public pointer actions, not injected.
+		await click(h.loft_minus)
+		await click(h.loft_plus)
+		check(state_values(g)==intended and root.gui_get_focus_owner()==h.loft_plus,"actual final loft pointer restores selection and has focus")
 		await set_view(960,540)
-		check(measure(g,"resized-wide") and not h.ring_compact_reflow and state_values(g)==intended,"actual wide restoration preserves selected angle/power/loft and no auto launch")
+		check(measure(g,"resized-wide") and not h.ring_compact_reflow and state_values(g)==intended and root.gui_get_focus_owner()==h.loft_plus,"actual wide restoration preserves selected angle/power/loft and no auto launch")
 		await set_view(width,height)
-		check(measure(g,"resized-narrow") and h.ring_compact_reflow and state_values(g)==intended,"actual narrow reflow restores same controls and selections")
+		check(measure(g,"resized-narrow") and h.ring_compact_reflow and state_values(g)==intended and root.gui_get_focus_owner()==h.loft_plus,"actual narrow reflow restores same controls and selections")
 	check(fits(h.set_button,root.get_visible_rect()) and not h.set_button.disabled,"actual visible accessible manual launch")
 	await click(h.set_button)
 	check(g.state==AdvancedTireTrials.State.RUNNING and g.shot==1 and is_instance_valid(g.tire),"actual pointer accepted exactly one natural Ring toss")
