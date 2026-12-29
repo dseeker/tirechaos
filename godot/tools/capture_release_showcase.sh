@@ -104,6 +104,30 @@ printf '%s\n' "$status" > "$RAW/import-exit.txt";snapshot postimport;[[ "$status
 status=0
 timeout --signal=TERM --kill-after=5 30 "$GODOT" --headless --path godot --script res://tests/showcase_release_capture.gd --check-only > "$RAW/check-only.log" 2>&1 || status=$?
 printf '%s\n' "$status" > "$RAW/check-only-exit.txt";[[ "$status" == 0 ]] || exit "$status"
+# Re-run exact reconstructed headless route before any native capture. The
+# route proof never writes capture.json or editorial acceptance.
+PROOF="$RAW/route-proof-everest"
+mkdir -p "$TMP/proof/data" "$TMP/proof/config" "$TMP/proof/cache"
+flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1)
+status=0
+XDG_DATA_HOME="$TMP/proof/data" XDG_CONFIG_HOME="$TMP/proof/config" XDG_CACHE_HOME="$TMP/proof/cache" timeout --signal=TERM --kill-after=10 120 "$GODOT" --headless --path godot --fixed-fps 30 --script res://tests/showcase_release_capture.gd -- "${flags[@]}" --showcase-take=everest-impact --capture-dir="$PROOF" --capture-source-sha="$SOURCE" --capture-release-tag="$TAG" --trace="$PROOF/runtime.jsonl" --showcase-headless-route-proof > "$RAW/route-proof.log" 2>&1 || status=$?
+printf '%s\n' "$status" > "$RAW/route-proof-exit.txt";snapshot after-route-proof
+[[ "$status" == 0 ]] || exit "$status"
+! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/route-proof.log"
+python3 - "$PROOF/route-proof.json" "$SOURCE" "$TAG" <<'PY'
+import json,pathlib,sys,hashlib
+p=pathlib.Path(sys.argv[1]);q=json.loads(p.read_text());e=q['event'];frames=q['frames']
+assert q['source_commit']==sys.argv[2] and q['release_tag']==sys.argv[3] and q['diagnostics']['headless_route_only'] is True and q['technical_gate_passed'] is False
+assert not q['diagnostics']['errors'] and len(frames)==150 and all(b['physics_tick']-a['physics_tick']==4 for a,b in zip(frames,frames[1:]))
+raw=p.parent/q['trace']['path'];assert hashlib.sha256(raw.read_bytes()).hexdigest()==q['trace']['sha256']
+events=[json.loads(line) for line in raw.read_text().splitlines() if line.strip()]
+x=next(x for x in events if x['seq']==e['seq'] and x['physics_tick']==e['physics_tick'] and x['event']==e['name'])
+assert x['event']=='physical_target_hit' and x['data']['id']=='EVEREST-TARGET-1474' and x['data']['speed_mps']>=25 and x['data']['normal_impulse_ns']>0
+assert frames[0]['physics_tick']<=e['physics_tick']<=frames[-1]['physics_tick']
+assert max(y['observation']['target']['displacement_m'] for y in frames if 'target' in y['observation'])>=2
+assert not (p.parent/'capture.json').exists()
+print('PASS exact reconstructed actual headless route witness only',x)
+PY
 failed=0
 for take in "${ACTIVE[@]}";do
   mkdir -p "$TMP/$take/data" "$TMP/$take/config" "$TMP/$take/cache"
