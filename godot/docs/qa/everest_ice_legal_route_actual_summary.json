@@ -1,0 +1,521 @@
+{
+  "negative": {
+    "actual_legal_exploration_only": true,
+    "actual_speed": 10.0,
+    "after_ticks": 480,
+    "arm": "negative",
+    "checks": 13,
+    "event_count": 96,
+    "heading": 212.378800805724,
+    "hit": {
+      "data": {
+        "base_points": 400,
+        "category": "ice",
+        "id": "EVEREST-TARGET-0427",
+        "normal_impulse_ns": 627.834228515625,
+        "point": [
+          -2461.05126953125,
+          1754.5848388671875,
+          33.17100524902344
+        ],
+        "score": 456,
+        "source": "tire",
+        "speed_mps": 10.435258865356445
+      },
+      "event": "physical_target_hit",
+      "time": 0.5000000000000007
+    },
+    "hit_tick": 59,
+    "max_tire_speed_after": 8.852618217468262,
+    "pass": 12,
+    "path_after_hit": 1682.759461862035,
+    "placement": {
+      "ground_y": 1755.0782470703125,
+      "normal_y": 0.8696512579917908,
+      "ok": true,
+      "point": "(-2458.215, 28.69877)",
+      "position": "(-2458.215, 1756.059, 28.69877)"
+    },
+    "pre_hit": {
+      "frozen": false,
+      "mass": 115.21792602539062,
+      "position": [
+        -2461.89111328125,
+        1753.7462158203125,
+        34.495670318603516
+      ],
+      "spin": [
+        -1.0789073705673218,
+        -0.0020948906894773245,
+        -0.6853594779968262
+      ],
+      "velocity": [
+        -3.0497395992279053,
+        -2.624155282974243,
+        4.812421798706055
+      ]
+    },
+    "process_exit": 1,
+    "ready": {
+      "frozen": true,
+      "mass": 105.2300033569336,
+      "position": [
+        -2458.21533203125,
+        1756.05908203125,
+        28.698766708374023
+      ],
+      "spin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "released": {
+      "frozen": false,
+      "mass": 105.2300033569336,
+      "position": [
+        -2458.21533203125,
+        1756.0596923828125,
+        28.698766708374023
+      ],
+      "spin": [
+        12.021723747253418,
+        0.0,
+        7.622980117797852
+      ],
+      "velocity": [
+        -5.3551435470581055,
+        0.0,
+        8.445261001586914
+      ]
+    },
+    "report_sha256": "232874d7dbe9127bc7af42cc36cd1fb201117b7b8b991cfd0b4f5570508418d1",
+    "requested_speed": 10.0,
+    "rest": {
+      "linear_mps": 6.133157253265381,
+      "rest_drift_m": 0.0,
+      "rest_seconds": 0.0,
+      "rim_mps": 6.135968112945557,
+      "sleeping": false,
+      "supported": true
+    },
+    "row_count": 801,
+    "rows_events_sha256": "0154575120dbe0867421c8ea1537510f9b7a2851eeb419083dbc7f410fb772fd",
+    "save_after": "missing",
+    "save_before": "missing",
+    "score": 721,
+    "site": [
+      -2461.6962890625,
+      34.18818664550781
+    ],
+    "source_target": {
+      "body": {
+        "frozen": false,
+        "mass": 115.21792602539062,
+        "position": [
+          -2461.6962890625,
+          1753.9720458984375,
+          34.18818664550781
+        ],
+        "spin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          -0.16359847784042358,
+          0.0
+        ]
+      },
+      "radius": 1.7365972995758057,
+      "shape": "SphereShape3D",
+      "source": "",
+      "target_id": "EVEREST-TARGET-0427"
+    },
+    "start": [
+      -2458.21533203125,
+      28.698766708374023
+    ],
+    "target_final_rx": {
+      "hits": 1,
+      "path": 1686.1691319877282,
+      "score": 721,
+      "state": "RUNNING",
+      "target": {},
+      "tick": 23970,
+      "tire": {
+        "frozen": false,
+        "mass": 105.2300033569336,
+        "position": [
+          -3539.971923828125,
+          1255.6953125,
+          723.2886962890625
+        ],
+        "spin": [
+          -4.046502590179443,
+          -0.5295339226722717,
+          7.7966108322143555
+        ],
+        "velocity": [
+          -5.411364555358887,
+          -0.8002787828445435,
+          -2.8642995357513428
+        ]
+      }
+    },
+    "target_travel": 10.773329734802246,
+    "terminal": ""
+  },
+  "positive": {
+    "actual_legal_exploration_only": true,
+    "actual_speed": 10.0,
+    "after_ticks": 480,
+    "arm": "positive",
+    "checks": 13,
+    "event_count": 100,
+    "heading": 212.378800805724,
+    "hit": {
+      "data": {
+        "base_points": 400,
+        "category": "ice",
+        "id": "EVEREST-TARGET-0427",
+        "normal_impulse_ns": 400.3218994140625,
+        "point": [
+          -2461.8779296875,
+          1753.2978515625,
+          34.08525085449219
+        ],
+        "score": 459,
+        "source": "tire",
+        "speed_mps": 11.04596996307373
+      },
+      "event": "physical_target_hit",
+      "time": 0.675
+    },
+    "hit_tick": 80,
+    "max_tire_speed_after": 12.387743949890137,
+    "pass": 12,
+    "path_after_hit": 1536.9484609458596,
+    "placement": {
+      "ground_y": 1755.0782470703125,
+      "normal_y": 0.8696512579917908,
+      "ok": true,
+      "point": "(-2458.215, 28.69877)",
+      "position": "(-2458.215, 1756.059, 28.69877)"
+    },
+    "pre_hit": {
+      "frozen": false,
+      "mass": 115.21792602539062,
+      "position": [
+        -2462.169921875,
+        1752.5594482421875,
+        34.71640396118164
+      ],
+      "spin": [
+        -3.2637012004852295,
+        0.6413642168045044,
+        -2.7004525661468506
+      ],
+      "velocity": [
+        -2.5801284313201904,
+        -3.7639214992523193,
+        1.8463095426559448
+      ]
+    },
+    "process_exit": 1,
+    "ready": {
+      "frozen": true,
+      "mass": 105.2300033569336,
+      "position": [
+        -2458.21533203125,
+        1756.05908203125,
+        28.698766708374023
+      ],
+      "spin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "released": {
+      "frozen": false,
+      "mass": 105.2300033569336,
+      "position": [
+        -2458.21533203125,
+        1756.0596923828125,
+        28.698766708374023
+      ],
+      "spin": [
+        12.021723747253418,
+        0.0,
+        7.622980117797852
+      ],
+      "velocity": [
+        -5.3551435470581055,
+        0.0,
+        8.445261001586914
+      ]
+    },
+    "report_sha256": "c73e4d681ae6464c470d657256ce0da1feafefa8c29aa33fb46d47a939924a39",
+    "requested_speed": 10.0,
+    "rest": {
+      "linear_mps": 3.5092101097106934,
+      "rest_drift_m": 0.0,
+      "rest_seconds": 0.0,
+      "rim_mps": 3.509273155927658,
+      "sleeping": false,
+      "supported": true
+    },
+    "row_count": 801,
+    "rows_events_sha256": "9a90594c8ce7cfbe6f7974ca897c0a70ff4a974d2f5d290219597d95ef00a5f4",
+    "save_after": "missing",
+    "save_before": "missing",
+    "score": 725,
+    "site": [
+      -2461.6962890625,
+      34.18818664550781
+    ],
+    "source_target": {
+      "body": {
+        "frozen": false,
+        "mass": 115.21792602539062,
+        "position": [
+          -2461.6962890625,
+          1753.2501220703125,
+          34.18818664550781
+        ],
+        "spin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          -0.16359847784042358,
+          0.0
+        ]
+      },
+      "radius": 1.7365972995758057,
+      "shape": "ConvexPolygonShape3D",
+      "source": "rock_07",
+      "target_id": "EVEREST-TARGET-0427"
+    },
+    "start": [
+      -2458.21533203125,
+      28.698766708374023
+    ],
+    "target_final_rx": {
+      "hits": 1,
+      "path": 1542.9029694702476,
+      "score": 725,
+      "state": "RUNNING",
+      "target": {},
+      "tick": 23970,
+      "tire": {
+        "frozen": false,
+        "mass": 105.2300033569336,
+        "position": [
+          -3287.029541015625,
+          1293.005859375,
+          705.9864501953125
+        ],
+        "spin": [
+          -3.642610788345337,
+          -0.752610445022583,
+          3.393150568008423
+        ],
+        "velocity": [
+          -2.383089542388916,
+          -0.21069902181625366,
+          -2.605025291442871
+        ]
+      }
+    },
+    "target_travel": 4.845616340637207,
+    "terminal": ""
+  },
+  "stock": {
+    "actual_legal_exploration_only": true,
+    "actual_speed": 10.0,
+    "after_ticks": 480,
+    "arm": "stock",
+    "checks": 13,
+    "event_count": 96,
+    "heading": 212.378800805724,
+    "hit": {
+      "data": {
+        "base_points": 400,
+        "category": "ice",
+        "id": "EVEREST-TARGET-0427",
+        "normal_impulse_ns": 627.834228515625,
+        "point": [
+          -2461.05126953125,
+          1754.5848388671875,
+          33.17100524902344
+        ],
+        "score": 456,
+        "source": "tire",
+        "speed_mps": 10.435258865356445
+      },
+      "event": "physical_target_hit",
+      "time": 0.5000000000000007
+    },
+    "hit_tick": 59,
+    "max_tire_speed_after": 8.852618217468262,
+    "pass": 12,
+    "path_after_hit": 1682.759461862035,
+    "placement": {
+      "ground_y": 1755.0782470703125,
+      "normal_y": 0.8696512579917908,
+      "ok": true,
+      "point": "(-2458.215, 28.69877)",
+      "position": "(-2458.215, 1756.059, 28.69877)"
+    },
+    "pre_hit": {
+      "frozen": false,
+      "mass": 115.21792602539062,
+      "position": [
+        -2461.89111328125,
+        1753.7462158203125,
+        34.495670318603516
+      ],
+      "spin": [
+        -1.0789073705673218,
+        -0.0020948906894773245,
+        -0.6853594779968262
+      ],
+      "velocity": [
+        -3.0497395992279053,
+        -2.624155282974243,
+        4.812421798706055
+      ]
+    },
+    "process_exit": 1,
+    "ready": {
+      "frozen": true,
+      "mass": 105.2300033569336,
+      "position": [
+        -2458.21533203125,
+        1756.05908203125,
+        28.698766708374023
+      ],
+      "spin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "released": {
+      "frozen": false,
+      "mass": 105.2300033569336,
+      "position": [
+        -2458.21533203125,
+        1756.0596923828125,
+        28.698766708374023
+      ],
+      "spin": [
+        12.021723747253418,
+        0.0,
+        7.622980117797852
+      ],
+      "velocity": [
+        -5.3551435470581055,
+        0.0,
+        8.445261001586914
+      ]
+    },
+    "report_sha256": "16dccc1ef3a7a7b8ea3578a7c8e5cea89ee5d767a9c71219eafa90457ce0d371",
+    "requested_speed": 10.0,
+    "rest": {
+      "linear_mps": 6.133157253265381,
+      "rest_drift_m": 0.0,
+      "rest_seconds": 0.0,
+      "rim_mps": 6.135968112945557,
+      "sleeping": false,
+      "supported": true
+    },
+    "row_count": 801,
+    "rows_events_sha256": "0154575120dbe0867421c8ea1537510f9b7a2851eeb419083dbc7f410fb772fd",
+    "save_after": "missing",
+    "save_before": "missing",
+    "score": 721,
+    "site": [
+      -2461.6962890625,
+      34.18818664550781
+    ],
+    "source_target": {
+      "body": {
+        "frozen": false,
+        "mass": 115.21792602539062,
+        "position": [
+          -2461.6962890625,
+          1753.9720458984375,
+          34.18818664550781
+        ],
+        "spin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          -0.16359847784042358,
+          0.0
+        ]
+      },
+      "radius": 1.7365972995758057,
+      "shape": "SphereShape3D",
+      "source": "",
+      "target_id": "EVEREST-TARGET-0427"
+    },
+    "start": [
+      -2458.21533203125,
+      28.698766708374023
+    ],
+    "target_final_rx": {
+      "hits": 1,
+      "path": 1686.1691319877282,
+      "score": 721,
+      "state": "RUNNING",
+      "target": {},
+      "tick": 23970,
+      "tire": {
+        "frozen": false,
+        "mass": 105.2300033569336,
+        "position": [
+          -3539.971923828125,
+          1255.6953125,
+          723.2886962890625
+        ],
+        "spin": [
+          -4.046502590179443,
+          -0.5295339226722717,
+          7.7966108322143555
+        ],
+        "velocity": [
+          -5.411364555358887,
+          -0.8002787828445435,
+          -2.8642995357513428
+        ]
+      }
+    },
+    "target_travel": 10.773329734802246,
+    "terminal": ""
+  }
+}
