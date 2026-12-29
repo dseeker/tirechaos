@@ -52,7 +52,7 @@ func finish(code:int)->void:
 	print("BOWLING NATURAL ", "PASS" if code==0 and errors.is_empty() else "REJECT"," frames=",rows.size()," metrics=",metrics," errors=",errors)
 	quit(code if errors.is_empty() else maxi(code,1))
 func body_entered(body:Node)->void:
-	if body in g.pins:contacts.append({"physics_tick":Engine.get_physics_frames(),"pin":str(body.name),"tire":str(actor.name),"actual_source":"RigidBody3D.body_entered","actual_tire_speed_mps":actor.linear_velocity.length()})
+	if body is RigidBody3D and body in g.pins:contacts.append({"physics_tick":Engine.get_physics_frames(),"pin":str(body.name),"tire":str(actor.name),"actual_source":"RigidBody3D.body_entered","actual_tire_speed_mps":actor.linear_velocity.length()})
 func projected_px(cam:Camera3D,body:Node3D)->float:
 	var sz:=cam.get_viewport().get_visible_rect().size
 	var lo:=Vector2(INF,INF);var hi:=Vector2(-INF,-INF);var valid:=0
