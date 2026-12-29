@@ -43,7 +43,7 @@ func _run()->void:
 	var repeat:Dictionary=results[2] if results.size()>2 else {}
 	var off_good:bool=not off.is_empty() and not repeat.is_empty() and off.alpha_min==0 and repeat.alpha_min==0 and off.alpha_max>127 and repeat.alpha_max>127 and off.alpha_corner==0 and repeat.alpha_corner==0 and off.alpha_center>.5 and repeat.alpha_center>.5
 	var on_opaque:bool=not on.is_empty() and on.alpha_min==255 and on.alpha_max==255
-	var report:Dictionary={"actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"actual_gpu":RenderingServer.get_video_adapter_name(),"actual_root_taa_unchanged":root.use_taa==root_taa,"actual_tiny_neutral_source_alpha_off_valid":off_good,"actual_tiny_taa_opaque_reproduced":on_opaque,"results":results,"scope":"tiny real renderer-only probe; not actual pasture coverage or art acceptance"}
+	var report:Dictionary={"actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"actual_gpu":RenderingServer.get_video_adapter_name(),"actual_root_taa_before":root_taa,"actual_root_taa_after":root.use_taa,"actual_root_taa_unchanged":root.use_taa==root_taa,"actual_tiny_neutral_source_alpha_off_valid":off_good,"actual_tiny_taa_opaque_reproduced":on_opaque,"results":results,"scope":"tiny real renderer-only probe; not actual pasture coverage or art acceptance"}
 	var f:=FileAccess.open(folder.path_join("alpha-probe.json"),FileAccess.WRITE)
 	if f==null:quit(2);return
 	f.store_string(JSON.stringify(report,"\t")+"\n");f.close()
