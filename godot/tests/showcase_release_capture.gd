@@ -21,6 +21,7 @@ var request_film_look:=false
 var request_contact_shadows:=false
 var requested_atmosphere:=0
 var scan_requested:=false
+var textured_surface_requested:=false
 var g:Node3D
 var subject:RigidBody3D
 var target:RigidBody3D
@@ -65,7 +66,7 @@ func trace_events()->Array[Dictionary]:
 	return events
 func finalize(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var doc:Dictionary={"format":1,"source_commit":source_commit,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":quality_actual,"settings":settings_values,"flags":source_flags,"scene":"res://scenes/everest_nextgen_stage.tscn","world":"Everest / actual 30m DEM","tire":"monster_truck","camera":camera_type,"camera_type":camera_type,"lens_sun_required":require_sun,"lens_effects":LensObserver.aggregate(rows),"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere,"photogrammetry_detail":scan_requested},"seed":62002,"staged":true,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":qualified_event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":TAKE,"route_witness":route_witness,"diagnostics":{"errors":errors,"headless_route_only":route_proof,"actual_capture_clock":clock.snapshot() if not route_proof else {}},"technical_gate_passed":code==0 and not route_proof and errors.is_empty(),"editorial_accepted":false,"availability":"released","camera_timing":"actual unmodified released director (Everest uses native wall time); no gameplay/camera/time override after start"}
+	var doc:Dictionary={"format":1,"source_commit":source_commit,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(quality_actual.get("profile",2))==3 else "High / native","quality_actual":quality_actual,"settings":settings_values,"flags":source_flags,"scene":"res://scenes/everest_nextgen_stage.tscn","world":"Everest / actual 30m DEM","tire":"monster_truck","camera":camera_type,"camera_type":camera_type,"lens_sun_required":require_sun,"lens_effects":LensObserver.aggregate(rows),"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere,"photogrammetry_detail":scan_requested,"textured_surface":textured_surface_requested},"seed":62002,"staged":true,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":qualified_event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":TAKE,"route_witness":route_witness,"diagnostics":{"errors":errors,"headless_route_only":route_proof,"actual_capture_clock":clock.snapshot() if not route_proof else {}},"technical_gate_passed":code==0 and not route_proof and errors.is_empty(),"editorial_accepted":false,"availability":"released","camera_timing":"actual unmodified released director (Everest uses native wall time); no gameplay/camera/time override after start"}
 	if not output.is_empty() and DirAccess.dir_exists_absolute(output):save_json("route-proof.json" if route_proof else "capture.json",doc)
 	clock.restore();paused=false;RenderingServer.render_loop_enabled=original_render;Engine.time_scale=original_scale
 	if is_instance_valid(g) and g.career!=null:g.career.cancel()
@@ -159,7 +160,8 @@ func everest_row()->Dictionary:
 	if is_instance_valid(target):
 		var px:=screen_height(target);var visible:=camera.is_position_in_frustum(target.global_position) and px>=8. and px<648. and line_clear(target) and (route_proof or visible_mesh(target))
 		r["target"]={"id":TARGET_ID,"position":vec(target.global_position),"velocity":vec(target.linear_velocity),"displacement_m":target.global_position.distance_to(target_initial),"visible_projected":visible,"height_px":px}
-	if is_instance_valid(g.snow.contact_fx):r["snow"]=g.snow.contact_fx.snapshot()
+	if is_instance_valid(g.snow.contact_fx):
+		r["snow"]=g.snow.contact_fx.snapshot();r["textured_snow"]=g.snow.contact_fx.textured_snapshot()
 	return r
 func capture_one(i:int)->bool:
 	if not need(is_instance_valid(subject) and is_instance_valid(camera),"Actual subject/camera missing"):return false
@@ -226,6 +228,12 @@ func verify_capture()->bool:
 		need(effects.film_noise.active,"Actual native film grade shader grain branch bound/active")
 		if camera_type=="skate":need(effects.distortion.active and effects.chromatic_aberration.active,"Actual skate distortion/fringe uniforms active")
 		if require_sun:need(effects.sun_flare.active and effects.lens_dirt.active,"Actual solar on-sensor/probe + native lens-dirt uniforms active; visible raster still reviewed")
+		if textured_surface_requested:
+			var witnessed:=0
+			for row in rows:
+				var snow:Dictionary=row.observation.get("textured_snow",{})
+				if snow.get("enabled",false) and (int(snow.get("visible_powder",0))+int(snow.get("visible_grains",0)))>0:witnessed+=1
+			need(witnessed>0,"Actual native textured snow contact particles observed; not only requested flag")
 	return errors.is_empty()
 func run()->void:
 	original_render=RenderingServer.render_loop_enabled;original_scale=Engine.time_scale
@@ -245,6 +253,7 @@ func run()->void:
 		elif a.begins_with("--showcase-atmosphere="):requested_atmosphere=a.trim_prefix("--showcase-atmosphere=").to_int()
 		elif a.begins_with("--"):source_flags.append(a)
 	scan_requested="--photogrammetry-detail" in source_flags
+	textured_surface_requested="--surface-fx-textured" in source_flags
 	var re:=RegEx.new();re.compile("^[0-9a-f]{40}$")
 	var tag:=RegEx.new();tag.compile("^v[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.]+)?$")
 	if selected!=TAKE or camera_type not in ["formation-drone","skate","impact-orbit"] or requested_quality not in [2,3] or requested_atmosphere not in [0,1,2] or output.is_empty() or trace_path!=output.path_join("runtime.jsonl") or re.search(source_commit)==null or tag.search(release_tag)==null or DirAccess.dir_exists_absolute(output) or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120 or "--v04-world-preview" not in source_flags or "--baseline-world-preview" in source_flags or "--trace-stride=1" not in source_flags:
@@ -269,7 +278,9 @@ func run()->void:
 		if is_instance_valid(pilot):quality_actual["actual_atmosphere_state"]=pilot.latest.duplicate(true)
 		quality_actual["actual_sun"]={"lux":sun.light_intensity_lux,"shadow_enabled":sun.shadow_enabled,"contact_shadows":sun.shadow_contact_shadows_allow,"angular_distance":sun.light_angular_distance,"direction":vec(sun.global_basis.z)} if is_instance_valid(sun) else {}
 		if not need(int(settings.values.quality)==requested_quality and bool(settings.values.film_look)==request_film_look and bool(settings.values.contact_shadows)==request_contact_shadows and int(settings.values.outdoor_atmosphere)==requested_atmosphere,"Actual requested current release visual settings retained"):finalize(4);return
-		if request_contact_shadows and not need(is_instance_valid(sun) and sun.shadow_contact_shadows_allow,"Actual native contact-shadow runtime setting applied"):finalize(4);return
+		quality_actual["actual_surveyed_cinema_lighting"]=DesktopVisualQuality.surveyed_enabled() and is_instance_valid(sun) and sun.has_meta(DesktopVisualQuality.SURVEYED_META)
+		if request_contact_shadows and not need(quality_actual.actual_surveyed_cinema_lighting and is_instance_valid(sun) and sun.shadow_contact_shadows_allow,"Actual native surveyed lighting and contact-shadow runtime setting applied"):finalize(4);return
+		if textured_surface_requested and not need(is_instance_valid(g.snow.contact_fx) and g.snow.contact_fx.textured_snapshot().get("enabled",false) and g.snow.contact_fx.textured_snapshot().get("particle_geometry","")=="quad atlas","Released actual textured snow contact backend active"):finalize(4);return
 		if requested_atmosphere>0 and not need(is_instance_valid(pilot) and not survey_occlusion,"Actual active atmosphere disables obsolete baked survey-sun occlusion"):finalize(4);return
 		for layer in root.find_children("*","CanvasLayer",true,false):
 			if not layer is CinematicLensFX:layer.visible=false

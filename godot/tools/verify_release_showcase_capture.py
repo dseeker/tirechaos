@@ -89,8 +89,9 @@ def validate(path,tag,source,device):
     if requested:
         quality=d['quality_actual'];actual=d['settings']
         for k in ('quality','film_look','contact_shadows','outdoor_atmosphere'):need(actual.get(k)==requested[k],'actual released visual setting not retained: '+k)
-        if requested.get('contact_shadows') is True:need(quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native sun contact shadow did not bind')
+        if requested.get('contact_shadows') is True:need(quality.get('actual_surveyed_cinema_lighting') is True and quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native surveyed lighting/contact shadow did not bind')
         if requested.get('outdoor_atmosphere',0)>0:need(quality.get('actual_atmosphere_node') is True and quality.get('actual_survey_sun_occlusion') is False,'actual atmosphere/solar source state mismatch')
+        if requested.get('textured_surface') is True:need(any(r['observation'].get('textured_snow',{}).get('enabled') is True and r['observation']['textured_snow'].get('particle_geometry')=='quad atlas' and r['observation']['textured_snow'].get('visible_powder',0)+r['observation']['textured_snow'].get('visible_grains',0)>0 for r in fs),'actual active textured snow particles missing')
         if requested.get('photogrammetry_detail') is True:
             scan=d['route_witness']['actual_scan_target']
             need(scan.get('asset') in ('rock_09','rock_07','boulder_01') and scan.get('actual_convex_points',0)>=4 and scan.get('actual_mass_kg')==480 and scan.get('visual_mesh_bound') is True and scan.get('triangles',0)>0,'actual source-scanned convex loose rock missing; no sphere fallback')

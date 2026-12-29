@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exact actual native release-source takes. Never edits, accepts or publishes a trailer.
 set -euo pipefail
-TAG= SOURCE= RAW= TAKE= DEVICE=software CAMERA=formation-drone REQUIRE_SUN=0 QUALITY=2 FILM=0 CONTACT=0 ATMOSPHERE=0 SCAN=0
+TAG= SOURCE= RAW= TAKE= DEVICE=software CAMERA=formation-drone REQUIRE_SUN=0 QUALITY=2 FILM=0 CONTACT=0 ATMOSPHERE=0 SCAN=0 TEXTURED=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --tag) TAG="$2"; shift 2;; --commit) SOURCE="$2"; shift 2;;
@@ -14,6 +14,7 @@ while [[ $# -gt 0 ]]; do
     --contact-shadows) CONTACT=1; shift;;
     --atmosphere) ATMOSPHERE="$2"; shift 2;;
     --photogrammetry) SCAN=1; shift;;
+    --textured-surface) TEXTURED=1; shift;;
     *) echo "Unknown argument: $1" >&2; exit 2;;
   esac
 done
@@ -122,8 +123,9 @@ PROOF="$RAW/route-proof-everest"
 mkdir -p "$TMP/proof/data" "$TMP/proof/config" "$TMP/proof/cache"
 flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1 --showcase-camera="$CAMERA" --showcase-quality="$QUALITY" --showcase-atmosphere="$ATMOSPHERE")
 if [[ "$FILM" == 1 ]];then flags+=(--film-look --showcase-film-look);fi
-if [[ "$CONTACT" == 1 ]];then flags+=(--showcase-contact-shadows);fi
+if [[ "$CONTACT" == 1 ]];then flags+=(--surveyed-cinema-lighting --showcase-contact-shadows);fi
 if [[ "$SCAN" == 1 ]];then flags+=(--photogrammetry-detail);fi
+if [[ "$TEXTURED" == 1 ]];then flags+=(--surface-fx-textured);fi
 if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
 status=0
 XDG_DATA_HOME="$TMP/proof/data" XDG_CONFIG_HOME="$TMP/proof/config" XDG_CACHE_HOME="$TMP/proof/cache" timeout --signal=TERM --kill-after=10 120 "$GODOT" --headless --path godot --fixed-fps 30 --script res://tests/showcase_release_capture.gd -- "${flags[@]}" --showcase-take=everest-impact --capture-dir="$PROOF" --capture-source-sha="$SOURCE" --capture-release-tag="$TAG" --trace="$PROOF/runtime.jsonl" --showcase-headless-route-proof > "$RAW/route-proof.log" 2>&1 || status=$?
@@ -149,8 +151,9 @@ for take in "${ACTIVE[@]}";do
   mkdir -p "$TMP/$take/data" "$TMP/$take/config" "$TMP/$take/cache"
   flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1 --showcase-camera="$CAMERA" --showcase-quality="$QUALITY" --showcase-atmosphere="$ATMOSPHERE")
 if [[ "$FILM" == 1 ]];then flags+=(--film-look --showcase-film-look);fi
-if [[ "$CONTACT" == 1 ]];then flags+=(--showcase-contact-shadows);fi
+if [[ "$CONTACT" == 1 ]];then flags+=(--surveyed-cinema-lighting --showcase-contact-shadows);fi
 if [[ "$SCAN" == 1 ]];then flags+=(--photogrammetry-detail);fi
+if [[ "$TEXTURED" == 1 ]];then flags+=(--surface-fx-textured);fi
   if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
   status=0
   XDG_DATA_HOME="$TMP/$take/data" XDG_CONFIG_HOME="$TMP/$take/config" XDG_CACHE_HOME="$TMP/$take/cache" timeout --signal=TERM --kill-after=15 1000 "${DISPLAY_ARGS[@]}" "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$IDX" --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/showcase_release_capture.gd -- "${flags[@]}" --showcase-take="$take" --capture-dir="$RAW/$take" --capture-source-sha="$SOURCE" --capture-release-tag="$TAG" --trace="$RAW/$take/runtime.jsonl" > "$RAW/$take.log" 2>&1 || status=$?
