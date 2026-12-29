@@ -9,6 +9,10 @@ var _target:WeakRef
 var _scroll:WeakRef
 var _scroll_origin:=Vector2.ZERO
 var _scroll_active:=false
+# Horizontal slider inside an actual vertically scrollable surface: no
+# value change until real tap release or dominant horizontal intent.
+var _slider_pending:=false
+var _slider_intent:=0 # 0 undecided, 1 horizontal adjustment, 2 vertical scroll
 var _scroll_drag_events:=0
 var _scroll_distance:=0.0
 var _charge:WeakRef
@@ -208,12 +212,14 @@ func _gui(event:InputEvent,control:Control)->void:
 	_scroll=weakref(scroll) if is_instance_valid(scroll) else null
 	_scroll_origin=Vector2(scroll.scroll_horizontal,scroll.scroll_vertical) if is_instance_valid(scroll) else Vector2.ZERO
 	_scroll_active=false
+	_slider_pending=control is HSlider and is_instance_valid(scroll) and scroll.vertical_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED and scroll.get_v_scroll_bar().max_value>scroll.get_v_scroll_bar().page+.1
+	_slider_intent=0
 	var charge:=_find_charge(control)
 	_charge=weakref(charge) if is_instance_valid(charge) else null
 	if is_instance_valid(charge):
 		control.grab_focus()
 		charge._begin_charge()
-	elif control is Slider:
+	elif control is Slider and not _slider_pending:
 		_slider(control,event.position)
 	control.accept_event()
 
@@ -298,35 +304,30 @@ func _input(event:InputEvent)->void:
 	if event is InputEventScreenDrag:
 		_last=event.position
 		_dragged=_dragged or event.position.distance_to(_origin)>DRAG_THRESHOLD
-		if control is Slider:
-			_slider(control,local)
+		if _slider_pending and _slider_intent==0:
+			var delta:Vector2=event.position-_origin
+			# Axis lock is decided once, beyond the existing drag threshold.
+			# A dominant vertical swipe never modifies the slider, even
+			# transiently, so it cannot produce an unintended saved preference.
+			if absf(delta.y)>DRAG_THRESHOLD and absf(delta.y)>absf(delta.x)*1.2:
+				_slider_intent=2
+			elif absf(delta.x)>DRAG_THRESHOLD and absf(delta.x)>absf(delta.y)*1.2:
+				_slider_intent=1
+		if _slider_pending and _slider_intent==2:
+			_drag_actual_scroll(event.position)
+		elif control is Slider:
+			if not _slider_pending or _slider_intent==1:_slider(control,local)
 		elif _dragged:
 			var charge:=_ref(_charge) as GolfTimingHUD
 			if is_instance_valid(charge):charge._cancel_charge()
-			var scroll:=_ref(_scroll) as ScrollContainer
-			if is_instance_valid(scroll):
-				# This actual raw gesture owns scrolling. The engine's GUI
-				# signal is dispatched before its built-in ScrollContainer
-				# handler, so the accepted press does not also start native drag.
-				if not _scroll_active:
-					_scroll_active=true
-					var focus:=get_viewport().gui_get_focus_owner()
-					if is_instance_valid(focus) and scroll.is_ancestor_of(focus):focus.release_focus()
-					_target=weakref(scroll)
-				var transform:=scroll.get_global_transform_with_canvas().affine_inverse()
-				var displacement:Vector2=transform*event.position-transform*_origin
-				var previous:=Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
-				if scroll.vertical_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED:scroll.scroll_vertical=roundi(_scroll_origin.y-displacement.y)
-				if scroll.horizontal_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED:scroll.scroll_horizontal=roundi(_scroll_origin.x-displacement.x)
-				var travelled:=previous.distance_to(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical))
-				if travelled>0.0:
-					_scroll_drag_events+=1
-					_scroll_distance+=travelled
+			_drag_actual_scroll(event.position)
 		get_viewport().set_input_as_handled()
 		return
 	if event.pressed:return
 	var was_charge:=_ref(_charge) as GolfTimingHUD
 	var commit:bool=not event.canceled and (not _dragged or control is Slider) and Rect2(Vector2.ZERO,control.size).has_point(local)
+	if _slider_pending:
+		commit=commit and (_slider_intent==1 or (_slider_intent==0 and not _dragged))
 	_clear_capture()
 	get_viewport().set_input_as_handled()
 	if not commit:
@@ -346,6 +347,26 @@ func _input(event:InputEvent)->void:
 		control.grab_focus()
 	_completed+=1
 
+func _drag_actual_scroll(point:Vector2)->void:
+	var scroll:=_ref(_scroll) as ScrollContainer
+	if not is_instance_valid(scroll):return
+	# Accepted actual raw press owns this scroll; the native handler does
+	# not receive a duplicate touch. Preserve source cumulative travel.
+	if not _scroll_active:
+		_scroll_active=true
+		var focus:=get_viewport().gui_get_focus_owner()
+		if is_instance_valid(focus) and scroll.is_ancestor_of(focus):focus.release_focus()
+		_target=weakref(scroll)
+	var transform:=scroll.get_global_transform_with_canvas().affine_inverse()
+	var displacement:Vector2=transform*point-transform*_origin
+	var previous:=Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
+	if scroll.vertical_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED:scroll.scroll_vertical=roundi(_scroll_origin.y-displacement.y)
+	if scroll.horizontal_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED:scroll.scroll_horizontal=roundi(_scroll_origin.x-displacement.x)
+	var travelled:=previous.distance_to(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical))
+	if travelled>0.0:
+		_scroll_drag_events+=1
+		_scroll_distance+=travelled
+
 func _slider(control:Slider,point:Vector2)->void:
 	var ratio:=point.x/maxf(1.0,control.size.x)
 	if control is VSlider:ratio=1.0-point.y/maxf(1.0,control.size.y)
@@ -357,6 +378,8 @@ func _clear_capture()->void:
 	_target=null
 	_scroll=null
 	_scroll_active=false
+	_slider_pending=false
+	_slider_intent=0
 	_charge=null
 	_dragged=false
 	_custom_owner=false
@@ -465,7 +488,7 @@ func _close_choices()->void:
 	_choice_scene=null
 
 func snapshot()->Dictionary:
-	var row:Dictionary={"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"secondary_finger":_secondary_finger,"map_secondary_claims":_map_secondary_claims,"map_pair_cancellations":_map_pair_cancellations,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance}
+	var row:Dictionary={"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"secondary_finger":_secondary_finger,"map_secondary_claims":_map_secondary_claims,"map_pair_cancellations":_map_pair_cancellations,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance,"slider_pending":_slider_pending,"slider_intent":_slider_intent}
 	if _web_touch_cancel!=null:
 		var transport:Dictionary=_web_touch_cancel.snapshot()
 		transport["matched_owned"]=_web_cancelled_blocked+_web_cancelled_world+_web_cancelled_custom+_web_cancelled_gui
