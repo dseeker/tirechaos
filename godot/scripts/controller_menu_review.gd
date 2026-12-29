@@ -16,8 +16,8 @@ static func requested(args:PackedStringArray,web_positive:=false,web_negative:=f
 static func enabled()->bool:
 	var p:=false;var n:=false
 	if OS.has_feature("web"):
-		p=JavaScriptBridge.eval("new URLSearchParams(location.search).get('controller-menu-review') === '1'")==true
-		n=JavaScriptBridge.eval("new URLSearchParams(location.search).get('no-controller-menu-review') === '1'")==true
+		p=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('controller-menu-review') === '1'"))
+		n=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('no-controller-menu-review') === '1'"))
 	return requested(OS.get_cmdline_user_args(),p,n)
 func cancel()->void:
 	armed.clear();armed_key=""

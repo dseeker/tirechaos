@@ -12,8 +12,8 @@ static func requested(args:PackedStringArray,web_positive:=false,web_negative:=f
 static func enabled()->bool:
 	var positive:=false;var negative:=false
 	if OS.has_feature("web"):
-		positive=JavaScriptBridge.eval("new URLSearchParams(location.search).get('garage-detail-view-review') === '1'")==true
-		negative=JavaScriptBridge.eval("new URLSearchParams(location.search).get('no-garage-detail-view-review') === '1'")==true
+		positive=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('garage-detail-view-review') === '1'"))
+		negative=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('no-garage-detail-view-review') === '1'"))
 	return requested(OS.get_cmdline_user_args(),positive,negative)
 
 ## Measure a conservative actual tire envelope once per explicit close-up.
