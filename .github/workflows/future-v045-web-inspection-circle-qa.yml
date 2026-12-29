@@ -1,0 +1,376 @@
+name: Held v045 separate inspection camera circle actual raster QA
+# INACTIVE LOCAL DRAFT. Unique branch push only; no main, no release, no dispatch.
+on:
+  push:
+    branches:
+      - godot/future-v045-web-inspection-circle-qa-20261229
+permissions:
+  contents: read
+concurrency:
+  group: held-v045-web-inspection-circle-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QA_SOURCE: 382a0ea125c53332c8821eddcc63ee5d356e2953
+  QA_TREE: 0aa02fe39ed61c46f56e38fa30e24be9d22cb954
+  QA_BRANCH: refs/heads/godot/future-v045-web-inspection-circle-qa-20261229
+  QA_WORKFLOW: .github/workflows/future-v045-web-inspection-circle-qa.yml
+jobs:
+  export:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v045-web-inspection-circle-qa-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    outputs:
+      source: ${{ steps.export.outputs.source }}
+      pck: ${{ steps.export.outputs.pck }}
+      artifact: ${{ steps.export.outputs.artifact }}
+    steps:
+      - name: Prepare isolated raw evidence destination
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-inspection-circle-export-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/package" "$ROOT/logs"
+          printf '%s\n' "TC_ROOT=$ROOT" "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify isolated exact source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          cat > "$TC_ROOT/logs/source-pins.txt" <<'PINS'
+          godot/scripts/web_stable_ground_shadows.gd c8b75252f65f79ad940243458ba6d763fa940df6
+          godot/scripts/player_settings.gd bae0a603eb13d756bd2885e42fa4f67a731506a4
+          godot/assets/impact_fx/contact_chips.png.import e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          godot/tools/build_web.py 20cefcf549dee2ccb92eb12132e252af0d6aa4b0
+          godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          godot/export_presets.cfg 6b242bf82aca1108f26ad76d7e183cb523a0a0f1
+          godot/scripts/web_status.gd 40babf022b09332d64f01261c2c2201b7d074bd6
+          godot/scripts/web_temporal_review_qa.gd a753cad57bf4f9d6a015acc8cbedea8e58009873
+          godot/tools/aggregate_web_circle_raster.py 62a0329f2633aa3bcd1e32d50fca033a13dacd8e
+          godot/tools/aggregate_web_inspection_raster.py 56651cc11549ba4cd297c7118b0424987e970968
+          godot/tools/diagnose_web_circle_ready.py 586b1be865d9ab1921bff6eeda9e415253ac614f
+          godot/tools/measure_web_temporal_raster.py 16cc26edd69e655174478ce2f8fc42cbeacea6c2
+          godot/tools/test_aggregate_web_circle_raster.py a4850954795b1240dd146623c531febf1de97bd3
+          godot/tools/test_diagnose_web_circle_ready.py 8bd0c77218f99e8cebb154f0d6bbfb268af78ecd
+          godot/tools/test_measure_web_temporal_raster.py 5c56f07def75ac0c7ba846f2f5b567374f6ca7a4
+          godot/tools/test_validate_web_temporal_review.py 69514b22c2f7b4c50449b0be99a39ee7921c8ae1
+          godot/tools/test_web.py 2b359f4359a0a7371c8f0e2fc2e4021651fcb351
+          godot/tools/test_web_aligned_launch_input.py 635f1780f10e64ddd6e1b5e659822b21d5e06f65
+          godot/tools/test_web_capture_terminal.py eb82e7f1c406615e4dc14e9a7e74644d3e3e8576
+          godot/tools/test_web_export_provenance.py 41892c6a0b0fee450d697327d425e97d68b3b8dd
+          godot/tools/test_web_inspection_raster.py 759a7f3383b165e9a27ae6dab9abafe47d09d92f
+          godot/tools/test_web_route_progress.py 44e5c4dcf59a2173bb7582ebb1ae0e12b0266018
+          godot/tools/test_web_temporal_review.py 2f03b2db0f6de47d67423be04fbeca094675e67e
+          godot/tools/validate_web_temporal_review.py d1c196db6f6df175d15b88268f6f1cbc8f36ec8c
+          godot/tools/web_export_provenance.py 77e9c5214af1585ab1215fa21cd3d5b68806031e
+          PINS
+          while read -r path digest; do test "$(git hash-object "$path")" = "$digest"; done < "$TC_ROOT/logs/source-pins.txt"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/logs/source-identity.txt"
+          # Every tracked and staged difference is a failing gate; all inherited
+          # generated untracked UID metadata is recorded without deletion,
+          # reset, or an allowlist.
+          cat > "$TC_ROOT/snapshot-source.sh" <<'SHELL'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          label="$1"
+          prefix="$TC_ROOT/logs/$label"
+          git status --short --untracked-files=all > "$prefix-status-all.txt"
+          git status --short --untracked-files=no > "$prefix-status-tracked.txt"
+          git diff --binary HEAD -- > "$prefix-tracked.patch"
+          git diff --cached --binary -- > "$prefix-staged.patch"
+          git diff --exit-code HEAD -- > "$prefix-tracked-check.txt" || { echo $? > "$prefix-tracked-exit.txt"; exit 1; }
+          echo 0 > "$prefix-tracked-exit.txt"
+          git diff --cached --exit-code -- > "$prefix-staged-check.txt" || { echo $? > "$prefix-staged-exit.txt"; exit 1; }
+          echo 0 > "$prefix-staged-exit.txt"
+          test ! -s "$prefix-status-tracked.txt"
+          test ! -s "$prefix-tracked.patch"
+          test ! -s "$prefix-staged.patch"
+          SHELL
+          bash "$TC_ROOT/snapshot-source.sh" checkout
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$TC_ROOT/logs/install.log"
+      - name: Actual original desktop import with unchanged tracked source
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          bash "$TC_ROOT/snapshot-source.sh" pre-import
+          status=0
+          timeout --signal=TERM --kill-after=20 600 godot --headless --path godot --editor --import --quit 2>&1 | tee "$TC_ROOT/logs/import.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/import-exit.txt"
+          bash "$TC_ROOT/snapshot-source.sh" post-import
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$TC_ROOT/logs/import.log"
+      - name: Actual complete project parser and isolated public-input fixture
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          bash "$TC_ROOT/snapshot-source.sh" pre-actual-parse
+          status=0
+          for script in web_temporal_review_qa web_status; do
+            code=0
+            timeout --signal=TERM --kill-after=10 60 godot --headless --path godot --check-only --script "res://scripts/$script.gd" 2>&1 | tee "$TC_ROOT/logs/$script-parse.log" || code=$?
+            echo "$code" > "$TC_ROOT/logs/$script-parse-exit.txt"
+            if [[ "$code" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error|Shader compilation failed|shader error' "$TC_ROOT/logs/$script-parse.log"; then status=1; fi
+          done
+          bash "$TC_ROOT/snapshot-source.sh" post-actual-parse
+          test "$status" = 0
+          status=0
+          timeout --signal=TERM --kill-after=10 180 python3 godot/tools/test_web_aligned_launch_input.py --godot godot 2>&1 | tee "$TC_ROOT/logs/public-input-fixture.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/public-input-fixture-exit.txt"
+          bash "$TC_ROOT/snapshot-source.sh" post-public-input-fixture
+          test "$status" = 0
+          grep -F 'ALIGNED PUBLIC VIEWPORT FIXTURE 16/16 failures=0' "$TC_ROOT/logs/public-input-fixture.log"
+      - name: Export one exact world-preview PCK and complete provenance
+        id: export
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          bash "$TC_ROOT/snapshot-source.sh" pre-export
+          status=0
+          timeout --signal=TERM --kill-after=20 1800 python3 godot/tools/build_web.py --world-preview --output "$TC_ROOT/package/dist" --stage-dir "$TC_ROOT/web-stage" 2>&1 | tee "$TC_ROOT/logs/export.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/export-exit.txt"
+          bash "$TC_ROOT/snapshot-source.sh" post-export
+          test "$status" = 0
+          export WORKFLOW_CHILD="$(git rev-parse HEAD)" WORKFLOW_TREE="$(git rev-parse HEAD^{tree})"
+          PYTHONPATH=godot/tools python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from web_export_provenance import verify_export
+          package=Path(os.environ["TC_ROOT"])/"package"
+          provenance=verify_export(package/"dist")
+          (package/"export-provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
+          identity={"source":os.environ["QA_SOURCE"],"source_tree":os.environ["QA_TREE"],
+                    "workflow_child":os.environ["WORKFLOW_CHILD"],"workflow_tree":os.environ["WORKFLOW_TREE"]}
+          (package/"source-identity.json").write_text(json.dumps(identity,indent=2)+"\n")
+          PY
+          (cd "$TC_ROOT/package/dist"; sha256sum index.pck index.wasm index.js index.html build-manifest.json) > "$TC_ROOT/package/SHA256SUMS"
+          PCK="$(sha256sum "$TC_ROOT/package/dist/index.pck" | cut -d' ' -f1)"
+          test -s "$TC_ROOT/package/dist/index.pck"
+          cp "$TC_ROOT/package/export-provenance.json" "$TC_ROOT/logs/export-provenance.json"
+          printf '%s\n' "source=$QA_SOURCE" "pck=$PCK" "artifact=inspection-circle-one-export-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.export.outputs.artifact }}
+          path: ${{ env.TC_ROOT }}/package
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          # .nojekyll is an actual build-manifest entry; exact set is mandatory.
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: inspection-circle-export-logs-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/logs
+          if-no-files-found: warn
+          retention-days: 7
+  raster:
+    needs: export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [stock, positive, negative]
+    steps:
+      - name: Prepare isolated raw evidence destination
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-inspection-circle-arm-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/evidence"
+          printf '%s\n' "TC_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify exact source and isolated arm
+        shell: bash
+        env:
+          EXPORTED_SOURCE: ${{ needs.export.outputs.source }}
+          EXPECTED_PCK: ${{ needs.export.outputs.pck }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$EXPORTED_SOURCE" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/evidence/source-identity.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/evidence/checkout-status.txt"
+          git diff --exit-code HEAD --
+          test -z "$(git status --short --untracked-files=no)"
+          printf '%s\n' "EXPECTED_PCK=$EXPECTED_PCK" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v5
+        with:
+          name: ${{ needs.export.outputs.artifact }}
+          path: ${{ env.TC_ROOT }}/package
+      - name: Independently rehash every exported file and exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$TC_ROOT/package/dist"; sha256sum -c ../SHA256SUMS) | tee "$TC_ROOT/evidence/export-check.log"
+          test "$(sha256sum "$TC_ROOT/package/dist/index.pck" | cut -d' ' -f1)" = "$EXPECTED_PCK"
+          export WORKFLOW_CHILD="$(git rev-parse HEAD)" WORKFLOW_TREE="$(git rev-parse HEAD^{tree})"
+          PYTHONPATH=godot/tools python3 - <<'PY' | tee "$TC_ROOT/evidence/complete-export-check.log"
+          import json, os
+          from pathlib import Path
+          from web_export_provenance import verify_export
+          package=Path(os.environ["TC_ROOT"])/"package"
+          actual=verify_export(package/"dist")
+          assert actual==json.loads((package/"export-provenance.json").read_text())
+          assert json.loads((package/"source-identity.json").read_text())=={"source":os.environ["QA_SOURCE"],
+              "source_tree":os.environ["QA_TREE"],"workflow_child":os.environ["WORKFLOW_CHILD"],"workflow_tree":os.environ["WORKFLOW_TREE"]}
+          print(json.dumps(actual,indent=2))
+          PY
+      - name: Install pinned browser and validator dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$TC_ROOT/venv"
+          "$TC_ROOT/venv/bin/pip" install playwright==1.62.0 Pillow==13.0.0
+          "$TC_ROOT/venv/bin/python" -m playwright install chromium
+          "$TC_ROOT/venv/bin/pip" freeze > "$TC_ROOT/evidence/pip-freeze.txt"
+      - name: Actual one-arm software WebGL raster and full real route
+        timeout-minutes: 75
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          # Actual route gate retains per-arm 2700s natural regional terminal
+          # cap and 90s no-progress guard; no freeze or altered gameplay.
+          status=0
+          "$TC_ROOT/venv/bin/python" godot/tools/test_web_temporal_review.py \
+            --dist "$TC_ROOT/package/dist" --out "$TC_ROOT/evidence/actual-inspection-circle" \
+            --pck-sha256 "$EXPECTED_PCK" --source-sha "$QA_SOURCE" \
+            --experiment circle --mode inspection --device software --arm "$ARM" --aligned-launch --timeout 300 2>&1 | tee "$TC_ROOT/evidence/arm.log" || status=$?
+          echo "$status" > "$TC_ROOT/evidence/arm-exit.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/evidence/final-status.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/evidence/final-tracked.patch"
+          git diff --cached --binary -- > "$TC_ROOT/evidence/final-staged.patch"
+          git diff --exit-code HEAD --
+          test -z "$(git status --short --untracked-files=no)"
+          test "$status" = 0
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: inspection-circle-raster-${{ matrix.arm }}-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/evidence
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
+  aggregate:
+    needs: [export, raster]
+    if: always() && needs.export.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Prepare isolated raw evidence destination
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-inspection-circle-aggregate-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/evidence"
+          printf '%s\n' "TC_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify exact source and setup strict aggregate
+        shell: bash
+        env:
+          EXPORTED_SOURCE: ${{ needs.export.outputs.source }}
+          EXPECTED_PCK: ${{ needs.export.outputs.pck }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$EXPORTED_SOURCE" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/evidence/source-identity.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/evidence/checkout-status.txt"
+          git diff --exit-code HEAD --
+          test -z "$(git status --short --untracked-files=no)"
+          printf '%s\n' "EXPECTED_PCK=$EXPECTED_PCK" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v5
+        with:
+          name: ${{ needs.export.outputs.artifact }}
+          path: ${{ env.TC_ROOT }}/package
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: inspection-circle-raster-*-${{ github.run_id }}
+          merge-multiple: false
+          path: ${{ env.TC_ROOT }}/raw
+      - name: Rehash actual export and check strict synthetic validators
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$TC_ROOT/package/dist"; sha256sum -c ../SHA256SUMS)
+          test "$(sha256sum "$TC_ROOT/package/dist/index.pck" | cut -d' ' -f1)" = "$EXPECTED_PCK"
+          export WORKFLOW_CHILD="$(git rev-parse HEAD)" WORKFLOW_TREE="$(git rev-parse HEAD^{tree})"
+          PYTHONPATH=godot/tools python3 - <<'PY' | tee "$TC_ROOT/evidence/complete-export-check.log"
+          import json, os
+          from pathlib import Path
+          from web_export_provenance import verify_export
+          package=Path(os.environ["TC_ROOT"])/"package"
+          actual=verify_export(package/"dist")
+          assert actual==json.loads((package/"export-provenance.json").read_text())
+          assert json.loads((package/"source-identity.json").read_text())=={"source":os.environ["QA_SOURCE"],
+              "source_tree":os.environ["QA_TREE"],"workflow_child":os.environ["WORKFLOW_CHILD"],"workflow_tree":os.environ["WORKFLOW_TREE"]}
+          print(json.dumps(actual,indent=2))
+          PY
+          python3 -m venv "$TC_ROOT/venv"
+          "$TC_ROOT/venv/bin/pip" install Pillow==13.0.0
+          cd godot
+          PYTHONPATH=tools "$TC_ROOT/venv/bin/python" -m unittest tools/test_validate_web_temporal_review.py tools/test_measure_web_temporal_raster.py tools/test_aggregate_web_circle_raster.py tools/test_web_export_provenance.py tools/test_diagnose_web_circle_ready.py tools/test_web_capture_terminal.py tools/test_web_route_progress.py tools/test_web_inspection_raster.py -v 2>&1 | tee "$TC_ROOT/evidence/synthetic-validation.log"
+      - name: Independently compare actual engine/source/route/HTTP/image identities
+        shell: bash
+        env:
+          MATRIX_RESULT: ${{ needs.raster.result }}
+        run: |
+          set -euo pipefail
+          status=0
+          "$TC_ROOT/venv/bin/python" godot/tools/aggregate_web_inspection_raster.py \
+            --source-sha "$QA_SOURCE" --export "$TC_ROOT/package/dist" --experiment circle \
+            --stock "$TC_ROOT/raw/inspection-circle-raster-stock-${GITHUB_RUN_ID}/actual-inspection-circle" \
+            --positive "$TC_ROOT/raw/inspection-circle-raster-positive-${GITHUB_RUN_ID}/actual-inspection-circle" \
+            --negative "$TC_ROOT/raw/inspection-circle-raster-negative-${GITHUB_RUN_ID}/actual-inspection-circle" \
+            --out "$TC_ROOT/evidence/aggregate.json" 2>&1 | tee "$TC_ROOT/evidence/aggregate.log" || status=$?
+          echo "$status" > "$TC_ROOT/evidence/aggregate-exit.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/evidence/final-status.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/evidence/final-tracked.patch"
+          git diff --cached --binary -- > "$TC_ROOT/evidence/final-staged.patch"
+          git diff --exit-code HEAD --
+          test -z "$(git status --short --untracked-files=no)"
+          test "$status" = 0
+          test "$MATRIX_RESULT" = success
+          echo "Exact separate inspection software evidence only; original gameplay camera gate is not substituted or accepted."
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: inspection-circle-aggregate-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/evidence
+          if-no-files-found: warn
+          retention-days: 7
