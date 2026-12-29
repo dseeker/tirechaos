@@ -4,6 +4,7 @@ extends SceneTree
 const Clock=preload("res://tests/showcase_capture_clock.gd")
 const Route=preload("res://tests/showcase_everest_route.gd")
 const Fit=preload("res://scripts/impact_framing.gd")
+const LensObserver=preload("res://tests/showcase_lens_observer.gd")
 const FPS:=30
 const N:=150
 const TARGET_ID:="EVEREST-TARGET-1474"
@@ -13,6 +14,8 @@ var source_commit:=""
 var output:=""
 var trace_path:=""
 var route_proof:=false
+var camera_type:="formation-drone"
+var require_sun:=false
 var g:Node3D
 var subject:RigidBody3D
 var target:RigidBody3D
@@ -57,7 +60,7 @@ func trace_events()->Array[Dictionary]:
 	return events
 func finalize(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var doc:Dictionary={"format":1,"source_commit":source_commit,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":quality_actual,"settings":settings_values,"flags":source_flags,"scene":"res://scenes/everest_nextgen_stage.tscn","world":"Everest / actual 30m DEM","tire":"monster_truck","camera":"manual Formation Drone (1x)","seed":62002,"staged":true,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":qualified_event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":TAKE,"route_witness":route_witness,"diagnostics":{"errors":errors,"headless_route_only":route_proof,"actual_capture_clock":clock.snapshot() if not route_proof else {}},"technical_gate_passed":code==0 and not route_proof and errors.is_empty(),"editorial_accepted":false,"availability":"released","camera_timing":"actual unmodified released director (Everest uses native wall time); no gameplay/camera/time override after start"}
+	var doc:Dictionary={"format":1,"source_commit":source_commit,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":quality_actual,"settings":settings_values,"flags":source_flags,"scene":"res://scenes/everest_nextgen_stage.tscn","world":"Everest / actual 30m DEM","tire":"monster_truck","camera":camera_type,"camera_type":camera_type,"lens_sun_required":require_sun,"lens_effects":LensObserver.aggregate(rows),"seed":62002,"staged":true,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":qualified_event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":TAKE,"route_witness":route_witness,"diagnostics":{"errors":errors,"headless_route_only":route_proof,"actual_capture_clock":clock.snapshot() if not route_proof else {}},"technical_gate_passed":code==0 and not route_proof and errors.is_empty(),"editorial_accepted":false,"availability":"released","camera_timing":"actual unmodified released director (Everest uses native wall time); no gameplay/camera/time override after start"}
 	if not output.is_empty() and DirAccess.dir_exists_absolute(output):save_json("route-proof.json" if route_proof else "capture.json",doc)
 	clock.restore();paused=false;RenderingServer.render_loop_enabled=original_render;Engine.time_scale=original_scale
 	if is_instance_valid(g) and g.career!=null:g.career.cancel()
@@ -96,13 +99,15 @@ func setup_everest()->bool:
 	subject.freeze=true;subject.global_transform=Transform3D(body_basis,pos);g.last_position=pos
 	g.world.request_chunks(pos,velocity);g.targets.sync(pos)
 	g.director.start_measurement(subject)
-	var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true
-	g._input(key) # Exact released public Everest handler, not a director state write.
+	var choices:=1 if camera_type=="formation-drone" else (3 if camera_type=="skate" else 0)
+	for i in choices:
+		var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true
+		g._input(key) # Exact released public Everest handler, not a director state write.
 	var trajectory:=Vector3(velocity.x,0,velocity.z).normalized();var side:=trajectory.cross(Vector3.UP);var eye:=pos-trajectory*4.5+side*2.+Vector3.UP*1.5
 	eye.y=maxf(eye.y,g.world.height(eye.x,eye.z)+1.);camera.global_position=eye;camera.look_at(pos)
 	initial_pose=pose(subject);initial_velocity=vec(velocity);initial_spin=vec(spin)
 	route_witness={"id":chosen.id,"target_mass_kg":target.mass,"target_initial":vec(target_initial),"start":vec(pos),"velocity":vec(velocity),"spin":vec(spin),"source_relief":chosen.source_relief,"sphere":chosen.sphere,"cylinder":chosen.cylinder,"initial_clearance_m":chosen.actual_initial_clearance,"preflight_only":true,"staged_not_natural":true}
-	return need(g.director.manual_view==1 and g.director.formation_enabled,"Released actual C selects Formation, no automatic slow-mo/camera replacement")
+	return need(g.director.manual_view==choices and g.director.formation_enabled==(choices==1),"Actual released public camera route matches requested shot")
 func screen_height(b:RigidBody3D)->float:
 	# Project normalized logical UV then map to actual validated raster
 	# height; no assumed canvas/UI stretch scale or cropped raw pixels.
@@ -134,7 +139,7 @@ func body_row(b:RigidBody3D,radius:float,width:float,terrain_height:float)->Dict
 	var fit:=Fit.projected(camera,b.global_position,b.global_basis,radius,width);var box:Rect2=fit.bounds
 	return {"id":str(b.name),"position":vec(b.global_position),"velocity":vec(b.linear_velocity),"speed_mps":b.linear_velocity.length(),"spin":vec(b.angular_velocity),"axis_y":axis_y,"ground_clearance_m":b.global_position.y-terrain_height-extent,"center_framed":camera.is_position_in_frustum(b.global_position),"line_clear":line_clear(b),"full_frame":fit.full,"bounds_uv":[box.position.x,box.position.y,box.end.x,box.end.y],"height_ratio":box.size.y}
 func everest_row()->Dictionary:
-	var r:=body_row(subject,g.radius,float(g.spec.width),g.world.height(subject.global_position.x,subject.global_position.z));r["path_m"]=g.path_length;r["elapsed"]=g.elapsed;r["score"]=g.stage_score;r["hits"]=g.hit_ids.keys();r["camera_view"]=g.director.manual_view;r["camera_actual"]=g.director.telemetry().get("camera","");r["camera_clearance_m"]=camera.global_position.y-g.world.height(camera.global_position.x,camera.global_position.z);r["lens"]=g.director.optic.snapshot()
+	var r:=body_row(subject,g.radius,float(g.spec.width),g.world.height(subject.global_position.x,subject.global_position.z));r["path_m"]=g.path_length;r["elapsed"]=g.elapsed;r["score"]=g.stage_score;r["hits"]=g.hit_ids.keys();r["camera_view"]=g.director.manual_view;r["camera_actual"]=g.director.telemetry().get("camera","");r["camera_clearance_m"]=camera.global_position.y-g.world.height(camera.global_position.x,camera.global_position.z);r["lens"]=g.director.optic.snapshot();r["impact_active"]=g.director.impact_cinematic.active;r["impact_elapsed"]=g.director.impact_cinematic.elapsed
 	if is_instance_valid(target):
 		var px:=screen_height(target);var visible:=camera.is_position_in_frustum(target.global_position) and px>=8. and px<648. and line_clear(target) and (route_proof or visible_mesh(target))
 		r["target"]={"id":TARGET_ID,"position":vec(target.global_position),"velocity":vec(target.linear_velocity),"displacement_m":target.global_position.distance_to(target_initial),"visible_projected":visible,"height_px":px}
@@ -142,7 +147,7 @@ func everest_row()->Dictionary:
 	return r
 func capture_one(i:int)->bool:
 	if not need(is_instance_valid(subject) and is_instance_valid(camera),"Actual subject/camera missing"):return false
-	var r:Dictionary={"index":i,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"time_scale":Engine.time_scale,"camera_pose":[vec(camera.global_position),vec(camera.global_basis.x),vec(camera.global_basis.y),vec(camera.global_basis.z)],"camera_fov":camera.fov,"logical_viewport":[camera.get_viewport().get_visible_rect().size.x,camera.get_viewport().get_visible_rect().size.y],"observation":everest_row()}
+	var r:Dictionary={"index":i,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"time_scale":Engine.time_scale,"camera_pose":[vec(camera.global_position),vec(camera.global_basis.x),vec(camera.global_basis.y),vec(camera.global_basis.z)],"camera_fov":camera.fov,"logical_viewport":[camera.get_viewport().get_visible_rect().size.x,camera.get_viewport().get_visible_rect().size.y],"observation":everest_row(),"lens_effects":LensObserver.read(camera,g.lens_fx,g.director.optic.snapshot())}
 	if not route_proof:
 		var im:=root.get_texture().get_image();var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME);var primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		if not need(im!=null and not im.is_empty() and im.get_size()==Vector2i(1280,720) and draws>0 and primitives>0,"Actual rendered 720p frame/draws failed %d"%i):return false
@@ -153,6 +158,7 @@ func capture_one(i:int)->bool:
 func verify_capture()->bool:
 	if not need(rows.size()==N,"Exactly 150 observed consecutive frames required"):return false
 	var uniq:Dictionary={};var full:=0;var close:=0;var action:=0;var air:=0;var stable:=0;var post_move:=0.;var relative_angle:=0.;var first_relative:=Vector3.ZERO
+	var expected_camera:=0;var orbit_frames:=0;var least_scale:=1.
 	var first_pos:=Vector3.ZERO;var last_pos:=Vector3.ZERO
 	for row in rows:
 		var i:int=row.index
@@ -162,7 +168,11 @@ func verify_capture()->bool:
 		var o:Dictionary=row.observation
 		if o.full_frame and o.line_clear:full+=1
 		if o.height_ratio>=.12 and o.height_ratio<=.90:close+=1
-		if o.camera_clearance_m>.3 and is_equal_approx(row.time_scale,1.):stable+=1
+		if o.camera_clearance_m>.3 and (is_equal_approx(row.time_scale,1.) or camera_type=="impact-orbit"):stable+=1
+		if camera_type=="formation-drone" and o.camera_view==1 and o.camera_actual=="FORMATION DRONE":expected_camera+=1
+		if camera_type=="skate" and o.camera_view==3 and o.camera_actual=="SKATE CAM":expected_camera+=1
+		if camera_type=="impact-orbit" and o.impact_active:
+			orbit_frames+=1;least_scale=minf(least_scale,row.time_scale)
 		if o.speed_mps>=15.:action+=1
 		if o.ground_clearance_m>1.:air+=1
 		if o.has("target"):post_move=maxf(post_move,o.target.displacement_m)
@@ -193,6 +203,13 @@ func verify_capture()->bool:
 	if not route_proof:
 		need(both>=5,"Actual visible projected tire/target pair close to real hit, no blocked center ray")
 		need(first_pos.distance_to(last_pos)>5. and relative_angle>.10,"Actual moving subject and changing released camera perspective")
+		var effects:=LensObserver.aggregate(rows)
+		if camera_type=="impact-orbit":
+			need(orbit_frames>=108 and orbit_frames<=125 and least_scale<=.35 and is_equal_approx(rows.back().time_scale,1.) and effects.depth_of_field.active,"Actual released slow orbit duration, restored time and selective physical lens")
+		else:need(expected_camera>=N*.9,"Actual requested public camera view persists, no fake post-render crop")
+		need(effects.film_noise.active,"Actual native film grade shader grain branch bound/active")
+		if camera_type=="skate":need(effects.distortion.active and effects.chromatic_aberration.active,"Actual skate distortion/fringe uniforms active")
+		if require_sun:need(effects.sun_flare.active and effects.lens_dirt.active,"Actual solar on-sensor/probe + native lens-dirt uniforms active; visible raster still reviewed")
 	return errors.is_empty()
 func run()->void:
 	original_render=RenderingServer.render_loop_enabled;original_scale=Engine.time_scale
@@ -204,10 +221,12 @@ func run()->void:
 		elif a.begins_with("--capture-release-tag="):release_tag=a.trim_prefix("--capture-release-tag=")
 		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
 		elif a=="--showcase-headless-route-proof":route_proof=true
+		elif a.begins_with("--showcase-camera="):camera_type=a.trim_prefix("--showcase-camera=")
+		elif a=="--showcase-require-sun":require_sun=true
 		elif a.begins_with("--"):source_flags.append(a)
 	var re:=RegEx.new();re.compile("^[0-9a-f]{40}$")
 	var tag:=RegEx.new();tag.compile("^v[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.]+)?$")
-	if selected!=TAKE or output.is_empty() or trace_path!=output.path_join("runtime.jsonl") or re.search(source_commit)==null or tag.search(release_tag)==null or DirAccess.dir_exists_absolute(output) or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120 or "--v04-world-preview" not in source_flags or "--baseline-world-preview" in source_flags or "--trace-stride=1" not in source_flags:
+	if selected!=TAKE or camera_type not in ["formation-drone","skate","impact-orbit"] or output.is_empty() or trace_path!=output.path_join("runtime.jsonl") or re.search(source_commit)==null or tag.search(release_tag)==null or DirAccess.dir_exists_absolute(output) or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120 or "--v04-world-preview" not in source_flags or "--baseline-world-preview" in source_flags or "--trace-stride=1" not in source_flags:
 		printerr("Exact isolated release source/tag and explicit take/trace/released world profile required");quit(2);return
 	if route_proof!=(DisplayServer.get_name()=="headless") or (not route_proof and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan" or RenderingServer.get_rendering_device()==null)):
 		printerr("Native capture requires actual displayed Forward+/Vulkan; headless only explicit route proof");quit(2);return

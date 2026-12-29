@@ -61,7 +61,26 @@ def validate(path,tag,source,device):
     close=sum(.12<=x['observation']['height_ratio']<=.9 for x in fs)
     pairs=sum(x['observation']['full_frame'] and x['observation']['line_clear'] and x['observation'].get('target',{}).get('visible_projected',False) and abs(x['physics_tick']-q['physics_tick'])<=72 for x in fs)
     need(full>=113 and close>=75 and pairs>=5,'actual whole-tire/target framing gates not met')
-    return {'pass':True,'source_commit':source,'release_tag':tag,'take':take,'actual_pngs':len(fs),'unique_pngs':len(unique),'actual_ticks':600,'event':q,'full_clear_subject_frames':full,'close_frames':close,'projected_pair_near_impact':pairs,'editorial_accepted':False}
+    camera_type=d.get('camera_type');need(camera_type in ('formation-drone','skate','impact-orbit'),'actual selected camera type missing')
+    keys=('sun_flare','distortion','chromatic_aberration','depth_of_field','film_noise','lens_dirt')
+    effects=d.get('lens_effects',{});need(set(effects)==set(keys),'actual lens-effect set incomplete')
+    for key in keys:
+        per=[r['lens_effects'][key] for r in fs]
+        active=[i for i,x in enumerate(per) if x.get('active') is True]; aggregate=effects[key]
+        first=per[active[0]] if active else per[0]
+        need(aggregate.get('active')==bool(active) and aggregate.get('active_frames')==len(active) and aggregate.get('actual_active_frame_indices')==active and aggregate.get('first_active_frame')==(active[0] if active else -1),'actual per-frame lens aggregate mismatch')
+        need(aggregate.get('implemented')==any(x.get('implemented') is True for x in per) and aggregate.get('source')==first.get('source') and aggregate.get('value')==first.get('value'),'actual lens source/value mismatch')
+        need(aggregate.get('raster_visibility_review_required') is True,'lens readback falsely declares raster acceptance')
+    need(effects['film_noise']['active'],'native film grade/grain shader branch absent')
+    if camera_type in ('formation-drone','skate'):
+        expected=1 if camera_type=='formation-drone' else 3;name='FORMATION DRONE' if expected==1 else 'SKATE CAM'
+        need(sum(r['observation']['camera_view']==expected and r['observation']['camera_actual']==name for r in fs)>=135,'actual requested camera view mismatch')
+        if camera_type=='skate':need(effects['distortion']['active'] and effects['chromatic_aberration']['active'],'actual skate lens uniforms absent')
+    else:
+        orbit=[r for r in fs if r['observation']['impact_active']]
+        need(108<=len(orbit)<=125 and min(r['time_scale'] for r in orbit)<=.35 and abs(fs[-1]['time_scale']-1)<1e-8 and effects['depth_of_field']['active'],'actual released orbit/time/selective optic gate')
+    if d.get('lens_sun_required') is True:need(effects['sun_flare']['active'] and effects['lens_dirt']['active'],'actual requested solar/dirt active gate')
+    return {'pass':True,'source_commit':source,'release_tag':tag,'take':take,'camera_type':camera_type,'lens_effects':effects,'actual_pngs':len(fs),'unique_pngs':len(unique),'actual_ticks':600,'event':q,'full_clear_subject_frames':full,'close_frames':close,'projected_pair_near_impact':pairs,'editorial_accepted':False}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--capture',type=Path,required=True);p.add_argument('--tag',required=True);p.add_argument('--commit',required=True);p.add_argument('--device',choices=['software','current'],required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()

@@ -1,0 +1,66 @@
+extends RefCounted
+## QA-only readback. Never writes shader parameters, camera attrs, light or
+## exposure. Active uniform/physical optics are not proof of visible raster
+## strength: editorial review still checks the decoded image.
+const SHADER:="res://shaders/lens_fringe.gdshader"
+const EFFECTS:PackedStringArray=["sun_flare","distortion","chromatic_aberration","depth_of_field","film_noise","lens_dirt"]
+static func item(implemented:bool,active:bool,source:String,value:Variant)->Dictionary:
+	return {"implemented":implemented,"active":active,"source":source,"value":value}
+static func read(cam:Camera3D,fx:CinematicLensFX,optic:Dictionary)->Dictionary:
+	var shader_path:=""
+	var shader_bound:=false
+	var visible:=false
+	var reduced:=true
+	var sun_uv:=Vector2(-2.,-2.)
+	var flare:=0.;var distortion:=0.;var fringe:=0.;var grade:=0.;var dirt:=0.
+	var sun_clear:=0.;var sun_probes:=0;var actual_lux:=0.
+	var snapshot:Dictionary={}
+	if is_instance_valid(fx) and is_instance_valid(fx.rect) and is_instance_valid(fx.material) and is_instance_valid(fx.material.shader):
+		shader_path=fx.material.shader.resource_path
+		shader_bound=shader_path==SHADER and fx.rect.material==fx.material
+		visible=fx.visible and fx.rect.is_visible_in_tree() and fx.allowed
+		snapshot=fx.snapshot()
+		if shader_bound:
+			flare=float(fx.material.get_shader_parameter("sun_strength"))
+			distortion=float(fx.material.get_shader_parameter("distortion"))
+			fringe=float(fx.material.get_shader_parameter("strength"))
+			grade=float(fx.material.get_shader_parameter("film_grade_strength"))
+			dirt=float(fx.material.get_shader_parameter("dirt_strength"))
+			reduced=bool(fx.material.get_shader_parameter("reduced_backend"))
+			sun_uv=fx.material.get_shader_parameter("sun_uv")
+			sun_clear=fx.sun_clear_fraction;sun_probes=fx.sun_probe_count
+			if is_instance_valid(fx.sun_light):actual_lux=fx.sun_light.light_intensity_lux
+	var actual_sun_sensor:=sun_uv.x>=0. and sun_uv.x<=1. and sun_uv.y>=0. and sun_uv.y<=1.
+	var solar_active:=shader_bound and visible and flare>.0002 and actual_sun_sensor and sun_clear>0. and sun_probes>0
+	var phys:=cam.attributes as CameraAttributesPhysical
+	var physical_native:=is_instance_valid(phys) and RenderingServer.get_current_rendering_method()=="forward_plus" and DisplayServer.get_name()!="headless"
+	var focal:=phys.frustum_focal_length if is_instance_valid(phys) else 0.
+	var aperture:=phys.exposure_aperture if is_instance_valid(phys) else 0.
+	var focus:=phys.frustum_focus_distance if is_instance_valid(phys) else 0.
+	# Deep-focus optics remain physically bound, but not a claimed selective
+	# background/foreground blur. Read actual physical lens, not desired target.
+	var selective:=physical_native and not bool(optic.get("deep",true)) and focal>=45. and aperture<=4.2 and focus>.01
+	var result:Dictionary={
+		"shader_resource":shader_path,"actual_overlay_visible":visible,"actual_reduced_backend":reduced,"camera_optics_snapshot":optic,"actual_fx_snapshot":snapshot,
+		"sun_flare":item(shader_bound,solar_active,"CinematicLensFX.material sun_strength/sun_uv and actual geometric sun probes",{"uniform":flare,"uv":[sun_uv.x,sun_uv.y],"clear_fraction":sun_clear,"actual_probe_count":sun_probes,"sun_lux":actual_lux}),
+		"distortion":item(shader_bound,shader_bound and visible and absf(distortion)>.00008,"lens_fringe.gdshader actual distortion uniform",distortion),
+		"chromatic_aberration":item(shader_bound,shader_bound and visible and absf(fringe)>.00008,"lens_fringe.gdshader actual strength uniform",fringe),
+		"depth_of_field":item(physical_native,selective,"actual camera CameraAttributesPhysical frustum focal/focus and exposure aperture; current lens deep state",{"focal_mm":focal,"aperture_f":aperture,"focus_distance_m":focus,"deep":bool(optic.get("deep",true)),"estimated_near_m":optic.get("estimated_dof_near_m",-1.),"estimated_far_m":optic.get("estimated_dof_far_m",-1.)}),
+		"film_noise":item(shader_bound and not reduced,shader_bound and visible and not reduced and grade>.0001,"lens_fringe.gdshader actual film_grade_strength; native shader stable sensor-grain branch",{"grade_uniform":grade,"nominal_max_amplitude":grade*.007,"temporal":false}),
+		"lens_dirt":item(shader_bound and not reduced,solar_active and not reduced and dirt>.00001,"lens_fringe.gdshader actual dirt_strength gated by native actual solar visibility",{"uniform":dirt,"solar_uniform":flare})
+	}
+	return result
+static func aggregate(frames:Array[Dictionary])->Dictionary:
+	var result:Dictionary={}
+	for k in EFFECTS:
+		var count:=0;var implemented:=false;var witness:Dictionary={};var first:=-1;var sample_indices:Array[int]=[]
+		for row in frames:
+			var observed:Dictionary=row.get("lens_effects",{}).get(k,{})
+			if observed.is_empty():continue
+			if witness.is_empty():witness=observed.duplicate(true)
+			implemented=implemented or bool(observed.get("implemented",false))
+			if bool(observed.get("active",false)):
+				count+=1;sample_indices.append(int(row.index))
+				if first<0:first=int(row.index);witness=observed.duplicate(true)
+		result[k]={"implemented":implemented,"active":count>0,"source":witness.get("source","actual runtime effect unavailable"),"value":witness.get("value",null),"active_frames":count,"first_active_frame":first,"actual_active_frame_indices":sample_indices,"raster_visibility_review_required":true}
+	return result
