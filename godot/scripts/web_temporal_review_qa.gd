@@ -9,6 +9,13 @@ const ALIGNED_START_TICK:=56
 const ALIGNED_STRIDE:=8
 const ALIGNED_FIRST_DRAW:=7
 const ALIGNED_PRE_ROLL_COUNT:=6
+const INSPECTION_SIZE:=Vector2i(960,540)
+const INSPECTION_OFFSET:=Vector3(-2.2,1.45,2.1)
+const INSPECTION_LOOK_OFFSET:=Vector3(0,-.08,0)
+const INSPECTION_MIN_EYE_CLEARANCE:=1.25
+const INSPECTION_FOV:=55.0
+const INSPECTION_NEAR:=.05
+const INSPECTION_FAR:=1500.0
 var owner:Node
 var mode:=""
 var ready_count:=0
@@ -22,17 +29,85 @@ var alignment:Dictionary={}
 var launch_press:InputEventKey
 var launch_release:InputEventKey
 var delivering_launch:=false
+var inspection_viewport:SubViewport
+var inspection_camera:Camera3D
+var inspection_pending:Dictionary={}
 
 func attach(node:Node,selected:String,aligned:=false)->void:
-	if selected not in ["images","timing"]: return
+	if selected not in ["images","timing","inspection"]: return
 	owner=node
 	mode=selected
-	aligned_launch=aligned and mode=="images"
+	aligned_launch=aligned and mode in ["images","inspection"]
 	if aligned_launch:
 		alignment={"mode":"public_space_at_final_ready_draw","start_tick":ALIGNED_START_TICK,"stride":ALIGNED_STRIDE,"pre_roll":[]}
 	JavaScriptBridge.eval("window.__tireChaosTemporal={rows:[],error:'',ready:0,running:0,mode:"+JSON.stringify(mode)+"}")
+	if mode=="inspection":
+		if not aligned_launch:_fail("inspection requires explicit aligned legal launch");return
+		_create_inspection()
+		RenderingServer.frame_pre_draw.connect(_before_inspection_draw)
 	RenderingServer.frame_post_draw.connect(_after_draw)
 	if aligned_launch:_publish_alignment()
+
+func _create_inspection()->void:
+	# Separate actual offscreen viewport of the existing World3D. Never
+	# make this camera current on the gameplay viewport or call the game's
+	# camera update. Every actual inspection draw retains the real world's
+	# models, materials, lights, shadow meshes, animation and physical pose.
+	inspection_viewport=SubViewport.new()
+	inspection_viewport.name="WebTemporalInspectionViewport"
+	inspection_viewport.size=INSPECTION_SIZE
+	owner.add_child(inspection_viewport)
+	inspection_viewport.world_3d=owner.get_viewport().find_world_3d()
+	inspection_viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	inspection_camera=Camera3D.new()
+	inspection_viewport.add_child(inspection_camera)
+	inspection_camera.fov=INSPECTION_FOV
+	inspection_camera.near=INSPECTION_NEAR
+	inspection_camera.far=INSPECTION_FAR
+	inspection_camera.make_current()
+
+func _before_inspection_draw()->void:
+	if failed or not is_instance_valid(owner) or not is_instance_valid(inspection_camera):return
+	var scene:=owner.get_tree().current_scene
+	if scene==null or not "world" in scene or not "tire" in scene or not "camera" in scene:return
+	if not scene.world is MountainWorld or not is_instance_valid(scene.tire) or not is_instance_valid(scene.camera):return
+	if scene.state not in ["READY","RUNNING"]:return
+	var main_view:=owner.get_viewport()
+	if main_view.get_camera_3d()!=scene.camera or inspection_viewport.get_camera_3d()!=inspection_camera or inspection_viewport.find_world_3d()!=main_view.find_world_3d():
+		_fail("inspection does not share exact world or gameplay camera changed");return
+	# Follow the actual chosen Web rendering budget; sampling is still an
+	# independent optional experiment. No production viewport setting write.
+	if inspection_viewport.scaling_3d_mode!=main_view.scaling_3d_mode:inspection_viewport.scaling_3d_mode=main_view.scaling_3d_mode
+	if inspection_viewport.scaling_3d_scale!=main_view.scaling_3d_scale:inspection_viewport.scaling_3d_scale=main_view.scaling_3d_scale
+	if inspection_viewport.msaa_3d!=main_view.msaa_3d:inspection_viewport.msaa_3d=main_view.msaa_3d
+	if inspection_viewport.use_taa!=main_view.use_taa:inspection_viewport.use_taa=main_view.use_taa
+	if inspection_viewport.screen_space_aa!=main_view.screen_space_aa:inspection_viewport.screen_space_aa=main_view.screen_space_aa
+	inspection_camera.cull_mask=scene.camera.cull_mask
+	var center:Vector3=scene.tire.global_position
+	var eye:=center+INSPECTION_OFFSET
+	var source_ground:float=scene.world.height(eye.x,eye.z)
+	eye.y=maxf(eye.y,source_ground+INSPECTION_MIN_EYE_CLEARANCE)
+	var target:=center+INSPECTION_LOOK_OFFSET
+	inspection_camera.global_position=eye
+	inspection_camera.look_at(target,Vector3.UP)
+	inspection_pending={"process_frame":Engine.get_process_frames(),"physics_frame":Engine.get_physics_frames(),
+		"tick":int(scene.tick),"body":_transform(scene.tire.global_transform),"camera":_transform(inspection_camera.global_transform),
+		"eye":_v(eye),"look":_v(target),"source_ground_y":source_ground,
+		"fov":inspection_camera.fov,"near":inspection_camera.near,"far":inspection_camera.far,
+		"viewport":[inspection_viewport.size.x,inspection_viewport.size.y],"scale":inspection_viewport.scaling_3d_scale,
+		"scaling_mode":int(inspection_viewport.scaling_3d_mode),"msaa":int(inspection_viewport.msaa_3d),"taa":inspection_viewport.use_taa,
+		"screen_aa":int(inspection_viewport.screen_space_aa),"cull_mask":inspection_camera.cull_mask,
+		"shared_world":true,"gameplay_camera_still_current":true,"inspection_camera_current":true}
+
+func _inspection_pose_matches(scene:Node)->bool:
+	if mode!="inspection":return true
+	return not inspection_pending.is_empty() and inspection_pending.process_frame==Engine.get_process_frames() and inspection_pending.physics_frame==Engine.get_physics_frames() and inspection_pending.tick==int(scene.tick) and inspection_pending.body==_transform(scene.tire.global_transform) and inspection_pending.camera==_transform(inspection_camera.global_transform) and owner.get_viewport().get_camera_3d()==scene.camera and inspection_viewport.get_camera_3d()==inspection_camera and inspection_viewport.find_world_3d()==owner.get_viewport().find_world_3d()
+
+func _readback_viewport()->Viewport:
+	return inspection_viewport if mode=="inspection" else owner.get_viewport()
+
+func _projection_camera(scene:Node)->Camera3D:
+	return inspection_camera if mode=="inspection" else scene.camera
 
 func _publish_alignment()->void:
 	JavaScriptBridge.eval("window.__tireChaosTemporal.alignment="+JSON.stringify(alignment))
@@ -87,10 +162,11 @@ func _aligned_pre_roll(scene:Node)->void:
 	var tick:int=scene.tick
 	if tick!=index*ALIGNED_STRIDE or tick>=ALIGNED_START_TICK or frame!=int(alignment.launch.process_frame)+index or physics!=int(alignment.launch.physics_frame)+tick or int(scene.run_id)!=run_id or owner.get_tree().paused or Engine.time_scale!=1.0:
 		_fail("aligned pre-roll missed exact launch-local solver tick");return
-	var shadows:=_shadow(scene)
+	if not _inspection_pose_matches(scene):_fail("actual pre-roll inspection draw identity mismatch");return
+	var shadows:=_shadow(scene,_projection_camera(scene))
 	if shadows.get("backend")!="world_ground_projected_mesh":
 		_fail("projected backend unavailable during pre-roll");return
-	var image:=owner.get_viewport().get_texture().get_image()
+	var image:=_readback_viewport().get_texture().get_image()
 	if image==null or image.is_empty():_fail("actual pre-roll viewport readback unavailable");return
 	var png:=image.save_png_to_buffer()
 	if png.is_empty() or png.size()>MAX_IMAGE_BYTES:_fail("empty or oversized actual pre-roll PNG");return
@@ -105,6 +181,10 @@ func _aligned_pre_roll(scene:Node)->void:
 
 func detach()->void:
 	if RenderingServer.frame_post_draw.is_connected(_after_draw):RenderingServer.frame_post_draw.disconnect(_after_draw)
+	if RenderingServer.frame_pre_draw.is_connected(_before_inspection_draw):RenderingServer.frame_pre_draw.disconnect(_before_inspection_draw)
+	if is_instance_valid(inspection_viewport):
+		inspection_viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		inspection_viewport.queue_free()
 
 func _fail(reason:String)->void:
 	failed=true
@@ -118,7 +198,7 @@ static func _basis(b:Basis)->Array:
 static func _transform(t:Transform3D)->Dictionary:
 	return {"origin":_v(t.origin),"basis":_basis(t.basis)}
 
-func _shadow(scene:Node)->Dictionary:
+func _shadow(scene:Node,projection_camera:Camera3D)->Dictionary:
 	for projector in owner.get_tree().get_nodes_in_group("web_projected_ground_shadows"):
 		if not projector is WebStableGroundShadows:continue
 		var id:int=scene.tire.get_instance_id()
@@ -137,13 +217,13 @@ func _shadow(scene:Node)->Dictionary:
 		var mesh:Mesh=visual.mesh
 		var world_points:Array=[]
 		var pixel_points:Array=[]
-		if mode=="images" and visual.visible and mesh.get_surface_count()>0:
+		if mode in ["images","inspection"] and visual.visible and mesh.get_surface_count()>0:
 			var arrays:=mesh.surface_get_arrays(0)
 			if not arrays.is_empty() and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				for point:Vector3 in arrays[Mesh.ARRAY_VERTEX]:
 					var world_point:=visual.to_global(point)
 					world_points.append(_v(world_point))
-					var pixel:Vector2=scene.camera.unproject_position(world_point)
+					var pixel:Vector2=projection_camera.unproject_position(world_point)
 					pixel_points.append([pixel.x,pixel.y])
 		s["hero_mesh_world_points"]=world_points
 		s["hero_mesh_viewport_points"]=pixel_points
@@ -163,7 +243,7 @@ func _environment_clocks(scene:Node)->Dictionary:
 		if clock is float or clock is int:clocks[pair[0]]=float(clock)
 	return clocks
 
-func _ground_probes(scene:Node,phase:String,viewport_size:Vector2)->Array:
+func _ground_probes(scene:Node,phase:String,viewport_size:Vector2,projection_camera:Camera3D)->Array:
 	# Fixed actual terrain points per phase, projected through the actual eye.
 	# Observations are not occlusion classification; never mutate terrain.
 	if not "world" in scene or not scene.world is MountainWorld:return []
@@ -183,8 +263,8 @@ func _ground_probes(scene:Node,phase:String,viewport_size:Vector2)->Array:
 	var observations:Array=[]
 	for i in probe_world[phase].size():
 		var p:Vector3=probe_world[phase][i]
-		if scene.camera.is_position_behind(p):continue
-		var uv:Vector2=scene.camera.unproject_position(p)/viewport_size
+		if projection_camera.is_position_behind(p):continue
+		var uv:Vector2=projection_camera.unproject_position(p)/viewport_size
 		if uv.x<0.02 or uv.x>0.98 or uv.y<0.02 or uv.y>0.98:continue
 		observations.append({"id":i,"world":_v(p),"uv":[uv.x,uv.y]})
 	return observations
@@ -212,10 +292,11 @@ func _after_draw()->void:
 		if run_id<0:run_id=int(scene.run_id)
 		if int(scene.run_id)!=run_id:_fail("run changed within observed rolling sequence");return
 	else:return
-	var shadows:=_shadow(scene)
+	var shadows:=_shadow(scene,_projection_camera(scene))
 	if shadows.get("backend")!="world_ground_projected_mesh":
 		_fail("projected backend unavailable");return
 	if phase=="READY" and ready_count==0 and not shadows.get("hero_mesh_visible",false):return
+	if not _inspection_pose_matches(scene):_fail("actual inspection pre/post-draw pose mismatch");return
 	var frame:=Engine.get_process_frames()
 	var physics:=Engine.get_physics_frames()
 	if last_frames.has(phase) and frame!=int(last_frames[phase])+1:
@@ -239,12 +320,16 @@ func _after_draw()->void:
 		"physics_paused":owner.get_tree().paused,"time_scale":Engine.time_scale,
 		"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	}
-	if mode=="images" and "world" in scene and scene.world is MountainWorld and is_instance_valid(scene.world.regional_upland_landscape):
+	if mode in ["images","inspection"] and "world" in scene and scene.world is MountainWorld and is_instance_valid(scene.world.regional_upland_landscape):
 		var ecology:RegionalGroundEcology=scene.world.regional_upland_landscape.ground_ecology
 		if is_instance_valid(ecology):row["ecology"]=ecology.snapshot()
-	if mode=="images":
-		row["terrain_probe_points"]=_ground_probes(scene,phase,out_size)
-		var image:=viewport.get_texture().get_image()
+	if mode in ["images","inspection"]:
+		if mode=="inspection":row["inspection"]=inspection_pending.duplicate(true)
+		var readback:=_readback_viewport()
+		var raster_viewport_size:=readback.get_visible_rect().size
+		if mode=="inspection":row["raster_viewport"]=[raster_viewport_size.x,raster_viewport_size.y]
+		row["terrain_probe_points"]=_ground_probes(scene,phase,raster_viewport_size,_projection_camera(scene))
+		var image:=readback.get_texture().get_image()
 		if image==null or image.is_empty():_fail("actual post-draw viewport readback unavailable");return
 		var png:=image.save_png_to_buffer()
 		if png.is_empty() or png.size()>MAX_IMAGE_BYTES:_fail("empty or oversized actual PNG");return

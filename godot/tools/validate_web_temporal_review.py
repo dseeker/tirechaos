@@ -123,8 +123,36 @@ def validate_alignment(alignment,rows):
     require(rows[60]["scene_time"]>pre[-1]["scene_time"],"actual moving clock after pre-roll")
 
 
+def validate_inspection(row):
+    w=row.get("inspection")
+    fields={"process_frame","physics_frame","tick","body","camera","eye","look","source_ground_y",
+            "fov","near","far","viewport","scale","scaling_mode","msaa","taa","screen_aa","cull_mask",
+            "shared_world","gameplay_camera_still_current","inspection_camera_current"}
+    require(type(w) is dict and set(w)==fields,"actual separate inspection witness")
+    require(all(w[k]==row[k] for k in ("process_frame","physics_frame","tick")) and w["body"]==row["tire"],
+            "actual inspection and gameplay same frame/body")
+    require(all(w[k] is True for k in ("shared_world","gameplay_camera_still_current","inspection_camera_current")),
+            "actual shared world and independent camera")
+    require(transform(w["camera"]) and vec(w["eye"],3) and vec(w["look"],3) and number(w["source_ground_y"]),
+            "actual inspection coordinates")
+    require(w["camera"]["origin"]==w["eye"],"actual inspection origin")
+    center=row["tire"]["origin"]
+    eye=[center[0]-2.2,max(center[1]+1.45,w["source_ground_y"]+1.25),center[2]+2.1]
+    look=[center[0],center[1]-.08,center[2]]
+    # Only declared float32 source formula audit; matching across arms is exact.
+    require(all(math.isclose(a,b,abs_tol=.0001) for a,b in zip(w["eye"],eye))
+            and all(math.isclose(a,b,abs_tol=.0001) for a,b in zip(w["look"],look)),
+            "actual fixed inspection source-relative pose")
+    require(w["fov"]==55 and math.isclose(w["near"],.05,abs_tol=1e-6) and w["far"]==1500,
+            "actual fixed inspection optics")
+    require(w["viewport"]==row["raster_viewport"]==row["image_size"]==[960,540] and w["scale"]==row["scale"],
+            "actual separate raster dimensions / real selected scale")
+    require(all(integer(w[k]) for k in ("scaling_mode","msaa","screen_aa","cull_mask")) and type(w["taa"]) is bool,
+            "actual inspection render budget")
+
+
 def validate_capture(payload, mode, scale, output=None, expected_circle=False, require_aligned=False):
-    require(mode in ("images", "timing") and payload.get("mode") == mode, "mode")
+    require(mode in ("images", "timing", "inspection") and payload.get("mode") == mode, "mode")
     require(payload.get("error") == "", "observer error")
     require(type(payload.get("ready")) is int and payload["ready"] == FRAME_COUNT and type(payload.get("running")) is int and payload["running"] == FRAME_COUNT, "phase counts")
     rows = payload.get("rows")
@@ -166,7 +194,9 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
             require(frame == prev["process_frame"] + 1 and row["physics_frame"] >= prev["physics_frame"] and row["time_usec"] > prev["time_usec"], "missing or reordered render")
             elapsed.setdefault(phase, []).append((row["time_usec"] - prev["time_usec"])/1000)
         clean = dict(row)
-        if mode == "images":
+        if mode in ("images","inspection"):
+            if mode=="inspection": validate_inspection(row)
+            else: require("inspection" not in row and "raster_viewport" not in row,"inspection cannot substitute for gameplay images")
             require(integer(row.get("image_process_frame")) and row["image_process_frame"] == frame and integer(row.get("image_physics_frame")) and row["image_physics_frame"] == row["physics_frame"], "image/telemetry ID mismatch")
             require(type(row.get("png")) is str and len(row["png"]) <= MAX_IMAGE_BYTES * 4//3+4, "image bound")
             raw = base64.b64decode(row["png"], validate=True)
@@ -206,10 +236,11 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
         timing[phase]={"median_ms":statistics.median(values),"p95_ms":ordered[math.ceil(.95*len(values))-1],"p99_ms":ordered[math.ceil(.99*len(values))-1],"long_over_50ms":sum(v>50 for v in values)}
     result={"rows":rows_out,"timing_diagnostics":timing,"timing_valid_for_device_comparison":mode=="timing"}
     if require_aligned:
-        require(mode=="images","aligned route must retain actual images")
+        require(mode in ("images","inspection"),"aligned route must retain actual images")
         validate_alignment(payload.get("alignment"),rows_out)
         result["alignment"]=payload["alignment"]
     else:
+        require(mode!="inspection","inspection requires exact aligned launch")
         require("alignment" not in payload,"unexpected aligned launch witness")
     return result
 
@@ -229,3 +260,21 @@ def exact_pose_pairs(a, b):
         if matches:
             pairs.append((row,matches.pop(0)))
     return pairs
+
+def exact_inspection_pose_pairs(a,b):
+    """Separate diagnostic. No substitution for actual gameplay camera proof."""
+    import json
+    fields=("phase","process_frame","physics_frame","tick","scene_time","world","tire","velocity",
+            "angular_velocity","distance","score","hits","time_scale","environment_clocks")
+    inspection_fields=("camera","eye","look","source_ground_y","fov","near","far","viewport",
+                       "scaling_mode","msaa","taa","screen_aa","cull_mask")
+    def key(row):
+        return json.dumps([*[row[k] for k in fields],*[row["inspection"][k] for k in inspection_fields]],
+                          sort_keys=True,separators=(",",":"))
+    other={}
+    for row in b:other.setdefault(key(row),[]).append(row)
+    result=[]
+    for row in a:
+        matches=other.get(key(row),[])
+        if matches:result.append((row,matches.pop(0)))
+    return result

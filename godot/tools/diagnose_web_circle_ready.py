@@ -36,7 +36,7 @@ def hero_polygon(row,size):
     if not shadow.get("hero_mesh_visible"):return mask
     points=shadow["hero_mesh_viewport_points"]
     require(len(points)>2 and len(points)%3==0,"actual hero projected triangle geometry")
-    vx,vy=row["viewport"]
+    vx,vy=row.get("raster_viewport",row["viewport"])
     require(vx>0 and vy>0,"actual logical viewport")
     drawer=ImageDraw.Draw(mask)
     for i in range(0,len(points),3):

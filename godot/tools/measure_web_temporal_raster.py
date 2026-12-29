@@ -28,7 +28,7 @@ def _projected_mesh(row,im):
     screen=shadow["hero_mesh_viewport_points"]
     if len(world)%3 or len(world)!=len(screen):
         raise ValueError("actual projected mesh triangle topology")
-    vx,vy=row["viewport"]
+    vx,vy=row.get("raster_viewport",row["viewport"])
     area=0.0; weighted_x=0.0; weighted_z=0.0
     mask=Image.new("L",im.size)
     draw=ImageDraw.Draw(mask)

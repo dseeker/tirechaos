@@ -62,9 +62,10 @@ def route_witness(status):
     return {"complete":complete["data"],"countdown":countdown["data"],"ready":{k:ready_after[k] for k in ("state","shots","stage_score","career_unique_hits","run_id","tire_speed")}}
 
 
-def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected_served):
+def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected_served, *, mode="images", experiment="circle"):
+    require((mode=="images" and experiment=="circle") or (mode=="inspection" and experiment in ("circle","sampling")),"distinct supported evidence lane")
     manifest=read(root/"arm-manifest.json")
-    require(manifest["source_sha"]==source_sha and manifest["experiment"]=="circle" and manifest["mode"]=="images" and manifest["device_kind"]=="software" and manifest["arm"]==arm,"exact isolated arm manifest")
+    require(manifest["source_sha"]==source_sha and manifest["experiment"]==experiment and manifest["mode"]==mode and manifest["device_kind"]=="software" and manifest["arm"]==arm,"exact isolated arm manifest")
     require(manifest["export_hashes"]==export_hashes and manifest["pck_sha256"]==export_hashes["index.pck"],"exact shared export")
     require(manifest["export_provenance"]==export_provenance,"exact full exported build manifest")
     verify_transport(manifest["transport"],expected_served)
@@ -78,7 +79,7 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
         require(HASH.fullmatch(manifest["files"][name]) is not None and sha(folder/name)==manifest["files"][name],"raw file digest "+name)
     capture=read(folder/"capture.json")
     require(manifest["aligned_launch"] is True,"actual aligned matrix arm required")
-    witness=validate_capture(capture,"images",.8,expected_circle=arm=="positive",require_aligned=True)
+    witness=validate_capture(capture,mode,1.0 if experiment=="sampling" and arm=="positive" else .8,expected_circle=experiment=="circle" and arm=="positive",require_aligned=True)
     require(manifest["alignment"]==witness["alignment"],"actual aligned launch manifest binding")
     require(manifest["engine_identity"]==ENGINE_IDENTITY and all(r["engine_identity"]==manifest["engine_identity"] for r in witness["rows"]),
             "exact actual structured engine manifest binding")

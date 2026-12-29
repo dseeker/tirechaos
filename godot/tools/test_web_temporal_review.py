@@ -180,7 +180,7 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             (arm_dir/"capture.json").write_text(json.dumps(payload))
             witness=validate_capture(payload,mode,scale,arm_dir,expected_circle,require_aligned=aligned_launch)
             (arm_dir/"validated.json").write_text(json.dumps(witness,indent=2))
-            if mode=="images":(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
+            if mode in ("images","inspection"):(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
             return witness
         def terminal_phase():
             result=monitor_actual_route(page,samples,arm_dir/"route-progress.jsonl",timeout)
@@ -237,7 +237,7 @@ def main():
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--pck-sha256",required=True)
     parser.add_argument("--experiment",choices=ARMS,required=True)
-    parser.add_argument("--mode",choices=("images","timing"),required=True)
+    parser.add_argument("--mode",choices=("images","timing","inspection"),required=True)
     parser.add_argument("--device",choices=("software","hardware"),required=True)
     parser.add_argument("--chromium")
     parser.add_argument("--timeout",type=int,default=300)
@@ -248,8 +248,9 @@ def main():
     args=parser.parse_args()
     if args.arm and (not args.source_sha or re.fullmatch(r"[0-9a-f]{40}",args.source_sha) is None):
         parser.error("--arm requires exact lowercase --source-sha")
-    if args.aligned_launch and (not args.arm or args.experiment!="circle" or args.mode!="images"):
-        parser.error("--aligned-launch requires an isolated circle image arm")
+    if args.aligned_launch and (not args.arm or args.mode not in ("images","inspection") or (args.mode=="images" and args.experiment!="circle")):
+        parser.error("--aligned-launch requires an isolated circle image arm or separate inspection experiment")
+    if args.mode=="inspection" and not args.aligned_launch:parser.error("--mode inspection requires explicit aligned launch")
     args.out.mkdir(parents=True,exist_ok=False)
     export_provenance=verify_export(args.dist)
     export_hashes={name:export_provenance["files"][name]["sha256"] for name in CORE_FILES}

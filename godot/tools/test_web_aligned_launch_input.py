@@ -45,11 +45,18 @@ class ToyScene extends Node3D:
 	var shots:=5
 	var tick:=0
 	var tire:RigidBody3D
+	var world:MountainWorld
+	var camera:Camera3D
 	var delivered:Array[bool]=[]
 	func _ready()->void:
 		tire=RigidBody3D.new()
 		tire.freeze=true
 		add_child(tire)
+		world=MountainWorld.new()
+		add_child(world)
+		camera=Camera3D.new()
+		add_child(camera)
+		camera.make_current()
 	func _unhandled_input(event:InputEvent)->void:
 		if event is InputEventKey and event.keycode==KEY_SPACE:
 			delivered.append(event.pressed)
@@ -121,6 +128,17 @@ func _run()->void:
 	root.push_input(key(true),true)
 	root.push_input(key(true),true)
 	check(obs.failed and scene.state=="READY" and scene.delivered.is_empty(),"duplicate press fails closed")
+	reset(true)
+	obs.mode="inspection"
+	obs._create_inspection()
+	var original:=scene.camera.global_transform
+	obs._before_inspection_draw()
+	check(obs.inspection_viewport.find_world_3d()==root.find_world_3d(),"actual separate viewport shares exact world")
+	check(root.get_camera_3d()==scene.camera and obs.inspection_viewport.get_camera_3d()==obs.inspection_camera,"actual independently current cameras")
+	check(obs.inspection_viewport.size==Vector2i(960,540) and obs.inspection_camera.fov==55.0,"actual fixed inspection optics and viewport")
+	check(obs._inspection_pose_matches(scene) and scene.camera.global_transform==original and scene.tire.freeze,"actual same-body same-frame camera witness without gameplay mutation")
+	obs.detach()
+	check(root.get_camera_3d()==scene.camera and scene.camera.global_transform==original and scene.tire.freeze,"actual detach leaves gameplay camera and tire unchanged")
 	print("ALIGNED PUBLIC VIEWPORT FIXTURE ",checks-bad,"/",checks," failures=",bad)
 	quit(int(bad>0))
 """,
@@ -146,7 +164,7 @@ def main():
                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=60,check=False)
             print(result.stdout,end="")
             assert result.returncode==0 and "SCRIPT ERROR:" not in result.stdout and "Parse Error" not in result.stdout,result
-        assert "ALIGNED PUBLIC VIEWPORT FIXTURE 11/11 failures=0" in result.stdout
+        assert "ALIGNED PUBLIC VIEWPORT FIXTURE 16/16 failures=0" in result.stdout
 
 if __name__=="__main__":
     main()
