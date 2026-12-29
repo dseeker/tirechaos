@@ -144,9 +144,13 @@ func run()->void:
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	RenderingServer.render_loop_enabled=false
 	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("film_look",true,false);settings.set_value("contact_shadows",true,false);settings.set_value("reduce_motion",false,false);settings.set_value("outdoor_atmosphere",0,false);settings_values=settings.values.duplicate(true)
-	g=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(g);current_scene=g;await ticks(6)
-	var p:=CareerProgress.new();p.clean_stars=[3,3,3,3,3,3];p.clean_scores=[2000,3000,3500,4000,5000,6000];p.mastery_stars=[3,3,3,3,3,3];p.selected_tire="suv"
-	g.use_profile(p,CareerProgress.Mode.EXPLORE,true);await ticks(6)
+	# Same ephemeral exploration setup and stage-runtime carry used by actual Descent handoff.
+	# No unlock/history fabrication; all tire selection comes from the source exploration runtime.
+	var explore_runtime:=CareerRuntime.new();explore_runtime.setup_exploration()
+	if not need(explore_runtime.select(CareerProgress.TIRE_IDS.find("suv")),"Actual exploration runtime selects SUV without career award"):finish(4);return
+	explore_runtime.start_stage();set_meta("swiss_stage_runtime",explore_runtime)
+	g=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(g);current_scene=g;await ticks(12)
+	if not need(g.career==explore_runtime and not has_meta("swiss_stage_runtime"),"Actual Swiss source consumes exploration runtime carry"):finish(4);return
 	if not need(g.state=="READY" and g.career.exploring() and g.career.read_only and g.world.ponds.size()==4 and g.selected_tire_id=="suv","Actual public free-explore eligible surveyed stage and four authored ponds"):finish(4);return
 	var bank:=choose_bank()
 	if not need(not bank.is_empty(),"Actual source dry safe downhill bank candidate"):finish(4);return
