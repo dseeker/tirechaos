@@ -4,6 +4,7 @@ extends CanvasLayer
 ## mouse/key event. Real controls remain the authoritative UI/score callbacks.
 const MIN_TARGET:=44.0
 const DRAG_THRESHOLD:=12.0
+const WebTouchCancel=preload("res://scripts/web_touch_cancel_bridge.gd")
 var _target:WeakRef
 var _scroll:WeakRef
 var _scroll_origin:=Vector2.ZERO
@@ -35,6 +36,13 @@ var _action_toggle:Button
 var _registered:=0
 var _completed:=0
 var _cancelled:=0
+var _web_touch_cancel:WebTouchCancel
+var _web_cancelled_blocked:=0
+var _web_cancelled_world:=0
+var _web_cancelled_custom:=0
+var _web_cancelled_gui:=0
+var _web_cancelled_charge:=0
+var _web_cancelled_unowned:=0
 
 func _ready()->void:
 	layer=110
@@ -43,6 +51,9 @@ func _ready()->void:
 	_old_emulate_touch=Input.emulate_touch_from_mouse
 	Input.emulate_mouse_from_touch=false
 	Input.emulate_touch_from_mouse=false
+	if OS.has_feature("web"):
+		_web_touch_cancel=WebTouchCancel.new()
+		_web_touch_cancel.install()
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().scene_changed.connect(_boundary)
 	get_viewport().size_changed.connect(_resize_boundary)
@@ -55,6 +66,7 @@ func _ready()->void:
 	add_child(_action_toggle)
 
 func _exit_tree()->void:
+	if _web_touch_cancel!=null:_web_touch_cancel.dispose();_web_touch_cancel=null
 	_cancel()
 	_cancel_world()
 	Input.emulate_mouse_from_touch=_old_emulate_mouse
@@ -131,6 +143,7 @@ func _resize_boundary()->void:
 		else:_minimum_controls.erase(id)
 
 func _boundary()->void:
+	if _web_touch_cancel!=null:_web_touch_cancel.clear()
 	_cancel()
 	_cancel_world()
 	_blocked_fingers.clear()
@@ -196,6 +209,26 @@ func _gui(event:InputEvent,control:Control)->void:
 
 func _input(event:InputEvent)->void:
 	if not (event is InputEventScreenTouch or event is InputEventScreenDrag):return
+	if _web_touch_cancel!=null and event is InputEventScreenTouch:
+		if event.pressed:_web_touch_cancel.actual_start(event.index)
+		elif _web_touch_cancel.consume_actual_release(event.index):
+			# Match the genuine DOM cancel to exactly this actual engine release,
+			# not a next touch or any unrelated owner. Native input unchanged.
+			if _blocked_fingers.has(event.index):
+				_blocked_fingers.erase(event.index)
+				_web_cancelled_blocked+=1
+				get_viewport().set_input_as_handled();return
+			if _world_finger==event.index and _world_finger>=0:
+				_cancel_world()
+				_web_cancelled_world+=1
+				get_viewport().set_input_as_handled();return
+			if _finger==event.index and _finger>=0:
+				if _custom_owner:_web_cancelled_custom+=1
+				else:_web_cancelled_gui+=1
+				if is_instance_valid(_ref(_charge)):_web_cancelled_charge+=1
+				_cancel()
+				get_viewport().set_input_as_handled();return
+			_web_cancelled_unowned+=1
 	if _blocked_fingers.has(event.index):
 		if event is InputEventScreenTouch and not event.pressed:_blocked_fingers.erase(event.index)
 		get_viewport().set_input_as_handled();return
@@ -379,7 +412,18 @@ func _close_choices()->void:
 	_choice_scene=null
 
 func snapshot()->Dictionary:
-	return {"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance}
+	var row:Dictionary={"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance}
+	if _web_touch_cancel!=null:
+		var transport:Dictionary=_web_touch_cancel.snapshot()
+		transport["matched_owned"]=_web_cancelled_blocked+_web_cancelled_world+_web_cancelled_custom+_web_cancelled_gui
+		transport["matched_blocked"]=_web_cancelled_blocked
+		transport["matched_world"]=_web_cancelled_world
+		transport["matched_custom"]=_web_cancelled_custom
+		transport["matched_gui"]=_web_cancelled_gui
+		transport["matched_charge_subset"]=_web_cancelled_charge
+		transport["matched_unowned"]=_web_cancelled_unowned
+		row["web_touch_cancel"]=transport
+	return row
 
 func _update_action_toggle()->void:
 	if not is_instance_valid(_action_toggle):return
