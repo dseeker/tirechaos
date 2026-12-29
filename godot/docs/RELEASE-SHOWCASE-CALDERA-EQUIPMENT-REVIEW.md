@@ -41,3 +41,17 @@ marketing until full actual gate.
 Candidate only; no stale release provenance or fake pixels. Existing
 automatic camera shots and source clip audio may be separately captured
 with genuine wall-clock evidence if a physical GPU can render smoothly.
+
+## Actual exact source preflight RED
+
+Actual candidate 440c9b9 source runtime, cached import and fixture verified,
+legal read-only Caldera SUV stage and source named target existed: 105kg,
+11 authored physical parts, original pose(-11.22146,821.95319,12.52471),
+actual target upright normal y≈.81989. Strict initial-source-cylinder sweep
+plus resident collision-ground ray failed to identify an admissible route.
+No initial tire staging, no physical hit, 0 capture frames. Route RED, no
+native host or retry. Archived raw ZIP SHA256
+21d52511d3d797bfe8917f424af3eb170d7941eb1da63114f3d87faa602a94c5.
+Reason is route acquisition failure; no claim exact sub-condition of
+collision geometry without additional diagnostic samples. No weakening
+terrain/swept obstruction gates, no stale footage or fake movement.
