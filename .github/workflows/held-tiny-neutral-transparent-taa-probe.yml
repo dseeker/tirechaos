@@ -1,0 +1,151 @@
+# Inert minimal renderer-only probe. Activate exactly once after review.
+name: HELD tiny neutral transparent Forward Plus TAA capability
+'on':
+  push:
+    branches: ['godot/tiny-neutral-transparent-taa-probe-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-tiny-neutral-transparent-taa-probe
+  cancel-in-progress: false
+jobs:
+  tiny-transparent-alpha:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/tiny-neutral-transparent-taa-probe-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      QA_SOURCE: '1e9b2bba921598d93bf727f2d86d1c333fe1e881'
+      QA_TREE: 'df5a5fc9729686ed9fd91ee4ff82a390ad6638f9'
+      QA_WORKFLOW: '.github/workflows/held-tiny-neutral-transparent-taa-probe.yml'
+      PROBE_BLOB: 'ae5d14bbbb3a7887d8fb295a5f17b97294e03dce'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            godot/tests/tiny_neutral_transparent_taa_probe.gd
+          sparse-checkout-cone-mode: false
+      - name: Exact source and workflow-only child with minimal project
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/godot/tiny-neutral-transparent-taa-probe-run'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tests/tiny_neutral_transparent_taa_probe.gd)" = "$PROBE_BLOB"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD HEAD^ HEAD^{tree} > review/source-runner.txt
+          cat /etc/os-release >> review/source-runner.txt
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+          mkdir -p "$RUNNER_TEMP/tiny-alpha"
+          cp godot/tests/tiny_neutral_transparent_taa_probe.gd "$RUNNER_TEMP/tiny-alpha/tiny_probe.gd"
+          test "$(git hash-object "$RUNNER_TEMP/tiny-alpha/tiny_probe.gd")" = "$PROBE_BLOB"
+          cat > "$RUNNER_TEMP/tiny-alpha/project.godot" <<'EOF'
+          config_version=5
+          [application]
+          config/name="Held tiny transparent viewport capability"
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          anti_aliasing/quality/msaa_3d=1
+          anti_aliasing/quality/use_taa=true
+          EOF
+          cp "$RUNNER_TEMP/tiny-alpha/project.godot" review/tiny-project.godot.txt
+      - name: Exact engine and independently observed CPU software Vulkan
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil | tee review/packages.txt
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          "$G" --version | tee review/godot-version.txt
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | sort)
+          printf '%s\n' "${icds[@]}" > review/vulkan-candidate-list.txt
+          valid=()
+          for icd in "${icds[@]}"; do
+            name="$(basename "$icd")"
+            if env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "review/$name.log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "review/$name.log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "review/$name.log"; then valid+=("$icd"); fi
+          done
+          test "${#valid[@]}" = 1
+          icd="${valid[0]}"
+          sha256sum "$icd" > review/actual-selected-icd.sha256
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Actual tiny neutral native transparent viewport three outputs
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/tiny-alpha-profile"
+          mkdir -p "$profile"/{data,config,cache}
+          test ! -e "$PWD/review/actual"
+          set +e
+          timeout --signal=TERM --kill-after=5 60 /usr/bin/time -v -o review/tiny-time.txt env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" xvfb-run -a -s '-screen 0 640x480x24' bash -c 'set -euo pipefail; xdpyinfo > "$1"; grep -Eq "dimensions:[[:space:]]+640x480 pixels" "$1"; shift; exec "$@"' bash "$PWD/review/xdpyinfo.log" "$GODOT" --path "$RUNNER_TEMP/tiny-alpha" --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 256x256 --fixed-fps 30 --script res://tiny_probe.gd -- "--capture-dir=$PWD/review/actual" > review/tiny-native.log 2>&1
+          status=$?
+          set -e
+          printf '%s\n' "$status" > review/tiny-exit.txt
+          test "$status" = 0
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/tiny-native.log
+          grep -Eiq 'Vulkan.*(llvmpipe|lavapipe)' review/tiny-native.log
+      - name: Independent actual GPU alpha framebuffer decode
+        if: always()
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 - <<'PY' | tee review/independent-decoder.log
+          import json,hashlib,pathlib
+          from PIL import Image
+          root=pathlib.Path("review/actual")
+          q=json.loads((root/"alpha-probe.json").read_text())
+          assert q["actual_renderer"]=="forward_plus" and q["actual_driver"]=="vulkan" and any(v in q["actual_gpu"].lower() for v in ("llvmpipe","lavapipe"))
+          assert q["actual_root_taa_before"] and q["actual_root_taa_after"] and q["actual_root_taa_unchanged"]
+          records=q["results"]
+          assert [r["label"] for r in records]==["taa-on","taa-off","taa-off-restored"]
+          assert [r["actual_taa"] for r in records]==[True,False,False]
+          assert all(r["actual_draw_calls"]>0 and r["actual_primitives"]>0 and r["actual_msaa"]==1 for r in records)
+          assert len({r["actual_camera"] for r in records})==1
+          for r in records:
+            p=root/(r["label"]+".png")
+            assert hashlib.sha256(p.read_bytes()).hexdigest()==r["png_sha256"]
+            with Image.open(p) as im:assert im.format=="PNG";im.verify()
+            with Image.open(p) as im:
+              im.load();assert im.mode=="RGBA" and im.size==(256,256);alpha=im.getchannel("A")
+              assert list(alpha.getextrema())==[r["alpha_min"],r["alpha_max"]]
+              assert sum(a==0 for a in alpha.getdata())==r["alpha_zero"]
+              assert sum(a>127 for a in alpha.getdata())==r["alpha_gt127"]
+              assert alpha.getpixel((0,0))==0 if not r["actual_taa"] else True
+            if not r["actual_taa"]:assert r["alpha_min"]==0 and r["alpha_max"]>127 and r["alpha_center"]>.5
+          assert q["actual_tiny_neutral_source_alpha_off_valid"]
+          outcome={"actual_native_rgba_images_fully_decoded":3,"actual_taa_off_alpha_valid":True,"actual_taa_on_opaque_reproduced":q["actual_tiny_taa_opaque_reproduced"],"actual_root_taa_unchanged":True,"scope":"minimal actual renderer capability only, not actual game pasture or art acceptance"}
+          pathlib.Path("review/independent-tiny-alpha.json").write_text(json.dumps(outcome,indent=2)+"\n")
+          print(json.dumps(outcome))
+          PY
+      - name: Final exact source
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git status --porcelain --untracked-files=no > review/final-source.txt
+          git diff --binary HEAD -- > review/final-tracked.patch
+          test ! -s review/final-source.txt && test ! -s review/final-tracked.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-tiny-neutral-transparent-taa-probe-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: review/
