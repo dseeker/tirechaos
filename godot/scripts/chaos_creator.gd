@@ -421,21 +421,26 @@ var touch_site_start:=Vector2.ZERO
 var touch_site_dragged:=false
 
 func _notification(what:int)->void:
-	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:touch_site_index=-1
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:_cancel_touch_site(touch_site_index)
 
 func _input(e:InputEvent)->void:
 	if touch_site_index>=0 and e is InputEventScreenTouch and e.index==touch_site_index and not e.pressed:
 		_cancel_touch_site.call_deferred(e.index)
 
 func _cancel_touch_site(index:int)->void:
-	if index==touch_site_index:touch_site_index=-1
+	if index>=0 and index==touch_site_index:
+		touch_site_index=-1
+		TouchFirstProfile.release_world(self,index)
+
+func touch_review_cancel_world()->void:
+	_cancel_touch_site(touch_site_index)
 
 func touch_review_actions()->Dictionary:
 	return {"camera":"CHANGE CAMERA","run":"STOP RUN" if running else "LAUNCH"}
 
 func touch_review_action(action:String)->void:
 	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
-	touch_site_index=-1
+	_cancel_touch_site(touch_site_index)
 	match action:
 		"camera":
 			camera_choice=(camera_choice+1)%3
@@ -450,13 +455,13 @@ func touch_review_action(action:String)->void:
 func _unhandled_input(event:InputEvent) -> void:
 	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and not running and not TouchFirstProfile.world_blocked(self):
 		if event is InputEventScreenTouch:
-			if event.pressed and not event.canceled and touch_site_index<0:
+			if event.pressed and not event.canceled and touch_site_index<0 and TouchFirstProfile.claim_world(self,event.index):
 				touch_site_index=event.index
 				touch_site_start=event.position
 				touch_site_dragged=false
 				get_viewport().set_input_as_handled()
 			elif not event.pressed and event.index==touch_site_index:
-				touch_site_index=-1
+				_cancel_touch_site(event.index)
 				if not event.canceled and not touch_site_dragged and event.position.distance_to(touch_site_start)<=12.0:
 					var ray:=camera.project_ray_origin(event.position)
 					var dir:=camera.project_ray_normal(event.position)

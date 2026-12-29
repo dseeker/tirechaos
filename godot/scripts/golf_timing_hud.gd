@@ -112,7 +112,7 @@ class AimDial extends Control:
 			if not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
 				dragging=event.pressed
 				if dragging:_select(event.position)
-			elif event.pressed and touch_index<0 and not event.canceled:
+			elif event.pressed and touch_index<0 and not event.canceled and TouchFirstProfile.claim_custom(self,event.index,event.position):
 				touch_index=event.index
 				dragging=true
 				grab_focus()
@@ -126,6 +126,15 @@ class AimDial extends Control:
 			accept_event()
 		elif event.is_action_pressed("ui_left",true):stepped.emit(-1.);accept_event()
 		elif event.is_action_pressed("ui_right",true):stepped.emit(1.);accept_event()
+
+	func touch_review_active()->bool:return enabled
+	func touch_review_continue(event:InputEvent,local:Vector2)->void:
+		if event.index!=touch_index:return
+		if event is InputEventScreenDrag and dragging and enabled:_select(local)
+		elif event is InputEventScreenTouch and not event.pressed:touch_review_cancel()
+	func touch_review_cancel()->void:
+		touch_index=-1
+		dragging=false
 
 class PowerMeter extends Control:
 	signal selected(t:float)
@@ -171,7 +180,7 @@ class PowerMeter extends Control:
 			if not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
 				dragging=event.pressed
 				if dragging:_select(event.position)
-			elif event.pressed and touch_index<0 and not event.canceled:
+			elif event.pressed and touch_index<0 and not event.canceled and TouchFirstProfile.claim_custom(self,event.index,event.position):
 				touch_index=event.index
 				dragging=true
 				grab_focus()
@@ -185,6 +194,15 @@ class PowerMeter extends Control:
 			accept_event()
 		elif event.is_action_pressed("ui_left",true) or event.is_action_pressed("ui_down",true):stepped.emit(-1.);accept_event()
 		elif event.is_action_pressed("ui_right",true) or event.is_action_pressed("ui_up",true):stepped.emit(1.);accept_event()
+
+	func touch_review_active()->bool:return enabled and not charging
+	func touch_review_continue(event:InputEvent,local:Vector2)->void:
+		if event.index!=touch_index:return
+		if event is InputEventScreenDrag and dragging and enabled and not charging:_select(local)
+		elif event is InputEventScreenTouch and not event.pressed:touch_review_cancel()
+	func touch_review_cancel()->void:
+		touch_index=-1
+		dragging=false
 
 func _style(bg:Color,border:Color,radius:=7)->StyleBoxFlat:
 	var s:=StyleBoxFlat.new();s.bg_color=bg;s.border_color=border;s.set_border_width_all(1);s.set_corner_radius_all(radius)
@@ -354,6 +372,12 @@ func _refresh()->void:
 	phase_label.text="RELEASE TO LAUNCH" if charging else ("SET YOUR LINE" if launch_enabled else "SHOT IN PROGRESS")
 	aim_dial.full_circle=angle_max-angle_min>=359.0
 	aim_dial.custom_minimum_size.y=94.0 if aim_dial.full_circle else 76.0
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
+		var touch:Variant=TouchFirstProfile.adapter(self)
+		if is_instance_valid(touch):
+			var minimum:float=touch.target_minimum()
+			aim_dial.custom_minimum_size.y=maxf(aim_dial.custom_minimum_size.y,minimum)
+			power_meter.custom_minimum_size.y=maxf(62.0,minimum)
 	aim_dial.fraction=_ratio(angle_value,angle_min,angle_max);aim_dial.enabled=launch_enabled and not charging
 	if not aim_dial.enabled:aim_dial.dragging=false
 	aim_dial.queue_redraw()

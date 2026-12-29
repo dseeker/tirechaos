@@ -11,12 +11,20 @@ var _finger:=-1
 var _origin:=Vector2.ZERO
 var _last:=Vector2.ZERO
 var _dragged:=false
-var _modal:=false
+var _modal_id:=""
+var _custom_owner:=false
+var _blocked_fingers:Dictionary={}
+var _world_owner:WeakRef
+var _world_finger:=-1
+var _world_modal_id:=""
+var _target_metrics:Dictionary={}
+var _minimum_controls:Dictionary={}
 var _old_emulate_mouse:=false
 var _old_emulate_touch:=false
 var _sheet:ColorRect
 var _choice:WeakRef
-var _choice_modal:=false
+var _choice_modal_id:=""
+var _actions_modal_id:=""
 var _choice_scene:WeakRef
 var _actions:ColorRect
 var _action_toggle:Button
@@ -33,7 +41,8 @@ func _ready()->void:
 	Input.emulate_touch_from_mouse=false
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().scene_changed.connect(_boundary)
-	get_viewport().size_changed.connect(_boundary)
+	get_viewport().size_changed.connect(_resize_boundary)
+	_target_metrics=TouchFirstProfile.target_metrics(self)
 	_scan(get_tree().root)
 	_action_toggle=_sheet_button("TOUCH ACTIONS")
 	_action_toggle.name="TouchActionToggle"
@@ -43,6 +52,7 @@ func _ready()->void:
 
 func _exit_tree()->void:
 	_cancel()
+	_cancel_world()
 	Input.emulate_mouse_from_touch=_old_emulate_mouse
 	Input.emulate_touch_from_mouse=_old_emulate_touch
 
@@ -63,14 +73,56 @@ func _register(node:Node)->void:
 	var control:=node as Control
 	if control.gui_input.is_connected(_gui.bind(control)):return
 	control.gui_input.connect(_gui.bind(control))
+	if not control is ScrollContainer:
+		_minimum_controls[control.get_instance_id()]={"ref":weakref(control),"original":control.custom_minimum_size}
+		_apply_minimum(control,control.custom_minimum_size)
 	_registered+=1
 
 func _navigation_modal()->bool:
 	var nav:Variant=get_parent()
 	return bool(nav.menu_open) or bool(nav._other_modal_visible())
 
+func _modal_identity()->String:
+	var nav:Variant=get_parent()
+	var parts:=PackedStringArray([str(nav.menu_open),str(nav.pending_scene_change),str(get_tree().paused)])
+	for panel in [nav.pause_panel,nav.hub]:
+		if is_instance_valid(panel) and panel.visible:parts.append(str(panel.get_instance_id()))
+	var settings:Variant=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:
+		parts.append(str(settings.panel.get_instance_id()))
+		parts.append(str(settings.experimental_visible))
+	var scene:=get_tree().current_scene
+	if is_instance_valid(scene):
+		parts.append(str(scene.get_instance_id()))
+		for key in ["mode_hub","career_panel","garage_panel","exploration_panel"]:
+			if key in scene:
+				var panel:Variant=scene.get(key)
+				if is_instance_valid(panel) and panel is Control and panel.visible:parts.append(str(panel.get_instance_id()))
+	return "|".join(parts)
+
+func target_minimum()->float:
+	return float(_target_metrics.get("minimum_logical",MIN_TARGET))
+
+func _apply_minimum(control:Control,original:Vector2)->void:
+	var extent:=target_minimum()
+	control.custom_minimum_size=Vector2(maxf(original.x,extent),maxf(original.y,extent))
+
+func _resize_boundary()->void:
+	_boundary()
+	_target_metrics=TouchFirstProfile.target_metrics(self)
+	for id in _minimum_controls.keys():
+		var entry:Dictionary=_minimum_controls[id]
+		var control:Control=entry.ref.get_ref()
+		if is_instance_valid(control):_apply_minimum(control,entry.original)
+		else:_minimum_controls.erase(id)
+
 func _boundary()->void:
 	_cancel()
+	_cancel_world()
+	_blocked_fingers.clear()
+	for id in _minimum_controls.keys():
+		var entry:Dictionary=_minimum_controls[id]
+		if not is_instance_valid(entry.ref.get_ref()):_minimum_controls.erase(id)
 	_close_choices()
 	_close_actions()
 
@@ -104,7 +156,7 @@ func _find_charge(control:Control)->GolfTimingHUD:
 
 func _gui(event:InputEvent,control:Control)->void:
 	if not event is InputEventScreenTouch or not event.pressed or event.canceled:return
-	if _finger>=0:
+	if _finger>=0 or _world_finger>=0 or _blocked_fingers.has(event.index):
 		control.accept_event();return
 	if not _valid(control):return
 	if is_instance_valid(_sheet) and not _sheet.is_ancestor_of(control):return
@@ -114,7 +166,7 @@ func _gui(event:InputEvent,control:Control)->void:
 	_origin=control.get_global_transform_with_canvas()*event.position
 	_last=_origin
 	_dragged=false
-	_modal=_navigation_modal()
+	_modal_id=_modal_identity()
 	var scroll:=_find_scroll(control)
 	_scroll=weakref(scroll) if is_instance_valid(scroll) else null
 	var charge:=_find_charge(control)
@@ -127,14 +179,34 @@ func _gui(event:InputEvent,control:Control)->void:
 	control.accept_event()
 
 func _input(event:InputEvent)->void:
-	if _finger<0:return
 	if not (event is InputEventScreenTouch or event is InputEventScreenDrag):return
-	if event.index!=_finger:return
+	if _blocked_fingers.has(event.index):
+		if event is InputEventScreenTouch and not event.pressed:_blocked_fingers.erase(event.index)
+		get_viewport().set_input_as_handled();return
+	if _world_finger>=0:
+		if _world_modal_id!=_modal_identity() or not is_instance_valid(_ref(_world_owner)):_cancel_world()
+		elif event.index!=_world_finger:
+			if event is InputEventScreenTouch and event.pressed:_blocked_fingers[event.index]=true
+			get_viewport().set_input_as_handled();return
+		else:
+			if event is InputEventScreenTouch and not event.pressed:_finish_world.call_deferred(event.index)
+			return
+	if _finger<0:return
+	if event.index!=_finger:
+		if event is InputEventScreenTouch and event.pressed:_blocked_fingers[event.index]=true
+		get_viewport().set_input_as_handled();return
 	var control:=_control()
-	if not _valid(control) or _modal!=_navigation_modal():
+	if not _valid(control) or _modal_id!=_modal_identity():
 		_cancel()
 		get_viewport().set_input_as_handled();return
 	var local:Vector2=control.get_global_transform_with_canvas().affine_inverse()*event.position
+	if _custom_owner:
+		if not control.has_method("touch_review_active") or not control.touch_review_active():
+			_cancel()
+		else:
+			control.touch_review_continue(event,local)
+			if event is InputEventScreenTouch and not event.pressed:_clear_capture()
+		get_viewport().set_input_as_handled();return
 	if event is InputEventScreenDrag:
 		var delta:Vector2=event.position-_last
 		_last=event.position
@@ -183,20 +255,25 @@ func _clear_capture()->void:
 	_scroll=null
 	_charge=null
 	_dragged=false
+	_custom_owner=false
 
 func _cancel()->void:
 	if _finger<0:return
 	var charge:=_ref(_charge) as GolfTimingHUD
 	if is_instance_valid(charge):charge._cancel_charge()
+	var control:=_control()
+	if _custom_owner and is_instance_valid(control) and control.has_method("touch_review_cancel"):control.touch_review_cancel()
 	_clear_capture()
 	_cancelled+=1
 
 func _process(_delta:float)->void:
 	_update_action_toggle()
-	if _finger>=0 and (not _valid(_control()) or _modal!=_navigation_modal()):_cancel()
+	if _finger>=0 and (not _valid(_control()) or _modal_id!=_modal_identity()):_cancel()
+	if _world_finger>=0 and (_world_modal_id!=_modal_identity() or not is_instance_valid(_ref(_world_owner))):_cancel_world()
 	if is_instance_valid(_sheet):
 		var choice:=_ref(_choice) as OptionButton
-		if not _valid(choice) or _choice_modal!=_navigation_modal() or _ref(_choice_scene)!=get_tree().current_scene:_close_choices()
+		if not _valid(choice) or _choice_modal_id!=_modal_identity() or _ref(_choice_scene)!=get_tree().current_scene:_close_choices()
+	if is_instance_valid(_actions) and _actions_modal_id!=_modal_identity():_close_actions()
 
 func _sheet_button(label:String)->Button:
 	var button:=Button.new()
@@ -209,7 +286,7 @@ func _sheet_button(label:String)->Button:
 func _open_choices(option:OptionButton)->void:
 	_close_choices()
 	_choice=weakref(option)
-	_choice_modal=_navigation_modal()
+	_choice_modal_id=_modal_identity()
 	_choice_scene=weakref(get_tree().current_scene) if is_instance_valid(get_tree().current_scene) else null
 	_sheet=ColorRect.new()
 	_sheet.name="TouchChoiceSheet"
@@ -255,7 +332,7 @@ func _open_choices(option:OptionButton)->void:
 
 func _choose(index:int)->void:
 	var choice:=_ref(_choice) as OptionButton
-	var allowed:bool=_valid(choice) and _choice_modal==_navigation_modal() and index>=0 and index<choice.item_count and not choice.is_item_disabled(index) and not choice.is_item_separator(index)
+	var allowed:bool=_valid(choice) and _choice_modal_id==_modal_identity() and index>=0 and index<choice.item_count and not choice.is_item_disabled(index) and not choice.is_item_separator(index)
 	_close_choices()
 	if not allowed:return
 	var send:bool=choice.selected!=index or choice.allow_reselect
@@ -271,7 +348,7 @@ func _close_choices()->void:
 	_choice_scene=null
 
 func snapshot()->Dictionary:
-	return {"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet)}
+	return {"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size()}
 
 func _update_action_toggle()->void:
 	if not is_instance_valid(_action_toggle):return
@@ -281,13 +358,15 @@ func _update_action_toggle()->void:
 	if not _action_toggle.visible:return
 	var r:=source.get_global_rect()
 	var viewport_size:=get_viewport().get_visible_rect().size
+	var width:=maxf(maxf(156.0,target_minimum()),_action_toggle.get_combined_minimum_size().x)
 	var x:=r.end.x+6.0
-	if x+156.0>viewport_size.x-8.0:x=r.position.x-162.0
+	if x+width>viewport_size.x-8.0:x=r.position.x-width-6.0
 	_action_toggle.position=Vector2(maxf(8.0,x),r.position.y)
-	_action_toggle.size=Vector2(156.0,MIN_TARGET)
+	_action_toggle.size=Vector2(width,target_minimum())
 
 func _open_actions()->void:
 	_close_actions()
+	_actions_modal_id=_modal_identity()
 	_actions=ColorRect.new()
 	_actions.name="TouchActionsSheet"
 	_actions.color=Color(0.022,0.045,0.055,0.98)
@@ -341,5 +420,35 @@ func _close_actions()->void:
 		_actions.queue_free()
 	_actions=null
 
-func world_blocked()->bool:
-	return _finger>=0 or _navigation_modal() or is_instance_valid(_sheet) or is_instance_valid(_actions)
+func world_blocked(owner:Node)->bool:
+	return _finger>=0 or (_world_finger>=0 and _ref(_world_owner)!=owner) or _navigation_modal() or is_instance_valid(_sheet) or is_instance_valid(_actions)
+
+func claim_custom(control:Control,index:int,local:Vector2)->bool:
+	if _finger>=0 or _world_finger>=0 or _blocked_fingers.has(index) or not _valid(control):return false
+	if is_instance_valid(_sheet) or is_instance_valid(_actions):return false
+	_target=weakref(control)
+	_finger=index
+	_custom_owner=true
+	_origin=control.get_global_transform_with_canvas()*local
+	_last=_origin
+	_modal_id=_modal_identity()
+	return true
+
+func claim_world(owner:Node,index:int)->bool:
+	if _world_finger>=0 or world_blocked(owner) or _blocked_fingers.has(index):return false
+	_world_owner=weakref(owner);_world_finger=index;_world_modal_id=_modal_identity()
+	return true
+
+func release_world(owner:Node,index:int)->void:
+	if _world_finger==index and _ref(_world_owner)==owner:
+		_world_finger=-1;_world_owner=null
+
+func _finish_world(index:int)->void:
+	if _world_finger==index:_cancel_world()
+
+func _cancel_world()->void:
+	if _world_finger<0:return
+	var owner:Variant=_ref(_world_owner)
+	_world_finger=-1;_world_owner=null
+	if is_instance_valid(owner) and owner.has_method("touch_review_cancel_world"):owner.touch_review_cancel_world()
+

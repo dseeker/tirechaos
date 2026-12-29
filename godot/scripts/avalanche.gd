@@ -1805,14 +1805,19 @@ var touch_site_dragged:=false
 var touch_erase:=false
 
 func _notification(what:int)->void:
-	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:touch_site_index=-1
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:_cancel_touch_site(touch_site_index)
 
 func _input(e:InputEvent)->void:
 	if touch_site_index>=0 and e is InputEventScreenTouch and e.index==touch_site_index and not e.pressed:
 		_cancel_touch_site.call_deferred(e.index)
 
 func _cancel_touch_site(index:int)->void:
-	if touch_site_index==index:touch_site_index=-1
+	if index>=0 and index==touch_site_index:
+		touch_site_index=-1
+		TouchFirstProfile.release_world(self,index)
+
+func touch_review_cancel_world()->void:
+	_cancel_touch_site(touch_site_index)
 
 func touch_review_actions()->Dictionary:
 	if phase!="PLANNING":return {"camera":"CHANGE CAMERA","retry":"RETURN TO PLANNING"}
@@ -1820,7 +1825,7 @@ func touch_review_actions()->Dictionary:
 
 func touch_review_action(action:String)->void:
 	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
-	touch_site_index=-1
+	_cancel_touch_site(touch_site_index)
 	match action:
 		"camera":cycle_camera()
 		"retry":reset_planning()
@@ -1840,13 +1845,13 @@ func touch_review_action(action:String)->void:
 func _unhandled_input(e:InputEvent) -> void:
 	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and phase=="PLANNING" and not TouchFirstProfile.world_blocked(self):
 		if e is InputEventScreenTouch and not _hud_covers(e.position):
-			if e.pressed and touch_site_index<0 and not e.canceled:
+			if e.pressed and touch_site_index<0 and not e.canceled and TouchFirstProfile.claim_world(self,e.index):
 				touch_site_index=e.index
 				touch_site_start=e.position
 				touch_site_dragged=false
 				get_viewport().set_input_as_handled()
 			elif not e.pressed and e.index==touch_site_index:
-				touch_site_index=-1
+				_cancel_touch_site(e.index)
 				if not e.canceled and not touch_site_dragged and e.position.distance_to(touch_site_start)<=12.0:
 					if touch_erase:_remove_pointer(e.position)
 					else:

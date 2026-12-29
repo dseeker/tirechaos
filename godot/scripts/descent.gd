@@ -1991,6 +1991,10 @@ func _cancel_touch_world(index:int)->void:
 	if index>=0 and touch_world_index==index:
 		touch_world_index=-1
 		dragging=false
+		TouchFirstProfile.release_world(self,index)
+
+func touch_review_cancel_world()->void:
+	_cancel_touch_world(touch_world_index)
 
 func _input(e:InputEvent)->void:
 	# A release swallowed by a newly opened UI must cancel rather than launch.
@@ -2109,7 +2113,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and state=="READY" and not TouchFirstProfile.world_blocked(self):
 		if e is InputEventScreenTouch:
-			if e.pressed and not e.canceled and touch_world_index<0 and not dragging:
+			if e.pressed and not e.canceled and touch_world_index<0 and not dragging and TouchFirstProfile.claim_world(self,e.index):
 				touch_world_index=e.index
 				dragging=true
 				drag_start=e.position
