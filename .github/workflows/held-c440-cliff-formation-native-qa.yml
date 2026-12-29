@@ -1,0 +1,190 @@
+name: Held exact c440 candidate genuine Everest cliff Formation native QA
+# Inert until root explicitly activates the one exact isolated workflow-only child.
+on:
+  push:
+    branches:
+      - godot/future-v046-c440-showcase-everest-cliff-formation-native-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-c440-cliff-formation-native
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  SOURCE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  QA_SOURCE: 8bc4c8dc3c81a8ed1b3894dc4bf0d0ee4880d60a
+  QA_TREE: f1b5500eb144f5b8be4cb0b87a42fcc9819d7723
+  QA_LINK: a84ef6b4cf0d9941a0e32b3a3ec34820011ae723
+  QA_WORKFLOW: .github/workflows/held-c440-cliff-formation-native-qa.yml
+  INTENDED_TAG: v0.4.6-preview
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-c440-showcase-everest-cliff-formation-native-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize draft-only raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/c440-everest-formation-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf '{"availability":"unpublished_candidate","source_commit":"%s","source_tree":"%s","qa_source":"%s","public_media_eligible":false,"editorial_accepted":false,"intended_release_tag":"%s"}\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$INTENDED_TAG" > "$RAW/publication-state.json"
+          printf 'run_id=%s\nattempt=%s\nref=%s\nhead=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" > "$RAW/run-identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Prove exact source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RAW/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-c440-showcase-everest-cliff-formation-native-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$QA_LINK"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tests/showcase_everest_cliff_formation_take.gd)" = 036d4ef77a27f979e51809a6ba0fc86fd03aa5c2
+          test "$(git hash-object godot/tools/verify_showcase_everest_cliff_formation.py)" = 7479a8f2c8ea04097ef54a66dbe10e514379892f
+          git diff --name-only "$SOURCE" HEAD > "$RAW/qa-overlay-paths.txt"
+          python3 - "$RAW/qa-overlay-paths.txt" <<'PY'
+          import sys
+          expected={'godot/docs/RELEASE-SHOWCASE-EVEREST-CLIFF-FORMATION-REVIEW.md','godot/tools/verify_showcase_everest_cliff_formation.py','godot/tests/showcase_everest_cliff_formation_take.gd','godot/tests/showcase_capture_clock.gd','godot/tests/showcase_lens_observer.gd','.github/workflows/held-c440-cliff-formation-native-qa.yml'}
+          assert set(open(sys.argv[1]).read().splitlines())==expected
+          PY
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Install checked Godot editor and CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          git hash-object godot/tools/install_godot_ci.sh > "$RAW/editor-install-script.git-hash"
+          sha256sum godot/tools/install_godot_ci.sh > "$RAW/editor-install-script.sha256"
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil ffmpeg
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot-executable.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil ffmpeg > "$RAW/native-packages.txt"
+      - name: Real isolated CPU Vulkan and clean source import
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/c440-everest-vk-runtime";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes"
+          valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";cp "$RAW/device-probes/$(basename "$ICD").log" "$RAW/vulkan-device.log"
+          export VK_DRIVER_FILES="$ICD" VK_ICD_FILENAMES="$ICD" LIBGL_ALWAYS_SOFTWARE=1
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          P="$RUNNER_TEMP/c440-everest-import";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=15 300 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/import.log"
+          test -z "$(git diff --name-only HEAD)"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/showcase_everest_cliff_formation_take.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+      - name: Requalify exact actual physical route before one native take
+        timeout-minutes: 24
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--true-scale-everest --v04-world-preview --capture-mode --everest-survey-relief --surveyed-cinema-lighting --photogrammetry-detail --surface-fx-textured --material-shard-tier --film-look --film-grade --film-focus --lens-effects --trace-stride=1)
+          printf '%s\n' "${flags[@]}" > "$RAW/requested-flags.txt"
+          P="$RUNNER_TEMP/c440-everest-headless";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 120 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 30 --script res://tests/showcase_everest_cliff_formation_take.gd -- "${flags[@]}" --capture-dir="$RAW/route-proof" --capture-source-sha="$SOURCE" --capture-release-tag="$INTENDED_TAG" --trace="$RAW/route-proof/runtime.jsonl" --showcase-headless-route-proof --candidate-review > "$RAW/route.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/route-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/route.log"
+          python3 godot/tools/verify_showcase_everest_cliff_formation.py "$RAW/route-proof" --route-only --source "$SOURCE" > "$RAW/route-independent.log"
+          test -z "$(git diff --name-only HEAD)"
+          P="$RUNNER_TEMP/c440-everest-native";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=15 1000 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1" 2>&1; grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1"; shift; env -u DISPLAY -u WAYLAND_DISPLAY vulkaninfo --summary > "$1" 2>&1; shift; exec "$@"' bash "$RAW/native-xdpyinfo.log" "$RAW/native-vulkaninfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/showcase_everest_cliff_formation_take.gd -- "${flags[@]}" --capture-dir="$RAW/native-formation" --capture-source-sha="$SOURCE" --capture-release-tag="$INTENDED_TAG" --trace="$RAW/native-formation/runtime.jsonl" --candidate-review > "$RAW/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/native-exit.txt";test "$rc" = 0
+          grep -Eq 'dimensions:[[:space:]]+1280x720 pixels' "$RAW/native-xdpyinfo.log"
+          grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$RAW/native-vulkaninfo.log"
+          grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$RAW/native-vulkaninfo.log"
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/native.log"
+          python3 godot/tools/verify_showcase_everest_cliff_formation.py "$RAW/native-formation" --source "$SOURCE" > "$RAW/native-independent.log"
+      - name: Final exact source guard, even after failed physics or rendering
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-c440-showcase-everest-cliff-formation-native-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - name: Decode actual native raw frames; silent review clip only
+        if: always()
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RAW" "$SOURCE" <<'PY'
+          import hashlib,json,pathlib,sys
+          from PIL import Image
+          root=pathlib.Path(sys.argv[1]);p=root/'native-formation'/'capture.json'
+          result={'availability':'unpublished_candidate','source_commit':sys.argv[2],'public_media_eligible':False,'editorial_accepted':False,'actual_complete_sequence':False}
+          if p.is_file():
+             q=json.loads(p.read_text());rows=q.get('frames',[])
+             if len(rows)==150:
+                 seen=set()
+                 for i,r in enumerate(rows):
+                     f=p.parent/f'frame_{i:04d}.png'
+                     h=hashlib.sha256(f.read_bytes()).hexdigest()
+                     assert r.get('index')==i and r.get('path')==f.name and r.get('draw_calls',0)>0 and r.get('primitives',0)>0 and h==r['sha256'] and h not in seen;seen.add(h)
+                     with Image.open(f) as im:assert im.format=='PNG' and im.size==(1280,720);im.verify()
+                     with Image.open(f) as im:im.load()
+                 independent=p.parent/'independent-verification.json'
+                 pass_state=independent.is_file() and json.loads(independent.read_text()).get('technical_pass') is True
+                 result.update({'actual_complete_sequence':True,'native_technical_pass':pass_state,'clip_name':'everest-cliff-formation-native-review-silent.mp4' if pass_state else 'everest-cliff-formation-native-red-silent.mp4','actual_lens_effects':q.get('lens_effects',{}),'actual_scene_sun':q.get('actual_sun',{})})
+          (root/'decoded-review-state.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+          CLIP=$(python3 - "$RAW/decoded-review-state.json" <<'PY'
+          import json,sys
+          print(json.load(open(sys.argv[1])).get('clip_name',''))
+          PY
+          )
+          if [[ -z "$CLIP" ]];then echo "No complete actual frame sequence; no clip created";exit 0;fi
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i "$RAW/native-formation/frame_%04d.png" -frames:v 150 -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$RAW/$CLIP"
+          ffprobe -v error -show_streams -show_format -of json "$RAW/$CLIP" > "$RAW/video-metadata.json"
+          python3 - "$RAW/video-metadata.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]));v=d['streams'][0]
+          assert len(d['streams'])==1 and v['codec_name']=='h264' and v['width']==1280 and v['height']==720 and v['avg_frame_rate']=='30/1' and int(v['nb_frames'])==150 and abs(float(d['format']['duration'])-5)<.01
+          PY
+          ffmpeg -hide_banner -loglevel error -i "$RAW/$CLIP" -f null -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v046-c440-everest-cliff-formation-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
