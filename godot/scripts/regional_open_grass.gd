@@ -15,6 +15,13 @@ var stage:=0
 var material:ShaderMaterial
 var trails:OpenGrassTreadAtlas
 var clock:=0.
+# Reversible, actual photographed leaf appearance only. No effect on roots,
+# ecology sampling, atlas observation, terrain physics, geometry budgets.
+var leaf_albedo_requested:=false
+var leaf_albedo:Texture2D
+var natural_form_requested:=false
+var natural_form_active:=false
+const LEAF_ALBEDO_PATH:="res://assets/irish_surface/open_grass_leaf_albedo.png"
 var mapped_population_requested:=false
 var mapped_population_active:=false
 # Original observed class likelihood and true contact eligibility do not
@@ -54,10 +61,24 @@ func configure(owner:Node)->void:
  # inherited integer fine-grid diagonal; unknown overrides fail closed.
  var source_path:String=profile.get_script().resource_path
  corner_cache_active=corner_cache_requested and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args and profile.fine_spacing_m>0 and source_path in ["res://scripts/regional_terrain_scale.gd","res://scripts/irish_regional_terrain.gd","res://scripts/irish_mapped_terrain.gd"]
+ # Negative wins independently; form requires actual successfully loaded
+ # photographed albedo. Do not initialize optional uniforms on the default.
+ leaf_albedo_requested="--open-grass-leaf-albedo" in args and not "--no-open-grass-leaf-albedo" in args
+ if leaf_albedo_requested and ResourceLoader.exists(LEAF_ALBEDO_PATH):
+  leaf_albedo=load(LEAF_ALBEDO_PATH) as Texture2D
+  if leaf_albedo!=null and leaf_albedo.get_size()==Vector2(32,256):
+   material.set_shader_parameter("leaf_albedo_texture",leaf_albedo)
+   material.set_shader_parameter("leaf_source_mean",Color(.4761915,.5063328,.3426212))
+   material.set_shader_parameter("leaf_albedo_enabled",true)
+  else:leaf_albedo=null
+ natural_form_requested="--open-grass-natural-form" in args and not "--no-open-grass-natural-form" in args
+ natural_form_active=natural_form_requested and is_instance_valid(leaf_albedo) and material.get_shader_parameter("leaf_albedo_enabled")==true
+ if natural_form_active:material.set_shader_parameter("natural_form_enabled",true)
 
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
   var rings:PackedFloat32Array=PackedFloat32Array([0.,.55]) if low and layer>=1 else PROFILES[layer]
+  if natural_form_active and not low and layer==2:rings=PackedFloat32Array([0.,.19,.63])
   var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,material)
   models.append({"kind":"single_blade","near":mesh,"far":mesh,"near_tris":mesh.get_faces().size()/3,"far_tris":mesh.get_faces().size()/3,"height":.4})
 static func _blade_mesh(rings:PackedFloat32Array)->ArrayMesh:
