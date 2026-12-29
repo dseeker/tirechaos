@@ -44,6 +44,7 @@ trap 'rc=$?; summary; exit "$rc"' EXIT
 [[ $(git rev-parse --verify "${TAG}^{commit}") == "$SOURCE" ]]
 ACTUAL=$(git rev-parse HEAD)
 [[ $(git merge-base "$SOURCE" "$ACTUAL") == "$SOURCE" ]]
+git diff --cached --exit-code HEAD -- > "$RAW/prestaged.patch"
 git diff --exit-code HEAD -- > "$RAW/pretracked.patch"
 git status --porcelain --untracked-files=all > "$RAW/prestatus.txt"
 git diff --name-only "$SOURCE" "$ACTUAL" > "$RAW/release-overlay-paths.txt"
@@ -84,7 +85,8 @@ else
   vulkaninfo --summary > "$RAW/selected-device.log" 2>&1
 fi
 snapshot(){
- local name="$1";git diff --binary HEAD -- > "$RAW/$name.patch";git status --porcelain --untracked-files=all > "$RAW/$name-status.txt"
+ local name="$1";git diff --binary HEAD -- > "$RAW/$name.patch";git diff --binary --cached HEAD -- > "$RAW/$name-staged.patch";git status --porcelain --untracked-files=all > "$RAW/$name-status.txt"
+ git diff --cached --exit-code HEAD -- || return 1
  local changed;changed=$(git diff --name-only HEAD --)
  if [[ -z "$changed" ]];then return 0;fi
  local f=godot/assets/impact_fx/contact_chips.png.import
