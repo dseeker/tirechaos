@@ -175,7 +175,10 @@ void vertex(){
   // Actual alpha is parameterized in the measured maximum leaf width;
   // retain geometric support/AA width and trim excess between curve knots.
   pasture_shape_interp*=wide/max(hw,.0001);
-  // Supplemental leaf bases share the same actual source root/pressure;\n  // <4mm cosmetic lateral offset, no terrain seat or atlas rewrite.\n  v.xz+=side.xz*leaf_id*.004;\n  v+=blade_side*(UV.x*2.-1.)*wide;
+  // Supplemental leaf bases share the same actual source root/pressure;
+  // <4mm cosmetic lateral offset, no terrain seat or atlas rewrite.
+  v.xz+=side.xz*leaf_id*.004;
+  v+=blade_side*(UV.x*2.-1.)*wide;
   VERTEX=v;
   NORMAL=normalize(vec3(0.,1.,0.)+blade_side*(UV.x-.5)*.8+blade_front*.35);
   float roll=noise(root.xz*.16-wind_dir*grass_clock*.7);
