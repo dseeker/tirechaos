@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 UA="Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1"
-LAND=(1180,820);PORTRAIT=(820,1180);DPR=2
+LAND=(1180,820);PORTRAIT=(820,1180);DPR=2;MIN_TARGET_CSS=44.0
 BAD=("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost")
 DOM_OBSERVER="""(() => {
  const rows=[]; let seq=0;
@@ -71,7 +71,7 @@ def assert_zero_input_fallback(x):
 class TouchDriver:
  def __init__(self,page,out,profile):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.evidence=[];self.actions=[];self.screens=[];self.fingers={};self.last=None
+  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.fingers={};self.last=None
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -109,6 +109,11 @@ class TouchDriver:
    sh=x["shell"];assert sh and sh["automatic_downscale"] is False and sh["dpr"]==DPR
    assert max(abs(a-b) for a,b in zip(sh["css_rect"],rect))<=1.5 and list(sh["backing"])==list(back)
    assert abs(back[0]-round(rect[2]*DPR))<=1 and abs(back[1]-round(rect[3]*DPR))<=1
+  vv=x["viewport"]["visual"];assert vv and len(vv)==4 and min(vv[:2])>0
+  assert abs(vv[2])<=1 and abs(vv[3])<=1,("unexpected visual viewport offset; no guessed CDP mapping",vv)
+  assert rect[0]>=-.5 and rect[1]>=-.5 and rect[0]+rect[2]<=vv[0]+.5 and rect[1]+rect[3]<=vv[1]+.5,(rect,vv)
+  if self.profile=="dedicated-ipad":
+   assert sh["inner"]==x["viewport"]["inner"] and sh["visual_viewport"] and max(abs(a-b) for a,b in zip(sh["visual_viewport"],vv[:2]))<=1.5
   return rect
  def point(self,x,u,v):
   a,b,w,h=self.geometry(x);assert 0<=u<=1 and 0<=v<=1
@@ -124,9 +129,26 @@ class TouchDriver:
   matches={t["path"]:k for k,t in controls(x).items() if t.get("visible") and t.get("enabled") and t.get("fully_visible") and normal(t.get("text"))==normal(label) and (scope is None or scope in t["path"])}
   assert len(matches)==1,(label,scope,list(matches))
   return next(iter(matches.values()))
- def target_point(self,x,key,fx=.5,fy=.5):
+ def _measure_target(self,x,key,t,kind):
+  # Actual Godot effective clipped rect, projected to measured canvas CSS
+  # pixels and intersected with both browser layout and visual viewport.
+  # CSS points are intentionally NOT multiplied by DPR for CDP coordinates.
+  a,b,w,h=self.geometry(x);u,v,cw,ch=t["clip_uv"];vw,vh,vx,vy=x["viewport"]["visual"];iw,ih=x["viewport"]["inner"]
+  l=max(a+u*w,0,vx);top=max(b+v*h,0,vy)
+  r=min(a+(u+cw)*w,iw,vx+vw);bottom=min(b+(v+ch)*h,ih,vy+vh)
+  measured=[max(0,r-l),max(0,bottom-top)]
+  record={"path":t["path"],"key":key,"kind":kind,"engine_size":t["size_engine"],"engine_clip_uv":t["clip_uv"],"css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":x["viewport"]["dpr"],"device_backing":x["canvas"]["backing"],"minimum_css":MIN_TARGET_CSS if kind=="actionable" else None,"qualifies":min(measured)>=MIN_TARGET_CSS if kind=="actionable" else min(measured)>0,"readback_seq":x["q"]["seq"]}
+  self.target_sizes.append(record)
+  assert record["qualifies"],("actual clipped CSS touch target below minimum",record)
+  return [l,top,*measured]
+ def target_point(self,x,key,fx=.5,fy=.5,kind="actionable"):
   t=self.target(x,key);u,v,w,h=t["rect_uv"]
-  return self.point(x,u+w*fx,v+h*fy)
+  # Only explicitly identified Range sliders get the separate gesture path
+  # treatment; the usable actual slider surface remains measured.
+  assert kind=="actionable" or (kind=="slider_gesture" and t["class"] in ("HSlider","VSlider","Slider"))
+  clip=self._measure_target(x,key,t,kind);p=self.point(x,u+w*fx,v+h*fy)
+  assert clip[0]<=p[0]<=clip[0]+clip[2] and clip[1]<=p[1]<=clip[1]+clip[3],(key,p,clip)
+  return p
  def send(self,kind,points):
   assert kind in ("touchStart","touchMove","touchEnd","touchCancel")
   self.cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":[{"x":x,"y":y,"id":n,"radiusX":7,"radiusY":7,"force":1} for n,(x,y) in points.items()]})
@@ -165,7 +187,8 @@ class TouchDriver:
  def rotate(self,size):
   w,h=size;self.page.set_viewport_size({"width":w,"height":h})
   self.cdp.send("Emulation.setDeviceMetricsOverride",{"width":w,"height":h,"deviceScaleFactor":DPR,"mobile":True,"screenWidth":w,"screenHeight":h,"screenOrientation":{"type":"landscapePrimary" if w>h else "portraitPrimary","angle":90 if w>h else 0}})
-  x=self.wait(lambda x:x["viewport"]["inner"]==[w,h] and (self.profile!="dedicated-ipad" or x["shell"] and x["shell"]["landscape"]==(w>h)),"actual-rotation-"+str(w)+"x"+str(h),60)
+  expected_orientation="landscape-primary" if w>h else "portrait-primary"
+  x=self.wait(lambda x:x["viewport"]["inner"]==[w,h] and x["viewport"]["orientation"]==expected_orientation and (self.profile!="dedicated-ipad" or x["shell"] and x["shell"]["landscape"]==(w>h)),"actual-rotation-"+str(w)+"x"+str(h),60)
   self.geometry(x);return x
  def scroll_to(self,key,scroll_key):
   for i in range(8):
@@ -183,9 +206,9 @@ class TouchDriver:
   x=self.wait(lambda x:controls(x).get(key,{}).get("fully_visible") is True,"actual-slider-visible-"+key)
   t=self.target(x,key);lo,hi,old,step=(t[k] for k in ("min","max","value","step"));assert hi>lo and step>0
   frac=(old-lo)/(hi-lo);new=.74 if frac<.55 else .28
-  self.gesture(self.target_point(x,key,min(.98,max(.02,frac))),self.target_point(x,key,new))
+  self.gesture(self.target_point(x,key,min(.98,max(.02,frac)),kind="slider_gesture"),self.target_point(x,key,new,kind="slider_gesture"))
   y=self.wait(lambda y:abs(controls(y)[key]["value"]-old)>=step,"actual-touch-slider-changed-"+key,30)
-  self.gesture(self.target_point(y,key,new),self.target_point(y,key,min(.9999,max(.0001,frac))))
+  self.gesture(self.target_point(y,key,new,kind="slider_gesture"),self.target_point(y,key,min(.9999,max(.0001,frac)),kind="slider_gesture"))
   z=self.wait(lambda z:abs(controls(z)[key]["value"]-old)<=1e-5,"actual-touch-slider-restored-"+key,30)
   return z
  def cancel_owner(self):
@@ -200,7 +223,7 @@ class TouchDriver:
   self.start(self.target_point(x,key),1)
   y=self.wait(lambda y:adapter(y).get("active_finger",-1)>=0,"actual-owner-before-secondary")
   owner=adapter(y)["active_finger"];seq=counter(y,"touch_press")
-  self.start(self.target_point(y,"scene/aim_slider"),2)
+  self.start(self.target_point(y,"scene/aim_slider",kind="slider_gesture"),2)
   z=self.wait(lambda z:counter(z,"touch_press")>=seq+1,"actual-secondary-touch")
   assert adapter(z)["active_finger"]==owner and adapter(z)["completed"]==completed
   self.rotate(PORTRAIT)
@@ -353,7 +376,14 @@ def main():
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")
     page.goto(base+query,wait_until="domcontentloaded",timeout=60000)
     play=page.locator("#play");play.wait_for(state="visible",timeout=30000);rect=play.bounding_box();assert rect
-    driver.tap((rect["x"]+rect["width"]/2,rect["y"]+rect["height"]/2))
+    # The actual HTML Play button is also an actionable touch target.
+    view=page.evaluate("() => ({inner:[innerWidth,innerHeight],visual:[visualViewport.width,visualViewport.height,visualViewport.offsetLeft,visualViewport.offsetTop],dpr:devicePixelRatio})")
+    vw,vh,vx,vy=view["visual"];iw,ih=view["inner"];assert view["dpr"]==DPR and abs(vx)<=1 and abs(vy)<=1
+    l=max(0,vx,rect["x"]);top=max(0,vy,rect["y"]);r=min(iw,vx+vw,rect["x"]+rect["width"]);bottom=min(ih,vy+vh,rect["y"]+rect["height"])
+    measured=[max(0,r-l),max(0,bottom-top)]
+    rec={"path":"#play","kind":"actionable","css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":view["dpr"],"minimum_css":MIN_TARGET_CSS,"qualifies":min(measured)>=MIN_TARGET_CSS}
+    driver.target_sizes.append(rec);assert rec["qualifies"],("actual HTML Play target below minimum",rec)
+    driver.tap((l+measured[0]/2,top+measured[1]/2))
     driver.core()
     if a.all_modes:driver.matrix()
     final=driver.read();assert_zero_input_fallback(final)
@@ -370,6 +400,7 @@ def main():
    server.shutdown()
    result["source_export_exact_after"]=verify_dist(a.dist.resolve(),seal)==inventory
    result["actual_actions"]=driver.actions if driver else []
+   result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
    result["actual_state_evidence"]=driver.evidence if driver else []
    result["actual_screenshots"]=driver.screens if driver else []
    result["last_actual_state"]=driver.last if driver else None
