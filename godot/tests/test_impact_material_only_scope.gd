@@ -32,6 +32,10 @@ func _run()->void:
 	check(MaterialShardFX.enabled()==expect_shared_shards,"existing shared material gate/rolling spawn unchanged")
 	check(ImpactContactAtlas.hard_impact_enabled()==(expect_scope or expect_shared_atlas),"new hard atlas exact isolated selection")
 	check(MaterialShardFX.hard_impact_enabled()==(expect_scope or expect_shared_shards),"new hard solids exact isolated selection")
+	var expected_hard_atlas:=expect_scope or expect_shared_atlas
+	var chips:=ImpactSpectacle.chip_presentation(0,.65,2.0,not expected_hard_atlas)
+	var rubber:=TireTerrainFX.rubber_fleck_presentation(.65,2.0,not expected_hard_atlas)
+	check(bool(chips.get("texture_only",false))==expected_hard_atlas and bool(rubber.get("texture_only",false))==expected_hard_atlas,"actual hard contact presentation selection without touching rolling")
 	var snapshot:Dictionary=settings.experimental_snapshot()["impact_material_only"]
 	check(snapshot.default_on==false,"actual UI shows default OFF")
 	if args.has("--expect-saved-off") or args.has("--expect-saved-on"):
