@@ -76,6 +76,10 @@ for entry in \
   'res://scripts/player_settings.gdc' \
   'res://scripts/free_explore_map.gdc' \
   'res://scripts/free_explore_panel.gdc' \
+  'res://scripts/native_touch_safe_area_policy.gdc' \
+  'res://scripts/native_touch_safe_area_owner_review.gdc' \
+  'res://scripts/mode_navigation.gdc' \
+  'res://scripts/mode_hub.gdc' \
   'res://project.binary'; do
   grep -F "Storing File: $entry" "$output/export.log" >/dev/null
 done
