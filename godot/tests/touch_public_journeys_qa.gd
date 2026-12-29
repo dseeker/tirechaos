@@ -360,10 +360,22 @@ func avalanche_journey()->void:
 	if game.layout.size()!=before+1:return
 	if not await tap(game.release_button):return
 	check(game.phase!="PLANNING","actual existing Release starts Avalanche")
-	for i in 360:
+	# The real source countdown is 3 seconds at actual 120 Hz, and the
+	# COUNTDOWN callback returns on the transition; the first physical
+	# release occurs in a following solver tick. Observe the actual
+	# remaining countdown plus one bounded real simulation second.
+	var remaining:float=maxf(0.0,float(game.countdown))
+	var tick_rate:int=Engine.physics_ticks_per_second
+	var max_observation:=ceili((remaining+1.0)*float(tick_rate))
+	var observed:=0
+	print("AVALANCHE BEFORE RELEASE ",JSON.stringify({"phase":game.phase,"countdown":remaining,"ticks_per_second":tick_rate,"max_observation_ticks":max_observation,"released":game.released,"active":game.active.size()}))
+	for i in max_observation:
 		await physics_frame
-		if game.released>0:break
+		observed=i+1
+		if game.released>0 and not game.active.is_empty():break
 	check(game.released>0 and not game.active.is_empty(),"actual Avalanche releases physical tires")
+	var first_body:RigidBody3D=game.active[0] if not game.active.is_empty() else null
+	print("AVALANCHE RELEASE WITNESS ",JSON.stringify({"phase":game.phase,"countdown":game.countdown,"observed_ticks":observed,"released":game.released,"active":game.active.size(),"body_id":first_body.get_instance_id() if is_instance_valid(first_body) else 0,"body_velocity":LabTrace.vec(first_body.linear_velocity) if is_instance_valid(first_body) else []}))
 	if not await action("CHANGE CAMERA"):return
 	await choose_mode(2)
 func run()->void:
