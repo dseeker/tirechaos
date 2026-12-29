@@ -86,7 +86,7 @@ func actual_shards()->Array:
 			var mat:=mesh.surface_get_material(0) as StandardMaterial3D
 			var arr:=mesh.surface_get_arrays(0);var examples:Array=[]
 			for i in mini(mm.visible_instance_count,5):
-				var tr:=node.global_transform*mm.get_instance_transform(i)
+				var tr:Transform3D=node.global_transform*mm.get_instance_transform(i)
 				examples.append({"position":vec(tr.origin),"rotation_basis_x":vec(tr.basis.x),"projected":projected_box(tr,mesh.get_aabb())})
 			meshes.append({"mesh_type":mesh.get_class(),"vertices":arr[Mesh.ARRAY_VERTEX].size(),"normals":arr[Mesh.ARRAY_NORMAL].size(),"uv":arr[Mesh.ARRAY_TEX_UV].size(),"actual_texture":mat.albedo_texture.resource_path if is_instance_valid(mat) and is_instance_valid(mat.albedo_texture) else "","emission":mat.emission_enabled if is_instance_valid(mat) else true,"shadow":node.cast_shadow,"actual_visible":mm.visible_instance_count,"actual_allocated":mm.instance_count,"examples":examples})
 		d["actual_mesh_bindings"]=meshes;all.append(d)
