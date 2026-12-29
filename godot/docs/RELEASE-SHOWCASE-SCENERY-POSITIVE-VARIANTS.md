@@ -125,3 +125,20 @@ assets but use `--scene irish --views formation-drone,wide --atmosphere 0`
 with the actual high landscape/drone director rather than this low-sun source
 profile. If any camera route is not genuinely qualified, no native pixels for
 that attempted camera. Do not combine source-light profiles as same-shot A/B.
+
+### Source optical overlay L comparison
+
+After the 150-frame moving take, only if the final actual frame has active
+native flare and dirt, the QA fixture pauses and sends the released public
+L input handler. It captures a **separate** actual full framebuffer with the
+source optical overlay off, verifies unchanged physical snapshot/camera/FOV,
+records source L-off/L-on trace and restores the original allowed state.
+The original final moving raw frame is the ON image, no new or substituted
+frame. The separate OFF PNG is independently decoded/hashed and must be
+different, actual draw counters present. This is the entire source optical
+overlay toggle (grading, distortion, glare, dirt, motion), not an isolated
+flare-only control or pixel-identical temporal raster history. If the
+comparison isn't genuinely available, the metadata explicitly explains why.
+No visual quality claim before viewing both actual pictures. Native uniforms
+that are null/uninitialized (including READY or hidden lens) are explicitly
+recorded as unavailable/inactive, not coerced into measured active values.

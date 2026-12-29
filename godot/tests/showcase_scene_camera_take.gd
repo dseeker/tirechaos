@@ -46,6 +46,7 @@ var staged_vista:=false
 var staged_witness:Dictionary={}
 var solar_route:=false
 var solar_witness:Dictionary={}
+var solar_comparison:Dictionary={"status":"not_requested"}
 var actual_quality:Dictionary={}
 func _initialize()->void:call_deferred("run")
 func require(ok:bool,msg:String)->bool:
@@ -187,7 +188,7 @@ func trace_events()->Array[Dictionary]:
 	return a
 func save_report(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"actual_experimental_state":ExperimentalFeatures.snapshot(root.get_node("PlayerSettings").experimental_values),"actual_world_preview_flags":WorldPreviewProfile.selected(),"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"wide_auto_vista":camera_type=="wide" and geography(),"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":staged_vista,"staged_vista_witness":staged_witness,"solar_route":solar_route,"solar_route_witness":solar_witness,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"everest-vista" if staged_vista else "scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
+	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"actual_experimental_state":ExperimentalFeatures.snapshot(root.get_node("PlayerSettings").experimental_values),"actual_world_preview_flags":WorldPreviewProfile.selected(),"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"wide_auto_vista":camera_type=="wide" and geography(),"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":staged_vista,"staged_vista_witness":staged_witness,"solar_route":solar_route,"solar_route_witness":solar_witness,"solar_lens_comparison":solar_comparison,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"everest-vista" if staged_vista else "scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
 	var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 	if f!=null:f.store_string(JSON.stringify(d,"\t")+"\n");f.close()
 	else:errors.append("report write error")
@@ -207,6 +208,34 @@ func capture_row(i:int)->bool:
 		if not require(im.save_png(out.path_join(p))==OK,"Actual raw PNG write"):return false
 		row["path"]=p;row["sha256"]=FileAccess.get_sha256(out.path_join(p));row["draw_calls"]=draws;row["primitives"]=primitives;row["actual_framebuffer"]=[im.get_width(),im.get_height()]
 	rows.append(row);return true
+func compare_solar_lens()->void:
+	# Separate actual paused re-render via the released public L control.
+	# Never alter, replace, synthesize or crop any of the 150 raw take frames.
+	solar_comparison={"status":"unavailable","reason":"Last moving raw frame did not have actual active source flare+dirt","same_pose_required":true}
+	if not solar_route or route_only or rows.size()!=N:return
+	var on:Dictionary=rows.back()
+	if not on.lens_effects.sun_flare.active or not on.lens_effects.lens_dirt.active:return
+	var before:=snapshot();var before_cam:=[vec(cam.global_position),vec(cam.global_basis.x),vec(cam.global_basis.y),vec(cam.global_basis.z)]
+	var before_fov:=cam.fov;var sun_before:=solar_geometry()
+	paused=true
+	var key:=InputEventKey.new();key.keycode=KEY_L;key.pressed=true
+	g._unhandled_input(key)
+	await process_frame;await RenderingServer.frame_post_draw
+	var actual_after:=LensObserver.read(cam,fx,optics())
+	var after_cam:=[vec(cam.global_position),vec(cam.global_basis.x),vec(cam.global_basis.y),vec(cam.global_basis.z)]
+	var same:bool=snapshot()==before and before_cam==after_cam and is_equal_approx(before_fov,cam.fov)
+	var off_ok:bool=not g.lens_effects_enabled and not fx.allowed and not actual_after.actual_overlay_visible and not actual_after.sun_flare.active and not actual_after.lens_dirt.active
+	var image:=root.get_texture().get_image()
+	var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	var off_file:=out.path_join("lens-off-same-paused-source.png")
+	if same and off_ok and is_instance_valid(image) and image.get_size()==Vector2i(1280,720) and draws>0 and primitives>0 and image.save_png(off_file)==OK:
+		solar_comparison={"status":"actual_same_pose_source_toggle","on":{"path":on.path,"sha256":on.sha256,"lens_effects":on.lens_effects},"off":{"path":"lens-off-same-paused-source.png","sha256":FileAccess.get_sha256(off_file),"lens_effects":actual_after,"draw_calls":draws,"primitives":primitives},"before_camera":before_cam,"after_camera":after_cam,"before_fov":before_fov,"after_fov":cam.fov,"same_physical_snapshot":same,"source_solar_before":sun_before,"source_solar_after":solar_geometry(),"input":"Separate exact released public L input handler (paused editor QA)","caution":"Same paused bodies/camera/light; native temporal raster history can differ. This is a whole source optical overlay toggle, not isolated flare-only A/B.","editorial_accepted":false}
+	else:solar_comparison={"status":"unavailable","reason":"Actual same pose/source L off and raw framebuffer gate not met","same_physical_snapshot":same,"actual_source_off":off_ok}
+	# Restore exact existing setting through the same released L input, no
+	# subsequent capture timeline mutation. This separate still is not a clip.
+	if not g.lens_effects_enabled:g._unhandled_input(key)
+	paused=false
 func verify()->bool:
 	if not require(rows.size()==N,"Actual 150-frame route required"):return false
 	var full:=0;var close:=0;var safe:=0;var expected:=0;var uniq:Dictionary={}
@@ -310,5 +339,6 @@ func run()->void:
 			var witness:=clock.sample_process(g);await RenderingServer.frame_post_draw
 			if not require(clock.complete_frame(witness,false),"Actual native postdraw cadence"):break
 		if not capture_row(i):break
+	if solar_route and not route_only and rows.size()==N:await compare_solar_lens()
 	g.trace.close()
 	var ok:=verify();save_report(0 if ok else 1)

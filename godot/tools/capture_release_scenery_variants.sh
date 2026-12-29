@@ -133,7 +133,7 @@ esac
 if [[ "$ATMOSPHERE" != 0 && "$SCENE" != irish && "$SCENE" != everest ]];then echo "Released active source atmosphere pilot is only wired for Ireland/Everest";exit 2;fi
 if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
 if [[ "$STAGED" == 1 ]];then flags+=(--showcase-staged-vista);fi
-if [[ "$SOLAR" == 1 ]];then flags+=(--atmosphere-pilot-elevation=14 --atmosphere-pilot-analytic-only --showcase-require-sun --showcase-solar-route);fi
+if [[ "$SOLAR" == 1 ]];then flags+=(--lens-effects --atmosphere-pilot-elevation=14 --atmosphere-pilot-analytic-only --showcase-require-sun --showcase-solar-route);fi
 printf '%s\n' "${flags[@]}" > "$RAW/requested-scene-profile.txt"
 failed=0
 for camera in "${CAMERAS[@]}";do
