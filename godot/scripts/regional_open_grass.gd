@@ -113,6 +113,7 @@ func configure(owner:Node)->void:
     tiller_material.set_shader_parameter(name,pasture_material.get_shader_parameter(name))
    tiller_material.set_shader_parameter("root_color",Color(.17,.24,.085))
    tiller_material.set_shader_parameter("tip_color",Color(.37,.52,.19))
+   tiller_material.set_shader_parameter("photographic_floor",false)
    var photo_floor:bool="--irish-pasture-photographic-floor" in args and not "--no-irish-pasture-photographic-floor" in args and not "--mapped-art-legacy" in args and not "--mapped-apron-legacy" in args and not "--mapped-apron-baked-fallback" in args and ResourceLoader.exists("res://shaders/irish_mapped_landcover_sward_floor.gdshader") and ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg")
    if photo_floor:
     tiller_material.set_shader_parameter("pasture_ground_source",load("res://assets/terrain/leafy_grass_albedo.jpg"))
