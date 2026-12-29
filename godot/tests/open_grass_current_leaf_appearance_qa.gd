@@ -33,6 +33,9 @@ func run()->void:
 	var leaf_active:bool=blade.material.get_shader_parameter("leaf_albedo_enabled")==true
 	var form_active:bool=blade.material.get_shader_parameter("natural_form_enabled")==true
 	check(leaf_active==expected_leaf and form_active==expected_form,"actual source material independent flags and dependency")
+	var expected_shader: String="res://shaders/regional_open_grass_leaf_form.gdshader" if expected_leaf else "res://shaders/regional_open_grass.gdshader"
+	check(blade.material.shader.resource_path==expected_shader,"actual separately bound source shader")
+	check(ResourceLoader.has_cached("res://shaders/regional_open_grass_leaf_form.gdshader")==expected_leaf,"optional shader loaded only for a valid positive leaf request")
 	var mesh_rows:Array=[]
 	for i in 3:
 		var mesh:Mesh=ecology.models[10+i].near

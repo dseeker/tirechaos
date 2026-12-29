@@ -22,6 +22,7 @@ var leaf_albedo:Texture2D
 var natural_form_requested:=false
 var natural_form_active:=false
 const LEAF_ALBEDO_PATH:="res://assets/irish_surface/open_grass_leaf_albedo.png"
+const LEAF_SHADER_PATH:="res://shaders/regional_open_grass_leaf_form.gdshader"
 var mapped_population_requested:=false
 var mapped_population_active:=false
 # Original observed class likelihood and true contact eligibility do not
@@ -38,7 +39,20 @@ var corner_cache_roots:=0
 func configure(owner:Node)->void:
  eco=owner;world=eco.world;geo=eco.geo;profile=eco.profile;low=eco.low;stage=eco.stage
  trails=OpenGrassTreadAtlas.new(low);trails.configure_index(Rect2(profile.minimum,profile.dimensions()))
+ # Bind the original shader by default; optional resource is not even
+ # loaded unless a valid licensed texture and the independent opt-in exist.
+ var args:=OS.get_cmdline_user_args()
+ var leaf_shader:Shader
+ leaf_albedo_requested="--open-grass-leaf-albedo" in args and not "--no-open-grass-leaf-albedo" in args
+ if leaf_albedo_requested and ResourceLoader.exists(LEAF_ALBEDO_PATH):
+  leaf_albedo=load(LEAF_ALBEDO_PATH) as Texture2D
+  if leaf_albedo!=null and leaf_albedo.get_size()==Vector2(32,256) and ResourceLoader.exists(LEAF_SHADER_PATH):
+   leaf_shader=load(LEAF_SHADER_PATH) as Shader
+  if leaf_shader==null:leaf_albedo=null
+ natural_form_requested="--open-grass-natural-form" in args and not "--no-open-grass-natural-form" in args
+ natural_form_active=natural_form_requested and is_instance_valid(leaf_albedo) and is_instance_valid(leaf_shader)
  material=ShaderMaterial.new();material.shader=preload("res://shaders/regional_open_grass.gdshader")
+ if leaf_shader!=null:material.shader=leaf_shader
  material.set_shader_parameter("root_color",Color(.28,.33,.15) if stage==0 else Color(.31,.36,.19))
  material.set_shader_parameter("tip_color",Color(.44,.53,.24) if stage==0 else Color(.52,.58,.27))
  material.set_shader_parameter("dry_color",Color(.50,.48,.28))
@@ -53,7 +67,6 @@ func configure(owner:Node)->void:
  material.set_shader_parameter("tread_pages",trails.uploaded_metadata);material.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN);material.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
  # A separate, negative-wins dependent opt-in. Unsupported live terrain
  # materials cannot report a working bridge or receive stray parameters.
- var args:=OS.get_cmdline_user_args()
  mapped_population_requested="--open-grass-mapped-population" in args and not "--no-open-grass-mapped-population" in args
  mapped_population_active=mapped_population_requested and profile is IrishMappedTerrain and profile.loaded and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args
  corner_cache_requested="--open-grass-exact-corner-cache" in args and not "--no-open-grass-exact-corner-cache" in args
@@ -61,19 +74,12 @@ func configure(owner:Node)->void:
  # inherited integer fine-grid diagonal; unknown overrides fail closed.
  var source_path:String=profile.get_script().resource_path
  corner_cache_active=corner_cache_requested and not "--no-open-grass-tread" in args and not "--legacy-ground-stream" in args and profile.fine_spacing_m>0 and source_path in ["res://scripts/regional_terrain_scale.gd","res://scripts/irish_regional_terrain.gd","res://scripts/irish_mapped_terrain.gd"]
- # Negative wins independently; form requires actual successfully loaded
- # photographed albedo. Do not initialize optional uniforms on the default.
- leaf_albedo_requested="--open-grass-leaf-albedo" in args and not "--no-open-grass-leaf-albedo" in args
- if leaf_albedo_requested and ResourceLoader.exists(LEAF_ALBEDO_PATH):
-  leaf_albedo=load(LEAF_ALBEDO_PATH) as Texture2D
-  if leaf_albedo!=null and leaf_albedo.get_size()==Vector2(32,256):
-   material.set_shader_parameter("leaf_albedo_texture",leaf_albedo)
-   material.set_shader_parameter("leaf_source_mean",Color(.4761915,.5063328,.3426212))
-   material.set_shader_parameter("leaf_albedo_enabled",true)
-  else:leaf_albedo=null
- natural_form_requested="--open-grass-natural-form" in args and not "--no-open-grass-natural-form" in args
- natural_form_active=natural_form_requested and is_instance_valid(leaf_albedo) and material.get_shader_parameter("leaf_albedo_enabled")==true
- if natural_form_active:material.set_shader_parameter("natural_form_enabled",true)
+ # Optional uniforms exist only on the separately loaded shader.
+ if leaf_shader!=null:
+  material.set_shader_parameter("leaf_albedo_texture",leaf_albedo)
+  material.set_shader_parameter("leaf_source_mean",Color(.4761915,.5063328,.3426212))
+  material.set_shader_parameter("leaf_albedo_enabled",true)
+  if natural_form_active:material.set_shader_parameter("natural_form_enabled",true)
 
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
