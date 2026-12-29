@@ -58,12 +58,10 @@ func _lens_cap(cam:Camera3D,subjects:Array[Dictionary])->float:
 		if not p.is_finite() or not is_finite(r) or depth<=cam.near+.04:return 0.0
 		need_tan=maxf(need_tan,maxf((absf(p.y)+r)/depth,(absf(p.x)+r)/(depth*aspect))/.86)
 	return 12.0/need_tan
-func step(cam:Camera3D,dt:float,view:int,rolling:bool,enabled:bool,strength:float,stock_fov:float,tire:RigidBody3D,radius:float,width:float,pins:Array[RigidBody3D],rack_focus:bool)->String:
-	if not configured:return ""
-	if not rolling or not enabled or strength<=.001 or not is_instance_valid(tire) or not tire.visible:
-		restore(cam,stock_fov,"ready/result, comfort, low tier or scene L");return ""
-	if cam.attributes!=original and cam.attributes!=physical:
-		restore(cam,stock_fov,"another camera attribute owner");return ""
+## Read-only plan is reused by runtime and by explicitly non-rendering
+## headless policy QA. It never binds lens resources or changes a camera.
+func plan(cam:Camera3D,view:int,tire:RigidBody3D,radius:float,width:float,pins:Array[RigidBody3D],rack_focus:bool,strength:float)->Dictionary:
+	if not is_instance_valid(cam) or not is_instance_valid(tire) or not tire.visible:return {"safe":false,"reason":"missing real subject"}
 	var target:=tire.global_position
 	var extent:=sqrt(radius*radius+width*width*.25)
 	var subjects:Array[Dictionary]=[{"point":target,"radius":extent}]
@@ -77,13 +75,28 @@ func step(cam:Camera3D,dt:float,view:int,rolling:bool,enabled:bool,strength:floa
 	var cap:=_lens_cap(cam,subjects)
 	var mm:=18.0 if view==0 else (28.0 if view==1 else 50.0)
 	var floor_mm:=18.0 if view==0 else 24.0
-	if not is_finite(cap) or cap<floor_mm:
-		restore(cam,stock_fov,"original wide framing retained for actual subject fit");return ""
+	if not is_finite(cap) or cap<floor_mm:return {"safe":false,"reason":"original wide framing retained for actual subject fit","cap_mm":cap}
 	var target_mm:=minf(mm,cap)
 	var deep:=view!=2 or target_mm<45.0
 	var label:="BOWLING_SKATE_CAM" if view==0 else ("BOWLING_FORMATION_WIDE" if view==1 else ("BOWLING_CHASE_WIDE" if deep else "BOWLING_CINEMATIC_CHASE"))
 	var n:=9.0 if deep else lerpf(9.0,3.0,clampf(strength,0.0,1.0))
 	var depth:=maxf(.25,-cam.to_local(target).z)
+	return {"safe":true,"cap_mm":cap,"target_mm":target_mm,"deep":deep,"label":label,"aperture_f":n,"depth_m":depth,"subject_count":subjects.size()}
+func step(cam:Camera3D,dt:float,view:int,rolling:bool,enabled:bool,strength:float,stock_fov:float,tire:RigidBody3D,radius:float,width:float,pins:Array[RigidBody3D],rack_focus:bool)->String:
+	if not configured:return ""
+	if not rolling or not enabled or strength<=.001:
+		restore(cam,stock_fov,"ready/result, comfort, low tier or scene L");return ""
+	if cam.attributes!=original and cam.attributes!=physical:
+		restore(cam,stock_fov,"another camera attribute owner");return ""
+	var candidate:=plan(cam,view,tire,radius,width,pins,rack_focus,strength)
+	if not candidate.safe:
+		restore(cam,stock_fov,str(candidate.reason));return ""
+	var cap:float=candidate.cap_mm
+	var target_mm:float=candidate.target_mm
+	var deep:bool=candidate.deep
+	var label:String=candidate.label
+	var n:float=candidate.aperture_f
+	var depth:float=candidate.depth_m
 	var fresh:=not active
 	if fresh:cam.attributes=physical
 	# Returning to the original action-wide view restores its exact focal
@@ -93,7 +106,7 @@ func step(cam:Camera3D,dt:float,view:int,rolling:bool,enabled:bool,strength:floa
 		if cap>=24.0:optic.fit_focal_cap(cap)
 		else:optic.step(0.0,physical,target_mm,n,depth,deep,label,true)
 	cam.fov=optic.fov_degrees()
-	active=true;profile=label;fallback="";frame_cap_mm=cap;subject_count=subjects.size()
+	active=true;profile=label;fallback="";frame_cap_mm=cap;subject_count=int(candidate.subject_count)
 	return label
 func snapshot(cam:Camera3D)->Dictionary:
 	return {"requested":requested,"configured":configured,"active":active and cam.attributes==physical,"profile":profile,"fallback":fallback,"frame_cap_mm":frame_cap_mm,"subject_count":subject_count,"physical":optic.snapshot() if active else {},"actual_camera_fov":cam.fov,"authored_ev":log(baseline.exposure_aperture*baseline.exposure_aperture*baseline.exposure_shutter_speed*100.0/maxf(baseline.exposure_sensitivity,.01))/log(2.0) if is_instance_valid(baseline) else 0.0,"authored_resource_unchanged":not is_instance_valid(baseline) or (physical!=baseline and baseline_meter==Vector4(baseline.exposure_aperture,baseline.exposure_shutter_speed,baseline.exposure_sensitivity,baseline.exposure_multiplier))}

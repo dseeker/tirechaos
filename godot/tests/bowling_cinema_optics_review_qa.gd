@@ -7,6 +7,9 @@ var checks:=0
 var bad:=0
 var expected:=false
 var optics_samples:Dictionary={"SKATE":0,"FORMATION":0,"CHASE":0,"SELECTIVE":0}
+var policy_plans:Dictionary={"SKATE":0,"FORMATION":0,"CHASE":0,"SELECTIVE":0,"FALLBACK":0}
+var policy_plan_sane:=true
+var headless_unbound:=true
 var max_tele_mm:=0.0
 var min_tele_aperture:=9.0
 var finite_physical:=true
@@ -35,6 +38,22 @@ func cycle(g:TireTrials,next:int)->void:
 	check(g.camera_choice==next and g.drone_enabled==(next==1) and before==shot_state(g) and Engine.time_scale==scale,"actual C choice "+str(next)+" does not alter physics, score or time")
 func observe(g:TireTrials)->void:
 	var row:=g.bowling_optics.snapshot(g.camera)
+	if DisplayServer.get_name()=="headless":
+		# Released headless intentionally has no actual lens overlay. Never
+		# enable the runtime path artificially. Read-only geometry decision
+		# uses the same planner as real native, but is not active lens evidence.
+		headless_unbound=headless_unbound and g.lens_fx==null and not row.active and g.camera.attributes==null and not g._bowling_optics_allowed()
+		if expected:
+			var p:=g.bowling_optics.plan(g.camera,g.camera_choice,g.active_tire,g.selected_radius(),g.selected_width(),g.pins,g.camera_choice==2 and g.active_tire.position.x>5.,1.0)
+			if not p.safe:policy_plans.FALLBACK+=1
+			else:
+				policy_plan_sane=policy_plan_sane and is_finite(float(p.target_mm)) and p.target_mm<=p.cap_mm and p.depth_m>0. and p.subject_count>=1
+				if "SKATE" in str(p.label):policy_plans.SKATE+=1
+				elif "FORMATION" in str(p.label):policy_plans.FORMATION+=1
+				elif "CHASE" in str(p.label):
+					policy_plans.CHASE+=1
+					if not p.deep and p.target_mm>=45. and p.aperture_f<=4.2:policy_plans.SELECTIVE+=1
+		return
 	if not row.active:
 		inactive_preserved=inactive_preserved and g.camera.attributes==null
 		return
@@ -72,6 +91,17 @@ func open_card(index:int,path:String)->TireTrials:
 		if current_scene is TireTrials and current_scene.scene_file_path==path:return current_scene as TireTrials
 	check(false,"public game mode loads "+path)
 	return null
+func public_launch(g:TireTrials,target:float)->void:
+	# GolfTimingHUD is the actual visible manual-launch input; the legacy
+	# hidden sliders/shot button are NOT pressed directly by this route.
+	var timing:=g.timing_hud as GolfTimingHUD
+	check(is_instance_valid(timing) and timing.is_visible_in_tree() and timing.set_button.is_visible_in_tree() and not timing.set_button.disabled and not g.shot_button.visible,"actual visible timing HUD manual launch control")
+	if not is_instance_valid(timing):return
+	for i in 60:
+		if absf(g.power-target)<.01:break
+		press(g,KEY_W if g.power<target else KEY_S)
+	check(absf(g.power-target)<.01 and absf(timing.power_value-target)<.01 and absf(g.aim)<.01 and absf(g.offset)<.01,"actual public keys and timing HUD agree exact launch")
+	timing.set_button.pressed.emit()
 func run()->void:
 	var args:=OS.get_cmdline_user_args()
 	if "--execute-bowling-optics-qa" not in args:quit(2);return
@@ -102,9 +132,7 @@ func run()->void:
 	check(g.mode==TireTrials.Mode.BOWLING and g.state==TireTrials.State.AIM and g.pins.size()==10 and g.camera_choice==0 and g.camera.attributes==null and not g.bowling_optics.active,"real default Bowling ready, stock aiming geometry and C0")
 	check(g.bowling_optics.configured==expected,"actual optional camera attribute adapter selection")
 	var authored:=Vector4(g.trial_exposure.exposure_aperture,g.trial_exposure.exposure_shutter_speed,g.trial_exposure.exposure_sensitivity,g.trial_exposure.exposure_multiplier)
-	g.power_slider.value=12.;g.angle_slider.value=0.;g.offset_slider.value=0.
-	check(g.shot_button.is_visible_in_tree(),"actual public launch control")
-	g.shot_button.pressed.emit()
+	public_launch(g,12.)
 	check(g.state==TireTrials.State.ROLLING and is_instance_valid(g.active_tire),"actual controller accepted rolling launch")
 	physical_rows.append(shot_state(g))
 	await segment(g,24)
@@ -134,8 +162,12 @@ func run()->void:
 	check(not g.bowling_optics.active and g.camera.attributes==null,"result restores ordinary camera attributes")
 	check(Vector4(g.trial_exposure.exposure_aperture,g.trial_exposure.exposure_shutter_speed,g.trial_exposure.exposure_sensitivity,g.trial_exposure.exposure_multiplier)==authored,"actual authored world exposure resource untouched")
 	check(finite_physical and framing and ev_preserved and inactive_preserved,"actual safe finite focal/EV/frame guards and no feature when off")
-	if expected:check(optics_samples.SKATE>0 and optics_samples.FORMATION>0 and optics_samples.CHASE>0 and optics_samples.SELECTIVE>=3,"actual native optics resources in all three manual modes, selective physical chase")
-	else:check(optics_samples.SKATE+optics_samples.FORMATION+optics_samples.CHASE+optics_samples.SELECTIVE==0,"stock/negative session never binds optional lens")
+	if DisplayServer.get_name()=="headless":
+		check(headless_unbound and optics_samples.SKATE+optics_samples.FORMATION+optics_samples.CHASE+optics_samples.SELECTIVE==0,"headless actual optical overlay absent; no active camera attributes falsely claimed")
+		if expected:check(policy_plan_sane and policy_plans.SKATE>0 and policy_plans.FORMATION>0 and policy_plans.CHASE>0 and policy_plans.SELECTIVE>=3,"read-only policy from actual camera geometry supports wide, formation and potential selective chase, not native activation")
+	else:
+		if expected:check(optics_samples.SKATE>0 and optics_samples.FORMATION>0 and optics_samples.CHASE>0 and optics_samples.SELECTIVE>=3,"actual native optics resources in all three manual modes, selective physical chase")
+		else:check(optics_samples.SKATE+optics_samples.FORMATION+optics_samples.CHASE+optics_samples.SELECTIVE==0,"stock/negative session never binds optional lens")
 	var result:=g.last_result.duplicate(true)
 	var final_physical:=shot_state(g)
 	var digest:=JSON.stringify(physical_rows).sha256_text()
@@ -143,14 +175,13 @@ func run()->void:
 	if curling==null:quit(5);return
 	await ticks(4)
 	check(curling.mode==TireTrials.Mode.CURLING and not curling.bowling_optics.requested and not curling.bowling_optics.configured and curling.camera.attributes==null and curling.camera_choice==0,"actual Curling route untouched by Bowling-only switch")
-	curling.power_slider.value=6.5;curling.angle_slider.value=0.;curling.offset_slider.value=0.
-	curling.shot_button.pressed.emit();await ticks(12)
+	public_launch(curling,6.5);await ticks(12)
 	check(curling.state==TireTrials.State.ROLLING and curling.camera.attributes==null,"actual Curling rolling view keeps original lens")
 	var returning:=await open_card(2,"res://scenes/tire_bowling.tscn")
 	if returning==null:quit(6);return
 	await ticks(5)
 	check(returning.camera_choice==0 and returning.state==TireTrials.State.AIM and returning.camera.attributes==null and not returning.bowling_optics.active and is_equal_approx(Engine.time_scale,1.0),"actual back-and-forward public route restores initial C0 and normal time")
 	check(before==(FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"),"ordinary career save bytes unchanged")
-	print("BOWLING OPTICS ACTUAL ",JSON.stringify({"expected":expected,"policy":policy,"optics_samples":optics_samples,"max_tele_mm":max_tele_mm,"min_tele_aperture":min_tele_aperture,"final_result":result,"final_physical":final_physical,"actual_physical_rows":physical_rows.size(),"actual_physical_sha256":digest,"native_raster_proven":false,"checks":checks,"failures":bad}))
+	print("BOWLING OPTICS ACTUAL ",JSON.stringify({"expected":expected,"policy":policy,"actual_active_optics_samples":optics_samples,"headless_read_only_policy_plans":policy_plans,"headless_actual_overlay_unbound":headless_unbound,"max_tele_mm":max_tele_mm,"min_tele_aperture":min_tele_aperture,"final_result":result,"final_physical":final_physical,"actual_physical_rows":physical_rows.size(),"actual_physical_sha256":digest,"native_raster_proven":false,"checks":checks,"failures":bad}))
 	print("BOWLING OPTICS QA ",checks-bad,"/",checks)
 	quit(int(bad>0))
