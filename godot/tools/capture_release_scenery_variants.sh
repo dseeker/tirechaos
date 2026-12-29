@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exact actual native release-source takes. Never edits, accepts or publishes a trailer.
 set -euo pipefail
-TAG= SOURCE= RAW= SCENE= DEVICE=software VIEWS=skate,formation-drone,wide REQUIRE_SUN=0 QUALITY=3 ATMOSPHERE=0 STAGED=0
+TAG= SOURCE= RAW= SCENE= DEVICE=software VIEWS=skate,formation-drone,wide REQUIRE_SUN=0 QUALITY=3 ATMOSPHERE=0 STAGED=0 SOLAR=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --tag) TAG="$2"; shift 2;; --commit) SOURCE="$2"; shift 2;;
@@ -10,6 +10,7 @@ while [[ $# -gt 0 ]]; do
     --views) VIEWS="$2"; shift 2;;
     --require-sun) REQUIRE_SUN=1; shift;;
     --staged-vista) STAGED=1; shift;;
+    --solar-route) SOLAR=1; shift;;
     --quality) QUALITY="$2"; shift 2;;
     --atmosphere) ATMOSPHERE="$2"; shift 2;;
     *) echo "Unknown argument: $1" >&2; exit 2;;
@@ -22,7 +23,9 @@ done
 IFS=, read -ra CAMERAS <<< "$VIEWS"
 [[ $(printf "%s\n" "${CAMERAS[@]}" | sort -u | wc -l) == "${#CAMERAS[@]}" ]] || exit 2
 [[ "$STAGED" == 0 || ( "$SCENE" == everest && "$VIEWS" == wide ) ]] || exit 2
+[[ "$SOLAR" == 0 || ( "$SCENE" == irish && "$VIEWS" == skate && "$ATMOSPHERE" == 1 ) ]] || exit 2
 SUFFIX="";if [[ "$STAGED" == 1 ]];then SUFFIX=-staged;fi
+if [[ "$SOLAR" == 1 ]];then SUFFIX=-solar;fi
 [[ "$QUALITY" == 2 || "$QUALITY" == 3 ]] || exit 2
 [[ "$ATMOSPHERE" =~ ^[012]$ ]] || exit 2
 [[ ! -e "$RAW" ]] || { echo 'Do not overwrite a prior raw artifact' >&2; exit 2; }
@@ -130,6 +133,7 @@ esac
 if [[ "$ATMOSPHERE" != 0 && "$SCENE" != irish && "$SCENE" != everest ]];then echo "Released active source atmosphere pilot is only wired for Ireland/Everest";exit 2;fi
 if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
 if [[ "$STAGED" == 1 ]];then flags+=(--showcase-staged-vista);fi
+if [[ "$SOLAR" == 1 ]];then flags+=(--atmosphere-pilot-elevation=14 --atmosphere-pilot-analytic-only --showcase-require-sun --showcase-solar-route);fi
 printf '%s\n' "${flags[@]}" > "$RAW/requested-scene-profile.txt"
 failed=0
 for camera in "${CAMERAS[@]}";do
@@ -142,7 +146,7 @@ for camera in "${CAMERAS[@]}";do
   if [[ "$status" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/$take-route.log";then
     mkdir -p "$RAW/$take";printf '%s\n' 'headless route did not qualify; no native capture attempted' > "$RAW/$take/exit.txt";failed=1;continue
   fi
-  if ! python3 - "$proof/route-proof.json" "$SOURCE" "$TAG" "$SCENE" "$camera" "$STAGED" <<'PY'
+  if ! python3 - "$proof/route-proof.json" "$SOURCE" "$TAG" "$SCENE" "$camera" "$STAGED" "$SOLAR" <<'PY'
 import json,pathlib,sys,hashlib,math
 p=pathlib.Path(sys.argv[1]);q=json.loads(p.read_text());e=q['event'];frames=q['frames']
 assert q['source_commit']==sys.argv[2] and q['release_tag']==sys.argv[3] and q['world']==sys.argv[4] and q['camera_type']==sys.argv[5]
@@ -156,6 +160,10 @@ if q['staged']:
  assert q['expected_class']=='everest-vista' and x['data']['director']['camera']=='CLIFF REVEAL' and x['data']['director']['clearance_m']>22
  witness=q['staged_vista_witness'];assert witness['actual_vertical_drop_m']>20 and witness['actual_airborne_frames']>=34 and witness['camera_written'] is False and witness['target_written'] is False
 assert frames[0]['physics_tick']<=e['physics_tick']<=frames[-1]['physics_tick'] and frames[-1]['observation']['actual_path_m']-q['capture_start_path_m']>12
+if sys.argv[7]=='1':
+ assert q['solar_route'] is True and q['world']=='irish' and q['camera_type']=='skate'
+ witness=q['solar_route_witness']; gg=[r['observation']['solar_geometry'] for r in frames if r['observation']['solar_geometry']['visible'] is True]
+ assert len(gg)>=20 and len(gg)==witness['actual_geometric_direct_sun_frames'] and all(z['on_sensor'] and z['direct_geometry_clear'] and abs(z['solar_elevation_deg']-14)<.3 for z in gg)
 assert not (p.parent/'capture.json').exists()
 print('PASS exact natural source route only',x)
 PY

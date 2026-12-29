@@ -87,3 +87,41 @@ Cliff Reveal sample and actual body path must show >20m vertical drop and
 actual cadence, physical motion or lens witness fails. This staged vista
 is separate from actual named-target impact and from all natural scenery
 camera-pair footage. No marketing acceptance is inferred.
+
+## Separate low-sun Ireland Skate candidate (real source optics)
+
+```bash
+godot/tools/capture_release_scenery_variants.sh --tag v0.4.5-preview \
+  --commit a03888ca39db3a1d408dfcca55c02ece1f3dced8 \
+  --out /tmp/irish-skate-solar --scene irish --views skate \
+  --solar-route --device software --quality 3 --atmosphere 1
+```
+
+This is an explicitly selected **low-sun look**, not release default or a
+measured weather condition. The released atmosphere source has a real
+`--atmosphere-pilot-elevation=14` control: original azimuth retained, actual
+directional sunlight and source analytic sky set to a low elevation. It is
+not an overlay added during montage. Use `--atmosphere-pilot-analytic-only`
+for the actual released bounded sky shader. The actual legal natural SUV
+launch uses radial direction slider **260°** at the real mapped foothill
+start. Immutable source height screening estimates −6.26m over the first
+100m; this is only terrain screening, not actual motion qualification.
+
+Actual source Skate camera's low-eye offset points approximately 50° off route;
+this direction should place the released source sun near its field of view.
+No camera movement, model/target relocation, additional force or score is
+scripted. Independent headless geometry evaluates actual current camera
+projection, actual directional-light source UV/altitude, real collision ray
+and terrain clearance; headless lens overlay is disabled by released runtime,
+so this cannot attest actual flare. Native capture independently requires
+the runtime LensFX source geometric probes plus actual active sun and dirt
+uniforms for ≥20 frames, with actual source sun elevation ~14° and
+20+ independently clear direct-sun observations. This still requires visual
+review of actual pixels and artistic legibility; no claim based solely
+on shader activation.
+
+For a separate natural contrast shot in Ireland, keep the same mapped source
+assets but use `--scene irish --views formation-drone,wide --atmosphere 0`
+with the actual high landscape/drone director rather than this low-sun source
+profile. If any camera route is not genuinely qualified, no native pixels for
+that attempted camera. Do not combine source-light profiles as same-shot A/B.

@@ -95,6 +95,11 @@ def validate(path,tag,source,device):
         orbit=[r for r in fs if r['observation']['impact_active']]
         need(108<=len(orbit)<=125 and min(r['time_scale'] for r in orbit)<=.35 and abs(fs[-1]['time_scale']-1)<1e-8 and effects['depth_of_field']['active'],'actual released orbit/time/selective optic gate')
     if d.get('lens_sun_required') is True:need(effects['sun_flare']['active'] and effects['lens_dirt']['active'],'actual requested solar/dirt active gate')
+    if d.get('solar_route') is True:
+        witness=d['solar_route_witness']; geometry=[r['observation']['solar_geometry'] for r in fs]; visible=[g for g in geometry if g.get('visible') is True]
+        need(d['world']=='irish' and camera_type=='skate' and take=='scenery-motion' and d['staged'] is False and d['settings']['outdoor_atmosphere']==1 and '--atmosphere-pilot-elevation=14' in d['flags'] and witness['camera_written'] is False and witness['target_written'] is False,'actual legal Irish analytic low-sun source route identity')
+        need(len(visible)>=20 and len(visible)==witness['actual_geometric_direct_sun_frames'] and all(g['direct_geometry_clear'] is True and g['on_sensor'] is True and abs(g['solar_elevation_deg']-14)<.3 for g in visible),'actual geometric low-sun source angle/occlusion evidence missing')
+        need(effects['sun_flare']['active_frames']>=20 and effects['lens_dirt']['active_frames']>=20,'insufficient actual source solar flare/dirt native witnessed frames')
     requested=d.get('requested_visual_settings',{})
     if requested:
         quality=d['quality_actual'];actual=d['settings']
