@@ -62,3 +62,28 @@ Film/noise source effect readback is not proof of artistic quality. Do not
 present a natural scenery shot as a collision, nor a wide shot as close
 physical impact. User-facing package requires independently reviewed action,
 surface, Avalanche and trial footage; overlay shots alone are not a trailer.
+
+## Separate staged Everest vista candidate (not a natural launch)
+
+```bash
+godot/tools/capture_release_scenery_variants.sh --tag v0.4.5-preview \
+  --commit a03888ca39db3a1d408dfcca55c02ece1f3dced8 \
+  --out /tmp/everest-vista-staged --scene everest --views wide \
+  --staged-vista --device software --quality 3 --atmosphere 0
+```
+
+Actual source DEM audit identified candidate subject `(-100,3716.4,-45)`
+with incoming velocity `(-35,-15,0)` m/s. Immutable source ground at initial
+horizontal point is 3671.4m in local datum, ~45m clearance before tire radius.
+Source geometry's modeled gravity-only screening suggests uninterrupted falling
+over the rugged western slope for at least three seconds; this is preflight
+screening **not actual Jolt or rendering**. A real legal release first launches
+the eligible read-only monster truck tire, then the fixture stages only its
+declared initial transform/velocity/spin. No camera pose, target transform,
+score, force, time or light is imposed. The released automatic Cliff Reveal
+view remains in control. Actual source trace must contain a real air-moving
+Cliff Reveal sample and actual body path must show >20m vertical drop and
+≥34 genuine airborne frames. Rejected if any native source camera/framing,
+actual cadence, physical motion or lens witness fails. This staged vista
+is separate from actual named-target impact and from all natural scenery
+camera-pair footage. No marketing acceptance is inferred.

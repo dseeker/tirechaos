@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exact actual native release-source takes. Never edits, accepts or publishes a trailer.
 set -euo pipefail
-TAG= SOURCE= RAW= SCENE= DEVICE=software VIEWS=skate,formation-drone,wide REQUIRE_SUN=0 QUALITY=3 ATMOSPHERE=0
+TAG= SOURCE= RAW= SCENE= DEVICE=software VIEWS=skate,formation-drone,wide REQUIRE_SUN=0 QUALITY=3 ATMOSPHERE=0 STAGED=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --tag) TAG="$2"; shift 2;; --commit) SOURCE="$2"; shift 2;;
@@ -9,6 +9,7 @@ while [[ $# -gt 0 ]]; do
     --device) DEVICE="$2"; shift 2;;
     --views) VIEWS="$2"; shift 2;;
     --require-sun) REQUIRE_SUN=1; shift;;
+    --staged-vista) STAGED=1; shift;;
     --quality) QUALITY="$2"; shift 2;;
     --atmosphere) ATMOSPHERE="$2"; shift 2;;
     *) echo "Unknown argument: $1" >&2; exit 2;;
@@ -20,13 +21,15 @@ done
 [[ "$VIEWS" =~ ^(skate|formation-drone|wide)(,(skate|formation-drone|wide)){0,2}$ ]] || exit 2
 IFS=, read -ra CAMERAS <<< "$VIEWS"
 [[ $(printf "%s\n" "${CAMERAS[@]}" | sort -u | wc -l) == "${#CAMERAS[@]}" ]] || exit 2
+[[ "$STAGED" == 0 || ( "$SCENE" == everest && "$VIEWS" == wide ) ]] || exit 2
+SUFFIX="";if [[ "$STAGED" == 1 ]];then SUFFIX=-staged;fi
 [[ "$QUALITY" == 2 || "$QUALITY" == 3 ]] || exit 2
 [[ "$ATMOSPHERE" =~ ^[012]$ ]] || exit 2
 [[ ! -e "$RAW" ]] || { echo 'Do not overwrite a prior raw artifact' >&2; exit 2; }
 ROOT=$(git rev-parse --show-toplevel); cd "$ROOT"
 RAW=$(realpath -m "$RAW"); mkdir -p "$RAW"
 exec > >(tee "$RAW/wrapper.log") 2>&1
-PLANNED=(); for camera in "${CAMERAS[@]}";do PLANNED+=("scenery-$SCENE-$camera");done
+PLANNED=(); for camera in "${CAMERAS[@]}";do PLANNED+=("scenery-$SCENE-$camera$SUFFIX");done
 summary(){
   python3 - "$RAW" "$TAG" "$SOURCE" "${PLANNED[@]}" <<'PY'
 import json,pathlib,sys
@@ -126,10 +129,11 @@ case "$SCENE" in
 esac
 if [[ "$ATMOSPHERE" != 0 && "$SCENE" != irish && "$SCENE" != everest ]];then echo "Released active source atmosphere pilot is only wired for Ireland/Everest";exit 2;fi
 if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
+if [[ "$STAGED" == 1 ]];then flags+=(--showcase-staged-vista);fi
 printf '%s\n' "${flags[@]}" > "$RAW/requested-scene-profile.txt"
 failed=0
 for camera in "${CAMERAS[@]}";do
-  take="scenery-$SCENE-$camera"
+  take="scenery-$SCENE-$camera$SUFFIX"
   proof="$RAW/route-proof-$take"
   mkdir -p "$TMP/$take-proof/data" "$TMP/$take-proof/config" "$TMP/$take-proof/cache"
   status=0
@@ -138,16 +142,19 @@ for camera in "${CAMERAS[@]}";do
   if [[ "$status" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/$take-route.log";then
     mkdir -p "$RAW/$take";printf '%s\n' 'headless route did not qualify; no native capture attempted' > "$RAW/$take/exit.txt";failed=1;continue
   fi
-  if ! python3 - "$proof/route-proof.json" "$SOURCE" "$TAG" "$SCENE" "$camera" <<'PY'
+  if ! python3 - "$proof/route-proof.json" "$SOURCE" "$TAG" "$SCENE" "$camera" "$STAGED" <<'PY'
 import json,pathlib,sys,hashlib,math
 p=pathlib.Path(sys.argv[1]);q=json.loads(p.read_text());e=q['event'];frames=q['frames']
 assert q['source_commit']==sys.argv[2] and q['release_tag']==sys.argv[3] and q['world']==sys.argv[4] and q['camera_type']==sys.argv[5]
-assert q['diagnostics']['headless_route_only'] is True and q['technical_gate_passed'] is False and q['staged'] is False and not q['diagnostics']['errors']
+assert q['diagnostics']['headless_route_only'] is True and q['technical_gate_passed'] is False and q['staged'] is (sys.argv[6]=='1') and not q['diagnostics']['errors']
 assert len(frames)==150 and all(b['physics_tick']>a['physics_tick'] for a,b in zip(frames,frames[1:]))
 raw=p.parent/q['trace']['path'];assert hashlib.sha256(raw.read_bytes()).hexdigest()==q['trace']['sha256']
 events=[json.loads(line) for line in raw.read_text().splitlines() if line.strip()]
 x=next(x for x in events if x['seq']==e['seq'] and x['physics_tick']==e['physics_tick'] and x['event']==e['name'])
-assert x['event']=='sample' and (math.sqrt(sum(v*v for v in x['data']['velocity'])) if 'velocity' in x['data'] else x['data']['speed'])>=8
+assert x['event']=='sample' and (math.sqrt(sum(v*v for v in x['data']['velocity'])) if 'velocity' in x['data'] else x['data']['speed'])>=(20 if q['staged'] else 8)
+if q['staged']:
+ assert q['expected_class']=='everest-vista' and x['data']['director']['camera']=='CLIFF REVEAL' and x['data']['director']['clearance_m']>22
+ witness=q['staged_vista_witness'];assert witness['actual_vertical_drop_m']>20 and witness['actual_airborne_frames']>=34 and witness['camera_written'] is False and witness['target_written'] is False
 assert frames[0]['physics_tick']<=e['physics_tick']<=frames[-1]['physics_tick'] and frames[-1]['observation']['actual_path_m']-q['capture_start_path_m']>12
 assert not (p.parent/'capture.json').exists()
 print('PASS exact natural source route only',x)

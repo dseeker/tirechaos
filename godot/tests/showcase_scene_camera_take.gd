@@ -42,6 +42,8 @@ var request_film_look:=false
 var request_contact_shadows:=false
 var requested_atmosphere:=0
 var require_sun:=false
+var staged_vista:=false
+var staged_witness:Dictionary={}
 var actual_quality:Dictionary={}
 func _initialize()->void:call_deferred("run")
 func require(ok:bool,msg:String)->bool:
@@ -94,15 +96,34 @@ func setup()->bool:
 		var p:=CareerProgress.new();var n:=4 if region=="swiss" else 5
 		for i in n:
 			p.clean_stars[i]=2;p.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
-		p.selected_tire="suv" if n==4 else "tractor"
-		g.use_profile(p,CareerProgress.Mode.CAREER,true);await ticks(6)
+		p.selected_tire="suv" if n==4 else ("monster_truck" if staged_vista else "tractor")
+		if staged_vista:
+			p.clean_stars=[3,3,3,3,3,3];p.clean_scores=[2000,3000,3500,4000,5000,6000];p.mastery_stars=[3,3,3,3,3,3]
+			p.records["mastery:irish_meadows:quarry_loader"]={"clears":1,"best_stars":2};p.records["mastery:irish_meadows:mining_truck"]={"clears":1,"best_stars":3}
+		g.use_profile(p,CareerProgress.Mode.MASTERY if staged_vista else CareerProgress.Mode.CAREER,true);await ticks(6)
 		if not require(g.state=="READY" and g.career.read_only and g.selected_tire_id==p.selected_tire,"Actual geographic read-only eligible tire setup"):return false
 		if n==4:
 			if not require(g.select_release(3),"Actual Swiss released ridge selection"):return false
 			await ticks(3)
 		tire_id=p.selected_tire;seed_value=62002;world_profile=g.world.get_script().resource_path;cam=g.director;key_c(1 if camera_type=="formation-drone" else (0 if camera_type=="wide" else 3))
-		if not require(g.launch(14. if n==4 else 10.,225. if n==4 else 90.),"Actual natural geographic launch"):return false
+		if not require(g.launch(8. if staged_vista else (14. if n==4 else 10.),270. if staged_vista else (225. if n==4 else 90.)),"Actual legal geographic launch"):return false
 		spec=g.spec
+		if staged_vista:
+			# Separate disclosed staged shot candidate from immutable source DEM audit.
+			# Only the tire initial state is staged; never move any target or camera.
+			var pos:=Vector3(-100.,3716.4,-45.);var velocity:=Vector3(-35.,-15.,0.);var direction:=Vector3.LEFT
+			var initial_clearance:=pos.y-float(g.world.height(pos.x,pos.z))-float(spec.radius)
+			var projected:Array=[];var minimum:=INF
+			for i in 7:
+				var t:=float(i)*.5;var q:=pos+velocity*t+Vector3.DOWN*(.5*9.82*t*t)
+				var clearance:=q.y-float(g.world.height(q.x,q.z))-float(spec.radius);minimum=minf(minimum,clearance);projected.append([t,clearance])
+			if not require(initial_clearance>maxf(22.,float(spec.radius)*10.) and minimum>22. and velocity.length()>20. and velocity.y<-10. and g.stage_score==0 and g.hit_ids.is_empty(),"Actual DEM screened airborne initial route with no score or hit fabrication"):return false
+			var basis:=Basis(direction,deg_to_rad(13.))*Basis(Vector3.UP,PI)
+			var spin:=basis.z*(-CareerLaunchProfile.launch_spin(35.,float(spec.radius)))+direction*3.0+Vector3.UP*1.2
+			var actor:RigidBody3D=g.tire;actor.freeze=true;actor.global_transform=Transform3D(basis,pos);g.last_position=pos
+			g.world.request_chunks(pos,velocity);g.targets.sync(pos);g.director.start_measurement(actor)
+			actor.freeze=false;actor.linear_velocity=velocity;actor.angular_velocity=spin;actor.sleeping=false
+			staged_witness={"source_dem":"res://assets/elevation/everest/everest_dem_30m.tres","initial_clearance_m":initial_clearance,"projected_unvalidated_gravity_screen":projected,"actual_initial_position":vec(actor.global_position),"actual_initial_velocity":vec(actor.linear_velocity),"actual_initial_spin":vec(actor.angular_velocity),"scene_staged":true,"camera_written":false,"target_written":false,"ground_fidelity":"actual released immutable geographic DEM"}
 	else:
 		var index:=REGIONS.find(region)-1;var p:CareerProgress=g.career.progress
 		p.clean_stars=[3,3,3,3,3,3];p.clean_scores=[2000,3000,3500,4000,4500,5000];p.mastery_stars=[3,3,3,3,3,3]
@@ -121,7 +142,7 @@ func setup()->bool:
 		await process_frame
 		if not running():break
 		if not is_instance_valid(body):break
-		if path_m()<15. or body.linear_velocity.length()<8.:continue
+		if (not staged_vista and path_m()<15.) or body.linear_velocity.length()<(20. if staged_vista else 8.):continue
 		var fit:=Fit.projected(cam,body.global_position,body.global_basis,float(spec.radius),float(spec.width))
 		if fit.full and fit.bounds.size.y>=(.018 if camera_type=="wide" else .08) and fit.bounds.size.y<=.84 and camera_selection_ok() and (camera_type!="wide" or not geography() or current_camera()=="CLIFF REVEAL"):
 			start_pose=pose(body);start_velocity=vec(body.linear_velocity);start_path=path_m();return true
@@ -137,7 +158,7 @@ func trace_events()->Array[Dictionary]:
 	return a
 func save_report(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"actual_experimental_state":ExperimentalFeatures.snapshot(root.get_node("PlayerSettings").experimental_values),"actual_world_preview_flags":WorldPreviewProfile.selected(),"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"wide_auto_vista":camera_type=="wide" and geography(),"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":false,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
+	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"actual_experimental_state":ExperimentalFeatures.snapshot(root.get_node("PlayerSettings").experimental_values),"actual_world_preview_flags":WorldPreviewProfile.selected(),"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"wide_auto_vista":camera_type=="wide" and geography(),"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":staged_vista,"staged_vista_witness":staged_witness,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"everest-vista" if staged_vista else "scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
 	var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 	if f!=null:f.store_string(JSON.stringify(d,"\t")+"\n");f.close()
 	else:errors.append("report write error")
@@ -148,7 +169,7 @@ func save_report(code:int)->void:
 func capture_row(i:int)->bool:
 	if not require(running() and is_instance_valid(body) and camera_selection_ok(),"Natural run/camera ended or changed"):return false
 	var fit:=Fit.projected(cam,body.global_position,body.global_basis,float(spec.radius),float(spec.width));var q:=PhysicsRayQueryParameters3D.create(cam.global_position,body.global_position,1|2|4,[body.get_rid()]);var clear:=body.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
-	var row:Dictionary={"index":i,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"time_scale":Engine.time_scale,"camera_pose":[vec(cam.global_position),vec(cam.global_basis.x),vec(cam.global_basis.y),vec(cam.global_basis.z)],"camera_fov":cam.fov,"observation":{"position":vec(body.global_position),"speed_mps":body.linear_velocity.length(),"velocity":vec(body.linear_velocity),"spin":vec(body.angular_velocity),"full_frame":fit.full,"height_ratio":fit.bounds.size.y,"line_clear":clear,"camera_actual":current_camera(),"camera_clearance_m":cam.global_position.y-height_at(cam.global_position),"actual_path_m":path_m(),"actual_score":score()},"lens_effects":LensObserver.read(cam,fx,optics())}
+	var row:Dictionary={"index":i,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"time_scale":Engine.time_scale,"camera_pose":[vec(cam.global_position),vec(cam.global_basis.x),vec(cam.global_basis.y),vec(cam.global_basis.z)],"camera_fov":cam.fov,"observation":{"position":vec(body.global_position),"speed_mps":body.linear_velocity.length(),"velocity":vec(body.linear_velocity),"spin":vec(body.angular_velocity),"full_frame":fit.full,"height_ratio":fit.bounds.size.y,"line_clear":clear,"camera_actual":current_camera(),"camera_clearance_m":cam.global_position.y-height_at(cam.global_position),"actual_path_m":path_m(),"actual_score":score(),"actual_tire_clearance_m":body.global_position.y-height_at(body.global_position)-float(spec.radius)},"lens_effects":LensObserver.read(cam,fx,optics())}
 	if not route_only:
 		var im:=root.get_texture().get_image();var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME);var primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		if not require(im!=null and not im.is_empty() and im.get_size()==Vector2i(1280,720) and draws>0 and primitives>0,"Actual 720p native frame has draw counters"):return false
@@ -175,9 +196,16 @@ func verify()->bool:
 		var d:Dictionary=e.get("data",{});var speed:=float(d.get("speed",0.))
 		if d.has("velocity"):
 			var v:Array=d.velocity;speed=Vector3(v[0],v[1],v[2]).length()
-		if speed>=8.:
+		if speed>=8. and (not staged_vista or (speed>=20. and str(d.get("director",{}).get("camera",""))=="CLIFF REVEAL" and float(d.get("director",{}).get("clearance_m",0.))>22.)):
 			event={"seq":int(e.seq),"physics_tick":int(e.physics_tick),"name":"sample"};break
 	require(not event.is_empty(),"Actual runtime movement sample in captured frame window")
+	if staged_vista:
+		var start_y:float=rows.front().observation.position[1];var min_y:=start_y;var air:=0
+		for row in rows:
+			min_y=minf(min_y,float(row.observation.position[1]))
+			if row.observation.actual_tire_clearance_m>22. and row.observation.velocity[1]<-10.:air+=1
+		staged_witness["actual_vertical_drop_m"]=start_y-min_y;staged_witness["actual_airborne_frames"]=air
+		require(start_y-min_y>20. and air>=34,"Actual staged tire falls >20 m over measured terrain with real clear airborne frames")
 	if not route_only:
 		require(clock.complete(N) and uniq.size()>=147 and full>=113 and close>=90 and safe>=135 and expected>=(34 if camera_type=="wide" and geography() else 135),"Actual 5s native clock/no duplicate frames/whole subject/true selected camera gates")
 		if camera_type=="wide":require(not LensObserver.aggregate(rows).depth_of_field.active,"Actual wide take remains deep focus rather than faked bokeh")
@@ -201,9 +229,11 @@ func run()->void:
 		elif a=="--showcase-contact-shadows":request_contact_shadows=true
 		elif a.begins_with("--showcase-atmosphere="):requested_atmosphere=a.trim_prefix("--showcase-atmosphere=").to_int()
 		elif a=="--showcase-require-sun":require_sun=true
+		elif a=="--showcase-staged-vista":staged_vista=true
 		elif a.begins_with("--"):flags.append(a)
 	if region not in REGIONS or camera_type not in ["formation-drone","skate","wide"] or requested_quality not in [2,3] or requested_atmosphere not in [0,1,2] or source.length()!=40 or release_tag.is_empty() or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or "--v04-world-preview" not in flags or "--baseline-world-preview" in flags or "--trace-stride=1" not in flags or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:
 		printerr("Exact source metadata, released world, real explicit scenery camera route required");quit(2);return
+	if staged_vista and (region!="everest" or camera_type!="wide"):printerr("Staged vista supports only exact Everest auto wide");quit(2);return
 	if not lab() and not geography() and "--capture-mode" not in flags:printerr("Ordinary read-only career capture flag required");quit(2);return
 	if route_only!=(DisplayServer.get_name()=="headless") or (not route_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan")):quit(2);return
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return

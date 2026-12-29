@@ -25,8 +25,8 @@ def validate(path,tag,source,device):
     need(d.get('renderer')=='forward_plus' and d.get('driver')=='vulkan' and d.get('adapter'),'actual native renderer missing')
     if device=='software':need(re.search(r'llvmpipe|lavapipe',d['adapter'],re.I),'actual software adapter missing')
     need(d.get('engine','').startswith('4.8') and d.get('fps')==30 and d.get('frame_size')==[1280,720],'wrong engine/native frame schedule')
-    take=d.get('expected_class');need(take in ('everest-impact','scenery-motion'),'unsupported take class')
-    need(d.get('availability')=='released' and d.get('staged') is (take=='everest-impact') and len(d.get('initial_pose',[]))==4 and len(d.get('initial_velocity',[]))==3,'actual staged/natural initial witness missing')
+    take=d.get('expected_class');need(take in ('everest-impact','scenery-motion','everest-vista'),'unsupported take class')
+    need(d.get('availability')=='released' and d.get('staged') is (take in ('everest-impact','everest-vista')) and len(d.get('initial_pose',[]))==4 and len(d.get('initial_velocity',[]))==3,'actual staged/natural initial witness missing')
     for key in ('quality','scene','world','tire','camera'):need(type(d.get(key)) is str and d[key],f'missing actual setting {key}')
     need(type(d.get('seed')) is int and '--v04-world-preview' in d.get('flags',[]) and '--baseline-world-preview' not in d['flags'],'wrong source release settings')
     fs=d['frames']; need(len(fs)==150,'incomplete frame sequence'); unique=set(); prev=None
@@ -60,7 +60,13 @@ def validate(path,tag,source,device):
     if take=='everest-impact':need(q['name']=='physical_target_hit' and e.get('id')=='EVEREST-TARGET-1474' and e.get('source')=='tire' and e.get('speed_mps',0)>=25 and e.get('normal_impulse_ns',0)>0,'not actual named high-speed solver impact')
     else:
         velocity=e.get('velocity');speed=math.sqrt(sum(x*x for x in velocity)) if isinstance(velocity,list) and len(velocity)==3 else e.get('speed',0)
-        need(q['name']=='sample' and speed>=8,'not actual natural high-speed movement sample')
+        need(q['name']=='sample' and speed>=(20 if take=='everest-vista' else 8),'not actual high-speed movement sample')
+        if take=='everest-vista':
+            witness=d['staged_vista_witness']; director=e['director']
+            need(d['world']=='everest' and d['camera_type']=='wide' and director['camera']=='CLIFF REVEAL' and director['clearance_m']>22 and witness['camera_written'] is False and witness['target_written'] is False and witness['initial_clearance_m']>22,'staged genuine automatic vista source witness missing')
+            drop=fs[0]['observation']['position'][1]-min(r['observation']['position'][1] for r in fs)
+            air=sum(r['observation']['actual_tire_clearance_m']>22 and r['observation']['velocity'][1]<-10 for r in fs)
+            need(drop>20 and air>=34 and abs(drop-witness['actual_vertical_drop_m'])<1e-5 and air==witness['actual_airborne_frames'],'actual staged airborne body evidence missing')
         need(fs[-1]['observation']['actual_path_m']-d['capture_start_path_m']>12 and len(d.get('capture_start_pose',[]))==4,'actual natural mid-route distance witness missing')
     full=sum(x['observation']['full_frame'] and x['observation']['line_clear'] for x in fs)
     close=sum((.12 if take=='everest-impact' else (.018 if d.get('camera_type')=='wide' else .08))<=x['observation']['height_ratio']<=.9 for x in fs)
@@ -82,7 +88,7 @@ def validate(path,tag,source,device):
         need(sum((r['observation'].get('camera_view',expected)==expected if take=='everest-impact' else True) and r['observation']['camera_actual']==name for r in fs)>=135,'actual requested camera view mismatch')
         if camera_type=='skate':need(effects['distortion']['active'] and effects['chromatic_aberration']['active'],'actual skate lens uniforms absent')
     elif camera_type=='wide':
-        need(take=='scenery-motion' and not effects['depth_of_field']['active'],'wide requires actual scenery and deep-focus lens')
+        need(take in ('scenery-motion','everest-vista') and not effects['depth_of_field']['active'],'wide requires actual scenery and deep-focus lens')
         geography=d['world'] in ('swiss','everest'); wanted='CLIFF REVEAL' if geography else ('OVERHEAD' if d['world']=='industrial' else 'DRONE')
         need(bool(d.get('wide_auto_vista'))==geography and sum(r['observation']['camera_actual']==wanted for r in fs)>=(34 if geography else 135),'actual wide source view not witnessed')
     else:
@@ -93,8 +99,8 @@ def validate(path,tag,source,device):
     if requested:
         quality=d['quality_actual'];actual=d['settings']
         for k in ('quality','film_look','contact_shadows','outdoor_atmosphere'):need(actual.get(k)==requested[k],'actual released visual setting not retained: '+k)
-        if requested.get('contact_shadows') is True:need((take!='everest-impact' or quality.get('actual_surveyed_cinema_lighting') is True) and quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native surveyed lighting/contact shadow did not bind')
-        if requested.get('outdoor_atmosphere',0)>0:need(quality.get('actual_atmosphere_node') is True and (take!='everest-impact' or quality.get('actual_survey_sun_occlusion') is False),'actual atmosphere/solar source state mismatch')
+        if requested.get('contact_shadows') is True:need((take not in ('everest-impact','everest-vista') or quality.get('actual_surveyed_cinema_lighting') is True) and quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native surveyed lighting/contact shadow did not bind')
+        if requested.get('outdoor_atmosphere',0)>0:need(quality.get('actual_atmosphere_node') is True and (take not in ('everest-impact','everest-vista') or quality.get('actual_survey_sun_occlusion') is False),'actual atmosphere/solar source state mismatch')
         if requested.get('textured_surface') is True:need(any(r['observation'].get('textured_snow',{}).get('enabled') is True and r['observation']['textured_snow'].get('particle_geometry')=='quad atlas' and r['observation']['textured_snow'].get('visible_powder',0)+r['observation']['textured_snow'].get('visible_grains',0)>0 for r in fs),'actual active textured snow particles missing')
         if requested.get('photogrammetry_detail') is True:
             scan=d['route_witness']['actual_scan_target']
