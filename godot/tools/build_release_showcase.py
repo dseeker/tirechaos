@@ -77,11 +77,13 @@ def transform(value,label):
 def camera_review(capture,take):
     kind=capture.get("camera_type")
     need(kind in CAMERA_TYPES and take.get("camera_type")==kind,"unverified actual camera category")
-    name=capture["camera"].lower()
-    labels={"skate":("skate","action"),"formation-drone":("formation","drone"),
-            "impact-orbit":("impact","orbit"),"wide":("wide","aerial","vista"),
-            "close-follow":("close","chase","follow")}
-    need(any(x in name for x in labels[kind]),"camera category disagrees with actual source camera")
+    name=capture["camera"].lower().replace("_"," ").replace("-"," ")
+    labels={"skate":("skate",),"formation-drone":("formation",),
+            "impact-orbit":("impact orbit","moving impact","wildlife orbit"),
+            "wide":("wide","aerial","vista","cliff reveal","field overview","top down","field side","overhead","snow slab release","drone"),
+            "close-follow":("close","chase","follow","descent","airborne tumble")}
+    matched=any(x in name for x in labels[kind])
+    need(matched and not (kind=="wide" and "formation" in name),"camera category disagrees with actual source camera")
     effects=capture.get("lens_effects",{});review=take["review"].get("lens_effects",{})
     need(isinstance(effects,dict) and set(effects)==LENS_EFFECTS and isinstance(review,dict) and set(review)==LENS_EFFECTS,"actual lens and visual review coverage must be recorded")
     for effect in LENS_EFFECTS:

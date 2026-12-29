@@ -55,6 +55,14 @@ class Policy(unittest.TestCase):
         with self.assertRaises(s.Rejected):s.camera_review(c,t)
         c["lens_effects"]["sun_flare"].update(implemented=True,active=True,value=.4)
         self.assertEqual(s.camera_review(c,t)[0],"skate")
+    def test_released_wide_alias_and_not_fake_formation(self):
+        for label in ("DRONE","OVERHEAD","CLIFF REVEAL","FIELD OVERVIEW","TOP DOWN","FIELD SIDE","SNOW SLAB RELEASE"):
+            c,t=self.camera_fixture("wide",label)
+            self.assertEqual(s.camera_review(c,t)[0],"wide")
+        c,t=self.camera_fixture("formation-drone","DRONE")
+        with self.assertRaises(s.Rejected):s.camera_review(c,t)
+        c,t=self.camera_fixture("wide","FORMATION DRONE")
+        with self.assertRaises(s.Rejected):s.camera_review(c,t)
     def test_camera_coverage_and_visible_effect(self):
         takes=[]
         for i,(kind,label) in enumerate([("skate","Skate"),("formation-drone","Formation Drone"),("impact-orbit","Impact Orbit"),("wide","Wide")]):
