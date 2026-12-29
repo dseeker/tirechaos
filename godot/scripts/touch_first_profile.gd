@@ -47,3 +47,6 @@ static func target_metrics(owner:Node)->Dictionary:
 				scale=minf(pixels.x/logical.x,pixels.y/logical.y)/dpi
 				source="native-window-points"
 	return {"logical_size":logical,"point_per_logical":scale,"source":source,"minimum_logical":maxf(44.0,ceilf(44.0/maxf(0.01,scale)))}
+
+static func map_gestures_requested()->bool:
+	return ExperimentalFeatures.runtime_requested(&"touch_first_controls") and "--no-touch-map-gestures" not in OS.get_cmdline_user_args()

@@ -13,6 +13,9 @@ var _scroll_drag_events:=0
 var _scroll_distance:=0.0
 var _charge:WeakRef
 var _finger:=-1
+var _secondary_finger:=-1
+var _map_pair_cancellations:=0
+var _map_secondary_claims:=0
 var _origin:=Vector2.ZERO
 var _last:=Vector2.ZERO
 var _dragged:=false
@@ -221,6 +224,10 @@ func _input(event:InputEvent)->void:
 		elif _web_touch_cancel.consume_actual_release(event.index):
 			# Match the genuine DOM cancel to exactly this actual engine release,
 			# not a next touch or any unrelated owner. Native input unchanged.
+			if _custom_owner and _secondary_finger>=0 and event.index in [_finger,_secondary_finger]:
+				_web_cancelled_custom+=1
+				_cancel_map_pair(event.index)
+				get_viewport().set_input_as_handled();return
 			if _blocked_fingers.has(event.index):
 				_blocked_fingers.erase(event.index)
 				_web_cancelled_blocked+=1
@@ -236,6 +243,12 @@ func _input(event:InputEvent)->void:
 				_cancel()
 				get_viewport().set_input_as_handled();return
 			_web_cancelled_unowned+=1
+	# iOS reports real canceled touches with position (-1,-1). Terminate
+	# only this custom owner before any coordinate conversion or selection.
+	if event is InputEventScreenTouch and not event.pressed and event.canceled and _custom_owner and event.index in [_finger,_secondary_finger]:
+		if _secondary_finger>=0:_cancel_map_pair(event.index)
+		else:_cancel()
+		get_viewport().set_input_as_handled();return
 	if _blocked_fingers.has(event.index):
 		if event is InputEventScreenTouch and not event.pressed:_blocked_fingers.erase(event.index)
 		get_viewport().set_input_as_handled();return
@@ -248,20 +261,39 @@ func _input(event:InputEvent)->void:
 			if event is InputEventScreenTouch and not event.pressed:_finish_world.call_deferred(event.index)
 			return
 	if _finger<0:return
-	if event.index!=_finger:
-		if event is InputEventScreenTouch and event.pressed:_blocked_fingers[event.index]=true
-		get_viewport().set_input_as_handled();return
 	var control:=_control()
 	if not _valid(control) or _modal_id!=_modal_identity():
 		_cancel()
 		get_viewport().set_input_as_handled();return
 	var local:Vector2=control.get_global_transform_with_canvas().affine_inverse()*event.position
+	if event.index!=_finger:
+		# Only the explicitly map-owned second finger may enter the same
+		# gesture; all other indexed owners remain blocked as before.
+		if _custom_owner and event.index==_secondary_finger:
+			if event is InputEventScreenTouch and not event.pressed and event.canceled:
+				_cancel_map_pair(event.index)
+			elif control.has_method("touch_review_secondary_continue"):
+				control.touch_review_secondary_continue(event,local)
+				if event is InputEventScreenTouch and not event.pressed:_secondary_finger=-1
+			get_viewport().set_input_as_handled();return
+		if _custom_owner and _secondary_finger<0 and event is InputEventScreenTouch and event.pressed and not event.canceled and control.has_method("touch_review_secondary_begin"):
+			if _visible_touch_point(control,event.position) and control.touch_review_secondary_begin(event.index,local):
+				_secondary_finger=event.index
+				_map_secondary_claims+=1
+				get_viewport().set_input_as_handled();return
+			elif control.has_method("touch_review_secondary_rejected"):control.touch_review_secondary_rejected()
+		if event is InputEventScreenTouch and event.pressed:_blocked_fingers[event.index]=true
+		get_viewport().set_input_as_handled();return
 	if _custom_owner:
 		if not control.has_method("touch_review_active") or not control.touch_review_active():
 			_cancel()
+		elif event is InputEventScreenTouch and not event.pressed and event.canceled and _secondary_finger>=0:
+			_cancel_map_pair(event.index)
 		else:
 			control.touch_review_continue(event,local)
-			if event is InputEventScreenTouch and not event.pressed:_clear_capture()
+			if event is InputEventScreenTouch and not event.pressed:
+				if _secondary_finger>=0:_blocked_fingers[_secondary_finger]=true
+				_clear_capture()
 		get_viewport().set_input_as_handled();return
 	if event is InputEventScreenDrag:
 		_last=event.position
@@ -321,6 +353,7 @@ func _slider(control:Slider,point:Vector2)->void:
 
 func _clear_capture()->void:
 	_finger=-1
+	_secondary_finger=-1
 	_target=null
 	_scroll=null
 	_scroll_active=false
@@ -328,8 +361,21 @@ func _clear_capture()->void:
 	_dragged=false
 	_custom_owner=false
 
+func _cancel_map_pair(released:int)->void:
+	# A native canceled or matched genuine DOM-canceled member terminates
+	# that pair only. Suppress the still-held partner until its own release;
+	# it cannot activate a control after the map commits its last view.
+	if _finger>=0 and _finger!=released:_blocked_fingers[_finger]=true
+	if _secondary_finger>=0 and _secondary_finger!=released:_blocked_fingers[_secondary_finger]=true
+	_secondary_finger=-1
+	_map_pair_cancellations+=1
+	_cancel()
+
 func _cancel()->void:
 	if _finger<0:return
+	if _secondary_finger>=0:
+		_blocked_fingers[_secondary_finger]=true
+		_blocked_fingers[_finger]=true
 	var charge:=_ref(_charge) as GolfTimingHUD
 	if is_instance_valid(charge):charge._cancel_charge()
 	var control:=_control()
@@ -419,7 +465,7 @@ func _close_choices()->void:
 	_choice_scene=null
 
 func snapshot()->Dictionary:
-	var row:Dictionary={"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance}
+	var row:Dictionary={"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"secondary_finger":_secondary_finger,"map_secondary_claims":_map_secondary_claims,"map_pair_cancellations":_map_pair_cancellations,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance}
 	if _web_touch_cancel!=null:
 		var transport:Dictionary=_web_touch_cancel.snapshot()
 		transport["matched_owned"]=_web_cancelled_blocked+_web_cancelled_world+_web_cancelled_custom+_web_cancelled_gui
@@ -539,3 +585,11 @@ func _cancel_world()->void:
 	_world_finger=-1;_world_owner=null
 	if is_instance_valid(owner) and owner.has_method("touch_review_cancel_world"):owner.touch_review_cancel_world()
 
+
+func _visible_touch_point(control:Control,point:Vector2)->bool:
+	var area:=control.get_global_rect().intersection(get_viewport().get_visible_rect())
+	var parent:=control.get_parent()
+	while is_instance_valid(parent):
+		if parent is Control and (parent.clip_contents or parent is ScrollContainer):area=area.intersection(parent.get_global_rect())
+		parent=parent.get_parent()
+	return area.has_point(point)
