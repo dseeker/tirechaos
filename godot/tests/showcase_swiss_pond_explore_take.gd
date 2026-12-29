@@ -152,6 +152,12 @@ func run()->void:
 	g=load("res://scenes/swiss_nextgen_stage.tscn").instantiate();root.add_child(g);current_scene=g;await ticks(12)
 	if not need(g.career==explore_runtime and not has_meta("swiss_stage_runtime"),"Actual Swiss source consumes exploration runtime carry"):finish(4);return
 	if not need(g.state=="READY" and g.career.exploring() and g.career.read_only and g.world.ponds.size()==4 and g.selected_tire_id=="suv","Actual public free-explore eligible surveyed stage and four authored ponds"):finish(4);return
+	# The source exploration scene opens its map panel on ready. Close it
+	# through the actual public F7 handler before its modal input gate can
+	# consume the subsequent genuine heading and camera controls.
+	if not need(is_instance_valid(g.exploration_panel) and g.exploration_panel.visible,"Actual exploration map initially open"):finish(4);return
+	var close_key:=InputEventKey.new();close_key.keycode=KEY_F7;close_key.pressed=true;g._unhandled_input(close_key)
+	if not need(not g.exploration_panel.visible,"Actual public F7 closed map before driving input"):finish(4);return
 	var bank:=choose_bank()
 	if not need(not bank.is_empty(),"Actual source dry safe downhill bank candidate"):finish(4);return
 	var desired:float=bank.heading
