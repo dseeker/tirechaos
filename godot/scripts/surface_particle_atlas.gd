@@ -19,12 +19,16 @@ static func enabled()->bool:return ExperimentalFeatures.runtime_requested(&"surf
 static func rolling_fine_dust_hybrid_requested()->bool:
 	var args:=OS.get_cmdline_user_args()
 	return enabled() and args.has("--rolling-fine-dust-hybrid") and not args.has("--no-rolling-fine-dust-hybrid")
-static func quad(row:int,web:bool,opacity:float=1.,proximity:float=.10)->QuadMesh:
+# Separate dry granular readability experiment; old hybrid and its negative remain exact.
+static func rolling_granular_spray_requested()->bool:
+	var args:=OS.get_cmdline_user_args()
+	return rolling_fine_dust_hybrid_requested() and args.has("--rolling-granular-spray") and not args.has("--no-rolling-granular-spray")
+static func quad(row:int,web:bool,opacity:float=1.,proximity:float=.10,granular_spray:=false)->QuadMesh:
 	var q:=QuadMesh.new();q.size=Vector2.ONE
 	var mat:=ShaderMaterial.new()
 	var cloud:=row in [DUST,SNOW_POWDER,WATER_MIST,DARK_SMOKE]
 	if cloud:mat.shader=preload("res://shaders/surface_contact_cloud_web.gdshader") if web else preload("res://shaders/surface_contact_cloud.gdshader")
-	else:mat.shader=preload("res://shaders/surface_contact_particle_web.gdshader") if web else preload("res://shaders/surface_contact_particle.gdshader")
+	else:mat.shader=preload("res://shaders/surface_contact_particle_web.gdshader") if web else (preload("res://shaders/surface_contact_granular_particle.gdshader") if granular_spray and row in [GRASS_BLADE,DRY_SOIL] else preload("res://shaders/surface_contact_particle.gdshader"))
 	mat.set_shader_parameter("particle_atlas",preload("res://assets/surface_fx/contact_atlas.png"))
 	mat.set_shader_parameter("atlas_row",row);mat.set_shader_parameter("opacity_scale",opacity)
 	if not web:mat.set_shader_parameter("proximity_m",proximity)
@@ -32,9 +36,9 @@ static func quad(row:int,web:bool,opacity:float=1.,proximity:float=.10)->QuadMes
 static func configure_pool(mm:MultiMesh,capacity:int,mesh:Mesh)->void:
 	mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true
 	mm.mesh=mesh;mm.instance_count=capacity;mm.visible_instance_count=0
-static func write(mm:MultiMesh,index:int,position:Vector3,velocity:Vector3,width:float,length:float,tint:Color,frame:int)->void:
+static func write(mm:MultiMesh,index:int,position:Vector3,velocity:Vector3,width:float,length:float,tint:Color,frame:int,granular_supplement:=false)->void:
 	var axis:=velocity.normalized() if velocity.length_squared()>.0001 else Vector3.UP
-	var custom:=Color(axis.x*.5+.5,axis.y*.5+.5,axis.z*.5+.5,(float(posmod(frame,4))+.5)/4.)
+	var custom:=Color(axis.x*.5+.5,axis.y*.5+.5,axis.z*.5+.5,(float(posmod(frame,4))+(.80 if granular_supplement else .5))/4.)
 	mm.set_instance_transform(index,Transform3D(Basis.IDENTITY.scaled(Vector3(maxf(.0001,width),maxf(.0001,length),1.)),position))
 	mm.set_instance_color(index,tint);mm.set_instance_custom_data(index,custom)
 static func within_camera(camera:Camera3D,p:Vector3,radius:float,max_distance:float)->bool:

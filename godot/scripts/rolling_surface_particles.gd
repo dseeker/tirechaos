@@ -30,13 +30,19 @@ var actual_medium_shards:=0
 var actual_medium_shard_pulses:=0
 var rolling_fine_dust_hybrid:=false
 var hybrid_dry_contacts:=0
-func configure(low:bool,render:bool,hybrid:bool=false)->void:
-	rolling_fine_dust_hybrid=hybrid
+var granular_spray:=false
+var supplement_rng:=RandomNumberGenerator.new()
+var supplement_budgets:=PackedFloat32Array([0.,0.])
+var actual_supplemental_grass:=0
+var actual_supplemental_soil:=0
+var actual_supplemental_visible:=0
+func configure(low:bool,render:bool,hybrid:bool=false,spray:=false)->void:
+	rolling_fine_dust_hybrid=hybrid;granular_spray=hybrid and spray;supplement_rng.seed=491713
 	web=low;visuals=render and DisplayServer.get_name()!="headless";rng.seed=712094
 	if visuals:
 		for i in 6:
 			var node:=MultiMeshInstance3D.new();node.name=["Soft source dust","Fine grass blades","Fine dry grains","Fine wet soil flecks","Fine snow powder","Fine snow grains"][i]
-			var mm:=MultiMesh.new();ATLAS.configure_pool(mm,(WEB_CAPS if web else NATIVE_CAPS)[i],ATLAS.quad([ATLAS.DUST,ATLAS.GRASS_BLADE,ATLAS.DRY_SOIL,ATLAS.WET_MUD,ATLAS.SNOW_POWDER,ATLAS.SNOW_GRAIN][i],web,1.,.07 if i!=0 else .13))
+			var mm:=MultiMesh.new();ATLAS.configure_pool(mm,(WEB_CAPS if web else NATIVE_CAPS)[i],ATLAS.quad([ATLAS.DUST,ATLAS.GRASS_BLADE,ATLAS.DRY_SOIL,ATLAS.WET_MUD,ATLAS.SNOW_POWDER,ATLAS.SNOW_GRAIN][i],web,1.,.07 if i!=0 else .13,granular_spray and i in [1,2]))
 			node.multimesh=mm;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(node);pools.append(node)
 	set_process(true)
 func prefers_stock_fine_dust(kind:String)->bool:
@@ -49,12 +55,13 @@ func reset()->void:
 	for row in items:row.clear()
 	budgets.fill(0.);emitted.fill(0);positive_ticks=0;no_positive_ticks=0;peak_live=0;peak_visible=0;visible_particles=0;peak_projected_px2=0.;projected_px2=0.;wetness=0.;last_role="";rng.seed=712094;impact_pulse_cooldown=0.;actual_high_contact_pulses=0;actual_pulse_grass=0;actual_pulse_mud=0
 	actual_medium_shards=0;actual_medium_shard_pulses=0;hybrid_dry_contacts=0
+	supplement_budgets.fill(0.);supplement_rng.seed=491713;actual_supplemental_grass=0;actual_supplemental_soil=0;actual_supplemental_visible=0
 	for node in get_tree().get_nodes_in_group(MaterialShardFX.GROUP):
 		if node.get_parent()==self:node.queue_free()
 	for node in pools:node.multimesh.visible_instance_count=0
 func no_contact()->void:
 	no_positive_ticks+=1
-	budgets.fill(0.)
+	budgets.fill(0.);supplement_budgets.fill(0.)
 	impact_pulse_cooldown=maxf(0.,impact_pulse_cooldown-1./float(Engine.physics_ticks_per_second))
 func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:float,load_ratio:float,impulse:float,radius:float,width:float,mass:float,dt:float,pres:Dictionary,stock_dust_allowed:bool=true)->void:
 	if impulse<=0. or not p.is_finite() or not n.is_finite() or speed<.8:
@@ -137,6 +144,31 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 			var cap:int=(WEB_CAPS if web else NATIVE_CAPS)[i]
 			if items[i].size()>=cap:items[i].pop_front()
 			items[i].append({"p":origin,"v":velocity,"life":life,"age":0.,"size":extent,"alpha":alpha,"variant":rng.randi_range(0,3),"role":kind})
+	# Additional small source particles are dry positive-contact only. Their
+	# independent RNG never perturbs original leaf, wet, snow or dust RNG.
+	# Keep room in existing caps; never evict a base particle to add detail.
+	if granular_spray and hybrid_dry:
+		for i in [1,2]:
+			var extra_rate:float=rates[i]*(.65 if i==1 else .50)
+			supplement_budgets[i-1]+=extra_rate*clampf(dt,.001,.05)
+			var regular_extra:=mini(4,floori(supplement_budgets[i-1]));supplement_budgets[i-1]-=regular_extra
+			var pulse_extra:=mini(3,floori(float(pulse[i])*.35))
+			var cap:int=(WEB_CAPS if web else NATIVE_CAPS)[i]
+			for j in regular_extra+pulse_extra:
+				if items[i].size()>=floori(float(cap)*.80):break
+				var burst:=j>=regular_extra
+				var sign_side:float=-1. if supplement_rng.randf()<.5 else 1.
+				var origin:=p+n*(.044 if burst else .026)+side*sign_side*width*supplement_rng.randf_range(.04,.44)
+				var lateral:=clampf(.20+speed*.07+slip*.18+(clampf(load_ratio*.20,0.,1.5) if burst else 0.),.24,5.25 if burst else 4.2)
+				var back:=supplement_rng.randf_range(.15,.55);var away:=supplement_rng.randf_range(.30,1.)
+				var uplift:=supplement_rng.randf_range(.75,1.30) if burst else supplement_rng.randf_range(.35,.91)
+				var velocity:=(-f*back+side*sign_side*away+n*uplift)*lateral
+				var extent:=minf(clampf(radius*supplement_rng.randf_range(.08,.19),.018,.085)*1.15,.115) if i==1 else minf(clampf(radius*supplement_rng.randf_range(.010,.050)*(.7+.4*weight),.003,.018)*1.20,.026)
+				items[i].append({"p":origin,"v":velocity,"life":supplement_rng.randf_range(.36,.68),"age":0.,"size":extent,"alpha":supplement_rng.randf_range(.72,.90),"variant":supplement_rng.randi_range(0,3),"role":kind,"granular_supplement":true})
+				emitted[i]+=1
+				if i==1:actual_supplemental_grass+=1
+				else:actual_supplemental_soil+=1
+	else:supplement_budgets.fill(0.)
 	var total:=0
 	for row in items:total+=row.size()
 	peak_live=maxi(peak_live,total)
@@ -162,7 +194,7 @@ func observe_geographic(tire:TireDeformableBody,terrain:Node3D,group:StringName,
 	observe(role,p,n,tangent,speed,slip,load,impulse,float(spec.radius),float(spec.width),tire.mass,dt,pres)
 func _process(dt:float)->void:
 	var camera:=get_viewport().get_camera_3d()
-	visible_particles=0;projected_px2=0.
+	visible_particles=0;projected_px2=0.;actual_supplemental_visible=0
 	for i in 6:
 		var list:Array=items[i]
 		for k in range(list.size()-1,-1,-1):
@@ -181,7 +213,9 @@ func _process(dt:float)->void:
 			var tint:=Color(.78,.68,.52,opacity) if i==0 else Color(1.,1.,1.,opacity)
 			if q.role=="BASALT" and i==0:tint=Color(.61,.57,.53,opacity)
 			if i in [4,5]:tint=Color(.85,.91,.98,opacity*.72)
-			ATLAS.write(mm,count,q.p,q.v,w,h,tint,mini(3,floori(t*4.)) if i in [0,4] else int(q.variant))
+			var supplemental:=bool(q.get("granular_supplement",false))
+			ATLAS.write(mm,count,q.p,q.v,w,h,tint,mini(3,floori(t*4.)) if i in [0,4] else int(q.variant),supplemental)
+			if supplemental:actual_supplemental_visible+=1
 			count+=1;projected_px2+=ATLAS.projected_area(camera,q.p,w,h)
 		mm.visible_instance_count=count;visible_particles+=count
 	peak_visible=maxi(peak_visible,visible_particles);peak_projected_px2=maxf(peak_projected_px2,projected_px2)
@@ -190,4 +224,6 @@ func snapshot()->Dictionary:
 	if rolling_fine_dust_hybrid:
 		result["hybrid_dry_contacts"]=hybrid_dry_contacts
 		result["hybrid_fine_dust"]=true
+	if granular_spray:
+		result["granular_spray"]=true;result["actual_supplemental_grass"]=actual_supplemental_grass;result["actual_supplemental_soil"]=actual_supplemental_soil;result["actual_supplemental_visible"]=actual_supplemental_visible
 	return result

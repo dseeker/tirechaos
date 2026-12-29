@@ -56,7 +56,7 @@ func initialize(low:bool)->void:
 	physical_rolling_style=SURFACE_ATLAS.enabled()
 	rolling_fine_dust_hybrid=SURFACE_ATLAS.rolling_fine_dust_hybrid_requested()
 	if SURFACE_ATLAS.enabled():
-		surface_sprites=ROLLING_ATLAS.new();add_child(surface_sprites);surface_sprites.configure(low,DisplayServer.get_name()!="headless",rolling_fine_dust_hybrid)
+		surface_sprites=ROLLING_ATLAS.new();add_child(surface_sprites);surface_sprites.configure(low,DisplayServer.get_name()!="headless",rolling_fine_dust_hybrid,SURFACE_ATLAS.rolling_granular_spray_requested())
 	if DisplayServer.get_name()=="headless":return
 	build_rolling_dust()
 
