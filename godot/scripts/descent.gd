@@ -2363,7 +2363,7 @@ func _hud() -> void:
 	replay_button.text="REPLAY"
 	replay_button.pressed.connect(start_replay)
 	line.add_child(replay_button)
-	if next_gen_career and not exploration_mode and ExperimentalFeatures.runtime_requested(&"career_launch_instrument"):
+	if next_gen_career and ExperimentalFeatures.runtime_requested(&"career_launch_instrument"):
 		career_launch_instrument=CareerLaunchInstrument.new()
 		career_launch_instrument.configure(aim_slider,power_slider)
 		col.add_child(career_launch_instrument)
@@ -2704,7 +2704,7 @@ func _sync_career_launch_instrument()->void:
 			launch_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 			launch_controls.grow_vertical=Control.GROW_DIRECTION_BEGIN
 			launch_controls.offset_top=-254.
-			controls.text="DRAG / RELEASE  ·  SPACE Launch  ·  T Timing  ·  C Camera  ·  P Pause  ·  R Reset stage/score  ·  F8 Garage  ·  V Replay  ·  M Audio  ·  F12 Settings"
+			controls.text=career_launch_original_help if exploration_mode else "DRAG / RELEASE  ·  SPACE Launch  ·  T Timing  ·  C Camera  ·  P Pause  ·  R Reset stage/score  ·  F8 Garage  ·  V Replay  ·  M Audio  ·  F12 Settings"
 			controls.tooltip_text=career_launch_original_help
 			controls.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			career_launch_instrument.show()
@@ -2720,7 +2720,7 @@ func _sync_career_launch_instrument()->void:
 			controls.autowrap_mode=career_launch_original_wrap
 	var nav:=get_node_or_null("/root/ModeNavigation")
 	var settings:=get_node_or_null("/root/PlayerSettings")
-	var blocked:bool=(is_instance_valid(career_panel) and career_panel.visible) or (is_instance_valid(garage_panel) and garage_panel.visible) or (is_instance_valid(mode_hub) and mode_hub.visible) or (is_instance_valid(nav) and nav.menu_open) or (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
+	var blocked:bool=(is_instance_valid(exploration_panel) and exploration_panel.visible) or (is_instance_valid(career_panel) and career_panel.visible) or (is_instance_valid(garage_panel) and garage_panel.visible) or (is_instance_valid(mode_hub) and mode_hub.visible) or (is_instance_valid(nav) and nav.menu_open) or (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
 	career_launch_instrument.synchronize(_radial_launch(),power_readout.text,ready and not blocked)
 
 # Free exploration is an isolated profile, not a way to move a career start.
