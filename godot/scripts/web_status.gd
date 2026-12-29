@@ -2,6 +2,11 @@ extends CanvasLayer
 ## Local browser controls plus optional read-only QA state. No network, no
 ## gameplay mutation via JS, no tracking/personal data. QA is explicitly
 ## enabled by ?qa=1 and not active in normal player sessions.
+const HardImpactContactQA=preload("res://scripts/web_hard_impact_contact_capture_qa.gd")
+const LegalLaunchQA=preload("res://scripts/web_legal_launch_route_qa.gd")
+var hard_impact_contact_qa:RefCounted
+var hard_impact_legal_launch_qa:RefCounted
+var hard_impact_space:Array=[]
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
@@ -13,6 +18,8 @@ const QA_DESCENT_EVENTS: Array[String]=[
 	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","meadow_bake_loaded","meadow_bake_fallback"
 ]
 func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
+	if is_instance_valid(hard_impact_contact_qa):hard_impact_contact_qa.capture_event(kind,run,data)
+	if is_instance_valid(hard_impact_legal_launch_qa):hard_impact_legal_launch_qa.observe_descent_event(kind,run,data,get_tree().current_scene)
 	if not qa or kind not in QA_DESCENT_EVENTS:return
 	descent_events[kind]={"run_id":run,"frame":Engine.get_process_frames(),"data":data.duplicate(true)}
 
@@ -23,6 +30,11 @@ func _ready() -> void:
 	layer=90
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
+	if qa and "--web-material-contact-review" in OS.get_cmdline_user_args() and not "--no-web-material-contact-review" in OS.get_cmdline_user_args() and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('material-contact-review') === '1' && new URLSearchParams(location.search).get('material-ui-route') === 'destructive-0'")):
+		hard_impact_contact_qa=HardImpactContactQA.new()
+		hard_impact_legal_launch_qa=LegalLaunchQA.new()
+		RenderingServer.frame_post_draw.connect(_hard_impact_legal_after_draw)
+		hard_impact_contact_qa.attach(self)
 	bar=HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bar.offset_left=-130
@@ -37,6 +49,25 @@ func _ready() -> void:
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
+
+
+# Separate explicit hard-material QA. Read-only actual public control/input.
+# Never set a slider, consume a pointer/key or invoke the game's launch.
+func _input(event:InputEvent)->void:
+	if not is_instance_valid(hard_impact_legal_launch_qa):return
+	var scene:=get_tree().current_scene
+	hard_impact_legal_launch_qa.observe_pointer(scene,event)
+	if event is InputEventKey and (event.physical_keycode==KEY_SPACE or event.keycode==KEY_SPACE) and not event.echo:
+		if hard_impact_space.size()>=2:return
+		hard_impact_space.append({"pressed":event.pressed,"physical_keycode":int(event.physical_keycode),"keycode":int(event.keycode),"process_frame":Engine.get_process_frames(),"physics_frame":Engine.get_physics_frames(),"actual_armed":hard_impact_legal_launch_qa.armed_valid(scene) if event.pressed else not hard_impact_legal_launch_qa.armed.is_empty()})
+
+func _hard_impact_legal_after_draw()->void:
+	if not is_instance_valid(hard_impact_legal_launch_qa):return
+	var scene:=get_tree().current_scene
+	if is_instance_valid(scene) and "state" in scene and scene.state=="READY":
+		hard_impact_legal_launch_qa.arm_after_draw(scene)
+	var q:Dictionary={"actual_controls":hard_impact_legal_launch_qa.controls(scene),"actual_input":hard_impact_legal_launch_qa.input_witness(),"actual_space":hard_impact_space.duplicate(true),"actual_contact":hard_impact_legal_launch_qa.contact_witness()}
+	JavaScriptBridge.eval("window.__tireChaosMaterialLegalRoute="+JSON.stringify(q))
 
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
