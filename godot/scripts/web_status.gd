@@ -83,7 +83,7 @@ func _process(delta:float) -> void:
 		status["experimental_features"]=graphics_settings.experimental_snapshot()
 		status["experimental_persistence"]=graphics_settings.experimental_persistence_snapshot()
 		status["experimental_page_visible"]=graphics_settings.experimental_visible and graphics_settings.panel.visible
-		status["actual_experimental_adapters"]={"surface_fx_textured":SurfaceParticleAtlas.enabled(),"material_shard_tier":MaterialShardFX.enabled(),"hud_motion_review":HUDMotionReview.active(),"real_carton_material":CartonSurfaceArt.enabled(),"stable_regional_ground_stream":ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream")}
+		status["actual_experimental_adapters"]={"surface_fx_textured":SurfaceParticleAtlas.enabled(),"material_shard_tier":MaterialShardFX.enabled(),"impact_material_only":ImpactContactAtlas.scoped_impact_only_active(),"hard_impact_atlas":ImpactContactAtlas.hard_impact_enabled(),"hard_impact_shards":MaterialShardFX.hard_impact_enabled(),"shared_impact_atlas":ImpactContactAtlas.enabled(),"hud_motion_review":HUDMotionReview.active(),"real_carton_material":CartonSurfaceArt.enabled(),"stable_regional_ground_stream":ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream")}
 		if "hud_art" in scene and is_instance_valid(scene.hud_art):status["actual_experimental_adapters"]["cinematic_hud_instance"]=scene.hud_art is CinematicHUDArt
 		status["render_scale"]=get_viewport().scaling_3d_scale
 		status["render_msaa"]=int(get_viewport().msaa_3d)

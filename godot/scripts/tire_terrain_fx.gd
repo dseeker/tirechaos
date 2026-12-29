@@ -218,7 +218,7 @@ func _observe_actual_surface_sprites(world:MountainWorld,tire:TireDeformableBody
 static func rubber_fleck_presentation(radius:float,strength:float,legacy:bool)->Dictionary:
 	var dims:=Vector3(.058,.012,.024)*clampf(radius/.30,.65,2.3) if legacy else Vector3(clampf(radius*.052,.006,.080),0.,0.)
 	if not legacy:dims=Vector3(dims.x,dims.x*.14,dims.x*.38)
-	var textured:=ImpactContactAtlas.enabled() and not legacy
+	var textured:=ImpactContactAtlas.hard_impact_enabled() and not legacy
 	if textured:dims=Vector3(dims.x,0.,dims.x*.75)
 	var scale_max:=1.0+strength*.2 if legacy else 1.12+strength*.06
 	return {"mesh_kind":"fine source rubber alpha sprite" if textured else ("prior rectangular block" if legacy else "tiny irregular tapered rubber sliver"),"texture_only":textured,"base_dimensions_m":[dims.x,dims.y,dims.z],"scale_min":.4,"scale_max":scale_max,"max_chip_length_m":dims.x*scale_max,"actual_tire_radius_m":radius,"visual_only":true,"legacy":legacy}
@@ -241,7 +241,7 @@ static func rubber_fleck_mesh(dims:Vector3,legacy:bool)->Mesh:
 	st.generate_normals()
 	return st.commit()
 func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,time:float)->Dictionary:
-	if not ImpactContactAtlas.enabled():return _formal_rock_hit(p,incoming,impulse,mass,radius,time)
+	if not ImpactContactAtlas.hard_impact_enabled():return _formal_rock_hit(p,incoming,impulse,mass,radius,time)
 	if impulse<=0.0 or incoming.length()<1.2:return {}
 	if last_rock_position.is_finite() and p.distance_to(last_rock_position)<1.25 and time-last_rock_time<.3:return {}
 	last_rock_time=time;last_rock_position=p
@@ -258,11 +258,11 @@ func rock_hit(p:Vector3,incoming:Vector3,impulse:float,mass:float,radius:float,t
 	while active.size()>=ROCK_CAP:active.pop_front().queue_free()
 	var rubber:=CPUParticles3D.new()
 	var medium_shards:Dictionary={}
-	if MaterialShardFX.enabled():
+	if MaterialShardFX.hard_impact_enabled():
 		var energy:=.5*mass*incoming.length_squared()
-		var rubber_shards:=MaterialShardFX.spawn(self,p,incoming,MaterialShardFX.RUBBER,radius,energy,impulse,low_cost,floori(count*.25))
+		var rubber_shards:=MaterialShardFX.spawn_hard_impact(self,p,incoming,MaterialShardFX.RUBBER,radius,energy,impulse,low_cost,floori(count*.25))
 		var mineral_shards:Dictionary={}
-		if impulse>=50.0:mineral_shards=MaterialShardFX.spawn(self,p,incoming,MaterialShardFX.MINERAL,radius*.7,energy*.35,impulse,low_cost,3 if low_cost else 6)
+		if impulse>=50.0:mineral_shards=MaterialShardFX.spawn_hard_impact(self,p,incoming,MaterialShardFX.MINERAL,radius*.7,energy*.35,impulse,low_cost,3 if low_cost else 6)
 		medium_shards={"rubber":rubber_shards,"mineral":mineral_shards,"count":int(rubber_shards.get("count",0))+int(mineral_shards.get("count",0))}
 	rubber.amount=maxi(1,count-int(medium_shards.get("count",0)))
 	rubber.one_shot=true
