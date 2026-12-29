@@ -1208,6 +1208,7 @@ func _unhandled_key_input(ev:InputEvent) -> void:
 			drone_enabled=camera_choice==1
 			skate.reset();formation.stop()
 			event("camera_manual",{"formation":drone_enabled})
+			_refresh_running_camera_status()
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_A,KEY_LEFT:
 			if state==State.AIM: angle_slider.value-=0.5
@@ -1302,6 +1303,12 @@ func _sync_timing_hud(available:bool)->void:
 	width=minf(width,get_viewport().get_visible_rect().size.x-32.)
 	var height:=224. if ready else (82. if state==State.RUNNING else 92.)
 	trial_controls.offset_left=-width*.5;trial_controls.offset_right=width*.5;trial_controls.offset_top=-height;trial_controls.offset_bottom=-18.
+func _refresh_running_camera_status()->void:
+	# Keep the real live mode metric and the newly selected camera in sync
+	# on the same input frame, without rebuilding launch controls.
+	if state==State.RUNNING and is_instance_valid(status_label):
+		status_label.text=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]+"  /  "+("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))
+
 func _update_ui() -> void:
 	if not is_instance_valid(launch_button): return
 	var playable:=state==State.AIM
@@ -1333,7 +1340,7 @@ func _update_ui() -> void:
 			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.2f KM COURSE"%((goal.x-lie.x)/1000.0)
 			launch_button.text="LAUNCH ▶"
 		State.RUNNING:
-			status_label.text=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]+"  /  "+("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))
+			_refresh_running_camera_status()
 			info_label.text="%.1f km/h  ·  %.1f s"%[tire.linear_velocity.length()*3.6,elapsed]
 			if mode in [Mode.SPEED,Mode.DERBY]:info_label.text+="  ·  %.2f/%.2f KM  ·  %s"%[course_distance/1000.0,(goal.x-lie.x)/1000.0,course_sections[course_section]]
 			launch_button.text="IN PLAY"

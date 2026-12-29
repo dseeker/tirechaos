@@ -411,6 +411,7 @@ func _unhandled_key_input(event:InputEvent) -> void:
 			drone_enabled=camera_choice==1
 			skate.reset();formation.stop()
 			_event("camera_manual",{"formation":drone_enabled})
+			_refresh_rolling_camera_status()
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_A,KEY_LEFT:
 			if state==State.AIM: angle_slider.value-=0.5
@@ -904,6 +905,12 @@ func _slider(parent:Container,title:String,min_v:float,max_v:float,initial:float
 	box.add_child(s)
 	return s
 
+func _refresh_rolling_camera_status()->void:
+	# Only the already-visible live label. Manual C does not refresh or
+	# mutate launch controls, scores, physics, or mode navigation.
+	if state==State.ROLLING and is_instance_valid(status_label):
+		status_label.text="IN PLAY   /   %02d KM/H  /  %s"%[roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.),"FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE")]
+
 func _refresh_ui() -> void:
 	if not is_instance_valid(shot_button): return
 	if mode==Mode.BOWLING:
@@ -926,7 +933,7 @@ func _refresh_ui() -> void:
 			hint_label.text="Pick angle, starting position and speed. No steering after release."
 			shot_button.text="LAUNCH ▶"
 		State.ROLLING:
-			status_label.text="IN PLAY   /   %02d KM/H  /  %s"%[roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.),"FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE")]
+			_refresh_rolling_camera_status()
 			hint_label.text="Pins settling • live physical collisions" if mode==Mode.BOWLING else "Live stones • scores update after settling"
 			shot_button.text="ROLLING..."
 		State.RESULT:
