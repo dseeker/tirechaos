@@ -1,0 +1,92 @@
+name: Held matched four-arm native Garage studio art review
+on:
+  push:
+    branches:
+      - godot/future-v045-garage-studio-art-native-actual-run
+permissions:
+  contents: read
+concurrency:
+  group: held-garage-studio-art-native-v045
+  cancel-in-progress: false
+jobs:
+  native-art:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 31
+    env:
+      GARAGE_STUDIO_ART_QA_SOURCE: 48c1eec077e534744e1b6b03fe8e12dce4945af4
+      GARAGE_STUDIO_ART_QA_TREE: aafaf71d10f24edf9f2b66408e5b4472bfb9cb74
+      GARAGE_STUDIO_ART_QA_BRANCH: refs/heads/godot/future-v045-garage-studio-art-native-actual-run
+      GARAGE_STUDIO_ART_QA_WORKFLOW_PATH: .github/workflows/held-garage-studio-art-native-v045.yml
+    steps:
+      - name: Record attempt identity before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-studio-art-native-raw"
+          mkdir -p "$raw"
+          printf 'event=%s\nref=%s\nattempt=%s\nsha=%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > "$raw/workflow-attempt.txt"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = "$GARAGE_STUDIO_ART_QA_BRANCH"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact immutable native art source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-studio-art-native-raw"
+          printf 'head=%s\nparent=%s\nsource_tree=%s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD^)" "$(git rev-parse "$GARAGE_STUDIO_ART_QA_SOURCE^{tree}")" > "$raw/workflow-source.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GARAGE_STUDIO_ART_QA_SOURCE"
+          test "$(git rev-parse "$GARAGE_STUDIO_ART_QA_SOURCE^{tree}")" = "$GARAGE_STUDIO_ART_QA_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$GARAGE_STUDIO_ART_QA_WORKFLOW_PATH"
+          printf '%s %s\n' "$(git hash-object godot/scripts/career_garage_studio.gd)" godot/scripts/career_garage_studio.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/career_garage_studio.gd)" = 92316af5d1752472bfbaa4482dec306fd32be0ad
+          printf '%s %s\n' "$(git hash-object godot/scripts/garage_studio_cyclorama_review.gd)" godot/scripts/garage_studio_cyclorama_review.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/garage_studio_cyclorama_review.gd)" = 6f26b970539a237114991a53c98e2ed977848f54
+          printf '%s %s\n' "$(git hash-object godot/scripts/garage_studio_rubber_source_review.gd)" godot/scripts/garage_studio_rubber_source_review.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/garage_studio_rubber_source_review.gd)" = 2d587b8ce44fbd788caaf6769c68e02243a0b2d5
+          printf '%s %s\n' "$(git hash-object godot/shaders/career_tire_studio_rubber_source_review.gdshader)" godot/shaders/career_tire_studio_rubber_source_review.gdshader >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/shaders/career_tire_studio_rubber_source_review.gdshader)" = 5d25eef88c48429afe3550f095f75b47466135a6
+          printf '%s %s\n' "$(git hash-object godot/scripts/career_garage.gd)" godot/scripts/career_garage.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/career_garage.gd)" = ea217e9d29e7a327b860c95fa7a15cffd8227c18
+          printf '%s %s\n' "$(git hash-object godot/scripts/career_tire_art.gd)" godot/scripts/career_tire_art.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/career_tire_art.gd)" = df04be240ce197cc0d9d4d7ccc504be1bb25f60b
+          printf '%s %s\n' "$(git hash-object godot/shaders/career_tire_preview.gdshader)" godot/shaders/career_tire_preview.gdshader >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/shaders/career_tire_preview.gdshader)" = 8367d39265ebfe197efa6695cd0d6ea1226eea31
+          printf '%s %s\n' "$(git hash-object godot/scripts/player_settings.gd)" godot/scripts/player_settings.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/player_settings.gd)" = fe514b00ec7df6b58cee1d7a94ea3c79db97e501
+          printf '%s %s\n' "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" godot/assets/impact_fx/contact_chips.png.import >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          printf '%s %s\n' "$(git hash-object godot/tools/install_godot_ci.sh)" godot/tools/install_godot_ci.sh >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s %s\n' "$(git hash-object godot/scripts/mode_navigation.gd)" godot/scripts/mode_navigation.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/mode_navigation.gd)" = 2044246f38f3150874b9d5916324638e273cd9ed
+          printf '%s %s\n' "$(git hash-object godot/project.godot)" godot/project.godot >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_studio_native_art_review.gd)" godot/tests/garage_studio_native_art_review.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_studio_native_art_review.gd)" = 1ebf5a6509c570c0cc7be075d2aab26c95c59548
+          printf '%s %s\n' "$(git hash-object godot/tools/verify_garage_studio_native_art_review.py)" godot/tools/verify_garage_studio_native_art_review.py >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/verify_garage_studio_native_art_review.py)" = 2641ea55c76a2e223e1e2350d8f5b7f084f56bf3
+          printf '%s %s\n' "$(git hash-object godot/tools/run_garage_studio_native_art_review.inactive.sh)" godot/tools/run_garage_studio_native_art_review.inactive.sh >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/run_garage_studio_native_art_review.inactive.sh)" = 18ff0c6afe4d490efbfddb1dc6a26df52796ff30
+          git diff --binary HEAD -- > "$raw/workflow-before-tracked.patch"
+          git diff --binary --cached HEAD -- > "$raw/workflow-before-staged.patch"
+          git status --short --untracked-files=all > "$raw/workflow-before-status.txt"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code HEAD --
+      - name: Fresh actual import, parser, 4 matched native GUI PBR arms and independent raster gate
+        timeout-minutes: 28
+        shell: bash
+        run: bash godot/tools/run_garage_studio_native_art_review.inactive.sh
+      - name: Preserve all actual raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: held-garage-studio-art-native-v045-raw
+          path: ${{ runner.temp }}/garage-studio-art-native-raw
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
