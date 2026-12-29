@@ -31,6 +31,9 @@ var showroom_split:BoxContainer
 var showroom_panel:PanelContainer
 var detail_column:VBoxContainer
 var layout_pending:=false
+var native_safe_margin:MarginContainer
+var _native_safe_area_pilot:=false
+var _native_safe_layout_pending:=false
 var card_insets:Array[MarginContainer]=[]
 var card_height_floor:=270.0
 var preview_tabs:Array[Button]=[]
@@ -125,6 +128,7 @@ func _ready()->void:
 	color=Color("#101820")
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	var margin:=MarginContainer.new()
+	native_safe_margin=margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["top","bottom","left","right"]:margin.add_theme_constant_override("margin_"+edge,30)
 	add_child(margin)
@@ -150,7 +154,7 @@ func _ready()->void:
 	back.text="RETURN  [Esc]"
 	button_skin(back)
 	back.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(hide)
+	back.pressed.connect(close_panel)
 	top.add_child(back)
 	var stripe:=ColorRect.new()
 	stripe.color=Color("#ae784e")
@@ -358,7 +362,7 @@ func _ready()->void:
 	load_button.text="LOAD MOUNTAIN  →"
 	button_skin(load_button,true)
 	load_button.pressed.connect(func():
-		if game._career_set_stage(stage_picker.selected,mode_picker.selected):hide())
+		if game._career_set_stage(stage_picker.selected,mode_picker.selected):close_panel())
 	controls.add_child(load_button)
 	mode_note=label("",14,MUTED)
 	mode_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -380,7 +384,9 @@ func _select_preview_tab(index:int)->void:
 	_schedule_measured_layout()
 func _responsive_layout()->void:
 	if not is_instance_valid(tire_grid) or not is_instance_valid(hero_scroll):return
-	var w:=size.x if size.x>10. else 1600.;var h:=size.y if size.y>10. else 900.
+	var layout_size:=native_safe_margin.size if _native_safe_area_pilot and is_instance_valid(native_safe_margin) else size
+	if _native_safe_area_pilot and (layout_size.x<=10.0 or layout_size.y<=10.0):return
+	var w:=layout_size.x if layout_size.x>10. else 1600.;var h:=layout_size.y if layout_size.y>10. else 900.
 	overview.add_theme_font_size_override("font_size",19 if w>=1200. else 17)
 	var columns:=3 if w>=1860. else (2 if w>=980. else 1)
 	tire_grid.columns=columns
@@ -467,16 +473,50 @@ func _refresh_detail_indicator()->void:
 	if is_instance_valid(true_scale_button):
 		true_scale_button.add_theme_stylebox_override("normal",style(Color("#40505b") if not detail_view_active else Color("#202b35"),COPPER if not detail_view_active else Color("#3d515f"),2 if not detail_view_active else 1,7))
 		detail_view_button.add_theme_stylebox_override("normal",style(Color("#40505b") if detail_view_active else Color("#202b35"),COPPER if detail_view_active else Color("#3d515f"),2 if detail_view_active else 1,7))
+func set_native_safe_area_pilot(active:bool)->void:
+	if active and not OS.has_feature("ios"):return
+	if not is_instance_valid(native_safe_margin) or _native_safe_area_pilot==active:return
+	_native_safe_area_pilot=active
+	if active:
+		if not native_safe_margin.resized.is_connected(_schedule_native_safe_layout):native_safe_margin.resized.connect(_schedule_native_safe_layout)
+	else:
+		if native_safe_margin.resized.is_connected(_schedule_native_safe_layout):native_safe_margin.resized.disconnect(_schedule_native_safe_layout)
+	_responsive_layout()
+
+func _schedule_native_safe_layout()->void:
+	if not _native_safe_area_pilot or _native_safe_layout_pending:return
+	_native_safe_layout_pending=true
+	_apply_native_safe_layout.call_deferred()
+
+func _apply_native_safe_layout()->void:
+	_native_safe_layout_pending=false
+	if _native_safe_area_pilot:_responsive_layout()
+
+func close_panel()->void:
+	if OS.has_feature("ios"):
+		var nav:Variant=get_node_or_null("/root/ModeNavigation")
+		if is_instance_valid(nav):nav.native_career_garage_before_hide(self)
+	hide()
+	if OS.has_feature("ios"):
+		var nav:Variant=get_node_or_null("/root/ModeNavigation")
+		if is_instance_valid(nav):nav.native_career_garage_closed(self)
+
 func toggle()->void:
-	if visible:hide()
+	if visible:close_panel()
 	else:
 		inspected=-1;preview_tire_id="";_select_preview_tab(0)
+		if OS.has_feature("ios"):
+			var nav:Variant=get_node_or_null("/root/ModeNavigation")
+			if is_instance_valid(nav):nav.native_career_garage_before_show(self)
 		show()
 		refresh()
 		hero_scroll.scroll_vertical=0
 		_schedule_measured_layout()
 		rows[inspected].grab_focus()
 		catalog_scroll.ensure_control_visible(rows[inspected])
+		if OS.has_feature("ios"):
+			var nav:Variant=get_node_or_null("/root/ModeNavigation")
+			if is_instance_valid(nav):nav.native_career_garage_opened(self)
 func _can_equip(id:String)->bool:
 	return game.state=="READY" and game.career.stage_choice<0 and game.shots>=game.MAX_SHOTS and game.career.progress.can_select_tire_for_mode(id,game.career.mode)
 func _inspect(index:int,equip:bool)->void:

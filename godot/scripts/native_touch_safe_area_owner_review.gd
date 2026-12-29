@@ -1,7 +1,7 @@
 extends Node
-## Isolated native safe-area owner prototype. Never autoloaded or instantiated by a game scene.
-## One explicit full-rect UI root, directly in an identity CanvasLayer or in the
-## narrowly verified full-screen STOP backdrop used by Universal Hub.
+## Native safe-area review owner. One gated instance in existing navigation.
+## One explicit full-rect UI interior, direct identity CanvasLayer, or a
+## narrowly verified full-screen STOP backdrop / explicit IGNORE outer root.
 ## Pure planning is usable independently; native activation requires actual iOS and explicit opt-in.
 const SafePolicy=preload("res://scripts/native_touch_safe_area_policy.gd")
 const SAMPLE_PERIOD:=0.25
@@ -11,6 +11,8 @@ const NEGATIVE:="--no-native-touch-safe-area-review"
 var _window_ref:WeakRef
 var _root_ref:WeakRef
 var _backdrop_ref:WeakRef
+var _outer_ref:WeakRef
+var _minimum_required:Callable
 var _cancel_before_layout:Callable
 var _baseline:=Vector4.ZERO
 var _applied:=Vector4.ZERO
@@ -53,11 +55,24 @@ static func _offsets(control:Control)->Vector4:
 static func _full_anchor(control:Control)->bool:
 	return control.anchor_left==0.0 and control.anchor_top==0.0 and control.anchor_right==1.0 and control.anchor_bottom==1.0
 
-static func eligible_layout(window:Window,control:Control,backdrop:ColorRect=null)->bool:
+static func _explicit_full_rect(window:Window,control:Control,filter:int)->bool:
+	return is_instance_valid(control) and control.is_inside_tree() and control.get_viewport()==window and _full_anchor(control) and _offsets(control)==Vector4.ZERO and control.get_global_rect()==window.get_visible_rect() and control.get_global_transform()==Transform2D(0.0,window.get_visible_rect().position) and control.mouse_filter==filter
+
+static func eligible_layout(window:Window,control:Control,backdrop:ColorRect=null,outer:Control=null)->bool:
 	if not is_instance_valid(window) or not is_instance_valid(control) or not control.is_inside_tree() or control.get_viewport()!=window:return false
 	if not window.is_inside_tree() or window!=window.get_tree().root or not _full_anchor(control):return false
 	var layer:CanvasLayer
-	if backdrop!=null:
+	if outer!=null:
+		if control.rotation!=0.0 or control.scale!=Vector2.ONE or control.pivot_offset!=Vector2.ZERO:return false
+		# Exactly one explicitly supplied full-rect IGNORE ancestor, never
+		# recursive discovery or an already-inset/rendering parent.
+		if not _explicit_full_rect(window,outer,Control.MOUSE_FILTER_IGNORE):return false
+		layer=outer.get_parent() as CanvasLayer
+		if backdrop!=null:
+			if not _explicit_full_rect(window,backdrop,Control.MOUSE_FILTER_STOP) or backdrop.get_parent()!=outer or control.get_parent()!=backdrop:return false
+		else:
+			if control.get_parent()!=outer or control.mouse_filter!=Control.MOUSE_FILTER_IGNORE:return false
+	elif backdrop!=null:
 		if not is_instance_valid(backdrop) or not backdrop.is_inside_tree() or control.get_parent()!=backdrop:return false
 		if not _full_anchor(backdrop) or _offsets(backdrop)!=Vector4.ZERO or backdrop.get_global_rect()!=window.get_visible_rect():return false
 		if backdrop.get_global_transform()!=Transform2D(0.0,window.get_visible_rect().position) or backdrop.mouse_filter!=Control.MOUSE_FILTER_STOP:return false
@@ -74,14 +89,16 @@ func _ready()->void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	set_process(_active)
 
-func register_native_root(window:Window,content:Control,touch_active:bool,cancel_before_layout:Callable,backdrop:ColorRect=null)->bool:
+func register_native_root(window:Window,content:Control,touch_active:bool,cancel_before_layout:Callable,backdrop:ColorRect=null,outer:Control=null,minimum_required:Callable=Callable())->bool:
 	# Explicit native review only; negative wins, ordinary/Web/headless no-op.
 	# Owner must accept the existing actual ownership cancellation callable.
 	if _active or _stopping or not _fault.is_empty() or not is_inside_tree() or not requested(OS.get_cmdline_user_args(),OS.has_feature("ios"),touch_active,DisplayServer.get_name()=="headless"):return false
-	if not eligible_layout(window,content,backdrop) or not cancel_before_layout.is_valid():return false
+	if not eligible_layout(window,content,backdrop,outer) or not cancel_before_layout.is_valid():return false
 	_window_ref=weakref(window)
 	_root_ref=weakref(content)
 	_backdrop_ref=weakref(backdrop) if backdrop!=null else null
+	_outer_ref=weakref(outer) if outer!=null else null
+	_minimum_required=minimum_required
 	_cancel_before_layout=cancel_before_layout
 	_baseline=_offsets(content)
 	_applied=_baseline
@@ -122,13 +139,24 @@ func _window()->Window:
 func _backdrop()->ColorRect:
 	return _backdrop_ref.get_ref() as ColorRect if _backdrop_ref!=null else null
 
+func _outer()->Control:
+	return _outer_ref.get_ref() as Control if _outer_ref!=null else null
+
+func _minimum(control:Control)->Vector2:
+	var minimum:=control.get_combined_minimum_size()
+	if _minimum_required.is_valid():
+		var requested_minimum:Variant=_minimum_required.call()
+		if not requested_minimum is Vector2 or not requested_minimum.is_finite() or requested_minimum.x<0.0 or requested_minimum.y<0.0:return Vector2(INF,INF)
+		minimum=Vector2(maxf(minimum.x,requested_minimum.x),maxf(minimum.y,requested_minimum.y))
+	return minimum
+
 func _sample_deferred(generation:int)->void:
 	if generation!=_generation:return
 	_pending=false
 	if not _active:return
 	var control:=_content()
 	var window:=_window()
-	if (_backdrop_ref!=null and not is_instance_valid(_backdrop())) or not eligible_layout(window,control,_backdrop()) or not _cancel_before_layout.is_valid():
+	if (_backdrop_ref!=null and not is_instance_valid(_backdrop())) or (_outer_ref!=null and not is_instance_valid(_outer())) or not eligible_layout(window,control,_backdrop(),_outer()) or not _cancel_before_layout.is_valid():
 		_fault="lost explicit owner or changed layout contract"
 		_stop(false)
 		return
@@ -139,7 +167,7 @@ func _sample_deferred(generation:int)->void:
 	var actual:=SafePolicy.for_ios_window(window)
 	var next:=plan(actual,_baseline,_last_fingerprint,_applied)
 	if not next.fingerprint_changed:return
-	if next.geometry_changed and not fits_minimum(actual,next.offsets,control.get_combined_minimum_size()):
+	if next.geometry_changed and not fits_minimum(actual,next.offsets,_minimum(control)):
 		_fault="content minimum exceeds available safe extent"
 		_stop(true)
 		return
@@ -153,13 +181,13 @@ func _sample_deferred(generation:int)->void:
 		control=_content()
 		window=_window()
 		if not _active:return
-		if (_backdrop_ref!=null and not is_instance_valid(_backdrop())) or not eligible_layout(window,control,_backdrop()) or _offsets(control)!=_applied:
+		if (_backdrop_ref!=null and not is_instance_valid(_backdrop())) or (_outer_ref!=null and not is_instance_valid(_outer())) or not eligible_layout(window,control,_backdrop(),_outer()) or _offsets(control)!=_applied:
 			_fault="owner changed after cancellation"
 			_stop(false)
 			return
 	if next.geometry_changed:
 		# Revalidate after the actual callback in case it changed minima.
-		if not fits_minimum(actual,next.offsets,control.get_combined_minimum_size()):
+		if not fits_minimum(actual,next.offsets,_minimum(control)):
 			_fault="minimum changed during ownership cancellation"
 			_stop(true)
 			return
@@ -182,6 +210,12 @@ func _write_offsets(control:Control,offsets:Vector4)->void:
 
 func unregister_native_root()->void:
 	_stop(true)
+
+func abandon_native_scene_root(scene:Node,content:Control)->void:
+	# Called only by the explicit real scene's _exit_tree. Dying scene
+	# controls are never restored/reused; persistent modal owners do not use
+	# this path.
+	if _active and is_instance_valid(scene) and is_instance_valid(content) and content==_content() and scene.is_ancestor_of(content):_stop(false)
 
 func _content_exiting()->void:
 	_stop(false)
@@ -206,6 +240,8 @@ func _stop(restore:bool)->void:
 		elif is_instance_valid(content):_fault="restoration refused; further registration disabled"
 	_root_ref=null
 	_backdrop_ref=null
+	_outer_ref=null
+	_minimum_required=Callable()
 	_window_ref=null
 	_cancel_before_layout=Callable()
 	_stopping=false

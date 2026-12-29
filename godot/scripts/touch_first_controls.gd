@@ -25,6 +25,7 @@ var _dragged:=false
 var _modal_id:=""
 var _custom_owner:=false
 var _blocked_fingers:Dictionary={}
+var _native_reflow_blocked:Dictionary={}
 var _world_owner:WeakRef
 var _world_finger:=-1
 var _world_modal_id:=""
@@ -136,7 +137,8 @@ func _apply_minimum(control:Control,original:Vector2)->void:
 	control.custom_minimum_size=Vector2(maxf(original.x,extent),maxf(original.y,extent))
 
 func _resize_boundary()->void:
-	_boundary()
+	var nav:Variant=get_parent()
+	if not OS.has_feature("ios") or not is_instance_valid(nav) or not nav.native_safe_reflow_active() or not _cancel_native_reflow_owners():_boundary()
 	_target_metrics=TouchFirstProfile.target_metrics(self)
 	for id in _minimum_controls.keys():
 		var entry:Dictionary=_minimum_controls[id]
@@ -155,13 +157,42 @@ func cancel_native_hub_reflow(hub:Control)->bool:
 	# native owner must be retired before the exact Settings panel is shown.
 	var settings:Variant=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:return false
-	_boundary()
+	return _cancel_native_reflow_owners()
+
+func cancel_native_surface_reflow(kind:String,content:Control,backdrop:Control,scene:Node)->bool:
+	# Same authoritative native touch cancellation; only an explicitly
+	# registered actual topmost surface may request a reflow.
+	var args:=OS.get_cmdline_user_args()
+	if not OS.has_feature("ios") or DisplayServer.get_name()=="headless" or "--native-touch-safe-area-review" not in args or "--no-native-touch-safe-area-review" in args:return false
+	var nav:Variant=get_parent()
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not is_instance_valid(nav) or not nav.native_safe_surface_current(kind,content,backdrop,scene):return false
+	return _cancel_native_reflow_owners()
+
+func _cancel_native_reflow_owners()->bool:
+	# Native review reflow cancels only the actual held GUI/map/world owner
+	# via its existing callback. Keep those exact indices blocked until
+	# their real release; a genuine fresh press may reuse an old index.
+	var held:=_native_reflow_blocked.duplicate()
+	for index in _blocked_fingers:held[index]=true
+	for index in [_finger,_secondary_finger,_world_finger]:
+		if index>=0:held[index]=true
+	if held.size()>32:return false
+	_cancel()
+	_cancel_world()
+	_native_reflow_blocked=held
+	for index in held:_blocked_fingers[index]=true
+	for id in _minimum_controls.keys():
+		var entry:Dictionary=_minimum_controls[id]
+		if not is_instance_valid(entry.ref.get_ref()):_minimum_controls.erase(id)
+	_close_choices()
+	_close_actions()
 	return true
 
 func _boundary()->void:
 	_cancel()
 	_cancel_world()
 	_blocked_fingers.clear()
+	_native_reflow_blocked.clear()
 	for id in _minimum_controls.keys():
 		var entry:Dictionary=_minimum_controls[id]
 		if not is_instance_valid(entry.ref.get_ref()):_minimum_controls.erase(id)
@@ -226,6 +257,13 @@ func _gui(event:InputEvent,control:Control)->void:
 
 func _input(event:InputEvent)->void:
 	if not (event is InputEventScreenTouch or event is InputEventScreenDrag):return
+	if _native_reflow_blocked.has(event.index):
+		if event is InputEventScreenTouch and event.pressed:
+			_native_reflow_blocked.erase(event.index);_blocked_fingers.erase(event.index)
+		else:
+			if event is InputEventScreenTouch and not event.pressed:
+				_native_reflow_blocked.erase(event.index);_blocked_fingers.erase(event.index)
+			get_viewport().set_input_as_handled();return
 	# iOS reports real canceled touches with position (-1,-1). Terminate
 	# only this custom owner before any coordinate conversion or selection.
 	if event is InputEventScreenTouch and not event.pressed and event.canceled and _custom_owner and event.index in [_finger,_secondary_finger]:

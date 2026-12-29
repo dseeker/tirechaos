@@ -27,6 +27,16 @@ var native_hub_safe_area:Variant
 # Exact native opt-in Hub owner is suspended across the real Settings modal.
 var _native_hub_settings_panel_id:=0
 var _native_hub_settings_scene_id:=0
+var _native_settings_previous_kind:=""
+var _native_safe_kind:=""
+var _native_safe_content:WeakRef
+var _native_safe_scene:WeakRef
+var _native_career_scene:WeakRef
+var _native_career_outer:WeakRef
+var _native_career_launch:WeakRef
+var _native_career_garage:WeakRef
+var _native_garage_return_launch:=false
+var _native_nav_return_launch:=false
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -207,6 +217,8 @@ func _input(event:InputEvent)->void:
 func _open()->bool:
 	if pending_scene_change or not is_instance_valid(get_tree().current_scene) or _other_modal_visible():return false
 	if not menu_open:
+		# Retire an actual launch owner before the pause/Hub overlays it.
+		_native_nav_return_launch=_native_safe_kind=="launch" and _retire_native_safe_surface()
 		menu_open=true
 		var owner:=get_viewport().gui_get_focus_owner()
 		# A clicked Main Menu button must not eat the next Space launch.
@@ -234,53 +246,201 @@ func _native_hub_settings_panel()->Control:
 	var settings:Variant=get_node_or_null("/root/PlayerSettings")
 	return settings.panel as Control if is_instance_valid(settings) and is_instance_valid(settings.panel) else null
 
-func _start_native_hub_safe_area()->void:
-	if _native_hub_settings_panel_id!=0 or not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return
-	if not is_instance_valid(native_hub_safe_area) or not is_instance_valid(touch_review) or not is_instance_valid(hub) or not is_instance_valid(hub.shell):return
-	# Do not install an underlying Hub owner while the actual Settings panel,
-	# pause panel, or an inactive Hub owns the view.
+func _native_ref(value:WeakRef)->Variant:
+	return value.get_ref() if value!=null else null
+
+func native_safe_review_requested()->bool:
+	return is_instance_valid(native_hub_safe_area) and is_instance_valid(touch_review) and ExperimentalFeatures.runtime_requested(&"touch_first_controls") and NativeSafeAreaOwner.requested(OS.get_cmdline_user_args(),OS.has_feature("ios"),true,DisplayServer.get_name()=="headless")
+
+func native_safe_reflow_active()->bool:
+	return native_safe_review_requested() and not _native_safe_kind.is_empty() and bool(native_hub_safe_area.snapshot().get("active",false))
+
+func _native_settings_content()->Control:
+	var settings:Variant=get_node_or_null("/root/PlayerSettings")
+	if not is_instance_valid(settings) or not is_instance_valid(settings.touch_settings_card):return null
+	var content:=settings.touch_settings_card.get_parent() as Control
+	return content if is_instance_valid(content) and content.name=="TouchSettingsSafeArea" and content.get_parent()==_native_hub_settings_panel() else null
+
+func _native_career_matches(scene:Node)->bool:
+	return is_instance_valid(scene) and scene==get_tree().current_scene and scene==_native_ref(_native_career_scene) and is_instance_valid(_native_ref(_native_career_outer)) and is_instance_valid(_native_ref(_native_career_launch)) and is_instance_valid(_native_ref(_native_career_garage))
+
+func native_safe_surface_current(kind:String,content:Control,backdrop:Control,scene:Node)->bool:
+	# The actual binder callback uses only this explicitly registered surface,
+	# never a discovered Control or an underlying unrelated modal.
+	return _native_safe_kind==kind and _native_ref(_native_safe_content)==content and _native_ref(_native_safe_scene)==scene and _native_surface_topmost(kind,content,backdrop,scene)
+
+func _native_surface_topmost(kind:String,content:Control,backdrop:Control,scene:Node)->bool:
+	if not native_safe_review_requested() or not is_instance_valid(content) or not content.is_visible_in_tree() or not is_instance_valid(scene) or scene!=get_tree().current_scene:return false
 	var settings_panel:=_native_hub_settings_panel()
-	if not is_instance_valid(settings_panel) or not settings_panel.is_inside_tree() or settings_panel.visible:return
-	if not menu_open or not hub.is_visible_in_tree() or not is_instance_valid(pause_panel) or pause_panel.is_visible_in_tree():return
-	if native_hub_safe_area.register_native_root(get_tree().root,hub.shell,true,touch_review.cancel_native_hub_reflow.bind(hub),hub):
-		hub.set_native_safe_area_pilot(true)
+	if not is_instance_valid(settings_panel) or not settings_panel.is_inside_tree():return false
+	if kind=="settings":
+		return settings_panel==backdrop and settings_panel.is_visible_in_tree() and content==_native_settings_content()
+	if settings_panel.visible:return false
+	if kind=="hub":
+		return menu_open and is_instance_valid(hub) and hub==backdrop and hub.is_visible_in_tree() and hub.shell==content and is_instance_valid(pause_panel) and not pause_panel.visible
+	if not _native_career_matches(scene) or menu_open or pending_scene_change:return false
+	var garage:Variant=_native_ref(_native_career_garage)
+	if kind=="garage":
+		var legacy_hub:Variant=scene.get("mode_hub")
+		var legacy_garage:Variant=scene.get("garage_panel")
+		if (is_instance_valid(legacy_hub) and legacy_hub.visible) or (is_instance_valid(legacy_garage) and legacy_garage.visible):return false
+		return is_instance_valid(garage) and garage==backdrop and garage.is_visible_in_tree() and garage.native_safe_margin==content
+	if kind=="launch":
+		return backdrop==null and _native_ref(_native_career_launch)==content and not _other_modal_visible()
+	return false
+
+func _register_native_surface(kind:String,content:Control,backdrop:ColorRect,outer:Control,scene:Node,minimum:Callable=Callable())->bool:
+	if not _native_safe_kind.is_empty() or not _native_surface_topmost(kind,content,backdrop,scene):return false
+	_native_safe_kind=kind
+	_native_safe_content=weakref(content)
+	_native_safe_scene=weakref(scene)
+	var cancel:Callable=touch_review.cancel_native_surface_reflow.bind(kind,content,backdrop,scene)
+	if kind=="hub":cancel=touch_review.cancel_native_hub_reflow.bind(hub)
+	if not native_hub_safe_area.register_native_root(get_tree().root,content,true,cancel,backdrop,outer,minimum):
+		_native_safe_kind=""
+		_native_safe_content=null
+		_native_safe_scene=null
+		return false
+	if kind=="hub":hub.set_native_safe_area_pilot(true)
+	if kind=="garage":backdrop.call("set_native_safe_area_pilot",true)
+	return true
+
+func _retire_native_safe_surface()->bool:
+	if not is_instance_valid(native_hub_safe_area) or _native_safe_kind.is_empty():return false
+	var kind:=_native_safe_kind
+	var content:Control=_native_ref(_native_safe_content) as Control
+	var before:Dictionary=native_hub_safe_area.snapshot()
+	# Keep exact identity until the owner finishes restoring its own offsets;
+	# its callback must still see the current real topmost surface.
+	native_hub_safe_area.unregister_native_root()
+	var after:Dictionary=native_hub_safe_area.snapshot()
+	if kind=="hub" and is_instance_valid(hub):hub.set_native_safe_area_pilot(false)
+	var garage:Variant=_native_ref(_native_career_garage)
+	if kind=="garage" and is_instance_valid(garage):garage.set_native_safe_area_pilot(false)
+	_native_safe_kind=""
+	_native_safe_content=null
+	_native_safe_scene=null
+	if not is_instance_valid(content):return false
+	var actual_offsets:=Vector4(content.offset_left,content.offset_top,content.offset_right,content.offset_bottom)
+	return bool(before.get("active",false)) and str(before.get("fault","")).is_empty() and not bool(after.get("active",true)) and str(after.get("fault","")).is_empty() and after.get("actual_offsets")==before.get("baseline") and actual_offsets==before.get("baseline")
+
+func _start_native_hub_safe_area()->void:
+	if _native_hub_settings_panel_id!=0 or not native_safe_review_requested() or not is_instance_valid(hub) or not is_instance_valid(hub.shell):return
+	_register_native_surface("hub",hub.shell,hub,null,get_tree().current_scene)
 
 func _stop_native_hub_safe_area()->void:
 	_native_hub_settings_panel_id=0
 	_native_hub_settings_scene_id=0
-	if not is_instance_valid(native_hub_safe_area):return
-	native_hub_safe_area.unregister_native_root()
-	if is_instance_valid(hub):hub.set_native_safe_area_pilot(false)
+	_native_settings_previous_kind=""
+	_retire_native_safe_surface()
 
 func suspend_native_hub_for_settings(panel:Control)->void:
-	# PlayerSettings calls this before showing its actual panel, while the
-	# Hub callback can still restore only its own offsets. No default owner.
-	if not is_instance_valid(native_hub_safe_area) or not is_instance_valid(touch_review) or not is_instance_valid(panel) or panel!=_native_hub_settings_panel() or not panel.is_inside_tree() or panel.visible:return
-	if not menu_open or not is_instance_valid(hub) or not is_instance_valid(hub.shell) or not hub.is_visible_in_tree():return
-	var before:Dictionary=native_hub_safe_area.snapshot()
-	if not bool(before.get("active",false)) or not str(before.get("fault","")).is_empty():return
+	# PlayerSettings calls before actual panel.show, so the exact current
+	# surface can retire while topmost. Never arm a return after a fault.
+	if not native_safe_review_requested() or not is_instance_valid(panel) or panel!=_native_hub_settings_panel() or not panel.is_inside_tree() or panel.visible:return
+	var previous:=_native_safe_kind
 	var scene:=get_tree().current_scene
 	var scene_id:=scene.get_instance_id() if is_instance_valid(scene) else 0
-	_stop_native_hub_safe_area()
-	var after:Dictionary=native_hub_safe_area.snapshot()
-	if not is_instance_valid(hub) or not is_instance_valid(hub.shell) or not is_instance_valid(panel):return
-	var shell_offsets:=Vector4(hub.shell.offset_left,hub.shell.offset_top,hub.shell.offset_right,hub.shell.offset_bottom)
-	if scene_id!=0 and not bool(after.get("active",true)) and str(after.get("fault","")).is_empty() and after.get("actual_offsets") == before.get("baseline") and shell_offsets == before.get("baseline"):
-		# This specific actual Settings panel must close before a new owner.
+	if not previous.is_empty() and _retire_native_safe_surface() and scene_id!=0:
 		_native_hub_settings_panel_id=panel.get_instance_id()
 		_native_hub_settings_scene_id=scene_id
+		_native_settings_previous_kind=previous
+
+func native_settings_opened(panel:Control)->void:
+	if not native_safe_review_requested() or not is_instance_valid(panel) or panel!=_native_hub_settings_panel() or not panel.is_visible_in_tree():return
+	var content:=_native_settings_content()
+	if is_instance_valid(content):_register_native_surface("settings",content,panel as ColorRect,null,get_tree().current_scene)
+
+func native_settings_before_hide(panel:Control)->void:
+	if _native_safe_kind=="settings" and is_instance_valid(panel) and panel==_native_hub_settings_panel() and panel.is_visible_in_tree():
+		if not _retire_native_safe_surface():
+			_native_hub_settings_panel_id=0
+			_native_hub_settings_scene_id=0
+			_native_settings_previous_kind=""
 
 func resume_native_hub_after_settings(panel:Control)->void:
 	if _native_hub_settings_panel_id==0 or not is_instance_valid(panel) or panel!=_native_hub_settings_panel() or panel.get_instance_id()!=_native_hub_settings_panel_id:return
 	if not panel.is_inside_tree() or panel.visible or panel.is_visible_in_tree():return
 	var scene:=get_tree().current_scene
 	var same_scene:bool=is_instance_valid(scene) and scene.get_instance_id()==_native_hub_settings_scene_id
+	var previous:=_native_settings_previous_kind
 	_native_hub_settings_panel_id=0
 	_native_hub_settings_scene_id=0
+	_native_settings_previous_kind=""
 	if not same_scene:return
-	# Actual Hub/pause/Settings state and native explicit-review guard checked
-	# again during registration; a fault or departed Hub never auto-retries.
-	_start_native_hub_safe_area()
+	match previous:
+		"hub":_start_native_hub_safe_area()
+		"garage":_start_native_garage_safe_area()
+		"launch":_start_native_launch_safe_area()
+
+func configure_native_career_ui(scene:Node,interior:Control,outer:Control,garage:Control)->void:
+	# Explicit actual Descent career surface only, deferred until current
+	# scene identity is known. No scanning other stages or modes.
+	if not native_safe_review_requested() or not is_instance_valid(scene) or scene!=get_tree().current_scene:return
+	var script:Script=scene.get_script() as Script
+	if not is_instance_valid(script) or script.resource_path!="res://scripts/descent.gd":return
+	if not bool(scene.get("next_gen_career")) or bool(scene.get("exploration_mode")):return
+	if not is_instance_valid(interior) or not is_instance_valid(outer) or not is_instance_valid(garage) or scene.get("career_panel")!=garage or interior.get_parent()!=outer or garage.get_parent()!=outer:return
+	if interior.name!="NativeCareerLaunchSafeInterior" or outer.name!="NativeCareerFullHUDRoot":return
+	if _native_ref(_native_career_scene)!=null:return
+	_native_career_scene=weakref(scene)
+	_native_career_launch=weakref(interior)
+	_native_career_outer=weakref(outer)
+	_native_career_garage=weakref(garage)
+	_start_native_launch_safe_area()
+
+func retire_native_career_ui(scene:Node)->void:
+	if scene!=_native_ref(_native_career_scene):return
+	if _native_ref(_native_safe_scene)==scene:
+		if _native_safe_kind in ["launch","garage"]:
+			# Actual scene-backed controls are dying, unlike persistent Hub/
+			# Settings. Do not write old offsets or retain their callback.
+			var content:Control=_native_ref(_native_safe_content) as Control
+			if is_instance_valid(native_hub_safe_area) and is_instance_valid(content):native_hub_safe_area.abandon_native_scene_root(scene,content)
+			_native_safe_kind=""
+			_native_safe_content=null
+			_native_safe_scene=null
+		else:_retire_native_safe_surface()
+	_native_hub_settings_panel_id=0
+	_native_hub_settings_scene_id=0
+	_native_settings_previous_kind=""
+	_native_garage_return_launch=false
+	_native_nav_return_launch=false
+	_native_career_scene=null
+	_native_career_launch=null
+	_native_career_outer=null
+	_native_career_garage=null
+
+func _start_native_launch_safe_area()->void:
+	var scene:Node=_native_ref(_native_career_scene) as Node
+	if not _native_career_matches(scene):return
+	var interior:Control=_native_ref(_native_career_launch) as Control
+	var outer:Control=_native_ref(_native_career_outer) as Control
+	var minimum:=Callable(scene,"native_launch_safe_minimum")
+	if minimum.is_valid():_register_native_surface("launch",interior,null,outer,scene,minimum)
+
+func _start_native_garage_safe_area()->void:
+	var scene:Node=_native_ref(_native_career_scene) as Node
+	if not _native_career_matches(scene):return
+	var garage:Variant=_native_ref(_native_career_garage)
+	var outer:Control=_native_ref(_native_career_outer) as Control
+	if is_instance_valid(garage.native_safe_margin):_register_native_surface("garage",garage.native_safe_margin,garage as ColorRect,outer,scene)
+
+func native_career_garage_before_show(garage:Control)->void:
+	if not is_instance_valid(garage) or garage!=_native_ref(_native_career_garage) or not _native_career_matches(get_tree().current_scene) or garage.visible:return
+	_native_garage_return_launch=_native_safe_kind=="launch" and _retire_native_safe_surface()
+
+func native_career_garage_opened(garage:Control)->void:
+	if is_instance_valid(garage) and garage==_native_ref(_native_career_garage) and garage.is_visible_in_tree():_start_native_garage_safe_area()
+
+func native_career_garage_before_hide(garage:Control)->void:
+	if is_instance_valid(garage) and garage==_native_ref(_native_career_garage) and garage.is_visible_in_tree() and _native_safe_kind=="garage":
+		if not _retire_native_safe_surface():_native_garage_return_launch=false
+
+func native_career_garage_closed(garage:Control)->void:
+	if not is_instance_valid(garage) or garage!=_native_ref(_native_career_garage) or garage.visible or not _native_garage_return_launch:return
+	_native_garage_return_launch=false
+	_start_native_launch_safe_area()
 
 func resume()->void:
 	if not menu_open:return
@@ -297,6 +457,9 @@ func resume()->void:
 	else:
 		var owner:=get_viewport().gui_get_focus_owner()
 		if is_instance_valid(owner):owner.release_focus()
+	if _native_nav_return_launch:
+		_native_nav_return_launch=false
+		_start_native_launch_safe_area()
 
 func select_mode(path:String)->void:
 	if path==CAMPAIGN:path=campaign_scene

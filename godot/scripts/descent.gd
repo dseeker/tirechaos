@@ -267,6 +267,9 @@ func _ready() -> void:
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
 func _exit_tree() -> void:
+	if OS.has_feature("ios"):
+		var nav:Variant=get_node_or_null("/root/ModeNavigation")
+		if is_instance_valid(nav):nav.retire_native_career_ui(self)
 	Engine.time_scale=1.0
 	trace.close()
 
@@ -2044,7 +2047,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7:
 			exploration_panel.open();get_viewport().set_input_as_handled();return
 	if next_gen_career and is_instance_valid(career_panel) and career_panel.visible:
-		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G,KEY_F8,KEY_ESCAPE]: career_panel.hide()
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G,KEY_F8,KEY_ESCAPE]: career_panel.close_panel()
 		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(mode_hub) and mode_hub.visible:
@@ -2244,6 +2247,19 @@ func _hud() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	# Only the explicit, native, next-gen non-explore review route gets an
+	# independent safe HUD interior. Full-screen render/backdrop/overlays
+	# stay under the original full-rect root, with no viewport scaling.
+	var hud_content:Control=root
+	var nav:Variant=get_node_or_null("/root/ModeNavigation")
+	var native_review:bool=next_gen_career and not exploration_mode and OS.has_feature("ios") and is_instance_valid(nav) and nav.native_safe_review_requested()
+	if native_review:
+		root.name="NativeCareerFullHUDRoot"
+		hud_content=Control.new()
+		hud_content.name="NativeCareerLaunchSafeInterior"
+		hud_content.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		root.add_child(hud_content)
+		hud_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Left identity card, right score card; the middle remains an unobstructed view.
 	var identity:=PanelContainer.new()
 	identity.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -2252,7 +2268,7 @@ func _hud() -> void:
 	identity.offset_right=680
 	identity.add_theme_stylebox_override("panel",_card_style(Color("#15202b"),0.88,Color("#d79b45")))
 	identity.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	root.add_child(identity)
+	hud_content.add_child(identity)
 	var left:=VBoxContainer.new()
 	left.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	identity.add_child(left)
@@ -2273,7 +2289,7 @@ func _hud() -> void:
 	score_card.offset_top=19
 	score_card.add_theme_stylebox_override("panel",_card_style(Color("#15202b"),0.91,Color("#d79b45")))
 	score_card.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	root.add_child(score_card)
+	hud_content.add_child(score_card)
 	var right:=VBoxContainer.new()
 	right.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	score_card.add_child(right)
@@ -2288,7 +2304,7 @@ func _hud() -> void:
 	mid.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	mid.offset_top=190
 	mid.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	root.add_child(mid)
+	hud_content.add_child(mid)
 	event_label=_label("",23,Color("#ffd77c"))
 	mid.add_child(event_label)
 
@@ -2300,7 +2316,7 @@ func _hud() -> void:
 	motion.offset_bottom=-145
 	motion.add_theme_stylebox_override("panel",_card_style(Color("#14202a"),0.88,Color("#429fcc")))
 	motion.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	root.add_child(motion)
+	hud_content.add_child(motion)
 	var motion_col:=VBoxContainer.new()
 	motion_col.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	motion.add_child(motion_col)
@@ -2320,7 +2336,7 @@ func _hud() -> void:
 	impact_card.offset_bottom=-145
 	impact_card.add_theme_stylebox_override("panel",_card_style(Color("#251e1a"),0.90,Color("#d79b45")))
 	impact_card.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	root.add_child(impact_card)
+	hud_content.add_child(impact_card)
 	var hits:=VBoxContainer.new()
 	hits.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	impact_card.add_child(hits)
@@ -2341,7 +2357,7 @@ func _hud() -> void:
 	impact_card.hide()
 	hud_art=CinematicHUDArt.new() if HUDMotionReview.active() else DescentHUDArt.new()
 	hud_art.game=self
-	root.add_child(hud_art)
+	hud_content.add_child(hud_art)
 	hud_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bottom:=PanelContainer.new()
 	launch_controls=bottom
@@ -2364,7 +2380,7 @@ func _hud() -> void:
 		style=HUDMotionReview.panel_style(HUDMotionReview.ACCENT,.77)
 		bottom.theme=HUDMotionReview.control_theme()
 	bottom.add_theme_stylebox_override("panel",style)
-	root.add_child(bottom)
+	hud_content.add_child(bottom)
 	var col:=VBoxContainer.new()
 	bottom.add_child(col)
 	var line:=HBoxContainer.new()
@@ -2477,7 +2493,7 @@ func _hud() -> void:
 	objective_column.name="CareerObjectiveStack"
 	objective_column.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	objective_column.add_theme_constant_override("separation",2)
-	root.add_child(objective_column)
+	hud_content.add_child(objective_column)
 	mission_status=_objective_label(15,Color("#ffe09b"))
 	objective_column.add_child(mission_status)
 	career_objectives=_objective_label(14,Color("#f5d89d"))
@@ -2485,8 +2501,8 @@ func _hud() -> void:
 	objective_column.add_child(career_objectives)
 	powerup_status=_objective_label(14,Color("#a3e4ff"))
 	objective_column.add_child(powerup_status)
-	root.resized.connect(func():_layout_objectives(root.size))
-	_layout_objectives(root.size)
+	hud_content.resized.connect(func():_layout_objectives(hud_content.size))
+	_layout_objectives(hud_content.size)
 	garage_panel=TireGarage.new()
 	garage_panel.game=self
 	root.add_child(garage_panel)
@@ -2500,6 +2516,17 @@ func _hud() -> void:
 		career_panel.game=self
 		root.add_child(career_panel)
 		career_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if native_review:nav.call_deferred("configure_native_career_ui",self,hud_content,root,career_panel)
+
+func native_launch_safe_minimum()->Vector2:
+	# Real controls' combined minimum plus their existing authored offsets.
+	# Do not shrink targets, fonts, renderer or viewport to fit an inset.
+	if not is_instance_valid(launch_controls) or not is_instance_valid(objective_column):return Vector2(INF,INF)
+	var launch_min:=launch_controls.get_combined_minimum_size()
+	var objective_min:=objective_column.get_combined_minimum_size()
+	var horizontal:=absf(launch_controls.offset_left)+absf(launch_controls.offset_right)
+	var bottom_gap:=absf(launch_controls.offset_bottom)
+	return Vector2(maxf(launch_min.x+horizontal,objective_min.x),launch_min.y+objective_min.y+20.0+bottom_gap)
 
 
 func _objective_label(px:int,tint:Color)->Label:

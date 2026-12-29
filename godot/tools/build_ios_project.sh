@@ -80,6 +80,8 @@ for entry in \
   'res://scripts/native_touch_safe_area_owner_review.gdc' \
   'res://scripts/mode_navigation.gdc' \
   'res://scripts/mode_hub.gdc' \
+  'res://scripts/career_garage.gdc' \
+  'res://scripts/descent.gdc' \
   'res://project.binary'; do
   grep -F "Storing File: $entry" "$output/export.log" >/dev/null
 done
