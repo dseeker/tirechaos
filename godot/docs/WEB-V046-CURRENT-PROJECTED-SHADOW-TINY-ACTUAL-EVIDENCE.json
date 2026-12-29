@@ -1,0 +1,2259 @@
+{
+  "actual_browser_binary_sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+  "actual_native_checks": 13,
+  "actual_template": {
+    "actual_members": {
+      "index.audio.position.worklet.js": {
+        "bytes": 2968,
+        "member": "godot.audio.position.worklet.js",
+        "sha256": "9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"
+      },
+      "index.audio.worklet.js": {
+        "bytes": 7298,
+        "member": "godot.audio.worklet.js",
+        "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+      },
+      "index.js": {
+        "bytes": 282807,
+        "member": "godot.js",
+        "sha256": "c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16"
+      },
+      "index.wasm": {
+        "bytes": 32012415,
+        "member": "godot.wasm",
+        "sha256": "ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0"
+      }
+    },
+    "actual_template_crc_passed": true,
+    "actual_template_sha256": "db4f4b1b66353f7e33e0f190dc2e608e50970a1995e8ad9628e8d2852e57105a"
+  },
+  "arms": {
+    "negative": {
+      "actual_browser_device": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "webgl2": true
+      },
+      "actual_checks": 29,
+      "actual_engine_identity": {
+        "build": "official",
+        "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "major": 4,
+        "minor": 8,
+        "patch": 0,
+        "status": "stable"
+      },
+      "actual_exact_tiny_pck_sha256": "2436e334a0c9b8dc69f40d15e5c3c4da8e7637fc2e78df9c3a708176635ea28b",
+      "actual_spin_samples": [
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 63,
+          "actual_process_frame": 44,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0,
+                -1,
+                -4.37113882867379e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999642372131,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.700000047683716,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 0,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1682,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 33,
+            "darkened_pixels": 33,
+            "signed_rgb_delta_sha256": "57e27774aecf8185ec6fe22aa919b98c87139c4b121b94bfb67fb0c7e2d26fcd"
+          },
+          "actual_physics_frame": 75,
+          "actual_process_frame": 56,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.532680869102478,
+              0.0350000001490116,
+              -0.502797424793243
+            ],
+            "size": [
+              1.06536173820496,
+              9.99867916107178e-06,
+              1.00559484958649
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "adf1f4564e7ba8e9e69e08acc4aca6dbc6d8e74da25cb06b15241583a50ad903",
+          "body": {
+            "basis": [
+              [
+                0.965925812721252,
+                0.258819043636322,
+                1.13133395984732e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.258819043636322,
+                -0.965925812721252,
+                -4.22219592621786e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.428660690784454,
+              0.0213392972946167,
+              -0.400000005960464
+            ],
+            "size": [
+              0.857321381568909,
+              0.857321381568909,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 15,
+          "with_sha256": "b06f8b8b7c9849b02d4fc98bfba46ee0919789c659a2598503f73048582dc28e",
+          "without_sha256": "5393fa820b1fd4732e6954c5d646402fd38f14612d88254372d8e7c2101ae88f"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 2186,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 42,
+            "darkened_pixels": 42,
+            "signed_rgb_delta_sha256": "e5156a9e8655cbd86203cb45ee787459c2d2e6ddc1808f23a593010973e7ad7a"
+          },
+          "actual_physics_frame": 87,
+          "actual_process_frame": 68,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.592855095863342,
+              0.0350000001490116,
+              -0.51162177324295
+            ],
+            "size": [
+              1.18571019172668,
+              9.99867916107178e-06,
+              1.0232435464859
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "b69351bc6580adf276355b712db1e14fcac4e5700256a2e22c0cb95ded6cec6d",
+          "body": {
+            "basis": [
+              [
+                0.866025388240814,
+                0.5,
+                2.1855694143369e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.5,
+                -0.866025388240814,
+                -3.78551732183041e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.478108882904053,
+              -0.0281088948249817,
+              -0.400000005960464
+            ],
+            "size": [
+              0.956217765808105,
+              0.956217765808105,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 30,
+          "with_sha256": "bf095fb6b9253c731997e33600eb2a9472cdc9a0032c1394d768e646bf59bffc",
+          "without_sha256": "36b49c53b1bcd82ab91e6b7a15671e938256e74089f67b91f0969e9217985593"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 2489,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 50,
+            "darkened_pixels": 50,
+            "signed_rgb_delta_sha256": "08b813d2ea964dfca56cf43eb8f8ceaf79bd55d2bf2accf25f4eb96ace9b90ac"
+          },
+          "actual_physics_frame": 99,
+          "actual_process_frame": 80,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.613768696784973,
+              0.0350000001490116,
+              -0.514994978904724
+            ],
+            "size": [
+              1.22753739356995,
+              9.99867916107178e-06,
+              1.02998995780945
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "982337b43da3fdebd080f97331b4212ae4fc02c6c72d2bb4e3288f0437250e98",
+          "body": {
+            "basis": [
+              [
+                0.70710676908493,
+                0.70710676908493,
+                3.09086196637054e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.70710676908493,
+                -0.70710676908493,
+                -3.09086196637054e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.494974732398987,
+              -0.0449747443199158,
+              -0.400000005960464
+            ],
+            "size": [
+              0.989949464797974,
+              0.989949464797974,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 45,
+          "with_sha256": "c936e1147d212814e2497f25202e193bf7ab763661ccf7e9aa9dff978804e819",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 2186,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 42,
+            "darkened_pixels": 42,
+            "signed_rgb_delta_sha256": "e5156a9e8655cbd86203cb45ee787459c2d2e6ddc1808f23a593010973e7ad7a"
+          },
+          "actual_physics_frame": 111,
+          "actual_process_frame": 92,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.592855036258698,
+              0.0350000001490116,
+              -0.51162177324295
+            ],
+            "size": [
+              1.1857100725174,
+              9.99867916107178e-06,
+              1.0232435464859
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "b69351bc6580adf276355b712db1e14fcac4e5700256a2e22c0cb95ded6cec6d",
+          "body": {
+            "basis": [
+              [
+                0.499999970197678,
+                0.866025447845459,
+                3.78551732183041e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.866025447845459,
+                -0.499999970197678,
+                -2.18556923670121e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.478108882904053,
+              -0.0281089246273041,
+              -0.400000005960464
+            ],
+            "size": [
+              0.956217765808105,
+              0.956217885017395,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 60,
+          "with_sha256": "3390338cc3d56a427631cd5386d29442af7179c7c6c5bed505fbf3e9bb80158f",
+          "without_sha256": "5393fa820b1fd4732e6954c5d646402fd38f14612d88254372d8e7c2101ae88f"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1682,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 33,
+            "darkened_pixels": 33,
+            "signed_rgb_delta_sha256": "57e27774aecf8185ec6fe22aa919b98c87139c4b121b94bfb67fb0c7e2d26fcd"
+          },
+          "actual_physics_frame": 123,
+          "actual_process_frame": 104,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.532680869102478,
+              0.0350000001490116,
+              -0.502797424793243
+            ],
+            "size": [
+              1.06536173820496,
+              9.99867916107178e-06,
+              1.00559484958649
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "adf1f4564e7ba8e9e69e08acc4aca6dbc6d8e74da25cb06b15241583a50ad903",
+          "body": {
+            "basis": [
+              [
+                0.258819073438644,
+                0.965925812721252,
+                4.22219592621786e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.965925812721252,
+                -0.258819073438644,
+                -1.13133413748301e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.428660690784454,
+              0.0213392376899719,
+              -0.400000005960464
+            ],
+            "size": [
+              0.857321381568909,
+              0.857321500778198,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 75,
+          "with_sha256": "713c91128df4ee90e7563364d48cbbb26b4e5d777e62cca5a1596bf1aad441e5",
+          "without_sha256": "36b49c53b1bcd82ab91e6b7a15671e938256e74089f67b91f0969e9217985593"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 135,
+          "actual_process_frame": 116,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438368052244186,
+              0.0350000001490116,
+              -0.490992069244385
+            ],
+            "size": [
+              0.876736044883728,
+              9.99867916107178e-06,
+              0.98198413848877
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "094ecdf4d5cb7366ef65156b8c040f308915f16e63e0254a54d8b8441722552f",
+          "body": {
+            "basis": [
+              [
+                -4.37113882867379e-08,
+                1,
+                4.37113882867379e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                1,
+                4.37113882867379e-08,
+                1.91068546516471e-15
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.350000023841858,
+              0.0999999344348907,
+              -0.400000035762787
+            ],
+            "size": [
+              0.700000047683716,
+              0.700000166893005,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 90,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        }
+      ],
+      "actual_static_contribution": {
+        "absolute_rgb_delta_sum": 1075,
+        "brightened_pixels": 0,
+        "changed_outside_projected_source_guard": 0,
+        "changed_pixels": 22,
+        "darkened_pixels": 22,
+        "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+      },
+      "browser_version": "151.0.7922.34",
+      "raw_json_sha256": "3e0d976db90709c4987eeb9661f1d3d5b544b3f5d24646a43de438c070c7407e",
+      "raw_png_sha256": {
+        "dust": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+        "full": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "game": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "prior_dust": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+        "prior_full": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "prior_game": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "without": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+      }
+    },
+    "positive": {
+      "actual_browser_device": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "webgl2": true
+      },
+      "actual_checks": 29,
+      "actual_engine_identity": {
+        "build": "official",
+        "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "major": 4,
+        "minor": 8,
+        "patch": 0,
+        "status": "stable"
+      },
+      "actual_exact_tiny_pck_sha256": "2436e334a0c9b8dc69f40d15e5c3c4da8e7637fc2e78df9c3a708176635ea28b",
+      "actual_spin_samples": [
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 63,
+          "actual_process_frame": 43,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0,
+                -1,
+                -4.37113882867379e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999642372131,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.700000047683716,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 0,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 981,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 21,
+            "darkened_pixels": 21,
+            "signed_rgb_delta_sha256": "09414d56a9bc484d4f59379a1f2a3434ab247a92ece9ee9a9d0c16f4d2aa2109"
+          },
+          "actual_physics_frame": 75,
+          "actual_process_frame": 55,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                0.965925812721252,
+                0.258819043636322,
+                1.13133395984732e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.258819043636322,
+                -0.965925812721252,
+                -4.22219592621786e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999940395355,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.699999988079071,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 15,
+          "with_sha256": "3ae953235c937daea79d09ef3714bf2d9462d9744bbde53f1090a6ba38417544",
+          "without_sha256": "5393fa820b1fd4732e6954c5d646402fd38f14612d88254372d8e7c2101ae88f"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 981,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 21,
+            "darkened_pixels": 21,
+            "signed_rgb_delta_sha256": "09414d56a9bc484d4f59379a1f2a3434ab247a92ece9ee9a9d0c16f4d2aa2109"
+          },
+          "actual_physics_frame": 87,
+          "actual_process_frame": 67,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                0.866025388240814,
+                0.5,
+                2.1855694143369e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.5,
+                -0.866025388240814,
+                -3.78551732183041e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999940395355,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.699999988079071,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 30,
+          "with_sha256": "0941be59cfc7f6209f8cc1ec4d01413a6ce8930fd9caa34609e1aaa1ec4744ff",
+          "without_sha256": "36b49c53b1bcd82ab91e6b7a15671e938256e74089f67b91f0969e9217985593"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 99,
+          "actual_process_frame": 79,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                0.70710676908493,
+                0.70710676908493,
+                3.09086196637054e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.70710676908493,
+                -0.70710676908493,
+                -3.09086196637054e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999940395355,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.699999988079071,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 45,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 981,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 21,
+            "darkened_pixels": 21,
+            "signed_rgb_delta_sha256": "09414d56a9bc484d4f59379a1f2a3434ab247a92ece9ee9a9d0c16f4d2aa2109"
+          },
+          "actual_physics_frame": 111,
+          "actual_process_frame": 91,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                0.499999970197678,
+                0.866025447845459,
+                3.78551732183041e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.866025447845459,
+                -0.499999970197678,
+                -2.18556923670121e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999642372131,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.700000047683716,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 60,
+          "with_sha256": "3ae953235c937daea79d09ef3714bf2d9462d9744bbde53f1090a6ba38417544",
+          "without_sha256": "5393fa820b1fd4732e6954c5d646402fd38f14612d88254372d8e7c2101ae88f"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 981,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 21,
+            "darkened_pixels": 21,
+            "signed_rgb_delta_sha256": "09414d56a9bc484d4f59379a1f2a3434ab247a92ece9ee9a9d0c16f4d2aa2109"
+          },
+          "actual_physics_frame": 123,
+          "actual_process_frame": 103,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                0.258819073438644,
+                0.965925812721252,
+                4.22219592621786e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.965925812721252,
+                -0.258819073438644,
+                -1.13133413748301e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999642372131,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.700000047683716,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 75,
+          "with_sha256": "0941be59cfc7f6209f8cc1ec4d01413a6ce8930fd9caa34609e1aaa1ec4744ff",
+          "without_sha256": "36b49c53b1bcd82ab91e6b7a15671e938256e74089f67b91f0969e9217985593"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 135,
+          "actual_process_frame": 115,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                -4.37113882867379e-08,
+                1,
+                4.37113882867379e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                1,
+                4.37113882867379e-08,
+                1.91068546516471e-15
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999642372131,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.700000047683716,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": true,
+          "spin_degrees": 90,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        }
+      ],
+      "actual_static_contribution": {
+        "absolute_rgb_delta_sum": 1075,
+        "brightened_pixels": 0,
+        "changed_outside_projected_source_guard": 0,
+        "changed_pixels": 22,
+        "darkened_pixels": 22,
+        "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+      },
+      "browser_version": "151.0.7922.34",
+      "raw_json_sha256": "af4b98777d47ebc7851eb0bb1517118875f7e69558be732d98c00cba0826c3ee",
+      "raw_png_sha256": {
+        "dust": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+        "full": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "game": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "prior_dust": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+        "prior_full": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "prior_game": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "without": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+      }
+    },
+    "stock": {
+      "actual_browser_device": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "webgl2": true
+      },
+      "actual_checks": 29,
+      "actual_engine_identity": {
+        "build": "official",
+        "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "major": 4,
+        "minor": 8,
+        "patch": 0,
+        "status": "stable"
+      },
+      "actual_exact_tiny_pck_sha256": "2436e334a0c9b8dc69f40d15e5c3c4da8e7637fc2e78df9c3a708176635ea28b",
+      "actual_spin_samples": [
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 63,
+          "actual_process_frame": 42,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438367933034897,
+              0.0350000001490116,
+              -0.49099200963974
+            ],
+            "size": [
+              0.876735925674438,
+              9.99867916107178e-06,
+              0.98198401927948
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "87dcce20646dc896c6c7ce8ced0b9ea703420d9cd5f2bda900872b7e684b75e2",
+          "body": {
+            "basis": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0,
+                -1,
+                -4.37113882867379e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.349999994039536,
+              0.0999999642372131,
+              -0.400000035762787
+            ],
+            "size": [
+              0.699999988079071,
+              0.700000047683716,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 0,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1682,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 33,
+            "darkened_pixels": 33,
+            "signed_rgb_delta_sha256": "57e27774aecf8185ec6fe22aa919b98c87139c4b121b94bfb67fb0c7e2d26fcd"
+          },
+          "actual_physics_frame": 75,
+          "actual_process_frame": 54,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.532680869102478,
+              0.0350000001490116,
+              -0.502797424793243
+            ],
+            "size": [
+              1.06536173820496,
+              9.99867916107178e-06,
+              1.00559484958649
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "adf1f4564e7ba8e9e69e08acc4aca6dbc6d8e74da25cb06b15241583a50ad903",
+          "body": {
+            "basis": [
+              [
+                0.965925812721252,
+                0.258819043636322,
+                1.13133395984732e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.258819043636322,
+                -0.965925812721252,
+                -4.22219592621786e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.428660690784454,
+              0.0213392972946167,
+              -0.400000005960464
+            ],
+            "size": [
+              0.857321381568909,
+              0.857321381568909,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 15,
+          "with_sha256": "b06f8b8b7c9849b02d4fc98bfba46ee0919789c659a2598503f73048582dc28e",
+          "without_sha256": "5393fa820b1fd4732e6954c5d646402fd38f14612d88254372d8e7c2101ae88f"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 2186,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 42,
+            "darkened_pixels": 42,
+            "signed_rgb_delta_sha256": "e5156a9e8655cbd86203cb45ee787459c2d2e6ddc1808f23a593010973e7ad7a"
+          },
+          "actual_physics_frame": 87,
+          "actual_process_frame": 66,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.592855095863342,
+              0.0350000001490116,
+              -0.51162177324295
+            ],
+            "size": [
+              1.18571019172668,
+              9.99867916107178e-06,
+              1.0232435464859
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "b69351bc6580adf276355b712db1e14fcac4e5700256a2e22c0cb95ded6cec6d",
+          "body": {
+            "basis": [
+              [
+                0.866025388240814,
+                0.5,
+                2.1855694143369e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.5,
+                -0.866025388240814,
+                -3.78551732183041e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.478108882904053,
+              -0.0281088948249817,
+              -0.400000005960464
+            ],
+            "size": [
+              0.956217765808105,
+              0.956217765808105,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 30,
+          "with_sha256": "bf095fb6b9253c731997e33600eb2a9472cdc9a0032c1394d768e646bf59bffc",
+          "without_sha256": "36b49c53b1bcd82ab91e6b7a15671e938256e74089f67b91f0969e9217985593"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 2489,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 50,
+            "darkened_pixels": 50,
+            "signed_rgb_delta_sha256": "08b813d2ea964dfca56cf43eb8f8ceaf79bd55d2bf2accf25f4eb96ace9b90ac"
+          },
+          "actual_physics_frame": 99,
+          "actual_process_frame": 78,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.613768696784973,
+              0.0350000001490116,
+              -0.514994978904724
+            ],
+            "size": [
+              1.22753739356995,
+              9.99867916107178e-06,
+              1.02998995780945
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "982337b43da3fdebd080f97331b4212ae4fc02c6c72d2bb4e3288f0437250e98",
+          "body": {
+            "basis": [
+              [
+                0.70710676908493,
+                0.70710676908493,
+                3.09086196637054e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.70710676908493,
+                -0.70710676908493,
+                -3.09086196637054e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.494974732398987,
+              -0.0449747443199158,
+              -0.400000005960464
+            ],
+            "size": [
+              0.989949464797974,
+              0.989949464797974,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 45,
+          "with_sha256": "c936e1147d212814e2497f25202e193bf7ab763661ccf7e9aa9dff978804e819",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 2186,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 42,
+            "darkened_pixels": 42,
+            "signed_rgb_delta_sha256": "e5156a9e8655cbd86203cb45ee787459c2d2e6ddc1808f23a593010973e7ad7a"
+          },
+          "actual_physics_frame": 111,
+          "actual_process_frame": 90,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.592855036258698,
+              0.0350000001490116,
+              -0.51162177324295
+            ],
+            "size": [
+              1.1857100725174,
+              9.99867916107178e-06,
+              1.0232435464859
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "b69351bc6580adf276355b712db1e14fcac4e5700256a2e22c0cb95ded6cec6d",
+          "body": {
+            "basis": [
+              [
+                0.499999970197678,
+                0.866025447845459,
+                3.78551732183041e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.866025447845459,
+                -0.499999970197678,
+                -2.18556923670121e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.478108882904053,
+              -0.0281089246273041,
+              -0.400000005960464
+            ],
+            "size": [
+              0.956217765808105,
+              0.956217885017395,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 60,
+          "with_sha256": "3390338cc3d56a427631cd5386d29442af7179c7c6c5bed505fbf3e9bb80158f",
+          "without_sha256": "5393fa820b1fd4732e6954c5d646402fd38f14612d88254372d8e7c2101ae88f"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1682,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 33,
+            "darkened_pixels": 33,
+            "signed_rgb_delta_sha256": "57e27774aecf8185ec6fe22aa919b98c87139c4b121b94bfb67fb0c7e2d26fcd"
+          },
+          "actual_physics_frame": 123,
+          "actual_process_frame": 102,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.532680869102478,
+              0.0350000001490116,
+              -0.502797424793243
+            ],
+            "size": [
+              1.06536173820496,
+              9.99867916107178e-06,
+              1.00559484958649
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "adf1f4564e7ba8e9e69e08acc4aca6dbc6d8e74da25cb06b15241583a50ad903",
+          "body": {
+            "basis": [
+              [
+                0.258819073438644,
+                0.965925812721252,
+                4.22219592621786e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                0.965925812721252,
+                -0.258819073438644,
+                -1.13133413748301e-08
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.428660690784454,
+              0.0213392376899719,
+              -0.400000005960464
+            ],
+            "size": [
+              0.857321381568909,
+              0.857321500778198,
+              0.800000011920929
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 75,
+          "with_sha256": "713c91128df4ee90e7563364d48cbbb26b4e5d777e62cca5a1596bf1aad441e5",
+          "without_sha256": "36b49c53b1bcd82ab91e6b7a15671e938256e74089f67b91f0969e9217985593"
+        },
+        {
+          "actual_contribution": {
+            "absolute_rgb_delta_sum": 1075,
+            "brightened_pixels": 0,
+            "changed_outside_projected_source_guard": 0,
+            "changed_pixels": 22,
+            "darkened_pixels": 22,
+            "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+          },
+          "actual_physics_frame": 135,
+          "actual_process_frame": 114,
+          "actual_shadow_bounds": {
+            "position": [
+              -0.438368052244186,
+              0.0350000001490116,
+              -0.490992069244385
+            ],
+            "size": [
+              0.876736044883728,
+              9.99867916107178e-06,
+              0.98198413848877
+            ]
+          },
+          "actual_slot_identity": {
+            "dedicated_layer": 262144,
+            "original_root_mask": 1048575,
+            "other_layer_users": 0,
+            "visible_slots": 1,
+            "without_mask": 262143
+          },
+          "actual_slot_witness_sha256": "094ecdf4d5cb7366ef65156b8c040f308915f16e63e0254a54d8b8441722552f",
+          "body": {
+            "basis": [
+              [
+                -4.37113882867379e-08,
+                1,
+                4.37113882867379e-08
+              ],
+              [
+                0,
+                -4.37113882867379e-08,
+                1
+              ],
+              [
+                1,
+                4.37113882867379e-08,
+                1.91068546516471e-15
+              ]
+            ],
+            "origin": [
+              0,
+              0.449999988079071,
+              0
+            ]
+          },
+          "body_bounds": {
+            "position": [
+              -0.350000023841858,
+              0.0999999344348907,
+              -0.400000035762787
+            ],
+            "size": [
+              0.700000047683716,
+              0.700000166893005,
+              0.800000071525574
+            ]
+          },
+          "camera": {
+            "basis": [
+              [
+                0.845488846302032,
+                0,
+                -0.533993065357208
+              ],
+              [
+                -0.212540596723557,
+                0.917376160621643,
+                -0.336522549390793
+              ],
+              [
+                0.489872545003891,
+                0.398021310567856,
+                0.775631368160248
+              ]
+            ],
+            "origin": [
+              2.40000009536743,
+              2.09999990463257,
+              3.79999995231628
+            ]
+          },
+          "projector_oriented": false,
+          "spin_degrees": 90,
+          "with_sha256": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+          "without_sha256": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+        }
+      ],
+      "actual_static_contribution": {
+        "absolute_rgb_delta_sum": 1075,
+        "brightened_pixels": 0,
+        "changed_outside_projected_source_guard": 0,
+        "changed_pixels": 22,
+        "darkened_pixels": 22,
+        "signed_rgb_delta_sha256": "aad02df5b7d5d1e3333e93d2148ca3f1089f1ca6acb399965d4dd96a531f649d"
+      },
+      "browser_version": "151.0.7922.34",
+      "raw_json_sha256": "553a10e670177e237a151114a528e6fae1ee80b704ece2a4caec9430e34577b3",
+      "raw_png_sha256": {
+        "dust": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+        "full": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "game": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "prior_dust": "49d7bbb6c9f42490f3a6206cf2a7754f72b1a526c7471a5a3dcbd7fd1f50179e",
+        "prior_full": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "prior_game": "a0e974f4d404064cddc1ec899b00d2febb3e6ed2e7ebb7eece398768d165e6f4",
+        "without": "9c730876fa975ac3016d9afd1733718a07e0d772bec1b5f0a67ba290be135088"
+      }
+    }
+  },
+  "artifact_bytes": 99643,
+  "artifact_crc": true,
+  "artifact_id": 18173084798,
+  "artifact_sha256": "da904dd5c82761162ae540a196cf9d2ac008f2d54d268f180dda3efb6afb5c39",
+  "child": "bc3e5568a43f17e8e25c8d25c5573ed8907b4a36",
+  "independently_reproduced_summary": {
+    "actual_geometry_support": {
+      "negative": {
+        "actual_shadow_bounds": {
+          "relative_range": 0.468569478711512,
+          "values": [
+            0.8609406681405001,
+            1.0713222768854183,
+            1.2132703016868844,
+            1.264351188212635,
+            1.213270179706758,
+            1.0713222768854183,
+            0.8609408897171993
+          ]
+        },
+        "body_bounds": {
+          "relative_range": 0.414213439856765,
+          "values": [
+            0.5600000405311577,
+            0.6858571154751945,
+            0.7649742240454881,
+            0.7919595836394964,
+            0.7649742240454881,
+            0.6858571154751945,
+            0.560000088214878
+          ]
+        }
+      },
+      "positive": {
+        "actual_shadow_bounds": {
+          "relative_range": 0.0,
+          "values": [
+            0.8609406681405001,
+            0.8609406681405001,
+            0.8609406681405001,
+            0.8609406681405001,
+            0.8609406681405001,
+            0.8609406681405001,
+            0.8609406681405001
+          ]
+        },
+        "body_bounds": {
+          "relative_range": 0.0,
+          "values": [
+            0.5600000405311577,
+            0.5600000405311577,
+            0.5600000405311577,
+            0.5600000405311577,
+            0.5600000405311577,
+            0.5600000405311577,
+            0.5600000405311577
+          ]
+        }
+      },
+      "stock": {
+        "actual_shadow_bounds": {
+          "relative_range": 0.468569478711512,
+          "values": [
+            0.8609406681405001,
+            1.0713222768854183,
+            1.2132703016868844,
+            1.264351188212635,
+            1.213270179706758,
+            1.0713222768854183,
+            0.8609408897171993
+          ]
+        },
+        "body_bounds": {
+          "relative_range": 0.414213439856765,
+          "values": [
+            0.5600000405311577,
+            0.6858571154751945,
+            0.7649742240454881,
+            0.7919595836394964,
+            0.7649742240454881,
+            0.6858571154751945,
+            0.560000088214878
+          ]
+        }
+      }
+    },
+    "actual_negative_pixels_geometry_contribution_exact": true,
+    "actual_no_shadow_background_all_arms_exact": true,
+    "actual_projected_shadow_contribution_exercised": true,
+    "actual_three_independent_tiny_web_arms": true,
+    "hardware_performance_accepted": false,
+    "production_promotion": false,
+    "strict_gameplay_temporal_gate_not_substituted": true,
+    "temporal_quality_accepted": false
+  },
+  "official_run": 52593002083,
+  "source": "450d7a833a2447bc7c1ca1f26b9299c6af3d649f"
+}
