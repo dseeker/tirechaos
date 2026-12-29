@@ -1,0 +1,54 @@
+{
+  "scope": "Blender actual imported source geometry and source vertex colour isolated CPU render, NOT in-game native capture",
+  "frames": [
+    {
+      "name": "serac-ridge-117318-view0.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "42a4d0920237cfb3e7bc70c59cf5bc19eced3ca96f349ad0211147be4b76f4b3"
+    },
+    {
+      "name": "serac-ridge-117318-view1.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "2b5e11ef02bb4abf54e7d50c4f7fd7863f4dab998caded3e2e7b4b4e4a118dfb"
+    },
+    {
+      "name": "serac-ridge-117318-view2.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "df3f2af68ed0bff28c6cade54aca5c5f041afc465f3c69f5ee14ee712ca84586"
+    },
+    {
+      "name": "cliff-fracture-85474-view0.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "6f8aa84e6e2faf5d692df72832893f18a0038a00731f4df715e9e4157c851ede"
+    },
+    {
+      "name": "cliff-fracture-85474-view1.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "4445608f6d25625b41f1ea6e8d7856facb02d77dcd8392cf727cee3ac83dfbf5"
+    },
+    {
+      "name": "cliff-fracture-85474-view2.png",
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "755b2fa46b59114a12339d0a435d17c88749bace3003915327559c3e7341a4bc"
+    }
+  ],
+  "verdict": "HOLD as standalone loose body; visibly open and no matched texture, candidate terrain-attached real ice detail only."
+}

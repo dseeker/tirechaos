@@ -1,0 +1,90 @@
+{
+  "source": "https://doi.org/10.18710/ZAJLVT",
+  "source_sha256": "f573c7eb8a0f9c9aedf59cd6b10628db749a393dafce6ba870708230ed6636cd",
+  "license": "CC0-1.0",
+  "credit": "Richard Hann, Wojciech Gajek, Danni Pearce, William Harcourt; NTNU / DataverseNO; Borebreen Svalbard, 2025",
+  "actual_source_vertices": 169267,
+  "actual_source_faces": 337780,
+  "actual_source_uv": 0,
+  "scope": "Representative rescaled open surface fragment from genuine non-Everest source. No fabricated backing, atlas registration, source PBR or runtime claim.",
+  "variants": [
+    {
+      "source_doi": "https://doi.org/10.18710/ZAJLVT",
+      "source_license": "CC0-1.0",
+      "source_credit": "Richard Hann, Wojciech Gajek, Danni Pearce, William Harcourt; NTNU / DataverseNO; Borebreen Svalbard, 2025",
+      "source_seed_vertex_1_based": 117318,
+      "source_crop_radius_m": 38.0,
+      "source_center": [
+        -259.13849100000004,
+        -279.01867749999997,
+        54.7135885
+      ],
+      "uniform_normalization_factor": 0.03780361859917645,
+      "source_vertex_color_linearized": true,
+      "open_surface_not_solid": true,
+      "no_uv_no_atlas_attachment": true,
+      "vertices": 462,
+      "faces": 850,
+      "open_boundary_edges": 72,
+      "nonmanifold_edges": 0,
+      "source_dimensions_m": [
+        74.08994000000001,
+        74.13232099999999,
+        55.31267700000001
+      ],
+      "game_dimensions_m": [
+        2.800867795944214,
+        2.09101939201355,
+        2.8024699687957764
+      ],
+      "max_game_radius_m": 1.7365971803665161,
+      "glb_bytes": 28560,
+      "glb_sha256": "d814b333715f48c96d7d3df2957c7d84d3e0156fd21b4e069bcd3fe3a34830c4",
+      "lineage_sha256": "8782247f247c94eaba9f107e0884c7583a0181115aeac3a1a07443fa7bb29d71",
+      "source_rgb_mean": [
+        0.5170443935149817,
+        0.593311263899499,
+        0.6224853577794758
+      ]
+    },
+    {
+      "source_doi": "https://doi.org/10.18710/ZAJLVT",
+      "source_license": "CC0-1.0",
+      "source_credit": "Richard Hann, Wojciech Gajek, Danni Pearce, William Harcourt; NTNU / DataverseNO; Borebreen Svalbard, 2025",
+      "source_seed_vertex_1_based": 85474,
+      "source_crop_radius_m": 28.0,
+      "source_center": [
+        694.3017339999999,
+        1564.2747615,
+        50.145967
+      ],
+      "uniform_normalization_factor": 0.04292282286039379,
+      "source_vertex_color_linearized": true,
+      "open_surface_not_solid": true,
+      "no_uv_no_atlas_attachment": true,
+      "vertices": 151,
+      "faces": 266,
+      "open_boundary_edges": 34,
+      "nonmanifold_edges": 0,
+      "source_dimensions_m": [
+        45.59289000000001,
+        51.444054999999935,
+        67.814356
+      ],
+      "game_dimensions_m": [
+        1.9569755792617798,
+        2.910783529281616,
+        2.2081241607666016
+      ],
+      "max_game_radius_m": 1.7365972995758057,
+      "glb_bytes": 10344,
+      "glb_sha256": "5435ec441bcf9516baacd1ae14184c5990a528d2653a6629cbce21282ef18d3f",
+      "lineage_sha256": "6b5051b73e2ca65841e86177132a41df17a7a8c4ef11e6b50516b562552219cd",
+      "source_rgb_mean": [
+        0.6623555382417863,
+        0.716192702246461,
+        0.7327360083106091
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "doi": "10.18710/ZAJLVT",
+  "version": [
+    1,
+    0
+  ],
+  "license": {
+    "name": "CC0 1.0",
+    "uri": "http://creativecommons.org/publicdomain/zero/1.0",
+    "iconUri": "https://licensebuttons.net/p/zero/1.0/88x31.png",
+    "rightsIdentifier": "CC0-1.0",
+    "rightsIdentifierScheme": "SPDX",
+    "schemeUri": "https://spdx.org/licenses/",
+    "languageCode": "en"
+  },
+  "dataset_api_url": "https://dataverse.no/api/datasets/:persistentId/?persistentId=doi%3A10.18710/ZAJLVT",
+  "dataset_metadata_sha256": "8f9bcb03bbfbdf6a40c0b5335b8ce16f23dc13aae334eda4579216187b4a4b47",
+  "title": "Drone-based glacier mapping of Borebreen in Svalbard, 2025",
+  "creators": [
+    "Richard Hann",
+    "Wojciech Gajek",
+    "Danni Pearce",
+    "William Harcourt"
+  ],
+  "publisher": "NTNU \u2013 Norwegian University of Science and Technology / DataverseNO",
+  "files": [
+    {
+      "file_id": 260502,
+      "filename": "00_Readme.txt",
+      "url": "https://dataverse.no/api/access/datafile/260502",
+      "size": 5267,
+      "md5": "ba24d5b4345e55028470cc54e94634fb",
+      "sha256": "e8a2901313afa11e47ca7a817dd2f1bf95696a4420cce1fc3e8580e13fb6c60b"
+    },
+    {
+      "file_id": 260575,
+      "filename": "05_2025_Borebreen front_Report.pdf",
+      "url": "https://dataverse.no/api/access/datafile/260575",
+      "size": 1184110,
+      "md5": "b2c8d898da490936d942c630a58d4f1d",
+      "sha256": "84af7ac8d5b27fabe57909a6e08c1ad1eb8c43068ac0959a6688d17d5ef27798"
+    },
+    {
+      "file_id": 256235,
+      "filename": "06_2025_Borebreen front_Texture.jpg",
+      "url": "https://dataverse.no/api/access/datafile/256235",
+      "size": 13590490,
+      "md5": "d2295a37a4c1ccd5e3b9448f88f78045",
+      "sha256": "9996bc7331b10f8eb048f688c1a6eb6df256ebe21dad0489cbe771500a48d6af"
+    },
+    {
+      "file_id": 260499,
+      "filename": "07_2025_Borebreen front_Model.obj",
+      "url": "https://dataverse.no/api/access/datafile/260499",
+      "size": 30983031,
+      "md5": "a0bfc2b494f5f0bb8a0ba765a87dbc55",
+      "sha256": "f573c7eb8a0f9c9aedf59cd6b10628db749a393dafce6ba870708230ed6636cd"
+    }
+  ]
+}
