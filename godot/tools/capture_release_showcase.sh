@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exact actual native release-source takes. Never edits, accepts or publishes a trailer.
 set -euo pipefail
-TAG= SOURCE= RAW= TAKE= DEVICE=software CAMERA=formation-drone REQUIRE_SUN=0
+TAG= SOURCE= RAW= TAKE= DEVICE=software CAMERA=formation-drone REQUIRE_SUN=0 QUALITY=2 FILM=0 CONTACT=0 ATMOSPHERE=0 SCAN=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --tag) TAG="$2"; shift 2;; --commit) SOURCE="$2"; shift 2;;
@@ -9,12 +9,19 @@ while [[ $# -gt 0 ]]; do
     --device) DEVICE="$2"; shift 2;;
     --camera) CAMERA="$2"; shift 2;;
     --require-sun) REQUIRE_SUN=1; shift;;
+    --quality) QUALITY="$2"; shift 2;;
+    --film-look) FILM=1; shift;;
+    --contact-shadows) CONTACT=1; shift;;
+    --atmosphere) ATMOSPHERE="$2"; shift 2;;
+    --photogrammetry) SCAN=1; shift;;
     *) echo "Unknown argument: $1" >&2; exit 2;;
   esac
 done
 [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ && "$SOURCE" =~ ^[0-9a-f]{40}$ && -n "$RAW" ]] || exit 2
 [[ "$DEVICE" == software || "$DEVICE" == current ]] || exit 2
 [[ "$CAMERA" == formation-drone || "$CAMERA" == skate || "$CAMERA" == impact-orbit ]] || exit 2
+[[ "$QUALITY" == 2 || "$QUALITY" == 3 ]] || exit 2
+[[ "$ATMOSPHERE" =~ ^[012]$ ]] || exit 2
 [[ ! -e "$RAW" ]] || { echo 'Do not overwrite a prior raw artifact' >&2; exit 2; }
 ROOT=$(git rev-parse --show-toplevel); cd "$ROOT"
 RAW=$(realpath -m "$RAW"); mkdir -p "$RAW"
@@ -54,7 +61,7 @@ git diff --name-only "$SOURCE" "$ACTUAL" > "$RAW/release-overlay-paths.txt"
 # Initial retrospective release: allow only this exact QA overlay, not shipping runtime.
 python3 - "$RAW/release-overlay-paths.txt" <<'PY'
 import sys
-ALLOWED={'godot/tests/showcase_release_capture.gd','godot/tests/showcase_capture_clock.gd','godot/tests/showcase_everest_route.gd','godot/tools/capture_release_showcase.sh','godot/docs/RELEASE-SHOWCASE-CAPTURE.md','godot/tools/verify_release_showcase_capture.py','godot/tests/showcase_lens_observer.gd','godot/docs/RELEASE-SHOWCASE-LENS-VARIANTS.md','.github/workflows/held-v045-release-showcase-native-qa.yml'}
+ALLOWED={'godot/tests/showcase_release_capture.gd','godot/tests/showcase_capture_clock.gd','godot/tests/showcase_everest_route.gd','godot/tools/capture_release_showcase.sh','godot/docs/RELEASE-SHOWCASE-CAPTURE.md','godot/tools/verify_release_showcase_capture.py','godot/tests/showcase_lens_observer.gd','godot/docs/RELEASE-SHOWCASE-LENS-VARIANTS.md','godot/tests/showcase_scene_camera_take.gd','godot/docs/RELEASE-SHOWCASE-SCENERY-CAMERAS.md','godot/docs/RELEASE-SHOWCASE-RELEASED-SCAN-PROFILE.md','.github/workflows/held-v045-release-showcase-native-qa.yml'}
 paths=set(open(sys.argv[1]).read().splitlines());assert paths<=ALLOWED,f'Non-QA release overlay: {paths-ALLOWED}'
 PY
 printf 'release=%s\nrelease_commit=%s\nrelease_tree=%s\ncapture_head=%s\ncapture_tree=%s\n' "$TAG" "$SOURCE" "$(git rev-parse "$SOURCE^{tree}")" "$ACTUAL" "$(git rev-parse HEAD^{tree})" > "$RAW/source-identity.txt"
@@ -113,7 +120,10 @@ printf '%s\n' "$status" > "$RAW/check-only-exit.txt";[[ "$status" == 0 ]] || exi
 # route proof never writes capture.json or editorial acceptance.
 PROOF="$RAW/route-proof-everest"
 mkdir -p "$TMP/proof/data" "$TMP/proof/config" "$TMP/proof/cache"
-flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1 --showcase-camera="$CAMERA")
+flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1 --showcase-camera="$CAMERA" --showcase-quality="$QUALITY" --showcase-atmosphere="$ATMOSPHERE")
+if [[ "$FILM" == 1 ]];then flags+=(--film-look --showcase-film-look);fi
+if [[ "$CONTACT" == 1 ]];then flags+=(--showcase-contact-shadows);fi
+if [[ "$SCAN" == 1 ]];then flags+=(--photogrammetry-detail);fi
 if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
 status=0
 XDG_DATA_HOME="$TMP/proof/data" XDG_CONFIG_HOME="$TMP/proof/config" XDG_CACHE_HOME="$TMP/proof/cache" timeout --signal=TERM --kill-after=10 120 "$GODOT" --headless --path godot --fixed-fps 30 --script res://tests/showcase_release_capture.gd -- "${flags[@]}" --showcase-take=everest-impact --capture-dir="$PROOF" --capture-source-sha="$SOURCE" --capture-release-tag="$TAG" --trace="$PROOF/runtime.jsonl" --showcase-headless-route-proof > "$RAW/route-proof.log" 2>&1 || status=$?
@@ -137,7 +147,10 @@ PY
 failed=0
 for take in "${ACTIVE[@]}";do
   mkdir -p "$TMP/$take/data" "$TMP/$take/config" "$TMP/$take/cache"
-  flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1 --showcase-camera="$CAMERA")
+  flags=(--v04-world-preview --film-grade --film-focus --true-scale-everest --everest-survey-relief --trace-stride=1 --showcase-camera="$CAMERA" --showcase-quality="$QUALITY" --showcase-atmosphere="$ATMOSPHERE")
+if [[ "$FILM" == 1 ]];then flags+=(--film-look --showcase-film-look);fi
+if [[ "$CONTACT" == 1 ]];then flags+=(--showcase-contact-shadows);fi
+if [[ "$SCAN" == 1 ]];then flags+=(--photogrammetry-detail);fi
   if [[ "$REQUIRE_SUN" == 1 ]];then flags+=(--showcase-require-sun);fi
   status=0
   XDG_DATA_HOME="$TMP/$take/data" XDG_CONFIG_HOME="$TMP/$take/config" XDG_CACHE_HOME="$TMP/$take/cache" timeout --signal=TERM --kill-after=15 1000 "${DISPLAY_ARGS[@]}" "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$IDX" --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/showcase_release_capture.gd -- "${flags[@]}" --showcase-take="$take" --capture-dir="$RAW/$take" --capture-source-sha="$SOURCE" --capture-release-tag="$TAG" --trace="$RAW/$take/runtime.jsonl" > "$RAW/$take.log" 2>&1 || status=$?

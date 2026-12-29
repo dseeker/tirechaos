@@ -159,7 +159,7 @@ func verify()->bool:
 		if o.camera_actual==wanted:expected+=1
 		if o.camera_clearance_m>.3 and is_equal_approx(r.time_scale,1.):safe+=1
 		if not route_only:uniq[r.sha256]=true
-	need(path_m()-start_path>12.,"Actual substantial natural movement within the shot")
+	require(path_m()-start_path>12.,"Actual substantial natural movement within the shot")
 	for e in trace_events():
 		if int(e.physics_tick)<int(rows.front().physics_tick) or int(e.physics_tick)>int(rows.back().physics_tick) or e.event!="sample":continue
 		var d:Dictionary=e.get("data",{});var speed:=float(d.get("speed",0.))
@@ -167,12 +167,12 @@ func verify()->bool:
 			var v:Array=d.velocity;speed=Vector3(v[0],v[1],v[2]).length()
 		if speed>=8.:
 			event={"seq":int(e.seq),"physics_tick":int(e.physics_tick),"name":"sample"};break
-	need(not event.is_empty(),"Actual runtime movement sample in captured frame window")
+	require(not event.is_empty(),"Actual runtime movement sample in captured frame window")
 	if not route_only:
-		need(clock.complete(N) and uniq.size()>=147 and full>=113 and close>=90 and safe>=135 and expected>=135,"Actual 5s native clock/no duplicate frames/whole subject/true selected camera gates")
+		require(clock.complete(N) and uniq.size()>=147 and full>=113 and close>=90 and safe>=135 and expected>=135,"Actual 5s native clock/no duplicate frames/whole subject/true selected camera gates")
 		var effects:=LensObserver.aggregate(rows)
-		need(effects.film_noise.active,"Actual released native grade/grain shader branch bound/active")
-		if camera_type=="skate":need(effects.distortion.active and effects.chromatic_aberration.active,"Actual Skate distortion/fringe uniforms active")
+		require(effects.film_noise.active,"Actual released native grade/grain shader branch bound/active")
+		if camera_type=="skate":require(effects.distortion.active and effects.chromatic_aberration.active,"Actual Skate distortion/fringe uniforms active")
 	return errors.is_empty()
 func run()->void:
 	original_render=RenderingServer.render_loop_enabled

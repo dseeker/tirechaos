@@ -85,6 +85,15 @@ def validate(path,tag,source,device):
         orbit=[r for r in fs if r['observation']['impact_active']]
         need(108<=len(orbit)<=125 and min(r['time_scale'] for r in orbit)<=.35 and abs(fs[-1]['time_scale']-1)<1e-8 and effects['depth_of_field']['active'],'actual released orbit/time/selective optic gate')
     if d.get('lens_sun_required') is True:need(effects['sun_flare']['active'] and effects['lens_dirt']['active'],'actual requested solar/dirt active gate')
+    requested=d.get('requested_visual_settings',{})
+    if requested:
+        quality=d['quality_actual'];actual=d['settings']
+        for k in ('quality','film_look','contact_shadows','outdoor_atmosphere'):need(actual.get(k)==requested[k],'actual released visual setting not retained: '+k)
+        if requested.get('contact_shadows') is True:need(quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native sun contact shadow did not bind')
+        if requested.get('outdoor_atmosphere',0)>0:need(quality.get('actual_atmosphere_node') is True and quality.get('actual_survey_sun_occlusion') is False,'actual atmosphere/solar source state mismatch')
+        if requested.get('photogrammetry_detail') is True:
+            scan=d['route_witness']['actual_scan_target']
+            need(scan.get('asset') in ('rock_09','rock_07','boulder_01') and scan.get('actual_convex_points',0)>=4 and scan.get('actual_mass_kg')==480 and scan.get('visual_mesh_bound') is True and scan.get('triangles',0)>0,'actual source-scanned convex loose rock missing; no sphere fallback')
     return {'pass':True,'source_commit':source,'release_tag':tag,'take':take,'camera_type':camera_type,'lens_effects':effects,'actual_pngs':len(fs),'unique_pngs':len(unique),'actual_ticks':600,'event':q,'full_clear_subject_frames':full,'close_frames':close,'projected_pair_near_impact':pairs,'editorial_accepted':False}
 
 def main():
