@@ -74,6 +74,8 @@ func _process(delta:float) -> void:
 	}
 	if WebProfile.ipad_full_quality_active():
 		status["ipad_full_quality_profile"]={"active":true,"renderer":RenderingServer.get_current_rendering_method(),"actual_quality_index":int(get_node("/root/PlayerSettings").values["quality"]),"actual_3d_scale":get_viewport().scaling_3d_scale,"logical_viewport":[get_viewport().get_visible_rect().size.x,get_viewport().get_visible_rect().size.y],"automatic_downscale":false}
+		var portrait_settings:Variant=get_node_or_null("/root/PlayerSettings")
+		if is_instance_valid(portrait_settings) and is_instance_valid(portrait_settings.ipad_portrait_review):status["ipad_portrait_review"]=portrait_settings.ipad_portrait_review.snapshot()
 	var ui_fonts:=get_node_or_null("/root/UIFonts")
 	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
 	# Read-only actual settings UI and viewport, available solely in ?qa=1.

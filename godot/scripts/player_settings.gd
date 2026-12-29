@@ -3,6 +3,7 @@ extends CanvasLayer
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const TouchPreference=preload("res://scripts/touch_preference_provenance.gd")
+const IpadPortraitReview=preload("res://scripts/ipad_web_portrait_viewport_review.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
@@ -13,6 +14,7 @@ const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var experimental_values:Dictionary=ExperimentalFeatures.defaults()
 var _touch_preference:Dictionary=TouchPreference.absent()
+var ipad_portrait_review:Variant
 var settings_column:VBoxContainer
 var touch_settings_scroll:ScrollContainer
 var touch_settings_card:PanelContainer
@@ -50,6 +52,13 @@ func _ready() -> void:
 	_ensure_audio_buses()
 	load_settings()
 	ExperimentalFeatures.begin_session(experimental_values)
+	# Only the explicit dedicated touch-active Web review may change layout;
+	# first possible portrait application precedes any scene/menu input.
+	if IpadPortraitReview.requested_now():
+		ipad_portrait_review=IpadPortraitReview.new()
+		ipad_portrait_review.name="IpadPortraitViewportReview"
+		add_child(ipad_portrait_review)
+		ipad_portrait_review.configure(get_tree().root)
 	_build_menu()
 	if DesktopVisualQuality.active(): get_tree().root.size_changed.connect(_resize_native_viewport)
 

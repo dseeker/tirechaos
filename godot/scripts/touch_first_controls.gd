@@ -156,6 +156,15 @@ func _resize_boundary()->void:
 		if is_instance_valid(control):_apply_minimum(control,entry.original)
 		else:_minimum_controls.erase(id)
 
+func cancel_ipad_portrait_reflow(requester:Node)->bool:
+	# Exact persistent owner only, real dedicated Web and session touch
+	# active. Never accept arbitrary requests or synthetic release events.
+	if not OS.has_feature("web") or not WebProfile.ipad_full_quality_active() or not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return false
+	var settings:Variant=get_node_or_null("/root/PlayerSettings")
+	if not is_instance_valid(settings) or not is_instance_valid(requester) or settings.ipad_portrait_review!=requester or not requester.has_method("can_cancel_for_layout") or not requester.can_cancel_for_layout():return false
+	_boundary()
+	return true
+
 func _boundary()->void:
 	if _web_touch_cancel!=null:_web_touch_cancel.clear()
 	_cancel()
