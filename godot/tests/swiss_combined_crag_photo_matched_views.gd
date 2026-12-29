@@ -24,6 +24,7 @@ var game:Node3D
 var world:SwissTerrain
 var out:=""
 var arm:=""
+var requested_cpu_index:=-1
 var rows:Array[Dictionary]=[]
 var photo_reference:Image
 func _initialize()->void:call_deferred("run")
@@ -118,8 +119,9 @@ func run()->void:
 	for a in args:
 		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
 		elif a.begins_with("--combined-arm="):arm=a.trim_prefix("--combined-arm=")
+		elif a.begins_with("--selected-cpu-index="):requested_cpu_index=a.trim_prefix("--selected-cpu-index=").to_int()
 	if out.is_empty() or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan" or not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)) or OS.has_feature("web") or WebProfile.compatibility():quit(2);return
-	assert(arm in ["stock","combined","negative"])
+	assert(arm in ["stock","combined","negative"] and requested_cpu_index>=0)
 	for f in ["--v04-world-preview","--true-scale-swiss","--swiss-survey-detail","--no-swiss-terrain3d"]:assert(f in args)
 	for flag in ["--swiss-survey-crags","--swiss-photo-macro"]:
 		var neg:String="--no-"+str(flag).trim_prefix("--")
@@ -153,6 +155,6 @@ func run()->void:
 	var near:=SwissTerrain.SOUTHWEST_RIDGE_M;var target:=Vector3(near.x+20,world.height(near.x+20,near.y)+1.2,near.y)
 	await shot("05-near-ground-contact",near,Vector3(-6,4,0),target,65.0,world._chunk_key(Vector3(near.x,0,near.y)),false)
 	assert(rows.size()==5 and environment_witness()==initial_environment)
-	var report:Dictionary={"suite":"combined-crag-photo","arm":arm,"actual_native_inspection_only":true,"renderer":RenderingServer.get_current_rendering_method(),"render_driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"draw_frames_each":DRAW_FRAMES,"source_hashes":SOURCE_SHA,"coarse_all_tiles":coarse,"initial_collision":initial_shapes,"initial_fine_keys":initial_keys,"material":materials,"environment":initial_environment,"rows":rows,"no_launch_no_score":true}
+	var report:Dictionary={"suite":"combined-crag-photo","arm":arm,"actual_native_inspection_only":true,"renderer":RenderingServer.get_current_rendering_method(),"render_driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"requested_cpu_index":requested_cpu_index,"draw_frames_each":DRAW_FRAMES,"source_hashes":SOURCE_SHA,"coarse_all_tiles":coarse,"initial_collision":initial_shapes,"initial_fine_keys":initial_keys,"material":materials,"environment":initial_environment,"rows":rows,"no_launch_no_score":true}
 	var f:=FileAccess.open(out.path_join("report.json"),FileAccess.WRITE);assert(f!=null);f.store_string(JSON.stringify(report,"\t")+"\n");f.close()
 	game.queue_free();await process_frame;await RenderingServer.frame_post_draw;quit(0)

@@ -22,14 +22,15 @@ for arm in arms:
     folder=root/arm;q=json.loads((folder/"report.json").read_text());raw[arm]=q
     candidate=arm=="combined"
     assert q["suite"]=="combined-crag-photo" and q["arm"]==arm and q["actual_native_inspection_only"] and q["no_launch_no_score"]
-    assert q["renderer"]=="forward_plus" and q["render_driver"]=="vulkan" and q["draw_frames_each"]==16 and q["adapter"].strip().lower()==gpu.lower()
+    assert q["renderer"]=="forward_plus" and q["render_driver"]=="vulkan" and q["draw_frames_each"]==16 and q["adapter"].strip().lower()==gpu.lower() and q["requested_cpu_index"]==int(sel.group(1))
     assert [v["name"] for v in q["rows"]]==list(names)
     assert q["coarse_all_tiles"]["triangles"]==(455680 if candidate else 311296)
     assert q["coarse_all_tiles"]["stride_counts"]==({"2":48,"4":208} if candidate else {"4":256})
     assert q["material"]["photo_active"]==candidate and not q["material"]["surface_active"] and q["material"]["shader"]=="res://shaders/swiss_geospatial.gdshader"
     if candidate:assert q["material"]["actual_bound_textures"]["swiss_photo_macro"]["sha256"]=="3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67"
     log=(folder/"godot.log").read_text(errors="replace")
-    assert gpu.lower() in log.lower()
+    device=re.search(r"(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$",log)
+    assert device and device.group(1)==sel.group(1) and device.group(2).strip().lower()==gpu.lower(),(arm,"actual Vulkan index/name mismatch")
     assert not re.search(r"(?im)script error:|shader (?:compilation|compile|parser|parse) (?:failed|error)|shader error|error:.*(?:invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)",log)
     for i,v in enumerate(q["rows"]):
         name=v["name"];path=folder/(name+".png");b=path.read_bytes()
