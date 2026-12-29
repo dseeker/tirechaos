@@ -174,11 +174,11 @@ func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 
 func _world_probes(scene:Node,vr:Rect2,controls:Dictionary)->Array[Dictionary]:
 	var probes:Array[Dictionary]=[]
-	var file:=scene.scene_file_path
-	var avalanche:=file=="res://scenes/avalanche.tscn" and _member(scene,"phase")=="PLANNING"
-	var creator:=file=="res://scenes/chaos_creator.tscn" and _member(scene,"running")==false
+	var file:String=scene.scene_file_path
+	var avalanche:bool=file=="res://scenes/avalanche.tscn" and _member(scene,"phase")=="PLANNING"
+	var creator:bool=file=="res://scenes/chaos_creator.tscn" and _member(scene,"running")==false
 	if not avalanche and not creator:return probes
-	var cam:Variant=_member(scene,"camera") as Camera3D
+	var cam:Camera3D=_member(scene,"camera") as Camera3D
 	if not is_instance_valid(cam):return probes
 	var constants:Dictionary=scene.get_script().get_script_constant_map()
 	for u:float in [.35,.42,.50,.58,.65]:
@@ -198,8 +198,8 @@ func _world_probes(scene:Node,vr:Rect2,controls:Dictionary)->Array[Dictionary]:
 				var site:Vector2=scene.call("_pointer_site",screen)
 				if site.is_finite() and bool(scene.call("_valid_site",site,scene.brush)):probes.append({"uv":[u,v],"source":"actual read-only storm pointer/site validation","site":_vec2(site)})
 			else:
-				var p:=cam.project_ray_origin(screen);var direction:=cam.project_ray_normal(screen)
-				var result:=cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p,p+direction*150.,1))
+				var p:Vector3=cam.project_ray_origin(screen);var direction:Vector3=cam.project_ray_normal(screen)
+				var result:Dictionary=cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p,p+direction*150.,1))
 				if result.is_empty():continue
 				var hit:Vector3=result.position
 				if not constants.has_all(["START_X","X_MAX","Z_MIN","Z_MAX","MAX_OBJECTS"]):continue
@@ -254,7 +254,7 @@ func _state(scene:Node,nav:Node)->Dictionary:
 	s["actual_render_scale_3d"]=get_tree().root.scaling_3d_scale
 	s["actual_userfs_persistent"]=OS.is_userfs_persistent()
 	if is_instance_valid(explore):
-		var map_control:Variant=_member(explore,"map") as FreeExploreMap
+		var map_control:FreeExploreMap=_member(explore,"map") as FreeExploreMap
 		if is_instance_valid(map_control):
 			s["map"]={"zoom":map_control.zoom,"center":_vec2(map_control.center),"selected":_vec2(map_control.selected) if map_control.selected.is_finite() else null,"launch_point":_vec2(map_control.launch_point) if map_control.launch_point.is_finite() else null,"view_bounds":_rect_array(map_control.view_bounds),"full_bounds":_rect_array(map_control.full_bounds),"touch_primary":map_control.touch_primary,"touch_secondary":map_control.touch_secondary,"pinch_anchor_world":_vec2(map_control.pinch_anchor_world),"actual_gesture_rebuilds":map_control.actual_gesture_rebuilds}
 	var touch:Variant=_member(nav,"touch_review")
