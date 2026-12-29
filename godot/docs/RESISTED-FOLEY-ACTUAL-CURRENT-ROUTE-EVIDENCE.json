@@ -1,0 +1,1571 @@
+{
+  "actual_native_engine": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+  "arms": {
+    "negative": {
+      "actual_events": [
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "energy_j": 5.57459362302525,
+            "minimum_e": 73.6,
+            "minimum_j": 20.1424923979134,
+            "momentum_ns": 2.00342396113967,
+            "target": "B0-SITE-68",
+            "transferred_j": 2.00342396113967
+          },
+          "event": "career_target_resisted",
+          "monotonic_usec": 75633173,
+          "physics_tick": 8500,
+          "seq": 463,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "evidence_type": "approach_momentum",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 5.56506633758545,
+            "target": "B0-SITE-68",
+            "unique_hits": 1
+          },
+          "event": "career_hit",
+          "monotonic_usec": 75633275,
+          "physics_tick": 8500,
+          "seq": 464,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "energy_j": 0.277458804331511,
+            "minimum_e": 73.6,
+            "minimum_j": 20.1424923979134,
+            "momentum_ns": 0.446956761954496,
+            "target": "B0-SITE-68",
+            "transferred_j": 0.446956761954496
+          },
+          "event": "career_target_resisted",
+          "monotonic_usec": 76938962,
+          "physics_tick": 8663,
+          "seq": 491,
+          "trial": 1
+        },
+        {
+          "data": {
+            "aerial_hits": 0,
+            "bonus": 244,
+            "campaign_score": 776,
+            "deformation_peak_squash": 0.0898417001047896,
+            "deformation_peak_stretch": 0.0183136381333216,
+            "distance": 942.852046966553,
+            "final_motion": {
+              "distance_bonus_cap_m": 122.0,
+              "distance_bonus_policy": "stage_rested_pb",
+              "distance_pb_after_points": 244,
+              "distance_pb_before_points": 0,
+              "ground_y": 10.8798751576928,
+              "linear_mps": 0.0,
+              "map_boundary_policy": "regional_absolute_floor",
+              "outside_map": false,
+              "physical_bounds": [
+                -160.0,
+                1280.0,
+                -480.0,
+                480.0
+              ],
+              "position": [
+                929.337829589844,
+                11.0929870605469,
+                200.930801391602
+              ],
+              "regional_map": true,
+              "rest_drift_m": 0.0502007678151131,
+              "rest_seconds": 2.00833333333333,
+              "rim_mps": 0.0,
+              "score_distance_m": 122.0,
+              "sleeping": true,
+              "supported": true
+            },
+            "fixed_hits": 0,
+            "jumps": 0,
+            "path_length": 982.165236918678,
+            "ponds_visited": 0,
+            "reason": "RUN COMPLETE",
+            "stage_score": 776,
+            "top_speed": 12.9999990463257,
+            "track_count": 3434,
+            "track_peak": 0.235664843320847,
+            "valley_seen": true,
+            "water_entries": 0,
+            "water_skips": 0
+          },
+          "event": "run_complete",
+          "monotonic_usec": 164177912,
+          "physics_tick": 23186,
+          "seq": 1221,
+          "trial": 1
+        },
+        {
+          "data": {
+            "duration_real_s": 3.0,
+            "hits": 1,
+            "passed": false,
+            "score": 776,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_countdown",
+          "monotonic_usec": 164180877,
+          "physics_tick": 23186,
+          "seq": 1225,
+          "trial": 1
+        },
+        {
+          "data": {
+            "delay_real_s": 3.0,
+            "hits": 1,
+            "passed": false,
+            "score": 776,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_return",
+          "monotonic_usec": 165936400,
+          "physics_tick": 23546,
+          "seq": 1227,
+          "trial": 1
+        }
+      ],
+      "actual_feature": false,
+      "auto_ready": {
+        "actual_physics_frame": 23547,
+        "actual_process_frame": 23546,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-68": {
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "launch": 1,
+            "speed_mps": 5.56506633758545
+          }
+        },
+        "impact_count": 0,
+        "launch_relative_physics_frame": 23541,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 776,
+        "shots": 4,
+        "state": "READY",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.961261689662933,
+              0.0,
+              0.275637358427048
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.275637358427048,
+              0.0,
+              0.961261689662933
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 196.208333333319
+      },
+      "before": {
+        "aim": 16.0,
+        "case": "resisted-16",
+        "engine_hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "physics_hz": 120,
+        "power": 13.0,
+        "slow_enabled": true,
+        "spawn": [
+          -12.0,
+          144.323715209961,
+          0.0
+        ],
+        "world_flags": [
+          "--irish-scale",
+          "--highland-scale",
+          "--regional-landcover-art",
+          "--regional-horizon-art",
+          "--highland-light-normal-field",
+          "--regional-ground-ecology",
+          "--regional-woodland-groves",
+          "--dolomite-strata",
+          "--caldera-eroded",
+          "--caldera-lithofacies",
+          "--caldera-expedition-targets",
+          "--caldera-lava-art",
+          "--caldera-lava-art-refined",
+          "--true-scale-swiss",
+          "--swiss-survey-detail",
+          "--swiss-village-realist",
+          "--swiss-surveyed-skyline",
+          "--swiss-exterior-dtm",
+          "--true-scale-everest"
+        ]
+      },
+      "first_hit": {
+        "row": {
+          "actual_physics_frame": 8501,
+          "actual_process_frame": 8500,
+          "angular_velocity": [
+            5.4443187713623,
+            -0.418813139200211,
+            -10.9223709106445
+          ],
+          "audio_events": 0,
+          "distance": 354.774654388428,
+          "fixed_hits": 0,
+          "hits": {
+            "B0-SITE-68": {
+              "category": "RESISTED TARGET",
+              "evidence_ns": 2.00342396113967,
+              "launch": 1,
+              "speed_mps": 5.56506633758545
+            }
+          },
+          "impact_count": 0,
+          "launch_relative_physics_frame": 8495,
+          "path": 366.96984327212,
+          "paused": false,
+          "run_id": 1,
+          "score": 282,
+          "shots": 4,
+          "state": "RUNNING",
+          "tick": 8495,
+          "time": 70.7916666666691,
+          "time_scale": 1.0,
+          "tire": {
+            "basis": [
+              [
+                0.228683233261108,
+                -0.973498821258545,
+                0.00201490521430969
+              ],
+              [
+                0.9569993019104,
+                0.225185871124268,
+                0.182876527309418
+              ],
+              [
+                -0.178483799099922,
+                -0.0398925319314003,
+                0.983133852481842
+              ]
+            ],
+            "origin": [
+              341.992828369141,
+              95.259391784668,
+              67.9541549682617
+            ]
+          },
+          "velocity": [
+            -1.5651228427887,
+            2.63647556304932,
+            0.65101033449173
+          ],
+          "world_life_clock": 70.8250000000024
+        },
+        "target": "B0-SITE-68",
+        "targets_sha": "1d6effbc5a34c7ae0b31e32e39751741a118aaa808fb41217aac28f79e48d5f5"
+      },
+      "initial_registry_count": 105,
+      "initial_registry_sha": "abd6b6406980cfa171bf67c8f96349f687f716eac5e9c700ae013f2b3c483db3",
+      "launch": {
+        "actual_physics_frame": 6,
+        "actual_process_frame": 5,
+        "angular_velocity": [
+          12.9891042709351,
+          0.0,
+          -45.2983894348145
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {},
+        "impact_count": 0,
+        "launch_relative_physics_frame": 0,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 0,
+        "shots": 4,
+        "state": "RUNNING",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.961261689662933,
+              0.0,
+              0.275637358427048
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.275637358427048,
+              0.0,
+              0.961261689662933
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          12.4017219543457,
+          -1.48421275615692,
+          3.60477375984192
+        ],
+        "world_life_clock": 0.0333333333333333
+      },
+      "physical_rows": 23181,
+      "physical_rows_sha": "ae6419d8ef4714d3c902da8c72e33e85ed6d089125ca88637dc0232b09a1dd16",
+      "raw_files": {
+        "exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "observations.jsonl": {
+          "bytes": 20078790,
+          "sha256": "f2692bd1bbebfd069bb833e857d09534bba334131c311c7f9d270ff9ac3b6568"
+        },
+        "run.log": {
+          "bytes": 1496,
+          "sha256": "18a69efef2ea9d1713344a1b9366d34ae09307ac51e2eff662c132f871be1ad4"
+        },
+        "trace.jsonl": {
+          "bytes": 854855,
+          "sha256": "ea454f1a93b87d9f965f563ff083ca1522e0b14396763755758c2b67d0ef9fe8"
+        }
+      },
+      "terminal": {
+        "actual_physics_frame": 23187,
+        "actual_process_frame": 23186,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 0,
+        "career_result": {
+          "abilities": [],
+          "ability_used": false,
+          "attempt": {
+            "ability": "",
+            "mode": 0,
+            "serial": 1,
+            "stage": 0,
+            "tire_id": "child_bike"
+          },
+          "challenge_metrics": {
+            "best_combo": 1,
+            "best_distance_m": 942.852046966553,
+            "best_speed_kmh": 46.7999965667725,
+            "combo_badge": false,
+            "distance_badge": true,
+            "hit_count": 1,
+            "hit_goal": 3,
+            "hit_ids": [
+              "B0-SITE-68"
+            ],
+            "launches": 1,
+            "rest_distance_points": 244,
+            "speed_badge": true,
+            "speed_points": 70,
+            "style_awards": [
+              "VALLEY MILESTONE"
+            ],
+            "ten_hit_badge": false,
+            "volleys": 1
+          },
+          "equip_choice": 0,
+          "hit_goal": 3,
+          "hits": 1,
+          "liveries": [],
+          "mastery_unlocked": false,
+          "mechanical_fitting_id": "stock",
+          "passed": false,
+          "recorded": true,
+          "score": 776,
+          "stars": 0,
+          "tires": []
+        },
+        "distance": 942.852046966553,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-68": {
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "launch": 1,
+            "speed_mps": 5.56506633758545
+          }
+        },
+        "impact_count": 0,
+        "launch_relative_physics_frame": 23181,
+        "path": 982.165236918678,
+        "paused": false,
+        "rest": {
+          "linear_mps": 0.0,
+          "rest_drift_m": 0.0502007678151131,
+          "rest_seconds": 2.00833333333333,
+          "rim_mps": 0.0,
+          "sleeping": true,
+          "supported": true
+        },
+        "run_id": 1,
+        "score": 776,
+        "shots": 4,
+        "state": "RESULTS",
+        "tick": 23181,
+        "time": 193.174999999989,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.955018639564514,
+              -0.294514775276184,
+              -0.0346477888524532
+            ],
+            [
+              0.293332695960999,
+              0.955353677272797,
+              -0.035430196672678
+            ],
+            [
+              0.0435356087982655,
+              0.0236731674522161,
+              0.998771369457245
+            ]
+          ],
+          "origin": [
+            929.337829589844,
+            11.0929870605469,
+            200.930801391602
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 193.208333333322
+      },
+      "terminal_targets_sha": "d62a76a17b3bf963433598b49c21cbb10ea1b66439c930b55692b0c75ad727ce",
+      "trace_event_count": 1228
+    },
+    "positive": {
+      "actual_events": [
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "energy_j": 5.57459362302525,
+            "minimum_e": 73.6,
+            "minimum_j": 20.1424923979134,
+            "momentum_ns": 2.00342396113967,
+            "target": "B0-SITE-68",
+            "transferred_j": 2.00342396113967
+          },
+          "event": "career_target_resisted",
+          "monotonic_usec": 69618414,
+          "physics_tick": 8500,
+          "seq": 463,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "evidence_type": "approach_momentum",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 5.56506633758545,
+            "target": "B0-SITE-68",
+            "unique_hits": 1
+          },
+          "event": "career_hit",
+          "monotonic_usec": 69618501,
+          "physics_tick": 8500,
+          "seq": 464,
+          "trial": 1
+        },
+        {
+          "data": {
+            "audio_events_after": 1,
+            "audio_events_before": 0,
+            "audio_power": 3.33903980255127,
+            "contact_type": "resisted_target",
+            "cue": "wood",
+            "fracture": false,
+            "position": [
+              342.722076416016,
+              95.4215850830078,
+              68.0425186157227
+            ],
+            "speed": 5.56506633758545,
+            "target": "B0-SITE-68"
+          },
+          "event": "audio_cue",
+          "monotonic_usec": 69618755,
+          "physics_tick": 8500,
+          "seq": 472,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "energy_j": 0.277458804331511,
+            "minimum_e": 73.6,
+            "minimum_j": 20.1424923979134,
+            "momentum_ns": 0.446956761954496,
+            "target": "B0-SITE-68",
+            "transferred_j": 0.446956761954496
+          },
+          "event": "career_target_resisted",
+          "monotonic_usec": 70854111,
+          "physics_tick": 8663,
+          "seq": 492,
+          "trial": 1
+        },
+        {
+          "data": {
+            "aerial_hits": 0,
+            "bonus": 244,
+            "campaign_score": 776,
+            "deformation_peak_squash": 0.0898417001047896,
+            "deformation_peak_stretch": 0.0183136381333216,
+            "distance": 942.852046966553,
+            "final_motion": {
+              "distance_bonus_cap_m": 122.0,
+              "distance_bonus_policy": "stage_rested_pb",
+              "distance_pb_after_points": 244,
+              "distance_pb_before_points": 0,
+              "ground_y": 10.8798751576928,
+              "linear_mps": 0.0,
+              "map_boundary_policy": "regional_absolute_floor",
+              "outside_map": false,
+              "physical_bounds": [
+                -160.0,
+                1280.0,
+                -480.0,
+                480.0
+              ],
+              "position": [
+                929.337829589844,
+                11.0929870605469,
+                200.930801391602
+              ],
+              "regional_map": true,
+              "rest_drift_m": 0.0502007678151131,
+              "rest_seconds": 2.00833333333333,
+              "rim_mps": 0.0,
+              "score_distance_m": 122.0,
+              "sleeping": true,
+              "supported": true
+            },
+            "fixed_hits": 0,
+            "jumps": 0,
+            "path_length": 982.165236918678,
+            "ponds_visited": 0,
+            "reason": "RUN COMPLETE",
+            "stage_score": 776,
+            "top_speed": 12.9999990463257,
+            "track_count": 3434,
+            "track_peak": 0.235664843320847,
+            "valley_seen": true,
+            "water_entries": 0,
+            "water_skips": 0
+          },
+          "event": "run_complete",
+          "monotonic_usec": 156767196,
+          "physics_tick": 23186,
+          "seq": 1222,
+          "trial": 1
+        },
+        {
+          "data": {
+            "duration_real_s": 3.0,
+            "hits": 1,
+            "passed": false,
+            "score": 776,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_countdown",
+          "monotonic_usec": 156770227,
+          "physics_tick": 23186,
+          "seq": 1226,
+          "trial": 1
+        },
+        {
+          "data": {
+            "delay_real_s": 3.0,
+            "hits": 1,
+            "passed": false,
+            "score": 776,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_return",
+          "monotonic_usec": 158394843,
+          "physics_tick": 23546,
+          "seq": 1228,
+          "trial": 1
+        }
+      ],
+      "actual_feature": true,
+      "auto_ready": {
+        "actual_physics_frame": 23547,
+        "actual_process_frame": 23546,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 1,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-68": {
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "launch": 1,
+            "speed_mps": 5.56506633758545
+          }
+        },
+        "impact_count": 0,
+        "launch_relative_physics_frame": 23541,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 776,
+        "shots": 4,
+        "state": "READY",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.961261689662933,
+              0.0,
+              0.275637358427048
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.275637358427048,
+              0.0,
+              0.961261689662933
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 196.208333333319
+      },
+      "before": {
+        "aim": 16.0,
+        "case": "resisted-16",
+        "engine_hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "physics_hz": 120,
+        "power": 13.0,
+        "slow_enabled": true,
+        "spawn": [
+          -12.0,
+          144.323715209961,
+          0.0
+        ],
+        "world_flags": [
+          "--irish-scale",
+          "--highland-scale",
+          "--regional-landcover-art",
+          "--regional-horizon-art",
+          "--highland-light-normal-field",
+          "--regional-ground-ecology",
+          "--regional-woodland-groves",
+          "--dolomite-strata",
+          "--caldera-eroded",
+          "--caldera-lithofacies",
+          "--caldera-expedition-targets",
+          "--caldera-lava-art",
+          "--caldera-lava-art-refined",
+          "--true-scale-swiss",
+          "--swiss-survey-detail",
+          "--swiss-village-realist",
+          "--swiss-surveyed-skyline",
+          "--swiss-exterior-dtm",
+          "--true-scale-everest"
+        ]
+      },
+      "first_hit": {
+        "row": {
+          "actual_physics_frame": 8501,
+          "actual_process_frame": 8500,
+          "angular_velocity": [
+            5.4443187713623,
+            -0.418813139200211,
+            -10.9223709106445
+          ],
+          "audio_events": 1,
+          "distance": 354.774654388428,
+          "fixed_hits": 0,
+          "hits": {
+            "B0-SITE-68": {
+              "category": "RESISTED TARGET",
+              "evidence_ns": 2.00342396113967,
+              "launch": 1,
+              "speed_mps": 5.56506633758545
+            }
+          },
+          "impact_count": 0,
+          "launch_relative_physics_frame": 8495,
+          "path": 366.96984327212,
+          "paused": false,
+          "run_id": 1,
+          "score": 282,
+          "shots": 4,
+          "state": "RUNNING",
+          "tick": 8495,
+          "time": 70.7916666666691,
+          "time_scale": 1.0,
+          "tire": {
+            "basis": [
+              [
+                0.228683233261108,
+                -0.973498821258545,
+                0.00201490521430969
+              ],
+              [
+                0.9569993019104,
+                0.225185871124268,
+                0.182876527309418
+              ],
+              [
+                -0.178483799099922,
+                -0.0398925319314003,
+                0.983133852481842
+              ]
+            ],
+            "origin": [
+              341.992828369141,
+              95.259391784668,
+              67.9541549682617
+            ]
+          },
+          "velocity": [
+            -1.5651228427887,
+            2.63647556304932,
+            0.65101033449173
+          ],
+          "world_life_clock": 70.8250000000024
+        },
+        "target": "B0-SITE-68",
+        "targets_sha": "1d6effbc5a34c7ae0b31e32e39751741a118aaa808fb41217aac28f79e48d5f5"
+      },
+      "initial_registry_count": 105,
+      "initial_registry_sha": "abd6b6406980cfa171bf67c8f96349f687f716eac5e9c700ae013f2b3c483db3",
+      "launch": {
+        "actual_physics_frame": 6,
+        "actual_process_frame": 5,
+        "angular_velocity": [
+          12.9891042709351,
+          0.0,
+          -45.2983894348145
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {},
+        "impact_count": 0,
+        "launch_relative_physics_frame": 0,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 0,
+        "shots": 4,
+        "state": "RUNNING",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.961261689662933,
+              0.0,
+              0.275637358427048
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.275637358427048,
+              0.0,
+              0.961261689662933
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          12.4017219543457,
+          -1.48421275615692,
+          3.60477375984192
+        ],
+        "world_life_clock": 0.0333333333333333
+      },
+      "physical_rows": 23181,
+      "physical_rows_sha": "ae6419d8ef4714d3c902da8c72e33e85ed6d089125ca88637dc0232b09a1dd16",
+      "raw_files": {
+        "exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "observations.jsonl": {
+          "bytes": 20078788,
+          "sha256": "6eaacfd3f51e9f2f936c9fa5e2cea024b86711e6a2da877b5ae6eb8de786a064"
+        },
+        "run.log": {
+          "bytes": 1496,
+          "sha256": "18a69efef2ea9d1713344a1b9366d34ae09307ac51e2eff662c132f871be1ad4"
+        },
+        "trace.jsonl": {
+          "bytes": 855137,
+          "sha256": "0b19cfff0d92ed99f3dd562c42ccef1f34aa068808749aa995b03f16b7e08df9"
+        }
+      },
+      "terminal": {
+        "actual_physics_frame": 23187,
+        "actual_process_frame": 23186,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 1,
+        "career_result": {
+          "abilities": [],
+          "ability_used": false,
+          "attempt": {
+            "ability": "",
+            "mode": 0,
+            "serial": 1,
+            "stage": 0,
+            "tire_id": "child_bike"
+          },
+          "challenge_metrics": {
+            "best_combo": 1,
+            "best_distance_m": 942.852046966553,
+            "best_speed_kmh": 46.7999965667725,
+            "combo_badge": false,
+            "distance_badge": true,
+            "hit_count": 1,
+            "hit_goal": 3,
+            "hit_ids": [
+              "B0-SITE-68"
+            ],
+            "launches": 1,
+            "rest_distance_points": 244,
+            "speed_badge": true,
+            "speed_points": 70,
+            "style_awards": [
+              "VALLEY MILESTONE"
+            ],
+            "ten_hit_badge": false,
+            "volleys": 1
+          },
+          "equip_choice": 0,
+          "hit_goal": 3,
+          "hits": 1,
+          "liveries": [],
+          "mastery_unlocked": false,
+          "mechanical_fitting_id": "stock",
+          "passed": false,
+          "recorded": true,
+          "score": 776,
+          "stars": 0,
+          "tires": []
+        },
+        "distance": 942.852046966553,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-68": {
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "launch": 1,
+            "speed_mps": 5.56506633758545
+          }
+        },
+        "impact_count": 0,
+        "launch_relative_physics_frame": 23181,
+        "path": 982.165236918678,
+        "paused": false,
+        "rest": {
+          "linear_mps": 0.0,
+          "rest_drift_m": 0.0502007678151131,
+          "rest_seconds": 2.00833333333333,
+          "rim_mps": 0.0,
+          "sleeping": true,
+          "supported": true
+        },
+        "run_id": 1,
+        "score": 776,
+        "shots": 4,
+        "state": "RESULTS",
+        "tick": 23181,
+        "time": 193.174999999989,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.955018639564514,
+              -0.294514775276184,
+              -0.0346477888524532
+            ],
+            [
+              0.293332695960999,
+              0.955353677272797,
+              -0.035430196672678
+            ],
+            [
+              0.0435356087982655,
+              0.0236731674522161,
+              0.998771369457245
+            ]
+          ],
+          "origin": [
+            929.337829589844,
+            11.0929870605469,
+            200.930801391602
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 193.208333333322
+      },
+      "terminal_targets_sha": "d62a76a17b3bf963433598b49c21cbb10ea1b66439c930b55692b0c75ad727ce",
+      "trace_event_count": 1229
+    },
+    "stock": {
+      "actual_events": [
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "energy_j": 5.57459362302525,
+            "minimum_e": 73.6,
+            "minimum_j": 20.1424923979134,
+            "momentum_ns": 2.00342396113967,
+            "target": "B0-SITE-68",
+            "transferred_j": 2.00342396113967
+          },
+          "event": "career_target_resisted",
+          "monotonic_usec": 70026697,
+          "physics_tick": 8500,
+          "seq": 463,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "evidence_type": "approach_momentum",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 5.56506633758545,
+            "target": "B0-SITE-68",
+            "unique_hits": 1
+          },
+          "event": "career_hit",
+          "monotonic_usec": 70026779,
+          "physics_tick": 8500,
+          "seq": 464,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "energy_j": 0.277458804331511,
+            "minimum_e": 73.6,
+            "minimum_j": 20.1424923979134,
+            "momentum_ns": 0.446956761954496,
+            "target": "B0-SITE-68",
+            "transferred_j": 0.446956761954496
+          },
+          "event": "career_target_resisted",
+          "monotonic_usec": 71298014,
+          "physics_tick": 8663,
+          "seq": 491,
+          "trial": 1
+        },
+        {
+          "data": {
+            "aerial_hits": 0,
+            "bonus": 244,
+            "campaign_score": 776,
+            "deformation_peak_squash": 0.0898417001047896,
+            "deformation_peak_stretch": 0.0183136381333216,
+            "distance": 942.852046966553,
+            "final_motion": {
+              "distance_bonus_cap_m": 122.0,
+              "distance_bonus_policy": "stage_rested_pb",
+              "distance_pb_after_points": 244,
+              "distance_pb_before_points": 0,
+              "ground_y": 10.8798751576928,
+              "linear_mps": 0.0,
+              "map_boundary_policy": "regional_absolute_floor",
+              "outside_map": false,
+              "physical_bounds": [
+                -160.0,
+                1280.0,
+                -480.0,
+                480.0
+              ],
+              "position": [
+                929.337829589844,
+                11.0929870605469,
+                200.930801391602
+              ],
+              "regional_map": true,
+              "rest_drift_m": 0.0502007678151131,
+              "rest_seconds": 2.00833333333333,
+              "rim_mps": 0.0,
+              "score_distance_m": 122.0,
+              "sleeping": true,
+              "supported": true
+            },
+            "fixed_hits": 0,
+            "jumps": 0,
+            "path_length": 982.165236918678,
+            "ponds_visited": 0,
+            "reason": "RUN COMPLETE",
+            "stage_score": 776,
+            "top_speed": 12.9999990463257,
+            "track_count": 3434,
+            "track_peak": 0.235664843320847,
+            "valley_seen": true,
+            "water_entries": 0,
+            "water_skips": 0
+          },
+          "event": "run_complete",
+          "monotonic_usec": 150485554,
+          "physics_tick": 23186,
+          "seq": 1221,
+          "trial": 1
+        },
+        {
+          "data": {
+            "duration_real_s": 3.0,
+            "hits": 1,
+            "passed": false,
+            "score": 776,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_countdown",
+          "monotonic_usec": 150487090,
+          "physics_tick": 23186,
+          "seq": 1225,
+          "trial": 1
+        },
+        {
+          "data": {
+            "delay_real_s": 3.0,
+            "hits": 1,
+            "passed": false,
+            "score": 776,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_return",
+          "monotonic_usec": 151926619,
+          "physics_tick": 23546,
+          "seq": 1227,
+          "trial": 1
+        }
+      ],
+      "actual_feature": false,
+      "auto_ready": {
+        "actual_physics_frame": 23547,
+        "actual_process_frame": 23546,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-68": {
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "launch": 1,
+            "speed_mps": 5.56506633758545
+          }
+        },
+        "impact_count": 0,
+        "launch_relative_physics_frame": 23541,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 776,
+        "shots": 4,
+        "state": "READY",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.961261689662933,
+              0.0,
+              0.275637358427048
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.275637358427048,
+              0.0,
+              0.961261689662933
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 196.208333333319
+      },
+      "before": {
+        "aim": 16.0,
+        "case": "resisted-16",
+        "engine_hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "physics_hz": 120,
+        "power": 13.0,
+        "slow_enabled": true,
+        "spawn": [
+          -12.0,
+          144.323715209961,
+          0.0
+        ],
+        "world_flags": [
+          "--irish-scale",
+          "--highland-scale",
+          "--regional-landcover-art",
+          "--regional-horizon-art",
+          "--highland-light-normal-field",
+          "--regional-ground-ecology",
+          "--regional-woodland-groves",
+          "--dolomite-strata",
+          "--caldera-eroded",
+          "--caldera-lithofacies",
+          "--caldera-expedition-targets",
+          "--caldera-lava-art",
+          "--caldera-lava-art-refined",
+          "--true-scale-swiss",
+          "--swiss-survey-detail",
+          "--swiss-village-realist",
+          "--swiss-surveyed-skyline",
+          "--swiss-exterior-dtm",
+          "--true-scale-everest"
+        ]
+      },
+      "first_hit": {
+        "row": {
+          "actual_physics_frame": 8501,
+          "actual_process_frame": 8500,
+          "angular_velocity": [
+            5.4443187713623,
+            -0.418813139200211,
+            -10.9223709106445
+          ],
+          "audio_events": 0,
+          "distance": 354.774654388428,
+          "fixed_hits": 0,
+          "hits": {
+            "B0-SITE-68": {
+              "category": "RESISTED TARGET",
+              "evidence_ns": 2.00342396113967,
+              "launch": 1,
+              "speed_mps": 5.56506633758545
+            }
+          },
+          "impact_count": 0,
+          "launch_relative_physics_frame": 8495,
+          "path": 366.96984327212,
+          "paused": false,
+          "run_id": 1,
+          "score": 282,
+          "shots": 4,
+          "state": "RUNNING",
+          "tick": 8495,
+          "time": 70.7916666666691,
+          "time_scale": 1.0,
+          "tire": {
+            "basis": [
+              [
+                0.228683233261108,
+                -0.973498821258545,
+                0.00201490521430969
+              ],
+              [
+                0.9569993019104,
+                0.225185871124268,
+                0.182876527309418
+              ],
+              [
+                -0.178483799099922,
+                -0.0398925319314003,
+                0.983133852481842
+              ]
+            ],
+            "origin": [
+              341.992828369141,
+              95.259391784668,
+              67.9541549682617
+            ]
+          },
+          "velocity": [
+            -1.5651228427887,
+            2.63647556304932,
+            0.65101033449173
+          ],
+          "world_life_clock": 70.8250000000024
+        },
+        "target": "B0-SITE-68",
+        "targets_sha": "1d6effbc5a34c7ae0b31e32e39751741a118aaa808fb41217aac28f79e48d5f5"
+      },
+      "initial_registry_count": 105,
+      "initial_registry_sha": "abd6b6406980cfa171bf67c8f96349f687f716eac5e9c700ae013f2b3c483db3",
+      "launch": {
+        "actual_physics_frame": 6,
+        "actual_process_frame": 5,
+        "angular_velocity": [
+          12.9891042709351,
+          0.0,
+          -45.2983894348145
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {},
+        "impact_count": 0,
+        "launch_relative_physics_frame": 0,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 0,
+        "shots": 4,
+        "state": "RUNNING",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.961261689662933,
+              0.0,
+              0.275637358427048
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.275637358427048,
+              0.0,
+              0.961261689662933
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          12.4017219543457,
+          -1.48421275615692,
+          3.60477375984192
+        ],
+        "world_life_clock": 0.0333333333333333
+      },
+      "physical_rows": 23181,
+      "physical_rows_sha": "ae6419d8ef4714d3c902da8c72e33e85ed6d089125ca88637dc0232b09a1dd16",
+      "raw_files": {
+        "exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "observations.jsonl": {
+          "bytes": 20078790,
+          "sha256": "f2692bd1bbebfd069bb833e857d09534bba334131c311c7f9d270ff9ac3b6568"
+        },
+        "run.log": {
+          "bytes": 1496,
+          "sha256": "18a69efef2ea9d1713344a1b9366d34ae09307ac51e2eff662c132f871be1ad4"
+        },
+        "trace.jsonl": {
+          "bytes": 854793,
+          "sha256": "6c803c88d7b471c9e994e1ca1439de4a59bb6a97123456cfd8ac253cd3d5d3e4"
+        }
+      },
+      "terminal": {
+        "actual_physics_frame": 23187,
+        "actual_process_frame": 23186,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 0,
+        "career_result": {
+          "abilities": [],
+          "ability_used": false,
+          "attempt": {
+            "ability": "",
+            "mode": 0,
+            "serial": 1,
+            "stage": 0,
+            "tire_id": "child_bike"
+          },
+          "challenge_metrics": {
+            "best_combo": 1,
+            "best_distance_m": 942.852046966553,
+            "best_speed_kmh": 46.7999965667725,
+            "combo_badge": false,
+            "distance_badge": true,
+            "hit_count": 1,
+            "hit_goal": 3,
+            "hit_ids": [
+              "B0-SITE-68"
+            ],
+            "launches": 1,
+            "rest_distance_points": 244,
+            "speed_badge": true,
+            "speed_points": 70,
+            "style_awards": [
+              "VALLEY MILESTONE"
+            ],
+            "ten_hit_badge": false,
+            "volleys": 1
+          },
+          "equip_choice": 0,
+          "hit_goal": 3,
+          "hits": 1,
+          "liveries": [],
+          "mastery_unlocked": false,
+          "mechanical_fitting_id": "stock",
+          "passed": false,
+          "recorded": true,
+          "score": 776,
+          "stars": 0,
+          "tires": []
+        },
+        "distance": 942.852046966553,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-68": {
+            "category": "RESISTED TARGET",
+            "evidence_ns": 2.00342396113967,
+            "launch": 1,
+            "speed_mps": 5.56506633758545
+          }
+        },
+        "impact_count": 0,
+        "launch_relative_physics_frame": 23181,
+        "path": 982.165236918678,
+        "paused": false,
+        "rest": {
+          "linear_mps": 0.0,
+          "rest_drift_m": 0.0502007678151131,
+          "rest_seconds": 2.00833333333333,
+          "rim_mps": 0.0,
+          "sleeping": true,
+          "supported": true
+        },
+        "run_id": 1,
+        "score": 776,
+        "shots": 4,
+        "state": "RESULTS",
+        "tick": 23181,
+        "time": 193.174999999989,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.955018639564514,
+              -0.294514775276184,
+              -0.0346477888524532
+            ],
+            [
+              0.293332695960999,
+              0.955353677272797,
+              -0.035430196672678
+            ],
+            [
+              0.0435356087982655,
+              0.0236731674522161,
+              0.998771369457245
+            ]
+          ],
+          "origin": [
+            929.337829589844,
+            11.0929870605469,
+            200.930801391602
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 193.208333333322
+      },
+      "terminal_targets_sha": "d62a76a17b3bf963433598b49c21cbb10ea1b66439c930b55692b0c75ad727ce",
+      "trace_event_count": 1228
+    }
+  },
+  "original_red": {
+    "import-generated-uid-only.diff": "a431d17b73bfb484e681814c15bdd0c23b4b9fa98792438ca5e7b3f541fcee23",
+    "parse-current_world_legal_contact_route_qa.gd.log": "1c69ff3ab5c5bea91ba1fdd8211226a1b9280ae763b69f9d7af7ed7536af7c86",
+    "parse-descent.gd.log": "1bf909dbb4e53003c8c00cfe899809abeb2d8727a14b8caede3ae38e2828d658",
+    "post-parse-source.json": "b5c76582aa2be42165466e291f9ced3f74a2edf24f9d0ff4dd708ed6091822d2",
+    "pre-source.json": "27a6ec91b46250da63682da062d8a5a1221fa1fc594c9ba98aca42498464e2aa",
+    "stock/comparator-red.log": "c985d7e4357de2eeaba213adf20ca524e226da9a412796187e161a0401d56f60"
+  },
+  "source": "4828224bffd15664553ddc3b0f776346c4a0e2ac",
+  "source_parser": "actual full import RC0; fixture parser first RED, corrected fixture RC0 after exact generated UID-only restore. Standalone check-only descent missing WebStatus autoload; actual scene runtime loaded autoload and descent.",
+  "source_stock": "2d7b00acd839f25c95d280019500a292307b48b2"
+}

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/full-project/godot/tools/validate_current_world_legal_contact_route.py", line 47, in read_case
+    resisted=event_one(trace,"career_target_resisted")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/full-project/godot/tools/validate_current_world_legal_contact_route.py", line 20, in event_one
+    require(len(e)==1,"one actual trace event "+name)
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/full-project/godot/tools/validate_current_world_legal_contact_route.py", line 10, in require
+    if not ok:raise ValueError(label)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: one actual trace event career_target_resisted

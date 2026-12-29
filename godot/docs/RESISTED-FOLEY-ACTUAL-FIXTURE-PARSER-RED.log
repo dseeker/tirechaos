@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Function "get_tree()" not found in base self.
+          at: GDScript::reload (res://tests/current_world_legal_contact_route_qa.gd:54)
+SCRIPT ERROR: Parse Error: Function "get_tree()" not found in base self.
+          at: GDScript::reload (res://tests/current_world_legal_contact_route_qa.gd:108)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "before_world" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/current_world_legal_contact_route_qa.gd:130)
+ERROR: Failed to load script "res://tests/current_world_legal_contact_route_qa.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
