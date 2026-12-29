@@ -260,6 +260,11 @@ func toggle_menu() -> void:
 		else:
 			var owner:=get_viewport().gui_get_focus_owner()
 			if is_instance_valid(owner):owner.release_focus()
+		# Only the actual hidden Settings panel can resume an explicitly
+		# suspended native Hub review; ordinary profiles are a no-op.
+		if OS.has_feature("ios"):
+			var native_nav:Variant=get_node_or_null("/root/ModeNavigation")
+			if is_instance_valid(native_nav):native_nav.resume_native_hub_after_settings(panel)
 	else:
 		var owner:=get_viewport().gui_get_focus_owner()
 		prior_focus=weakref(owner) if owner!=null else null
@@ -267,8 +272,11 @@ func toggle_menu() -> void:
 		get_tree().paused=true
 		_sync_controls()
 		_show_experimental(false,false)
-		panel.show()
 		var nav:=get_node_or_null("/root/ModeNavigation")
+		# Suspend the exact Hub owner while it can restore its own offsets,
+		# before the Settings panel actually overlays it. No Settings owner.
+		if OS.has_feature("ios") and is_instance_valid(nav):nav.suspend_native_hub_for_settings(panel)
+		panel.show()
 		return_button.text="BACK TO MODE SELECTION" if is_instance_valid(nav) and nav.hub.visible else ("BACK TO PAUSE MENU" if is_instance_valid(nav) and nav.pause_panel.visible else "RETURN TO GAME")
 		controls["master"].grab_focus()
 

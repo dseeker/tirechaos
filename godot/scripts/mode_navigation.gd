@@ -24,6 +24,9 @@ var dev_badge:PanelContainer
 var controller_menu:RefCounted
 var touch_review:TouchFirstControls
 var native_hub_safe_area:Variant
+# Exact native opt-in Hub owner is suspended across the real Settings modal.
+var _native_hub_settings_panel_id:=0
+var _native_hub_settings_scene_id:=0
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -227,15 +230,57 @@ func open_modes()->void:
 	_start_native_hub_safe_area()
 	if not hub.cards.is_empty():hub.cards[0].grab_focus()
 
+func _native_hub_settings_panel()->Control:
+	var settings:Variant=get_node_or_null("/root/PlayerSettings")
+	return settings.panel as Control if is_instance_valid(settings) and is_instance_valid(settings.panel) else null
+
 func _start_native_hub_safe_area()->void:
-	if not is_instance_valid(native_hub_safe_area) or not is_instance_valid(touch_review) or not is_instance_valid(hub.shell):return
+	if _native_hub_settings_panel_id!=0 or not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return
+	if not is_instance_valid(native_hub_safe_area) or not is_instance_valid(touch_review) or not is_instance_valid(hub) or not is_instance_valid(hub.shell):return
+	# Do not install an underlying Hub owner while the actual Settings panel,
+	# pause panel, or an inactive Hub owns the view.
+	var settings_panel:=_native_hub_settings_panel()
+	if not is_instance_valid(settings_panel) or not settings_panel.is_inside_tree() or settings_panel.visible:return
+	if not menu_open or not hub.is_visible_in_tree() or not is_instance_valid(pause_panel) or pause_panel.is_visible_in_tree():return
 	if native_hub_safe_area.register_native_root(get_tree().root,hub.shell,true,touch_review.cancel_native_hub_reflow.bind(hub),hub):
 		hub.set_native_safe_area_pilot(true)
 
 func _stop_native_hub_safe_area()->void:
+	_native_hub_settings_panel_id=0
+	_native_hub_settings_scene_id=0
 	if not is_instance_valid(native_hub_safe_area):return
 	native_hub_safe_area.unregister_native_root()
 	if is_instance_valid(hub):hub.set_native_safe_area_pilot(false)
+
+func suspend_native_hub_for_settings(panel:Control)->void:
+	# PlayerSettings calls this before showing its actual panel, while the
+	# Hub callback can still restore only its own offsets. No default owner.
+	if not is_instance_valid(native_hub_safe_area) or not is_instance_valid(touch_review) or not is_instance_valid(panel) or panel!=_native_hub_settings_panel() or not panel.is_inside_tree() or panel.visible:return
+	if not menu_open or not is_instance_valid(hub) or not is_instance_valid(hub.shell) or not hub.is_visible_in_tree():return
+	var before:Dictionary=native_hub_safe_area.snapshot()
+	if not bool(before.get("active",false)) or not str(before.get("fault","")).is_empty():return
+	var scene:=get_tree().current_scene
+	var scene_id:=scene.get_instance_id() if is_instance_valid(scene) else 0
+	_stop_native_hub_safe_area()
+	var after:Dictionary=native_hub_safe_area.snapshot()
+	if not is_instance_valid(hub) or not is_instance_valid(hub.shell) or not is_instance_valid(panel):return
+	var shell_offsets:=Vector4(hub.shell.offset_left,hub.shell.offset_top,hub.shell.offset_right,hub.shell.offset_bottom)
+	if scene_id!=0 and not bool(after.get("active",true)) and str(after.get("fault","")).is_empty() and after.get("actual_offsets") == before.get("baseline") and shell_offsets == before.get("baseline"):
+		# This specific actual Settings panel must close before a new owner.
+		_native_hub_settings_panel_id=panel.get_instance_id()
+		_native_hub_settings_scene_id=scene_id
+
+func resume_native_hub_after_settings(panel:Control)->void:
+	if _native_hub_settings_panel_id==0 or not is_instance_valid(panel) or panel!=_native_hub_settings_panel() or panel.get_instance_id()!=_native_hub_settings_panel_id:return
+	if not panel.is_inside_tree() or panel.visible or panel.is_visible_in_tree():return
+	var scene:=get_tree().current_scene
+	var same_scene:bool=is_instance_valid(scene) and scene.get_instance_id()==_native_hub_settings_scene_id
+	_native_hub_settings_panel_id=0
+	_native_hub_settings_scene_id=0
+	if not same_scene:return
+	# Actual Hub/pause/Settings state and native explicit-review guard checked
+	# again during registration; a fault or departed Hub never auto-retries.
+	_start_native_hub_safe_area()
 
 func resume()->void:
 	if not menu_open:return

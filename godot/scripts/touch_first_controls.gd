@@ -151,6 +151,10 @@ func cancel_native_hub_reflow(hub:Control)->bool:
 	if not OS.has_feature("ios") or DisplayServer.get_name()=="headless" or "--native-touch-safe-area-review" not in args or "--no-native-touch-safe-area-review" in args:return false
 	var nav:Variant=get_parent()
 	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not is_instance_valid(hub) or not hub.is_visible_in_tree() or nav.hub!=hub or not nav.menu_open:return false
+	# Refuse an underlying Hub callback if Settings now overlays it. The
+	# native owner must be retired before the exact Settings panel is shown.
+	var settings:Variant=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:return false
 	_boundary()
 	return true
 
