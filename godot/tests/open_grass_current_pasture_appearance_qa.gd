@@ -45,10 +45,10 @@ func run()->void:
 		check(pasture_mat.shader.resource_path=="res://shaders/regional_open_grass_pasture.gdshader" and pasture_mat.get_shader_parameter("tread_atlas")==blade.material.get_shader_parameter("tread_atlas") and pasture_mat.get_shader_parameter("page_index")==blade.material.get_shader_parameter("page_index"),"actual separate close shader shares authoritative original atlas/index")
 		var alpha:Texture2D=pasture_mat.get_shader_parameter("pasture_alpha_source");var ground:Texture2D=pasture_mat.get_shader_parameter("pasture_ground_source")
 		check(alpha is CompressedTexture2D and alpha.get_size()==Vector2(64,256) and ground.resource_path=="res://assets/terrain/short_grass_albedo.jpg","actual alpha texture and original source turf palette bound")
-		var ai:=alpha.get_image();var base_alpha:=ai.get_region(Rect2i(0,0,ai.get_width(),ai.get_height()));base_alpha.clear_mipmaps();base_alpha.convert(Image.FORMAT_L8)
+		var ai:=alpha.get_image();check(ai.has_mipmaps() and ai.get_mipmap_count()==8,"actual imported exact eight alpha mipmaps");var base_alpha:=ai.get_region(Rect2i(0,0,ai.get_width(),ai.get_height()));base_alpha.clear_mipmaps();base_alpha.convert(Image.FORMAT_L8)
 		check(base_alpha.get_data().size()==16384 and sha_bytes(base_alpha.get_data())=="5ee298e36ccf43cea91ccc15a7d3d370b6d0bb46807a0c5f24da0189a2d4afa4","actual imported exact photographed alpha base bytes")
 		check(FileAccess.get_sha256("res://assets/irish_surface/open_grass_pasture_leaf_alpha.png")=="de34c97f7ca1da0c0880aaffc82610d464eb85e4936e48c0fdc1e90eac58f4b6" and FileAccess.get_sha256(ground.resource_path)=="5fd8edc1a04e2b9b093229dd0ec41f29668dda9fc698f6610b12cdd83b7690cb","exact source alpha derivative and turf palette file SHA")
-		pasture_witness={"actual_alpha_base_sha":sha_bytes(base_alpha.get_data()),"actual_pasture_shader":pasture_mat.shader.resource_path,"actual_ground_source":ground.resource_path}
+		pasture_witness={"actual_alpha_base_sha":sha_bytes(base_alpha.get_data()),"actual_alpha_mipmaps":ai.get_mipmap_count(),"actual_pasture_shader":pasture_mat.shader.resource_path,"actual_ground_source":ground.resource_path}
 	var mesh_rows:Array=[]
 	for i in 3:
 		var mesh:Mesh=ecology.models[10+i].near
