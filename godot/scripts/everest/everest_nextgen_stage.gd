@@ -107,7 +107,7 @@ func _spawn_companion(direction:Vector3,side:float)->void:
 	cylinder.radius=radius;cylinder.height=float(spec.width);shape.shape=cylinder;shape.rotation.x=PI/2;actor.add_child(shape)
 	if visual:
 		var mesh:=MeshInstance3D.new()
-		mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 320)
+		mesh.mesh=CareerTireArt.build(spec,320 if WebProfile.ipad_full_quality_active() else (192 if WebProfile.compatibility() else 320))
 		mesh.material_override=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));actor.add_child(mesh)
 		career.mount_fitting_visual(mesh,spec)
 	var dir:=direction.rotated(Vector3.UP,deg_to_rad(3.*side))
@@ -274,7 +274,7 @@ func _apply_size_power()->void:
 	tire.deformation.configure(spec,0)
 	if visual:
 		var mesh:=tire.get_child(1) as MeshInstance3D
-		mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640)
+		mesh.mesh=CareerTireArt.build(spec,640 if WebProfile.ipad_full_quality_active() else (192 if WebProfile.compatibility() else 640))
 		rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber
 		career.mount_fitting_visual(mesh,spec)
 	director.configure(world,radius,exposure)
@@ -383,7 +383,7 @@ func _reset_tire()->void:
 	var pm:=PhysicsMaterial.new();pm.friction=float(spec.friction);pm.bounce=float(spec.bounce);tire.physics_material_override=pm
 	var shape:=CollisionShape3D.new();var cylinder:=CylinderShape3D.new();cylinder.radius=radius;cylinder.height=float(spec.width);shape.shape=cylinder;shape.rotation.x=PI/2;tire.add_child(shape)
 	if visual:
-		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
+		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,640 if WebProfile.ipad_full_quality_active() else (192 if WebProfile.compatibility() else 640));rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
 	tire.snow_contact_sink=snow.observe_contact
 	tire.everest_target_contact_sink=_solver_target_contact
 	var p:=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)

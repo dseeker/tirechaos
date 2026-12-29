@@ -6,7 +6,8 @@ const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
-const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # explicit budget ceiling, three meaningful tiers
+const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # ordinary Web unchanged
+const IPAD_FULL_QUALITY_SCALES=[0.6,0.8,1.0] # full native backing by default; only explicit lower selection
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var experimental_values:Dictionary=ExperimentalFeatures.defaults()
@@ -180,12 +181,12 @@ func _apply(key:String) -> void:
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			apply_compatibility_viewport(viewport,quality,OS.has_feature("web"))
 
-static func compatibility_quality(index:int,web:bool)->Dictionary:
+static func compatibility_quality(index:int,web:bool,ipad_full:bool=false)->Dictionary:
 	var tier:=clampi(index,0,QUALITY_SCALES.size()-1)
-	return {"scale":WEB_QUALITY_SCALES[tier] if web else QUALITY_SCALES[tier],"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
+	return {"scale":(IPAD_FULL_QUALITY_SCALES[tier] if ipad_full else WEB_QUALITY_SCALES[tier]) if web else QUALITY_SCALES[tier],"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
 
 static func apply_compatibility_viewport(viewport:Viewport,index:int,web:bool)->void:
-	var p:=compatibility_quality(index,web)
+	var p:=compatibility_quality(index,web,web and WebProfile.ipad_full_quality_active())
 	viewport.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.scaling_3d_scale=p.scale
 	viewport.msaa_3d=p.msaa
@@ -283,6 +284,7 @@ func _build_menu() -> void:
 	var options:=OptionButton.new()
 	options.add_theme_font_size_override("font_size",19)
 	var quality_labels:Array=["Performance • 75% / SMAA","Balanced • 90% / TAA","High • native / TAA + 2× MSAA","Ultra • TAA + 4× MSAA / up to 115%"] if DesktopVisualQuality.active() else (["Performance • 60%","Balanced • 70%","High • 80% (WebGL)"] if OS.has_feature("web") else ["Performance • 60% / AA off","Balanced • 80% / 2× MSAA","High • native / 4× MSAA"])
+	if WebProfile.ipad_full_quality_active():quality_labels=["Performance • 60%","Balanced • 80%","Full quality • 100% (WebGL)"]
 	for text in quality_labels:options.add_item(text)
 	options.custom_minimum_size=Vector2(330,42)
 	options.item_selected.connect(func(index:int):set_value("quality",index))

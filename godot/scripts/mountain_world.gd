@@ -795,7 +795,7 @@ func _distant_landscape() -> void:
 	for bounds in [Vector4(-930,-700,MAP_MIN_X,700),Vector4(MAP_MAX_X,-700,980,700),Vector4(MAP_MIN_X,-700,MAP_MAX_X,-MAP_HALF_WIDTH),Vector4(MAP_MIN_X,MAP_HALF_WIDTH,MAP_MAX_X,700)]:
 		var st:=SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var spacing:=36.0 if WebProfile.compatibility() else 8.0
+		var spacing:=36.0 if WebProfile.web_visual_low() else 8.0
 		var nx:=ceili((bounds.z-bounds.x)/spacing)
 		var nz:=ceili((bounds.w-bounds.y)/spacing)
 		for i in nx+1:
@@ -1096,7 +1096,7 @@ func _scatter(detailed: bool) -> void:
 		vr.seed=9915+biome*17
 		# Spatially jittered dense ground layer, plus a few taller seed heads.
 		# Fewer triangles per blade than the old sparse transparent cards.
-		var spacing:=3.0 if WebProfile.compatibility() else ((0.46 if biome<=1 else (0.70 if biome==2 else 0.62)) if detailed else 2.5)
+		var spacing:=3.0 if WebProfile.web_visual_low() else ((0.46 if biome<=1 else (0.70 if biome==2 else 0.62)) if detailed or WebProfile.ipad_full_quality_active() else 2.5)
 		var grass_start:=-26.0 if biome<=2 else 104.0
 		var nx:=ceili((finish_x+6.0-grass_start)/spacing)
 		var nz:=ceili(78.0/spacing)
@@ -1502,7 +1502,7 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> vo
 		inst.name=label+"_%d_%d"%[k.x,k.y]
 		inst.multimesh=mm
 		if label=="Meadow":
-			inst.visibility_range_end=52.0 if DesktopVisualQuality.active() else 30.0
+			inst.visibility_range_end=52.0 if DesktopVisualQuality.active() or WebProfile.ipad_full_quality_active() else 30.0
 			inst.visibility_range_end_margin=0.0 if DesktopVisualQuality.active() else 8.0
 			inst.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1510,8 +1510,8 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], label: String) -> vo
 		if WebProfile.compatibility():
 			inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if label=="TreeCopses":
-			inst.lod_bias=.40 if WebProfile.compatibility() else 1.15
-			inst.visibility_range_end=82.0 if WebProfile.compatibility() else 200.0
+			inst.lod_bias=.40 if WebProfile.web_visual_low() else 1.15
+			inst.visibility_range_end=82.0 if WebProfile.web_visual_low() else 200.0
 		add_child(inst)
 		inst.position=origin
 
@@ -1557,7 +1557,7 @@ func spawn_targets() -> void:
 			var target:=targets.get_child(targets.get_child_count()-1)
 			if regional_profile.has_method("highland_survey_snapshot"):target.set_meta("source_sector",spec.get("source_sector",-1))
 			for visual in target.find_children("*","MeshInstance3D",true,false):
-				visual.visibility_range_end=(260.0 if WebProfile.compatibility() else 420.0) if biome==1 else (240.0 if WebProfile.compatibility() else 380.0)
+				visual.visibility_range_end=(260.0 if WebProfile.web_visual_low() else 420.0) if biome==1 else (240.0 if WebProfile.web_visual_low() else 380.0)
 				visual.visibility_range_end_margin=30.0
 		if not regional_profile.has_method("highland_survey_snapshot"):_ensure_regional_catalog_coverage()
 		return
@@ -1650,7 +1650,7 @@ func _spawn_caldera_region_targets()->void:
 			placed.append(site)
 	for t in targets.get_children():
 		for v in t.find_children("*","MeshInstance3D",true,false):
-			v.visibility_range_end=260.0 if WebProfile.compatibility() else 420.0
+			v.visibility_range_end=260.0 if WebProfile.web_visual_low() else 420.0
 			v.visibility_range_end_margin=30.0
 func _spawn_caldera_radial_targets()->void:
 	var profile:=regional_profile as CalderaRadialRegion
@@ -1676,7 +1676,7 @@ func _spawn_caldera_radial_targets()->void:
 			placed.append(site)
 	for t in targets.get_children():
 		for v in t.find_children("*","MeshInstance3D",true,false):
-			v.visibility_range_end=260.0 if WebProfile.compatibility() else 420.0
+			v.visibility_range_end=260.0 if WebProfile.web_visual_low() else 420.0
 			v.visibility_range_end_margin=30.0
 
 func _caldera_carton(site:Vector2)->void:

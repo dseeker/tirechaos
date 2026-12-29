@@ -72,15 +72,16 @@ func _variants(id:String,wind:float,web:bool=false)->Array[Mesh]:
 		m.set_shader_parameter("lod_far",distance_far)
 		for i in mesh.get_surface_count():mesh.surface_set_material(i,m)
 		materials.append(m)
-		out.append(WebProfile.reduced_mesh(mesh,240 if id in ["grass_medium_01","grass_medium_02"] else 400,false) if web else mesh)
+		out.append(WebProfile.reduced_mesh(mesh,240 if id in ["grass_medium_01","grass_medium_02"] else 400,false) if web and not WebProfile.ipad_full_quality_active() else mesh)
 	source.free()
 	return out
 
 func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 	world=terrain
 	web_budget=web
-	distance_near=6.0 if web else 20.0
-	distance_far=12.0 if web else 32.0
+	var visual_low:=web and not WebProfile.ipad_full_quality_active()
+	distance_near=6.0 if visual_low else 20.0
+	distance_far=12.0 if visual_low else 32.0
 	cell_cutoff=distance_far+12.0
 	var tiny:=_variants("grass_medium_01",.50,web)
 	var bunch:=_variants("grass_medium_02",.88,web)
@@ -96,7 +97,7 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 	var groups:Dictionary={}
 	# Source grass has 4–11 cm tiny variants. Dense short turf is shaded by
 	# scan texture; geometry augments it rather than scaling giant tufts.
-	var spacing:=2.15 if web else (.31 if detailed else 1.5)
+	var spacing:=2.15 if visual_low else (.31 if detailed or WebProfile.ipad_full_quality_active() else 1.5)
 	var bounds:=Rect2(Vector2(-26,-47),Vector2(world.finish_x+34.0,94.0))
 	if fixture.size.x>0.0:bounds=fixture
 	var nx:=ceili(bounds.size.x/spacing)
@@ -127,17 +128,17 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 			# Limit variants per spatial cell (all six remain across field),
 			# reducing visible draw batches without reusing a single clump.
 			var cell_hash:=absi(hash(Vector2i(floori(x/12.0),floori(z/12.0))))
-			var window:=mini(small.size(),2 if web else 3)
+			var window:=mini(small.size(),2 if visual_low else 3)
 			var index:int=small[(cell_hash+rng.randi_range(0,window-1))%small.size()]
-			if not tall.is_empty() and rng.randf()<(.075 if web else .035)*band:
+			if not tall.is_empty() and rng.randf()<(.075 if visual_low else .035)*band:
 				index=tall[cell_hash%tall.size()]
-			elif not bunch.is_empty() and rng.randf()<(.045 if web else .035)*band:
+			elif not bunch.is_empty() and rng.randf()<(.045 if visual_low else .035)*band:
 				index=tiny.size()+cell_hash%bunch.size()
 			var scale:=rng.randf_range(.76,1.35)
 			_place(groups,index,x,z,scale,rng)
 	# Botanical rooted plants occur in sparse clustered patches, not all over.
 	# Dandelion leaves/flowers from actual source, taller paired-leaf herbs.
-	var n_patches:=12 if web else 46
+	var n_patches:=12 if visual_low else 46
 	if fixture.size.x>0.0:n_patches=12
 	for i in n_patches:
 		var x:=rng.randf_range(-18.0,world.finish_x-4.0)
@@ -145,7 +146,7 @@ func build(terrain:Node3D,detailed:bool,web:bool,fixture:Rect2=Rect2())->void:
 		if fixture.size.x>0.0:
 			x=rng.randf_range(bounds.position.x+1.0,bounds.end.x-1.0)
 			z=rng.randf_range(bounds.position.y+1.0,bounds.end.y-1.0)
-		for j in (1 if web else 3):
+		for j in (1 if visual_low else 3):
 			var px:=x+rng.randf_range(-.65,.65)
 			var pz:=z+rng.randf_range(-.65,.65)
 			if world.normal_at(px,pz).y<.84:continue
@@ -196,8 +197,8 @@ func _place(groups:Dictionary,index:int,x:float,z:float,scale:float,rng:RandomNu
 
 func _bake_catalog(profile:String)->void:
 	web_budget=profile=="web"
-	distance_near=6.0 if web_budget else 20.0
-	distance_far=12.0 if web_budget else 32.0
+	distance_near=6.0 if web_budget and not WebProfile.ipad_full_quality_active() else 20.0
+	distance_far=12.0 if web_budget and not WebProfile.ipad_full_quality_active() else 32.0
 	cell_cutoff=distance_far+12.0
 	var tiny:=_variants("grass_medium_01",.50,web_budget)
 	var bunch:=_variants("grass_medium_02",.88,web_budget)
@@ -210,7 +211,7 @@ func _bake_catalog(profile:String)->void:
 	baked_meshes.append_array(tiny);baked_meshes.append_array(bunch)
 	baked_meshes.append_array(flowers);baked_meshes.append_array(herbs)
 	for mesh in baked_meshes:
-		baked_mid_meshes.append(WebProfile.reduced_mesh(mesh,80 if web_budget else 120,false))
+		baked_mid_meshes.append(WebProfile.reduced_mesh(mesh,80 if web_budget and not WebProfile.ipad_full_quality_active() else 120,false))
 		baked_full_triangles.append(_mesh_triangles(mesh))
 		baked_mid_triangles.append(_mesh_triangles(baked_mid_meshes.back()))
 
