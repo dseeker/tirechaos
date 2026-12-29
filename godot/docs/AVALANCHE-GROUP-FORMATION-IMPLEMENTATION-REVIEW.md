@@ -49,3 +49,28 @@ trace hash and actual event parity ignoring only monotonic wall clock.
 
 Parser/full actual source route and native artistic/physical-GPU review are
 separate. No production merge, no default activation, no public footage.
+
+## Actual source three-arm solver/camera parity result
+
+Exact source candidate 91b1e8ff4128519170bad0758c74d619b8106e08, actual
+Godot4.8/Jolt cached incremental import, independently checked all3648
+tracked Godot source bytes plus exact new helper/fixture. Actual natural
+100 mixed Summit DUMP, stock8/8, positive10/10, explicit-negative8/8;
+26/26 and independent exact cross-arm physical parity. All 150 complete
+actual rigid actor, target and fragment pose/velocity/spin/score rows
+bit-identical across all arms. Stock/negative complete camera rows exact.
+Actual source first named direct target19 at physics tick5517,
+24.439868927m/s, 60 points, actual source crate fracture two source
+fragments same tick. Positive group camera actual four stable latched IDs
+005/032/038/047, 150/150 group frames, ≥2 full LOS moving81 frames,
+≥3 full LOS75, visible peak28.944313m/s (104.20km/h), 10 actual
+same-source projected moving fragment frames and actual group centroid
+2.6015m from hit. No automatic hit cut and no physical changes. Current
+released camera remains separate RED, not relabeled.
+
+Durable exact raw ZIP SHA256
+f34b69f4a48f851ff29607aed5bb43b2468628043c72c0cde3b1fc5ab86f20da
+contains all3 actual traces, every actual rigid-body row and independent
+verification. Native source image and hardware performance, 300/500
+camera budget and broader mode checks remain separate/unproven. No default
+promotion or current-release use.
