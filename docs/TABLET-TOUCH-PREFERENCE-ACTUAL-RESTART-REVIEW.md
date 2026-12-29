@@ -1,0 +1,11 @@
+# Combined touch preference actual restart QA (source-only child)
+
+This QA-only child of exact 360c66d9 preserves all runtime bytes, production workflows, map and release media. It adapts the independent actual preference UI fixture f42cee02 from 6dad, specifically to use the current actual touch categories, slider/scroll arbitration and authoritative choice sheet.
+
+- All phases run actual Bowling mode and real public Settings. In an active touch session, the fixture opens the actual Touch Actions sheet, then real SETTINGS, Back, Quality and category targets via indexed ScreenTouch/Drag only, with actual clipped target dimensions >=44 logical. It never uses F12, keys, or mouse as a substitute for active touch. Real ordinary keyboard/mouse actions are separate controls and actual ordinary scroll wheel moves the original ScrollContainer. No direct preference setters, forced ensure_control_visible or fabricated clicks.
+- The active saved-ON phase uses 720x400 logical to exercise actual compact category and quality controls, selects actual FX/HUD and Touch chips, and verifies original CheckButton state and raw ConfigFile. Ordinary phases use 1600x900 logical.
+- Sequential fresh disposable profile phases: fresh-save → choose-on → locked-negative (explicit CLI-negative only) → preserve-on-and-choose-off → preserve-off-reset → verify-reset. Save hash, raw sparse preference/explicit boolean/inherit marker, unrelated preferences, current latched runtime, and unchanged ordinary career/progress bytes are checked. Separately seeded legacy boolean-only disposable profiles may run legacy-preserve-on/off; no real user profile touched and no synthetic career progression.
+- Test startup requires TOUCH_PREF_ISOLATED_QA=1 and a deliberately named XDG_DATA_HOME containing touch-preference-combined-ui-qa; same isolated data root per restart sequence, separate named root for each legacy control. The external runner must not use a normal user profile.
+- Exact combined runtime already has independent 298/298 native-headless actual smoke, but this new actual preference restart route has not yet been parsed or executed. Full Web and physical iPad remain separate evidence gates. Do not treat logical size or headless QA as hardware acceptance.
+
+No source behavior or public workflow changes.
