@@ -20,6 +20,12 @@ class Verify(unittest.TestCase):
         for key,value in (("slot",4),("actual_layer",1),("original_layer",2),("strength",float("nan")),("viewport_vertices",[{"pixel":[0,0],"behind":False}])):
             bad=copy.deepcopy(r);bad["shadow_contribution"]["slots"][0][key]=value
             with self.assertRaises(ValueError):validate_shadow_contribution(bad,1)
+    def test_unset_inactive_invisible_strength_only(self):
+        r=fixture()
+        r["shadow_contribution"]["slots"][1]["strength"]=None
+        self.assertIsNone(validate_shadow_contribution(r,1))
+        r["shadow_contribution"]["slots"][0]["strength"]=None
+        with self.assertRaises(ValueError):validate_shadow_contribution(r,1)
     def test_exact_extra_frame_and_decoded_png(self):
         r=fixture()
         with self.assertRaises(ValueError):validate_shadow_contribution(r,0)

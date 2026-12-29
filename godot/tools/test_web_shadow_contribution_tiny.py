@@ -124,7 +124,7 @@ def run(args,root):
     def godot(*cmd):
         r=subprocess.run([args.godot,"--path",str(project),*cmd],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=30)
         print(r.stdout,end="")
-        assert r.returncode==0 and "SCRIPT ERROR:" not in r.stdout and "Parse Error" not in r.stdout,r
+        assert r.returncode==0 and "ERROR:" not in r.stdout and "Parse Error" not in r.stdout,r
         return r.stdout
     godot("--headless","--editor","--import","--quit")
     assert "SHADOW CONTRIBUTION TINY 13/13 failures=0" in godot("--headless","--","--web-stable-shadows")
@@ -162,7 +162,7 @@ def run(args,root):
             result["raw_png_sha256"]={n:hashlib.sha256((args.out/(n+".png")).read_bytes()).hexdigest() for n in images}
             result["actual_contribution"]=contribution(images["dust"],images["without"],support_mask(result,images["dust"].size))
             (args.out/"result.json").write_text(json.dumps(result,indent=2)+"\n")
-            assert result["checks"]==15 and result["failures"]==0 and not errors
+            assert result["checks"]==15 and result["failures"]==0 and not errors and not any("SCRIPT ERROR" in line or "Parse Error" in line for line in logs)
             assert result["engine"]=="6b1d9928daae3867beddb1110a99468b4b09cf34" and result["renderer"]=="gl_compatibility"
             assert result["browser_version"]=="151.0.7922.34" and result["actual_browser_device"]["webgl2"] is True and "swiftshader" in result["actual_browser_device"]["renderer"].lower()
             assert any("WebGL 2.0" in line and "Compatibility" in line for line in logs)

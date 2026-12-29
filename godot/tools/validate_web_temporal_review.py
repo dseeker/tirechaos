@@ -211,7 +211,8 @@ def validate_shadow_contribution(row,index,output=None):
     slots=w["slots"]
     require(type(slots) is list and len(slots)==14,"exact actual projector slot capacity")
     for i,slot in enumerate(slots):
-        require(type(slot) is dict and set(slot)=={"slot","original_layer","actual_layer","visible","strength","viewport_vertices"} and slot["slot"]==i and slot["original_layer"]==1 and slot["actual_layer"]==SHADOW_CONTRIBUTION_MASK and type(slot["visible"]) is bool and number(slot["strength"]) and 0<=slot["strength"]<=.65,"actual unchanged material projection draw layer identity")
+        require(type(slot) is dict and set(slot)=={"slot","original_layer","actual_layer","visible","strength","viewport_vertices"} and slot["slot"]==i and slot["original_layer"]==1 and slot["actual_layer"]==SHADOW_CONTRIBUTION_MASK and type(slot["visible"]) is bool,"actual unchanged material projection draw layer identity")
+        require((slot["strength"] is None and slot["visible"] is False) or (number(slot["strength"]) and 0<=slot["strength"]<=.65),"actual numeric visible strength; unset inactive invisible preserved as null")
         vertices=slot["viewport_vertices"]
         require(type(vertices) is list and len(vertices)%3==0 and len(vertices)<=256 and (slot["visible"] or not vertices),"actual existing projected triangle list")
         require(all(type(v) is dict and set(v)=={"pixel","behind"} and vec(v["pixel"],2) and type(v["behind"]) is bool for v in vertices),"actual camera projected slot geometry")

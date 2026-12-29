@@ -1,0 +1,187 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (3 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | WebStableGroundShadows[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual existing projector creates exact fourteen source slots
+PASS actual existing physics-ray shadow on unchanged stationary body
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] begin (res://shadow_contribution.gd:52)
+       [2] _ready (res://main.gd:45)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] begin (res://shadow_contribution.gd:52)
+       [2] _ready (res://main.gd:45)
+PASS actual existing dedicated layer conflict fails without slot remap
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] begin (res://shadow_contribution.gd:52)
+       [2] _ready (res://main.gd:47)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] begin (res://shadow_contribution.gd:52)
+       [2] _ready (res://main.gd:47)
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] begin (res://shadow_contribution.gd:68)
+       [3] _ready (res://main.gd:47)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] begin (res://shadow_contribution.gd:68)
+       [3] _ready (res://main.gd:47)
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] sync (res://shadow_contribution.gd:95)
+       [3] begin (res://shadow_contribution.gd:68)
+       [4] _ready (res://main.gd:47)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] sync (res://shadow_contribution.gd:95)
+       [3] begin (res://shadow_contribution.gd:68)
+       [4] _ready (res://main.gd:47)
+PASS actual additive same-world no-shadow viewport attached
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] _ready (res://main.gd:48)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] _ready (res://main.gd:48)
+PASS actual same world pose frame camera mask
+PASS only actual fourteen projector visuals remapped
+PASS other scene layers and dust exclusion retained
+PASS actual game camera and body unchanged
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] witness (res://shadow_contribution.gd:104)
+       [3] _ready (res://main.gd:52)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] witness (res://shadow_contribution.gd:104)
+       [3] _ready (res://main.gd:52)
+SCRIPT ERROR: Invalid call. Nonexistent 'float' constructor.
+          at: witness (res://shadow_contribution.gd:118)
+          GDScript backtrace (most recent call first):
+              [0] witness (res://shadow_contribution.gd:118)
+              [1] _ready (res://main.gd:52)
+FAIL actual existing geometry/layer witness
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] _ready (res://main.gd:65)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] _ready (res://main.gd:65)
+PASS actual later unrelated layer conflict detected
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] _ready (res://main.gd:68)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] _ready (res://main.gd:68)
+PASS actual unexpected shadow slot remap detected
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] _ready (res://main.gd:70)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] sync (res://shadow_contribution.gd:72)
+       [2] _ready (res://main.gd:70)
+ERROR: Attempted to find an object of type 'DirectionalLight3D' into a TypedArray of incompatible type 'MeshInstance3D'.
+   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] sync (res://shadow_contribution.gd:95)
+       [3] _ready (res://main.gd:70)
+ERROR: Parameter "value" is null.
+   at: find (core/variant/array.cpp:387)
+   GDScript backtrace (most recent call first):
+       [0] _other_layer_users (res://shadow_contribution.gd:26)
+       [1] matches (res://shadow_contribution.gd:98)
+       [2] sync (res://shadow_contribution.gd:95)
+       [3] _ready (res://main.gd:70)
+PASS actual owned original diagnostic identity restored
+PASS actual finish restores only owned slot layers
+SHADOW CONTRIBUTION TINY 12/13 failures=1
+Traceback (most recent call last):
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/shadow-contribution-source/tools/test_web_shadow_contribution_tiny.py", line 181, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/shadow-contribution-source/tools/test_web_shadow_contribution_tiny.py", line 180, in main
+    with tempfile.TemporaryDirectory(prefix="tc-shadow-contribution-") as folder:run(args,Path(folder))
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/shadow-contribution-source/tools/test_web_shadow_contribution_tiny.py", line 130, in run
+    assert "SHADOW CONTRIBUTION TINY 13/13 failures=0" in godot("--headless","--","--web-stable-shadows")
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/shadow-contribution-source/tools/test_web_shadow_contribution_tiny.py", line 127, in godot
+    assert r.returncode==0 and "SCRIPT ERROR:" not in r.stdout and "Parse Error" not in r.stdout,r
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CompletedProcess(args=['godot', '--path', '/tmp/tc-shadow-contribution-y00ugzi8/project', '--headless', '--', '--web-stable-shadows'], returncode=1, stdout='Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nPASS actual existing projector creates exact fourteen source slots\nPASS actual existing physics-ray shadow on unchanged stationary body\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] begin (res://shadow_contribution.gd:52)\n       [2] _ready (res://main.gd:45)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] begin (res://shadow_contribution.gd:52)\n       [2] _ready (res://main.gd:45)\nPASS actual existing dedicated layer conflict fails without slot remap\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] begin (res://shadow_contribution.gd:52)\n       [2] _ready (res://main.gd:47)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] begin (res://shadow_contribution.gd:52)\n       [2] _ready (res://main.gd:47)\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] begin (res://shadow_contribution.gd:68)\n       [3] _ready (res://main.gd:47)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] begin (res://shadow_contribution.gd:68)\n       [3] _ready (res://main.gd:47)\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] sync (res://shadow_contribution.gd:95)\n       [3] begin (res://shadow_contribution.gd:68)\n       [4] _ready (res://main.gd:47)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] sync (res://shadow_contribution.gd:95)\n       [3] begin (res://shadow_contribution.gd:68)\n       [4] _ready (res://main.gd:47)\nPASS actual additive same-world no-shadow viewport attached\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] _ready (res://main.gd:48)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] _ready (res://main.gd:48)\nPASS actual same world pose frame camera mask\nPASS only actual fourteen projector visuals remapped\nPASS other scene layers and dust exclusion retained\nPASS actual game camera and body unchanged\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] witness (res://shadow_contribution.gd:104)\n       [3] _ready (res://main.gd:52)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] witness (res://shadow_contribution.gd:104)\n       [3] _ready (res://main.gd:52)\nSCRIPT ERROR: Invalid call. Nonexistent \'float\' constructor.\n          at: witness (res://shadow_contribution.gd:118)\n          GDScript backtrace (most recent call first):\n              [0] witness (res://shadow_contribution.gd:118)\n              [1] _ready (res://main.gd:52)\nFAIL actual existing geometry/layer witness\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] _ready (res://main.gd:65)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] _ready (res://main.gd:65)\nPASS actual later unrelated layer conflict detected\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] _ready (res://main.gd:68)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] _ready (res://main.gd:68)\nPASS actual unexpected shadow slot remap detected\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] _ready (res://main.gd:70)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] sync (res://shadow_contribution.gd:72)\n       [2] _ready (res://main.gd:70)\nERROR: Attempted to find an object of type \'DirectionalLight3D\' into a TypedArray of incompatible type \'MeshInstance3D\'.\n   at: _internal_validate_object (core/variant/container_type_validate.cpp:88)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] sync (res://shadow_contribution.gd:95)\n       [3] _ready (res://main.gd:70)\nERROR: Parameter "value" is null.\n   at: find (core/variant/array.cpp:387)\n   GDScript backtrace (most recent call first):\n       [0] _other_layer_users (res://shadow_contribution.gd:26)\n       [1] matches (res://shadow_contribution.gd:98)\n       [2] sync (res://shadow_contribution.gd:95)\n       [3] _ready (res://main.gd:70)\nPASS actual owned original diagnostic identity restored\nPASS actual finish restores only owned slot layers\nSHADOW CONTRIBUTION TINY 12/13 failures=1\n')

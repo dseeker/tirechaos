@@ -23,7 +23,7 @@ func _other_layer_users()->int:
 	if not is_instance_valid(projector):return -1
 	var count:=0
 	for candidate:Node in projector.get_tree().root.find_children("*","VisualInstance3D",true,false):
-		if candidate in slots:continue
+		if candidate is MeshInstance3D and slots.has(candidate as MeshInstance3D):continue
 		if candidate is VisualInstance3D and candidate.get_world_3d()==projector.get_world_3d() and (candidate.layers&SHADOW_LAYER)!=0:count+=1
 	return count
 
@@ -115,7 +115,15 @@ func witness()->Dictionary:
 					# Reject a partially behind-camera triangle rather than
 					# invent a loose clipped screen ROI in the analyzer.
 					points.append({"pixel":[pixel.x,pixel.y],"behind":dust_camera.is_position_behind(world_point)})
-		per_slot.append({"slot":i,"original_layer":original_layers[i],"actual_layer":visual.layers,"visible":visual.visible,"strength":float((visual.material_override as ShaderMaterial).get_shader_parameter("strength")),"viewport_vertices":points})
+		# The real shader returns null until an inactive slot's uniform
+		# is first set. Preserve null exactly rather than invent a
+		# strength or attempt an invalid float(null). Visible slots must
+		# have a real configured numeric uniform or fail closed.
+		var strength:Variant=(visual.material_override as ShaderMaterial).get_shader_parameter("strength")
+		if strength==null:
+			if visual.visible:return {}
+		elif not strength is float or not is_finite(strength) or strength<0.0 or strength>.65:return {}
+		per_slot.append({"slot":i,"original_layer":original_layers[i],"actual_layer":visual.layers,"visible":visual.visible,"strength":strength,"viewport_vertices":points})
 	return {"dedicated_layer":SHADOW_LAYER,"original_root_mask":root_camera.cull_mask,"original_full_mask":full_camera.cull_mask,"original_dust_free_mask":dust_camera.cull_mask,"without_mask":without_camera.cull_mask,"other_layer_users":_other_layer_users(),"same_world":true,"same_pose":true,"original_views_include_all_shadow_slots":true,"without_excludes_only_shadow_slots":true,"slots":per_slot}
 
 func finish()->void:

@@ -1,0 +1,65 @@
+test_exact_extra_frame_and_decoded_png (test_web_shadow_contribution.Verify.test_exact_extra_frame_and_decoded_png) ... ok
+test_exact_slot_layer_and_mask_witness (test_web_shadow_contribution.Verify.test_exact_slot_layer_and_mask_witness) ... ok
+test_projected_geometry_support_exact_signed_rgb (test_web_shadow_contribution.Verify.test_projected_geometry_support_exact_signed_rgb) ... ok
+test_unset_inactive_invisible_strength_only (test_web_shadow_contribution.Verify.test_unset_inactive_invisible_strength_only) ... ok
+test_actual_unique_layer_and_preserved_original_cameras (test_web_dust_control.Verify.test_actual_unique_layer_and_preserved_original_cameras) ... ok
+test_exact_simultaneous_pose_and_required_extra_frame (test_web_dust_control.Verify.test_exact_simultaneous_pose_and_required_extra_frame) ... ok
+test_exact_witness_and_eight_predeclared_rasters (test_web_dust_control.Verify.test_exact_witness_and_eight_predeclared_rasters) ... ok
+test_actual_gameplay_camera_drift_never_accepted_by_old_gate (test_web_inspection_raster.Inspection.test_actual_gameplay_camera_drift_never_accepted_by_old_gate) ... ok
+test_no_tolerance_in_matched_physics_or_inspection_pose (test_web_inspection_raster.Inspection.test_no_tolerance_in_matched_physics_or_inspection_pose) ... ok
+test_sampling_budget_difference_is_not_a_pose_mismatch (test_web_inspection_raster.Inspection.test_sampling_budget_difference_is_not_a_pose_mismatch) ... ok
+test_strict_actual_source_pose_fields (test_web_inspection_raster.Inspection.test_strict_actual_source_pose_fields) ... ok
+test_aligned_rejects_missed_solver_ticks_and_wrong_delivery (test_validate_web_temporal_review.Verify.test_aligned_rejects_missed_solver_ticks_and_wrong_delivery) ... ok
+test_aligned_schedule_and_real_launch_witness (test_validate_web_temporal_review.Verify.test_aligned_schedule_and_real_launch_witness) ... ok
+test_bad_rows (test_validate_web_temporal_review.Verify.test_bad_rows) ... ok
+test_candidate_actual_flag_required (test_validate_web_temporal_review.Verify.test_candidate_actual_flag_required) ... ok
+test_exact_engine_identity_rejects_old_prefix_or_wrong_structured_build (test_validate_web_temporal_review.Verify.test_exact_engine_identity_rejects_old_prefix_or_wrong_structured_build) ... ok
+test_exact_matching_only (test_validate_web_temporal_review.Verify.test_exact_matching_only) ... ok
+test_independent_console_and_real_gl_fields (test_validate_web_temporal_review.Verify.test_independent_console_and_real_gl_fields) ... ok
+test_mismatch_and_bad_image (test_validate_web_temporal_review.Verify.test_mismatch_and_bad_image) ... ok
+test_probe_invalid_or_repeated (test_validate_web_temporal_review.Verify.test_probe_invalid_or_repeated) ... ok
+test_queue_error (test_validate_web_temporal_review.Verify.test_queue_error) ... ok
+test_real_progress_guard (test_validate_web_temporal_review.Verify.test_real_progress_guard) ... ok
+test_synthetic_images (test_validate_web_temporal_review.Verify.test_synthetic_images) ... ok
+test_synthetic_timing (test_validate_web_temporal_review.Verify.test_synthetic_timing) ... ok
+test_actual_http_and_browser_response_validator (test_web_export_provenance.ExportFixture.test_actual_http_and_browser_response_validator) ... 127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/.nojekyll HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/FONT-OFL.txt HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/build-manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.audio.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/.nojekyll HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/FONT-OFL.txt HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/build-manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.audio.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 19:21:48] "GET /arm/index.html HTTP/1.1" 200 -
+ok
+test_auxiliary_tampered (test_web_export_provenance.ExportFixture.test_auxiliary_tampered) ... ok
+test_duplicate_manifest_key (test_web_export_provenance.ExportFixture.test_duplicate_manifest_key) ... ok
+test_exact_export_includes_hidden_and_auxiliary (test_web_export_provenance.ExportFixture.test_exact_export_includes_hidden_and_auxiliary) ... ok
+test_exact_transformed_stock_and_both_flags (test_web_export_provenance.ExportFixture.test_exact_transformed_stock_and_both_flags) ... ok
+test_hidden_missing_and_unlisted (test_web_export_provenance.ExportFixture.test_hidden_missing_and_unlisted) ... ok
+test_reject_ambiguous_launcher (test_web_export_provenance.ExportFixture.test_reject_ambiguous_launcher) ... ok
+test_actual_countdown_without_hit_retained_but_not_accepted (test_web_route_progress.Progress.test_actual_countdown_without_hit_retained_but_not_accepted) ... ok
+test_impact_later_than_old_300s_is_observed_inside_same_route_bound (test_web_route_progress.Progress.test_impact_later_than_old_300s_is_observed_inside_same_route_bound) ... ok
+test_stalled_route_raw_progress_retained (test_web_route_progress.Progress.test_stalled_route_raw_progress_retained) ... ok
+test_capture_red_continues_terminal_but_stays_red (test_web_capture_terminal.CaptureTerminal.test_capture_red_continues_terminal_but_stays_red) ... ok
+test_terminal_failure_not_misreported_as_verified (test_web_capture_terminal.CaptureTerminal.test_terminal_failure_not_misreported_as_verified) ... ok
+test_valid_capture_returns_only_after_terminal (test_web_capture_terminal.CaptureTerminal.test_valid_capture_returns_only_after_terminal) ... ok
+test_missing_arm (test_aggregate_web_circle_raster.Aggregate.test_missing_arm) ... ok
+test_negative_raster_and_geometry (test_aggregate_web_circle_raster.Aggregate.test_negative_raster_and_geometry) ... ok
+test_positive_hidden_or_unexercised (test_aggregate_web_circle_raster.Aggregate.test_positive_hidden_or_unexercised) ... ok
+test_renderer_version_and_route (test_aggregate_web_circle_raster.Aggregate.test_renderer_version_and_route) ... ok
+test_synthetic_exact_pairs (test_aggregate_web_circle_raster.Aggregate.test_synthetic_exact_pairs) ... ok
+test_unmatched_physics_and_order (test_aggregate_web_circle_raster.Aggregate.test_unmatched_physics_and_order) ... ok
+test_timing_without_png_rejected (test_measure_web_temporal_raster.Raster.test_timing_without_png_rejected) ... ok
+test_world_terrain_pair_and_mesh_triangle (test_measure_web_temporal_raster.Raster.test_world_terrain_pair_and_mesh_triangle) ... ok
+test_identical_and_missing_world_probe (test_diagnose_web_circle_ready.ReadyDiagnostic.test_identical_and_missing_world_probe) ... ok
+test_predeclared_source_rois_and_clocks (test_diagnose_web_circle_ready.ReadyDiagnostic.test_predeclared_source_rois_and_clocks) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 1.069s
+
+OK
