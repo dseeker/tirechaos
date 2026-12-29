@@ -82,7 +82,32 @@ func setup_everest()->bool:
 	camera=g.director;subject=g.tire
 	var dem=EverestTerrain.DEM
 	if not need(dem.dimensions==Vector2i(257,257) and dem.spacing_m==30. and dem.elevation_m.size()==66049,"Exact actual geographic DEM dimensions and spacing"):return false
-	if not route_proof and not need(g.world.survey_relief_visual and is_instance_valid(g.world.visual_material.get_shader_parameter("survey_relief_map")),"Released survey-relief visual flag must bind real terrain texture"):return false
+	if not route_proof:
+		var terrain:EverestTerrain=g.world
+		var shader:ShaderMaterial=terrain.visual_material
+		var tex=shader.get_shader_parameter("survey_relief_map")
+		var mesh_posts:=0
+		var mismatch:=0
+		var tiles:=0
+		var shared_near:=0
+		for k in terrain.coarse:
+			var m:MeshInstance3D=terrain.coarse[k]
+			if m.mesh==null or m.material_override!=shader:continue
+			var vertices:PackedVector3Array=m.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			tiles+=1
+			mesh_posts+=vertices.size()
+			if vertices.size()!=1089:mismatch+=1;continue
+			for iz in 33:
+				for ix in 33:
+					var v:=vertices[iz*33+ix]
+					var expected:=Vector3(ix*dem.spacing_m,dem.sample_vertex(int(k.x)*32+ix,int(k.y)*32+iz),iz*dem.spacing_m)
+					if not v.is_equal_approx(expected):mismatch+=1
+			if terrain.fine.has(k):
+				var body:StaticBody3D=terrain.fine[k]
+				for n in body.get_children():
+					if n is MeshInstance3D and n.mesh==m.mesh:shared_near+=1
+		quality_actual["actual_survey_relief"]={"active":terrain.survey_relief_visual,"shader_value":shader.get_shader_parameter("survey_relief_visual"),"texture":tex.resource_path if is_instance_valid(tex) else "","shader":shader.shader.resource_path,"dem":dem.resource_path,"spacing_m":dem.spacing_m,"source_dimensions":[dem.dimensions.x,dem.dimensions.y],"source_unique_posts":dem.elevation_m.size(),"scenic_tiles":tiles,"scenic_post_instances":mesh_posts,"source_post_mismatches":mismatch,"resident_physical_tiles":terrain.fine.size(),"shared_near_meshes":shared_near}
+		if not need(terrain.survey_relief_visual and shader.get_shader_parameter("survey_relief_visual")==true and is_instance_valid(tex) and tiles==64 and mesh_posts==69696 and mismatch==0 and shared_near==terrain.fine.size(),"Released survey-relief actual shader texture and 64 scenic meshes must match every measured DEM post without separate near visual geometry"):return false
 	target=g.targets.live.get(TARGET_ID)
 	# Activate only through the existing actual target field runtime proximity
 	# path. Do not write target freeze, transforms, velocities or health.
