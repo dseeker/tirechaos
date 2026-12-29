@@ -3,6 +3,7 @@ extends Node3D
 ## Physically simulated mini-games: bowling and local hot-seat curling.
 ## No path-follow or scripted target hits. Aim and power affect initial impulse only.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const BowlingOptics=preload("res://scripts/bowling_cinema_optics.gd")
 enum Mode { BOWLING, CURLING }
 enum State { AIM, ROLLING, RESULT, COMPLETE }
 @export var mode: Mode=Mode.BOWLING
@@ -45,6 +46,8 @@ var aim_line: MeshInstance3D
 var entities: Node3D
 var camera: Camera3D
 var lens_fx:CinematicLensFX
+var bowling_optics:=BowlingOptics.new()
+var trial_exposure:CameraAttributesPhysical
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_choice:=0
@@ -82,6 +85,7 @@ func _ready() -> void:
 	trace.start()
 	choice.configure()
 	_build_arena()
+	bowling_optics.configure(camera,trial_exposure,mode==Mode.BOWLING and ExperimentalFeatures.runtime_requested(BowlingOptics.FEATURE))
 	lens_fx=CinematicLensFX.create_for_scene(self)
 	_build_ui()
 	_reset()
@@ -367,8 +371,16 @@ func _camera_ground(x:float,z:float)->float:
 	return 0.0 if absf(z)<=3.0 and x>=-17.0 and x<=19.0 else -.37
 
 func _update_trial_optics(dt:float)->void:
-	# Indoor key lights are not the sun. Keep only lens curvature/dispersion.
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.ROLLING else "LAUNCH_WIDE",camera)
+	# Indoor key lights are not the sun. Keep only the real optical overlay.
+	var profile:=("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.ROLLING else "LAUNCH_WIDE"
+	if bowling_optics.configured:
+		var settings:=get_node_or_null("/root/PlayerSettings")
+		var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+		var allowed:=is_instance_valid(lens_fx) and lens_fx.allowed and not bool(values.get("reduce_motion",false)) and int(values.get("quality",2))>=2 and "--low-quality" not in OS.get_cmdline_user_args()
+		var rack_focus:=camera_choice==2 and is_instance_valid(active_tire) and active_tire.position.x>5.0
+		var candidate:=bowling_optics.step(camera,dt/maxf(Engine.time_scale,.01),camera_choice,state==State.ROLLING,allowed,float(values.get("lens_strength",1.0)),SkateCameraRig.VERTICAL_FOV if skate.active else 65.0,active_tire,selected_radius(),selected_width(),pins,rack_focus)
+		if not candidate.is_empty():profile=candidate
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),profile,camera)
 
 func _unhandled_key_input(event:InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
@@ -434,6 +446,7 @@ func _setup_lights() -> void:
 	WebProfile.apply_environment(env_node,Color("#c1dcf0"),.34)
 	WebProfile.apply_sun(key,Color("#fff1da"),.65)
 	StandaloneLighting.install(self,env_node,key,str(Mode.keys()[mode]).to_lower())
+	trial_exposure=env_node.camera_attributes as CameraAttributesPhysical
 
 func _build_arena() -> void:
 	entities=Node3D.new()
