@@ -126,7 +126,7 @@ func setup_camera(start:Vector3,dir:Vector3)->bool:
 	var p:Vector3=target.moving_body.global_position;var side:=Vector3.UP.cross(dir).normalized()
 	var eye:=p-dir*1.6+side*4.4+Vector3.UP*1.65
 	eye.y=maxf(eye.y,g.world.height(eye.x,eye.z)+1.2)
-	var look:=p+dir*.6+Vector3.UP*.30
+	var look:=p.lerp(start,.32)+dir*.20+Vector3.UP*.30
 	var ray:=PhysicsRayQueryParameters3D.create(look,eye,1);ray.exclude=[g.tire.get_rid(),target.moving_body.get_rid()]
 	if not g.world.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():return false
 	inspect=Camera3D.new();root.add_child(inspect);inspect.global_position=eye;inspect.look_at(look)
