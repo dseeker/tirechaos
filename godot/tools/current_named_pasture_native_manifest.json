@@ -170,7 +170,8 @@
     "godot/tools/compare_current_named_grass_pasture_native.py": "958c681665a2dab7e6f7dbad55bfd8d1367937c0",
     "godot/tools/test_grass_pasture_native_comparator.py": "fb51d42a8d9d8d2ac36a077a8247002b69800fa4",
     "godot/docs/CURRENT-NAMED-GRASS-PASTURE-NATIVE-PLAN.md": "ed8f88fcaa5cfca009ebb17b74bf91ad001779b4",
-    "docs/research/evidence/current-named-pasture-mipmap-headless-raw.zip": "9f3ff36dfe67933158c6c71414116a0fa497d536"
+    "docs/research/evidence/current-named-pasture-mipmap-headless-raw.zip": "9f3ff36dfe67933158c6c71414116a0fa497d536",
+    "docs/research/evidence/current-named-pasture-stock-120-native-source-parser.zip": "8ff6232a72120adf18f30ce4ed63527b0159fe5e"
   },
   "source_asset_sha256": {
     "godot/assets/elevation/irish_mapped/height.bin": "3526eaf574b02acbbb96fe3708ada9b512b707a265a42efee48bdf5504194e3a",
@@ -198,7 +199,8 @@
     "godot/assets/irish_surface/open_grass_pasture_leaf_alpha.source.json": "1b90a4c26d03849fbe99b4d61e329082f27a0521145d94a4a07811bfc53f1680",
     "godot/assets/elevation/irish_mapped/NOTICE.md": "d5180b625b46ffb1e5c7ae8ff11f5bbf0129fb48da0a9debeb3d79c53bceba56",
     "godot/assets/irish_surface/open_grass_pasture_leaf_alpha.png.import": "8f1d00673917f7b67a5e6544b3b22abab2b37c458051bb854ff258e2cf3d0510",
-    "docs/research/evidence/current-named-pasture-mipmap-headless-raw.zip": "325bdb2261c68c33a2c040e5028d2c246479b0ef8a471a9628b12f18fb98b6c5"
+    "docs/research/evidence/current-named-pasture-mipmap-headless-raw.zip": "325bdb2261c68c33a2c040e5028d2c246479b0ef8a471a9628b12f18fb98b6c5",
+    "docs/research/evidence/current-named-pasture-stock-120-native-source-parser.zip": "60b8edb6749d0bfdce4fa1ee49637b26b7c8249d009e9d2e69d62af0dab4f677"
   },
   "godot_archive_sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
   "godot_binary_sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
@@ -208,7 +210,7 @@
   "metadata_parent": "f7360d2771a6fc9b91877eb5f1b6a48cf16c3cc0",
   "source_actual_evidence": "d1969d25528c96dfda81f12ed54ebde4423b052b",
   "expected_prior_appearance_source_gate_checks": 216,
-  "expected_prior_appearance_actual_legal_checks": 84,
+  "expected_prior_appearance_actual_legal_checks": 112,
   "actual_native_bounded_arms": [
     "stock",
     "photo-form",
@@ -221,5 +223,7 @@
   "early_cpu_root_sha256": "bddf18e1a44ac39fbe1bc95c80f741255fe536cfd35beb1200d485f56f648b5e",
   "early_cpu_atlas_sha256": "f12a51631f9c6b4e9b5c387beca0b97c0fe951c154b6b185fda20bab59c2bdc3",
   "early_cpu_index_sha256": "bf8f4b44a6208172685a8b7cfa617fb8324d2064cb5cbd3d97fd33769f1799b2",
-  "current_stock_120_actual_proof_pending": true
+  "current_stock_120_actual_proof_pending": false,
+  "current_stock_120_actual_proof_sha256": "05269202a5e13ca121e499e850603f262b22ab5edcdccbb40e8e6e4521d51800",
+  "current_stock_120_actual_checks": 28
 }
