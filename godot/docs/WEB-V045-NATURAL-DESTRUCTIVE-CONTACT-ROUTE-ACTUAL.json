@@ -1,0 +1,2798 @@
+{
+  "actual_native_engine": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+  "arms": {
+    "repeat": {
+      "actual_events": [
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {},
+              "interest": "",
+              "skate": {},
+              "visibility_corrections": 0,
+              "visibility_unresolved": 0
+            },
+            "fov": 53.1301002502441,
+            "lens": {
+              "aperture_f": 9.0,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.07866668701172,
+              "ev100": 13.6438562214195,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 24.0,
+              "focus_m": 2.15733333333333,
+              "fov": 53.1301002502441,
+              "hyperfocal_m": 2.15733333333333,
+              "iso": 125.0,
+              "profile": "LAUNCH_SCALE",
+              "real_clock": 0.0243333333333333,
+              "shutter_inverse_s": 197.530868530273,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 7.65846061706543,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              -13.5593376159668,
+              145.873550415039,
+              -7.33610725402832
+            ],
+            "shot": 6
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 21221480,
+          "physics_tick": 1,
+          "seq": 8,
+          "trial": 0
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {},
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.0367894396185875,
+                "camera_vertical_delta_m": -0.0066680908203125,
+                "camera_vertical_speed_mps": -1.54175341129303,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 1.67333964374271,
+                "ground_feed_m": -1.27708702564178e-05,
+                "horizontal_m": 7.46459865570068,
+                "position": [
+                  -13.5592622756958,
+                  145.866882324219,
+                  -7.29992723464966
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": 5.15647919842486e-05,
+                "tire_vertical_speed_mps": -1.53950262069702
+              },
+              "visibility_corrections": 0,
+              "visibility_unresolved": 0
+            },
+            "fov": 54.047477722168,
+            "lens": {
+              "aperture_f": 9.0,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.03817522525787,
+              "ev100": 13.6438562214195,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 23.5272203057695,
+              "focus_m": 2.07913230699286,
+              "fov": 54.047477722168,
+              "hyperfocal_m": 2.0736386844399,
+              "iso": 125.0,
+              "profile": "SKATE_CAM",
+              "real_clock": 0.066,
+              "shutter_inverse_s": 197.530868530273,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 7.62231254577637,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 18.0,
+              "target_focus_m": 1.218
+            },
+            "position": [
+              -13.5592622756958,
+              145.866882324219,
+              -7.29992723464966
+            ],
+            "shot": 8
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 21259996,
+          "physics_tick": 6,
+          "seq": 14,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.942404806613922,
+            "evidence_type": "solver_manifold",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 7.65817308425903,
+            "target": "B0-SITE-07",
+            "unique_hits": 1
+          },
+          "event": "career_hit",
+          "monotonic_usec": 25175980,
+          "physics_tick": 551,
+          "seq": 62,
+          "trial": 1
+        },
+        {
+          "data": {
+            "body_mass_kg": 0.180000007152557,
+            "body_post_energy_j": 3.49558291150993,
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "carton_after": [
+              3.42539167404175,
+              -2.47760558128357,
+              0.00338806514628232
+            ],
+            "carton_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "carton_spin_after": [
+              11.9827041625977,
+              12.5766410827637,
+              6.36779546737671
+            ],
+            "carton_spin_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "direct": true,
+            "evidence_type": "solver_manifold",
+            "fragment_mass_kg": 0.179999999701977,
+            "fragment_momentum_error_ns": 5.98499596549118e-08,
+            "fragment_release_energy_j": 3.49558299813157,
+            "impact_impulse_ns": 0.942404806613922,
+            "position": [
+              28.7196350097656,
+              139.304763793945,
+              -0.26811882853508
+            ],
+            "relative_energy_j": 3.51885718023209,
+            "relative_speed_mps": 7.65817308425903,
+            "source_actor": "RollingTire",
+            "source_mass_kg": 0.360000014305115,
+            "target": "B0-SITE-07",
+            "tire_after": [
+              5.89424800872803,
+              0.387888252735138,
+              0.073727123439312
+            ],
+            "tire_before": [
+              7.61058282852173,
+              -0.849733889102936,
+              0.0678266510367393
+            ],
+            "tire_spin": [
+              0.342281997203827,
+              0.0406860373914242,
+              -33.377384185791
+            ],
+            "tire_spin_before": [
+              0.335016548633575,
+              0.0551756583154202,
+              -36.8987503051758
+            ]
+          },
+          "event": "career_light_carton_impact",
+          "monotonic_usec": 25176581,
+          "physics_tick": 551,
+          "seq": 68,
+          "trial": 1
+        },
+        {
+          "data": {
+            "cue": "wood",
+            "position": [
+              28.7196350097656,
+              139.304763793945,
+              -0.26811882853508
+            ],
+            "speed": 7.65817308425903
+          },
+          "event": "audio_cue",
+          "monotonic_usec": 25176645,
+          "physics_tick": 551,
+          "seq": 69,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "chips": 32,
+            "dust": 30,
+            "dust_alpha": 0.109945280468381,
+            "dust_quad_m": 0.1909,
+            "energy_j": 3.51885718023209,
+            "impulse_ns": 0.942404806613922,
+            "intensity": 1.3481267008806,
+            "low_cost": false,
+            "material_kind": 0,
+            "position": [
+              28.7196350097656,
+              139.304763793945,
+              -0.26811882853508
+            ],
+            "ring_radius_m": 1.13532561231701,
+            "streaks": 11,
+            "visual_only": true
+          },
+          "event": "impact_spectacle",
+          "monotonic_usec": 25176836,
+          "physics_tick": 551,
+          "seq": 73,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.514556884765625,
+                  0.473136603832245,
+                  0.543005704879761,
+                  0.536588311195374
+                ],
+                "focal_after_mm": 18.362272231048,
+                "focal_before_mm": 18.362272231048,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.064153753221035,
+                "camera_vertical_delta_m": -0.0072784423828125,
+                "camera_vertical_speed_mps": 1.2589212929015e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459990283141934,
+                "ground_feed_m": -0.00728455758104474,
+                "horizontal_m": 5.19163417816162,
+                "position": [
+                  24.5934200286865,
+                  140.138977050781,
+                  3.65362119674683
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000380514924939451,
+                "tire_vertical_speed_mps": -0.849733889102936
+              },
+              "visibility_corrections": 0,
+              "visibility_unresolved": 0
+            },
+            "fov": 66.3303451538086,
+            "lens": {
+              "aperture_f": 8.34152277653113,
+              "auto_exposure": false,
+              "deep": false,
+              "estimated_dof_far_m": 25.8588104248047,
+              "estimated_dof_near_m": 0.66575700044632,
+              "ev100": 13.6438562336203,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 18.362272231048,
+              "focus_m": 1.29809343978965,
+              "fov": 66.3303451538086,
+              "hyperfocal_m": 1.36573033487365,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 4.60766666666669,
+              "shutter_inverse_s": 229.947830200195,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 5.33482313156128,
+              "target_aperture_f": 3.0,
+              "target_focal_mm": 24.0106251478281,
+              "target_focus_m": 5.33482313156128
+            },
+            "position": [
+              24.5954933166504,
+              140.329925537109,
+              3.65162873268127
+            ],
+            "shot": 5
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 25185543,
+          "physics_tick": 551,
+          "seq": 75,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0923004150390625,
+                "queries": 1,
+                "strategy": "ground_margin",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.473813652992249,
+                  0.453684598207474,
+                  0.526034116744995,
+                  0.546602487564087
+                ],
+                "focal_after_mm": 24.6066202182298,
+                "focal_before_mm": 24.6066202182298,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.064153753221035,
+                "camera_vertical_delta_m": -0.0072784423828125,
+                "camera_vertical_speed_mps": 1.2589212929015e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459990283141934,
+                "ground_feed_m": -0.00728455758104474,
+                "horizontal_m": 5.19163417816162,
+                "position": [
+                  24.5934200286865,
+                  140.138977050781,
+                  3.65362119674683
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000380514924939451,
+                "tire_vertical_speed_mps": -0.849733889102936
+              },
+              "visibility_corrections": 34,
+              "visibility_unresolved": 0
+            },
+            "fov": 51.9945373535156,
+            "lens": {
+              "aperture_f": 8.69325403984607,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.20210146903992,
+              "ev100": 13.6438562284084,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 24.6066202182298,
+              "focus_m": 2.46640075361535,
+              "fov": 51.9945373535156,
+              "hyperfocal_m": 2.34627564384242,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 8.60766666666682,
+              "shutter_inverse_s": 211.716766357422,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 4.81801891326904,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              36.1744041442871,
+              138.957702636719,
+              4.53022766113281
+            ],
+            "shot": 8
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 28027722,
+          "physics_tick": 1031,
+          "seq": 122,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.647612154483795,
+            "evidence_type": "solver_manifold",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 4.95692348480225,
+            "target": "B0-SITE-20",
+            "unique_hits": 2
+          },
+          "event": "career_hit",
+          "monotonic_usec": 43287156,
+          "physics_tick": 3481,
+          "seq": 246,
+          "trial": 1
+        },
+        {
+          "data": {
+            "body_mass_kg": 0.180000007152557,
+            "body_post_energy_j": 0.645632404024454,
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "carton_after": [
+              2.59872722625732,
+              -0.278995156288147,
+              -0.160428002476692
+            ],
+            "carton_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "carton_spin_after": [
+              2.19476079940796,
+              0.788820683956146,
+              -0.126293420791626
+            ],
+            "carton_spin_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "direct": true,
+            "evidence_type": "solver_manifold",
+            "fragment_mass_kg": 0.179999999701977,
+            "fragment_momentum_error_ns": 5.98370206716936e-08,
+            "fragment_release_energy_j": 0.645632357604613,
+            "impact_impulse_ns": 0.647612154483795,
+            "position": [
+              136.835754394531,
+              126.725807189941,
+              -0.0492436923086643
+            ],
+            "relative_energy_j": 1.47426550047658,
+            "relative_speed_mps": 4.95692348480225,
+            "source_actor": "RollingTire",
+            "source_mass_kg": 0.360000014305115,
+            "target": "B0-SITE-20",
+            "tire_after": [
+              1.96085965633392,
+              2.37445521354675,
+              0.280285626649857
+            ],
+            "tire_before": [
+              4.90317916870117,
+              -0.725982964038849,
+              -0.0535879693925381
+            ],
+            "tire_spin": [
+              2.03178286552429,
+              0.409040033817291,
+              -12.6208934783936
+            ],
+            "tire_spin_before": [
+              -0.379522234201431,
+              -0.909607887268066,
+              -23.8653717041016
+            ]
+          },
+          "event": "career_light_carton_impact",
+          "monotonic_usec": 43287742,
+          "physics_tick": 3481,
+          "seq": 250,
+          "trial": 1
+        },
+        {
+          "data": {
+            "cue": "wood",
+            "position": [
+              136.835754394531,
+              126.725807189941,
+              -0.0492436923086643
+            ],
+            "speed": 4.95692348480225
+          },
+          "event": "audio_cue",
+          "monotonic_usec": 43287795,
+          "physics_tick": 3481,
+          "seq": 251,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "chips": 30,
+            "dust": 28,
+            "dust_alpha": 0.100021314465909,
+            "dust_quad_m": 0.1909,
+            "energy_j": 1.47426550047658,
+            "impulse_ns": 0.647612154483795,
+            "intensity": 1.21614161114302,
+            "low_cost": false,
+            "material_kind": 0,
+            "position": [
+              136.835754394531,
+              126.725807189941,
+              -0.0492436923086643
+            ],
+            "ring_radius_m": 1.08781098001149,
+            "streaks": 10,
+            "visual_only": true
+          },
+          "event": "impact_spectacle",
+          "monotonic_usec": 43288041,
+          "physics_tick": 3481,
+          "seq": 255,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.503794968128204,
+                  0.468385696411133,
+                  0.533147633075714,
+                  0.533397495746613
+                ],
+                "focal_after_mm": 18.362272231048,
+                "focal_before_mm": 18.362272231048,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.0417126305401325,
+                "camera_vertical_delta_m": -0.00511932373046875,
+                "camera_vertical_speed_mps": 2.75434231298277e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459994953338523,
+                "ground_feed_m": -0.00512014700764496,
+                "horizontal_m": 5.04833364486694,
+                "position": [
+                  132.996337890625,
+                  127.757476806641,
+                  3.90513825416565
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000271897809405957,
+                "tire_vertical_speed_mps": -0.725982964038849
+              },
+              "visibility_corrections": 34,
+              "visibility_unresolved": 0
+            },
+            "fov": 66.3303451538086,
+            "lens": {
+              "aperture_f": 8.34152277653111,
+              "auto_exposure": false,
+              "deep": false,
+              "estimated_dof_far_m": 25.6207866668701,
+              "estimated_dof_near_m": 0.665602028369904,
+              "ev100": 13.6438562336203,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 18.362272231048,
+              "focus_m": 1.297496467901,
+              "fov": 66.3303451538086,
+              "hyperfocal_m": 1.36573033487365,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 29.0243333333323,
+              "shutter_inverse_s": 229.947830200195,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 5.21157455444336,
+              "target_aperture_f": 3.0,
+              "target_focal_mm": 24.0106251478281,
+              "target_focus_m": 5.21157455444336
+            },
+            "position": [
+              132.998199462891,
+              127.950897216797,
+              3.90317535400391
+            ],
+            "shot": 5
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 43290147,
+          "physics_tick": 3481,
+          "seq": 257,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0925827026367188,
+                "queries": 1,
+                "strategy": "ground_margin",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.473184764385223,
+                  0.452306926250458,
+                  0.526656866073608,
+                  0.547369062900543
+                ],
+                "focal_after_mm": 25.2991435702352,
+                "focal_before_mm": 25.2991435702352,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.0417126305401325,
+                "camera_vertical_delta_m": -0.00511932373046875,
+                "camera_vertical_speed_mps": 2.75434231298277e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459994953338523,
+                "ground_feed_m": -0.00512014700764496,
+                "horizontal_m": 5.04833364486694,
+                "position": [
+                  132.996337890625,
+                  127.757476806641,
+                  3.90513825416565
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000271897809405957,
+                "tire_vertical_speed_mps": -0.725982964038849
+              },
+              "visibility_corrections": 99,
+              "visibility_unresolved": 0
+            },
+            "fov": 50.7522468566895,
+            "lens": {
+              "aperture_f": 8.69325403984607,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.26037752628326,
+              "ev100": 13.6438562284084,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 25.2991435702352,
+              "focus_m": 2.56432290262693,
+              "fov": 50.7522468566895,
+              "hyperfocal_m": 2.4794881904399,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 33.0243333333321,
+              "shutter_inverse_s": 211.716766357422,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 4.83818244934082,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              139.468215942383,
+              126.992004394531,
+              5.04503870010376
+            ],
+            "shot": 8
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 45774487,
+          "physics_tick": 3961,
+          "seq": 302,
+          "trial": 1
+        },
+        {
+          "data": {
+            "aerial_hits": 0,
+            "bonus": 244,
+            "campaign_score": 1039,
+            "deformation_peak_squash": 0.0901204819277108,
+            "deformation_peak_stretch": 0.0195939265336519,
+            "distance": 949.195129394531,
+            "final_motion": {
+              "distance_bonus_cap_m": 122.0,
+              "distance_bonus_policy": "stage_rested_pb",
+              "distance_pb_after_points": 244,
+              "distance_pb_before_points": 0,
+              "ground_y": 8.34217561189044,
+              "linear_mps": 0.0,
+              "map_boundary_policy": "regional_absolute_floor",
+              "outside_map": false,
+              "physical_bounds": [
+                -160.0,
+                1280.0,
+                -480.0,
+                480.0
+              ],
+              "position": [
+                921.735473632812,
+                8.54738426208496,
+                -167.297332763672
+              ],
+              "regional_map": true,
+              "rest_drift_m": 0.0277217570692301,
+              "rest_seconds": 2.00833333333333,
+              "rim_mps": 0.0,
+              "score_distance_m": 122.0,
+              "sleeping": true,
+              "supported": true
+            },
+            "fixed_hits": 0,
+            "jumps": 0,
+            "path_length": 1014.92754303092,
+            "ponds_visited": 0,
+            "reason": "RUN COMPLETE",
+            "stage_score": 1039,
+            "top_speed": 13.0,
+            "track_count": 3508,
+            "track_peak": 0.235221380233765,
+            "valley_seen": true,
+            "water_entries": 0,
+            "water_skips": 0
+          },
+          "event": "run_complete",
+          "monotonic_usec": 176282433,
+          "physics_tick": 25477,
+          "seq": 1292,
+          "trial": 1
+        },
+        {
+          "data": {
+            "duration_real_s": 3.0,
+            "hits": 2,
+            "passed": false,
+            "score": 1039,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_countdown",
+          "monotonic_usec": 176283860,
+          "physics_tick": 25477,
+          "seq": 1296,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.473184764385223,
+                  0.452306926250458,
+                  0.526656866073608,
+                  0.547369062900543
+                ],
+                "focal_after_mm": 25.2991435702352,
+                "focal_before_mm": 25.2991435702352,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {},
+              "visibility_corrections": 99,
+              "visibility_unresolved": 0
+            },
+            "fov": 53.1301002502441,
+            "lens": {
+              "aperture_f": 9.0,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.07866668701172,
+              "ev100": 13.6438562214195,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 24.0,
+              "focus_m": 2.15733333333333,
+              "fov": 53.1301002502441,
+              "hyperfocal_m": 2.15733333333333,
+              "iso": 125.0,
+              "profile": "LAUNCH_SCALE",
+              "real_clock": 212.324333333305,
+              "shutter_inverse_s": 197.530868530273,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 7.65106201171875,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              928.855224609375,
+              10.0605621337891,
+              -164.939636230469
+            ],
+            "shot": 6
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 176288019,
+          "physics_tick": 25477,
+          "seq": 1297,
+          "trial": 1
+        },
+        {
+          "data": {
+            "delay_real_s": 3.0,
+            "hits": 2,
+            "passed": false,
+            "score": 1039,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_return",
+          "monotonic_usec": 177989760,
+          "physics_tick": 25837,
+          "seq": 1298,
+          "trial": 1
+        }
+      ],
+      "audio_rows_sha": "eaa76e5eaae4ff5770757e298ee628bb36751a6b529d98053ccebc53f28a052d",
+      "auto_ready": {
+        "actual_physics_frame": 25838,
+        "actual_process_frame": 25837,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 4,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-07": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.942404806613922,
+            "launch": 1,
+            "speed_mps": 7.65817308425903
+          },
+          "B0-SITE-20": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.647612154483795,
+            "launch": 1,
+            "speed_mps": 4.95692348480225
+          }
+        },
+        "impact_count": 2,
+        "launch_relative_physics_frame": 25832,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 1039,
+        "shots": 4,
+        "state": "READY",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 210.546998501975
+      },
+      "before": {
+        "actual_feature": false,
+        "aim": 0.0,
+        "case": "destructive-0",
+        "engine_hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "expected_foley": false,
+        "physics_hz": 120,
+        "power": 13.0,
+        "slow_enabled": true,
+        "spawn": [
+          -12.0,
+          144.323715209961,
+          0.0
+        ],
+        "world_flags": [
+          "--irish-scale",
+          "--highland-scale",
+          "--regional-landcover-art",
+          "--regional-horizon-art",
+          "--highland-light-normal-field",
+          "--regional-ground-ecology",
+          "--regional-woodland-groves",
+          "--dolomite-strata",
+          "--caldera-eroded",
+          "--caldera-lithofacies",
+          "--caldera-expedition-targets",
+          "--caldera-lava-art",
+          "--caldera-lava-art-refined",
+          "--true-scale-swiss",
+          "--swiss-survey-detail",
+          "--swiss-village-realist",
+          "--swiss-surveyed-skyline",
+          "--swiss-exterior-dtm",
+          "--true-scale-everest"
+        ]
+      },
+      "exact_witness_sha": "9dd7147565874585d38a5f078068a60c046af5276b9599d57171ca6f8cb8f2a1",
+      "first_hit": {
+        "row": {
+          "actual_physics_frame": 552,
+          "actual_process_frame": 551,
+          "angular_velocity": [
+            0.256880760192871,
+            -0.139654085040092,
+            -31.9149322509766
+          ],
+          "audio_events": 2,
+          "distance": 40.3225040435791,
+          "fixed_hits": 0,
+          "hits": {
+            "B0-SITE-07": {
+              "category": "BROKEN TARGET",
+              "evidence_ns": 0.942404806613922,
+              "launch": 1,
+              "speed_mps": 7.65817308425903
+            }
+          },
+          "impact_count": 1,
+          "launch_relative_physics_frame": 546,
+          "path": 40.6196337379515,
+          "paused": false,
+          "run_id": 1,
+          "score": 320,
+          "shots": 4,
+          "state": "RUNNING",
+          "tick": 546,
+          "time": 4.55000000000002,
+          "time_scale": 0.994501184534143,
+          "tire": {
+            "basis": [
+              [
+                -0.948455929756165,
+                0.316860914230347,
+                -0.00552626745775342
+              ],
+              [
+                -0.316835761070251,
+                -0.948467373847961,
+                -0.00497420970350504
+              ],
+              [
+                -0.00681761698797345,
+                -0.00296689942479134,
+                0.999972343444824
+              ]
+            ],
+            "origin": [
+              28.3484191894531,
+              139.479385375977,
+              0.00415978627279401
+            ]
+          },
+          "velocity": [
+            5.56118726730347,
+            0.673913478851318,
+            0.146945863962173
+          ],
+          "world_life_clock": 4.58333333333335
+        },
+        "target": "B0-SITE-07",
+        "targets_sha": "9ee2bc0fa370a8b5b83646bd137c0db9b68444da91931b2a3d2e17f441f6185c"
+      },
+      "initial_registry_count": 105,
+      "initial_registry_sha": "abd6b6406980cfa171bf67c8f96349f687f716eac5e9c700ae013f2b3c483db3",
+      "launch": {
+        "actual_physics_frame": 6,
+        "actual_process_frame": 5,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          -47.1238899230957
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {},
+        "impact_count": 0,
+        "launch_relative_physics_frame": 0,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 0,
+        "shots": 4,
+        "state": "RUNNING",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          12.9085216522217,
+          -1.53950262069702,
+          -0.00219912081956863
+        ],
+        "world_life_clock": 0.0333333333333333
+      },
+      "physical_rows": 25472,
+      "physical_rows_sha": "93e35d5d9d1c47c73fcf6bca1f03354cf8b38ba0863bc117fa9bded4d86e792a",
+      "raw_files": {
+        "exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "observations.jsonl": {
+          "bytes": 25608260,
+          "sha256": "224b33cf3cae4935683258fe20b8e96dfb4af072d40bb56cd6ee136b14d71350"
+        },
+        "run.log": {
+          "bytes": 1489,
+          "sha256": "498e5ed4af614ed77cf7be9ee628c4d20362cf2bf519bba96868abbffa59a9dd"
+        },
+        "trace.jsonl": {
+          "bytes": 971984,
+          "sha256": "2ef9a0890494184bc3c60b446ab6451ee2bac2267c229bdb0f89ed5d9ee79639"
+        }
+      },
+      "terminal": {
+        "actual_physics_frame": 25478,
+        "actual_process_frame": 25477,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 4,
+        "career_result": {
+          "abilities": [],
+          "ability_used": false,
+          "attempt": {
+            "ability": "",
+            "mode": 0,
+            "serial": 1,
+            "stage": 0,
+            "tire_id": "child_bike"
+          },
+          "challenge_metrics": {
+            "best_combo": 1,
+            "best_distance_m": 949.195129394531,
+            "best_speed_kmh": 46.8,
+            "combo_badge": false,
+            "distance_badge": true,
+            "hit_count": 2,
+            "hit_goal": 3,
+            "hit_ids": [
+              "B0-SITE-07",
+              "B0-SITE-20"
+            ],
+            "launches": 1,
+            "rest_distance_points": 244,
+            "speed_badge": true,
+            "speed_points": 70,
+            "style_awards": [
+              "VALLEY MILESTONE"
+            ],
+            "ten_hit_badge": false,
+            "volleys": 1
+          },
+          "equip_choice": 0,
+          "hit_goal": 3,
+          "hits": 2,
+          "liveries": [],
+          "mastery_unlocked": false,
+          "mechanical_fitting_id": "stock",
+          "passed": false,
+          "recorded": true,
+          "score": 1039,
+          "stars": 0,
+          "tires": []
+        },
+        "distance": 949.195129394531,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-07": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.942404806613922,
+            "launch": 1,
+            "speed_mps": 7.65817308425903
+          },
+          "B0-SITE-20": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.647612154483795,
+            "launch": 1,
+            "speed_mps": 4.95692348480225
+          }
+        },
+        "impact_count": 2,
+        "launch_relative_physics_frame": 25472,
+        "path": 1014.92754303092,
+        "paused": false,
+        "rest": {
+          "linear_mps": 0.0,
+          "rest_drift_m": 0.0277217570692301,
+          "rest_seconds": 2.00833333333333,
+          "rim_mps": 0.0,
+          "sleeping": true,
+          "supported": true
+        },
+        "run_id": 1,
+        "score": 1039,
+        "shots": 4,
+        "state": "RESULTS",
+        "tick": 25472,
+        "time": 207.513665168644,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.925453901290894,
+              -0.231517881155014,
+              0.299890995025635
+            ],
+            [
+              0.213021844625473,
+              0.972568094730377,
+              0.0934506952762604
+            ],
+            [
+              -0.313299894332886,
+              -0.0226009748876095,
+              0.949385285377502
+            ]
+          ],
+          "origin": [
+            921.735473632812,
+            8.54738426208496,
+            -167.297332763672
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 207.546998501977
+      },
+      "terminal_targets_sha": "f036d291039b197e6928c9486f08d46fd8e891d8ae24bfcc627a4cdac33dffb0",
+      "trace_event_count": 1299
+    },
+    "stock": {
+      "actual_events": [
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {},
+              "interest": "",
+              "skate": {},
+              "visibility_corrections": 0,
+              "visibility_unresolved": 0
+            },
+            "fov": 53.1301002502441,
+            "lens": {
+              "aperture_f": 9.0,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.07866668701172,
+              "ev100": 13.6438562214195,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 24.0,
+              "focus_m": 2.15733333333333,
+              "fov": 53.1301002502441,
+              "hyperfocal_m": 2.15733333333333,
+              "iso": 125.0,
+              "profile": "LAUNCH_SCALE",
+              "real_clock": 0.0243333333333333,
+              "shutter_inverse_s": 197.530868530273,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 7.65846061706543,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              -13.5593376159668,
+              145.873550415039,
+              -7.33610725402832
+            ],
+            "shot": 6
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 21513804,
+          "physics_tick": 1,
+          "seq": 8,
+          "trial": 0
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {},
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.0367894396185875,
+                "camera_vertical_delta_m": -0.0066680908203125,
+                "camera_vertical_speed_mps": -1.54175341129303,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 1.67333964374271,
+                "ground_feed_m": -1.27708702564178e-05,
+                "horizontal_m": 7.46459865570068,
+                "position": [
+                  -13.5592622756958,
+                  145.866882324219,
+                  -7.29992723464966
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": 5.15647919842486e-05,
+                "tire_vertical_speed_mps": -1.53950262069702
+              },
+              "visibility_corrections": 0,
+              "visibility_unresolved": 0
+            },
+            "fov": 54.047477722168,
+            "lens": {
+              "aperture_f": 9.0,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.03817522525787,
+              "ev100": 13.6438562214195,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 23.5272203057695,
+              "focus_m": 2.07913230699286,
+              "fov": 54.047477722168,
+              "hyperfocal_m": 2.0736386844399,
+              "iso": 125.0,
+              "profile": "SKATE_CAM",
+              "real_clock": 0.066,
+              "shutter_inverse_s": 197.530868530273,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 7.62231254577637,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 18.0,
+              "target_focus_m": 1.218
+            },
+            "position": [
+              -13.5592622756958,
+              145.866882324219,
+              -7.29992723464966
+            ],
+            "shot": 8
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 21565408,
+          "physics_tick": 6,
+          "seq": 14,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.942404806613922,
+            "evidence_type": "solver_manifold",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 7.65817308425903,
+            "target": "B0-SITE-07",
+            "unique_hits": 1
+          },
+          "event": "career_hit",
+          "monotonic_usec": 26348448,
+          "physics_tick": 551,
+          "seq": 62,
+          "trial": 1
+        },
+        {
+          "data": {
+            "body_mass_kg": 0.180000007152557,
+            "body_post_energy_j": 3.49558291150993,
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "carton_after": [
+              3.42539167404175,
+              -2.47760558128357,
+              0.00338806514628232
+            ],
+            "carton_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "carton_spin_after": [
+              11.9827041625977,
+              12.5766410827637,
+              6.36779546737671
+            ],
+            "carton_spin_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "direct": true,
+            "evidence_type": "solver_manifold",
+            "fragment_mass_kg": 0.179999999701977,
+            "fragment_momentum_error_ns": 5.98499596549118e-08,
+            "fragment_release_energy_j": 3.49558299813157,
+            "impact_impulse_ns": 0.942404806613922,
+            "position": [
+              28.7196350097656,
+              139.304763793945,
+              -0.26811882853508
+            ],
+            "relative_energy_j": 3.51885718023209,
+            "relative_speed_mps": 7.65817308425903,
+            "source_actor": "RollingTire",
+            "source_mass_kg": 0.360000014305115,
+            "target": "B0-SITE-07",
+            "tire_after": [
+              5.89424800872803,
+              0.387888252735138,
+              0.073727123439312
+            ],
+            "tire_before": [
+              7.61058282852173,
+              -0.849733889102936,
+              0.0678266510367393
+            ],
+            "tire_spin": [
+              0.342281997203827,
+              0.0406860373914242,
+              -33.377384185791
+            ],
+            "tire_spin_before": [
+              0.335016548633575,
+              0.0551756583154202,
+              -36.8987503051758
+            ]
+          },
+          "event": "career_light_carton_impact",
+          "monotonic_usec": 26349220,
+          "physics_tick": 551,
+          "seq": 68,
+          "trial": 1
+        },
+        {
+          "data": {
+            "cue": "wood",
+            "position": [
+              28.7196350097656,
+              139.304763793945,
+              -0.26811882853508
+            ],
+            "speed": 7.65817308425903
+          },
+          "event": "audio_cue",
+          "monotonic_usec": 26349289,
+          "physics_tick": 551,
+          "seq": 69,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "chips": 32,
+            "dust": 30,
+            "dust_alpha": 0.109945280468381,
+            "dust_quad_m": 0.1909,
+            "energy_j": 3.51885718023209,
+            "impulse_ns": 0.942404806613922,
+            "intensity": 1.3481267008806,
+            "low_cost": false,
+            "material_kind": 0,
+            "position": [
+              28.7196350097656,
+              139.304763793945,
+              -0.26811882853508
+            ],
+            "ring_radius_m": 1.13532561231701,
+            "streaks": 11,
+            "visual_only": true
+          },
+          "event": "impact_spectacle",
+          "monotonic_usec": 26349600,
+          "physics_tick": 551,
+          "seq": 73,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.514556884765625,
+                  0.473136603832245,
+                  0.543005704879761,
+                  0.536588311195374
+                ],
+                "focal_after_mm": 18.362272231048,
+                "focal_before_mm": 18.362272231048,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.064153753221035,
+                "camera_vertical_delta_m": -0.0072784423828125,
+                "camera_vertical_speed_mps": 1.2589212929015e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459990283141934,
+                "ground_feed_m": -0.00728455758104474,
+                "horizontal_m": 5.19163417816162,
+                "position": [
+                  24.5934200286865,
+                  140.138977050781,
+                  3.65362119674683
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000380514924939451,
+                "tire_vertical_speed_mps": -0.849733889102936
+              },
+              "visibility_corrections": 0,
+              "visibility_unresolved": 0
+            },
+            "fov": 66.3303451538086,
+            "lens": {
+              "aperture_f": 8.34152277653113,
+              "auto_exposure": false,
+              "deep": false,
+              "estimated_dof_far_m": 25.8588104248047,
+              "estimated_dof_near_m": 0.66575700044632,
+              "ev100": 13.6438562336203,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 18.362272231048,
+              "focus_m": 1.29809343978965,
+              "fov": 66.3303451538086,
+              "hyperfocal_m": 1.36573033487365,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 4.60766666666669,
+              "shutter_inverse_s": 229.947830200195,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 5.33482313156128,
+              "target_aperture_f": 3.0,
+              "target_focal_mm": 24.0106251478281,
+              "target_focus_m": 5.33482313156128
+            },
+            "position": [
+              24.5954933166504,
+              140.329925537109,
+              3.65162873268127
+            ],
+            "shot": 5
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 26354264,
+          "physics_tick": 551,
+          "seq": 75,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0923004150390625,
+                "queries": 1,
+                "strategy": "ground_margin",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.473813652992249,
+                  0.453684598207474,
+                  0.526034116744995,
+                  0.546602487564087
+                ],
+                "focal_after_mm": 24.6066202182298,
+                "focal_before_mm": 24.6066202182298,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.064153753221035,
+                "camera_vertical_delta_m": -0.0072784423828125,
+                "camera_vertical_speed_mps": 1.2589212929015e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459990283141934,
+                "ground_feed_m": -0.00728455758104474,
+                "horizontal_m": 5.19163417816162,
+                "position": [
+                  24.5934200286865,
+                  140.138977050781,
+                  3.65362119674683
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000380514924939451,
+                "tire_vertical_speed_mps": -0.849733889102936
+              },
+              "visibility_corrections": 34,
+              "visibility_unresolved": 0
+            },
+            "fov": 51.9945373535156,
+            "lens": {
+              "aperture_f": 8.69325403984607,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.20210146903992,
+              "ev100": 13.6438562284084,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 24.6066202182298,
+              "focus_m": 2.46640075361535,
+              "fov": 51.9945373535156,
+              "hyperfocal_m": 2.34627564384242,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 8.60766666666682,
+              "shutter_inverse_s": 211.716766357422,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 4.81801891326904,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              36.1744041442871,
+              138.957702636719,
+              4.53022766113281
+            ],
+            "shot": 8
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 29385932,
+          "physics_tick": 1031,
+          "seq": 122,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.647612154483795,
+            "evidence_type": "solver_manifold",
+            "hit_combo": 1,
+            "hit_goal": 3,
+            "speed_mps": 4.95692348480225,
+            "target": "B0-SITE-20",
+            "unique_hits": 2
+          },
+          "event": "career_hit",
+          "monotonic_usec": 43585497,
+          "physics_tick": 3481,
+          "seq": 246,
+          "trial": 1
+        },
+        {
+          "data": {
+            "body_mass_kg": 0.180000007152557,
+            "body_post_energy_j": 0.645632404024454,
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "carton_after": [
+              2.59872722625732,
+              -0.278995156288147,
+              -0.160428002476692
+            ],
+            "carton_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "carton_spin_after": [
+              2.19476079940796,
+              0.788820683956146,
+              -0.126293420791626
+            ],
+            "carton_spin_before": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "direct": true,
+            "evidence_type": "solver_manifold",
+            "fragment_mass_kg": 0.179999999701977,
+            "fragment_momentum_error_ns": 5.98370206716936e-08,
+            "fragment_release_energy_j": 0.645632357604613,
+            "impact_impulse_ns": 0.647612154483795,
+            "position": [
+              136.835754394531,
+              126.725807189941,
+              -0.0492436923086643
+            ],
+            "relative_energy_j": 1.47426550047658,
+            "relative_speed_mps": 4.95692348480225,
+            "source_actor": "RollingTire",
+            "source_mass_kg": 0.360000014305115,
+            "target": "B0-SITE-20",
+            "tire_after": [
+              1.96085965633392,
+              2.37445521354675,
+              0.280285626649857
+            ],
+            "tire_before": [
+              4.90317916870117,
+              -0.725982964038849,
+              -0.0535879693925381
+            ],
+            "tire_spin": [
+              2.03178286552429,
+              0.409040033817291,
+              -12.6208934783936
+            ],
+            "tire_spin_before": [
+              -0.379522234201431,
+              -0.909607887268066,
+              -23.8653717041016
+            ]
+          },
+          "event": "career_light_carton_impact",
+          "monotonic_usec": 43587123,
+          "physics_tick": 3481,
+          "seq": 250,
+          "trial": 1
+        },
+        {
+          "data": {
+            "cue": "wood",
+            "position": [
+              136.835754394531,
+              126.725807189941,
+              -0.0492436923086643
+            ],
+            "speed": 4.95692348480225
+          },
+          "event": "audio_cue",
+          "monotonic_usec": 43587187,
+          "physics_tick": 3481,
+          "seq": 251,
+          "trial": 1
+        },
+        {
+          "data": {
+            "career_ability_id": "",
+            "career_attempt_serial": 1,
+            "career_equip_choice": 0,
+            "career_fitting": "stock",
+            "career_livery": 0,
+            "career_mode": 0,
+            "career_mode_name": "Clean career",
+            "career_tire_id": "child_bike",
+            "chips": 30,
+            "dust": 28,
+            "dust_alpha": 0.100021314465909,
+            "dust_quad_m": 0.1909,
+            "energy_j": 1.47426550047658,
+            "impulse_ns": 0.647612154483795,
+            "intensity": 1.21614161114302,
+            "low_cost": false,
+            "material_kind": 0,
+            "position": [
+              136.835754394531,
+              126.725807189941,
+              -0.0492436923086643
+            ],
+            "ring_radius_m": 1.08781098001149,
+            "streaks": 10,
+            "visual_only": true
+          },
+          "event": "impact_spectacle",
+          "monotonic_usec": 43587435,
+          "physics_tick": 3481,
+          "seq": 255,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.503794968128204,
+                  0.468385696411133,
+                  0.533147633075714,
+                  0.533397495746613
+                ],
+                "focal_after_mm": 18.362272231048,
+                "focal_before_mm": 18.362272231048,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.0417126305401325,
+                "camera_vertical_delta_m": -0.00511932373046875,
+                "camera_vertical_speed_mps": 2.75434231298277e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459994953338523,
+                "ground_feed_m": -0.00512014700764496,
+                "horizontal_m": 5.04833364486694,
+                "position": [
+                  132.996337890625,
+                  127.757476806641,
+                  3.90513825416565
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000271897809405957,
+                "tire_vertical_speed_mps": -0.725982964038849
+              },
+              "visibility_corrections": 34,
+              "visibility_unresolved": 0
+            },
+            "fov": 66.3303451538086,
+            "lens": {
+              "aperture_f": 8.34152277653111,
+              "auto_exposure": false,
+              "deep": false,
+              "estimated_dof_far_m": 25.6207866668701,
+              "estimated_dof_near_m": 0.665602028369904,
+              "ev100": 13.6438562336203,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 18.362272231048,
+              "focus_m": 1.297496467901,
+              "fov": 66.3303451538086,
+              "hyperfocal_m": 1.36573033487365,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 29.0243333333323,
+              "shutter_inverse_s": 229.947830200195,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 5.21157455444336,
+              "target_aperture_f": 3.0,
+              "target_focal_mm": 24.0106251478281,
+              "target_focus_m": 5.21157455444336
+            },
+            "position": [
+              132.998199462891,
+              127.950897216797,
+              3.90317535400391
+            ],
+            "shot": 5
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 43590295,
+          "physics_tick": 3481,
+          "seq": 257,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0925827026367188,
+                "queries": 1,
+                "strategy": "ground_margin",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.473184764385223,
+                  0.452306926250458,
+                  0.526656866073608,
+                  0.547369062900543
+                ],
+                "focal_after_mm": 25.2991435702352,
+                "focal_before_mm": 25.2991435702352,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {
+                "active": true,
+                "camera_sphere_clear": true,
+                "camera_step_m": 0.0417126305401325,
+                "camera_vertical_delta_m": -0.00511932373046875,
+                "camera_vertical_speed_mps": 2.75434231298277e-05,
+                "desired_ground_eye_m": 0.46,
+                "emergency_cuts": 0,
+                "framed": true,
+                "ground_eye_m": 0.459994953338523,
+                "ground_feed_m": -0.00512014700764496,
+                "horizontal_m": 5.04833364486694,
+                "position": [
+                  132.996337890625,
+                  127.757476806641,
+                  3.90513825416565
+                ],
+                "safety": false,
+                "safety_count": 0,
+                "strategy": "spring",
+                "sway_m": -0.000271897809405957,
+                "tire_vertical_speed_mps": -0.725982964038849
+              },
+              "visibility_corrections": 99,
+              "visibility_unresolved": 0
+            },
+            "fov": 50.7522468566895,
+            "lens": {
+              "aperture_f": 8.69325403984607,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.26037752628326,
+              "ev100": 13.6438562284084,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 25.2991435702352,
+              "focus_m": 2.56432290262693,
+              "fov": 50.7522468566895,
+              "hyperfocal_m": 2.4794881904399,
+              "iso": 125.0,
+              "profile": "IMPACT_MOVING_ORBIT",
+              "real_clock": 33.0243333333321,
+              "shutter_inverse_s": 211.716766357422,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 4.83818244934082,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              139.468215942383,
+              126.992004394531,
+              5.04503870010376
+            ],
+            "shot": 8
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 46553923,
+          "physics_tick": 3961,
+          "seq": 302,
+          "trial": 1
+        },
+        {
+          "data": {
+            "aerial_hits": 0,
+            "bonus": 244,
+            "campaign_score": 1039,
+            "deformation_peak_squash": 0.0901204819277108,
+            "deformation_peak_stretch": 0.0195939265336519,
+            "distance": 949.195129394531,
+            "final_motion": {
+              "distance_bonus_cap_m": 122.0,
+              "distance_bonus_policy": "stage_rested_pb",
+              "distance_pb_after_points": 244,
+              "distance_pb_before_points": 0,
+              "ground_y": 8.34217561189044,
+              "linear_mps": 0.0,
+              "map_boundary_policy": "regional_absolute_floor",
+              "outside_map": false,
+              "physical_bounds": [
+                -160.0,
+                1280.0,
+                -480.0,
+                480.0
+              ],
+              "position": [
+                921.735473632812,
+                8.54738426208496,
+                -167.297332763672
+              ],
+              "regional_map": true,
+              "rest_drift_m": 0.0277217570692301,
+              "rest_seconds": 2.00833333333333,
+              "rim_mps": 0.0,
+              "score_distance_m": 122.0,
+              "sleeping": true,
+              "supported": true
+            },
+            "fixed_hits": 0,
+            "jumps": 0,
+            "path_length": 1014.92754303092,
+            "ponds_visited": 0,
+            "reason": "RUN COMPLETE",
+            "stage_score": 1039,
+            "top_speed": 13.0,
+            "track_count": 3508,
+            "track_peak": 0.235221380233765,
+            "valley_seen": true,
+            "water_entries": 0,
+            "water_skips": 0
+          },
+          "event": "run_complete",
+          "monotonic_usec": 181565297,
+          "physics_tick": 25477,
+          "seq": 1292,
+          "trial": 1
+        },
+        {
+          "data": {
+            "duration_real_s": 3.0,
+            "hits": 2,
+            "passed": false,
+            "score": 1039,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_countdown",
+          "monotonic_usec": 181568518,
+          "physics_tick": 25477,
+          "seq": 1296,
+          "trial": 1
+        },
+        {
+          "data": {
+            "director": {
+              "anchor": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "anchored": false,
+              "camera_visibility": {
+                "clear": true,
+                "correction_m": 0.0,
+                "queries": 1,
+                "strategy": "unchanged",
+                "terrain_samples": 0
+              },
+              "confidence": 0.0,
+              "eta_s": 0.0,
+              "formation": {
+                "active": false,
+                "ahead_m": 0.0,
+                "distance_m": 0.0,
+                "elevation_deg": 0.0,
+                "seconds": 0.0
+              },
+              "impact_envelope": {
+                "aim_correction_m": 0.0,
+                "bounds_uv": [
+                  0.473184764385223,
+                  0.452306926250458,
+                  0.526656866073608,
+                  0.547369062900543
+                ],
+                "focal_after_mm": 25.2991435702352,
+                "focal_before_mm": 25.2991435702352,
+                "projection_valid": true,
+                "whole_tire_clear": true
+              },
+              "interest": "",
+              "skate": {},
+              "visibility_corrections": 99,
+              "visibility_unresolved": 0
+            },
+            "fov": 53.1301002502441,
+            "lens": {
+              "aperture_f": 9.0,
+              "auto_exposure": false,
+              "deep": true,
+              "estimated_dof_far_m": -1.0,
+              "estimated_dof_near_m": 1.07866668701172,
+              "ev100": 13.6438562214195,
+              "exposure_multiplier": 1.0,
+              "focal_mm": 24.0,
+              "focus_m": 2.15733333333333,
+              "fov": 53.1301002502441,
+              "hyperfocal_m": 2.15733333333333,
+              "iso": 125.0,
+              "profile": "LAUNCH_SCALE",
+              "real_clock": 212.324333333305,
+              "shutter_inverse_s": 197.530868530273,
+              "stage_ev100": 13.6438561897747,
+              "subject_depth_m": 7.65106201171875,
+              "target_aperture_f": 9.0,
+              "target_focal_mm": 24.0,
+              "target_focus_m": 2.15733333333333
+            },
+            "position": [
+              928.855224609375,
+              10.0605621337891,
+              -164.939636230469
+            ],
+            "shot": 6
+          },
+          "event": "camera_cut",
+          "monotonic_usec": 181574479,
+          "physics_tick": 25477,
+          "seq": 1297,
+          "trial": 1
+        },
+        {
+          "data": {
+            "delay_real_s": 3.0,
+            "hits": 2,
+            "passed": false,
+            "score": 1039,
+            "shots_left": 4,
+            "stage": 0
+          },
+          "event": "career_auto_return",
+          "monotonic_usec": 183182689,
+          "physics_tick": 25837,
+          "seq": 1298,
+          "trial": 1
+        }
+      ],
+      "audio_rows_sha": "eaa76e5eaae4ff5770757e298ee628bb36751a6b529d98053ccebc53f28a052d",
+      "auto_ready": {
+        "actual_physics_frame": 25838,
+        "actual_process_frame": 25837,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 4,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-07": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.942404806613922,
+            "launch": 1,
+            "speed_mps": 7.65817308425903
+          },
+          "B0-SITE-20": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.647612154483795,
+            "launch": 1,
+            "speed_mps": 4.95692348480225
+          }
+        },
+        "impact_count": 2,
+        "launch_relative_physics_frame": 25832,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 1039,
+        "shots": 4,
+        "state": "READY",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 210.546998501975
+      },
+      "before": {
+        "actual_feature": false,
+        "aim": 0.0,
+        "case": "destructive-0",
+        "engine_hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "expected_foley": false,
+        "physics_hz": 120,
+        "power": 13.0,
+        "slow_enabled": true,
+        "spawn": [
+          -12.0,
+          144.323715209961,
+          0.0
+        ],
+        "world_flags": [
+          "--irish-scale",
+          "--highland-scale",
+          "--regional-landcover-art",
+          "--regional-horizon-art",
+          "--highland-light-normal-field",
+          "--regional-ground-ecology",
+          "--regional-woodland-groves",
+          "--dolomite-strata",
+          "--caldera-eroded",
+          "--caldera-lithofacies",
+          "--caldera-expedition-targets",
+          "--caldera-lava-art",
+          "--caldera-lava-art-refined",
+          "--true-scale-swiss",
+          "--swiss-survey-detail",
+          "--swiss-village-realist",
+          "--swiss-surveyed-skyline",
+          "--swiss-exterior-dtm",
+          "--true-scale-everest"
+        ]
+      },
+      "exact_witness_sha": "9dd7147565874585d38a5f078068a60c046af5276b9599d57171ca6f8cb8f2a1",
+      "first_hit": {
+        "row": {
+          "actual_physics_frame": 552,
+          "actual_process_frame": 551,
+          "angular_velocity": [
+            0.256880760192871,
+            -0.139654085040092,
+            -31.9149322509766
+          ],
+          "audio_events": 2,
+          "distance": 40.3225040435791,
+          "fixed_hits": 0,
+          "hits": {
+            "B0-SITE-07": {
+              "category": "BROKEN TARGET",
+              "evidence_ns": 0.942404806613922,
+              "launch": 1,
+              "speed_mps": 7.65817308425903
+            }
+          },
+          "impact_count": 1,
+          "launch_relative_physics_frame": 546,
+          "path": 40.6196337379515,
+          "paused": false,
+          "run_id": 1,
+          "score": 320,
+          "shots": 4,
+          "state": "RUNNING",
+          "tick": 546,
+          "time": 4.55000000000002,
+          "time_scale": 0.994501184534143,
+          "tire": {
+            "basis": [
+              [
+                -0.948455929756165,
+                0.316860914230347,
+                -0.00552626745775342
+              ],
+              [
+                -0.316835761070251,
+                -0.948467373847961,
+                -0.00497420970350504
+              ],
+              [
+                -0.00681761698797345,
+                -0.00296689942479134,
+                0.999972343444824
+              ]
+            ],
+            "origin": [
+              28.3484191894531,
+              139.479385375977,
+              0.00415978627279401
+            ]
+          },
+          "velocity": [
+            5.56118726730347,
+            0.673913478851318,
+            0.146945863962173
+          ],
+          "world_life_clock": 4.58333333333335
+        },
+        "target": "B0-SITE-07",
+        "targets_sha": "9ee2bc0fa370a8b5b83646bd137c0db9b68444da91931b2a3d2e17f441f6185c"
+      },
+      "initial_registry_count": 105,
+      "initial_registry_sha": "abd6b6406980cfa171bf67c8f96349f687f716eac5e9c700ae013f2b3c483db3",
+      "launch": {
+        "actual_physics_frame": 6,
+        "actual_process_frame": 5,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          -47.1238899230957
+        ],
+        "audio_events": 0,
+        "distance": 0.0,
+        "fixed_hits": 0,
+        "hits": {},
+        "impact_count": 0,
+        "launch_relative_physics_frame": 0,
+        "path": 0.0,
+        "paused": false,
+        "run_id": 1,
+        "score": 0,
+        "shots": 4,
+        "state": "RUNNING",
+        "tick": 0,
+        "time": 0.0,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "origin": [
+            -12.0,
+            144.323715209961,
+            0.0
+          ]
+        },
+        "velocity": [
+          12.9085216522217,
+          -1.53950262069702,
+          -0.00219912081956863
+        ],
+        "world_life_clock": 0.0333333333333333
+      },
+      "physical_rows": 25472,
+      "physical_rows_sha": "93e35d5d9d1c47c73fcf6bca1f03354cf8b38ba0863bc117fa9bded4d86e792a",
+      "raw_files": {
+        "exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "observations.jsonl": {
+          "bytes": 25608260,
+          "sha256": "224b33cf3cae4935683258fe20b8e96dfb4af072d40bb56cd6ee136b14d71350"
+        },
+        "run.log": {
+          "bytes": 1489,
+          "sha256": "498e5ed4af614ed77cf7be9ee628c4d20362cf2bf519bba96868abbffa59a9dd"
+        },
+        "trace.jsonl": {
+          "bytes": 971962,
+          "sha256": "cf748e27b299e10fb6c85ee45264fded8b5091d2c8c6c8c4f74e1b662a41711e"
+        }
+      },
+      "terminal": {
+        "actual_physics_frame": 25478,
+        "actual_process_frame": 25477,
+        "angular_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "audio_events": 4,
+        "career_result": {
+          "abilities": [],
+          "ability_used": false,
+          "attempt": {
+            "ability": "",
+            "mode": 0,
+            "serial": 1,
+            "stage": 0,
+            "tire_id": "child_bike"
+          },
+          "challenge_metrics": {
+            "best_combo": 1,
+            "best_distance_m": 949.195129394531,
+            "best_speed_kmh": 46.8,
+            "combo_badge": false,
+            "distance_badge": true,
+            "hit_count": 2,
+            "hit_goal": 3,
+            "hit_ids": [
+              "B0-SITE-07",
+              "B0-SITE-20"
+            ],
+            "launches": 1,
+            "rest_distance_points": 244,
+            "speed_badge": true,
+            "speed_points": 70,
+            "style_awards": [
+              "VALLEY MILESTONE"
+            ],
+            "ten_hit_badge": false,
+            "volleys": 1
+          },
+          "equip_choice": 0,
+          "hit_goal": 3,
+          "hits": 2,
+          "liveries": [],
+          "mastery_unlocked": false,
+          "mechanical_fitting_id": "stock",
+          "passed": false,
+          "recorded": true,
+          "score": 1039,
+          "stars": 0,
+          "tires": []
+        },
+        "distance": 949.195129394531,
+        "fixed_hits": 0,
+        "hits": {
+          "B0-SITE-07": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.942404806613922,
+            "launch": 1,
+            "speed_mps": 7.65817308425903
+          },
+          "B0-SITE-20": {
+            "category": "BROKEN TARGET",
+            "evidence_ns": 0.647612154483795,
+            "launch": 1,
+            "speed_mps": 4.95692348480225
+          }
+        },
+        "impact_count": 2,
+        "launch_relative_physics_frame": 25472,
+        "path": 1014.92754303092,
+        "paused": false,
+        "rest": {
+          "linear_mps": 0.0,
+          "rest_drift_m": 0.0277217570692301,
+          "rest_seconds": 2.00833333333333,
+          "rim_mps": 0.0,
+          "sleeping": true,
+          "supported": true
+        },
+        "run_id": 1,
+        "score": 1039,
+        "shots": 4,
+        "state": "RESULTS",
+        "tick": 25472,
+        "time": 207.513665168644,
+        "time_scale": 1.0,
+        "tire": {
+          "basis": [
+            [
+              0.925453901290894,
+              -0.231517881155014,
+              0.299890995025635
+            ],
+            [
+              0.213021844625473,
+              0.972568094730377,
+              0.0934506952762604
+            ],
+            [
+              -0.313299894332886,
+              -0.0226009748876095,
+              0.949385285377502
+            ]
+          ],
+          "origin": [
+            921.735473632812,
+            8.54738426208496,
+            -167.297332763672
+          ]
+        },
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_life_clock": 207.546998501977
+      },
+      "terminal_targets_sha": "f036d291039b197e6928c9486f08d46fd8e891d8ae24bfcc627a4cdac33dffb0",
+      "trace_event_count": 1299
+    }
+  },
+  "exact_public_parent": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+  "source": "675a271c13e49f1c20ef31f32c409137bad38b28",
+  "tracked_paths": 3623
+}
