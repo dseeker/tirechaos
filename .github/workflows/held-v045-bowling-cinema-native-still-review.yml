@@ -1,0 +1,228 @@
+name: Held Bowling actual native optical still comparison
+# INACTIVE DRAFT. Root must review and activate this exact workflow-only child once.
+on:
+  push:
+    branches:
+      - godot/future-v045-bowling-cinema-native-still-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v045-bowling-cinema-native-still-review
+  cancel-in-progress: false
+env:
+  SOURCE: a03888ca39db3a1d408dfcca55c02ece1f3dced8
+  RUNTIME: 93c2d0bf01e3a8c9b68858645c6da97999dc4268
+  RUNTIME_TREE: 21e1fef1680a36a77f880bffdbf8eeaa45ca83d1
+  QA_SOURCE: 2f54f1bb1e99fa3d419396b6dd45584a97429bbf
+  QA_TREE: abd553697f6166da30f5ee89df85c27cfef14637
+  QA_WORKFLOW: .github/workflows/held-v045-bowling-cinema-native-still-review.yml
+jobs:
+  native-stills:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v045-bowling-cinema-native-still-hosted-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Initialize exact isolated review evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/bowling-native-still-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          printf 'run=%s\nattempt=%s\nref=%s\nworkflow_sha=%s\npublished_baseline=%s\nheld_runtime=%s\nqa_source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$RUNTIME" "$QA_SOURCE" > "$EVIDENCE/run-identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 7
+          persist-credentials: false
+      - name: Verify exact held runtime, published baseline and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v045-bowling-cinema-native-still-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD^^)" = "$RUNTIME"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git rev-parse HEAD~6)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = f0dfc23c5b1aea87c94ce9bf847088a9351a5d39
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git fetch --depth=1 origin tag v0.4.5-preview
+          test "$(git rev-parse 'v0.4.5-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          # Exact named source blob evidence, including shared null-safe observer.
+          for f in godot/scripts/bowling_cinema_optics.gd godot/scripts/tire_trials.gd godot/scripts/experimental_features.gd godot/tests/bowling_cinema_optics_review_qa.gd godot/tests/bowling_cinema_native_review_qa.gd godot/tests/showcase_lens_observer.gd godot/tools/verify_bowling_cinema_native_review.py;do
+            printf '%s %s\n' "$(git hash-object "$f")" "$f"
+          done > "$EVIDENCE/exact-source-blobs.txt"
+          test "$(git hash-object godot/scripts/bowling_cinema_optics.gd)" = 5c9b19b1025592e0981f7709ad92e54b48650228
+          test "$(git hash-object godot/scripts/tire_trials.gd)" = f6b29f22f760ec5681f7a74ec4426a21fadc6505
+          test "$(git hash-object godot/tests/bowling_cinema_native_review_qa.gd)" = cddf7b0f560563098cbb663ffc15775822670972
+          test "$(git hash-object godot/tests/showcase_lens_observer.gd)" = 35d9f117c3bea35f9fa6c4607cd17c39a0486da2
+          test "$(git hash-object godot/tools/verify_bowling_cinema_native_review.py)" = c7d959f413a70f032c924ee29d7e0b65c1741bbc
+      - name: Install pinned Godot executable and actual software Vulkan display
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          sha256sum "$GODOT_CI_BIN/godot" > "$EVIDENCE/engine-executable-sha256.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          mapfile -t IC_DS < <(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' -print | sort)
+          test "${#IC_DS[@]}" = 1
+          ICD="${IC_DS[0]}";test -f "$ICD"
+          cp "$ICD" "$EVIDENCE/selected-cpu-icd.json"
+          sha256sum "$ICD" > "$EVIDENCE/selected-cpu-icd-sha256.txt"
+          python3 - "$ICD" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1]);v=json.loads(p.read_text())
+          assert pathlib.Path(v['ICD']['library_path']).name=='libvulkan_lvp.so',v
+          print('exact single lavapipe ICD manifest:',p.name,v['ICD']['library_path'])
+          PY
+          echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+          VK_DRIVER_FILES="$ICD" VK_ICD_FILENAMES="$ICD" vulkaninfo --summary > "$EVIDENCE/actual-vulkan-device.txt" 2>&1
+          cat "$EVIDENCE/actual-vulkan-device.txt"
+          python3 - "$EVIDENCE/actual-vulkan-device.txt" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text()
+          assert re.findall(r'(?m)^\s*GPU(\d+):\s*$',s)==['0'], 'expected exactly one Vulkan physical device'
+          assert re.search(r'(?mi)^\s*deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\s*$',s), 'expected actual CPU Vulkan device'
+          assert re.search(r'(?mi)^\s*deviceName\s*=\s*(?:llvmpipe|lavapipe)\b',s), 'expected actual Mesa software adapter'
+          assert re.search(r'(?mi)^\s*driver(?:ID|Name)\s*=\s*(?:DRIVER_ID_MESA_LLVMPIPE|llvmpipe|lavapipe)\b',s), 'expected actual Mesa software driver'
+          print('actual unique CPU Vulkan device and lavapipe/llvmpipe driver verified')
+          PY
+      - name: Clean exact source import and parser (not native render proof)
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log";then exit 1;fi
+          for script in scripts/bowling_cinema_optics.gd scripts/tire_trials.gd scripts/experimental_features.gd tests/bowling_cinema_optics_review_qa.gd tests/bowling_cinema_native_review_qa.gd tests/showcase_lens_observer.gd;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Both actual native in-engine Bowling still-review arms, artistic fixed-step only
+        timeout-minutes: 24
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAIL=0
+          for arm in stock positive;do
+            opts=()
+            if [[ "$arm" == positive ]];then opts=(--bowling-cinema-optics --bowling-native-expect-optics);fi
+            mkdir -p "$EVIDENCE/$arm/profile/config" "$EVIDENCE/$arm/profile/data" "$EVIDENCE/$arm/profile/cache"
+            mkdir -m 700 "$EVIDENCE/$arm/profile/runtime"
+            trace="$EVIDENCE/$arm/actual.jsonl"
+            cmd=(xvfb-run -a --server-args="-screen 0 1280x720x24" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --resolution 1280x720 --position 0,0 --audio-driver Dummy --no-vsync --fixed-fps 30 --script res://tests/bowling_cinema_native_review_qa.gd -- --capture-mode --execute-bowling-native-optics-review "--trace=$trace" "--bowling-native-review-out=$EVIDENCE/$arm" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$EVIDENCE/$arm/command.txt"
+            printf '\n' >> "$EVIDENCE/$arm/command.txt"
+            t=$SECONDS
+            # Explicitly capture red process status under GitHub's inherited
+            # errexit. Every independent arm still executes and retains logs.
+            set +e
+            XDG_RUNTIME_DIR="$EVIDENCE/$arm/profile/runtime" XDG_CONFIG_HOME="$EVIDENCE/$arm/profile/config" XDG_DATA_HOME="$EVIDENCE/$arm/profile/data" XDG_CACHE_HOME="$EVIDENCE/$arm/profile/cache" timeout --kill-after=10 660 "${cmd[@]}" > "$EVIDENCE/$arm/console.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$EVIDENCE/$arm/exit-code.txt"
+            printf '%s\n' "$((SECONDS-t))" > "$EVIDENCE/$arm/total_process_wall_seconds.txt"
+            tail -15 "$EVIDENCE/$arm/console.log"
+            if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/$arm/console.log";then FAIL=1;fi
+          done
+          exit "$FAIL"
+      - name: Independently decode actual PNGs and prove native lenses, unique strike and physical pin motion
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_bowling_cinema_native_review.py --root "$EVIDENCE" | tee "$EVIDENCE/native-verification.log"
+          python3 - "$EVIDENCE/bowling-native-comparison-verification.json" <<'PY'
+          import json,pathlib,sys
+          d=json.loads(pathlib.Path(sys.argv[1]).read_text())
+          assert d['native_technical_pass'] is True and d['editorial_accepted'] is False and d['actual_wall_time_proven'] is False
+          for name in ('stock','positive'):
+              assert any(x in d['arms'][name]['adapter'].lower() for x in ('llvmpipe','lavapipe')),d['arms'][name]['adapter']
+          print('actual Godot native adapter matches selected CPU Vulkan renderer in both arms; never GPU performance or editorial acceptance')
+          PY
+      - name: Preserve independently decoded native still diagnostics even on technical RED
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import hashlib,json,math,pathlib,sys,re
+          from PIL import Image,ImageDraw
+          root=pathlib.Path(sys.argv[1])
+          out={'review_only':True,'public_showcase_eligible':False,'editorial_accepted':False,'hardware_performance_proven':False,'arms':{}}
+          for name in ('stock','positive'):
+              d=root/name; paths=sorted(p for p in d.glob('*.png') if re.fullmatch(r'\d{2}-[a-z-]+\.png',p.name))
+              report={'process_exit_code':(d/'exit-code.txt').read_text().strip() if (d/'exit-code.txt').is_file() else None,'frames':[],'errors':[]}
+              rows={}
+              if (d/'bowling-native-review.json').is_file():
+                  q=json.loads((d/'bowling-native-review.json').read_text());rows={r.get('path'):r for r in q.get('frames',[])}
+                  for field in ('runtime_review_source','published_baseline','expected_optics','renderer','driver','adapter','native_technical_pass','actual_result','actual_contact_motion_tick','active_modes','selective_samples','film_shader_samples','lens_effects','checks','failures'):report[field]=q.get(field)
+              sheet=Image.new('RGB',(960,max(1,math.ceil(len(paths)/3))*205),(15,18,23))
+              draw=ImageDraw.Draw(sheet)
+              for i,p in enumerate(paths):
+                  try:
+                      digest=hashlib.sha256(p.read_bytes()).hexdigest()
+                      with Image.open(p) as im:assert im.format=='PNG' and im.size==(1280,720);im.verify()
+                      with Image.open(p) as im:
+                          im.load();frame=im.convert('RGB');frame.thumbnail((320,180))
+                      r=rows.get(p.name,{})
+                      matched=bool(r) and r.get('sha256')==digest and r.get('draw_calls',0)>0 and r.get('primitives',0)>0
+                      report['frames'].append({'path':p.name,'sha256':digest,'actual_png_decoded':True,'manifest_hash_and_draw_match':matched,'camera':r.get('camera_type'),'actual_fov':r.get('camera_fov'),'physical_optics_bound':r.get('actual_camera_optics',{}).get('active'),'max_pin_displacement_m':r.get('maximum_pin_displacement_m'),'physics_tick':r.get('physics_tick')})
+                      x=(i%3)*320;y=(i//3)*205;sheet.paste(frame,(x,y));draw.text((x+4,y+183),f'{p.name[:-4]} | '+('actual draw' if matched else 'unqualified diagnostic'),fill='white')
+                  except Exception as e:report['errors'].append(p.name+': '+str(e))
+              if paths:sheet.save(root/(name+'-real-draw-review.jpg'),quality=92)
+              out['arms'][name]=report
+          (root/'raw-decoded-still-diagnostics.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
+          for a,r in out['arms'].items():print(a,len(r['frames']),'decoded stills; technical/visual acceptance separate',r['errors'])
+          PY
+      - name: Final exact source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          CHANGED="$(git diff --name-only HEAD --)"
+          if [[ -n "$CHANGED" ]];then
+            F=godot/assets/impact_fx/contact_chips.png.import
+            test "$CHANGED" = "$F"
+            test "$(git rev-parse "HEAD:$F")" = d0df3a8f773d4ffc1267204a3cb54470b0f4aaf0
+            test "$(git hash-object "$F")" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-bowling-native-optical-still-review-raw
+          path: |
+            ${{ env.EVIDENCE }}/*.log
+            ${{ env.EVIDENCE }}/*.txt
+            ${{ env.EVIDENCE }}/*.patch
+            ${{ env.EVIDENCE }}/*.json
+            ${{ env.EVIDENCE }}/*.jpg
+            ${{ env.EVIDENCE }}/*/*.log
+            ${{ env.EVIDENCE }}/*/*.txt
+            ${{ env.EVIDENCE }}/*/*.jsonl
+            ${{ env.EVIDENCE }}/*/*.json
+            ${{ env.EVIDENCE }}/*/*.png
+          retention-days: 7
+          if-no-files-found: warn
+          compression-level: 0
