@@ -11,6 +11,29 @@ import sys
 
 PRESET = "iPadOS Full 3D (unsigned review)"
 BASELINE = "440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
+TOUCH_CORE = "3c4fc7aa2193b837d82b3c7935ec0987ffb85644"
+TOUCH_PREF = "e218a1211b62502367349b20d7f31b55342420f4"
+OLD_PRESETS_PREFIX_SHA256 = "28d424eaad35afa7cf7e7c3a22ca25db74139506b61d74c358e9f0e00957f54c"
+BASE_PROJECT_SHA256 = "ee3536e20431934c61ba4b422f9cf80914db169d077e174d70a3eafb2fa3f9e5"
+# Exact reviewed runtime source pins, not proof this composition ran on device.
+TOUCH_RUNTIME_PINS = {
+    "scripts/advanced_trials.gd": "575a7cfb5792f2d81156480914a14f92f55502b5",
+    "scripts/avalanche.gd": "2295391e9471742ecd2b1aa3c17688c15ee5abdb",
+    "scripts/chaos_creator.gd": "5ce71a5f368f1dc6ea6815f1560a4a589e0b1333",
+    "scripts/descent.gd": "865a9d2514018e5a6399e799e7132ee97bc917c6",
+    "scripts/everest/everest_nextgen_stage.gd": "bca7a16cf8fa079802505b60c64d59dd58f96ad5",
+    "scripts/experimental_features.gd": "76cc3f982d410012689d2fa9b88027a24a4ff649",
+    "scripts/golf_timing_hud.gd": "be27963f9b2374c57303d6ec204a03424088c450",
+    "scripts/mode_hub.gd": "428ee8e25d34e291a45ded5dc4a39f146bf34f36",
+    "scripts/mode_navigation.gd": "cc9825fad6a6e1dda4587710a6dcae99a62c7a6e",
+    "scripts/swiss/swiss_nextgen_stage.gd": "eb8fbb25bb8487cd57e8a86b6092e04404dded84",
+    "scripts/tire_lab.gd": "6a20e3275fc7977aee35dbb703d4cc453d8a2ce6",
+    "scripts/tire_trials.gd": "95de3830a453cc8bbe3ddc8b59837489fa054010",
+    "scripts/touch_first_controls.gd": "1683814bad37c4c78bea84d262029abc34301436",
+    "scripts/touch_first_profile.gd": "d9436e868f4dda8fc22c3afd01acb8361dc724bb",
+    "scripts/player_settings.gd": "de28e9854f45ed5c86352e33acfa4518240bd7d7",
+    "scripts/touch_preference_provenance.gd": "2b93da9cd560dda102c73b54be7cd06a0a1edb87",
+}
 MARKER = ".tire-chaos-ios-stage"
 # Native Forward+ is intentionally not the default mobile renderer.
 PROJECT_OVERRIDES = {
@@ -44,7 +67,7 @@ PROJECT_INVARIANTS = {
 }
 PRESET_INVARIANTS = {
     "platform": '"iOS"', "runnable": "false",
-    "custom_features": '"tc_v04_world_preview"',
+    "custom_features": '"tc_v04_world_preview,tc_touch_first"',
     "export_filter": '"all_resources"', "encrypt_pck": "false",
     "encrypt_directory": "false", "script_export_mode": "2",
 }
@@ -103,9 +126,16 @@ def validate(project_text, preset_text):
     for key,value in OPTION_INVARIANTS.items():
         if get(preset_text,"preset.4.options",key)!=value:
             raise ValueError(f"review option drift: {key}")
-    for key in ("include_filter","exclude_filter","export_filter","custom_features"):
+    for key in ("include_filter","exclude_filter","export_filter"):
         if get(preset_text,"preset.4",key)!=get(preset_text,"preset.3",key):
             raise ValueError(f"native asset policy drift: {key}")
+    # iPad-only touch tag is independent from shared native resource policy.
+    if get(preset_text,"preset.3","custom_features")!='"tc_v04_world_preview"':
+        raise ValueError("desktop native feature policy drift")
+    for number in range(4):
+        features=json.loads(get(preset_text,f"preset.{number}","custom_features"))
+        if "tc_touch_first" in {x.strip() for x in features.split(",")}:
+            raise ValueError("touch feature leaked to an ordinary export preset")
     for key in ("application/app_store_team_id","application/bundle_identifier",
                 "application/version","application/provisioning_profile_uuid_debug",
                 "application/provisioning_profile_uuid_release",
@@ -116,7 +146,10 @@ def validate(project_text, preset_text):
     if set(re.findall(r'^\[preset\.(\d+)\]$',preset_text,re.M))!={"0","1","2","3","4"}:
         raise ValueError("unexpected preset inventory")
     # Keep all ordinary Web/Windows/Linux/macOS sections byte-for-byte unchanged.
-    return preset_text[:preset_text.index("[preset.4]")]
+    prefix=preset_text[:preset_text.index("[preset.4]")]
+    if digest(prefix.encode())!=OLD_PRESETS_PREFIX_SHA256:
+        raise ValueError("ordinary Web/desktop preset prefix changed")
+    return prefix
 
 def identity(team,bundle,build):
     if not re.fullmatch(r"[A-Z0-9]{10}",team or ""):
@@ -125,6 +158,13 @@ def identity(team,bundle,build):
         raise ValueError("actual owner-chosen TC_IOS_BUNDLE_ID required; no placeholder")
     if not re.fullmatch(r"[1-9][0-9]{0,3}(?:\.[0-9]{1,2}){0,2}",build or ""):
         raise ValueError("TC_IOS_BUILD_NUMBER required: Apple numeric build version, verify monotonicity before signed upload")
+
+def verify_reviewed_runtime(project):
+    for relative,expected in TOUCH_RUNTIME_PINS.items():
+        raw=(project/relative).read_bytes()
+        blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()
+        if blob!=expected:
+            raise ValueError(f"reviewed touch runtime source drift: {relative}")
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -142,6 +182,9 @@ def main(argv=None):
     raw_presets=(project/"export_presets.cfg").read_bytes()
     project_text=raw_project.decode("utf-8")
     presets=raw_presets.decode("utf-8")
+    if digest(raw_project)!=BASE_PROJECT_SHA256:
+        raise ValueError("original unmodified public project settings changed")
+    verify_reviewed_runtime(project)
     prefix=validate(project_text,presets)
     version=(project/"VERSION").read_text().strip()
     m=re.fullmatch(r"v([0-9]+\.[0-9]+\.[0-9]+)(?:[-.][A-Za-z0-9.]+)?",version)
@@ -149,6 +192,10 @@ def main(argv=None):
     report={"source":args.source,"baseline_release_source":BASELINE,"version":m[1],
             "mode":"staged_unsigned_project" if args.apply else "static_read_only",
             "identity_configured":False,"actual_xcode_build":False,"signed_ipa":False,
+            "touch_core_source":TOUCH_CORE,"touch_preference_source":TOUCH_PREF,
+            "reviewed_touch_runtime_git_blobs":TOUCH_RUNTIME_PINS,
+            "ipad_only_export_features":["tc_v04_world_preview","tc_touch_first"],
+            "actual_touch_device_qualification":False,
             "source_project_sha256":digest(raw_project),"source_presets_sha256":digest(raw_presets),
             "unchanged_old_presets_prefix_sha256":digest(prefix.encode()),
             "native_filter_parity":True,"planned_project_overrides":PROJECT_OVERRIDES,

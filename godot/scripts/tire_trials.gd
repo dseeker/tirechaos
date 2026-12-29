@@ -919,3 +919,16 @@ func _refresh_ui() -> void:
 			status_label.text="TRIAL COMPLETE" if mode==Mode.BOWLING else ("PLAYER A WINS" if curling_score[0]>curling_score[1] else ("PLAYER B WINS" if curling_score[1]>curling_score[0] else "TIED GAME"))
 			hint_label.text="Final score %d points"%bowling_score if mode==Mode.BOWLING else "Player A %d points   ·   Player B %d points"%curling_score
 			shot_button.text="PLAY AGAIN"
+
+func touch_review_actions()->Dictionary:
+	return {"camera":"CHANGE CAMERA","retry":"RETRY CURRENT TRIAL"}
+
+func touch_review_action(action:String)->void:
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	match action:
+		"camera":
+			camera_choice=(camera_choice+1)%3
+			drone_enabled=camera_choice==1
+			skate.reset();formation.stop()
+			_event("camera_manual",{"formation":drone_enabled})
+		"retry":_reset()

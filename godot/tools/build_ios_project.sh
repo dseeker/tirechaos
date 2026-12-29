@@ -70,6 +70,10 @@ for entry in \
   'res://assets/elevation/highland_survey/glencoe_lossless.bin' \
   'res://assets/career_tires/reference_profiles.json' \
   'res://assets/voxel/basalt_state_0.res' \
+  'res://scripts/touch_first_controls.gdc' \
+  'res://scripts/touch_first_profile.gdc' \
+  'res://scripts/touch_preference_provenance.gdc' \
+  'res://scripts/player_settings.gdc' \
   'res://project.binary'; do
   grep -F "Storing File: $entry" "$output/export.log" >/dev/null
 done

@@ -1799,7 +1799,69 @@ func _update_hud() -> void:
 		_layout_hud()
 		_layout_hud.call_deferred()
 
+var touch_site_index:=-1
+var touch_site_start:=Vector2.ZERO
+var touch_site_dragged:=false
+var touch_erase:=false
+
+func _notification(what:int)->void:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:_cancel_touch_site(touch_site_index)
+
+func _input(e:InputEvent)->void:
+	if touch_site_index>=0 and e is InputEventScreenTouch and e.index==touch_site_index and not e.pressed:
+		_cancel_touch_site.call_deferred(e.index)
+
+func _cancel_touch_site(index:int)->void:
+	if index>=0 and index==touch_site_index:
+		touch_site_index=-1
+		TouchFirstProfile.release_world(self,index)
+
+func touch_review_cancel_world()->void:
+	_cancel_touch_site(touch_site_index)
+
+func touch_review_actions()->Dictionary:
+	if phase!="PLANNING":return {"camera":"CHANGE CAMERA","retry":"RETURN TO PLANNING"}
+	return {"erase":"PLACEMENT TOOL: "+("ERASE" if touch_erase else "PLACE"),"rotate_left":"ROTATE OBJECT LEFT","rotate_right":"ROTATE OBJECT RIGHT","orbit_left":"ORBIT LEFT","orbit_right":"ORBIT RIGHT","zoom_in":"ZOOM IN","zoom_out":"ZOOM OUT","pan_up":"PAN DOWN COURSE","pan_down":"PAN UP COURSE","pan_left":"PAN LEFT","pan_right":"PAN RIGHT","launch":"START AVALANCHE"}
+
+func touch_review_action(action:String)->void:
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	_cancel_touch_site(touch_site_index)
+	match action:
+		"camera":cycle_camera()
+		"retry":reset_planning()
+		"erase":touch_erase=not touch_erase
+		"rotate_left":brush_yaw-=PI/12
+		"rotate_right":brush_yaw+=PI/12
+		"orbit_left":orbit_yaw-=0.20
+		"orbit_right":orbit_yaw+=0.20
+		"zoom_in":orbit_zoom=maxf(0.065 if map_id==2 else .26,orbit_zoom-(.035 if map_id==2 else .08))
+		"zoom_out":orbit_zoom=minf(1.8,orbit_zoom+0.08)
+		"pan_up":planning_center.x=clampf(planning_center.x+8,0,field_x())
+		"pan_down":planning_center.x=clampf(planning_center.x-8,0,field_x())
+		"pan_left":planning_center.y=clampf(planning_center.y-6,-field_z(),field_z())
+		"pan_right":planning_center.y=clampf(planning_center.y+6,-field_z(),field_z())
+		"launch":begin(false)
+
 func _unhandled_input(e:InputEvent) -> void:
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and phase=="PLANNING" and not TouchFirstProfile.world_blocked(self):
+		if e is InputEventScreenTouch and not _hud_covers(e.position):
+			if e.pressed and touch_site_index<0 and not e.canceled and TouchFirstProfile.claim_world(self,e.index):
+				touch_site_index=e.index
+				touch_site_start=e.position
+				touch_site_dragged=false
+				get_viewport().set_input_as_handled()
+			elif not e.pressed and e.index==touch_site_index:
+				_cancel_touch_site(e.index)
+				if not e.canceled and not touch_site_dragged and e.position.distance_to(touch_site_start)<=12.0:
+					if touch_erase:_remove_pointer(e.position)
+					else:
+						var site:=_pointer_site(e.position)
+						if site.is_finite():place(brush,site.x,site.y,brush_yaw)
+				get_viewport().set_input_as_handled()
+		elif e is InputEventScreenDrag and e.index==touch_site_index:
+			touch_site_dragged=touch_site_dragged or e.position.distance_to(touch_site_start)>12.0
+			get_viewport().set_input_as_handled()
+
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==KEY_F9:get_node("/root/ModeNavigation").select_mode(return_scene);return
 		if e.keycode==KEY_M:foley.muted=not foley.muted;return

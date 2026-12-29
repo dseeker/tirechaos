@@ -91,6 +91,7 @@ var aim_readout: Label
 var aim_slider: HSlider
 var drag_start:=Vector2.ZERO
 var dragging:=false
+var touch_world_index:=-1
 var drag_start_aim:=0.0
 var drag_start_speed:=0.0
 var replay_samples: Array[Dictionary]=[]
@@ -1982,6 +1983,59 @@ func _play_replay(delta: float) -> void:
 		_apply_frame(replay_samples[replay_index])
 		if camera.shot!=old_shot: _update_hud()
 
+func _notification(what:int)->void:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:
+		_cancel_touch_world(touch_world_index)
+
+func _cancel_touch_world(index:int)->void:
+	if index>=0 and touch_world_index==index:
+		touch_world_index=-1
+		dragging=false
+		TouchFirstProfile.release_world(self,index)
+
+func touch_review_cancel_world()->void:
+	_cancel_touch_world(touch_world_index)
+
+func _input(e:InputEvent)->void:
+	# A release swallowed by a newly opened UI must cancel rather than launch.
+	if touch_world_index>=0 and e is InputEventScreenTouch and e.index==touch_world_index and not e.pressed:
+		_cancel_touch_world.call_deferred(e.index)
+
+func touch_review_actions()->Dictionary:
+	var actions:Dictionary={"camera":"CHANGE CAMERA","retry":"RETRY CURRENT RUN"}
+	if state=="READY":
+		actions["garage"]="GARAGE / ATLAS"
+		actions["timing"]="START TIMING"
+	if exploration_mode and state!="RUNNING":actions["map"]="FREE EXPLORE MAP"
+	if state=="RUNNING":
+		actions["boost"]="BOOST"
+		actions["ability"]="POWER-UP"
+	if state=="RESULTS":actions["replay"]="REPLAY"
+	return actions
+
+func touch_review_action(action:String)->void:
+	# Same game-owned state guards and authoritative methods as the key path.
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	_cancel_touch_world(touch_world_index)
+	match action:
+		"camera":
+			if state=="RESULTS":_cancel_auto_return("camera inspect")
+			camera.cycle()
+			event("camera_manual",{"mode":camera.manual})
+		"retry":
+			if exploration_mode:
+				if state!="RUNNING":explore_switch_stage(biome)
+			else:load_stage(biome,true)
+		"garage":
+			if state=="READY":_toggle_garage()
+		"map":
+			if exploration_mode and is_instance_valid(exploration_panel):exploration_panel.open()
+		"boost":powers.boost(self)
+		"ability":_activate_selected_ability()
+		"timing":
+			if state=="READY":challenges.start_timing()
+		"replay":start_replay()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if exploration_mode and is_instance_valid(exploration_panel):
 		if exploration_panel.visible:
@@ -2057,6 +2111,25 @@ func _unhandled_input(e: InputEvent) -> void:
 				foley.muted=not foley.muted
 				event("mute",{"muted":foley.muted})
 		get_viewport().set_input_as_handled()
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and state=="READY" and not TouchFirstProfile.world_blocked(self):
+		if e is InputEventScreenTouch:
+			if e.pressed and not e.canceled and touch_world_index<0 and not dragging and TouchFirstProfile.claim_world(self,e.index):
+				touch_world_index=e.index
+				dragging=true
+				drag_start=e.position
+				drag_start_aim=aim
+				drag_start_speed=speed
+				get_viewport().set_input_as_handled()
+			elif e.index==touch_world_index and not e.pressed:
+				_cancel_touch_world(e.index)
+				if not e.canceled:launch()
+				get_viewport().set_input_as_handled()
+		elif e is InputEventScreenDrag and e.index==touch_world_index:
+			if _radial_launch():
+				aim_slider.value=fposmod(rad_to_deg(drag_start_aim)+90.0+(e.position.x-drag_start.x)*.20,360.0)
+			else:aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*.20,-180,180)
+			power_slider.value=clampf(drag_start_speed+(drag_start.y-e.position.y)*.045,power_slider.min_value,power_slider.max_value)
+			get_viewport().set_input_as_handled()
 	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and state=="READY":
 		if e.pressed:
 			dragging=true

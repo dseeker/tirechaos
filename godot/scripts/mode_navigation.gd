@@ -21,6 +21,7 @@ var choose_button:Button
 var developer_code:=DevSession.new()
 var dev_badge:PanelContainer
 var controller_menu:RefCounted
+var touch_review:TouchFirstControls
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -43,6 +44,10 @@ func _ready()->void:
 	add_child(hub)
 	hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_developer_badge()
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
+		touch_review=TouchFirstControls.new()
+		touch_review.name="TouchFirstControls"
+		add_child(touch_review)
 	get_tree().scene_changed.connect(_refresh_button)
 	if ControllerMenuReview.enabled():
 		controller_menu=ControllerMenuReview.new()
@@ -71,7 +76,7 @@ func _refresh_button()->void:
 	main_menu_button.offset_right=-20.0 if everest else 105.0
 	var menu_y:=118.0 if is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN,FreeExplorePlacement.SCENE] else (12.0 if everest else 8.0)
 	main_menu_button.offset_top=menu_y
-	main_menu_button.offset_bottom=menu_y+42.0
+	main_menu_button.offset_bottom=menu_y+(touch_review.target_minimum() if is_instance_valid(touch_review) else 42.0)
 	main_menu_button.visible=is_instance_valid(scene) and not menu_open and not _other_modal_visible()
 	if is_instance_valid(dev_badge):
 		dev_badge.visible=DevSession.enabled
