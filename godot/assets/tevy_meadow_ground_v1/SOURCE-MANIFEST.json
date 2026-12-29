@@ -1,0 +1,66 @@
+{
+  "provider": "Tevy",
+  "official_asset_page": "https://tevy.dev/materials/meadow-ground",
+  "version": "v1, 2026-10-27",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "creation_method": "Provider does not disclose creation method. Not claimed photographic, photogrammetry, or surveyed ground.",
+  "tile_size_m": [
+    2,
+    2
+  ],
+  "runtime_resolution": [
+    1024,
+    1024
+  ],
+  "original_ktx2_source_directory_outside_game_export": "docs/research/source-assets/tevy-meadow-v1/",
+  "original_ktx2": {
+    "color-1k.ktx2": {
+      "url": "https://tevy.dev/materials/meadow-ground/v1/color-1k.ktx2",
+      "bytes": 260142,
+      "sha256": "d8c4cc22fe163b5f81eb93e1fdd1c83f91f3861083be2616ec699654218067ac",
+      "http_content_type": "image/ktx2",
+      "dfd_transfer_function": 2
+    },
+    "normal-1k.ktx2": {
+      "url": "https://tevy.dev/materials/meadow-ground/v1/normal-1k.ktx2",
+      "bytes": 751392,
+      "sha256": "3d7c29e8c59f03fd6b1d0e9de87f8b6a536cfe6021628a2ba527439c19b0ad35",
+      "http_content_type": "image/ktx2",
+      "dfd_transfer_function": 1
+    },
+    "orm-1k.ktx2": {
+      "url": "https://tevy.dev/materials/meadow-ground/v1/orm-1k.ktx2",
+      "bytes": 562863,
+      "sha256": "a3a31cfbef4df1a1701a9ee627cfc62f0266c309a2a3dffead3e8a925f97cb07",
+      "http_content_type": "image/ktx2",
+      "dfd_transfer_function": 1
+    }
+  },
+  "runtime_png": {
+    "color_srgb.png": {
+      "sha256": "27be97558cfc08efda57cccabd012629f086bed79a6e0c247997b152f3c0cff0",
+      "bytes": 1300187,
+      "role": "Source color restored to standard sRGB transfer only, after pinned engine explicitly linearized declared KTX sRGB source; no artistic grade. Native+Web color sampler source_color."
+    },
+    "normal_gl.png": {
+      "sha256": "26883dda66b8d64a42919f09abd1824b9a594eac3812556a34b4946032c5e5b2",
+      "bytes": 1828782,
+      "role": "Native only, exact decoded provider OpenGL tangent-space normal, positive Z all actual pixels; retain Y+, no gamma or inversion."
+    },
+    "orm.png": {
+      "sha256": "1c22cd93379a4a8d8ffe827aa2c4999bf6f999aac0efa6c4453065f3976708a1",
+      "bytes": 1527509,
+      "role": "Native only, exact decoded linear R occlusion / G roughness / B nonmetal source; class-zero AO/roughness only."
+    }
+  },
+  "decode_engine": "Godot 4.8 stable 6b1d9928daae3867beddb1110a99468b4b09cf34",
+  "decode_engine_ktx_source": "https://github.com/godotengine/godot/blob/6b1d9928daae3867beddb1110a99468b4b09cf34/modules/ktx/texture_loader_ktx.cpp",
+  "color_linear_intermediate_sha256": "facce872a852d3b8e866abba81535e2f38169625b2a8929301b3d9fb04d6d64b",
+  "quantization": "Pinned engine sRGB-to-linear returns RGB8 after transcode; inverse IEC transfer is accurate to quantized intermediate, not a byte-identical reconstruction of compressed source. All exact original compressed source bytes retained outside game.",
+  "source_proof_archive_sha256": "4897a49957ddcdb7d4cad16ae380dbcc1cfe8f6f1abbf25020e07ba85dbff6ea",
+  "source_preview_sha256": "ba547f0d5f34ff9f321672e7de6f8afccc55b2c7cec61239ab0bf2dab3694d83",
+  "provider_page_sha256": "02c9112efab0504d6c6f17a754e6099fe969d8f1a34695ada4c17929e7a9c2ad",
+  "cc0_receipt_sha256": "4b4d86b412bb3ce57a35cc025ed999a2c6ee03f6ad9abdb46326cabd1e9a3295",
+  "source_proof_scope": "Actual immutable provider acquisition and existing tiny Godot decode only. No current gameplay, field scan, source art completion or release claim."
+}

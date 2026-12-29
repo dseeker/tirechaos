@@ -3,6 +3,9 @@ extends RefCounted
 ## Continuous land-cover field for the full physically authored map and far apron.
 ## Cosmetic only: no terrain/collider/route mutation. GPU samples this exact image.
 const GRID_M:=32.0
+const TEVY_MEADOW_COLOR:="res://assets/tevy_meadow_ground_v1/color_srgb.png"
+const TEVY_MEADOW_NORMAL:="res://assets/tevy_meadow_ground_v1/normal_gl.png"
+const TEVY_MEADOW_ORM:="res://assets/tevy_meadow_ground_v1/orm.png"
 var profile:RegionalTerrainScale
 var lower:Vector2
 var span:Vector2
@@ -67,6 +70,14 @@ func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	return Color(w.x,w.y,w.z,w.w)
 func _shader(web:bool)->Shader:
 	return preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
+# The optional source never participates in weights(), geometry or collision.
+# Compatibility only needs its color; native refuses incomplete PBR sources.
+func tevy_meadow_source_active(web:bool)->bool:
+	if not is_instance_valid(profile) or profile.stage!=0 or not ExperimentalFeatures.runtime_requested(&"irish_tevy_meadow_floor"):return false
+	if not ResourceLoader.exists(TEVY_MEADOW_COLOR):return false
+	return web or (ResourceLoader.exists(TEVY_MEADOW_NORMAL) and ResourceLoader.exists(TEVY_MEADOW_ORM))
+func _tevy_meadow_valid_texture(tex:Texture2D)->bool:
+	return is_instance_valid(tex) and tex.get_width()==1024 and tex.get_height()==1024
 func material(web:bool)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=_shader(web)
@@ -81,12 +92,33 @@ func material(web:bool)->ShaderMaterial:
 	var i:="res://assets/irish_surface/"
 	var bases:Array=[t+"short_grass",t+"leafy_grass",i+"sparse_grass",i+"grass_path_3"] if profile.stage==0 else [t+"leafy_grass",t+"regional_withered",i+"sparse_grass",t+"rock_ground"]
 	var orm:Array=[t+"short_grass_roughness.jpg",i+"leafy_grass_orm.jpg",i+"sparse_grass_orm.jpg",i+"grass_path_3_orm.jpg"] if profile.stage==0 else [i+"leafy_grass_orm.jpg",t+"regional_withered_orm.jpg",i+"sparse_grass_orm.jpg",t+"rock_ground_roughness.jpg"]
-	mat.set_shader_parameter("metric_scale",Vector4(1.35,2.0,2.0,1.0) if profile.stage==0 else Vector4(2.0,2.0,2.0,1.5))
+	var tevy_turf:=tevy_meadow_source_active(web)
+	var tevy_color:Texture2D
+	var tevy_normal:Texture2D
+	var tevy_orm:Texture2D
+	if tevy_turf:
+		tevy_color=load(TEVY_MEADOW_COLOR) as Texture2D
+		tevy_turf=_tevy_meadow_valid_texture(tevy_color)
+		if tevy_turf and not web:
+			tevy_normal=load(TEVY_MEADOW_NORMAL) as Texture2D
+			tevy_orm=load(TEVY_MEADOW_ORM) as Texture2D
+			tevy_turf=_tevy_meadow_valid_texture(tevy_normal) and _tevy_meadow_valid_texture(tevy_orm)
+	var metric:=Vector4(1.35,2.0,2.0,1.0) if profile.stage==0 else Vector4(2.0,2.0,2.0,1.5)
+	if tevy_turf:metric.x=2.0
+	mat.set_shader_parameter("metric_scale",metric)
+	if not web:mat.set_shader_parameter("turf_source_orm",tevy_turf)
 	for k in 4:
 		mat.set_shader_parameter("color_"+str(k),load(bases[k]+"_albedo.jpg"))
 		if not web:
 			mat.set_shader_parameter("normal_"+str(k),load(bases[k]+"_normal.jpg"))
 			mat.set_shader_parameter("orm_"+str(k),load(orm[k]))
+	# Override class zero only; existing classified grass weights, wet/dry
+	# transitions, other classes and macro texture sampling remain exact.
+	if tevy_turf:
+		mat.set_shader_parameter("color_0",tevy_color)
+		if not web:
+			mat.set_shader_parameter("normal_0",tevy_normal)
+			mat.set_shader_parameter("orm_0",tevy_orm)
 	mat.set_shader_parameter("macro_15",load(t+"regional_aerial_15m_albedo.jpg"))
 	mat.set_shader_parameter("macro_90",load(t+"regional_aerial_90m_albedo.jpg"))
 	return mat

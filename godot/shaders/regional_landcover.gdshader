@@ -5,6 +5,8 @@ uniform sampler2D normal_0:hint_normal,repeat_enable,filter_linear_mipmap_anisot
 uniform sampler2D normal_1:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_2:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_3:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
+// True only for exact Tevy class-zero full ORM; original grayscale roughness remains the OFF path.
+uniform bool turf_source_orm=false;
 uniform sampler2D orm_0:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_1:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_2:repeat_enable,filter_linear_mipmap_anisotropic;
@@ -27,7 +29,7 @@ void fragment(){
  if(!distant_backdrop && fade<.99){
   vec3 norm=normalize(w.x*normal_decode(texture(normal_0,a).rgb,.17)+w.y*normal_decode(texture(normal_1,b).rgb,-.61)+w.z*normal_decode(texture(normal_2,c).rgb,1.17)+w.w*normal_decode(texture(normal_3,d).rgb,-.31));
   vec2 m0=texture(orm_0,a).rg,m1=texture(orm_1,b).rg,m2=texture(orm_2,c).rg,m3=texture(orm_3,d).rg;
-  if(!highland)m0=vec2(1,m0.r);if(highland)m3=vec2(1,m3.r);
+  if(!highland && !turf_source_orm)m0=vec2(1,m0.r);if(highland)m3=vec2(1,m3.r);
   vec2 orm=m0*w.x+m1*w.y+m2*w.z+m3*w.w;
   NORMAL_MAP=norm*.5+.5;NORMAL_MAP_DEPTH=.75*(1.0-fade)*(1.0-.65*w.w*(1.0-tr.y));
   AO=mix(1.0,orm.r,.55*(1.0-fade));ROUGHNESS=mix(clamp(orm.g,.65,.99),.88,fade);
