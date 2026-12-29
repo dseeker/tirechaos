@@ -83,3 +83,4 @@ static func aggregate(frames:Array[Dictionary])->Dictionary:
 				if first<0:first=int(row.index);witness=observed.duplicate(true)
 		result[k]={"implemented":implemented,"active":count>0,"source":witness.get("source","actual runtime effect unavailable"),"value":witness.get("value",null),"active_frames":count,"first_active_frame":first,"actual_active_frame_indices":sample_indices,"raster_visibility_review_required":true}
 	return result
+

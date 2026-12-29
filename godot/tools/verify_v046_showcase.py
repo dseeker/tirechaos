@@ -11,13 +11,13 @@ def sha(f): return hashlib.sha256(f.read_bytes()).hexdigest()
 def file(base,name):
     need(type(name) is str and re.fullmatch(r'[A-Za-z0-9_./-]+',name) and not Path(name).is_absolute(),'unsafe file')
     p=base/name;need(p.resolve().is_relative_to(base.resolve()) and p.is_file() and not p.is_symlink(),'file missing/escaped');return p
-def validate(path,route,device):
+def validate(path,route,device,candidate):
     d=json.loads(path.read_text());base=path.parent
     need(d['source_commit']==SOURCE and d['release_tag']==TAG and d['format']==1 and d['expected_class']=='mapped-carton-impact' and d['world']=='Irish mapped foothills' and d['camera_type']=='skate' and d['tire']=='suv' and d['staged'] is True,'exact candidate source identity/staged physical class missing')
-    need(d['editorial_accepted'] is False and d['diagnostics']['headless_route_only'] is route and not d['diagnostics']['errors'] and d['technical_gate_passed'] is (not route) and d['availability']==('candidate' if route else 'released'),'actual technical/source route state failed')
+    need(d['editorial_accepted'] is False and d['diagnostics']['headless_route_only'] is route and not d['diagnostics']['errors'] and d['technical_gate_passed'] is (not route) and d['availability']==('candidate' if route or candidate else 'released') and d['public_release_tag_verified'] is (not route and not candidate) and d['public_media_eligible'] is (not route and not candidate),'actual technical/source route state failed')
     required=['--v04-world-preview','--capture-mode','--irish-mapped-foothills','--real-carton-material','--surface-fx-textured','--material-shard-tier','--stable-regional-ground-stream','--trace-stride=1']
     need(all(x in d['flags'] for x in required) and '--baseline-world-preview' not in d['flags'],'actual source profile missing')
-    need(len(d['initial_pose'])==4 and len(d['initial_velocity'])==3 and math.sqrt(sum(x*x for x in d['initial_velocity']))>=27.7,'declared staged tire initial speed missing')
+    need(len(d['initial_pose'])==4 and len(d['initial_velocity'])==3 and math.sqrt(sum(x*x for x in d['initial_velocity']))>=30.5,'declared staged tire initial speed missing')
     target=d['actual_target'];name=target['id'];need(target['actual_source_light_carton'] and abs(target['actual_target_mass_kg']-.18)<1e-4 and target['source_world']=='res://scripts/irish_mapped_terrain.gd' and target['source_sweep_first_named'] and .02<target['source_sweep_safe']<=target['source_sweep_unsafe']<1,'actual first named source carton preflight')
     fs=d['frames'];need(len(fs)==150 and all(x['index']==i for i,x in enumerate(fs)) and all(b['physics_tick']>a['physics_tick'] for a,b in zip(fs,fs[1:])),'actual 150-frame route cadence missing')
     tr=d['trace'];raw=file(base,tr['path']);need(sha(raw)==tr['sha256'],'trace bytes mismatch');events=[json.loads(line) for line in raw.read_text().splitlines() if line.strip()]
@@ -35,7 +35,9 @@ def validate(path,route,device):
         need(obs and obs[0]['position']==m['first_position'] and obs[0]['velocity']==m['first_velocity'],'same actual fragment first pose')
         peakd=max(math.dist(a['position'],m['first_position']) for a in obs);peaks=max(math.sqrt(sum(x*x for x in a['velocity'])) for a in obs)
         seen=sum(a['visible_projected'] for a in obs);px=max(a['height_px'] for a in obs)
-        need(abs(peakd-m['max_displacement_m'])<1e-4 and abs(peaks-m['max_speed_mps'])<1e-4 and seen==m['visible_frames'] and abs(px-m['height_px_peak'])<1e-4,'fragment aggregate source per-frame mismatch')
+        resident_below=sum(a['actual_collision_tile_resident'] and a['actual_ground_clearance_m']< -1 for a in obs);unresident_below=sum(not a['actual_collision_tile_resident'] and a['actual_ground_clearance_m']< -1 for a in obs);visible_below=sum(a['visible_projected'] and a['actual_ground_clearance_m']< -1 for a in obs)
+        need(abs(peakd-m['max_displacement_m'])<1e-4 and abs(peaks-m['max_speed_mps'])<1e-4 and seen==m['visible_frames'] and abs(px-m['height_px_peak'])<1e-4 and resident_below==m['resident_below_terrain_frames'] and unresident_below==m['unresident_below_terrain_frames'] and visible_below==m['visible_below_terrain_frames'] and px<=720,'fragment aggregate source per-frame clipped projection/residency mismatch')
+        need(resident_below<=1 and visible_below==0,'actual panel fell through resident/source-visible terrain, not marketing')
         qualifying+=peakd>=.4 and peaks>=2 and seen>=3 and px>=4
     need(qualifying>=3,'actual ≥3 displaced visible named carton fragments')
     full=sum(r['observation']['full_frame'] and r['observation']['line_clear'] for r in fs);close=sum(.10<=r['observation']['height_ratio']<=.9 for r in fs);safe=sum(r['observation']['camera_clearance_m']>.25 and r['time_scale']==1 for r in fs);skate=sum(r['observation']['camera_actual']=='SKATE CAM' for r in fs)
@@ -63,8 +65,8 @@ def validate(path,route,device):
         x=d['lens_effects'][k];actual=[i for i,r in enumerate(fs) if r['lens_effects'][k]['active']];need(actual and len(actual)==x['active_frames'] and actual==x['actual_active_frame_indices'],'actual source native lens effect missing: '+k)
     return {'pass':True,'headless_route_only':False,'source_commit':SOURCE,'release_tag':TAG,'target':name,'speed_mps':h['speed_mps'],'impulse_ns':h['evidence_ns'],'qualified_actual_panels':qualifying,'native_pngs':len(fs),'actual_projected_pair_frames':pair,'editorial_accepted':False}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--capture',type=Path,required=True);p.add_argument('--route-proof',action='store_true');p.add_argument('--device',choices=['software','current'],default='software');p.add_argument('--out',type=Path,required=True);a=p.parse_args()
-    try:r=validate(a.capture,a.route_proof,a.device)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--capture',type=Path,required=True);p.add_argument('--route-proof',action='store_true');p.add_argument('--candidate-review',action='store_true');p.add_argument('--device',choices=['software','current'],default='software');p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+    try:r=validate(a.capture,a.route_proof,a.device,a.candidate_review)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError) as e:r={'pass':False,'error':str(e),'editorial_accepted':False}
     a.out.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r));return 0 if r['pass'] else 1
 if __name__=='__main__':sys.exit(main())

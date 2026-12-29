@@ -3,8 +3,7 @@
 Exact proposed release source `7ef186d38c6960791298cf261cbce48453a2468e`,
 source tree `0b3aa9684717577b427af6a0cca3e14f934719f2`. This is a QA-only
 source overlay. **No v0.4.6 public acceptance is asserted.** The wrapper
-requires actual tag `v0.4.6-preview` resolving to that exact source and tree
-before route/import/native capture. Actual old v0.4.5 source clips, including
+supports explicit unpublished candidate review without a tag; this mode can never qualify public media. Public mode independently requires actual tag `v0.4.6-preview` resolving to the exact source and tree before import/capture. Actual old v0.4.5 source clips, including
 Irish source optics and Everest freefall diagnostics, must never be
 relabeled as this release footage.
 
@@ -21,7 +20,7 @@ roughness/ink material, real surface/contact atlas, material tier and stable
 vegetation flags; no external/generated replacements or fake particles.
 
 Eligible read-only SUV legal launch, then a disclosed staged initial tire
-transform/velocity and spin about 100 km/h behind the actual named carton,
+transform/velocity and spin 110 km/h behind the actual named carton in the corrected second diagnostic (first attempt was 100 km/h),
 chosen only via actual terrain support and real tire-shape first-obstruction
 sweep against existing active source bodies. Never move or directly unpark
 carton, force target, score manually, change tire shape or scale, write
@@ -46,17 +45,36 @@ impact cinematic is not claimed or replaced with editor-forced clock.
 ```
 godot/tools/capture_v046_showcase.sh --tag v0.4.6-preview \
   --commit 7ef186d38c6960791298cf261cbce48453a2468e \
-  --out /tmp/v046-native-mapped-carton --device software
+  --out /tmp/v046-native-mapped-carton --device software --candidate-review
 ```
 
-Only after exact formal release/tag verified and separate root native-run
-review. Wrapper first independently qualifies actual headless physical route
+This example creates unpublished-candidate evidence only. Public mode omits the explicit candidate switch and requires the exact actual tag. No native run authorized with the known defect below. Wrapper first independently qualifies actual headless physical route
 (candidate status only, no optics pixels), then one bounded actual native
 software Forward+ capture (1000 s). Exact source and staged/unstaged tracked
 bytes guarded before/after; v046 already contains source contact atlas import
 UID metadata, no allowance for tracked mutation. CPU Vulkan is explicit;
 physical GPU visual/performance still separate. This is not a game runtime
 change and must not be used to pass actual v046 release tests.
+
+## Actual headless route diagnostics — both RED
+
+The first actual named B0-SITE-00 hit at 24.629m/s failed the ≥25m/s evidence gate.
+The second separately authorized 110km/h staged approach passed that speed threshold
+(27.475m/s, 4.38242Ns real solver manifold); six actual physically released panels
+preserved 0.18kg mass and momentum to 2.67e-7kg·m/s, real score400 and Skate149/150.
+However one Fragment_3 had 129 actual resident-terrain-below frames, minimum
+−95.72m; starting panel body near/below terrain and inherited downward velocity
+−7.712m/s, while actual source collision tile remained resident. Other five panels
+had ≥.003m measured clearance. The earlier red route also witnessed a panel
+falling ~99m below actual terrain. Revised finite projection clips physical
+near-plane and sensor edges; never counts huge unbounded projection as visibility.
+
+Both raw local runs were independently archived as candidate-only diagnostics.
+No native capture and no marketing acceptance are authorized with this defect.
+Do not retry or lower physical gates; a separate reversible runtime remedy
+and exact new source parity are required. Formal v0.4.6 source must remain
+unchanged by this QA branch, and eventual public media must match final exact
+source if the pending release's source changes.
 
 ## Version-specific UI stills
 

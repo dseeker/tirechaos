@@ -1,27 +1,37 @@
 #!/usr/bin/env bash
 # One exact released v046 source close physical take. Never publishes or accepts marketing footage.
 set -euo pipefail
-T= S= RAW= DEVICE=software
-while [[ $# -gt 0 ]];do case "$1" in --tag) T="$2";shift 2;;--commit) S="$2";shift 2;;--out) RAW="$2";shift 2;;--device) DEVICE="$2";shift 2;;*) exit 2;; esac;done
+T= S= RAW= DEVICE=software CANDIDATE=0
+while [[ $# -gt 0 ]];do case "$1" in --tag) T="$2";shift 2;;--commit) S="$2";shift 2;;--out) RAW="$2";shift 2;;--device) DEVICE="$2";shift 2;;--candidate-review) CANDIDATE=1;shift;;*) exit 2;; esac;done
 [[ "$T" == v0.4.6-preview && "$S" == 7ef186d38c6960791298cf261cbce48453a2468e && -n "$RAW" && ( "$DEVICE" == software || "$DEVICE" == current ) ]] || exit 2
 [[ ! -e "$RAW" ]] || { echo 'Do not overwrite raw evidence';exit 2; }
 ROOT=$(git rev-parse --show-toplevel);cd "$ROOT"; RAW=$(realpath -m "$RAW");mkdir -p "$RAW";exec > >(tee "$RAW/wrapper.log") 2>&1
 TAKE=mapped-carton-impact
 summary(){
- python3 - "$RAW" "$T" "$S" <<'PY'
+ python3 - "$RAW" "$T" "$S" "$CANDIDATE" <<'PY'
 import json,pathlib,sys
 r=pathlib.Path(sys.argv[1]);p=r/'mapped-carton-impact'/'capture.json';v=p.parent/'independent-verification.json';ok=False
 if p.is_file() and v.is_file():
  try:
   q=json.loads(p.read_text());w=json.loads(v.read_text());ok=q.get('source_commit')==sys.argv[3] and q.get('release_tag')==sys.argv[2] and q.get('technical_gate_passed') is True and q.get('editorial_accepted') is False and w.get('pass') is True
  except (OSError,ValueError):pass
-(r/'capture-summary.json').write_text(json.dumps({'format':1,'release_tag':sys.argv[2],'source_commit':sys.argv[3],'editorial_accepted':False,'technical_qualified_take_count':int(ok),'available_categories':['physical-impact'] if ok else [],'missing_categories':[] if ok else ['physical-impact'],'captures':[{'take':'mapped-carton-impact','status':'technical-pass' if ok else 'technical-red-or-pending','capture':str(p.relative_to(r)) if p.is_file() else None}]},indent=2)+'\n')
+(r/'capture-summary.json').write_text(json.dumps({'format':1,'release_tag':sys.argv[2],'source_commit':sys.argv[3],'editorial_accepted':False,'availability':'candidate' if sys.argv[4]=='1' else 'released','public_media_eligible':False if not ok or sys.argv[4]=='1' else True,'technical_qualified_take_count':int(ok),'available_categories':['physical-impact'] if ok else [],'missing_categories':[] if ok else ['physical-impact'],'captures':[{'take':'mapped-carton-impact','status':'technical-pass' if ok else 'technical-red-or-pending','capture':str(p.relative_to(r)) if p.is_file() else None}]},indent=2)+'\n')
 PY
 }
 trap 'rc=$?; summary; exit "$rc"' EXIT
-# A formal candidate is not a public release. The wrapper must see exact
-# actual release tag and source tree before running any public-version capture.
-[[ $(git rev-parse --verify "$T^{commit}") == "$S" && $(git rev-parse "$S^{tree}") == 0b3aa9684717577b427af6a0cca3e14f934719f2 ]]
+# Candidate review may run before publication on immutable exact source.
+# Public media mode separately requires exact published tag; never label a
+# candidate raw artifact as released just because proposed tag text matches.
+[[ $(git rev-parse "$S^{tree}") == 0b3aa9684717577b427af6a0cca3e14f934719f2 ]]
+mode_flags=();verify_mode=()
+if [[ "$CANDIDATE" == 1 ]];then
+ mode_flags+=(--candidate-review);verify_mode+=(--candidate-review)
+ printf '%s\n' 'availability=candidate' 'public_release_tag_verified=false' > "$RAW/publication-state.txt"
+else
+ [[ $(git rev-parse --verify "$T^{commit}") == "$S" ]]
+ mode_flags+=(--showcase-public-release-verified)
+ printf '%s\n' 'availability=released' 'public_release_tag_verified=true' > "$RAW/publication-state.txt"
+fi
 ACTUAL=$(git rev-parse HEAD);[[ $(git merge-base "$S" "$ACTUAL") == "$S" ]]
 git diff --name-only "$S" HEAD > "$RAW/release-overlay-paths.txt"
 python3 - "$RAW/release-overlay-paths.txt" <<'PY'
@@ -68,13 +78,13 @@ flags=(--v04-world-preview --capture-mode --capture-stage=0 --regional-scale --i
 printf '%s\n' "${flags[@]}" > "$RAW/requested-gameplay-profile.txt"
 mkdir -p "$TMP/proof/data" "$TMP/proof/config" "$TMP/proof/cache" "$TMP/native/data" "$TMP/native/config" "$TMP/native/cache"
 PROOF="$RAW/route-proof-$TAKE"
-if XDG_DATA_HOME="$TMP/proof/data" XDG_CONFIG_HOME="$TMP/proof/config" XDG_CACHE_HOME="$TMP/proof/cache" timeout --signal=TERM --kill-after=10 120 "$GODOT" --headless --path godot --fixed-fps 30 --script res://tests/showcase_v046_mapped_carton_take.gd -- "${flags[@]}" --capture-dir="$PROOF" --capture-source-sha="$S" --capture-release-tag="$T" --trace="$PROOF/runtime.jsonl" --showcase-headless-route-proof > "$RAW/route.log" 2>&1;then rc=0;else rc=$?;fi;echo "$rc">"$RAW/route-exit.txt";snapshot after-route;[[ "$rc" == 0 ]];! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/route.log"
-python3 godot/tools/verify_v046_showcase.py --capture "$PROOF/route-proof.json" --route-proof --out "$RAW/independent-route.json" > "$RAW/independent-route.log" 2>&1
+if XDG_DATA_HOME="$TMP/proof/data" XDG_CONFIG_HOME="$TMP/proof/config" XDG_CACHE_HOME="$TMP/proof/cache" timeout --signal=TERM --kill-after=10 120 "$GODOT" --headless --path godot --fixed-fps 30 --script res://tests/showcase_v046_mapped_carton_take.gd -- "${flags[@]}" --capture-dir="$PROOF" --capture-source-sha="$S" --capture-release-tag="$T" --trace="$PROOF/runtime.jsonl" --showcase-headless-route-proof --candidate-review > "$RAW/route.log" 2>&1;then rc=0;else rc=$?;fi;echo "$rc">"$RAW/route-exit.txt";snapshot after-route;[[ "$rc" == 0 ]];! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/route.log"
+python3 godot/tools/verify_v046_showcase.py --capture "$PROOF/route-proof.json" --route-proof --candidate-review --out "$RAW/independent-route.json" > "$RAW/independent-route.log" 2>&1
 # Exactly one real native take after actual source route qualification. No retry or fake frame.
-if XDG_DATA_HOME="$TMP/native/data" XDG_CONFIG_HOME="$TMP/native/config" XDG_CACHE_HOME="$TMP/native/cache" timeout --signal=TERM --kill-after=15 1000 "${DISPLAY_ARGS[@]}" "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$IDX" --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/showcase_v046_mapped_carton_take.gd -- "${flags[@]}" --capture-dir="$RAW/$TAKE" --capture-source-sha="$S" --capture-release-tag="$T" --trace="$RAW/$TAKE/runtime.jsonl" > "$RAW/$TAKE.log" 2>&1;then rc=0;else rc=$?;fi
+if XDG_DATA_HOME="$TMP/native/data" XDG_CONFIG_HOME="$TMP/native/config" XDG_CACHE_HOME="$TMP/native/cache" timeout --signal=TERM --kill-after=15 1000 "${DISPLAY_ARGS[@]}" "$GODOT" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$IDX" --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/showcase_v046_mapped_carton_take.gd -- "${flags[@]}" --capture-dir="$RAW/$TAKE" --capture-source-sha="$S" --capture-release-tag="$T" --trace="$RAW/$TAKE/runtime.jsonl" "${mode_flags[@]}" > "$RAW/$TAKE.log" 2>&1;then rc=0;else rc=$?;fi
 mkdir -p "$RAW/$TAKE";echo "$rc">"$RAW/$TAKE/exit.txt";snapshot after-native
 failed=0;[[ "$rc" == 0 ]] || failed=1
 if [[ "$DEVICE" == software ]];then grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/$TAKE.log" || failed=1;fi
 if grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/$TAKE.log";then failed=1;fi
-if [[ -f "$RAW/$TAKE/capture.json" ]];then python3 godot/tools/verify_v046_showcase.py --capture "$RAW/$TAKE/capture.json" --device "$DEVICE" --out "$RAW/$TAKE/independent-verification.json" > "$RAW/$TAKE/independent-verification.log" 2>&1 || failed=1;else failed=1;fi
+if [[ -f "$RAW/$TAKE/capture.json" ]];then python3 godot/tools/verify_v046_showcase.py --capture "$RAW/$TAKE/capture.json" --device "$DEVICE" "${verify_mode[@]}" --out "$RAW/$TAKE/independent-verification.json" > "$RAW/$TAKE/independent-verification.log" 2>&1 || failed=1;else failed=1;fi
 rm -rf -- "$TMP";summary;exit "$failed"

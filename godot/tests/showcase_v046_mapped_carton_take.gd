@@ -7,7 +7,7 @@ const Clock=preload("res://tests/showcase_capture_clock.gd")
 const LensObserver=preload("res://tests/showcase_lens_observer.gd")
 const FPS:=30
 const N:=150
-const SPEED:=100./3.6
+const SPEED:=110./3.6 # disclosed staged high-speed candidate; threshold unchanged
 var g:Node3D
 var target:DescentTarget
 var target_body:CareerLightCarton
@@ -19,6 +19,8 @@ var trace_path:=""
 var source:=""
 var tag:=""
 var route_only:=false
+var candidate_review:=false
+var public_tag_verified:=false
 var flags:Array=[]
 var errors:Array[String]=[]
 var rows:Array[Dictionary]=[]
@@ -54,7 +56,7 @@ func events()->Array[Dictionary]:
 	return a
 func finish(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var doc:Dictionary={"format":1,"source_commit":source,"release_tag":tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native","quality_actual":actual_quality,"settings":settings_values,"flags":flags,"scene":"res://scenes/descent_next_gen.tscn","world":"Irish mapped foothills","tire":"suv","camera":"skate","camera_type":"skate","seed":1234,"staged":true,"initial_pose":initial_pose,"initial_velocity":initial_vel,"initial_spin":initial_spin,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"mapped-carton-impact","actual_target":target_witness,"actual_fragments":fragment_metrics,"lens_effects":LensObserver.aggregate(rows),"diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"candidate" if route_only else "released","camera_timing":"actual released public manual Skate; fixed editor capture cadence, no source time-scale override"}
+	var doc:Dictionary={"format":1,"source_commit":source,"release_tag":tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native","quality_actual":actual_quality,"settings":settings_values,"flags":flags,"scene":"res://scenes/descent_next_gen.tscn","world":"Irish mapped foothills","tire":"suv","camera":"skate","camera_type":"skate","seed":1234,"staged":true,"initial_pose":initial_pose,"initial_velocity":initial_vel,"initial_spin":initial_spin,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"mapped-carton-impact","actual_target":target_witness,"actual_fragments":fragment_metrics,"lens_effects":LensObserver.aggregate(rows),"diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"candidate" if route_only or candidate_review else "released","public_release_tag_verified":public_tag_verified,"public_media_eligible":not route_only and not candidate_review and public_tag_verified,"camera_timing":"actual released public manual Skate; fixed editor capture cadence, no source time-scale override"}
 	if not out.is_empty() and DirAccess.dir_exists_absolute(out):
 		var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 		if f!=null:f.store_string(JSON.stringify(doc,"\t")+"\n")
@@ -107,7 +109,7 @@ func _fragments()->Array[Dictionary]:
 			for i in range(last_debris_id+1,g.debris_id+1):
 				var b:=g.world.debris.get_node_or_null("Fragment_%d"%i) as RigidBody3D
 				if not is_instance_valid(b):continue
-				var k:=str(b.name);fragment_refs[k]=b;fragment_metrics[k]={"mass_kg":b.mass,"first_position":vec(b.global_position),"first_velocity":vec(b.linear_velocity),"max_displacement_m":0.,"max_speed_mps":0.,"visible_frames":0,"height_px_peak":0.}
+				var k:=str(b.name);fragment_refs[k]=b;fragment_metrics[k]={"mass_kg":b.mass,"first_position":vec(b.global_position),"first_velocity":vec(b.linear_velocity),"max_displacement_m":0.,"max_speed_mps":0.,"visible_frames":0,"height_px_peak":0.,"resident_below_terrain_frames":0,"unresident_below_terrain_frames":0,"visible_below_terrain_frames":0,"min_real_ground_clearance_m":999999.}
 		previous_target_broken=true
 	last_debris_id=g.debris_id
 	var a:Array[Dictionary]=[]
@@ -117,18 +119,27 @@ func _fragments()->Array[Dictionary]:
 		var f:Dictionary=fragment_metrics[k];var first:Vector3=Vector3(f.first_position[0],f.first_position[1],f.first_position[2]);var px:=0.
 		for c in b.get_children():
 			if c is CollisionShape3D and c.shape is BoxShape3D:
-				var lo:=INF;var hi:=-INF
+				var lo:=Vector2(INF,INF);var hi:=Vector2(-INF,-INF);var all_in_front:=true
 				for x:float in [-1.,1.]:
 					for y:float in [-1.,1.]:
 						for z:float in [-1.,1.]:
 							var corner:Vector3=c.global_transform*(c.shape.size*.5*Vector3(x,y,z))
-							if not g.camera.is_position_behind(corner):
-								var py:float=g.camera.unproject_position(corner).y;lo=minf(lo,py);hi=maxf(hi,py)
-				if is_finite(lo) and is_finite(hi):px=maxf(px,hi-lo)
-		var visible:bool=g.camera.is_position_in_frustum(b.global_position) and px>=4.
-		f.max_displacement_m=maxf(f.max_displacement_m,b.global_position.distance_to(first));f.max_speed_mps=maxf(f.max_speed_mps,b.linear_velocity.length());f.height_px_peak=maxf(f.height_px_peak,px)
+							if g.camera.is_position_behind(corner) or -g.camera.to_local(corner).z<=g.camera.near:all_in_front=false;continue
+							var projected:Vector2=g.camera.unproject_position(corner);lo=lo.min(projected);hi=hi.max(projected)
+				if all_in_front and lo.is_finite() and hi.is_finite():
+					var visible_box:=Rect2(lo,hi-lo).intersection(root.get_visible_rect())
+					if visible_box.has_area():px=maxf(px,visible_box.size.y)
+		var visible:bool=g.camera.is_position_in_frustum(b.global_position) and px>=4. and px<=root.get_visible_rect().size.y
+		var bp:Vector3=b.global_position;var clearance:float=bp.y-g.world.height(bp.x,bp.z)
+		var resident:bool=g.world.regional_stream.fine.has(g.world.regional_stream._key(bp))
+		f.min_real_ground_clearance_m=minf(f.min_real_ground_clearance_m,clearance)
+		if clearance< -1.:
+			if resident:f.resident_below_terrain_frames+=1
+			else:f.unresident_below_terrain_frames+=1
+			if visible:f.visible_below_terrain_frames+=1
+		f.max_displacement_m=maxf(f.max_displacement_m,bp.distance_to(first));f.max_speed_mps=maxf(f.max_speed_mps,b.linear_velocity.length());f.height_px_peak=maxf(f.height_px_peak,px)
 		if visible:f.visible_frames+=1
-		a.append({"id":k,"position":vec(b.global_position),"velocity":vec(b.linear_velocity),"visible_projected":visible,"height_px":px})
+		a.append({"id":k,"position":vec(bp),"velocity":vec(b.linear_velocity),"visible_projected":visible,"height_px":px,"actual_ground_clearance_m":clearance,"actual_collision_tile_resident":resident})
 	return a
 func target_height_px(camera:Camera3D)->float:
 	var lo:=INF;var hi:=-INF
@@ -173,6 +184,7 @@ func verify()->bool:
 	var qualified:=0;var mass:=0.
 	for f in fragment_metrics.values():
 		mass+=float(f.mass_kg)
+		need(int(f.resident_below_terrain_frames)<=1 and int(f.visible_below_terrain_frames)==0,"Actual panel must not visibly or while resident fall through source terrain: "+str(f))
 		if f.max_displacement_m>=.4 and f.max_speed_mps>=2. and f.visible_frames>=3 and f.height_px_peak>=4.:qualified+=1
 	need(absf(mass-CareerLightCarton.MASS)<.0001 and qualified>=3,"Actual displaced moving visible source carton pieces ≥3")
 	var full:=0;var close:=0;var safe:=0;var pair:=0;var camera_frames:=0;var uniq:Dictionary={}
@@ -197,8 +209,12 @@ func run()->void:
 		elif a.begins_with("--capture-release-tag="):tag=a.trim_prefix("--capture-release-tag=")
 		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
 		elif a=="--showcase-headless-route-proof":route_only=true
+		elif a=="--candidate-review":candidate_review=true
+		elif a=="--showcase-public-release-verified":public_tag_verified=true
 		elif a.begins_with("--"):flags.append(a)
 	if source!="7ef186d38c6960791298cf261cbce48453a2468e" or tag!="v0.4.6-preview" or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120 or route_only!=(DisplayServer.get_name()=="headless") or "--irish-mapped-foothills" not in flags or "--real-carton-material" not in flags or "--capture-mode" not in flags or "--v04-world-preview" not in flags:quit(2);return
+	if not route_only and (candidate_review==public_tag_verified):quit(2);return
+	if route_only and public_tag_verified:quit(2);return
 	if not route_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan"):quit(2);return
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	RenderingServer.render_loop_enabled=false
