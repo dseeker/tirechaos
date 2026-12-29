@@ -1,0 +1,136 @@
+name: Held exact v046 candidate actual Garage native showcase stills
+# Inert until the exact isolated review branch is explicitly activated.
+on:
+  push:
+    branches:
+      - godot/future-v046-c440-garage-showcase-native-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-garage-showcase-native
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  SOURCE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  QA_WORKFLOW: .github/workflows/held-v046-c440-garage-showcase-native-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-c440-garage-showcase-native-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize draft-only evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/garage-v046-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf '{"availability":"unpublished_candidate","source_commit":"%s","source_tree":"%s","public_media_eligible":false,"editorial_accepted":false,"intended_release_tag":"v0.4.6-preview"}\n' "$SOURCE" "$SOURCE_TREE" > "$RAW/publication-state.json"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prove exact source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RAW/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-c440-garage-showcase-native-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tests/garage_detail_native_gui_review.gd)" = edfa40fc0d87356253cf06e32264bea3fe4c0467
+          test "$(git hash-object godot/tools/verify_garage_detail_native_gui_review.py)" = f40d3f2b2725b0737d3da691fce9c70cf34ffbe6
+          test "$(git hash-object godot/scripts/controller_menu_review.gd)" = 3807edb403039d8bfc6cf63df43f3961bb93b799
+          test "$(git hash-object godot/scripts/garage_detail_view_review.gd)" = bf5849e14442706c3d3fadcb0f75c220904e010d
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Install checked Godot editor and CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          git hash-object godot/tools/install_godot_ci.sh > "$RAW/editor-install-script.git-hash"
+          sha256sum godot/tools/install_godot_ci.sh > "$RAW/editor-install-script.sha256"
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot-executable.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/native-packages.txt"
+      - name: Actual CPU Vulkan device and clean native import
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/garage-vk-runtime";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes"
+          valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";cp "$RAW/device-probes/$(basename "$ICD").log" "$RAW/vulkan-device.log"
+          export VK_DRIVER_FILES="$ICD" VK_ICD_FILENAMES="$ICD" LIBGL_ALWAYS_SOFTWARE=1
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          P="$RUNNER_TEMP/garage-import-profile";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=15 300 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/import.log"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual stock Garage native default capture
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/garage-native-profile";mkdir -p "$P/data" "$P/config" "$P/cache" "$RAW/captures"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=15 720 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1" 2>&1; grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1"; shift; env -u DISPLAY -u WAYLAND_DISPLAY vulkaninfo --summary > "$1" 2>&1; shift; exec "$@"' bash "$RAW/native-xdpyinfo.log" "$RAW/native-vulkaninfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 120 --script res://tests/garage_detail_native_gui_review.gd -- --review-arm=fallback --capture-dir="$RAW/captures" > "$RAW/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/native-exit.txt";test "$rc" = 0
+          grep -Eq 'dimensions:[[:space:]]+960x540 pixels' "$RAW/native-xdpyinfo.log"
+          grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$RAW/native-vulkaninfo.log"
+          grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$RAW/native-vulkaninfo.log"
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/native.log"
+          python3 godot/tools/verify_garage_detail_native_gui_review.py "$RAW/captures" --arm fallback > "$RAW/verify.log"
+          python3 - "$RAW" "$SOURCE" "$SOURCE_TREE" <<'PY'
+          import hashlib,json,pathlib,sys
+          p=pathlib.Path(sys.argv[1]); c=p/'captures'
+          r=json.loads((c/'report.json').read_text()); v=json.loads((c/'actual-native-gui-verification.json').read_text())
+          assert 'llvmpipe' in r['adapter'].lower() and v['technical_pass'] is True and v['visual_acceptance'] is False
+          files=list(c.glob('*.png')); assert len(files)==15
+          for label in ('02-detail-full','04-giant-true-scale-full'):
+              f=c/(label+'.png'); assert f.is_file()
+              evidence={'source_commit':sys.argv[2],'source_tree':sys.argv[3],'release_tag':'v0.4.6-preview','availability':'unpublished_candidate','renderer':'forward_plus','adapter':r['adapter'],'image_sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'technical_gate_passed':True,'public_media_eligible':False,'editorial_accepted':False,'diagnostic_fixed_yaw':True}
+              (c/(label+'.evidence.json')).write_text(json.dumps(evidence,indent=2)+'\n')
+          PY
+      - name: Final tracked and staged source guards
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-c440-garage-showcase-native-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v046-c440-exact-candidate-garage-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
