@@ -9,7 +9,7 @@ var g:Node3D
 var target:DescentTarget
 var out:="";var source:="";var trace_path:=""
 var errors:Array[String]=[];var rows:Array[Dictionary]=[];var contacts:Array[Dictionary]=[]
-var initial:Dictionary={};var target_witness:Dictionary={}
+var initial:Dictionary={};var target_witness:Dictionary={};var setup_witness:Dictionary={};var flags:Array[String]=[]
 func _initialize()->void:call_deferred("run")
 func need(ok:bool,what:String)->bool:
 	if not ok:errors.append(what);printerr("FAIL "+what)
@@ -48,7 +48,7 @@ func finish(code:int)->void:
 	if is_instance_valid(g):g.trace.close()
 	if DirAccess.dir_exists_absolute(out):
 		var f:=FileAccess.open(out.path_join("scout.json"),FileAccess.WRITE)
-		if f!=null:f.store_string(JSON.stringify({"source_commit":source,"release_tag":"v0.4.6-preview","public_media_eligible":false,"editorial_accepted":false,"camera":"actual automatic source wildlife orbit","headless_route_only":true,"staged":true,"initial":initial,"target":target_witness,"rows":rows,"actual_direct_body_entered":contacts,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"errors":errors},"\t")+"\n")
+		if f!=null:f.store_string(JSON.stringify({"source_commit":source,"release_tag":"v0.4.6-preview","public_media_eligible":false,"editorial_accepted":false,"camera":"actual automatic source wildlife orbit","headless_route_only":true,"staged":true,"initial":initial,"actual_setup":setup_witness,"requested_flags":flags,"target":target_witness,"rows":rows,"actual_direct_body_entered":contacts,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"errors":errors},"\t")+"\n")
 	print("IRISH WILDLIFE ORBIT SCOUT ","COMPLETE" if code==0 and errors.is_empty() else "REJECT"," rows=",rows.size()," errors=",errors)
 	quit(code if errors.is_empty() else maxi(code,1))
 func run()->void:
@@ -56,7 +56,8 @@ func run()->void:
 		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
 		elif a.begins_with("--capture-source-sha="):source=a.trim_prefix("--capture-source-sha=")
 		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
-	if source!=SOURCE or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or DisplayServer.get_name()!="headless" or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:quit(2);return
+		elif a.begins_with("--"):flags.append(a)
+	if source!=SOURCE or "--irish-mapped-foothills" not in flags or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or DisplayServer.get_name()!="headless" or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:quit(2);return
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	RenderingServer.render_loop_enabled=false
 	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("film_look",true,false);settings.set_value("contact_shadows",true,false);settings.set_value("reduce_motion",false,false);settings.set_value("outdoor_atmosphere",0,false)
@@ -66,7 +67,10 @@ func run()->void:
 	if not need(g.career.read_only and g._career_set_stage(0,CareerProgress.Mode.CAREER),"Actual Irish stage eligibility fixture only, no saved career awards"):finish(4);return
 	g._select_tire(9)
 	for i in 8:await physics_frame
-	if not need(g.state=="READY" and g.career.selected_id=="heavy_truck" and g.world.regional_profile is IrishMappedTerrain and g.camera.manual==0 and g.slow_enabled and not g.camera.reduce_motion,"Actual current Irish heavy truck and default automatic director"):finish(4);return
+	setup_witness={"source_stage":g.biome,"state":g.state,"selected_tire":g.career.selected_id,"actual_tire_mass_kg":g.tire.mass,"actual_world_profile":g.world.regional_profile.get_script().resource_path if g.world.regional_profile!=null else "","actual_mapped_source":g.world.regional_profile is IrishMappedTerrain,"actual_camera_manual":g.camera.manual,"actual_slow_enabled":g.slow_enabled,"actual_camera_reduce_motion":g.camera.reduce_motion,"actual_saved_settings":settings.values.duplicate(true),"actual_explicit_mapped_flag":"--irish-mapped-foothills" in flags}
+	if not need(g.state=="READY" and g.career.selected_id=="heavy_truck","Actual current eligible heavy truck ready without fabricated unlock beyond prior-history fixture"):finish(4);return
+	if not need(g.world.regional_profile is IrishMappedTerrain,"Actual explicitly requested current released mapped Irish source profile"):finish(4);return
+	if not need(g.camera.manual==0 and g.slow_enabled and not g.camera.reduce_motion,"Actual default automatic director and enabled normal source cinematic comfort settings"):finish(4);return
 	for a in g.world.wildlife:
 		if a is DescentTarget and a.kind==3 and a.has_meta("career_wildlife_foreground") and not a.broken and a.visible:target=a;break
 	if not need(is_instance_valid(target) and is_instance_valid(target.animal_skeleton) and target.collision_layer==2 and target.physical_animal_mass()>100.,"Actual named foreground licensed articulated cow collider"):finish(4);return
