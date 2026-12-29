@@ -45,12 +45,17 @@ godot --version > "$raw/godot-version.txt";grep -F '4.8.stable.official.6b1d9928
 snap pre-import
 status=0;timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?;printf '%s\n' "$status" > "$raw/import-exit-status.txt";snap post-import;test "$status" = 0
 ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+# Reconstructed exact immutable fixture must parse again after actual import.
+snap pre-parser
+status=0;timeout --signal=TERM --kill-after=10 60 godot --headless --path godot --check-only --script res://tests/garage_detail_native_gui_review.gd > "$raw/parser.log" 2>&1 || status=$?;printf '%s\n' "$status" > "$raw/parser-exit-status.txt";snap post-parser;test "$status" = 0
+! grep -Ei 'SCRIPT ERROR:|Parse Error|Shader compilation failed|shader error' "$raw/parser.log"
 # First separately reviewed arm only: central ownership + explicit Detail.
 # Full 960x540 native UI, actual studio viewport, no gameplay injection.
 iso="$RUNNER_TEMP/garage-native-central";out="$raw/central";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/runtime";chmod 700 "$iso/runtime"
 snap pre-capture
 status=0;timeout --signal=TERM --kill-after=10 300 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_RUNTIME_DIR="$iso/runtime" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$selected_gpu" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 120 --script res://tests/garage_detail_native_gui_review.gd -- --controller-menu-review --review-arm=central --capture-dir="$out" > "$out/godot.log" 2>&1 || status=$?;printf '%s\n' "$status" > "$out/exit-status.txt";snap post-capture;test "$status" = 0
 ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$out/godot.log"
+test "$(find "$out" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 14
 python3 - "$raw/vulkan-selected-device.log" "$selected_gpu" "$out/report.json" "$out/godot.log" <<'PY'
 import json,pathlib,re,sys
 s=pathlib.Path(sys.argv[1]).read_text(errors='replace');index=int(sys.argv[2]);r=json.loads(pathlib.Path(sys.argv[3]).read_text());g=pathlib.Path(sys.argv[4]).read_text(errors='replace')
