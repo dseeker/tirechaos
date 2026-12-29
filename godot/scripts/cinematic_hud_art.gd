@@ -98,6 +98,7 @@ func _draw()->void:
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE*fit)
 	var w:=virtual_size.x;var h:=virtual_size.y
 	var ready:bool=game.state=="READY";var running:bool=game.state=="RUNNING"
+	var launch_instrument:bool=ready and game.career_launch_review_active()
 	var profile:Dictionary=MountainWorld.BIOMES[game.biome]
 	var orange:=HUDMotionReview.ACCENT
 	# Narrow edge-weighted ribbons allow a much wider central objective span.
@@ -128,38 +129,39 @@ func _draw()->void:
 	# Dial sits fully above the real launch panel or at lower left during run.
 	var gy:=h-94. if running and not game.paused else h-222.
 	var center:=Vector2(105.,gy)
-	if ready:
+	if ready and not launch_instrument:
 		dial(center,65.,game.speed/game.power_slider.max_value,"%.1f"%game.speed,"M/S","LAUNCH POWER",orange)
 		var heading_text:String=game.aim_readout.text
 		heading_arrow(Vector2(211.,gy-5),game.aim,heading_text.get_slice("/",1).strip_edges())
 		paint_text(Vector2(174.,gy+47),"AIM / POWER",11,SECONDARY)
 		paint_text(Vector2(25.,gy+81),"PICK A LINE  •  DRAG TO LAUNCH",13,TURQUOISE)
-	else:
+	elif not ready:
 		dial(center,65.,display_speed/160.,"%03d"%roundi(live_speed),"KM/H","VELOCITY",TURQUOISE)
 		paint_text(Vector2(183.,gy-15),"%03d"%roundi(game.top_speed*3.6),35,CREAM,true)
 		paint_text(Vector2(185.,gy+1),"TOP KM/H",11,SECONDARY)
 		paint_text(Vector2(185.,gy+22),"%dm  /  %d RPM"%[roundi(game.total_path),roundi(game.tire.angular_velocity.length()*60./TAU)],12,SECONDARY)
 	# Compact lower-right impact telemetry; no opaque box over centre.
-	var rx:=w-260.;var ry:=gy-67.
 	var combo:int=game.combo if game.time-game.last_hit<=2. else 0
 	visual_combo=combo
-	var glow:=orange.lerp(AMBER,visual_tween*.55)
-	glass(Rect2(rx-10.,ry-4.,244.,132.),glow,true,.72)
-	bolt(Vector2(rx,ry+1.),23.+visual_tween*2.,glow)
-	paint_text(Vector2(rx+29.,ry+15),"COMBO  %02d"%combo,14,glow)
-	paint_text(Vector2(w-35.,ry+49),"×%.1f"%game.MULTIPLIERS[clampi(combo-1,0,4)],42,CREAM,true,2)
-	var remaining:=clampf(1.-(game.time-game.last_hit)/2.,0.,1.) if combo>0 else 0.
-	line_meter(Vector2(rx,ry+56),225.,remaining,glow,4.)
-	var energy:float=.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.)/1000.
-	paint_text(Vector2(rx,ry+76),"HIT  %.1f kJ EST."%energy,12,SECONDARY)
-	paint_text(Vector2(w-35,ry+76),"%.1f kN EST."%game.last_force_kn,12,CREAM,false,2)
-	line_meter(Vector2(rx,ry+83),225.,energy/10.,TURQUOISE,3.)
-	paint_text(Vector2(rx,ry+104),game.last_impact_kind,14,CREAM,false,0,225.)
+	if not launch_instrument:
+		var rx:=w-260.;var ry:=gy-67.
+		var glow:=orange.lerp(AMBER,visual_tween*.55)
+		glass(Rect2(rx-10.,ry-4.,244.,132.),glow,true,.72)
+		bolt(Vector2(rx,ry+1.),23.+visual_tween*2.,glow)
+		paint_text(Vector2(rx+29.,ry+15),"COMBO  %02d"%combo,14,glow)
+		paint_text(Vector2(w-35.,ry+49),"×%.1f"%game.MULTIPLIERS[clampi(combo-1,0,4)],42,CREAM,true,2)
+		var remaining:=clampf(1.-(game.time-game.last_hit)/2.,0.,1.) if combo>0 else 0.
+		line_meter(Vector2(rx,ry+56),225.,remaining,glow,4.)
+		var energy:float=.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.)/1000.
+		paint_text(Vector2(rx,ry+76),"HIT  %.1f kJ EST."%energy,12,SECONDARY)
+		paint_text(Vector2(w-35,ry+76),"%.1f kN EST."%game.last_force_kn,12,CREAM,false,2)
+		line_meter(Vector2(rx,ry+83),225.,energy/10.,TURQUOISE,3.)
+		paint_text(Vector2(rx,ry+104),game.last_impact_kind,14,CREAM,false,0,225.)
 	if game.slow_time>0.:
 		paint_text(Vector2(w*.5,158),"IMPACT CAM  /  %.1f×"%game.cinematic_factor,25,orange,true,1)
 	if running or game.state=="RESULTS":
 		paint_text(Vector2(w*.5,188),game.event_label.text,25,CREAM,true,1,w*.52)
-	elif ready:
+	elif ready and not launch_instrument:
 		paint_text(Vector2(w*.5,h-138.),"PICK A DIRECTION  /  RELEASE TO ROLL",17,SECONDARY,true,1)
 	if game.tire_index==TireSpec.Type.ROCKET and running:
 		paint_text(Vector2(w*.5,h-45.),"PRESS B IN MID-AIR" if game.powers.boost_left else "ROCKET BOOST SPENT",19,TURQUOISE,true,1)
