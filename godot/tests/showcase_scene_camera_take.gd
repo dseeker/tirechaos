@@ -37,6 +37,11 @@ var route_only:=false
 var clock:=Clock.new()
 var original_render:=true
 var settings_values:Dictionary={}
+var requested_quality:=2
+var request_film_look:=false
+var request_contact_shadows:=false
+var requested_atmosphere:=0
+var require_sun:=false
 var actual_quality:Dictionary={}
 func _initialize()->void:call_deferred("run")
 func require(ok:bool,msg:String)->bool:
@@ -128,7 +133,7 @@ func trace_events()->Array[Dictionary]:
 	return a
 func save_report(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":actual_quality,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":false,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
+	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":false,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
 	var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 	if f!=null:f.store_string(JSON.stringify(d,"\t")+"\n");f.close()
 	else:errors.append("report write error")
@@ -173,6 +178,7 @@ func verify()->bool:
 		var effects:=LensObserver.aggregate(rows)
 		require(effects.film_noise.active,"Actual released native grade/grain shader branch bound/active")
 		if camera_type=="skate":require(effects.distortion.active and effects.chromatic_aberration.active,"Actual Skate distortion/fringe uniforms active")
+		if require_sun:require(effects.sun_flare.active and effects.lens_dirt.active,"Actual on-sensor source sun probe and native lens dirt uniforms active; visual acceptance separate")
 	return errors.is_empty()
 func run()->void:
 	original_render=RenderingServer.render_loop_enabled
@@ -184,18 +190,35 @@ func run()->void:
 		elif a.begins_with("--capture-release-tag="):release_tag=a.trim_prefix("--capture-release-tag=")
 		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
 		elif a=="--showcase-headless-route-proof":route_only=true
+		elif a.begins_with("--showcase-quality="):requested_quality=a.trim_prefix("--showcase-quality=").to_int()
+		elif a=="--showcase-film-look":request_film_look=true
+		elif a=="--showcase-contact-shadows":request_contact_shadows=true
+		elif a.begins_with("--showcase-atmosphere="):requested_atmosphere=a.trim_prefix("--showcase-atmosphere=").to_int()
+		elif a=="--showcase-require-sun":require_sun=true
 		elif a.begins_with("--"):flags.append(a)
-	if region not in REGIONS or camera_type not in ["formation-drone","skate"] or source.length()!=40 or release_tag.is_empty() or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or "--v04-world-preview" not in flags or "--baseline-world-preview" in flags or "--trace-stride=1" not in flags or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:
+	if region not in REGIONS or camera_type not in ["formation-drone","skate"] or requested_quality not in [2,3] or requested_atmosphere not in [0,1,2] or source.length()!=40 or release_tag.is_empty() or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or "--v04-world-preview" not in flags or "--baseline-world-preview" in flags or "--trace-stride=1" not in flags or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:
 		printerr("Exact source metadata, released world, real explicit scenery camera route required");quit(2);return
 	if not lab() and not geography() and "--capture-mode" not in flags:printerr("Ordinary read-only career capture flag required");quit(2);return
 	if route_only!=(DisplayServer.get_name()=="headless") or (not route_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan")):quit(2);return
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	RenderingServer.render_loop_enabled=false
-	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("reduce_motion",false,false);settings_values=settings.values.duplicate()
+	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",requested_quality,false);settings.set_value("reduce_motion",false,false);settings.set_value("film_look",request_film_look,false);settings.set_value("contact_shadows",request_contact_shadows,false);settings.set_value("outdoor_atmosphere",requested_atmosphere,false);settings_values=settings.values.duplicate()
 	var ready:=await setup()
 	if not ready:save_report(4);return
 	actual_quality={"profile":int(settings.values.quality),"render_scale":root.scaling_3d_scale,"msaa_3d":int(root.msaa_3d),"taa":root.use_taa,"film_grade_requested":FilmLookPolicy.request("grade"),"film_focus_requested":FilmLookPolicy.request("focus")}
 	if not route_only:
+		var sun:DirectionalLight3D
+		for child in g.find_children("*","DirectionalLight3D",true,false):
+			if child.is_visible_in_tree() and (sun==null or child.light_energy>sun.light_energy):sun=child
+		var pilots:=g.find_children("OutdoorAtmospherePilot","",true,false)
+		actual_quality["actual_sun"]={"node":str(g.get_path_to(sun)),"lux":sun.light_intensity_lux,"shadow_enabled":sun.shadow_enabled,"contact_shadows":sun.shadow_contact_shadows_allow,"angular_distance":sun.light_angular_distance,"direction":vec(sun.global_basis.z)} if is_instance_valid(sun) else {}
+		actual_quality["actual_surveyed_cinema_lighting"]=DesktopVisualQuality.surveyed_enabled() and is_instance_valid(sun) and sun.has_meta(DesktopVisualQuality.SURVEYED_META)
+		actual_quality["actual_atmosphere_nodes"]=pilots.size()
+		actual_quality["actual_atmosphere_state"]=pilots[0].latest.duplicate(true) if not pilots.is_empty() else {}
+		if geography() and "visual_material" in g.world and is_instance_valid(g.world.visual_material):actual_quality["actual_survey_sun_occlusion"]=g.world.visual_material.get_shader_parameter("survey_sun_occlusion")
+		if not require(int(settings.values.quality)==requested_quality and bool(settings.values.film_look)==request_film_look and bool(settings.values.contact_shadows)==request_contact_shadows and int(settings.values.outdoor_atmosphere)==requested_atmosphere,"Actual requested scene native settings retained"):save_report(4);return
+		if request_contact_shadows and not require(is_instance_valid(sun) and sun.shadow_contact_shadows_allow,"Actual native light contact-shadow setting enabled"):save_report(4);return
+		if requested_atmosphere>0 and not require(not pilots.is_empty(),"Actual scene atmosphere node active, not only setting requested"):save_report(4);return
 		for layer in root.find_children("*","CanvasLayer",true,false):
 			if not layer is CinematicLensFX:layer.visible=false
 		var before:=snapshot();paused=true;RenderingServer.render_loop_enabled=true
