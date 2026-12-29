@@ -1,0 +1,201 @@
+name: Isolated Caldera precise source portability diagnostic
+# Approval is by committing exactly this wrapper as the only child of the
+# immutable raw-on-red QA source. No native renderer, Pages, tags or dispatch.
+on:
+  push:
+    branches:
+      - godot/future-caldera-ordered-source-portability-run-20261229
+permissions:
+  contents: read
+concurrency:
+  group: caldera-ordered-source-portability-20261229
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: '65d2ec8757b97b0dcd1f6f7635a0ddf963683f82'
+  EXACT_TREE: 'c4b2a4957a33b8c115f0129912336709a3549eb8'
+  EXACT_WORKFLOW_PATH: .github/workflows/caldera-ordered-source-portability-20261229.yml
+
+jobs:
+  source-portability:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-caldera-ordered-source-portability-run-20261229' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Initialize raw source evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          uname -a > "$raw/runner-uname.txt"
+          lscpu > "$raw/runner-lscpu.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+
+      - name: Verify exact child and original/candidate source blobs
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          exec > >(tee "$raw/provenance.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-caldera-ordered-source-portability-run-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = 1318e06db674938a5916402ae7bdfcdf958eeeed
+          test "$(git rev-parse HEAD~3)" = 379c796fbde6253153f641374dc235716f60ba06
+          test "$(git rev-parse HEAD~4)" = d449e066d8ed3d01ccf7959b5d31150d006c7ace
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$EXACT_WORKFLOW_PATH")"
+          for entry in \
+            'godot/scripts/caldera_lava_art.gd 8346072004b27eeaeafe2a50cb2c037daae68c08' \
+            'godot/scripts/caldera_eroded_region.gd 977a69445926890391fac42ec7edc0555a23f94d' \
+            'godot/scripts/caldera_radial_region.gd 37fe1f5374f46d38518f3b5eee8a3600dc9790c5' \
+            'godot/scripts/regional_terrain_scale.gd 4e39c35400d204750d375d6d9d66b8b11e2d374d' \
+            'godot/scripts/caldera_lava_photometric_preview.gd 9b9da64deb245e2627f7ea1afc52b474fd179806' \
+            'godot/scripts/mountain_world.gd 647fda7b37db06b0e26e3676ad487cc955e14ff4' \
+            'godot/shaders/mountain.gdshader 9491697ae2726fe18f6b10c365c9d7b2c0c0b427' \
+            'godot/shaders/caldera_lava_photometric.gdshaderinc f1a479a3895e8a04103d0e571ba33ed2c31fa193' \
+            'godot/tests/caldera_lava_photometry_source_qa.gd d5195a24bd758a38306f2822a439a7f5b8454c70' \
+            'godot/tests/caldera_legacy_ropy_ordered_oracle.gd d6860742bda49e187e64b538d4c5f5e9a1af2f6e' \
+            'godot/tests/caldera_thermal_ordered_source_diagnostic.gd f274956b9b2a304b834465331c13fee302474d1f' \
+            'qa/caldera_legacy_ordered_actual_reference.json 602d5ba5e63dae83497f6f019d27d308d6bb1477' \
+            'qa/compare_caldera_ordered_source_diagnostic.py c99623425a25b9b62b600f2707e6e74655c1ef89' \
+            'godot/docs/CALDERA-ORDERED-SOURCE-DIAGNOSTIC.md 02097f8365b7edbc981b66a971b2b03c9fc4b48c' \
+            'godot/assets/impact_fx/contact_chips.png.import e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3'; do
+            read -r path oid <<< "$entry"
+            test "$(git hash-object "$path")" = "$oid"
+            printf '%s %s\n' "$oid" "$path"
+          done
+          git status --short --untracked-files=all > "$raw/pre-setup-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-setup-tracked.patch"
+          git diff --exit-code HEAD --
+          python3 -m py_compile qa/compare_caldera_ordered_source_diagnostic.py
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install exact checksum-verified Godot 4.8 headless tool
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh > "$raw/setup.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/setup.exit"
+          test "$status" = 0
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+
+      - name: Import source and parse both diagnostics headless only
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          git status --short --untracked-files=all > "$raw/pre-import-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-import-tracked.patch"
+          git diff --exit-code HEAD --
+          status=0
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit"
+          git status --short --untracked-files=all > "$raw/post-import-status.txt"
+          git diff --binary HEAD -- > "$raw/post-import-tracked.patch"
+          git diff --exit-code HEAD --
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          for fixture in caldera_legacy_ropy_ordered_oracle caldera_thermal_ordered_source_diagnostic;do
+            status=0
+            timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --script "res://tests/$fixture.gd" --check-only > "$raw/$fixture-parse.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$raw/$fixture-parse.exit"
+            test "$status" = 0
+            ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/$fixture-parse.log"
+          done
+
+      - name: Actual independent original and all six candidate source-only arms
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          result=0
+          base=(--v04-world-preview --caldera-eroded --caldera-lava-art --caldera-lava-art-refined --caldera-lava-ropy --caldera-lava-ropy-radiance)
+          for mode in original default on negative geometry reservoir missing-base;do
+            iso="$RUNNER_TEMP/caldera-ordered-$mode"
+            mkdir -p "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime"
+            chmod 700 "$iso/runtime"
+            flags=("${base[@]}")
+            case "$mode" in
+              original) fixture=caldera_legacy_ropy_ordered_oracle;flags=(--ropy-oracle-output="$raw/original.json");;
+              *) fixture=caldera_thermal_ordered_source_diagnostic
+                 case "$mode" in
+                   on) flags+=(--review-caldera-thermal-photometry);;
+                   negative) flags+=(--review-caldera-thermal-photometry --no-review-caldera-thermal-photometry);;
+                   geometry) flags+=(--review-caldera-thermal-photometry --caldera-lava-geometry);;
+                   reservoir) flags+=(--review-caldera-thermal-photometry --caldera-lava-reservoir);;
+                   missing-base) flags=(--v04-world-preview --caldera-eroded --caldera-lava-art --caldera-lava-art-refined --caldera-lava-ropy --review-caldera-thermal-photometry);;
+                 esac
+                 flags+=(--ropy-diagnostic-output="$raw/$mode.json");;
+            esac
+            git status --short --untracked-files=all > "$raw/$mode-pre-status.txt"
+            git diff --binary HEAD -- > "$raw/$mode-pre-tracked.patch"
+            git diff --exit-code HEAD --
+            status=0
+            timeout --signal=TERM --kill-after=5 90 env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              godot --headless --path godot --fixed-fps 120 --script "res://tests/$fixture.gd" -- "${flags[@]}" > "$raw/$mode.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$raw/$mode.exit"
+            git status --short --untracked-files=all > "$raw/$mode-post-status.txt"
+            git diff --binary HEAD -- > "$raw/$mode-post-tracked.patch"
+            git diff --exit-code HEAD --
+            if [[ "$status" != 0 ]] || grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|shader error' "$raw/$mode.log";then result=1;fi
+          done
+          printf '%s\n' "$result" > "$raw/all-source-arms.exit"
+          test "$result" = 0
+
+      - name: Independently compare actual prior and same-host per-point raw evidence
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 python3 qa/compare_caldera_ordered_source_diagnostic.py --prior qa/caldera_legacy_ordered_actual_reference.json --raw "$raw" --out "$raw/comparison.json" > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit"
+          test "$status" = 0
+          echo "Exact source-only portability; no renderer permission."
+
+      - name: Independent final tracked source guard
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/caldera-ordered-source-evidence"
+          mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: caldera-ordered-source-portability-actual-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/caldera-ordered-source-evidence
+          if-no-files-found: error
+          retention-days: 7
