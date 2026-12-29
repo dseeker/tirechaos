@@ -1,0 +1,96 @@
+name: Held actual exported Web Garage flags and saved Settings review
+on:
+  push:
+    branches:
+      - godot/future-v046-web-garage-flags-actual-run
+permissions:
+  contents: read
+concurrency:
+  group: held-garage-web-flag-v046
+  cancel-in-progress: false
+jobs:
+  web-flag-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GARAGE_WEB_FLAG_SOURCE: 5e33b6503eaddedaae4666c9e8c0aad17c6bf7ab
+      GARAGE_WEB_FLAG_TREE: baaf1e547bd8b7dff06ac77e9ed3a8ed0bc0f5c2
+      GARAGE_WEB_FLAG_BRANCH: refs/heads/godot/future-v046-web-garage-flags-actual-run
+      GARAGE_WEB_FLAG_WORKFLOW: .github/workflows/held-garage-web-flag-v046.yml
+    steps:
+      - name: Record attempt identity before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-web-flag-raw"
+          mkdir -p "$raw"
+          printf 'event=%s\nref=%s\nattempt=%s\nsha=%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > "$raw/workflow-attempt.txt"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = "$GARAGE_WEB_FLAG_BRANCH"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact immutable Web flag source, test fixtures and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-web-flag-raw"
+          printf 'head=%s\nparent=%s\nsource_tree=%s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD^)" "$(git rev-parse "$GARAGE_WEB_FLAG_SOURCE^{tree}")" > "$raw/workflow-source.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GARAGE_WEB_FLAG_SOURCE"
+          test "$(git rev-parse "$GARAGE_WEB_FLAG_SOURCE^{tree}")" = "$GARAGE_WEB_FLAG_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$GARAGE_WEB_FLAG_WORKFLOW"
+          printf '%s %s\n' "$(git hash-object godot/scripts/controller_menu_review.gd)" godot/scripts/controller_menu_review.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/controller_menu_review.gd)" = 3807edb403039d8bfc6cf63df43f3961bb93b799
+          printf '%s %s\n' "$(git hash-object godot/scripts/garage_detail_view_review.gd)" godot/scripts/garage_detail_view_review.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/garage_detail_view_review.gd)" = bf5849e14442706c3d3fadcb0f75c220904e010d
+          printf '%s %s\n' "$(git hash-object godot/scripts/career_garage.gd)" godot/scripts/career_garage.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/career_garage.gd)" = ea217e9d29e7a327b860c95fa7a15cffd8227c18
+          printf '%s %s\n' "$(git hash-object godot/scripts/career_garage_studio.gd)" godot/scripts/career_garage_studio.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/career_garage_studio.gd)" = fdc3e81750860e720c5ea615c99ce454069d17bd
+          printf '%s %s\n' "$(git hash-object godot/scripts/mode_navigation.gd)" godot/scripts/mode_navigation.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/mode_navigation.gd)" = 2044246f38f3150874b9d5916324638e273cd9ed
+          printf '%s %s\n' "$(git hash-object godot/scripts/web_status.gd)" godot/scripts/web_status.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/web_status.gd)" = 960f0bf7c5d8d530f510d62d0e4738f9f5ab9928
+          printf '%s %s\n' "$(git hash-object godot/scripts/player_settings.gd)" godot/scripts/player_settings.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/player_settings.gd)" = fe514b00ec7df6b58cee1d7a94ea3c79db97e501
+          printf '%s %s\n' "$(git hash-object godot/scripts/experimental_features.gd)" godot/scripts/experimental_features.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = b285106250d572b8c116ffd0e15dffd77fa87626
+          printf '%s %s\n' "$(git hash-object godot/tools/build_web.py)" godot/tools/build_web.py >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/build_web.py)" = 20cefcf549dee2ccb92eb12132e252af0d6aa4b0
+          printf '%s %s\n' "$(git hash-object godot/tools/test_web.py)" godot/tools/test_web.py >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/test_web.py)" = 6933a8fe02506a7e967680a4463b7a44fcfc249a
+          printf '%s %s\n' "$(git hash-object godot/tools/install_godot_ci.sh)" godot/tools/install_godot_ci.sh >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s %s\n' "$(git hash-object godot/export_presets.cfg)" godot/export_presets.cfg >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/export_presets.cfg)" = 6b242bf82aca1108f26ad76d7e183cb523a0a0f1
+          printf '%s %s\n' "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" godot/assets/impact_fx/contact_chips.png.import >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          printf '%s %s\n' "$(git hash-object godot/VERSION)" godot/VERSION >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/VERSION)" = 81880c590f01f76d4221d5f642c7ca4c2f236172
+          printf '%s %s\n' "$(git hash-object godot/tools/test_garage_detail_flags_web.py)" godot/tools/test_garage_detail_flags_web.py >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/test_garage_detail_flags_web.py)" = 5466afbf9d11ac10282aa2f5bc16b93a55475425
+          printf '%s %s\n' "$(git hash-object godot/tools/verify_garage_web_flag_packed_helpers.py)" godot/tools/verify_garage_web_flag_packed_helpers.py >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/verify_garage_web_flag_packed_helpers.py)" = 9c98ab9f4b5cd7ab53068f85c8a0fc8fa065885c
+          printf '%s %s\n' "$(git hash-object godot/tools/run_garage_web_flag_review.inactive.sh)" godot/tools/run_garage_web_flag_review.inactive.sh >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/run_garage_web_flag_review.inactive.sh)" = 8771c78fd3bc9fb5bb0cf3886d0e38e444b481fa
+          git diff --binary HEAD -- > "$raw/workflow-before-tracked.patch"
+          git diff --binary --cached HEAD -- > "$raw/workflow-before-staged.patch"
+          git status --short --untracked-files=all > "$raw/workflow-before-status.txt"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code HEAD --
+      - name: Fresh actual full Web export, packed helper identity and real GUI/settings matrix
+        timeout-minutes: 42
+        shell: bash
+        run: bash godot/tools/run_garage_web_flag_review.inactive.sh
+      - name: Preserve actual raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: held-garage-web-flag-v046-raw
+          path: ${{ runner.temp }}/garage-web-flag-raw
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
