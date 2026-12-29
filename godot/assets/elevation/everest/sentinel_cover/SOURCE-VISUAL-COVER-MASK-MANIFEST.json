@@ -1,0 +1,39 @@
+{
+  "scope": "actual Sentinel-2 L2A derived source-class and authored inward feather weight; no albedo or physical terrain change",
+  "source_manifest_sha256": "955310267daf45c464e1b466c5ee3b4cca4d1cf1a7aa44ec3692667c53b6b5b3",
+  "source_item_id": "S2B_T45RVL_20251117T045240_L2A",
+  "source_notice": "Contains modified Copernicus Sentinel data (2025).",
+  "source_true_geographic_macro_DEM_unchanged": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "exact_size": [
+    769,
+    769
+  ],
+  "registered_post_pitch_m": 10.0,
+  "source_actual_class_resolution_m": 20,
+  "source_world_origin_xz_m": [
+    -3840.0,
+    -1920.0
+  ],
+  "source_world_extent_m": [
+    7680.0,
+    7680.0
+  ],
+  "shader_uv_formula": "((world_xz - vec2(-3840,-1920))/10.0 + vec2(0.5))/769.0; outside exact domain unchanged",
+  "RGB_hard_class": "R confirmed snow/ice; G confirmed nonvegetated bare-ground proxy; B other land cover; all black unknown; no alpha",
+  "RGB_weight_mask": "R/G authored inward 30m smoothstep distance inside actual confirmed class only. B other; black unknown. No source classification extrapolation, no unknown or other snow/bare weight. Edge padded outside as unknown.",
+  "exact_unknown_post_count": 180726,
+  "exact_unknown_zero_RGB_post_count": 180726,
+  "actual_snow_weight_min_max": [
+    66,
+    255
+  ],
+  "actual_bare_weight_min_max": [
+    66,
+    255
+  ],
+  "suggested_texture_import": "lossless RGB data/no alpha/no source_color; nearest class sampling with optional same-class feather; source resolution remains 20m classification, no invented detail",
+  "derived_files_sha256": {
+    "everest-sentinel-source-hard-class-rgb.png": "a95e2d19b730569120a907ba3806b59b8dbc868108f278c082ce8843ef3ba9b9",
+    "everest-sentinel-source-inward-weight-rgb.png": "41b4d36ab648b9ea6c91e2c6e949aeec702a3eb0d606ee727b53933318ea3568"
+  }
+}

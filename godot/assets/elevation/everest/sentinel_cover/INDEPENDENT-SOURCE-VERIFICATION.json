@@ -1,0 +1,66 @@
+{
+  "exact_actual_source_ranges_total_bytes": 15838575,
+  "all_original_compressed_blocks_verified": true,
+  "actual_source_UTM_world_grid_all_samples": 591361,
+  "actual_source_geographic_roundtrip_max_abs_deg": 1.7763568394002505e-14,
+  "actual_no_new_terrain_or_collision": true,
+  "actual_mask_classification_exact_independent": true,
+  "per_band": [
+    {
+      "band": "scl",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 152100,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 0.0
+    },
+    {
+      "band": "green",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 599076,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 5.960332760679421e-08
+    },
+    {
+      "band": "swir16",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 152100,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 5.915110068421825e-08
+    },
+    {
+      "band": "nir",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 599076,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 5.96021325627305e-08
+    },
+    {
+      "band": "red",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 599076,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 5.9603504576344335e-08
+    },
+    {
+      "band": "blue",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 599076,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 5.96044451572908e-08
+    },
+    {
+      "band": "snow",
+      "all_original_range_bytes_and_compressed_payload_sha_exact": true,
+      "exact_original_native_window_pixels": 152100,
+      "native_decode_readback_equal": true,
+      "geographic_sample_count": 591361,
+      "independent_resample_max_abs": 0.0
+    }
+  ]
+}

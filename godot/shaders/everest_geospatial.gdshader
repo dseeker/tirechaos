@@ -18,6 +18,11 @@ uniform bool survey_relief_visual=false;
 uniform sampler2D survey_relief_map:repeat_disable,filter_linear,hint_default_white;
 uniform bool survey_sun_occlusion=false;
 uniform float survey_shadow_end_m=420.0;
+// Native opt-in: actual Sentinel source class/weight RGB data, not albedo.
+// Same image with nearest class gate and linear inward-only feather.
+uniform bool sentinel_cover_visual=false;
+uniform sampler2D sentinel_cover_classes:repeat_disable,filter_nearest;
+uniform sampler2D sentinel_cover_weights:repeat_disable,filter_linear;
 varying vec3 world_p;
 varying vec3 world_n;
 varying vec3 geology;
@@ -47,6 +52,27 @@ vec3 project_color(sampler2D tx,vec3 p,vec3 w,float angle){
 vec2 project_normal(sampler2D tx,vec2 uv,float angle){
  return rot2(texture(tx,rot2(uv,angle)).xy*2.0-1.0,-angle);
 }
+float sentinel_visual_exposed(float exposed,vec2 xz,float slope) {
+ if(!sentinel_cover_visual)return exposed;
+ vec2 p=xz-vec2(-3840.0,-1920.0);
+ if(any(lessThan(p,vec2(0.0)))||any(greaterThan(p,vec2(7680.0))))return exposed;
+ // Exact 769 source resampled posts, 10m registration; actual class
+ // source20m. No source classification extrapolation into unknown.
+ vec2 uv=(p/10.0+vec2(.5))/769.0;
+ vec3 klass=texture(sentinel_cover_classes,uv).rgb;
+ if(klass.r>.10){
+  float w=clamp(texture(sentinel_cover_weights,uv).r,0.0,1.0);
+  // Confirmed snow/ice cover influences only moderate/gentle faces.
+  // Steep true geographic cliffs remain the original material mixture.
+  float guard=1.0-smoothstep(.15,.55,slope);
+  return exposed*(1.0-.60*w*guard);
+ }
+ if(klass.g>.10){
+  float w=clamp(texture(sentinel_cover_weights,uv).g,0.0,1.0);
+  return mix(exposed,max(exposed,.78),.55*w);
+ }
+ return exposed;
+}
 void fragment(){
  vec3 n=normalize(world_n);
  vec3 w=pow(abs(n),vec3(3.0));w/=max(w.x+w.y+w.z,0.001);
@@ -74,6 +100,7 @@ void fragment(){
   ridge_rock*=1.0-0.34*valley*(1.0-steep);
   exposed=clamp(max(exposed,ridge_rock*(0.78+0.22*regional)),0.0,0.97);
  }
+ exposed=sentinel_visual_exposed(exposed,xz,slope);
  float drift=clamp(valley*(1.0-steep)*(0.60+0.25*regional)+(1.0-wind)*0.16,0.0,0.95);
  float crust=high*wind*(0.35+0.65*ridge)*(1.0-exposed);
  float scree=clamp(0.12+0.26*weather+0.43*moraine+0.20*valley*(1.0-steep)-0.16*ridge,0.0,0.88);

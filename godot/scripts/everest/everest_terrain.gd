@@ -3,6 +3,7 @@ extends Node3D
 ## Real-scale GLO-30 prototype: 1 Godot unit = 1 metre. +X east, +Z south.
 ## Height queries are sampled from the same exact triangles as near collision.
 const DEM=preload("res://assets/elevation/everest/everest_dem_30m.tres")
+const SentinelCover=preload("res://scripts/everest/everest_sentinel_cover.gd")
 const CHUNK_CELLS:=32
 const CHUNK_M:=960.0
 const CHUNKS:=8
@@ -23,6 +24,7 @@ var geology_colors:=PackedColorArray()
 ## Opt-in native appearance, never used for collision or geographic height.
 const SURVEY_RELIEF_FLAG:="--everest-survey-relief"
 var survey_relief_visual:=false
+var sentinel_cover_visual:=false
 
 func set_survey_sun_occlusion(enabled:bool)->void:
 	if is_instance_valid(visual_material) and survey_relief_visual:
@@ -43,6 +45,7 @@ func build()->void:
 			geology_colors[iz*DEM.dimensions.x+ix]=EverestMaterialCoverage.shape_at(DEM,ix,iz)
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/everest_geospatial.gdshader")
+	sentinel_cover_visual=SentinelCover.install(visual_material)
 	if survey_relief_visual:
 		visual_material.set_shader_parameter("survey_relief_visual",true)
 		visual_material.set_shader_parameter("survey_relief_map",load("res://assets/elevation/everest/everest_survey_relief.png"))
