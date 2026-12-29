@@ -1,0 +1,32 @@
+[
+  {
+    "actual_glb_sha256": "fd8e3a8556259b47e20344c517647519c0b343ec19bfb9847a2977c3f1c04aee",
+    "actual_measured_height_exact": true,
+    "actual_mesh_size_m": [
+      199.5,
+      30.97998046875,
+      199.5
+    ],
+    "actual_metric_measured_vertex_count": 41594,
+    "actual_open_surface_edges_valid": true,
+    "actual_source_boundary_count": 1596,
+    "actual_source_boundary_sha256": "f98609f58f02b2fe8f4da1e18b89c1fb07b42ce6963d4dd72f4ab5d45a9032ce",
+    "name": "gorner-actual-open-ice-metric-lod-2.glb",
+    "normal_length_max_abs_error": 5.960464477539063e-08
+  },
+  {
+    "actual_glb_sha256": "7283842ff6511572a790b45b349df5e8af1f29d06b0d27b66a877ad81a828727",
+    "actual_measured_height_exact": true,
+    "actual_mesh_size_m": [
+      199.5,
+      30.9501953125,
+      199.5
+    ],
+    "actual_metric_measured_vertex_count": 11594,
+    "actual_open_surface_edges_valid": true,
+    "actual_source_boundary_count": 1596,
+    "actual_source_boundary_sha256": "f98609f58f02b2fe8f4da1e18b89c1fb07b42ce6963d4dd72f4ab5d45a9032ce",
+    "name": "gorner-actual-open-ice-metric-lod-4.glb",
+    "normal_length_max_abs_error": 5.960464477539063e-08
+  }
+]

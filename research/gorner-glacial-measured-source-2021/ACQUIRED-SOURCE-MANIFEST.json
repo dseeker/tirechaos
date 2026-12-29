@@ -1,0 +1,44 @@
+{
+  "actual_source_total_bytes": 15225831,
+  "files": {
+    "swissimage-dop10_2020_2628-1090_2_2056.tif": {
+      "actual_bytes": 147133,
+      "actual_meta": {
+        "accept_ranges": null,
+        "etag": "\"204a6bbb832dc038b93d515ba465f2eb-1\"",
+        "href": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2020_2628-1090/swissimage-dop10_2020_2628-1090_2_2056.tif",
+        "length": "147133",
+        "status": 200,
+        "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+      },
+      "sha256": "6b242910f4a495a5e5d1b9809c7930efc65e34229c17258738ec3a79d0e2d2ea"
+    },
+    "swissimage-dop10_2023_2628-1090_2_2056.tif": {
+      "actual_bytes": 149655,
+      "actual_meta": {
+        "accept_ranges": null,
+        "etag": "\"53155319f1228264f329c9284a359393-1\"",
+        "href": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2023_2628-1090/swissimage-dop10_2023_2628-1090_2_2056.tif",
+        "length": "149655",
+        "status": 200,
+        "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+      },
+      "sha256": "67266b24aa28306ac61312598189e3fc9c85f5696fe9cfb250aa2f615a2cd086"
+    },
+    "swisssurface3d-raster_2021_2628-1090_0.5_2056_5728.tif": {
+      "actual_bytes": 14929043,
+      "actual_meta": {
+        "accept_ranges": null,
+        "etag": "\"f508f86194dee5c9d31d0f04b4db434f-1\"",
+        "href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d-raster/swisssurface3d-raster_2021_2628-1090/swisssurface3d-raster_2021_2628-1090_0.5_2056_5728.tif",
+        "length": "14929043",
+        "status": 200,
+        "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+      },
+      "sha256": "9d25bbe63d91771c3bcd84271511e5e7ac3b1d70370cdd22db957c80dfd9440f"
+    }
+  },
+  "scope": "actual Swiss Gorner glacier source, representative geometry study only, not Everest geographic source",
+  "source": "Federal Office of Topography swisstopo; \u00a9 swisstopo",
+  "terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices"
+}

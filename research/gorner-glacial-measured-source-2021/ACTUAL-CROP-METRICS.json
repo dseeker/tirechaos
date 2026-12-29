@@ -1,0 +1,77 @@
+{
+  "source": "\u00a9 swisstopo; actual 2021 airborne LiDAR DSM, 2020/2023 orthos not simultaneous",
+  "actual_crop_extent_LV95": [
+    2628050,
+    1090750,
+    2628250,
+    1090950
+  ],
+  "actual_crop_DSM_shape": [
+    400,
+    400
+  ],
+  "actual_post_spacing_m": 0.5,
+  "actual_height_m": {
+    "minimum": 2462.89990234375,
+    "maximum": 2493.8798828125,
+    "relief": 30.97998046875
+  },
+  "actual_slope_deg": {
+    "0": 0.0,
+    "10": 7.744939992670759,
+    "50": 19.820161795495565,
+    "90": 40.692946821961506,
+    "95": 47.46714747196109,
+    "99": 58.409042774794216,
+    "100": 76.43332996683708
+  },
+  "actual_fraction_slope_gt30": 0.24204375,
+  "actual_fraction_slope_gt45": 0.06529375,
+  "actual_height_residual_after_gaussian_metric": {
+    "1": {
+      "p95_absolute_m": 0.44407566844513435,
+      "std_m": 0.21741863929605829,
+      "peak_to_peak_m": 3.380082914066861
+    },
+    "2": {
+      "p95_absolute_m": 0.7334379629735165,
+      "std_m": 0.35786958617427717,
+      "peak_to_peak_m": 4.720798449631275
+    },
+    "4": {
+      "p95_absolute_m": 1.1347431398338585,
+      "std_m": 0.553376577183645,
+      "peak_to_peak_m": 5.926976430231662
+    },
+    "8": {
+      "p95_absolute_m": 1.736874609265167,
+      "std_m": 0.8556353242658029,
+      "peak_to_peak_m": 8.713023886095016
+    },
+    "16": {
+      "p95_absolute_m": 2.300224991045729,
+      "std_m": 1.2003573656016657,
+      "peak_to_peak_m": 11.171519191846528
+    }
+  },
+  "actual_optical_source_RGB_stats": {
+    "2020": {
+      "rgb_median": [
+        202.0,
+        201.0,
+        201.0
+      ],
+      "mean_saturation": 0.0038053294903791523,
+      "source_classification_qualification": "visual source reference only; no spectral confidence or time-matched geometry UV"
+    },
+    "2023": {
+      "rgb_median": [
+        209.0,
+        208.0,
+        208.0
+      ],
+      "mean_saturation": 0.004486441976642439,
+      "source_classification_qualification": "visual source reference only; no spectral confidence or time-matched geometry UV"
+    }
+  }
+}

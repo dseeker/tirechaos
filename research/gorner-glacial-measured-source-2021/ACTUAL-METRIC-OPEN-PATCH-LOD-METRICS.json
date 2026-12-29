@@ -1,0 +1,68 @@
+[
+  {
+    "actual_measured_vertices": 41594,
+    "approx_inner_LOD_spacing_m": 1.0,
+    "boundary_sha256": "f98609f58f02b2fe8f4da1e18b89c1fb07b42ce6963d4dd72f4ab5d45a9032ce",
+    "glb_sha256": "fd8e3a8556259b47e20344c517647519c0b343ec19bfb9847a2977c3f1c04aee",
+    "glb_size_bytes": 1998196,
+    "mesh_vs_actual_source_grid_error_m": {
+      "0": 0.0,
+      "100": 1.5400390625,
+      "50": 0.0299072265625,
+      "95": 0.1998291015625,
+      "99": 0.41015625
+    },
+    "scope": "open source surface only; no collider, no geographic Everest or optical texture claim",
+    "source": "\u00a9 swisstopo; swissSURFACE3D Raster 2021 Gorner Glacier, Switzerland, DSM",
+    "source_crop_extent_LV95": [
+      2628050,
+      1090750,
+      2628250,
+      1090950
+    ],
+    "source_first_post_LV95": [
+      2628050.25,
+      1090949.75
+    ],
+    "source_interpolated_center_vertices": 398,
+    "source_local_axes": "X east, Y LN02 height above 2460m datum, Z south; real scale 1m/unit",
+    "source_post_spacing_m": 0.5,
+    "source_retained_boundary_posts": 1596,
+    "source_sha256": "9d25bbe63d91771c3bcd84271511e5e7ac3b1d70370cdd22db957c80dfd9440f",
+    "triangle_count": 82386,
+    "vertex_count": 41992
+  },
+  {
+    "actual_measured_vertices": 11594,
+    "approx_inner_LOD_spacing_m": 2.0,
+    "boundary_sha256": "f98609f58f02b2fe8f4da1e18b89c1fb07b42ce6963d4dd72f4ab5d45a9032ce",
+    "glb_sha256": "7283842ff6511572a790b45b349df5e8af1f29d06b0d27b66a877ad81a828727",
+    "glb_size_bytes": 548648,
+    "mesh_vs_actual_source_grid_error_m": {
+      "0": 0.0,
+      "100": 2.599853515625,
+      "50": 0.0849609375,
+      "95": 0.44744873046875,
+      "99": 0.8099365234375
+    },
+    "scope": "open source surface only; no collider, no geographic Everest or optical texture claim",
+    "source": "\u00a9 swisstopo; swissSURFACE3D Raster 2021 Gorner Glacier, Switzerland, DSM",
+    "source_crop_extent_LV95": [
+      2628050,
+      1090750,
+      2628250,
+      1090950
+    ],
+    "source_first_post_LV95": [
+      2628050.25,
+      1090949.75
+    ],
+    "source_interpolated_center_vertices": 199,
+    "source_local_axes": "X east, Y LN02 height above 2460m datum, Z south; real scale 1m/unit",
+    "source_post_spacing_m": 0.5,
+    "source_retained_boundary_posts": 1596,
+    "source_sha256": "9d25bbe63d91771c3bcd84271511e5e7ac3b1d70370cdd22db957c80dfd9440f",
+    "triangle_count": 21988,
+    "vertex_count": 11793
+  }
+]
