@@ -1,0 +1,498 @@
+{
+  "workflow_run": 52552426391,
+  "job": 162597957280,
+  "source_workflow_child": "36dde816ed28903f5d37891754956face8956e70",
+  "qa_source": "8a673d1eb5526c80c3a954000290943617e9b224",
+  "artifact": {
+    "id": 18158565673,
+    "bytes": 1391101,
+    "sha256": "0aa47a70d71a9a4bcf9a759bb612984c8a0ebccbb6199cc48729c380893cc5c8",
+    "entries": 71,
+    "zip_crc_all": true
+  },
+  "native_report_sha256": "70e0e0c91524b5fa5b5a2665a6e7c13dd11fcf9871456826f1ce1c61e500faa5",
+  "independent_report_sha256": "51d5f23263e83c7f9cedeb65863511305f317a84035708b572b8d82aa6332cdf",
+  "godot_log_sha256": "78d8ef7db3048ea7f97f7dfafe1d11651b848f62d49ede7ad627521c2cfb09b4",
+  "actual_selected_cpu_index": 0,
+  "actual_selected_cpu_name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "all_14_png_hashes_and_full_decode_exact": true,
+  "all_20_tracked_and_staged_patches_empty": true,
+  "all_import_parser_native_final_exit_zero": true,
+  "root_independent_pixel_witness": {
+    "counts": [
+      192,
+      15853,
+      192
+    ],
+    "repeat_drift_px": [
+      0,
+      0,
+      0
+    ],
+    "detail_true_ratio": 82.56770833333333,
+    "full_atlas_pixel_equal": true
+  },
+  "actual_report": {
+    "actual_native_window": true,
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "arm": "central",
+    "checks": 38,
+    "driver": "vulkan",
+    "engine": {
+      "build": "official",
+      "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+      "hex": 264192,
+      "major": 4,
+      "minor": 8,
+      "patch": 0,
+      "status": "stable",
+      "string": "4.8-stable (official)",
+      "timestamp": 0
+    },
+    "failures": 0,
+    "fixed_yaw_diagnostic": true,
+    "giant": {
+      "camera_forward": [
+        0,
+        0.0502124354243279,
+        -0.998738586902618
+      ],
+      "camera_fov": 46,
+      "camera_position": [
+        0,
+        1.64999997615814,
+        7.25
+      ],
+      "detail": false,
+      "full": {
+        "path": "04-giant-true-scale-full.png",
+        "sha256": "fc85693f6457cbec36dd9026f2dc8b562b1f1cfa556d5e550f24d06758f1030f",
+        "size": [
+          960,
+          540
+        ]
+      },
+      "item": "ultra_mining_truck",
+      "mesh_size": [
+        4.02709102630615,
+        4.02899980545044,
+        1.49500000476837
+      ],
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "size_label": "59/80R63  •  4.029 m diameter  •  4700.00 kg  •  1.495 m width  •  TRUE SCALE / FIXED EYE",
+      "studio": {
+        "path": "04-giant-true-scale-studio.png",
+        "sha256": "751c854fa5bbcc636119ff3e37fd9563f210dc54a40168424d4c5c83dcb40f7d",
+        "size": [
+          438,
+          337
+        ]
+      }
+    },
+    "renderer": "forward_plus",
+    "rows": [
+      {
+        "arm": "central",
+        "background": {
+          "path": "01-true-scale-diagnostic-background.png",
+          "sha256": "3f3db0143300cbbcb928a69592ec8c883e9b2f2262ec3e734736fc4938cfc382",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "camera_forward": [
+          0,
+          -0.195140466094017,
+          -0.98077529668808
+        ],
+        "camera_fov": 46,
+        "camera_position": [
+          0,
+          1.64999997615814,
+          7.25
+        ],
+        "design": 0,
+        "detail": false,
+        "fitting": 0,
+        "full": {
+          "path": "01-true-scale-full.png",
+          "sha256": "9f5c1bd4c305bf8cd96d14767ceea34b1aff3a0994a450b6000b361073703934",
+          "size": [
+            960,
+            540
+          ]
+        },
+        "item": "child_bike",
+        "label": "01-true-scale",
+        "logical_content_scale_size": [
+          1600,
+          900
+        ],
+        "mesh_size": [
+          0.414888888597488,
+          0.41499999165535,
+          0.0549999997019768
+        ],
+        "model_rotation": [
+          0,
+          0.471238911151886,
+          0
+        ],
+        "model_scale": [
+          1,
+          1,
+          1
+        ],
+        "projected_tire_bbox_studio": {
+          "position": [
+            208.248245239258,
+            156.451156616211
+          ],
+          "size": [
+            21.3107604980469,
+            24.3471527099609
+          ]
+        },
+        "restored": {
+          "path": "01-true-scale-diagnostic-restored.png",
+          "sha256": "2095e0a22fea49ae40481e6e7543bcf026b913713ea322def11ba2e5e202e81c",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "root_visible_rect": {
+          "position": [
+            0,
+            0
+          ],
+          "size": [
+            1600,
+            900
+          ]
+        },
+        "root_window_size": [
+          960,
+          540
+        ],
+        "size_label": "16x2.15 (55-305)  •  0.415 m diameter  •  0.36 kg  •  0.055 m width  •  TRUE SCALE / FIXED EYE",
+        "studio": {
+          "path": "01-true-scale-studio.png",
+          "sha256": "2095e0a22fea49ae40481e6e7543bcf026b913713ea322def11ba2e5e202e81c",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "studio_rect": {
+          "position": [
+            730,
+            335
+          ],
+          "size": [
+            438,
+            337.5
+          ]
+        },
+        "studio_viewport_size": [
+          438,
+          337
+        ]
+      },
+      {
+        "arm": "central",
+        "background": {
+          "path": "02-detail-diagnostic-background.png",
+          "sha256": "5e394345609bb6f6304c0f49549f2dfd87c81c397a1179f60701c0dd8fdaa2e6",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "camera_forward": [
+          0,
+          -0.0995037108659744,
+          -0.995037198066711
+        ],
+        "camera_fov": 46,
+        "camera_position": [
+          0,
+          0.289174377918243,
+          0.816743910312653
+        ],
+        "design": 0,
+        "detail": true,
+        "fitting": 0,
+        "full": {
+          "path": "02-detail-full.png",
+          "sha256": "7149d4dcb6f6e11ce3cfd587fa243161dc92061ed98d93b48bcca8f0280cd0f4",
+          "size": [
+            960,
+            540
+          ]
+        },
+        "item": "child_bike",
+        "label": "02-detail",
+        "logical_content_scale_size": [
+          1600,
+          900
+        ],
+        "mesh_size": [
+          0.414888888597488,
+          0.41499999165535,
+          0.0549999997019768
+        ],
+        "model_rotation": [
+          0,
+          0.471238911151886,
+          0
+        ],
+        "model_scale": [
+          1,
+          1,
+          1
+        ],
+        "projected_tire_bbox_studio": {
+          "position": [
+            111.855400085449,
+            55.2124824523926
+          ],
+          "size": [
+            197.248565673828,
+            233.065872192383
+          ]
+        },
+        "restored": {
+          "path": "02-detail-diagnostic-restored.png",
+          "sha256": "a285b774746a6b16c91f9a3dcce3c9f1975fe39d860ab8a017ee988979a7fe4d",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "root_visible_rect": {
+          "position": [
+            0,
+            0
+          ],
+          "size": [
+            1600,
+            900
+          ]
+        },
+        "root_window_size": [
+          960,
+          540
+        ],
+        "size_label": "16x2.15 (55-305)  •  0.415 m diameter  •  0.36 kg  •  0.055 m width  •  DETAIL VIEW / NOT SCALE COMPARABLE",
+        "studio": {
+          "path": "02-detail-studio.png",
+          "sha256": "a285b774746a6b16c91f9a3dcce3c9f1975fe39d860ab8a017ee988979a7fe4d",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "studio_rect": {
+          "position": [
+            730,
+            335
+          ],
+          "size": [
+            438,
+            337.5
+          ]
+        },
+        "studio_viewport_size": [
+          438,
+          337
+        ]
+      },
+      {
+        "arm": "central",
+        "background": {
+          "path": "03-restored-diagnostic-background.png",
+          "sha256": "3f3db0143300cbbcb928a69592ec8c883e9b2f2262ec3e734736fc4938cfc382",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "camera_forward": [
+          0,
+          -0.195140466094017,
+          -0.98077529668808
+        ],
+        "camera_fov": 46,
+        "camera_position": [
+          0,
+          1.64999997615814,
+          7.25
+        ],
+        "design": 0,
+        "detail": false,
+        "fitting": 0,
+        "full": {
+          "path": "03-restored-full.png",
+          "sha256": "bde9b20c3ec26c6b1940f5468c96762df357beb4ee308c919942c0af0385f868",
+          "size": [
+            960,
+            540
+          ]
+        },
+        "item": "child_bike",
+        "label": "03-restored",
+        "logical_content_scale_size": [
+          1600,
+          900
+        ],
+        "mesh_size": [
+          0.414888888597488,
+          0.41499999165535,
+          0.0549999997019768
+        ],
+        "model_rotation": [
+          0,
+          0.471238911151886,
+          0
+        ],
+        "model_scale": [
+          1,
+          1,
+          1
+        ],
+        "projected_tire_bbox_studio": {
+          "position": [
+            208.248245239258,
+            156.451156616211
+          ],
+          "size": [
+            21.3107604980469,
+            24.3471527099609
+          ]
+        },
+        "restored": {
+          "path": "03-restored-diagnostic-restored.png",
+          "sha256": "2095e0a22fea49ae40481e6e7543bcf026b913713ea322def11ba2e5e202e81c",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "root_visible_rect": {
+          "position": [
+            0,
+            0
+          ],
+          "size": [
+            1600,
+            900
+          ]
+        },
+        "root_window_size": [
+          960,
+          540
+        ],
+        "size_label": "16x2.15 (55-305)  •  0.415 m diameter  •  0.36 kg  •  0.055 m width  •  TRUE SCALE / FIXED EYE",
+        "studio": {
+          "path": "03-restored-studio.png",
+          "sha256": "2095e0a22fea49ae40481e6e7543bcf026b913713ea322def11ba2e5e202e81c",
+          "size": [
+            438,
+            337
+          ]
+        },
+        "studio_rect": {
+          "position": [
+            730,
+            335
+          ],
+          "size": [
+            438,
+            337.5
+          ]
+        },
+        "studio_viewport_size": [
+          438,
+          337
+        ]
+      }
+    ]
+  },
+  "official_independent_report": {
+    "arm": "central",
+    "renderer": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "technical_pass": true,
+    "visual_acceptance": false,
+    "metrics": [
+      {
+        "label": "01-true-scale",
+        "intrinsic_studio_size": [
+          438,
+          337
+        ],
+        "projected_tire_roi": [
+          208,
+          156,
+          230,
+          181
+        ],
+        "visible_silhouette_witness_px": 192,
+        "repeat_drift_px": 0,
+        "visible_fraction_of_studio": 0.0013007601317019633,
+        "threshold": 12
+      },
+      {
+        "label": "02-detail",
+        "intrinsic_studio_size": [
+          438,
+          337
+        ],
+        "projected_tire_roi": [
+          111,
+          55,
+          310,
+          289
+        ],
+        "visible_silhouette_witness_px": 15853,
+        "repeat_drift_px": 0,
+        "visible_fraction_of_studio": 0.10740078316599597,
+        "threshold": 12
+      },
+      {
+        "label": "03-restored",
+        "intrinsic_studio_size": [
+          438,
+          337
+        ],
+        "projected_tire_roi": [
+          208,
+          156,
+          230,
+          181
+        ],
+        "visible_silhouette_witness_px": 192,
+        "repeat_drift_px": 0,
+        "visible_fraction_of_studio": 0.0013007601317019633,
+        "threshold": 12
+      }
+    ],
+    "detail_to_true_visible_ratio": 82.56770833333333,
+    "true_scale_child_to_giant_height_ratio": 9.708433461358842,
+    "board_sha256": "c00c47e691a68d32be1baafa4afdcfec1dd436d33b80ff9f9fc129ceb445c852"
+  },
+  "visual_review": {
+    "readable_child_detail": true,
+    "true_scale_default_preserved": true,
+    "actual_giant_scale_honest": true,
+    "material_quality_approved": false,
+    "notes": "Actual native UI shows clearly readable child detail and fixed-eye giant. Dark low-contrast matte rubber, limited believable fine material detail and basic floor/studio lighting; transparent viewport DoF warning observed. No hardware/Web/physical controller claim. No automatic visual acceptance."
+  }
+}

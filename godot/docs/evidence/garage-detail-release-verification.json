@@ -1,0 +1,88 @@
+{
+  "base": "15a0b5ebff14b8da39f59de5697b0ecbb8f35e71",
+  "source_only_candidate": true,
+  "actual_prior_native_evidence_run": 52382981452,
+  "source_camera_change": "default control available; actual default view True Scale",
+  "actual_current_candidate_rendered_pixels": 0,
+  "actual_previous_original_material_only": true,
+  "direct_total_assertions": 2587,
+  "suites": {
+    "final-ui-960x540.log": {
+      "checks": 23,
+      "sha256": "f50bc56dbdbee4ca40103b27efc334ef5fc503d8a338fb655924082bdf2b1c6c"
+    },
+    "final-ui-1280x720.log": {
+      "checks": 23,
+      "sha256": "936e255bdb089af7b323180cc604a8990292dc7efba8a10b9e7440f3ba2385c6"
+    },
+    "final-ui-1920x810.log": {
+      "checks": 23,
+      "sha256": "f253c7d026090aa440ddcb14112d8cc0e6b0e59d69b948e9906abf64cae0902f"
+    },
+    "final-ui-negative.log": {
+      "checks": 4,
+      "sha256": "b134a426aeb1cead48332ca8d3e6e6a0d0472e0ef901fc6029b8d53c1052dae2"
+    },
+    "garage_detail_studio_geometry_qa.log": {
+      "checks": 675,
+      "sha256": "88c2072914ceee8e719dca7ca57f181746575dba2baffdb2abc2eeac7b384d4b"
+    },
+    "garage_fitting_actual_support_qa.log": {
+      "checks": 601,
+      "sha256": "e597fa8caa3f9be93300cf2da310d913e73d94693f0352a97b08394757366571"
+    },
+    "meta-final.log": {
+      "checks": 60,
+      "sha256": "d8ad8500a90da8e8df26ba95610c3dc307500a5ca14dce6a3289266b995e8dfc"
+    },
+    "career_garage_human_eye_qa": {
+      "checks_each": 110,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "career_garage_showroom_qa": {
+      "checks_each": 25,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "e0f3f7f8bcca6fcb84ae70eea0b96a71dd62589b33439bfb48f387e8705baa4d"
+    },
+    "career_customization_ui_qa": {
+      "checks_each": 24,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d"
+    },
+    "career_fitting_physics_qa": {
+      "checks_each": 28,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362"
+    },
+    "career_livery_progress_qa": {
+      "checks_each": 21,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "f65ff56c2bd32e237ae1776bc0aab08915f3eb1b332e3780e531732972cdedfd"
+    },
+    "navigation_focus_qa": {
+      "checks_each": 152,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14"
+    },
+    "career_garage_native_thumbnails_qa": {
+      "checks_each": 229,
+      "arms": 2,
+      "original_default_negative_exact": true,
+      "sha256": "365c3bf686aa6abe911fb36d8a42f8090744c5c442c1819359cce0d7adf07902"
+    }
+  },
+  "projection_rows": 180,
+  "support_rows": 120,
+  "max_floor_penetration_m": 0.0,
+  "minimum_detail_projection_margin_px": 10.182861328125,
+  "positive_scope": "Garage inspection only",
+  "old_defaults_exact": true,
+  "no_material_experiment": true
+}

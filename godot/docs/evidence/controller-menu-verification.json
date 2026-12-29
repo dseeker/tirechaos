@@ -1,0 +1,1244 @@
+{
+  "base": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+  "base_tree": "f0dfc23c5b1aea87c94ce9bf847088a9351a5d39",
+  "original_mode_navigation_blob": "e3ac5ed2a12ac6786071f57a45e1f9b6bd915053",
+  "candidate_mode_navigation_blob": "b6d1fc280584341c089a4d9e4ecb4759c965a3b7",
+  "project_input_map_blob_unchanged": "ea29b8f6ef9dd252b7752f0157e5d4985cf7238f",
+  "source_only": true,
+  "actual_headless_total_checks": 1502,
+  "suites": {
+    "original.log": {
+      "checks": 168,
+      "sha256": "1e4f8876cce2f176345006259e7af65b0804423637b3265786f59661641af313"
+    },
+    "final-all-active.log": {
+      "checks": 168,
+      "sha256": "01909309b7743d74c1be058fff547b45a562f7b303ef0e11f97540e706c41fbe"
+    },
+    "final-all-default.log": {
+      "checks": 168,
+      "sha256": "9b564554ba05eda13a06894306cd8901e79ce399efcd54b7bdc92a3ec4d0a955"
+    },
+    "final-all-negative.log": {
+      "checks": 168,
+      "sha256": "9b564554ba05eda13a06894306cd8901e79ce399efcd54b7bdc92a3ec4d0a955"
+    },
+    "final-nested-active.log": {
+      "checks": 31,
+      "sha256": "869cff88ab401540da0ecee5530ff850c24414cafa64bc649159fec9cdf809a3"
+    },
+    "final-nested-original.log": {
+      "checks": 30,
+      "sha256": "84ef0e33bbfee229d87775551440f34fb71480b969e2157d10c848122008a5af"
+    },
+    "final-nested-default.log": {
+      "checks": 30,
+      "sha256": "84ef0e33bbfee229d87775551440f34fb71480b969e2157d10c848122008a5af"
+    },
+    "final-nested-negative.log": {
+      "checks": 30,
+      "sha256": "84ef0e33bbfee229d87775551440f34fb71480b969e2157d10c848122008a5af"
+    },
+    "launch-active.log": {
+      "checks": 20,
+      "sha256": "c10019789054d14b2234c4884e80d0cd24cd6d575a63b715b4eae297027145e1"
+    },
+    "launch-original.log": {
+      "checks": 20,
+      "sha256": "932b353002a40d8653dcf9b1330a56f4e9382944f20e8c1d9f92d29cf84d4cb5"
+    },
+    "launch-default.log": {
+      "checks": 20,
+      "sha256": "932b353002a40d8653dcf9b1330a56f4e9382944f20e8c1d9f92d29cf84d4cb5"
+    },
+    "launch-negative.log": {
+      "checks": 20,
+      "sha256": "932b353002a40d8653dcf9b1330a56f4e9382944f20e8c1d9f92d29cf84d4cb5"
+    },
+    "explore-active.log": {
+      "checks": 10,
+      "sha256": "82c83a96a95abcaf5fbd4ccc78f749f6a02c9877f6b006906224bd4335df4391"
+    },
+    "explore-negative.log": {
+      "checks": 10,
+      "sha256": "82c83a96a95abcaf5fbd4ccc78f749f6a02c9877f6b006906224bd4335df4391"
+    },
+    "final-navigation_focus_qa-active.log": {
+      "checks": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14"
+    },
+    "final-navigation_input_interruption_probe-active.log": {
+      "checks": 51,
+      "sha256": "74b223b3cee18899df0ba9e3d48391951de83106aaa14ceb49754d34679a37e4"
+    },
+    "final-navigation_focus_qa-default.log": {
+      "checks": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14"
+    },
+    "final-navigation_input_interruption_probe-default.log": {
+      "checks": 51,
+      "sha256": "5ddc4efeebad794888b0ea7246b0ff0c6d2fe962116dc4320ffe6ab0448879ec"
+    },
+    "final-navigation_focus_qa-negative.log": {
+      "checks": 152,
+      "sha256": "f28c063c9e4c745e80d94d5c43fbc74dc2d0f1a6d9a856fec784671deeb80e14"
+    },
+    "final-navigation_input_interruption_probe-negative.log": {
+      "checks": 51,
+      "sha256": "33fcd1bdd7072b16dbd2c0222dcccec84fbe28e287d5343c86a160f318e64173"
+    }
+  },
+  "actual_mode_witness_canonical": {
+    "original": [
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "before": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "path": "res://scenes/avalanche.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_bowling.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_curling.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "launches": 0,
+          "running": false
+        },
+        "before": {
+          "launches": 0,
+          "running": false
+        },
+        "path": "res://scenes/chaos_creator.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "before": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "path": "res://scenes/tire_lab.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/dizzy_derby.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/ring_toss.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_golf.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/avalanche_artist.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/speed_demon.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent_explore.tscn"
+      }
+    ],
+    "active": [
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "before": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "path": "res://scenes/avalanche.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_bowling.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_curling.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "launches": 0,
+          "running": false
+        },
+        "before": {
+          "launches": 0,
+          "running": false
+        },
+        "path": "res://scenes/chaos_creator.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "before": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "path": "res://scenes/tire_lab.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/dizzy_derby.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/ring_toss.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_golf.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/avalanche_artist.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/speed_demon.tscn"
+      },
+      {
+        "A_resume": true,
+        "A_same_mode": true,
+        "A_settings_return": true,
+        "B_hub": true,
+        "B_pause": true,
+        "B_settings": true,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent_explore.tscn"
+      }
+    ],
+    "default": [
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "before": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "path": "res://scenes/avalanche.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_bowling.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_curling.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "launches": 0,
+          "running": false
+        },
+        "before": {
+          "launches": 0,
+          "running": false
+        },
+        "path": "res://scenes/chaos_creator.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "before": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "path": "res://scenes/tire_lab.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/dizzy_derby.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/ring_toss.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_golf.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/avalanche_artist.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/speed_demon.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent_explore.tscn"
+      }
+    ],
+    "negative": [
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "before": {
+          "active": [],
+          "phase": "PLANNING",
+          "score_base": 0,
+          "score_final": 0
+        },
+        "path": "res://scenes/avalanche.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_bowling.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "bowling_score": 0,
+          "curling_score": [
+            0,
+            0
+          ],
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_curling.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "launches": 0,
+          "running": false
+        },
+        "before": {
+          "launches": 0,
+          "running": false
+        },
+        "path": "res://scenes/chaos_creator.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "before": {
+          "active": false,
+          "attempt": 1,
+          "outcome": "READY",
+          "score": 0
+        },
+        "path": "res://scenes/tire_lab.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/dizzy_derby.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/ring_toss.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/tire_golf.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/avalanche_artist.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "before": {
+          "active": "TrialBodies:<Node3D>",
+          "score": 0,
+          "shot": 0,
+          "state": 0
+        },
+        "path": "res://scenes/speed_demon.tscn"
+      },
+      {
+        "A_resume": false,
+        "A_same_mode": false,
+        "A_settings_return": false,
+        "B_hub": false,
+        "B_pause": false,
+        "B_settings": false,
+        "after": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "before": {
+          "campaign_score": 0,
+          "shots": 5,
+          "stage_score": 0,
+          "state": "READY"
+        },
+        "path": "res://scenes/descent_explore.tscn"
+      }
+    ]
+  },
+  "actual_blocked actions": {
+    "original": 72,
+    "active": 0,
+    "default": 72,
+    "negative": 72
+  },
+  "actual_legal_launch_witness": {
+    "active": [
+      {
+        "active": true,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_curling.tscn",
+        "power": 3.25,
+        "shot": 1,
+        "state": 1
+      },
+      {
+        "active": true,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_golf.tscn",
+        "power": 2.5,
+        "shot": 1,
+        "state": 1
+      }
+    ],
+    "original": [
+      {
+        "active": false,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_curling.tscn",
+        "power": 3.25,
+        "shot": 1,
+        "state": 1
+      },
+      {
+        "active": false,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_golf.tscn",
+        "power": 2.5,
+        "shot": 1,
+        "state": 1
+      }
+    ],
+    "default": [
+      {
+        "active": false,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_curling.tscn",
+        "power": 3.25,
+        "shot": 1,
+        "state": 1
+      },
+      {
+        "active": false,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_golf.tscn",
+        "power": 2.5,
+        "shot": 1,
+        "state": 1
+      }
+    ],
+    "negative": [
+      {
+        "active": false,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_curling.tscn",
+        "power": 3.25,
+        "shot": 1,
+        "state": 1
+      },
+      {
+        "active": false,
+        "aim": 0.0,
+        "camera": 0,
+        "offset": 0.0,
+        "path": "res://scenes/tire_golf.tscn",
+        "power": 2.5,
+        "shot": 1,
+        "state": 1
+      }
+    ]
+  },
+  "nested_original_default_negative_byte_exact": true,
+  "old_focus_logs_exact": true,
+  "hud_interruption_state_camera_modal_shot_canonical_equal": true,
+  "hud_actual_time_elapsed_and_quantized_power_can_vary": true,
+  "actual_native_web_or_hardware_claim": false,
+  "no_gameplay_action_remap": true,
+  "no_material_or_detail_or_challenge_composition": true
+}

@@ -1,0 +1,195 @@
+{
+  "formal_base": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+  "formal_base_tree": "f0dfc23c5b1aea87c94ce9bf847088a9351a5d39",
+  "direct_candidate": "3777a90671cc53b3d7f7ea4b50224ee9bceb36c9",
+  "clean_three_way_overlap": "career_garage.gd",
+  "actual_merged_garage_blob": "b8083d6a1efabffbf201161a6ddbb2d40026880a",
+  "same_source_unchanged_timing_hud": "36300732b0cf4e58254c660ddecf254607fd32d8",
+  "same_source_unchanged_camera": "30cfa2c8c1761d2ad2c1e2cdb37a1d07d118d966",
+  "exact_source_version": "dff2b2f8921d5aa02b80d53e602b15fd9e216f72",
+  "same_source_unchanged_campaign_runner": "dcf2d1d220608b42064d401eaa87e3aa17827e11",
+  "actual_headless_total_checks": 1825,
+  "suites": {
+    "garage_route_context_qa-default": {
+      "checks": 48,
+      "sha256": "4f6bb1bcec98bf16a7fb3446ae01d44d06dd34ad1bca8e5b53e498a4f82ae2eb"
+    },
+    "navigation_input_interruption_probe-default": {
+      "checks": 51,
+      "sha256": "f7e4bccca1daff06d9eb57560ac4c7e266ee153177be3c9a94a69a4d3a0d59fb"
+    },
+    "garage_detail_view_ui_qa-default": {
+      "checks": 23,
+      "sha256": "936e255bdb089af7b323180cc604a8990292dc7efba8a10b9e7440f3ba2385c6"
+    },
+    "career_garage_human_eye_qa-default": {
+      "checks": 110,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "career_customization_ui_qa-default": {
+      "checks": 24,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d"
+    },
+    "career_fitting_physics_qa-default": {
+      "checks": 28,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362"
+    },
+    "garage_route_context_qa-negative": {
+      "checks": 48,
+      "sha256": "9910b023aaae945890d7065397fc85b6aab4cda1445867822265f19549743f8e"
+    },
+    "navigation_input_interruption_probe-negative": {
+      "checks": 51,
+      "sha256": "1adbb3f0a8a758087e3c175cfbf2b32c8f0dff24d8cf8fc7f56b5d5dc4f29028"
+    },
+    "garage_detail_view_ui_qa-negative": {
+      "checks": 4,
+      "sha256": "b134a426aeb1cead48332ca8d3e6e6a0d0472e0ef901fc6029b8d53c1052dae2"
+    },
+    "career_garage_human_eye_qa-negative": {
+      "checks": 110,
+      "sha256": "728743ba9b59006778ed049d09050008a1cb2189085d26499de433014c8dde5c"
+    },
+    "career_customization_ui_qa-negative": {
+      "checks": 24,
+      "sha256": "964e29c1345ec04fc9a1dff1fa391c719486c2b3ddfe8af86abfd41751d1398d"
+    },
+    "career_fitting_physics_qa-negative": {
+      "checks": 28,
+      "sha256": "0a260b3b094eafa0b4fc0e1c613d69e0c823629eb674614cdc39fdc021964362"
+    },
+    "garage_detail_studio_geometry_qa": {
+      "checks": 675,
+      "direct_complete_log_exact": true,
+      "sha256": "88c2072914ceee8e719dca7ca57f181746575dba2baffdb2abc2eeac7b384d4b"
+    },
+    "garage_fitting_actual_support_qa": {
+      "checks": 601,
+      "direct_complete_log_exact": true,
+      "sha256": "e597fa8caa3f9be93300cf2da310d913e73d94693f0352a97b08394757366571"
+    }
+  },
+  "route_exact_json_default_negative": [
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 0,
+      "next_stage": 0,
+      "note": "LIVE: CLEAN CAREER / IRISH MEADOWS  \u2022  NEXT: CLEAN CAREER / IRISH MEADOWS  \u2022  CLEAN TOUR \u2022 Mastery unlocked. Clean runs use stock fitting.",
+      "rows": [
+        "Irish Meadows   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713  \u00b7  RECOMMENDED",
+        "Highland Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Dolomite Descent   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Caldera Run   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Swiss Alps   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713",
+        "Everest   \u2605\u2605\u2605  \u00b7  10 HITS / 0 KM/H  \u00b7  10-HIT \u2713"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "clean"
+    },
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 1,
+      "next_stage": 0,
+      "note": "LIVE: CLEAN CAREER / IRISH MEADOWS  \u2022  NEXT: MASTERY REPLAY / IRISH MEADOWS  \u2022  MASTERY \u2022 6 / 10 equips earned \u2022 car+ only \u2022 select one in launch controls.",
+      "rows": [
+        "Irish Meadows   \u2606\u2606\u2606  \u00b7  RECOMMENDED",
+        "Highland Run   \u2606\u2606\u2606",
+        "Dolomite Descent   \u2606\u2606\u2606",
+        "Caldera Run   \u2606\u2606\u2606",
+        "Swiss Alps   \u2606\u2606\u2606",
+        "Everest   \u2606\u2606\u2606"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "mastery"
+    },
+    {
+      "live_mode": 0,
+      "live_stage": 0,
+      "load_calls": 0,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: CLEAN CAREER / IRISH MEADOWS  \u2022  NEXT: PRACTICE / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Load Mountain applies selection.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  CLEAN TOUR SUGGESTION",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "pending-practice"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: PRACTICE / DOLOMITE DESCENT  \u2022  NEXT: PRACTICE / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Load Mountain applies selection.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  CLEAN TOUR SUGGESTION",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "live-practice"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: PRACTICE / DOLOMITE DESCENT  \u2022  NEXT: PRACTICE / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Load Mountain applies selection.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  CLEAN TOUR SUGGESTION",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "reopened"
+    },
+    {
+      "live_mode": 2,
+      "live_stage": 2,
+      "load_calls": 1,
+      "next_mode": 2,
+      "next_stage": 2,
+      "note": "LIVE: DEV SANDBOX / DOLOMITE DESCENT  \u2022  NEXT: DEV SANDBOX / DOLOMITE DESCENT  \u2022  NO AWARDS OR RECORDS. Type CHAOSDEV here to restore your real career.",
+      "rows": [
+        "Irish Meadows   \u00b7  NO RECORDS  \u00b7  SUGGESTED START",
+        "Highland Run   \u00b7  NO RECORDS",
+        "Dolomite Descent   \u00b7  NO RECORDS",
+        "Caldera Run   \u00b7  NO RECORDS",
+        "Swiss Alps   \u00b7  NO RECORDS",
+        "Everest   \u00b7  NO RECORDS"
+      ],
+      "save_sha256": "88ad5dd39825c45d05ff679b175e4f6f40d6d85858fcc69d234e7a56be1dce1b",
+      "selected": "child_bike",
+      "step": "developer-sandbox"
+    }
+  ],
+  "hud_exact_state_shot_camera_and_modal_rows": 18,
+  "hud_timing_variation": "Elapsed charge differs with actual UI clock; settings case sampled 5 vs 5.25 displayed power, each held input remains same after cancel; all modal/camera/state/shot fields invariant, no unintended launches. All 51 checks each arm green.",
+  "prior_geometry_logs_exact": true,
+  "prior_user_ui_logs_exact": true,
+  "no_material_experiment": true,
+  "actual_candidate_native_pixels": 0,
+  "unpromoted": true
+}
