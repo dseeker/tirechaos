@@ -1,0 +1,150 @@
+name: Held v046 current projected shadow tiny actual Web raster QA
+# INACTIVE: unique branch push only, independent tiny fixture, never full game.
+on:
+  push:
+    branches:
+      - godot/future-v046-web-current-projected-shadow-tiny-qa-20261229
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-current-projected-shadow-tiny-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QA_SOURCE: 450d7a833a2447bc7c1ca1f26b9299c6af3d649f
+  QA_TREE: 63c4b5dbedab9ee2b1bbe98f9437fc80d1ecb96a
+  QA_GODOT_TREE: a9f7e82d76af6e724aaa8ae4428f9d5e4eaeda09
+  QA_BRANCH: refs/heads/godot/future-v046-web-current-projected-shadow-tiny-qa-20261229
+  QA_WORKFLOW: .github/workflows/future-v046-web-current-projected-shadow-tiny-qa.yml
+  PLAYWRIGHT_VERSION: 1.62.0
+  CHROME_VERSION: 151.0.7922.34
+jobs:
+  tiny-actual-web:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-web-current-projected-shadow-tiny-qa-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Prepare isolated tiny actual evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-v046-current-shadow-tiny-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/logs" "$ROOT/engine"
+          printf '%s\n' "TC_ROOT=$ROOT" "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" "PLAYWRIGHT_BROWSERS_PATH=$ROOT/playwright-browsers" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact workflow-only event child and approved tiny source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$QA_SOURCE:godot")" = "$QA_GODOT_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/logs/event-child-identity.txt"
+          git checkout --detach "$QA_SOURCE"
+          cat > "$TC_ROOT/logs/source-pins.txt" <<'PINS'
+          godot/scripts/web_stable_ground_shadows.gd c8b75252f65f79ad940243458ba6d763fa940df6
+          godot/scripts/web_temporal_shadow_contribution_qa.gd a43af6dbcbf11c6a735a38f7de409ddfff8b9ac9
+          godot/shaders/web_projected_ground_shadow.gdshader 679d9a474c4a2620726146bc5669f91209e1a5f5
+          godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          godot/tools/test_web_current_projected_shadow_raster.py 14c6aa08fb035c1512108160a226513a146984f2
+          godot/tools/test_web_current_projected_shadow_raster_validator.py befc812bcf68a5f0db7c396681bdd54ab0e7d395
+          godot/tools/web_current_projected_shadow_tiny_raster.py b8e51a1c1441cabe38ed22f073804360afac5433
+          PINS
+          while read -r path digest; do test "$(git hash-object "$path")" = "$digest"; done < "$TC_ROOT/logs/source-pins.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/pre-source-status-all.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/pre-source-tracked.patch"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          python3 -m py_compile godot/tools/{test_web_current_projected_shadow_raster,test_web_current_projected_shadow_raster_validator,web_current_projected_shadow_tiny_raster}.py
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact verified editor and templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$TC_ROOT/logs/install.log"
+          test "$("$GODOT_CI_BIN/godot" --version)" = 4.8.stable.official.6b1d9928d
+      - name: Extract exact verified Web engine files from official template
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee "$TC_ROOT/logs/tiny-engine-extraction.log"
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          root=Path(os.environ["TC_ROOT"])
+          template=Path(os.environ["XDG_DATA_HOME"])/"godot/export_templates/4.8.stable/web_nothreads_release.zip"
+          expected={
+              "index.js":"c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16",
+              "index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0",
+              "index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9",
+              "index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"}
+          with zipfile.ZipFile(template) as z:
+              assert z.testzip() is None
+              members={}
+              for item in z.infolist():
+                  if item.is_dir() or not item.filename.endswith((".js",".wasm")):continue
+                  b=z.read(item);h=hashlib.sha256(b).hexdigest()
+                  for output,digest in expected.items():
+                      if h!=digest:continue
+                      assert output not in members,"ambiguous actual exact engine member"
+                      members[output]={"member":item.filename,"sha256":h,"bytes":len(b)}
+                      (root/"engine"/output).write_bytes(b)
+              assert set(members)==set(expected),("actual pinned template member mismatch",members)
+          result={"actual_template_sha256":hashlib.sha256(template.read_bytes()).hexdigest(),"actual_template_crc_passed":True,"actual_members":members}
+          (root/"logs"/"engine-provenance.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Install exact pinned software Browser
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$TC_ROOT/venv"
+          "$TC_ROOT/venv/bin/pip" install "playwright==$PLAYWRIGHT_VERSION" "Pillow==13.0.0" 2>&1 | tee "$TC_ROOT/logs/pip-install.log"
+          "$TC_ROOT/venv/bin/pip" freeze > "$TC_ROOT/logs/pip-freeze.txt"
+          "$TC_ROOT/venv/bin/python" -m playwright install --only-shell chromium 2>&1 | tee "$TC_ROOT/logs/browser-install.log"
+          mapfile -t browsers < <(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name chrome-headless-shell -perm -111 | sort)
+          test "${#browsers[@]}" = 1
+          CHROME="${browsers[0]}"
+          "$CHROME" --version | tee "$TC_ROOT/logs/browser-version.txt"
+          grep -F "$CHROME_VERSION" "$TC_ROOT/logs/browser-version.txt"
+          sha256sum "$CHROME" | cut -d' ' -f1 > "$TC_ROOT/logs/browser-binary-sha256.txt"
+          printf '%s\n' "TC_CHROME=$CHROME" >> "$GITHUB_ENV"
+      - name: Strict tiny projected shadow source verifier (synthetic only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$TC_ROOT/venv/bin/python" -m unittest discover -s godot/tools -p test_web_current_projected_shadow_raster_validator.py -v 2>&1 | tee "$TC_ROOT/logs/source-validator.log"
+      - name: Actual tiny native API and independent three Web raster arms
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          timeout --signal=TERM --kill-after=10 180 "$TC_ROOT/venv/bin/python" godot/tools/test_web_current_projected_shadow_raster.py \
+            --godot "$GODOT_CI_BIN/godot" --engine-dir "$TC_ROOT/engine" --browser "$TC_CHROME" --out "$TC_ROOT/result" 2>&1 | tee "$TC_ROOT/logs/tiny-actual.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/tiny-actual-exit.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-source-status-all.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/post-source-tracked.patch"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          while read -r path digest; do test "$(git hash-object "$path")" = "$digest"; done < "$TC_ROOT/logs/source-pins.txt"
+          test "$status" = 0
+          test -f "$TC_ROOT/result/summary.json"
+      - name: Retain every actual tiny arm and logs even RED
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: v046-current-projected-shadow-tiny-actual-${{ github.run_id }}
+          path: |
+            ${{ env.TC_ROOT }}/logs
+            ${{ env.TC_ROOT }}/result
+          if-no-files-found: warn
+          retention-days: 7
