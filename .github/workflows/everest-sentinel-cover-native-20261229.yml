@@ -1,0 +1,264 @@
+name: Isolated Everest geographic material cover native matched inspection
+# One separately approved workflow-only child; no main, dispatch, Pages or release.
+on:
+  push:
+    branches:
+      - godot/future-everest-sentinel-cover-native-run-20261229
+permissions:
+  contents: read
+concurrency:
+  group: everest-sentinel-cover-native-20261229
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: '6eaa89e2616460fe2ea82b68b7216ea080ae8f00'
+  EXACT_TREE: 'c4ec53478137c219e7bdae5fb64a844b0af88598'
+  WORKFLOW_PATH: .github/workflows/everest-sentinel-cover-native-20261229.yml
+
+jobs:
+  geographic-cover-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-everest-sentinel-cover-native-run-20261229' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Initialize isolated raw evidence
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence";mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+
+      - name: Verify exact geographic source ancestry and actual physical route evidence
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence"
+          exec > >(tee "$raw/provenance.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-everest-sentinel-cover-native-run-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = c9ae91d509ad8a6ca140d55dc85fcfd8af04aa58
+          test "$(git rev-parse HEAD~2^{tree})" = f2782d9fcbc1713dbf259559636e1204da7a6074
+          test "$(git rev-parse HEAD~3)" = 2d53d1e9aca160c4425a3b10daec97cad97fc634
+          test "$(git rev-parse HEAD~3^{tree})" = 0cb5fa387ed5e584058e8c17895ff7b795ac5635
+          test "$(git rev-parse HEAD~4)" = a03888ca39db3a1d408dfcca55c02ece1f3dced8
+          test "$(git rev-parse HEAD~4^{tree})" = f0dfc23c5b1aea87c94ce9bf847088a9351a5d39
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$WORKFLOW_PATH")"
+          # Exact current source, fixture, historical source/physical witnesses and engine inputs.
+          for entry in \
+            'docs/Everest_Sentinel_Source_Cover_Review.md b9c16e1450b30a30faecec84ab037c23e370c472' \
+            'godot/assets/elevation/everest/NOTICES.txt 1ba67fabe469b21e5fafc092b2dc4a0ad310500e' \
+            'godot/assets/elevation/everest/sentinel_cover/INDEPENDENT-SOURCE-VERIFICATION.json 3f8f9448fe567998d4864321c696d969bb3cb83a' \
+            'godot/assets/elevation/everest/sentinel_cover/SOURCE-VISUAL-COVER-MASK-MANIFEST.json 22036c775c1575da55898d2cc82e9a0fa39c92a9' \
+            'godot/assets/elevation/everest/sentinel_cover/cover_weight_rgb.res cd04ef9a4d4c2a89372949abf35850a5ef0258c1' \
+            'godot/scripts/everest/everest_sentinel_cover.gd 38726a9e5c29371beae7b5b28cbb1e15468aad5a' \
+            'godot/scripts/everest/everest_terrain.gd 28b9254600b5f67ae3324ff9488cdd00b4f59e4a' \
+            'godot/scripts/experimental_features.gd ecbbaa71466976a2f751867305e59e615e1242e5' \
+            'godot/shaders/everest_geospatial.gdshader 6b5552bc96d2603eb4b38fc456ca8afc29897bd5' \
+            'godot/tests/compare_everest_sentinel_cover_source_routes.py 31bb67a36ee20934148ce5f40d36157898f60cb4' \
+            'godot/tests/everest_sentinel_cover_source_route_qa.gd be3b9b69b518a39b53ea7ce2a51bd40f9f4925b8' \
+            'godot/tests/source_evidence/everest_sentinel_prior_actual_route_prefix.json f30670dc506d8333082e72c3c923e8492dd80a36' \
+            'godot/docs/Everest_Sentinel_Source_Matched_Native_Proposal.md 3dcc991474ae721891e74cc95ed6f73e37bbb797' \
+            'godot/docs/qa/everest_sentinel_source_actual/comparison.json 24d7d24b7c0b1a18dd4b2bb95c2d8e8f1ef98c8b' \
+            'godot/docs/qa/everest_sentinel_source_actual/manifest.json 5bd4d0a40d38aebb2e594540bc30e490eb947db0' \
+            'godot/docs/qa/everest_sentinel_source_actual/negative/godot.log 1c4f61ea2d75f5da6432afbe8ff3bc05946f982b' \
+            'godot/docs/qa/everest_sentinel_source_actual/negative/report.json fb7e55f8deecec10f4768e9cac68e084e2d3a6bf' \
+            'godot/docs/qa/everest_sentinel_source_actual/positive/godot.log 680b1a828a059b99101ef06016344eb2cb934f24' \
+            'godot/docs/qa/everest_sentinel_source_actual/positive/report.json fec638c809c0ea6984fcd1535a1277aa37c2066c' \
+            'godot/docs/qa/everest_sentinel_source_actual/result.json ce3976be9afa11b0000d2d3b660a714bc05e7896' \
+            'godot/docs/qa/everest_sentinel_source_actual/stock/godot.log 1c4f61ea2d75f5da6432afbe8ff3bc05946f982b' \
+            'godot/docs/qa/everest_sentinel_source_actual/stock/report.json 186d38f720a5aea4a2f9a5321d74472fc850050c' \
+            'godot/tests/everest_sentinel_cover_native_matched_views.gd f196c4eae20634a4fc1072206e4ab3ed572c77f0' \
+            'qa/verify_everest_sentinel_cover_native.py c06e76bbf802534471de5b06c2559aa403c30e72' \
+            'godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae' \
+            'godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f' \
+            'godot/scripts/everest/everest_target_field.gd 3c2f05c2bd1a4f783f7b4da6d175f15f84514a14' \
+            'godot/scripts/everest/everest_nextgen_stage.gd 9434a94ffd11a37fce3ecfde2caa8866d9fec5b5' \
+            'godot/scripts/everest/everest_elevation.gd 5141ab37a57d9a8d4d87406be39398a103aa3a8e' \
+            'godot/scripts/everest/everest_material_coverage.gd f66db57fc926cde4cea409a573faf430c5a9248d' \
+            'godot/assets/elevation/everest/everest_dem_30m.tres a1b3d00c6de51d6217b35bd0048155a95b354a90' \
+            'godot/scenes/everest_nextgen_stage.tscn 8ffd1be81bb2eb7acb0f1ac9d45de50be216c249';do
+            read -r path oid <<< "$entry";test "$(git hash-object "$path")" = "$oid";printf '%s %s\n' "$oid" "$path"
+          done
+          python3 godot/tests/compare_everest_sentinel_cover_source_routes.py godot/docs/qa/everest_sentinel_source_actual > "$raw/prior-actual-source-comparator.json"
+          cmp "$raw/prior-actual-source-comparator.json" godot/docs/qa/everest_sentinel_source_actual/comparison.json
+          grep -F 5234f558d6cb371002bd915dff5f4baff463ec8e11be4cf578e67e6c74fdf9b2 "$raw/prior-actual-source-comparator.json"
+          test "$(sha256sum godot/assets/elevation/everest/sentinel_cover/cover_weight_rgb.res | cut -d' ' -f1)" = d965303beac5c67aae94f67d17e0e8de9e351f82750559503a210328b61d0549
+          git status --short --untracked-files=all > "$raw/pre-setup-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-setup-tracked.patch"
+          git diff --cached --binary > "$raw/pre-setup-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          python3 -m py_compile qa/verify_everest_sentinel_cover_native.py
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install checked Godot and genuine CPU Vulkan/private X11
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence"
+          exec > >(tee "$raw/setup.log") 2>&1
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+          sha256sum "$(command -v godot)" > "$raw/godot-executable-sha256.txt"
+          grep -F '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a' "$raw/godot-executable-sha256.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy
+          mkdir -p "$RUNNER_TEMP/everest-sentinel-cover-vulkan";chmod 700 "$RUNNER_TEMP/everest-sentinel-cover-vulkan"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/everest-sentinel-cover-vulkan"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";valid_cpu=0;: > "$raw/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$raw/vulkan-$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          valid=[]
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):valid.append(m.group(1))
+          assert len(valid)<=1,'ambiguous actual CPU Vulkan index'
+          if valid:print(valid[0])
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$raw/vulkan-candidates.tsv"
+              if [[ -n "$gpu" ]];then valid_cpu=$((valid_cpu+1));selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$raw/vulkan-candidates.tsv";fi
+          done
+          test "$valid_cpu" = 1;test -n "$selected";test -n "$selected_gpu"
+          cp "$raw/vulkan-$(basename "$selected").log" "$raw/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$raw/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "EVEREST_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$raw/x11-preflight.txt"
+
+      - name: Import exact source and parse actual geographic native fixture
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence"
+          git status --short --untracked-files=all > "$raw/pre-import-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-import-tracked.patch"
+          git diff --cached --binary > "$raw/pre-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          status=0
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit"
+          git status --short --untracked-files=all > "$raw/post-import-status.txt"
+          git diff --binary HEAD -- > "$raw/post-import-tracked.patch"
+          git diff --cached --binary > "$raw/post-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          status=0
+          timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --script res://tests/everest_sentinel_cover_native_matched_views.gd --check-only > "$raw/fixture-parse.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/fixture-parse.exit"
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/fixture-parse.log"
+
+      - name: Three exact independent matched native geographic arms, no retry
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$EVEREST_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          arm_failures=0
+          for arm in stock positive negative;do
+            out="$raw/$arm";iso="$RUNNER_TEMP/everest-sentinel-cover-$arm";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            flags=(--v04-world-preview --true-scale-everest --everest-survey-relief --no-photogrammetry-detail --surveyed-cinema-lighting --geographic-view-arm="$arm" --selected-cpu-index="$EVEREST_CPU_GPU_INDEX" --capture-dir="$out")
+            case "$arm" in
+              stock) ;;
+              positive) flags+=(--everest-sentinel-cover-review);;
+              negative) flags+=(--everest-sentinel-cover-review --no-everest-sentinel-cover-review);;
+              *) exit 2;;
+            esac
+            git status --short --untracked-files=all > "$out/pre-status.txt"
+            git diff --binary HEAD -- > "$out/pre-tracked.patch"
+            git diff --cached --binary > "$out/pre-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            status=0
+            timeout --signal=TERM --kill-after=10 420 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$EVEREST_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script res://tests/everest_sentinel_cover_native_matched_views.gd -- "${flags[@]}" > "$out/godot.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git status --short --untracked-files=all > "$out/post-status.txt"
+            git diff --binary HEAD -- > "$out/post-tracked.patch"
+            git diff --cached --binary > "$out/post-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            if [[ "$status" != 0 ]];then arm_failures=1;continue;fi
+            python3 - "$raw" "$out" "$EVEREST_CPU_GPU_INDEX" <<'PYDEVICE' || arm_failures=1
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['adapter'].strip().lower()==gpu.lower() and q['selected_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['adapter'],'selected_cpu_name':gpu,'requested_index':q['selected_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            if grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)' "$out/godot.log";then arm_failures=1;fi
+            test -s "$out/report.json" || arm_failures=1
+            test -s "$out/x11-live.txt" || arm_failures=1
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 3 || arm_failures=1
+          done
+          test "$arm_failures" = 0
+
+      - name: Independent final tracked source guard
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence";mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - name: Independently verify nine actual native geographic frames and physical/source parity
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/everest-sentinel-cover-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 /usr/bin/python3 qa/verify_everest_sentinel_cover_native.py "$raw" --out "$raw/comparison.json" > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit"
+          test "$status" = 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: everest-sentinel-cover-actual-native-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/everest-sentinel-cover-evidence
+          if-no-files-found: error
+          retention-days: 7
+
