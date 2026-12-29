@@ -46,6 +46,7 @@ func take_frame(phase:String)->void:
 	var optics:Dictionary=LensObserver.read(cam,g.lens_fx,g.director.optic.snapshot())
 	var row:Dictionary={"index":native_rows.size(),"phase":phase,"drawn_usec":began,"after_launch_sec":float(began-native_launch_usec)/1000000. if native_launch_usec>0 else null,"after_hit_sec":float(began-native_hit_usec)/1000000. if native_hit_usec>0 else null,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"draw_calls":draws,"primitives":primitives,"camera_pose":pose(cam.global_transform),"camera_fov":cam.fov,"director":g.director.telemetry(),"tire_pose":pose(g.tire.global_transform),"tire_velocity":v3(g.tire.linear_velocity),"tire_framed":cam.is_position_in_frustum(g.tire.global_position),"target_framed":cam.is_position_in_frustum(seq.last_target) if seq.active and seq.paired else null,"actual_contact_id":seq.trigger_id if seq.active else "","time_scale":Engine.time_scale,"orbit_active":seq.active,"orbit_elapsed_real":seq.elapsed,"lens_effects":optics,"readback_usec":Time.get_ticks_usec()-began}
 	native_rows.append(row);native_images.append(im);native_last_capture_usec=began
+	print("NATIVE DRAW SAMPLE ",JSON.stringify({"index":row.index,"phase":phase,"drawn_usec":began,"process_frame":row.process_frame,"physics_tick":row.physics_tick,"draw_calls":draws,"primitives":primitives,"readback_usec":row.readback_usec,"orbit_elapsed_real":seq.elapsed,"camera_fov":cam.fov,"actual_focus":optics.depth_of_field,"actual_sun":optics.sun_flare}))
 func on_native_draw()->void:
 	if native_capture and Time.get_ticks_usec()-native_last_capture_usec>=NATIVE_INTERVAL_USEC:
 		take_frame("orbit" if native_stage.director.impact_cinematic.active else "running")
@@ -167,6 +168,9 @@ func run()->void:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	take_frame("ready")
+	# Durable actual READY diagnostic even if a later real renderer stalls.
+	if not native_images.is_empty():
+		if native_images[0].save_png(native_output.path_join("native_000.png"))!=OK:native_errors.append("early ready diagnostic write")
 	native_launch_usec=Time.get_ticks_usec()
 	native_capture=true
 	RenderingServer.frame_post_draw.connect(on_native_draw)
