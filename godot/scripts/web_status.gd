@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Local browser controls plus optional read-only QA state. No network, no
 ## gameplay mutation via JS, no tracking/personal data. QA is explicitly
 ## enabled by ?qa=1 and not active in normal player sessions.
+const HardImpactContactQA=preload("res://scripts/web_hard_impact_contact_capture_qa.gd")
+var hard_impact_contact_qa:RefCounted
 var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
@@ -13,6 +15,7 @@ const QA_DESCENT_EVENTS: Array[String]=[
 	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","meadow_bake_loaded","meadow_bake_fallback"
 ]
 func capture_descent_event(kind:String,run:int,data:Dictionary)->void:
+	if is_instance_valid(hard_impact_contact_qa):hard_impact_contact_qa.capture_event(kind,run,data)
 	if not qa or kind not in QA_DESCENT_EVENTS:return
 	descent_events[kind]={"run_id":run,"frame":Engine.get_process_frames(),"data":data.duplicate(true)}
 
@@ -23,6 +26,9 @@ func _ready() -> void:
 	layer=90
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
+	if qa and "--web-material-contact-review" in OS.get_cmdline_user_args() and not "--no-web-material-contact-review" in OS.get_cmdline_user_args() and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('material-contact-review') === '1'")):
+		hard_impact_contact_qa=HardImpactContactQA.new()
+		hard_impact_contact_qa.attach(self)
 	bar=HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bar.offset_left=-130
