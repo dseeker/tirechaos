@@ -47,6 +47,7 @@ for a in arms:
  expected=({"camera_ev100","camera_shutter_inverse_s"} if a in ("exposure","all") else set())|({"sky_intensity"} if a in ("sky","all") else set())|({"ambient_sky_contribution","ambient_color","ambient_energy"} if a in ("ambient","all") else set())|({"sun_lux"} if a in ("direct","all") else set())
  assert changed==expected,(a,changed,expected)
  assert not e["adjustments_enabled"] and not e["auto_exposure"] and e["exposure"]==1.0 and e["sky_diffuse_ceiling"]==orig["sky_diffuse_ceiling"] and abs(e["sky_diffuse_ceiling"]-2.8)<1e-6
+ assert type(e["sky_diffuse_ceiling_declared_api"]) is float and abs(e["sky_diffuse_ceiling_declared_api"]-2.8)<1e-6 and e["sky_diffuse_ceiling_value_source"] in ("material_override","native_shader_default_api") and e["sky_diffuse_ceiling_declared_api"]==orig["sky_diffuse_ceiling_declared_api"] and e["sky_diffuse_ceiling_value_source"]==orig["sky_diffuse_ceiling_value_source"]
  assert abs(e["camera_shutter_inverse_s"]-(320. if a in ("exposure","all") else 640.))<1e-4
  assert abs(e["camera_aperture"]-8.0)<1e-4 and abs(e["camera_iso"]-100.)<1e-4
  assert abs(e["sky_intensity"]-(19000. if a in ("sky","all") else 13000.))<1e-3

@@ -16,7 +16,19 @@ func meter_env()->Dictionary:
  q["ambient_color"]=str(e.ambient_light_color)
  q["sky_shader"]=String(e.sky.sky_material.shader.resource_path) if e.sky.sky_material is ShaderMaterial else ""
  q["sky_source_sha"]=HDR_SHA
- q["sky_diffuse_ceiling"]=float(e.sky.sky_material.get_shader_parameter("diffuse_ceiling"))
+ var actual_sky:=e.sky.sky_material as ShaderMaterial
+ if actual_sky==null or actual_sky.shader==null or FileAccess.get_sha256(actual_sky.shader.resource_path)!="0a8d482fdbe31b2f47c529e4b0489221a3cf2d2075846223231932736ceb0586":
+  push_error("QA native meter exact source sky shader unavailable");quit(4);return {}
+ var declared:Variant=RenderingServer.shader_get_parameter_default(actual_sky.shader.get_rid(),&"diffuse_ceiling")
+ var material_override:Variant=actual_sky.get_shader_parameter(&"diffuse_ceiling")
+ # Material getter reports an explicit value only; actual source shader
+ # declaration is read through the rendering API, never a hard-coded fallback.
+ var active:Variant=material_override if material_override!=null else declared
+ if typeof(declared)!=TYPE_FLOAT or typeof(active)!=TYPE_FLOAT or absf(declared-2.8)>=1e-6:
+  push_error("QA native meter actual typed sky shader default unavailable");quit(4);return {}
+ q["sky_diffuse_ceiling"]=active
+ q["sky_diffuse_ceiling_declared_api"]=declared
+ q["sky_diffuse_ceiling_value_source"]="material_override" if material_override!=null else "native_shader_default_api"
  q["camera_aperture"]=game.exposure.exposure_aperture
  q["camera_shutter_inverse_s"]=game.exposure.exposure_shutter_speed
  q["camera_iso"]=game.exposure.exposure_sensitivity
