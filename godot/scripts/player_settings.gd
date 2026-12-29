@@ -515,6 +515,21 @@ func _touch_show_experimental_category(index:int)->void:
 		for row in touch_experimental_groups[i]:row.visible=i==index
 		touch_experimental_tabs[i].set_pressed_no_signal(i==index)
 	experimental_scroll.scroll_vertical=0
+	if is_instance_valid(experimental_reset):_touch_link_experimental_focus()
+
+func _touch_link_experimental_focus()->void:
+	var items:Array[Control]=[]
+	for chip in touch_experimental_tabs:items.append(chip)
+	for spec in ExperimentalFeatures.definitions():
+		var item:CheckButton=experimental_controls[String(spec.id)]
+		if not item.disabled and item.is_visible_in_tree():items.append(item)
+	items.append(experimental_reset);items.append(experimental_back)
+	_link_focus(items)
+	# The horizontal chip strip is a real directional navigation row.
+	for i in touch_experimental_tabs.size():
+		var chip:=touch_experimental_tabs[i]
+		chip.focus_neighbor_left=chip.get_path_to(touch_experimental_tabs[posmod(i-1,touch_experimental_tabs.size())])
+		chip.focus_neighbor_right=chip.get_path_to(touch_experimental_tabs[(i+1)%touch_experimental_tabs.size()])
 
 func _reveal_experimental_toggle(toggle:Control)->void:
 	# Ensure the actual focused toggle, not a row captured on an earlier layout.
@@ -563,7 +578,8 @@ func _sync_experimental_controls()->void:
 		label.add_theme_color_override("font_color",Color("#ffbc8f") if not available or locked or d.pending_restart else Color("#9fe4cf"))
 		if not toggle.disabled:items.append(toggle)
 	items.append(experimental_reset);items.append(experimental_back)
-	_link_focus(items)
+	if touch_experimental_tabs.is_empty():_link_focus(items)
+	else:_touch_link_experimental_focus()
 
 func set_experimental_value(key:String,value:bool)->bool:
 	if not experimental_values.has(key):return false

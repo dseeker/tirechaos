@@ -69,6 +69,23 @@ func config_hash()->String:
 	return FileAccess.get_sha256("user://tirechaos-settings.cfg") if FileAccess.file_exists("user://tirechaos-settings.cfg") else "absent"
 func unchanged_master(settings:Variant,master:Slider,value:float,hash:String)->bool:
 	return is_equal_approx(settings.values.master,value) and is_equal_approx(master.value,value) and config_hash()==hash
+func visible_focus_ring(settings:Variant)->bool:
+	var tabs:Array[Button]=settings.touch_experimental_tabs
+	if tabs.is_empty():return false
+	var expected:=tabs.size()+2
+	for item in settings.experimental_controls.values():
+		if not item.disabled and item.is_visible_in_tree():expected+=1
+	var visited:Dictionary={}
+	var current:Control=tabs[0]
+	for i in expected:
+		if not is_instance_valid(current) or not current.is_visible_in_tree() or visited.has(current.get_instance_id()):return false
+		visited[current.get_instance_id()]=true
+		current=current.get_node_or_null(current.focus_next) as Control
+	if current!=tabs[0]:return false
+	for i in tabs.size():
+		if tabs[i].get_node_or_null(tabs[i].focus_neighbor_right)!=tabs[(i+1)%tabs.size()]:return false
+		if tabs[i].get_node_or_null(tabs[i].focus_neighbor_left)!=tabs[posmod(i-1,tabs.size())]:return false
+	return true
 func run()->void:
 	if OS.get_environment("TOUCH_JOURNEY_ISOLATED")!="1" or OS.get_environment("XDG_DATA_HOME").is_empty():
 		check(false,"explicit isolated QA profile required");finish();return
@@ -159,6 +176,7 @@ func run()->void:
 		var active_count:=0
 		for row in settings.experimental_controls.values():active_count+=int(row.is_visible_in_tree())
 		check(settings.touch_experimental_category==i and tabs[i].button_pressed and original.is_visible_in_tree() and original.get_instance_id()==all_ids[active_key] and active_count==settings.touch_experimental_groups[i].size(),"real category chip "+tabs[i].text+" shows its original feature controls")
+		check(visible_focus_ring(settings),"actual focus paths only contain visible enabled options and original footer, chip horizontal neighbors")
 	check(safe(touch_toggle) and touch_toggle.disabled and full(settings.experimental_back),"actual locked Touch row reachable immediately after visible TOUCH chip; Back remains fixed")
 	check(settings.experimental_values==snapshot and config_hash()==category_hash,"actual category navigation has no settings/persistence effect")
 
