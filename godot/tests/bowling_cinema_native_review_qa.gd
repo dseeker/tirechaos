@@ -3,7 +3,7 @@ extends SceneTree
 ## Public existing controls, real Jolt contact, no physics/camera injection.
 ## Sparse artistic fixed-step stills are NOT wall-clock or hardware-FPS proof.
 const LensObserver=preload("res://tests/showcase_lens_observer.gd")
-const RUNTIME_REVIEW:="93c2d0bf01e3a8c9b68858645c6da97999dc4268"
+const RUNTIME_REVIEW:="ed484457e1531aee27405ac164d1a3cc57544338"
 const RELEASE_BASE:="a03888ca39db3a1d408dfcca55c02ece1f3dced8"
 var checks:=0
 var bad:=0
@@ -49,8 +49,9 @@ func take(g:TireTrials,label:String)->void:
 	var file:="%02d-%s.png"%[rows.size(),label]
 	if im.save_png(output.path_join(file))!=OK:
 		check(false,"actual PNG save "+label);return
-	var row:Dictionary={"index":rows.size(),"shot":label,"camera_type":["skate","formation-drone","manual-chase"][g.camera_choice] if g.state==TireTrials.State.ROLLING else "ready-result-wide","camera_choice":g.camera_choice,"actual_camera_pose":pose(cam.global_transform),"camera_fov":cam.fov,"current_state":g.state,"actual_camera_optics":opt,"lens_effects":lens,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"drawn_usec":Time.get_ticks_usec(),"draw_calls":draws,"primitives":primitives,"actual_tire":pose(g.active_tire.global_transform) if is_instance_valid(g.active_tire) else null,"actual_tire_velocity":v3(g.active_tire.linear_velocity) if is_instance_valid(g.active_tire) else null,"tire_framed":cam.is_position_in_frustum(g.active_tire.global_position) if is_instance_valid(g.active_tire) else null,"actual_pins":current_pins(g),"maximum_pin_displacement_m":max_motion(g),"score":g.bowling_score,"unique_pin_scores":g.pin_scored.size(),"time_scale":Engine.time_scale,"path":file,"sha256":FileAccess.get_sha256(output.path_join(file))}
+	var row:Dictionary={"index":rows.size(),"shot":label,"camera_type":["skate","formation-drone","manual-chase"][g.camera_choice] if g.state==TireTrials.State.ROLLING else "ready-result-wide","camera_choice":g.camera_choice,"actual_hud_status":g.status_label.text,"actual_camera_pose":pose(cam.global_transform),"camera_fov":cam.fov,"current_state":g.state,"actual_camera_optics":opt,"lens_effects":lens,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"drawn_usec":Time.get_ticks_usec(),"draw_calls":draws,"primitives":primitives,"actual_tire":pose(g.active_tire.global_transform) if is_instance_valid(g.active_tire) else null,"actual_tire_velocity":v3(g.active_tire.linear_velocity) if is_instance_valid(g.active_tire) else null,"tire_framed":cam.is_position_in_frustum(g.active_tire.global_position) if is_instance_valid(g.active_tire) else null,"actual_pins":current_pins(g),"maximum_pin_displacement_m":max_motion(g),"score":g.bowling_score,"unique_pin_scores":g.pin_scored.size(),"time_scale":Engine.time_scale,"path":file,"sha256":FileAccess.get_sha256(output.path_join(file))}
 	rows.append(row)
+	if g.state==TireTrials.State.ROLLING:check(g.status_label.text.ends_with(["SKATE CAM","FORMATION","CHASE"][g.camera_choice]),"actual HUD selected-camera readout "+label)
 	check(true,"actual native drawn still "+label)
 	check(not bool(lens.get("sun_flare",{}).get("active",false)) and not bool(lens.get("lens_dirt",{}).get("active",false)),"indoor source never falsely solar "+label)
 	check(g.camera.attributes==null if not expected or g.state!=TireTrials.State.ROLLING else ((not bound and g.camera.attributes==null) or (bound and g.camera.attributes==g.bowling_optics.physical)),"actual optical ownership "+label)
@@ -99,9 +100,9 @@ func run()->void:
 	manual_launch(g)
 	check(g.state==TireTrials.State.ROLLING,"actual public shot launched")
 	await ticks(24);await take(g,"skate")
-	press(g,KEY_C);check(g.camera_choice==1 and g.drone_enabled,"actual manual Formation C")
+	press(g,KEY_C);check(g.camera_choice==1 and g.drone_enabled and g.status_label.text.ends_with("FORMATION"),"actual same-input-frame Formation C and HUD")
 	await ticks(36);await take(g,"formation")
-	press(g,KEY_C);check(g.camera_choice==2 and not g.drone_enabled,"actual manual chase C")
+	press(g,KEY_C);check(g.camera_choice==2 and not g.drone_enabled and g.status_label.text.ends_with("CHASE"),"actual same-input-frame chase C and HUD")
 	await ticks(52);await take(g,"chase-approach")
 	# Detect actual physical pin motion, not a scripted contact or score.
 	var contact_tick:=-1
@@ -113,7 +114,7 @@ func run()->void:
 	check(contact_tick>=0 and max_motion(g)>.07,"actual physical pin motion detected")
 	await take(g,"chase-pin-motion")
 	await ticks(18);await take(g,"chase-scatter")
-	press(g,KEY_C);check(g.camera_choice==0,"actual manual return to default Skate")
+	press(g,KEY_C);check(g.camera_choice==0 and g.status_label.text.ends_with("SKATE CAM"),"actual same-input-frame return to Skate and HUD")
 	await ticks(12);await take(g,"skate-after-hit")
 	press(g,KEY_L);await ticks(8);await process_frame
 	check(not g.bowling_optics.active and g.camera.attributes==null,"actual L off restores stock optics")

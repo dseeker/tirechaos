@@ -3,7 +3,7 @@
 import argparse,hashlib,json,math,pathlib,sys
 from PIL import Image
 
-RUNTIME="93c2d0bf01e3a8c9b68858645c6da97999dc4268"
+RUNTIME="ed484457e1531aee27405ac164d1a3cc57544338"
 BASE="a03888ca39db3a1d408dfcca55c02ece1f3dced8"
 SHOTS=("ready","skate","formation","chase-approach","chase-pin-motion","chase-scatter","skate-after-hit","result")
 EFFECTS={"sun_flare","chromatic_aberration","distortion","depth_of_field","film_noise","lens_dirt"}
@@ -49,6 +49,9 @@ def arm(root,expected):
         must(r["draw_calls"]>0 and r["primitives"]>0 and 5<r["camera_fov"]<150 and abs(r["time_scale"]-1.)<1e-6,"actual draw/fov/ordinary time")
         if seen is not None:must(r["process_frame"]>seen["process_frame"] and r["physics_tick"]>=seen["physics_tick"] and r["drawn_usec"]>seen["drawn_usec"],"actual chronological drawn frames")
         seen=r
+        if r["shot"] not in ("ready","result"):
+            camera_label={"skate":"SKATE CAM","formation-drone":"FORMATION","manual-chase":"CHASE"}[r["camera_type"]]
+            must(r["actual_hud_status"].endswith(camera_label),"actual drawn HUD camera label matches source camera")
         pose(r["actual_camera_pose"])
         if r["actual_tire"] is not None:pose(r["actual_tire"]);must(vec(r["actual_tire_velocity"]),"actual body velocity")
         must(len(r["actual_pins"])==10,"actual pin bodies")
@@ -67,6 +70,9 @@ def arm(root,expected):
         if optic["active"]:
             must(expected and r["shot"] not in ("ready","result") and r["tire_framed"] and optic["authored_resource_unchanged"],"actual own physical camera")
             ph=optic["physical"];must(abs(ph["ev100"]-optic["authored_ev"])<.002 and abs(ph["fov"]-r["camera_fov"])<.01 and ph["focal_mm"]<=optic["frame_cap_mm"]+.002,"actual EV/focal/framing")
+            if r["camera_type"]=="skate":must(abs(ph["focal_mm"]-18.)<.02 and ph["deep"] is True,"actual action focal 18mm and deep focus")
+            if r["camera_type"]=="formation-drone":must(24.<=ph["focal_mm"]<=28.1 and ph["deep"] is True,"actual wide Formation focal and deep focus")
+            if r["shot"] in ("chase-pin-motion","chase-scatter"):must(ph["deep"] is True,"actual widened deep optical coverage of displaced pins")
             active.add(r["camera_type"])
             if o["depth_of_field"]["active"]:
                 f=o["depth_of_field"]["value"]
