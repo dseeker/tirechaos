@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter
 from aggregate_web_circle_raster import ARMS, SOURCE, verify_arm, _physical_shadow
+from validate_web_legal_launch_route import ROUTE as LEGAL_UI_ROUTE
 from validate_web_temporal_review import require, exact_inspection_pose_pairs, exact_pose_pairs
 from diagnose_web_circle_ready import HERO_GUARD_PIXELS, hero_polygon, source_grass_control, metrics
 from web_export_provenance import CORE_FILES,CIRCLE_FLAGS,verify_export,expected_served_files,expected_shell
@@ -61,6 +62,7 @@ def main():
     parser.add_argument("--export",type=Path,required=True)
     parser.add_argument("--experiment",choices=("circle","sampling"),required=True)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--legal-ui-route",choices=(LEGAL_UI_ROUTE,))
     args=parser.parse_args()
     require(SOURCE.fullmatch(args.source_sha) is not None,"source SHA")
     provenance=verify_export(args.export)
@@ -68,7 +70,7 @@ def main():
     folders={arm:getattr(args,arm)/arm for arm in ARMS}
     arms={arm:verify_arm(getattr(args,arm),arm,args.source_sha,hashes,provenance,
         expected_served_files(provenance,expected_shell(args.export,CIRCLE_FLAGS[arm] if args.experiment=="circle" else [])),
-        mode="inspection",experiment=args.experiment) for arm in ARMS}
+        mode="inspection",experiment=args.experiment,legal_ui_route=args.legal_ui_route) for arm in ARMS}
     result=compare(arms,folders,args.experiment)
     result["source_sha"]=args.source_sha
     result["export_provenance"]=provenance

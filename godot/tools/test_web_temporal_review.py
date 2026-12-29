@@ -12,6 +12,7 @@ import re
 
 from validate_web_temporal_review import validate_capture, exact_pose_pairs, validate_engine_console, ENGINE_IDENTITY
 from test_web import validate_terminal, validate_shadow_projection
+from validate_web_legal_launch_route import ROUTE as LEGAL_UI_ROUTE,FLAGS as LEGAL_ROUTE_FLAGS,controls as validate_controls,validate_ui_input,validate_contact
 from measure_web_temporal_raster import measure
 from web_export_provenance import (CORE_FILES, verify_export, expected_shell,
     expected_served_files, verify_served_files, verify_transport, digest_bytes)
@@ -118,7 +119,7 @@ def capture_then_terminal(capture, terminal, record_capture_failure):
     return witness
 
 
-def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_served,aligned_launch=False):
+def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_served,aligned_launch=False,legal_ui_route=None):
     arm_dir.mkdir()
     context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1)
     page=context.new_page()
@@ -154,6 +155,27 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
         assert isinstance(browser.version,str) and browser.version.strip(),"actual Playwright browser.version required"
         samples["device"]["browser_version"]=browser.version
         validate_engine_console(events,samples["device"])
+        if legal_ui_route is not None:
+            assert legal_ui_route==LEGAL_UI_ROUTE and aligned_launch
+            assert ready["world_preview_active"] is True and ready["world_preview_flags"]==LEGAL_ROUTE_FLAGS
+            route=ready["qa_legal_launch_route"]
+            control=validate_controls(route["controls"])
+            assert not route["input"]["press"] and not route["input"]["release"] and not route["input"]["armed"]
+            assert page.evaluate("window.__tireChaosTemporal.ready")==0,"actual READY capture started before legal route arm"
+            # One ordinary real DOM pointer click on the engine-reported
+            # range rect. No JS setters, game mutation, or launch call.
+            x,y,w,h=control["power"]["rect"]
+            box=page.locator("#canvas").bounding_box()
+            assert box and box["width"]>0 and box["height"]>0 and w*box["width"]>20
+            px=box["x"]+(x+w)*box["width"]-2
+            py=box["y"]+(y+h*.5)*box["height"]
+            assert x+w*.9<=(px-box["x"])/box["width"]<x+w
+            samples["actual_legal_ui_dom_pointer"]={"control":control,"canvas_box":box,"position_css":[px,py],"single_click":True}
+            page.mouse.click(px,py)
+            wait('()=>!!window.__tireChaosTemporal?.legal_ui_route || !!window.__tireChaosTemporal?.error',"legal_ui_armed")
+            assert page.evaluate("window.__tireChaosTemporal.error")==""
+            legal_input=page.evaluate("window.__tireChaosTemporal.legal_ui_route")
+            samples["actual_legal_ui_input"]=validate_ui_input(legal_input)
         # Explicit aligned QA only: queue a real DOM Space before completion
         # of READY capture so Godot delivers the actual pair at its final
         # recorded READY draw. Ordinary unaligned input remains unchanged.
@@ -171,6 +193,8 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
         else:
             page.locator("#canvas").focus()
             page.keyboard.press("Space")
+        if legal_ui_route is not None:
+            samples["actual_legal_ui_alignment"]=page.evaluate("window.__tireChaosTemporal.alignment")
         moving=wait('()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4',"moving")
         validate_shadow_projection(moving)
         def capture_phase():
@@ -178,7 +202,7 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             payload=page.evaluate("window.__tireChaosTemporal")
             # Save unaltered actual raw evidence even on validation failure.
             (arm_dir/"capture.json").write_text(json.dumps(payload))
-            witness=validate_capture(payload,mode,scale,arm_dir,expected_circle,require_aligned=aligned_launch)
+            witness=validate_capture(payload,mode,scale,arm_dir,expected_circle,require_aligned=aligned_launch,expected_ui_route=legal_ui_route)
             (arm_dir/"validated.json").write_text(json.dumps(witness,indent=2))
             if mode in ("images","inspection","inspection-dust-control"):(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
             return witness
@@ -186,6 +210,8 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             result=monitor_actual_route(page,samples,arm_dir/"route-progress.jsonl",timeout)
             events_map=result["qa_descent_events"]
             samples["result"]=result
+            if legal_ui_route is not None:
+                samples["actual_legal_ui_contact"]=validate_contact(result,samples["actual_legal_ui_alignment"],samples["actual_legal_ui_input"])
             validate_terminal(events_map["run_complete"],events_map["career_auto_countdown"],ready)
             returned=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1',"auto_ready")
             countdown=events_map["career_auto_countdown"]
@@ -193,6 +219,8 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             assert autoreturn["frame"]>=countdown["frame"] and abs(autoreturn["data"]["delay_real_s"]-3)<.02
             assert "career_auto_cancel" not in returned["qa_descent_events"] and returned["stage_score"]==countdown["data"]["score"] and returned["career_unique_hits"]==countdown["data"]["hits"] and returned["tire_speed"]==0
             samples["terminal_physical_verified"]=True
+            if legal_ui_route is not None:
+                assert validate_contact(returned,samples["actual_legal_ui_alignment"],samples["actual_legal_ui_input"])==samples["actual_legal_ui_contact"],"actual first direct source witness retained after natural autoREADY"
             assert "impact" in samples and actual_impact(samples["impact"]), "actual hit/score/audio not observed during natural route"
             bad=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
             assert not bad and not failures,(bad,failures)
@@ -245,12 +273,14 @@ def main():
     parser.add_argument("--arm",choices=("stock","positive","negative"),help="isolated one-arm QA only")
     parser.add_argument("--source-sha",help="exact checked-out QA source, required with --arm")
     parser.add_argument("--aligned-launch",action="store_true",help="explicit isolated circle image QA input delivery at final READY draw")
+    parser.add_argument("--legal-ui-route",choices=(LEGAL_UI_ROUTE,),help="explicit real public UI original destructive route")
     args=parser.parse_args()
     if args.arm and (not args.source_sha or re.fullmatch(r"[0-9a-f]{40}",args.source_sha) is None):
         parser.error("--arm requires exact lowercase --source-sha")
     if args.aligned_launch and (not args.arm or args.mode not in ("images","inspection","inspection-dust-control") or (args.mode=="images" and args.experiment!="circle")):
         parser.error("--aligned-launch requires an isolated circle image arm or separate inspection experiment")
     if args.mode in ("inspection","inspection-dust-control") and not args.aligned_launch:parser.error("--mode inspection requires explicit aligned launch")
+    if args.legal_ui_route is not None and (not args.aligned_launch or not args.arm or args.mode not in ("images","inspection")):parser.error("--legal-ui-route requires explicit isolated aligned original image/inspection arm")
     args.out.mkdir(parents=True,exist_ok=False)
     export_provenance=verify_export(args.dist)
     export_hashes={name:export_provenance["files"][name]["sha256"] for name in CORE_FILES}
@@ -278,8 +308,9 @@ def main():
                 for arm,_,query in arms:
                     scale=1.0 if args.experiment=="sampling" and arm=="positive" else .8
                     aligned_query="&temporal-aligned-launch=1" if args.aligned_launch else ""
-                    url=f"http://127.0.0.1:{server.server_port}/{arm}/?qa=1&temporal-review={args.mode}{query}{aligned_query}"
-                    results[arm],devices[arm],transports[arm]=arm_run(browser,url,args.out/arm,args.mode,scale,args.timeout,args.experiment=="circle" and arm=="positive",served[arm],aligned_launch=args.aligned_launch)
+                    route_query="&temporal-ui-route="+args.legal_ui_route if args.legal_ui_route is not None else ""
+                    url=f"http://127.0.0.1:{server.server_port}/{arm}/?qa=1&temporal-review={args.mode}{query}{aligned_query}{route_query}"
+                    results[arm],devices[arm],transports[arm]=arm_run(browser,url,args.out/arm,args.mode,scale,args.timeout,args.experiment=="circle" and arm=="positive",served[arm],aligned_launch=args.aligned_launch,legal_ui_route=args.legal_ui_route)
                 browser.close()
         finally:server.shutdown()
     if args.arm:
@@ -297,6 +328,7 @@ def main():
             "device":devices[arm],"engine_versions":actual_versions,"engine_identity":actual_identity,
             "aligned_launch":args.aligned_launch,"alignment":results[arm].get("alignment"),"files":files,
             "temporal_quality_accepted":False,"hardware_performance_accepted":False}
+        if args.legal_ui_route is not None:manifest["legal_ui_route"]=results[arm]["legal_ui_route"]
         (args.out/"arm-manifest.json").write_text(json.dumps(manifest,indent=2))
         return
     assert devices["stock"]==devices["positive"]==devices["negative"],"actual devices differ"

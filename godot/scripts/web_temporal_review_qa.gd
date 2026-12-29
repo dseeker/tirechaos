@@ -4,6 +4,7 @@ extends RefCounted
 ## press/release to an exact final READY draw; it never changes body, clock,
 ## camera, material, solver, scoring or save state. Not used in normal Web.
 const DustControlQA=preload("res://scripts/web_temporal_dust_control_qa.gd")
+const LegalRouteQA=preload("res://scripts/web_legal_launch_route_qa.gd")
 const DUST_CONTROL_SAMPLE_INDICES:=[0,19,39,59]
 const FRAME_COUNT:=60
 const MAX_IMAGE_BYTES:=2_000_000
@@ -36,8 +37,10 @@ var inspection_camera:Camera3D
 var inspection_pending:Dictionary={}
 var dust_control:RefCounted
 var dust_control_attached_frame:=-1
+var legal_route:RefCounted
+var legal_route_published:=false
 
-func attach(node:Node,selected:String,aligned:=false)->void:
+func attach(node:Node,selected:String,aligned:=false,route_name:="")->void:
 	if selected not in ["images","timing","inspection","inspection-dust-control"]: return
 	owner=node
 	mode=selected
@@ -45,6 +48,10 @@ func attach(node:Node,selected:String,aligned:=false)->void:
 	if aligned_launch:
 		alignment={"mode":"public_space_at_final_ready_draw","start_tick":ALIGNED_START_TICK,"stride":ALIGNED_STRIDE,"pre_roll":[]}
 	JavaScriptBridge.eval("window.__tireChaosTemporal={rows:[],error:'',ready:0,running:0,mode:"+JSON.stringify(mode)+"}")
+	if not route_name.is_empty():
+		if route_name!=LegalRouteQA.ROUTE or not aligned_launch:
+			_fail("explicit legal source UI route requires aligned real image observer");return
+		legal_route=LegalRouteQA.new()
 	if mode in ["inspection","inspection-dust-control"]:
 		if not aligned_launch:_fail("inspection requires explicit aligned legal launch");return
 		_create_inspection()
@@ -125,6 +132,18 @@ func _projection_camera(scene:Node)->Camera3D:
 func _publish_alignment()->void:
 	JavaScriptBridge.eval("window.__tireChaosTemporal.alignment="+JSON.stringify(alignment))
 
+func observe_route_pointer(event:InputEvent)->void:
+	if is_instance_valid(legal_route) and not failed:
+		legal_route.observe_pointer(owner.get_tree().current_scene,event)
+		if not legal_route.error.is_empty():_fail(legal_route.error)
+
+func observe_route_event(kind:String,run:int,data:Dictionary)->void:
+	if is_instance_valid(legal_route):legal_route.observe_descent_event(kind,run,data,owner.get_tree().current_scene)
+
+func legal_route_snapshot(scene:Node)->Dictionary:
+	if not is_instance_valid(legal_route):return {}
+	return {"controls":legal_route.controls(scene),"input":legal_route.input_witness(),"contact":legal_route.contact_witness()}
+
 func capture_launch_input(event:InputEvent)->bool:
 	# A real DOM Playwright Space event reaches the engine's keyboard input
 	# path. Own just that pressed/released pair until the final READY draw.
@@ -134,6 +153,7 @@ func capture_launch_input(event:InputEvent)->bool:
 	var key:=event as InputEventKey
 	if key==null or key.keycode!=KEY_SPACE:return false
 	var scene:=owner.get_tree().current_scene
+	if is_instance_valid(legal_route) and not legal_route.armed_valid(scene):_fail("actual legal UI route not armed before Space");return true
 	if scene==null or not "tick" in scene or scene.state!="READY" or int(scene.tick)!=0 or ready_count>=FRAME_COUNT or key.echo:
 		_fail("aligned Space received outside legal READY capture");return true
 	var witness:Dictionary={"process_frame":Engine.get_process_frames(),"physics_frame":Engine.get_physics_frames(),"tick":int(scene.tick),"run_id":int(scene.run_id),"keycode":int(key.keycode),"pressed":bool(key.pressed),"echo":bool(key.echo)}
@@ -149,6 +169,7 @@ func capture_launch_input(event:InputEvent)->bool:
 	return true
 
 func _deliver_aligned_launch(scene:Node,frame:int,physics:int)->void:
+	if is_instance_valid(legal_route) and not legal_route.armed_valid(scene):_fail("actual legal UI route changed before public Space");return
 	if launch_press==null or launch_release==null or scene.state!="READY" or int(scene.tick)!=0 or not scene.tire.freeze:
 		_fail("missing genuine browser Space pair or frozen READY at launch anchor");return
 	var before:Dictionary={"state":str(scene.state),"run_id":int(scene.run_id),"shots":int(scene.shots),"tick":int(scene.tick),"frozen":bool(scene.tire.freeze)}
@@ -161,6 +182,7 @@ func _deliver_aligned_launch(scene:Node,frame:int,physics:int)->void:
 	var after:Dictionary={"state":str(scene.state),"run_id":int(scene.run_id),"shots":int(scene.shots),"tick":int(scene.tick),"frozen":bool(scene.tire.freeze),"velocity":_v(scene.tire.linear_velocity)}
 	if after.state!="RUNNING" or after.run_id!=before.run_id+1 or after.shots!=before.shots-1 or after.tick!=0 or after.frozen or not scene.tire.linear_velocity.is_finite() or scene.tire.linear_velocity.length()<=0.0 or frame!=Engine.get_process_frames() or physics!=Engine.get_physics_frames():
 		_fail("public viewport Space did not synchronously launch at tick zero");return
+	if is_instance_valid(legal_route) and absf(scene.tire.linear_velocity.length()-13.0)>.00001:_fail("actual legal UI Space launch velocity mismatch");return
 	run_id=after.run_id
 	alignment["launch"]={"process_frame":frame,"physics_frame":physics,"before":before,"after":after,"time_scale":Engine.time_scale,"physics_paused":owner.get_tree().paused}
 	_publish_alignment()
@@ -292,6 +314,13 @@ func _after_draw()->void:
 	if scene==null or not "tire" in scene or not "camera" in scene or not "career_hits" in scene:return
 	if not is_instance_valid(scene.tire) or not is_instance_valid(scene.camera):return
 	var phase:String=str(scene.state)
+	if is_instance_valid(legal_route) and phase=="READY":
+		if not legal_route.arm_after_draw(scene):
+			if not legal_route.error.is_empty():_fail(legal_route.error)
+			return
+		if not legal_route_published:
+			JavaScriptBridge.eval("window.__tireChaosTemporal.legal_ui_route="+JSON.stringify(legal_route.input_witness()))
+			legal_route_published=true
 	if phase=="READY":
 		if ready_count>=FRAME_COUNT:return
 	elif phase=="RUNNING":

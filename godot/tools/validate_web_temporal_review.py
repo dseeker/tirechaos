@@ -9,6 +9,7 @@ import re
 import statistics
 import struct
 from pathlib import Path
+from validate_web_legal_launch_route import ROUTE as LEGAL_UI_ROUTE,validate_ui_input
 
 FRAME_COUNT = 60
 MAX_IMAGE_BYTES = 2_000_000
@@ -199,7 +200,7 @@ def validate_dust_control(row,index,output=None):
     return hashlib.sha256(raw).hexdigest()
 
 
-def validate_capture(payload, mode, scale, output=None, expected_circle=False, require_aligned=False):
+def validate_capture(payload, mode, scale, output=None, expected_circle=False, require_aligned=False, expected_ui_route=None):
     require(mode in ("images", "timing", "inspection","inspection-dust-control") and payload.get("mode") == mode, "mode")
     require(payload.get("error") == "", "observer error")
     require(type(payload.get("ready")) is int and payload["ready"] == FRAME_COUNT and type(payload.get("running")) is int and payload["running"] == FRAME_COUNT, "phase counts")
@@ -297,6 +298,11 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
     else:
         require(mode not in ("inspection","inspection-dust-control"),"inspection requires exact aligned launch")
         require("alignment" not in payload,"unexpected aligned launch witness")
+    if expected_ui_route is not None:
+        require(expected_ui_route==LEGAL_UI_ROUTE and require_aligned,"explicit actual legal UI route requires original alignment")
+        result["legal_ui_route"]=validate_ui_input(payload.get("legal_ui_route"),result["alignment"],rows_out[0])
+    else:
+        require("legal_ui_route" not in payload,"unexpected actual legal UI route witness")
     return result
 
 

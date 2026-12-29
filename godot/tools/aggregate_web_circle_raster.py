@@ -8,6 +8,7 @@ from validate_web_temporal_review import validate_capture, exact_pose_pairs, req
 from measure_web_temporal_raster import measure
 from test_web import validate_terminal
 from test_web_temporal_review import progress_row, actual_impact
+from validate_web_legal_launch_route import ROUTE as LEGAL_UI_ROUTE,validate_contact,validate_ui_input,controls as validate_controls
 from web_export_provenance import (CORE_FILES, CIRCLE_FLAGS, verify_export,
     expected_shell, expected_served_files, verify_transport)
 
@@ -62,7 +63,7 @@ def route_witness(status):
     return {"complete":complete["data"],"countdown":countdown["data"],"ready":{k:ready_after[k] for k in ("state","shots","stage_score","career_unique_hits","run_id","tire_speed")}}
 
 
-def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected_served, *, mode="images", experiment="circle"):
+def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected_served, *, mode="images", experiment="circle", legal_ui_route=None):
     require((mode=="images" and experiment=="circle") or (mode=="inspection" and experiment in ("circle","sampling")),"distinct supported evidence lane")
     manifest=read(root/"arm-manifest.json")
     require(manifest["source_sha"]==source_sha and manifest["experiment"]==experiment and manifest["mode"]==mode and manifest["device_kind"]=="software" and manifest["arm"]==arm,"exact isolated arm manifest")
@@ -79,7 +80,11 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
         require(HASH.fullmatch(manifest["files"][name]) is not None and sha(folder/name)==manifest["files"][name],"raw file digest "+name)
     capture=read(folder/"capture.json")
     require(manifest["aligned_launch"] is True,"actual aligned matrix arm required")
-    witness=validate_capture(capture,mode,1.0 if experiment=="sampling" and arm=="positive" else .8,expected_circle=experiment=="circle" and arm=="positive",require_aligned=True)
+    witness=validate_capture(capture,mode,1.0 if experiment=="sampling" and arm=="positive" else .8,expected_circle=experiment=="circle" and arm=="positive",require_aligned=True,expected_ui_route=legal_ui_route)
+    if legal_ui_route is not None:
+        require(legal_ui_route==LEGAL_UI_ROUTE and manifest.get("legal_ui_route")==witness["legal_ui_route"],"actual explicit arm UI route manifest binding")
+    else:
+        require("legal_ui_route" not in manifest,"unexpected actual arm UI route manifest")
     require(manifest["alignment"]==witness["alignment"],"actual aligned launch manifest binding")
     require(manifest["engine_identity"]==ENGINE_IDENTITY and all(r["engine_identity"]==manifest["engine_identity"] for r in witness["rows"]),
             "exact actual structured engine manifest binding")
@@ -98,6 +103,21 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
     progress=[json.loads(line) for line in (folder/"route-progress.jsonl").read_text().splitlines()]
     route_progress_witness(progress,status)
     route=route_witness(status)
+    if legal_ui_route is not None:
+        input_witness=witness["legal_ui_route"]
+        actual_input=status["actual_legal_ui_input"]
+        actual_alignment=status["actual_legal_ui_alignment"]
+        require(actual_input==input_witness and all(actual_alignment[k]==witness["alignment"][k] for k in ("launch","request_press","request_release")),"actual raw source UI alignment binding")
+        validate_ui_input(actual_input,witness["alignment"],witness["rows"][0])
+        dom=status["actual_legal_ui_dom_pointer"]
+        require(dom["single_click"] is True and dom["control"]==status["ready"]["qa_legal_launch_route"]["controls"],"actual measured source UI control used by real DOM pointer")
+        validate_controls(dom["control"])
+        contact=validate_contact(status["result"],witness["alignment"],input_witness)
+        require(contact==status["actual_legal_ui_contact"]==validate_contact(status["auto_ready"],witness["alignment"],input_witness),"actual first direct source witness retained through natural autoREADY")
+        # Preserve actual absolute frame IDs in all raw records, compare
+        # same launch-relative physical/event witness across source arms.
+        launch=witness["alignment"]["launch"]
+        route["legal_contact"]={name:{**event,"process_frame":event["process_frame"]-launch["process_frame"],"physics_frame":event["physics_frame"]-launch["physics_frame"]} for name,event in contact.items()}
     console=read(folder/"console.json")
     validate_engine_console(console["events"],manifest["device"])
     invalid=[s for s in console["events"] if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
@@ -144,12 +164,13 @@ def main():
     parser.add_argument("--source-sha",required=True)
     parser.add_argument("--export",type=Path,required=True,help="downloaded immutable actual export files")
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--legal-ui-route",choices=(LEGAL_UI_ROUTE,))
     args=parser.parse_args()
     require(SOURCE.fullmatch(args.source_sha) is not None,"source SHA")
     provenance=verify_export(args.export)
     export={name:provenance["files"][name]["sha256"] for name in CORE_FILES}
     arms={arm:verify_arm(getattr(args,arm),arm,args.source_sha,export,provenance,
-        expected_served_files(provenance,expected_shell(args.export,CIRCLE_FLAGS[arm]))) for arm in ARMS}
+        expected_served_files(provenance,expected_shell(args.export,CIRCLE_FLAGS[arm])),legal_ui_route=args.legal_ui_route) for arm in ARMS}
     result=compare_arms(arms)
     result["source_sha"]=args.source_sha
     result["export_hashes"]=export
