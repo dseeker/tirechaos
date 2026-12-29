@@ -32,7 +32,7 @@ func run()->void:
 		var mesh1:Mesh=ecology.models[13].near
 		check(mesh1.get_faces().size()/3==8 and mesh1.surface_get_material(0)==blade.tiller_material and mesh0.surface_get_material(0)==blade.tiller_material,"actual higher twin leaflet source resource")
 		for pair in [mesh0,mesh1]:
-			var arr:=pair.surface_get_arrays(0);var leaves:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV2];var ids:Dictionary={}
+			var arr:Array=(pair as Mesh).surface_get_arrays(0);var leaves:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV2];var ids:Dictionary={}
 			for x in leaves:ids[x.x]=true
 			check(ids.size()==2 and ids.has(0.) and ids.has(1.),"actual two geometric leaflet identities per root")
 		var mat:ShaderMaterial=blade.tiller_material
