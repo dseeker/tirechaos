@@ -3,6 +3,7 @@ extends RefCounted
 ## The aligned actual browser QA observer may call this *after a real draw*;
 ## no game input, scene, camera, physics, effects or settings mutation.
 const MAX_LIVE_NODES:=12
+const SemanticChip=preload("res://scripts/material_contact_review_semantic_qa.gd")
 static func vec(v:Vector3)->Array:return LabTrace.vec(v)
 static func sha(data:PackedByteArray)->String:
 	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(data);return h.finish().hex_encode()
@@ -16,16 +17,9 @@ static func snapshot(scene:Node)->Dictionary:
 	var result:Dictionary={"actual_read_only":true,"game_tick":scene.tick,"run_id":scene.run_id,"game_time":scene.time,"state":scene.state,"score":scene.stage_score,"distance":scene.distance,"hit_ids":ids,"hit_ledger":scene.career_hits.hits.duplicate(true),"body":transform(scene.tire.global_transform),"velocity":vec(scene.tire.linear_velocity),"angular_velocity":vec(scene.tire.angular_velocity),"actual_game_camera":transform(scene.camera.global_transform),"fov":float(scene.camera.fov),"camera_near":float(scene.camera.near),"camera_far":float(scene.camera.far),"actual_adapters":{"surface_fx_textured":SurfaceParticleAtlas.enabled(),"impact_chip_atlas":ImpactContactAtlas.enabled(),"material_shard_tier":MaterialShardFX.enabled()},"bursts":[],"material_shards":[],"truncated":false}
 	var bursts:Array=[]
 	for b in scene.get_tree().get_nodes_in_group(ImpactSpectacle.GROUP):
-		if not scene.is_ancestor_of(b) or not b is ImpactSpectacle or b.is_queued_for_deletion() or b.get_child_count()<2:continue
+		if not scene.is_ancestor_of(b) or not b is ImpactSpectacle or b.is_queued_for_deletion():continue
 		if bursts.size()>=MAX_LIVE_NODES:result.truncated=true;break
-		var chips:=b.get_child(1) as CPUParticles3D
-		if not is_instance_valid(chips) or not is_instance_valid(chips.mesh):continue
-		var mat:Material=chips.mesh.surface_get_material(0);var shader_path:="";var source_atlas:=""
-		if mat is ShaderMaterial:
-			shader_path=mat.shader.resource_path
-			var tex:Variant=mat.get_shader_parameter("chip_atlas")
-			if tex is Texture2D:source_atlas=tex.resource_path
-		bursts.append({"reported":b.actual_chip_sprite.duplicate(true),"actual_mesh":chips.mesh.get_class(),"actual_source_atlas":source_atlas,"actual_shader":shader_path,"actual_amount":chips.amount,"actual_emitting":chips.emitting,"actual_shadow":chips.cast_shadow,"actual_age":b.age,"position":vec(b.global_position)})
+		bursts.append(SemanticChip.resolve(b))
 	result.bursts=bursts
 	var medium:Array=[]
 	for shard in scene.get_tree().get_nodes_in_group(MaterialShardFX.GROUP):
