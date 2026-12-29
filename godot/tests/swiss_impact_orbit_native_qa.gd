@@ -44,9 +44,11 @@ func take_frame(phase:String)->void:
 	if im==null or im.is_empty() or im.get_size()!=Vector2i(1280,720):native_errors.append("missing actual 1280x720 framebuffer");return
 	var seq:ImpactCinematic=g.director.impact_cinematic
 	var optics:Dictionary=LensObserver.read(cam,g.lens_fx,g.director.optic.snapshot())
+	for key in LensObserver.EFFECTS:
+		if not optics.has(key):native_errors.append("actual lens observer lacks "+key)
 	var row:Dictionary={"index":native_rows.size(),"phase":phase,"drawn_usec":began,"after_launch_sec":float(began-native_launch_usec)/1000000. if native_launch_usec>0 else null,"after_hit_sec":float(began-native_hit_usec)/1000000. if native_hit_usec>0 else null,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"draw_calls":draws,"primitives":primitives,"camera_pose":pose(cam.global_transform),"camera_fov":cam.fov,"director":g.director.telemetry(),"tire_pose":pose(g.tire.global_transform),"tire_velocity":v3(g.tire.linear_velocity),"tire_framed":cam.is_position_in_frustum(g.tire.global_position),"target_framed":cam.is_position_in_frustum(seq.last_target) if seq.active and seq.paired else null,"actual_contact_id":seq.trigger_id if seq.active else "","time_scale":Engine.time_scale,"orbit_active":seq.active,"orbit_elapsed_real":seq.elapsed,"lens_effects":optics,"readback_usec":Time.get_ticks_usec()-began}
 	native_rows.append(row);native_images.append(im);native_last_capture_usec=began
-	print("NATIVE DRAW SAMPLE ",JSON.stringify({"index":row.index,"phase":phase,"drawn_usec":began,"process_frame":row.process_frame,"physics_tick":row.physics_tick,"draw_calls":draws,"primitives":primitives,"readback_usec":row.readback_usec,"orbit_elapsed_real":seq.elapsed,"camera_fov":cam.fov,"actual_focus":optics.depth_of_field,"actual_sun":optics.sun_flare}))
+	print("NATIVE DRAW SAMPLE ",JSON.stringify({"index":row.index,"phase":phase,"drawn_usec":began,"process_frame":row.process_frame,"physics_tick":row.physics_tick,"draw_calls":draws,"primitives":primitives,"readback_usec":row.readback_usec,"orbit_elapsed_real":seq.elapsed,"camera_fov":cam.fov,"actual_focus":optics.get("depth_of_field",{}),"actual_sun":optics.get("sun_flare",{})}))
 func on_native_draw()->void:
 	if native_capture and Time.get_ticks_usec()-native_last_capture_usec>=NATIVE_INTERVAL_USEC:
 		take_frame("orbit" if native_stage.director.impact_cinematic.active else "running")
@@ -80,18 +82,22 @@ func write_native(positive:bool,witness:Dictionary)->void:
 			first_orbit_elapsed=minf(first_orbit_elapsed,float(row.orbit_elapsed_real));last_orbit_elapsed=maxf(last_orbit_elapsed,float(row.orbit_elapsed_real))
 			orbit_samples+=1
 			if row.tire_framed and row.target_framed:paired_samples+=1
-			var dof:Dictionary=row.lens_effects.depth_of_field
-			if dof.active:
+			var dof:Dictionary=row.lens_effects.get("depth_of_field",{})
+			var actual:Variant=dof.get("value")
+			if bool(dof.get("active",false)) and actual is Dictionary and actual.get("focal_mm") is float:
 				selective_count+=1
-				seen_focal.append(float(dof.value.focal_mm))
+				seen_focal.append(float(actual.focal_mm))
 	check(links==native_rows.size() and links>=12 and largest_gap<=.85,"actual unique native draws at sustainable variable cadence")
 	if positive:
 		check(orbit_samples>=10 and float(paired_samples)/float(maxi(1,orbit_samples))>=.8 and selective_count>0 and first_orbit_elapsed<=.5 and last_orbit_elapsed>=3.3,"actual drawn paired orbit and physical selective focus evidence")
 		check(witness.get("native_wall_seconds",0.)>=3.35 and witness.get("native_wall_seconds",0.)<=4.65,"actual native orbit duration includes readbacks; no fake fixed clock")
 	else:check(orbit_samples==0 and last_after_hit>=3.8 and first_after_hit<=.6,"actual stock drawn frames span the same physical post-hit window without orbit")
+	var aggregate:=LensObserver.aggregate(native_rows)
+	for required in ["distortion","chromatic_aberration","film_noise"]:
+		check(bool(aggregate.get(required,{}).get("active",false)),"actual requested native lens active: "+required)
 	check(not native_rows.is_empty() and native_rows[0].phase=="ready" and native_rows.back().phase=="handoff","actual before and handoff native raster")
 	check(native_errors.is_empty(),"no native capture errors")
-	var doc:Dictionary={"schema":1,"review_only":true,"editorial_accepted":false,"promo_eligible":false,"raster_visibility_review_required":true,"sample_method":"actual variable-wall-clock post-draw; memory images, no fixed fps, no encoding during impact","audio":"Dummy; silent diagnostic frames","release_baseline":"a03888ca39db3a1d408dfcca55c02ece1f3dced8","review_runtime":"d82f016b9de4d5e1127008d3eede3cdbfd34ca6c","positive":positive,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"frame_size":[1280,720],"requested_quality":requested_quality,"settings_actual":root.get_node("PlayerSettings").values.duplicate(true),"viewport_actual":{"scale":root.scaling_3d_scale,"msaa":root.msaa_3d,"taa":root.use_taa,"screen_aa":root.screen_space_aa},"source_flags":Array(OS.get_cmdline_user_args()),"lens_effects":LensObserver.aggregate(native_rows),"largest_running_gap_sec":largest_gap,"orbit_samples":orbit_samples,"pair_framed":paired_samples,"selective_samples":selective_count,"selective_focal_mm":seen_focal,"frames":native_rows,"actual_route":witness,"errors":native_errors,"checks":checks,"failures":bad,"native_technical_pass":bad==0}
+	var doc:Dictionary={"schema":1,"review_only":true,"editorial_accepted":false,"promo_eligible":false,"raster_visibility_review_required":true,"sample_method":"actual variable-wall-clock post-draw; memory images, no fixed fps, no encoding during impact","audio":"Dummy; silent diagnostic frames","release_baseline":"a03888ca39db3a1d408dfcca55c02ece1f3dced8","review_runtime":"d82f016b9de4d5e1127008d3eede3cdbfd34ca6c","positive":positive,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"frame_size":[1280,720],"requested_quality":requested_quality,"settings_actual":root.get_node("PlayerSettings").values.duplicate(true),"viewport_actual":{"scale":root.scaling_3d_scale,"msaa":root.msaa_3d,"taa":root.use_taa,"screen_aa":root.screen_space_aa},"source_flags":Array(OS.get_cmdline_user_args()),"lens_effects":aggregate,"largest_running_gap_sec":largest_gap,"orbit_samples":orbit_samples,"pair_framed":paired_samples,"selective_samples":selective_count,"selective_focal_mm":seen_focal,"frames":native_rows,"actual_route":witness,"errors":native_errors,"checks":checks,"failures":bad,"native_technical_pass":bad==0}
 	var f:=FileAccess.open(native_output.path_join("native-review.json"),FileAccess.WRITE)
 	if f==null:check(false,"native manifest write");return
 	f.store_string(JSON.stringify(doc));f.close()

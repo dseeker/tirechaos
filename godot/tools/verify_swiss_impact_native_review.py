@@ -71,6 +71,10 @@ def arm(path,positive):
         must(EFFECTS<=set(o),"actual optics observer")
         for k in EFFECTS:
             e=o[k];must(isinstance(e["active"],bool) and isinstance(e["implemented"],bool) and e["source"] and (not e["active"] or e["implemented"]),"actual optics evidence")
+        initialized=o.get("actual_uniform_initialized",{})
+        required_uniforms={"sun_flare":("sun_strength","sun_uv"),"distortion":("distortion",),"chromatic_aberration":("strength",),"film_noise":("film_grade_strength","reduced_backend"),"lens_dirt":("dirt_strength","reduced_backend","sun_strength","sun_uv")}
+        for effect,keys in required_uniforms.items():
+            if o[effect]["active"]:must(all(initialized.get(k) is True for k in keys),"uninitialized native uniform claimed active: "+effect)
         if o["sun_flare"]["active"]:
             f=o["sun_flare"]["value"];must(f["uniform"]>.0002 and f["clear_fraction"]>0 and f["actual_probe_count"]>0 and all(0<=a<=1 for a in f["uv"]),"no invented actual sunny lens flare")
         if o["lens_dirt"]["active"]:must(o["sun_flare"]["active"],"dirt without actual solar incident")
@@ -79,6 +83,7 @@ def arm(path,positive):
         if r["orbit_active"]:
             must(r["actual_contact_id"]==TARGET,"actual claimed orbit source")
             active.append(r)
+    must(all(any(r["lens_effects"][k]["active"] for r in rows) for k in ("distortion","chromatic_aberration","film_noise")),"actual requested film/action optics never active")
     must(gaps and max(gaps)<=.85 and after and min(after)<=.6,"no sparse frame alias mistaken for cinematic capture")
     motion=0.
     if active:
@@ -101,10 +106,72 @@ def arm(path,positive):
         trace_wall=None
     return {"actual_route":witness,"actual_contact_data":hit,"actual_native_draws":len(rows),"orbit_draws":len(active),"largest_draw_gap_seconds":max(gaps),"relative_drawn_motion_m":motion,"trace_wall_seconds":trace_wall,"lens_active_not_visual_claim":d["lens_effects"],"actual_settings":q,"actual_viewport":v,"backend":d["adapter"]}
 
+def diagnostic(path,positive):
+    """Retain independently decoded authentic rows even on a failed technical/process gate."""
+    out={"positive":positive,"manifest_present":False,"actual_pngs_valid":0,"actual_distinct_pngs":0,
+         "native_technical_pass":False,"visual_acceptance":False,"errors":[]}
+    if not path.is_dir():
+        out["errors"].append("arm never started")
+        return out
+    exit_file=path/"exit-code.txt"
+    out["process_exit_code"]=exit_file.read_text().strip() if exit_file.is_file() else None
+    log=path/"console.log"
+    if log.is_file():
+        s=log.read_text(errors="replace")
+        out["runtime_script_error_lines"]=sum("SCRIPT ERROR:" in line for line in s.splitlines())
+    f=path/"native-review.json"
+    if not f.is_file():
+        for p in sorted(path.glob("native_*.png")):
+            try:
+                with Image.open(p) as im:must(im.format=="PNG" and im.size==(1280,720),"partial actual PNG");im.load()
+                out["actual_pngs_valid"]+=1
+            except Exception as e:out["errors"].append(p.name+": "+str(e))
+        out["errors"].append("no complete native manifest; partial stills unqualified")
+        return out
+    try:
+        d=read(f);out["manifest_present"]=True
+        out["reported_native_technical_pass"]=d.get("native_technical_pass") is True
+        out["device"]={k:d.get(k) for k in ("renderer","driver","adapter","engine")}
+        out["actual_settings"]=d.get("settings_actual");out["actual_viewport"]=d.get("viewport_actual")
+        must(d.get("release_baseline")==BASE and d.get("review_runtime")==RUNTIME and d.get("positive") is positive,"source/arm identity")
+        hashes=set();seen_times=[];actual_rows=[];active_lens_counts={k:0 for k in EFFECTS}
+        for i,r in enumerate(d.get("frames",[])):
+            try:
+                must(r["index"]==i and r["path"]==f"native_{i:03}.png","actual frame index/path")
+                p=path/r["path"]; digest=hashlib.sha256(p.read_bytes()).hexdigest()
+                must(digest==r["sha256"],"actual PNG hash")
+                with Image.open(p) as im:must(im.format=="PNG" and im.size==(1280,720),"actual PNG dimensions");im.verify()
+                with Image.open(p) as im:im.load()
+                must(r["draw_calls"]>0 and r["primitives"]>0,"actual nonzero native draw")
+                pose(r["camera_pose"]);pose(r["tire_pose"])
+                must(isinstance(r["drawn_usec"],int) and (not seen_times or r["drawn_usec"]>seen_times[-1]),"actual wall-clock monotonic")
+                actual_rows.append({"index":i,"wall_usec":r["drawn_usec"],"physics_tick":r["physics_tick"],
+                                    "camera_fov":r["camera_fov"],"draw_calls":r["draw_calls"],"primitive_count":r["primitives"],
+                                    "after_hit_sec":r["after_hit_sec"],"orbit_active":r["orbit_active"]})
+                seen_times.append(r["drawn_usec"]);out["actual_pngs_valid"]+=1;hashes.add(digest)
+                for k in EFFECTS:
+                    o=r.get("lens_effects",{}).get(k,{})
+                    if o.get("active") is True and o.get("implemented") is True and o.get("source"):active_lens_counts[k]+=1
+            except Exception as e:out["errors"].append(f"row {i}: {e}")
+        out["actual_distinct_pngs"]=len(hashes)
+        out["actual_draw_rows"]=actual_rows
+        out["actual_lens_active_counts_not_visual_claim"]=active_lens_counts
+        out["reported_largest_running_gap_sec"]=d.get("largest_running_gap_sec")
+        out["actual_route"]=d.get("actual_route")
+        trace=[]
+        for t in sorted(path.glob("actual*.jsonl")):
+            trace.extend(json.loads(l,object_pairs_hook=unique) for l in t.read_text().splitlines() if l.strip())
+        out["actual_solver_target_trace"]=[r for r in trace if r["event"]=="physical_target_hit" and r["data"].get("id")==TARGET]
+        if out.get("actual_route") and out["actual_solver_target_trace"]:
+            out["unique_solver_trace_matches"]=len(out["actual_solver_target_trace"])==1 and out["actual_solver_target_trace"][0]["data"]==out["actual_route"]["first_hit"]["data"]
+    except Exception as e:out["errors"].append(str(e))
+    return out
+
 def main(argv=None):
     p=argparse.ArgumentParser();p.add_argument("--root",type=pathlib.Path,required=True);a=p.parse_args(argv)
-    out={"headless_proof_reference":"52556391256","native_technical_pass":False,"editorial_accepted":False,"public_showcase_eligible":False,"raster_review_still_required":True,"arms":{},"errors":[]}
+    out={"headless_proof_reference":"52556391256","native_technical_pass":False,"editorial_accepted":False,"public_showcase_eligible":False,"raster_review_still_required":True,"arms":{},"diagnostics":{},"errors":[]}
     for name in ("stock","positive"):
+        out["diagnostics"][name]=diagnostic(a.root/name,name=="positive")
         try:out["arms"][name]=arm(a.root/name,name=="positive")
         except Exception as e:out["errors"].append(name+": "+str(e))
     try:
