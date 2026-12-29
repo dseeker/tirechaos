@@ -77,7 +77,14 @@ func _notification(what:int)->void:
 		_boundary()
 
 func _on_node_added(node:Node)->void:
-	_register.call_deferred(node)
+	# Nodes may be created and freed in the same scene-build frame. Queue
+	# only the immutable ID, never a typed reference to a destroyed node.
+	if node is Control:_register_instance.call_deferred(node.get_instance_id())
+
+func _register_instance(id:int)->void:
+	if not is_instance_id_valid(id):return
+	var node:Variant=instance_from_id(id)
+	if is_instance_valid(node) and node is Control and node.is_inside_tree():_register(node)
 
 func _scan(node:Node)->void:
 	_register(node)
