@@ -1,0 +1,281 @@
+{
+  "source_last": {
+    "stock": {
+      "stock": {
+        "backend": "dust_billboard_only",
+        "capacity": 42,
+        "cast_shadow": false,
+        "contact_frames": 55,
+        "emitting": true,
+        "solid_clumps": 0
+      },
+      "textured": {}
+    },
+    "solid": {
+      "stock": {
+        "actual_alpha": 0.149632453918457,
+        "actual_quad_m": 0.171550005674362,
+        "actual_scale_max": 0.984795749187469,
+        "backend": "dust_billboard_only",
+        "capacity": 42,
+        "cast_shadow": false,
+        "contact_frames": 55,
+        "emitting": false,
+        "physical_style": true,
+        "presentation": {
+          "actual_load_ratio": 0.373800336694607,
+          "actual_slip_mps": 0.228567644953728,
+          "actual_speed_mps": 9.7440071105957,
+          "actual_surface": "GRASS",
+          "actual_tire_mass_kg": 0.360000014305115,
+          "actual_tire_radius_m": 0.2075,
+          "actual_tire_width_m": 0.055,
+          "alpha": 0.141554117773872,
+          "max_billboard_diameter_m": 0.168941713110747,
+          "policy": "dimension and contact scaled rolling dust; no hard-impact change",
+          "quad_m": 0.17155,
+          "scale_max": 0.98479576281403,
+          "scale_min": 0.52,
+          "velocity_max_mps": 1.34118984116617,
+          "velocity_min_mps": 0.469416444408158,
+          "visual_only": true
+        },
+        "solid_clumps": 0
+      },
+      "textured": {
+        "actual_high_contact_pulses": 3,
+        "actual_medium_shard_pulses": 2,
+        "actual_medium_shards": 10,
+        "actual_pulse_grass_blades": 29,
+        "actual_pulse_wet_mud": 0,
+        "actual_role": "GRASS",
+        "actual_visible": 2,
+        "caps": [
+          64,
+          24,
+          36,
+          32,
+          64,
+          36
+        ],
+        "emitted_dry_grains": 3,
+        "emitted_dust": 15,
+        "emitted_grass_blades": 31,
+        "emitted_legacy_snow_grain": 0,
+        "emitted_legacy_snow_powder": 0,
+        "emitted_wet_mud": 0,
+        "logical_particle_peak": 40,
+        "native_soft_depth": true,
+        "no_positive_ticks": 37,
+        "physical_colliders": 0,
+        "positive_solver_ticks": 49,
+        "projected_transparent_px2_peak": 43674.4664754614,
+        "visual_only": true,
+        "visual_visible_peak": 29,
+        "wetness_from_actual_water": 0.0
+      }
+    },
+    "hybrid": {
+      "stock": {
+        "actual_alpha": 0.469999998807907,
+        "actual_quad_m": 0.439999997615814,
+        "actual_scale_max": 1.30303561687469,
+        "actual_shader": "res://shaders/impact_dust.gdshader",
+        "backend": "dust_billboard_only",
+        "capacity": 42,
+        "cast_shadow": false,
+        "contact_frames": 55,
+        "emitting": true,
+        "hybrid_fine_dust": true,
+        "hybrid_fine_dust_active": true,
+        "physical_style": true,
+        "solid_clumps": 0
+      },
+      "textured": {
+        "actual_high_contact_pulses": 3,
+        "actual_medium_shard_pulses": 2,
+        "actual_medium_shards": 10,
+        "actual_pulse_grass_blades": 29,
+        "actual_pulse_wet_mud": 0,
+        "actual_role": "GRASS",
+        "actual_visible": 0,
+        "caps": [
+          64,
+          24,
+          36,
+          32,
+          64,
+          36
+        ],
+        "emitted_dry_grains": 3,
+        "emitted_dust": 0,
+        "emitted_grass_blades": 31,
+        "emitted_legacy_snow_grain": 0,
+        "emitted_legacy_snow_powder": 0,
+        "emitted_wet_mud": 0,
+        "hybrid_dry_contacts": 49,
+        "hybrid_fine_dust": true,
+        "logical_particle_peak": 27,
+        "native_soft_depth": true,
+        "no_positive_ticks": 37,
+        "physical_colliders": 0,
+        "positive_solver_ticks": 49,
+        "projected_transparent_px2_peak": 7288.66769725042,
+        "visual_only": true,
+        "visual_visible_peak": 23,
+        "wetness_from_actual_water": 0.0
+      }
+    },
+    "negative": {
+      "stock": {
+        "actual_alpha": 0.149632453918457,
+        "actual_quad_m": 0.171550005674362,
+        "actual_scale_max": 0.984795749187469,
+        "backend": "dust_billboard_only",
+        "capacity": 42,
+        "cast_shadow": false,
+        "contact_frames": 55,
+        "emitting": false,
+        "physical_style": true,
+        "presentation": {
+          "actual_load_ratio": 0.373800336694607,
+          "actual_slip_mps": 0.228567644953728,
+          "actual_speed_mps": 9.7440071105957,
+          "actual_surface": "GRASS",
+          "actual_tire_mass_kg": 0.360000014305115,
+          "actual_tire_radius_m": 0.2075,
+          "actual_tire_width_m": 0.055,
+          "alpha": 0.141554117773872,
+          "max_billboard_diameter_m": 0.168941713110747,
+          "policy": "dimension and contact scaled rolling dust; no hard-impact change",
+          "quad_m": 0.17155,
+          "scale_max": 0.98479576281403,
+          "scale_min": 0.52,
+          "velocity_max_mps": 1.34118984116617,
+          "velocity_min_mps": 0.469416444408158,
+          "visual_only": true
+        },
+        "solid_clumps": 0
+      },
+      "textured": {
+        "actual_high_contact_pulses": 3,
+        "actual_medium_shard_pulses": 2,
+        "actual_medium_shards": 10,
+        "actual_pulse_grass_blades": 29,
+        "actual_pulse_wet_mud": 0,
+        "actual_role": "GRASS",
+        "actual_visible": 2,
+        "caps": [
+          64,
+          24,
+          36,
+          32,
+          64,
+          36
+        ],
+        "emitted_dry_grains": 3,
+        "emitted_dust": 15,
+        "emitted_grass_blades": 31,
+        "emitted_legacy_snow_grain": 0,
+        "emitted_legacy_snow_powder": 0,
+        "emitted_wet_mud": 0,
+        "logical_particle_peak": 40,
+        "native_soft_depth": true,
+        "no_positive_ticks": 37,
+        "physical_colliders": 0,
+        "positive_solver_ticks": 49,
+        "projected_transparent_px2_peak": 43674.4664754614,
+        "visual_only": true,
+        "visual_visible_peak": 29,
+        "wetness_from_actual_water": 0.0
+      }
+    }
+  },
+  "revision": "c3fd7d01616d08a5b6ad1eb363c819f5ef18f57c",
+  "physics_only": false,
+  "native_capture_rows_each": 21,
+  "actual_full_headless_replay_rows_each": 48,
+  "no_full_native_48_claim": true,
+  "actual_all_native_capture_prefix_matches_same_arm_full_replay": true,
+  "actual_physical_sha256": "77fff067829f7323cebcd053ad4bc100dab2a24d77eae9d101a1947d91a5eab0",
+  "actual_contact_trigger": 9,
+  "actual_visual_evidence": {
+    "stock": {
+      "actual_drawn_ground_contacts": 11,
+      "actual_rolling_textured_peak_visible": 0,
+      "actual_positive_solver_ticks": 0,
+      "actual_ground_roles": [
+        "GRASS"
+      ],
+      "actual_stock_dust_contact_frames": 55
+    },
+    "solid": {
+      "actual_drawn_ground_contacts": 11,
+      "actual_rolling_textured_peak_visible": 12,
+      "actual_positive_solver_ticks": 49,
+      "actual_ground_roles": [
+        "GRASS"
+      ],
+      "actual_stock_dust_contact_frames": 55
+    },
+    "hybrid": {
+      "actual_drawn_ground_contacts": 11,
+      "actual_rolling_textured_peak_visible": 12,
+      "actual_positive_solver_ticks": 49,
+      "actual_ground_roles": [
+        "GRASS"
+      ],
+      "actual_stock_dust_contact_frames": 55
+    },
+    "negative": {
+      "actual_drawn_ground_contacts": 11,
+      "actual_rolling_textured_peak_visible": 12,
+      "actual_positive_solver_ticks": 49,
+      "actual_ground_roles": [
+        "GRASS"
+      ],
+      "actual_stock_dust_contact_frames": 55
+    }
+  },
+  "visual_acceptance": false,
+  "production_promotion": false,
+  "fully_decoded_images": 16,
+  "actual_raw_pixel_changed": {
+    "solid": {
+      "9": 3261,
+      "12": 3810,
+      "16": 3384,
+      "20": 3087
+    },
+    "hybrid": {
+      "9": 414,
+      "12": 310,
+      "16": 2543,
+      "20": 1084
+    },
+    "negative": {
+      "9": 3261,
+      "12": 3810,
+      "16": 3384,
+      "20": 3087
+    }
+  },
+  "close_actual_rolling_crop": [
+    370,
+    270,
+    910,
+    610
+  ],
+  "close_actual_hybrid_vs_solid": {
+    "9": 4674,
+    "12": 2321,
+    "16": 1979,
+    "20": 2033
+  },
+  "close_actual_negative_control_drift": {
+    "9": 0,
+    "12": 0,
+    "16": 0,
+    "20": 0
+  }
+}
