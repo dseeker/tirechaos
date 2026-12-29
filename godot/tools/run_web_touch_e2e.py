@@ -151,7 +151,7 @@ class TouchDriver:
   assert self.profile=="dedicated-ipad",("same-origin profile inheritance requires dedicated shell",self.profile)
   x=self.read()
   if state(x).get("hub_visible"):
-   self.scroll_to("hub/Destination_01","hub/scroll");self.tap_key("hub/Destination_01","actual-preference-career")
+   self.career_hero("actual-preference-career")
    x=self.wait(lambda x:not state(x).get("hub_visible") and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-preference-career-ready")
   start=state(x);self.expectation(x,"absent",None,True,"actual-absent-default-on")
   origin=self.page.evaluate("location.origin");url=self.page.url
@@ -228,6 +228,14 @@ class TouchDriver:
   t=controls(x).get(key);assert t and t["visible"] and t["enabled"] and t["fully_visible"],(key,t)
   u,v,w,h=t["rect_uv"];assert w>0 and h>0
   return t
+ def career_hero(self,label):
+  # Exact TireModeHub._build_hero renames source cards[0] from
+  # Destination_01 to CareerHero. Actual source button identity/label and
+  # ordinary measured CSS geometry are mandatory, not a path fallback.
+  key="hub/CareerHero";x=self.scroll_to(key,"hub/scroll")
+  t=self.target(x,key)
+  assert t["name"]=="CareerHero" and t["path"].endswith("/CareerHero") and t["class"]=="Button" and normal(t["text"])=="descent",t
+  return self.tap_key(key,label)
  def label(self,x,label,scope=None):
   # Generic rows are duplicate aliases of semantic refs; dedup by actual path.
   matches={t["path"]:k for k,t in controls(x).items() if t.get("visible") and t.get("enabled") and t.get("fully_visible") and normal(t.get("text"))==normal(label) and (scope is None or scope in t["path"])}
@@ -472,7 +480,7 @@ class TouchDriver:
   self.wait(lambda x:state(x).get("hub_visible") is True,"actual-hub-visible")
   self.snap("02-hub-landscape")
   self.rotate(PORTRAIT);self.snap("03-hub-portrait");self.rotate(LAND)
-  self.tap_key("hub/Destination_01","actual-career-selection")
+  self.career_hero("actual-career-selection")
   self.wait(lambda x:not state(x).get("hub_visible") and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-career-return")
   self.action("GARAGE / ATLAS")
   g=self.wait(lambda x:state(x).get("garage_visible") and "garage/stage_picker" in controls(x),"actual-garage")
