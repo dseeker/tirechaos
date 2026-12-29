@@ -15,6 +15,8 @@ func run() -> void:
 	check(not settings.panel.visible and not paused,"menu is initially invisible and gameplay unpaused")
 	var probe:=SubViewport.new();root.add_child(probe)
 	for i in 3:
+		var optional:=Settings.compatibility_quality(i,true,true)
+		check(is_equal_approx(optional.scale,[.60,.70,.80][i]) and optional.msaa==(Viewport.MSAA_2X if i==2 else Viewport.MSAA_DISABLED),"optional Web request only High 2× and original scale %d"%i)
 		Settings.apply_compatibility_viewport(probe,i,true)
 		check(is_equal_approx(probe.scaling_3d_scale,[.60,.70,.80][i]) and probe.msaa_3d==Viewport.MSAA_DISABLED and not probe.use_taa,"Web budget tier %d distinct, at most 80 percent and no MSAA/TAA"%i)
 		Settings.apply_compatibility_viewport(probe,i,false)

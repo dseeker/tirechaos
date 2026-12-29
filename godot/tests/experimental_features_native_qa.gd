@@ -62,7 +62,7 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==15 and p.values.master==.65,"existing settings format migrates all fifteen real features without changing audio preference")
+	check(p.experimental_values.size()==16 and p.values.master==.65,"existing settings format migrates all sixteen real features without changing audio preference")
 	check(ExperimentalFeatures.requested(&"proton_scatter_bake",PackedStringArray(["--scatter-live","--scatter-baked=custom.res"]),false)==false,"historical explicit live-scatter flag wins")
 	check(ExperimentalFeatures.requested(&"voxel_native",PackedStringArray(["--voxel-runtime-qa","--voxel-fallback"]),false)==false,"historical explicit baked voxel fallback wins")
 	check(ExperimentalFeatures.requested(&"terrain3d_swiss",PackedStringArray(["--swiss-terrain3d"]),false),"historical explicit Swiss Terrain3D request preserved even without preferences")
@@ -137,6 +137,10 @@ func run()->void:
 		for spec in ExperimentalFeatures.definitions():
 			var id:=String(spec.id)
 			var item:CheckButton=p.experimental_controls[id]
+			if spec.support==ExperimentalFeatures.Support.WEB:
+				check(item.disabled and not p.experimental_snapshot()[id].available and p.experimental_snapshot()[id].reason.contains("Browser only"),"actual native Web-only control unavailable")
+				check(not p.experimental_values[id],"actual Web-only preference remains default off")
+				continue
 			if spec.support==ExperimentalFeatures.Support.TERRAIN3D:
 				check(item.disabled and not p.experimental_snapshot()[id].available and p.experimental_snapshot()[id].reason.contains("stability"),"actual installed but unverified native renderer visibly held "+id)
 				p.experimental_scroll.ensure_control_visible(item);await frames(3);await click(item)
@@ -159,7 +163,7 @@ func run()->void:
 		check(not baked and not st.proton_scatter_bake.session_requested,"actual restart activates live meadow instead of baked backend")
 		for spec in ExperimentalFeatures.definitions():
 			var d:Dictionary=st[String(spec.id)]
-			if spec.support==ExperimentalFeatures.Support.TERRAIN3D:
+			if spec.support in [ExperimentalFeatures.Support.TERRAIN3D,ExperimentalFeatures.Support.WEB]:
 				check(not d.available and not d.saved and not d.session_requested,"held native backend stays disabled after restart "+String(spec.id))
 			else:check(d.saved==(not spec.default_on) and d.session_requested==d.saved and not d.pending_restart,"actual startup reapplies saved native feature "+String(spec.id))
 		check(SurfaceParticleAtlas.enabled() and MaterialShardFX.enabled() and HUDMotionReview.active() and CartonSurfaceArt.enabled(),"actual startup adapters honor persisted choices")

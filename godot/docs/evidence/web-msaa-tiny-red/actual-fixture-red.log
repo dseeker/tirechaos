@@ -1,0 +1,82 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (3 steps)
+[   0% ] update_scripts_classes | ExperimentalFeatures
+[  25% ] update_scripts_classes | 
+[  50% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WEB MSAA POLICY FIXTURE 10/10
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] savepack | Started Packing (102 steps)
+[   1% ] savepack | Storing File: res://scripts/experimental_features.gdc
+[  26% ] savepack | Storing File: res://scripts/web_msaa_review.gdc
+[  50% ] savepack | Storing File: res://main.gdc
+[  74% ] savepack | Storing File: res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn
+[  74% ] savepack | Storing File: res://scripts/experimental_features.gd.remap
+[  74% ] savepack | Storing File: res://scripts/web_msaa_review.gd.remap
+[  74% ] savepack | Storing File: res://main.gd.remap
+[  74% ] savepack | Storing File: res://main.tscn.remap
+[  74% ] savepack | Storing File: res://.godot/global_script_class_cache.cfg
+[  74% ] savepack | Storing File: res://.godot/uid_cache.bin
+[  74% ] savepack | Storing File: res://project.binary
+[ DONE ] savepack
+
+127.0.0.1 - - [29/Dec/2026 18:35:13] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:13] "GET /index.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:13] "GET /index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:13] "GET /index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:14] "GET /index.audio.position.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:14] "GET /index.audio.worklet.js HTTP/1.1" 200 -
+stock False 0 0a4bff57f75855097e9f78a332fe2bf34824c6d4852596e74b53c2aa271b8dab {'renderer': 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 'version': 'WebGL 2.0 (OpenGL ES 3.0 Chromium)', 'max_samples': 4, 'webgl2': True}
+127.0.0.1 - - [29/Dec/2026 18:35:14] "GET /index.html?web-msaa2-review=1 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:14] "GET /index.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:14] "GET /index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:14] "GET /index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:16] "GET /index.audio.position.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:16] "GET /index.audio.worklet.js HTTP/1.1" 200 -
+positive True 1 1208bbe581cad7e7d7a02593c19913725b10ae172f7c2dffac682a2b64d65a08 {'renderer': 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 'version': 'WebGL 2.0 (OpenGL ES 3.0 Chromium)', 'max_samples': 4, 'webgl2': True}
+127.0.0.1 - - [29/Dec/2026 18:35:16] "GET /index.html?web-msaa2-review=1&no-web-msaa2-review=1 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:16] "GET /index.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:16] "GET /index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:16] "GET /index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:17] "GET /index.audio.position.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:35:17] "GET /index.audio.worklet.js HTTP/1.1" 200 -
+negative False 0 0a4bff57f75855097e9f78a332fe2bf34824c6d4852596e74b53c2aa271b8dab {'renderer': 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 'version': 'WebGL 2.0 (OpenGL ES 3.0 Chromium)', 'max_samples': 4, 'webgl2': True}
+Traceback (most recent call last):
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/web-msaa-source/tools/test_web_msaa_review_tiny.py", line 213, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/web-msaa-source/tools/test_web_msaa_review_tiny.py", line 212, in main
+    with tempfile.TemporaryDirectory(prefix="tc-msaa-tiny-") as folder:run(args,Path(folder))
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c3a1e887abc/registry-web-circle-parallel-provenance/web-msaa-source/tools/test_web_msaa_review_tiny.py", line 191, in run
+    assert len(p)>=2 and all(x["requested"]==2 and x["actual"]==2 for x in p),"actual requested2× and actual2× renderbuffers not proved"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: actual requested2× and actual2× renderbuffers not proved

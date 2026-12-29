@@ -4,7 +4,7 @@ extends RefCounted
 ## persisted preference is deliberately distinct from request and capability:
 ## never change world geometry, a live tire, or scoring mid-run. Actual
 ## backend verification/fallback remains in each original adapter.
-enum Support { ANY, DESKTOP, FORWARD_PLUS, TERRAIN3D, VOXEL, MEADOW_BAKE }
+enum Support { ANY, DESKTOP, FORWARD_PLUS, TERRAIN3D, VOXEL, MEADOW_BAKE, WEB }
 class Definition:
 	var id:StringName
 	var title:String
@@ -23,6 +23,7 @@ static var _active:Dictionary={}
 static var _effective:Dictionary={}
 static var _latched:=false
 static var _web_hud_opt_in:=-1
+static var _web_msaa_query:="unread"
 
 static func definitions()->Array[Definition]:
 	if _items.is_empty():
@@ -38,6 +39,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"standalone_daylight","Standalone daylight alignment","Trials and Creator: align existing photographed HDR sky sun and shadow treatment.",false,Support.FORWARD_PLUS,["--standalone-daylight-lighting"],["--no-standalone-daylight-lighting"]),
 			Definition.new(&"outdoor_contact_grade","Irish / Highland contact-grade lighting","Native SSAO and relative indirect-fill experiment; distinct from immediate contact shadows.",false,Support.FORWARD_PLUS,["--desktop-outdoor-contact-look"],["--no-desktop-outdoor-contact-look"]),
 			Definition.new(&"surface_fx_textured","Textured surface and contact effects","Real alpha-silhouette grass, dust, water, snow and impact particles instead of legacy decorative meshes.",false,Support.ANY,["--surface-fx-textured"],["--no-surface-fx-textured"],[],["res://assets/surface_fx/contact_atlas.png","res://assets/impact_fx/contact_chips.png"]),
+			Definition.new(&"web_msaa_review","Web MSAA (requested 2×)","High only: browser may allocate higher samples or fall back. Original scale and shadow geometry unchanged.",false,Support.WEB,["--web-msaa2-review"],["--no-web-msaa2-review"]),
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
@@ -83,8 +85,15 @@ static func cli_decision(id:StringName,args:PackedStringArray=OS.get_cmdline_use
 	if spec==null:return null
 	for flag in spec.negative:
 		if _flag_matches(flag,args):return false
+	# Explicit Web review opt-outs override positive request, never write prefs.
+	if id==&"web_msaa_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args():
+		if _web_msaa_query=="unread":
+			var observed:Variant=JavaScriptBridge.eval("(()=>{const q=new URLSearchParams(location.search);return q.get('no-web-msaa2-review')==='1'?'off':q.get('web-msaa2-review')==='1'?'on':'unset'})()")
+			_web_msaa_query=str(observed) if observed is String and observed in ["off","on","unset"] else "unset"
+		if _web_msaa_query=="off":return false
 	for flag in spec.positive:
 		if _flag_matches(flag,args):return true
+	if id==&"web_msaa_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args() and _web_msaa_query=="on":return true
 	# Preserve the existing read-only explicit Web review URL. It never writes
 	# preferences; a negative launch argument still wins.
 	if id==&"hud_motion_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args():
@@ -102,6 +111,7 @@ static func unavailable_reason(id:StringName)->String:
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
 	var renderer:=RenderingServer.get_current_rendering_method()
+	if spec.support==Support.WEB and not web:return "Browser only • native antialiasing unchanged"
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
 	if spec.support in [Support.DESKTOP,Support.FORWARD_PLUS,Support.TERRAIN3D,Support.VOXEL] and web:
 		return "Desktop only • browser keeps its existing fallback"

@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const WebMSAAReview=preload("res://scripts/web_msaa_review.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
@@ -180,12 +181,12 @@ func _apply(key:String) -> void:
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			apply_compatibility_viewport(viewport,quality,OS.has_feature("web"))
 
-static func compatibility_quality(index:int,web:bool)->Dictionary:
+static func compatibility_quality(index:int,web:bool,msaa_review:=false)->Dictionary:
 	var tier:=clampi(index,0,QUALITY_SCALES.size()-1)
-	return {"scale":WEB_QUALITY_SCALES[tier] if web else QUALITY_SCALES[tier],"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
+	return {"scale":WEB_QUALITY_SCALES[tier] if web else QUALITY_SCALES[tier],"msaa":WebMSAAReview.choice(tier,web,msaa_review,QUALITY_MSAA[tier])}
 
 static func apply_compatibility_viewport(viewport:Viewport,index:int,web:bool)->void:
-	var p:=compatibility_quality(index,web)
+	var p:=compatibility_quality(index,web,ExperimentalFeatures.runtime_requested(WebMSAAReview.FEATURE))
 	viewport.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.scaling_3d_scale=p.scale
 	viewport.msaa_3d=p.msaa
