@@ -1,0 +1,66 @@
+name: Held Garage Detail native full GUI review
+on:
+  push:
+    branches:
+      - godot/future-v045-garage-detail-native-gui-actual-run
+permissions:
+  contents: read
+concurrency:
+  group: held-garage-detail-native-gui-v045
+  cancel-in-progress: false
+jobs:
+  native-gui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      GARAGE_NATIVE_QA_SOURCE: 8a673d1eb5526c80c3a954000290943617e9b224
+      GARAGE_NATIVE_QA_TREE: 06cb2f19cfaac8392683b96f57fd7640d6c5ff74
+      GARAGE_NATIVE_QA_BRANCH: refs/heads/godot/future-v045-garage-detail-native-gui-actual-run
+      GARAGE_NATIVE_QA_WORKFLOW_PATH: .github/workflows/held-garage-detail-native-gui-v045.yml
+    steps:
+      - name: Record attempt identity before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-detail-native-gui-raw"
+          mkdir -p "$raw"
+          printf 'event=%s\nref=%s\nattempt=%s\nsha=%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > "$raw/workflow-attempt.txt"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = "$GARAGE_NATIVE_QA_BRANCH"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact immutable source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-detail-native-gui-raw"
+          printf 'head=%s\nparent=%s\nsource_tree=%s\nwrapper_blob=%s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD^)" "$(git rev-parse "$GARAGE_NATIVE_QA_SOURCE^{tree}")" "$(git hash-object godot/tools/run_garage_detail_native_gui_review.inactive.sh)" > "$raw/workflow-source.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GARAGE_NATIVE_QA_SOURCE"
+          test "$(git rev-parse "$GARAGE_NATIVE_QA_SOURCE^{tree}")" = "$GARAGE_NATIVE_QA_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$GARAGE_NATIVE_QA_WORKFLOW_PATH"
+          test "$(git hash-object godot/tools/run_garage_detail_native_gui_review.inactive.sh)" = 6bfd0796cf8ee82afd6f388afd26404fd034b4ab
+          test "$(git hash-object godot/tests/garage_detail_native_gui_review.gd)" = edfa40fc0d87356253cf06e32264bea3fe4c0467
+          test "$(git hash-object godot/tools/verify_garage_detail_native_gui_review.py)" = f40d3f2b2725b0737d3da691fce9c70cf34ffbe6
+          test "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          git diff --binary HEAD -- > "$raw/workflow-before-tracked.patch"
+          git diff --binary --cached HEAD -- > "$raw/workflow-before-staged.patch"
+          git status --short --untracked-files=all > "$raw/workflow-before-status.txt"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code HEAD --
+      - name: Actual clean import, parser, native central-arm full GUI and independent raster gate
+        timeout-minutes: 20
+        shell: bash
+        run: bash godot/tools/run_garage_detail_native_gui_review.inactive.sh
+      - name: Preserve actual raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: held-garage-detail-native-gui-v045-raw
+          path: ${{ runner.temp }}/garage-detail-native-gui-raw
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
