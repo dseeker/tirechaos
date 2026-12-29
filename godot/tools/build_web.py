@@ -9,10 +9,13 @@ import re
 import shutil
 import subprocess
 import tempfile
+import ipad_web_full_quality_review as ipad_review
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_LIMIT = 1024
 MAX_PACK_BYTES = 160 * 1024 * 1024
+IPAD_REVIEW_ASSET_LIMIT = 2048
+IPAD_REVIEW_MAX_PACK_BYTES = 384 * 1024 * 1024
 
 # These are shader data, not ordinary color photographs. The sidewall atlas
 # uses independent RGB masks in thirty exact 64px rows; the Everest map
@@ -49,7 +52,7 @@ def run(command):
     print("+", *map(str, command), flush=True)
     subprocess.run([str(x) for x in command], check=True)
 
-def adjust_import(path: Path, exact_data: bool = False, exact_alpha: bool = False):
+def adjust_import(path: Path, exact_data: bool = False, exact_alpha: bool = False, asset_limit: int = ASSET_LIMIT, lossy_quality: float = 0.82):
     # Source files, .import files and resource UIDs in the desktop project
     # are not changed. The staged import still uses the original photogrammetry.
     s = path.read_text()
@@ -69,17 +72,21 @@ def adjust_import(path: Path, exact_data: bool = False, exact_alpha: bool = Fals
                 raise RuntimeError(f"Missing or ambiguous exact data parameter {key}: {path}")
         path.write_text(s)
         return
-    s = re.sub(r"(?m)^process/size_limit=.*$", f"process/size_limit={ASSET_LIMIT}", s)
+    s = re.sub(r"(?m)^process/size_limit=.*$", f"process/size_limit={asset_limit}", s)
     # Lossy WebP is efficient on loading and avoids reliance on optional
     # GPU texture compression extensions. HDR panorama stays lossless.
     if not path.name.endswith(".hdr.import"):
         s = re.sub(r"(?m)^compress/mode=.*$", "compress/mode=1", s)
-        s = re.sub(r"(?m)^compress/lossy_quality=.*$", "compress/lossy_quality=0.82", s)
+        s = re.sub(r"(?m)^compress/lossy_quality=.*$", f"compress/lossy_quality={lossy_quality}", s)
     s = re.sub(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
     path.write_text(s)
 
-def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
+def configure_stage(stage: Path, reuse: bool, world_preview: bool = False, ipad_full_quality_review: bool = False):
     marker = stage / ".tire-chaos-web-staging"
+    if ipad_full_quality_review and (reuse or not world_preview):
+        raise RuntimeError("iPad full-quality review requires fresh explicit world-preview staging")
+    if marker.is_file() and "iPad full-quality review" in marker.read_text():
+        raise RuntimeError("Dedicated iPad staging cannot be reused")
     if stage.exists() and any(stage.iterdir()) and not (reuse and marker.is_file()):
         raise RuntimeError(f"Staging path is not a blank/marked web workspace: {stage}")
     stage.mkdir(parents=True, exist_ok=True)
@@ -128,9 +135,12 @@ func configure(_value:float,_cap:float)->void:
 func snapshot()->Dictionary:
 	return {"actual_velocity_dispatches":0,"span":0.0,"failure":"native velocity blur unsupported by Web Compatibility"}
 """)
-    configure_texture_imports(stage)
+    configure_texture_imports(stage, IPAD_REVIEW_ASSET_LIMIT if ipad_full_quality_review else ASSET_LIMIT, 0.92 if ipad_full_quality_review else 0.82)
+    if ipad_full_quality_review:
+        marker.write_text("Browser build only; source is preserved; iPad full-quality review.\n")
+        ipad_review.stage_review(stage)
 
-def configure_texture_imports(stage: Path):
+def configure_texture_imports(stage: Path, asset_limit: int = ASSET_LIMIT, lossy_quality: float = 0.82):
     # A checked-in .import sidecar is mandatory for each data texture; if a
     # newly added one is omitted, fail before export instead of silently
     # letting Godot auto-select GPU compression.
@@ -140,13 +150,13 @@ def configure_texture_imports(stage: Path):
         if not path.is_file() or not path.with_suffix("").is_file():
             raise RuntimeError(f"Missing exact shader data / import policy: {path}")
     for path in (stage/"assets").rglob("*.import"):
-        adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
+        adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars, asset_limit=asset_limit, lossy_quality=lossy_quality)
 
-def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
+def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False, ipad_full_quality_review: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
         raise RuntimeError("Stage must be outside the original Godot source")
-    configure_stage(stage, reuse, world_preview)
-    if output.exists() and any(output.iterdir()) and not reuse:
+    configure_stage(stage, reuse, world_preview, ipad_full_quality_review)
+    if output.exists() and any(output.iterdir()) and (not reuse or ipad_full_quality_review):
         raise RuntimeError(f"Choose an empty export directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
     run([godot, "--headless", "--path", stage, "--editor", "--import", "--quit"])
@@ -165,9 +175,12 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
     expected = f"const WORLD_PREVIEW_EXPORT = {str(world_preview).lower()};"
     if html.count(expected) != 1:
         raise RuntimeError("Exported game shell does not match explicit build profile")
+    if ipad_full_quality_review:
+        ipad_review.verify_exported_shell(html)
     pack = output / "index.pck"
-    if pack.stat().st_size > MAX_PACK_BYTES:
-        raise RuntimeError(f"Web PCK exceeds {MAX_PACK_BYTES//(1024*1024)} MiB budget: {pack.stat().st_size}")
+    pack_limit=IPAD_REVIEW_MAX_PACK_BYTES if ipad_full_quality_review else MAX_PACK_BYTES
+    if pack.stat().st_size > pack_limit:
+        raise RuntimeError(f"Web PCK exceeds {pack_limit//(1024*1024)} MiB budget: {pack.stat().st_size}")
     (output / ".nojekyll").touch()
     for source, name in [(ROOT / "LICENSE","LICENSE"),(ROOT / "assets/ASSET-SOURCES.md","ASSET-SOURCES.md"),(ROOT / "assets/fonts/OFL.txt","FONT-OFL.txt"),(ROOT / "assets/fonts/OFL-UI-SYMBOLS.txt","FONT-UI-SYMBOLS-OFL.txt"),(ROOT / "assets/voxel/VOXEL-TOOLS-LICENSE.md","VOXEL-TOOLS-LICENSE.md")]:
         shutil.copy2(source, output / name)
@@ -189,9 +202,12 @@ if __name__=="__main__":
     p.add_argument("--godot",default="godot")
     p.add_argument("--reuse-staging",action="store_true",help="local iteration only (never used in release CI)")
     p.add_argument("--world-preview",action="store_true",help="separate experimental v0.4 build; never a stable release default")
+    p.add_argument("--ipad-full-quality-review",action="store_true",help="separate full-quality iPad Web profile; requires fresh world-preview")
+    p.add_argument("--no-ipad-full-quality-review",action="store_true",help="explicit negative keeps regular Web profile")
     args=p.parse_args()
+    review=ipad_review.enabled(args.ipad_full_quality_review,args.no_ipad_full_quality_review)
     if args.stage_dir:
-        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)
+        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review)
     else:
         with tempfile.TemporaryDirectory(prefix="tire-chaos-web-") as temp:
-            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)
+            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review)

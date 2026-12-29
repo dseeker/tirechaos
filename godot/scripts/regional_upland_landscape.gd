@@ -55,6 +55,9 @@ var ground_ecology:RegionalGroundEcology
 var base_macro_count:=0
 var base_layout_digest:=""
 
+func _visual_low_budget()->bool:
+	return low_budget and not WebProfile.ipad_full_quality_active()
+
 func configure(land:MountainWorld,detailed:bool)->bool:
 	world=land;profile=world.regional_profile;stage=world.biome
 	if profile==null or stage not in [0,1]:return false
@@ -231,8 +234,8 @@ func _load_assets()->bool:
 		mat.set_shader_parameter("plant_orm",load("res://assets/irish_surface/shrub_03_orm.jpg"))
 		mat.set_shader_parameter("height_m",scrub_sources[i].get_aabb().size.y)
 		mat.set_shader_parameter("wind_response",.55)
-		mat.set_shader_parameter("lod_near",48.0 if low_budget else 75.0)
-		mat.set_shader_parameter("lod_far",78.0 if low_budget else 120.0)
+		mat.set_shader_parameter("lod_near",48.0 if _visual_low_budget() else 75.0)
+		mat.set_shader_parameter("lod_far",78.0 if _visual_low_budget() else 120.0)
 		scrub_mats.append(mat)
 	return true
 
@@ -533,7 +536,7 @@ func _batch(mesh:Mesh,poses:Array,mat:Material,label:String,cell:Vector2i,size:f
 		mm.set_instance_transform(i,pose)
 	var node:=MultiMeshInstance3D.new();node.name=label;node.multimesh=mm;node.material_override=mat
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if macro and not low_budget else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.visibility_range_end=(650.0 if low_budget else 1100.0) if macro else (84.0 if low_budget else 130.0)
+	node.visibility_range_end=(650.0 if _visual_low_budget() else 1100.0) if macro else (84.0 if _visual_low_budget() else 130.0)
 	node.visibility_range_end_margin=30.0 if macro else 12.0
 	add_child(node);node.position=origin
 	return node
@@ -655,7 +658,7 @@ func _sync_visual_tiers(p:Vector2,force:=false)->void:
 	var source_triangles:=far_triangles
 	for group in batches.values():
 		var model:Dictionary=models[group.sku]
-		var tier:=2 if group.resident>0 else (1 if model.tree and p.distance_to(group.center)<(220.0 if low_budget else 380.0) else 0)
+		var tier:=2 if group.resident>0 else (1 if model.tree and p.distance_to(group.center)<(220.0 if _visual_low_budget() else 380.0) else 0)
 		if tier!=group.tier:
 			group.node.multimesh.mesh=model.near if tier==2 else (model.far if tier==1 else model.ultra_far)
 			group.tier=tier
@@ -664,7 +667,7 @@ func _sync_visual_tiers(p:Vector2,force:=false)->void:
 	peak_visual_triangles=maxi(peak_visual_triangles,source_triangles)
 
 func _sync_scrub(at:Vector2)->void:
-	var radius:=76.0 if low_budget else 120.0
+	var radius:=76.0 if _visual_low_budget() else 120.0
 	if scrub_focus.is_finite() and at.distance_to(scrub_focus)<10.0:return
 	scrub_focus=at
 	for cell in live_scrub.keys():
@@ -676,7 +679,7 @@ func _sync_scrub(at:Vector2)->void:
 		var center:=(Vector2(cell)+Vector2.ONE*.5)*SCRUB_TILE
 		var dist:=center.distance_to(at)
 		if dist>radius+SCRUB_TILE*.7:continue
-		var near:=dist<(45.0 if low_budget else 70.0)
+		var near:=dist<(45.0 if _visual_low_budget() else 70.0)
 		if live_scrub.has(cell):
 			for n in live_scrub[cell]:
 				var variant:int=n.get_meta("variant")

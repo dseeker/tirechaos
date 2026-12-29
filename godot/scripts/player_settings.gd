@@ -2,14 +2,17 @@ extends CanvasLayer
 ## Persistent desktop settings, separate from earned-tire and campaign saves.
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const TouchPreference=preload("res://scripts/touch_preference_provenance.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
-const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # explicit budget ceiling, three meaningful tiers
+const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # ordinary Web unchanged
+const IPAD_FULL_QUALITY_SCALES=[0.6,0.8,1.0] # full native backing by default; only explicit lower selection
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var experimental_values:Dictionary=ExperimentalFeatures.defaults()
+var _touch_preference:Dictionary=TouchPreference.absent()
 var settings_column:VBoxContainer
 var experimental_column:VBoxContainer
 var experimental_scroll:ScrollContainer
@@ -60,6 +63,7 @@ func _ensure_audio_buses() -> void:
 func load_settings() -> void:
 	values=DEFAULTS.duplicate()
 	experimental_values=ExperimentalFeatures.defaults()
+	_touch_preference=TouchPreference.absent()
 	experimental_revision=0
 	browser_journal_saved=false;browser_journal_recovered=false
 	var config:=ConfigFile.new()
@@ -69,6 +73,9 @@ func load_settings() -> void:
 		var saved:Dictionary={}
 		for key in experimental_values:saved[key]=config.get_value("experimental",key,experimental_values[key])
 		experimental_values=ExperimentalFeatures.validate(saved)
+		if experimental_values.has(TouchPreference.KEY):
+			_touch_preference=TouchPreference.from_config(config)
+			_apply_touch_preference()
 		var rev:Variant=config.get_value("experimental_meta","revision",0)
 		if rev is int and rev>=0:experimental_revision=rev
 	if OS.has_feature("web") and OS.is_userfs_persistent():
@@ -77,6 +84,9 @@ func load_settings() -> void:
 			browser_journal_saved=true
 			if int(journal.revision)>experimental_revision:
 				experimental_values=ExperimentalFeatures.validate(journal.values)
+				if experimental_values.has(TouchPreference.KEY):
+					_touch_preference=TouchPreference.newer(_touch_preference,journal.touch_preference)
+					_apply_touch_preference()
 				experimental_revision=int(journal.revision)
 				browser_journal_recovered=true
 				# A quick reload interrupted IndexedDB before the last rename was
@@ -84,13 +94,20 @@ func load_settings() -> void:
 				save_settings()
 	apply_all()
 
+func _apply_touch_preference()->void:
+	if not experimental_values.has(TouchPreference.KEY):return
+	experimental_values[TouchPreference.KEY]=TouchPreference.effective(_touch_preference,bool(ExperimentalFeatures.defaults()[TouchPreference.KEY]))
+
 func save_settings() -> Error:
 	var config:=ConfigFile.new()
 	config.set_value("format","version",1)
 	for key in DEFAULTS:
 		config.set_value("settings",key,values[key])
-	for key in experimental_values:
-		config.set_value("experimental",key,experimental_values[key])
+	var serialized:=TouchPreference.serializable(experimental_values,_touch_preference)
+	var saved:Dictionary=serialized.values
+	for key in saved:
+		config.set_value("experimental",key,saved[key])
+	if serialized.has(TouchPreference.META):config.set_value("experimental_meta",TouchPreference.META,serialized[TouchPreference.META])
 	var next_revision:=experimental_revision+1
 	config.set_value("experimental_meta","revision",next_revision)
 	# Write a complete config before replacing the old version.
@@ -100,7 +117,9 @@ func save_settings() -> Error:
 	if err!=OK:return err
 	experimental_revision=next_revision
 	if OS.has_feature("web") and OS.is_userfs_persistent():
-		var payload:=JSON.stringify({"version":1,"revision":experimental_revision,"values":experimental_values})
+		var journal_payload:Dictionary={"version":1,"revision":experimental_revision,"values":saved}
+		if serialized.has(TouchPreference.META):journal_payload[TouchPreference.META]=serialized[TouchPreference.META]
+		var payload:=JSON.stringify(journal_payload)
 		# localStorage is origin-local and synchronous. No career/volume data
 		# is included; the journal only protects explicit experimental toggles.
 		var js:="(()=>{try{localStorage.setItem("+JSON.stringify(BROWSER_EXPERIMENT_JOURNAL)+","+JSON.stringify(payload)+");return true;}catch(e){return false;}})()"
@@ -119,7 +138,7 @@ func _read_browser_experiment_journal()->Dictionary:
 	if not row is Dictionary or row.get("version")!=1 or not row.get("values") is Dictionary:return {}
 	var r:Variant=row.get("revision",null)
 	if not (r is float or r is int) or not is_finite(float(r)) or float(r)<0. or float(r)>2147483647. or floorf(float(r))!=float(r):return {}
-	return {"revision":int(r),"values":ExperimentalFeatures.validate(row.values)}
+	return {"revision":int(r),"values":ExperimentalFeatures.validate(row.values),"touch_preference":TouchPreference.decode(row.values,row.has(TouchPreference.META),row.get(TouchPreference.META))}
 
 func experimental_persistence_snapshot()->Dictionary:
 	# Read-only actual ConfigFile verification for browser QA. The journal
@@ -128,7 +147,11 @@ func experimental_persistence_snapshot()->Dictionary:
 	if matches:
 		for key in experimental_values:
 			if c.get_value("experimental",key,ExperimentalFeatures.defaults()[key])!=experimental_values[key]:matches=false;break
-	return {"revision":experimental_revision,"config_matches_preferences":matches,"browser_journal_saved":browser_journal_saved,"browser_journal_recovered":browser_journal_recovered}
+	var result:Dictionary={"revision":experimental_revision,"config_matches_preferences":matches,"browser_journal_saved":browser_journal_saved,"browser_journal_recovered":browser_journal_recovered}
+	if experimental_values.has(TouchPreference.KEY):
+		var stored:=TouchPreference.from_config(c)
+		result["touch_preference"]={"mode":_touch_preference.mode,"explicit_value":_touch_preference.get("value",null),"config_mode":stored.mode,"config_explicit_value":stored.get("value",null),"config_provenance_matches":matches and stored==_touch_preference}
+	return result
 
 func _validated(key:String,v:Variant) -> Variant:
 	if key in ["reduce_motion","contact_shadows","film_look"]: return v if v is bool else DEFAULTS[key]
@@ -180,12 +203,12 @@ func _apply(key:String) -> void:
 		elif key=="quality" and DisplayServer.get_name()!="headless":
 			apply_compatibility_viewport(viewport,quality,OS.has_feature("web"))
 
-static func compatibility_quality(index:int,web:bool)->Dictionary:
+static func compatibility_quality(index:int,web:bool,ipad_full:bool=false)->Dictionary:
 	var tier:=clampi(index,0,QUALITY_SCALES.size()-1)
-	return {"scale":WEB_QUALITY_SCALES[tier] if web else QUALITY_SCALES[tier],"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
+	return {"scale":(IPAD_FULL_QUALITY_SCALES[tier] if ipad_full else WEB_QUALITY_SCALES[tier]) if web else QUALITY_SCALES[tier],"msaa":Viewport.MSAA_DISABLED if web else QUALITY_MSAA[tier]}
 
 static func apply_compatibility_viewport(viewport:Viewport,index:int,web:bool)->void:
-	var p:=compatibility_quality(index,web)
+	var p:=compatibility_quality(index,web,web and WebProfile.ipad_full_quality_active())
 	viewport.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.scaling_3d_scale=p.scale
 	viewport.msaa_3d=p.msaa
@@ -283,6 +306,7 @@ func _build_menu() -> void:
 	var options:=OptionButton.new()
 	options.add_theme_font_size_override("font_size",19)
 	var quality_labels:Array=["Performance • 75% / SMAA","Balanced • 90% / TAA","High • native / TAA + 2× MSAA","Ultra • TAA + 4× MSAA / up to 115%"] if DesktopVisualQuality.active() else (["Performance • 60%","Balanced • 70%","High • 80% (WebGL)"] if OS.has_feature("web") else ["Performance • 60% / AA off","Balanced • 80% / 2× MSAA","High • native / 4× MSAA"])
+	if WebProfile.ipad_full_quality_active():quality_labels=["Performance • 60%","Balanced • 80%","Full quality • 100% (WebGL)"]
 	for text in quality_labels:options.add_item(text)
 	options.custom_minimum_size=Vector2(330,42)
 	options.item_selected.connect(func(index:int):set_value("quality",index))
@@ -472,6 +496,8 @@ func _sync_experimental_controls()->void:
 		elif locked:label.text="Locked by the current launch / QA arguments • current "+("ON" if d.runtime_effective else "OFF")
 		elif d.pending_restart:label.text="RESTART REQUIRED • current request: "+("ON" if d.runtime_effective else "OFF")+" • next: "+("ON" if d.next_effective else "OFF")
 		else:label.text="Available • current session request: "+("ON" if d.runtime_effective else "OFF")+" • default "+("ON" if d.default_on else "OFF")
+		if key==TouchPreference.KEY:
+			label.text+=(" • Explicit saved choice" if _touch_preference.mode=="explicit" else " • Uses profile default")
 		label.add_theme_color_override("font_color",Color("#ffbc8f") if not available or locked or d.pending_restart else Color("#9fe4cf"))
 		if not toggle.disabled:items.append(toggle)
 	items.append(experimental_reset);items.append(experimental_back)
@@ -482,9 +508,13 @@ func set_experimental_value(key:String,value:bool)->bool:
 	var d:=ExperimentalFeatures.status(StringName(key),experimental_values)
 	if not d.available or d.cli_locked:_sync_experimental_controls();return false
 	var prior:bool=experimental_values[key]
+	var prior_touch:=_touch_preference.duplicate()
 	experimental_values[key]=value
+	if key==TouchPreference.KEY:_touch_preference=TouchPreference.explicit(value)
 	var err:=save_settings()
-	if err!=OK:experimental_values[key]=prior
+	if err!=OK:
+		experimental_values[key]=prior
+		_touch_preference=prior_touch
 	_sync_experimental_controls()
 	if is_instance_valid(experimental_status):
 		if err!=OK:experimental_status.text="Could not save experimental preference."
@@ -494,9 +524,13 @@ func set_experimental_value(key:String,value:bool)->bool:
 
 func restore_experimental_defaults()->void:
 	var prior:=experimental_values.duplicate()
+	var prior_touch:=_touch_preference.duplicate()
 	experimental_values=ExperimentalFeatures.defaults()
+	if experimental_values.has(TouchPreference.KEY):_touch_preference=TouchPreference.inherited()
 	var err:=save_settings()
-	if err!=OK:experimental_values=prior
+	if err!=OK:
+		experimental_values=prior
+		_touch_preference=prior_touch
 	_sync_experimental_controls()
 	if is_instance_valid(experimental_status):
 		if err!=OK:experimental_status.text="Could not restore experimental defaults."

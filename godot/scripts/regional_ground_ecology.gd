@@ -73,6 +73,9 @@ var stable_last_tire_guard:=Vector2.INF
 var stable_tire_guard_builds:=0
 var stable_tire_guard_roots:=0
 
+func _visual_low()->bool:
+	return low and not WebProfile.ipad_full_quality_active()
+
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
 	stable_stream=ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream")
@@ -85,7 +88,7 @@ func configure(owner:RegionalUplandLandscape)->bool:
 func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=preload("res://shaders/regional_ground_ecology.gdshader")
 	m.set_shader_parameter("plant_color",color);m.set_shader_parameter("plant_normal",normal)
-	m.set_shader_parameter("use_normal",not low and normal!=null)
+	m.set_shader_parameter("use_normal",not _visual_low() and normal!=null)
 	m.set_shader_parameter("height_m",h);m.set_shader_parameter("wind_response",wind)
 	m.set_shader_parameter("base_dark",.82 if kind in ["grass","turf"] else .78)
 	m.set_shader_parameter("alpha_cutoff",.34 if kind in ["grass","turf"] else .42)
@@ -254,9 +257,9 @@ func records(cell:Vector2i,tier:int)->Array[Dictionary]:
 			var orientation:=Basis(Vector3.UP,yaw).scaled(Vector3(factor*(1.45 if role<5 or role>=7 else 1.10),factor,factor*(1.45 if role<5 or role>=7 else 1.10)))
 			var pose:=Transform3D(orientation,root)
 			groups.append({"role":role,"p":p,"pose":pose,"color":Color(hue,wet,fade,1.),"wet":wet,"patch":patch,"cover":cover,"grove":grove,"rank":rank})
-	if tier==2 and groups.size()>(280 if low else 360):
+	if tier==2 and groups.size()>(280 if _visual_low() else 360):
 		groups.sort_custom(func(a,b):return a.rank<b.rank)
-		groups.resize(280 if low else 360)
+		groups.resize(280 if _visual_low() else 360)
 	return groups
 
 func _remove(key:Vector2i)->void:
@@ -269,7 +272,7 @@ func _remove(key:Vector2i)->void:
 	live.erase(key)
 
 func _fits_coarse(count:int,tris:int)->bool:
-	return instances+count<=(2900 if low else 7000) and triangles+tris+close_triangles<=(590000 if low else 1450000)
+	return instances+count<=(2900 if _visual_low() else 7000) and triangles+tris+close_triangles<=(590000 if _visual_low() else 1450000)
 
 func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 	var by_role:Dictionary={};var tris:=0;var roles:Dictionary={}
@@ -277,7 +280,7 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 	# in the near tier; retain full source near fern/heather within 12m.
 	for d in plants:
 		var model:Dictionary=models[d.role]
-		var high:bool=tier==2 and (d.role<5 or d.role>=7 or d.p.distance_to(center)<(12.0 if low else 24.0))
+		var high:bool=tier==2 and (d.role<5 or d.role>=7 or d.p.distance_to(center)<(12.0 if _visual_low() else 24.0))
 		var group_key:=Vector2i(d.role,1 if high else 0)
 		if not by_role.has(group_key):by_role[group_key]=[]
 		by_role[group_key].append(d)
@@ -308,7 +311,7 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 		# Actual directional cast shadows for larger very-near botanicals
 		# on Web; desktop near plants cast normally. No artificial discs.
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tier==2 and index.y>0 and (not low or index.x in [5,6]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.visibility_range_end=70.0 if low else 105.0;node.visibility_range_end_margin=8.
+		node.visibility_range_end=70.0 if _visual_low() else 105.0;node.visibility_range_end_margin=8.
 		add_child(node);node.position=origin;nodes.append(node)
 	live[key]={"tier":tier,"nodes":nodes,"count":plants.size(),"tris":tris,"roles":roles,"records":plants}
 	for root in plants:
@@ -329,8 +332,8 @@ func sync(pos:Vector3,force:=false)->void:
 	var start:=Time.get_ticks_usec()
 	var close_built:=_sync_close(center,force)
 	var wanted:Dictionary={}
-	var radius:=58.0 if low else 84.0
-	var near_radius:=23.0 if low else 35.0
+	var radius:=58.0 if _visual_low() else 84.0
+	var near_radius:=23.0 if _visual_low() else 35.0
 	var first:=_key(center-Vector2.ONE*radius);var end:=_key(center+Vector2.ONE*radius)
 	var keys:Array[Vector2i]=[]
 	for x in range(first.x,end.x+1):
@@ -417,11 +420,11 @@ func _remove_close(key:Vector2i)->void:
 func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 	var by:Dictionary={};var tris:=0;var count:=0
 	var actual_records:Array[Dictionary]=[]
-	var max_close:=1300 if low else 2500
+	var max_close:=1300 if _visual_low() else 2500
 	for d in plants:
 		var model:Dictionary=models[d.role]
 		var cost:int=model.near_tris
-		if close_instances+count>=max_close or instances+close_instances+count>= (4200 if low else 9500) or triangles+close_triangles+tris+cost> (590000 if low else 1450000):break
+		if close_instances+count>=max_close or instances+close_instances+count>= (4200 if _visual_low() else 9500) or triangles+close_triangles+tris+cost> (590000 if _visual_low() else 1450000):break
 		if not by.has(d.role):by[d.role]=[]
 		by[d.role].append(d);actual_records.append(d);tris+=cost;count+=1
 	var nodes:Array[MultiMeshInstance3D]=[]
@@ -434,7 +437,7 @@ func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 			mm.set_instance_transform(i,t);mm.set_instance_custom_data(i,arr[i].color)
 		var node:=MultiMeshInstance3D.new();node.name="DenseTurf_%d_%d_%d"%[key.x,key.y,role];node.multimesh=mm
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if low else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		node.visibility_range_end=23.0 if low else 32.0;node.visibility_range_end_margin=4.
+		node.visibility_range_end=23.0 if _visual_low() else 32.0;node.visibility_range_end_margin=4.
 		add_child(node);node.position=origin;nodes.append(node)
 	close_live[key]={"nodes":nodes,"count":count,"tris":tris,"records":actual_records}
 	for root in actual_records:
@@ -443,7 +446,7 @@ func _create_close(key:Vector2i,plants:Array[Dictionary])->bool:
 	return true
 
 func _sync_close(at:Vector2,force:bool)->int:
-	var radius:=16.5 if low else 23.0
+	var radius:=16.5 if _visual_low() else 23.0
 	var first:=_key(at-Vector2.ONE*radius,CLOSE_CELL);var end:=_key(at+Vector2.ONE*radius,CLOSE_CELL)
 	var keys:Array[Vector2i]=[]
 	var desired:Dictionary={}
@@ -493,14 +496,14 @@ func snapshot()->Dictionary:
 # no budget-driven removal of a potentially visible cell.
 func _stable_ranges(layer:int)->Vector2:
 	match layer:
-		0:return Vector2(40.,54.) if low else Vector2(58.,78.)
-		1:return Vector2(12.,21.) if low else Vector2(18.,30.)
-		_:return Vector2(7.,13.) if low else Vector2(9.,17.)
+		0:return Vector2(40.,54.) if _visual_low() else Vector2(58.,78.)
+		1:return Vector2(12.,21.) if _visual_low() else Vector2(18.,30.)
+		_:return Vector2(7.,13.) if _visual_low() else Vector2(9.,17.)
 
 func _stable_size(layer:int)->float:return CLOSE_CELL if layer==2 else CELL
 func _stable_limits(layer:int)->Vector2i:
 	# Separate reserves: coarse geometry can never consume the turf budget.
-	if low:return [Vector2i(1000,150000),Vector2i(1400,250000),Vector2i(1800,190000)][layer]
+	if _visual_low():return [Vector2i(1000,150000),Vector2i(1400,250000),Vector2i(1800,190000)][layer]
 	return [Vector2i(2000,300000),Vector2i(3500,800000),Vector2i(4000,350000)][layer]
 
 func _stable_cell_center(key:Vector2i,layer:int)->Vector2:
@@ -538,7 +541,7 @@ func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	var data:Array[Dictionary]=[]
 	if layer==2:
 		data=close_records(key)
-		data.resize(mini(data.size(),55 if low else 95))
+		data.resize(mini(data.size(),55 if _visual_low() else 95))
 		return data
 	# The old near tier included most sparse far roots, but swapped entire
 	# MultiMeshes. Keep the far/core roots exactly identical; detail is a
@@ -548,15 +551,15 @@ func _stable_records(key:Vector2i,layer:int)->Array[Dictionary]:
 	for d in records(key,2):
 		if not core.has(d.p):data.append(d)
 	data.sort_custom(func(a,b):return a.rank<b.rank)
-	data.resize(mini(data.size(),95 if low else 185))
+	data.resize(mini(data.size(),95 if _visual_low() else 185))
 	return data
 
 func _stable_mesh(role:int,layer:int)->Mesh:
 	var m:Dictionary=models[role]
 	# The same actual core representation is kept at every distance. The
 	# extra near stratum restores close silhouettes, including native ferns.
-	if layer==0:return m.far if low or role in [5,6] else m.near
-	if low and layer==1 and role in [5,6]:return m.far
+	if layer==0:return m.far if _visual_low() or role in [5,6] else m.near
+	if _visual_low() and layer==1 and role in [5,6]:return m.far
 	return m.near
 
 func _stable_plan(key:Vector2i,layer:int)->Dictionary:
@@ -573,13 +576,13 @@ func _stable_plan(key:Vector2i,layer:int)->Dictionary:
 	stable_plan_cache[layer][key]=plan
 	return plan
 
-func _stable_global_limit()->Vector2i:return Vector2i(4200,590000) if low else Vector2i(9500,1450000)
+func _stable_global_limit()->Vector2i:return Vector2i(4200,590000) if _visual_low() else Vector2i(9500,1450000)
 
 func _stable_minimum_reserve(layer:int)->Vector2i:
 	# Minimum protected capacity for another stratum's real foreground.
 	# Extra allocations may borrow only beyond these reserves and always
 	# remain under the original global instance + triangle ceilings.
-	if low:return [Vector2i(550,80000),Vector2i(900,150000),Vector2i(1300,100000)][layer]
+	if _visual_low():return [Vector2i(550,80000),Vector2i(900,150000),Vector2i(1300,100000)][layer]
 	return [Vector2i(1100,100000),Vector2i(2400,500000),Vector2i(2500,170000)][layer]
 
 func _stable_within_layer(layer:int,plan:Dictionary,dist:float)->bool:

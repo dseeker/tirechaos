@@ -175,7 +175,7 @@ func _reset_tire()->void:
 	var pm:=PhysicsMaterial.new();pm.friction=float(spec.friction);pm.bounce=float(spec.bounce);tire.physics_material_override=pm
 	var shape:=CollisionShape3D.new();var cylinder:=CylinderShape3D.new();cylinder.radius=radius;cylinder.height=float(spec.width);shape.shape=cylinder;shape.rotation.x=PI/2;tire.add_child(shape)
 	if visual:
-		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,192 if WebProfile.compatibility() else 640);rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
+		var mesh:=MeshInstance3D.new();mesh.mesh=CareerTireArt.build(spec,640 if WebProfile.ipad_full_quality_active() else (192 if WebProfile.compatibility() else 640));rubber=CareerRuntime.livery_material(spec,career.livery_for(str(spec.get("id",career.selected_id))));mesh.material_override=rubber;tire.add_child(mesh)
 	tire.everest_target_contact_sink=_solver_target_contact
 	var p:=_exploration_start();world.request_chunks(p);p=_exploration_start();tire.position=p+Vector3.UP*(radius+0.12);add_child(tire)
 	career.install_ready_fitting(tire,tire.get_child(1) as Node3D if visual else null,spec,world.surface_kind(p.x,p.z))

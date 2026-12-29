@@ -348,7 +348,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		aim_slider.set_block_signals(false)
 	terrain_fx=TireTerrainFX.new()
 	world.add_child(terrain_fx)
-	terrain_fx.initialize(WebProfile.compatibility() or not quality)
+	terrain_fx.initialize((WebProfile.compatibility() or not quality) and not WebProfile.ipad_full_quality_active())
 	if next_gen_career:
 		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain else CareerTargets.build(world)
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
@@ -546,7 +546,7 @@ func prepare() -> void:
 	tire.add_child(shape)
 	tire_visual=MeshInstance3D.new()
 	if next_gen_career:
-		tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,128 if WebProfile.compatibility() else (320 if not quality else 640))
+		tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,640 if WebProfile.ipad_full_quality_active() else (128 if WebProfile.compatibility() else (320 if not quality else 640)))
 		rubber=CareerRuntimeProfile.livery_material(spec,career.livery_for())
 	else:
 		tire_visual.mesh=TireMesh.build_hero_carcass(spec.radius,spec.width,spec.tread)
@@ -621,7 +621,7 @@ func special_effect_type() -> int:
 
 func rebuild_scaled_career_tire(spec:Dictionary)->void:
 	tire.inertia=career.fitted_inertia(spec)
-	tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,128 if WebProfile.compatibility() else (320 if not quality else 640))
+	tire_visual.mesh=CareerRuntimeProfile.Art.build(spec,640 if WebProfile.ipad_full_quality_active() else (128 if WebProfile.compatibility() else (320 if not quality else 640)))
 	rubber=CareerRuntimeProfile.livery_material(spec,career.livery_for())
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
@@ -1237,7 +1237,7 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	_update_hud()
 
 func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
-	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
+	var fx:=ImpactSpectacle.profile(energy,impulse,(WebProfile.compatibility() or not quality) and not WebProfile.ipad_full_quality_active(),float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind

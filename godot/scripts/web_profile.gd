@@ -5,6 +5,17 @@ extends RefCounted
 static func compatibility() -> bool:
 	return OS.has_feature("web") or (DisplayServer.get_name()!="headless" and RenderingServer.get_current_rendering_method()=="gl_compatibility")
 
+## Separate dedicated Web profile, explicit staged argument only, no
+## device sniffing, automatic downscale, renderer switch or physics changes.
+static func ipad_full_quality_requested(web:bool,args:PackedStringArray)->bool:
+	return web and "--ipad-full-quality-review" in args and "--no-ipad-full-quality-review" not in args
+
+static func ipad_full_quality_active()->bool:
+	return ipad_full_quality_requested(OS.has_feature("web"),OS.get_cmdline_user_args())
+
+static func web_visual_low()->bool:
+	return compatibility() and not ipad_full_quality_active()
+
 static func apply_environment(world:WorldEnvironment,ambient:Color=Color("#e4e6ed"),energy:float=0.58) -> void:
 	if not compatibility(): return
 	var env:=world.environment
@@ -47,7 +58,7 @@ static func apply_lamp(light:OmniLight3D,energy:float=1.15) -> void:
 # Cache per source, not per instance: 50 boulders must not duplicate buffers.
 static var visual_lods:Dictionary={}
 static func visual_mesh(source:Mesh,triangle_target:int=1200)->Mesh:
-	if not compatibility() or source==null:return source
+	if not compatibility() or source==null or ipad_full_quality_active():return source
 	return reduced_mesh(source,triangle_target)
 
 static func reduced_mesh(source:Mesh,triangle_target:int=1200,use_cache:bool=true)->Mesh:
@@ -82,6 +93,7 @@ static func optimize_visual_tree(node:Node,triangle_target:int=1200,cast:bool=fa
 	if not compatibility():return
 	for child in node.find_children("*","MeshInstance3D",true,false):
 		var visual:MeshInstance3D=child
-		if visual.mesh!=null:visual.mesh=reduced_mesh(visual.mesh,triangle_target)
-		visual.lod_bias=.5
+		if not ipad_full_quality_active():
+			if visual.mesh!=null:visual.mesh=reduced_mesh(visual.mesh,triangle_target)
+			visual.lod_bias=.5
 		if not cast:visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
