@@ -11,6 +11,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
 from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
+from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 MODE_GROUPS={"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11")}
@@ -78,7 +79,7 @@ def assert_zero_input_fallback(x):
 class TouchDriver:
  def __init__(self,page,out,profile):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.fingers={};self.last=None
+  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.fingers={};self.last=None
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -338,21 +339,93 @@ class TouchDriver:
  def action(self,label):
   x=self.wait(lambda x:controls(x).get("touch/actions",{}).get("fully_visible") is True,"touch-actions-visible",30)
   self.tap_key("touch/actions","actual-touch-action-sheet")
-  x=self.wait(lambda x:any("TouchActionsSheet" in t["path"] and t.get("visible") and normal(t.get("text"))==normal(label) for t in controls(x).values()),"actual-action-present-"+label,30)
+  x=self.wait(lambda x:any("TouchActionsSheet" in t["path"] and t.get("visible") and t.get("enabled") and normal(t.get("text"))==normal(label) for t in controls(x).values()),"actual-action-present-"+label,30)
+  # Resolve the original source action by exact semantic identity even when
+  # its actual scrollable row is clipped. Never tap a clipped row.
+  matches={t["path"]:k for k,t in controls(x).items() if "TouchActionsSheet" in t["path"] and t.get("visible") and t.get("enabled") and normal(t.get("text"))==normal(label)}
+  assert len(matches)==1,(label,matches)
+  path,key=next(iter(matches.items()));target=controls(x)[key]
+  if not target["fully_visible"]:
+   scrollers={t["path"]:k for k,t in controls(x).items() if "TouchActionsSheet" in t["path"] and t.get("name")=="TouchActionsScroll" and t.get("class")=="ScrollContainer" and t.get("visible") and t.get("enabled")}
+   assert len(scrollers)==1,("missing actual Action sheet scroll container",label,scrollers)
+   scroll_path,scroll_key=next(iter(scrollers.items()));before=adapter(x);scene=state(x)["scene_instance_id"]
+   old_rect=target["clip_uv"];old_scroll=controls(x)[scroll_key]["scroll"]
+   y=self.scroll_to(key,scroll_key) # genuine original UI swipe(s), no direct scroll setter
+   assert state(y)["scene_instance_id"]==scene and adapter(y)["completed"]==before["completed"] and adapter(y)["scroll_drag_events"]>before["scroll_drag_events"],("action scroll must not activate any button",label,before,adapter(y))
+   assert controls(y)[scroll_key]["path"]==scroll_path and controls(y)[scroll_key]["scroll"]!=old_scroll
+   z=self.target(y,key);assert z["path"]==path and normal(z["text"])==normal(label)
+   self.action_sheet_scroll_witnesses.append({"label":label,"actual_action_path":path,"actual_scroll_path":scroll_path,"clipped_before_uv":old_rect,"actual_scroll_before":old_scroll,"actual_scroll_after":controls(y)[scroll_key]["scroll"],"actual_visible_after_uv":z["clip_uv"],"same_scene_no_action":True,"actual_scroll_drag_events_delta":adapter(y)["scroll_drag_events"]-before["scroll_drag_events"]})
+   x=y
   key=self.label(x,label,"TouchActionsSheet")
+  assert controls(x)[key]["path"]==path,(label,path,controls(x)[key]["path"])
   return self.tap_key(key,"actual-action-"+label)
  def snap(self,label):
-  x=self.read();self.geometry(x);path=self.out/(label+".png")
-  self.page.screenshot(path=str(path),type="png",scale="device",animations="allow",timeout=120000)
-  with Image.open(path) as im:assert im.format=="PNG";size=im.size;im.verify()
-  with Image.open(path) as im:im.load()
-  self.screens.append({"path":path.name,"sha256":hash_file(path),"pixel_size":size,"actual_readback":x})
+  # Capture the actual current page compositor surface once via its same CDP
+  # session. PNG stays lossless; no stale alternate viewport or retry.
+  before=self.read();self.geometry(before);start=time.monotonic()
+  record={"label":label,"actual_capture_method":METHOD,"status":"RED_PENDING","original_timeout_seconds":120,"before_seq":before["q"]["seq"],"before_frame":state(before)["frame"]}
+  self.screenshot_attempts.append(record);path=self.out/(label+".png")
+  assert not path.exists()
+  try:
+   with screenshot_deadline(120.):
+    x=self.wait(lambda y:y["q"]["seq"]>before["q"]["seq"] and state(y)["frame"]>state(before)["frame"] and y["w"]["frame"]>before["w"]["frame"],"actual-fresh-render-for-screenshot-"+label,60)
+    self.geometry(x);assert x["viewport"]["dpr"]==DPR
+    raw,capture=capture_page_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"])
+    # Bracket actual surface with same target + scene and observed actual
+    # render state; no fabricated exact physics-tick association.
+    after=self.read();self.geometry(after);verify_same_target(self.page,self.cdp,capture)
+    assert same(state(x),state(after),("scene_instance_id","world_instance_id")) and after["viewport"]["inner"]==x["viewport"]["inner"] and after["canvas"]["backing"]==x["canvas"]["backing"]
+    assert after["q"]["seq"]>=x["q"]["seq"] and state(after)["frame"]>=state(x)["frame"]
+    path.write_bytes(raw);size=capture["actual_pixel_size"];digest=hash_file(path)
+    record.update(capture);record.update(status="GREEN",fresh_seq=x["q"]["seq"],fresh_frame=state(x)["frame"],after_seq=after["q"]["seq"],after_frame=state(after)["frame"],actual_capture_elapsed_seconds=time.monotonic()-start,image_sha256=digest)
+    self.screens.append({"path":path.name,"sha256":digest,"pixel_size":size,"actual_readback":x,"actual_readback_after":after,"actual_surface_capture":dict(record)})
+  except BaseException as exc:
+   record.update(status="RED",error=repr(exc),actual_capture_elapsed_seconds=time.monotonic()-start);raise
+ def _rotation_sample(self,x,prior,size):
+  w,h=size;expected_orientation="landscape-primary" if w>h else "portrait-primary"
+  q=x["q"];vp=x["viewport"];cam=x["canvas"];m=adapter(x).get("target_metrics",{});sh=x.get("shell")
+  record={"seq":q["seq"],"frame":state(x)["frame"],"web_frame":x["w"].get("frame"),"inner":vp["inner"],"orientation":vp["orientation"],"css":cam["css"] if cam else None,"backing":cam["backing"] if cam else None,"root_backing":q.get("viewport_window_backing"),"logical_rect":q.get("viewport_engine"),"actual_target_metrics":m,"actual_minimum_target":adapter(x).get("minimum_target"),"shell_backing":sh["backing"] if sh else None}
+  try:
+   # A CSS/CDP orientation event is not a settled drawable. Require the
+   # actual shell backing, actual Godot window and final stretch transform,
+   # fresh root/independent WebStatus frames and current source CSS ratio.
+   assert vp["inner"]==[w,h] and vp["orientation"]==expected_orientation,"CSS orientation not yet updated"
+   assert self.profile!="dedicated-ipad" or (sh and sh["landscape"]==(w>h)),"actual shell orientation pending"
+   assert q["seq"]>prior["q"]["seq"] and state(x)["frame"]>state(prior)["frame"] and x["w"]["frame"]>prior["w"]["frame"],"fresh actual root/WebStatus frame pending"
+   self.geometry(x)
+   logical=q["viewport_engine"];css=cam["css"];back=cam["backing"];t=q["viewport_final_transform"]
+   # Exact current TouchFirstProfile source min(CSS/logical) is checked,
+   # then independently compare the actual root final letterbox transform
+   # mapped backing->CSS (not DPR alone). Permit only two physical pixel
+   # rounding units across root extent; actual control CSS44 remains exact.
+   scale=min(css[2]/logical[2],css[3]/logical[3]);minimum=max(44,math.ceil(MIN_TARGET_CSS/max(.01,scale)))
+   sx=math.hypot(t[0]*css[2]/back[0],t[1]*css[3]/back[1]);sy=math.hypot(t[2]*css[2]/back[0],t[3]*css[3]/back[1])
+   mapped=min(sx,sy);rounding=2*max(css[2]/back[0]/logical[2],css[3]/back[1]/logical[3])
+   record.update(expected_point_per_logical=scale,expected_minimum_logical=minimum,actual_mapped_css_per_logical=[sx,sy],actual_letterbox_transform=t,physical_pixel_rounding_tolerance=rounding)
+   assert abs(mapped-scale)<=rounding,"actual letterbox CSS mapping not yet consistent with source ratio"
+   assert m.get("source")=="canvas-css-rect" and abs(m["point_per_logical"]-scale)<=1e-5 and m["minimum_logical"]==minimum and adapter(x)["minimum_target"]==minimum,"actual touch target scale/minimum pending"
+   record["consistent"]=True
+  except (AssertionError,KeyError,TypeError,ZeroDivisionError) as exc:
+   record["consistent"]=False;record["reason"]=str(exc)[:300]
+  return record
  def rotate(self,size):
-  w,h=size;self.page.set_viewport_size({"width":w,"height":h})
+  w,h=size;before=self.read();self.geometry(before)
+  self.page.set_viewport_size({"width":w,"height":h})
   self.cdp.send("Emulation.setDeviceMetricsOverride",{"width":w,"height":h,"deviceScaleFactor":DPR,"mobile":True,"screenWidth":w,"screenHeight":h,"screenOrientation":{"type":"landscapePrimary" if w>h else "portraitPrimary","angle":90 if w>h else 0}})
-  expected_orientation="landscape-primary" if w>h else "portrait-primary"
-  x=self.wait(lambda x:x["viewport"]["inner"]==[w,h] and x["viewport"]["orientation"]==expected_orientation and (self.profile!="dedicated-ipad" or x["shell"] and x["shell"]["landscape"]==(w>h)),"actual-rotation-"+str(w)+"x"+str(h),60)
-  self.geometry(x);return x
+  expected_orientation="landscape-primary" if w>h else "portrait-primary";samples=[]
+  witness={"requested_css_size":[w,h],"orientation":expected_orientation,"before_seq":before["q"]["seq"],"before_frame":state(before)["frame"],"samples":samples,"accepted":False}
+  self.rotation_witnesses.append(witness)
+  def settled(x,prior):
+   record=self._rotation_sample(x,prior,size)
+   if len(samples)<64:samples.append(record)
+   elif record["consistent"]:samples.append(record)
+   return record["consistent"]
+  # Require two distinct current actual readback/render frames after the
+  # CSS/backing/engine/source minimum have all agreed. Original final
+  # geometry and all later owner/cancel/touch thresholds remain mandatory.
+  first=self.wait(lambda x:settled(x,before),"actual-rotation-first-settled-"+str(w)+"x"+str(h),60)
+  x=self.wait(lambda x:settled(x,first),"actual-rotation-"+str(w)+"x"+str(h),60)
+  self.geometry(x);witness.update(accepted=True,first_settled_seq=first["q"]["seq"],final_settled_seq=x["q"]["seq"],final_frame=state(x)["frame"]);return x
  def scroll_to(self,key,scroll_key):
   for i in range(8):
    x=self.read();t=controls(x).get(key)
@@ -689,6 +762,9 @@ def main():
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
    result["actual_completed_mode_ids"]=driver.completed_modes if driver else []
    result["actual_paced_large_responses"]=paced_responses
+   result["actual_rotation_witnesses"]=driver.rotation_witnesses if driver else []
+   result["actual_action_sheet_scroll_witnesses"]=driver.action_sheet_scroll_witnesses if driver else []
+   result["actual_screenshot_attempts"]=driver.screenshot_attempts if driver else []
    if stream is not None:
     report=stream.snapshot();result["actual_browser_response_sha256"]=report["actual_browser_response_sha256"];result["actual_cdp_stream_report"]=report
    else:result["actual_browser_response_sha256"]=actual_bodies

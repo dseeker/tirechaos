@@ -19,6 +19,14 @@ def screen_manifest(rows,folder):
         with f.open("rb") as stream:h=stream.read(24)
         assert h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR"
         assert list(struct.unpack(">II",h[16:24]))==r["pixel_size"]
+        cap=r["actual_surface_capture"];before=r["actual_readback"];after=r["actual_readback_after"]
+        assert cap["status"]=="GREEN" and cap["actual_capture_method"]=="CDP Page.captureScreenshot fromSurface" and cap["target_id"] and cap["url"]
+        assert cap["actual_pixel_size"]==cap["expected_pixel_size"]==r["pixel_size"]==[round(n*cap["actual_device_dpr"]) for n in before["viewport"]["inner"]]
+        assert cap["actual_device_dpr"]==2 and cap["image_sha256"]==r["sha256"] and cap["original_timeout_seconds"]==120 and cap["actual_capture_elapsed_seconds"]<=120.5
+        assert cap["fresh_seq"]>cap["before_seq"] and cap["fresh_frame"]>cap["before_frame"] and cap["fresh_seq"]==before["q"]["seq"] and cap["fresh_frame"]==before["q"]["state"]["frame"]
+        assert cap["after_seq"]==after["q"]["seq"] and cap["after_frame"]==after["q"]["state"]["frame"] and cap["after_seq"]>=cap["fresh_seq"] and cap["after_frame"]>=cap["fresh_frame"]
+        assert before["viewport"]["inner"]==after["viewport"]["inner"] and before["canvas"]["backing"]==after["canvas"]["backing"]
+        assert all(before["q"]["state"].get(k)==after["q"]["state"].get(k) for k in ("scene_instance_id","world_instance_id"))
 def verify_route(folder,group,seal,qa):
     actual=folder/"browser/actual-touch-e2e.json";x=json.loads(actual.read_text());ids=list(GROUPS[group])
     assert x["status"]=="GREEN" and x["actual_group_complete"] is True and x["route_group"]==group and x["profile"]=="dedicated-ipad"
@@ -46,7 +54,16 @@ def verify_route(folder,group,seal,qa):
     for w in x["actual_state_evidence"]:
         state=w["actual"]["q"]["state"]
         assert state["renderer"]=="gl_compatibility" and state["physics_engine"]=="Jolt Physics" and state["physics_hz"]==120 and state["settings_values"]["quality"]==2 and state["actual_render_scale_3d"]==1.0,(group,w["label"],state)
+    rotation=x["actual_rotation_witnesses"]
+    for rot in rotation:
+        assert rot["accepted"] is True and rot["first_settled_seq"]>rot["before_seq"] and rot["final_settled_seq"]>rot["first_settled_seq"] and rot["final_frame"]>rot["before_frame"]
+        good=[v for v in rot["samples"] if v["consistent"]]
+        assert len(good)>=2 and good[-1]["seq"]>good[-2]["seq"] and good[-1]["frame"]>good[-2]["frame"] and good[-1]["inner"]==rot["requested_css_size"]
+        assert good[-1]["actual_minimum_target"]==good[-1]["expected_minimum_logical"] and good[-1]["backing"]==good[-1]["root_backing"]==good[-1]["shell_backing"]
+    for w in x["actual_action_sheet_scroll_witnesses"]:
+        assert w["actual_scroll_path"].endswith("/TouchActionsScroll") and w["actual_scroll_before"]!=w["actual_scroll_after"] and w["same_scene_no_action"] and w["actual_scroll_drag_events_delta"]>0
     if group=="core":
+        assert len(rotation)>=6,("missing actual core rotation settle witnesses",len(rotation))
         needed={"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-career-return","actual-garage","actual-tire-inspection","actual-detail-view","actual-true-scale","actual-choice-sheet","actual-stage-selected","actual-stage-loaded","actual-slider-vertical-scroll-arbitration","actual-category-selected-WORLD","actual-category-selected-LIGHTING","actual-category-selected-FX / HUD","actual-category-selected-TOUCH","actual-settings-responsive-return","owned-launch-gui-actual-dom-cancel","two-finger-owned-launch-actual-dom-cancel","actual-rotation-cancels-owner","actual-post-rotation-no-stuck-owner","actual-touch-slider-changed-scene/aim_slider","actual-touch-slider-restored-scene/aim_slider","actual-touch-slider-changed-scene/power_slider","actual-touch-slider-restored-scene/power_slider","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}
         assert needed<=labels,("missing actual core witness",sorted(needed-labels))
     elif group=="preferences":
@@ -63,6 +80,10 @@ def verify_route(folder,group,seal,qa):
             if n=="03":needed.add("actual-held-bowling-charge-actual-dom-cancel")
             assert needed<=labels,(n,"missing actual mode witness",sorted(needed-labels))
     screen_manifest(x["actual_screenshots"],actual.parent)
+    attempts=x["actual_screenshot_attempts"]
+    assert len(attempts)==len(x["actual_screenshots"]) and all(r["status"]=="GREEN" for r in attempts)
+    assert len({r["label"] for r in attempts})==len(attempts)
+    assert {r["label"]+".png" for r in attempts}=={r["path"] for r in x["actual_screenshots"]}
     return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--routes",type=pathlib.Path,required=True);p.add_argument("--qa",required=True);p.add_argument("--build-result",required=True);p.add_argument("--routes-result",required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
