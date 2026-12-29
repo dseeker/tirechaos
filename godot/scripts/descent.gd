@@ -1185,6 +1185,8 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 	var total_energy:=0.0
 	var fragment_mass:=0.0
 	var cinematic_carton_panels:Array[RigidBody3D]=[]
+	var ground_seat_review:=ExperimentalFeatures.runtime_requested(&"carton_panel_ground_seat")
+	var ground_seat_witness:Array[Dictionary]=[]
 	body.retire()
 	for panel in CareerLightCarton.panels():
 		var chunk:=RigidBody3D.new()
@@ -1209,7 +1211,22 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 		world.debris.add_child(chunk)
 		cinematic_carton_panels.append(chunk)
 		var r:=pose.basis*Vector3(panel.offset)
-		chunk.global_transform=Transform3D(pose.basis,pose.origin+r)
+		# Preserve actual release rotation and physical velocity from parent.
+		var panel_pose:=Transform3D(pose.basis,pose.origin+r)
+		if ground_seat_review:
+			var support:Dictionary=preload("res://scripts/carton_panel_ground_seat.gd").solve(world,panel_pose,shape.size)
+			var lift:float=support.lift_m
+			var before_position:=panel_pose.origin
+			panel_pose.origin.y+=lift
+			support["fragment"]=str(chunk.name)
+			support["original_position"]=LabTrace.vec(before_position)
+			support["corrected_position"]=LabTrace.vec(panel_pose.origin)
+			support["actual_inherited_velocity"]=LabTrace.vec(v+spin.cross(r))
+			support["actual_inherited_spin"]=LabTrace.vec(spin)
+			support["mass_kg"]=chunk.mass
+			support["potential_energy_delta_j"]=chunk.mass*float(ProjectSettings.get_setting("physics/3d/default_gravity",9.8))*lift
+			ground_seat_witness.append(support)
+		chunk.global_transform=panel_pose
 		chunk.linear_velocity=v+spin.cross(r)
 		chunk.angular_velocity=spin
 		chunk.body_entered.connect(_fragment_contact.bind(chunk))
@@ -1224,6 +1241,7 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 		"impact_impulse_ns":data.impulse_ns,"evidence_type":data.evidence_type,"relative_speed_mps":data.relative_speed,"relative_energy_j":data.relative_energy_j,"tire_before":LabTrace.vec(data.incoming),"tire_after":LabTrace.vec(data.actor.linear_velocity),"tire_spin_before":LabTrace.vec(data.get("tire_spin_before",Vector3.ZERO)),"tire_spin":LabTrace.vec(data.actor.angular_velocity),
 		"carton_before":LabTrace.vec(data.body_before),"carton_after":LabTrace.vec(v),"carton_spin_before":LabTrace.vec(data.body_spin_before),"carton_spin_after":LabTrace.vec(spin),
 		"fragment_momentum_error_ns":(total_momentum-body.mass*v).length(),"body_post_energy_j":energy_before,"fragment_release_energy_j":total_energy,"position":LabTrace.vec(pose.origin)}
+	if ground_seat_review:measured["actual_panel_ground_seat"]=ground_seat_witness
 	last_career_prop_impact=measured.duplicate(true)
 	event("career_light_carton_impact",measured)
 	foley.impact(pose.origin,0,data.relative_speed)
