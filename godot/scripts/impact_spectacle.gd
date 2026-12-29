@@ -21,7 +21,7 @@ static func chip_presentation(kind:int,radius:float,intensity:float,legacy:bool)
 	if not legacy:
 		var length:=clampf(radius*(.085 if kind==0 else .060),.009,.095 if kind==0 else .075)
 		dims=Vector3(length,length*(.13 if kind==0 else (.12 if kind==1 else .43)),length*(.38 if kind==0 else (.50 if kind==1 else .67)))
-	var textured:=ImpactContactAtlas.enabled() and not legacy
+	var textured:=ImpactContactAtlas.hard_impact_enabled() and not legacy
 	if textured:
 		var length:=clampf(radius*(.075 if kind==0 else .058),.007,.068 if kind==0 else .052)
 		dims=Vector3(length,0.,length*(.70 if kind==0 else .85))
@@ -46,9 +46,9 @@ static func profile(energy:float,impulse:float,low_cost:bool,radius_m:float=.4,m
 	var optical_depth:=clampf(.55+.16*log(1.0+e)+.04*log(1.0+j),.65,1.35)
 	var dust_alpha:=1.0-exp(-optical_depth/sqrt(float(dust))*.78)
 	var dust_quad_m:=clampf(radius*.92*lerpf(1.,1.30,smoothstep(1.5,3.8,intensity)),.14,.60)
-	var legacy:bool=not ImpactContactAtlas.enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
+	var legacy:bool=not ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
 	var result:Dictionary={"dust_alpha":dust_alpha,"dust_quad_m":dust_quad_m,"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
-	if ImpactContactAtlas.enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
+	if ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
 		result.actual_tire_radius_m=radius;result.chip_visual_presentation=chip_presentation(material_kind,radius,intensity,legacy)
 	return result
 
@@ -83,12 +83,12 @@ func emitter(count:int,direction:Vector3,life:float,spread:float,velocity:Vector
 	return fx
 
 func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
-	legacy_air=not ImpactContactAtlas.enabled() or "--legacy-impact-air-ring" in OS.get_cmdline_user_args()
+	legacy_air=not ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-air-ring" in OS.get_cmdline_user_args()
 	var dir:=Vector3(incoming.x,0,incoming.z).normalized()
 	if dir.length_squared()<.1:dir=Vector3.RIGHT
 	var strength:float=s.intensity
 	var tint:=Color(.67,.52,.33,.72) if kind==0 else (Color(.50,.54,.56,.63) if kind==1 else Color(.59,.55,.49,.67))
-	tint.a=s.dust_alpha*(.70 if MaterialShardFX.enabled() and kind==0 else (.86 if MaterialShardFX.enabled() else 1.))
+	tint.a=s.dust_alpha*(.70 if MaterialShardFX.hard_impact_enabled() and kind==0 else (.86 if MaterialShardFX.hard_impact_enabled() else 1.))
 	var dust:=emitter(s.dust,(dir*.6+Vector3.UP).normalized(),1.1,75,Vector2(.6,2.6+strength*2.0),Vector3(0,.35,0))
 	dust.scale_amount_min=.65
 	dust.scale_amount_max=1.5+strength*.35
@@ -99,10 +99,10 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	var cloud:=ShaderMaterial.new();cloud.shader=preload("res://shaders/impact_dust.gdshader");cloud.set_shader_parameter("tint",tint)
 	quad.material=cloud;dust.mesh=quad;dust.emitting=true
 	var medium_shards:Dictionary={}
-	if MaterialShardFX.enabled() and ImpactContactAtlas.enabled() and float(s.get("impulse_ns",0.))>0.:
-		medium_shards=MaterialShardFX.spawn(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
+	if MaterialShardFX.hard_impact_enabled() and ImpactContactAtlas.hard_impact_enabled() and float(s.get("impulse_ns",0.))>0.:
+		medium_shards=MaterialShardFX.spawn_hard_impact(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
 	var chips:=emitter(maxi(1,int(s.chips)-int(medium_shards.get("count",0))),(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
-	var legacy:bool=not ImpactContactAtlas.enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
+	var legacy:bool=not ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
 	var pres:Dictionary=s.get("chip_visual_presentation",chip_presentation(kind,float(s.get("actual_tire_radius_m",.4)),strength,legacy))
 	chips.scale_amount_min=float(pres.scale_min);chips.scale_amount_max=float(pres.scale_max)
 	chips.angular_velocity_min=-190;chips.angular_velocity_max=190

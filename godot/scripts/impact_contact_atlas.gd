@@ -12,6 +12,12 @@ const EMBER:=5
 static func enabled()->bool:
 	var args:=OS.get_cmdline_user_args()
 	return ("--impact-contact-textured" in args or SurfaceParticleAtlas.enabled()) and "--legacy-decorative-contact-mesh" not in args
+# Scoped hard-impact alternative. Keep enabled() exactly as before for
+# rolling/Web ground, powers and any existing explicit texture-only callers.
+static func scoped_impact_only_active()->bool:
+	return ExperimentalFeatures.runtime_requested(&"impact_material_only") and "--legacy-decorative-contact-mesh" not in OS.get_cmdline_user_args()
+static func hard_impact_enabled()->bool:
+	return enabled() or scoped_impact_only_active()
 static func chip_row(kind:int)->int:
 	return WOOD if kind==0 else (METAL if kind==1 else MINERAL)
 static func quad(row:int,length_m:float,width_m:float,tint:=Color.WHITE,opacity:=1.)->QuadMesh:
