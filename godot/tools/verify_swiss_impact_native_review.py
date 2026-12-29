@@ -30,6 +30,9 @@ def pose(v):
     must(all(abs(dot(b,b)-1)<.01 for b in (x,y,z)) and max(abs(dot(x,y)),abs(dot(y,z)),abs(dot(x,z)))<.01 and dot(cross(x,y),z)>.99,"invalid actual orientation basis")
 
 def arm(path,positive):
+    must((path/"exit-code.txt").read_text().strip()=="0","actual native process did not exit cleanly")
+    log=(path/"console.log").read_text()
+    must(not any(e in log for e in ("SCRIPT ERROR:","Parse Error:","Failed to load script")),"actual runtime script error")
     d=read(path/"native-review.json")
     must(d["review_only"] is True and d["promo_eligible"] is False and d["editorial_accepted"] is False,"review-only flags")
     must(d["release_baseline"]==BASE and d["review_runtime"]==RUNTIME and d["positive"] is positive,"source/arm identity")
