@@ -100,7 +100,8 @@ func run()->void:
 	check(eco.stable_stream and eco.open_grass_enabled==candidate,"real formal Stable runtime and expected OpenGrass gate")
 	check(g.career.selected_id=="child_bike" and is_equal_approx(g.tire.mass,.36) and g.state=="READY" and g.stage_score==0 and g.career_hits.hits.is_empty(),"actual ordinary legal child READY, no score or unlock injection")
 	check(absf(g.aim-IrishMappedTerrain.LAUNCH_AIM)<.001 and g.aim_slider.max_value==360,"actual named source default compass heading")
-	check(g.world.regional_upland_landscape is IrishMappedHabitat and g.world.regional_landcover_art is IrishMappedLandcoverArt and g.world.ground_material.shader.resource_path=="res://shaders/irish_mapped_landcover.gdshader","actual original terrain and source material")
+	var expected_ground_shader:="res://shaders/irish_mapped_landcover_sward_floor.gdshader" if arm_floor() else "res://shaders/irish_mapped_landcover.gdshader"
+	check(g.world.regional_upland_landscape is IrishMappedHabitat and g.world.regional_landcover_art is IrishMappedLandcoverArt and g.world.ground_material.shader.resource_path==expected_ground_shader,"actual original source terrain and separately expected floor material")
 	if candidate:
 		var snap:Dictionary=eco.open_grass.snapshot();check(snap.mapped_population_active and snap.corner_cache_active and not snap.ground_contact_active,"actual mapped budget/cache active; separate ground optics OFF")
 		var appearance:=native_leaf_appearance()
