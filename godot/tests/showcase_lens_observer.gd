@@ -33,6 +33,9 @@ static func read(cam:Camera3D,fx:CinematicLensFX,optic:Dictionary)->Dictionary:
 	var actual_sun_sensor:=sun_uv.x>=0. and sun_uv.x<=1. and sun_uv.y>=0. and sun_uv.y<=1.
 	var solar_active:=shader_bound and visible and flare>.0002 and actual_sun_sensor and sun_clear>0. and sun_probes>0
 	var phys:=cam.attributes as CameraAttributesPhysical
+	var binding:="Camera3D.attributes"
+	if not is_instance_valid(phys) and is_instance_valid(cam.get_world_3d()):
+		phys=cam.get_world_3d().camera_attributes as CameraAttributesPhysical;binding="actual World3D.camera_attributes fallback"
 	var physical_native:=is_instance_valid(phys) and RenderingServer.get_current_rendering_method()=="forward_plus" and DisplayServer.get_name()!="headless"
 	var focal:=phys.frustum_focal_length if is_instance_valid(phys) else 0.
 	var aperture:=phys.exposure_aperture if is_instance_valid(phys) else 0.
@@ -45,7 +48,7 @@ static func read(cam:Camera3D,fx:CinematicLensFX,optic:Dictionary)->Dictionary:
 		"sun_flare":item(shader_bound,solar_active,"CinematicLensFX.material sun_strength/sun_uv and actual geometric sun probes",{"uniform":flare,"uv":[sun_uv.x,sun_uv.y],"clear_fraction":sun_clear,"actual_probe_count":sun_probes,"sun_lux":actual_lux}),
 		"distortion":item(shader_bound,shader_bound and visible and absf(distortion)>.00008,"lens_fringe.gdshader actual distortion uniform",distortion),
 		"chromatic_aberration":item(shader_bound,shader_bound and visible and absf(fringe)>.00008,"lens_fringe.gdshader actual strength uniform",fringe),
-		"depth_of_field":item(physical_native,selective,"actual camera CameraAttributesPhysical frustum focal/focus and exposure aperture; current lens deep state",{"focal_mm":focal,"aperture_f":aperture,"focus_distance_m":focus,"deep":bool(optic.get("deep",true)),"estimated_near_m":optic.get("estimated_dof_near_m",-1.),"estimated_far_m":optic.get("estimated_dof_far_m",-1.)}),
+		"depth_of_field":item(physical_native,selective,binding+" actual CameraAttributesPhysical frustum focal/focus and exposure aperture; current lens deep state",{"focal_mm":focal,"aperture_f":aperture,"focus_distance_m":focus,"deep":bool(optic.get("deep",true)),"estimated_near_m":optic.get("estimated_dof_near_m",-1.),"estimated_far_m":optic.get("estimated_dof_far_m",-1.)}),
 		"film_noise":item(shader_bound and not reduced,shader_bound and visible and not reduced and grade>.0001,"lens_fringe.gdshader actual film_grade_strength; native shader stable sensor-grain branch",{"grade_uniform":grade,"nominal_max_amplitude":grade*.007,"temporal":false}),
 		"lens_dirt":item(shader_bound and not reduced,solar_active and not reduced and dirt>.00001,"lens_fringe.gdshader actual dirt_strength gated by native actual solar visibility",{"uniform":dirt,"solar_uniform":flare})
 	}

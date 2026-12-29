@@ -1,0 +1,215 @@
+extends SceneTree
+## Actual released scenery camera route: independent natural launch per
+## scene and camera. No staged physical pose, force, score or lens/light writes.
+## Headless observation is a route proof only; native frames require actual review.
+const Clock=preload("res://tests/showcase_capture_clock.gd")
+const Fit=preload("res://scripts/impact_framing.gd")
+const LensObserver=preload("res://tests/showcase_lens_observer.gd")
+const REGIONS=["industrial","irish","highland","dolomites","caldera","swiss","everest"]
+const FPS:=30
+const N:=150
+var region:=""
+var camera_type:=""
+var source:=""
+var release_tag:=""
+var out:=""
+var trace_path:=""
+var g:Node3D
+var cam:Camera3D
+var body:RigidBody3D
+var fx:CinematicLensFX
+var scene_path:=""
+var world_profile:=""
+var tire_id:=""
+var seed_value:=0
+var spec:Dictionary={}
+var initial_pose:Array=[]
+var initial_velocity:Array=[]
+var initial_spin:Array=[]
+var start_pose:Array=[]
+var start_velocity:Array=[]
+var start_path:=0.
+var flags:Array=[]
+var errors:Array[String]=[]
+var rows:Array[Dictionary]=[]
+var event:Dictionary={}
+var route_only:=false
+var clock:=Clock.new()
+var original_render:=true
+var settings_values:Dictionary={}
+var actual_quality:Dictionary={}
+func _initialize()->void:call_deferred("run")
+func require(ok:bool,msg:String)->bool:
+	if not ok:errors.append(msg);printerr(msg)
+	return ok
+func vec(v:Vector3)->Array:return LabTrace.vec(v)
+func pose(b:RigidBody3D)->Array:return [vec(b.global_position),vec(b.global_basis.x),vec(b.global_basis.y),vec(b.global_basis.z)]
+func ticks(n:int)->void:
+	for i in n:await physics_frame
+func geography()->bool:return region in ["swiss","everest"]
+func lab()->bool:return region=="industrial"
+func key_c(n:int)->void:
+	for i in n:
+		var e:=InputEventKey.new();e.keycode=KEY_C;e.pressed=true
+		if region=="everest":g.call("_input",e)
+		elif lab():g.call("_unhandled_key_input",e)
+		else:g.call("_unhandled_input",e)
+func running()->bool:return bool(g.active) if lab() else str(g.state)=="RUNNING"
+func path_m()->float:return float(g.path_m if lab() else (g.path_length if geography() else g.total_path))
+func game_time()->float:return float(g.elapsed if lab() or geography() else g.time)
+func score()->int:return int(g.score if lab() else g.stage_score)
+func current_camera()->String:
+	if lab():return "FORMATION DRONE" if g.camera.view==LabCamera.View.FORMATION else ("SKATE CAM" if g.camera.view==LabCamera.View.SKATE else "OTHER")
+	if geography():return str(g.director.telemetry().get("camera",""))
+	return "FORMATION DRONE" if g.camera.shot==DescentCamera.Shot.FORMATION else ("SKATE CAM" if g.camera.shot==DescentCamera.Shot.SKATE else "OTHER")
+func height_at(p:Vector3)->float:
+	return float(g.arena.surface_height(p.x,p.z)) if lab() else float(g.world.height(p.x,p.z))
+func optics()->Dictionary:
+	if geography():return g.director.optic.snapshot()
+	if lab():return {}
+	return g.camera.lens.snapshot()
+func camera_selection_ok()->bool:
+	var want:=camera_type=="formation-drone"
+	if lab():return g.camera.view==(LabCamera.View.FORMATION if want else LabCamera.View.SKATE)
+	if geography():return g.director.manual_view==(1 if want else 3)
+	return g.camera.manual==(DescentCamera.Shot.FORMATION if want else DescentCamera.Shot.SKATE)
+func setup()->bool:
+	scene_path="res://scenes/tire_lab.tscn" if lab() else ("res://scenes/"+region+"_nextgen_stage.tscn" if geography() else "res://scenes/descent_next_gen.tscn")
+	g=load(scene_path).instantiate();root.add_child(g);current_scene=g;await ticks(6)
+	if lab():
+		if not require(g.tire is RigidBody3D and g.full_course,"Actual released full tutorial course and rigid tire"):return false
+		g.sliders["Launch speed (m/s)"].value=16.
+		tire_id=str(TireSpec.SPECS[g.tire_index].get("name","actual starter lab tire"));seed_value=0;world_profile="full authored tutorial course"
+		spec=TireSpec.SPECS[g.tire_index];cam=g.camera;key_c(3 if camera_type=="formation-drone" else 4);g.launch()
+	elif geography():
+		var p:=CareerProgress.new();var n:=4 if region=="swiss" else 5
+		for i in n:
+			p.clean_stars[i]=2;p.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
+		p.selected_tire="suv" if n==4 else "tractor"
+		g.use_profile(p,CareerProgress.Mode.CAREER,true);await ticks(6)
+		if not require(g.state=="READY" and g.career.read_only and g.selected_tire_id==p.selected_tire,"Actual geographic read-only eligible tire setup"):return false
+		if n==4:
+			if not require(g.select_release(3),"Actual Swiss released ridge selection"):return false
+			await ticks(3)
+		tire_id=p.selected_tire;seed_value=62002;world_profile=g.world.get_script().resource_path;cam=g.director;key_c(1 if camera_type=="formation-drone" else 3)
+		if not require(g.launch(14. if n==4 else 10.,225. if n==4 else 90.),"Actual natural geographic launch"):return false
+		spec=g.spec
+	else:
+		var index:=REGIONS.find(region)-1;var p:CareerProgress=g.career.progress
+		p.clean_stars=[3,3,3,3,3,3];p.clean_scores=[2000,3000,3500,4000,4500,5000];p.mastery_stars=[3,3,3,3,3,3]
+		# QA read-only prior eligibility; no actual profile is persisted.
+		if not require(g.career.read_only and g._career_set_stage(index,CareerProgress.Mode.MASTERY),"Read-only actual ordinary career stage"):return false
+		g._select_tire(6);await ticks(6)
+		if not require(g.biome==index and g.state=="READY" and g.career.selected_id=="suv" and is_instance_valid(g.world.regional_profile),"Actual released noncompact region and SUV"):return false
+		tire_id=g.career.selected_id;seed_value=1234+index*71;world_profile=g.world.regional_profile.get_script().resource_path;cam=g.camera;key_c(2 if camera_type=="formation-drone" else 8)
+		g.power_slider.value=g.power_slider.max_value;g.launch();spec=g.effective_spec()
+	body=g.tire;fx=g.lens_fx
+	if not require(is_instance_valid(body) and running() and camera_selection_ok() and g.trace.file!=null,"Actual legal launch, exact public C camera, real trace"):return false
+	initial_pose=pose(body);initial_velocity=vec(body.linear_velocity);initial_spin=vec(body.angular_velocity)
+	# Acquisition is a natural ongoing run. No teleport, speed boost, target
+	# movement or camera write. If a legal route stops before qualifying, red.
+	for i in 120*FPS:
+		await process_frame
+		if not running():break
+		if not is_instance_valid(body):break
+		if path_m()<15. or body.linear_velocity.length()<8.:continue
+		var fit:=Fit.projected(cam,body.global_position,body.global_basis,float(spec.radius),float(spec.width))
+		if fit.full and fit.bounds.size.y>=.08 and fit.bounds.size.y<=.84 and camera_selection_ok():
+			start_pose=pose(body);start_velocity=vec(body.linear_velocity);start_path=path_m();return true
+	return require(false,"No actual mid-route visible moving subject opportunity; no staged replacement")
+func snapshot()->Dictionary:
+	return {"pose":pose(body),"velocity":vec(body.linear_velocity),"spin":vec(body.angular_velocity),"score":score(),"path":path_m(),"time":game_time(),"running":running()}
+func trace_events()->Array[Dictionary]:
+	var a:Array[Dictionary]=[]
+	if FileAccess.file_exists(trace_path):
+		for l in FileAccess.get_file_as_string(trace_path).split("\n",false):
+			var e=JSON.parse_string(l)
+			if e is Dictionary:a.append(e)
+	return a
+func save_report(code:int)->void:
+	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
+	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":actual_quality,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":false,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
+	var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
+	if f!=null:f.store_string(JSON.stringify(d,"\t")+"\n");f.close()
+	else:errors.append("report write error")
+	paused=false;clock.restore();RenderingServer.render_loop_enabled=original_render;Engine.time_scale=1.
+	if is_instance_valid(g) and "career" in g and g.career!=null:g.career.cancel()
+	print("SCENERY CAMERA ",region," ",camera_type," ", "PASS" if code==0 and errors.is_empty() else "REJECT"," headless=",route_only," frames=",rows.size()," event=",event," errors=",errors)
+	quit(code if errors.is_empty() else maxi(code,1))
+func capture_row(i:int)->bool:
+	if not require(running() and is_instance_valid(body) and camera_selection_ok(),"Natural run/camera ended or changed"):return false
+	var fit:=Fit.projected(cam,body.global_position,body.global_basis,float(spec.radius),float(spec.width));var q:=PhysicsRayQueryParameters3D.create(cam.global_position,body.global_position,1|2|4,[body.get_rid()]);var clear:=body.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var row:Dictionary={"index":i,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"time_scale":Engine.time_scale,"camera_pose":[vec(cam.global_position),vec(cam.global_basis.x),vec(cam.global_basis.y),vec(cam.global_basis.z)],"camera_fov":cam.fov,"observation":{"position":vec(body.global_position),"speed_mps":body.linear_velocity.length(),"velocity":vec(body.linear_velocity),"spin":vec(body.angular_velocity),"full_frame":fit.full,"height_ratio":fit.bounds.size.y,"line_clear":clear,"camera_actual":current_camera(),"camera_clearance_m":cam.global_position.y-height_at(cam.global_position),"actual_path_m":path_m(),"actual_score":score()},"lens_effects":LensObserver.read(cam,fx,optics())}
+	if not route_only:
+		var im:=root.get_texture().get_image();var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME);var primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		if not require(im!=null and not im.is_empty() and im.get_size()==Vector2i(1280,720) and draws>0 and primitives>0,"Actual 720p native frame has draw counters"):return false
+		var p:="frame_%04d.png"%i
+		if not require(im.save_png(out.path_join(p))==OK,"Actual raw PNG write"):return false
+		row["path"]=p;row["sha256"]=FileAccess.get_sha256(out.path_join(p));row["draw_calls"]=draws;row["primitives"]=primitives;row["actual_framebuffer"]=[im.get_width(),im.get_height()]
+	rows.append(row);return true
+func verify()->bool:
+	if not require(rows.size()==N,"Actual 150-frame route required"):return false
+	var full:=0;var close:=0;var safe:=0;var expected:=0;var uniq:Dictionary={}
+	var wanted:="FORMATION DRONE" if camera_type=="formation-drone" else "SKATE CAM"
+	for i in rows.size():
+		var r:Dictionary=rows[i];var o:Dictionary=r.observation
+		if i>0 and not require(r.process_frame==rows[i-1].process_frame+1 and r.physics_tick>rows[i-1].physics_tick,"Actual successive process and advancing physics IDs"):return false
+		if o.full_frame and o.line_clear:full+=1
+		if o.height_ratio>=.08 and o.height_ratio<=.90:close+=1
+		if o.camera_actual==wanted:expected+=1
+		if o.camera_clearance_m>.3 and is_equal_approx(r.time_scale,1.):safe+=1
+		if not route_only:uniq[r.sha256]=true
+	need(path_m()-start_path>12.,"Actual substantial natural movement within the shot")
+	for e in trace_events():
+		if int(e.physics_tick)<int(rows.front().physics_tick) or int(e.physics_tick)>int(rows.back().physics_tick) or e.event!="sample":continue
+		var d:Dictionary=e.get("data",{});var speed:=float(d.get("speed",0.))
+		if d.has("velocity"):
+			var v:Array=d.velocity;speed=Vector3(v[0],v[1],v[2]).length()
+		if speed>=8.:
+			event={"seq":int(e.seq),"physics_tick":int(e.physics_tick),"name":"sample"};break
+	need(not event.is_empty(),"Actual runtime movement sample in captured frame window")
+	if not route_only:
+		need(clock.complete(N) and uniq.size()>=147 and full>=113 and close>=90 and safe>=135 and expected>=135,"Actual 5s native clock/no duplicate frames/whole subject/true selected camera gates")
+		var effects:=LensObserver.aggregate(rows)
+		need(effects.film_noise.active,"Actual released native grade/grain shader branch bound/active")
+		if camera_type=="skate":need(effects.distortion.active and effects.chromatic_aberration.active,"Actual Skate distortion/fringe uniforms active")
+	return errors.is_empty()
+func run()->void:
+	original_render=RenderingServer.render_loop_enabled
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--showcase-region="):region=a.trim_prefix("--showcase-region=")
+		elif a.begins_with("--showcase-camera="):camera_type=a.trim_prefix("--showcase-camera=")
+		elif a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
+		elif a.begins_with("--capture-source-sha="):source=a.trim_prefix("--capture-source-sha=")
+		elif a.begins_with("--capture-release-tag="):release_tag=a.trim_prefix("--capture-release-tag=")
+		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
+		elif a=="--showcase-headless-route-proof":route_only=true
+		elif a.begins_with("--"):flags.append(a)
+	if region not in REGIONS or camera_type not in ["formation-drone","skate"] or source.length()!=40 or release_tag.is_empty() or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or "--v04-world-preview" not in flags or "--baseline-world-preview" in flags or "--trace-stride=1" not in flags or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:
+		printerr("Exact source metadata, released world, real explicit scenery camera route required");quit(2);return
+	if not lab() and not geography() and "--capture-mode" not in flags:printerr("Ordinary read-only career capture flag required");quit(2);return
+	if route_only!=(DisplayServer.get_name()=="headless") or (not route_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan")):quit(2);return
+	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
+	RenderingServer.render_loop_enabled=false
+	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("reduce_motion",false,false);settings_values=settings.values.duplicate()
+	var ready:=await setup()
+	if not ready:save_report(4);return
+	actual_quality={"profile":int(settings.values.quality),"render_scale":root.scaling_3d_scale,"msaa_3d":int(root.msaa_3d),"taa":root.use_taa,"film_grade_requested":FilmLookPolicy.request("grade"),"film_focus_requested":FilmLookPolicy.request("focus")}
+	if not route_only:
+		for layer in root.find_children("*","CanvasLayer",true,false):
+			if not layer is CinematicLensFX:layer.visible=false
+		var before:=snapshot();paused=true;RenderingServer.render_loop_enabled=true
+		if not require(clock.begin(),"Actual native fixed-step witness"):save_report(4);return
+		for i in Clock.WARM_LIMIT:
+			await process_frame;var witness:=clock.sample_process(g);await RenderingServer.frame_post_draw;clock.complete_frame(witness,true)
+			if clock.ready():break
+		if not require(clock.ready() and snapshot()==before,"Actual native cadence and same physical state during paused preflight"):save_report(4);return
+		paused=false
+	for i in N:
+		await process_frame
+		if not route_only:
+			var witness:=clock.sample_process(g);await RenderingServer.frame_post_draw
+			if not require(clock.complete_frame(witness,false),"Actual native postdraw cadence"):break
+		if not capture_row(i):break
+	g.trace.close()
+	var ok:=verify();save_report(0 if ok else 1)

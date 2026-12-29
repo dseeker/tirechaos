@@ -25,7 +25,8 @@ def validate(path,tag,source,device):
     need(d.get('renderer')=='forward_plus' and d.get('driver')=='vulkan' and d.get('adapter'),'actual native renderer missing')
     if device=='software':need(re.search(r'llvmpipe|lavapipe',d['adapter'],re.I),'actual software adapter missing')
     need(d.get('engine','').startswith('4.8') and d.get('fps')==30 and d.get('frame_size')==[1280,720],'wrong engine/native frame schedule')
-    need(d.get('availability')=='released' and d.get('staged') is True and len(d.get('initial_pose',[]))==4 and len(d.get('initial_velocity',[]))==3,'actual staged initial witness missing')
+    take=d.get('expected_class');need(take in ('everest-impact','scenery-motion'),'unsupported take class')
+    need(d.get('availability')=='released' and d.get('staged') is (take=='everest-impact') and len(d.get('initial_pose',[]))==4 and len(d.get('initial_velocity',[]))==3,'actual staged/natural initial witness missing')
     for key in ('quality','scene','world','tire','camera'):need(type(d.get(key)) is str and d[key],f'missing actual setting {key}')
     need(type(d.get('seed')) is int and '--v04-world-preview' in d.get('flags',[]) and '--baseline-world-preview' not in d['flags'],'wrong source release settings')
     fs=d['frames']; need(len(fs)==150,'incomplete frame sequence'); unique=set(); prev=None
@@ -56,11 +57,15 @@ def validate(path,tag,source,device):
     q=d['event']; matches=[x for x in events if x['seq']==q['seq'] and x['physics_tick']==q['physics_tick'] and x['event']==q['name']]
     need(len(matches)==1 and fs[0]['physics_tick']<=q['physics_tick']<=fs[-1]['physics_tick'] and matches[0]['data'],'qualified event absent from actual native take window')
     e=matches[0]['data']; take=d['expected_class']
-    need(take=='everest-impact' and q['name']=='physical_target_hit' and e.get('id')=='EVEREST-TARGET-1474' and e.get('source')=='tire' and e.get('speed_mps',0)>=25 and e.get('normal_impulse_ns',0)>0,'not actual named high-speed solver impact')
+    if take=='everest-impact':need(q['name']=='physical_target_hit' and e.get('id')=='EVEREST-TARGET-1474' and e.get('source')=='tire' and e.get('speed_mps',0)>=25 and e.get('normal_impulse_ns',0)>0,'not actual named high-speed solver impact')
+    else:
+        velocity=e.get('velocity');speed=math.sqrt(sum(x*x for x in velocity)) if isinstance(velocity,list) and len(velocity)==3 else e.get('speed',0)
+        need(q['name']=='sample' and speed>=8,'not actual natural high-speed movement sample')
+        need(fs[-1]['observation']['actual_path_m']-d['capture_start_path_m']>12 and len(d.get('capture_start_pose',[]))==4,'actual natural mid-route distance witness missing')
     full=sum(x['observation']['full_frame'] and x['observation']['line_clear'] for x in fs)
-    close=sum(.12<=x['observation']['height_ratio']<=.9 for x in fs)
+    close=sum((.12 if take=='everest-impact' else .08)<=x['observation']['height_ratio']<=.9 for x in fs)
     pairs=sum(x['observation']['full_frame'] and x['observation']['line_clear'] and x['observation'].get('target',{}).get('visible_projected',False) and abs(x['physics_tick']-q['physics_tick'])<=72 for x in fs)
-    need(full>=113 and close>=75 and pairs>=5,'actual whole-tire/target framing gates not met')
+    need(full>=113 and (close>=75 and pairs>=5 if take=='everest-impact' else close>=90),'actual whole-tire/target framing gates not met')
     camera_type=d.get('camera_type');need(camera_type in ('formation-drone','skate','impact-orbit'),'actual selected camera type missing')
     keys=('sun_flare','distortion','chromatic_aberration','depth_of_field','film_noise','lens_dirt')
     effects=d.get('lens_effects',{});need(set(effects)==set(keys),'actual lens-effect set incomplete')
@@ -74,7 +79,7 @@ def validate(path,tag,source,device):
     need(effects['film_noise']['active'],'native film grade/grain shader branch absent')
     if camera_type in ('formation-drone','skate'):
         expected=1 if camera_type=='formation-drone' else 3;name='FORMATION DRONE' if expected==1 else 'SKATE CAM'
-        need(sum(r['observation']['camera_view']==expected and r['observation']['camera_actual']==name for r in fs)>=135,'actual requested camera view mismatch')
+        need(sum((r['observation'].get('camera_view',expected)==expected if take=='everest-impact' else True) and r['observation']['camera_actual']==name for r in fs)>=135,'actual requested camera view mismatch')
         if camera_type=='skate':need(effects['distortion']['active'] and effects['chromatic_aberration']['active'],'actual skate lens uniforms absent')
     else:
         orbit=[r for r in fs if r['observation']['impact_active']]
