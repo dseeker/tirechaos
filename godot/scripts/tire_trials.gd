@@ -77,6 +77,7 @@ var rubber: ShaderMaterial
 var pin_mesh: ArrayMesh
 var pin_shape: Shape3D
 var bowling_pin_finish_review:=false
+var bowling_lane_material_review:=false
 var _last_preview:=Vector2(INF,INF)
 
 func _ready() -> void:
@@ -443,7 +444,13 @@ func _build_arena() -> void:
 	_setup_lights()
 	var lane:=ShaderMaterial.new()
 	lane.shader=preload("res://shaders/trials_lane.gdshader")
+
 	lane.set_shader_parameter("ice",mode==Mode.CURLING)
+	if mode==Mode.BOWLING and StandaloneLighting.active() and ExperimentalFeatures.runtime_requested(&"bowling_maple_lane"):
+		var candidate:=_maple_lane_material()
+		if candidate!=null:
+			lane=candidate
+			bowling_lane_material_review=true
 	var floor_material:=_material(Color("#243646"),0.17,0.65)
 	_floor_box(Vector3(36,0.35,6.0),Vector3(1,-0.175,0),lane,0.08 if mode==Mode.CURLING else 0.68)
 	_floor_box(Vector3(44,0.3,16),Vector3(0,-0.52,0),floor_material,0.8)
@@ -550,6 +557,27 @@ func _build_arena() -> void:
 	add_child(aim_line)
 	camera.position=Vector3(START_X-5,3.0,4)
 	camera.look_at(Vector3(-2,0.5,0))
+
+func _maple_lane_material()->ShaderMaterial:
+	# Source assets deliberately remain out of the review branch until the
+	# exact provenance fetcher has been run and import verified. Never bind a
+	# placeholder, texture-less shader or incomplete material to the lane.
+	var root_path:="res://assets/bowling_maple/"
+	var paths:Array[String]=[root_path+"white_maple_veneer_diff_2k.jpg",root_path+"white_maple_veneer_nor_gl_2k.jpg",root_path+"white_maple_veneer_rough_2k.jpg","res://shaders/bowling_maple_lane.gdshader"]
+	for path in paths:
+		if not ResourceLoader.exists(path):return null
+	var color_map:=load(paths[0]) as Texture2D
+	var normal_map:=load(paths[1]) as Texture2D
+	var rough_map:=load(paths[2]) as Texture2D
+	var shader:=load(paths[3]) as Shader
+	if color_map==null or normal_map==null or rough_map==null or shader==null:return null
+	if color_map.get_size()!=Vector2(2048,2048) or normal_map.get_size()!=Vector2(2048,2048) or rough_map.get_size()!=Vector2(2048,2048):return null
+	var m:=ShaderMaterial.new()
+	m.shader=shader
+	m.set_shader_parameter("maple_albedo",color_map)
+	m.set_shader_parameter("maple_normal",normal_map)
+	m.set_shader_parameter("maple_roughness",rough_map)
+	return m
 
 func _material(color:Color,metal:float=0.0,rough:float=0.6) -> StandardMaterial3D:
 	var m:=StandardMaterial3D.new()
