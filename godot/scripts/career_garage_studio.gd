@@ -8,6 +8,8 @@ const Art=preload("res://scripts/career_tire_art.gd")
 const Runtime=preload("res://scripts/career_runtime.gd")
 const SourceStudio=preload("res://scripts/career_tire_studio_lighting.gd")
 const DetailView=preload("res://scripts/garage_detail_view_review.gd")
+const CycloramaReview=preload("res://scripts/garage_studio_cyclorama_review.gd")
+const RubberSourceReview=preload("res://scripts/garage_studio_rubber_source_review.gd")
 # Actual floor-relative human eye. No per-class camera position, FOV, zoom,
 # distance or mesh normalization. Only pitch toward the real tire center.
 const HUMAN_EYE=Vector3(0.,1.65,7.25)
@@ -42,6 +44,9 @@ var local_support:AABB
 var target_center:=Vector3.ZERO
 var primary_key:DirectionalLight3D
 var contact_key:SpotLight3D
+var cyclorama_review_active:=false
+var rubber_source_review_active:=false
+var cyclorama_optics:CameraAttributesPhysical
 func _ready()->void:
 	detail_view_review=DetailView.enabled()
 	mouse_filter=MOUSE_FILTER_IGNORE
@@ -138,6 +143,8 @@ func _ready()->void:
 	if not physical:ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.position.y=FLOOR_Y+.003
 	scene.add_child(ring)
+	cyclorama_review_active=CycloramaReview.enabled(physical,observed_studio)
+	if cyclorama_review_active:cyclorama_optics=CycloramaReview.apply(view,scene,env,world,pedestal,ring,HUMAN_FOV)
 	_add_meter_marker(scene)
 	model=MeshInstance3D.new()
 	scene.add_child(model)
@@ -182,7 +189,9 @@ func _frame_showroom()->void:
 		if float(view.size.x)/maxf(1.,float(view.size.y))<detail_aspect-.001:
 			detail_view_active=false;detail_distance=0.0;detail_aspect=1.0;detail_view_changed.emit(false)
 		else:camera.position=target_center+DetailView.DETAIL_DIRECTION.normalized()*detail_distance
-	if not item_id.is_empty():camera.look_at(target_center)
+	if not item_id.is_empty():
+		camera.look_at(target_center)
+		if is_instance_valid(cyclorama_optics):cyclorama_optics.frustum_focus_distance=maxf(.1,camera.position.distance_to(target_center))
 	if single_frame and view and is_visible_in_tree():view.render_target_update_mode=SubViewport.UPDATE_ONCE
 func _merge_bounds(node:Node3D,parent_transform:Transform3D,bounds:AABB)->AABB:
 	var t:=parent_transform*node.transform
@@ -225,7 +234,11 @@ func display_tire(id:String,design:int=0,level:int=0)->void:
 		item_id=id;model.mesh=Art.build(spec,128 if single_frame else 192)
 		model.scale=Vector3.ONE;angle=0.0
 	if changed or design!=design_id:
-		design_id=design;model.material_override=Runtime.livery_material(spec,design)
+		design_id=design
+		var base_material:=Runtime.livery_material(spec,design)
+		var studio_material:=RubberSourceReview.apply(base_material)
+		rubber_source_review_active=studio_material!=base_material
+		model.material_override=studio_material
 	if changed or level!=fitting_level:
 		fitting_level=level
 		if is_instance_valid(fitting_visual):model.remove_child(fitting_visual);fitting_visual.queue_free();fitting_visual=null
