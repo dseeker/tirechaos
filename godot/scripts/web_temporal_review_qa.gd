@@ -4,6 +4,7 @@ extends RefCounted
 ## press/release to an exact final READY draw; it never changes body, clock,
 ## camera, material, solver, scoring or save state. Not used in normal Web.
 const DustControlQA=preload("res://scripts/web_temporal_dust_control_qa.gd")
+const ShadowContributionQA=preload("res://scripts/web_temporal_shadow_contribution_qa.gd")
 const DUST_CONTROL_SAMPLE_INDICES:=[0,19,39,59]
 const FRAME_COUNT:=60
 const MAX_IMAGE_BYTES:=2_000_000
@@ -36,16 +37,18 @@ var inspection_camera:Camera3D
 var inspection_pending:Dictionary={}
 var dust_control:RefCounted
 var dust_control_attached_frame:=-1
+var shadow_contribution:RefCounted
+var shadow_contribution_attached_frame:=-1
 
 func attach(node:Node,selected:String,aligned:=false)->void:
-	if selected not in ["images","timing","inspection","inspection-dust-control"]: return
+	if selected not in ["images","timing","inspection","inspection-dust-control","inspection-shadow-contribution"]: return
 	owner=node
 	mode=selected
-	aligned_launch=aligned and mode in ["images","inspection","inspection-dust-control"]
+	aligned_launch=aligned and mode in ["images","inspection","inspection-dust-control","inspection-shadow-contribution"]
 	if aligned_launch:
 		alignment={"mode":"public_space_at_final_ready_draw","start_tick":ALIGNED_START_TICK,"stride":ALIGNED_STRIDE,"pre_roll":[]}
 	JavaScriptBridge.eval("window.__tireChaosTemporal={rows:[],error:'',ready:0,running:0,mode:"+JSON.stringify(mode)+"}")
-	if mode in ["inspection","inspection-dust-control"]:
+	if mode in ["inspection","inspection-dust-control","inspection-shadow-contribution"]:
 		if not aligned_launch:_fail("inspection requires explicit aligned legal launch");return
 		_create_inspection()
 		RenderingServer.frame_pre_draw.connect(_before_inspection_draw)
@@ -102,7 +105,7 @@ func _before_inspection_draw()->void:
 		"scaling_mode":int(inspection_viewport.scaling_3d_mode),"msaa":int(inspection_viewport.msaa_3d),"taa":inspection_viewport.use_taa,
 		"screen_aa":int(inspection_viewport.screen_space_aa),"cull_mask":inspection_camera.cull_mask,
 		"shared_world":true,"gameplay_camera_still_current":true,"inspection_camera_current":true}
-	if mode=="inspection-dust-control":
+	if mode in ["inspection-dust-control","inspection-shadow-contribution"]:
 		if not is_instance_valid(dust_control):
 			if not "terrain_fx" in scene or not is_instance_valid(scene.terrain_fx) or not scene.terrain_fx.dust is CPUParticles3D or is_instance_valid(scene.terrain_fx.surface_sprites):
 				_fail("dust control requires exact actual default CPU rolling dust");return
@@ -111,16 +114,27 @@ func _before_inspection_draw()->void:
 				_fail("dust control actual distinct layer isolation failed");return
 			dust_control_attached_frame=Engine.get_process_frames()
 		elif not dust_control.sync():_fail("dust control actual layer isolation drift");return
+	if mode=="inspection-shadow-contribution":
+		if not is_instance_valid(shadow_contribution):
+			var candidates:Array[Node]=[]
+			for node in owner.get_tree().get_nodes_in_group("web_projected_ground_shadows"):
+				if node is WebStableGroundShadows and node.get_world_3d()==main_view.find_world_3d():candidates.append(node)
+			if candidates.size()!=1:_fail("shadow contribution requires exactly one actual same-world projector");return
+			shadow_contribution=ShadowContributionQA.new()
+			if not shadow_contribution.begin(owner,candidates[0],main_view,inspection_viewport,dust_control.isolated_view,scene.camera,inspection_camera,dust_control.isolated_camera):
+				_fail("actual projected shadow layer isolation failed");return
+			shadow_contribution_attached_frame=Engine.get_process_frames()
+		elif not shadow_contribution.sync():_fail("actual projected shadow layer/pose identity drift");return
 
 func _inspection_pose_matches(scene:Node)->bool:
-	if mode not in ["inspection","inspection-dust-control"]:return true
+	if mode not in ["inspection","inspection-dust-control","inspection-shadow-contribution"]:return true
 	return not inspection_pending.is_empty() and inspection_pending.process_frame==Engine.get_process_frames() and inspection_pending.physics_frame==Engine.get_physics_frames() and inspection_pending.tick==int(scene.tick) and inspection_pending.body==_transform(scene.tire.global_transform) and inspection_pending.camera==_transform(inspection_camera.global_transform) and owner.get_viewport().get_camera_3d()==scene.camera and inspection_viewport.get_camera_3d()==inspection_camera and inspection_viewport.find_world_3d()==owner.get_viewport().find_world_3d()
 
 func _readback_viewport()->Viewport:
-	return inspection_viewport if mode in ["inspection","inspection-dust-control"] else owner.get_viewport()
+	return inspection_viewport if mode in ["inspection","inspection-dust-control","inspection-shadow-contribution"] else owner.get_viewport()
 
 func _projection_camera(scene:Node)->Camera3D:
-	return inspection_camera if mode in ["inspection","inspection-dust-control"] else scene.camera
+	return inspection_camera if mode in ["inspection","inspection-dust-control","inspection-shadow-contribution"] else scene.camera
 
 func _publish_alignment()->void:
 	JavaScriptBridge.eval("window.__tireChaosTemporal.alignment="+JSON.stringify(alignment))
@@ -193,6 +207,7 @@ func _aligned_pre_roll(scene:Node)->void:
 	_publish_alignment()
 
 func detach()->void:
+	if is_instance_valid(shadow_contribution):shadow_contribution.finish()
 	if is_instance_valid(dust_control):dust_control.finish()
 	if RenderingServer.frame_post_draw.is_connected(_after_draw):RenderingServer.frame_post_draw.disconnect(_after_draw)
 	if RenderingServer.frame_pre_draw.is_connected(_before_inspection_draw):RenderingServer.frame_pre_draw.disconnect(_before_inspection_draw)
@@ -231,7 +246,7 @@ func _shadow(scene:Node,projection_camera:Camera3D)->Dictionary:
 		var mesh:Mesh=visual.mesh
 		var world_points:Array=[]
 		var pixel_points:Array=[]
-		if mode in ["images","inspection","inspection-dust-control"] and visual.visible and mesh.get_surface_count()>0:
+		if mode in ["images","inspection","inspection-dust-control","inspection-shadow-contribution"] and visual.visible and mesh.get_surface_count()>0:
 			var arrays:=mesh.surface_get_arrays(0)
 			if not arrays.is_empty() and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				for point:Vector3 in arrays[Mesh.ARRAY_VERTEX]:
@@ -287,7 +302,8 @@ func _after_draw()->void:
 	if failed or not is_instance_valid(owner):detach();return
 	# The additive viewport must exist for one complete draw before any
 	# extra diagnostic row is read. Original inspection/images unchanged.
-	if mode=="inspection-dust-control" and Engine.get_process_frames()==dust_control_attached_frame:return
+	if mode in ["inspection-dust-control","inspection-shadow-contribution"] and Engine.get_process_frames()==dust_control_attached_frame:return
+	if mode=="inspection-shadow-contribution" and Engine.get_process_frames()==shadow_contribution_attached_frame:return
 	var scene:=owner.get_tree().current_scene
 	if scene==null or not "tire" in scene or not "camera" in scene or not "career_hits" in scene:return
 	if not is_instance_valid(scene.tire) or not is_instance_valid(scene.camera):return
@@ -337,14 +353,14 @@ func _after_draw()->void:
 		"physics_paused":owner.get_tree().paused,"time_scale":Engine.time_scale,
 		"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	}
-	if mode in ["images","inspection","inspection-dust-control"] and "world" in scene and scene.world is MountainWorld and is_instance_valid(scene.world.regional_upland_landscape):
+	if mode in ["images","inspection","inspection-dust-control","inspection-shadow-contribution"] and "world" in scene and scene.world is MountainWorld and is_instance_valid(scene.world.regional_upland_landscape):
 		var ecology:RegionalGroundEcology=scene.world.regional_upland_landscape.ground_ecology
 		if is_instance_valid(ecology):row["ecology"]=ecology.snapshot()
-	if mode in ["images","inspection","inspection-dust-control"]:
-		if mode in ["inspection","inspection-dust-control"]:row["inspection"]=inspection_pending.duplicate(true)
+	if mode in ["images","inspection","inspection-dust-control","inspection-shadow-contribution"]:
+		if mode in ["inspection","inspection-dust-control","inspection-shadow-contribution"]:row["inspection"]=inspection_pending.duplicate(true)
 		var readback:=_readback_viewport()
 		var raster_viewport_size:=readback.get_visible_rect().size
-		if mode in ["inspection","inspection-dust-control"]:row["raster_viewport"]=[raster_viewport_size.x,raster_viewport_size.y]
+		if mode in ["inspection","inspection-dust-control","inspection-shadow-contribution"]:row["raster_viewport"]=[raster_viewport_size.x,raster_viewport_size.y]
 		row["terrain_probe_points"]=_ground_probes(scene,phase,raster_viewport_size,_projection_camera(scene))
 		var image:=readback.get_texture().get_image()
 		if image==null or image.is_empty():_fail("actual post-draw viewport readback unavailable");return
@@ -356,7 +372,7 @@ func _after_draw()->void:
 		row["image_process_frame"]=frame
 		row["image_physics_frame"]=physics
 		row["image_size"]=[image.get_width(),image.get_height()]
-		if mode=="inspection-dust-control":
+		if mode in ["inspection-dust-control","inspection-shadow-contribution"]:
 			if not is_instance_valid(dust_control) or not dust_control.matches():_fail("actual extra dust control pose drift");return
 			var witness:Dictionary=dust_control.witness()
 			if witness.is_empty():_fail("actual dust control witness unavailable");return
@@ -374,6 +390,24 @@ func _after_draw()->void:
 				if frame!=Engine.get_process_frames() or physics!=Engine.get_physics_frames():_fail("extra dust control image frame identity changed");return
 				row["dust_control_png"]=Marshalls.raw_to_base64(extra_png)
 				row["dust_control_image_size"]=[extra_image.get_width(),extra_image.get_height()]
+		if mode=="inspection-shadow-contribution":
+			if not is_instance_valid(shadow_contribution) or not shadow_contribution.matches():_fail("actual shadow contribution pose/layer drift");return
+			var shadow_witness:Dictionary=shadow_contribution.witness()
+			if shadow_witness.is_empty():_fail("actual shadow contribution witness unavailable");return
+			shadow_witness["process_frame"]=frame
+			shadow_witness["physics_frame"]=physics
+			shadow_witness["tick"]=int(scene.tick)
+			shadow_witness["camera"]=_transform(shadow_contribution.without_camera.global_transform)
+			row["shadow_contribution"]=shadow_witness
+			var shadow_sample_index:=ready_count if phase=="READY" else run_count
+			if shadow_sample_index in DUST_CONTROL_SAMPLE_INDICES:
+				var no_shadow:Image=shadow_contribution.without_view.get_texture().get_image()
+				if no_shadow==null or no_shadow.is_empty():_fail("actual no-shadow raster unavailable");return
+				var no_shadow_png:=no_shadow.save_png_to_buffer()
+				if no_shadow_png.is_empty() or no_shadow_png.size()>MAX_IMAGE_BYTES:_fail("actual no-shadow PNG bound");return
+				if frame!=Engine.get_process_frames() or physics!=Engine.get_physics_frames():_fail("actual no-shadow image frame identity changed");return
+				row["without_shadow_png"]=Marshalls.raw_to_base64(no_shadow_png)
+				row["without_shadow_image_size"]=[no_shadow.get_width(),no_shadow.get_height()]
 	if phase=="READY":ready_count+=1
 	else:run_count+=1
 	var js:="(()=>{let q=window.__tireChaosTemporal;if(q.rows.length>=120){q.error='bounded row overflow';return;}q.rows.push("+JSON.stringify(row)+");q.ready="+str(ready_count)+";q.running="+str(run_count)+";})()"
