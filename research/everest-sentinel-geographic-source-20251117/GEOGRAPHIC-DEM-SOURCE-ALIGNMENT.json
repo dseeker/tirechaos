@@ -1,0 +1,40 @@
+{
+  "actual_existing_DEM_source_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+  "source_photo_sun_direction_world_xyz": [
+    0.23570011550128947,
+    0.6609780152027541,
+    0.7124279044024782
+  ],
+  "actual_source_DEM_local_normal_dot_source_sun_proxy_not_ray_shadow": {
+    "2": {
+      "count": 115838,
+      "dot_median": 0.05200449989670217,
+      "fraction_dot_below_0": 0.35892366926224556
+    },
+    "5": {
+      "count": 15961,
+      "dot_median": 0.7294843286008373,
+      "fraction_dot_below_0": 0.0
+    },
+    "6": {
+      "count": 744,
+      "dot_median": 0.6323288377084183,
+      "fraction_dot_below_0": 0.0
+    },
+    "8": {
+      "count": 364,
+      "dot_median": 0.7183272211619718,
+      "fraction_dot_below_0": 0.0
+    },
+    "9": {
+      "count": 52,
+      "dot_median": 0.6912317429295889,
+      "fraction_dot_below_0": 0.0
+    },
+    "11": {
+      "count": 458402,
+      "dot_median": 0.7568857367639814,
+      "fraction_dot_below_0": 0.005353379784555913
+    }
+  }
+}
