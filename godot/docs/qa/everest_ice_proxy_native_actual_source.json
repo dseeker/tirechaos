@@ -1,0 +1,131 @@
+{
+  "stock": {
+    "body_position": [
+      -2461.6962890625,
+      1753.97412109375,
+      34.18818664550781
+    ],
+    "category": "ice",
+    "dem_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+    "frozen": true,
+    "ground": [
+      -2461.6962890625,
+      1752.002197265625,
+      34.18818664550781
+    ],
+    "id": "EVEREST-TARGET-0427",
+    "layer": 2,
+    "mask": 5,
+    "mass": 115.21792602539062,
+    "mesh": "SphereMesh",
+    "prior_radius": 1.7365972995758057,
+    "score": 400,
+    "shape": "SphereShape3D",
+    "site": [
+      -2461.6962890625,
+      34.18818664550781
+    ],
+    "source_proxy": "",
+    "visual_bounds": [
+      [
+        -1.6930571794509888,
+        -1.7365972995758057,
+        -1.6930571794509888
+      ],
+      [
+        3.3861145973205566,
+        3.4731945991516113,
+        3.3861143589019775
+      ]
+    ]
+  },
+  "positive": {
+    "actual_hull_points": 303,
+    "actual_material": {
+      "albedo": "res://assets/terrain/glacial_ice_albedo.jpg",
+      "albedo_sha": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+      "normal": "res://assets/terrain/glacial_ice_normal.jpg",
+      "normal_sha": "f2c190e341fede5bec99c86757529e4df387dba8a1ab8127bcc85b7ed528a018",
+      "roughness": "res://assets/terrain/glacial_ice_roughness.jpg",
+      "roughness_sha": "52a806348c7ddb23f201e4c1fc677e33914f0921ba7253163533daee3c4de121"
+    },
+    "body_position": [
+      -2461.6962890625,
+      1753.252197265625,
+      34.18818664550781
+    ],
+    "category": "ice",
+    "dem_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+    "frozen": true,
+    "ground": [
+      -2461.6962890625,
+      1752.002197265625,
+      34.18818664550781
+    ],
+    "id": "EVEREST-TARGET-0427",
+    "layer": 2,
+    "mask": 5,
+    "mass": 115.21792602539062,
+    "mesh": "ArrayMesh",
+    "prior_radius": 1.7365972995758057,
+    "score": 400,
+    "shape": "ConvexPolygonShape3D",
+    "site": [
+      -2461.6962890625,
+      34.18818664550781
+    ],
+    "source_proxy": "rock_07",
+    "visual_bounds": [
+      [
+        -0.08758752793073654,
+        -0.0017637686105445027,
+        -0.1780478060245514
+      ],
+      [
+        0.1687341332435608,
+        0.1436195969581604,
+        0.3202413320541382
+      ]
+    ]
+  },
+  "negative": {
+    "body_position": [
+      -2461.6962890625,
+      1753.97412109375,
+      34.18818664550781
+    ],
+    "category": "ice",
+    "dem_sha256": "84b0fa1d6402ea3f9ffdb7a2041e25a7a19539b8610f725b527520493c1a0df2",
+    "frozen": true,
+    "ground": [
+      -2461.6962890625,
+      1752.002197265625,
+      34.18818664550781
+    ],
+    "id": "EVEREST-TARGET-0427",
+    "layer": 2,
+    "mask": 5,
+    "mass": 115.21792602539062,
+    "mesh": "SphereMesh",
+    "prior_radius": 1.7365972995758057,
+    "score": 400,
+    "shape": "SphereShape3D",
+    "site": [
+      -2461.6962890625,
+      34.18818664550781
+    ],
+    "source_proxy": "",
+    "visual_bounds": [
+      [
+        -1.6930571794509888,
+        -1.7365972995758057,
+        -1.6930571794509888
+      ],
+      [
+        3.3861145973205566,
+        3.4731945991516113,
+        3.3861143589019775
+      ]
+    ]
+  }
+}

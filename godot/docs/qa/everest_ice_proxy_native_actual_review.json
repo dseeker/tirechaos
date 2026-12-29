@@ -1,0 +1,91 @@
+{
+  "scope": "actual parked authored source target fixed QA camera; not gameplay capture, GPU performance or scenery aesthetic acceptance",
+  "actual_source_geometry_and_terrain_lighting_pose_match": true,
+  "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "device_index": 0,
+  "actual_effect_beyond_drift": true,
+  "visual_acceptance": false,
+  "rows": [
+    {
+      "name": "ice-parked-00.png",
+      "actual_projected_source_union_roi": [
+        279,
+        46,
+        701,
+        450
+      ],
+      "negative_drift": {
+        "fraction_ge8": 0.0,
+        "mean_abs_rgb": 0.0
+      },
+      "stock_positive": {
+        "fraction_ge8": 0.39881399277368496,
+        "mean_abs_rgb": 13.114225048097227
+      },
+      "negative_positive": {
+        "fraction_ge8": 0.39881399277368496,
+        "mean_abs_rgb": 13.114225048097227
+      },
+      "effect": true,
+      "hashes": {
+        "stock": "28b6b709e97878123e9a7218146cc85cdcd27c44a2c50f9039538c770e508551",
+        "positive": "97a9dfa1e6d82205743d3a4647eb287cb0c028c0fdf0bf6552802580583d0151",
+        "negative": "28b6b709e97878123e9a7218146cc85cdcd27c44a2c50f9039538c770e508551"
+      }
+    },
+    {
+      "name": "ice-parked-01.png",
+      "actual_projected_source_union_roi": [
+        276,
+        68,
+        656,
+        430
+      ],
+      "negative_drift": {
+        "fraction_ge8": 0.0,
+        "mean_abs_rgb": 0.0
+      },
+      "stock_positive": {
+        "fraction_ge8": 0.5076839197441116,
+        "mean_abs_rgb": 20.033432683919745
+      },
+      "negative_positive": {
+        "fraction_ge8": 0.5076839197441116,
+        "mean_abs_rgb": 20.033432683919745
+      },
+      "effect": true,
+      "hashes": {
+        "stock": "174947488d2632415ba09ade79d156d20fbca80e0c40b1528f19255a86580c05",
+        "positive": "444765696e0ec843349761163ccf22b90c7a1baf3fbbf02df1bcf1a683285ee3",
+        "negative": "174947488d2632415ba09ade79d156d20fbca80e0c40b1528f19255a86580c05"
+      }
+    },
+    {
+      "name": "ice-parked-02.png",
+      "actual_projected_source_union_roi": [
+        352,
+        128,
+        583,
+        373
+      ],
+      "negative_drift": {
+        "fraction_ge8": 0.0,
+        "mean_abs_rgb": 0.0
+      },
+      "stock_positive": {
+        "fraction_ge8": 0.5577877904408517,
+        "mean_abs_rgb": 22.94975410077451
+      },
+      "negative_positive": {
+        "fraction_ge8": 0.5577877904408517,
+        "mean_abs_rgb": 22.94975410077451
+      },
+      "effect": true,
+      "hashes": {
+        "stock": "0eaecf6e3ed34b465bddb29c7f29d6ed39e36627aa88de50ee63d6c836d4ef15",
+        "positive": "7fefb3141d9bd4c0c94d150ab1fe1c4843ecaf2698ae3e8891d04b7970c48051",
+        "negative": "0eaecf6e3ed34b465bddb29c7f29d6ed39e36627aa88de50ee63d6c836d4ef15"
+      }
+    }
+  ]
+}
