@@ -5,7 +5,7 @@ Chromium touch emulation is not a physical iPad/Safari/M1 device claim.
 Only actual CDP touchStart/Move/End/Cancel gestures on real UI geometry.
 Refuse unsealed exports, non-active adapter, missing target or false proof.
 """
-import argparse, functools, hashlib, http.server, json, math, pathlib, shutil, tempfile, threading, time
+import argparse, base64, functools, hashlib, http.server, json, math, pathlib, shutil, tempfile, threading, time
 from urllib.parse import urlsplit, unquote
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -91,6 +91,80 @@ class TouchDriver:
     elif time.monotonic()-progress_time>90:raise AssertionError((label,"90s actual no-physics-progress",state(x)))
    self.page.wait_for_timeout(200)
   raise AssertionError((label,"actual state timeout",self.last))
+ def play_document(self,label):
+  play=self.page.locator("#play");play.wait_for(state="visible",timeout=30000);rect=play.bounding_box();assert rect
+  view=self.page.evaluate("() => ({inner:[innerWidth,innerHeight],visual:[visualViewport.width,visualViewport.height,visualViewport.offsetLeft,visualViewport.offsetTop],dpr:devicePixelRatio})")
+  vw,vh,vx,vy=view["visual"];iw,ih=view["inner"];assert view["dpr"]==DPR and abs(vx)<=1 and abs(vy)<=1
+  l=max(0,vx,rect["x"]);top=max(0,vy,rect["y"]);r=min(iw,vx+vw,rect["x"]+rect["width"]);bottom=min(ih,vy+vh,rect["y"]+rect["height"])
+  measured=[max(0,r-l),max(0,bottom-top)]
+  rec={"path":"#play","kind":"actionable","document":label,"css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":view["dpr"],"minimum_css":MIN_TARGET_CSS,"qualifies":min(measured)>=MIN_TARGET_CSS}
+  self.target_sizes.append(rec);assert rec["qualifies"],("actual HTML Play target below minimum",rec)
+  self.tap((l+measured[0]/2,top+measured[1]/2))
+  return self.wait(lambda x:state(x).get("state")=="READY" and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-document-ready-"+label,300)
+ def expectation(self,x,mode,value,active,label):
+  p=state(x)["settings_persistence"];t=p["touch_preference"];assert state(x)["actual_userfs_persistent"] is True
+  assert t["mode"]==mode and t["explicit_value"]==value and bool(adapter(x).get("direct_screen_events"))==active,(label,t,adapter(x))
+  if mode!="absent":assert t["config_mode"]==mode and t["config_explicit_value"]==value and t["config_provenance_matches"] is True and p["browser_journal_saved"] is True,(label,p)
+  assert state(x)["settings_values"]["quality"]==2
+  expected=1.0 if self.profile=="dedicated-ipad" else .8
+  assert abs(state(x)["actual_render_scale_3d"]-expected)<1e-5
+  if active:assert_zero_input_fallback(x);self._bridge(x)
+  else:assert state(x)["actual_input_mouse_from_touch"] is True and not adapter(x),("ordinary mode unexpectedly altered",state(x))
+  self.evidence.append({"label":label,"actual":x})
+ def _legacy_tap(self,key,label):
+  # Explicit saved OFF returns the original ordinary touch->mouse transport.
+  # Only real CDP taps are sent. The legacy UI is not enlarged or clicked
+  # below the measured 44 CSS gate; inaccessible restoration remains RED.
+  x=self.read();assert not adapter(x) and state(x)["actual_input_mouse_from_touch"] is True
+  n=counter(x,"touch_press");m=counter(x,"mouse_button");k=counter(x,"key")
+  self.tap(self.target_point(x,key))
+  z=self.wait(lambda z:counter(z,"touch_press")>=n+1 and counter(z,"mouse_button")>=m+1,label,45)
+  assert counter(z,"key")==k and not adapter(z)
+  p=self._engine_since(x,z,("touch_press",));r=self._dom_since(x,z,"touchstart")
+  assert len(p)==len(self._ids_dom(r))==1 and p[0]["index"]==self._ids_dom(r)[0]
+  self._actual_pointer_mapping(x,r,p,label)
+  return z
+ def _preference_panel(self,active):
+  if active:self.action("SETTINGS")
+  else:self._legacy_tap("settings/web_entry","actual-legacy-settings-entry")
+  z=self.wait(lambda x:x["w"].get("settings_visible") is True,"actual-preference-settings-open")
+  if active:
+   self.scroll_to("settings/experimental_button","settings/touch_settings_scroll");self.tap_key("settings/experimental_button","actual-preference-experiments-open")
+   self.wait(lambda x:x["w"].get("experimental_page_visible") is True,"actual-preference-experimental-page")
+   self.tap_key("settings/category/3","actual-preference-category-touch")
+   self.wait(lambda x:state(x).get("settings_category")==3,"actual-preference-category-ready")
+  else:
+   self._legacy_tap("settings/experimental_button","actual-legacy-experiments-open")
+   self.wait(lambda x:x["w"].get("experimental_page_visible") is True,"actual-legacy-experiment-page")
+   self.scroll_to("settings/experiment/touch_first_controls","settings/experimental_scroll")
+  return self.read()
+ def _save_pref(self,active,mode,value):
+  x=self._preference_panel(active);old=state(x)["settings_persistence"]["revision"]
+  key="settings/experimental_reset" if mode=="inherit" else "settings/experiment/touch_first_controls"
+  if mode=="explicit":assert controls(x)[key]["button_pressed"]!=value
+  if active:self.tap_key(key,"actual-save-preference-"+mode+str(value))
+  else:self._legacy_tap(key,"actual-legacy-save-preference-"+mode+str(value))
+  z=self.wait(lambda x:state(x)["settings_persistence"]["revision"]>old and state(x)["settings_persistence"]["touch_preference"]["mode"]==mode and state(x)["settings_persistence"]["touch_preference"]["explicit_value"]==value and state(x)["settings_persistence"]["touch_preference"]["config_provenance_matches"] is True and state(x)["settings_persistence"]["browser_journal_saved"] is True,"actual-config-and-journal-saved-"+str(value))
+  assert bool(adapter(z).get("direct_screen_events"))==active,("changed current session instead of next reload",adapter(z))
+  return z
+ def preference_restarts(self):
+  assert self.profile=="dedicated-ipad",("same-origin profile inheritance requires dedicated shell",self.profile)
+  x=self.read()
+  if state(x).get("hub_visible"):
+   self.scroll_to("hub/Destination_01","hub/scroll");self.tap_key("hub/Destination_01","actual-preference-career")
+   x=self.wait(lambda x:not state(x).get("hub_visible") and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-preference-career-ready")
+  start=state(x);self.expectation(x,"absent",None,True,"actual-absent-default-on")
+  origin=self.page.evaluate("location.origin");url=self.page.url
+  for old_active,mode,value,next_active in ((True,"explicit",False,False),(False,"explicit",True,True),(True,"inherit",None,True)):
+   z=self._save_pref(old_active,mode,value)
+   assert state(z)["career_save_sha256"]==start["career_save_sha256"]
+   self.page.reload(wait_until="domcontentloaded",timeout=60000)
+   assert self.page.evaluate("location.origin")==origin and self.page.url==url
+   z=self.play_document(mode+str(value))
+   self.expectation(z,mode,value,next_active,"actual-same-origin-restart-"+mode+str(value))
+   assert state(z)["career_save_sha256"]==start["career_save_sha256"]
+   self.snap("persistence-"+mode+"-"+str(value))
+  return self.read()
  def ready(self):
   x=self.wait(lambda x:adapter(x).get("direct_screen_events") is True and state(x)["scene"].endswith("descent_next_gen.tscn") and state(x).get("state")=="READY","actual-ready",300)
   assert state(x)["renderer"]=="gl_compatibility" and state(x)["physics_engine"]=="Jolt Physics" and state(x)["physics_hz"]==120
@@ -100,13 +174,21 @@ class TouchDriver:
   self.geometry(x)
   if self.profile=="dedicated-ipad":
    assert x["profile"] and x["touch_profile"] and x["shell"],x
-  else:assert not x["profile"],x
+   assert x["w"]["ipad_full_quality_profile"]["active"] is True and x["w"]["ipad_full_quality_profile"]["automatic_downscale"] is False
+   assert state(x)["settings_values"]["quality"]==2 and state(x)["actual_render_scale_3d"]==1.0,("full quality not actually active",state(x))
+  else:
+   assert not x["profile"] and state(x)["settings_values"]["quality"]==2 and abs(state(x)["actual_render_scale_3d"]-.8)<1e-5
   return x
  def geometry(self,x):
   rect=x["canvas"]["css"];back=x["canvas"]["backing"];ev=x["q"]["viewport_engine"]
   assert len(rect)==4 and min(rect[2:])>0 and min(back)>0 and min(ev[2:])>0
-  assert abs(rect[2]/rect[3]-ev[2]/ev[3])<=.035,(rect,ev)
+  assert x["q"]["schema"]==2
   assert abs(rect[2]/rect[3]-back[0]/back[1])<=.035,(rect,back)
+  q=x["q"];t=q["viewport_final_transform"]
+  assert len(t)==6 and all(finite(v) for v in t) and t[0]>0 and t[3]>0 and abs(t[1])<1e-6 and abs(t[2])<1e-6,(t,q["viewport_screen_transform"])
+  assert list(q["viewport_window_backing"])==list(back),(q["viewport_window_backing"],back)
+  e0=self._backing_point(q,ev[0],ev[1]);e1=self._backing_point(q,ev[0]+ev[2],ev[1]+ev[3])
+  assert min(e0)>=-2 and e1[0]<=back[0]+2 and e1[1]<=back[1]+2,(e0,e1,back)
   assert x["viewport"]["dpr"]==DPR and x["viewport"]["maxTouchPoints"]>0
   if self.profile=="dedicated-ipad":
    sh=x["shell"];assert sh and sh["automatic_downscale"] is False and sh["dpr"]==DPR
@@ -118,11 +200,30 @@ class TouchDriver:
   if self.profile=="dedicated-ipad":
    assert sh["inner"]==x["viewport"]["inner"] and sh["visual_viewport"] and max(abs(a-b) for a,b in zip(sh["visual_viewport"],vv[:2]))<=1.5
   return rect
+ @staticmethod
+ def _backing_point(q,lx,ly):
+  a,b,c,d,ox,oy=q["viewport_final_transform"]
+  return (a*lx+c*ly+ox,b*lx+d*ly+oy)
  def point(self,x,u,v):
   a,b,w,h=self.geometry(x);assert 0<=u<=1 and 0<=v<=1
-  px=a+u*w;py=b+v*h
+  ev=x["q"]["viewport_engine"];back=x["canvas"]["backing"]
+  bx,by=self._backing_point(x["q"],ev[0]+u*ev[2],ev[1]+v*ev[3])
+  px=a+bx*w/back[0];py=b+by*h/back[1]
   assert 0<=px<=x["viewport"]["inner"][0] and 0<=py<=x["viewport"]["inner"][1]
   return (px,py)
+ def _actual_pointer_mapping(self,x,dom_rows,raw_rows,label):
+  # Official Web4.8 input JS CSS->canvas backing then Viewport::_make_input_local
+  # applies inverse Window::get_final_transform. Match actual raw coords.
+  css=x["canvas"]["css"];back=x["canvas"]["backing"];t=x["q"]["viewport_final_transform"]
+  errors=[]
+  for raw in raw_rows:
+   matching=[p for row in dom_rows for p in row["changed"] if p["identifier"]==raw["index"]]
+   assert len(matching)==1,(label,raw,matching)
+   p=matching[0];bx=(p["x"]-css[0])*back[0]/css[2];by=(p["y"]-css[1])*back[1]/css[3]
+   expected=((bx-t[4])/t[0],(by-t[5])/t[3]);error=math.dist(expected,raw["position"])
+   assert error<=2.5,(label,"actual pointer transform does not match",expected,raw,error,t,css,back)
+   errors.append({"id":raw["index"],"expected_logical":expected,"actual_logical":raw["position"],"error_logical":error})
+  return errors
  def target(self,x,key):
   t=controls(x).get(key);assert t and t["visible"] and t["enabled"] and t["fully_visible"],(key,t)
   u,v,w,h=t["rect_uv"];assert w>0 and h>0
@@ -136,11 +237,12 @@ class TouchDriver:
   # Actual Godot effective clipped rect, projected to measured canvas CSS
   # pixels and intersected with both browser layout and visual viewport.
   # CSS points are intentionally NOT multiplied by DPR for CDP coordinates.
-  a,b,w,h=self.geometry(x);u,v,cw,ch=t["clip_uv"];vw,vh,vx,vy=x["viewport"]["visual"];iw,ih=x["viewport"]["inner"]
-  l=max(a+u*w,0,vx);top=max(b+v*h,0,vy)
-  r=min(a+(u+cw)*w,iw,vx+vw);bottom=min(b+(v+ch)*h,ih,vy+vh)
+  self.geometry(x);u,v,cw,ch=t["clip_uv"];vw,vh,vx,vy=x["viewport"]["visual"];iw,ih=x["viewport"]["inner"]
+  p0=self.point(x,u,v);p1=self.point(x,u+cw,v+ch)
+  l=max(p0[0],0,vx);top=max(p0[1],0,vy)
+  r=min(p1[0],iw,vx+vw);bottom=min(p1[1],ih,vy+vh)
   measured=[max(0,r-l),max(0,bottom-top)]
-  record={"path":t["path"],"key":key,"kind":kind,"engine_size":t["size_engine"],"engine_clip_uv":t["clip_uv"],"css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":x["viewport"]["dpr"],"device_backing":x["canvas"]["backing"],"minimum_css":MIN_TARGET_CSS if kind=="actionable" else None,"qualifies":min(measured)>=MIN_TARGET_CSS if kind=="actionable" else min(measured)>0,"readback_seq":x["q"]["seq"]}
+  record={"path":t["path"],"key":key,"kind":kind,"engine_size":t["size_engine"],"engine_clip_uv":t["clip_uv"],"actual_final_transform":x["q"]["viewport_final_transform"],"css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":x["viewport"]["dpr"],"device_backing":x["canvas"]["backing"],"minimum_css":MIN_TARGET_CSS if kind=="actionable" else None,"qualifies":min(measured)>=MIN_TARGET_CSS if kind=="actionable" else min(measured)>0,"readback_seq":x["q"]["seq"]}
   self.target_sizes.append(record)
   assert record["qualifies"],("actual clipped CSS touch target below minimum",record)
   return [l,top,*measured]
@@ -192,7 +294,8 @@ class TouchDriver:
   for k in ("trusted_dom_cancel_events","trusted_dom_identifiers","actual_matched_release_count","malformed_count","stale_discarded","matched_owned","matched_unowned"):
    assert b0[k]==b1[k],(label,k,b0,b1)
   assert not b1["pending_ids"]
-  self.cancel_witnesses.append({"label":label,"kind":"ordinary genuine release","dom_identifier":d0[0],"engine_press":p,"engine_release":r,"bridge_before":b0,"bridge_after":b1})
+  mapping=self._actual_pointer_mapping(before,self._dom_since(before,after,"touchstart"),p,label)+self._actual_pointer_mapping(before,self._dom_since(before,after,"touchend"),r,label)
+  self.cancel_witnesses.append({"label":label,"actual_pointer_mapping":mapping,"kind":"ordinary genuine release","dom_identifier":d0[0],"engine_press":p,"engine_release":r,"bridge_before":b0,"bridge_after":b1})
   return d0[0]
  def _cancel_witness(self,before,pressed,after,label,expected):
   # Compare raw changedTouches IDs, not browser pointer IDs or requested CDP
@@ -210,7 +313,8 @@ class TouchDriver:
   for k in ("matched_gui","matched_charge_subset","matched_world","matched_blocked","matched_custom","matched_unowned","malformed_count","stale_discarded"):
    assert b1[k]-b0[k]==expected.get(k,0),(label,k,b0,b1)
   assert b1["matched_owned"]-b0["matched_owned"]==expected["count"]
-  self.cancel_witnesses.append({"label":label,"kind":"explicit genuine DOM cancel","dom_pressed":dp,"dom_cancelled":dc,"dom_events":events,"engine_press":p,"engine_release":r,"bridge_before":b0,"bridge_after":b1,"expected":expected})
+  mapping=self._actual_pointer_mapping(before,self._dom_since(before,pressed,"touchstart"),p,label)
+  self.cancel_witnesses.append({"label":label,"actual_pointer_mapping":mapping,"kind":"explicit genuine DOM cancel","dom_pressed":dp,"dom_cancelled":dc,"dom_events":events,"engine_press":p,"engine_release":r,"bridge_before":b0,"bridge_after":b1,"expected":expected})
   return dp
  def tap_key(self,key,label=None,semantic=True):
   x=self.read();before=adapter(x).get("completed",0);press=counter(x,"touch_press");release=counter(x,"touch_release")
@@ -260,7 +364,7 @@ class TouchDriver:
  def _no_cancel_effect(self,before,after,label):
   assert adapter(after)["completed"]==adapter(before)["completed"],label
   assert same(state(before),state(after),("scene_instance_id","world_instance_id","state","phase","run_id","shots","shot","attempt","attempts","launches","released","layout","budget_used","stage_score","score","career_unique_hits","career_save_sha256")),(label,state(before),state(after))
-  assert adapter(after)["active_finger"]==-1 and adapter(after).get("world_finger",-1)==-1 and not adapter(after).get("blocked_fingers"),(label,adapter(after))
+  assert adapter(after)["active_finger"]==-1 and adapter(after).get("world_finger",-1)==-1 and adapter(after).get("secondary_finger",-1)==-1 and not adapter(after).get("blocked_fingers"),(label,adapter(after))
  def _cancel_gui(self,key,label,charge=False,secondary=False):
   x=self.read();self.target(x,key);old=adapter(x);b0=self._bridge(x);press=counter(x,"touch_press")
   p=self.target_point(x,key);self.start(p,1)
@@ -306,6 +410,62 @@ class TouchDriver:
   v=self.wait(lambda v:v["w"].get("settings_visible") is True,"actual-post-cancel-settings")
   self.tap_key(self.label(v,"RETURN TO GAME"),"actual-post-cancel-normal-release")
   self.wait(lambda v:v["w"].get("settings_visible") is False,"actual-post-cancel-settings-return")
+ def settings_categories(self):
+  self.action("SETTINGS")
+  z=self.wait(lambda x:x["w"].get("settings_visible") is True,"actual-touch-settings-responsive")
+  self.rotate(PORTRAIT)
+  z=self.wait(lambda x:controls(x).get("settings/value/master",{}).get("fully_visible"),"actual-portrait-settings-slider")
+  before=state(z);old=adapter(z)["scroll_drag_events"];scroll=self.target(z,"settings/touch_settings_scroll")
+  u,v,w,h=scroll["rect_uv"];top=self.point(z,u+w*.5,v+h*.08)
+  candidates=[]
+  for key in ("master","impact","rolling","ambience"):
+   key="settings/value/"+key;control=controls(z).get(key,{})
+   if control.get("fully_visible") and control.get("enabled"):
+    p=self.target_point(z,key,kind="slider_gesture")
+    if p[1]-top[1]>=44:candidates.append((key,p))
+  assert candidates,("no measured legal slider-origin upward scroll",scroll)
+  key,p=candidates[-1]
+  # Actual vertical slider-origin gesture upwards in a scrollable panel.
+  # No value/save mutation: actual adapter must arbitrate to scroll.
+  end=(p[0],p[1]-min(100.,p[1]-top[1]));assert top[1]<=end[1] and p[1]-end[1]>=44
+  self.gesture(p,end)
+  z=self.wait(lambda x:adapter(x)["scroll_drag_events"]>old and controls(x)["settings/touch_settings_scroll"]["scroll"]!=scroll["scroll"],"actual-slider-vertical-scroll-arbitration",45)
+  assert state(z)["settings_values"]==before["settings_values"] and state(z)["settings_file_sha256"]==before["settings_file_sha256"] and state(z)["career_save_sha256"]==before["career_save_sha256"]
+  self.snap("07a-settings-portrait-scroll")
+  self.rotate(LAND)
+  self.scroll_to("settings/experimental_button","settings/touch_settings_scroll")
+  self.tap_key("settings/experimental_button","actual-open-experiments")
+  z=self.wait(lambda x:x["w"].get("experimental_page_visible") is True,"actual-experiments")
+  for i,name in enumerate(("WORLD","LIGHTING","FX / HUD","TOUCH")):
+   k="settings/category/"+str(i);self.tap_key(k,"actual-experiment-category-"+name)
+   z=self.wait(lambda x:state(x).get("settings_category")==i and controls(x)[k]["button_pressed"],"actual-category-selected-"+name)
+   self.snap("07b-experiments-"+str(i))
+  assert controls(z)["settings/experiment/touch_first_controls"]["fully_visible"]
+  self.tap_key("settings/experimental_back","actual-experiment-back")
+  self.tap_key("settings/return_button","actual-settings-close")
+  return self.wait(lambda x:x["w"].get("settings_visible") is False,"actual-settings-responsive-return")
+ def map_gestures(self):
+  z=self.wait(lambda x:state(x).get("map",{}).get("zoom",0)>=1 and controls(x).get("explore/map",{}).get("fully_visible"),"actual-explore-map-geometry",60)
+  before=state(z);m=before["map"];t=self.target(z,"explore/map");u,v,w,h=t["map_image_clip_uv"];assert w>0 and h>0
+  p0=self.point(z,u+w*.4,v+h*.5);p1=self.point(z,u+w*.6,v+h*.5)
+  assert math.dist(p0,p1)>=44
+  self.start(p0,1);y=self.wait(lambda y:state(y)["map"]["touch_primary"]>=0,"actual-map-primary")
+  self.start(p1,2);y=self.wait(lambda y:state(y)["map"]["touch_secondary"]>=0 and adapter(y)["map_secondary_claims"]==adapter(z)["map_secondary_claims"]+1,"actual-map-secondary")
+  self.move(self.point(z,u+w*.28,v+h*.5),1);self.move(self.point(z,u+w*.72,v+h*.5),2)
+  y=self.wait(lambda y:state(y)["map"]["zoom"]>m["zoom"]*1.25 and state(y)["map"]["actual_gesture_rebuilds"]>m["actual_gesture_rebuilds"],"actual-map-pinch-zoom",60)
+  assert state(y)["map"]["selected"]==m["selected"] and state(y)["map"]["launch_point"]==m["launch_point"]
+  self.cancel();base=self._bridge(z)
+  zz=self.wait(lambda x:self._bridge(x)["actual_matched_release_count"]>=base["actual_matched_release_count"]+2 and state(x)["map"]["touch_primary"]==-1 and state(x)["map"]["touch_secondary"]==-1,"actual-map-pair-dom-cancel")
+  self._cancel_witness(z,y,zz,"actual-map-pair-cancel",{"count":2,"matched_custom":1,"matched_blocked":1})
+  self._no_cancel_effect(z,zz,"map-pair-cancel")
+  assert state(zz)["map"]["selected"]==m["selected"] and state(zz)["map"]["launch_point"]==m["launch_point"] and adapter(zz)["map_pair_cancellations"]==adapter(z)["map_pair_cancellations"]+1
+  t=self.target(zz,"explore/map");u,v,w,h=t["map_image_clip_uv"]
+  q0=self.point(zz,u+w*.5,v+h*.5);q1=self.point(zz,u+w*.65,v+h*.6)
+  old=state(zz)["map"];self.gesture(q0,q1)
+  end=self.wait(lambda x:state(x)["map"]["touch_primary"]==-1 and math.dist(state(x)["map"]["center"],old["center"])>.01,"actual-map-pan",60)
+  assert state(end)["map"]["selected"]==m["selected"] and state(end)["map"]["launch_point"]==m["launch_point"] and state(end)["career_save_sha256"]==before["career_save_sha256"]
+  assert state(end)["map"]["zoom"]==old["zoom"]
+  self.snap("matrix-12-map-pinch-pan")
  def core(self):
   x=self.ready();initial=state(x);self.snap("01-ready-landscape")
   self.tap_key("nav/main_menu_button","actual-open-mode-hub")
@@ -336,11 +496,7 @@ class TouchDriver:
   old=state(z)["world_instance_id"];self.tap_key(self.label(z,"LOAD MOUNTAIN  →"),"actual-load-mountain")
   z=self.wait(lambda x:state(x).get("state")=="READY" and not state(x).get("garage_visible") and state(x).get("world_instance_id")!=old,"actual-stage-loaded",300)
   assert state(z)["career_selected_tire"]=="child_bike" and state(z)["stage_score"]==0 and state(z)["shots"]==5
-  self.action("SETTINGS")
-  z=self.wait(lambda x:x["w"].get("settings_visible") is True,"actual-settings-open")
-  self.snap("07-touch-settings")
-  self.tap_key(self.label(z,"RETURN TO GAME"),"actual-settings-return")
-  self.wait(lambda x:x["w"].get("settings_visible") is False,"actual-settings-closed")
+  self.settings_categories()
   self.cancel_owner()
   self.slider_roundtrip("scene/aim_slider");self.slider_roundtrip("scene/power_slider")
   self.snap("09-launch-ready")
@@ -400,6 +556,7 @@ class TouchDriver:
     if not state(x).get("explore_visible"):self.action("FREE EXPLORE MAP")
     x=self.wait(lambda x:state(x).get("explore_visible"),"matrix-real-explore-map")
     self.snap("matrix-12-map")
+    self.map_gestures()
     self.tap_key("explore/cancel_button","matrix-touch-close-map")
     x=self.wait(lambda x:not state(x).get("explore_visible"),"matrix-explore-map-closed")
     before=state(x);self.tap_key("scene/launch_button","matrix-explore-launch")
@@ -438,11 +595,27 @@ class TouchDriver:
    self.wait(lambda x:state(x).get("hub_visible"),"matrix-return-confirmed-"+num)
    assert_zero_input_fallback(self.read())
   return self.read()
+def verify_browser_bodies(cdp,network,inventory,base,evidence):
+ for name in ("index.html","index.js","index.pck","index.wasm"):
+  candidates=[(k,v) for k,v in network["response"].items() if v["url"].startswith(base) and (unquote(urlsplit(v["url"]).path).removeprefix("/tirechaos/") or "index.html")==name and v["status"]==200 and k in network["finished"]]
+  assert candidates,("missing actual CDP response body",name)
+  request_id,info=candidates[-1];body=cdp.send("Network.getResponseBody",{"requestId":request_id})
+  h=hashlib.sha256();size=0;data=body["body"]
+  if body["base64Encoded"]:
+   for j in range(0,len(data),4*1024*1024):
+    chunk=base64.b64decode(data[j:j+4*1024*1024],validate=True);h.update(chunk);size+=len(chunk)
+  else:
+   chunk=data.encode("utf-8");h.update(chunk);size=len(chunk)
+  rec={"path":name,"request_id":request_id,"actual_status":info["status"],"actual_sha256":h.hexdigest(),"actual_bytes":size,"expected":inventory[name]}
+  evidence.append(rec)
+  assert size==inventory[name]["bytes"] and h.hexdigest()==inventory[name]["sha256"],rec
+  del data,body
+ return evidence
 def main():
- p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
- seal=json.loads(a.seal.read_text());inventory=verify_dist(a.dist.resolve(),seal)
- server_log=[];network=[];console=[];errors=[];driver=None;result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes}
+ seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914" and seal["runtime_tree"]=="cd0cd457349f1acf15edc28958931065fa9d10d0" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
+ server_log=[];network=[];console=[];errors=[];driver=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   class Handler(http.server.SimpleHTTPRequestHandler):
@@ -460,20 +633,25 @@ def main():
     def response(r):
      if r.url.startswith(base):network.append({"url":r.url,"status":r.status,"headers":r.headers})
     page.on("response",response);driver=TouchDriver(page,a.out,a.profile)
+    network_cdp={"response":{},"finished":set()};driver.cdp.send("Network.enable",{"maxTotalBufferSize":640*1024*1024,"maxResourceBufferSize":400*1024*1024})
+    driver.cdp.on("Network.responseReceived",lambda row:network_cdp["response"].__setitem__(row["requestId"],row["response"]))
+    driver.cdp.on("Network.loadingFinished",lambda row:network_cdp["finished"].add(row["requestId"]))
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")
     page.goto(base+query,wait_until="domcontentloaded",timeout=60000)
-    play=page.locator("#play");play.wait_for(state="visible",timeout=30000);rect=play.bounding_box();assert rect
-    # The actual HTML Play button is also an actionable touch target.
-    view=page.evaluate("() => ({inner:[innerWidth,innerHeight],visual:[visualViewport.width,visualViewport.height,visualViewport.offsetLeft,visualViewport.offsetTop],dpr:devicePixelRatio})")
-    vw,vh,vx,vy=view["visual"];iw,ih=view["inner"];assert view["dpr"]==DPR and abs(vx)<=1 and abs(vy)<=1
-    l=max(0,vx,rect["x"]);top=max(0,vy,rect["y"]);r=min(iw,vx+vw,rect["x"]+rect["width"]);bottom=min(ih,vy+vh,rect["y"]+rect["height"])
-    measured=[max(0,r-l),max(0,bottom-top)]
-    rec={"path":"#play","kind":"actionable","css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":view["dpr"],"minimum_css":MIN_TARGET_CSS,"qualifies":min(measured)>=MIN_TARGET_CSS}
-    driver.target_sizes.append(rec);assert rec["qualifies"],("actual HTML Play target below minimum",rec)
-    driver.tap((l+measured[0]/2,top+measured[1]/2))
-    driver.core()
-    if a.all_modes:driver.matrix()
-    final=driver.read();assert_zero_input_fallback(final)
+    first=driver.play_document("initial")
+    # Browser response bytes independently verified before any reload.
+    verify_browser_bodies(driver.cdp,network_cdp,inventory,base,actual_bodies)
+    if a.profile=="ordinary-inherited":
+     assert not a.all_modes and not a.persistence
+     driver.expectation(first,"absent",None,False,"actual-ordinary-inherited-stays-off")
+     assert not first["profile"] and not first["touch_profile"] and not first["shell"]
+     driver.snap("ordinary-inherited-current")
+    else:
+     driver.core()
+     if a.all_modes:driver.matrix()
+     if a.persistence:driver.preference_restarts()
+    final=driver.read()
+    if a.profile!="ordinary-inherited":assert_zero_input_fallback(final)
     trusted=[x for x in final["dom"] if x.get("trusted") and x.get("pointerType")=="touch"];assert trusted
     assert not errors and not [m for m in console if any(k in m.lower() for k in BAD)],(errors,console[-8:])
     # All actual core requests were from the sealed immutable QA build, no
@@ -482,13 +660,14 @@ def main():
     for name in ("index.html","index.js","index.pck","index.wasm"):
      rows=[x for x in network if (unquote(urlsplit(x["url"]).path).removeprefix("/tirechaos/") or "index.html")==name and x["status"]==200]
      assert rows and any(x["headers"].get("x-qa-sealed-file-sha256")==inventory[name]["sha256"] for x in rows),(name,rows)
-    browser.close();result["status"]="GREEN";result["actual_touch_core"]=True;result["actual_all_modes"]=a.all_modes
+    browser.close();result["status"]="GREEN";result["actual_touch_core"]=a.profile!="ordinary-inherited";result["actual_all_modes"]=a.all_modes;result["actual_same_origin_persistence"]=a.persistence;result["actual_ordinary_inherited"]=a.profile=="ordinary-inherited"
   finally:
    server.shutdown()
    result["source_export_exact_after"]=verify_dist(a.dist.resolve(),seal)==inventory
    result["actual_actions"]=driver.actions if driver else []
    result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
+   result["actual_browser_response_sha256"]=actual_bodies
    result["actual_state_evidence"]=driver.evidence if driver else []
    result["actual_screenshots"]=driver.screens if driver else []
    result["last_actual_state"]=driver.last if driver else None

@@ -38,6 +38,8 @@ func _observer_last()->void:
 	if is_instance_valid(observer) and observer.get_parent()==get_tree().root:get_tree().root.move_child.call_deferred(observer,-1)
 
 func _vec2(v:Vector2)->Array:return [v.x,v.y]
+func _transform(t:Transform2D)->Array:return [t.x.x,t.x.y,t.y.x,t.y.y,t.origin.x,t.origin.y]
+func _rect_array(r:Rect2)->Array:return [r.position.x,r.position.y,r.size.x,r.size.y]
 func _vec3(v:Vector3)->Array:return [v.x,v.y,v.z]
 func _push(row:Dictionary)->void:
 	input_log.append(row)
@@ -86,7 +88,7 @@ func _clip(c:Control,vr:Rect2)->Rect2:
 	var result:=_rect(c).intersection(vr)
 	var parent:=c.get_parent()
 	while is_instance_valid(parent):
-		if parent is Control and parent.clip_contents:result=result.intersection(_rect(parent))
+		if parent is Control and (parent.clip_contents or parent is ScrollContainer):result=result.intersection(_rect(parent))
 		parent=parent.get_parent()
 	return result
 
@@ -103,6 +105,14 @@ func _record(c:Control,vr:Rect2)->Dictionary:
 		parent=parent.get_parent()
 	var row:Dictionary={"path":str(c.get_path()),"name":str(c.name),"class":c.get_class(),"layer":layer,"visible":c.is_visible_in_tree(),"enabled":enabled_now,"rect_uv":_norm(rect,vr),"clip_uv":_norm(clipped,vr),"fully_visible":vr.encloses(rect) and clipped.is_equal_approx(rect),"actual_mouse_filter":int(c.mouse_filter),"size_engine":_vec2(c.size)}
 	if c is Button:row["text"]=c.text
+	if c is BaseButton:row["button_pressed"]=c.button_pressed
+	if c is FreeExploreMap:
+		var local_rect:Rect2=c.image_rect
+		var tx:Transform2D=c.get_global_transform_with_canvas()
+		var a:Vector2=tx*local_rect.position
+		var b:Vector2=tx*local_rect.end
+		row["map_image_uv"]=_norm(Rect2(a,b-a),vr)
+		row["map_image_clip_uv"]=_norm(Rect2(a,b-a).intersection(clipped),vr)
 	if c is Range:row.merge({"value":c.value,"min":c.min_value,"max":c.max_value,"step":c.step})
 	if c is OptionButton:
 		row["selected"]=c.selected
@@ -120,24 +130,38 @@ func _add(out:Dictionary,key:String,value:Variant,vr:Rect2)->void:
 func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 	var controls:Dictionary={}
 	for k in ["main_menu_button","resume_button","restart_button","choose_button"]:_add(controls,"nav/"+k,_member(nav,k),vr)
-	var hub:=_member(nav,"hub")
+	var hub:Variant=_member(nav,"hub")
 	_add(controls,"hub/scroll",_member(hub,"scroll"),vr)
 	_add(controls,"hub/back",_member(hub,"back_button"),vr)
-	var cards:=_member(hub,"cards")
+	var cards:Variant=_member(hub,"cards")
 	if cards is Array:
 		for card in cards:
 			if card is Control:_add(controls,"hub/"+str(card.name),card,vr)
 	for k in ["garage_button","launch_button","shot_button","aim_slider","angle_slider","power_slider","extra_slider","offset_slider","reset_button","map_menu","select_course"]:_add(controls,"scene/"+k,_member(scene,k),vr)
-	var garage:=_member(scene,"career_panel")
+	var garage:Variant=_member(scene,"career_panel")
 	for k in ["hero_action","stage_picker","mode_picker","catalog_scroll","hero_scroll","true_scale_button","detail_view_button"]:_add(controls,"garage/"+k,_member(garage,k),vr)
-	var tires:=_member(garage,"rows")
+	var tires:Variant=_member(garage,"rows")
 	if tires is Array:
 		for i in mini(tires.size(),CareerProgress.TIRE_IDS.size()):_add(controls,"garage/tire/"+CareerProgress.TIRE_IDS[i],tires[i],vr)
-	var timing:=_member(scene,"timing_hud")
+	var timing:Variant=_member(scene,"timing_hud")
 	for k in ["aim_dial","power_meter","set_button","charge_button","offset_minus","offset_plus","loft_input","loft_minus","loft_plus"]:_add(controls,"timing/"+k,_member(timing,k),vr)
-	var explore:=_member(scene,"exploration_panel")
+	var explore:Variant=_member(scene,"exploration_panel")
 	for k in ["map","stage_picker","stage_button","tire_picker","confirm_button","cancel_button"]:_add(controls,"explore/"+k,_member(explore,k),vr)
-	var touch:=_member(nav,"touch_review")
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var web_status:=get_node_or_null("/root/WebStatus")
+	var web_bar:Variant=_member(web_status,"bar")
+	if web_bar is Control and web_bar.get_child_count()>0:_add(controls,"settings/web_entry",web_bar.get_child(0),vr)
+	for k in ["return_button","experimental_button","experimental_back","experimental_reset","touch_settings_scroll","experimental_scroll"]:_add(controls,"settings/"+k,_member(settings,k),vr)
+	var setting_controls:Variant=_member(settings,"controls")
+	if setting_controls is Dictionary:
+		for k in setting_controls:_add(controls,"settings/value/"+str(k),setting_controls[k],vr)
+	var experiment_controls:Variant=_member(settings,"experimental_controls")
+	if experiment_controls is Dictionary:
+		for k in experiment_controls:_add(controls,"settings/experiment/"+str(k),experiment_controls[k],vr)
+	var tabs:Variant=_member(settings,"touch_experimental_tabs")
+	if tabs is Array:
+		for i in tabs.size():_add(controls,"settings/category/"+str(i),tabs[i],vr)
+	var touch:Variant=_member(nav,"touch_review")
 	if touch is Node:
 		_add(controls,"touch/actions",touch.get_node_or_null("TouchActionToggle"),vr)
 	# Generic visible buttons/sliders/scroll targets for actual scene-owned
@@ -154,7 +178,7 @@ func _world_probes(scene:Node,vr:Rect2,controls:Dictionary)->Array[Dictionary]:
 	var avalanche:=file=="res://scenes/avalanche.tscn" and _member(scene,"phase")=="PLANNING"
 	var creator:=file=="res://scenes/chaos_creator.tscn" and _member(scene,"running")==false
 	if not avalanche and not creator:return probes
-	var cam:=_member(scene,"camera") as Camera3D
+	var cam:Variant=_member(scene,"camera") as Camera3D
 	if not is_instance_valid(cam):return probes
 	var constants:Dictionary=scene.get_script().get_script_constant_map()
 	for u:float in [.35,.42,.50,.58,.65]:
@@ -186,42 +210,54 @@ func _world_probes(scene:Node,vr:Rect2,controls:Dictionary)->Array[Dictionary]:
 func _state(scene:Node,nav:Node)->Dictionary:
 	var s:Dictionary={"scene":scene.scene_file_path,"scene_instance_id":scene.get_instance_id(),"paused":get_tree().paused,"time_scale":Engine.time_scale,"physics_tick":Engine.get_physics_frames(),"frame":Engine.get_process_frames(),"renderer":RenderingServer.get_current_rendering_method(),"physics_engine":ProjectSettings.get_setting("physics/3d/physics_engine"),"physics_hz":Engine.physics_ticks_per_second}
 	for k in ["state","phase","run_id","shots","shot","attempt","attempts","running","active","launches","released","hits","stage_score","score","bowling_score","curling_score","distance","total_path","path_m","current_speed","camera_choice","camera_view","biome","power","aim","heading","touch_site_index","touch_world_index","layout","budget_used"]:
-		var value:=_primitive(_member(scene,k))
+		var value:Variant=_primitive(_member(scene,k))
 		if value!=null:s[k]=value
-	var tire:=_member(scene,"tire")
+	var tire:Variant=_member(scene,"tire")
 	if not is_instance_valid(tire):tire=_member(scene,"active_tire")
 	if tire is Node3D:
 		s["body_position"]=_vec3(tire.global_position)
 		if tire is RigidBody3D:s["body_velocity"]=_vec3(tire.linear_velocity)
-	var world:=_member(scene,"world")
+	var world:Variant=_member(scene,"world")
 	if is_instance_valid(world):s["world_instance_id"]=world.get_instance_id()
-	var career:=_member(scene,"career")
+	var career:Variant=_member(scene,"career")
 	if is_instance_valid(career):
 		s["career_selected_tire"]=career.selected_id
 		s["career_mode"]=career.mode
 		s["career_read_only"]=career.read_only
 		s["career_save_sha256"]=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else ""
-	var ledger:=_member(scene,"career_hits")
+	var ledger:Variant=_member(scene,"career_hits")
 	if is_instance_valid(ledger):s["career_unique_hits"]=ledger.hits.size()
-	var cam:=_member(scene,"camera")
+	var cam:Variant=_member(scene,"camera")
 	if not is_instance_valid(cam):cam=_member(scene,"director")
 	if cam is Camera3D:
 		s["camera_position"]=_vec3(cam.global_position);s["camera_fov"]=cam.fov
 		for k in ["manual","manual_view","view","shot"]:
-			var v:=_primitive(_member(cam,k))
+			var v:Variant=_primitive(_member(cam,k))
 			if v!=null:s["camera_"+k]=v
-	var garage:=_member(scene,"career_panel")
+	var garage:Variant=_member(scene,"career_panel")
 	if is_instance_valid(garage):s["garage_visible"]=garage.visible;s["garage_inspected"]=garage.inspected
-	var hub:=_member(nav,"hub")
+	var hub:Variant=_member(nav,"hub")
 	if is_instance_valid(hub):s["hub_visible"]=hub.visible
-	var timing:=_member(scene,"timing_hud")
+	var timing:Variant=_member(scene,"timing_hud")
 	if is_instance_valid(timing):
 		for k in ["charging","angle_value","power_value","offset_value","launch_enabled"]:
-			var v:=_primitive(_member(timing,k))
+			var v:Variant=_primitive(_member(timing,k))
 			if v!=null:s["timing_"+k]=v
-	var explore:=_member(scene,"exploration_panel")
+	var explore:Variant=_member(scene,"exploration_panel")
 	if is_instance_valid(explore):s["explore_visible"]=explore.visible
-	var touch:=_member(nav,"touch_review")
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings):
+		s["settings_category"]=_member(settings,"touch_experimental_category")
+		s["settings_values"]=_member(settings,"values")
+		if settings.has_method("experimental_persistence_snapshot"):s["settings_persistence"]=settings.experimental_persistence_snapshot()
+		s["settings_file_sha256"]=FileAccess.get_sha256("user://tirechaos-settings.cfg") if FileAccess.file_exists("user://tirechaos-settings.cfg") else ""
+	s["actual_render_scale_3d"]=get_tree().root.scaling_3d_scale
+	s["actual_userfs_persistent"]=OS.is_userfs_persistent()
+	if is_instance_valid(explore):
+		var map_control:Variant=_member(explore,"map") as FreeExploreMap
+		if is_instance_valid(map_control):
+			s["map"]={"zoom":map_control.zoom,"center":_vec2(map_control.center),"selected":_vec2(map_control.selected) if map_control.selected.is_finite() else null,"launch_point":_vec2(map_control.launch_point) if map_control.launch_point.is_finite() else null,"view_bounds":_rect_array(map_control.view_bounds),"full_bounds":_rect_array(map_control.full_bounds),"touch_primary":map_control.touch_primary,"touch_secondary":map_control.touch_secondary,"pinch_anchor_world":_vec2(map_control.pinch_anchor_world),"actual_gesture_rebuilds":map_control.actual_gesture_rebuilds}
+	var touch:Variant=_member(nav,"touch_review")
 	if is_instance_valid(touch) and touch.has_method("snapshot"):s["touch_adapter"]=touch.snapshot()
 	s["actual_input_mouse_from_touch"]=Input.emulate_mouse_from_touch
 	s["actual_input_touch_from_mouse"]=Input.emulate_touch_from_mouse
@@ -246,5 +282,6 @@ func _process(_delta:float)->void:
 		prior_signature=signature
 	seq+=1
 	var controls:=_fields(scene,nav,vr)
-	var packet:Dictionary={"schema":1,"seq":seq,"viewport_engine":[vr.position.x,vr.position.y,vr.size.x,vr.size.y],"state":state,"controls":controls,"world_probes":_world_probes(scene,vr,controls),"input_counters":counters,"input_history":input_log,"state_history":transition_log}
+	var root:=get_tree().root
+	var packet:Dictionary={"schema":2,"seq":seq,"viewport_engine":[vr.position.x,vr.position.y,vr.size.x,vr.size.y],"viewport_final_transform":_transform(root.get_final_transform()),"viewport_screen_transform":_transform(root.get_screen_transform()),"viewport_window_backing":[root.size.x,root.size.y],"state":state,"controls":controls,"world_probes":_world_probes(scene,vr,controls),"input_counters":counters,"input_history":input_log,"state_history":transition_log}
 	JavaScriptBridge.eval("window.__tireChaosTouchE2EReadback="+JSON.stringify(packet),true)
