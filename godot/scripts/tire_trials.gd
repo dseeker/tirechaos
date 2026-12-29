@@ -321,7 +321,16 @@ func _finish_curling() -> void:
 	state=State.RESULT
 	_refresh_ui()
 
+func _bowling_optics_allowed()->bool:
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+	return is_instance_valid(lens_fx) and lens_fx.allowed and not bool(values.get("reduce_motion",false)) and int(values.get("quality",2))>=2 and float(values.get("lens_strength",1.0))>.001 and "--low-quality" not in OS.get_cmdline_user_args()
+
 func _process(delta: float) -> void:
+	# The original Skate frustum/ground rig must not evaluate one frame
+	# through stale telephoto optics after an explicit C or comfort/L cut.
+	if bowling_optics.active and (state!=State.ROLLING or not _bowling_optics_allowed() or (camera_choice==0 and bowling_optics.profile!="BOWLING_SKATE_CAM")):
+		bowling_optics.restore(camera,SkateCameraRig.VERTICAL_FOV if camera_choice==0 and state==State.ROLLING else 65.0,"restore stock before camera rig")
 	if not drone_enabled and camera_choice==0 and state==State.ROLLING and is_instance_valid(active_tire):
 		var p:Vector3=active_tire.global_position
 		var v:Vector3=active_tire.linear_velocity
@@ -376,7 +385,7 @@ func _update_trial_optics(dt:float)->void:
 	if bowling_optics.configured:
 		var settings:=get_node_or_null("/root/PlayerSettings")
 		var values:Dictionary=settings.values if is_instance_valid(settings) else {}
-		var allowed:=is_instance_valid(lens_fx) and lens_fx.allowed and not bool(values.get("reduce_motion",false)) and int(values.get("quality",2))>=2 and "--low-quality" not in OS.get_cmdline_user_args()
+		var allowed:=_bowling_optics_allowed()
 		var rack_focus:=camera_choice==2 and is_instance_valid(active_tire) and active_tire.position.x>5.0
 		var candidate:=bowling_optics.step(camera,dt/maxf(Engine.time_scale,.01),camera_choice,state==State.ROLLING,allowed,float(values.get("lens_strength",1.0)),SkateCameraRig.VERTICAL_FOV if skate.active else 65.0,active_tire,selected_radius(),selected_width(),pins,rack_focus)
 		if not candidate.is_empty():profile=candidate
