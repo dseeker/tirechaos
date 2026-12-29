@@ -1,0 +1,208 @@
+name: Native safe-area tiny isolated actual geometry review
+on:
+  push:
+    branches:
+      - godot/future-v046-native-multisurface-tiny-actual-run
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      REVIEW_SOURCE: a5db733fe6ba1b7d209b5b02e89e82e7e60f40bc
+      REVIEW_TREE: ea8b580f8a2571bfdd9e32293d2dd113bf98029e
+      REVIEW_WORKFLOW: .github/workflows/native-safe-area-tiny-review.yml
+      TINY_ROOT: ${{ runner.temp }}/tc-native-safe-area-tiny
+      EVIDENCE: ${{ runner.temp }}/tc-native-safe-area-evidence
+    steps:
+      - name: Checkout only reviewed helper and fixture paths
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/native-safe-area-tiny-review.yml
+            /godot/scripts/native_touch_safe_area_policy.gd
+            /godot/scripts/native_touch_safe_area_owner_review.gd
+            /godot/tests/native_touch_safe_area_hub_pilot_qa.gd
+            /godot/tests/native_touch_safe_area_multisurface_geometry_qa.gd
+      - name: Prepare tiny standalone project and exact source guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE" "$TINY_ROOT/project/scripts" "$TINY_ROOT/project/tests"
+          cat > "$TINY_ROOT/tree-pins.txt" <<'PINS'
+          575a7cfb5792f2d81156480914a14f92f55502b5 godot/scripts/advanced_trials.gd
+          2295391e9471742ecd2b1aa3c17688c15ee5abdb godot/scripts/avalanche.gd
+          5ce71a5f368f1dc6ea6815f1560a4a589e0b1333 godot/scripts/chaos_creator.gd
+          a7ec10742a98cc2fc6f6f79fe92c41c4c810feb5 godot/scripts/descent.gd
+          bca7a16cf8fa079802505b60c64d59dd58f96ad5 godot/scripts/everest/everest_nextgen_stage.gd
+          76cc3f982d410012689d2fa9b88027a24a4ff649 godot/scripts/experimental_features.gd
+          be27963f9b2374c57303d6ec204a03424088c450 godot/scripts/golf_timing_hud.gd
+          7f4e27291cdc014dd1fc979b7350236d5b868b5a godot/scripts/mode_hub.gd
+          dcf625484aa35f6f016f19f34876ce891c49edb7 godot/scripts/mode_navigation.gd
+          eb8fbb25bb8487cd57e8a86b6092e04404dded84 godot/scripts/swiss/swiss_nextgen_stage.gd
+          6a20e3275fc7977aee35dbb703d4cc453d8a2ce6 godot/scripts/tire_lab.gd
+          95de3830a453cc8bbe3ddc8b59837489fa054010 godot/scripts/tire_trials.gd
+          8f4a21f0778ee200d4f38c81b4ebb91694b6ccb2 godot/scripts/touch_first_controls.gd
+          76bb0ed47c401ba67867a70d2cbf024b0e0194b6 godot/scripts/touch_first_profile.gd
+          c14ab50fadeca57250fc88f2eaced27dc782c19b godot/scripts/native_touch_safe_area_policy.gd
+          c599081f1ade9948a0bab1d1d4988ab8cbc210b8 godot/scripts/native_touch_safe_area_owner_review.gd
+          b4b14f8d558152cffeb309394cc18e30d4ddd5cd godot/scripts/player_settings.gd
+          2b93da9cd560dda102c73b54be7cd06a0a1edb87 godot/scripts/touch_preference_provenance.gd
+          b33aa82845483e7ea07fb01c6ebebc73f0ee5806 godot/scripts/free_explore_map.gd
+          e0a869d344d806a9d9355b4e39f0154badcf2d14 godot/scripts/free_explore_panel.gd
+          fa477886510163ad73343d4034e56d363a448869 godot/scripts/career_garage.gd
+          8b80366b91fb7498c2c485e01a37b87d6afe2d86 godot/scripts/irish_meadow_art.gd
+          6db035cc462b42630703e2e515ae81fa8862624d godot/scripts/mountain_world.gd
+          919aeb671f048a27efdc67fd8961d519a9f98eea godot/scripts/regional_ground_ecology.gd
+          a1410e3d7bfef9d24e124808a7a30af5d149a9f2 godot/scripts/regional_upland_landscape.gd
+          b9910829aafa0ce8214987e39acb0bfda73ffe07 godot/scripts/web_profile.gd
+          960f0bf7c5d8d530f510d62d0e4738f9f5ab9928 godot/scripts/web_status.gd
+          20cefcf549dee2ccb92eb12132e252af0d6aa4b0 godot/tools/build_web.py
+          b036e35da4a8729d4eeb0e7f6dbe70337b4d50ae godot/scripts/desktop_visual_quality.gd
+          d0cb3832f9c7effb9f7d051b505995c023da75fa godot/tests/native_touch_safe_area_hub_pilot_qa.gd
+          9b8d6abfab8e37f4d072d7f97aae585b1ef0f612 godot/tests/native_touch_safe_area_multisurface_geometry_qa.gd
+          e130c7b5c9975a306fe9e8c9d317fb2e1adbd2c8 godot/tools/prepare_ios_stage.py
+          4d2426d76bdbb3e574b0765c50437e055abfc241 godot/tools/build_ios_project.sh
+          7f9c998a6d6662d0d066ce37e1de256312bd61b9 godot/export_presets.cfg
+          ea29b8f6ef9dd252b7752f0157e5d4985cf7238f godot/project.godot
+          PINS
+          cat > "$TINY_ROOT/copied-pins.txt" <<'PINS'
+          c14ab50fadeca57250fc88f2eaced27dc782c19b godot/scripts/native_touch_safe_area_policy.gd
+          c599081f1ade9948a0bab1d1d4988ab8cbc210b8 godot/scripts/native_touch_safe_area_owner_review.gd
+          d0cb3832f9c7effb9f7d051b505995c023da75fa godot/tests/native_touch_safe_area_hub_pilot_qa.gd
+          9b8d6abfab8e37f4d072d7f97aae585b1ef0f612 godot/tests/native_touch_safe_area_multisurface_geometry_qa.gd
+          PINS
+          cat > "$TINY_ROOT/project/project.godot" <<'PROJECT'
+          config_version=5
+          [application]
+          config/name="TireChaos native safe-area tiny isolated review"
+          [display]
+          window/size/viewport_width=800
+          window/size/viewport_height=400
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          PROJECT
+          cat > "$TINY_ROOT/guard.sh" <<'GUARD'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          phase="$1"
+          [[ "$(git rev-parse HEAD^)" == "$REVIEW_SOURCE" ]]
+          [[ "$(git rev-parse "$REVIEW_SOURCE^{tree}")" == "$REVIEW_TREE" ]]
+          [[ "$(git diff --name-only "$REVIEW_SOURCE" HEAD)" == "$REVIEW_WORKFLOW" ]]
+          [[ -z "$(git status --porcelain --untracked-files=no)" ]]
+          {
+            printf 'Wrapper %s\nParent %s\nTree %s\n' "$(git rev-parse HEAD)" "$REVIEW_SOURCE" "$REVIEW_TREE"
+            printf 'Tree-only pins below: integration/asset/profile metadata, not full source parser.\n'
+            while read -r expected path; do
+              actual="$(git ls-tree "$REVIEW_SOURCE" -- "$path" | awk '{print $3}')"
+              [[ "$actual" == "$expected" ]]
+              printf '%s %s\n' "$actual" "$path"
+            done < "$TINY_ROOT/tree-pins.txt"
+            test -z "$(git ls-tree "$REVIEW_SOURCE" -- godot/scripts/web_touch_cancel_bridge.gd)"
+            printf 'Exact copied source bytes below: actual isolated parser and fixtures only.\n'
+            while read -r expected path; do
+              rel="${path#godot/}"
+              [[ "$(git hash-object "$path")" == "$expected" ]]
+              [[ "$(git hash-object "$TINY_ROOT/project/$rel")" == "$expected" ]]
+              printf '%s %s\n' "$expected" "$rel"
+            done < "$TINY_ROOT/copied-pins.txt"
+            sha256sum "$TINY_ROOT/project/project.godot"
+            printf 'No assets/game scenes/autoloads/stubs; actual owner/policy and two actual standalone fixtures only.\n'
+            printf 'No full game parser/GUI/active native owner/real iOS/Metal/IPA result.\n'
+          } | tee "$EVIDENCE/source-$phase.txt"
+          GUARD
+          while read -r expected path; do
+            git show "$REVIEW_SOURCE:$path" > "$TINY_ROOT/project/${path#godot/}"
+          done < "$TINY_ROOT/copied-pins.txt"
+          bash "$TINY_ROOT/guard.sh" before 2>&1 | tee "$EVIDENCE/source-guard-before.log"
+          cp "$TINY_ROOT/tree-pins.txt" "$TINY_ROOT/copied-pins.txt" "$EVIDENCE/"
+      - name: Install only checksum-pinned official Linux editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            editor=Godot_v4.8-stable_linux.x86_64.zip
+            curl -fsSL --retry 2 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$TINY_ROOT/$editor"
+            (cd "$TINY_ROOT"; echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c -)
+            unzip -tq "$TINY_ROOT/$editor"
+            unzip -q "$TINY_ROOT/$editor" -d "$TINY_ROOT/editor"
+            godot="$TINY_ROOT/editor/Godot_v4.8-stable_linux.x86_64"
+            (cd "$TINY_ROOT/editor"; echo '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  Godot_v4.8-stable_linux.x86_64' | sha256sum -c -)
+            chmod +x "$godot"
+            test "$("$godot" --version)" = 4.8.stable.official.6b1d9928d
+            "$godot" --version
+            sha256sum "$TINY_ROOT/$editor" "$godot"
+            stat -c '%s %n' "$TINY_ROOT/$editor" "$godot"
+            echo 'Editor only; no export templates or game assets.'
+          } 2>&1 | tee "$EVIDENCE/install.log"
+      - name: Actual isolated parser and four independent fixture processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GODOT_SILENCE_ROOT_WARNING=1
+          godot="$TINY_ROOT/editor/Godot_v4.8-stable_linux.x86_64"
+          project="$TINY_ROOT/project"
+          failed=0
+          status="$EVIDENCE/phase-status.tsv"
+          printf 'phase\trc\tstrict_error\tmarker\n' > "$status"
+          run_phase() {
+            local phase="$1" marker="$2"
+            shift 2
+            mkdir -p "$TINY_ROOT/user/$phase"/{data,config,cache}
+            set +e
+            XDG_DATA_HOME="$TINY_ROOT/user/$phase/data" XDG_CONFIG_HOME="$TINY_ROOT/user/$phase/config" XDG_CACHE_HOME="$TINY_ROOT/user/$phase/cache" \
+              timeout --signal=TERM --kill-after=5s 90s "$godot" --headless --path "$project" "$@" > "$EVIDENCE/$phase.log" 2>&1
+            local rc=$?
+            set -e
+            local err=0 seen=0
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|(^|[[:space:]])ERROR:' "$EVIDENCE/$phase.log"; then err=1; fi
+            if [[ -z "$marker" ]] || [[ "$(grep -Fxc "$marker" "$EVIDENCE/$phase.log" || true)" == 1 ]]; then seen=1; fi
+            printf '%s\t%s\t%s\t%s\n' "$phase" "$rc" "$err" "$seen" >> "$status"
+            cat "$EVIDENCE/$phase.log"
+            if [[ "$rc" != 0 || "$err" != 0 || "$seen" != 1 ]]; then failed=1; fi
+          }
+          run_phase parser "" --editor --import --quit
+          if [[ "$failed" == 0 ]]; then
+            run_phase hub_positive "NATIVE SAFE AREA OWNER CHECKS 38/38" --script res://tests/native_touch_safe_area_hub_pilot_qa.gd -- --native-touch-safe-area-review
+            run_phase multisurface_stock "NATIVE SAFE AREA MULTISURFACE GEOMETRY CHECKS 34/34" --script res://tests/native_touch_safe_area_multisurface_geometry_qa.gd
+            run_phase multisurface_positive "NATIVE SAFE AREA MULTISURFACE GEOMETRY CHECKS 34/34" --script res://tests/native_touch_safe_area_multisurface_geometry_qa.gd -- --native-touch-safe-area-review
+            run_phase multisurface_negative "NATIVE SAFE AREA MULTISURFACE GEOMETRY CHECKS 34/34" --script res://tests/native_touch_safe_area_multisurface_geometry_qa.gd -- --native-touch-safe-area-review --no-native-touch-safe-area-review
+          else
+            echo 'Parser failed; fixture processes not qualified.' | tee "$EVIDENCE/fixture-blocker.txt"
+          fi
+          cat "$status"
+          [[ "$failed" == 0 ]]
+          [[ "$(wc -l < "$status" | tr -d ' ')" == 6 ]]
+      - name: Final exact source guard even on parser or fixture failure
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          set +e
+          if [[ -f "$TINY_ROOT/guard.sh" ]]; then
+            bash "$TINY_ROOT/guard.sh" after > "$EVIDENCE/source-guard-final.log" 2>&1
+            guard_rc=$?
+          else
+            echo "Setup did not create exact source guard." > "$EVIDENCE/source-guard-final.log"
+            guard_rc=1
+          fi
+          cmp "$EVIDENCE/source-before.txt" "$EVIDENCE/source-after.txt" >> "$EVIDENCE/source-guard-final.log" 2>&1
+          cmp_rc=$?
+          set -e
+          printf 'guard_rc=%s compare_rc=%s\n' "$guard_rc" "$cmp_rc" | tee -a "$EVIDENCE/source-guard-final.log"
+          cat "$EVIDENCE/source-guard-final.log"
+          (cd "$EVIDENCE"; find . -maxdepth 1 -type f ! -name evidence.sha256 -print0 | sort -z | xargs -0 sha256sum > evidence.sha256)
+          [[ "$guard_rc" == 0 && "$cmp_rc" == 0 ]]
+      - name: Preserve all raw evidence even on error
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-multisurface-tiny-actual-${{ github.sha }}
+          path: ${{ runner.temp }}/tc-native-safe-area-evidence
+          if-no-files-found: warn
+          retention-days: 7
