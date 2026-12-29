@@ -9,6 +9,9 @@ import base64, hashlib, math, time
 from urllib.parse import urlsplit, unquote
 
 PROTECTED=("index.html","index.js","index.pck","index.wasm")
+SMALL=("index.html","index.js")
+LARGE=("index.pck","index.wasm")
+MAX_SMALL_BODY=1024*1024
 MAX_PENDING_BYTES=16*1024*1024
 MAX_TOTAL_BUFFER=64*1024*1024
 MAX_RESOURCE_BUFFER=32*1024*1024
@@ -16,6 +19,7 @@ MAX_RESOURCE_BUFFER=32*1024*1024
 class InitialResponseStream:
     def __init__(self,cdp,inventory,base,*,clock=time.monotonic):
         self.cdp=cdp;self.inventory={name:dict(inventory[name]) for name in PROTECTED}
+        assert all(0<self.inventory[n]["bytes"]<=MAX_SMALL_BODY for n in SMALL),("tiny sealed response exceeds 1MiB hard cap",self.inventory)
         self.base=urlsplit(base);self.clock=clock;self.started=clock()
         assert self.base.scheme in ("http","https") and self.base.path.endswith("/")
         self.rows={};self.by_name={};self.errors=[];self.closed=False;self.verified_at=None
@@ -44,7 +48,7 @@ class InitialResponseStream:
         assert name not in self.by_name,("duplicate initial request",name,rid,self.by_name.get(name))
         assert not event.get("redirectResponse") and request["method"]=="GET",("redirect/non-GET",name,request)
         row={"name":name,"request_id":rid,"url":request["url"],"requested":self.clock(),
-             "response":None,"response_at":None,"stream_enabled":False,"stream_pending":False,
+             "response":None,"response_at":None,"stream_enabled":False,"stream_pending":False,"small_retrieved":False,
              "buffered":None,"pending":[],"pending_bytes":0,"max_pending_bytes":0,"data_events":0,
              "stream_events":0,"nonstream_events":0,"event_data_bytes":0,"nonstream_data_bytes":0,
              "stream_byte_count":0,"byte_count":0,"max_chunk_bytes":0,"finished":False,
@@ -71,7 +75,13 @@ class InitialResponseStream:
         headers={k.lower():str(v) for k,v in response["headers"].items()}
         assert headers.get("content-encoding","identity").lower()=="identity" and int(headers["content-length"])==self.inventory[name]["bytes"],("unexpected encoded body or length",name,headers)
         row["response"]={"status":response["status"],"headers":headers,"protocol":response.get("protocol")}
-        row["response_at"]=self.clock();row["stream_pending"]=True
+        row["response_at"]=self.clock()
+        # Tiny original HTML/JS can finish before the experimental streaming
+        # command. They are the ONLY allowlisted bounded same-request bodies.
+        # Large WASM/PCK never take this path, even if streaming fails.
+        if name in SMALL:return
+        assert name in LARGE
+        row["stream_pending"]=True
         # The responseReceived callback runs while the original request is
         # still in flight. CDP may deliver streaming chunks reentrantly before
         # the command reply, so retain only a bounded prefix queue. No second
@@ -126,6 +136,25 @@ class InitialResponseStream:
         row=self.rows[rid];row["cached"]=True
         raise AssertionError(("actual cache hit, not initial network response",row["name"]))
 
+    def _retrieve_small_finished(self,row):
+        name=row["name"];rid=row["request_id"];expected=self.inventory[name]["bytes"]
+        assert name in SMALL and 0<expected<=MAX_SMALL_BODY and row["response"] and row["response"]["status"]==200
+        assert row["finished"] and not row["failed"] and not row["cached"] and not row["small_retrieved"]
+        assert row["event_data_bytes"]==expected and row["nonstream_data_bytes"]==expected and not row["stream_events"] and not row["stream_enabled"] and not row["stream_pending"]
+        # The same immutable browser requestId, not a second request.
+        # Bound both expected size and returned representation before decode.
+        body=self.cdp.send("Network.getResponseBody",{"requestId":rid})
+        assert isinstance(body.get("body"),str) and isinstance(body.get("base64Encoded"),bool)
+        raw=body["body"]
+        if body["base64Encoded"]:
+            assert len(raw)<=4*((MAX_SMALL_BODY+2)//3),("tiny body representation exceeds 1MiB bound",name)
+            value=self._decode(raw)
+        else:
+            assert len(raw)<=MAX_SMALL_BODY,("tiny text representation exceeds 1MiB bound",name)
+            value=raw.encode("utf-8")
+        assert len(value)<=MAX_SMALL_BODY and len(value)==expected,("tiny actual body length mismatch",name,len(value),expected)
+        self._append(row,value);row["small_retrieved"]=True
+
     def snapshot(self):
         rows=[]
         for name in PROTECTED:
@@ -134,7 +163,7 @@ class InitialResponseStream:
             rows.append({"path":name,"request_id":r["request_id"],"url":r["url"],
                  "actual_status":r["response"]["status"] if r["response"] else None,
                  "actual_sha256":r["hash"].hexdigest(),"actual_bytes":r["byte_count"],"expected":self.inventory[name],
-                 "method":"CDP Network.streamResourceContent + dataReceived","buffered_bytes":r["buffered"],
+                 "method":("CDP Network.getResponseBody bounded same original request" if name in SMALL else "CDP Network.streamResourceContent + dataReceived"),"buffered_bytes":r["buffered"],"small_body_retrieved":r["small_retrieved"],"small_body_hard_cap":MAX_SMALL_BODY if name in SMALL else None,
                  "streamed_bytes":r["stream_byte_count"],"data_event_bytes":r["event_data_bytes"],
                  "unstreamed_event_bytes":r["nonstream_data_bytes"],"data_events":r["data_events"],
                  "stream_events":r["stream_events"],"unstreamed_events":r["nonstream_events"],
@@ -148,17 +177,27 @@ class InitialResponseStream:
     def verify(self,evidence):
         # Preserve partial per-resource actual byte/hash witnesses even on
         # strict failure. Do not silently downgrade to server/file hashes.
+        # Retrieve ONLY completed small original responses, once. Even when
+        # a large-stream arm failed, preserve any complete actual small proof.
+        for name in SMALL:
+            if name not in self.by_name:continue
+            row=self.rows[self.by_name[name]]
+            try:self._retrieve_small_finished(row)
+            except Exception as exc:self.errors.append({"event":"boundedOriginalBody","request_id":row["request_id"],"error":repr(exc)})
         report=self.snapshot();evidence.extend(report["actual_browser_response_sha256"])
         assert not self.errors,("CDP response streaming failed",report)
         assert set(self.by_name)==set(PROTECTED),("missing actual initial request",report)
         for info in evidence:
             r=self.rows[info["request_id"]];n=info["expected"]["bytes"]
-            assert r["finished"] and not r["failed"] and not r["cached"] and r["stream_enabled"] and not r["stream_pending"] and not r["pending"],("incomplete actual stream",info)
+            assert r["finished"] and not r["failed"] and not r["cached"] and not r["stream_pending"] and not r["pending"],("incomplete actual response",info)
             assert info["actual_status"]==200 and info["actual_sha256"]==info["expected"]["sha256"] and info["actual_bytes"]==n,("actual byte/hash mismatch",info)
-            assert info["buffered_bytes"]+info["streamed_bytes"]==n and info["data_event_bytes"]==n and info["buffered_bytes"]==info["unstreamed_event_bytes"],("actual stream event accounting mismatch",info)
+            if info["path"] in SMALL:
+                assert r["small_retrieved"] and not r["stream_enabled"] and info["buffered_bytes"] is None and info["streamed_bytes"]==0 and info["data_event_bytes"]==n and info["unstreamed_event_bytes"]==n and n<=MAX_SMALL_BODY,("actual small-body accounting mismatch",info)
+            else:
+                assert info["path"] in LARGE and r["stream_enabled"] and not r["small_retrieved"] and info["buffered_bytes"]+info["streamed_bytes"]==n and info["data_event_bytes"]==n and info["buffered_bytes"]==info["unstreamed_event_bytes"],("actual stream event accounting mismatch",info)
             encoded=(r["finished_info"] or {}).get("encodedBodyLength")
             if encoded is not None:assert math.isfinite(encoded) and encoded==n,("actual encoded body length mismatch",info)
         assert len(evidence)==4
         self.verified_at=self.clock();self.closed=True # Initial witness complete; same-origin restarts unchanged.
-        print("Exact initial CDP streamed response body hashes verified",[(x["path"],x["actual_bytes"],x["buffered_bytes"],x["streamed_bytes"]) for x in evidence],flush=True)
+        print("Exact initial CDP bounded-small + streamed-large response body hashes verified",[(x["path"],x["actual_bytes"],x["buffered_bytes"],x["streamed_bytes"]) for x in evidence],flush=True)
         return self.snapshot()

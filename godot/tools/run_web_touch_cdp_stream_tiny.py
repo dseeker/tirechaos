@@ -2,13 +2,13 @@
 """Actual tiny synthetic HTTP transport test, not a game or iPad claim.
 
 Uses the exact production QA incremental stream collector with real pinned
-Chrome. No fetch other than the original browser requests. The synthetic PCK
-is 8 MiB, deliberately chunked; no game/source asset download.
+Chrome. No fetch other than the original browser requests. Synthetic PCK
+8 MiB and WASM 4 MiB deliberately chunked; no game/source asset download.
 """
 import argparse, hashlib, http.server, json, pathlib, threading, time
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
-from web_touch_cdp_stream import InitialResponseStream, PROTECTED
+from web_touch_cdp_stream import InitialResponseStream, PROTECTED, SMALL, LARGE
 
 CHROME_SHA="e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
 CHROME_VERSION="151.0.7922.34"
@@ -27,7 +27,7 @@ def main():
     data={
       "index.html":b"<!doctype html><meta charset=utf-8><title>Tiny CDP byte witness</title><script src=index.js></script>",
       "index.js":b"Promise.all([fetch('index.wasm').then(r=>r.arrayBuffer()),fetch('index.pck').then(r=>r.arrayBuffer())]).then(x=>{window.actualSizes=x.map(y=>y.byteLength);window.witnessReady=true}).catch(e=>{window.witnessFailure=String(e)})",
-      "index.wasm":b"synthetic wasm named transport bytes only\x00\xff"*257,
+      "index.wasm":bytes(reversed(range(256)))*16384,
       "index.pck":bytes(range(256))*32768,
     }
     inv={n:{"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest()} for n,b in data.items()};requests=[];collector=None;evidence=[];report={"status":"RED","synthetic_http_transport":True,"actual_game":False,"actual_hardware_ipad":False,"browser_sha256":CHROME_SHA,"expected":inv}
@@ -43,7 +43,7 @@ def main():
             self.send_header("Content-Type","text/html" if name.endswith(".html") else ("application/javascript" if name.endswith(".js") else "application/octet-stream"));self.end_headers()
             for off in range(0,len(body),65536):
                 self.wfile.write(body[off:off+65536]);self.wfile.flush()
-                if name=="index.pck":time.sleep(.003)
+                if name in LARGE:time.sleep(.003)
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler)
     threading.Thread(target=server.serve_forever,daemon=True).start();base=f"http://127.0.0.1:{server.server_port}/tirechaos/"
     try:
@@ -64,9 +64,12 @@ def main():
             page.wait_for_function("window.witnessReady === true",timeout=30000)
             assert page.evaluate("window.actualSizes")==[inv["index.wasm"]["bytes"],inv["index.pck"]["bytes"]]
             collector.verify(evidence)
-            pck=next(r for r in evidence if r["path"]=="index.pck")
-            assert pck["streamed_bytes"]>0 and pck["stream_events"]>1,pck
-            assert sum(r["buffered_bytes"] for r in evidence)>0,evidence
+            large_rows=[r for r in evidence if r["path"] in LARGE]
+            tiny_rows=[r for r in evidence if r["path"] in SMALL]
+            assert len(large_rows)==len(tiny_rows)==2
+            assert all(r["streamed_bytes"]>0 and r["stream_events"]>1 and not r["small_body_retrieved"] and r["expected"]["bytes"]>1024*1024 for r in large_rows),large_rows
+            assert sum(r["buffered_bytes"] for r in large_rows)>0,large_rows
+            assert all(r["small_body_retrieved"] and r["streamed_bytes"]==0 and r["buffered_bytes"] is None and r["expected"]["bytes"]<=1024*1024 for r in tiny_rows),tiny_rows
             assert sorted(r["path"] for r in requests)==sorted(PROTECTED),requests
             browser.close();report["status"]="GREEN"
     finally:
