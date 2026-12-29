@@ -597,13 +597,31 @@ func _stable_plan(key:Vector2i,layer:int)->Dictionary:
 	if stable_plan_cache[layer].has(key):return stable_plan_cache[layer][key]
 	var data:=_stable_records(key,layer)
 	var groups:Dictionary={};var roles:Dictionary={};var tris:=0
+	var high_tillers:Dictionary={}
+	if layer==2 and is_instance_valid(open_grass) and open_grass.tillers_active:
+		# Exactly half (floor) of each immutable actual close cell receives the
+		# 8-triangle variant, the others 6. Same roots, count, <=7 average,
+		# fixed source rank independent of camera or draw state.
+		var candidates:Array[Dictionary]=[]
+		for d in data:
+			if d.role==12:candidates.append(d)
+		candidates.sort_custom(func(a,b):
+			if a.rank!=b.rank:return a.rank<b.rank
+			if a.p.x!=b.p.x:return a.p.x<b.p.x
+			return a.p.y<b.p.y)
+		for i in floori(float(candidates.size())*.5):high_tillers[candidates[i].p]=true
 	for d in data:
-		var role:int=d.role;var model:Dictionary=models[role]
+		var role:int=RegionalOpenGrass.TILLER_ROLE_HIGH if high_tillers.has(d.p) else d.role;var model:Dictionary=models[role]
 		if not groups.has(role):groups[role]=[]
 		groups[role].append(d)
 		tris+=int(model.near_tris if _stable_mesh(role,layer)==model.near else model.far_tris)
 		roles[model.kind]=int(roles.get(model.kind,0))+1
+	var actual_tris:=tris
+	# Charge the exact prior seven-triangle close-root budget even when an
+	# odd cell saves one real triangle. Preserve source streaming decisions.
+	if layer==2 and is_instance_valid(open_grass) and open_grass.tillers_active:tris=maxi(tris,data.size()*7)
 	var plan:Dictionary={"groups":groups,"records":data,"count":data.size(),"tris":tris,"roles":roles}
+	if layer==2 and is_instance_valid(open_grass) and open_grass.tillers_active:plan["actual_geometry_tris"]=actual_tris
 	stable_plan_cache[layer][key]=plan
 	return plan
 

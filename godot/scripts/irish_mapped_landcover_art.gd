@@ -13,6 +13,8 @@ func weights(loc:Vector2,_h:float,_n:Vector3)->Color:
 	return image.get_pixel(cell.x,cell.y)
 func _shader(web:bool)->Shader:
 	if _legacy_material() or _padded_fallback():return super._shader(web)
+	if not web and "--irish-pasture-photographic-floor" in OS.get_cmdline_user_args() and "--no-irish-pasture-photographic-floor" not in OS.get_cmdline_user_args() and ResourceLoader.exists("res://shaders/irish_mapped_landcover_sward_floor.gdshader"):
+		return load("res://shaders/irish_mapped_landcover_sward_floor.gdshader") as Shader
 	return preload("res://shaders/irish_mapped_landcover_compat.gdshader") if web else preload("res://shaders/irish_mapped_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:
 	var mat:=super.material(web)

@@ -29,6 +29,11 @@ const PASTURE_GROUND_PATH:="res://assets/terrain/short_grass_albedo.jpg"
 var pasture_requested:=false
 var pasture_active:=false
 var pasture_material:ShaderMaterial
+const TILLER_SHADER_PATH:="res://shaders/regional_open_grass_sward_tillers.gdshader"
+const TILLER_ROLE_HIGH:=13
+var tillers_requested:=false
+var tillers_active:=false
+var tiller_material:ShaderMaterial
 var mapped_population_requested:=false
 var mapped_population_active:=false
 # Original observed class likelihood and true contact eligibility do not
@@ -98,14 +103,43 @@ func configure(owner:Node)->void:
    pasture_material.set_shader_parameter("pasture_alpha_source",silhouette)
    pasture_material.set_shader_parameter("pasture_ground_source",ground_color)
    pasture_active=true
+ # Source rooted paired leaflets, same per-cell triangle budget, separately reversible.
+ tillers_requested="--open-grass-sward-tillers" in args and not "--no-open-grass-sward-tillers" in args
+ if tillers_requested and pasture_active and ResourceLoader.exists(TILLER_SHADER_PATH):
+  var source_shader:=load(TILLER_SHADER_PATH) as Shader
+  if is_instance_valid(source_shader):
+   tiller_material=ShaderMaterial.new();tiller_material.shader=source_shader
+   for name in ["root_color","tip_color","dry_color","dryness","blade_height","blade_width","wind_strength","core_fade","detail_fade","close_fade","page_index","page_index_min","tread_atlas","atlas_columns","tread_pages","trail_span","trail_recovery","leaf_albedo_texture","leaf_source_mean","leaf_albedo_enabled","natural_form_enabled","pasture_alpha_source","pasture_ground_source"]:
+    tiller_material.set_shader_parameter(name,pasture_material.get_shader_parameter(name))
+   tiller_material.set_shader_parameter("root_color",Color(.17,.24,.085))
+   tiller_material.set_shader_parameter("tip_color",Color(.37,.52,.19))
+   var photo_floor:bool="--irish-pasture-photographic-floor" in args and not "--no-irish-pasture-photographic-floor" in args and not "--mapped-art-legacy" in args and not "--mapped-apron-legacy" in args and not "--mapped-apron-baked-fallback" in args and ResourceLoader.exists("res://shaders/irish_mapped_landcover_sward_floor.gdshader") and ResourceLoader.exists("res://assets/terrain/leafy_grass_albedo.jpg")
+   if photo_floor:
+    tiller_material.set_shader_parameter("pasture_ground_source",load("res://assets/terrain/leafy_grass_albedo.jpg"))
+    tiller_material.set_shader_parameter("photographic_floor",true)
+   tillers_active=true
 
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
   var rings:PackedFloat32Array=PackedFloat32Array([0.,.55]) if low and layer>=1 else PROFILES[layer]
   if natural_form_active and not low and layer==2:rings=PackedFloat32Array([0.,.19,.63])
   if pasture_active and layer==2:rings=PackedFloat32Array([0.,.16,.39,.69])
-  var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,pasture_material if pasture_active and layer==2 else material)
+  var mesh:=_tiller_mesh(false) if tillers_active and layer==2 else _blade_mesh(rings);mesh.surface_set_material(0,tiller_material if tillers_active and layer==2 else (pasture_material if pasture_active and layer==2 else material))
   models.append({"kind":"single_blade","near":mesh,"far":mesh,"near_tris":mesh.get_faces().size()/3,"far_tris":mesh.get_faces().size()/3,"height":.4})
+ if tillers_active:
+  # Rendering-only high variant, never a root record role.
+  var high:=_tiller_mesh(true);high.surface_set_material(0,tiller_material)
+  models.append({"kind":"single_blade","near":high,"far":high,"near_tris":high.get_faces().size()/3,"far_tris":high.get_faces().size()/3,"height":.4})
+static func _tiller_mesh(high:bool)->ArrayMesh:
+ var verts:=PackedVector3Array();var uvs:=PackedVector2Array();var leaf_ids:=PackedVector2Array();var normals:=PackedVector3Array();var index:=PackedInt32Array()
+ for leaf in 2:
+  var rings:=PackedFloat32Array([0.,.26,.68]) if high and leaf==0 else PackedFloat32Array([0.,.42 if leaf==0 else .53])
+  var one:=_blade_mesh(rings).surface_get_arrays(0);var offset:=verts.size()
+  verts.append_array(one[Mesh.ARRAY_VERTEX]);uvs.append_array(one[Mesh.ARRAY_TEX_UV]);normals.append_array(one[Mesh.ARRAY_NORMAL])
+  for i in one[Mesh.ARRAY_VERTEX].size():leaf_ids.append(Vector2(float(leaf),0.))
+  for i in one[Mesh.ARRAY_INDEX]:index.append(int(i)+offset)
+ var a:=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=verts;a[Mesh.ARRAY_TEX_UV]=uvs;a[Mesh.ARRAY_TEX_UV2]=leaf_ids;a[Mesh.ARRAY_NORMAL]=normals;a[Mesh.ARRAY_INDEX]=index
+ var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a);return mesh
 static func _blade_mesh(rings:PackedFloat32Array)->ArrayMesh:
  # Exact upstream OpenGrass single blade geometry/profile; actual positions
  # are reconstructed per blade by the world-space source-derived shader.
@@ -173,12 +207,15 @@ func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
 func set_camera(pos:Vector3)->void:
  material.set_shader_parameter("stream_camera",pos)
  if pasture_active:pasture_material.set_shader_parameter("stream_camera",pos)
+ if tillers_active:tiller_material.set_shader_parameter("stream_camera",pos)
 func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:trails.observe(world,tire,spec,active,contact_habitat)
 func step(delta:float,eye:Vector3)->void:
  clock+=delta;trails.step(delta,eye,low)
  material.set_shader_parameter("grass_clock",clock);material.set_shader_parameter("trail_now",trails.now);material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
  if pasture_active:
   pasture_material.set_shader_parameter("grass_clock",clock);pasture_material.set_shader_parameter("trail_now",trails.now);pasture_material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
+ if tillers_active:
+  tiller_material.set_shader_parameter("grass_clock",clock);tiller_material.set_shader_parameter("trail_now",trails.now);tiller_material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 
 func snapshot()->Dictionary:
  return {"enabled":true,"ground_contact_active":false,"mapped_population_requested":mapped_population_requested,"mapped_population_active":mapped_population_active,"mapped_population_scale":MAPPED_POPULATION_SCALE if mapped_population_active else 1.,"corner_cache_requested":corner_cache_requested,"corner_cache_active":corner_cache_active,"corner_cache_cells":corner_cache_cells,"corner_cache_unique":corner_cache_unique,"corner_cache_roots":corner_cache_roots,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
