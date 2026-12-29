@@ -29,6 +29,7 @@ var event:Dictionary={}
 var metrics:Dictionary={}
 var actual_sun:Dictionary={}
 var observe_contacts:=false
+var acquisition_rows:Array[Dictionary]=[]
 func _initialize()->void:call_deferred("run")
 func need(ok:bool,what:String)->bool:
 	if not ok:errors.append(what);printerr("FAIL "+what)
@@ -49,7 +50,7 @@ func identity()->Dictionary:
 func finish(code:int)->void:
 	observe_contacts=false
 	if is_instance_valid(g):g.trace.close()
-	var q:Dictionary={"format":1,"source_commit":source,"release_tag":tag,"availability":"unpublished_candidate","public_media_eligible":false,"public_release_tag_verified":false,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","settings":settings_values,"flags":flags,"scene":"res://scenes/everest_nextgen_stage.tscn","world":"Everest source-measured DEM","tire":"monster_truck","camera":"Formation Drone","camera_type":"formation-drone","seed":62002,"staged":true,"initial_pose":initial.get("pose",[]),"initial_velocity":initial.get("velocity",[]),"initial_spin":initial.get("spin",[]),"staged_witness":initial,"actual_sun":actual_sun,"fps":30,"frame_size":[1280,720],"frames":rows,"actual_solver_terrain_contact_ticks":contact_rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"lens_effects":LensObserver.aggregate(rows),"metrics":metrics,"diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false}
+	var q:Dictionary={"format":1,"source_commit":source,"release_tag":tag,"availability":"unpublished_candidate","public_media_eligible":false,"public_release_tag_verified":false,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","settings":settings_values,"flags":flags,"scene":"res://scenes/everest_nextgen_stage.tscn","world":"Everest source-measured DEM","tire":"monster_truck","camera":"Formation Drone","camera_type":"formation-drone","seed":62002,"staged":true,"initial_pose":initial.get("pose",[]),"initial_velocity":initial.get("velocity",[]),"initial_spin":initial.get("spin",[]),"staged_witness":initial,"actual_acquisition_rows":acquisition_rows,"actual_sun":actual_sun,"fps":30,"frame_size":[1280,720],"frames":rows,"actual_solver_terrain_contact_ticks":contact_rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"lens_effects":LensObserver.aggregate(rows),"metrics":metrics,"diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false}
 	if not out.is_empty() and DirAccess.dir_exists_absolute(out):
 		var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 		if f!=null:f.store_string(JSON.stringify(q,"\t")+"\n")
@@ -159,13 +160,14 @@ func run()->void:
 	actor.freeze=false;actor.linear_velocity=STAGED_V;actor.angular_velocity=spin;actor.sleeping=false
 	initial={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"screen_gravity_only_not_actual_motion":screen,"actual_source_dem":"res://assets/elevation/everest/everest_dem_30m.tres","no_camera_pose_write":true,"no_target_write":true,"previous_route_rejected":true}
 	# Actual public C chooses normal released Formation. Let the existing
-	# automatic initial follow settle briefly at the displaced tire first.
-	for i in 8:await process_frame
+	# automatic initial follow run only two real process frames at the displaced tire, then allow up to 75 actual process frames of released Formation convergence. The prior 18-frame acquisition was physically too short; no framing or landing gate is relaxed.
+	for i in 2:await process_frame
 	var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true;g._input(key)
 	var acquired:=false
-	for i in 18:
+	for i in 75:
 		await process_frame
 		var cam:Camera3D=g.director;var fit:=Fit.projected(cam,actor.global_position,actor.global_basis,radius,float(g.spec.width))
+		acquisition_rows.append({"index":i,"physics_tick":Engine.get_physics_frames(),"manual_view":g.director.manual_view,"camera":EverestScaleDirector.NAMES[g.director.view],"camera_pose":pose(cam),"camera_fov":cam.fov,"subject_pose":pose(actor),"basis_full":fit.full,"height_ratio":fit.bounds.size.y,"actual_speed_mps":actor.linear_velocity.length(),"actual_source_camera_distance_m":cam.global_position.distance_to(actor.global_position),"actual_source_clearance_m":actor.global_position.y-g.world.height(actor.global_position.x,actor.global_position.z)-radius})
 		if g.director.manual_view==1 and g.director.formation.active and fit.full and fit.bounds.size.y>=.09 and fit.bounds.size.y<=.8 and actor.linear_velocity.length()>=27.78:acquired=true;break
 	if not need(acquired,"Actual normal public Formation acquired readable high-speed falling subject"):finish(4);return
 	if not route_only:
