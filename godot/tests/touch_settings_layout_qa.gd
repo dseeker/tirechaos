@@ -1,0 +1,126 @@
+extends SceneTree
+## Actual Settings layout in genuine touch profile. No direct signal, hidden
+## clicks, forced scroll or quality/persistence mutation beyond actual input.
+var checks:=0
+var failures:=0
+var dims:=Vector2i(1280,720)
+func _initialize()->void:call_deferred("run")
+func check(ok:bool,msg:String)->void:
+	checks+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+msg)
+func frames(n:=4)->void:
+	for i in n:await process_frame
+func touch(p:Vector2,index:int,pressed:bool)->void:
+	var e:=InputEventScreenTouch.new()
+	e.position=p;e.index=index;e.pressed=pressed
+	root.push_input(e,true)
+	await frames(2)
+func drag(p:Vector2,index:int,relative:Vector2)->void:
+	var e:=InputEventScreenDrag.new()
+	e.position=p;e.index=index;e.relative=relative
+	root.push_input(e,true)
+	await frames(2)
+func visible(c:Control)->Rect2:
+	if not is_instance_valid(c) or not c.is_visible_in_tree():return Rect2()
+	var area:=c.get_global_rect().intersection(root.get_visible_rect())
+	var parent:=c.get_parent()
+	while is_instance_valid(parent):
+		if parent is Control and (parent.clip_contents or parent is ScrollContainer):area=area.intersection(parent.get_global_rect())
+		parent=parent.get_parent()
+	return area
+func safe(c:Control)->bool:
+	var area:=visible(c)
+	return area.size.x>=44 and area.size.y>=44
+func full(c:Control)->bool:
+	return safe(c) and visible(c).is_equal_approx(c.get_global_rect())
+func reveal(c:Control)->bool:
+	if not is_instance_valid(c) or not c.is_visible_in_tree():return false
+	var parent:=c.get_parent()
+	var scroll:ScrollContainer
+	while is_instance_valid(parent):
+		if parent is ScrollContainer:scroll=parent;break
+		parent=parent.get_parent()
+	for i in 30:
+		if safe(c):return true
+		if not is_instance_valid(scroll):return false
+		var r:=visible(scroll)
+		if r.size.y<80:return false
+		var sign_y:=1.0 if c.get_global_rect().get_center().y<r.get_center().y else -1.0
+		var p:=r.get_center();var q:=p+Vector2(0,sign_y*r.size.y*.32)
+		var before:=scroll.scroll_vertical
+		await touch(p,8,true);await drag(q,8,q-p);await touch(q,8,false)
+		print("SETTINGS RAW SCROLL ",before," -> ",scroll.scroll_vertical," target ",c.name," visible ",visible(c))
+		if scroll.scroll_vertical==before:return false
+	return safe(c)
+func tap(c:Control)->bool:
+	if not await reveal(c):
+		check(false,"actual reachable touch target "+str(c.name if is_instance_valid(c) else "missing"));return false
+	var r:=visible(c)
+	print("SETTINGS TOUCH ",c.name," actual ",c.get_global_rect()," clipped ",r)
+	await touch(r.get_center(),0,true);await touch(r.get_center(),0,false);return true
+func button(node:Node,caption:String)->Button:
+	if not is_instance_valid(node):return null
+	for child in node.get_children():
+		if child is Button and child.text==caption:return child
+		var result:=button(child,caption)
+		if is_instance_valid(result):return result
+	return null
+func run()->void:
+	if OS.get_environment("TOUCH_JOURNEY_ISOLATED")!="1" or OS.get_environment("XDG_DATA_HOME").is_empty():
+		check(false,"explicit isolated QA profile required");finish();return
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--touch-qa-size="):
+			var parts:=arg.trim_prefix("--touch-qa-size=").split("x")
+			if parts.size()==2:dims=Vector2i(int(parts[0]),int(parts[1]))
+	root.content_scale_size=dims;root.size=dims
+	await frames(6)
+	check(root.get_visible_rect().size==Vector2(dims),"actual logical dimensions")
+	var active:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
+	var settings:Variant=root.get_node("PlayerSettings")
+	check(is_instance_valid(settings.touch_settings_scroll)==active,"touch sizing/reflow exists only opted-in")
+	if not active:
+		check(not is_instance_valid(settings.touch_settings_card),"ordinary/negative original card unchanged")
+		finish();return
+	var nav:Variant=root.get_node("ModeNavigation")
+	var err:=change_scene_to_file("res://scenes/tire_bowling.tscn")
+	check(err==OK,"actual public Bowling entry")
+	if err!=OK:finish();return
+	await scene_changed
+	await frames(7)
+	var id:int=current_scene.get_instance_id()
+	var review:Variant=nav.touch_review
+	if not await tap(review.get_node_or_null("TouchActionToggle")):finish();return
+	var sheet:Control=review.get_node_or_null("TouchActionsSheet")
+	if not await tap(button(sheet,"SETTINGS")):finish();return
+	check(settings.panel.visible and paused,"actual Settings pauses same mode")
+	check(full(settings.return_button),"original fixed Return target entirely visible")
+	check(settings.return_button.get_signal_connection_list("pressed").size()==1,"same original Return callback exactly once")
+	var return_id:int=settings.return_button.get_instance_id()
+	var old_quality:int=settings.values.quality
+	var master:Control=settings.controls["master"]
+	var before:float=settings.values.master
+	if not await reveal(master):check(false,"actual master volume reachable");finish();return
+	var r:=visible(master)
+	var p:=r.position+Vector2(r.size.x*(.25 if before>.5 else .75),r.size.y*.5)
+	await touch(p,0,true);await touch(p,0,false)
+	check(absf(settings.values.master-before)>.01 and is_equal_approx(settings.values.master,master.value),"actual visible original master changes via ScreenTouch")
+	var quality:OptionButton=settings.controls["quality"]
+	if not await tap(quality):finish();return
+	var choice:Control=review.get_node_or_null("TouchChoiceSheet")
+	if not await tap(button(choice,"✓  "+quality.get_item_text(quality.selected))):finish();return
+	check(settings.values.quality==old_quality,"actual current visual quality unchanged, no renderer reduction")
+	if not await tap(settings.experimental_button):finish();return
+	check(settings.experimental_visible and settings.experimental_column.visible,"actual Experimental page opens from real scrolled controls")
+	check(full(settings.experimental_back),"original fixed Experimental Back entirely visible")
+	var touch_toggle:Control=settings.experimental_controls["touch_first_controls"]
+	if not await reveal(touch_toggle):check(false,"actual touch feature row reachable via raw scroll");finish();return
+	check(touch_toggle.disabled and full(settings.experimental_back),"actual CLI-locked touch preference visible, Back remains fixed")
+	var snapshot:Dictionary=settings.experimental_values.duplicate(true)
+	if not await tap(settings.experimental_back):finish();return
+	check(not settings.experimental_visible and settings.settings_column.visible and settings.experimental_values==snapshot,"actual feature Back returns without modifying stored preferences")
+	check(settings.return_button.get_instance_id()==return_id and full(settings.return_button),"same original Return identity and fully visible")
+	if not await tap(settings.return_button):finish();return
+	check(not settings.panel.visible and not paused and current_scene.get_instance_id()==id,"actual original Return resumes same mode")
+	finish()
+func finish()->void:
+	print("TOUCH SETTINGS LAYOUT QA ",checks," checks, ",failures," failures")
+	quit(1 if failures>0 else 0)
