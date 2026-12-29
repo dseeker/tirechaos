@@ -1,0 +1,506 @@
+{
+  "revision": "1535f618e43f3d5395d146dc9af630f790c56f3e",
+  "physics_only": false,
+  "native_capture_rows_each": 13,
+  "actual_full_headless_replay_rows_each": 36,
+  "no_full_native_36_claim": true,
+  "arms": [
+    "negative",
+    "scope",
+    "solid",
+    "stock"
+  ],
+  "actual_target": "B0-SITE-01",
+  "actual_first_hit_frame": 3,
+  "all_36_actual_headless_replay_physical_rows_and_selected_event_data_exact": true,
+  "all_actual_native_capture_prefix_matches_same_arm_full_replay": true,
+  "exact_reference_headless_physical_sha256": "26c2e8b0681833f0fc868270e67e16f6a2cca3d55e1145a4faa03c2548228ce8",
+  "exact_reference_headless_events_sha256": "4ced4c19dd5ee86ecfbaba5a5fb2189da3c2576100d6166e531405a57552a533",
+  "actual_selected_events": [
+    {
+      "event": "career_hit",
+      "data": {
+        "career_ability_id": "",
+        "career_attempt_serial": 1.0,
+        "career_equip_choice": 0.0,
+        "career_fitting": "stock",
+        "career_livery": 0.0,
+        "career_mode": 1.0,
+        "career_mode_name": "Mastery replay",
+        "career_tire_id": "monster_truck",
+        "category": "BROKEN TARGET",
+        "evidence_ns": 233.751586914062,
+        "evidence_type": "solver_manifold",
+        "hit_combo": 1.0,
+        "hit_goal": 3.0,
+        "speed_mps": 27.6615657806396,
+        "target": "B0-SITE-01",
+        "unique_hits": 1.0
+      }
+    },
+    {
+      "event": "score",
+      "data": {
+        "combo": 1.0,
+        "direct": true,
+        "multiplier": 1.0,
+        "points": 150.0,
+        "position": [
+          98.1045227050781,
+          11.5036201477051,
+          -3.60927581787109
+        ],
+        "score": 400.0,
+        "target": "B0-SITE-01",
+        "target_type": "TIMBER CRATE"
+      }
+    },
+    {
+      "event": "career_moving_prop_impact",
+      "data": {
+        "body_after": [
+          29.4443798065186,
+          -3.98232054710388,
+          0.234929502010345
+        ],
+        "body_before": [
+          -0.0965802893042564,
+          0.0300209373235703,
+          0.128234177827835
+        ],
+        "body_mass_kg": 12.0,
+        "body_spin": [
+          -0.832335233688354,
+          0.283064842224121,
+          -3.90948534011841
+        ],
+        "career_ability_id": "",
+        "career_attempt_serial": 1.0,
+        "career_equip_choice": 0.0,
+        "career_fitting": "stock",
+        "career_livery": 0.0,
+        "career_mode": 1.0,
+        "career_mode_name": "Mastery replay",
+        "career_tire_id": "monster_truck",
+        "dent_depth_m": 0.0,
+        "direct": true,
+        "evidence_type": "solver_manifold",
+        "first_scored_hit": true,
+        "fracture_gate": {
+          "fractured": true,
+          "impulse_ns": 233.751586914062,
+          "measured_tread_work_j": 0.0,
+          "relative_energy_j": 4337.09432997462,
+          "stock_qualified": true,
+          "stud_assisted": false,
+          "threshold_j": 24.0
+        },
+        "impulse_ns": 233.751586914062,
+        "kind": "timber_crate",
+        "position": [
+          98.1045227050781,
+          11.5036201477051,
+          -3.60927581787109
+        ],
+        "relative_energy_estimate_j": 4337.09432997462,
+        "source_mass_kg": 205.0,
+        "target": "B0-SITE-01",
+        "visual_dent_rigid_collider": false
+      }
+    },
+    {
+      "event": "career_moving_crate_release",
+      "data": {
+        "body_energy_j": 5320.73566818237,
+        "career_ability_id": "",
+        "career_attempt_serial": 1.0,
+        "career_equip_choice": 0.0,
+        "career_fitting": "stock",
+        "career_livery": 0.0,
+        "career_mode": 1.0,
+        "career_mode_name": "Mastery replay",
+        "career_tire_id": "monster_truck",
+        "fragment_energy_j": 5320.73588957368,
+        "mass_kg": 12.0000002384186,
+        "momentum_error_ns": 3.0517578125e-05,
+        "pieces": 6.0,
+        "target": "B0-SITE-01"
+      }
+    },
+    {
+      "event": "impact_metrics",
+      "data": {
+        "estimated_force_kn": 28.0501904296875,
+        "impulse_ns": 233.751586914062,
+        "kind": "TIMBER CRATE",
+        "position": [
+          98.1045227050781,
+          11.5036201477051,
+          -3.60927581787109
+        ],
+        "speed_kmh": 99.5816368103027
+      }
+    }
+  ],
+  "actual_visual_evidence": {
+    "stock": {
+      "actual_legacy_or_source_chip_mesh_types": [
+        "BoxMesh"
+      ],
+      "actual_chip_peak_extent_m": 0.200708365722559,
+      "actual_chip_peak_count": 73,
+      "actual_wood_visible_peak": 0,
+      "actual_wood_tumbled_peak": 0,
+      "actual_wood_projected_peak_px_in_captured_frames": 0,
+      "actual_wood_projected_min_px_in_captured_frames": 0,
+      "actual_wood_projected_relative_tire_height_minmax": [],
+      "actual_wood_distinct_geometry_variants": [],
+      "actual_native_rendered_frames": 13,
+      "actual_burst_emission_age_values": [
+        0.0333333333333333,
+        0.0666666666666667,
+        0.1,
+        0.133333333333333,
+        0.166666666666667,
+        0.2,
+        0.233333333333333,
+        0.266666666666667,
+        0.3,
+        0.333333333333333
+      ],
+      "actual_rolling_pool_visible_peak": 0,
+      "actual_grounded_rolling_qualified_in_this_impact_window": false,
+      "separate_grounded_rolling_gate_mandatory": true
+    },
+    "solid": {
+      "actual_legacy_or_source_chip_mesh_types": [
+        "QuadMesh"
+      ],
+      "actual_chip_peak_extent_m": 0.0819204511959697,
+      "actual_chip_peak_count": 47,
+      "actual_wood_visible_peak": 26,
+      "actual_wood_tumbled_peak": 26,
+      "actual_wood_projected_peak_px_in_captured_frames": 24.4288301467896,
+      "actual_wood_projected_min_px_in_captured_frames": 1.54104709625244,
+      "actual_wood_projected_relative_tire_height_minmax": [
+        0.0045737513747269535,
+        0.0858722794796611
+      ],
+      "actual_wood_distinct_geometry_variants": [
+        "8a91ff6a0f0d42d0699ec817b2425db6895577b2c66b7c99ef2a924803bd0cf3",
+        "99304459fc597057fd435797009f75d830062b3fd02a34828888ba7482d135e3",
+        "cc9698cef43183c3f40d3e444c9b9b0b2feacec8b7839d67ba395e6271e322b5"
+      ],
+      "actual_native_rendered_frames": 13,
+      "actual_burst_emission_age_values": [
+        0.0333333333333333,
+        0.0666666666666667,
+        0.1,
+        0.133333333333333,
+        0.166666666666667,
+        0.2,
+        0.233333333333333,
+        0.266666666666667,
+        0.3,
+        0.333333333333333
+      ],
+      "actual_rolling_pool_visible_peak": 0,
+      "actual_grounded_rolling_qualified_in_this_impact_window": false,
+      "separate_grounded_rolling_gate_mandatory": true
+    },
+    "scope": {
+      "actual_legacy_or_source_chip_mesh_types": [
+        "QuadMesh"
+      ],
+      "actual_chip_peak_extent_m": 0.0819204511959697,
+      "actual_chip_peak_count": 47,
+      "actual_wood_visible_peak": 26,
+      "actual_wood_tumbled_peak": 26,
+      "actual_wood_projected_peak_px_in_captured_frames": 24.4288301467896,
+      "actual_wood_projected_min_px_in_captured_frames": 1.54104709625244,
+      "actual_wood_projected_relative_tire_height_minmax": [
+        0.0045737513747269535,
+        0.0858722794796611
+      ],
+      "actual_wood_distinct_geometry_variants": [
+        "8a91ff6a0f0d42d0699ec817b2425db6895577b2c66b7c99ef2a924803bd0cf3",
+        "99304459fc597057fd435797009f75d830062b3fd02a34828888ba7482d135e3",
+        "cc9698cef43183c3f40d3e444c9b9b0b2feacec8b7839d67ba395e6271e322b5"
+      ],
+      "actual_native_rendered_frames": 13,
+      "actual_burst_emission_age_values": [
+        0.0333333333333333,
+        0.0666666666666667,
+        0.1,
+        0.133333333333333,
+        0.166666666666667,
+        0.2,
+        0.233333333333333,
+        0.266666666666667,
+        0.3,
+        0.333333333333333
+      ],
+      "actual_rolling_pool_visible_peak": 0,
+      "actual_grounded_rolling_qualified_in_this_impact_window": false,
+      "separate_grounded_rolling_gate_mandatory": true
+    },
+    "negative": {
+      "actual_legacy_or_source_chip_mesh_types": [
+        "BoxMesh"
+      ],
+      "actual_chip_peak_extent_m": 0.200708365722559,
+      "actual_chip_peak_count": 73,
+      "actual_wood_visible_peak": 0,
+      "actual_wood_tumbled_peak": 0,
+      "actual_wood_projected_peak_px_in_captured_frames": 0,
+      "actual_wood_projected_min_px_in_captured_frames": 0,
+      "actual_wood_projected_relative_tire_height_minmax": [],
+      "actual_wood_distinct_geometry_variants": [],
+      "actual_native_rendered_frames": 13,
+      "actual_burst_emission_age_values": [
+        0.0333333333333333,
+        0.0666666666666667,
+        0.1,
+        0.133333333333333,
+        0.166666666666667,
+        0.2,
+        0.233333333333333,
+        0.266666666666667,
+        0.3,
+        0.333333333333333
+      ],
+      "actual_rolling_pool_visible_peak": 0,
+      "actual_grounded_rolling_qualified_in_this_impact_window": false,
+      "separate_grounded_rolling_gate_mandatory": true
+    }
+  },
+  "visual_acceptance": false,
+  "production_promotion": false,
+  "actual_scoped_hard_material_source_exact_to_broad": true,
+  "actual_scoped_shared_rolling_off": true,
+  "actual_target_roi_xyxy": [
+    385,
+    307,
+    642,
+    564
+  ],
+  "actual_png_pair_deltas": {
+    "solid": {
+      "0": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 0,
+          "gt32": 0,
+          "mean_abs_rgb": 0.0
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 0,
+          "gt32": 0,
+          "mean_abs_rgb": 0.0
+        }
+      },
+      "3": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 16170,
+          "gt32": 2625,
+          "mean_abs_rgb": 0.31999602141203703
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 16104,
+          "gt32": 2624,
+          "mean_abs_rgb": 4.433238958954715
+        }
+      },
+      "5": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 40507,
+          "gt32": 10808,
+          "mean_abs_rgb": 0.9987944878472222
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 16635,
+          "gt32": 3449,
+          "mean_abs_rgb": 5.116575068005067
+        }
+      },
+      "8": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 32726,
+          "gt32": 8548,
+          "mean_abs_rgb": 0.9853273292824074
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 10423,
+          "gt32": 1849,
+          "mean_abs_rgb": 3.2715509192670087
+        }
+      },
+      "12": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 17554,
+          "gt32": 4383,
+          "mean_abs_rgb": 0.7718598090277777
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 4721,
+          "gt32": 620,
+          "mean_abs_rgb": 1.822818412592671
+        }
+      }
+    },
+    "scope": {
+      "0": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 0,
+          "gt32": 0,
+          "mean_abs_rgb": 0.0
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 0,
+          "gt32": 0,
+          "mean_abs_rgb": 0.0
+        }
+      },
+      "3": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 21130,
+          "gt32": 2729,
+          "mean_abs_rgb": 0.41960756655092596
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 19621,
+          "gt32": 2725,
+          "mean_abs_rgb": 5.538135828450595
+        }
+      },
+      "5": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 40412,
+          "gt32": 12569,
+          "mean_abs_rgb": 1.0512489149305555
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 16387,
+          "gt32": 4245,
+          "mean_abs_rgb": 5.376801061837928
+        }
+      },
+      "8": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 40824,
+          "gt32": 8675,
+          "mean_abs_rgb": 1.0644364872685186
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 11446,
+          "gt32": 1893,
+          "mean_abs_rgb": 3.4577964844282274
+        }
+      },
+      "12": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 18920,
+          "gt32": 4399,
+          "mean_abs_rgb": 0.8243735532407408
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 4841,
+          "gt32": 640,
+          "mean_abs_rgb": 1.9284117347222012
+        }
+      }
+    },
+    "negative": {
+      "0": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 0,
+          "gt32": 0,
+          "mean_abs_rgb": 0.0
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 0,
+          "gt32": 0,
+          "mean_abs_rgb": 0.0
+        }
+      },
+      "3": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 13957,
+          "gt32": 3284,
+          "mean_abs_rgb": 0.33226490162037037
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 13508,
+          "gt32": 3283,
+          "mean_abs_rgb": 4.510373611510646
+        }
+      },
+      "5": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 38501,
+          "gt32": 12293,
+          "mean_abs_rgb": 1.0634852430555555
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 14712,
+          "gt32": 2863,
+          "mean_abs_rgb": 4.432320448959611
+        }
+      },
+      "8": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 35133,
+          "gt32": 11411,
+          "mean_abs_rgb": 1.1558289930555556
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 6287,
+          "gt32": 830,
+          "mean_abs_rgb": 1.804246342361984
+        }
+      },
+      "12": {
+        "full": {
+          "pixels": 921600,
+          "gt8": 26753,
+          "gt32": 7850,
+          "mean_abs_rgb": 1.0277021846064816
+        },
+        "target_roi": {
+          "pixels": 66049,
+          "gt8": 2217,
+          "gt32": 619,
+          "mean_abs_rgb": 1.2416690638768186
+        }
+      }
+    }
+  },
+  "fully_decoded_images": 20
+}
