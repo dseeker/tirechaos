@@ -1,0 +1,181 @@
+name: Held Swiss actual native wall-clock orbit comparison
+# INACTIVE DRAFT. Root must activate this exact workflow-only child once.
+on:
+  push:
+    branches:
+      - godot/future-v045-swiss-impact-orbit-native-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v045-swiss-native-orbit-comparison
+  cancel-in-progress: false
+env:
+  SOURCE: a03888ca39db3a1d408dfcca55c02ece1f3dced8
+  RUNTIME: d82f016b9de4d5e1127008d3eede3cdbfd34ca6c
+  QA_SOURCE: 8908c9c043cee5ddee969a36c88c691222073b02
+  QA_TREE: cd1f5b0b7a7eb5c332797ed604b8774c31d5beba
+  QA_WORKFLOW: .github/workflows/held-v045-swiss-impact-orbit-native-review.yml
+jobs:
+  native-wall-clock:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v045-swiss-impact-orbit-native-hosted-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize exact native diagnostic evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/swiss-native-orbit-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          printf 'run=%s\nattempt=%s\nref=%s\nworkflow_sha=%s\nsource=%s\nruntime=%s\nqa_source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$RUNTIME" "$QA_SOURCE" > "$EVIDENCE/run-identity.txt"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - name: Verify exact source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v045-swiss-impact-orbit-native-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~4)" = "$RUNTIME"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = f46eecf7fc89458be70200112e40567b92526cf9
+          test "$(git rev-parse HEAD~5)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = f0dfc23c5b1aea87c94ce9bf847088a9351a5d39
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git fetch --depth=1 origin tag v0.4.5-preview
+          test "$(git rev-parse 'v0.4.5-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked native Godot and actual CPU Vulkan display
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' -print | sort | head -1)"
+          test -n "$ICD" && test -f "$ICD"
+          echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+          VK_DRIVER_FILES="$ICD" VK_ICD_FILENAMES="$ICD" vulkaninfo --summary > "$EVIDENCE/actual-vulkan-device.txt" 2>&1
+          cat "$EVIDENCE/actual-vulkan-device.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import and parser (not native proof)
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          for script in scripts/swiss/swiss_nextgen_stage.gd tests/showcase_lens_observer.gd tests/swiss_impact_orbit_native_qa.gd;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Two actual Forward+ native app arms with genuine wall-clock
+        timeout-minutes: 19
+        shell: bash
+        run: |
+          set -uo pipefail
+          FAIL=0
+          for arm in stock positive;do
+            opts=()
+            if [[ "$arm" == positive ]];then opts=(--swiss-impact-orbit-review);fi
+            mkdir -p "$EVIDENCE/$arm/profile"
+            trace="$EVIDENCE/$arm/actual.jsonl"
+            cmd=(xvfb-run -a --server-args="-screen 0 1280x720x24" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --position 0,0 --audio-driver Dummy --no-vsync --script res://tests/swiss_impact_orbit_native_qa.gd -- --capture-mode --swiss-survey-detail --execute-swiss-native-impact-review-qa "--trace=$trace" "--swiss-native-review-out=$EVIDENCE/$arm" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$EVIDENCE/$arm/command.txt"
+            printf '\n' >> "$EVIDENCE/$arm/command.txt"
+            t=$SECONDS
+            XDG_DATA_HOME="$EVIDENCE/$arm/profile" timeout --kill-after=10 480 "${cmd[@]}" > "$EVIDENCE/$arm/console.log" 2>&1
+            rc=$?
+            printf '%s\n' "$rc" > "$EVIDENCE/$arm/exit-code.txt"
+            printf '%s\n' "$((SECONDS-t))" > "$EVIDENCE/$arm/total_process_wall_seconds.txt"
+            tail -15 "$EVIDENCE/$arm/console.log"
+            if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/$arm/console.log";then FAIL=1;fi
+          done
+          exit "$FAIL"
+      - name: Independent actual variable-cadence native raster, transform, optics, trace and timing verification
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_swiss_impact_native_review.py --root "$EVIDENCE" | tee "$EVIDENCE/native-verification.log"
+      - name: Actual raw still contact sheets (technical success not editorial acceptance)
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import json,math,pathlib,sys
+          from PIL import Image,ImageDraw
+          root=pathlib.Path(sys.argv[1])
+          for name in ('stock','positive'):
+              d=root/name; paths=sorted(d.glob('native_*.png'))
+              if not paths:continue
+              rows={}
+              if (d/'native-review.json').is_file():
+                  rows={r.get('path'):r for r in json.loads((d/'native-review.json').read_text()).get('frames',[])}
+              sheet=Image.new('RGB',(960, math.ceil(len(paths)/3)*205),(15,18,23))
+              draw=ImageDraw.Draw(sheet)
+              for i,p in enumerate(paths):
+                  with Image.open(p) as im:
+                      im.load(); frame=im.convert('RGB');frame.thumbnail((320,180))
+                  x=(i%3)*320;y=(i//3)*205;sheet.paste(frame,(x,y))
+                  r=rows.get(p.name,{})
+                  elapsed=r.get('orbit_elapsed_real')
+                  label=f'{i:02} {r.get("phase","partial diagnostic")} | orbit {elapsed:.2f}s' if elapsed is not None else f'{i:02} {r.get("phase","partial diagnostic")}'
+                  draw.text((x+4,y+183),label,fill='white')
+              sheet.save(root/(name+'-real-draw-review.jpg'),quality=92)
+          PY
+      - name: Final exact source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          CHANGED="$(git diff --name-only HEAD --)"
+          if [[ -n "$CHANGED" ]];then
+            F=godot/assets/impact_fx/contact_chips.png.import
+            test "$CHANGED" = "$F"
+            test "$(git rev-parse "HEAD:$F")" = d0df3a8f773d4ffc1267204a3cb54470b0f4aaf0
+            test "$(git hash-object "$F")" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: v045-swiss-impact-orbit-native-wall-review-raw
+          path: |
+            ${{ env.EVIDENCE }}/*.log
+            ${{ env.EVIDENCE }}/*.txt
+            ${{ env.EVIDENCE }}/*.patch
+            ${{ env.EVIDENCE }}/*.json
+            ${{ env.EVIDENCE }}/*.jpg
+            ${{ env.EVIDENCE }}/*/*.log
+            ${{ env.EVIDENCE }}/*/*.txt
+            ${{ env.EVIDENCE }}/*/*.jsonl
+            ${{ env.EVIDENCE }}/*/*.json
+            ${{ env.EVIDENCE }}/*/native_*.png
+          retention-days: 7
+          if-no-files-found: warn
+          compression-level: 0
