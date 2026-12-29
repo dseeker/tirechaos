@@ -44,8 +44,14 @@ def read_case(directory,case,expected_foley=False):
     require(hit["physics_tick"] in {r["actual_physics_frame"] for r in ticks} and hit["physics_tick"]-launch["actual_physics_frame"]>528,"actual contact solver frame observed after prefix")
     if case=="resisted-16":
         require(ledger["category"]=="RESISTED TARGET" and first["row"]["tick"]==8495 and terminal["tick"]==23181 and terminal["score"]==776 and terminal["impact_count"]==0 and len(terminal["hits"])==1,"actual historical fresh resisted physical route reproduced")
-        resisted=event_one(trace,"career_target_resisted")
-        require(resisted["data"]["target"]==key and resisted["data"]["momentum_ns"]==ledger["evidence_ns"],"actual resisted target evidence")
+        # Stock raw RED proved exactly two real contacts but only one
+        # accepted ledger hit. Preserve the observed exact solver evidence;
+        # the later same-target rejected duplicate must not cause Foley.
+        contacts=trace_events(trace,"career_target_resisted")
+        require(len(contacts)==2,"actual exact two resisted physical contacts")
+        resisted,duplicate=contacts
+        require([r["data"]["target"] for r in contacts]==[key,key] and [r["physics_tick"]-launch["actual_physics_frame"] for r in contacts]==[8494,8657] and [r["data"]["momentum_ns"] for r in contacts]==[2.00342396113967,.446956761954496],"actual exact accepted and duplicate physical contacts")
+        require(resisted["data"]["momentum_ns"]==ledger["evidence_ns"] and hit["seq"]==resisted["seq"]+1 and hit["physics_tick"]==resisted["physics_tick"] and duplicate["seq"]>hit["seq"],"actual first contact alone adjacent to unique accepted ledger")
         require(not next(t for t in terminal["targets"] if t["id"]==key)["broken"],"actual original resisted target not fractured")
         audio=trace_events(trace,"audio_cue")
         require(terminal["audio_events"]==(1 if expected_foley else 0) and len(audio)==(1 if expected_foley else 0),"actual correct new single cue count or exact OFF")
