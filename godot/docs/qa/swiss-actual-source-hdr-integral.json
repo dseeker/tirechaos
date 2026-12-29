@@ -1,0 +1,37 @@
+{
+  "actual_file": "a038-shared-source/godot/assets/skies/kloofendal_43d_clear_puresky.hdr",
+  "sha256": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6",
+  "size": [
+    2048,
+    1024
+  ],
+  "actual_scene_Hdr_pixel_linear_rgb": true,
+  "luma_quantiles_all_sky": [
+    0.047250683593749995,
+    0.0645173828125,
+    0.10288300781249998,
+    0.170821484375,
+    0.34026406249999996,
+    0.72284609375,
+    1.1128,
+    1.7801749999999998,
+    3.1108343749999996,
+    110947.32799999998
+  ],
+  "upper_hemisphere_integral_raw_relative": 5.457733041849753,
+  "upper_hemisphere_integral_after_actual_shader_rgb_ceiling_relative": 1.2339531604798184,
+  "authored_background_multiplier": 11180.0,
+  "indicative_upper_hemisphere_illuminance_lux_if_physical_multiplier_applies_to_diffuse": 13795.59633416437,
+  "not_measured_actual_godot_ibl": true,
+  "brightest_source_texel_row_col": [
+    267,
+    1229
+  ],
+  "brightest_source_texel_raw_luma": 110947.32799999998,
+  "source_uv_at_peak": [
+    0.600341796875,
+    0.26123046875
+  ],
+  "source_equirect_elevation_deg": 42.97851562499999,
+  "orientation_note": "Horizontal angle requires Godot SKY_COORDS convention and actual sky shader test; no sun alignment claim."
+}

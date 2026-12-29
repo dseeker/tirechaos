@@ -1,0 +1,759 @@
+{
+	"actual_native_inspection_only": true,
+	"adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+	"arm": "all",
+	"coarse_all_tiles": {
+		"sha256": "396dfcd28c2c61217c8ece6ebdb53430ca6a1ee382708d20c387011ebbdc0958",
+		"stride_counts": {
+			"2": 48,
+			"4": 208
+		},
+		"triangles": 455680,
+		"visible": 247
+	},
+	"draw_frames_each": 32,
+	"environment": {
+		"ambient_energy": 0.879999995231628,
+		"ambient_source": 3,
+		"exposure": 1.0,
+		"fog_color": "(0.5882, 0.651, 0.6902, 1.0)",
+		"fog_density": 0.000115000002551824,
+		"fog_light_energy": 0.699999988079071,
+		"fog_mode": 0,
+		"shadow_bias": 0.0450000017881393,
+		"shadow_distance": 144.0,
+		"shadow_normal_bias": 0.430000007152557,
+		"sky_energy": 0.860000014305115,
+		"sky_intensity": 13000.0,
+		"sky_radiance_size": 3,
+		"ssao": true,
+		"ssao_intensity": 0.879999995231628,
+		"ssao_radius": 1.35000002384186,
+		"ssil": true,
+		"ssil_intensity": 0.349999994039536,
+		"ssil_radius": 2.40000009536743,
+		"sun_color": "(0.9608, 0.949, 0.9137, 1.0)",
+		"sun_lux": 82500.0,
+		"sun_transform": "[X: (0.808143, 0.0, 0.588986), Y: (0.401435, 0.731753, -0.550806), Z: (-0.430992, 0.681569, 0.591362), O: (0.0, 0.0, 0.0)]",
+		"surveyed_meta": true,
+		"tonemap": 4,
+		"volume": true,
+		"volume_anisotropy": 0.349999994039536,
+		"volume_density": 0.0000450000006821938,
+		"volume_length": 115.0
+	},
+	"initial_collision": {
+		"bodies": 356,
+		"kinds": {
+			"ICE": 144,
+			"POWDER": 144,
+			"ROCK": 68
+		},
+		"near_visual_count": 144,
+		"near_visual_sha256": "3b605c73f9b29fe5bbecc9f80948b8d4a3dbf3a34646eaaa9a0e8613a3b9424b",
+		"sha256": "e0e6c14893a727cd85284360d66234d199cffcc4d6d4a4d581b1a1682d80dd2e",
+		"triangles": 184320
+	},
+	"initial_fine_keys": [
+		"4,10",
+		"4,8",
+		"4,9",
+		"5,10",
+		"5,8",
+		"5,9",
+		"6,10",
+		"6,8",
+		"6,9"
+	],
+	"material": {
+		"actual_bound_textures": {
+			"grass_albedo": {
+				"path": "res://assets/terrain/short_grass_albedo.jpg",
+				"size": [
+					1024,
+					1024
+				]
+			},
+			"grass_normal": {
+				"path": "res://assets/terrain/short_grass_normal.jpg",
+				"size": [
+					1024,
+					1024
+				]
+			},
+			"grass_roughness": {
+				"path": "res://assets/terrain/short_grass_roughness.jpg",
+				"size": [
+					1024,
+					1024
+				]
+			},
+			"leafy_meadow": {
+				"path": "res://assets/terrain/leafy_grass_albedo.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"rock_albedo": {
+				"path": "res://assets/terrain/marble_cliff_03_albedo.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"rock_normal": {
+				"path": "res://assets/terrain/marble_cliff_03_normal.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"rock_roughness": {
+				"path": "res://assets/terrain/marble_cliff_03_roughness.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"snow_albedo": {
+				"path": "res://assets/terrain/snow_02_albedo.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"snow_normal": {
+				"path": "res://assets/terrain/snow_02_normal.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"snow_roughness": {
+				"path": "res://assets/terrain/snow_02_roughness.jpg",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"swiss_layered_rock_color_height": {
+				"path": "res://assets/elevation/dolomite_survey_wall/rock038_color_height.png",
+				"sha256": "44c1b1db3979eb054994dccca7871a2e0c0dfc67c2bd11f17ec5c00d49a9838b",
+				"size": [
+					1024,
+					1024
+				]
+			},
+			"swiss_layered_rock_surface": {
+				"path": "res://assets/elevation/dolomite_survey_wall/rock038_surface.png",
+				"sha256": "fd14007a938b2c704b5833c9008afb39135ed2847388a0d066bbe8da0661bda3",
+				"size": [
+					1024,
+					1024
+				]
+			},
+			"swiss_photo_macro": {
+				"path": "res://assets/elevation/swiss/photo/swiss_photo_macro_2048.jpg",
+				"sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"swiss_weathered_snow_albedo": {
+				"path": "res://assets/terrain/snow_03_albedo.jpg",
+				"sha256": "5ea976f2bcfaebff4b725e4ca1fc02d4ffd9f5c2f972cb7ff10473991bf390f7",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"swiss_weathered_snow_normal": {
+				"path": "res://assets/terrain/snow_03_normal.jpg",
+				"sha256": "b4db0799b1130a7b44eb9f8d24ce1768f144de953c1394ea30fcb3b69da1c9dc",
+				"size": [
+					2048,
+					2048
+				]
+			},
+			"swiss_weathered_snow_roughness": {
+				"path": "res://assets/terrain/snow_03_roughness.jpg",
+				"sha256": "1c41e7844032c863c2661261328e9147d7dc36a4fd7b88a43f920fce01144c38",
+				"size": [
+					2048,
+					2048
+				]
+			}
+		},
+		"photo_active": true,
+		"shader": "res://shaders/swiss_geospatial_detail.gdshader",
+		"surface_active": true
+	},
+	"no_launch_no_score": true,
+	"render_driver": "vulkan",
+	"renderer": "forward_plus",
+	"requested_cpu_index": 0,
+	"rows": [
+		{
+			"camera_forward": [
+				0.586718797683716,
+				-0.240021347999573,
+				0.773402094841003
+			],
+			"eye_world": [
+				-4220.0,
+				1398.0,
+				570.0
+			],
+			"fine_keys": [
+				"4,10",
+				"4,8",
+				"4,9",
+				"5,10",
+				"5,8",
+				"5,9",
+				"6,10",
+				"6,8",
+				"6,9"
+			],
+			"focus_m": 2.54685091972351,
+			"frustum_far": 12000.0,
+			"frustum_near": 0.119999997317791,
+			"ground_world": [
+				-4000.0,
+				1308.0,
+				860.0
+			],
+			"height": 540,
+			"is_crag": true,
+			"manual_ev100": 15.3219280948874,
+			"name": "02-west-ridge",
+			"photo_source_reference": {
+				"dated_photo_rgb": [
+					0.372549027204514,
+					0.423529416322708,
+					0.313725501298904
+				],
+				"not_albedo": true,
+				"source_texel": [
+					192,
+					1228
+				],
+				"source_uv": [
+					0.09375,
+					0.599609375
+				]
+			},
+			"physical_collision": {
+				"bodies": 356,
+				"kinds": {
+					"ICE": 144,
+					"POWDER": 144,
+					"ROCK": 68
+				},
+				"near_visual_count": 144,
+				"near_visual_sha256": "3b605c73f9b29fe5bbecc9f80948b8d4a3dbf3a34646eaaa9a0e8613a3b9424b",
+				"sha256": "e0e6c14893a727cd85284360d66234d199cffcc4d6d4a4d581b1a1682d80dd2e",
+				"triangles": 184320
+			},
+			"physical_focal_mm": 24.603645324707,
+			"physical_vertical_fov_deg": 51.9999961853027,
+			"sha256": "f89c24cbfb8e6ba66cc7c30ceb161b524c4fd50e13b561f3a699d5701293d0ab",
+			"source_xz_m": [
+				-4000.0,
+				860.0
+			],
+			"target_world": [
+				-4000.0,
+				1308.0,
+				860.0
+			],
+			"terrain_altitude_m": 2308.0,
+			"terrain_tile_witness": {
+				"actual_runtime_max_post_error_m": 0.0,
+				"authored_pond_modified_emitted_vertices": 0,
+				"geometry_sha256": "bc992ead94c3e052f1a5ef09cd90855f589b312a2ebcace4ebc3162fe75154a4",
+				"key": [
+					1,
+					9
+				],
+				"physical_near": false,
+				"stride": 2,
+				"triangles": 4224,
+				"unmodified_source_max_post_error_m": 0.0,
+				"vertices": 5248,
+				"visible": true
+			},
+			"width": 960
+		},
+		{
+			"camera_forward": [
+				0.893153727054596,
+				-0.277185618877411,
+				0.354181587696075
+			],
+			"eye_world": [
+				-3250.0,
+				1456.78540039062,
+				3905.0
+			],
+			"fine_keys": [
+				"4,10",
+				"4,8",
+				"4,9",
+				"5,10",
+				"5,8",
+				"5,9",
+				"6,10",
+				"6,8",
+				"6,9"
+			],
+			"focus_m": 2.54685091972351,
+			"frustum_far": 12000.0,
+			"frustum_near": 0.119999997317791,
+			"ground_world": [
+				-2960.0,
+				1366.78540039062,
+				4020.0
+			],
+			"height": 540,
+			"is_crag": true,
+			"manual_ev100": 15.3219280948874,
+			"name": "04-southwestern-talus",
+			"photo_source_reference": {
+				"dated_photo_rgb": [
+					0.160784319043159,
+					0.160784319043159,
+					0.207843139767647
+				],
+				"not_albedo": true,
+				"source_texel": [
+					400,
+					1860
+				],
+				"source_uv": [
+					0.1953125,
+					0.908203125
+				]
+			},
+			"physical_collision": {
+				"bodies": 356,
+				"kinds": {
+					"ICE": 144,
+					"POWDER": 144,
+					"ROCK": 68
+				},
+				"near_visual_count": 144,
+				"near_visual_sha256": "3b605c73f9b29fe5bbecc9f80948b8d4a3dbf3a34646eaaa9a0e8613a3b9424b",
+				"sha256": "e0e6c14893a727cd85284360d66234d199cffcc4d6d4a4d581b1a1682d80dd2e",
+				"triangles": 184320
+			},
+			"physical_focal_mm": 24.603645324707,
+			"physical_vertical_fov_deg": 51.9999961853027,
+			"sha256": "fca58af0997a787b76665a157b99609a4f2d8b4f978a881ace43adb74f786285",
+			"source_xz_m": [
+				-2960.0,
+				4020.0
+			],
+			"target_world": [
+				-2960.0,
+				1366.78540039062,
+				4020.0
+			],
+			"terrain_altitude_m": 2366.78540039062,
+			"terrain_tile_witness": {
+				"actual_runtime_max_post_error_m": 0.0,
+				"authored_pond_modified_emitted_vertices": 0,
+				"geometry_sha256": "5ed47d0d6db9198767614b3c9994e41bd836e9fc693c0bee7d9f6f5efa5d843c",
+				"key": [
+					3,
+					14
+				],
+				"physical_near": false,
+				"stride": 2,
+				"triangles": 4224,
+				"unmodified_source_max_post_error_m": 0.0,
+				"vertices": 5248,
+				"visible": true
+			},
+			"width": 960
+		},
+		{
+			"camera_forward": [
+				0.521377503871918,
+				-0.550839602947235,
+				-0.651721835136414
+			],
+			"eye_world": [
+				-3020.0,
+				1276.35266113281,
+				3755.0
+			],
+			"fine_keys": [
+				"2,13",
+				"2,14",
+				"2,15",
+				"3,13",
+				"3,14",
+				"3,15",
+				"4,13",
+				"4,14",
+				"4,15"
+			],
+			"focus_m": 1.97440147399902,
+			"frustum_far": 12000.0,
+			"frustum_near": 0.119999997317791,
+			"ground_world": [
+				-2960.0,
+				1205.96215820312,
+				3680.0
+			],
+			"height": 540,
+			"is_crag": false,
+			"manual_ev100": 15.3219280948874,
+			"name": "06-southwest-rock-snowline",
+			"photo_source_reference": {
+				"dated_photo_rgb": [
+					0.0588235296308994,
+					0.0705882385373116,
+					0.14509804546833
+				],
+				"not_albedo": true,
+				"source_texel": [
+					400,
+					1792
+				],
+				"source_uv": [
+					0.1953125,
+					0.875
+				]
+			},
+			"physical_collision": {
+				"bodies": 367,
+				"kinds": {
+					"GRASS": 69,
+					"ICE": 103,
+					"POWDER": 105,
+					"ROCK": 90
+				},
+				"near_visual_count": 144,
+				"near_visual_sha256": "5a413939a67790916c3f810ae95f92c13ea6f4b0371cdbe38bc596c7f25bc8a3",
+				"sha256": "5b88b9d53f77aecbe3ff57be5f001313bcff782189c11c348f1861d81a5b3d10",
+				"triangles": 73728
+			},
+			"physical_focal_mm": 21.6485729217529,
+			"physical_vertical_fov_deg": 57.9999961853027,
+			"sha256": "2b4017555f772e4e34b4089bc9a6a2baa4853546972d6eb0d1b21eb60bcdc2b8",
+			"source_xz_m": [
+				-2960.0,
+				3680.0
+			],
+			"target_world": [
+				-2960.0,
+				1212.96215820312,
+				3680.0
+			],
+			"terrain_altitude_m": 2205.96215820312,
+			"terrain_tile_witness": {
+				"actual_runtime_max_post_error_m": 0.0,
+				"authored_pond_modified_emitted_vertices": 0,
+				"geometry_sha256": "5ed47d0d6db9198767614b3c9994e41bd836e9fc693c0bee7d9f6f5efa5d843c",
+				"key": [
+					3,
+					14
+				],
+				"physical_near": true,
+				"stride": 2,
+				"triangles": 4224,
+				"unmodified_source_max_post_error_m": 0.0,
+				"vertices": 5248,
+				"visible": false
+			},
+			"width": 960
+		},
+		{
+			"camera_forward": [
+				0.632171750068665,
+				-0.279961764812469,
+				-0.722482025623322
+			],
+			"eye_world": [
+				3850.0,
+				713.164306640625,
+				1160.0
+			],
+			"fine_keys": [
+				"12,10",
+				"12,8",
+				"12,9",
+				"13,10",
+				"13,8",
+				"13,9",
+				"14,10",
+				"14,8",
+				"14,9"
+			],
+			"focus_m": 2.057373046875,
+			"frustum_far": 12000.0,
+			"frustum_near": 0.119999997317791,
+			"ground_world": [
+				3920.0,
+				673.164306640625,
+				1080.0
+			],
+			"height": 540,
+			"is_crag": false,
+			"manual_ev100": 15.3219280948874,
+			"name": "03-bergwinkel-valley",
+			"photo_source_reference": {
+				"dated_photo_rgb": [
+					0.235294118523598,
+					0.270588248968124,
+					0.258823543787003
+				],
+				"not_albedo": true,
+				"source_texel": [
+					1776,
+					1272
+				],
+				"source_uv": [
+					0.8671875,
+					0.62109375
+				]
+			},
+			"physical_collision": {
+				"bodies": 163,
+				"kinds": {
+					"GRASS": 144,
+					"ROCK": 18,
+					"WATER": 1
+				},
+				"near_visual_count": 144,
+				"near_visual_sha256": "6c06f3e95d832045d2f8331d5b50078f3efa2cc3fa3d6c20a164333627c447b1",
+				"sha256": "37112b33f19720474a063e35c24f85759dc39bf8bb22b0e5f1c9376a00bf49b4",
+				"triangles": 73728
+			},
+			"physical_focal_mm": 22.1012496948242,
+			"physical_vertical_fov_deg": 56.9999961853027,
+			"sha256": "9c26c360352f3ff769209d54f8b00aa2d80e2143f47bfe00bd6e540dcdae61d4",
+			"source_xz_m": [
+				3920.0,
+				1080.0
+			],
+			"target_world": [
+				3920.0,
+				682.164306640625,
+				1080.0
+			],
+			"terrain_altitude_m": 1673.16430664062,
+			"terrain_tile_witness": {
+				"actual_runtime_max_post_error_m": 0.0,
+				"authored_pond_modified_emitted_vertices": 0,
+				"geometry_sha256": "b6f72511580b525cd90efaff56176f32f0cded3426c7cac372e57de1e4b69227",
+				"key": [
+					13,
+					9
+				],
+				"physical_near": true,
+				"stride": 4,
+				"triangles": 1216,
+				"unmodified_source_max_post_error_m": 0.0,
+				"vertices": 1472,
+				"visible": false
+			},
+			"width": 960
+		},
+		{
+			"camera_forward": [
+				-0.569777131080627,
+				-0.313377469778061,
+				0.759703040122986
+			],
+			"eye_world": [
+				-180.0,
+				547.349243164062,
+				-4790.0
+			],
+			"fine_keys": [
+				"6,0",
+				"6,1",
+				"7,0",
+				"7,1",
+				"8,0",
+				"8,1"
+			],
+			"focus_m": 1.97440147399902,
+			"frustum_far": 12000.0,
+			"frustum_near": 0.119999997317791,
+			"ground_world": [
+				-240.0,
+				502.349243164062,
+				-4710.0
+			],
+			"height": 540,
+			"is_crag": false,
+			"manual_ev100": 15.3219280948874,
+			"name": "04-north-forest-valley",
+			"photo_source_reference": {
+				"dated_photo_rgb": [
+					0.5686274766922,
+					0.592156887054443,
+					0.545098066329956
+				],
+				"not_albedo": true,
+				"source_texel": [
+					944,
+					114
+				],
+				"source_uv": [
+					0.4609375,
+					0.0556640625
+				]
+			},
+			"physical_collision": {
+				"bodies": 119,
+				"kinds": {
+					"GRASS": 96,
+					"ROCK": 23
+				},
+				"near_visual_count": 96,
+				"near_visual_sha256": "b884558abae1827ebdea5fa682522f18a3b5ab9b0144759c9a7f8e412d92337c",
+				"sha256": "b11cae75c5b882f8624f31b55e4bbab35b621fce5f2e7edd695cf51429bc0820",
+				"triangles": 49152
+			},
+			"physical_focal_mm": 21.6485729217529,
+			"physical_vertical_fov_deg": 57.9999961853027,
+			"sha256": "dbe6a8609854fcf789fc244e615f5b9d991989d779a23ba30e8502006c814c2f",
+			"source_xz_m": [
+				-240.0,
+				-4710.0
+			],
+			"target_world": [
+				-240.0,
+				514.349243164062,
+				-4710.0
+			],
+			"terrain_altitude_m": 1502.34924316406,
+			"terrain_tile_witness": {
+				"actual_runtime_max_post_error_m": 0.0,
+				"authored_pond_modified_emitted_vertices": 0,
+				"geometry_sha256": "b03d5d6d2d862217193f55748c5eaa8f0e90d340cef00750a81d8f8e003f8c4c",
+				"key": [
+					7,
+					0
+				],
+				"physical_near": true,
+				"stride": 4,
+				"triangles": 1216,
+				"unmodified_source_max_post_error_m": 0.0,
+				"vertices": 1472,
+				"visible": false
+			},
+			"width": 960
+		},
+		{
+			"camera_forward": [
+				0.988507986068726,
+				-0.151168510317802,
+				0.0000000432090558888376
+			],
+			"eye_world": [
+				-406.0,
+				1574.92407226562,
+				460.0
+			],
+			"fine_keys": [
+				"6,7",
+				"6,8",
+				"6,9",
+				"7,7",
+				"7,8",
+				"7,9",
+				"8,7",
+				"8,8",
+				"8,9"
+			],
+			"focus_m": 1.49718403816223,
+			"frustum_far": 12000.0,
+			"frustum_near": 0.119999997317791,
+			"ground_world": [
+				-400.0,
+				1570.92407226562,
+				460.0
+			],
+			"height": 540,
+			"is_crag": false,
+			"manual_ev100": 15.3219280948874,
+			"name": "05-near-ground-contact",
+			"photo_source_reference": {
+				"dated_photo_rgb": [
+					0.501960813999176,
+					0.513725519180298,
+					0.447058826684952
+				],
+				"not_albedo": true,
+				"source_texel": [
+					912,
+					1148
+				],
+				"source_uv": [
+					0.4453125,
+					0.560546875
+				]
+			},
+			"physical_collision": {
+				"bodies": 343,
+				"kinds": {
+					"GRASS": 8,
+					"ICE": 144,
+					"POWDER": 143,
+					"ROCK": 48
+				},
+				"near_visual_count": 144,
+				"near_visual_sha256": "40747f72474a140fe030d5121f4ced41aa1025c6c010667334b7b864a2752e7b",
+				"sha256": "53f8513f56f099dd806b121160ded822d967357e5d954249ec5ea84f7a524661",
+				"triangles": 184320
+			},
+			"physical_focal_mm": 18.8362274169922,
+			"physical_vertical_fov_deg": 65.0,
+			"sha256": "3b94ca943f0882a54f536d2f3d93c0ae4f676acdbd4c90d6ecd4b86a9b46f4d7",
+			"source_xz_m": [
+				-400.0,
+				460.0
+			],
+			"target_world": [
+				-380.0,
+				1570.94799804688,
+				460.0
+			],
+			"terrain_altitude_m": 2570.92407226562,
+			"terrain_tile_witness": {
+				"actual_runtime_max_post_error_m": 0.0,
+				"authored_pond_modified_emitted_vertices": 0,
+				"geometry_sha256": "f3596ba24459e21d05b144337b300431e19dbc99dcf190188c0c13c5f4ad9e7b",
+				"key": [
+					7,
+					8
+				],
+				"physical_near": true,
+				"stride": 2,
+				"triangles": 4224,
+				"unmodified_source_max_post_error_m": 0.0,
+				"vertices": 5248,
+				"visible": false
+			},
+			"width": 960
+		}
+	],
+	"source_hashes": {
+		"res://assets/elevation/dolomite_survey_wall/rock038_color_height.png": "44c1b1db3979eb054994dccca7871a2e0c0dfc67c2bd11f17ec5c00d49a9838b",
+		"res://assets/elevation/dolomite_survey_wall/rock038_surface.png": "fd14007a938b2c704b5833c9008afb39135ed2847388a0d066bbe8da0661bda3",
+		"res://assets/elevation/swiss/photo/swiss_photo_macro_2048.jpg": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+		"res://assets/elevation/swiss/swiss_dem_10m.res": "630ff63bc31849228eadef15acab8bcd447392e7c9b23d49a30ca79db4185f70",
+		"res://assets/terrain/snow_03_albedo.jpg": "5ea976f2bcfaebff4b725e4ca1fc02d4ffd9f5c2f972cb7ff10473991bf390f7",
+		"res://assets/terrain/snow_03_normal.jpg": "b4db0799b1130a7b44eb9f8d24ce1768f144de953c1394ea30fcb3b69da1c9dc",
+		"res://assets/terrain/snow_03_roughness.jpg": "1c41e7844032c863c2661261328e9147d7dc36a4fd7b88a43f920fce01144c38"
+	},
+	"suite": "source-crag-photo-surface-light-composition"
+}

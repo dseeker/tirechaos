@@ -1,0 +1,250 @@
+{
+  "actual_36_frames_verified": 36,
+  "actual_same_camera_source_collision_device": true,
+  "negative_byte_identical_count": 6,
+  "independent_center_roi": "x240:720,y135:405 (not hosted comparator ROI)",
+  "metrics": [
+    {
+      "pose": "02-west-ridge",
+      "stock_negative_exact": true,
+      "cp_vs_stock": {
+        "whole_ge8": 0.4176350308641975,
+        "whole_mean_abs_rgb": 7.828528806584362,
+        "center_ge8": 0.454320987654321,
+        "center_luma_mean_delta": -5.644944459876543
+      },
+      "surface_vs_cp": {
+        "whole_ge8": 0.007824074074074074,
+        "whole_mean_abs_rgb": 1.174547968106996,
+        "center_ge8": 0.004621913580246914,
+        "center_luma_mean_delta": -1.0292669104938272
+      },
+      "light_vs_cp": {
+        "whole_ge8": 0.009270833333333334,
+        "whole_mean_abs_rgb": 0.3833719135802469,
+        "center_ge8": 0.019976851851851853,
+        "center_luma_mean_delta": 0.2859605385802469
+      },
+      "all_vs_stock": {
+        "whole_ge8": 0.43038773148148146,
+        "whole_mean_abs_rgb": 8.209398791152264,
+        "center_ge8": 0.47371913580246916,
+        "center_luma_mean_delta": -6.407629959876543
+      },
+      "all_vs_surface": {
+        "whole_ge8": 0.008840663580246913,
+        "whole_mean_abs_rgb": 0.37472222222222223,
+        "center_ge8": 0.019220679012345677,
+        "center_luma_mean_delta": 0.2665814104938271
+      }
+    },
+    {
+      "pose": "04-southwestern-talus",
+      "stock_negative_exact": true,
+      "cp_vs_stock": {
+        "whole_ge8": 0.34697145061728396,
+        "whole_mean_abs_rgb": 6.252724408436214,
+        "center_ge8": 0.42602623456790123,
+        "center_luma_mean_delta": 0.8200359058641974
+      },
+      "surface_vs_cp": {
+        "whole_ge8": 0.05241512345679012,
+        "whole_mean_abs_rgb": 2.014457947530864,
+        "center_ge8": 0.04567129629629629,
+        "center_luma_mean_delta": -1.8982481419753086
+      },
+      "light_vs_cp": {
+        "whole_ge8": 0.007920524691358025,
+        "whole_mean_abs_rgb": 0.36465277777777777,
+        "center_ge8": 0.007067901234567901,
+        "center_luma_mean_delta": -0.0600909938271605
+      },
+      "all_vs_stock": {
+        "whole_ge8": 0.3531847993827161,
+        "whole_mean_abs_rgb": 6.427096836419753,
+        "center_ge8": 0.42063271604938274,
+        "center_luma_mean_delta": -1.147614098765432
+      },
+      "all_vs_surface": {
+        "whole_ge8": 0.007135416666666667,
+        "whole_mean_abs_rgb": 0.34974472736625517,
+        "center_ge8": 0.006265432098765432,
+        "center_luma_mean_delta": -0.069401862654321
+      }
+    },
+    {
+      "pose": "06-southwest-rock-snowline",
+      "stock_negative_exact": true,
+      "cp_vs_stock": {
+        "whole_ge8": 0.16666087962962964,
+        "whole_mean_abs_rgb": 2.822240869341564,
+        "center_ge8": 0.1808719135802469,
+        "center_luma_mean_delta": 2.0250949891975307
+      },
+      "surface_vs_cp": {
+        "whole_ge8": 0.11918402777777778,
+        "whole_mean_abs_rgb": 2.948085133744856,
+        "center_ge8": 0.07694444444444444,
+        "center_luma_mean_delta": -2.239621216049383
+      },
+      "light_vs_cp": {
+        "whole_ge8": 0.0014776234567901235,
+        "whole_mean_abs_rgb": 0.3883860596707819,
+        "center_ge8": 0.004475308641975309,
+        "center_luma_mean_delta": -0.08487632716049384
+      },
+      "all_vs_stock": {
+        "whole_ge8": 0.2567631172839506,
+        "whole_mean_abs_rgb": 4.644631558641976,
+        "center_ge8": 0.23743827160493827,
+        "center_luma_mean_delta": -0.29313870216049387
+      },
+      "all_vs_surface": {
+        "whole_ge8": 0.0014756944444444444,
+        "whole_mean_abs_rgb": 0.36665380658436214,
+        "center_ge8": 0.0044444444444444444,
+        "center_luma_mean_delta": -0.07861247530864199
+      }
+    },
+    {
+      "pose": "03-bergwinkel-valley",
+      "stock_negative_exact": true,
+      "cp_vs_stock": {
+        "whole_ge8": 0.10830054012345679,
+        "whole_mean_abs_rgb": 2.105074588477366,
+        "center_ge8": 0.18410493827160493,
+        "center_luma_mean_delta": -2.5646732376543206
+      },
+      "surface_vs_cp": {
+        "whole_ge8": 0.0,
+        "whole_mean_abs_rgb": 0.7082439557613168,
+        "center_ge8": 0.0,
+        "center_luma_mean_delta": 1.2265953101851852
+      },
+      "light_vs_cp": {
+        "whole_ge8": 0.0040335648148148145,
+        "whole_mean_abs_rgb": 0.2697968106995885,
+        "center_ge8": 0.002800925925925926,
+        "center_luma_mean_delta": -0.10983564969135802
+      },
+      "all_vs_stock": {
+        "whole_ge8": 0.07685763888888889,
+        "whole_mean_abs_rgb": 1.981138760288066,
+        "center_ge8": 0.09218364197530864,
+        "center_luma_mean_delta": -1.4512574814814814
+      },
+      "all_vs_surface": {
+        "whole_ge8": 0.004095293209876543,
+        "whole_mean_abs_rgb": 0.273926183127572,
+        "center_ge8": 0.002854938271604938,
+        "center_luma_mean_delta": -0.11317955401234567
+      }
+    },
+    {
+      "pose": "04-north-forest-valley",
+      "stock_negative_exact": true,
+      "cp_vs_stock": {
+        "whole_ge8": 0.04124614197530864,
+        "whole_mean_abs_rgb": 2.179508744855967,
+        "center_ge8": 0.08651234567901235,
+        "center_luma_mean_delta": 1.917135936728395
+      },
+      "surface_vs_cp": {
+        "whole_ge8": 0.0013618827160493828,
+        "whole_mean_abs_rgb": 1.4560333076131686,
+        "center_ge8": 0.0,
+        "center_luma_mean_delta": 0.9545140416666666
+      },
+      "light_vs_cp": {
+        "whole_ge8": 0.013587962962962963,
+        "whole_mean_abs_rgb": 0.47404128086419756,
+        "center_ge8": 0.01658179012345679,
+        "center_luma_mean_delta": 0.43903207870370364
+      },
+      "all_vs_stock": {
+        "whole_ge8": 0.12839313271604938,
+        "whole_mean_abs_rgb": 3.300232767489712,
+        "center_ge8": 0.16024691358024692,
+        "center_luma_mean_delta": 3.3343368441358026
+      },
+      "all_vs_surface": {
+        "whole_ge8": 0.014097222222222223,
+        "whole_mean_abs_rgb": 0.49952739197530865,
+        "center_ge8": 0.01669753086419753,
+        "center_luma_mean_delta": 0.46268686574074075
+      }
+    },
+    {
+      "pose": "05-near-ground-contact",
+      "stock_negative_exact": true,
+      "cp_vs_stock": {
+        "whole_ge8": 0.0019560185185185184,
+        "whole_mean_abs_rgb": 0.37837512860082306,
+        "center_ge8": 0.001257716049382716,
+        "center_luma_mean_delta": 0.4171819953703703
+      },
+      "surface_vs_cp": {
+        "whole_ge8": 0.1064699074074074,
+        "whole_mean_abs_rgb": 2.34768454218107,
+        "center_ge8": 0.056419753086419756,
+        "center_luma_mean_delta": -0.6536965169753086
+      },
+      "light_vs_cp": {
+        "whole_ge8": 0.0012924382716049383,
+        "whole_mean_abs_rgb": 0.1728170010288066,
+        "center_ge8": 0.0,
+        "center_luma_mean_delta": -0.15637173919753086
+      },
+      "all_vs_stock": {
+        "whole_ge8": 0.10019483024691359,
+        "whole_mean_abs_rgb": 2.462667824074074,
+        "center_ge8": 0.05073302469135803,
+        "center_luma_mean_delta": -0.3947959722222222
+      },
+      "all_vs_surface": {
+        "whole_ge8": 0.0013271604938271606,
+        "whole_mean_abs_rgb": 0.174653420781893,
+        "center_ge8": 0.0,
+        "center_luma_mean_delta": -0.15828145061728396
+      }
+    }
+  ],
+  "png_sha256": {
+    "stock/02-west-ridge": "c3dcee49ae2f8505aae3d0835961328bff49c13acf7ffbd562af6454e9be3f66",
+    "stock/04-southwestern-talus": "1ba2031309151480d67d80d646c7d919db5b3c5c9001f133a1ae78cfe01c3fd9",
+    "stock/06-southwest-rock-snowline": "f346c340447377f889185f548f06bee3cb90f8be3b652c691919f25e18f1c42a",
+    "stock/03-bergwinkel-valley": "eb352fd33ab8df3cc926481424d8061c0f028438ba4fb5e272f0b447a75f746d",
+    "stock/04-north-forest-valley": "a2ea58d9f26fd14b7f467ba817f55ff614ae84dd76e1a7ec2c9465c32de8f35c",
+    "stock/05-near-ground-contact": "6c0ab8a824c50174af77d7628dafecbd46737eba1cfebd7cabe3e4c4400c4a08",
+    "crag-photo/02-west-ridge": "04bde797d7ae62850851b9162c4396a13abf251c5f1bc33141ebf6acc9f193f6",
+    "crag-photo/04-southwestern-talus": "29fd9b02be50dea70a39fc6c2ed0c5f9bf353b1d920ddbde0a6c82785f16d873",
+    "crag-photo/06-southwest-rock-snowline": "98dba20f10ec64822d893470c306d564445825bd8b89d9714fc394648d4d3ac5",
+    "crag-photo/03-bergwinkel-valley": "776a0223ddf27518174361ace8a07bc152448a3c31a3ff7f6959a8159355f5f7",
+    "crag-photo/04-north-forest-valley": "1bb6ebb31665d7550f4399dfce41336bd07fe08591fb98cf2acc0768e97b0a6e",
+    "crag-photo/05-near-ground-contact": "0d673ed941c0e3ffdebf7e2025f0fb96aea5f3920270b8063a4ad2c6c97a4857",
+    "surface/02-west-ridge": "a278502a339300c7b86bf1f033c0746e6a299719b1f4058e364cf0b53a39046f",
+    "surface/04-southwestern-talus": "94be460f6df145a8e01673fff1999844112d9ae47fa857ecc7c987b77ed89479",
+    "surface/06-southwest-rock-snowline": "513ce3559e84274e9ca54dfe2aed866fcaad7733fc4271277f0fa48d3d635432",
+    "surface/03-bergwinkel-valley": "5a98dc7ea7008351307ca47d216da7cd190e19f54c26984a6ebaf85d1f8a0194",
+    "surface/04-north-forest-valley": "b380d50f30e0d6ddef37b545d97dcaef0ac1d0bb7103f0f8cd65a892c855e497",
+    "surface/05-near-ground-contact": "b8295fc0e6622f5c8162f14806787bfc84b03372a643b8c7db8bd84b10df57be",
+    "lighting/02-west-ridge": "81ccff6bdf488740863df17feee8fb4c1dd9729090fe0b8689d154995a55bdd8",
+    "lighting/04-southwestern-talus": "036e24436eabd669c9ebefbccb243d37c5bcdedfed23398bd0861f7747b1e381",
+    "lighting/06-southwest-rock-snowline": "6a4b3d9462974d50b05cb5e2d9125c9a0b9407f0bda6f00e18606ebfe22d4fc7",
+    "lighting/03-bergwinkel-valley": "103a37bbb16ad46275bd961afc3786ea1379655da217273f85edc776ba253f80",
+    "lighting/04-north-forest-valley": "ce02225550f396e21782e683468b46317de65e07adc49047a3ec5b764b240f8c",
+    "lighting/05-near-ground-contact": "e56ce62f5671b56b5721b79873c8cc220303a9461fe6d1a8792384e562dac56f",
+    "all/02-west-ridge": "f89c24cbfb8e6ba66cc7c30ceb161b524c4fd50e13b561f3a699d5701293d0ab",
+    "all/04-southwestern-talus": "fca58af0997a787b76665a157b99609a4f2d8b4f978a881ace43adb74f786285",
+    "all/06-southwest-rock-snowline": "2b4017555f772e4e34b4089bc9a6a2baa4853546972d6eb0d1b21eb60bcdc2b8",
+    "all/03-bergwinkel-valley": "9c26c360352f3ff769209d54f8b00aa2d80e2143f47bfe00bd6e540dcdae61d4",
+    "all/04-north-forest-valley": "dbe6a8609854fcf789fc244e615f5b9d991989d779a23ba30e8502006c814c2f",
+    "all/05-near-ground-contact": "3b94ca943f0882a54f536d2f3d93c0ae4f676acdbd4c90d6ecd4b86a9b46f4d7",
+    "negative/02-west-ridge": "c3dcee49ae2f8505aae3d0835961328bff49c13acf7ffbd562af6454e9be3f66",
+    "negative/04-southwestern-talus": "1ba2031309151480d67d80d646c7d919db5b3c5c9001f133a1ae78cfe01c3fd9",
+    "negative/06-southwest-rock-snowline": "f346c340447377f889185f548f06bee3cb90f8be3b652c691919f25e18f1c42a",
+    "negative/03-bergwinkel-valley": "eb352fd33ab8df3cc926481424d8061c0f028438ba4fb5e272f0b447a75f746d",
+    "negative/04-north-forest-valley": "a2ea58d9f26fd14b7f467ba817f55ff614ae84dd76e1a7ec2c9465c32de8f35c",
+    "negative/05-near-ground-contact": "6c0ab8a824c50174af77d7628dafecbd46737eba1cfebd7cabe3e4c4400c4a08"
+  }
+}

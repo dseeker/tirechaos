@@ -1,0 +1,514 @@
+{
+  "snow_powder": {
+    "name": "terrain/snow_02_albedo.jpg",
+    "size": [
+      2048,
+      2048
+    ],
+    "mode": "RGB",
+    "sha256": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98",
+    "actual_encoded_rgb_median": [
+      0.6549019813537598,
+      0.6549019813537598,
+      0.6627451181411743
+    ],
+    "source_linear_luma_quantiles": [
+      0.29869282435774797,
+      0.3620238875508308,
+      0.38717504045963286,
+      0.4080088597655296,
+      0.42948237526416777
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "authored_palette_approx_luma_range_mid_source": [
+      0.2285881438873672,
+      0.37447569913255696
+    ],
+    "normal": {
+      "name": "terrain/snow_02_normal.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "sha256": "288539ee33387e91035be4dc8d10da574bf6a95c8374d33b6b1dc465c6949e8f",
+      "normal_xy_angle_deg_quantiles": [
+        5.447355270385742,
+        11.998153686523438,
+        17.466455459594727,
+        23.76747703552246,
+        35.27093505859375
+      ]
+    },
+    "roughness": {
+      "name": "terrain/snow_02_roughness.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "L",
+      "sha256": "9cfa994318ef190d4540875a166c7c745184c1a166e82271bca7c0a628f8820f",
+      "actual_map_channel_quantiles": [
+        0.7843137383460999,
+        0.7921568751335144,
+        0.7960784435272217,
+        0.8078431487083435,
+        0.8274509906768799
+      ]
+    }
+  },
+  "snow_weathered": {
+    "name": "terrain/snow_03_albedo.jpg",
+    "size": [
+      2048,
+      2048
+    ],
+    "mode": "RGB",
+    "sha256": "5ea976f2bcfaebff4b725e4ca1fc02d4ffd9f5c2f972cb7ff10473991bf390f7",
+    "actual_encoded_rgb_median": [
+      0.6549019813537598,
+      0.6470588445663452,
+      0.6352941393852234
+    ],
+    "source_linear_luma_quantiles": [
+      0.0751387655340135,
+      0.21604833323061465,
+      0.3766161132097244,
+      0.49734800931215284,
+      0.5976629631519317
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "normal": {
+      "name": "terrain/snow_03_normal.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "sha256": "b4db0799b1130a7b44eb9f8d24ce1768f144de953c1394ea30fcb3b69da1c9dc",
+      "normal_xy_angle_deg_quantiles": [
+        9.582667350769043,
+        21.57694435119629,
+        32.26414489746094,
+        44.50081253051758,
+        65.54601287841797
+      ]
+    },
+    "roughness": {
+      "name": "terrain/snow_03_roughness.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "L",
+      "sha256": "1c41e7844032c863c2661261328e9147d7dc36a4fd7b88a43f920fce01144c38",
+      "actual_map_channel_quantiles": [
+        0.8156862854957581,
+        0.8823529481887817,
+        0.95686274766922,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "rock_marble": {
+    "name": "terrain/marble_cliff_03_albedo.jpg",
+    "size": [
+      2048,
+      2048
+    ],
+    "mode": "RGB",
+    "sha256": "bfd6d3c0ccb10bd9c8d0d6a2383c678a1741603fd28df1bbc710098bebb30a28",
+    "actual_encoded_rgb_median": [
+      0.6196078658103943,
+      0.4941176474094391,
+      0.3490196168422699
+    ],
+    "source_linear_luma_quantiles": [
+      0.08643975613452494,
+      0.15816418050080536,
+      0.22878927595317364,
+      0.3072636557668447,
+      0.4294088291287422
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "authored_palette_approx_luma_range_mid_source": [
+      0.05808319106478409,
+      0.13505522475226223
+    ],
+    "normal": {
+      "name": "terrain/marble_cliff_03_normal.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "sha256": "205321bb1e4c02b5aeed946354f49549d5731b04d6b04c90c88831c9ff20f5a1",
+      "normal_xy_angle_deg_quantiles": [
+        4.939058303833008,
+        12.118916511535645,
+        20.53622817993164,
+        33.79146957397461,
+        58.54069519042969
+      ]
+    },
+    "roughness": {
+      "name": "terrain/marble_cliff_03_roughness.jpg",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "L",
+      "sha256": "bba3c0183f4e63613d5c1de08be8c794b68c1e5a993ae1333292b8cf755f36df",
+      "actual_map_channel_quantiles": [
+        0.8196078538894653,
+        0.8470588326454163,
+        0.8705882430076599,
+        0.8941176533699036,
+        0.929411768913269
+      ]
+    }
+  },
+  "rock_layered": {
+    "name": "elevation/dolomite_survey_wall/rock038_color_height.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA",
+    "sha256": "44c1b1db3979eb054994dccca7871a2e0c0dfc67c2bd11f17ec5c00d49a9838b",
+    "actual_encoded_rgb_median": [
+      0.4588235318660736,
+      0.43529412150382996,
+      0.364705890417099
+    ],
+    "source_linear_luma_quantiles": [
+      0.03174472845382988,
+      0.08316344589740038,
+      0.1587205745756626,
+      0.21676531635820867,
+      0.28844879606962204
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "authored_palette_approx_luma_range_mid_source": [
+      0.04029470970867261,
+      0.09369339005431195
+    ],
+    "normal": {
+      "name": "elevation/dolomite_survey_wall/rock038_surface.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "fd14007a938b2c704b5833c9008afb39135ed2847388a0d066bbe8da0661bda3",
+      "normal_xy_angle_deg_quantiles": [
+        4.8561906814575195,
+        12.853590965270996,
+        23.53729248046875,
+        42.04959487915039,
+        75.22151184082031
+      ],
+      "packed_roughness_quantiles": [
+        0.5098039507865906,
+        0.658823549747467,
+        0.7254902124404907,
+        0.7647058963775635,
+        0.8039215803146362
+      ],
+      "packed_ao_quantiles": [
+        0.8705882430076599,
+        0.9137254953384399,
+        0.9372549057006836,
+        0.95686274766922,
+        0.9764705896377563
+      ]
+    }
+  },
+  "grass": {
+    "name": "terrain/short_grass_albedo.jpg",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "5fd8edc1a04e2b9b093229dd0ec41f29668dda9fc698f6610b12cdd83b7690cb",
+    "actual_encoded_rgb_median": [
+      0.3960784375667572,
+      0.5176470875740051,
+      0.16078431904315948
+    ],
+    "source_linear_luma_quantiles": [
+      0.114566770831123,
+      0.1592596569996327,
+      0.19450021502971648,
+      0.23318204096108675,
+      0.29944443973302837
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "normal": {
+      "name": "terrain/short_grass_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "f89e3a1701511d379a9772774ec6b9d7b7ccf3e944fdcc2b98c09dee4cfd804f",
+      "normal_xy_angle_deg_quantiles": [
+        2.0350794792175293,
+        4.8561906814575195,
+        7.708797931671143,
+        11.35803508758545,
+        18.475297927856445
+      ]
+    },
+    "roughness": {
+      "name": "terrain/short_grass_roughness.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "L",
+      "sha256": "04ca3a66eee6105cac9754ac773ffd4ee63ca2222984554c4c04b0cdca80da26",
+      "actual_map_channel_quantiles": [
+        0.5411764979362488,
+        0.6431372761726379,
+        0.7176470756530762,
+        0.7607843279838562,
+        0.8235294222831726
+      ]
+    }
+  },
+  "rooftop_slate": {
+    "name": "terrain/alpine_architecture/slate_albedo.jpg",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9",
+    "actual_encoded_rgb_median": [
+      0.43921568989753723,
+      0.4313725531101227,
+      0.4117647111415863
+    ],
+    "source_linear_luma_quantiles": [
+      0.0747444040223956,
+      0.1408742312580347,
+      0.15703798726797102,
+      0.17841437454819678,
+      0.2553314096033573
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "normal": {
+      "name": "terrain/alpine_architecture/slate_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d",
+      "normal_xy_angle_deg_quantiles": [
+        4.326094627380371,
+        7.015425205230713,
+        9.277376174926758,
+        12.50798511505127,
+        28.33692741394043
+      ]
+    },
+    "roughness": {
+      "name": "terrain/alpine_architecture/slate_roughness.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "L",
+      "sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f",
+      "actual_map_channel_quantiles": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "roof_terracotta": {
+    "name": "terrain/alpine_architecture/terracotta_albedo.jpg",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "1b30c1f0a9d3f761afb1354d95b36990fc670fac5f811889af8cb2ab682c8e66",
+    "actual_encoded_rgb_median": [
+      0.6941176652908325,
+      0.572549045085907,
+      0.43529412150382996
+    ],
+    "source_linear_luma_quantiles": [
+      0.11575653672218322,
+      0.22744482342153788,
+      0.313337346214056,
+      0.39125173559784887,
+      0.47030359693169593
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "normal": {
+      "name": "terrain/alpine_architecture/terracotta_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "1eb4e911e3d1b38c7c3b06bdecb6fde5f9646dca5498caf67ffa651cb6cb8d8c",
+      "normal_xy_angle_deg_quantiles": [
+        3.4975218772888184,
+        7.187802791595459,
+        13.99311637878418,
+        23.12051010131836,
+        37.44192886352539
+      ]
+    },
+    "roughness": {
+      "name": "terrain/alpine_architecture/terracotta_roughness.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "L",
+      "sha256": "b4e832d544fb663728128fe178919d1c9be4d937236d8e8d3f7669a8b896e86c",
+      "actual_map_channel_quantiles": [
+        0.47058823704719543,
+        0.572549045085907,
+        0.686274528503418,
+        0.7764706015586853,
+        0.8549019694328308
+      ]
+    }
+  },
+  "plaster": {
+    "name": "terrain/alpine_architecture/plaster_albedo.jpg",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "8d3b209ec5bbcee3db7a883c6c2eee982b7c18a268e6f43766ee540c7c28ebcb",
+    "actual_encoded_rgb_median": [
+      0.48627451062202454,
+      0.4431372582912445,
+      0.34117648005485535
+    ],
+    "source_linear_luma_quantiles": [
+      0.09913040906488896,
+      0.139098469568789,
+      0.16891498900651933,
+      0.2018540843144059,
+      0.25830846969783305
+    ],
+    "alpha_visible_fraction": 1.0,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "normal": {
+      "name": "terrain/alpine_architecture/plaster_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "f9d15f0adb27a3cbcffe11bea7a14d486d036b0251e01ec24c3ca0ae05aef54b",
+      "normal_xy_angle_deg_quantiles": [
+        3.5549304485321045,
+        5.447355270385742,
+        6.439821720123291,
+        7.708792686462402,
+        10.0853271484375
+      ]
+    },
+    "roughness": {
+      "name": "terrain/alpine_architecture/plaster_roughness.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "L",
+      "sha256": "459ab1eec7395a4617b4e043760be51eaac87828aae8816b6bf2c6030907225a",
+      "actual_map_channel_quantiles": [
+        0.6470588445663452,
+        0.7607843279838562,
+        0.8313725590705872,
+        0.8941176533699036,
+        0.9607843160629272
+      ]
+    }
+  },
+  "spruce_needles": {
+    "name": "models/mature_spruce/spruce_lod1_needles_color.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA",
+    "sha256": "35ee2f6c63946451b64b3fcd261726def264a1e17cd388fca2deabb95c99ad27",
+    "actual_encoded_rgb_median": [
+      0.125490203499794,
+      0.21176470816135406,
+      0.11764705926179886
+    ],
+    "source_linear_luma_quantiles": [
+      0.025499753437936305,
+      0.02950476311147213,
+      0.031584037942625584,
+      0.035392900863289826,
+      0.12737668520957232
+    ],
+    "alpha_visible_fraction": 0.2479562759399414,
+    "scope": "decoded source texture, no actual rendered albedo claim",
+    "normal": {
+      "name": "models/mature_spruce/spruce_lod1_needles_normal.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "8d739fe7bfe358f09f5b720798b5afba96dc31732b80c192b56ff25a5f725431",
+      "normal_xy_angle_deg_quantiles": [
+        4.326094627380371,
+        10.367743492126465,
+        16.546499252319336,
+        24.119070053100586,
+        38.48844528198242
+      ]
+    }
+  },
+  "spruce_atlas": {
+    "name": "models/mature_spruce/spruce_actual_impostor.png",
+    "size": [
+      512,
+      256
+    ],
+    "mode": "RGBA",
+    "sha256": "2e86a27bd5488db87e2e494142e1f49135cfc26c362adedd3f5a20261ceb5de3",
+    "actual_encoded_rgb_median": [
+      0.16078431904315948,
+      0.24313725531101227,
+      0.12941177189350128
+    ],
+    "source_linear_luma_quantiles": [
+      0.031639315896108744,
+      0.03578991664107889,
+      0.04014111357089132,
+      0.05074294143915176,
+      0.08961322005722674
+    ],
+    "alpha_visible_fraction": 0.287841796875,
+    "scope": "decoded source texture, no actual rendered albedo claim"
+  }
+}
