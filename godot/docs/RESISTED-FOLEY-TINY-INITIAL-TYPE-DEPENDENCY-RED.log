@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Could not find type "MountainWorld" in the current scope.
+          at: GDScript::reload (res://scripts/descent_audio.gd:265)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "distance" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/descent_audio.gd:272)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "distance" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/descent_audio.gd:277)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://scripts/resisted_impact_foley_review.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://fixture.gd:0)
+ERROR: Failed to load script "res://fixture.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+PASS actual default-off typed registry definition
+PASS actual sixteen stable settings and absent preference false
+PASS actual invalid saved type fallback false
+PASS actual explicit positive flag
+PASS actual explicit negative wins
+PASS actual session resolved flag and saved choice
+PASS actual startup latch cannot change live session
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: run (res://fixture.gd:24)
+          GDScript backtrace (most recent call first):
+              [0] run (res://fixture.gd:24)

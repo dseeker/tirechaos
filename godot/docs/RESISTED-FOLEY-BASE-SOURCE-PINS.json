@@ -1,0 +1,12 @@
+{
+  "source": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+  "exact_base_blobs": {
+    "scripts/descent_audio.gd": "44040c3fe70de4e19d74c23e65495e7eaa418618",
+    "scripts/route_ring_sound.gd": "e393cb6f829b61a53c0ddeb0d928b8d61136670b",
+    "scripts/career_hit_ledger.gd": "ccf7a1775ed74d52e4d66516ba66246e75848bef",
+    "scripts/descent_target.gd": "c52a76915717267de9485ce55c6d975e1edbacdb",
+    "scripts/descent.gd": "9a92af73ade86075c72f2dc5c386e30392e5372a",
+    "scripts/experimental_features.gd": "b285106250d572b8c116ffd0e15dffd77fa87626",
+    "tests/experimental_features_native_qa.gd": "6b55e9d489b001abc0585ee47a6b40e8ed05e7c5"
+  }
+}

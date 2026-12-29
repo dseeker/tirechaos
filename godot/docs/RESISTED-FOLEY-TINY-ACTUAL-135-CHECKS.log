@@ -1,0 +1,181 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (7 steps)
+[   0% ] update_scripts_classes | CareerHitLedger
+[  12% ] update_scripts_classes | DescentAudio
+[  25% ] update_scripts_classes | ExperimentalFeatures
+[  37% ] update_scripts_classes | MountainWorld
+[  50% ] update_scripts_classes | 
+[  62% ] update_scripts_classes | 
+[  75% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+
+ACTUAL FIXTURE ARM absent
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual default-off typed registry definition
+PASS actual sixteen stable settings and absent preference false
+PASS actual invalid saved type fallback false
+PASS actual explicit positive flag
+PASS actual explicit negative wins
+PASS actual session resolved flag and saved choice
+PASS actual startup latch cannot change live session
+PASS actual unique accepted physical-ledger fixture toy-contact-0
+PASS actual existing audio counter toy-contact-0
+PASS actual disabled helper emits no cue toy-contact-0
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-1
+PASS actual existing audio counter toy-contact-1
+PASS actual disabled helper emits no cue toy-contact-1
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-2
+PASS actual existing audio counter toy-contact-2
+PASS actual disabled helper emits no cue toy-contact-2
+PASS actual duplicate ledger rejects + no new audio request
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS missing actual material sample cannot fake audio counter
+PASS actual source ledger remains unique and unfractured
+RESISTED FOLEY REVIEW FIXTURE 27/27 failures=0 active=false
+ACTUAL FIXTURE ARM saved-off
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual default-off typed registry definition
+PASS actual sixteen stable settings and absent preference false
+PASS actual invalid saved type fallback false
+PASS actual explicit positive flag
+PASS actual explicit negative wins
+PASS actual session resolved flag and saved choice
+PASS actual startup latch cannot change live session
+PASS actual unique accepted physical-ledger fixture toy-contact-0
+PASS actual existing audio counter toy-contact-0
+PASS actual disabled helper emits no cue toy-contact-0
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-1
+PASS actual existing audio counter toy-contact-1
+PASS actual disabled helper emits no cue toy-contact-1
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-2
+PASS actual existing audio counter toy-contact-2
+PASS actual disabled helper emits no cue toy-contact-2
+PASS actual duplicate ledger rejects + no new audio request
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS missing actual material sample cannot fake audio counter
+PASS actual source ledger remains unique and unfractured
+RESISTED FOLEY REVIEW FIXTURE 27/27 failures=0 active=false
+ACTUAL FIXTURE ARM saved-on
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual default-off typed registry definition
+PASS actual sixteen stable settings and absent preference false
+PASS actual invalid saved type fallback false
+PASS actual explicit positive flag
+PASS actual explicit negative wins
+PASS actual session resolved flag and saved choice
+PASS actual startup latch cannot change live session
+PASS actual unique accepted physical-ledger fixture toy-contact-0
+PASS actual existing audio counter toy-contact-0
+PASS actual material-specific attenuated single cue toy-contact-0
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-1
+PASS actual existing audio counter toy-contact-1
+PASS actual material-specific attenuated single cue toy-contact-1
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-2
+PASS actual existing audio counter toy-contact-2
+PASS actual material-specific attenuated single cue toy-contact-2
+PASS actual duplicate ledger rejects + no new audio request
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS missing actual material sample cannot fake audio counter
+PASS actual source ledger remains unique and unfractured
+RESISTED FOLEY REVIEW FIXTURE 27/27 failures=0 active=true
+ACTUAL FIXTURE ARM explicit-positive
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual default-off typed registry definition
+PASS actual sixteen stable settings and absent preference false
+PASS actual invalid saved type fallback false
+PASS actual explicit positive flag
+PASS actual explicit negative wins
+PASS actual session resolved flag and saved choice
+PASS actual startup latch cannot change live session
+PASS actual unique accepted physical-ledger fixture toy-contact-0
+PASS actual existing audio counter toy-contact-0
+PASS actual material-specific attenuated single cue toy-contact-0
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-1
+PASS actual existing audio counter toy-contact-1
+PASS actual material-specific attenuated single cue toy-contact-1
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-2
+PASS actual existing audio counter toy-contact-2
+PASS actual material-specific attenuated single cue toy-contact-2
+PASS actual duplicate ledger rejects + no new audio request
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS missing actual material sample cannot fake audio counter
+PASS actual source ledger remains unique and unfractured
+RESISTED FOLEY REVIEW FIXTURE 27/27 failures=0 active=true
+ACTUAL FIXTURE ARM explicit-both-negative
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS actual default-off typed registry definition
+PASS actual sixteen stable settings and absent preference false
+PASS actual invalid saved type fallback false
+PASS actual explicit positive flag
+PASS actual explicit negative wins
+PASS actual session resolved flag and saved choice
+PASS actual startup latch cannot change live session
+PASS actual unique accepted physical-ledger fixture toy-contact-0
+PASS actual existing audio counter toy-contact-0
+PASS actual disabled helper emits no cue toy-contact-0
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-1
+PASS actual existing audio counter toy-contact-1
+PASS actual disabled helper emits no cue toy-contact-1
+PASS actual duplicate ledger rejects + no new audio request
+PASS actual unique accepted physical-ledger fixture toy-contact-2
+PASS actual existing audio counter toy-contact-2
+PASS actual disabled helper emits no cue toy-contact-2
+PASS actual duplicate ledger rejects + no new audio request
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS invalid non-wildlife contact cannot request audio
+PASS missing actual material sample cannot fake audio counter
+PASS actual source ledger remains unique and unfractured
+RESISTED FOLEY REVIEW FIXTURE 27/27 failures=0 active=false
