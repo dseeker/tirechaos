@@ -41,3 +41,34 @@ Record each arm's actual trace/body clearance; no native or visual acceptance
 until actual positive source physical test and later real native pixels.
 
 This is not a patch to formal v0.4.6 or a means to relabel rejected footage.
+
+## Actual source candidate physical outcome
+
+Source candidate `24072c574a64d13fb476911e8216e68d601418fa` independently
+verified 3648 tracked Godot bytes plus exact new helpers after cached actual
+Godot 4.8 incremental import; no script errors. Three actual Jolt route
+arms (stock, opt-in, positive+explicit-negative) each 9/9 checks, 150
+observed frames. Stock/negative reproduced 129 resident fallthrough frames
+and min clearance −95.717665m for Fragment_3; actual sampled full input,
+primary body pose/velocity, panel pose/velocity, score and hit rows exactly
+identical. Contact-monitor reported up to one frame per-panel difference
+(709/710 total), not claimed diagnostic identity.
+
+Positive: four panels initial bounded lift 11.77–16.77mm from 8/8 actual
+resident collider support rays each, remaining two free and unchanged. All
+six zero fallthrough frames and positive minimum center clearance; the
+previously lost Fragment_3 min+2.846mm, 140 actual terrain-contact frames,
+2.253m actual trajectory. Positive source total terrain contacts602.
+Full initial, first named hit (27.47477m/s, 4.38242Ns actual solver
+manifold) and parent release ledgers bit-identical disregarding wall-clock
+and opt-in diagnostics; original mass/velocity/spin/energy/momentum/score
+unchanged. All150 score/hit snapshots equal. Natural downstream solver
+motion differs only after source first hit/fragment release (tick46;
+first difference47), max source tire path delta0.305m and velocity
+delta0.231m/s in5sec, not forced parity because repositioned physical
+fragments can actually contact other bodies.
+
+Immutable raw ZIP SHA256
+`b1f097190139902175f1b365d7d096e01a4ca982e0395358bd6386a86a519beb`.
+This physical test provides no actual native artistic acceptance, no
+formal v0.4.6 source change, and no default promotion.
