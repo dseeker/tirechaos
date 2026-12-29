@@ -17,12 +17,14 @@ def load(root,arm,revision,physics_only):
     assert q['revision']==revision and q['arm']==arm and q['physics_only']==physics_only and q['verdict']=='PASS' and not q['errors']
     assert q['actual_flags']==([True]*3 if arm=='solid' else [False]*3)
     assert q['initial']['natural_launch'] and q['initial']['tire_id']=='child_bike'
+    lane=q['initial']['source_ready_lane'];assert math.isclose(lane['legal_aim_degrees'],25.,abs_tol=1e-4) and lane['actual_target_shape_sweep_m']==15. and lane['cast_safe']>=.999 and lane['cast_unsafe']>=.999
     rows=q['physical_rows'];assert len(rows)==48 and [r['physical']['frame'] for r in rows]==list(range(48))
     assert [json.loads(l) for l in (root/'rows.jsonl').read_text().splitlines()]==rows
     assert all(r['physical']['state']=='RUNNING' for r in rows)
     trigger=q['actual_contact_trigger'];assert 1<=trigger<37
     qualifying=lambda r:r['physical']['contact'] and r['physical']['contact']['kind'] in ('GRASS','DIRT','MUD') and r['physical']['contact']['speed']>=5 and r['physical']['contact']['impulse_ns']>0
     pairs=[i for i in range(1,len(rows)) if qualifying(rows[i-1]) and qualifying(rows[i]) and not rows[i]['physical']['hit_ids']]
+    assert all(not r['physical']['hit_ids'] for r in rows[trigger:trigger+12]),'actual grounded window target confound'
     assert pairs and pairs[0]==trigger,'actual ground window must be selected by predeclared physical criterion, not effects'
     images={};evidence={}
     if physics_only:

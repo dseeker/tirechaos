@@ -55,6 +55,23 @@ func setup_camera(contact:Dictionary)->bool:
 			var optics:=g.world.exposure.duplicate() as CameraAttributesPhysical;optics.frustum_near=.04;optics.frustum_far=4000.;optics.frustum_focal_length=12./tan(deg_to_rad(78.*.5));optics.frustum_focus_distance=eye.distance_to(target);inspect.attributes=optics
 	inspect.global_position=eye;inspect.look_at(target);inspect.make_current()
 	return root.get_camera_3d()==inspect and inspect.is_position_in_frustum(p0)
+func source_ready_lane()->Dictionary:
+	# Actual prelaunch UI aim, no pose or solver injection. The previous
+	# straight lane physically hit B0-LIGHT-01 during the rolling window.
+	# Check the actual target-layer swept tire along the legal side heading.
+	var collider:CollisionShape3D
+	for child in g.tire.get_children():
+		if child is CollisionShape3D:collider=child;break
+	if not is_instance_valid(collider):return {}
+	var p:Vector3=g.tire.global_position
+	var direction:=Vector3(cos(g.aim),0.,sin(g.aim)).slide(g.world.normal_at(p.x,p.z)).normalized()
+	var q:=PhysicsShapeQueryParameters3D.new();q.shape=collider.shape;q.transform=collider.global_transform;q.collision_mask=2;q.exclude=[g.tire.get_rid()]
+	var space:PhysicsDirectSpaceState3D=g.world.get_world_3d().direct_space_state
+	if not space.intersect_shape(q,4).is_empty():return {}
+	q.motion=direction*15.
+	var cast:PackedFloat32Array=space.cast_motion(q)
+	if cast.size()!=2 or cast[0]<.999 or cast[1]<.999:return {}
+	return {"legal_aim_degrees":rad_to_deg(g.aim),"direction":vec(direction),"target_layer":2,"actual_target_shape_sweep_m":15.,"cast_safe":cast[0],"cast_unsafe":cast[1]}
 func actual_rolling()->Dictionary:
 	var out:Dictionary={"stock_dust":g.terrain_fx.rolling_dust_snapshot(),"textured":g.terrain_fx.textured_snapshot(),"pools":[]}
 	var sprites:Node3D=g.terrain_fx.surface_sprites
@@ -104,8 +121,11 @@ func run()->void:
 	if not need(SurfaceParticleAtlas.enabled()==expected and ImpactContactAtlas.enabled()==expected and MaterialShardFX.enabled()==expected,"actual independent flag arm"):report(2);return
 	g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);await ticks(7)
 	g.career.read_only=true;g.slow_enabled=false;g.camera.manual=DescentCamera.Shot.SKATE;g.power_slider.value=g.power_slider.max_value
+	g.aim_slider.value=25.;await ticks(2)
 	if not need(g.state=="READY" and g.career.selected_id=="child_bike" and g.stage_score==0 and g.career_hits.hits.is_empty() and g.trace.file!=null,"actual fresh legal child READY no hit/score/teleport"):report(3);return
-	initial={"position":vec(g.tire.global_position),"mass":g.tire.mass,"tire_id":g.career.selected_id,"power":g.power_slider.value,"aim":g.aim,"stage":g.biome,"natural_launch":true}
+	var lane:=source_ready_lane()
+	if not need(not lane.is_empty() and is_equal_approx(rad_to_deg(g.aim),25.),"actual legal side heading with clear ready target-layer sweep"):report(3);return
+	initial={"source_ready_lane":lane,"position":vec(g.tire.global_position),"mass":g.tire.mass,"tire_id":g.career.selected_id,"power":g.power_slider.value,"aim":g.aim,"stage":g.biome,"natural_launch":true}
 	g.launch();await ticks(2)
 	if not need(g.state=="RUNNING","actual ordinary legal launch"):report(3);return
 	var last_contact:Dictionary={}
@@ -123,6 +143,7 @@ func run()->void:
 			if not physics_only:RenderingServer.render_loop_enabled=true
 		var rendered:bool=not physics_only and trigger>=0 and frame>=trigger and frame<=trigger+11
 		var before:Dictionary=physical(frame,m)
+		if trigger>=0 and frame<=trigger+11 and not need(g.career_hits.hits.is_empty(),"grounded rolling window no target hit, including headless"):break
 		if rendered:
 			if not need(setup_camera(last_contact),"actual grounded inspection camera unobstructed / tire framed"):break
 			await RenderingServer.frame_post_draw;last_draw=frame
