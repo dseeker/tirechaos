@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Independent native image/clock/real-event verifier. Not editorial review."""
+import argparse, hashlib, json, math, re, sys
+from pathlib import Path
+from PIL import Image
+
+def need(ok, what):
+    if not ok: raise ValueError(what)
+
+def sha(p):
+    h=hashlib.sha256()
+    with p.open('rb') as f:
+        while block:=f.read(1024*1024): h.update(block)
+    return h.hexdigest()
+
+def safe_file(base,name):
+    need(type(name) is str and re.fullmatch(r'[A-Za-z0-9_./-]+',name) and not Path(name).is_absolute(),'unsafe filename')
+    raw=base/name; p=raw.resolve(); need(p.is_relative_to(base.resolve()) and p.is_file() and not raw.is_symlink(),'missing or escaped raw file')
+    return p
+
+def validate(path,tag,source,device):
+    d=json.loads(path.read_text()); base=path.parent
+    need(d.get('format')==1 and d.get('source_commit')==source and d.get('release_tag')==tag,'wrong exact release identity')
+    need(d.get('technical_gate_passed') is True and d.get('editorial_accepted') is False,'native gate red or illicit editorial self-acceptance')
+    need(d.get('renderer')=='forward_plus' and d.get('driver')=='vulkan' and d.get('adapter'),'actual native renderer missing')
+    if device=='software':need(re.search(r'llvmpipe|lavapipe',d['adapter'],re.I),'actual software adapter missing')
+    need(d.get('engine','').startswith('4.8') and d.get('fps')==30 and d.get('frame_size')==[1280,720],'wrong engine/native frame schedule')
+    need(d.get('availability')=='released' and d.get('staged') is True and len(d.get('initial_pose',[]))==4 and len(d.get('initial_velocity',[]))==3,'actual staged initial witness missing')
+    for key in ('quality','scene','world','tire','camera'):need(type(d.get(key)) is str and d[key],f'missing actual setting {key}')
+    need(type(d.get('seed')) is int and '--v04-world-preview' in d.get('flags',[]) and '--baseline-world-preview' not in d['flags'],'wrong source release settings')
+    fs=d['frames']; need(len(fs)==150,'incomplete frame sequence'); unique=set(); prev=None
+    for i,r in enumerate(fs):
+        need(r.get('index')==i and type(r.get('physics_tick')) is int and type(r.get('process_frame')) is int,'missing exact frame/tick IDs')
+        if prev is not None:need(r['physics_tick']-prev['physics_tick']==4 and r['process_frame']-prev['process_frame']==1,'not actual 4-tick consecutive frame cadence')
+        prev=r
+        p=safe_file(base,r['path']);need(p.name==f'frame_{i:04d}.png' and sha(p)==r['sha256'],'raw frame byte hash mismatch')
+        with Image.open(p) as im:need(im.format=='PNG' and im.size==(1280,720),'wrong raw PNG size');im.verify()
+        with Image.open(p) as im:im.load()
+        unique.add(r['sha256']);need(r.get('draw_calls',0)>0 and r.get('primitives',0)>0 and r.get('actual_framebuffer')==[1280,720],'missing actual native draw evidence')
+        need(len(r.get('camera_pose',[]))==4 and all(len(v)==3 and all(type(x) in (int,float) and math.isfinite(x) for x in v) for v in r['camera_pose']),'invalid actual camera pose')
+    need(len(unique)>=147,'substantial duplicate raw images')
+    diag=d.get('diagnostics',{}); need(diag.get('headless_route_only') is False and not diag.get('errors'),'headless or rejected native result')
+    c=diag.get('actual_capture_clock',{}); rows=c.get('frame_rows',[]);warm=c.get('warmup_rows',[])
+    need(c.get('actual_physics_ticks')==600 and abs(c.get('actual_unscaled_total',0)-5)<.002 and c.get('warmup_consecutive',0)>=3 and len(rows)==150 and 4<=len(warm)<=12,'actual 5s/600 tick clock witness missing')
+    prev=warm[-1]; elapsed=0.0
+    for a,b in zip(rows,fs):
+        need(a.get('accepted') is True and a.get('valid_process') is True and a['physics_tick']==a['post_physics_tick']==b['physics_tick'] and a['process_frame']==a['post_process_frame']==b['process_frame'],'clock/frame postdraw mismatch')
+        need(a['process_frame']-prev['process_frame']==1 and a['physics_tick']-prev['physics_tick']==4 and a['physics_advance']==4 and a['process_advance']==1,'clock IDs/advances inconsistent')
+        need(abs(a['actual_unscaled_delta']-1/30)<.002 and abs(a['actual_scaled_delta']-a['actual_unscaled_delta']*a['actual_step_scale'])<1e-8 and abs(a['actual_step_scale']-prev['actual_time_scale_after'])<1e-8,'clock scale/delta mismatch')
+        need(abs(a['actual_time_scale_after']-b['time_scale'])<1e-8,'actual time-scale mismatch');elapsed+=a['actual_unscaled_delta'];prev=a
+    need(abs(elapsed-5)<.002,'measured actual raw sequence is not 5 seconds')
+    tr=d['trace']; trace=safe_file(base,tr['path']);need(sha(trace)==tr['sha256'],'real trace hash mismatch')
+    events=[json.loads(line) for line in trace.read_text().splitlines() if line.strip()]
+    need(events and all(x['seq']==i+1 for i,x in enumerate(events)),'invalid actual trace sequence')
+    session=events[0];need(session['event']=='session_start' and session['data']['renderer']=='forward_plus' and session['data']['engine']==d['engine'] and session['data']['physics_hz']==120,'real native session mismatch')
+    q=d['event']; matches=[x for x in events if x['seq']==q['seq'] and x['physics_tick']==q['physics_tick'] and x['event']==q['name']]
+    need(len(matches)==1 and fs[0]['physics_tick']<=q['physics_tick']<=fs[-1]['physics_tick'] and matches[0]['data'],'qualified event absent from actual native take window')
+    e=matches[0]['data']; take=d['expected_class']
+    need(take=='everest-impact' and q['name']=='physical_target_hit' and e.get('id')=='EVEREST-TARGET-1474' and e.get('source')=='tire' and e.get('speed_mps',0)>=25 and e.get('normal_impulse_ns',0)>0,'not actual named high-speed solver impact')
+    full=sum(x['observation']['full_frame'] and x['observation']['line_clear'] for x in fs)
+    close=sum(.12<=x['observation']['height_ratio']<=.9 for x in fs)
+    pairs=sum(x['observation']['full_frame'] and x['observation']['line_clear'] and x['observation'].get('target',{}).get('visible_projected',False) and abs(x['physics_tick']-q['physics_tick'])<=72 for x in fs)
+    need(full>=113 and close>=75 and pairs>=5,'actual whole-tire/target framing gates not met')
+    return {'pass':True,'source_commit':source,'release_tag':tag,'take':take,'actual_pngs':len(fs),'unique_pngs':len(unique),'actual_ticks':600,'event':q,'full_clear_subject_frames':full,'close_frames':close,'projected_pair_near_impact':pairs,'editorial_accepted':False}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--capture',type=Path,required=True);p.add_argument('--tag',required=True);p.add_argument('--commit',required=True);p.add_argument('--device',choices=['software','current'],required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+    try:r=validate(a.capture,a.tag,a.commit,a.device)
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError) as e:r={'pass':False,'error':str(e),'editorial_accepted':False}
+    a.out.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r));return 0 if r['pass'] else 1
+
+if __name__=='__main__':sys.exit(main())
