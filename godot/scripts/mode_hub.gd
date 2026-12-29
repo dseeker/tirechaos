@@ -128,6 +128,18 @@ func _ready() -> void:
 	footer_controls=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
 	footer_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	footer.add_child(footer_controls)
+	if TouchFirstProfile.developer_entry_requested():
+		var dev_code:=Button.new()
+		dev_code.name="TouchDeveloperCodeEntry"
+		dev_code.text="DEV TEST CODE"
+		dev_code.custom_minimum_size=Vector2(144,44)
+		dev_code.add_theme_font_override("font",display_font)
+		dev_code.add_theme_font_size_override("font_size",18)
+		_skin_return(dev_code)
+		dev_code.pressed.connect(func():
+			var nav:Variant=get_node_or_null("/root/ModeNavigation")
+			if is_instance_valid(nav):nav.request_touch_developer_code())
+		footer.add_child(dev_code)
 	footer.add_child(_label("%d MODES  /  LOCAL RECORDS"%MODES.size(),14,COPPER,true))
 	_link_focus()
 	resized.connect(_responsive_layout)

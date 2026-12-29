@@ -94,22 +94,45 @@ func _other_modal_visible()->bool:
 			if is_instance_valid(panel) and panel is Control and panel.visible:return true
 	return false
 
-func _developer_code_surface()->bool:
-	# Never intercept text entry, gameplay keys, settings or unrelated modals.
+func _developer_authorized_surface()->bool:
 	if pending_scene_change:return false
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible:return false
 	var scene:=get_tree().current_scene
 	if not is_instance_valid(scene):return false
-	var focus:=get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:return false
-	if focus is OptionButton and focus.get_popup().visible:return false
 	if menu_open and is_instance_valid(hub) and hub.visible:return true
 	for key in ["mode_hub","career_panel","garage_panel"]:
 		if key in scene:
 			var panel:Variant=scene.get(key)
 			if is_instance_valid(panel) and panel is Control and panel.visible:return true
 	return false
+
+func _developer_code_surface()->bool:
+	# Never intercept text entry, gameplay keys, settings or unrelated modals.
+	if not _developer_authorized_surface():return false
+	var focus:=get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:return false
+	if focus is OptionButton and focus.get_popup().visible:return false
+	return true
+
+func touch_developer_surface()->bool:
+	return TouchFirstProfile.developer_entry_requested() and is_instance_valid(touch_review) and _developer_authorized_surface()
+
+func request_touch_developer_code()->void:
+	if touch_developer_surface() and _developer_code_surface():touch_review.open_developer_code()
+
+func submit_touch_developer_code(code:String)->bool:
+	# A visible actual touch code sheet and the same underlying authorized
+	# menu/garage are both required. User text must match the existing code.
+	if not touch_developer_surface() or not touch_review.developer_sheet_open():return false
+	if code.length()!=DevSession.CODE.length() or code.to_upper()!=DevSession.CODE:return false
+	_request_developer_switch()
+	return true
+
+func _request_developer_switch()->void:
+	pending_scene_change=true
+	DevSession.enabled=not DevSession.enabled
+	_switch_developer_mode.call_deferred()
 
 func _developer_key(event:InputEventKey)->bool:
 	if not _developer_code_surface() or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
@@ -120,9 +143,7 @@ func _developer_key(event:InputEventKey)->bool:
 	if event.keycode==KEY_SHIFT:return false
 	var letter:=String.chr(key) if key>0 else ""
 	if developer_code.feed(letter,Time.get_ticks_msec()):
-		pending_scene_change=true
-		DevSession.enabled=not DevSession.enabled
-		_switch_developer_mode.call_deferred()
+		_request_developer_switch()
 		return true
 	# Matching prefixes are consumed only on the approved menu/garage surface.
 	return not developer_code.prefix.is_empty()
@@ -181,6 +202,9 @@ func _input(event:InputEvent)->void:
 	if is_instance_valid(controller_menu) and controller_menu.handle(self,event):
 		get_viewport().set_input_as_handled();return
 	if not event is InputEventKey or not event.pressed or event.echo:return
+	if is_instance_valid(touch_review) and touch_review.developer_sheet_open() and event.keycode in [KEY_ESCAPE,KEY_F8]:
+		touch_review.close_developer_code()
+		get_viewport().set_input_as_handled();return
 	if _developer_key(event):
 		get_viewport().set_input_as_handled()
 		return

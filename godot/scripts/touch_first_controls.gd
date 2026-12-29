@@ -31,6 +31,10 @@ var _choice_modal_id:=""
 var _actions_modal_id:=""
 var _choice_scene:WeakRef
 var _actions:ColorRect
+var _developer_sheet:ColorRect
+var _developer_field:LineEdit
+var _developer_status:Label
+var _developer_modal_id:=""
 var _action_toggle:Button
 var _registered:=0
 var _completed:=0
@@ -129,7 +133,14 @@ func _apply_minimum(control:Control,original:Vector2)->void:
 	control.custom_minimum_size=Vector2(maxf(original.x,extent),maxf(original.y,extent))
 
 func _resize_boundary()->void:
-	_boundary()
+	# Native keyboard / Web visual viewport resizing must not discard the
+	# actual user's text. Cancel gestures, retain the same authorized code
+	# sheet; scene/focus/modal boundaries still close it.
+	_cancel()
+	_cancel_world()
+	_blocked_fingers.clear()
+	_close_choices()
+	_close_actions()
 	_target_metrics=TouchFirstProfile.target_metrics(self)
 	for id in _minimum_controls.keys():
 		var entry:Dictionary=_minimum_controls[id]
@@ -146,6 +157,7 @@ func _boundary()->void:
 		if not is_instance_valid(entry.ref.get_ref()):_minimum_controls.erase(id)
 	_close_choices()
 	_close_actions()
+	close_developer_code()
 
 func _ref(value:WeakRef)->Variant:
 	return value.get_ref() if value!=null else null
@@ -182,6 +194,7 @@ func _gui(event:InputEvent,control:Control)->void:
 	if not _valid(control):return
 	if is_instance_valid(_sheet) and not _sheet.is_ancestor_of(control):return
 	if is_instance_valid(_actions) and not _actions.is_ancestor_of(control):return
+	if is_instance_valid(_developer_sheet) and not _developer_sheet.is_ancestor_of(control):return
 	_target=weakref(control)
 	_finger=event.index
 	_origin=control.get_global_transform_with_canvas()*event.position
@@ -312,6 +325,9 @@ func _process(_delta:float)->void:
 		var choice:=_ref(_choice) as OptionButton
 		if not _valid(choice) or _choice_modal_id!=_modal_identity() or _ref(_choice_scene)!=get_tree().current_scene:_close_choices()
 	if is_instance_valid(_actions) and _actions_modal_id!=_modal_identity():_close_actions()
+	if is_instance_valid(_developer_sheet):
+		var nav:Variant=get_parent()
+		if _developer_modal_id!=_modal_identity() or not nav.touch_developer_surface():close_developer_code()
 
 func _sheet_button(label:String)->Button:
 	var button:=Button.new()
@@ -392,7 +408,7 @@ func _update_action_toggle()->void:
 	if not is_instance_valid(_action_toggle):return
 	var nav:Variant=get_parent()
 	var source:Button=nav.main_menu_button
-	_action_toggle.visible=is_instance_valid(source) and source.visible and not is_instance_valid(_sheet) and not is_instance_valid(_actions)
+	_action_toggle.visible=is_instance_valid(source) and source.visible and not is_instance_valid(_sheet) and not is_instance_valid(_actions) and not is_instance_valid(_developer_sheet)
 	if not _action_toggle.visible:return
 	var r:=source.get_global_rect()
 	var viewport_size:=get_viewport().get_visible_rect().size
@@ -464,11 +480,11 @@ func _close_actions()->void:
 	_actions=null
 
 func world_blocked(owner:Node)->bool:
-	return _finger>=0 or (_world_finger>=0 and _ref(_world_owner)!=owner) or _navigation_modal() or is_instance_valid(_sheet) or is_instance_valid(_actions)
+	return _finger>=0 or (_world_finger>=0 and _ref(_world_owner)!=owner) or _navigation_modal() or is_instance_valid(_sheet) or is_instance_valid(_actions) or is_instance_valid(_developer_sheet)
 
 func claim_custom(control:Control,index:int,local:Vector2)->bool:
 	if _finger>=0 or _world_finger>=0 or _blocked_fingers.has(index) or not _valid(control):return false
-	if is_instance_valid(_sheet) or is_instance_valid(_actions):return false
+	if is_instance_valid(_sheet) or is_instance_valid(_actions) or is_instance_valid(_developer_sheet):return false
 	_target=weakref(control)
 	_finger=index
 	_custom_owner=true
@@ -495,3 +511,84 @@ func _cancel_world()->void:
 	_world_finger=-1;_world_owner=null
 	if is_instance_valid(owner) and owner.has_method("touch_review_cancel_world"):owner.touch_review_cancel_world()
 
+
+func developer_sheet_open()->bool:return is_instance_valid(_developer_sheet)
+
+func open_developer_code()->void:
+	var nav:Variant=get_parent()
+	if not nav.touch_developer_surface() or is_instance_valid(_sheet) or is_instance_valid(_actions):return
+	close_developer_code()
+	_developer_modal_id=_modal_identity()
+	_developer_sheet=ColorRect.new()
+	_developer_sheet.name="TouchDeveloperCodeSheet"
+	_developer_sheet.color=Color(0.022,0.045,0.055,0.98)
+	_developer_sheet.mouse_filter=Control.MOUSE_FILTER_STOP
+	add_child(_developer_sheet)
+	_developer_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin:=MarginContainer.new()
+	for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,24)
+	_developer_sheet.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shell:=VBoxContainer.new()
+	margin.add_child(shell)
+	var title:=Label.new()
+	title.text="DEVELOPER TESTING"
+	title.add_theme_font_size_override("font_size",26)
+	shell.add_child(title)
+	var scroller:=ScrollContainer.new()
+	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	shell.add_child(scroller)
+	var col:=VBoxContainer.new()
+	col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroller.add_child(col)
+	var info:=Label.new()
+	info.text="Enter the existing developer test code to switch the read-only Practice sandbox on or off. No earned medals, career records or saved tire entitlements are changed."
+	info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_font_size_override("font_size",20)
+	col.add_child(info)
+	_developer_field=LineEdit.new()
+	_developer_field.name="TouchDeveloperCodeField"
+	_developer_field.placeholder_text="Developer test code"
+	_developer_field.max_length=DeveloperSandboxSession.CODE.length()
+	_developer_field.virtual_keyboard_enabled=true
+	_developer_field.custom_minimum_size=Vector2(0,maxf(52.0,target_minimum()))
+	_developer_field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_developer_field.add_theme_font_size_override("font_size",22)
+	_developer_field.text_submitted.connect(_developer_submit)
+	col.add_child(_developer_field)
+	_developer_status=Label.new()
+	_developer_status.text="The normal career remains unchanged."
+	_developer_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_developer_status)
+	var submit:=_sheet_button("SUBMIT TEST CODE")
+	submit.pressed.connect(func():if is_instance_valid(_developer_field):_developer_submit(_developer_field.text))
+	shell.add_child(submit)
+	var back:=_sheet_button("CANCEL")
+	back.pressed.connect(close_developer_code)
+	shell.add_child(back)
+	_scan(_developer_sheet)
+	_developer_field.grab_focus()
+
+func _developer_submit(value:String)->void:
+	var nav:Variant=get_parent()
+	if not is_instance_valid(_developer_sheet) or not is_instance_valid(_developer_field):return
+	# The value is exclusively the actual field submission, not a QA-set
+	# key event or an automatically populated cheat string.
+	if value!=_developer_field.text:return
+	if nav.submit_touch_developer_code(value):
+		close_developer_code()
+	else:
+		_developer_status.text="Code not accepted. The normal career is unchanged."
+		_developer_field.grab_focus()
+
+func close_developer_code()->void:
+	if is_instance_valid(_developer_field):
+		_developer_field.release_focus()
+		_developer_field.clear()
+	if is_instance_valid(_developer_sheet):
+		_developer_sheet.hide()
+		_developer_sheet.queue_free()
+	_developer_sheet=null
+	_developer_field=null
+	_developer_status=null

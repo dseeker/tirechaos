@@ -140,6 +140,17 @@ func _ready()->void:
 	breadcrumb.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	heading.add_child(breadcrumb)
 	heading.add_child(display_label("THE GARAGE",49,WHITE))
+	if TouchFirstProfile.developer_entry_requested():
+		var dev_code:=Button.new()
+		dev_code.name="TouchDeveloperCodeEntry"
+		dev_code.text="DEV TEST CODE"
+		button_skin(dev_code)
+		dev_code.custom_minimum_size.y=44
+		dev_code.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		dev_code.pressed.connect(func():
+			var nav:Variant=get_node_or_null("/root/ModeNavigation")
+			if is_instance_valid(nav):nav.request_touch_developer_code())
+		heading.add_child(dev_code)
 	overview=label("",19,ICE)
 	overview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	overview.size_flags_horizontal=Control.SIZE_EXPAND_FILL;overview.size_flags_stretch_ratio=.9
