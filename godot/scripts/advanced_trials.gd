@@ -133,6 +133,7 @@ var camera_focus:=Vector3.ZERO
 var trial_controls:PanelContainer
 var dock_tire_row:HBoxContainer
 var trial_status:PanelContainer
+var live_trial_hud:TrialRunHud
 var trial_progress:ProgressBar
 
 func _ready() -> void:
@@ -1206,6 +1207,7 @@ func _unhandled_key_input(ev:InputEvent) -> void:
 		KEY_C:
 			camera_choice=(camera_choice+1)%3
 			drone_enabled=camera_choice==1
+			_refresh_live_trial_hud()
 			skate.reset();formation.stop()
 			event("camera_manual",{"formation":drone_enabled})
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
@@ -1266,6 +1268,7 @@ func _build_ui() -> void:
 	offset_slider.get_parent().visible=mode!=Mode.GOLF
 	launch_button=Button.new();launch_button.custom_minimum_size=Vector2(180,48);launch_button.add_theme_font_override("font",font);launch_button.add_theme_font_size_override("font_size",28);launch_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE));launch_button.add_theme_color_override("font_color",Color("#152333"));launch_button.pressed.connect(advance);row.add_child(info);row.add_child(launch_button)
 	_install_timing_hud(row)
+	if ExperimentalFeatures.runtime_requested(&"trial_run_hud_review"):live_trial_hud=TrialRunHud.create_for(root)
 	get_viewport().size_changed.connect(_update_ui)
 	trial_progress=ProgressBar.new();root.add_child(trial_progress)
 	trial_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1345,3 +1348,14 @@ func _update_ui() -> void:
 			status_label.text="TRIAL COMPLETE"
 			info_label.text="FINAL SCORE %d"%score
 			launch_button.text="PLAY AGAIN"
+	_refresh_live_trial_hud()
+
+func _refresh_live_trial_hud()->void:
+	if not is_instance_valid(live_trial_hud):return
+	var speed:=tire.linear_velocity.length() if is_instance_valid(tire) else 0.
+	var cam:="FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE")
+	var objective:String=["%d SPINS  ·  DIZZY %.0f%%"%[int(spin_angle/TAU),dizzy],"RING IN FLIGHT","TIRE IN PLAY","%d OBJECTS  ·  CHAIN ×%d"%[chain_count,chain_depth],"TIME %.2f SEC"%elapsed][mode]
+	var detail:="%.1f s"%elapsed
+	if state==State.RUNNING and mode in [Mode.SPEED,Mode.DERBY]:detail+="  ·  %.2f/%.2f KM  ·  %s"%[course_distance/1000.,(goal.x-lie.x)/1000.,course_sections[course_section]]
+	var active:=live_trial_hud.update_live(state==State.RUNNING,speed,top_speed,cam,objective,detail,get_viewport().get_visible_rect().size)
+	trial_controls.visible=not active

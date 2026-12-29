@@ -26,6 +26,7 @@ var timing_hud:Control
 var dock_panel:PanelContainer
 var dock_tire_row:HBoxContainer
 var dock_summary:VBoxContainer
+var live_trial_hud:TrialRunHud
 var state: State=State.AIM
 var round_index:=0
 var roll_index:=0
@@ -388,6 +389,7 @@ func _unhandled_key_input(event:InputEvent) -> void:
 		KEY_C:
 			camera_choice=(camera_choice+1)%3
 			drone_enabled=camera_choice==1
+			_refresh_live_trial_hud()
 			skate.reset();formation.stop()
 			_event("camera_manual",{"formation":drone_enabled})
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
@@ -838,6 +840,7 @@ func _build_ui() -> void:
 	shot_button.pressed.connect(advance)
 	row.add_child(notes);row.add_child(shot_button)
 	_install_timing_hud(row)
+	if ExperimentalFeatures.runtime_requested(&"trial_run_hud_review"):live_trial_hud=TrialRunHud.create_for(root)
 	# Keyboard help available in the header/tooltips; numeric settings are
 	# already part of the gauge. No duplicate full-width footer dock.
 	get_viewport().size_changed.connect(_refresh_ui)
@@ -919,3 +922,13 @@ func _refresh_ui() -> void:
 			status_label.text="TRIAL COMPLETE" if mode==Mode.BOWLING else ("PLAYER A WINS" if curling_score[0]>curling_score[1] else ("PLAYER B WINS" if curling_score[1]>curling_score[0] else "TIED GAME"))
 			hint_label.text="Final score %d points"%bowling_score if mode==Mode.BOWLING else "Player A %d points   ·   Player B %d points"%curling_score
 			shot_button.text="PLAY AGAIN"
+	_refresh_live_trial_hud()
+
+func _refresh_live_trial_hud()->void:
+	if not is_instance_valid(live_trial_hud):return
+	var speed:=active_tire.linear_velocity.length() if is_instance_valid(active_tire) else 0.
+	var cam:="FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE")
+	var objective:="PINS SETTLING" if mode==Mode.BOWLING else "STONES IN PLAY"
+	var detail:="Live physical collisions" if mode==Mode.BOWLING else "Scores update after settling"
+	var active:=live_trial_hud.update_live(state==State.ROLLING,speed,top_speed,cam,objective,detail,get_viewport().get_visible_rect().size)
+	dock_panel.visible=not active
