@@ -48,6 +48,8 @@ var lens_fx:CinematicLensFX
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_choice:=0
+var contact_side_requested:=false
+var contact_side:=preload("res://scripts/curling_contact_side_camera.gd").new()
 var skate:=SkateCameraRig.new()
 var camera_focus:=Vector3.ZERO
 var camera_pos:=Vector3.ZERO
@@ -79,6 +81,7 @@ var pin_shape: Shape3D
 var _last_preview:=Vector2(INF,INF)
 
 func _ready() -> void:
+	contact_side_requested=mode==Mode.CURLING and ExperimentalFeatures.runtime_requested(&"curling_contact_side")
 	trace.start()
 	choice.configure()
 	_build_arena()
@@ -318,6 +321,12 @@ func _finish_curling() -> void:
 	_refresh_ui()
 
 func _process(delta: float) -> void:
+	if contact_side_requested and camera_choice==3 and state in [State.ROLLING,State.RESULT] and is_instance_valid(active_tire):
+		if contact_side.step(camera,active_tire,stones,delta/maxf(Engine.time_scale,.01)):
+			camera_pos=camera.position;camera_focus=contact_side.focus
+			foley.update_roll(active_tire.linear_velocity.length(),state==State.ROLLING,4,"ICE",active_tire.position,false,false)
+			_update_trial_optics(delta)
+			return
 	if not drone_enabled and camera_choice==0 and state==State.ROLLING and is_instance_valid(active_tire):
 		var p:Vector3=active_tire.global_position
 		var v:Vector3=active_tire.linear_velocity
@@ -386,10 +395,10 @@ func _unhandled_key_input(event:InputEvent) -> void:
 			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
 			get_viewport().set_input_as_handled()
 		KEY_C:
-			camera_choice=(camera_choice+1)%3
+			camera_choice=(camera_choice+1)%(4 if contact_side_requested else 3)
 			drone_enabled=camera_choice==1
-			skate.reset();formation.stop()
-			_event("camera_manual",{"formation":drone_enabled})
+			skate.reset();formation.stop();contact_side.reset()
+			_event("camera_manual",{"formation":drone_enabled,"camera_choice":camera_choice,"contact_side":camera_choice==3} if contact_side_requested else {"formation":drone_enabled})
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		KEY_A,KEY_LEFT:
 			if state==State.AIM: angle_slider.value-=0.5
@@ -904,7 +913,7 @@ func _refresh_ui() -> void:
 			hint_label.text="Pick angle, starting position and speed. No steering after release."
 			shot_button.text="LAUNCH ▶"
 		State.ROLLING:
-			status_label.text="IN PLAY   /   %02d KM/H  /  %s"%[roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.),"FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE")]
+			status_label.text="IN PLAY   /   %02d KM/H  /  %s"%[roundi(active_tire.linear_velocity.length()*3.6 if is_instance_valid(active_tire) else 0.),"CONTACT SIDE" if contact_side_requested and camera_choice==3 else ("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))]
 			hint_label.text="Pins settling • live physical collisions" if mode==Mode.BOWLING else "Live stones • scores update after settling"
 			shot_button.text="ROLLING..."
 		State.RESULT:
