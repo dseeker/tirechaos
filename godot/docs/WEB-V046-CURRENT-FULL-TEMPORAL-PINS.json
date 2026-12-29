@@ -1,0 +1,121 @@
+{
+  "actual_source_pins": {
+    "export_presets.cfg": {
+      "mode": "100644",
+      "sha": "6b242bf82aca1108f26ad76d7e183cb523a0a0f1"
+    },
+    "project.godot": {
+      "mode": "100644",
+      "sha": "ea29b8f6ef9dd252b7752f0157e5d4985cf7238f"
+    },
+    "scripts/descent.gd": {
+      "mode": "100644",
+      "sha": "9a92af73ade86075c72f2dc5c386e30392e5372a"
+    },
+    "scripts/descent_camera.gd": {
+      "mode": "100644",
+      "sha": "30cfa2c8c1761d2ad2c1e2cdb37a1d07d118d966"
+    },
+    "scripts/impact_cinematic.gd": {
+      "mode": "100644",
+      "sha": "abd61b6da2d77c0da65b75a10ba92f3e01ee0765"
+    },
+    "scripts/player_settings.gd": {
+      "mode": "100644",
+      "sha": "fe514b00ec7df6b58cee1d7a94ea3c79db97e501"
+    },
+    "scripts/tire_terrain_fx.gd": {
+      "mode": "100644",
+      "sha": "153d451ee8d1fdf783caeb46bc04546048057d6b"
+    },
+    "scripts/web_legal_launch_route_qa.gd": {
+      "mode": "100644",
+      "sha": "8d322bd1bbb94b86a35d4ff7f3e075153ee0af5d"
+    },
+    "scripts/web_profile.gd": {
+      "mode": "100644",
+      "sha": "b9910829aafa0ce8214987e39acb0bfda73ffe07"
+    },
+    "scripts/web_stable_ground_shadows.gd": {
+      "mode": "100644",
+      "sha": "c8b75252f65f79ad940243458ba6d763fa940df6"
+    },
+    "scripts/web_status.gd": {
+      "mode": "100644",
+      "sha": "65381c953cc3dee39458f727c977258eb8c054b8"
+    },
+    "scripts/web_temporal_clock_witness_qa.gd": {
+      "mode": "100644",
+      "sha": "37a53139aa2bc40fce7344f42384c0b97397b70c"
+    },
+    "scripts/web_temporal_dust_control_qa.gd": {
+      "mode": "100644",
+      "sha": "000750778a54bc4467679b1924b1243995eb53dc"
+    },
+    "scripts/web_temporal_review_qa.gd": {
+      "mode": "100644",
+      "sha": "6b82c1473d32b41ff6ec0f53ea0ba42dfb0b7957"
+    },
+    "scripts/web_temporal_shadow_contribution_qa.gd": {
+      "mode": "100644",
+      "sha": "a43af6dbcbf11c6a735a38f7de409ddfff8b9ac9"
+    },
+    "shaders/web_projected_ground_shadow.gdshader": {
+      "mode": "100644",
+      "sha": "679d9a474c4a2620726146bc5669f91209e1a5f5"
+    },
+    "tools/aggregate_web_circle_raster.py": {
+      "mode": "100644",
+      "sha": "15684097c91e3f83bd095600097739fc8298b88d"
+    },
+    "tools/aggregate_web_current_shadow_contribution.py": {
+      "mode": "100644",
+      "sha": "9ec34bb43708cfdac87b731dabcf5aae5f0aedae"
+    },
+    "tools/aggregate_web_inspection_raster.py": {
+      "mode": "100644",
+      "sha": "b7c6ffcef0c968e7517e4f6fe97c000ee78d67a4"
+    },
+    "tools/build_web.py": {
+      "mode": "100644",
+      "sha": "20cefcf549dee2ccb92eb12132e252af0d6aa4b0"
+    },
+    "tools/diagnose_web_shadow_contribution.py": {
+      "mode": "100644",
+      "sha": "146783e32dc18f7601bd6c244aca07e28ba22e3a"
+    },
+    "tools/install_godot_ci.sh": {
+      "mode": "100755",
+      "sha": "cf1d9581ed76023307c967929f9d8d0c9dddc6ae"
+    },
+    "tools/measure_web_temporal_raster.py": {
+      "mode": "100644",
+      "sha": "16cc26edd69e655174478ce2f8fc42cbeacea6c2"
+    },
+    "tools/test_web.py": {
+      "mode": "100644",
+      "sha": "6933a8fe02506a7e967680a4463b7a44fcfc249a"
+    },
+    "tools/test_web_temporal_review.py": {
+      "mode": "100644",
+      "sha": "fb9dd9b8f837aa887331cd6b59b1eea34d36e61e"
+    },
+    "tools/validate_web_legal_launch_route.py": {
+      "mode": "100644",
+      "sha": "34e9b470204aa5ef76ac7512fb9e571be2cddc5e"
+    },
+    "tools/validate_web_temporal_clock_witness.py": {
+      "mode": "100644",
+      "sha": "5900c633f64c2661d04391a4ea76ed42a522b4b4"
+    },
+    "tools/validate_web_temporal_review.py": {
+      "mode": "100644",
+      "sha": "37b4a1e1cfff9e9c50cbc157c64538d0bbe17de1"
+    },
+    "tools/web_export_provenance.py": {
+      "mode": "100644",
+      "sha": "77e9c5214af1585ab1215fa21cd3d5b68806031e"
+    }
+  },
+  "composition_tracked_godot_blobs": 3682
+}
