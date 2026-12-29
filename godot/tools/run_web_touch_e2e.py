@@ -20,8 +20,10 @@ DOM_OBSERVER="""(() => {
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel']) {
   document.addEventListener(type,e=>{
    const t=e.changedTouches?.[0];
+   const changed=Array.from(e.changedTouches||[],t=>({identifier:t.identifier,x:t.clientX,y:t.clientY}));
+   const active=Array.from(e.touches||[],t=>t.identifier);
    rows.push({seq:++seq,type, trusted:e.isTrusted,pointerType:e.pointerType||'touch',id:e.pointerId??t?.identifier??null,
-      x:e.clientX??t?.clientX??null,y:e.clientY??t?.clientY??null,at:performance.now()});
+      changed,active,x:e.clientX??t?.clientX??null,y:e.clientY??t?.clientY??null,at:performance.now()});
    if(rows.length>512) rows.shift();
   },{capture:true,passive:true});
  }
@@ -30,7 +32,7 @@ READ="""() => {
  const canvas=document.querySelector('#canvas'), r=canvas?.getBoundingClientRect(), v=visualViewport;
  return {q:window.__tireChaosTouchE2EReadback||null,w:window.__tireChaosStatus||null,
  dom:window.__tcTouchE2EDomInputs||[], canvas:r?{css:[r.left,r.top,r.width,r.height],backing:[canvas.width,canvas.height]}:null,
- viewport:{inner:[innerWidth,innerHeight],visual:v?[v.width,v.height,v.offsetLeft,v.offsetTop]:null,dpr:devicePixelRatio,maxTouchPoints:navigator.maxTouchPoints,orientation:screen.orientation?.type||null},
+ viewport:{inner:[innerWidth,innerHeight],visual:v?[v.width,v.height,v.offsetLeft,v.offsetTop]:null,dpr:devicePixelRatio,maxTouchPoints:navigator.maxTouchPoints,orientation:screen.orientation?.type||null,visibility:document.visibilityState},
  shell:typeof window.__tireChaosIpadViewportSnapshot==='function'?window.__tireChaosIpadViewportSnapshot():null,
  profile:window.__tireChaosIpadFullQualityProfile===true,touch_profile:window.__tireChaosTouchProfileRequested===true};
 }"""
@@ -71,7 +73,7 @@ def assert_zero_input_fallback(x):
 class TouchDriver:
  def __init__(self,page,out,profile):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.fingers={};self.last=None
+  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.fingers={};self.last=None
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -94,6 +96,7 @@ class TouchDriver:
   assert state(x)["renderer"]=="gl_compatibility" and state(x)["physics_engine"]=="Jolt Physics" and state(x)["physics_hz"]==120
   assert x["viewport"]["maxTouchPoints"]>0
   assert_zero_input_fallback(x)
+  self._bridge(x)
   self.geometry(x)
   if self.profile=="dedicated-ipad":
    assert x["profile"] and x["touch_profile"] and x["shell"],x
@@ -168,10 +171,53 @@ class TouchDriver:
   for i in range(1,steps+1):
    t=i/steps;self.move((start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t));self.page.wait_for_timeout(33)
   self.end()
+ def _bridge(self,x):
+  b=adapter(x).get("web_touch_cancel")
+  assert b and b.get("installed") is True,("exact Web DOM cancel bridge not active",b)
+  return b
+ def _dom_since(self,before,after,kind):
+  seq=max((e["seq"] for e in before["dom"]),default=0)
+  return [e for e in after["dom"] if e["seq"]>seq and e["type"]==kind and e["trusted"]]
+ def _engine_since(self,before,after,kinds):
+  seq=max((e["seq"] for e in before["q"]["input_history"]),default=0)
+  return [e for e in after["q"]["input_history"] if e["seq"]>seq and e["kind"] in kinds]
+ def _ids_dom(self,events):
+  return [t["identifier"] for e in events for t in e["changed"]]
+ def _normal_witness(self,before,after,label):
+  b0=self._bridge(before);b1=self._bridge(after)
+  p=self._engine_since(before,after,("touch_press",));r=self._engine_since(before,after,("touch_release",))
+  d0=self._ids_dom(self._dom_since(before,after,"touchstart"));d1=self._ids_dom(self._dom_since(before,after,"touchend"))
+  assert len(d0)==len(d1)==len(p)==len(r)==1 and d0==d1==[p[0]["index"]]==[r[0]["index"]],(label,d0,d1,p,r)
+  assert not self._dom_since(before,after,"touchcancel") and not self._engine_since(before,after,("touch_cancel",))
+  for k in ("trusted_dom_cancel_events","trusted_dom_identifiers","actual_matched_release_count","malformed_count","stale_discarded","matched_owned","matched_unowned"):
+   assert b0[k]==b1[k],(label,k,b0,b1)
+  assert not b1["pending_ids"]
+  self.cancel_witnesses.append({"label":label,"kind":"ordinary genuine release","dom_identifier":d0[0],"engine_press":p,"engine_release":r,"bridge_before":b0,"bridge_after":b1})
+  return d0[0]
+ def _cancel_witness(self,before,pressed,after,label,expected):
+  # Compare raw changedTouches IDs, not browser pointer IDs or requested CDP
+  # IDs. Godot 4.8 reports these genuine cancels as ordinary raw releases.
+  b0=self._bridge(before);b1=self._bridge(after)
+  p=self._engine_since(before,pressed,("touch_press",));r=self._engine_since(pressed,after,("touch_release","touch_cancel"))
+  dp=self._ids_dom(self._dom_since(before,pressed,"touchstart"));events=self._dom_since(pressed,after,"touchcancel");dc=self._ids_dom(events)
+  assert len(dp)==len(p)==len(dc)==len(r)==expected["count"] and len(set(dp))==len(dp),(label,dp,dc,p,r)
+  assert sorted(dp)==sorted(dc)==sorted(e["index"] for e in p)==sorted(e["index"] for e in r),(label,dp,dc,p,r)
+  assert all(e["pressed"] is False for e in r) and all(e["kind"]=="touch_release" and e["canceled"] is False for e in r),(label,r)
+  assert not self._dom_since(pressed,after,"touchend"),label
+  assert b1["trusted_dom_cancel_events"]-b0["trusted_dom_cancel_events"]==len(events)>0
+  assert b1["trusted_dom_identifiers"]-b0["trusted_dom_identifiers"]==b1["actual_matched_release_count"]-b0["actual_matched_release_count"]==expected["count"]
+  assert b1["last_dom_ids"]==self._ids_dom(events[-1:]) and b1["last_matched_id"]==r[-1]["index"] and not b1["pending_ids"]
+  for k in ("matched_gui","matched_charge_subset","matched_world","matched_blocked","matched_custom","matched_unowned","malformed_count","stale_discarded"):
+   assert b1[k]-b0[k]==expected.get(k,0),(label,k,b0,b1)
+  assert b1["matched_owned"]-b0["matched_owned"]==expected["count"]
+  self.cancel_witnesses.append({"label":label,"kind":"explicit genuine DOM cancel","dom_pressed":dp,"dom_cancelled":dc,"dom_events":events,"engine_press":p,"engine_release":r,"bridge_before":b0,"bridge_after":b1,"expected":expected})
+  return dp
  def tap_key(self,key,label=None,semantic=True):
   x=self.read();before=adapter(x).get("completed",0);press=counter(x,"touch_press");release=counter(x,"touch_release")
   self.tap(self.target_point(x,key))
-  return self.wait(lambda y:counter(y,"touch_press")>=press+1 and counter(y,"touch_release")>=release+1 and (not semantic or adapter(y).get("completed",0)==before+1),label or "actual-touch-"+key,30)
+  y=self.wait(lambda y:counter(y,"touch_press")>=press+1 and counter(y,"touch_release")>=release+1 and (not semantic or adapter(y).get("completed",0)==before+1),label or "actual-touch-"+key,30)
+  self._normal_witness(x,y,label or key)
+  return y
  def action(self,label):
   x=self.wait(lambda x:controls(x).get("touch/actions",{}).get("fully_visible") is True,"touch-actions-visible",30)
   self.tap_key("touch/actions","actual-touch-action-sheet")
@@ -211,27 +257,55 @@ class TouchDriver:
   self.gesture(self.target_point(y,key,new,kind="slider_gesture"),self.target_point(y,key,min(.9999,max(.0001,frac)),kind="slider_gesture"))
   z=self.wait(lambda z:abs(controls(z)[key]["value"]-old)<=1e-5,"actual-touch-slider-restored-"+key,30)
   return z
+ def _no_cancel_effect(self,before,after,label):
+  assert adapter(after)["completed"]==adapter(before)["completed"],label
+  assert same(state(before),state(after),("scene_instance_id","world_instance_id","state","phase","run_id","shots","shot","attempt","attempts","launches","released","layout","budget_used","stage_score","score","career_unique_hits","career_save_sha256")),(label,state(before),state(after))
+  assert adapter(after)["active_finger"]==-1 and adapter(after).get("world_finger",-1)==-1 and not adapter(after).get("blocked_fingers"),(label,adapter(after))
+ def _cancel_gui(self,key,label,charge=False,secondary=False):
+  x=self.read();self.target(x,key);old=adapter(x);b0=self._bridge(x);press=counter(x,"touch_press")
+  p=self.target_point(x,key);self.start(p,1)
+  y=self.wait(lambda y:adapter(y).get("active_finger",-1)>=0 and counter(y,"touch_press")>=press+1 and (not charge or state(y).get("timing_charging") is True),label+"-actual-owner-start")
+  if secondary:
+   owner=adapter(y)["active_finger"];seq=counter(y,"touch_press")
+   self.start(self.target_point(y,"scene/aim_slider",kind="slider_gesture"),2)
+   y=self.wait(lambda z:counter(z,"touch_press")>=seq+1 and adapter(z).get("blocked_fingers",0)==1,label+"-actual-secondary-blocked")
+   assert adapter(y)["active_finger"]==owner and adapter(y)["completed"]==old["completed"]
+  self.cancel()
+  n=2 if secondary else 1
+  z=self.wait(lambda z:self._bridge(z)["actual_matched_release_count"]>=b0["actual_matched_release_count"]+n and adapter(z)["active_finger"]==-1 and adapter(z)["cancelled"]>=old["cancelled"]+1,label+"-actual-dom-cancel")
+  ids=self._cancel_witness(x,y,z,label,{"count":n,"matched_gui":1,"matched_charge_subset":int(charge),"matched_blocked":int(secondary)})
+  self._no_cancel_effect(x,z,label)
+  if charge:assert state(z).get("timing_charging") is False
+  return ids
  def cancel_owner(self):
-  x=self.read();key="scene/launch_button";self.target(x,key);before=state(x);cancelled=adapter(x)["cancelled"];completed=adapter(x)["completed"];press=counter(x,"touch_press")
-  self.start(self.target_point(x,key))
-  y=self.wait(lambda y:adapter(y).get("active_finger",-1)>=0 and counter(y,"touch_press")>=press+1,"actual-touch-owner-start")
-  self.cancel()
-  z=self.wait(lambda z:adapter(z).get("active_finger")==-1 and adapter(z)["cancelled"]>=cancelled+1,"actual-touch-owner-cancel")
-  assert adapter(z)["completed"]==completed and same(before,state(z),("state","run_id","shots","stage_score","career_unique_hits","career_save_sha256","world_instance_id"))
-  # Separate two-finger cancellation through actual device rotation.
-  x=self.read();before=state(x);cancelled=adapter(x)["cancelled"];completed=adapter(x)["completed"]
-  self.start(self.target_point(x,key),1)
-  y=self.wait(lambda y:adapter(y).get("active_finger",-1)>=0,"actual-owner-before-secondary")
-  owner=adapter(y)["active_finger"];seq=counter(y,"touch_press")
-  self.start(self.target_point(y,"scene/aim_slider",kind="slider_gesture"),2)
-  z=self.wait(lambda z:counter(z,"touch_press")>=seq+1,"actual-secondary-touch")
-  assert adapter(z)["active_finger"]==owner and adapter(z)["completed"]==completed
+  key="scene/launch_button"
+  first=self._cancel_gui(key,"owned-launch-gui")
+  second=self._cancel_gui(key,"two-finger-owned-launch",secondary=True)
+  # Requested CDP id reused; actual DOM IDs are only claimed if witnessed.
+  self.cancel_witnesses.append({"label":"actual identifier reuse observation","requested_cdp_id_reused":1,"first_actual_dom_ids":first,"next_actual_dom_ids":second,"actual_dom_identifier_reused":first[0] in second})
+  x=self.read();self.start(self.target_point(x,key),1)
+  y=self.wait(lambda y:adapter(y).get("active_finger",-1)>=0,"actual-owner-before-rotation")
   self.rotate(PORTRAIT)
-  y=self.wait(lambda y:adapter(y).get("active_finger")==-1 and adapter(y)["cancelled"]>=cancelled+1,"actual-rotation-cancels-owner")
-  self.cancel()
-  assert adapter(y)["completed"]==completed and same(before,state(y),("state","run_id","shots","stage_score","career_unique_hits","career_save_sha256","world_instance_id"))
+  z=self.wait(lambda z:adapter(z).get("active_finger")==-1 and adapter(z)["cancelled"]>=adapter(x)["cancelled"]+1,"actual-rotation-cancels-owner")
+  # Rotation can generate a real DOM cancel already, or root viewport
+  # lifecycle can clear the owner before the browser delivers its release.
+  # Preserve exact observed transport without inventing a matched owner.
+  rotated_cancel_ids=self._ids_dom(self._dom_since(y,z,"touchcancel"))
+  press_ids=self._ids_dom(self._dom_since(x,y,"touchstart"))
+  if press_ids and all(i in rotated_cancel_ids for i in press_ids):self.fingers.clear()
+  else:self.cancel()
+  z=self.wait(lambda z:adapter(z).get("active_finger")==-1 and not self._bridge(z)["pending_ids"],"actual-post-rotation-no-stuck-owner")
+  self._no_cancel_effect(x,z,"rotation")
+  self.cancel_witnesses.append({"label":"rotation-lifecycle","kind":"real orientation boundary; no fabricated transport match","dom_cancel_events":self._dom_since(y,z,"touchcancel"),"engine_releases":self._engine_since(y,z,("touch_release","touch_cancel")),"bridge_before":self._bridge(x),"bridge_after":self._bridge(z),"actual_visibility_before":x["viewport"]["visibility"],"actual_visibility_after":z["viewport"]["visibility"]})
   self.snap("08-portrait-cancelled-owner")
   self.rotate(LAND)
+  # The same requested CDP id in a fresh normal genuine release must not
+  # inherit any stale cancellation. A nonlaunch settings action is safe;
+  # actual subsequent natural launch is still separately checked.
+  self.action("SETTINGS")
+  v=self.wait(lambda v:v["w"].get("settings_visible") is True,"actual-post-cancel-settings")
+  self.tap_key(self.label(v,"RETURN TO GAME"),"actual-post-cancel-normal-release")
+  self.wait(lambda v:v["w"].get("settings_visible") is False,"actual-post-cancel-settings-return")
  def core(self):
   x=self.ready();initial=state(x);self.snap("01-ready-landscape")
   self.tap_key("nav/main_menu_button","actual-open-mode-hub")
@@ -291,7 +365,17 @@ class TouchDriver:
  def placement(self,mode):
   x=self.wait(lambda x:bool(x["q"].get("world_probes")),"actual-valid-world-placement-probe-"+mode,60)
   pt=x["q"]["world_probes"][0]["uv"];p=self.point(x,*pt);before=state(x).get("layout");assert isinstance(before,int)
-  # Drag must not place, then same actual legal source probe tap places once.
+  # Explicit browser cancellation while the real world owner is active,
+  # then independently retain the ordinary drag-no-placement and normal
+  # one-tap placement proof.
+  old=adapter(x);b0=self._bridge(x);self.start(p)
+  y=self.wait(lambda y:adapter(y).get("world_finger",-1)>=0 and counter(y,"touch_press")>=counter(x,"touch_press")+1,"actual-world-owner-"+mode)
+  self.cancel()
+  z=self.wait(lambda z:self._bridge(z)["actual_matched_release_count"]>=b0["actual_matched_release_count"]+1 and adapter(z).get("world_finger",-1)==-1,"actual-world-dom-cancel-"+mode)
+  self._cancel_witness(x,y,z,"owned-world-"+mode,{"count":1,"matched_world":1})
+  self._no_cancel_effect(x,z,"world-"+mode)
+  v=self.wait(lambda v:bool(v["q"].get("world_probes")),"fresh-real-world-probe-"+mode,60)
+  pt=v["q"]["world_probes"][0]["uv"];p=self.point(v,*pt)
   self.gesture(p,(p[0]+22,p[1]+22))
   x=self.wait(lambda x:state(x).get("touch_site_index",-1)==-1 and state(x).get("layout")==before,"actual-world-drag-cancel-"+mode)
   self.tap(self.point(x,*pt));x=self.wait(lambda x:state(x).get("layout")==before+1,"actual-once-world-placement-"+mode)
@@ -340,6 +424,9 @@ class TouchDriver:
     self.snap("matrix-06-lab-motion");self.action("RESET TRIAL");self.wait(lambda x:state(x).get("active") is False,"matrix-lab-reset")
    else:
     old=state(x).get("shot",0)
+    if num=="03":
+     self._cancel_gui("timing/charge_button","actual-held-bowling-charge",charge=True)
+     x=self.read();assert state(x).get("shot")==old
     # Touch the actual visible source manual launch; never keyboard fallback.
     keys=("timing/set_button","scene/launch_button","scene/shot_button")
     valid=[k for k in keys if controls(x).get(k,{}).get("fully_visible") and controls(x)[k]["enabled"]];assert valid,(num,controls(x))
@@ -401,6 +488,7 @@ def main():
    result["source_export_exact_after"]=verify_dist(a.dist.resolve(),seal)==inventory
    result["actual_actions"]=driver.actions if driver else []
    result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
+   result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
    result["actual_state_evidence"]=driver.evidence if driver else []
    result["actual_screenshots"]=driver.screens if driver else []
    result["last_actual_state"]=driver.last if driver else None

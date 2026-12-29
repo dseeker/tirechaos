@@ -17,7 +17,7 @@ REQUIRED_PINS={
  "godot/project.godot","godot/export_presets.cfg","godot/scripts/web_status.gd",
  "godot/scripts/web_profile.gd","godot/tools/build_web.py",
  "godot/scripts/player_settings.gd","godot/scripts/mode_navigation.gd",
- "godot/scripts/touch_first_controls.gd","godot/scripts/touch_first_profile.gd",
+ "godot/scripts/touch_first_controls.gd","godot/scripts/touch_first_profile.gd","godot/scripts/web_touch_cancel_bridge.gd",
  "godot/scripts/experimental_features.gd","godot/scripts/descent.gd",
 }
 def git(root,*args):
