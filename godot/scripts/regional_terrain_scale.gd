@@ -101,6 +101,27 @@ func collision_height(x:float,z:float)->float:
 	if u+v<=1.0:return a+(b-a)*u+(c-a)*v
 	var d:=height(gx+spacing,gz+spacing)
 	return d+(c-d)*(1.0-u)+(b-d)*(1.0-v)
+# Visual grass only: same original collision_height fine-grid diagonal,
+# exact dynamic profile.height() corner values, no approximation. Caller
+# supplies a fresh immutable-source cache for one visual cell generation.
+# The authoritative collision_height() and all physical calls stay unchanged.
+func visual_collision_height_cached(x:float,z:float,cache:Dictionary)->float:
+	var spacing:=float(fine_spacing_m)
+	var ix:=floori(x/spacing);var iz:=floori(z/spacing)
+	var gx:=floorf(x/spacing)*spacing
+	var gz:=floorf(z/spacing)*spacing
+	var u:=(x-gx)/spacing
+	var v:=(z-gz)/spacing
+	var a:=_visual_corner_height(cache,Vector2i(ix,iz),gx,gz)
+	var b:=_visual_corner_height(cache,Vector2i(ix+1,iz),gx+spacing,gz)
+	var c:=_visual_corner_height(cache,Vector2i(ix,iz+1),gx,gz+spacing)
+	if u+v<=1.0:return a+(b-a)*u+(c-a)*v
+	var d:=_visual_corner_height(cache,Vector2i(ix+1,iz+1),gx+spacing,gz+spacing)
+	return d+(c-d)*(1.0-u)+(b-d)*(1.0-v)
+func _visual_corner_height(cache:Dictionary,key:Vector2i,x:float,z:float)->float:
+	if cache.has(key):return float(cache[key])
+	var h:=height(x,z);cache[key]=h;return h
+
 func outside(p:Vector3)->bool:
 	return p.x<minimum.x or p.x>maximum.x or p.z<minimum.y or p.z>maximum.y or p.y< -35.0
 func destination(p:Vector3)->int:

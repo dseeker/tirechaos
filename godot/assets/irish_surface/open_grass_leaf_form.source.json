@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "asset": "Poly Haven Grass Medium 02",
+  "source_url": "https://polyhaven.com/a/grass_medium_02",
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "source_png": "grass_medium_02_color.png",
+  "source_png_sha256": "8e3cac3d23ea6103a698c1b51bb6dec2886494aa9f9030ef15392a44d68d63e2",
+  "source_component_bbox_xywh": [
+    288,
+    942,
+    507,
+    50
+  ],
+  "component_texels": 10150,
+  "component_connectivity": 4,
+  "component_alpha_threshold_exclusive": 160,
+  "projected_length_px": 504,
+  "measured_max_width_px": 28.0,
+  "projected_width_length_ratio": 0.05555555555555555,
+  "sampling": "Source x from verified connected leaf albedo mapping root-right to tip-left, median of cross section widths/centers within \u00b13 pixels; 16 samples through t=0.9375. End curled photo overlaps x axis, so final mesh tip uses explicit taper, not an asserted measured point. Source is a 2D silhouette, no absolute size/3D curvature or plant location claim.",
+  "rows": [
+    {
+      "t": 0.0,
+      "source_x": 793,
+      "median_width_px": 15.0,
+      "median_center_y_px": 980.5
+    },
+    {
+      "t": 0.0625,
+      "source_x": 762,
+      "median_width_px": 24.0,
+      "median_center_y_px": 977.5
+    },
+    {
+      "t": 0.125,
+      "source_x": 730,
+      "median_width_px": 27.0,
+      "median_center_y_px": 975.0
+    },
+    {
+      "t": 0.1875,
+      "source_x": 698,
+      "median_width_px": 28.0,
+      "median_center_y_px": 973.5
+    },
+    {
+      "t": 0.25,
+      "source_x": 667,
+      "median_width_px": 28.0,
+      "median_center_y_px": 970.5
+    },
+    {
+      "t": 0.3125,
+      "source_x": 636,
+      "median_width_px": 27.0,
+      "median_center_y_px": 969.0
+    },
+    {
+      "t": 0.375,
+      "source_x": 604,
+      "median_width_px": 25.0,
+      "median_center_y_px": 966.0
+    },
+    {
+      "t": 0.4375,
+      "source_x": 572,
+      "median_width_px": 24.0,
+      "median_center_y_px": 963.5
+    },
+    {
+      "t": 0.5,
+      "source_x": 541,
+      "median_width_px": 22.0,
+      "median_center_y_px": 960.5
+    },
+    {
+      "t": 0.5625,
+      "source_x": 510,
+      "median_width_px": 21.0,
+      "median_center_y_px": 959.0
+    },
+    {
+      "t": 0.625,
+      "source_x": 478,
+      "median_width_px": 20.0,
+      "median_center_y_px": 956.5
+    },
+    {
+      "t": 0.6875,
+      "source_x": 446,
+      "median_width_px": 18.0,
+      "median_center_y_px": 954.5
+    },
+    {
+      "t": 0.75,
+      "source_x": 415,
+      "median_width_px": 16.0,
+      "median_center_y_px": 951.5
+    },
+    {
+      "t": 0.8125,
+      "source_x": 384,
+      "median_width_px": 12.0,
+      "median_center_y_px": 948.5
+    },
+    {
+      "t": 0.875,
+      "source_x": 352,
+      "median_width_px": 8.0,
+      "median_center_y_px": 947.5
+    },
+    {
+      "t": 0.9375,
+      "source_x": 320,
+      "median_width_px": 6.0,
+      "median_center_y_px": 948.5
+    }
+  ],
+  "normalized_widths": [
+    0.53571429,
+    0.85714286,
+    0.96428571,
+    1.0,
+    1.0,
+    0.96428571,
+    0.89285714,
+    0.85714286,
+    0.78571429,
+    0.75,
+    0.71428571,
+    0.64285714,
+    0.57142857,
+    0.42857143,
+    0.28571429,
+    0.21428571
+  ],
+  "normalized_center_offsets_per_length": [
+    0.0,
+    -0.00595238,
+    -0.0109127,
+    -0.01388889,
+    -0.01984127,
+    -0.02281746,
+    -0.02876984,
+    -0.03373016,
+    -0.03968254,
+    -0.04265873,
+    -0.04761905,
+    -0.0515873,
+    -0.05753968,
+    -0.06349206,
+    -0.06547619,
+    -0.06349206
+  ],
+  "shader_include_sha256": "ea2274dd9355ab6e5bcf331b4892ec0e4d6500fbc84d8b34668022ce28fd0996"
+}
