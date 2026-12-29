@@ -6,6 +6,10 @@ var qa:=false
 var clock:=0.0
 var bar:HBoxContainer
 var storm_bar:=false
+var legacy_settings_target:Button
+var legacy_settings_clock:=0.0
+var legacy_settings_minimum:=44.0
+var legacy_settings_metrics:Dictionary={}
 # Retain a tiny read-only event snapshot so asynchronous browser screenshots
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
@@ -37,6 +41,24 @@ func _ready() -> void:
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
+	if LegacyTabletSettingsLayout.active():
+		legacy_settings_target=settings
+		settings.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		settings.add_theme_font_size_override("font_size",18)
+		_refresh_legacy_settings_layout()
+
+func _refresh_legacy_settings_layout()->void:
+	if not is_instance_valid(legacy_settings_target) or not LegacyTabletSettingsLayout.active():return
+	legacy_settings_metrics=LegacyTabletSettingsLayout.actual(self)
+	if legacy_settings_metrics.qualified:legacy_settings_minimum=float(legacy_settings_metrics.minimum_logical)
+	LegacyTabletSettingsLayout.apply_control(legacy_settings_target,legacy_settings_minimum)
+	var width:=maxf(128.0,legacy_settings_minimum)
+	bar.offset_left=-width-14.0 if storm_bar else -width*.5
+	bar.offset_right=-14.0 if storm_bar else width*.5
+	bar.offset_top=82.0 if storm_bar else 85.0
+	bar.offset_bottom=bar.offset_top+legacy_settings_minimum
+	var settings:Variant=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings):settings.refresh_legacy_tablet_settings(legacy_settings_minimum)
 
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
@@ -45,13 +67,19 @@ func _process(delta:float) -> void:
 		# Avalanche keeps its central upper field clear. Other modes retain
 		# the existing settings-button position unchanged.
 		var avalanche:=scene is AvalancheGame
-		if avalanche!=storm_bar:
+		var layout_changed:=avalanche!=storm_bar
+		if layout_changed:
 			storm_bar=avalanche
 			bar.set_anchors_preset(Control.PRESET_TOP_RIGHT if avalanche else Control.PRESET_CENTER_TOP)
 			bar.offset_left=-117.0 if avalanche else -130.0
 			bar.offset_right=-14.0 if avalanche else 130.0
 			bar.offset_top=82.0 if avalanche else 85.0
 			bar.offset_bottom=112.0 if avalanche else 115.0
+		if is_instance_valid(legacy_settings_target):
+			legacy_settings_clock+=delta
+			if layout_changed or legacy_settings_clock>=.25:
+				legacy_settings_clock=0.0
+				_refresh_legacy_settings_layout()
 		var settings:=get_node_or_null("/root/PlayerSettings")
 		bar.visible=not (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
 	if not qa: return
@@ -80,6 +108,9 @@ func _process(delta:float) -> void:
 	var graphics_settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(graphics_settings) and is_instance_valid(graphics_settings.panel):
 		status["settings_quality"]=int(graphics_settings.values["quality"])
+		if is_instance_valid(legacy_settings_target):
+			var target_rect:=legacy_settings_target.get_global_rect()
+			status["legacy_tablet_settings_layout"]={"active":true,"direct_touch_requested":ExperimentalFeatures.runtime_requested(&"touch_first_controls"),"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"geometry":legacy_settings_metrics.duplicate(true),"applied_minimum":legacy_settings_minimum,"entry_rect":[target_rect.position.x,target_rect.position.y,target_rect.size.x,target_rect.size.y]}
 		status["settings_visible"]=graphics_settings.panel.visible
 		status["settings_tree_paused"]=get_tree().paused
 		status["experimental_features"]=graphics_settings.experimental_snapshot()
