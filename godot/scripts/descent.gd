@@ -165,6 +165,7 @@ var garage_button: Button
 var garage_panel: TireGarage
 var hud_art: DescentHUDArt
 var launch_controls: PanelContainer
+var career_stock_layout:CareerStockReadyLayout
 
 func _ready() -> void:
 	print("WORLD TOUR PROFILE active=",WorldPreviewProfile.active()," native_export=",OS.has_feature(WorldPreviewProfile.NATIVE_RELEASE_FEATURE)," flags=",WorldPreviewProfile.selected())
@@ -2398,6 +2399,9 @@ func _hud() -> void:
 			action.pressed.connect(item[1])
 			special_row.add_child(action)
 	bottom.offset_top=-174
+	if next_gen_career and not exploration_mode and ExperimentalFeatures.runtime_requested(&"career_stock_compact_ready"):
+		career_stock_layout=CareerStockReadyLayout.new()
+		career_stock_layout.configure(bottom,col,line,special_row,controls,aim_slider,power_slider,launch_button)
 	# One responsive layout owns every objective/equip line. Never position
 	# two independently anchored labels on top of a multiline mission.
 	objective_column=VBoxContainer.new()
@@ -2663,6 +2667,9 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	if exploration_mode:next_button.text="CONTINUE EXPLORING"
 	if next_gen_career and auto_return_remaining>=0.0 and state=="RESULTS":next_button.text+="  •  %ds"%ceili(auto_return_remaining)
 	replay_button.visible=state=="RESULTS" and not replaying
+	if is_instance_valid(career_stock_layout):
+		var other_owns:bool=has_method("career_launch_review_active") and bool(call("career_launch_review_active"))
+		career_stock_layout.update(state=="READY" and not replaying,get_viewport().get_visible_rect().size,other_owns)
 
 # Free exploration is an isolated profile, not a way to move a career start.
 func explore_stage_index()->int:return biome
