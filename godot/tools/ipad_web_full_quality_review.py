@@ -100,6 +100,8 @@ def stage_review(stage:Path):
     raw=presets.read_text()
     raw=unique(raw,"html/canvas_resize_policy=2","html/canvas_resize_policy=0")
     src=shell.read_text()
+    if src.count('name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"') != 1 or src.count('id="canvas"') != 1:
+        raise RuntimeError("Dedicated iPad shell requires exact viewport-fit=cover and one actual canvas")
     src=unique(src,"  </style>",STYLE+"\n  </style>")
     src=unique(src,"    const engine = new Engine(GODOT_CONFIG);",SCRIPT+"\n    const engine = new Engine(GODOT_CONFIG);")
     src=unique(src,'? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview"]}',
@@ -107,7 +109,7 @@ def stage_review(stage:Path):
     src=unique(src,'document.querySelector(".eyebrow").textContent = "TIRE CHAOS / V0.4 WORLD PREVIEW";',
                      'document.querySelector(".eyebrow").textContent = "TIRE CHAOS / IPAD FULL QUALITY REVIEW";')
     src=unique(src,'document.getElementById("hint").textContent = "Experimental terrain preview. WebGL 2 compatibility renderer; full effects remain desktop-only.";',
-                     'document.getElementById("hint").textContent = "Full-resolution iPad 3D WebGL 2 profile. Touch controls and landscape recommended; portrait is supported by responsive UI. Native-only effects remain unavailable in WebGL.";' )
+                     'document.getElementById("hint").textContent = "Full-resolution iPad 3D WebGL 2 review. Rotate to landscape for best experience; touch UI under review. Native-only effects remain unavailable in WebGL.";' )
     src=unique(src,"          await engine.startGame({...previewArgs, onProgress(current,total) {",
                      "          resizeIpadCanvas();\n          await engine.startGame({...previewArgs, onProgress(current,total) {")
     presets.write_text(raw);shell.write_text(src)

@@ -4,7 +4,9 @@ from pathlib import Path
 import ipad_web_full_quality_review as p
 import build_web
 
-FIXTURE='''<style>
+FIXTURE='''<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<canvas id="canvas"></canvas>
+<style>
   </style>
     const engine = new Engine(GODOT_CONFIG);
       ? {args: [...(GODOT_CONFIG.args || []), "--", "--v04-world-preview"]}
@@ -23,6 +25,9 @@ class Contract(unittest.TestCase):
             (root/"export_presets.cfg").write_text("html/canvas_resize_policy=2\n")
             p.stage_review(root); actual=(root/"web/shell.html").read_text()
             self.assertIn(p.MARKER,actual);self.assertIn(p.TOUCH_MARKER,actual)
+            self.assertIn('viewport-fit=cover',actual)
+            self.assertIn('touch UI under review',actual)
+            self.assertNotIn('portrait is supported',actual)
             self.assertIn('"--ipad-full-quality-review"',actual)
             self.assertNotIn('"--touch-first-controls"',actual)
             self.assertIn("env(safe-area-inset-left,0px)",actual)
