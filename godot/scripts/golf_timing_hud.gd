@@ -64,6 +64,7 @@ class AimDial extends Control:
 	var full_circle:=false
 	var enabled:=true
 	var dragging:=false
+	var touch_index:=-1
 	func _ready()->void:
 		custom_minimum_size=Vector2(228,76);focus_mode=Control.FOCUS_ALL
 		mouse_filter=Control.MOUSE_FILTER_STOP;mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
@@ -108,11 +109,21 @@ class AimDial extends Control:
 		elif event is InputEventMouseMotion and dragging:
 			_select(event.position);accept_event()
 		elif event is InputEventScreenTouch:
-			dragging=event.pressed
-			if dragging:_select(event.position)
+			if not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
+				dragging=event.pressed
+				if dragging:_select(event.position)
+			elif event.pressed and touch_index<0 and not event.canceled:
+				touch_index=event.index
+				dragging=true
+				grab_focus()
+				_select(event.position)
+			elif event.index==touch_index:
+				touch_index=-1
+				dragging=false
 			accept_event()
 		elif event is InputEventScreenDrag and dragging:
-			_select(event.position);accept_event()
+			if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or event.index==touch_index:_select(event.position)
+			accept_event()
 		elif event.is_action_pressed("ui_left",true):stepped.emit(-1.);accept_event()
 		elif event.is_action_pressed("ui_right",true):stepped.emit(1.);accept_event()
 
@@ -123,6 +134,7 @@ class PowerMeter extends Control:
 	var enabled:=true
 	var charging:=false
 	var dragging:=false
+	var touch_index:=-1
 	func _ready()->void:
 		custom_minimum_size=Vector2(240,62);focus_mode=Control.FOCUS_ALL
 		mouse_filter=Control.MOUSE_FILTER_STOP;mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
@@ -156,11 +168,21 @@ class PowerMeter extends Control:
 		elif event is InputEventMouseMotion and dragging:
 			_select(event.position);accept_event()
 		elif event is InputEventScreenTouch:
-			dragging=event.pressed
-			if dragging:_select(event.position)
+			if not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
+				dragging=event.pressed
+				if dragging:_select(event.position)
+			elif event.pressed and touch_index<0 and not event.canceled:
+				touch_index=event.index
+				dragging=true
+				grab_focus()
+				_select(event.position)
+			elif event.index==touch_index:
+				touch_index=-1
+				dragging=false
 			accept_event()
 		elif event is InputEventScreenDrag and dragging:
-			_select(event.position);accept_event()
+			if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or event.index==touch_index:_select(event.position)
+			accept_event()
 		elif event.is_action_pressed("ui_left",true) or event.is_action_pressed("ui_down",true):stepped.emit(-1.);accept_event()
 		elif event.is_action_pressed("ui_right",true) or event.is_action_pressed("ui_up",true):stepped.emit(1.);accept_event()
 

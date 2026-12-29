@@ -21,6 +21,7 @@ var choose_button:Button
 var developer_code:=DevSession.new()
 var dev_badge:PanelContainer
 var controller_menu:RefCounted
+var touch_review:TouchFirstControls
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -43,6 +44,10 @@ func _ready()->void:
 	add_child(hub)
 	hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_developer_badge()
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
+		touch_review=TouchFirstControls.new()
+		touch_review.name="TouchFirstControls"
+		add_child(touch_review)
 	get_tree().scene_changed.connect(_refresh_button)
 	if ControllerMenuReview.enabled():
 		controller_menu=ControllerMenuReview.new()
