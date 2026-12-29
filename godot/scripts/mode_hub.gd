@@ -42,6 +42,7 @@ var scroll:ScrollContainer
 var shell:MarginContainer
 var content:VBoxContainer
 var masthead:Label
+var footer_controls:Label
 var hero:Button
 var hero_art:TextureRect
 var hero_title:Label
@@ -124,9 +125,9 @@ func _ready() -> void:
 	for group in GROUPS:_build_group(group)
 	var footer:=HBoxContainer.new()
 	frame.add_child(footer)
-	var controls:=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
-	controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	footer.add_child(controls)
+	footer_controls=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
+	footer_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	footer.add_child(footer_controls)
 	footer.add_child(_label("%d MODES  /  LOCAL RECORDS"%MODES.size(),14,COPPER,true))
 	_link_focus()
 	resized.connect(_responsive_layout)
@@ -335,9 +336,15 @@ func _responsive_layout()->void:
 		shade.gradient.offsets=PackedFloat32Array([0.0,.40,.73,1.0])
 		shade.gradient.colors=PackedColorArray([Color(.025,.045,.065,.98),Color(.025,.045,.065,.91),Color(.04,.065,.08,.37),Color(.04,.065,.08,.03)])
 	_schedule_hero_measure()
+	# Retain the same art, cards, and callbacks. The short touch landscape
+	# can fit two real cards at 680px, which removes excess swipe distance.
+	var touch:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
+	var short_touch:=touch and width>=680.0 and size.y<=520.0
+	if is_instance_valid(footer_controls):
+		footer_controls.text="SWIPE TO BROWSE  •  TAP TO PLAY" if touch else "↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK"
 	for i in section_grids.size():
 		var preferred:int=GROUPS[i][2].size()
-		section_grids[i].columns=preferred if width>=1250.0 else (mini(2,preferred) if width>=760.0 else 1)
+		section_grids[i].columns=preferred if width>=1250.0 else (mini(2,preferred) if width>=760.0 or short_touch else 1)
 	for i in range(1,cards.size()):
 		cards[i].custom_minimum_size.y=205 if width>=1200.0 else 178
 	_link_focus()

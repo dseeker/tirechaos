@@ -6,6 +6,10 @@ const MIN_TARGET:=44.0
 const DRAG_THRESHOLD:=12.0
 var _target:WeakRef
 var _scroll:WeakRef
+var _scroll_origin:=Vector2.ZERO
+var _scroll_active:=false
+var _scroll_drag_events:=0
+var _scroll_distance:=0.0
 var _charge:WeakRef
 var _finger:=-1
 var _origin:=Vector2.ZERO
@@ -69,11 +73,17 @@ func _scan(node:Node)->void:
 
 func _register(node:Node)->void:
 	if not is_instance_valid(node) or not node.is_inside_tree():return
-	if not (node is BaseButton or node is Slider or node is LineEdit or node is ScrollContainer):return
+	if not node is Control:return
 	var control:=node as Control
+	var interactive:=control is BaseButton or control is Slider or control is LineEdit
+	# Raw ScreenTouch/Drag stops at STOP-filter controls even where mouse
+	# scroll-wheel propagation would continue. Bind real passive container
+	# surfaces inside a real scroll, but never steal custom map/dial input.
+	var passive_scroll:=control is ScrollContainer or ((control is Container or control is Label or control is ColorRect) and is_instance_valid(_find_scroll(control)) and control.mouse_filter!=Control.MOUSE_FILTER_IGNORE and not control is SpinBox and not control.has_method("touch_review_active"))
+	if not interactive and not passive_scroll:return
 	if control.gui_input.is_connected(_gui.bind(control)):return
 	control.gui_input.connect(_gui.bind(control))
-	if not control is ScrollContainer:
+	if interactive:
 		_minimum_controls[control.get_instance_id()]={"ref":weakref(control),"original":control.custom_minimum_size}
 		_apply_minimum(control,control.custom_minimum_size)
 	_registered+=1
@@ -97,7 +107,11 @@ func _modal_identity()->String:
 		for key in ["mode_hub","career_panel","garage_panel","exploration_panel"]:
 			if key in scene:
 				var panel:Variant=scene.get(key)
-				if is_instance_valid(panel) and panel is Control and panel.visible:parts.append(str(panel.get_instance_id()))
+				if is_instance_valid(panel) and panel is Control and panel.visible:
+					parts.append(str(panel.get_instance_id()))
+					if "choice_overlay" in panel:
+						var overlay:Variant=panel.get("choice_overlay")
+						if is_instance_valid(overlay) and overlay.visible:parts.append(str(overlay.get_instance_id()))
 	return "|".join(parts)
 
 func target_minimum()->float:
@@ -169,6 +183,8 @@ func _gui(event:InputEvent,control:Control)->void:
 	_modal_id=_modal_identity()
 	var scroll:=_find_scroll(control)
 	_scroll=weakref(scroll) if is_instance_valid(scroll) else null
+	_scroll_origin=Vector2(scroll.scroll_horizontal,scroll.scroll_vertical) if is_instance_valid(scroll) else Vector2.ZERO
+	_scroll_active=false
 	var charge:=_find_charge(control)
 	_charge=weakref(charge) if is_instance_valid(charge) else null
 	if is_instance_valid(charge):
@@ -208,7 +224,6 @@ func _input(event:InputEvent)->void:
 			if event is InputEventScreenTouch and not event.pressed:_clear_capture()
 		get_viewport().set_input_as_handled();return
 	if event is InputEventScreenDrag:
-		var delta:Vector2=event.position-_last
 		_last=event.position
 		_dragged=_dragged or event.position.distance_to(_origin)>DRAG_THRESHOLD
 		if control is Slider:
@@ -218,8 +233,23 @@ func _input(event:InputEvent)->void:
 			if is_instance_valid(charge):charge._cancel_charge()
 			var scroll:=_ref(_scroll) as ScrollContainer
 			if is_instance_valid(scroll):
-				scroll.scroll_vertical-=roundi(delta.y)
-				scroll.scroll_horizontal-=roundi(delta.x)
+				# This actual raw gesture owns scrolling. The engine's GUI
+				# signal is dispatched before its built-in ScrollContainer
+				# handler, so the accepted press does not also start native drag.
+				if not _scroll_active:
+					_scroll_active=true
+					var focus:=get_viewport().gui_get_focus_owner()
+					if is_instance_valid(focus) and scroll.is_ancestor_of(focus):focus.release_focus()
+					_target=weakref(scroll)
+				var transform:=scroll.get_global_transform_with_canvas().affine_inverse()
+				var displacement:Vector2=transform*event.position-transform*_origin
+				var previous:=Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
+				if scroll.vertical_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED:scroll.scroll_vertical=roundi(_scroll_origin.y-displacement.y)
+				if scroll.horizontal_scroll_mode!=ScrollContainer.SCROLL_MODE_DISABLED:scroll.scroll_horizontal=roundi(_scroll_origin.x-displacement.x)
+				var travelled:=previous.distance_to(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical))
+				if travelled>0.0:
+					_scroll_drag_events+=1
+					_scroll_distance+=travelled
 		get_viewport().set_input_as_handled()
 		return
 	if event.pressed:return
@@ -253,6 +283,7 @@ func _clear_capture()->void:
 	_finger=-1
 	_target=null
 	_scroll=null
+	_scroll_active=false
 	_charge=null
 	_dragged=false
 	_custom_owner=false
@@ -348,7 +379,7 @@ func _close_choices()->void:
 	_choice_scene=null
 
 func snapshot()->Dictionary:
-	return {"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size()}
+	return {"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance}
 
 func _update_action_toggle()->void:
 	if not is_instance_valid(_action_toggle):return
@@ -377,27 +408,32 @@ func _open_actions()->void:
 	for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,24)
 	_actions.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroller:=ScrollContainer.new()
-	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(scroller)
-	var col:=VBoxContainer.new()
-	col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	scroller.add_child(col)
+	var shell:=VBoxContainer.new()
+	margin.add_child(shell)
 	var title:=Label.new()
 	title.text="RUN CONTROLS"
 	title.add_theme_font_size_override("font_size",26)
-	col.add_child(title)
-	var items:Dictionary={"pause":"PAUSE / RESUME","settings":"SETTINGS","modes":"MAIN MENU","restart_mode":"RESTART MODE"}
+	shell.add_child(title)
+	var scroller:=ScrollContainer.new()
+	scroller.name="TouchActionsScroll"
+	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	shell.add_child(scroller)
+	var col:=VBoxContainer.new()
+	col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroller.add_child(col)
+	var items:Dictionary={}
 	var scene:=get_tree().current_scene
 	if is_instance_valid(scene) and scene.has_method("touch_review_actions") and scene.has_method("touch_review_action"):
 		items.merge(scene.touch_review_actions())
+	items.merge({"pause":"PAUSE / RESUME","settings":"SETTINGS","modes":"MAIN MENU","restart_mode":"RESTART MODE"})
 	for id in items:
 		var button:=_sheet_button(items[id])
 		button.pressed.connect(_action.bind(String(id)))
 		col.add_child(button)
 	var close:=_sheet_button("BACK TO GAME")
 	close.pressed.connect(_close_actions)
-	col.add_child(close)
+	shell.add_child(close)
 	_scan(_actions)
 
 func _action(id:String)->void:

@@ -8,6 +8,7 @@ var taps:=0
 var toggle_count:=0
 var choices:=0
 var score_seen:=0
+var scroll_taps:=0
 var requested_size:=Vector2i(1280,720)
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
@@ -55,9 +56,11 @@ func scroll_to(c:Control,scroll:ScrollContainer)->bool:
 		var sign_y:=1.0 if c.get_global_rect().position.y<r.position.y else -1.0
 		var start:=r.get_center()
 		var end:=start+Vector2(0,sign_y*r.size.y*.32)
+		var before:=scroll.scroll_vertical
 		await touch(start,9,true)
 		await drag(end,9,end-start)
 		await touch(end,9,false)
+		print("TOUCH SCROLL ",i," ",before," -> ",scroll.scroll_vertical," target ",c.get_global_rect()," clipped ",visible_rect(c))
 	return visible_rect(c).size.y>=44
 func finish()->void:
 	print("TOUCH FIRST QA ",checks," checks, ",failures," failures")
@@ -112,6 +115,26 @@ func run()->void:
 	option.set_item_disabled(2,true)
 	option.item_selected.connect(func(_index):choices+=1)
 	shell.add_child(option)
+	var scroll_fixture:=ScrollContainer.new()
+	scroll_fixture.position=Vector2(360,20)
+	scroll_fixture.size=Vector2(230,130)
+	scroll_fixture.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	layer.add_child(scroll_fixture)
+	var scroll_content:=VBoxContainer.new()
+	scroll_content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll_fixture.add_child(scroll_content)
+	var scroll_card:=Button.new()
+	scroll_card.text="SCROLL CARD"
+	scroll_card.custom_minimum_size=Vector2(160,60)
+	scroll_card.pressed.connect(func():scroll_taps+=1)
+	scroll_content.add_child(scroll_card)
+	var passive:=PanelContainer.new()
+	passive.mouse_filter=Control.MOUSE_FILTER_STOP
+	passive.custom_minimum_size=Vector2(160,120)
+	scroll_content.add_child(passive)
+	var tail:=Control.new()
+	tail.custom_minimum_size=Vector2(100,400)
+	scroll_content.add_child(tail)
 	await frames(6)
 	await tap(a)
 	check(taps==1,"actual raw tap invokes original pressed once")
@@ -151,6 +174,17 @@ func run()->void:
 		check(is_instance_valid(nav.touch_review.get_node_or_null("TouchChoiceSheet")) and option.selected==0 and choices==0,"second finger cannot close pending first choice, canceled first selects nothing")
 		await tap(allowed)
 		check(option.selected==1 and choices==1,"actual original item_selected once, selected index matches")
+	var card_p:=visible_rect(scroll_card).get_center()
+	await touch(card_p,0,true)
+	await drag(card_p-Vector2(0,28),0,Vector2(0,-28))
+	await touch(card_p-Vector2(0,28),0,false)
+	var first_scroll:=scroll_fixture.scroll_vertical
+	check(first_scroll>=20 and scroll_taps==0,"actual raw drag on card scrolls without activating card")
+	var passive_p:=visible_rect(passive).get_center()
+	await touch(passive_p,0,true)
+	await drag(passive_p-Vector2(0,32),0,Vector2(0,-32))
+	await touch(passive_p-Vector2(0,32),0,false)
+	check(scroll_fixture.scroll_vertical>=first_scroll+20 and scroll_taps==0,"actual raw drag on passive STOP container scrolls once")
 	layer.queue_free()
 	await frames(4)
 	if failures>0:finish();return
@@ -172,20 +206,21 @@ func run()->void:
 	if not is_instance_valid(action_sheet):finish();return
 	var camera_button:=button(action_sheet,"CHANGE CAMERA")
 	var back_button:=button(action_sheet,"BACK TO GAME")
-	if visible_rect(camera_button).size.y>=44 and visible_rect(back_button).size.y>=44:
-		var camera_p:=visible_rect(camera_button).get_center()
-		var back_p:=visible_rect(back_button).get_center()
-		await touch(camera_p,0,true)
-		await touch(back_p,1,true)
-		await touch(back_p,1,false)
-		await touch(camera_p,0,false,true)
-		check(game.camera_choice==camera_before and is_instance_valid(t.get_node_or_null("TouchActionsSheet")),"second touch cannot close action sheet or change camera during first owner")
-		if not await tap(back_button):finish();return
-		check(not is_instance_valid(t.get_node_or_null("TouchActionsSheet")),"real direct touch closes action sheet")
-		if not await tap(action_toggle):finish();return
-		await frames(4)
-		action_sheet=t.get_node_or_null("TouchActionsSheet")
-		camera_button=button(action_sheet,"CHANGE CAMERA")
+	check(is_instance_valid(camera_button) and is_instance_valid(back_button) and visible_rect(camera_button).size.y>=44 and visible_rect(back_button).size.y>=44,"actual short/wide camera and fixed Back both reachable")
+	if not is_instance_valid(camera_button) or not is_instance_valid(back_button) or visible_rect(camera_button).size.y<44 or visible_rect(back_button).size.y<44:finish();return
+	var camera_p:=visible_rect(camera_button).get_center()
+	var back_p:=visible_rect(back_button).get_center()
+	await touch(camera_p,0,true)
+	await touch(back_p,1,true)
+	await touch(back_p,1,false)
+	await touch(camera_p,0,false,true)
+	check(game.camera_choice==camera_before and is_instance_valid(t.get_node_or_null("TouchActionsSheet")),"second touch cannot close action sheet or change camera during first owner")
+	if not await tap(back_button):finish();return
+	check(not is_instance_valid(t.get_node_or_null("TouchActionsSheet")),"real direct touch closes action sheet")
+	if not await tap(action_toggle):finish();return
+	await frames(4)
+	action_sheet=t.get_node_or_null("TouchActionsSheet")
+	camera_button=button(action_sheet,"CHANGE CAMERA")
 	if not await tap(camera_button):finish();return
 	check(game.camera_choice==(camera_before+1)%3 and game.get_instance_id()==original_id and game.state==0,"actual manual camera changes, same AIM and body")
 	var hud:Variant=game.timing_hud
@@ -221,8 +256,11 @@ func run()->void:
 	if not await tap(nav.main_menu_button):finish();return
 	check(nav.hub.visible and paused,"actual visible Main Menu touch pauses")
 	var card:Control=nav.hub.cards[2]
+	var scroll_before:float=t.snapshot().scroll_distance_logical
+	var needed_scroll:=visible_rect(card).size.y<44
 	if not await scroll_to(card,nav.hub.scroll):
 		check(false,"real raw scroll exposes current Bowling card");finish();return
+	if needed_scroll:check(float(t.snapshot().scroll_distance_logical)>scroll_before,"actual Hub raw swipe advanced authoritative scroll; no hidden click")
 	if not await tap(card):finish();return
 	check(not nav.hub.visible and not paused and current_scene.get_instance_id()==original_id,"actual same mode card resumes same scene")
 	print("TOUCH WITNESS ",JSON.stringify(t.snapshot()))
