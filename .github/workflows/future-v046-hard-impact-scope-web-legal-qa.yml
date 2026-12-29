@@ -1,0 +1,297 @@
+name: Held v046 scoped hard impact legal Browser material QA
+# INACTIVE: unique branch push only, no main/release/dispatch. Root review required.
+on:
+  push:
+    branches:
+      - godot/future-v046-hard-impact-scope-web-legal-qa-20261229
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-hard-impact-legal-web-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QA_SOURCE: f63bc1d37956a5007babcb2c755689c992c47d39
+  QA_TREE: c645d4c6c207936ed74a982ceb523dbe5f6e4abe
+  QA_GODOT_TREE: 77e978903a3d16acb9407117852a38a6a16f63bc
+  QA_BRANCH: refs/heads/godot/future-v046-hard-impact-scope-web-legal-qa-20261229
+  QA_WORKFLOW: .github/workflows/future-v046-hard-impact-scope-web-legal-qa.yml
+  PLAYWRIGHT_VERSION: 1.62.0
+  CHROME_VERSION: 151.0.7922.34
+jobs:
+  export:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-hard-impact-scope-web-legal-qa-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    outputs:
+      pck: ${{ steps.export.outputs.pck }}
+      artifact: ${{ steps.export.outputs.artifact }}
+    steps:
+      - name: Prepare isolated export and raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-v046-material-legal-export-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/package" "$ROOT/logs"
+          printf '%s\n' "TC_ROOT=$ROOT" "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact workflow-only event child and detach approved source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$QA_SOURCE:godot")" = "$QA_GODOT_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/logs/event-child-identity.txt"
+          git checkout --detach "$QA_SOURCE"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --out "$TC_ROOT/logs/source-pre.json"
+          python3 -m py_compile godot/tools/{verify_hard_impact_review_source,web_hard_impact_export_provenance,run_web_hard_impact_legal_route,aggregate_web_hard_impact_legal_route,test_web_hard_impact_legal_driver_contract}.py
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified exact Godot editor and templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$TC_ROOT/logs/install.log"
+          test "$(godot --version)" = 4.8.stable.official.6b1d9928d
+      - name: Actual clean full project import with exact unchanged tracked source
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          timeout --signal=TERM --kill-after=20 600 godot --headless --path godot --editor --import --quit 2>&1 | tee "$TC_ROOT/logs/import.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/import-exit.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-import-status-all.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/post-import-tracked.patch"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --out "$TC_ROOT/logs/source-post-import.json"
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error|Shader compilation failed|shader error' "$TC_ROOT/logs/import.log"
+      - name: Actual exact four source parsers
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          for script in web_legal_launch_route_qa web_hard_impact_scope_review_qa web_hard_impact_contact_capture_qa web_status; do
+            code=0
+            timeout --signal=TERM --kill-after=10 60 godot --headless --path godot --check-only --script "res://scripts/$script.gd" 2>&1 | tee "$TC_ROOT/logs/$script-parse.log" || code=$?
+            echo "$code" > "$TC_ROOT/logs/$script-parse-exit.txt"
+            if [[ "$code" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error|Shader compilation failed|shader error' "$TC_ROOT/logs/$script-parse.log"; then status=1; fi
+          done
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-parser-status-all.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/post-parser-tracked.patch"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --out "$TC_ROOT/logs/source-post-parser.json"
+          test "$status" = 0
+      - name: Export one exact complete current world-preview package
+        id: export
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          timeout --signal=TERM --kill-after=20 1800 python3 godot/tools/build_web.py --world-preview --output "$TC_ROOT/package/dist" --stage-dir "$TC_ROOT/web-stage" 2>&1 | tee "$TC_ROOT/logs/export.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/export-exit.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-export-status-all.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/post-export-tracked.patch"
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error|Shader compilation failed|shader error' "$TC_ROOT/logs/export.log"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --precheck "$TC_ROOT/logs/source-pre.json" --dist "$TC_ROOT/package/dist" --out "$TC_ROOT/package/source-identity.json"
+          ( cd "$TC_ROOT/package"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
+          PCK="$(sha256sum "$TC_ROOT/package/dist/index.pck" | cut -d' ' -f1)"
+          printf '%s\n' "pck=$PCK" "artifact=v046-material-legal-one-export-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+      - name: Retain the immutable one export
+        uses: actions/upload-artifact@v6
+        with:
+          name: v046-material-legal-one-export-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/package
+          include-hidden-files: true
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retain actual export/parser evidence on every result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: v046-material-legal-export-logs-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/logs
+          if-no-files-found: warn
+          retention-days: 7
+
+  material-arm:
+    needs: export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [stock, solid, scope, negative]
+    steps:
+      - name: Prepare independent raw arm destinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-v046-material-legal-${GITHUB_RUN_ID}-${{ matrix.arm }}"
+          mkdir -p "$ROOT/logs" "$ROOT/export"
+          printf '%s\n' "TC_ROOT=$ROOT" "PLAYWRIGHT_BROWSERS_PATH=$ROOT/playwright-browsers" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify independent exact source reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$QA_SOURCE:godot")" = "$QA_GODOT_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git checkout --detach "$QA_SOURCE"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --out "$TC_ROOT/logs/actual-arm-source.json"
+      - uses: actions/download-artifact@v5
+        with:
+          name: ${{ needs.export.outputs.artifact }}
+          path: ${{ env.TC_ROOT }}/export
+      - name: Verify the entire downloaded single actual export
+        shell: bash
+        run: |
+          set -euo pipefail
+          ( cd "$TC_ROOT/export"; sha256sum --strict -c SHA256SUMS ) | tee "$TC_ROOT/logs/export-sha-check.log"
+          test "$(sha256sum "$TC_ROOT/export/dist/index.pck" | cut -d' ' -f1)" = "${{ needs.export.outputs.pck }}"
+      - name: Install pinned actual software Browser and independent validators
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python3 -m venv "$TC_ROOT/venv"
+          "$TC_ROOT/venv/bin/pip" install "playwright==$PLAYWRIGHT_VERSION" "Pillow==13.0.0" 2>&1 | tee "$TC_ROOT/logs/pip-install.log"
+          "$TC_ROOT/venv/bin/pip" freeze > "$TC_ROOT/logs/pip-freeze.txt"
+          "$TC_ROOT/venv/bin/python" -m playwright install --only-shell chromium 2>&1 | tee "$TC_ROOT/logs/browser-install.log"
+          mapfile -t browsers < <(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name chrome-headless-shell -perm -111 | sort)
+          test "${#browsers[@]}" = 1
+          CHROME="${browsers[0]}"
+          "$CHROME" --version | tee "$TC_ROOT/logs/browser-version.txt"
+          grep -F "$CHROME_VERSION" "$TC_ROOT/logs/browser-version.txt"
+          sha256sum "$CHROME" | cut -d' ' -f1 > "$TC_ROOT/logs/browser-binary-sha256.txt"
+          printf '%s\n' "TC_CHROME=$CHROME" >> "$GITHUB_ENV"
+          "$TC_ROOT/venv/bin/python" -m unittest discover -s godot/tools -p test_web_hard_impact_legal_driver_contract.py -v 2>&1 | tee "$TC_ROOT/logs/synthetic-regression.log"
+      - name: One actual genuine public legal route and material capture
+        shell: bash
+        timeout-minutes: 56
+        run: |
+          set -euo pipefail
+          status=0
+          timeout --signal=TERM --kill-after=15 3300 "$TC_ROOT/venv/bin/python" godot/tools/run_web_hard_impact_legal_route.py \
+            --dist "$TC_ROOT/export/dist" --source-identity "$TC_ROOT/export/source-identity.json" \
+            --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" \
+            --pck-sha256 "${{ needs.export.outputs.pck }}" --arm "${{ matrix.arm }}" --chromium "$TC_CHROME" \
+            --out "$TC_ROOT/result" 2>&1 | tee "$TC_ROOT/logs/actual-arm.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/actual-arm-exit.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-arm-status-all.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/post-arm-tracked.patch"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --out "$TC_ROOT/logs/post-arm-source.json"
+          test "$status" = 0
+          test -f "$TC_ROOT/result/arm-manifest.json"
+      - name: Retain actual raw arm and source evidence even RED
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: v046-material-legal-arm-${{ matrix.arm }}-${{ github.run_id }}
+          path: |
+            ${{ env.TC_ROOT }}/result
+            ${{ env.TC_ROOT }}/logs
+          if-no-files-found: warn
+          retention-days: 7
+
+  aggregate:
+    if: always()
+    needs: [export, material-arm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Prepare independent aggregation logs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-v046-material-legal-aggregate-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/logs" "$ROOT/export" "$ROOT/arms"
+          printf '%s\n' "TC_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact independent aggregate source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$QA_SOURCE:godot")" = "$QA_GODOT_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git checkout --detach "$QA_SOURCE"
+          python3 godot/tools/verify_hard_impact_review_source.py --checkout "$GITHUB_WORKSPACE" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" --out "$TC_ROOT/logs/aggregate-source.json"
+      - uses: actions/download-artifact@v5
+        with:
+          name: v046-material-legal-one-export-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/export
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: v046-material-legal-arm-*-${{ github.run_id }}
+          path: ${{ env.TC_ROOT }}/arms
+          merge-multiple: false
+      - name: Independently reverify actual one export, all sources, routes and material evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          ( cd "$TC_ROOT/export"; sha256sum --strict -c SHA256SUMS ) | tee "$TC_ROOT/logs/export-sha-check.log"
+          PCK="$(sha256sum "$TC_ROOT/export/dist/index.pck" | cut -d' ' -f1)"
+          test "$PCK" = "${{ needs.export.outputs.pck }}"
+          browser_hash=""
+          for arm in stock solid scope negative; do
+            ARM="$TC_ROOT/arms/v046-material-legal-arm-$arm-${GITHUB_RUN_ID}"
+            test "$(cat "$ARM/logs/actual-arm-exit.txt")" = 0
+            test -f "$ARM/result/arm-manifest.json"
+            h="$(cat "$ARM/logs/browser-binary-sha256.txt")"
+            [[ "$h" =~ ^[0-9a-f]{64}$ ]]
+            if [[ -z "$browser_hash" ]]; then browser_hash="$h"; else test "$browser_hash" = "$h"; fi
+          done
+          printf '%s\n' "$browser_hash" > "$TC_ROOT/logs/shared-exact-browser-binary-sha256.txt"
+          python3 -m venv "$TC_ROOT/venv"
+          "$TC_ROOT/venv/bin/pip" install "Pillow==13.0.0" 2>&1 | tee "$TC_ROOT/logs/pip-install.log"
+          status=0
+          timeout --signal=TERM --kill-after=10 240 "$TC_ROOT/venv/bin/python" godot/tools/aggregate_web_hard_impact_legal_route.py \
+            --stock "$TC_ROOT/arms/v046-material-legal-arm-stock-${GITHUB_RUN_ID}/result" \
+            --solid "$TC_ROOT/arms/v046-material-legal-arm-solid-${GITHUB_RUN_ID}/result" \
+            --scope "$TC_ROOT/arms/v046-material-legal-arm-scope-${GITHUB_RUN_ID}/result" \
+            --negative "$TC_ROOT/arms/v046-material-legal-arm-negative-${GITHUB_RUN_ID}/result" \
+            --dist "$TC_ROOT/export/dist" --source-sha "$QA_SOURCE" --source-tree "$QA_TREE" --godot-tree "$QA_GODOT_TREE" \
+            --pck-sha256 "$PCK" --out "$TC_ROOT/result" 2>&1 | tee "$TC_ROOT/logs/aggregate.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/aggregate-exit.txt"
+          test "$status" = 0
+      - name: Retain independent aggregate evidence on every result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: v046-material-legal-aggregate-${{ github.run_id }}
+          path: |
+            ${{ env.TC_ROOT }}/logs
+            ${{ env.TC_ROOT }}/result
+          if-no-files-found: warn
+          retention-days: 7
