@@ -49,8 +49,8 @@ def verify_route(folder,group,seal,qa):
     screen_manifest(x["actual_screenshots"],actual.parent)
     return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--routes",type=pathlib.Path,required=True);p.add_argument("--qa",required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
-    result={"runtime":RUNTIME,"runtime_tree":RTREE,"qa":a.qa,"actual_hardware_ipad":False,"public_media_eligible":False,"status":"RED","groups":[]}
+    p=argparse.ArgumentParser();p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--routes",type=pathlib.Path,required=True);p.add_argument("--qa",required=True);p.add_argument("--build-result",required=True);p.add_argument("--routes-result",required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
+    result={"runtime":RUNTIME,"runtime_tree":RTREE,"qa":a.qa,"actual_hardware_ipad":False,"public_media_eligible":False,"status":"RED","build_job_result":a.build_result,"routes_job_result":a.routes_result,"groups":[]}
     try:
         seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]==RUNTIME and seal["runtime_tree"]==RTREE and seal["qa_commit"]==a.qa
         assert seal["build_profile"]=="dedicated-ipad" and seal["artifact_manifest_verified"] and seal["qa_only"] and not seal["public_media_eligible"]
@@ -60,6 +60,7 @@ def main():
         for group in GROUPS:
             try:result["groups"].append(verify_route(a.routes/("tablet-web-touch-partition-"+group+"-raw"),group,seal,a.qa))
             except Exception as exc:result["groups"].append({"group":group,"status":"RED","error":repr(exc)})
+        assert a.build_result=="success" and a.routes_result=="success",("official build/route jobs not all green",a.build_result,a.routes_result)
         assert "artifact_set_mismatch" not in result
         assert all(r["status"]=="GREEN" for r in result["groups"])
         assert len({r["actual_pck_sha256"] for r in result["groups"]})==1
