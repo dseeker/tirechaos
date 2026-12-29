@@ -74,9 +74,14 @@ for entry in \
   'res://scripts/touch_first_profile.gdc' \
   'res://scripts/touch_preference_provenance.gdc' \
   'res://scripts/player_settings.gdc' \
+  'res://scripts/free_explore_map.gdc' \
+  'res://scripts/free_explore_panel.gdc' \
   'res://project.binary'; do
   grep -F "Storing File: $entry" "$output/export.log" >/dev/null
 done
+if grep -F 'Storing File: res://scripts/web_touch_cancel_bridge.' "$output/export.log"; then
+  echo "unexpected Web-only cancel helper in native project export"; exit 1
+fi
 # This is a generic ARM64 DEVICE compile, not Simulator or a signed archive.
 xcodebuild -list -json -project "$work/export/$name.xcodeproj" > "$output/xcode-project-list.json"
 xcodebuild -project "$work/export/$name.xcodeproj" -scheme "$name" \

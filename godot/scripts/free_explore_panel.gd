@@ -73,7 +73,9 @@ func _ready()->void:
 	var legend:=HFlowContainer.new();left.add_child(legend);var n:=label("N ↑   /   PHYSICAL MAP",18,COPPER);n.size_flags_horizontal=Control.SIZE_EXPAND_FILL;legend.add_child(n)
 	coordinates=label("",15,MINT);coordinates.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;coordinates.size_flags_horizontal=Control.SIZE_EXPAND_FILL;legend.add_child(coordinates)
 	map=FreeExploreMap.new();map.size_flags_vertical=Control.SIZE_EXPAND_FILL;map.size_flags_horizontal=Control.SIZE_EXPAND_FILL;map.custom_minimum_size=Vector2(200,150);map.mouse_filter=Control.MOUSE_FILTER_STOP;left.add_child(map);map.point_selected.connect(_picked)
-	zoom_row=HBoxContainer.new();left.add_child(zoom_row);zoom_row.add_child(label("MAP ZOOM",16,MINT));zoom_slider=HSlider.new();zoom_slider.min_value=1.;zoom_slider.max_value=16.;zoom_slider.step=1.;zoom_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL;zoom_slider.value_changed.connect(func(v):map.set_zoom(v));zoom_row.add_child(zoom_slider)
+	zoom_row=HBoxContainer.new();left.add_child(zoom_row);zoom_row.add_child(label("MAP ZOOM",16,MINT));zoom_slider=HSlider.new();zoom_slider.min_value=1.;zoom_slider.max_value=16.;zoom_slider.step=.05 if TouchFirstProfile.map_gestures_requested() else 1.;zoom_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL;zoom_slider.value_changed.connect(func(v):map.set_zoom(v));zoom_row.add_child(zoom_slider)
+	if TouchFirstProfile.map_gestures_requested():
+		map.gesture_zoom_changed.connect(func(value:float):zoom_slider.set_value_no_signal(value))
 	fit_button=button("FULL MAP");fit_button.pressed.connect(func():zoom_slider.value=1.);zoom_row.add_child(fit_button)
 	right=VBoxContainer.new();right.custom_minimum_size.x=390;right.add_theme_constant_override("separation",8);body.add_child(right)
 	controls_scroll=ScrollContainer.new();controls_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;controls_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO;controls_scroll.follow_focus=true;controls_scroll.scroll_deadzone=12;controls_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;controls_scroll.custom_minimum_size.y=120;right.add_child(controls_scroll)
@@ -89,6 +91,20 @@ func _ready()->void:
 	for axis in ["EAST  X  (m)","SOUTH  Z  (m)"]:
 		var row:=HBoxContainer.new();fields.add_child(row);var t:=label(axis,16,MINT);t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(t)
 		var spin:=SpinBox.new();spin.step=1.;spin.custom_minimum_size=Vector2(145,38);row.add_child(spin);spin.value_changed.connect(_spin_changed)
+		if TouchFirstProfile.map_gestures_requested():
+			var sign_name:="X" if x_spin==null else "Z"
+			var minus:=button("−")
+			minus.name="Touch"+sign_name+"Minus"
+			minus.custom_minimum_size=Vector2(44,44)
+			minus.tooltip_text="Decrease actual "+sign_name+" coordinate"
+			minus.pressed.connect(func():if spin.editable and not busy:spin.value-=spin.step)
+			row.add_child(minus)
+			var plus:=button("+")
+			plus.name="Touch"+sign_name+"Plus"
+			plus.custom_minimum_size=Vector2(44,44)
+			plus.tooltip_text="Increase actual "+sign_name+" coordinate"
+			plus.pressed.connect(func():if spin.editable and not busy:spin.value+=spin.step)
+			row.add_child(plus)
 		if x_spin==null:x_spin=spin
 		else:z_spin=spin
 	hint_label=label("After confirming, adjust the heading and launch power in the normal controls. Arrow keys/D-pad nudge the marker. Green ring: current tire. Copper cross: proposed position.",15,MINT);hint_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fields.add_child(hint_label)

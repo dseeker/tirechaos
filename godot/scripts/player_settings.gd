@@ -7,12 +7,14 @@ const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
 const QUALITY_SCALES=[0.6,0.8,1.0]
-const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # explicit budget ceiling, three meaningful tiers
+const WEB_QUALITY_SCALES=[0.6,0.7,0.8] # ordinary Web unchanged
 const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var experimental_values:Dictionary=ExperimentalFeatures.defaults()
 var _touch_preference:Dictionary=TouchPreference.absent()
 var settings_column:VBoxContainer
+var touch_settings_scroll:ScrollContainer
+var touch_settings_card:PanelContainer
 var experimental_column:VBoxContainer
 var experimental_scroll:ScrollContainer
 var experimental_button:Button
@@ -20,6 +22,9 @@ var experimental_back:Button
 var experimental_reset:Button
 var experimental_status:Label
 var experimental_controls:Dictionary={}
+var touch_experimental_tabs:Array[Button]=[]
+var touch_experimental_groups:Array[Array]=[[],[],[],[]]
+var touch_experimental_category:=-1
 var experimental_details:Dictionary={}
 var experimental_visible:=false
 # Browser IndexedDB synchronization is asynchronous. A small versioned
@@ -273,36 +278,63 @@ func _build_menu() -> void:
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center:=CenterContainer.new()
-	panel.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
 	var card:=PanelContainer.new()
-	card.custom_minimum_size=Vector2(760,0)
+	var center:CenterContainer
+	if touch_layout:
+		var margin:=MarginContainer.new()
+		margin.name="TouchSettingsSafeArea"
+		panel.add_child(margin)
+		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,16)
+		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		margin.add_child(card)
+		touch_settings_card=card
+	else:
+		center=CenterContainer.new()
+		panel.add_child(center)
+		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		card.custom_minimum_size=Vector2(760,0)
 	var box:=StyleBoxFlat.new()
 	box.bg_color=Color("#14282e")
 	box.border_color=Color("#667d7c")
 	box.set_border_width_all(1)
 	box.border_width_top=4
 	box.set_corner_radius_all(14)
-	box.content_margin_left=32
-	box.content_margin_right=32
-	box.content_margin_top=20
-	box.content_margin_bottom=24
+	box.content_margin_left=24 if touch_layout else 32
+	box.content_margin_right=24 if touch_layout else 32
+	box.content_margin_top=14 if touch_layout else 20
+	box.content_margin_bottom=14 if touch_layout else 24
 	card.add_theme_stylebox_override("panel",box)
-	center.add_child(card)
+	if not touch_layout:center.add_child(card)
 	var col:=VBoxContainer.new()
 	settings_column=col
 	col.add_theme_constant_override("separation",10)
 	card.add_child(col)
-	var title:=_label("TIRE CHAOS  /  SETTINGS",46,Color("#f5f8ee"),true)
+	var title:=_label("TIRE CHAOS  /  SETTINGS",34 if touch_layout else 46,Color("#f5f8ee"),true)
+	if touch_layout:title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(title)
-	col.add_child(_label(("WEB EDITION    •    RETURN TO GAME" if OS.has_feature("web") else "DESKTOP EDITION    •    F12 / ESC TO RETURN"),17,Color("#7fd0bb"),true))
+	col.add_child(_label(("SWIPE TO BROWSE  •  RETURN TO GAME" if touch_layout else ("WEB EDITION    •    RETURN TO GAME" if OS.has_feature("web") else "DESKTOP EDITION    •    F12 / ESC TO RETURN")),17,Color("#7fd0bb"),true))
+	if touch_layout:
+		touch_settings_scroll=ScrollContainer.new()
+		touch_settings_scroll.name="TouchSettingsBody"
+		touch_settings_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+		touch_settings_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		touch_settings_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		touch_settings_scroll.follow_focus=true
+		col.add_child(touch_settings_scroll)
+		col=VBoxContainer.new()
+		col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation",10)
+		touch_settings_scroll.add_child(col)
 	col.add_child(_label("AUDIO MIX",25,Color("#ffac75"),true))
 	for item in [["master","Master volume"],["impact","Impacts & effects"],["rolling","Tire rolling"],["ambience","World ambience"]]:
 		_slider_row(col,item[0],item[1])
 	col.add_child(_label("DISPLAY & CINEMATIC COMFORT",25,Color("#ffac75"),true))
 	var q:=_row(col,"3D render quality")
 	var options:=OptionButton.new()
+	if touch_layout:options.fit_to_longest_item=false
 	options.add_theme_font_size_override("font_size",19)
 	var quality_labels:Array=["Performance • 75% / SMAA","Balanced • 90% / TAA","High • native / TAA + 2× MSAA","Ultra • TAA + 4× MSAA / up to 115%"] if DesktopVisualQuality.active() else (["Performance • 60%","Balanced • 70%","High • 80% (WebGL)"] if OS.has_feature("web") else ["Performance • 60% / AA off","Balanced • 80% / 2× MSAA","High • native / 4× MSAA"])
 	for text in quality_labels:options.add_item(text)
@@ -343,9 +375,12 @@ func _build_menu() -> void:
 	row.add_child(toggle)
 	controls["reduce_motion"]=toggle
 	status=_label("Changes apply immediately and are saved locally.",16,Color("#b1cac6"))
-	col.add_child(status)
+	if touch_layout:
+		status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		settings_column.add_child(status)
+	else:col.add_child(status)
 	var actions:=HBoxContainer.new()
-	actions.add_theme_constant_override("separation",18)
+	actions.add_theme_constant_override("separation",12 if touch_layout else 18)
 	col.add_child(actions)
 	var reset:=Button.new()
 	reset.text="RESTORE DEFAULTS"
@@ -364,7 +399,8 @@ func _build_menu() -> void:
 		skin.bg_color=Color("#dc6d36") if b==back else Color("#29454a")
 		skin.set_corner_radius_all(7)
 		b.add_theme_stylebox_override("normal",skin)
-		actions.add_child(b)
+		if touch_layout and b==back:settings_column.add_child(b)
+		else:actions.add_child(b)
 	reset.pressed.connect(restore_defaults)
 	experimental_button.pressed.connect(func():_show_experimental(true))
 	back.pressed.connect(toggle_menu)
@@ -395,25 +431,62 @@ func _build_experimental_menu(card:PanelContainer)->void:
 	experimental_column.name="ExperimentalFeaturesPage"
 	experimental_column.add_theme_constant_override("separation",10)
 	card.add_child(experimental_column)
-	experimental_column.add_child(_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",44,Color("#f5f8ee"),true))
-	var note:=_label("Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",19,Color("#7fd0bb"))
+	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
+	var heading:=_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",26 if touch_layout else 44,Color("#f5f8ee"),true)
+	if touch_layout:heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	experimental_column.add_child(heading)
+	var note:=_label("Optional backends • Changes apply after restart (Web: reload). Your run and career stay unchanged." if touch_layout else "Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",16 if touch_layout else 19,Color("#7fd0bb"))
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x=970
+	note.custom_minimum_size.x=0 if touch_layout else 970
 	experimental_column.add_child(note)
+	if touch_layout:
+		var categories:=HBoxContainer.new()
+		categories.name="TouchExperimentalCategories"
+		categories.add_theme_constant_override("separation",6)
+		experimental_column.add_child(categories)
+		var captions:=["WORLD","LIGHTING","FX / HUD","TOUCH"]
+		var group_tips:=["World and terrain backends","Lighting and camera experiments","Surfaces, impacts and HUD","Touch-first controls"]
+		for i in captions.size():
+			var chip:=Button.new()
+			chip.name="TouchExperimentCategory"+str(i)
+			chip.text=captions[i]
+			chip.tooltip_text=group_tips[i]
+			chip.toggle_mode=true
+			chip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			chip.custom_minimum_size=Vector2(44,44)
+			chip.add_theme_font_override("font",heading_font)
+			chip.add_theme_font_size_override("font_size",18)
+			var active_skin:=StyleBoxFlat.new()
+			active_skin.bg_color=Color("#b75e37");active_skin.set_corner_radius_all(7)
+			chip.add_theme_stylebox_override("pressed",active_skin)
+			categories.add_child(chip)
+			touch_experimental_tabs.append(chip)
+			chip.pressed.connect(_touch_show_experimental_category.bind(i))
 	experimental_scroll=ScrollContainer.new()
 	experimental_scroll.name="FeatureListScroll"
-	experimental_scroll.custom_minimum_size=Vector2(990,480)
+	experimental_scroll.custom_minimum_size=Vector2(0,0) if touch_layout else Vector2(990,480)
+	if touch_layout:
+		experimental_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		experimental_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		experimental_scroll.follow_focus=true
 	experimental_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	experimental_column.add_child(experimental_scroll)
 	var list:=VBoxContainer.new()
 	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation",8)
 	experimental_scroll.add_child(list)
+	var category:=0
 	for spec in ExperimentalFeatures.definitions():
 		var key:=String(spec.id)
-		if key=="proton_scatter_bake":list.add_child(_label("WORLD & EXPERIENCE BACKENDS",23,Color("#ffac75"),true))
-		if key=="surveyed_cinema_lighting":list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",23,Color("#ffac75"),true))
-		if key=="surface_fx_textured":list.add_child(_label("SURFACES, IMPACTS & HUD",23,Color("#ffac75"),true))
+		if key=="proton_scatter_bake":
+			category=0
+			if not touch_layout:list.add_child(_label("WORLD & EXPERIENCE BACKENDS",23,Color("#ffac75"),true))
+		if key=="surveyed_cinema_lighting":
+			category=1
+			if not touch_layout:list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",23,Color("#ffac75"),true))
+		if key=="surface_fx_textured":
+			category=2
+			if not touch_layout:list.add_child(_label("SURFACES, IMPACTS & HUD",23,Color("#ffac75"),true))
 		var row:=PanelContainer.new()
 		var row_skin:=StyleBoxFlat.new()
 		row_skin.bg_color=Color("#1c3539");row_skin.border_color=Color("#3a5557")
@@ -422,10 +495,12 @@ func _build_experimental_menu(card:PanelContainer)->void:
 		row_skin.content_margin_top=10;row_skin.content_margin_bottom=10
 		row.add_theme_stylebox_override("panel",row_skin)
 		list.add_child(row)
+		if touch_layout:touch_experimental_groups[3 if key=="touch_first_controls" else category].append(row)
 		var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);row.add_child(body)
 		var header:=HBoxContainer.new();body.add_child(header)
 		var title:=_label(spec.title,26,Color("#f5f8ee"),true)
 		title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
+		if touch_layout:title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		var toggle:=CheckButton.new();toggle.name="Feature_"+key
 		toggle.text="OFF";toggle.custom_minimum_size=Vector2(140,46)
 		toggle.add_theme_font_size_override("font_size",21);header.add_child(toggle)
@@ -436,7 +511,8 @@ func _build_experimental_menu(card:PanelContainer)->void:
 		experimental_controls[key]=toggle;experimental_details[key]=label
 		toggle.toggled.connect(func(on:bool):set_experimental_value(key,on))
 		toggle.focus_entered.connect(_reveal_experimental_toggle.bind(toggle))
-	experimental_status=_label("Safe defaults preserved. Unsupported backends are disabled.",19,Color("#b1cac6"))
+	experimental_status=_label("Safe defaults preserved. Unsupported backends are disabled.",16 if touch_layout else 19,Color("#b1cac6"))
+	if touch_layout:experimental_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	experimental_column.add_child(experimental_status)
 	var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",12);experimental_column.add_child(footer)
 	experimental_reset=Button.new();experimental_reset.name="ResetExperimentalFeatures";experimental_reset.text="RESET EXPERIMENTS"
@@ -448,8 +524,34 @@ func _build_experimental_menu(card:PanelContainer)->void:
 		skin.set_corner_radius_all(7);b.add_theme_stylebox_override("normal",skin);footer.add_child(b)
 	experimental_reset.pressed.connect(restore_experimental_defaults)
 	experimental_back.pressed.connect(func():_show_experimental(false))
+	if touch_layout:_touch_show_experimental_category(0)
 	experimental_column.hide()
 	_sync_experimental_controls()
+
+func _touch_show_experimental_category(index:int)->void:
+	if index<0 or index>=touch_experimental_tabs.size():return
+	# These are the same original feature nodes and original toggle callbacks.
+	# Show a single category, never set preferences or synthesize a click.
+	touch_experimental_category=index
+	for i in touch_experimental_groups.size():
+		for row in touch_experimental_groups[i]:row.visible=i==index
+		touch_experimental_tabs[i].set_pressed_no_signal(i==index)
+	experimental_scroll.scroll_vertical=0
+	if is_instance_valid(experimental_reset):_touch_link_experimental_focus()
+
+func _touch_link_experimental_focus()->void:
+	var items:Array[Control]=[]
+	for chip in touch_experimental_tabs:items.append(chip)
+	for spec in ExperimentalFeatures.definitions():
+		var item:CheckButton=experimental_controls[String(spec.id)]
+		if not item.disabled and item.is_visible_in_tree():items.append(item)
+	items.append(experimental_reset);items.append(experimental_back)
+	_link_focus(items)
+	# The horizontal chip strip is a real directional navigation row.
+	for i in touch_experimental_tabs.size():
+		var chip:=touch_experimental_tabs[i]
+		chip.focus_neighbor_left=chip.get_path_to(touch_experimental_tabs[posmod(i-1,touch_experimental_tabs.size())])
+		chip.focus_neighbor_right=chip.get_path_to(touch_experimental_tabs[(i+1)%touch_experimental_tabs.size()])
 
 func _reveal_experimental_toggle(toggle:Control)->void:
 	# Ensure the actual focused toggle, not a row captured on an earlier layout.
@@ -464,10 +566,11 @@ func _show_experimental(open:bool,focus:=true)->void:
 	settings_column.visible=not open;experimental_column.visible=open
 	if open:
 		_sync_experimental_controls()
+		if not touch_experimental_tabs.is_empty():_touch_show_experimental_category(0)
 		experimental_scroll.scroll_vertical=0
 		if focus:
 			for item in experimental_controls.values():
-				if not item.disabled:item.grab_focus();return
+				if not item.disabled and item.is_visible_in_tree():item.grab_focus();return
 			experimental_back.grab_focus()
 	elif focus:experimental_button.grab_focus()
 
@@ -499,7 +602,8 @@ func _sync_experimental_controls()->void:
 		label.add_theme_color_override("font_color",Color("#ffbc8f") if not available or locked or d.pending_restart else Color("#9fe4cf"))
 		if not toggle.disabled:items.append(toggle)
 	items.append(experimental_reset);items.append(experimental_back)
-	_link_focus(items)
+	if touch_experimental_tabs.is_empty():_link_focus(items)
+	else:_touch_link_experimental_focus()
 
 func set_experimental_value(key:String,value:bool)->bool:
 	if not experimental_values.has(key):return false
@@ -542,6 +646,7 @@ func _row(col:VBoxContainer,text:String) -> HBoxContainer:
 	row.custom_minimum_size=Vector2(0,39)
 	col.add_child(row)
 	var title:=_label(text,19,Color("#eef4f1"))
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls"):title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	return row

@@ -13,6 +13,7 @@ PRESET = "iPadOS Full 3D (unsigned review)"
 BASELINE = "440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 TOUCH_CORE = "3c4fc7aa2193b837d82b3c7935ec0987ffb85644"
 TOUCH_PREF = "e218a1211b62502367349b20d7f31b55342420f4"
+TOUCH_UPDATE = "360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914"
 OLD_PRESETS_PREFIX_SHA256 = "28d424eaad35afa7cf7e7c3a22ca25db74139506b61d74c358e9f0e00957f54c"
 BASE_PROJECT_SHA256 = "ee3536e20431934c61ba4b422f9cf80914db169d077e174d70a3eafb2fa3f9e5"
 # Exact reviewed runtime source pins, not proof this composition ran on device.
@@ -29,10 +30,24 @@ TOUCH_RUNTIME_PINS = {
     "scripts/swiss/swiss_nextgen_stage.gd": "eb8fbb25bb8487cd57e8a86b6092e04404dded84",
     "scripts/tire_lab.gd": "6a20e3275fc7977aee35dbb703d4cc453d8a2ce6",
     "scripts/tire_trials.gd": "95de3830a453cc8bbe3ddc8b59837489fa054010",
-    "scripts/touch_first_controls.gd": "1683814bad37c4c78bea84d262029abc34301436",
-    "scripts/touch_first_profile.gd": "d9436e868f4dda8fc22c3afd01acb8361dc724bb",
-    "scripts/player_settings.gd": "de28e9854f45ed5c86352e33acfa4518240bd7d7",
+    "scripts/touch_first_controls.gd": "077b54ee55cca357130e80859e255918908a587d",
+    "scripts/touch_first_profile.gd": "76bb0ed47c401ba67867a70d2cbf024b0e0194b6",
+    "scripts/player_settings.gd": "99151104ba39e357f14782944f1ff793c9daecb7",
     "scripts/touch_preference_provenance.gd": "2b93da9cd560dda102c73b54be7cd06a0a1edb87",
+    "scripts/free_explore_map.gd": "b33aa82845483e7ea07fb01c6ebebc73f0ee5806",
+    "scripts/free_explore_panel.gd": "e0a869d344d806a9d9355b4e39f0154badcf2d14",
+}
+# Exact held previous/native paths; no full-quality Web or terrain policy
+# receives the 360c Web-only modifications in this independent composition.
+NATIVE_UNCHANGED_SCOPE_PINS = {
+    "scripts/irish_meadow_art.gd": "8b80366b91fb7498c2c485e01a37b87d6afe2d86",
+    "scripts/mountain_world.gd": "6db035cc462b42630703e2e515ae81fa8862624d",
+    "scripts/regional_ground_ecology.gd": "919aeb671f048a27efdc67fd8961d519a9f98eea",
+    "scripts/regional_upland_landscape.gd": "a1410e3d7bfef9d24e124808a7a30af5d149a9f2",
+    "scripts/web_profile.gd": "b9910829aafa0ce8214987e39acb0bfda73ffe07",
+    "scripts/web_status.gd": "960f0bf7c5d8d530f510d62d0e4738f9f5ab9928",
+    "tools/build_web.py": "20cefcf549dee2ccb92eb12132e252af0d6aa4b0",
+    "scripts/desktop_visual_quality.gd": "b036e35da4a8729d4eeb0e7f6dbe70337b4d50ae",
 }
 MARKER = ".tire-chaos-ios-stage"
 # Native Forward+ is intentionally not the default mobile renderer.
@@ -160,11 +175,15 @@ def identity(team,bundle,build):
         raise ValueError("TC_IOS_BUILD_NUMBER required: Apple numeric build version, verify monotonicity before signed upload")
 
 def verify_reviewed_runtime(project):
-    for relative,expected in TOUCH_RUNTIME_PINS.items():
-        raw=(project/relative).read_bytes()
-        blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()
-        if blob!=expected:
-            raise ValueError(f"reviewed touch runtime source drift: {relative}")
+    for group,pins in (("reviewed touch runtime",TOUCH_RUNTIME_PINS),
+                       ("unchanged native/Web scope",NATIVE_UNCHANGED_SCOPE_PINS)):
+        for relative,expected in pins.items():
+            raw=(project/relative).read_bytes()
+            blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()
+            if blob!=expected:
+                raise ValueError(f"{group} source drift: {relative}")
+    if (project/"scripts/web_touch_cancel_bridge.gd").exists():
+        raise ValueError("unapproved Web-only cancel sidecar in native composition")
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -193,6 +212,9 @@ def main(argv=None):
             "mode":"staged_unsigned_project" if args.apply else "static_read_only",
             "identity_configured":False,"actual_xcode_build":False,"signed_ipa":False,
             "touch_core_source":TOUCH_CORE,"touch_preference_source":TOUCH_PREF,
+            "touch_settings_map_update_source":TOUCH_UPDATE,
+            "unchanged_native_web_scope_git_blobs":NATIVE_UNCHANGED_SCOPE_PINS,
+            "web_cancel_sidecar_excluded":True,
             "reviewed_touch_runtime_git_blobs":TOUCH_RUNTIME_PINS,
             "ipad_only_export_features":["tc_v04_world_preview","tc_touch_first"],
             "actual_touch_device_qualification":False,
