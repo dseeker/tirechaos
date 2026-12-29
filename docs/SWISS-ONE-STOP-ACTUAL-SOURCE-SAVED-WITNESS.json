@@ -1,0 +1,61 @@
+{
+  "actual_native_runtime_application_claim": false,
+  "actual_parser_checks": 5,
+  "actual_prior_scenic_comparator_sha256": "d6f67f27aada33e296a778331704668ed20193cc67318e5dfd82957ad5c21e32",
+  "actual_raw_archive_sha256": "a0ffd5797299bf30dd97ddf8b5815c7ce86383e83904a81aaab16c416489e95e",
+  "actual_saved_off_restart": true,
+  "actual_saved_pref_restarts": {
+    "verify-off": {
+      "active_still_latched": true,
+      "actual_native_render_claim": false,
+      "actual_profile_path": "user://tirechaos-settings.cfg",
+      "actual_profile_sha": "d9c73884c901675227a7d82de26f87b9039f2267e88d8392658c81305de89ff2",
+      "after": false,
+      "before": false,
+      "mode": "verify-off",
+      "persisted": false,
+      "startup_active": false
+    },
+    "write-off": {
+      "active_still_latched": true,
+      "actual_native_render_claim": false,
+      "actual_profile_path": "user://tirechaos-settings.cfg",
+      "actual_profile_sha": "d9c73884c901675227a7d82de26f87b9039f2267e88d8392658c81305de89ff2",
+      "after": false,
+      "before": true,
+      "mode": "write-off",
+      "persisted": false,
+      "startup_active": true
+    },
+    "write-on": {
+      "active_still_latched": true,
+      "actual_native_render_claim": false,
+      "actual_profile_path": "user://tirechaos-settings.cfg",
+      "actual_profile_sha": "5fe58ba5614c13f2dd098345dbfb764dc7333031f64faeb5a785b9b94279e7e9",
+      "after": true,
+      "before": false,
+      "mode": "write-on",
+      "persisted": true,
+      "startup_active": false
+    }
+  },
+  "actual_source_arms": {
+    "negative": {
+      "checks": 18,
+      "failures": 0,
+      "raw_log_sha256": "0703a11835c465f914cb191e95f5d8e7b8c8402467ddeda090d730b1b1b233cc"
+    },
+    "positive": {
+      "checks": 18,
+      "failures": 0,
+      "raw_log_sha256": "0703a11835c465f914cb191e95f5d8e7b8c8402467ddeda090d730b1b1b233cc"
+    },
+    "stock": {
+      "checks": 18,
+      "failures": 0,
+      "raw_log_sha256": "0703a11835c465f914cb191e95f5d8e7b8c8402467ddeda090d730b1b1b233cc"
+    }
+  },
+  "exact_prior_paths_restored": 10,
+  "scope": "actual CPU source camera/guard and isolated real persisted settings restart, no game scene/device or active native claim"
+}

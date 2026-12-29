@@ -24,6 +24,7 @@ static func apply(en:WorldEnvironment,sun:DirectionalLight3D,camera:CameraAttrib
 		env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
 		env.ambient_light_sky_contribution=1.0;env.ambient_light_energy=.88
 		sun.light_intensity_lux=82500.0;sun.light_energy=1.0
+		preload("res://scripts/swiss/swiss_one_stop_exposure.gd").install(camera,compatibility,physical_units)
 	else:
 		en.camera_attributes=null if compatibility else camera
 		env.background_intensity=1.0;env.background_energy_multiplier=.87

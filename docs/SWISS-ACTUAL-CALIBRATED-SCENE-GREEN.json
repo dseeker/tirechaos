@@ -1,0 +1,1010 @@
+{
+  "scope": "actual new calibrated source-native scene, physical source-meter reference and matched scenic review; no visual acceptance",
+  "stock_negative_all_three_byte_identical": true,
+  "actual_cards": {
+    "stock": {
+      "sun_gray": {
+        "center_rgb8": [
+          67,
+          64,
+          64
+        ],
+        "median_rgb8": [
+          67.0,
+          64.0,
+          64.0
+        ],
+        "median_display_luma8": 64.6378,
+        "p05": 64.6378,
+        "p95": 64.6378,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "sun_white": {
+        "center_rgb8": [
+          142,
+          138,
+          138
+        ],
+        "median_rgb8": [
+          142.0,
+          138.0,
+          138.0
+        ],
+        "median_display_luma8": 138.85039999999998,
+        "p05": 138.85039999999998,
+        "p95": 138.85039999999998,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_gray": {
+        "center_rgb8": [
+          4,
+          7,
+          10
+        ],
+        "median_rgb8": [
+          4.0,
+          7.0,
+          10.0
+        ],
+        "median_display_luma8": 6.578799999999999,
+        "p05": 6.578799999999999,
+        "p95": 6.578799999999999,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_white": {
+        "center_rgb8": [
+          22,
+          29,
+          36
+        ],
+        "median_rgb8": [
+          22.0,
+          29.0,
+          36.0
+        ],
+        "median_display_luma8": 28.0172,
+        "p05": 28.0172,
+        "p95": 28.0172,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      }
+    },
+    "exposure": {
+      "sun_gray": {
+        "center_rgb8": [
+          100,
+          98,
+          99
+        ],
+        "median_rgb8": [
+          100.0,
+          98.0,
+          99.0
+        ],
+        "median_display_luma8": 98.4974,
+        "p05": 98.4974,
+        "p95": 98.4974,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "sun_white": {
+        "center_rgb8": [
+          179,
+          177,
+          178
+        ],
+        "median_rgb8": [
+          179.0,
+          177.0,
+          178.0
+        ],
+        "median_display_luma8": 177.49739999999997,
+        "p05": 177.49739999999997,
+        "p95": 177.49739999999997,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_gray": {
+        "center_rgb8": [
+          20,
+          26,
+          33
+        ],
+        "median_rgb8": [
+          20.0,
+          26.0,
+          33.0
+        ],
+        "median_display_luma8": 25.2298,
+        "p05": 25.2298,
+        "p95": 25.2298,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_white": {
+        "center_rgb8": [
+          58,
+          70,
+          84
+        ],
+        "median_rgb8": [
+          58.0,
+          70.0,
+          84.0
+        ],
+        "median_display_luma8": 68.4596,
+        "p05": 68.4596,
+        "p95": 68.4596,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      }
+    },
+    "ambient": {
+      "sun_gray": {
+        "center_rgb8": [
+          71,
+          71,
+          73
+        ],
+        "median_rgb8": [
+          71.0,
+          71.0,
+          73.0
+        ],
+        "median_display_luma8": 71.1444,
+        "p05": 71.1444,
+        "p95": 71.1444,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "sun_white": {
+        "center_rgb8": [
+          148,
+          147,
+          150
+        ],
+        "median_rgb8": [
+          148.0,
+          147.0,
+          150.0
+        ],
+        "median_display_luma8": 147.4292,
+        "p05": 147.4292,
+        "p95": 147.4292,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_gray": {
+        "center_rgb8": [
+          19,
+          25,
+          32
+        ],
+        "median_rgb8": [
+          19.0,
+          25.0,
+          32.0
+        ],
+        "median_display_luma8": 24.2298,
+        "p05": 24.2298,
+        "p95": 24.2298,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_white": {
+        "center_rgb8": [
+          56,
+          68,
+          82
+        ],
+        "median_rgb8": [
+          56.0,
+          68.0,
+          82.0
+        ],
+        "median_display_luma8": 66.4596,
+        "p05": 66.4596,
+        "p95": 66.4596,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      }
+    },
+    "balanced": {
+      "sun_gray": {
+        "center_rgb8": [
+          86,
+          85,
+          87
+        ],
+        "median_rgb8": [
+          86.0,
+          85.0,
+          87.0
+        ],
+        "median_display_luma8": 85.357,
+        "p05": 85.357,
+        "p95": 85.357,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "sun_white": {
+        "center_rgb8": [
+          165,
+          164,
+          167
+        ],
+        "median_rgb8": [
+          165.0,
+          164.0,
+          167.0
+        ],
+        "median_display_luma8": 164.42919999999998,
+        "p05": 164.42919999999998,
+        "p95": 164.42919999999998,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_gray": {
+        "center_rgb8": [
+          22,
+          29,
+          37
+        ],
+        "median_rgb8": [
+          22.0,
+          29.0,
+          37.0
+        ],
+        "median_display_luma8": 28.089399999999998,
+        "p05": 28.089399999999998,
+        "p95": 28.089399999999998,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_white": {
+        "center_rgb8": [
+          64,
+          77,
+          92
+        ],
+        "median_rgb8": [
+          64.0,
+          77.0,
+          92.0
+        ],
+        "median_display_luma8": 75.3192,
+        "p05": 75.3192,
+        "p95": 75.3192,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      }
+    },
+    "negative": {
+      "sun_gray": {
+        "center_rgb8": [
+          67,
+          64,
+          64
+        ],
+        "median_rgb8": [
+          67.0,
+          64.0,
+          64.0
+        ],
+        "median_display_luma8": 64.6378,
+        "p05": 64.6378,
+        "p95": 64.6378,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "sun_white": {
+        "center_rgb8": [
+          142,
+          138,
+          138
+        ],
+        "median_rgb8": [
+          142.0,
+          138.0,
+          138.0
+        ],
+        "median_display_luma8": 138.85039999999998,
+        "p05": 138.85039999999998,
+        "p95": 138.85039999999998,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_gray": {
+        "center_rgb8": [
+          4,
+          7,
+          10
+        ],
+        "median_rgb8": [
+          4.0,
+          7.0,
+          10.0
+        ],
+        "median_display_luma8": 6.578799999999999,
+        "p05": 6.578799999999999,
+        "p95": 6.578799999999999,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      },
+      "shade_white": {
+        "center_rgb8": [
+          22,
+          29,
+          36
+        ],
+        "median_rgb8": [
+          22.0,
+          29.0,
+          36.0
+        ],
+        "median_display_luma8": 28.0172,
+        "p05": 28.0172,
+        "p95": 28.0172,
+        "fraction_clipped_any_channel": 0.0,
+        "fraction_black": 0.0
+      }
+    }
+  },
+  "environment_arms": {
+    "stock": {
+      "changed_fields": [],
+      "actual_environment": {
+        "adjustments_enabled": false,
+        "ambient_color": "(0.0, 0.0, 0.0, 1.0)",
+        "ambient_energy": 0.879999995231628,
+        "ambient_sky_contribution": 1.0,
+        "ambient_source": 3,
+        "auto_exposure": false,
+        "camera_aperture": 8.0,
+        "camera_ev100": 15.3219280948874,
+        "camera_iso": 100.0,
+        "camera_shutter_inverse_s": 640.0,
+        "exposure": 1.0,
+        "fog_color": "(0.5882, 0.651, 0.6902, 1.0)",
+        "fog_density": 0.000115000002551824,
+        "fog_light_energy": 0.699999988079071,
+        "fog_mode": 0,
+        "shadow_bias": 0.0450000017881393,
+        "shadow_distance": 144.0,
+        "shadow_normal_bias": 0.430000007152557,
+        "sky_diffuse_ceiling": 2.79999995231628,
+        "sky_diffuse_ceiling_declared_api": 2.79999995231628,
+        "sky_diffuse_ceiling_value_source": "native_shader_default_api",
+        "sky_energy": 0.860000014305115,
+        "sky_intensity": 13000.0,
+        "sky_radiance_size": 3,
+        "sky_shader": "res://shaders/outdoor_sky.gdshader",
+        "sky_source_sha": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6",
+        "ssao": true,
+        "ssao_intensity": 0.879999995231628,
+        "ssao_radius": 1.35000002384186,
+        "ssil": true,
+        "ssil_intensity": 0.349999994039536,
+        "ssil_radius": 2.40000009536743,
+        "sun_color": "(0.9608, 0.949, 0.9137, 1.0)",
+        "sun_energy": 1.0,
+        "sun_lux": 82500.0,
+        "sun_transform": "[X: (0.808143, 0.0, 0.588986), Y: (0.401435, 0.731753, -0.550806), Z: (-0.430992, 0.681569, 0.591362), O: (0.0, 0.0, 0.0)]",
+        "surveyed_meta": true,
+        "tonemap": 4,
+        "volume": true,
+        "volume_anisotropy": 0.349999994039536,
+        "volume_density": 4.50000006821938e-05,
+        "volume_length": 115.0
+      }
+    },
+    "exposure": {
+      "changed_fields": [
+        "camera_ev100",
+        "camera_shutter_inverse_s"
+      ],
+      "actual_environment": {
+        "adjustments_enabled": false,
+        "ambient_color": "(0.0, 0.0, 0.0, 1.0)",
+        "ambient_energy": 0.879999995231628,
+        "ambient_sky_contribution": 1.0,
+        "ambient_source": 3,
+        "auto_exposure": false,
+        "camera_aperture": 8.0,
+        "camera_ev100": 14.3219280948874,
+        "camera_iso": 100.0,
+        "camera_shutter_inverse_s": 320.0,
+        "exposure": 1.0,
+        "fog_color": "(0.5882, 0.651, 0.6902, 1.0)",
+        "fog_density": 0.000115000002551824,
+        "fog_light_energy": 0.699999988079071,
+        "fog_mode": 0,
+        "shadow_bias": 0.0450000017881393,
+        "shadow_distance": 144.0,
+        "shadow_normal_bias": 0.430000007152557,
+        "sky_diffuse_ceiling": 2.79999995231628,
+        "sky_diffuse_ceiling_declared_api": 2.79999995231628,
+        "sky_diffuse_ceiling_value_source": "native_shader_default_api",
+        "sky_energy": 0.860000014305115,
+        "sky_intensity": 13000.0,
+        "sky_radiance_size": 3,
+        "sky_shader": "res://shaders/outdoor_sky.gdshader",
+        "sky_source_sha": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6",
+        "ssao": true,
+        "ssao_intensity": 0.879999995231628,
+        "ssao_radius": 1.35000002384186,
+        "ssil": true,
+        "ssil_intensity": 0.349999994039536,
+        "ssil_radius": 2.40000009536743,
+        "sun_color": "(0.9608, 0.949, 0.9137, 1.0)",
+        "sun_energy": 1.0,
+        "sun_lux": 82500.0,
+        "sun_transform": "[X: (0.808143, 0.0, 0.588986), Y: (0.401435, 0.731753, -0.550806), Z: (-0.430992, 0.681569, 0.591362), O: (0.0, 0.0, 0.0)]",
+        "surveyed_meta": true,
+        "tonemap": 4,
+        "volume": true,
+        "volume_anisotropy": 0.349999994039536,
+        "volume_density": 4.50000006821938e-05,
+        "volume_length": 115.0
+      }
+    },
+    "ambient": {
+      "changed_fields": [
+        "ambient_color",
+        "ambient_energy",
+        "ambient_sky_contribution"
+      ],
+      "actual_environment": {
+        "adjustments_enabled": false,
+        "ambient_color": "(0.7398, 0.8463, 1.0, 1.0)",
+        "ambient_energy": 0.586154937744141,
+        "ambient_sky_contribution": 0.850000023841858,
+        "ambient_source": 3,
+        "auto_exposure": false,
+        "camera_aperture": 8.0,
+        "camera_ev100": 15.3219280948874,
+        "camera_iso": 100.0,
+        "camera_shutter_inverse_s": 640.0,
+        "exposure": 1.0,
+        "fog_color": "(0.5882, 0.651, 0.6902, 1.0)",
+        "fog_density": 0.000115000002551824,
+        "fog_light_energy": 0.699999988079071,
+        "fog_mode": 0,
+        "shadow_bias": 0.0450000017881393,
+        "shadow_distance": 144.0,
+        "shadow_normal_bias": 0.430000007152557,
+        "sky_diffuse_ceiling": 2.79999995231628,
+        "sky_diffuse_ceiling_declared_api": 2.79999995231628,
+        "sky_diffuse_ceiling_value_source": "native_shader_default_api",
+        "sky_energy": 0.860000014305115,
+        "sky_intensity": 13000.0,
+        "sky_radiance_size": 3,
+        "sky_shader": "res://shaders/outdoor_sky.gdshader",
+        "sky_source_sha": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6",
+        "ssao": true,
+        "ssao_intensity": 0.879999995231628,
+        "ssao_radius": 1.35000002384186,
+        "ssil": true,
+        "ssil_intensity": 0.349999994039536,
+        "ssil_radius": 2.40000009536743,
+        "sun_color": "(0.9608, 0.949, 0.9137, 1.0)",
+        "sun_energy": 1.0,
+        "sun_lux": 82500.0,
+        "sun_transform": "[X: (0.808143, 0.0, 0.588986), Y: (0.401435, 0.731753, -0.550806), Z: (-0.430992, 0.681569, 0.591362), O: (0.0, 0.0, 0.0)]",
+        "surveyed_meta": true,
+        "tonemap": 4,
+        "volume": true,
+        "volume_anisotropy": 0.349999994039536,
+        "volume_density": 4.50000006821938e-05,
+        "volume_length": 115.0
+      }
+    },
+    "balanced": {
+      "changed_fields": [
+        "ambient_color",
+        "ambient_energy",
+        "ambient_sky_contribution",
+        "camera_ev100",
+        "camera_shutter_inverse_s"
+      ],
+      "actual_environment": {
+        "adjustments_enabled": false,
+        "ambient_color": "(0.7398, 0.8463, 1.0, 1.0)",
+        "ambient_energy": 0.586154937744141,
+        "ambient_sky_contribution": 0.850000023841858,
+        "ambient_source": 3,
+        "auto_exposure": false,
+        "camera_aperture": 8.0,
+        "camera_ev100": 14.813781191217,
+        "camera_iso": 100.0,
+        "camera_shutter_inverse_s": 450.0,
+        "exposure": 1.0,
+        "fog_color": "(0.5882, 0.651, 0.6902, 1.0)",
+        "fog_density": 0.000115000002551824,
+        "fog_light_energy": 0.699999988079071,
+        "fog_mode": 0,
+        "shadow_bias": 0.0450000017881393,
+        "shadow_distance": 144.0,
+        "shadow_normal_bias": 0.430000007152557,
+        "sky_diffuse_ceiling": 2.79999995231628,
+        "sky_diffuse_ceiling_declared_api": 2.79999995231628,
+        "sky_diffuse_ceiling_value_source": "native_shader_default_api",
+        "sky_energy": 0.860000014305115,
+        "sky_intensity": 13000.0,
+        "sky_radiance_size": 3,
+        "sky_shader": "res://shaders/outdoor_sky.gdshader",
+        "sky_source_sha": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6",
+        "ssao": true,
+        "ssao_intensity": 0.879999995231628,
+        "ssao_radius": 1.35000002384186,
+        "ssil": true,
+        "ssil_intensity": 0.349999994039536,
+        "ssil_radius": 2.40000009536743,
+        "sun_color": "(0.9608, 0.949, 0.9137, 1.0)",
+        "sun_energy": 1.0,
+        "sun_lux": 82500.0,
+        "sun_transform": "[X: (0.808143, 0.0, 0.588986), Y: (0.401435, 0.731753, -0.550806), Z: (-0.430992, 0.681569, 0.591362), O: (0.0, 0.0, 0.0)]",
+        "surveyed_meta": true,
+        "tonemap": 4,
+        "volume": true,
+        "volume_anisotropy": 0.349999994039536,
+        "volume_density": 4.50000006821938e-05,
+        "volume_length": 115.0
+      }
+    },
+    "negative": {
+      "changed_fields": [],
+      "actual_environment": {
+        "adjustments_enabled": false,
+        "ambient_color": "(0.0, 0.0, 0.0, 1.0)",
+        "ambient_energy": 0.879999995231628,
+        "ambient_sky_contribution": 1.0,
+        "ambient_source": 3,
+        "auto_exposure": false,
+        "camera_aperture": 8.0,
+        "camera_ev100": 15.3219280948874,
+        "camera_iso": 100.0,
+        "camera_shutter_inverse_s": 640.0,
+        "exposure": 1.0,
+        "fog_color": "(0.5882, 0.651, 0.6902, 1.0)",
+        "fog_density": 0.000115000002551824,
+        "fog_light_energy": 0.699999988079071,
+        "fog_mode": 0,
+        "shadow_bias": 0.0450000017881393,
+        "shadow_distance": 144.0,
+        "shadow_normal_bias": 0.430000007152557,
+        "sky_diffuse_ceiling": 2.79999995231628,
+        "sky_diffuse_ceiling_declared_api": 2.79999995231628,
+        "sky_diffuse_ceiling_value_source": "native_shader_default_api",
+        "sky_energy": 0.860000014305115,
+        "sky_intensity": 13000.0,
+        "sky_radiance_size": 3,
+        "sky_shader": "res://shaders/outdoor_sky.gdshader",
+        "sky_source_sha": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6",
+        "ssao": true,
+        "ssao_intensity": 0.879999995231628,
+        "ssao_radius": 1.35000002384186,
+        "ssil": true,
+        "ssil_intensity": 0.349999994039536,
+        "ssil_radius": 2.40000009536743,
+        "sun_color": "(0.9608, 0.949, 0.9137, 1.0)",
+        "sun_energy": 1.0,
+        "sun_lux": 82500.0,
+        "sun_transform": "[X: (0.808143, 0.0, 0.588986), Y: (0.401435, 0.731753, -0.550806), Z: (-0.430992, 0.681569, 0.591362), O: (0.0, 0.0, 0.0)]",
+        "surveyed_meta": true,
+        "tonemap": 4,
+        "volume": true,
+        "volume_anisotropy": 0.349999994039536,
+        "volume_density": 4.50000006821938e-05,
+        "volume_length": 115.0
+      }
+    }
+  },
+  "actual_order_proofs": [
+    {
+      "arm": "stock",
+      "card_order_proof": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      }
+    },
+    {
+      "arm": "exposure",
+      "card_order_proof": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      }
+    },
+    {
+      "arm": "ambient",
+      "card_order_proof": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      }
+    },
+    {
+      "arm": "balanced",
+      "card_order_proof": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      }
+    },
+    {
+      "arm": "negative",
+      "card_order_proof": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      }
+    }
+  ],
+  "measured_arm_effects": [
+    {
+      "arm": "stock",
+      "delta_meter_display_luma": {
+        "sun_gray": 0.0,
+        "sun_white": 0.0,
+        "shade_gray": 0.0,
+        "shade_white": 0.0
+      },
+      "ordinary_scene_pixel_deltas": {
+        "03-bergwinkel-valley": {
+          "whole_max_channel_delta_ge8_fraction": 0.0,
+          "mean_abs_rgb8": 0.0,
+          "display_luma_delta": 0.0,
+          "fraction_any_channel_ge250": 0.0
+        },
+        "05-near-ground-contact": {
+          "whole_max_channel_delta_ge8_fraction": 0.0,
+          "mean_abs_rgb8": 0.0,
+          "display_luma_delta": 0.0,
+          "fraction_any_channel_ge250": 0.0
+        }
+      },
+      "actual_parked_tire_projected_aabb_roi": {
+        "bounds": [
+          470,
+          405,
+          490,
+          483
+        ],
+        "display_luma_percentile_5_50_95": [
+          6.0,
+          25.1404,
+          81.56891999999993
+        ],
+        "near_black_fraction": 0.06871609403254973,
+        "clipped_fraction": 0.0,
+        "roi_is_not_segmentation": true
+      },
+      "actual_scene_dynamic_range": {
+        "03-bergwinkel-valley": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            17.5066,
+            51.3434,
+            102.80579999999999,
+            119.51979999999999
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.03695023148148148
+        },
+        "05-near-ground-contact": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            60.54899999999999,
+            80.2126,
+            110.7376,
+            122.3794
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.0002623456790123457
+        }
+      }
+    },
+    {
+      "arm": "exposure",
+      "delta_meter_display_luma": {
+        "sun_gray": 33.8596,
+        "sun_white": 38.64699999999999,
+        "shade_gray": 18.651000000000003,
+        "shade_white": 40.44239999999999
+      },
+      "ordinary_scene_pixel_deltas": {
+        "03-bergwinkel-valley": {
+          "whole_max_channel_delta_ge8_fraction": 0.9705459104938272,
+          "mean_abs_rgb8": 23.104898405349793,
+          "display_luma_delta": 24.497603004243825,
+          "fraction_any_channel_ge250": 0.0
+        },
+        "05-near-ground-contact": {
+          "whole_max_channel_delta_ge8_fraction": 0.9902835648148148,
+          "mean_abs_rgb8": 34.125802469135806,
+          "display_luma_delta": 33.78622770717594,
+          "fraction_any_channel_ge250": 0.0
+        }
+      },
+      "actual_parked_tire_projected_aabb_roi": {
+        "bounds": [
+          470,
+          405,
+          490,
+          483
+        ],
+        "display_luma_percentile_5_50_95": [
+          18.072200000000002,
+          43.4974,
+          120.0722
+        ],
+        "near_black_fraction": 0.007233273056057866,
+        "clipped_fraction": 0.0,
+        "roi_is_not_segmentation": true
+      },
+      "actual_scene_dynamic_range": {
+        "03-bergwinkel-valley": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            32.85659999999999,
+            78.7056,
+            119.505,
+            136.0854
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.014180169753086419
+        },
+        "05-near-ground-contact": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            87.5662,
+            115.35699999999999,
+            143.21259999999998,
+            155.2126
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 2.3148148148148147e-05
+        }
+      }
+    },
+    {
+      "arm": "ambient",
+      "delta_meter_display_luma": {
+        "sun_gray": 6.506600000000006,
+        "sun_white": 8.57880000000003,
+        "shade_gray": 17.651000000000003,
+        "shade_white": 38.44239999999999
+      },
+      "ordinary_scene_pixel_deltas": {
+        "03-bergwinkel-valley": {
+          "whole_max_channel_delta_ge8_fraction": 0.021633873456790124,
+          "mean_abs_rgb8": 3.3005864197530865,
+          "display_luma_delta": 3.4395374340277782,
+          "fraction_any_channel_ge250": 0.0
+        },
+        "05-near-ground-contact": {
+          "whole_max_channel_delta_ge8_fraction": 0.5695833333333333,
+          "mean_abs_rgb8": 4.3975450102880655,
+          "display_luma_delta": 4.136020100694444,
+          "fraction_any_channel_ge250": 0.0
+        }
+      },
+      "actual_parked_tire_projected_aabb_roi": {
+        "bounds": [
+          470,
+          405,
+          490,
+          483
+        ],
+        "display_luma_percentile_5_50_95": [
+          9.8596,
+          27.284799999999997,
+          88.28811999999994
+        ],
+        "near_black_fraction": 0.03134418324291742,
+        "clipped_fraction": 0.0,
+        "roi_is_not_segmentation": true
+      },
+      "actual_scene_dynamic_range": {
+        "03-bergwinkel-valley": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            22.787399999999998,
+            55.85,
+            103.8058,
+            121.30720000000001
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.01086226851851852
+        },
+        "05-near-ground-contact": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            61.4768,
+            84.2166,
+            115.14439999999999,
+            124.16679999999998
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.00010030864197530864
+        }
+      }
+    },
+    {
+      "arm": "balanced",
+      "delta_meter_display_luma": {
+        "sun_gray": 20.7192,
+        "sun_white": 25.5788,
+        "shade_gray": 21.510599999999997,
+        "shade_white": 47.30199999999999
+      },
+      "ordinary_scene_pixel_deltas": {
+        "03-bergwinkel-valley": {
+          "whole_max_channel_delta_ge8_fraction": 0.9349151234567902,
+          "mean_abs_rgb8": 13.232278806584363,
+          "display_luma_delta": 13.980759076774694,
+          "fraction_any_channel_ge250": 0.0
+        },
+        "05-near-ground-contact": {
+          "whole_max_channel_delta_ge8_fraction": 0.9617901234567902,
+          "mean_abs_rgb8": 19.61376350308642,
+          "display_luma_delta": 19.23321036651235,
+          "fraction_any_channel_ge250": 0.0
+        }
+      },
+      "actual_parked_tire_projected_aabb_roi": {
+        "bounds": [
+          470,
+          405,
+          490,
+          483
+        ],
+        "display_luma_percentile_5_50_95": [
+          14.072199999999999,
+          35.212599999999995,
+          105.00399999999999
+        ],
+        "near_black_fraction": 0.010247136829415311,
+        "clipped_fraction": 0.0,
+        "roi_is_not_segmentation": true
+      },
+      "actual_scene_dynamic_range": {
+        "03-bergwinkel-valley": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            27.778199999999995,
+            67.48899999999999,
+            109.37259999999999,
+            128.5198
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.006278935185185185
+        },
+        "05-near-ground-contact": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            73.9152,
+            100.0516,
+            128.93179999999998,
+            139.0722
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 3.279320987654321e-05
+        }
+      }
+    },
+    {
+      "arm": "negative",
+      "delta_meter_display_luma": {
+        "sun_gray": 0.0,
+        "sun_white": 0.0,
+        "shade_gray": 0.0,
+        "shade_white": 0.0
+      },
+      "ordinary_scene_pixel_deltas": {
+        "03-bergwinkel-valley": {
+          "whole_max_channel_delta_ge8_fraction": 0.0,
+          "mean_abs_rgb8": 0.0,
+          "display_luma_delta": 0.0,
+          "fraction_any_channel_ge250": 0.0
+        },
+        "05-near-ground-contact": {
+          "whole_max_channel_delta_ge8_fraction": 0.0,
+          "mean_abs_rgb8": 0.0,
+          "display_luma_delta": 0.0,
+          "fraction_any_channel_ge250": 0.0
+        }
+      },
+      "actual_parked_tire_projected_aabb_roi": {
+        "bounds": [
+          470,
+          405,
+          490,
+          483
+        ],
+        "display_luma_percentile_5_50_95": [
+          6.0,
+          25.1404,
+          81.56891999999993
+        ],
+        "near_black_fraction": 0.06871609403254973,
+        "clipped_fraction": 0.0,
+        "roi_is_not_segmentation": true
+      },
+      "actual_scene_dynamic_range": {
+        "03-bergwinkel-valley": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            17.5066,
+            51.3434,
+            102.80579999999999,
+            119.51979999999999
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.03695023148148148
+        },
+        "05-near-ground-contact": {
+          "whole_display_luma_percentile_5_50_95_99": [
+            60.54899999999999,
+            80.2126,
+            110.7376,
+            122.3794
+          ],
+          "whole_any_channel_clipped_fraction": 0.0,
+          "whole_all_channels_clipped_fraction": 0.0,
+          "whole_near_black_fraction": 0.0002623456790123457
+        }
+      }
+    }
+  ],
+  "actual_frames": 15,
+  "landmark_source_seat_witness": {
+    "actual_foundation_records_sha256": "c5a57bab6ae3e145ef218946398b85c5a950bde73bfe7c363bf4f1c8cd4db0f1",
+    "actual_mature_spruce": true,
+    "actual_mid_source_triangles": 2520,
+    "actual_near_source_triangles": 14282,
+    "actual_structure_count": 80,
+    "actual_village_craft": false,
+    "actual_village_realist": true,
+    "all_tree_id_sha256": "87848021685d00676fe52528e2e7017d18ac93f6ef5724319e96e50ae0c4a487",
+    "bergwinkel_exact_source_independent_samples": 6221,
+    "maximum_floor_intrusion_m": -0.100000000000023,
+    "maximum_footing_gap_m": -0.220000000000027,
+    "physical_structures_sha256": "48cf87118c1bd0b545756b927076855ca5028cae6e70dc295404aa6e280d182c",
+    "tree_forest_fill_count": 10291,
+    "tree_original_count": 16371
+  },
+  "landmark_actual_view_witnesses": [
+    {
+      "actual_active_trunk_shape_sha256": "3c88bf13b58cba9ca7fe10c55db47931f52b52975cf1e9eaa0c9b0ec29c7c6be",
+      "actual_active_trunks": 0,
+      "actual_building_layer_state_sha256": "8466df100c6516a32b982daed7f8b688459284e1f58ad1636f20feca292855e2",
+      "actual_enabled_buildings": 12,
+      "label": "03-bergwinkel-valley",
+      "max_active_trunk_root_height_error_m": 0.0,
+      "near_source_expected_active": 0,
+      "near_source_matched_actual_gpu_instances": 0
+    },
+    {
+      "actual_active_trunk_shape_sha256": "3c88bf13b58cba9ca7fe10c55db47931f52b52975cf1e9eaa0c9b0ec29c7c6be",
+      "actual_active_trunks": 0,
+      "actual_building_layer_state_sha256": "b8ac9f7145631b395315c3ffcc1e3cdf9c8770bc18199986a3ede689cd56bec0",
+      "actual_enabled_buildings": 0,
+      "label": "05-near-ground-contact",
+      "max_active_trunk_root_height_error_m": 0.0,
+      "near_source_expected_active": 0,
+      "near_source_matched_actual_gpu_instances": 0
+    }
+  ],
+  "visual_acceptance": false
+}
