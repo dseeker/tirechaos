@@ -168,6 +168,75 @@ static func attach_target_rock(body:RigidBody3D,spec:Dictionary,terrain:Node,vis
 	body.set_meta("scan_source_radius_m",maximum);body.set_meta("scan_previous_radius_m",spec.radius)
 	return true
 
+
+# Ice requires a separate explicit opt-in; geometry is a genuine angular
+# ROCK scan used as an ice/debris silhouette proxy, not a glacier photoscan.
+# The shared CC0 Ice002 source PBR is procedural cracked ice, not a photograph.
+# Original rock mesh/material resources are never modified.
+static var _ice_proxy_materials:Dictionary={}
+static func attach_everest_ice_proxy(body:RigidBody3D,spec:Dictionary,terrain:Node,visual:bool)->bool:
+	if spec.get("category")!="ice" or OS.has_feature("web") or not ExperimentalFeatures.runtime_requested(&"everest_ice_proxy_review"):return false
+	var palette:Array[Dictionary]=variants("rock_09").duplicate()
+	var angular:=_existing_pair("rock_07","caldera_angular_stone","caldera_angular_stone_lod120","caldera_angular_stone")
+	if not angular.is_empty():palette.append(angular)
+	if palette.is_empty():return false
+	var identifier:=str(spec.id)
+	var selected:Dictionary=palette[posmod(identifier.hash(),palette.size())]
+	var mesh:Mesh=selected.near
+	if mesh==null:return false
+	var center:=mesh.get_aabb().get_center()
+	var hull:=_unit_hull(mesh)
+	if hull.size()<4:return false
+	# Normalize against every rendered vertex AND the physical hull so
+	# neither can extend beyond the original radius. Use the same factor.
+	var maximum:=0.0
+	for v in mesh.get_faces():maximum=maxf(maximum,(v-center).length())
+	for v in hull:maximum=maxf(maximum,(v-center).length())
+	if maximum<=.0001:return false
+	var factor:=float(spec.radius)/maximum
+	var p:Vector2=spec.position
+	var orientation:=Basis(Vector3.UP,deg_to_rad(float(posmod(identifier.hash(),360))))
+	var points:=PackedVector3Array()
+	var seat:=-INF
+	for v in hull:
+		var q:Vector3=(v-center)*factor
+		points.append(q)
+		var rotated:=orientation*q
+		seat=maxf(seat,_height(terrain,p.x+rotated.x,p.y+rotated.z)-rotated.y)
+	if not is_finite(seat):return false
+	# Ensure all three existing licensed maps are actually available before
+	# changing the physical shape. Headless/visual use exactly the same path.
+	var material_key:=clampi(roundi(log(maxf(.001,factor))/log(2.0))+4,0,8)
+	var ice:StandardMaterial3D=_ice_proxy_materials.get(material_key)
+	if ice==null:
+		var diffuse:=load("res://assets/terrain/glacial_ice_albedo.jpg") as Texture2D
+		var normal:=load("res://assets/terrain/glacial_ice_normal.jpg") as Texture2D
+		var rough:=load("res://assets/terrain/glacial_ice_roughness.jpg") as Texture2D
+		if diffuse==null or normal==null or rough==null:return false
+		ice=StandardMaterial3D.new()
+		ice.albedo_texture=diffuse
+		ice.normal_enabled=true;ice.normal_texture=normal;ice.normal_scale=.85
+		ice.roughness_texture=rough;ice.roughness=.85
+		ice.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		ice.uv1_triplanar=true;ice.uv1_scale=Vector3.ONE*pow(2.0,float(material_key-4))
+		# This is opaque, rough cracked snow/ice debris, not transparent
+		# lake water; avoid a fake refractive/translucent material.
+		_ice_proxy_materials[material_key]=ice
+	var collider:=CollisionShape3D.new();collider.name="IceProxyConvexHull"
+	var shape:=ConvexPolygonShape3D.new();shape.points=points;collider.shape=shape
+	body.add_child(collider)
+	if visual:
+		var mi:=MeshInstance3D.new();mi.name="IceProxy"
+		mi.mesh=mesh;mi.material_override=ice
+		mi.scale=Vector3.ONE*factor;mi.position=-center*factor
+		body.add_child(mi)
+	body.transform=Transform3D(orientation,Vector3(p.x,seat+.022,p.y))
+	body.set_meta("ice_proxy_asset",selected.asset)
+	body.set_meta("ice_proxy_variant",selected.variant)
+	body.set_meta("ice_proxy_source_radius_m",maximum)
+	body.set_meta("ice_proxy_previous_radius_m",spec.radius)
+	return true
+
 ## Map-wide tiny ground clasts (under 2.5cm exposed) are surface dressing,
 ## not route obstacles. Substantial loose rocks have real colliders above.
 ## The per-cell stream adds sparse habitat clusters, never blanket identical

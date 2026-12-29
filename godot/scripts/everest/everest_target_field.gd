@@ -143,6 +143,9 @@ func _spawn(spec:Dictionary)->RigidBody3D:
 	# lookdev flag. Leave the existing magnetic mastery recipe path intact.
 	if not magnetic_mode and PhotogrammetryDetail.allowed() and PhotogrammetryDetail.attach_target_rock(body,spec,world,visual,5):
 		add_child(body);return body
+	# Separate native review; never alter rock or magnetic recipes.
+	if not magnetic_mode and PhotogrammetryDetail.attach_everest_ice_proxy(body,spec,world,visual):
+		add_child(body);return body
 	var shape:=CollisionShape3D.new()
 	var r:float=spec.radius
 	var mesh:PrimitiveMesh
