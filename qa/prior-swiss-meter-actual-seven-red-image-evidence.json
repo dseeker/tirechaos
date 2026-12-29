@@ -1,0 +1,697 @@
+{
+  "scope": "independent image-only evaluation of seven actual official RED raw meter images; no actual authoritative logical projection report; no ordinary view frames or scene/seat parity proof",
+  "actual_official_red_preserved": true,
+  "pinned_project_logical_viewport": [
+    1600,
+    900
+  ],
+  "actual_framebuffer_dimensions": [
+    960,
+    540
+  ],
+  "source_analytic_logical_centers": {
+    "sun_gray": [
+      623.0781790579614,
+      273.0781790579614
+    ],
+    "sun_white": [
+      976.9218209420386,
+      273.0781790579614
+    ],
+    "shade_gray": [
+      623.0781790579614,
+      626.9218209420386
+    ],
+    "shade_white": [
+      976.9218209420386,
+      626.9218209420386
+    ]
+  },
+  "source_analytic_pixel_centers": {
+    "sun_gray": [
+      374,
+      164
+    ],
+    "sun_white": [
+      586,
+      164
+    ],
+    "shade_gray": [
+      374,
+      376
+    ],
+    "shade_white": [
+      586,
+      376
+    ]
+  },
+  "source_formula": "card offsets +/-1.65m, source camera vertical9m, vertical fov50deg, pinned project logical1600x900 then exact physical framebuffer960x540 scale",
+  "stock_negative_raw_png_equal": true,
+  "stock_negative_decoded_equal": true,
+  "arms": {
+    "stock": {
+      "sha256": "74bc7b580f5df912b49ea7b8096d4295fe528b9f335b11715b45e181fd8ae032",
+      "actual_luma8": {
+        "sun_gray": 64.6378,
+        "sun_white": 138.8504,
+        "shade_gray": 6.5788,
+        "shade_white": 28.0172
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            67,
+            64,
+            64
+          ],
+          "median_rgb8": [
+            67.0,
+            64.0,
+            64.0
+          ],
+          "median_display_luma8": 64.6378,
+          "p05": 64.6378,
+          "p95": 64.6378,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            142,
+            138,
+            138
+          ],
+          "median_rgb8": [
+            142.0,
+            138.0,
+            138.0
+          ],
+          "median_display_luma8": 138.8504,
+          "p05": 138.8504,
+          "p95": 138.8504,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            4,
+            7,
+            10
+          ],
+          "median_rgb8": [
+            4.0,
+            7.0,
+            10.0
+          ],
+          "median_display_luma8": 6.5788,
+          "p05": 6.5788,
+          "p95": 6.5788,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            22,
+            29,
+            36
+          ],
+          "median_rgb8": [
+            22.0,
+            29.0,
+            36.0
+          ],
+          "median_display_luma8": 28.0172,
+          "p05": 28.0172,
+          "p95": 28.0172,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 0.0,
+        "sun_white": 0.0,
+        "shade_gray": 0.0,
+        "shade_white": 0.0
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 0.0
+    },
+    "exposure": {
+      "sha256": "b32d16be0653c40d1aa6d30b4728fc28e6d8be1b46f6c271dce00d3f81e35319",
+      "actual_luma8": {
+        "sun_gray": 98.4974,
+        "sun_white": 177.49739999999997,
+        "shade_gray": 25.229799999999997,
+        "shade_white": 68.4596
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            100,
+            98,
+            99
+          ],
+          "median_rgb8": [
+            100.0,
+            98.0,
+            99.0
+          ],
+          "median_display_luma8": 98.4974,
+          "p05": 98.4974,
+          "p95": 98.4974,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            179,
+            177,
+            178
+          ],
+          "median_rgb8": [
+            179.0,
+            177.0,
+            178.0
+          ],
+          "median_display_luma8": 177.49739999999997,
+          "p05": 177.49739999999997,
+          "p95": 177.49739999999997,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            20,
+            26,
+            33
+          ],
+          "median_rgb8": [
+            20.0,
+            26.0,
+            33.0
+          ],
+          "median_display_luma8": 25.229799999999997,
+          "p05": 25.229799999999997,
+          "p95": 25.229799999999997,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            58,
+            70,
+            84
+          ],
+          "median_rgb8": [
+            58.0,
+            70.0,
+            84.0
+          ],
+          "median_display_luma8": 68.4596,
+          "p05": 68.4596,
+          "p95": 68.4596,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 33.8596,
+        "sun_white": 38.64699999999996,
+        "shade_gray": 18.650999999999996,
+        "shade_white": 40.44239999999999
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 35.03723058127572
+    },
+    "sky": {
+      "sha256": "5cffb0180235adfc847fc83e01ce363d8460dbc708a75378f8541c31c681d3b8",
+      "actual_luma8": {
+        "sun_gray": 65.4974,
+        "sun_white": 140.6378,
+        "shade_gray": 9.7232,
+        "shade_white": 36.949
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            67,
+            65,
+            66
+          ],
+          "median_rgb8": [
+            67.0,
+            65.0,
+            66.0
+          ],
+          "median_display_luma8": 65.4974,
+          "p05": 65.4974,
+          "p95": 65.4974,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            143,
+            140,
+            140
+          ],
+          "median_rgb8": [
+            143.0,
+            140.0,
+            140.0
+          ],
+          "median_display_luma8": 140.6378,
+          "p05": 140.6378,
+          "p95": 140.6378,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            7,
+            10,
+            15
+          ],
+          "median_rgb8": [
+            7.0,
+            10.0,
+            15.0
+          ],
+          "median_display_luma8": 9.7232,
+          "p05": 9.7232,
+          "p95": 9.7232,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            30,
+            38,
+            47
+          ],
+          "median_rgb8": [
+            30.0,
+            38.0,
+            47.0
+          ],
+          "median_display_luma8": 36.949,
+          "p05": 36.949,
+          "p95": 36.949,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 0.8596000000000004,
+        "sun_white": 1.787399999999991,
+        "shade_gray": 3.1444,
+        "shade_white": 8.931799999999999
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 1.5470543981481482
+    },
+    "ambient": {
+      "sha256": "8ab9c2543444422d828efb17100e36102a6656954df48147fb44692e16e91bcb",
+      "actual_luma8": {
+        "sun_gray": 71.1444,
+        "sun_white": 147.4292,
+        "shade_gray": 24.2298,
+        "shade_white": 66.4596
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            71,
+            71,
+            73
+          ],
+          "median_rgb8": [
+            71.0,
+            71.0,
+            73.0
+          ],
+          "median_display_luma8": 71.1444,
+          "p05": 71.1444,
+          "p95": 71.1444,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            148,
+            147,
+            150
+          ],
+          "median_rgb8": [
+            148.0,
+            147.0,
+            150.0
+          ],
+          "median_display_luma8": 147.4292,
+          "p05": 147.4292,
+          "p95": 147.4292,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            19,
+            25,
+            32
+          ],
+          "median_rgb8": [
+            19.0,
+            25.0,
+            32.0
+          ],
+          "median_display_luma8": 24.2298,
+          "p05": 24.2298,
+          "p95": 24.2298,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            56,
+            68,
+            82
+          ],
+          "median_rgb8": [
+            56.0,
+            68.0,
+            82.0
+          ],
+          "median_display_luma8": 66.4596,
+          "p05": 66.4596,
+          "p95": 66.4596,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 6.506600000000006,
+        "sun_white": 8.578800000000001,
+        "shade_gray": 17.651,
+        "shade_white": 38.44239999999999
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 9.268188657407407
+    },
+    "direct": {
+      "sha256": "3794ab0808692c13c7830751806ad61d47e6c87212d54a851ce468b94c0e208c",
+      "actual_luma8": {
+        "sun_gray": 71.6378,
+        "sun_white": 148.85039999999998,
+        "shade_gray": 6.791399999999999,
+        "shade_white": 28.0172
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            74,
+            71,
+            71
+          ],
+          "median_rgb8": [
+            74.0,
+            71.0,
+            71.0
+          ],
+          "median_display_luma8": 71.6378,
+          "p05": 71.6378,
+          "p95": 71.6378,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            152,
+            148,
+            148
+          ],
+          "median_rgb8": [
+            152.0,
+            148.0,
+            148.0
+          ],
+          "median_display_luma8": 148.85039999999998,
+          "p05": 148.85039999999998,
+          "p95": 148.85039999999998,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            5,
+            7,
+            10
+          ],
+          "median_rgb8": [
+            5.0,
+            7.0,
+            10.0
+          ],
+          "median_display_luma8": 6.791399999999999,
+          "p05": 6.791399999999999,
+          "p95": 6.791399999999999,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            22,
+            29,
+            36
+          ],
+          "median_rgb8": [
+            22.0,
+            29.0,
+            36.0
+          ],
+          "median_display_luma8": 28.0172,
+          "p05": 28.0172,
+          "p95": 28.0172,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 7.0,
+        "sun_white": 9.999999999999972,
+        "shade_gray": 0.21259999999999923,
+        "shade_white": 0.0
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 7.235537551440329
+    },
+    "all": {
+      "sha256": "f446defcedeee88449c8fdc5853b06167880e14e7361dcda8e32557f093a4453",
+      "actual_luma8": {
+        "sun_gray": 115.21659999999999,
+        "sun_white": 192.1444,
+        "shade_gray": 48.6682,
+        "shade_white": 112.97019999999999
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            115,
+            115,
+            118
+          ],
+          "median_rgb8": [
+            115.0,
+            115.0,
+            118.0
+          ],
+          "median_display_luma8": 115.21659999999999,
+          "p05": 115.21659999999999,
+          "p95": 115.21659999999999,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            192,
+            192,
+            194
+          ],
+          "median_rgb8": [
+            192.0,
+            192.0,
+            194.0
+          ],
+          "median_display_luma8": 192.1444,
+          "p05": 192.1444,
+          "p95": 192.1444,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            40,
+            50,
+            61
+          ],
+          "median_rgb8": [
+            40.0,
+            50.0,
+            61.0
+          ],
+          "median_display_luma8": 48.6682,
+          "p05": 48.6682,
+          "p95": 48.6682,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            99,
+            115,
+            134
+          ],
+          "median_rgb8": [
+            99.0,
+            115.0,
+            134.0
+          ],
+          "median_display_luma8": 112.97019999999999,
+          "p05": 112.97019999999999,
+          "p95": 112.97019999999999,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 50.57879999999999,
+        "sun_white": 53.29399999999998,
+        "shade_gray": 42.0894,
+        "shade_white": 84.95299999999999
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 53.96107831790123
+    },
+    "negative": {
+      "sha256": "74bc7b580f5df912b49ea7b8096d4295fe528b9f335b11715b45e181fd8ae032",
+      "actual_luma8": {
+        "sun_gray": 64.6378,
+        "sun_white": 138.8504,
+        "shade_gray": 6.5788,
+        "shade_white": 28.0172
+      },
+      "cards": {
+        "sun_gray": {
+          "center_rgb8": [
+            67,
+            64,
+            64
+          ],
+          "median_rgb8": [
+            67.0,
+            64.0,
+            64.0
+          ],
+          "median_display_luma8": 64.6378,
+          "p05": 64.6378,
+          "p95": 64.6378,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "sun_white": {
+          "center_rgb8": [
+            142,
+            138,
+            138
+          ],
+          "median_rgb8": [
+            142.0,
+            138.0,
+            138.0
+          ],
+          "median_display_luma8": 138.8504,
+          "p05": 138.8504,
+          "p95": 138.8504,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_gray": {
+          "center_rgb8": [
+            4,
+            7,
+            10
+          ],
+          "median_rgb8": [
+            4.0,
+            7.0,
+            10.0
+          ],
+          "median_display_luma8": 6.5788,
+          "p05": 6.5788,
+          "p95": 6.5788,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        },
+        "shade_white": {
+          "center_rgb8": [
+            22,
+            29,
+            36
+          ],
+          "median_rgb8": [
+            22.0,
+            29.0,
+            36.0
+          ],
+          "median_display_luma8": 28.0172,
+          "p05": 28.0172,
+          "p95": 28.0172,
+          "fraction_clipped_any_channel": 0.0,
+          "fraction_black": 0.0
+        }
+      },
+      "original_order_checks": {
+        "sun_gray_gt_shade_gray": true,
+        "sun_white_gt_shade_white": true,
+        "sun_white_gt_gray": true,
+        "shade_white_gt_gray": true
+      },
+      "raw_delta_luma8_vs_stock": {
+        "sun_gray": 0.0,
+        "sun_white": 0.0,
+        "shade_gray": 0.0,
+        "shade_white": 0.0
+      },
+      "actual_whole_pixel_abs_delta_vs_stock": 0.0
+    }
+  }
+}
