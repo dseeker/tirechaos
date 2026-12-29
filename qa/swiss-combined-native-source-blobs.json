@@ -1,0 +1,31 @@
+{
+  "official_source_commit": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+  "official_source_tree": "f0dfc23c5b1aea87c94ce9bf847088a9351a5d39",
+  "actual_headless_parity_branch": "b607d682d54776d7d18de3a5af619bb7e9ce8a78",
+  "prior_source_match": "f46cf39a8e4ba548e05d2973e56bbcd015508fba",
+  "files": {
+    "godot/scripts/world_preview_profile.gd": "bd6af2403c2ec5095af41bef101e27dd502be19d",
+    "godot/scripts/swiss/swiss_terrain.gd": "fc4b45a11165a4d95e80ba76d3c1c9afee20ee47",
+    "godot/scripts/swiss/swiss_crag_lod_policy.gd": "b7a334cafa5b74c6eacfe0a7fad4cc48cca5c809",
+    "godot/scripts/swiss/swiss_photo_macro.gd": "6930851894f3cd9cc89171212ecd5b9fc877c294",
+    "godot/scripts/swiss/swiss_surface_detail.gd": "846945e636090005a610003848d37b310d92b06e",
+    "godot/tests/swiss_adaptive_crag_lod_qa.gd": "811d0138426a6e55e60d5c251e859f00607c174d",
+    "godot/tests/swiss_photo_macro_qa.gd": "e307bdf38f10637543eaab9301a22219e4e4b51c",
+    "godot/tests/swiss_surface_detail_qa.gd": "a908376888a3e6479199a83e18e5a393244fc5bf",
+    "godot/tests/swiss_natural_routes.gd": "998d274bfa9c01cc98a3404957ed86503db8fcdf",
+    "godot/tests/swiss_physical_rest_qa.gd": "5c4621007ee9047728000a94b435e3caf84d69ae",
+    "godot/tests/swiss_adaptive_crag_lod_views.gd": "05e36799a8841584ceabd6ab5d3d1ae241c5db1f",
+    "godot/tests/swiss_surface_detail_views.gd": "25b20f93cadb3016f60a52fdd8551dc92870c7b9",
+    "godot/tests/swiss_radial_career_routes.gd": "2ba1ec7ef3389360802074bb5ce29b90a18f139d",
+    "godot/tests/swiss_photo_macro_views.gd": "098b9dba1c7865b49b02208a0756efbb72f67266",
+    "godot/scripts/swiss/swiss_nextgen_stage.gd": "557aacfc784a72b8f37f895825eaff4cb96d32aa",
+    "godot/shaders/swiss_geospatial.gdshader": "68abd3c350a393f7919f2b71a71b59772f075150",
+    "godot/shaders/swiss_geospatial_detail.gdshader": "f2898309f461f3a39b2570f66d3f30285e3d4493",
+    "godot/shaders/swiss_surface_common.gdshaderinc": "24a4ed08953a69a362a5de933e6bae671222b907",
+    "godot/shaders/swiss_surface_detail.gdshaderinc": "201ff83dcaada488df9d5323d48010aa8a57808f",
+    "godot/assets/elevation/swiss/lod/crag_lod_manifest.json": "1107861cb8944a4870bfadcf683f4f52a99abb6b",
+    "godot/assets/elevation/swiss/photo/swiss_photo_manifest.json": "ba31a0e43ed1e577da7742a69952bc9de8e48155",
+    "godot/assets/elevation/swiss/detail/manifest.json": "26a4ac98e2a2d4acd1061b3b0a0b14cc7f16fa4c",
+    "godot/assets/elevation/swiss/swiss_manifest.json": "6103648a850afb52a2a3a593115451c7fee9c72f"
+  }
+}
