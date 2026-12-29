@@ -56,6 +56,14 @@ func measure(g:Node3D,label:String)->bool:
 		for j in i:
 			no_overlap=no_overlap and not interactive[i].get_global_rect().grow(-.5).intersects(interactive[j].get_global_rect().grow(-.5))
 	var nav_ok:=fits(nav,v) and not nav.get_global_rect().intersects(dock.get_global_rect())
+	var nav_gap:float=dock.get_global_rect().position.y-nav.get_global_rect().end.y
+	var short_want:=want and v.size.x<780. and v.size.y<440.
+	if expected:
+		check(g.career_stock_layout.short_applied==short_want,"actual short-height decoration policy "+label)
+		if short_want:
+			check(nav_gap>=2. and g.career_stock_layout.hint.text=="Q ACTION · B BOOST" and g.career_stock_layout.column.get_theme_constant("separation")==2,"actual compact hint/spacing and at least2px nav clearance "+label)
+		else:
+			check(g.career_stock_layout.hint.text==g.career_stock_layout.original_hint_text and g.career_stock_layout.column.get_theme_constant("separation")==g.career_stock_layout.original_column_separation,"actual original hint and vertical spacing restored "+label)
 	check(all_ok and fits(launch,v) and not launch.disabled,"actual original launch and all visible stock pointer targets inside viewport/dock "+label)
 	check(no_overlap and nav_ok,"actual original pointer targets separate and main navigation safe "+label)
 	if want:
@@ -64,7 +72,7 @@ func measure(g:Node3D,label:String)->bool:
 		check(g.controls.autowrap_mode==TextServer.AUTOWRAP_WORD_SMART,"actual same full help text wraps "+label)
 	elif expected:
 		check(aim.get_parent().get_parent()==g.career_stock_layout.primary and power.get_parent().get_parent()==g.career_stock_layout.primary and launch.get_parent()==g.career_stock_layout.primary and aim.custom_minimum_size==g.career_stock_layout.original_aim_min and power.custom_minimum_size==g.career_stock_layout.original_power_min,"actual original wide nodes and minima restored "+label)
-	geometry_rows.append({"label":label,"viewport":[v.size.x,v.size.y],"dock":row(dock,v),"launch":row(launch,v),"aim":row(aim,v),"power":row(power,v),"help":row(g.controls,v),"all_visible":all_rows,"all_inside":all_ok,"no_overlap":no_overlap,"nav_clear":nav_ok,"compact":actual_compact,"aim_value":aim.value,"power_value":power.value,"shot":g.shots,"run":g.run_id})
+	geometry_rows.append({"label":label,"viewport":[v.size.x,v.size.y],"dock":row(dock,v),"launch":row(launch,v),"aim":row(aim,v),"power":row(power,v),"help":row(g.controls,v),"all_visible":all_rows,"all_inside":all_ok,"no_overlap":no_overlap,"nav_clear":nav_ok,"nav_gap_px":nav_gap,"short_decoration":short_want,"compact":actual_compact,"aim_value":aim.value,"power_value":power.value,"shot":g.shots,"run":g.run_id})
 	return all_ok and no_overlap and nav_ok
 func select_real_slider(slider:HSlider,value:float)->bool:
 	var r:=slider.get_global_rect()

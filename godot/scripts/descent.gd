@@ -2401,7 +2401,7 @@ func _hud() -> void:
 	bottom.offset_top=-174
 	if next_gen_career and not exploration_mode and ExperimentalFeatures.runtime_requested(&"career_stock_compact_ready"):
 		career_stock_layout=CareerStockReadyLayout.new()
-		career_stock_layout.configure(bottom,col,line,special_row,controls,aim_slider,power_slider,launch_button)
+		career_stock_layout.configure(bottom,col,line,special_row,controls,special_hint,aim_slider,power_slider,launch_button)
 	# One responsive layout owns every objective/equip line. Never position
 	# two independently anchored labels on top of a multiline mission.
 	objective_column=VBoxContainer.new()
