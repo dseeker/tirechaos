@@ -27,6 +27,8 @@ def read(path):
 
 
 def route_witness(status):
+    require(status.get("terminal_verified") is True and "capture_failure" not in status,
+            "actual terminal verified independently of successful capture")
     ready=status["ready"]
     result=status["result"]
     ready_after=status["auto_ready"]

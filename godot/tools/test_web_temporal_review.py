@@ -44,6 +44,30 @@ def stage_shell(source, target, flags):
             (target/path.name).symlink_to(path.resolve(), target_is_directory=path.is_dir())
     (target/"index.html").write_bytes(expected_shell(source,flags))
 
+def capture_then_terminal(capture, terminal, record_capture_failure):
+    """Continue an already-launched actual route even if capture is RED.
+
+    Neither a later natural terminal nor autoREADY can turn a failed
+    capture into a success manifest. Terminal timeout/failure remains RED.
+    """
+    capture_error=None
+    witness=None
+    try:
+        witness=capture()
+    except Exception as error:
+        capture_error=error
+        record_capture_failure(error)
+    try:
+        terminal()
+    except Exception as error:
+        if capture_error is not None:
+            raise error from capture_error
+        raise
+    if capture_error is not None:
+        raise RuntimeError("actual natural route terminal verified; capture gate remains RED") from capture_error
+    return witness
+
+
 def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_served,aligned_launch=False):
     arm_dir.mkdir()
     context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1)
@@ -99,35 +123,54 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             page.keyboard.press("Space")
         moving=wait('()=>window.__tireChaosStatus?.state==="RUNNING" && window.__tireChaosStatus?.distance>4',"moving")
         validate_shadow_projection(moving)
-        wait('()=>window.__tireChaosTemporal?.running===60 || !!window.__tireChaosTemporal?.error',"moving_capture")
-        payload=page.evaluate("window.__tireChaosTemporal")
-        # Save unaltered actual raw evidence even on validation failure.
-        (arm_dir/"capture.json").write_text(json.dumps(payload))
-        witness=validate_capture(payload,mode,scale,arm_dir,expected_circle,require_aligned=aligned_launch)
-        (arm_dir/"validated.json").write_text(json.dumps(witness,indent=2))
-        if mode=="images":(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
-        impact=wait('()=>window.__tireChaosStatus?.stage_score>0 && window.__tireChaosStatus?.career_unique_hits>0 && window.__tireChaosStatus?.audio_events>0',"impact")
-        assert impact["run_id"]==1
-        deadline=time.monotonic()+max(timeout,2700)
-        last_tick=-1; last_progress=time.monotonic()
-        while True:
-            result=page.evaluate("window.__tireChaosStatus")
-            events_map=result.get("qa_descent_events",{})
-            if events_map.get("career_auto_countdown",{}).get("run_id")==1:break
-            tick=result.get("tick",-1)
-            if tick>last_tick:last_tick=tick;last_progress=time.monotonic()
-            if time.monotonic()>deadline or time.monotonic()-last_progress>90:raise TimeoutError("actual natural route did not finish")
-            page.wait_for_timeout(5000)
-        samples["result"]=result
-        validate_terminal(events_map["run_complete"],events_map["career_auto_countdown"],ready)
-        returned=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1',"auto_ready")
-        countdown=events_map["career_auto_countdown"]
-        autoreturn=returned["qa_descent_events"]["career_auto_return"]
-        assert autoreturn["frame"]>=countdown["frame"] and abs(autoreturn["data"]["delay_real_s"]-3)<.02
-        assert "career_auto_cancel" not in returned["qa_descent_events"] and returned["stage_score"]==countdown["data"]["score"] and returned["career_unique_hits"]==countdown["data"]["hits"] and returned["tire_speed"]==0
-        bad=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
-        assert not bad and not failures,(bad,failures)
-        validate_engine_console(events,samples["device"])
+        def capture_phase():
+            wait('()=>window.__tireChaosTemporal?.running===60 || !!window.__tireChaosTemporal?.error',"moving_capture")
+            payload=page.evaluate("window.__tireChaosTemporal")
+            # Save unaltered actual raw evidence even on validation failure.
+            (arm_dir/"capture.json").write_text(json.dumps(payload))
+            witness=validate_capture(payload,mode,scale,arm_dir,expected_circle,require_aligned=aligned_launch)
+            (arm_dir/"validated.json").write_text(json.dumps(witness,indent=2))
+            if mode=="images":(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
+            return witness
+        def terminal_phase():
+            impact=wait('()=>window.__tireChaosStatus?.stage_score>0 && window.__tireChaosStatus?.career_unique_hits>0 && window.__tireChaosStatus?.audio_events>0',"impact")
+            assert impact["run_id"]==1
+            deadline=time.monotonic()+max(timeout,2700)
+            last_tick=-1; last_progress=time.monotonic()
+            while True:
+                result=page.evaluate("window.__tireChaosStatus")
+                events_map=result.get("qa_descent_events",{})
+                if events_map.get("career_auto_countdown",{}).get("run_id")==1:break
+                tick=result.get("tick",-1)
+                if tick>last_tick:last_tick=tick;last_progress=time.monotonic()
+                if time.monotonic()>deadline or time.monotonic()-last_progress>90:raise TimeoutError("actual natural route did not finish")
+                page.wait_for_timeout(5000)
+            samples["result"]=result
+            validate_terminal(events_map["run_complete"],events_map["career_auto_countdown"],ready)
+            returned=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1',"auto_ready")
+            countdown=events_map["career_auto_countdown"]
+            autoreturn=returned["qa_descent_events"]["career_auto_return"]
+            assert autoreturn["frame"]>=countdown["frame"] and abs(autoreturn["data"]["delay_real_s"]-3)<.02
+            assert "career_auto_cancel" not in returned["qa_descent_events"] and returned["stage_score"]==countdown["data"]["score"] and returned["career_unique_hits"]==countdown["data"]["hits"] and returned["tire_speed"]==0
+            bad=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
+            assert not bad and not failures,(bad,failures)
+            validate_engine_console(events,samples["device"])
+            samples["terminal_verified"]=True
+        def record_capture_failure(error):
+            samples["capture_failure"]={"type":type(error).__name__,"message":str(error)}
+            # Retain exact available raw capture before the natural route
+            # continues. A dead context is not a fabricated terminal.
+            if not (arm_dir/"capture.json").exists():
+                try:
+                    raw=page.evaluate("window.__tireChaosTemporal")
+                    (arm_dir/"capture.json").write_text(json.dumps(raw))
+                except Exception as recovery_error:
+                    samples["capture_failure"]["raw_recovery_error"]=str(recovery_error)
+            (arm_dir/"capture-failure.json").write_text(json.dumps(samples["capture_failure"],indent=2))
+        samples["terminal_verified"]=False
+        # The real RUNNING and distance>4 witness above is mandatory before
+        # attempting this continuation. No relaunch, pause or body/clock change.
+        witness=capture_then_terminal(capture_phase,terminal_phase,record_capture_failure)
         return witness,samples["device"],samples["transport"]
     finally:
         try:
