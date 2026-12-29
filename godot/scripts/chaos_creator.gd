@@ -416,7 +416,60 @@ func decode_layout(code:String) -> bool:
 	_update()
 	return true
 
+var touch_site_index:=-1
+var touch_site_start:=Vector2.ZERO
+var touch_site_dragged:=false
+
+func _notification(what:int)->void:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_PAUSED]:touch_site_index=-1
+
+func _input(e:InputEvent)->void:
+	if touch_site_index>=0 and e is InputEventScreenTouch and e.index==touch_site_index and not e.pressed:
+		_cancel_touch_site.call_deferred(e.index)
+
+func _cancel_touch_site(index:int)->void:
+	if index==touch_site_index:touch_site_index=-1
+
+func touch_review_actions()->Dictionary:
+	return {"camera":"CHANGE CAMERA","run":"STOP RUN" if running else "LAUNCH"}
+
+func touch_review_action(action:String)->void:
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	touch_site_index=-1
+	match action:
+		"camera":
+			camera_choice=(camera_choice+1)%3
+			drone_enabled=camera_choice==1
+			skate.reset();formation.stop()
+			_event("camera_manual",{"formation":drone_enabled,"camera_choice":camera_choice})
+			_update()
+		"run":
+			if running:stop_run()
+			else:launch()
+
 func _unhandled_input(event:InputEvent) -> void:
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and not running and not TouchFirstProfile.world_blocked(self):
+		if event is InputEventScreenTouch:
+			if event.pressed and not event.canceled and touch_site_index<0:
+				touch_site_index=event.index
+				touch_site_start=event.position
+				touch_site_dragged=false
+				get_viewport().set_input_as_handled()
+			elif not event.pressed and event.index==touch_site_index:
+				touch_site_index=-1
+				if not event.canceled and not touch_site_dragged and event.position.distance_to(touch_site_start)<=12.0:
+					var ray:=camera.project_ray_origin(event.position)
+					var dir:=camera.project_ray_normal(event.position)
+					var query:=PhysicsRayQueryParameters3D.create(ray,ray+dir*150.0,1)
+					var hit:=get_world_3d().direct_space_state.intersect_ray(query)
+					if not hit.is_empty():
+						var p:Vector3=hit.position
+						add_object(current_kind,p.x,p.z)
+				get_viewport().set_input_as_handled()
+		elif event is InputEventScreenDrag and event.index==touch_site_index:
+			touch_site_dragged=touch_site_dragged or event.position.distance_to(touch_site_start)>12.0
+			get_viewport().set_input_as_handled()
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		# Escape/F8 are owned exclusively by persistent ModeNavigation.
 		if event.keycode==KEY_M: foley.muted=not foley.muted

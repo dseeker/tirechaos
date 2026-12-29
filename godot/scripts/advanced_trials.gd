@@ -1345,3 +1345,16 @@ func _update_ui() -> void:
 			status_label.text="TRIAL COMPLETE"
 			info_label.text="FINAL SCORE %d"%score
 			launch_button.text="PLAY AGAIN"
+
+func touch_review_actions()->Dictionary:
+	return {"camera":"CHANGE CAMERA","retry":"RETRY CURRENT TRIAL"}
+
+func touch_review_action(action:String)->void:
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	match action:
+		"camera":
+			camera_choice=(camera_choice+1)%3
+			drone_enabled=camera_choice==1
+			skate.reset();formation.stop()
+			event("camera_manual",{"formation":drone_enabled})
+		"retry":_reset()

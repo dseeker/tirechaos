@@ -310,8 +310,8 @@ func _open_actions()->void:
 	col.add_child(title)
 	var items:Dictionary={"pause":"PAUSE / RESUME","settings":"SETTINGS","modes":"MAIN MENU","restart_mode":"RESTART MODE"}
 	var scene:=get_tree().current_scene
-	if is_instance_valid(scene) and scene.has_method("touch_review_action"):
-		items.merge({"camera":"CHANGE CAMERA","retry":"RETRY CURRENT RUN","garage":"GARAGE / ATLAS","map":"FREE EXPLORE MAP","boost":"BOOST","ability":"FITTING / POWER-UP","timing":"START TIMING","replay":"REPLAY"})
+	if is_instance_valid(scene) and scene.has_method("touch_review_actions") and scene.has_method("touch_review_action"):
+		items.merge(scene.touch_review_actions())
 	for id in items:
 		var button:=_sheet_button(items[id])
 		button.pressed.connect(_action.bind(String(id)))
@@ -333,10 +333,13 @@ func _action(id:String)->void:
 		"restart_mode":nav.restart()
 		_:
 			var scene:=get_tree().current_scene
-			if is_instance_valid(scene) and scene.has_method("touch_review_action"):scene.touch_review_action(id)
+			if is_instance_valid(scene) and scene.has_method("touch_review_actions") and scene.has_method("touch_review_action") and scene.touch_review_actions().has(id):scene.touch_review_action(id)
 
 func _close_actions()->void:
 	if is_instance_valid(_actions):
 		_actions.hide()
 		_actions.queue_free()
 	_actions=null
+
+func world_blocked()->bool:
+	return _finger>=0 or _navigation_modal() or is_instance_valid(_sheet) or is_instance_valid(_actions)

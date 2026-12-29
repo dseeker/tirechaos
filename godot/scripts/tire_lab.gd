@@ -625,3 +625,15 @@ func _slider(parent: VBoxContainer,title: String,min_value: float,max_value: flo
 	sliders[title] = slider
 	slider.value_changed.connect(func(v: float): label.text="%s   %.2f" % [title,v]; callback.call(v); _event("slider_changed",{"control":title,"value":v}))
 	parent.add_child(slider)
+
+func touch_review_actions()->Dictionary:
+	return {"camera":"CHANGE CAMERA","retry":"RESET TRIAL","launch":"LAUNCH","slow":"TOGGLE SLOW MOTION","soft":"TOGGLE TIRE DEFORMATION"}
+
+func touch_review_action(action:String)->void:
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	match action:
+		"camera":camera.cycle();_event("camera_changed",{"view":camera.view});_update_hud()
+		"retry":reset_trial()
+		"launch":launch()
+		"slow":_set_slow(not slow)
+		"soft":_set_soft(not use_soft)

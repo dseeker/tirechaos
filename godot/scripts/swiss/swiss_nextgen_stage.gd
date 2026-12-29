@@ -498,3 +498,23 @@ func _exploration_keys(e:InputEvent)->bool:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7:
 		exploration_panel.open();get_viewport().set_input_as_handled();return true
 	return false
+
+func touch_review_actions()->Dictionary:
+	var actions:Dictionary={"camera":"CHANGE CAMERA","retry":"RETRY CURRENT RUN"}
+	if state!="RUNNING":
+		actions["garage"]="RETURN TO CAREER"
+		if career.exploring():actions["map"]="FREE EXPLORE MAP"
+
+	return actions
+
+func touch_review_action(action:String)->void:
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
+	match action:
+		"camera":director.cycle_camera()
+		"retry":
+			if career.exploring():explore_ready()
+			else:_setup_stage()
+		"garage":return_to_career()
+		"map":
+			if is_instance_valid(exploration_panel):exploration_panel.open()
+

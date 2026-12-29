@@ -1997,9 +1997,21 @@ func _input(e:InputEvent)->void:
 	if touch_world_index>=0 and e is InputEventScreenTouch and e.index==touch_world_index and not e.pressed:
 		_cancel_touch_world.call_deferred(e.index)
 
+func touch_review_actions()->Dictionary:
+	var actions:Dictionary={"camera":"CHANGE CAMERA","retry":"RETRY CURRENT RUN"}
+	if state=="READY":
+		actions["garage"]="GARAGE / ATLAS"
+		actions["timing"]="START TIMING"
+	if exploration_mode and state!="RUNNING":actions["map"]="FREE EXPLORE MAP"
+	if state=="RUNNING":
+		actions["boost"]="BOOST"
+		actions["ability"]="POWER-UP"
+	if state=="RESULTS":actions["replay"]="REPLAY"
+	return actions
+
 func touch_review_action(action:String)->void:
 	# Same game-owned state guards and authoritative methods as the key path.
-	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return
+	if not ExperimentalFeatures.runtime_requested(&"touch_first_controls") or not touch_review_actions().has(action):return
 	_cancel_touch_world(touch_world_index)
 	match action:
 		"camera":
@@ -2095,7 +2107,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				foley.muted=not foley.muted
 				event("mute",{"muted":foley.muted})
 		get_viewport().set_input_as_handled()
-	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and state=="READY":
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") and state=="READY" and not TouchFirstProfile.world_blocked(self):
 		if e is InputEventScreenTouch:
 			if e.pressed and not e.canceled and touch_world_index<0 and not dragging:
 				touch_world_index=e.index
