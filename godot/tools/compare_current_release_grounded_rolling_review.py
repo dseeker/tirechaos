@@ -1,0 +1,69 @@
+"""Held independent verifier for real legal grounded rolling source; not visual acceptance."""
+from __future__ import annotations
+import argparse,hashlib,json,math,pathlib
+from PIL import Image,ImageChops,ImageStat
+ARMS=('stock','solid','negative')
+OFFSETS=(0,3,7,11)
+def canonical(x):return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+def decode(root,row):
+    rec=row['saved_png'];f=row['physical']['frame'];assert rec['name']==f'frame_{f:04d}.png'
+    p=root/rec['name'];assert hashlib.sha256(p.read_bytes()).hexdigest()==rec['sha256']
+    with Image.open(p) as im:assert im.format=='PNG';im.verify()
+    with Image.open(p) as im:im.load();assert im.size==(1280,720)==tuple(rec['size']);rgb=im.convert('RGB')
+    assert max(ImageStat.Stat(rgb).stddev)>.1 and rec['actual_draw_calls']>0 and rec['actual_primitives']>0
+    return rgb
+def load(root,arm,revision,physics_only):
+    q=json.loads((root/'take.json').read_text())
+    assert q['revision']==revision and q['arm']==arm and q['physics_only']==physics_only and q['verdict']=='PASS' and not q['errors']
+    assert q['actual_flags']==([True]*3 if arm=='solid' else [False]*3)
+    assert q['initial']['natural_launch'] and q['initial']['tire_id']=='child_bike'
+    rows=q['physical_rows'];assert len(rows)==48 and [r['physical']['frame'] for r in rows]==list(range(48))
+    assert [json.loads(l) for l in (root/'rows.jsonl').read_text().splitlines()]==rows
+    assert all(r['physical']['state']=='RUNNING' for r in rows)
+    trigger=q['actual_contact_trigger'];assert 1<=trigger<37
+    qualifying=lambda r:r['physical']['contact'] and r['physical']['contact']['kind'] in ('GRASS','DIRT','MUD') and r['physical']['contact']['speed']>=5 and r['physical']['contact']['impulse_ns']>0
+    pairs=[i for i in range(1,len(rows)) if qualifying(rows[i-1]) and qualifying(rows[i]) and not rows[i]['physical']['hit_ids']]
+    assert pairs and pairs[0]==trigger,'actual ground window must be selected by predeclared physical criterion, not effects'
+    images={};evidence={}
+    if physics_only:
+        assert q['last_actual_draw']==-1 and all(not row['rendered'] and not row['rolling'] and 'saved_png' not in row for row in rows)
+    else:
+        assert q['renderer']=='forward_plus' and q['driver']=='vulkan' and any(v in q['gpu'].lower() for v in ('llvmpipe','lavapipe'))
+        drawn=[r for r in rows if r['rendered']];assert [r['physical']['frame'] for r in drawn]==list(range(trigger,trigger+12)) and q['last_actual_draw']==trigger+11
+        assert all(not r['physical']['hit_ids'] for r in drawn) and sum(bool(qualifying(r)) for r in drawn)>=3,'actual grounded drawn window must have multiple real positive contacts, no target hit'
+        assert all(not r['rolling'] and 'saved_png' not in r for r in rows if not r['rendered'])
+        for r in drawn:
+            if 'saved_png' in r:images[r['physical']['frame']]=decode(root,r)
+        assert set(images)=={trigger+i for i in OFFSETS}
+        stock=[r['rolling']['stock_dust'] for r in drawn];surface=[r['rolling']['textured'] for r in drawn];pools=[m for r in drawn for m in r['rolling']['pools']]
+        if arm=='solid':
+            assert all(surface) and max(x['positive_solver_ticks'] for x in surface)>0
+            assert any(x['emitted_dust']+x['emitted_grass_blades']+x['emitted_dry_grains']+x['emitted_wet_mud']>0 for x in surface)
+            assert all(x['physical_colliders']==0 and x['visual_only'] for x in surface)
+            assert pools and all(p['actual_mesh']=='QuadMesh' and p['actual_source_atlas']=='res://assets/surface_fx/contact_atlas.png' for p in pools)
+            captured=[p for r in drawn if r['physical']['frame'] in images for p in r['rolling']['pools']]
+            assert any(p['visible']>0 and any(e['framed'] for e in p['examples']) for p in captured),'actual visible textured rolling sprites not in captured images'
+        else:
+            assert all(not v for v in surface) and not pools
+            assert any(v.get('contact_frames',0)>0 for v in stock),'actual stock rolling dust contact witness missing'
+        evidence={'actual_drawn_ground_contacts':sum(bool(qualifying(r)) for r in drawn),'actual_rolling_textured_peak_visible':max([p['visible'] for p in pools]+[0]),'actual_positive_solver_ticks':max([v.get('positive_solver_ticks',0) for v in surface]+[0]),'actual_ground_roles':sorted({r['physical']['contact']['kind'] for r in drawn if qualifying(r)}),'actual_stock_dust_contact_frames':max([v.get('contact_frames',0) for v in stock]+[0])}
+    return q,images,evidence
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for a in ARMS:p.add_argument('--'+a,required=True,type=pathlib.Path)
+    p.add_argument('--expected-revision',required=True);p.add_argument('--expected-physical-sha256');p.add_argument('--physics-only',action='store_true');p.add_argument('--output',required=True,type=pathlib.Path);a=p.parse_args()
+    if not a.physics_only:assert a.expected_physical_sha256 and len(a.expected_physical_sha256)==64,'independent actual headless reference required before native'
+    all_data={arm:load(getattr(a,arm),arm,a.expected_revision,a.physics_only) for arm in ARMS};base,base_images,_=all_data['stock']
+    physical=lambda q:[r['physical'] for r in q['physical_rows']]
+    digest=canonical(physical(base));assert a.physics_only or digest==a.expected_physical_sha256
+    for arm,(q,im,ev) in all_data.items():
+        assert q['initial']==base['initial'] and q['actual_contact_trigger']==base['actual_contact_trigger'] and physical(q)==physical(base),'actual source/physical rolling route mismatch'
+        if not a.physics_only:
+            assert [(r['camera_transform'],r['camera_fov']) for r in q['physical_rows'] if r['rendered']]==[(r['camera_transform'],r['camera_fov']) for r in base['physical_rows'] if r['rendered']],'actual inspection camera mismatch'
+    report={'revision':a.expected_revision,'physics_only':a.physics_only,'actual_physical_rows_each':48,'actual_physical_sha256':digest,'actual_contact_trigger':base['actual_contact_trigger'],'actual_visual_evidence':{arm:ev for arm,(q,im,ev) in all_data.items()},'visual_acceptance':False,'production_promotion':False}
+    if not a.physics_only:
+        report['fully_decoded_images']=sum(len(im) for q,im,ev in all_data.values())
+        report['actual_raw_pixel_changed']={arm:{str(i):sum(max(px)>8 for px in ImageChops.difference(base_images[i],im[i]).getdata()) for i in base_images} for arm,(q,im,ev) in all_data.items() if arm!='stock'}
+        assert any(report['actual_raw_pixel_changed']['solid'].values()),'no actual raw rolling source pixel delta'
+    a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report),flush=True)
+if __name__=='__main__':main()
