@@ -28,7 +28,10 @@ var actual_pulse_grass:=0
 var actual_pulse_mud:=0
 var actual_medium_shards:=0
 var actual_medium_shard_pulses:=0
-func configure(low:bool,render:bool)->void:
+var rolling_fine_dust_hybrid:=false
+var hybrid_dry_contacts:=0
+func configure(low:bool,render:bool,hybrid:bool=false)->void:
+	rolling_fine_dust_hybrid=hybrid
 	web=low;visuals=render and DisplayServer.get_name()!="headless";rng.seed=712094
 	if visuals:
 		for i in 6:
@@ -36,6 +39,8 @@ func configure(low:bool,render:bool)->void:
 			var mm:=MultiMesh.new();ATLAS.configure_pool(mm,(WEB_CAPS if web else NATIVE_CAPS)[i],ATLAS.quad([ATLAS.DUST,ATLAS.GRASS_BLADE,ATLAS.DRY_SOIL,ATLAS.WET_MUD,ATLAS.SNOW_POWDER,ATLAS.SNOW_GRAIN][i],web,1.,.07 if i!=0 else .13))
 			node.multimesh=mm;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(node);pools.append(node)
 	set_process(true)
+func prefers_stock_fine_dust(kind:String)->bool:
+	return rolling_fine_dust_hybrid and wetness<=.10 and kind in ["GRASS","DIRT"]
 func note_water_contact(actual_wet:bool,dt:float)->void:
 	# Visual moisture on the tire, only from existing actual fluid contact.
 	# There is no authored ground mud classification inferred from grass.
@@ -43,7 +48,7 @@ func note_water_contact(actual_wet:bool,dt:float)->void:
 func reset()->void:
 	for row in items:row.clear()
 	budgets.fill(0.);emitted.fill(0);positive_ticks=0;no_positive_ticks=0;peak_live=0;peak_visible=0;visible_particles=0;peak_projected_px2=0.;projected_px2=0.;wetness=0.;last_role="";rng.seed=712094;impact_pulse_cooldown=0.;actual_high_contact_pulses=0;actual_pulse_grass=0;actual_pulse_mud=0
-	actual_medium_shards=0;actual_medium_shard_pulses=0
+	actual_medium_shards=0;actual_medium_shard_pulses=0;hybrid_dry_contacts=0
 	for node in get_tree().get_nodes_in_group(MaterialShardFX.GROUP):
 		if node.get_parent()==self:node.queue_free()
 	for node in pools:node.multimesh.visible_instance_count=0
@@ -51,7 +56,7 @@ func no_contact()->void:
 	no_positive_ticks+=1
 	budgets.fill(0.)
 	impact_pulse_cooldown=maxf(0.,impact_pulse_cooldown-1./float(Engine.physics_ticks_per_second))
-func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:float,load_ratio:float,impulse:float,radius:float,width:float,mass:float,dt:float,pres:Dictionary)->void:
+func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:float,load_ratio:float,impulse:float,radius:float,width:float,mass:float,dt:float,pres:Dictionary,stock_dust_allowed:bool=true)->void:
 	if impulse<=0. or not p.is_finite() or not n.is_finite() or speed<.8:
 		no_contact();return
 	positive_ticks+=1;last_role=kind
@@ -100,6 +105,12 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 			actual_medium_shards+=solid_count
 			actual_medium_shard_pulses+=int(solid_count>0)
 		actual_pulse_grass+=pulse[1];actual_pulse_mud+=pulse[3]
+	# The stock fine plume already covers this dry contact. Prevent a second
+	# dust cloud; keep the same textured contact blades/grains and shard slots.
+	var hybrid_dry:=stock_dust_allowed and prefers_stock_fine_dust(kind)
+	if hybrid_dry:
+		hybrid_dry_contacts+=1
+		rates[0]=0.;budgets[0]=0.;pulse[0]=0
 	for i in 6:
 		budgets[i]+=rates[i]*clampf(dt,.001,.05)
 		var regular:=mini(8,floori(budgets[i]));budgets[i]-=regular
@@ -118,6 +129,8 @@ func observe(kind:String,p:Vector3,n:Vector3,direction:Vector3,speed:float,slip:
 			if burst and i==1:extent=clampf(radius*rng.randf_range(.12,.25),.035,.115)
 			if burst and i==3:extent=clampf(radius*rng.randf_range(.04,.10),.012,.045)
 			if burst and i==2:extent=clampf(radius*rng.randf_range(.025,.065),.006,.026)
+			if hybrid_dry and i==1:extent=minf(extent*1.15,.115)
+			if hybrid_dry and i==2:extent=minf(extent*1.20,.026)
 			if i==4:extent=clampf(radius*rng.randf_range(.16,.42),.035,.16)
 			if i==5:extent=clampf(radius*rng.randf_range(.009,.055),.003,.022)
 			var alpha:=clampf(float(pres.get("alpha",.24))*.96,.10,.46) if i==0 else rng.randf_range(.68,.92)
@@ -173,4 +186,8 @@ func _process(dt:float)->void:
 		mm.visible_instance_count=count;visible_particles+=count
 	peak_visible=maxi(peak_visible,visible_particles);peak_projected_px2=maxf(peak_projected_px2,projected_px2)
 func snapshot()->Dictionary:
-	return {"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"actual_high_contact_pulses":actual_high_contact_pulses,"actual_pulse_grass_blades":actual_pulse_grass,"actual_pulse_wet_mud":actual_pulse_mud,"actual_medium_shards":actual_medium_shards,"actual_medium_shard_pulses":actual_medium_shard_pulses,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}
+	var result:Dictionary={"visual_only":true,"physical_colliders":0,"positive_solver_ticks":positive_ticks,"no_positive_ticks":no_positive_ticks,"emitted_dust":emitted[0],"emitted_grass_blades":emitted[1],"emitted_dry_grains":emitted[2],"emitted_wet_mud":emitted[3],"emitted_legacy_snow_powder":emitted[4],"emitted_legacy_snow_grain":emitted[5],"wetness_from_actual_water":wetness,"logical_particle_peak":peak_live,"visual_visible_peak":peak_visible,"projected_transparent_px2_peak":peak_projected_px2,"actual_visible":visible_particles,"actual_role":last_role,"actual_high_contact_pulses":actual_high_contact_pulses,"actual_pulse_grass_blades":actual_pulse_grass,"actual_pulse_wet_mud":actual_pulse_mud,"actual_medium_shards":actual_medium_shards,"actual_medium_shard_pulses":actual_medium_shard_pulses,"native_soft_depth":not web,"caps":WEB_CAPS if web else NATIVE_CAPS}
+	if rolling_fine_dust_hybrid:
+		result["hybrid_dry_contacts"]=hybrid_dry_contacts
+		result["hybrid_fine_dust"]=true
+	return result

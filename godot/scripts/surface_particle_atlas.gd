@@ -15,6 +15,10 @@ const WATER_MIST:=7
 const MOLTEN_DROP:=8
 const DARK_SMOKE:=9
 static func enabled()->bool:return ExperimentalFeatures.runtime_requested(&"surface_fx_textured")
+# Distinct held appearance opt-in, never writes the saved feature profile.
+static func rolling_fine_dust_hybrid_requested()->bool:
+	var args:=OS.get_cmdline_user_args()
+	return enabled() and args.has("--rolling-fine-dust-hybrid") and not args.has("--no-rolling-fine-dust-hybrid")
 static func quad(row:int,web:bool,opacity:float=1.,proximity:float=.10)->QuadMesh:
 	var q:=QuadMesh.new();q.size=Vector2.ONE
 	var mat:=ShaderMaterial.new()

@@ -27,6 +27,8 @@ var smoothed_visual_alpha:=0.0
 const SURFACE_ATLAS=preload("res://scripts/surface_particle_atlas.gd")
 const ROLLING_ATLAS=preload("res://scripts/rolling_surface_particles.gd")
 var surface_sprites:Node3D
+var rolling_fine_dust_hybrid:=false
+var hybrid_fine_dust_active:=false
 
 static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool)->Dictionary:
 	if kind not in ["DIRT","GRASS"] or speed<.8 or load_ratio<=0:return {}
@@ -52,8 +54,9 @@ static func rolling_presentation(kind:String,speed:float,slip:float,load_ratio:f
 func initialize(low:bool)->void:
 	low_cost=low
 	physical_rolling_style=SURFACE_ATLAS.enabled()
+	rolling_fine_dust_hybrid=SURFACE_ATLAS.rolling_fine_dust_hybrid_requested()
 	if SURFACE_ATLAS.enabled():
-		surface_sprites=ROLLING_ATLAS.new();add_child(surface_sprites);surface_sprites.configure(low,DisplayServer.get_name()!="headless")
+		surface_sprites=ROLLING_ATLAS.new();add_child(surface_sprites);surface_sprites.configure(low,DisplayServer.get_name()!="headless",rolling_fine_dust_hybrid)
 	if DisplayServer.get_name()=="headless":return
 	build_rolling_dust()
 
@@ -82,6 +85,8 @@ func build_rolling_dust()->void:
 	add_child(dust)
 
 func rolling_dust_snapshot()->Dictionary:
+	if rolling_fine_dust_hybrid:
+		return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false,"physical_style":physical_rolling_style,"hybrid_fine_dust":true,"hybrid_fine_dust_active":hybrid_fine_dust_active,"actual_quad_m":dust.mesh.size.x if is_instance_valid(dust) and dust.mesh is QuadMesh else 0.,"actual_alpha":dust_material.get_shader_parameter("tint").a if is_instance_valid(dust_material) else 0.,"actual_scale_max":dust.scale_amount_max if is_instance_valid(dust) else 0.,"actual_shader":dust_material.shader.resource_path if is_instance_valid(dust_material) and is_instance_valid(dust_material.shader) else ""}
 	if not SURFACE_ATLAS.enabled():return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false}
 	return {"backend":"dust_billboard_only","solid_clumps":0,"capacity":LOW_DUST if low_cost else NATIVE_DUST,"emitting":is_instance_valid(dust) and dust.emitting,"contact_frames":dust_contact_frames,"cast_shadow":false,"physical_style":physical_rolling_style,"presentation":presentation.duplicate(true),"actual_quad_m":dust.mesh.size.x if is_instance_valid(dust) and dust.mesh is QuadMesh else 0.,"actual_alpha":dust_material.get_shader_parameter("tint").a if is_instance_valid(dust_material) else 0.,"actual_scale_max":dust.scale_amount_max if is_instance_valid(dust) else 0.}
 
@@ -98,6 +103,7 @@ func reset_run()->void:
 	if is_instance_valid(dust):dust.restart();dust.emitting=false
 
 func stop()->void:
+	hybrid_fine_dust_active=false
 	active_surface=""
 	contact_hold=0.0
 	live=false
@@ -108,6 +114,17 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 	if not SURFACE_ATLAS.enabled():return _formal_rolling_step(world,tire,spec,dt)
 	if is_instance_valid(surface_sprites):_observe_actual_surface_sprites(world,tire,spec,dt)
 	var p:=tire.global_position
+	# Preserve the exact released fine plume on confirmed dry grass/soil only.
+	# Actual positive-manifold alpha blades/grains still emit independently.
+	if rolling_fine_dust_hybrid and is_instance_valid(surface_sprites) and surface_sprites.prefers_stock_fine_dust(world.surface_kind(p.x,p.z)) and surface_sprites.last_role in ["GRASS","DIRT"]:
+		if is_instance_valid(dust):
+			(dust.mesh as QuadMesh).size=Vector2(.44,.44)
+			dust.initial_velocity_min=.8
+			dust.scale_amount_min=.5
+		var formal:=_formal_rolling_step(world,tire,spec,dt)
+		hybrid_fine_dust_active=live
+		return formal
+	hybrid_fine_dust_active=false
 	var kind:=world.surface_kind(p.x,p.z)
 	var grounded:=tire.get_colliding_bodies().has(world.surface)
 	var previous_live:=live
@@ -210,7 +227,7 @@ func _observe_actual_surface_sprites(world:MountainWorld,tire:TireDeformableBody
 	var speed:=forward.length();var slip:=float(best.slip);var impulse:=float(best.impulse)
 	var load_ratio:=impulse/maxf(.0001,tire.mass*9.82*dt)
 	var pres:=rolling_presentation(kind,speed,slip,load_ratio,float(spec.radius),float(spec.width),tire.mass)
-	surface_sprites.observe(kind,point,normal,forward,speed,slip,load_ratio,impulse,float(spec.radius),float(spec.width),tire.mass,dt,pres)
+	surface_sprites.observe(kind,point,normal,forward,speed,slip,load_ratio,impulse,float(spec.radius),float(spec.width),tire.mass,dt,pres,world.surface_kind(tire.global_position.x,tire.global_position.z) in ["GRASS","DIRT"])
 
 # Hard contact rubber is separate from fine ordinary rolling dust. Model
 # irregular tiny torn elastomer chips, not a row of recognizable 3D boxes.
