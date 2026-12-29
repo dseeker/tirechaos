@@ -1,0 +1,135 @@
+name: Tire Chaos tiny exact CDP streaming transport QA (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-browser-touch-e2e-cdp-stream-tiny-qa
+permissions:
+  contents: read
+concurrency:
+  group: tablet-web-cdp-stream-tiny-single-proof
+  cancel-in-progress: false
+jobs:
+  tiny:
+    if: github.ref == 'refs/heads/godot/future-v046-browser-touch-e2e-cdp-stream-tiny-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      QA: e5823a4791a3b3ed60c0de98c89d6a4a37c11364
+      QTREE: 11230fc199bdc107122d62b258b1cd723a2102de
+      COLLECTOR_BLOB: 8bdc9a494a3dde1bfb5e79ea3be1dbef4b767fe7
+      TEST_BLOB: f1b9893e0dbe4b1964197ad4dc85fa37928812fa
+      TINY_BLOB: 82114f5407b63bc32321b7cf95379c80b48a040c
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Initialize raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-cdp-stream-tiny-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf '{"qa":"%s","qa_tree":"%s","workflow_sha":"%s","workflow_ref":"%s","run_id":"%s","run_attempt":"%s","synthetic_http_transport":true,"actual_game":false,"actual_hardware_ipad":false,"status":"RED_PENDING"}\n' "$QA" "$QTREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-browser-touch-e2e-cdp-stream-tiny-qa
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - name: Checkout only pinned tiny QA code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/tablet-web-cdp-stream-tiny-qa.yml
+            /godot/tools/web_touch_cdp_stream.py
+            /godot/tools/test_web_touch_cdp_stream.py
+            /godot/tools/run_web_touch_cdp_stream_tiny.py
+      - name: Exact source and deterministic synthetic unit controls
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA"
+          test "$(git rev-parse "$QA^{tree}")" = "$QTREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/tablet-web-cdp-stream-tiny-qa.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          for spec in "godot/tools/web_touch_cdp_stream.py:$COLLECTOR_BLOB" "godot/tools/test_web_touch_cdp_stream.py:$TEST_BLOB" "godot/tools/run_web_touch_cdp_stream_tiny.py:$TINY_BLOB"; do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          python3 godot/tools/test_web_touch_cdp_stream.py 2>&1 | tee "$RAW/deterministic-synthetic-tests.log"
+      - name: Install only exact official Chrome for Testing and pinned Playwright
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-cdp-stream-tiny-chrome"
+          mkdir -p "$work"
+          cd "$work"
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip -o chrome-headless-shell-linux64.zip
+          test "$(stat -c %s chrome-headless-shell-linux64.zip)" = 120231126
+          echo '3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  chrome-headless-shell-linux64.zip' | sha256sum -c | tee "$RAW/chrome-archive-sha.txt"
+          unzip -tq chrome-headless-shell-linux64.zip
+          unzip -q chrome-headless-shell-linux64.zip
+          chromium="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test -x "$chromium"
+          test "$(stat -c %s "$chromium")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $chromium" | sha256sum -c | tee "$RAW/chrome-binary-sha.txt"
+          "$chromium" --version | tee "$RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$RAW/chrome-version.txt"
+          ldd "$chromium" | tee "$RAW/chrome-dependencies.txt"
+          ! grep -F 'not found' "$RAW/chrome-dependencies.txt"
+          python3 -m venv "$RUNNER_TEMP/tc-cdp-stream-tiny-venv"
+          py="$RUNNER_TEMP/tc-cdp-stream-tiny-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0
+          "$py" - <<'PY'
+          import importlib.metadata,json,pathlib,playwright
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          p=pathlib.Path(playwright.__file__).parent/"driver/package/browsers.json"
+          row=next(x for x in json.loads(p.read_text())["browsers"] if x["name"]=="chromium-headless-shell")
+          assert row["revision"]=="1234" and row["browserVersion"]=="151.0.7922.34",row
+          print(row)
+          PY
+          echo "BROWSER=$chromium" >> "$GITHUB_ENV"
+          echo "PYTHON_QA=$py" >> "$GITHUB_ENV"
+      - name: One actual tiny pinned-Chrome streaming probe
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          timeout --signal=INT --kill-after=10s 90s "$PYTHON_QA" godot/tools/run_web_touch_cdp_stream_tiny.py --chromium "$BROWSER" --out "$RAW/browser" 2>&1 | tee "$RAW/actual-tiny-browser.log"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RAW"])/"browser/actual-tiny-cdp-stream.json"
+          x=json.loads(p.read_text());assert x["status"]=="GREEN" and x["synthetic_http_transport"] and not x["actual_game"] and not x["actual_hardware_ipad"]
+          assert x["actual_browser_version"]=="151.0.7922.34" and len(x["actual_http_requests"])==4
+          s=x["actual_stream"];assert not s["stream_errors"];assert len(s["actual_browser_response_sha256"])==4
+          print("Actual original four responses strictly hashed; tiny only.")
+          PY
+      - name: Final exact source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW"
+          if ! git rev-parse HEAD >/dev/null 2>&1; then
+            printf 'No exact checkout; RED.\n' > "$RAW/source-guard-red.txt"
+            exit 1
+          fi
+          git status --porcelain --untracked-files=all | tee "$RAW/final-status.txt"
+          git diff --binary > "$RAW/final.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA"
+          test ! -s "$RAW/final-status.txt"
+          test ! -s "$RAW/final.patch"
+      - name: Preserve actual and synthetic raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-web-cdp-stream-tiny-exact-raw
+          path: ${{ runner.temp }}/tc-cdp-stream-tiny-raw
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
