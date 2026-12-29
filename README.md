@@ -8,7 +8,9 @@ Aim for the perfect collision, release your tire into the wild and watch gravity
 
 *Desktop-first · Godot 4.8 · Single-player & local play · Playable preview · open-world and visual development ongoing*
 
-**[Published preview builds](https://github.com/dseeker/tirechaos/releases).** Verified public baseline: [v0.4.4-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.4-preview). All nine exact production jobs, actual browser career play, Windows/Linux/Apple Silicon packages and independent public download/Pages integrity verification passed. This source is the [v0.4.5-preview candidate](docs/RELEASE-CANDIDATE-v0.4.5.md), a narrowly scoped correctness release that still requires its complete production-equivalent gate before publication. Screenshots below are labeled earlier actual development captures, not a claim that the latest visuals or geographic source experiments are already public.
+**[Published preview builds](https://github.com/dseeker/tirechaos/releases).** Latest verified public preview: [v0.4.5-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.5-preview). [All nine production jobs passed](https://github.com/dseeker/tirechaos/actions/runs/52388338399), including actual browser career play and Windows/Linux/Apple Silicon packages. This is a narrow [interaction correctness release](docs/RELEASE-CANDIDATE-v0.4.5.md), not a completed visual overhaul. Screenshots below are labeled earlier actual development captures, not a claim that the latest visual or geographic experiments are public.
+
+**Showcase video status:** the version-matched v0.4.5 montage is pending new actual gameplay capture and editorial review. Earlier footage is historical, not presented as this release. [Release showcase workflow and shot plan](docs/RELEASE-SHOWCASE-WORKFLOW.md).
 
 ![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 
