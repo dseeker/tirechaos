@@ -2,15 +2,17 @@ class_name EverestScaleDirector
 extends Camera3D
 ## Standalone 1m-unit alpine cinematography. The terrain and real rigid body
 ## remain authoritative; this script never changes physics, time or scoring.
-enum View { SUMMIT, CHASE, TUMBLE, VISTA, SNOW_SLAB, FORMATION, IMPACT, SKATE }
-const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB RELEASE","FORMATION DRONE","IMPACT ORBIT","SKATE CAM"]
+enum View { SUMMIT, CHASE, TUMBLE, VISTA, SNOW_SLAB, FORMATION, IMPACT, SKATE, CLIFF_TRACK }
+const NAMES:=["SUMMIT","DESCENT","AIRBORNE TUMBLE","CLIFF REVEAL","SNOW SLAB RELEASE","FORMATION DRONE","IMPACT ORBIT","SKATE CAM","CLIFF TRACKER"]
 const FAR_METRES:=12000.0
 const VISTA_SECONDS:=1.65
 const SLAB_SECONDS:=2.25
 var view:=View.SUMMIT
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_enabled:=false
-var manual_view:=0 # 0 auto Skate / 1 formation / 2 human eye / 3 manual Skate
+var manual_view:=0 # 0 auto Skate / 1 formation / 2 human eye / 3 manual Skate / optional 4 persistent side tracker
+var cliff_track_side_sign:=0.0
+var cliff_track_last:Dictionary={}
 var skate:=SkateCameraRig.new()
 var automatic_cinematics:=0
 var impact_cinematic:=ImpactCinematic.new()
@@ -72,6 +74,7 @@ func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAt
 	reset()
 
 func reset() -> void:
+	cliff_track_side_sign=0.0;cliff_track_last.clear()
 	skate.reset();automatic_cinematics=0
 	formation.stop()
 	impact_cinematic.reset()
@@ -162,10 +165,36 @@ func cancel_impact()->void:
 		view=View.SKATE if manual_view in [0,3] else View.CHASE
 		if view==View.SKATE:skate.resume(self)
 
+static func cliff_track_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(&"persistent_geographic_wide")
+
+static func cliff_track_distance(subject_radius:float,speed:float)->float:
+	# A wide environment shot should retain the actual tire at readable scale.
+	# The old auto vista chooses radius*70; this deliberate side tracking
+	# frame is tighter and lets foreground/cliff geometry cross the image.
+	return clampf(maxf(6.5,subject_radius*17.0)+minf(7.0,speed*.12),6.5,maxf(16.0,subject_radius*27.0))
+
+func cliff_track_sun_direction()->Vector3:
+	var scene:=get_parent()
+	if not is_instance_valid(scene):return Vector3.ZERO
+	for candidate in scene.find_children("*","DirectionalLight3D",true,false):
+		if candidate is DirectionalLight3D and candidate.is_visible_in_tree() and candidate.light_energy>0.0:
+			return candidate.global_basis.z.normalized()
+	return Vector3.ZERO
+
+func cliff_track_side(base:Vector3)->float:
+	# Latch the lit-facing side on entry rather than flip across the tire at
+	# each changing heading. This is a camera preference, not a light write.
+	if cliff_track_side_sign==0.0:
+		var sun:=cliff_track_sun_direction()
+		cliff_track_side_sign=-1.0 if base.dot(sun)<0.0 else 1.0
+	return cliff_track_side_sign
+
 func cycle_camera() -> void:
 	# Explicit C selection. The moving subject and snow simulation are
 	# never interrupted, and the next view starts at the actual camera pose.
-	manual_view=(manual_view+1)%4
+	manual_view=(manual_view+1)%(5 if cliff_track_enabled() else 4)
+	cliff_track_side_sign=0.0;cliff_track_last.clear()
 	formation_enabled=manual_view==1
 	cancel_impact()
 	skate.reset()
@@ -177,7 +206,7 @@ func cycle_camera() -> void:
 		relative_focus=Vector3.ZERO
 
 func telemetry() -> Dictionary:
-	return {
+	var result:Dictionary={
 		"altitude_m":altitude,"drop_m":maxf(0.0,start_altitude-altitude),
 		"max_drop_m":maxf(0.0,start_altitude-lowest_altitude),"path_m":path_metres,
 		"radial_m":Vector2(previous_sample.x-start_position.x,previous_sample.z-start_position.z).length(),
@@ -187,6 +216,8 @@ func telemetry() -> Dictionary:
 		"visibility_guard_active":visibility_guard_active,"visibility_guard_frames":visibility_guard_frames,"visibility_guard_before_px":visibility_guard_before_px,
 		"near_m":camera_near,"far_m":FAR_METRES,"lens":optic.snapshot(),"formation":formation.snapshot(),"impact_active":impact_cinematic.active,"impact_elapsed_real_s":impact_cinematic.elapsed,"impact_factor":impact_cinematic.time_factor()
 	}
+	if cliff_track_enabled():result["persistent_cliff_track"]=cliff_track_last.duplicate(true)
+	return result
 
 func _terrain_safe(p:Vector3,desired:Vector3) -> Vector3:
 	var d:=desired
@@ -306,6 +337,7 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if not running or reduce_motion or formation_enabled:cancel_impact()
 	impact_cinematic.step_clock(real_dt)
 	if not running:
+		cliff_track_last.clear()
 		ground_eye_view(source,tire,dt,false);return
 	ground_eye_last={}
 	if formation_enabled:
@@ -367,11 +399,13 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	var slab_distance:=p.distance_to(slab_point)
 	if slab_remaining>0.0 and slab_distance>maxf(18.0,radius*35.0):slab_remaining=0.0
 	if not running:view=View.SUMMIT
+	elif manual_view==4 and cliff_track_enabled():view=View.CLIFF_TRACK
 	elif slab_remaining>0.0:view=View.SNOW_SLAB
 	elif vista_remaining>0.0:view=View.VISTA
 	elif manual_view==0 and clearance>maxf(18.0,radius*2.0) and speed>20.0:view=View.TUMBLE
 	elif manual_view==2:view=View.CHASE
 	else:view=View.SKATE
+	if view!=View.CLIFF_TRACK:cliff_track_last.clear()
 	if view==View.SKATE:
 		if not skate.active and initialized:skate.resume(self)
 		skate.step(self,p,v,dt,source,Callable(),reduce_motion,radius)
@@ -425,6 +459,15 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 			lead=forward*distance*.16+Vector3.DOWN*distance*.23
 			mm=24.0
 			aperture=11.0
+		View.CLIFF_TRACK:
+			distance=cliff_track_distance(radius,speed)
+			var preferred_side:=side*cliff_track_side(side)
+			# Side-on 3/4 tracking; camera samples released terrain safety
+			# below. Do not scale actors or force the tire toward a path.
+			offset=(-forward*.22+preferred_side+Vector3.UP*.23).normalized()*distance
+			lead=forward*distance*.16+Vector3.DOWN*minf(2.4,clearance*.06)
+			mm=30.0;aperture=11.0
+			cliff_track_last={"active":true,"selected_side":cliff_track_side_sign,"source_sun_direction":LabTrace.vec(cliff_track_sun_direction()),"planned_distance_m":distance,"planned_offset":LabTrace.vec(offset),"lead":LabTrace.vec(lead),"manual_persistent":true}
 		View.SNOW_SLAB:
 			distance=maxf(distance,slab_distance*1.3+radius*4.0)
 			distance=minf(distance,maxf(11.0,radius*60.0))
@@ -463,5 +506,12 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 		var direct:=p-global_position
 		if direct.length()>.1:look_at(p,Vector3.UP if absf(direct.normalized().dot(Vector3.UP))<.995 else forward)
 		relative_focus=Vector3.ZERO
+	if view==View.CLIFF_TRACK:
+		cliff_track_last["actual_camera_position"]=LabTrace.vec(global_position)
+		cliff_track_last["actual_distance_m"]=global_position.distance_to(p)
+		cliff_track_last["actual_source_clearance_m"]=global_position.y-_height(global_position)
+		cliff_track_last["actual_sun_side_dot"]=(global_position-p).normalized().dot(cliff_track_sun_direction())
+		cliff_track_last["actual_subject_framed"]=is_position_in_frustum(p)
+		cliff_track_last["actual_camera_fov"]=fov
 	initialized=true
 	tracked_position=p

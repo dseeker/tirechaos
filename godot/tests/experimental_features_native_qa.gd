@@ -62,7 +62,9 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==15 and p.values.master==.65,"existing settings format migrates all fifteen real features without changing audio preference")
+	check(p.experimental_values.size()==16 and p.values.master==.65 and not bool(p.experimental_values.get("persistent_geographic_wide",true)),"existing settings format migrates all sixteen features; new persistent wide stays off with audio preference unchanged")
+	check(ExperimentalFeatures.requested(&"persistent_geographic_wide",PackedStringArray(["--persistent-geographic-wide"]),false),"explicit persistent geographic wide selects optional public camera")
+	check(not ExperimentalFeatures.requested(&"persistent_geographic_wide",PackedStringArray(["--persistent-geographic-wide","--no-persistent-geographic-wide"]),false),"explicit negative persistent camera keeps existing four views")
 	check(ExperimentalFeatures.requested(&"proton_scatter_bake",PackedStringArray(["--scatter-live","--scatter-baked=custom.res"]),false)==false,"historical explicit live-scatter flag wins")
 	check(ExperimentalFeatures.requested(&"voxel_native",PackedStringArray(["--voxel-runtime-qa","--voxel-fallback"]),false)==false,"historical explicit baked voxel fallback wins")
 	check(ExperimentalFeatures.requested(&"terrain3d_swiss",PackedStringArray(["--swiss-terrain3d"]),false),"historical explicit Swiss Terrain3D request preserved even without preferences")
